@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
-from dataclasses import replace
 
 from fastapi import FastAPI
 
@@ -24,16 +23,11 @@ def create_protected_app(
     controlled_account_activation: bool = False,
 ) -> FastAPI:
     """No resources at import or factory time; enabled acquisition uses lifespan."""
-    configuration = load_bff_application_configuration(inputs)
+    configuration = load_bff_application_configuration(
+        inputs, controlled_account_activation=controlled_account_activation
+    )
     if configuration is None:
         return create_report_bff_app()
-    configuration = replace(
-        configuration,
-        http=replace(
-            configuration.http,
-            controlled_account_activation=controlled_account_activation,
-        ),
-    )
     resources = BffApplicationResources(
         configuration, factories if factories is not None else BffApplicationFactories()
     )

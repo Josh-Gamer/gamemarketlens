@@ -110,9 +110,20 @@ and A's accepted working context was preserved; see current handoff for custody.
 Eligible accounts use Sign in; the Auth0 management console does not sign into GMI.
 The historical [controlled activation path](phase_6g_g18j_2_controlled_activation.md)
 used Sign up for the first binding of an approved pre-created, verified account.
-[R4 account UX](r4_account_ux_session_revalidation.md) preserves that service
-but removes Sign up from ordinary protected UI. After Sign in, the compact
-account row shows Signed in, Account & security and Sign out. Open Account &
+[R4 account UX](r4_account_ux_session_revalidation.md) preserves that service.
+[R5](phase_6g_r5_public_signup_activation.md) keeps ordinary Sign in and adds
+Create account only when the server explicitly advertises public signup.
+The deployed default stays controlled; this code slice does not enable Auth0
+registration or send email. When separately enabled, use Create account, finish
+password and email verification on the identity page, then return to GMI.
+If the BFF transaction expired, explicitly start Create account again and use
+the existing provider identity; switching from Sign in to registration on the
+provider page cannot create the first GMI binding. Expand account help for
+missing-mail and provider-owned password recovery guidance. A new account has
+an empty five-report space and no automatic research allowance. Provider password
+reset does not establish revocation of existing GMI sessions.
+After Sign in, the compact account row shows Signed in, Account & security and
+Sign out. Open Account &
 security for explicit inventory and session management; open its Advanced
 section only when technical details, manual checks or rotation are needed.
 Returning to the tab still checks the session automatically. The public shell

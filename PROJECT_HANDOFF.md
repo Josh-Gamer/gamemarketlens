@@ -1,8 +1,50 @@
 # Game Market Intelligence Agent - Project Handoff
 
-Last updated: 2026-09-20
+Last updated: 2026-09-21
 
-## Phase 6G — R4: Bounded Neon operation verification — unable to verify, record closed
+## Phase 6G — R5: Public Sign-up Navigation, Verified-Email First Activation and Bounded Offline/PostgreSQL Acceptance
+
+The [R5 record](docs/phase_6g_r5_public_signup_activation.md) owns this approved
+code/synthetic slice and the finite later mail checklist. Render defaults to
+controlled navigation; exact public flag true alone enables signup discovery.
+One no-store public capability path brings full enabled inventory to28/disabled0.
+Actual AccountSession/BffTransport/strict decoding exposes Create account only
+for operable anonymous state. Existing OIDC/C1/password, PG binding/session,
+five-report history, research-cost and F.1/F.2 owners remain.
+
+Local gates passed: backend495 plus final affected139, React141 across nine files,
+frontend typecheck, affected Ruff/format18 and focused mypy14. Dedicated real
+PG18.6/r4it0016 passed10 groups with synthetic RSA provider, including independent
+owners, global-enabled/new-owner cost refusal, commit failures, concurrency,
+expired/fresh flows and disabled/deleted identity refusal. Browser layout and
+keyboard/focus acceptance at320/390/640 passed; its transport was synthetic,
+separate from PG/BFF proof. Real Chrome200% and local full suites were NOT RUN.
+First failures, diagnostics and exact corrections remain in the record.
+
+Fresh baseline ff2e6dc62e0528a3a83cc975861ffd0d674d80ed matched native/direct/GitHub;
+no external MOVED MAIN was observed at start or02:35:44Z. Material delivery,
+exact material CI and automatic deploy read-back are pending at this commit;
+the normal compact post-push correction will record actual results.
+No PR/remote feature/tag/Release. No production switch, SQL, live registration,
+mail/OTP, private provider console, credentials or source/model request.
+Native Git used owner context without proxy/environment/config mutation.
+
+Fresh start2026-09-20T21:48:42Z and later2026-09-21T02:35:44Z precede Reviews/
+necessary receipts Sep25T16:00Z and ITAD parent/child/necessary receipts
+Sep27T16:00Z. R5 extends none. Four old Neon operations remain UNABLE TO VERIFY;
+condition-C review remains closed. Four recovery copies remain unavailable,
+no replacement backup/PITR; D1–D4 stay user-deleted, baseline.json/final-files.json
+deadlines remain independently unknown, active archive4/5 and child PARTIAL
+remain. No old artifact access/disposition or reminders occurred.
+
+Only next candidate after review: separately approve actual tenant/sending
+identity checks and Auth0 native Resend necessary-mail configuration with bounded
+signup/verification acceptance. Automatic password-reset-to-GMI-session revocation
+has no event/mapping/settlement implementation and stays explicit R5 work.
+R4 remaining controls/recovery, R5 live recovery/abuse/support, R6–R8 and sole
+G17AH34-row/DA obligations remain; no next slice starts automatically.
+
+## Historical Phase 6G — R4: Bounded Neon operation verification — unable to verify, record closed
 
 The [later custody observation](docs/phase_6g_r4_custody_disposition.md#later-r4-bounded-read-only-operation-verification-and-custody-record-closure)
 records the authorized finite read-only check. At 2026-09-20T21:22:33.018Z,

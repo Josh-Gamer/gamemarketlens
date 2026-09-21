@@ -85,8 +85,8 @@ Downgrade checks **every** row, including retired/user-deleted/tombstones; any
 ITAD record blocks reduction to old CHECKs. Do not delete/relabel rows to roll
 back. Empty-new-family rollback was verified only in the task synthetic database.
 Runtime gains no DDL/grants/RLS expansion. The unified report entry brings the
-protected route count to27 enabled/zero disabled; historical25/26 counts retain
-their original checkpoint scope.
+protected route count to27 at that checkpoint. R5 adds one finite capability
+read for28 enabled/zero disabled; historical25/26/27 counts retain their scope.
 
 ## Earlier R4 author-assisted account disablement
 
@@ -335,9 +335,20 @@ configuration would replace the separately accepted hosted configuration.
 [G18J.2](../docs/phase_6g_g18j_2_controlled_activation.md) adds controlled-account
 activation navigation selected by this Render entry. The original BFF sign_up
 intent opens Auth0 login with prompt=login, omitting screen_hint=signup while
-public provider registration remains disabled. The generic BFF/Web factories
-retain their default navigation. No new environment setting is required, and
-first binding, callback validation, C1 and session ownership remain unchanged.
+public provider registration remains disabled at that checkpoint. R5 now uses
+the optional exact-string `GMI_BFF_PUBLIC_SIGNUP_ENABLED` configuration: absent or
+`false` preserves Render controlled navigation; `true` selects the existing public
+sign_up profile with `screen_hint=signup` and `prompt=login`. Other values fail.
+GET `/api/v1/auth/capabilities` exposes only the public boolean in a no-store
+envelope, without DB/provider/body reads. Disabled BFF still has zero routes.
+Generic BFF/Web callers retain their original explicit Python boolean defaults
+when the flag is absent. If supplied, the flag and
+`controlled_account_activation` must be opposite; conflicting settings fail.
+For example explicit `false` requires Python `True`, while explicit `true`
+requires Python `False`. This flag governs navigation/UI discovery, not provider
+configuration or a new signup-endpoint authorization policy. Callback validation,
+C1, first binding, session and cost owners are unchanged. See the
+[R5 implementation and separate live-mail checklist](../docs/phase_6g_r5_public_signup_activation.md).
 
 ## G18M durable research cost admission and settlement
 

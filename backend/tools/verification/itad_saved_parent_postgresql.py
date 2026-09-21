@@ -204,7 +204,7 @@ def verify(container: str, output: Path) -> None:
             )
         with patch.object(protected_app, "BffApplicationResources", resource_owner):
             app = protected_app.create_protected_app(values, factories=factories)
-        assert sum(len(methods) for methods in app.openapi()["paths"].values()) == 27
+        assert sum(len(methods) for methods in app.openapi()["paths"].values()) == 28
         assert not protected_app.create_protected_app({}).routes
         origin = values["GMI_BFF_EXPECTED_ORIGIN"]
         wrapped = RenderFreeIngress(

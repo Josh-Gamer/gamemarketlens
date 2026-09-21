@@ -105,8 +105,14 @@ export const isAuthorizationData: Guard<AuthorizationData> = (value): value is A
   } catch { return false; }
 };
 
-export const SESSION_ERRORS = ["invalid_request", "forbidden", "authentication_required", "reauthentication_required",
-  "service_unavailable", "not_found", "method_not_allowed"] as const;
+export interface AuthenticationCapabilities { public_sign_up_enabled: boolean }
+export const isAuthenticationCapabilities: Guard<AuthenticationCapabilities> = (value): value is AuthenticationCapabilities =>
+  keys(value, ["public_sign_up_enabled"]) && typeof value.public_sign_up_enabled === "boolean";
+
+export const SESSION_ERRORS = [
+  "invalid_request", "forbidden", "authentication_required", "reauthentication_required",
+  "service_unavailable", "not_found", "method_not_allowed"
+] as const;
 export const AUTH_ERRORS = ["invalid_request", "forbidden", "rate_limited", "service_unavailable", "not_found", "method_not_allowed"] as const;
 export const HISTORY_ERRORS = ["invalid_request", "forbidden", "authentication_required", "service_unavailable",
   "report_not_found", "report_delete_uncertain", "report_delete_response_unavailable", "not_found", "method_not_allowed"] as const;

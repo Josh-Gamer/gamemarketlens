@@ -18610,7 +18610,7 @@ def _verify_bff_direct_research_http(
                 research_runtime_factory=research_resources,
                 continuation_runtime_factory=continuation_resources,
             )
-        require(sum(len(methods) for methods in app.openapi()["paths"].values()) == 25)
+        require(sum(len(methods) for methods in app.openapi()["paths"].values()) == 28)
         if native_g18f:
             from tools.verification.g18f_protected_workflow import serve_native
 

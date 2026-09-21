@@ -1,4 +1,4 @@
-"""Opt-in report BFF: nine authentication/session plus four report operations."""
+"""Opt-in report BFF: ten authentication/session plus four report operations."""
 
 from __future__ import annotations
 
@@ -222,6 +222,7 @@ def create_report_bff_app(
             build_bff_authentication_router(
                 expected_origin=selected.expected_origin,
                 borrow_runtime=borrow_authentication,
+                public_sign_up_enabled=selected.public_sign_up_enabled,
             )
         )
         app.include_router(

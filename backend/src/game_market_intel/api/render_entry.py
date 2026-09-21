@@ -248,14 +248,18 @@ def prepare_render_app(
         # Default closed is part of the same explicit configuration snapshot.
         # Existing account/origin/credential configuration is unchanged.
         snapshot.setdefault("GMI_BFF_RESEARCH_MODE", "closed")
+        snapshot.setdefault("GMI_BFF_PUBLIC_SIGNUP_ENABLED", "false")
         from game_market_intel.api.bff_application_config import (
             load_controlled_research,
+            public_signup_enabled,
         )
 
         controlled = load_controlled_research(snapshot)
         assert controlled is not None
         app = create_protected_web_app(
-            snapshot, factories=factories, controlled_account_activation=True
+            snapshot,
+            factories=factories,
+            controlled_account_activation=not public_signup_enabled(snapshot),
         )
     except Exception:
         raise RenderPreparationError() from None

@@ -115,7 +115,10 @@ describe("account boundary with actual session transport", () => {
     expect(screen.queryByText("Private report")).not.toBeInTheDocument();
     expect(posted).toEqual([]);
     await act(async () => { pending.resolve(response(anonymous)); });
-    expect(fetcher).toHaveBeenCalledTimes(2);
+    expect(fetcher.mock.calls.map(([path]) => path)).toEqual([
+      "/api/v1/session", "/api/v1/session", "/api/v1/auth/capabilities"
+    ]);
+    expect(posted).toEqual([]);
     expect(account.snapshot().status).toBe("anonymous");
   });
   it("returns cancel focus to its opener but discards old confirmation and exit focus after a new epoch", async () => {

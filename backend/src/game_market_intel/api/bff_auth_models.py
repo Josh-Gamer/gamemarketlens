@@ -66,6 +66,16 @@ class BffAuthError(_ClosedModel):
     code: BffAuthErrorCode
 
 
+class BffAuthenticationCapabilities(_ClosedModel):
+    public_sign_up_enabled: bool
+
+
+class BffCapabilitiesEnvelope(_ClosedModel):
+    data: BffAuthenticationCapabilities
+    warnings: tuple[()] = ()
+    errors: tuple[()] = ()
+
+
 class BffAuthenticationEnvelope(_ClosedModel):
     data: BffAuthorizationStartedData | None
     warnings: tuple[()] = ()

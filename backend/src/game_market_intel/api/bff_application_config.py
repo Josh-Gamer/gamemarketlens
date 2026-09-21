@@ -90,6 +90,7 @@ BFF_CONFIGURATION_KEYS = (
     FEEDBACK_CONFIGURATION_KEY,
     ITAD_CONFIGURATION_KEY,
     ITAD_KEY,
+    "GMI_BFF_PUBLIC_SIGNUP_ENABLED",
 )
 
 
@@ -540,8 +541,19 @@ def _research(values: Mapping[str, str]) -> AppSettings:
     return settings
 
 
+def public_signup_enabled(inputs: Mapping[str, str]) -> bool:
+    """A navigation capability only; no provider or research authority."""
+    field = "GMI_BFF_PUBLIC_SIGNUP_ENABLED"
+    value = inputs.get(field, "false")
+    if type(value) is not str or value not in ("true", "false"):
+        raise _invalid(field)
+    return value == "true"
+
+
 def load_bff_application_configuration(
     inputs: Mapping[str, str] | None = None,
+    *,
+    controlled_account_activation: bool = False,
 ) -> BffApplicationConfiguration | None:
     """Read only this namespace; None means explicitly disabled, never fallback."""
     field = "GMI_BFF_MODE"
@@ -552,6 +564,12 @@ def load_bff_application_configuration(
             raise _invalid(field)
         if mode == "disabled":
             return None
+        field = "GMI_BFF_PUBLIC_SIGNUP_ENABLED"
+        public_signup = public_signup_enabled(source)
+        if type(controlled_account_activation) is not bool or (
+            field in source and controlled_account_activation == public_signup
+        ):
+            raise _invalid(field)
         values = {}
         for field in tuple(INPUT_LIMITS)[1:]:
             values[field] = _text(source, field)
@@ -573,6 +591,8 @@ def load_bff_application_configuration(
                 values["GMI_BFF_CONNECTION_NAME"],
                 values["GMI_BFF_C1_CLAIM"],
             ),
+            controlled_account_activation=controlled_account_activation,
+            public_sign_up_enabled=public_signup,
         )
         http.require_enabled()
         field = "GMI_BFF_OIDC_ORIGINS"

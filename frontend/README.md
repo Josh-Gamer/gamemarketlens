@@ -107,9 +107,14 @@ start collapsed; inventory loads only on request. Session ID/times, manual
 check and rotation are further folded under **Session details / Advanced**.
 Anonymous users see **Sign in**; unavailable checks offer **Retry session check**,
 disabled while pending. Initial and soft checks offer no authorization action.
-The protected UI exposes no Sign up action; existing controlled-activation and
-sign-up service contracts remain intact. Sign-in uses the existing empty POST,
-server-returned navigation URL and original BFF callback.
+[R5 public signup](../docs/phase_6g_r5_public_signup_activation.md) adds **Create
+account** only after a strict, same-origin capability read explicitly enables it.
+Default Render configuration keeps that action hidden. One bounded read per
+transport includes cached failure; unavailable registration never disables Sign in.
+The capability cannot change session identity or epoch. Both actions use the
+existing empty POST, server-returned navigation URL and original BFF callback.
+The account help explains verification, expired-flow restart, first activation,
+provider password recovery and separate research eligibility.
 Private work is discarded on session invalidation,
 rotation, relevant page lifecycle events and a minimal peer-tab invalidation
 signal. An uncertain account mutation requires an explicit new check. The

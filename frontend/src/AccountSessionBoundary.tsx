@@ -7,6 +7,7 @@ import DialogContent from "@mui/material/DialogContent";
 import DialogTitle from "@mui/material/DialogTitle";
 import Typography from "@mui/material/Typography";
 import { AccountSession, type AccountOperation } from "./accountSession";
+import { readPublicSignupCapability, type PublicSignupCapability } from "./accountCapabilities";
 import type { InventoryData } from "./bffWire";
 import { PrivateSessionGate } from "./PrivateSessionGate";
 import styles from "./AccountSessionBoundary.module.css";
@@ -29,6 +30,16 @@ function AccountPanel({ account }: { account: AccountSession }) {
   const [inventoryBusy, setInventoryBusy] = useState(false);
   const [inventoryError, setInventoryError] = useState("");
   const [securityOpen, setSecurityOpen] = useState(false);
+  const [capability, setCapability] = useState<{ account: AccountSession; value: PublicSignupCapability } | null>(null);
+  const publicSignup = capability?.account === account ? capability.value : null;
+  useEffect(() => {
+    if (state.status !== "anonymous") return;
+    let current = true;
+    void readPublicSignupCapability(account.transport).then((value) => {
+      if (current) setCapability({ account, value });
+    });
+    return () => { current = false; };
+  }, [account, state.status]);
   const [retrying, setRetrying] = useState(false);
   const [confirmation, setConfirmation] = useState<{ epoch: number; observation: number; operation: AccountOperation; id?: string } | null>(null);
   const inventoryRevision = useRef(0);
@@ -96,16 +107,40 @@ function AccountPanel({ account }: { account: AccountSession }) {
         <Button type="button" disabled={!authenticated || state.busy} aria-expanded={securityOpen} aria-controls="account-security"
           onClick={() => { if (account.snapshot().status === "authenticated") setSecurityOpen((open) => !open); }}>Account &amp; security</Button>
         <Button type="button" disabled={!authenticated || state.busy} onClick={(event) => openConfirmation("logout", event.currentTarget)}>Sign out</Button>
-      </div> : state.status === "anonymous" ? <Button type="button" variant="contained" disabled={state.busy}
-        onClick={() => { if (account.snapshot().status === "anonymous") void account.startAuthorization("signIn", (url) => window.location.assign(url)); }}>Sign in</Button>
-        : state.status === "unavailable" || retrying ? <Button type="button" disabled={state.busy || retrying || state.status === "checking"}
+      </div> : state.status === "anonymous" ? <div className={styles.actions}>
+        <Button type="button" variant="contained" disabled={state.busy}
+          onClick={() => { if (account.snapshot().status === "anonymous") void account.startAuthorization("signIn", (url) => window.location.assign(url)); }}>Sign in</Button>
+        {publicSignup === "enabled" ? <Button type="button" disabled={state.busy}
+          onClick={() => {
+            if (account.snapshot().status !== "anonymous" || account.snapshot().busy) return;
+            document.getElementById("account-session-status")?.focus({ preventScroll: true });
+            void account.startAuthorization("signUp", (url) => window.location.assign(url));
+          }}>Create account</Button> : null}
+      </div> : state.status === "unavailable" || retrying ? <Button type="button" disabled={state.busy || retrying || state.status === "checking"}
           onClick={() => {
             if (account.snapshot().status !== "unavailable") return;
             setRetrying(true);
             void account.check().finally(() => { if (mounted.current) setRetrying(false); });
           }}>Retry session check</Button> : null}
     </div>
-    {state.status === "anonymous" ? <p>Sign in to open your reports. Self-service registration is not available.</p> : null}
+    {state.status === "anonymous" ? <>
+      <p>Sign in to open your reports. {publicSignup === "enabled"
+        ? "Create account opens the secure identity page for password setup and email verification."
+        : publicSignup === "disabled" ? "Self-service registration is not available."
+          : publicSignup === "unavailable" ? "Registration status is temporarily unavailable. Sign in is still available."
+            : "Checking registration availability."}</p>
+      <details className={styles.advanced}>
+        <summary>Registration, verification &amp; account help</summary>
+        <p>GMI does not receive your password or email verification code. Complete these steps on the identity page.</p>
+        <p>If a verification email has not arrived, check your spam folder and use the options offered on that identity page. GMI cannot confirm that an email was sent.</p>
+        <p>If you return here without access, the flow may be incomplete or expired. Start a new flow; an old verification link or callback cannot sign you in here.</p>
+        <p>{publicSignup === "enabled"
+          ? "For first activation, choose Create account again, then use your existing identity account on the secure page if you already registered. Switching from Sign in to registration on that page does not activate your GMI account."
+          : "If your identity account was prepared for you but has never opened GMI, ask the author for the controlled activation path. Ordinary Sign in cannot create your first GMI binding."}</p>
+        <p>For password recovery, choose Sign in and use the password recovery option on the identity page. After resetting, return here and begin a new sign-in. Resetting the provider password does not guarantee that existing GMI sessions are revoked.</p>
+        <p>Account activation starts an empty personal report space, with up to five saved reports. It does not grant research access, model credit or source permissions. Research availability is controlled separately.</p>
+      </details>
+    </> : null}
     {state.status === "unavailable" ? <p>We could not confirm access. Retry when ready; this does not mean your session expired.</p> : null}
     <div id="account-security" hidden={!securityOpen}>
       {securityOpen && summary ? <PrivateWorkspace label="Account security details"><Card className={styles.security}>

@@ -1,4 +1,4 @@
-"""Explicit authentication composition: three auth plus six session routes."""
+"""Explicit composition: four authentication plus six session routes."""
 
 from __future__ import annotations
 
@@ -111,6 +111,7 @@ def create_authentication_bff_app(
             build_bff_authentication_router(
                 expected_origin=selected.expected_origin,
                 borrow_runtime=resources.borrow,
+                public_sign_up_enabled=selected.public_sign_up_enabled,
             )
         )
         app.include_router(

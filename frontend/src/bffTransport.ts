@@ -31,6 +31,7 @@ const REPORT = 16_777_216;
 const ARTIFACT = 1_048_576;
 const RESEARCH = "/api/v1/research-reports/";
 const specs = {
+  capabilities: ["GET", "/api/v1/auth/capabilities", 1024, 0, false],
   session: ["GET", "/api/v1/session", SMALL, 0, false],
   sessions: ["GET", "/api/v1/sessions", SMALL, 0, false],
   signUp: ["POST", "/api/v1/auth/sign-up", SMALL, 1024, true],

@@ -64,19 +64,20 @@ def test_exact_existing_operations_and_disabled_factory() -> None:
         + DIRECT_RESEARCH_OPERATIONS
         + CONTINUATION_OPERATIONS
     )
-    assert len(expected) == 27
+    assert len(expected) == 28
+    assert ("GET", "/api/v1/auth/capabilities") in expected
     assert operations(create_protected_app(synthetic_configuration())) == expected
     session_config = BffSessionHttpConfig("auth0", config.http.expected_origin)
     assert len(operations(create_session_bff_app(session_config))) == 6
-    assert len(operations(create_authentication_bff_app(config.http))) == 9
-    assert len(operations(create_report_bff_app(config.http))) == 13
+    assert len(operations(create_authentication_bff_app(config.http))) == 10
+    assert len(operations(create_report_bff_app(config.http))) == 14
     assert (
         len(
             operations(
                 create_report_bff_app(config.http, research_runtime_factory=unused)
             )
         )
-        == 21
+        == 22
     )
     assert (
         len(
@@ -88,7 +89,7 @@ def test_exact_existing_operations_and_disabled_factory() -> None:
                 )
             )
         )
-        == 27
+        == 28
     )
     for factory in (
         create_session_bff_app,

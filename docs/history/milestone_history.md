@@ -29,7 +29,21 @@ This file is historical, not current runtime authority.
 4. Read [PROJECT_HANDOFF.md](../../PROJECT_HANDOFF.md) for current state.
 5. Use this ledger only for historical milestones and original planning context.
 
-## Phase 6G — R4: Bounded read-only Neon operation verification and custody record closure
+## Phase 6G — R5: Public Sign-up Navigation, Verified-Email First Activation and Bounded Offline/PostgreSQL Acceptance
+
+2026-09-21: bounded implementation adds exact default-false Render public-signup
+navigation selection, a minimal no-store capability, and actual React signup/help
+wiring over existing auth/session/owner/cost contracts. Full BFF inventory28,
+disabled0; schema r4it0016 unchanged. Local backend495+139, React141/typecheck,
+Ruff/format18/mypy14, real task-PG10 groups and320/390/640 layout/focus checks pass.
+[Implementation record](../phase_6g_r5_public_signup_activation.md) preserves
+failures, synthetic/live distinctions, NOT RUN and the finite later mail checklist.
+Material delivery and exact CI remain pending here and will receive one compact
+status correction. No production signup/mail/SQL/provider activation.
+Custody dates, condition-C operation unknowns, unavailable recoveries, archive4/5,
+child PARTIAL and wider R4–R8/sole34-row duties remain unchanged.
+
+## Historical Phase 6G — R4: Bounded read-only Neon operation verification and custody record closure
 
 2026-09-20T21:22:33.018Z: finite tool/normal exact-project Console inspection
 found no suitable supported operation read. All four archived exact operations

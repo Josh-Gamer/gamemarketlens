@@ -4,7 +4,8 @@
 
 [R4 ITAD](phase_6g_r4_itad_price_snapshot.md) adds one protected-only family.
 [R4B's unified action](phase_6g_r4_live_itad_price_snapshot.md) selects the existing
-permitted report family on the server (27 enabled BFF operations; disabled zero).
+permitted report family on the server (28 enabled BFF operations including R5
+capability; disabled zero).
 Finite optional ITAD availability failures reuse the acquired IGDB profile and
 save a partial report with its limitation. Exact identity, source permission,
 cost, capacity and window gates remain. Supplier dates older than seven days
@@ -52,9 +53,13 @@ resource ownership and research barrier remain; DNS/TLS and hosted cutover have
 their own confirmation and acceptance.
 [G18J.2](phase_6g_g18j_2_controlled_activation.md) adds an explicit default-false
 controlled-activation navigation option through the existing BFF/Web composition.
-The enabled Render launcher selects it: the original sign_up intent retains
-prompt=login and omits screen_hint=signup. Default Auth0 navigation, C1, callback
-validation, PG binding and session ownership remain unchanged.
+The Render launcher selects it by default: sign_up retains prompt=login and omits
+screen_hint=signup. [R5](phase_6g_r5_public_signup_activation.md) lets one explicit
+configuration snapshot select public signup navigation and its minimal no-store
+capability response. Only exact `true` enables discovery; absent/`false` keeps
+Render controlled. Generic Python navigation defaults remain compatible, with
+explicit flag/argument conflicts rejected. C1, callback validation, PG binding,
+session and research-cost ownership remain unchanged.
 [G18J cloud acceptance](phase_6g_g18j_cloud_acceptance.md) records the deployed
 protected shell, two verified accounts with distinct PG owners/sessions, bounded
 session lifecycle/isolation and persistence through a deliberate Render restart.
@@ -210,7 +215,11 @@ choice. Hard transitions reset navigation before private initialization and
 destroy the previous subtree, measured size and focus references.
 SessionConfirmation expires body-portal confirmations across checking and
 observation changes; inspector selection may remain in the gated subtree.
-The protected UI omits Sign up, while controlled activation services remain.
+The protected UI reads one strict public capability independently of AccountSession.
+Only anonymous, operable state plus explicit true exposes Create account, which
+uses the existing signUp authorization method. Default controlled activation
+services remain. Unknown/failed capability keeps Sign in available and never
+restores private state or changes identity/epoch.
 Local composition has no account provider and retains its original behavior.
 The browser receives
 only the existing public BFF DTOs; no legacy filesystem envelope or metadata

@@ -1,4 +1,4 @@
-"""Three bounded authentication HTTP routes over real Runtime 1 through 4."""
+"""Bounded authentication and public capability routes over Runtime 1 through 4."""
 
 from __future__ import annotations
 
@@ -17,10 +17,12 @@ from starlette.responses import Response
 from game_market_intel.api.bff_auth_admission import AuthAdmissionRejected
 from game_market_intel.api.bff_auth_models import (
     MAX_QUERY_BYTES,
+    BffAuthenticationCapabilities,
     BffAuthenticationEnvelope,
     BffAuthError,
     BffAuthErrorCode,
     BffAuthorizationStartedData,
+    BffCapabilitiesEnvelope,
     callback_request,
 )
 from game_market_intel.api.bff_auth_runtime import (
@@ -83,6 +85,7 @@ AUTHENTICATION_OPERATIONS = (
     ("POST", "/api/v1/auth/sign-up"),
     ("POST", "/api/v1/auth/sign-in"),
     ("GET", CALLBACK_PATH),
+    ("GET", "/api/v1/auth/capabilities"),
 )
 type BorrowAuthenticationRuntime = Callable[
     [], AbstractAsyncContextManager[BffAuthenticationRuntime]
@@ -316,11 +319,58 @@ async def _callback(
 
 
 def build_bff_authentication_router(
-    *, expected_origin: str, borrow_runtime: BorrowAuthenticationRuntime
+    *,
+    expected_origin: str,
+    borrow_runtime: BorrowAuthenticationRuntime,
+    public_sign_up_enabled: bool = False,
 ) -> APIRouter:
-    if not canonical_origin(expected_origin) or not callable(borrow_runtime):
+    if (
+        not canonical_origin(expected_origin)
+        or not callable(borrow_runtime)
+        or type(public_sign_up_enabled) is not bool
+    ):
         raise ValueError(_ERROR)
     router = APIRouter(redirect_slashes=False)
+    capabilities = BffCapabilitiesEnvelope(
+        data=BffAuthenticationCapabilities(
+            public_sign_up_enabled=public_sign_up_enabled
+        )
+    ).model_dump_json()
+
+    async def capabilities_handler(request: Request) -> Response:
+        try:
+            headers, _ = _target(request, expected_origin, "/api/v1/auth/capabilities")
+            if (
+                request.method != "GET"
+                or request.scope.get("query_string", b"")
+                or b"content-type" in headers
+                or content_length(headers) not in (None, 0)
+            ):
+                raise RejectedRequest()
+            if not http_origin_matches(
+                expected_origin,
+                origin=headers.get(b"origin"),
+                referer=headers.get(b"referer"),
+                sec_fetch_site=headers.get(b"sec-fetch-site"),
+            ):
+                raise RejectedRequest(403)
+            # Configuration only: never receive a body or borrow a runtime.
+            return Response(
+                capabilities, media_type="application/json", headers=SECURITY_HEADERS
+            )
+        except RejectedRequest as error:
+            return safe_auth_error(
+                error.status,
+                "forbidden" if error.status == 403 else "invalid_request",
+            )
+
+    router.add_api_route(
+        "/api/v1/auth/capabilities",
+        capabilities_handler,
+        methods=["GET"],
+        response_model=None,
+        name="authentication_capabilities",
+    )
 
     def initiation_handler(
         intent: Literal["sign_in", "sign_up"], path: str

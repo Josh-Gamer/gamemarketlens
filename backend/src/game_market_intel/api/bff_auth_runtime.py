@@ -63,10 +63,18 @@ class BffAuthenticationHttpConfig:
     provider_configuration: OidcInitiationProviderConfiguration | None = None
     profile: Auth0ProviderProfileConfiguration | None = None
     controlled_account_activation: bool = False
+    public_sign_up_enabled: bool = False
 
     def __post_init__(self) -> None:
         try:
-            if type(self.controlled_account_activation) is not bool:
+            if (
+                type(self.controlled_account_activation) is not bool
+                or type(self.public_sign_up_enabled) is not bool
+                or (
+                    self.public_sign_up_enabled
+                    and (self.controlled_account_activation or self.mode != "auth0")
+                )
+            ):
                 raise ValueError(_ERROR)
             if type(self.mode) is not str or self.mode not in ("disabled", "auth0"):
                 raise ValueError(_ERROR)

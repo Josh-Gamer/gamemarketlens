@@ -54,7 +54,8 @@ describe("R4 account UX through actual AccountSession, BffTransport and App", ()
     expect(signIn).toBeEnabled();
     expect(screen.queryByRole("button", { name: "Sign up" })).not.toBeInTheDocument();
     expect(screen.queryByLabelText("Game name")).not.toBeInTheDocument();
-    expect(fetcher.mock.calls.map(([url]) => url)).toEqual(["/api/v1/session"]);
+    expect(fetcher.mock.calls.map(([url]) => url)).toEqual(["/api/v1/session", "/api/v1/auth/capabilities"]);
+    expect(screen.queryByRole("button", { name: "Create account" })).not.toBeInTheDocument();
   });
   it("offers one bounded retry on unavailable, without authorization or a private query", async () => {
     const pending = deferred<Response>(), fetcher = vi.fn().mockRejectedValueOnce(new TypeError("offline")).mockReturnValue(pending.promise);

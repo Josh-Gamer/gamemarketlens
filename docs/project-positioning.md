@@ -61,8 +61,11 @@ synthetic acceptance for a prior-window ITAD root under a new exact author grant
 it neither reconstructs old receipts nor establishes real child acceptance.
 OpenCritic technical documentation and Gamalytic fields/tier/estimate interpretation
 remain future work. At least one independently accepted new dimension remains
-public v1.0 Minimum; all three are Preferred. R5 public signup/verification/
-recovery/necessary mail/abuse/support remains roadmap work before public v1.0.
+public v1.0 Minimum; all three are Preferred.
+[R5's bounded code slice](phase_6g_r5_public_signup_activation.md) adds configured
+signup navigation and synthetic verified-email/owner acceptance. Actual public
+signup, OTP, recovery, necessary mail, abuse and support remain R5 work before
+public v1.0; current production access is still controlled.
 Advanced recovery/HA and original commercial Release gates require reassessment.
 [G17AK](phase_6g_g17ak_v1_report_only_cutover.md) retains report-only workflow
 scope; adopted G17AH security and existing data/custody responsibilities remain.

@@ -26,7 +26,8 @@ from the permitted scope. The ITAD profile adds a Windows/US/Steam-GOG price ann
 to the exact IGDB narrative. Finite optional ITAD failures retain an IGDB report
 with a saved missing-price limitation. Old supplier timestamps produce visible
 freshness warnings; expiry and integrity checks remain. The protected inventory
-is27 operations. Production migration and bounded live outcomes have separate
+is28 operations including the R5 public capability read. Production migration
+and bounded live outcomes have separate
 acceptance records; this workflow grants no standing or public research access.
 See the [ITAD record](docs/phase_6g_r4_itad_price_snapshot.md).
 Protected accounts share five active saved
@@ -133,7 +134,10 @@ evidence, then reopen, download, delete or regenerate the exact saved scope.
 - **R4 account UX:** the protected page keeps its public brand/navigation during
   session checks. Confirmed access shows Signed in, Account & security and Sign
   out; session management and technical details start folded. Anonymous access
-  offers Sign in, with no public Sign up. Soft checks hide/inert private content
+  offers Sign in. [R5](docs/phase_6g_r5_public_signup_activation.md) adds Create
+  account only when the explicit server capability allows it; Render defaults
+  to controlled access. Real signup/mail acceptance remains separate.
+  Soft checks hide/inert private content
   while retaining measured layout and same-session state; hard boundaries clear
   it. See [implementation and acceptance](docs/r4_account_ux_session_revalidation.md)
   and [current delivery status](PROJECT_HANDOFF.md).
