@@ -43,15 +43,36 @@ All domains to Sending access/mail.gamemarketlens.com; reopening its edit dialog
 confirmed both saved values. The older Onboarding key remains unused and was
 not deleted or reused. No agent-created or rotated key.
 
-Test-mail outcome is pending a separate recipient decision. The native button
-has no recipient input; [Auth0's support answer](https://community.auth0.com/t/how-to-edit-the-email-recipient-of-send-test-email-in-email-provider-setup/183305)
-states it sends to the signed-in tenant administrator's address. The originally
-authorized author test recipient is different, so no send was performed.
-The author was asked whether to redirect the same maximum-one test to the
-author-controlled console mailbox. No registration/reset trigger substitutes
-for that test. Native configuration follows the
+On 2026-09-21 the author explicitly authorized sending the same maximum-one
+native test to the author-controlled console mailbox. One Send Test Email
+activation was performed around 10:00Z; no resend. Resend's first message-status
+read showed Delivered for "Email Provider Configuration Test"; the GMI key row
+also showed new activity. Message metadata ID:
+01a0c369-519c-74e9-9196-f94ed14445c4. The author subsequently confirmed receipt.
+This establishes one actual native-provider send and human receipt, not inbox
+placement, template/OTP/registration/recovery acceptance or broad deliverability.
+The earlier unmatched Playwright selector did not click; no duplicate send.
+No secret value, raw email body or private mailbox was read or retained.
+
+The native button has no recipient input; [Auth0's support answer](https://community.auth0.com/t/how-to-edit-the-email-recipient-of-send-test-email-in-email-provider-setup/183305)
+describes its console-account destination. The fresh recipient authorization
+resolved the earlier blocker. Native configuration follows the
 [Resend integration](https://auth0.com/docs/customize/email/smtp-email-providers/resend).
-No receiving mailbox or effective Reply-To is claimed.
+No receiving mailbox or effective Reply-To is claimed. Cumulative slice counts:
+mail 1, resend 0, message-status read 1 of maximum 2, existing-author login 1 of
+maximum 2, public signup/reset 0, incremental paid spend 0. No additional
+deployment or configuration mutation occurred during this mail-only follow-up.
+The bounded domain/native-mail outcome is complete with the validation limits
+above retained; full R5 and public registration remain outside this result.
+
+Mail follow-up began from native/direct/GitHub main
+3a169a922a1fe623a18ef12dd04b432ffbc657fb, tree
+b926bb5e63b80a402d2feca016fb0ea30ecc3083, parent 7009813, with both worktrees
+clean 0/0. The same seven documentation owners receive the result. AGENTS,
+positioning and sample report were reviewed unchanged because contributor,
+product-scope and schema boundaries did not change. Per-file literal edits,
+encoding, local-link/whitespace/privacy checks and normal docs CI own this
+documentation delivery; runtime/PG/native/200% suites are NOT RERUN.
 
 This continuation changes seven documentation owners only: this record, README,
 demo_walkthrough, architecture, source matrix, handoff and history. Existing

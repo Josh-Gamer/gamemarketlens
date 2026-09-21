@@ -18,10 +18,19 @@ Native Resend/From are saved. The author reports saving GMI; its metadata was
 narrowed and reopened to confirm Sending access/mail.gamemarketlens.com.
 No secret was read; Onboarding is unused and retained. The sending domain and
 six DNS records remain verified. No receiving mailbox or Reply-To is claimed.
-Test mail is not sent: the native button targets the console mailbox rather
-than the originally authorized test recipient, so a one-message recipient
-change awaits the author's answer. Message-status reads 0, signup/reset 0,
-additional paid spend 0. Public registration remains unavailable.
+The author then authorized the console-mailbox recipient. One native test was
+sent around 10:00Z on 2026-09-21; Resend showed Delivered on the first status
+read and the author confirmed receipt. GMI metadata showed activity; no key
+value or raw email was inspected. Mail 1, resend 0, message-status reads 1,
+signup/reset 0, additional paid spend 0. Public registration remains unavailable.
+The bounded domain/native-mail result is complete with the validation limits
+below; no additional authorization or deployment was needed for this follow-up.
+
+Fresh mail-follow-up baseline 3a169a922a1fe623a18ef12dd04b432ffbc657fb, tree
+b926bb5e63b80a402d2feca016fb0ea30ecc3083, parent 7009813, agreed across
+native/direct/GitHub with clean 0/0 worktrees. Seven-file documentation follow-up
+delivery is pending on the same local branch, using direct fast-forward/main-only
+delivery. Runtime/PG/native/200% suites NOT RERUN; no runtime/schema/CI change.
 
 Direct capability and old-host navigation were blocked by the browser client;
 their HTTP/header acceptance remains unverified. Automatic approval review

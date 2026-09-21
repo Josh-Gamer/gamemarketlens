@@ -115,7 +115,8 @@ The current hosted entrance is [Game Market Lens](https://gamemarketlens.com).
 The [domain/mail record](phase_6g_r5_domain_mail_configuration.md) records the
 2026-09-21 HTTPS/www cutover and existing-author login/logout. Eligible accounts
 use Sign in at that site; the Auth0 management console is a separate application.
-Public registration remains unavailable; native-mail test delivery is pending.
+Public registration remains unavailable. One native-mail test was Delivered
+in Resend and the author confirmed receipt.
 The historical [controlled activation path](phase_6g_g18j_2_controlled_activation.md)
 used Sign up for the first binding of an approved pre-created, verified account.
 [R4 account UX](r4_account_ux_session_revalidation.md) preserves that service.

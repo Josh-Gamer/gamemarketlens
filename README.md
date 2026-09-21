@@ -102,7 +102,8 @@ evidence, then reopen, download, delete or regenerate the exact saved scope.
   [domain/mail configuration](docs/phase_6g_r5_domain_mail_configuration.md)
   records the gamemarketlens.com HTTPS cutover, www redirect and existing-author
   login/logout on 2026-09-21. Native Resend is configured with the author-held
-  GMI key restricted to the verified sending domain; test delivery remains pending.
+  GMI key restricted to the verified sending domain. One authorized native test
+  was Delivered in Resend and the author confirmed receipt.
   Public registration remains unavailable; old-host HTTP checks remain unverified.
 - **Durable cost control, R1:** [G18M](docs/phase_6g_g18m_durable_research_cost.md)
   connects protected research to atomic PostgreSQL global/owner reservations,

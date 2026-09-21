@@ -54,7 +54,8 @@ resource ownership and research barrier remain. The
 now selects https://gamemarketlens.com on the unchanged protected runtime.
 HTTPS, www redirect and existing-author login/logout were observed; direct
 old-host HTTP acceptance remains unverified. Native Resend is configured, with
-test delivery pending and public registration still unavailable.
+one native test Delivered and author receipt confirmed; public registration
+remains unavailable.
 [G18J.2](phase_6g_g18j_2_controlled_activation.md) adds an explicit default-false
 controlled-activation navigation option through the existing BFF/Web composition.
 The Render launcher selects it by default: sign_up retains prompt=login and omits

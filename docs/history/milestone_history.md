@@ -29,7 +29,25 @@ This file is historical, not current runtime authority.
 4. Read [PROJECT_HANDOFF.md](../../PROJECT_HANDOFF.md) for current state.
 5. Use this ledger only for historical milestones and original planning context.
 
-## Phase 6G — R5: Game Market Lens Cutover and Saved Native Resend
+## Phase 6G — R5: Native Mail Test Delivery and Author Receipt
+
+2026-09-21: the author authorized the console-mailbox destination for the same
+maximum-one native test. One activation around 10:00Z produced Resend Delivered
+on message-status read 1, and the author confirmed receipt. GMI metadata showed
+activity; no secret value, raw message or private inbox was inspected.
+Mail 1, resend 0, status reads 1, signup/reset 0, incremental paid spend 0.
+No further deployment or configuration change. The bounded domain/native-mail
+result is complete with the old-host HTTP and Render plaintext-readback limits
+preserved; full R5/public registration remains unaccepted.
+[Execution record](../phase_6g_r5_domain_mail_configuration.md) owns exact bounds.
+
+Incoming main 3a169a922a1fe623a18ef12dd04b432ffbc657fb matched native/direct/
+GitHub with both worktrees clean 0/0. Seven-file documentation follow-up delivery
+and normal docs CI are pending on the same local branch and direct main-only
+path. Runtime/PG/native/200% suites NOT RERUN; existing schema, sources, research
+closure and custody obligations remain. No PR, remote feature branch, tag or Release.
+
+## Historical Phase 6G — R5: Game Market Lens Cutover and Saved Native Resend
 
 2026-09-21: the author approved one additional config deployment and replaced
 Onboarding with the author-created GMI key. The
