@@ -45,6 +45,9 @@ from game_market_intel.storage.postgresql.error_translation import (
 from game_market_intel.storage.postgresql.owner_context import (
     set_transaction_local_owner_context,
 )
+from game_market_intel.storage.postgresql.password_authorization import (
+    bind_transaction_authorization,
+)
 from game_market_intel.storage.postgresql.pre_auth_resolver import (
     PostgresqlPreAuthResolver,
 )
@@ -259,6 +262,7 @@ class PostgresqlAuthenticatedPersistenceUnitOfWork:
         try:
             session.begin()
             set_transaction_local_owner_context(session, self._owner_user_id)
+            bind_transaction_authorization(session, self._owner_user_id)
         except PersistenceError as error:
             self._close_after_entry_failure(session, error)
         except SQLAlchemyError as error:
@@ -387,10 +391,19 @@ class PostgresqlAuthenticatedPersistenceUnitOfWork:
 class PostgresqlAuthPersistenceUnitOfWork:
     """Own one function-only AuthDB-1 transaction and terminal gateway."""
 
-    def __init__(self, session_factory: AuthPostgresqlSessionFactory) -> None:
-        if not isinstance(session_factory, AuthPostgresqlSessionFactory):
+    def __init__(
+        self,
+        session_factory: AuthPostgresqlSessionFactory,
+        *,
+        password_candidate: bool = False,
+    ) -> None:
+        if (
+            not isinstance(session_factory, AuthPostgresqlSessionFactory)
+            or type(password_candidate) is not bool
+        ):
             raise PersistenceValidationError()
         self._session_factory = session_factory
+        self._password_candidate = password_candidate
         self._state: _State = "new"
         self._terminal_outcome: _TerminalOutcome | None = None
         self._session: Session | None = None
@@ -426,6 +439,7 @@ class PostgresqlAuthPersistenceUnitOfWork:
         self._gateway = PostgresqlAuthPersistenceGateway(
             session,
             self._assert_gateway_active,
+            password_candidate=self._password_candidate,
         )
         self._state = "active"
         return self

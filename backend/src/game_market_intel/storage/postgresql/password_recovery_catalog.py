@@ -1,0 +1,228 @@
+"""Exact R5 schema admission, independent of policy data and task login names."""
+
+from __future__ import annotations
+
+from sqlalchemy import text
+from sqlalchemy.engine import Connection, Engine
+
+from game_market_intel.authentication.password_recovery_security import (
+    POLICY_VERSION,
+    PasswordChangeConfiguration,
+)
+from game_market_intel.storage.postgresql.research_cost_catalog import (
+    _CATALOG_TEMPLATE,
+    CatalogLimits,
+    catalog_fingerprint,
+)
+
+PASSWORD_TABLES = frozenset(
+    {
+        "password_security_policy",
+        "owner_password_security",
+        "password_change_receipts",
+        "password_auth_attempts",
+        "password_session_evidence",
+        "password_cost_bindings",
+    }
+)
+PASSWORD_FUNCTIONS = frozenset(
+    {
+        "password_policy_lock",
+        "password_policy_state",
+        "configure_password_security",
+        "mark_password_auth_attempt",
+        "prepare_password_authentication",
+        "password_issue_guard",
+        "password_session_guard",
+        "password_business_guard",
+        "password_session_insert",
+        "password_session_record",
+        "password_session_update",
+        "apply_password_change",
+        "inspect_password_change",
+    }
+)
+ALL_TABLES = PASSWORD_TABLES | frozenset(
+    {
+        "users",
+        "external_identities",
+        "application_sessions",
+        "security_audit_events",
+        "authentication_control_state",
+        "oidc_authorization_attempts",
+        "automatic_reports",
+        "automatic_report_artifacts",
+        "research_cost_control",
+        "research_cost_owners",
+        "research_cost_operations",
+        "account_disablement_operations",
+    }
+)
+ALL_FUNCTIONS = PASSWORD_FUNCTIONS | frozenset(
+    {
+        "preauth_resolve_external_identity",
+        "preauth_resolve_application_session",
+        "create_oidc_authorization_attempt",
+        "consume_oidc_authorization_attempt",
+        "record_oidc_authorization_attempt_failure",
+        "cleanup_oidc_authorization_attempts",
+        "activate_verified_self_registered_account",
+        "sign_in_existing_binding_and_issue_application_session",
+        "touch_current_application_session",
+        "revoke_current_application_session",
+        "rotate_application_session",
+        "revoke_one_other_own_application_session",
+        "revoke_all_application_sessions",
+        "lock_automatic_report_owner",
+        "research_cost_command",
+        "configure_research_cost",
+        "research_cost_revision",
+        "disable_account",
+        "inspect_account_disablement",
+    }
+)
+# Reviewed against the migration's functions, column ACLs and FORCE RLS policies.
+# Limits are legal projection counts plus one overflow sentinel.
+PASSWORD_CATALOG_SHA256 = (
+    "9ab639d4ab2d78543abc97216016d04c1498fceeadc8b875b539dbb76f4cf9a5"
+)
+_LIMITS = CatalogLimits(19, 185, 318, 52, 75, 33)
+_SQL = _CATALOG_TEMPLATE.format(**_LIMITS._asdict())
+
+
+def password_catalog_snapshot(connection: Connection) -> object:
+    catalog = connection.execute(
+        text(_SQL), {"tables": sorted(ALL_TABLES), "functions": sorted(ALL_FUNCTIONS)}
+    ).scalar_one()
+    triggers = connection.execute(
+        text(
+            "SELECT c.relname,t.tgname,pg_get_triggerdef(t.oid) "
+            "FROM pg_trigger t JOIN pg_class c ON c.oid=t.tgrelid "
+            "JOIN pg_namespace n ON n.oid=c.relnamespace "
+            "WHERE n.nspname='gmi' AND NOT t.tgisinternal "
+            "ORDER BY c.relname,t.tgname LIMIT 4"
+        )
+    ).all()
+    return {"catalog": catalog, "triggers": [list(row) for row in triggers]}
+
+
+def admit_password_catalog(connection: Connection) -> None:
+    if (
+        catalog_fingerprint(password_catalog_snapshot(connection))
+        != PASSWORD_CATALOG_SHA256
+    ):
+        raise ValueError("Password security catalog is incompatible.")
+
+
+def require_policy_configuration(
+    engine: Engine,
+    configuration: PasswordChangeConfiguration | None,
+) -> bool:
+    with engine.connect() as connection:
+        connection.execute(text("SET TRANSACTION READ ONLY"))
+        connection.execute(text("SET LOCAL statement_timeout = '5s'"))
+        present = connection.execute(
+            text("SELECT to_regprocedure('gmi.password_policy_state()')")
+        ).scalar_one()
+        if present is None:
+            if configuration is not None:
+                raise ValueError("Password security schema is unavailable.")
+            return False
+        state = connection.execute(
+            text("SELECT gmi.password_policy_state()")
+        ).scalar_one()
+        if type(state) is not dict or state.get("version") != POLICY_VERSION:
+            raise ValueError("Password security policy is incompatible.")
+        if state.get("active") is True:
+            if configuration is None or any(
+                state.get(name) != value
+                for name, value in (
+                    ("issuer", configuration.issuer),
+                    ("tenant", configuration.tenant),
+                    ("connection_id", configuration.connection_id),
+                    ("target_origin", configuration.target_origin),
+                )
+            ):
+                raise ValueError("Active password security configuration is required.")
+        elif state.get("active") is not False:
+            raise ValueError("Password security policy is incompatible.")
+        return state["active"] is True
+
+
+def admit_password_receiver(engine: Engine) -> None:
+    with engine.connect() as connection:
+        connection.execute(text("SET TRANSACTION READ ONLY"))
+        connection.execute(text("SET LOCAL statement_timeout = '5s'"))
+        identity = connection.execute(
+            text(
+                "SELECT current_user=session_user,rolcanlogin,rolsuper,rolcreatedb,"
+                "rolcreaterole,rolreplication,rolbypassrls FROM pg_roles "
+                "WHERE rolname=session_user"
+            )
+        ).one()
+        if tuple(identity) != (True, True, False, False, False, False, False):
+            raise ValueError("Password receiver principal is invalid.")
+        memberships = connection.execute(
+            text(
+                "SELECT granted.rolname,m.inherit_option,m.set_option,m.admin_option "
+                "FROM pg_auth_members m JOIN pg_roles member ON member.oid=m.member "
+                "JOIN pg_roles granted ON granted.oid=m.roleid "
+                "WHERE member.rolname IN("
+                "session_user,'gmi_password_receiver_runtime') LIMIT 2"
+            )
+        ).all()
+        if [tuple(row) for row in memberships] != [
+            ("gmi_password_receiver_runtime", True, False, False)
+        ]:
+            raise ValueError("Password receiver membership is invalid.")
+        capabilities = connection.execute(
+            text(
+                "SELECT rolname,rolcanlogin,rolsuper,rolcreatedb,"
+                "rolcreaterole,rolreplication,"
+                "rolbypassrls FROM pg_roles WHERE rolname IN("
+                "'gmi_password_receiver_runtime','gmi_password_function_owner') "
+                "ORDER BY rolname"
+            )
+        ).all()
+        if [tuple(row) for row in capabilities] != [
+            ("gmi_password_function_owner", False, False, False, False, False, False),
+            ("gmi_password_receiver_runtime", False, False, False, False, False, False),
+        ]:
+            raise ValueError("Password receiver capability is invalid.")
+        broad = connection.execute(
+            text(
+                "SELECT EXISTS(SELECT 1 FROM pg_class c "
+                "JOIN pg_namespace n ON n.oid=c.relnamespace "
+                "WHERE n.nspname='gmi' AND c.relkind='r' AND ("
+                "has_any_column_privilege(current_user,c.oid,"
+                "'SELECT,INSERT,UPDATE,REFERENCES') OR "
+                "has_table_privilege(current_user,c.oid,"
+                "'DELETE,TRUNCATE,TRIGGER'))) OR "
+                "has_schema_privilege(current_user,'gmi','CREATE') OR "
+                "has_database_privilege(current_user,current_database(),'CREATE')"
+            )
+        ).scalar_one()
+        if broad:
+            raise ValueError("Password receiver has broad privileges.")
+        permitted = {
+            "password_policy_lock",
+            "password_policy_state",
+            "apply_password_change",
+            "inspect_password_change",
+        }
+        functions = (
+            connection.execute(
+                text(
+                    "SELECT p.proname FROM pg_proc p "
+                    "JOIN pg_namespace n ON n.oid=p.pronamespace "
+                    "WHERE n.nspname='gmi' AND "
+                    "has_function_privilege(current_user,p.oid,'EXECUTE') "
+                    "ORDER BY p.proname LIMIT 5"
+                )
+            )
+            .scalars()
+            .all()
+        )
+        if len(functions) != len(permitted) or set(functions) != permitted:
+            raise ValueError("Password receiver executable surface is invalid.")
+        admit_password_catalog(connection)

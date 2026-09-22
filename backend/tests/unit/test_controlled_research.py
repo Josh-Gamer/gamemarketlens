@@ -27,7 +27,6 @@ from game_market_intel.research_reports.cost_policy import (
     LUNA_MODEL,
     ResearchCostPolicy,
     ResearchCostUnavailable,
-    ResearchCostUncertain,
 )
 from game_market_intel.storage.postgresql.research_cost import ResearchCostAdmission
 
@@ -254,9 +253,14 @@ class CommandProbe:
     def __exit__(self, *args: Any) -> Literal[False]:
         return False
 
+    def authorize_source(self) -> None:
+        # Only the synthetic command seam; task PG verifies session authorization.
+        assert self.research_cost is self
+
     def policy(self) -> ResearchCostPolicy:
         self.on_policy()
-        return r3_cost_policy()
+        policy = r3_cost_policy()
+        return policy
 
     def command(self, operation: UUID, action: str, **kwargs: Any) -> dict[str, Any]:
         self.calls.append(action)
@@ -299,8 +303,9 @@ def test_reserve_dispatch_expiry_and_settlement_have_distinct_time_boundaries() 
     admission.dispatch(operation, "extraction")
     now[0] = END
     before = list(probe.calls)
-    with pytest.raises(ResearchCostUncertain):
+    with pytest.raises(ResearchCostUnavailable):
         admission.dispatch(operation, "synthesis")
+    # The window closed before any command or COMMIT attempt: cost is definite.
     assert probe.calls == before
     admission.settle(operation, "extraction", 43_700)
     admission.close(operation)

@@ -5,6 +5,7 @@ from __future__ import annotations
 import re
 import unicodedata
 from collections.abc import Callable, Mapping
+from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 from typing import TypeVar, cast
 from uuid import UUID
@@ -871,11 +872,18 @@ def _validate_return_destination(value: object) -> str:
 class PostgresqlAuthPersistenceGateway:
     """Invoke the bounded auth functions through one caller-owned Session."""
 
-    __slots__ = ("_active_guard", "_session")
+    __slots__ = ("_active_guard", "_password_candidate", "_session")
 
-    def __init__(self, session: Session, active_guard: Callable[[], None]) -> None:
+    def __init__(
+        self,
+        session: Session,
+        active_guard: Callable[[], None],
+        *,
+        password_candidate: bool = False,
+    ) -> None:
         self._session = session
         self._active_guard = active_guard
+        self._password_candidate = password_candidate
 
     def __repr__(self) -> str:
         return "PostgresqlAuthPersistenceGateway()"
@@ -886,15 +894,93 @@ class PostgresqlAuthPersistenceGateway:
         parameters: Mapping[str, object],
         expected_keys: tuple[str, ...],
         projector: Callable[[RowMapping], _T],
+        *,
+        password_request: (
+            ExistingBindingSignInSessionRequest
+            | VerifiedSelfRegistrationActivationRequest
+            | None
+        ) = None,
     ) -> _T:
+        policy_active = False
         try:
+            if self._password_candidate and password_request is not None:
+                policy_active = (
+                    self._session.execute(
+                        text("SELECT gmi.password_policy_lock()")
+                    ).scalar_one()
+                    is True
+                )
+                if (
+                    policy_active
+                    and self._session.execute(
+                        text(
+                            "SELECT gmi.prepare_password_authentication("
+                            ":attempt,:auth,:iat,:session)"
+                        ),
+                        {
+                            "attempt": password_request.authorization_attempt_id,
+                            "auth": password_request.verified_auth_time,
+                            "iat": password_request.verified_issued_at,
+                            "session": password_request.session_id,
+                        },
+                    ).scalar_one()
+                    is not True
+                ):
+                    raise PersistenceValidationError()
             rows = self._session.execute(statement, parameters).mappings().all()
         except SQLAlchemyError as error:
             raise translate_postgresql_error(error) from None
         if len(rows) != 1 or tuple(rows[0].keys()) != expected_keys:
             raise PersistenceValidationError()
         try:
-            return projector(rows[0])
+            result = projector(rows[0])
+            if policy_active and password_request is not None:
+                if not isinstance(
+                    result,
+                    (
+                        ExistingBindingSignInSessionResult,
+                        VerifiedSelfRegistrationActivationResult,
+                    ),
+                ):
+                    raise PersistenceValidationError()
+                if result.outcome != "unavailable":
+                    auth_time = password_request.verified_auth_time
+                    if (
+                        auth_time is None
+                        or result.absolute_expires_at is None
+                        or result.idle_expires_at is None
+                    ):
+                        raise PersistenceValidationError()
+                    deadline = min(
+                        result.absolute_expires_at,
+                        datetime.fromtimestamp(auth_time, UTC) + timedelta(seconds=300),
+                    )
+                    accepted = self._session.execute(
+                        text(
+                            "SELECT gmi.password_session_guard("
+                            ":owner,:session,:digest,:deadline)"
+                        ),
+                        {
+                            "owner": result.user_id,
+                            "session": result.session_id,
+                            "digest": password_request.session_token_hash,
+                            "deadline": deadline,
+                        },
+                    ).scalar_one()
+                    if accepted is not True:
+                        raise PersistenceValidationError()
+                    return cast(
+                        _T,
+                        replace(
+                            result,
+                            absolute_expires_at=deadline,
+                            idle_expires_at=min(result.idle_expires_at, deadline),
+                            password_policy_applied=True,
+                        ),
+                    )
+            return result
+        except SQLAlchemyError as error:
+            raise translate_postgresql_error(error) from None
         except (KeyError, TypeError, ValueError):
             raise PersistenceValidationError() from None
 
@@ -931,6 +1017,7 @@ class PostgresqlAuthPersistenceGateway:
             },
             _SIGN_IN_KEYS,
             _project_sign_in,
+            password_request=request,
         )
 
     def revoke_one_other_own_application_session(
@@ -1084,6 +1171,7 @@ class PostgresqlAuthPersistenceGateway:
             },
             _ACTIVATION_KEYS,
             _project_activation,
+            password_request=request,
         )
 
     def create_oidc_authorization_attempt(
@@ -1131,7 +1219,7 @@ class PostgresqlAuthPersistenceGateway:
         )
         if (validated_intent == "sign_up") != (registration_event is not None):
             raise PersistenceValidationError()
-        return self._one(
+        result = self._one(
             _CREATE_STATEMENT,
             {
                 "p_authorization_attempt_id": attempt_id,
@@ -1153,6 +1241,17 @@ class PostgresqlAuthPersistenceGateway:
             _CREATE_KEYS,
             _project_create,
         )
+        if self._password_candidate:
+            try:
+                marked = self._session.execute(
+                    text("SELECT gmi.mark_password_auth_attempt(:attempt)"),
+                    {"attempt": attempt_id},
+                ).scalar_one()
+            except SQLAlchemyError as error:
+                raise translate_postgresql_error(error) from None
+            if marked is not True:
+                raise PersistenceValidationError()
+        return result
 
     def consume_oidc_authorization_attempt(
         self,

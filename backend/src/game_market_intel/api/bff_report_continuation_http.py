@@ -52,6 +52,7 @@ from game_market_intel.api.report_regeneration import (
     regeneration_browser_pairing_data,
     regeneration_intent_data,
 )
+from game_market_intel.authentication.business_session import bind_session
 from game_market_intel.services.owned_report_continuations import (
     ContinuationUnavailable,
 )
@@ -149,6 +150,7 @@ async def _execute_owned(
     context = await common.await_worker(partial(_authorization, direct, value.metadata))
     if isinstance(context, Response):
         return context
+    bind_session(context)
     gate = direct.controlled_research
     browser_family = {
         "steam_store_profile": "steam_browser",

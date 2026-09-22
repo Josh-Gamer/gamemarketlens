@@ -34,6 +34,9 @@ from game_market_intel.storage.postgresql.account_repositories import (
 from game_market_intel.storage.postgresql.error_translation import (
     translate_postgresql_error,
 )
+from game_market_intel.storage.postgresql.password_authorization import (
+    require_transaction_authorization,
+)
 
 _BROWSER_FAMILIES = frozenset({"chrome", "edge", "firefox", "safari", "other"})
 _OPERATING_SYSTEM_FAMILIES = frozenset(
@@ -138,6 +141,7 @@ class PostgresqlAuthenticatedApplicationSessionRepository:
         normalized_observed_at = _validated_utc(observed_at)
         if user_id != self._owner_user_id:
             return ()
+        require_transaction_authorization(self._session, self._owner_user_id)
         statement = (
             select(
                 ApplicationSessionRow.session_id.label("session_id"),

@@ -241,6 +241,7 @@ async def _initiate(
             generic_result=generic,
             initiation_intent=authorization,
             controlled_account_activation=runtime.config.controlled_account_activation,
+            fresh_authentication=runtime.config.password_candidate,
         )
         if type(decorated) is not OidcAuthorizationAdaptationResult:
             raise ValueError(_ERROR)

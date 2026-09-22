@@ -282,16 +282,18 @@ def test_all_eleven_predecessors_and_linear_child_are_independently_fixed() -> N
     assert actual == PREDECESSOR_HASHES == _migration_literals()["_PREDECESSOR_HASHES"]
     script = ScriptDirectory.from_config(Config(str(BACKEND / "alembic.ini")))
     revisions = tuple(script.walk_revisions())
-    assert script.get_heads() == ["r4it0016"]
+    assert script.get_heads() == ["r5ps0017"]
     assert script.get_bases() == ["g16b0001"]
-    assert len(revisions) == 16
-    assert revisions[0].revision == "r4it0016"
-    assert revisions[0].down_revision == "r4ad0015"
-    assert revisions[1].down_revision == "g18m0014"
-    assert revisions[2].down_revision == "g17aj0013"
-    assert revisions[3].down_revision == "g17ai0012"
-    assert revisions[4].revision == "g17ai0012"
-    assert revisions[4].down_revision == "g16v0011"
+    assert len(revisions) == 17
+    assert revisions[0].revision == "r5ps0017"
+    assert revisions[0].down_revision == "r4it0016"
+    assert revisions[1].revision == "r4it0016"
+    assert revisions[1].down_revision == "r4ad0015"
+    assert revisions[2].down_revision == "g18m0014"
+    assert revisions[3].down_revision == "g17aj0013"
+    assert revisions[4].down_revision == "g17ai0012"
+    assert revisions[5].revision == "g17ai0012"
+    assert revisions[5].down_revision == "g16v0011"
     assert all(not r.is_branch_point and not r.is_merge_point for r in revisions)
 
 

@@ -126,6 +126,8 @@ def test_validated_claims_shape_frozen_slots_redaction_and_boundaries() -> None:
         "subject",
         "verified_email",
         "nonce",
+        "auth_time",
+        "issued_at",
     ]
     claims = OidcValidatedIdTokenClaims(
         _ISSUER,
@@ -504,7 +506,12 @@ def test_real_signature_and_complete_standard_claims_validate() -> None:
         policy=OidcProviderClaimPolicy(validator=policy),
     )
     assert result == OidcValidatedIdTokenClaims(
-        _ISSUER, "subject-1", "person@example.test", _NONCE
+        _ISSUER,
+        "subject-1",
+        "person@example.test",
+        _NONCE,
+        auth_time=_NOW_SECONDS - 5,
+        issued_at=_NOW_SECONDS,
     )
     assert seen == 1
 
@@ -623,7 +630,11 @@ def test_hash_claims_are_optional_and_not_retained() -> None:
         "subject",
         "verified_email",
         "nonce",
+        "auth_time",
+        "issued_at",
     ]
+    assert result.auth_time is None
+    assert result.issued_at == _NOW_SECONDS
 
 
 def test_fixed_pyjwt_call_uses_same_bytes_key_algorithm_and_options(

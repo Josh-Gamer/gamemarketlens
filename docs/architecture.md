@@ -1,5 +1,24 @@
 # Current Architecture
 
+## Default-closed password/session candidate
+
+[R5 password/session safety](phase_6g_r5_password_session_safety.md) adds a separate
+machine notification path and r5ps0017 after r4it0016. The migration initializes
+inactive; startup never migrates or activates. Disabled preserves the current28
+BFF routes, complete candidate composition has29, and disabled BFF remains0.
+An independent producer signs exact notification bytes; a narrow receiver persists
+idempotent receipts and monotonic owner cutoff. Existing JWT/AuthDB owners require
+trusted fresh auth and fix D=min(original absolute,auth_time+300s) only when active.
+
+Frozen server owner/session/credential-generation/policy/D proof is checked in
+actual report and cost transactions. Rotation or another same-owner session cannot
+authorize an old operation. Private publication refusal is401; DB unavailability
+is503 without returning the report. Already authorized spend can settle/close.
+Catalog, role admission and minimal owned export adopt the actual new revision.
+The candidate is offline/synthetic accepted; production remains unmigrated and
+disabled. Five-minute interruption cost, activation drain and real provider/reset
+acceptance remain separate decisions; no public default or instantaneous recall.
+
 ## Current ITAD extension
 
 [R4 ITAD](phase_6g_r4_itad_price_snapshot.md) adds one protected-only family.

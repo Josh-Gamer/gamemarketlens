@@ -13,6 +13,7 @@ from game_market_intel.api.bff_application_resources import (
     BffApplicationFactories,
     BffApplicationResources,
 )
+from game_market_intel.api.bff_password_change_http import build_password_change_router
 from game_market_intel.api.bff_report_app import create_report_bff_app
 
 
@@ -31,9 +32,18 @@ def create_protected_app(
     resources = BffApplicationResources(
         configuration, factories if factories is not None else BffApplicationFactories()
     )
-    return create_report_bff_app(
+    app = create_report_bff_app(
         configuration.http,
         runtime_factory=resources.history,
         research_runtime_factory=resources.research,
         continuation_runtime_factory=resources.continuation,
+        password_policy_from_database=configuration.password_recovery is not None,
     )
+    if configuration.password_recovery is not None:
+        app.include_router(
+            build_password_change_router(
+                configuration.password_recovery.notification,
+                resources.password_receiver,
+            )
+        )
+    return app

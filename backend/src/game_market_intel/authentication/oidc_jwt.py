@@ -134,8 +134,15 @@ class OidcValidatedIdTokenClaims:
     subject: str
     verified_email: str
     nonce: str
+    auth_time: int | None = None
+    issued_at: int | None = None
 
     def __post_init__(self) -> None:
+        for value in (self.auth_time, self.issued_at):
+            if value is not None and (
+                type(value) is not int or not 0 <= value <= _MAX_UNIX_SECOND
+            ):
+                raise _invalid_id_token()
         if (
             not _valid_issuer(self.issuer)
             or not _valid_subject(self.subject)
@@ -490,4 +497,11 @@ def _validate_preparsed_oidc_id_token(
     assert type(subject) is str
     assert type(email) is str
     assert type(nonce) is str
-    return OidcValidatedIdTokenClaims(issuer, subject, email, nonce)
+    return OidcValidatedIdTokenClaims(
+        issuer,
+        subject,
+        email,
+        nonce,
+        _numeric_date(claims, "auth_time") if "auth_time" in claims else None,
+        _numeric_date(claims, "iat"),
+    )

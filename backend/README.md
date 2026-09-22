@@ -4,6 +4,29 @@ This directory owns the Game Market Intelligence Agent Python modular monolith,
 its FastAPI wrapper, and its CLI. The repository-root README is the public
 product entrance.
 
+## Phase 6G — R5 password/session candidate
+
+[Contract and acceptance](../docs/phase_6g_r5_password_session_safety.md) defines
+the independent Action/receiver and inactive r5ps0017 successor. Default
+`GMI_BFF_PASSWORD_RECOVERY_MODE=disabled` reads no new secret and preserves
+r4it0016 behavior. Candidate configuration is finite and requires matching
+database policy; no startup migration or activation occurs. Five-minute sessions
+are not the public default. Production principal/key/Action/SQL work is separate.
+
+Focused offline feedback uses `.venv/Scripts/python.exe -m pytest` on the
+`test_password_*.py` and business-session/publication tests. Real JS parity executes
+the checked-in artifact with synthetic event/key/transports. Exclusive PG18.6
+acceptance uses `python -m tools.verification.password_session_postgresql` with
+`--container` and a new repository-external `--output` directory. It requires an
+empty, labeled task-owned loopback cluster and creates synthetic roles/data;
+never point it at production. The phase record owns the 34 accepted gates.
+
+`tools.password_change_receipt.inspect_receipt` accepts only an admitted connection
+factory and exact delivery UUID/digest; it exposes no env/DSN/list/mutation.
+Future use needs its own bounded operational permission. Frontend synthetic smoke
+files are verification-only, use actual account components with injected transport,
+and confer no Auth0/BFF/TLS acceptance.
+
 ## Phase 6G — R4 ITAD price snapshot (protected only)
 
 [Contract and bounded acceptance](../docs/phase_6g_r4_itad_price_snapshot.md)

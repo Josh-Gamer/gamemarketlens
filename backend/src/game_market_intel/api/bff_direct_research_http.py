@@ -48,6 +48,10 @@ from game_market_intel.api.bff_research_http_common import (
     safe_research_error as safe_research_error,
 )
 from game_market_intel.api.bff_session_runtime import canonical_origin
+from game_market_intel.authentication.business_session import (
+    SessionAuthorizationRequired,
+    bind_session,
+)
 from game_market_intel.identity.game_match_models import (
     MAX_GAME_IDENTITY_MATCH_RESPONSE_BYTES,
     GameIdentityMatchResolveData,
@@ -181,6 +185,7 @@ async def _operation(
     )
     if isinstance(context, Response):
         return context
+    bind_session(context)
     using_available = operation == "available"
     if using_available:
         assert type(request) is AvailableReportRequest
@@ -305,6 +310,8 @@ def _service_failure(error: Exception) -> Response:
             else 503,
             error.category,
         )
+    if isinstance(error, SessionAuthorizationRequired):
+        return safe_research_error(401, "authentication_required", clear=True)
     if isinstance(error, ResearchCostUnavailable):
         return safe_research_error(503, "research_cost_unavailable")
     if isinstance(error, AutomaticReportCapacityFullError):

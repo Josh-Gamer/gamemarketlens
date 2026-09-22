@@ -147,7 +147,15 @@ def admit_cost_catalog(connection: Connection) -> None:
     revision = connection.execute(
         text("SELECT gmi.research_cost_revision()")
     ).scalar_one()
+    if revision == "r5ps0017":
+        from game_market_intel.storage.postgresql.password_recovery_catalog import (
+            admit_password_catalog,
+        )
+
+        admit_password_catalog(connection)
+        return
     profiles = {
+        # Existing revisions retain their exact historical catalog.
         "g18m0014": COST_CATALOG_SHA256,
         "r4ad0015": DISABLEMENT_COST_CATALOG_SHA256,
         "r4it0016": DISABLEMENT_COST_CATALOG_SHA256,

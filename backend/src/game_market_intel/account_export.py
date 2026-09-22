@@ -311,9 +311,25 @@ def build_bundle(request: ExportRequest, snapshot: ExportSnapshot) -> ExportBund
             or len(rows["research_cost_owners"]) > 1
         ):
             raise ExportError("integrity")
+        for table in (
+            "account_disablement_operations",
+            *fields.PASSWORD_TABLE_FIELDS,
+        ):
+            if any(
+                row["owner_user_id"] != request.owner for row in rows.get(table, [])
+            ):
+                raise ExportError("integrity")
+        session_ids = {row["session_id"] for row in rows["application_sessions"]}
+        operation_ids = {
+            row["operation_id"] for row in rows["research_cost_operations"]
+        }
         if any(
-            row["owner_user_id"] != request.owner
-            for row in rows.get("account_disablement_operations", [])
+            row["session_id"] not in session_ids
+            for table in ("password_session_evidence", "password_cost_bindings")
+            for row in rows.get(table, [])
+        ) or any(
+            row["operation_id"] not in operation_ids
+            for row in rows.get("password_cost_bindings", [])
         ):
             raise ExportError("integrity")
         if rows["research_cost_operations"] and not rows["research_cost_owners"]:
@@ -386,6 +402,9 @@ def build_bundle(request: ExportRequest, snapshot: ExportSnapshot) -> ExportBund
                 "account_disablement_operations"
             ]
         size = sum(map(len, members.values()))
+        for table in fields.PASSWORD_TABLE_FIELDS:
+            if table in projections:
+                documents[table + ".json"] = projections[table]
         for name, value in documents.items():
             content = json_bytes(value)
             size += len(content)

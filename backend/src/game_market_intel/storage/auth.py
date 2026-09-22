@@ -175,8 +175,15 @@ class VerifiedSelfRegistrationActivationRequest:
     session_issued_event_id: UUID = field(repr=False)
     self_registration_failed_event_id: UUID = field(repr=False)
     correlation_id: UUID = field(repr=False)
+    verified_auth_time: int | None = field(default=None, repr=False)
+    verified_issued_at: int | None = field(default=None, repr=False)
 
     def __post_init__(self) -> None:
+        for value in (self.verified_auth_time, self.verified_issued_at):
+            if value is not None and (
+                type(value) is not int or not 0 <= value <= 253402300799
+            ):
+                raise ValueError("Verified authentication time is invalid.")
         for name in (
             "authorization_attempt_id",
             "user_id",
@@ -229,9 +236,13 @@ class VerifiedSelfRegistrationActivationResult:
     idle_expires_at: datetime | None
     absolute_expires_at: datetime | None
     replayed: bool
+    password_policy_applied: bool = False
 
     def __post_init__(self) -> None:
-        if type(self.replayed) is not bool:
+        if (
+            type(self.replayed) is not bool
+            or type(self.password_policy_applied) is not bool
+        ):
             raise ValueError("Activation replay state is invalid.")
         identifiers = (
             self.authorization_attempt_id,
@@ -286,8 +297,15 @@ class ExistingBindingSignInSessionRequest:
     session_issued_event_id: UUID = field(repr=False)
     terminal_event_id: UUID = field(repr=False)
     correlation_id: UUID = field(repr=False)
+    verified_auth_time: int | None = field(default=None, repr=False)
+    verified_issued_at: int | None = field(default=None, repr=False)
 
     def __post_init__(self) -> None:
+        for value in (self.verified_auth_time, self.verified_issued_at):
+            if value is not None and (
+                type(value) is not int or not 0 <= value <= 253402300799
+            ):
+                raise ValueError("Verified authentication time is invalid.")
         for name in (
             "authorization_attempt_id",
             "expected_external_identity_id",
@@ -344,9 +362,13 @@ class ExistingBindingSignInSessionResult:
     idle_expires_at: datetime | None
     absolute_expires_at: datetime | None
     replayed: bool
+    password_policy_applied: bool = False
 
     def __post_init__(self) -> None:
-        if type(self.replayed) is not bool:
+        if (
+            type(self.replayed) is not bool
+            or type(self.password_policy_applied) is not bool
+        ):
             raise ValueError("Sign-in replay state is invalid.")
         identifiers = (
             self.authorization_attempt_id,

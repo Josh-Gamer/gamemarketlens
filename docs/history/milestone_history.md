@@ -29,9 +29,30 @@ This file is historical, not current runtime authority.
 4. Read [PROJECT_HANDOFF.md](../../PROJECT_HANDOFF.md) for current state.
 5. Use this ledger only for historical milestones and original planning context.
 
+## Phase 6G — R5: Password-Change Notification and Bounded GMI Session Safety
+
+2026-09-23 local date: [R5 candidate](../phase_6g_r5_password_session_safety.md)
+implements the default-disabled producer/receiver/receipt/cutoff/fresh-auth and
+business-transaction chain. One additive r5ps0017 follows r4it0016, initializes
+inactive and refuses downgrade. Rotation/other-session substitution and late
+publication/dispatch fail closed; legitimate spend settles without restored access.
+No production SQL/migration/activation/Action/mail/reset/provider/research occurred.
+
+Local final PG18.6 attempt14 passed34 gates; preceding type-ambiguous fixture and
+catalog-format failures are retained. Focused109, earlier223/95/51 (overlapping),
+Ruff75, win32 typing65, migration-head63, frontend99 and actual synthetic
+account-browser smoke passed. Complete material gates are CI-owned. No real Auth0 or public five-minute
+policy acceptance, new export/full closure or native200% claim follows.
+Task resources stopped, synthetic artifacts retained. Incoming3fdd731 matched
+fresh native/direct/GitHub; direct fast-forward main-only delivery and its actual
+CI outcome are recorded by the compact status correction.
+
+Historical PARTIAL/custody/Neon/D1-D4 facts and G17AH sole34-row authority remain.
+Delivery was authorized, but no executable tag or Release contract was part of this slice.
+
 ## Phase 6G — R5: Bounded Registration, Email Verification and First Activation on the Game Market Lens Origin
 
-2026-09-21: the [dated record](../phase_6g_r5_native_resend_registration.md#2026-09-21--bounded-registration-email-verification-and-first-activation-on-the-game-market-lens-origin)
+On 2026-09-21, the [dated record](../phase_6g_r5_native_resend_registration.md#2026-09-21--bounded-registration-email-verification-and-first-activation-on-the-game-market-lens-origin)
 records a passed formal authentication loop with overall **PARTIAL** execution.
 After the author-approved dev test/one-app repair, real dev OTP/password and
 Verified status allowed truthful original Attributes activation. C1's dev

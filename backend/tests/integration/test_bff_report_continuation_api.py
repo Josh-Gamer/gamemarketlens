@@ -823,9 +823,17 @@ def test_browser_capture_failures_are_terminal_without_retry(
             else:
                 memory.fault = ("report_publish", point)
             response = await client.post(STORE, headers=headers, json=body)
-            assert response.status_code == 200, response.text
-            capture = response.json()["data"]["history_capture"]
-            assert capture["status"] == status and capture["detail_path"] is None
+            if point == "operation":
+                assert response.status_code == 503
+                assert response.json()["data"] is None
+                assert (
+                    response.json()["errors"][0]["code"] == "report_result_unavailable"
+                )
+                assert "set-cookie" not in response.headers
+            else:
+                assert response.status_code == 200, response.text
+                capture = response.json()["data"]["history_capture"]
+                assert capture["status"] == status and capture["detail_path"] is None
             assert bool(memory.saved) is durable
             assert sum(call[0] == "report_publish" for call in memory.report_calls) == 1
             assert model.calls == ["extraction", "selection"]

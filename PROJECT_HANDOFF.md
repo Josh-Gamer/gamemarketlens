@@ -1,8 +1,45 @@
 # Game Market Intelligence Agent - Project Handoff
 
-Last updated: 2026-09-21
+Last updated: 2026-09-23
 
-## Phase 6G — R5: Bounded Registration, Email Verification and First Activation on the Game Market Lens Origin
+## Phase 6G — R5: Password-Change Notification and Bounded GMI Session Safety
+
+[Candidate implementation and bounded acceptance](docs/phase_6g_r5_password_session_safety.md)
+adds an independent HMAC notification producer/receiver, durable receipt/cutoff,
+trusted auth_time issuance and transaction-bound session/credential proofs.
+The additive r5ps0017 migration follows r4it0016 and initializes inactive.
+Recovery defaults disabled; no production migration, policy activation,
+Action deployment, reset/mail, source/model or real report work was performed.
+Existing r4it0016/disabled remains 28 BFF routes; complete candidate has29;
+BFF disabled remains0. Five-minute D is a tested candidate affecting every adopted
+session, not an approved public default. Future activation requires product
+acceptance, real provider/entitlement evidence, custody, migration/window and drain.
+
+Local accepted: affected Ruff75, win32 typing65, latest focused109 and migration
+head63; earlier focused223/95/51 overlap; account/transport/F.1/F.2 frontend99; actual synthetic
+account UI; final exclusive PG18.6 attempt14 passed34 named test gates, separate
+from G17AH's34 release rows. Failures and repairs remain in the phase record.
+Task PG containers and browser fixture/server are stopped; synthetic artifacts
+are retained. Complete backend/typing/CLI/frontend/build/extension are CI-owned,
+NOT RERUN locally. Real Auth0/reset/native200%/export full closure are NOT RUN.
+
+Incoming main3fdd7315897b67071225634849971ce0592a931a/tree
+f6e3effe5bbabb40ce7aeab21440bd0f6d00fa5f/parent
+af3b2664648b4233e2e12591986699d120c38139 matched native fetch/FETCH_HEAD,
+main/origin/main/direct and GitHub; no external MOVED MAIN at pre-delivery.
+Local branch codex/phase-6g-r5-password-session-safety uses direct fast-forward
+and main-only push. Material CI and final delivery state will be recorded in
+the compact status correction; no PR, remote feature, tag or Release.
+
+Fresh2026-09-22T20:19:59Z precedes the unchanged Reviews Sep25, ITAD Sep27 and
+registration-mail Sep28 deadlines (all16:00Z). No old private evidence access,
+extension, cleanup or reminder. Registration overallPARTIAL, reports4/5,
+childPARTIAL, four Neon UNABLE TO VERIFY, unavailable old recovery copies and
+user-deleted D1-D4 remain; no other R1-R8/DA workstream is closed.
+
+Delivery was authorized, but no executable tag or Release contract was part of this slice.
+
+## Historical Phase 6G — R5: Bounded Registration, Email Verification and First Activation on the Game Market Lens Origin
 
 The [dated execution record](docs/phase_6g_r5_native_resend_registration.md#2026-09-21--bounded-registration-email-verification-and-first-activation-on-the-game-market-lens-origin)
 owns this continuation. **The formal new-user authentication loop passed;
@@ -86,8 +123,8 @@ No product/test/schema/migration/Action change or full product/PG/native/200%
 rerun, PR, remote feature, tag or Release. Source matrix distinguishes the new
 live loop from historical NOT RUN. No runtime deploy follows documentation.
 
-The sole next candidate is the minimum password-recovery/GMI opaque-session
-safety implementation assessment, with trusted event/reconciliation,
+At this registration checkpoint, the next candidate was the minimum
+password-recovery/GMI opaque-session safety assessment, with trusted event/reconciliation,
 issuer+subject mapping, replay/order/loss handling, revocation transaction and
 in-flight cost settlement. It is not permanent public opening or another mail/
 domain test. Support/inbound Reply-To, abuse, long-term quotas and R4 work stay

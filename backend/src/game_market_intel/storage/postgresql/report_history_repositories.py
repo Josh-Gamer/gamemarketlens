@@ -31,6 +31,9 @@ from game_market_intel.storage.persistence_errors import (
 from game_market_intel.storage.postgresql.error_translation import (
     translate_postgresql_error,
 )
+from game_market_intel.storage.postgresql.password_authorization import (
+    require_transaction_authorization,
+)
 from game_market_intel.storage.postgresql.report_history_models import (
     AutomaticReportArtifactRow,
     AutomaticReportRow,
@@ -76,6 +79,7 @@ class PostgresqlAutomaticReportRepository:
         return "PostgresqlAutomaticReportRepository()"
 
     def _lock_owner(self) -> None:
+        require_transaction_authorization(self._session, self._owner_user_id)
         available = self._session.execute(
             _LOCK_OWNER,
             {"owner_user_id": self._owner_user_id},
@@ -89,8 +93,9 @@ class PostgresqlAutomaticReportRepository:
         report_id: str | None = None,
         active_only: bool = False,
     ) -> tuple[_Bundle, ...]:
-        # LIMIT applies to report rows before the LEFT JOIN. Missing artifacts
-        # remain visible. Both metadata and BYTEA use this statement's snapshot.
+        require_transaction_authorization(self._session, self._owner_user_id)
+        # LIMIT applies before the LEFT JOIN; missing artifacts remain visible.
+        # Metadata and BYTEA use this authorized transaction's snapshot.
         reports = select(_REPORTS).where(
             _REPORTS.c.owner_user_id == self._owner_user_id,
         )

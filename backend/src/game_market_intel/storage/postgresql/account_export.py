@@ -39,6 +39,7 @@ def _expected_types(table: str) -> dict[str, str]:
         "authorization_attempt_id",
         "security_audit_event_id",
         "operation_id",
+        "delivery_id",
         "activation_user_id",
         "activation_external_identity_id",
         "activation_session_id",
@@ -67,6 +68,9 @@ def _expected_types(table: str) -> dict[str, str]:
         },
         "smallint": {"metadata_version", "lineage_version"},
         "bigint": {
+            "auth_time",
+            "issued_at",
+            "cutoff_second",
             "limit_units",
             "spent_units",
             "held_units",
@@ -102,7 +106,7 @@ def _expected_types(table: str) -> dict[str, str]:
         kind = "text"
         if name in uuid_fields:
             kind = "uuid"
-        elif name.endswith("_at"):
+        elif name.endswith("_at") and name != "issued_at" or name == "deadline":
             kind = "timestamp with time zone"
         else:
             for candidate, names in groups.items():
@@ -437,6 +441,24 @@ class PostgresqlAccountExportReader:
         ):
             raise ExportError("denied")
         revision = str(revisions[0]["version_num"])
+        if revision == "r5ps0017":
+            password_roles = self._query(
+                connection,
+                """
+                SELECT rolname, pg_has_role(current_user,oid,'USAGE') AS inherits,
+                       pg_has_role(current_user,oid,'SET') AS can_set
+                FROM pg_roles WHERE rolname IN (
+                    'gmi_password_receiver_runtime','gmi_password_function_owner')
+                ORDER BY rolname LIMIT 3
+                """,
+                (),
+                budget,
+            )
+            if len(password_roles) != 2 or any(
+                row["inherits"] or row["can_set"] or row["rolname"] == target.reader
+                for row in password_roles
+            ):
+                raise ExportError("denied")
         for table, columns in fields.TABLE_PROFILES[revision].items():
             catalog = self._query(
                 connection,

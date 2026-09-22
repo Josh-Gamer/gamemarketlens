@@ -342,9 +342,18 @@ def test_save_failure_truthfulness_without_retry(
                 headers=dict(SAME_ORIGIN, **{"X-GMI-CSRF": csrf}),
                 json=selected_request("igdb"),
             )
-            assert response.status_code == 200, response.text
-            capture = response.json()["data"]["history_capture"]
-            assert capture["status"] == status and capture["detail_path"] is None
+            if point == "operation":
+                # A pre-commit database failure cannot establish authorization.
+                assert response.status_code == 503
+                assert response.json()["data"] is None
+                assert (
+                    response.json()["errors"][0]["code"] == "report_result_unavailable"
+                )
+                assert "set-cookie" not in response.headers
+            else:
+                assert response.status_code == 200, response.text
+                capture = response.json()["data"]["history_capture"]
+                assert capture["status"] == status and capture["detail_path"] is None
             assert bool(memory.saved) is durable
             assert (
                 len([c for c in memory.report_calls if c[0] == "report_publish"]) == 1

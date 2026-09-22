@@ -185,6 +185,8 @@ class BffDirectResearchRuntime:
         self, owner: UUID, request: GameIdentityMatchResolveRequest
     ) -> GameIdentityMatchServiceResult:
         self.require_available()
+        if self._cost_admission is not None:
+            await await_worker(partial(self._cost_admission.authorize_source, owner))
         if self.controlled_research is not None:
             self.controlled_research.search(
                 owner,
@@ -237,6 +239,10 @@ class BffDirectResearchRuntime:
             if gate is not None:
                 assert owner is not None
                 gate.check(execution, owner)
+            if owner is not None and self._cost_admission is not None:
+                await await_worker(
+                    partial(self._cost_admission.authorize_source, owner)
+                )
             return await bounded._generate(
                 family,
                 request,

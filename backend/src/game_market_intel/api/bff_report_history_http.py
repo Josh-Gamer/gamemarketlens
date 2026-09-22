@@ -28,6 +28,10 @@ from game_market_intel.api.bff_report_history_models import (
 )
 from game_market_intel.api.bff_report_history_runtime import BffReportHistoryRuntime
 from game_market_intel.api.bff_session_runtime import canonical_origin
+from game_market_intel.authentication.business_session import (
+    SessionAuthorizationRequired,
+    bind_session,
+)
 from game_market_intel.authentication.current_session import (
     CurrentSessionResolution,
     SafeAuthenticatedSessionContext,
@@ -237,6 +241,7 @@ def _operation(
         if type(context) is not SafeAuthenticatedSessionContext:
             raise ValueError("Report authentication is unavailable.")
         owner = replace(context).user_id
+        bind_session(context)
         if operation == "list":
             return _response(
                 report_list(runtime.reports.list(owner), owner),
@@ -287,6 +292,8 @@ def _operation(
             if operation == "delete"
             else "service_unavailable",
         )
+    except SessionAuthorizationRequired:
+        return safe_report_error(401, "authentication_required", clear=True)
     except PersistenceNotFoundError:
         return safe_report_error(404, "report_not_found")
     except Exception:

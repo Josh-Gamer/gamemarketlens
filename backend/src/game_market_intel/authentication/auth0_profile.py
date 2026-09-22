@@ -151,11 +151,15 @@ def adapt_auth0_authorization_request(
     generic_result: _Result,
     initiation_intent: _Intent,
     controlled_account_activation: bool = False,
+    fresh_authentication: bool = False,
 ) -> _Result:
     """Decorate the same intent; only explicit controlled activation uses login."""
     unavailable = _Result(_Outcome.CONFIGURATION_UNAVAILABLE, None)
     try:
-        if type(controlled_account_activation) is not bool:
+        if (
+            type(controlled_account_activation) is not bool
+            or type(fresh_authentication) is not bool
+        ):
             return unavailable
         checked_profile = _validated_profile(profile)
         if (
@@ -204,6 +208,8 @@ def adapt_auth0_authorization_request(
             if not controlled_account_activation:
                 prefix += (("screen_hint", "signup"),)
             prefix += (("prompt", "login"),)
+        if fresh_authentication:
+            prefix += (("max_age", "0"),)
         # The existing constructor validates the complete ASCII URL after encoding.
         decorated = _Redirect(checked.authorization_endpoint, prefix + expected)
         return _Result(_Outcome.AVAILABLE, decorated)

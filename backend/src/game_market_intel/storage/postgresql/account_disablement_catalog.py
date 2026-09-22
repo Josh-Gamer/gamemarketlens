@@ -27,6 +27,16 @@ DISABLEMENT_CATALOG_SHA256 = (
 
 
 def admit_disablement_catalog(connection: Connection) -> None:
+    revision = connection.execute(
+        text("SELECT gmi.research_cost_revision()")
+    ).scalar_one()
+    if revision == "r5ps0017":
+        from game_market_intel.storage.postgresql.password_recovery_catalog import (
+            admit_password_catalog,
+        )
+
+        admit_password_catalog(connection)
+        return
     value = connection.execute(
         text(DISABLEMENT_CATALOG_SQL),
         {

@@ -8,6 +8,11 @@ from datetime import UTC, datetime
 from typing import Literal
 from uuid import UUID
 
+from game_market_intel.authentication.business_session import (
+    SessionAuthorizationRequired,
+    authorization_scope,
+    bind_session,
+)
 from game_market_intel.authentication.current_session import (
     CookieDisposition,
     CurrentSessionResolution,
@@ -419,16 +424,21 @@ class OwnSessionInventoryService:
             return _service_unavailable()
         owner_user_id = context[0]
         try:
-            with self._authenticated_uow_factory(owner_user_id) as uow:
-                uow_owner = uow.owner_user_id
-                if type(uow_owner) is not UUID or uow_owner != owner_user_id:
-                    raise ValueError(_SERVICE_CONFIG_ERROR)
-                repository = uow.application_sessions
-                raw_summaries = repository.list_active_summaries(
-                    owner_user_id,
-                    observed_at=observed_at,
-                )
-                uow.rollback()
+            with authorization_scope():
+                assert type(resolution_value) is CurrentSessionResolution
+                bind_session(resolution_value.context)
+                with self._authenticated_uow_factory(owner_user_id) as uow:
+                    uow_owner = uow.owner_user_id
+                    if type(uow_owner) is not UUID or uow_owner != owner_user_id:
+                        raise ValueError(_SERVICE_CONFIG_ERROR)
+                    repository = uow.application_sessions
+                    raw_summaries = repository.list_active_summaries(
+                        owner_user_id,
+                        observed_at=observed_at,
+                    )
+                    uow.rollback()
+        except SessionAuthorizationRequired:
+            return OwnSessionInventoryResult("invalid_session", "clear_cookie", ())
         except Exception:
             return _service_unavailable()
         try:

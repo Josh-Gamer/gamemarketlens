@@ -26,7 +26,11 @@ from the permitted scope. The ITAD profile adds a Windows/US/Steam-GOG price ann
 to the exact IGDB narrative. Finite optional ITAD failures retain an IGDB report
 with a saved missing-price limitation. Old supplier timestamps produce visible
 freshness warnings; expiry and integrity checks remain. The protected inventory
-is28 operations including the R5 public capability read. Production migration
+is28 operations including the R5 public capability read. The default-disabled
+[R5 password/session candidate](docs/phase_6g_r5_password_session_safety.md) adds
+one machine route only when explicitly configured (29 total). Its five-minute
+fresh-auth policy has offline/synthetic acceptance, is inactive in production,
+and is not an approved public default. Production migration
 and bounded live outcomes have separate
 acceptance records; this workflow grants no standing or public research access.
 See the [ITAD record](docs/phase_6g_r4_itad_price_snapshot.md).

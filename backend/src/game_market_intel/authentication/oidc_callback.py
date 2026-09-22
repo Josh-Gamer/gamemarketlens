@@ -166,8 +166,15 @@ class OidcTransactionBoundIdentity:
     issuer: str = field(repr=False)
     subject: str = field(repr=False)
     raw_verified_email: str = field(repr=False)
+    auth_time: int | None = field(default=None, repr=False)
+    issued_at: int | None = field(default=None, repr=False)
 
     def __post_init__(self) -> None:
+        for value in (self.auth_time, self.issued_at):
+            if value is not None and (
+                type(value) is not int or not 0 <= value <= 253402300799
+            ):
+                raise ValueError(_RESULT_ERROR)
         if (
             not _valid_issuer(self.issuer)
             or not _valid_subject(self.subject)
@@ -759,6 +766,8 @@ class OidcCallbackOrchestrationService:
                 issuer=claims.issuer,
                 subject=claims.subject,
                 raw_verified_email=claims.verified_email,
+                auth_time=claims.auth_time,
+                issued_at=claims.issued_at,
             )
             handoff = OidcCallbackHandoffMaterial(
                 authorization_attempt_id=material.authorization_attempt_id,

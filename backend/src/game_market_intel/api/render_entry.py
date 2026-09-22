@@ -235,8 +235,19 @@ def prepare_render_app(
             key: inputs[key]
             for key in (*BFF_CONFIGURATION_KEYS, WEB_BUNDLE_ROOT)
             if key in inputs
+            and (
+                not key.startswith("GMI_BFF_PASSWORD_")
+                or key == "GMI_BFF_PASSWORD_RECOVERY_MODE"
+                or inputs.get("GMI_BFF_PASSWORD_RECOVERY_MODE", "disabled")
+                == "candidate"
+            )
         }
-        for field in _DATABASE_FIELDS:
+        database_fields = _DATABASE_FIELDS + (
+            ("GMI_BFF_PASSWORD_DATABASE_URL",)
+            if snapshot.get("GMI_BFF_PASSWORD_RECOVERY_MODE") == "candidate"
+            else ()
+        )
+        for field in database_fields:
             url = parse_postgresql_url(SecretStr(snapshot[field]))
             if (
                 not url.host

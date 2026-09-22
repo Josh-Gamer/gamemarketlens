@@ -65,8 +65,14 @@ class SafeAuthenticatedSessionContext:
     last_seen_at: datetime
     idle_expires_at: datetime
     absolute_expires_at: datetime
+    credential_digest: bytes | None = field(default=None, repr=False)
 
     def __post_init__(self) -> None:
+        if self.credential_digest is not None and (
+            type(self.credential_digest) is not bytes
+            or len(self.credential_digest) != 32
+        ):
+            raise ValueError(_SERVICE_CONFIG_ERROR)
         if type(self.user_id) is not UUID or type(self.session_id) is not UUID:
             raise ValueError(_SERVICE_CONFIG_ERROR)
         if type(self.user_role) is not str or self.user_role not in _USER_ROLES:
@@ -427,6 +433,7 @@ class CurrentSessionService:
                 last_seen_at=last_seen_at,
                 idle_expires_at=idle_expires_at,
                 absolute_expires_at=projection.absolute_expires_at,
+                credential_digest=session_digest,
             )
             proof = _CurrentApplicationSessionProof(
                 key_id=decoded.key_id,

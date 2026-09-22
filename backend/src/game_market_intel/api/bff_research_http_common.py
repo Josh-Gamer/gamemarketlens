@@ -43,8 +43,8 @@ from game_market_intel.research_reports.report_history_validation import (
 )
 from game_market_intel.storage.persistence_errors import (
     PersistenceConflictError,
+    PersistenceError,
     PersistenceNotFoundError,
-    PersistenceValidationError,
 )
 from game_market_intel.storage.report_history_records import (
     AutomaticReportCapacityFullError,
@@ -333,8 +333,10 @@ def _publish(
             else "authentication_required",
         )
     except AutomaticReportOwnerUnavailableError:
-        return safe_research_error(401, "authentication_required")
-    except PersistenceValidationError:
+        return safe_research_error(401, "authentication_required", clear=True)
+    except PersistenceError:
+        # An unavailable database cannot establish publication authorization.
+        # Never return the prepared private report through a save-failure fallback.
         return safe_research_error(503, "report_result_unavailable")
     except Exception:
         status = "save_unavailable"
@@ -438,9 +440,16 @@ async def completion_authorization(
     completed = await common.await_worker(partial(_authorization, runtime, metadata))
     if isinstance(completed, Response):
         return completed
-    if (completed.user_id, completed.session_id) != (
+    if (
+        completed.user_id,
+        completed.session_id,
+        completed.credential_digest,
+        completed.absolute_expires_at,
+    ) != (
         context.user_id,
         context.session_id,
+        context.credential_digest,
+        context.absolute_expires_at,
     ):
-        return safe_research_error(403, "forbidden")
+        return safe_research_error(401, "authentication_required", clear=True)
     return completed

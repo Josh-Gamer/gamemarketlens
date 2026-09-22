@@ -64,11 +64,14 @@ class BffAuthenticationHttpConfig:
     profile: Auth0ProviderProfileConfiguration | None = None
     controlled_account_activation: bool = False
     public_sign_up_enabled: bool = False
+    password_candidate: bool = False
 
     def __post_init__(self) -> None:
         try:
             if (
                 type(self.controlled_account_activation) is not bool
+                or type(self.password_candidate) is not bool
+                or (self.password_candidate and self.mode != "auth0")
                 or type(self.public_sign_up_enabled) is not bool
                 or (
                     self.public_sign_up_enabled

@@ -420,6 +420,8 @@ def _prepare_activation(
         session_issued_event_id=session_issued_event_id,
         self_registration_failed_event_id=self_registration_failed_event_id,
         correlation_id=handoff.correlation_id,
+        verified_auth_time=handoff.identity.auth_time,
+        verified_issued_at=handoff.identity.issued_at,
     )
     return _ActivationPrepared(request, user_id, external_identity_id, session_id)
 
@@ -503,6 +505,8 @@ def _prepare_sign_in(
         session_issued_event_id=session_issued_event_id,
         terminal_event_id=terminal_event_id,
         correlation_id=handoff.correlation_id,
+        verified_auth_time=handoff.identity.auth_time,
+        verified_issued_at=handoff.identity.issued_at,
     )
     return _SignInPrepared(
         request,
@@ -519,9 +523,25 @@ def _result_time(value: object) -> _datetime | None:
         return None
 
 
-def _expected_expiries(observed_at: _datetime) -> tuple[_datetime, _datetime] | None:
+def _expected_expiries(
+    observed_at: _datetime,
+    *,
+    policy_applied: bool = False,
+    verified_auth_time: int | None = None,
+) -> tuple[_datetime, _datetime] | None:
     try:
-        return observed_at + _IDLE_LIFETIME, observed_at + _ABSOLUTE_LIFETIME
+        idle = observed_at + _IDLE_LIFETIME
+        absolute = observed_at + _ABSOLUTE_LIFETIME
+        if policy_applied:
+            if type(verified_auth_time) is not int:
+                return None
+            absolute = min(
+                absolute,
+                _datetime.fromtimestamp(verified_auth_time, _UTC)
+                + _timedelta(seconds=300),
+            )
+            idle = min(idle, absolute)
+        return idle, absolute
     except (OverflowError, ValueError):
         return None
 
@@ -556,7 +576,11 @@ def _validate_activation_result(
         )
     if value.outcome != "activated":
         return _MutationValidation("malformed", None)
-    expected_expiries = _expected_expiries(observed_at)
+    expected_expiries = _expected_expiries(
+        observed_at,
+        policy_applied=value.password_policy_applied,
+        verified_auth_time=prepared.request.verified_auth_time,
+    )
     if expected_expiries is None:
         return _MutationValidation("malformed", None)
     idle_expiry, absolute_expiry = expected_expiries
@@ -611,7 +635,11 @@ def _validate_sign_in_result(
         )
     if value.outcome != "issued":
         return _MutationValidation("malformed", None)
-    expected_expiries = _expected_expiries(observed_at)
+    expected_expiries = _expected_expiries(
+        observed_at,
+        policy_applied=value.password_policy_applied,
+        verified_auth_time=prepared.request.verified_auth_time,
+    )
     if expected_expiries is None:
         return _MutationValidation("malformed", None)
     idle_expiry, absolute_expiry = expected_expiries

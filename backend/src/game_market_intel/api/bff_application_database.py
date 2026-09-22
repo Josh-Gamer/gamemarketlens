@@ -13,6 +13,13 @@ from game_market_intel.storage.postgresql.account_disablement_catalog import (
     DISABLEMENT_TABLES,
     admit_disablement_catalog,
 )
+from game_market_intel.storage.postgresql.password_recovery_catalog import (
+    ALL_FUNCTIONS,
+    ALL_TABLES,
+    PASSWORD_FUNCTIONS,
+    PASSWORD_TABLES,
+    admit_password_catalog,
+)
 from game_market_intel.storage.postgresql.report_family_catalog import (
     admit_report_family_catalog,
 )
@@ -220,27 +227,37 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                     "'DELETE,TRUNCATE,TRIGGER') "
                     "FROM pg_catalog.pg_class c JOIN pg_catalog.pg_namespace n "
                     "ON n.oid=c.relnamespace WHERE n.nspname='gmi' "
-                    "AND c.relkind IN ('r','p','v','m','f') LIMIT 13"
+                    "AND c.relkind IN ('r','p','v','m','f') ORDER BY c.relname LIMIT 19"
                 )
             ).all()
             names = {table.name for table in POSTGRESQL_METADATA.tables.values()}
             observed_names = {row[0] for row in tables}
-            disablement = observed_names == names | COST_TABLES | DISABLEMENT_TABLES
+            recovery = observed_names == ALL_TABLES
+            disablement = recovery or (
+                observed_names == names | COST_TABLES | DISABLEMENT_TABLES
+            )
             durable = disablement or observed_names == names | COST_TABLES
             revision = "g17aj0013"
             if durable:
-                admit_cost_catalog(connection)
+                if recovery:
+                    admit_password_catalog(connection)
+                else:
+                    admit_cost_catalog(connection)
                 revision = connection.execute(
                     text("SELECT gmi.research_cost_revision()")
                 ).scalar_one()
-                if (revision in {"r4ad0015", "r4it0016"}) != disablement:
+                if (revision in {"r4ad0015", "r4it0016", "r5ps0017"}) != disablement:
+                    raise BffDatabaseAdmissionError()
+                if recovery != (revision == "r5ps0017"):
                     raise BffDatabaseAdmissionError()
             admit_report_family_catalog(connection, revision)
-            if disablement:
+            if disablement and not recovery:
                 admit_disablement_catalog(connection)
             expected_names = names | COST_TABLES if durable else names
             if disablement:
                 expected_names = expected_names | DISABLEMENT_TABLES
+            if recovery:
+                expected_names = expected_names | PASSWORD_TABLES
             if len(tables) != len(expected_names) or observed_names != expected_names:
                 raise BffDatabaseAdmissionError()
             for row in tables:
@@ -284,7 +301,7 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                     "LEFT JOIN pg_catalog.pg_collation coll "
                     "ON coll.oid=a.attcollation "
                     "WHERE n.nspname='gmi' AND c.relkind='r' AND a.attnum>0 "
-                    "AND NOT a.attisdropped LIMIT 160"
+                    "AND NOT a.attisdropped ORDER BY c.relname,a.attnum LIMIT 230"
                 )
             ).all()
             required_columns = {
@@ -301,8 +318,10 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                 for table in POSTGRESQL_METADATA.tables.values()
                 for column in table.columns
             }
-            extension_tables = COST_TABLES | (
-                DISABLEMENT_TABLES if disablement else set()
+            extension_tables = (
+                COST_TABLES
+                | (DISABLEMENT_TABLES if disablement else set())
+                | (PASSWORD_TABLES if recovery else set())
             )
             old_columns = [row for row in columns if row[0] not in extension_tables]
             if {tuple(row) for row in old_columns} != required_columns or len(
@@ -319,13 +338,16 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                     "pg_catalog.pg_get_function_result(p.oid) "
                     "FROM pg_catalog.pg_proc p JOIN pg_catalog.pg_namespace n "
                     "ON n.oid=p.pronamespace "
-                    "WHERE n.nspname='gmi' LIMIT 20"
+                    "WHERE n.nspname='gmi' "
+                    "ORDER BY p.proname, p.oid LIMIT 33"
                 ),
                 {"role": expected.target},
             ).all()
             expected_functions = _FUNCTIONS | COST_FUNCTIONS if durable else _FUNCTIONS
             if disablement:
                 expected_functions = expected_functions | DISABLEMENT_FUNCTIONS
+            if recovery:
+                expected_functions = ALL_FUNCTIONS
             if (
                 len(functions) != len(expected_functions)
                 or {row[0] for row in functions} != expected_functions
@@ -348,8 +370,15 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                 argument_types,
                 result_type,
             ) in functions:
+                if recovery and name in PASSWORD_FUNCTIONS:
+                    if login_execute != role_execute:
+                        raise BffDatabaseAdmissionError()
+                    # Complete body, owner, signature and ACL matched the R5 catalog.
+                    continue
                 if name in COST_FUNCTIONS:
                     # Its complete definition and ACL already matched above.
+                    if login_execute != role_execute:
+                        raise BffDatabaseAdmissionError()
                     continue
                 if name in DISABLEMENT_FUNCTIONS:
                     if login_execute or role_execute:

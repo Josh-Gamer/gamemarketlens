@@ -30,6 +30,13 @@ class SyntheticCostAdmission(ResearchCostAdmission):
         self.held = self.spent = 0
         self.operations: dict[UUID, tuple[ResearchCostOperation, dict[str, str]]] = {}
         self.lock = Lock()
+        self.source_authorizations: list[UUID] = []
+
+    def authorize_source(self, owner: UUID) -> None:
+        # This ledger double has no database. Real proof checks belong to task PG.
+        if type(owner) is not UUID:
+            raise ResearchCostUnavailable()
+        self.source_authorizations.append(owner)
 
     def reserve(self, owner: UUID, model: str) -> ResearchCostOperation:
         with self.lock:

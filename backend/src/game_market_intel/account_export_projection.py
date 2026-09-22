@@ -168,11 +168,49 @@ DISABLEMENT = (
     "revoked_count",
     "eligibility_changed",
 )
-ALL_TABLE_FIELDS = TABLE_FIELDS | {"account_disablement_operations": DISABLEMENT}
+PRE_PASSWORD_TABLE_FIELDS = TABLE_FIELDS | {
+    "account_disablement_operations": DISABLEMENT,
+}
+PASSWORD_TABLE_FIELDS = {
+    "owner_password_security": (
+        "owner_user_id",
+        "reset_text",
+        "cutoff_second",
+        "decision_at",
+    ),
+    "password_change_receipts": (
+        "namespace",
+        "delivery_id",
+        "owner_user_id",
+        "reset_text",
+        "sent_at",
+        "received_at",
+        "decision_at",
+        "outcome",
+    ),
+    "password_session_evidence": (
+        "session_id",
+        "owner_user_id",
+        "authorization_attempt_id",
+        "auth_time",
+        "issued_at",
+        "policy_version",
+        "deadline",
+    ),
+    "password_cost_bindings": (
+        "operation_id",
+        "owner_user_id",
+        "session_id",
+        "policy_version",
+        "deadline",
+    ),
+}
+ALL_TABLE_FIELDS = PRE_PASSWORD_TABLE_FIELDS | PASSWORD_TABLE_FIELDS
 TABLE_PROFILES = {
     "g18m0014": TABLE_FIELDS,
-    "r4ad0015": ALL_TABLE_FIELDS,
-    "r4it0016": ALL_TABLE_FIELDS,
+    "r4ad0015": PRE_PASSWORD_TABLE_FIELDS,
+    "r4it0016": PRE_PASSWORD_TABLE_FIELDS,
+    "r5ps0017": ALL_TABLE_FIELDS,
 }
 EXCLUSIONS = {
     "external_auth0": "External accounts, passwords, supplier logs/configuration.",

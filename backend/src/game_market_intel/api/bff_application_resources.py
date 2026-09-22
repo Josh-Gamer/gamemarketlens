@@ -7,7 +7,7 @@ import os
 import secrets
 from collections.abc import AsyncIterator, Awaitable, Callable
 from contextlib import asynccontextmanager
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import UTC, datetime
 from time import monotonic
 from typing import cast
@@ -85,6 +85,13 @@ from game_market_intel.sources.wikidata_game_profile import (
 )
 from game_market_intel.storage.postgresql.configuration import parse_postgresql_url
 from game_market_intel.storage.postgresql.engine import create_postgresql_engine
+from game_market_intel.storage.postgresql.password_recovery_catalog import (
+    admit_password_receiver,
+    require_policy_configuration,
+)
+from game_market_intel.storage.postgresql.password_recovery_gateway import (
+    PasswordRecoveryGateway,
+)
 from game_market_intel.storage.postgresql.research_cost import ResearchCostAdmission
 from game_market_intel.storage.postgresql.session import (
     create_postgresql_session_factory,
@@ -253,6 +260,13 @@ class BffApplicationResources:
         self._direct: BffDirectResearchRuntime | None = None
         self._cost_admission: ResearchCostAdmission | None = None
         self._itad_schema = False
+        self._password_gateway: PasswordRecoveryGateway | None = None
+
+    def password_receiver(self) -> PasswordRecoveryGateway:
+        if self._history is None or self._password_gateway is None:
+            raise RuntimeError("Password receiver is unavailable.")
+        self._history.require_available()
+        return self._password_gateway
 
     def __repr__(self) -> str:
         return "BffApplicationResources()"
@@ -273,6 +287,7 @@ class BffApplicationResources:
                 "auth",
             )
             config = self._config
+            password_active = False
             for category, value in zip(
                 categories,
                 (
@@ -295,8 +310,37 @@ class BffApplicationResources:
                     lambda: admit_application_database(engine, category)
                 )
                 if category == "authenticated":
-                    self._itad_schema = admitted_revision == "r4it0016"
+                    self._itad_schema = admitted_revision in {"r4it0016", "r5ps0017"}
+                if admitted_revision == "r5ps0017":
+                    password_active = await await_worker(
+                        lambda: require_policy_configuration(
+                            engine,
+                            config.password_recovery.notification
+                            if config.password_recovery is not None
+                            else None,
+                        )
+                    )
+                elif config.password_recovery is not None:
+                    raise RuntimeError("Password security schema is unavailable.")
                 stage = "database acquisition"
+            if config.password_recovery is not None:
+                stage = "password database admission"
+                recovery = config.password_recovery
+                receiver_engine = self._factories.engine(
+                    parse_postgresql_url(recovery.database_url)
+                )
+                if any(receiver_engine is previous for previous in engines):
+                    raise RuntimeError("Password database ownership is invalid.")
+
+                async def dispose_receiver() -> None:
+                    await await_worker(receiver_engine.dispose)
+
+                owned.own(dispose_receiver)
+                await await_worker(lambda: admit_password_receiver(receiver_engine))
+                self._password_gateway = PasswordRecoveryGateway(
+                    recovery.database_url, recovery.notification
+                )
+                owned.own(self._password_gateway.aclose)
             authenticated = AuthenticatedPostgresqlSessionFactory(
                 create_postgresql_session_factory(engines[0])
             )
@@ -322,7 +366,7 @@ class BffApplicationResources:
             if transport is not None:
                 owned.own(transport.aclose)
             runtime = await build_report_history_bff_runtime(
-                config.http,
+                replace(config.http, password_candidate=password_active),
                 token_codec=ApplicationSessionTokenCodec(config.session_keys),
                 csrf_keyring=config.csrf_keys,
                 transaction_hmac_keyring=config.transaction_keys,
@@ -331,7 +375,9 @@ class BffApplicationResources:
                 pre_auth_uow_factory=lambda: PostgresqlPreAuthPersistenceUnitOfWork(
                     pre_auth
                 ),
-                auth_uow_factory=lambda: PostgresqlAuthPersistenceUnitOfWork(auth),
+                auth_uow_factory=lambda: PostgresqlAuthPersistenceUnitOfWork(
+                    auth, password_candidate=password_active
+                ),
                 authenticated_uow_factory=lambda owner: (
                     PostgresqlAuthenticatedPersistenceUnitOfWork(
                         authenticated, owner_user_id=owner
@@ -356,6 +402,7 @@ class BffApplicationResources:
         finally:
             self._history = None
             self._cost_admission = None
+            self._password_gateway = None
             self._itad_schema = False
             try:
                 await owned.close()

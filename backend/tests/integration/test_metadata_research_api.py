@@ -242,9 +242,17 @@ def test_metadata_capture_truthful(
                 headers=headers,
                 json=fixtures.selected_request(cast(Any, family)),
             )
-            assert response.status_code == 200, response.text
-            capture = response.json()["data"]["history_capture"]
-            assert capture["status"] == status and capture["detail_path"] is None
+            if point == "operation":
+                assert response.status_code == 503
+                assert response.json()["data"] is None
+                assert (
+                    response.json()["errors"][0]["code"] == "report_result_unavailable"
+                )
+                assert "set-cookie" not in response.headers
+            else:
+                assert response.status_code == 200, response.text
+                capture = response.json()["data"]["history_capture"]
+                assert capture["status"] == status and capture["detail_path"] is None
             assert gate._parents == []
             assert probe.calls.count("settle") == len(model.requests)
             assert probe.calls.count("close") == 1

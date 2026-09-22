@@ -11,6 +11,12 @@ from uuid import UUID, uuid4
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
+from game_market_intel.authentication.business_session import (
+    BusinessSessionAuthorization,
+    SessionAuthorizationRequired,
+    authorization_scope,
+    current_authorization,
+)
 from game_market_intel.research_reports.controlled_research import (
     ControlledResearchAdmission,
     ControlledResearchExecution,
@@ -20,6 +26,9 @@ from game_market_intel.research_reports.cost_policy import (
     ResearchCostPolicy,
     ResearchCostUnavailable,
     ResearchCostUncertain,
+)
+from game_market_intel.storage.postgresql.password_authorization import (
+    require_transaction_authorization,
 )
 
 
@@ -36,6 +45,10 @@ class PostgresqlResearchCostRepository:
         self, session: Session, owner: UUID, assert_active: Callable[[], None]
     ) -> None:
         self._session, self._owner, self._assert_active = session, owner, assert_active
+
+    def authorize_source(self) -> None:
+        self._assert_active()
+        require_transaction_authorization(self._session, self._owner)
 
     def policy(self) -> ResearchCostPolicy:
         self._assert_active()
@@ -70,6 +83,8 @@ class PostgresqlResearchCostRepository:
         ).scalar_one()
         if type(value) is not dict:
             raise ResearchCostUnavailable()
+        if value == {"outcome": "authentication_required"}:
+            raise SessionAuthorizationRequired()
         return value
 
 
@@ -79,6 +94,7 @@ class ResearchCostOperation:
     owner: UUID
     policy: ResearchCostPolicy
     context: ControlledResearchExecution | None = None
+    authorization: BusinessSessionAuthorization | None = None
 
 
 class ResearchCostAdmission:
@@ -102,7 +118,17 @@ class ResearchCostAdmission:
             self._uow_factory, controlled=self._controlled, context=context
         )
 
+    def authorize_source(self, owner: UUID) -> None:
+        try:
+            with self._uow_factory(owner) as uow:
+                uow.research_cost.authorize_source()
+        except SessionAuthorizationRequired:
+            raise
+        except Exception:
+            raise ResearchCostUnavailable() from None
+
     def reserve(self, owner: UUID, model: str) -> ResearchCostOperation:
+        # Authorization is checked again under the cost transaction's locks.
         if type(owner) is not UUID or type(model) is not str:
             raise ResearchCostUnavailable()
         operation = uuid4()
@@ -121,10 +147,14 @@ class ResearchCostAdmission:
                 }:
                     raise ResearchCostUnavailable()
                 uow.commit()
+        except SessionAuthorizationRequired:
+            raise
         except Exception:
             # Commit/close uncertainty must never yield an executable operation.
             raise ResearchCostUnavailable() from None
-        return ResearchCostOperation(operation, owner, policy, self._context)
+        return ResearchCostOperation(
+            operation, owner, policy, self._context, current_authorization()
+        )
 
     def _command(
         self,
@@ -141,28 +171,40 @@ class ResearchCostAdmission:
             or operation.owner != self._context.owner
         ):
             raise ResearchCostUnavailable()
-        with self._uow_factory(operation.owner) as uow:
-            if action == "dispatch" and self._controlled is not None:
-                self._controlled.check(
-                    operation.context, operation.owner, operation.policy
+        commit_attempted = False
+        try:
+            with (
+                authorization_scope(operation.authorization),
+                self._uow_factory(operation.owner) as uow,
+            ):
+                if action == "dispatch" and self._controlled is not None:
+                    self._controlled.check(
+                        operation.context, operation.owner, operation.policy
+                    )
+                result = uow.research_cost.command(
+                    operation.operation_id,
+                    action,
+                    policy=operation.policy,
+                    stage=stage,
+                    amount=amount,
                 )
-            result = uow.research_cost.command(
-                operation.operation_id,
-                action,
-                policy=operation.policy,
-                stage=stage,
-                amount=amount,
-            )
-            if result != {"outcome": expected}:
-                raise ResearchCostUnavailable()
-            uow.commit()
+                if result != {"outcome": expected}:
+                    raise ResearchCostUnavailable()
+                commit_attempted = True
+                uow.commit()
+        except Exception:
+            if commit_attempted:
+                raise ResearchCostUncertain() from None
+            raise
 
     def dispatch(self, operation: ResearchCostOperation, stage: CostStage) -> None:
         try:
             operation.policy.check_execution()
             self._command(operation, "dispatch", "authorized", stage=stage)
+        except (ResearchCostUnavailable, ResearchCostUncertain):
+            raise
         except Exception:
-            raise ResearchCostUncertain() from None
+            raise ResearchCostUnavailable() from None
 
     def settle(
         self, operation: ResearchCostOperation, stage: CostStage, amount: int

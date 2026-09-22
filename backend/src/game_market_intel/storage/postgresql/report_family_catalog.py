@@ -15,6 +15,7 @@ REPORT_CHECK_PROFILES = {
     "g18m0014": OLD_CHECKS_SHA256,
     "r4ad0015": OLD_CHECKS_SHA256,
     "r4it0016": ITAD_CHECKS_SHA256,
+    "r5ps0017": ITAD_CHECKS_SHA256,
 }
 REPORT_CHECK_SQL = """
 SELECT conname,pg_catalog.pg_get_constraintdef(c.oid),convalidated

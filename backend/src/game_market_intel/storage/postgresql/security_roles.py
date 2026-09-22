@@ -14,6 +14,8 @@ type CapabilityRoleName = Literal[
     "gmi_operator_function_owner",
     "gmi_auth_runtime",
     "gmi_auth_function_owner",
+    "gmi_password_function_owner",
+    "gmi_password_receiver_runtime",
 ]
 type EnvironmentLoginClass = Literal[
     "authenticated",
@@ -21,6 +23,7 @@ type EnvironmentLoginClass = Literal[
     "auth",
     "operator",
     "migration",
+    "password_receiver",
 ]
 
 

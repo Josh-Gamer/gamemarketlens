@@ -20,6 +20,11 @@ from game_market_intel.api.bff_itad_config import (
     itad_configuration,
     itad_key,
 )
+from game_market_intel.api.bff_password_config import (
+    PASSWORD_CONFIGURATION_LIMITS,
+    PasswordRecoveryConfiguration,
+    password_configuration,
+)
 from game_market_intel.authentication.auth0_profile import (
     Auth0ProviderProfileConfiguration,
 )
@@ -91,6 +96,7 @@ BFF_CONFIGURATION_KEYS = (
     ITAD_CONFIGURATION_KEY,
     ITAD_KEY,
     "GMI_BFF_PUBLIC_SIGNUP_ENABLED",
+    *PASSWORD_CONFIGURATION_LIMITS,
 )
 
 
@@ -320,6 +326,7 @@ class BffApplicationConfiguration:
     research: AppSettings
     controlled_research: ControlledResearchConfiguration | None = None
     itad_key: SecretStr | None = None
+    password_recovery: PasswordRecoveryConfiguration | None = None
 
     def __repr__(self) -> str:
         return "BffApplicationConfiguration()"
@@ -575,6 +582,8 @@ def load_bff_application_configuration(
             values[field] = _text(source, field)
         field = "GMI_BFF_RESEARCH_MODE"
         controlled = load_controlled_research(source)
+        field = "GMI_BFF_PASSWORD_RECOVERY_MODE"
+        recovery = password_configuration(source, values)
         field = "GMI_BFF_EXPECTED_ORIGIN"
         http = BffAuthenticationHttpConfig(
             "auth0",
@@ -593,6 +602,7 @@ def load_bff_application_configuration(
             ),
             controlled_account_activation=controlled_account_activation,
             public_sign_up_enabled=public_signup,
+            password_candidate=recovery is not None,
         )
         http.require_enabled()
         field = "GMI_BFF_OIDC_ORIGINS"
@@ -645,6 +655,7 @@ def load_bff_application_configuration(
             research,
             controlled,
             itad_key(source, controlled),
+            recovery,
         )
     except Exception:
         raise _invalid(field) from None

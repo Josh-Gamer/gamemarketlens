@@ -16,8 +16,11 @@ from game_market_intel.api.bff_auth_runtime import (
     BffAuthenticationHttpConfig,
     BffAuthenticationRuntime,
 )
+from game_market_intel.api.bff_business_authorization import BusinessAuthorizationScope
 from game_market_intel.api.bff_direct_research_http import build_direct_research_router
-from game_market_intel.api.bff_direct_research_runtime import BffDirectResearchRuntime
+from game_market_intel.api.bff_direct_research_runtime import (
+    BffDirectResearchRuntime,
+)
 from game_market_intel.api.bff_http_common import await_owned
 from game_market_intel.api.bff_http_resources import BffHttpResources
 from game_market_intel.api.bff_report_continuation_http import (
@@ -52,9 +55,14 @@ def create_report_bff_app(
     runtime_factory: BffReportResourceFactory | None = None,
     research_runtime_factory: BffResearchResourceFactory | None = None,
     continuation_runtime_factory: BffContinuationResourceFactory | None = None,
+    password_policy_from_database: bool = False,
 ) -> FastAPI:
     selected = BffAuthenticationHttpConfig() if config is None else config
-    if type(selected) is not BffAuthenticationHttpConfig:
+    if (
+        type(selected) is not BffAuthenticationHttpConfig
+        or type(password_policy_from_database) is not bool
+        or (password_policy_from_database and not selected.password_candidate)
+    ):
         raise ValueError("BFF report configuration is invalid.")
     selected = replace(selected)
     if (
@@ -128,7 +136,17 @@ def create_report_bff_app(
                 research_resources = AsyncExitStack()
                 try:
                     runtime.require_available()
-                    if runtime.config != selected or resources.runtime is not None:
+                    # Only configured composition may derive this one flag from
+                    # admitted database state; every static binding stays exact.
+                    expected = (
+                        replace(
+                            selected,
+                            password_candidate=runtime.config.password_candidate,
+                        )
+                        if password_policy_from_database
+                        else selected
+                    )
+                    if runtime.config != expected or resources.runtime is not None:
                         raise RuntimeError("BFF report ownership is invalid.")
                     if research_runtime_factory is not None:
                         if not callable(research_runtime_factory):
@@ -191,6 +209,8 @@ def create_report_bff_app(
         openapi_url=None,
         redirect_slashes=False,
     )
+    if selected.mode != "disabled":
+        app.add_middleware(BusinessAuthorizationScope)
 
     @app.exception_handler(HTTPException)
     async def http_error(request: Request, error: HTTPException) -> Response:
