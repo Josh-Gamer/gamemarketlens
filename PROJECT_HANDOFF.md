@@ -7,13 +7,25 @@ Last updated: 2026-09-23
 The [bounded migration/acceptance record](docs/phase_6g_gpt6_luna_migration.md)
 selects `gpt-6-luna` for future execution, preserves historic 5.6 reports and
 ledger prices, and adds the closed operator-only `r1lm0018` policy transition
-after R5's inactive `r5ps0017`. Local focused 260 tests, installed SDK
-MockTransport and exclusive synthetic PostgreSQL 18.6 passed; material Git/CI
-and actual automatic deployment require final read-back. The production
-migration/policy, local and Render effective model, project key access and
-real two-stage model quality/cost have not been performed or inferred.
-Research/signup remain closed and R5's five-minute candidate inactive.
-External cutover requires the record's single non-secret confirmation table.
+after R5's inactive `r5ps0017`. Material `e8d6d3b4` (tree `c242412f`,
+parent `12127e3e`) and test correction `97487344` (tree `223c480c`,
+parent `e8d6d3b4`) used direct fast-forward main-only delivery.
+Initial [push CI 35794876276](https://github.com/Josh-Gamer/game-market-intelligence-agent/actions/runs/35794876276)
+failed full backend pytest on stale migration-head assertions; downstream skips
+were not passes. Corrected [push CI 35796846748](https://github.com/Josh-Gamer/game-market-intelligence-agent/actions/runs/35796846748),
+job `106978016528`, passed Ruff, complete mypy, full backend pytest, seven
+offline CLI paths and its required-step gate. Frontend/extension were skipped by
+the reviewed backend-only classifier, not passed in this run. Local full backend
+pytest, installed SDK MockTransport and exclusive synthetic PostgreSQL 18.6
+also passed. Native fresh fetch/FETCH_HEAD, main/origin/main/direct remote and
+GitHub matched `97487344`, clean and 0/0; no external MOVED MAIN. The
+checksPass automatic deployment result is **not observed** because browser
+control was unavailable; no manual deployment or config read was performed.
+Production migration/policy, local and Render effective model, project-key
+access and real two-stage cost/quality remain unverified. Research/signup stay
+closed by approved policy and R5's five-minute candidate remains inactive;
+actual production state awaits read-back. External cutover requires the record's
+single non-secret confirmation table.
 
 ## Phase 6G — R5: Password-Change Notification and Bounded GMI Session Safety
 

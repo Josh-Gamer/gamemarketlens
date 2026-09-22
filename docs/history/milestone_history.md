@@ -29,6 +29,27 @@ This file is historical, not current runtime authority.
 4. Read [PROJECT_HANDOFF.md](../../PROJECT_HANDOFF.md) for current state.
 5. Use this ledger only for historical milestones and original planning context.
 
+## Phase 6G — R1/R4: GPT-6 Luna Execution and Cost-Policy Migration
+
+2026-09-23 local date: [bounded record](../phase_6g_gpt6_luna_migration.md)
+documents future `gpt-6-luna` execution, frozen 5.6 ledger/report meaning and
+additive `r1lm0018` closed, operator-only policy transition. Local focused260,
+full offline backend pytest, installed SDK 2.54.0 MockTransport and exclusive
+synthetic PG18.6 passed. First material push `e8d6d3b4` (tree `c242412f`,
+parent `12127e3e`) CI35794876276 failed on stale migration-head tests;
+downstream skips were not passes. Exact correction `97487344` (tree
+`223c480c`, parent `e8d6d3b4`) aligned ten test files without changing
+historic migration hashes. CI35796846748/job106978016528 passed all required
+backend-only steps; frontend/extension were scope-skipped, not passed. Direct
+fast-forward main-only pushes and native/direct/GitHub read-back matched
+`97487344`, clean0/0, no external MOVED MAIN. Automatic Render deployment
+status was not observed because browser control was unavailable; no manual
+deploy or configuration read. Production migration/policy, local/Render effective
+models, key access and paid two-stage quality/cost remain unverified pending
+the single external confirmation. R5 private activation, OpenCritic and
+Release qualification remain later work; no PR, tag or Release.
+Delivery was authorized, but no executable tag or Release contract was part of this slice.
+
 ## Phase 6G — R5: Password-Change Notification and Bounded GMI Session Safety
 
 2026-09-23 local date: [R5 candidate](../phase_6g_r5_password_session_safety.md)
