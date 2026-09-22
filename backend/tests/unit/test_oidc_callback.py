@@ -502,6 +502,8 @@ def test_exact_enum_and_record_surface() -> None:
         "issuer",
         "subject",
         "raw_verified_email",
+        "auth_time",
+        "issued_at",
     ]
     assert [field.name for field in fields(OidcCallbackHandoffMaterial)] == [
         "authorization_attempt_id",

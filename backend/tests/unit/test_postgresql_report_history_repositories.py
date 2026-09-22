@@ -57,6 +57,7 @@ def test_report_property_and_saved_reference_share_uow_lifetime(terminal: str) -
         assert isinstance(repository, PostgresqlAutomaticReportRepository)
         assert repository._session is session
         session.execute.return_value.mappings.return_value = []
+        session.execute.return_value.scalar_one.return_value = None
         assert repository.list_active() == ()
         if terminal != "body_exception":
             getattr(uow, terminal)()
@@ -97,6 +98,7 @@ def test_read_is_one_owner_filtered_left_join_with_bounded_candidates(
     owner = uuid4()
     session = MagicMock(spec=Session)
     session.execute.return_value.mappings.return_value = []
+    session.execute.return_value.scalar_one.return_value = None
     repository = PostgresqlAutomaticReportRepository(
         session, owner_user_id=owner, assert_active=lambda: None
     )
@@ -105,7 +107,10 @@ def test_read_is_one_owner_filtered_left_join_with_bounded_candidates(
     else:
         with pytest.raises(PersistenceNotFoundError):
             repository.read_active(_REPORT_ID)
-    session.execute.assert_called_once()
+    assert session.execute.call_count == 2
+    assert str(session.execute.call_args_list[0].args[0]) == (
+        "SELECT to_regprocedure('gmi.password_business_guard(uuid)')"
+    )
     dialect = cast(Callable[[], PGDialect], PGDialect)()
     statement = session.execute.call_args.args[0].compile(dialect=dialect)
     sql = str(statement)
@@ -123,7 +128,7 @@ def test_read_is_one_owner_filtered_left_join_with_bounded_candidates(
 def test_both_mutations_lock_owner_before_any_report_access(method: str) -> None:
     owner = uuid4()
     session = MagicMock(spec=Session)
-    session.execute.return_value.scalar_one.return_value = False
+    session.execute.return_value.scalar_one.side_effect = [None, False]
     repository = PostgresqlAutomaticReportRepository(
         session, owner_user_id=owner, assert_active=lambda: None
     )
@@ -137,7 +142,10 @@ def test_both_mutations_lock_owner_before_any_report_access(method: str) -> None
             )
         else:
             repository.stage_user_delete(_REPORT_ID, _NOW)
-    session.execute.assert_called_once()
+    assert session.execute.call_count == 2
+    assert str(session.execute.call_args_list[0].args[0]) == (
+        "SELECT to_regprocedure('gmi.password_business_guard(uuid)')"
+    )
     statement, params = session.execute.call_args.args
     assert str(statement) == ("SELECT gmi.lock_automatic_report_owner(:owner_user_id)")
     assert params == {"owner_user_id": owner}

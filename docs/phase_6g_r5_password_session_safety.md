@@ -245,6 +245,26 @@ after an intended removal; full file/diff inspection confirmed the removal,
 and the helper now validates uniqueness before writing. No semantic change was
 hidden by formatting or blanket retries.
 
+The first material CI run35780781282 at ade8229d56c08f163f7a03afaf4ad4d0e241beb5
+failed with39 failed/8204 passed/2 skipped; later CLI/frontend/build/extension
+steps were skipped and are not accepted evidence. It exposed stale exact-field,
+catalog-bound, SQL-mock and precommit-error expectations, plus a real eager
+psycopg import violating disabled-factory zero resource IO. The correction loads
+the async driver only when applying a notification. Focused rerun also exposed
+an authorization query outside the session-summary adapter's safe SQL error
+translation; it now shares the existing error boundary. Both guard and projection
+failures retain privacy-safe errors. Tests explicitly retain owner-filtered reads,
+lock ordering, no private response on publication failure, durable/uncertain
+capture distinctions and legal settlement/close. Field assertions now include
+the actual immutable auth-time/policy/generation evidence. No skip, timeout,
+retry, workflow or classifier setting was changed. SQL/migration/PG catalog and
+frontend product bytes are unchanged by this correction; full PG/UI acceptance
+was not repeated for these two bounded Python changes. Corrected local acceptance:
+747 tests across17 affected/adjacent files, Ruff16 and win32 typing249 passed.
+The first focused correction retained three failures (two result-shape expectations
+and the SQL translation defect); its replacement is the747-test pass. Corrected
+CI and Git status are recorded in the handoff.
+
 All test keys/accounts/operations/reports are synthetic. Docker was initially
 stopped after the cross-day continuation; the existing installation was started
 without installation/configuration changes. Task containers are stopped;

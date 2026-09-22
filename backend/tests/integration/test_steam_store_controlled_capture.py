@@ -62,9 +62,16 @@ def test_controlled_capture_truthfulness(
             else:
                 memory.fault = ("report_publish", point)
             response = await client.post(path, headers=headers, json=body)
-            assert response.status_code == 200, response.text
-            capture = response.json()["data"]["history_capture"]
-            assert capture["status"] == status and capture["detail_path"] is None
+            if point == "operation":
+                assert response.status_code == 503, response.text
+                assert response.json()["data"] is None
+                assert (
+                    response.json()["errors"][0]["code"] == "report_result_unavailable"
+                )
+            else:
+                assert response.status_code == 200, response.text
+                capture = response.json()["data"]["history_capture"]
+                assert capture["status"] == status and capture["detail_path"] is None
             assert bool(memory.saved) is durable
             assert sum(c[0] == "report_publish" for c in memory.report_calls) == 1
             assert model.calls == ["extraction", "selection"]

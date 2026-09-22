@@ -386,9 +386,16 @@ async def _exercise(
                 "subject",
                 "verified_email",
                 "nonce",
+                "auth_time",
+                "issued_at",
             )
             assert result.validated_claims == OidcValidatedIdTokenClaims(
-                _ISSUER, "synthetic-subject", "synthetic-user@example.com", nonce
+                _ISSUER,
+                "synthetic-subject",
+                "synthetic-user@example.com",
+                nonce,
+                None,
+                _NOW,
             )
             assert len(policy_inputs) == 1
             assert not hasattr(result.validated_claims, "__dict__")

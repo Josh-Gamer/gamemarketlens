@@ -141,7 +141,6 @@ class PostgresqlAuthenticatedApplicationSessionRepository:
         normalized_observed_at = _validated_utc(observed_at)
         if user_id != self._owner_user_id:
             return ()
-        require_transaction_authorization(self._session, self._owner_user_id)
         statement = (
             select(
                 ApplicationSessionRow.session_id.label("session_id"),
@@ -176,6 +175,7 @@ class PostgresqlAuthenticatedApplicationSessionRepository:
             .limit(11)
         )
         try:
+            require_transaction_authorization(self._session, self._owner_user_id)
             rows = self._session.execute(statement).mappings().all()
         except SQLAlchemyError as error:
             raise translate_postgresql_error(error) from None

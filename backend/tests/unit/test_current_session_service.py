@@ -660,7 +660,10 @@ def test_safe_context_shape_normalizes_utc_and_hides_identifiers() -> None:
         "last_seen_at",
         "idle_expires_at",
         "absolute_expires_at",
+        "credential_digest",
     )
+    assert context.credential_digest is None
+    assert fields(type(context))[-1].repr is False
     assert str(USER_ID) not in repr(context)
     assert str(SESSION_ID) not in repr(context)
     assert not hasattr(context, "__dict__")

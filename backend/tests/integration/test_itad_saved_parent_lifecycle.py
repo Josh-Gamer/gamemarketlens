@@ -134,9 +134,16 @@ def test_all_history_capture_outcomes_preserve_cost_and_single_attempt(
             elif point != "none":
                 memory.fault = ("report_publish", point)
             response = await client.post(base.RUN, json=body)
-            assert response.status_code == 200, response.text
-            capture = response.json()["data"]["history_capture"]
-            assert capture["status"] == status
+            if point == "operation":
+                assert response.status_code == 503, response.text
+                assert response.json()["data"] is None
+                assert (
+                    response.json()["errors"][0]["code"] == "report_result_unavailable"
+                )
+            else:
+                assert response.status_code == 200, response.text
+                capture = response.json()["data"]["history_capture"]
+                assert capture["status"] == status
             assert len(memory.saved) == 1 + int(durable)
             assert memory.saved[(owner, root)] == parent
             assert probe.calls.count("settle") == 2

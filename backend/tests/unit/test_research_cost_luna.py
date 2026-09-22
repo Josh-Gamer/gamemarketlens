@@ -330,7 +330,7 @@ def test_old_receipt_roundtrip_settlement_and_close_survive_execution_ban() -> N
     operation = ResearchCostOperation(uuid4(), OWNER, policy)
     with pytest.raises(ResearchCostUnavailable):
         admission.reserve(OWNER, policy.model)
-    with pytest.raises(ResearchCostUncertain):
+    with pytest.raises(ResearchCostUnavailable):
         admission.dispatch(operation, "extraction")
     with pytest.raises(ResearchCostUnavailable):
         CostBoundOpenAIClient(luna_model(), admission, operation)

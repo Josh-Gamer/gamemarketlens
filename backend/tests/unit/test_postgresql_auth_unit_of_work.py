@@ -59,8 +59,11 @@ def test_entry_orders_session_begin_then_gateway(
     session.begin.side_effect = lambda: events.append("begin")
 
     class GatewayProbe:
-        def __init__(self, gateway_session: Session, guard: object) -> None:
+        def __init__(
+            self, gateway_session: Session, guard: object, *, password_candidate: bool
+        ) -> None:
             assert gateway_session is session
+            assert password_candidate is False
             assert callable(guard)
             events.append("gateway")
 

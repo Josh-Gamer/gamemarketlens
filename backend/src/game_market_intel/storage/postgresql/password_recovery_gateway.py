@@ -5,9 +5,8 @@ from __future__ import annotations
 import asyncio
 from datetime import UTC, datetime
 from decimal import Decimal
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
-from psycopg import AsyncConnection
 from pydantic import SecretStr
 
 from game_market_intel.authentication.password_recovery_security import (
@@ -15,6 +14,9 @@ from game_market_intel.authentication.password_recovery_security import (
     VerifiedPasswordChange,
 )
 from game_market_intel.storage.postgresql.configuration import parse_postgresql_url
+
+if TYPE_CHECKING:
+    from psycopg import AsyncConnection
 
 
 class PasswordRecoveryUnavailable(RuntimeError):
@@ -62,6 +64,8 @@ class PasswordRecoveryGateway:
             await connection.close()
 
     async def apply(self, event: VerifiedPasswordChange, deadline: float) -> str:
+        from psycopg import AsyncConnection
+
         loop = asyncio.get_running_loop()
         if self._closed or deadline - loop.time() <= 0.25:
             raise PasswordRecoveryUnavailable()

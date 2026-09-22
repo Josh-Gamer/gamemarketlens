@@ -359,6 +359,8 @@ def test_complete_exchange_accepts_full_wire_8192_bit_rs256(
             "subject",
             "verified_email",
             "nonce",
+            "auth_time",
+            "issued_at",
         ]
         assert (
             result.validated_claims.issuer,

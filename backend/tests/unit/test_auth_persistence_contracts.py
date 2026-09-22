@@ -730,6 +730,8 @@ def test_sign_in_records_are_exact_frozen_slotted_utc_and_defensive() -> None:
         "session_issued_event_id",
         "terminal_event_id",
         "correlation_id",
+        "verified_auth_time",
+        "verified_issued_at",
     )
     assert tuple(
         field_.name for field_ in fields(ExistingBindingSignInSessionResult)
@@ -744,6 +746,7 @@ def test_sign_in_records_are_exact_frozen_slotted_utc_and_defensive() -> None:
         "idle_expires_at",
         "absolute_expires_at",
         "replayed",
+        "password_policy_applied",
     )
     metadata = {"client_kind": "browser", "browser_family": "chrome"}
     request = _sign_in_request(
@@ -854,6 +857,8 @@ def test_activation_records_are_exact_frozen_slotted_utc_and_defensive() -> None
         "session_issued_event_id",
         "self_registration_failed_event_id",
         "correlation_id",
+        "verified_auth_time",
+        "verified_issued_at",
     )
     assert tuple(
         field_.name for field_ in fields(VerifiedSelfRegistrationActivationResult)
@@ -868,6 +873,7 @@ def test_activation_records_are_exact_frozen_slotted_utc_and_defensive() -> None
         "idle_expires_at",
         "absolute_expires_at",
         "replayed",
+        "password_policy_applied",
     )
     metadata = {"client_kind": "browser", "browser_family": "chrome"}
     token = bytes(bytearray(b"t" * 32))

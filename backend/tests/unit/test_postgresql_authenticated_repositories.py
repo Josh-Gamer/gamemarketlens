@@ -148,6 +148,7 @@ def test_matching_owner_uses_one_dedicated_bounded_projection() -> None:
     session = create_autospec(Session, instance=True)
     active_guard = Mock()
     row = _summary_row(observed_at)
+    session.execute.return_value.scalar_one.return_value = None
     session.execute.return_value.mappings.return_value.all.return_value = [row]
     facade = PostgresqlAuthenticatedApplicationSessionRepository(
         owner_user_id,
@@ -160,6 +161,10 @@ def test_matching_owner_uses_one_dedicated_bounded_projection() -> None:
     active_guard.assert_called_once_with()
     assert len(result) == 1
     assert isinstance(result[0], AuthenticatedApplicationSessionSummary)
+    assert session.execute.call_count == 2
+    assert str(session.execute.call_args_list[0].args[0]) == (
+        "SELECT to_regprocedure('gmi.password_business_guard(uuid)')"
+    )
     statement = session.execute.call_args.args[0]
     compiled = str(statement.compile(compile_kwargs={"literal_binds": True}))
     for token in (
@@ -194,6 +199,7 @@ def test_summary_projection_fails_closed_on_invalid_rows(mutate: object) -> None
     row = _summary_row(observed_at)
     mutate(row, observed_at)  # type: ignore[operator]
     session = create_autospec(Session, instance=True)
+    session.execute.return_value.scalar_one.return_value = None
     session.execute.return_value.mappings.return_value.all.return_value = [row]
     facade = PostgresqlAuthenticatedApplicationSessionRepository(
         uuid4(),
@@ -204,7 +210,8 @@ def test_summary_projection_fails_closed_on_invalid_rows(mutate: object) -> None
         facade.list_active_summaries(facade._owner_user_id, observed_at=observed_at)
 
 
-def test_limit_eleven_and_sql_errors_fail_closed() -> None:
+@pytest.mark.parametrize("failure_point", ["guard", "projection"])
+def test_limit_eleven_and_sql_errors_fail_closed(failure_point: str) -> None:
     observed_at = datetime(2026, 9, 1, 20, tzinfo=UTC)
     owner_user_id = uuid4()
     session = create_autospec(Session, instance=True)
@@ -216,8 +223,13 @@ def test_limit_eleven_and_sql_errors_fail_closed() -> None:
     session.execute.return_value.mappings.return_value.all.return_value = [
         _summary_row(observed_at) for _ in range(11)
     ]
+    session.execute.return_value.scalar_one.return_value = None
     with pytest.raises(PersistenceValidationError):
         facade.list_active_summaries(owner_user_id, observed_at=observed_at)
-    session.execute.side_effect = OperationalError("private", {}, RuntimeError())
-    with pytest.raises(PersistenceUnavailableError):
+    error = OperationalError("private", {}, RuntimeError())
+    session.execute.side_effect = (
+        [error] if failure_point == "guard" else [session.execute.return_value, error]
+    )
+    with pytest.raises(PersistenceUnavailableError) as caught:
         facade.list_active_summaries(owner_user_id, observed_at=observed_at)
+    assert "private" not in str(caught.value)

@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import asyncio
 import json
-from collections.abc import Callable
 from dataclasses import replace
 from datetime import timedelta
 from typing import TYPE_CHECKING, Any, cast
@@ -225,13 +224,10 @@ def test_execution_selection_policy_and_operation_cannot_cross_scope() -> None:
     a, b = base.for_execution(first), base.for_execution(second)
     operation = a.reserve(OWNER, LUNA_MODEL)
     before = list(probe.calls)
-    actions: tuple[Callable[[], None], ...] = (
-        lambda: b.dispatch(operation, "extraction"),
-        lambda: b.close(operation),
-    )
-    for action in actions:
-        with pytest.raises(ResearchCostUncertain):
-            action()
+    with pytest.raises(ResearchCostUnavailable):
+        b.dispatch(operation, "extraction")
+    with pytest.raises(ResearchCostUncertain):
+        b.close(operation)
     assert probe.calls == before
     a.close(operation)
     gate.config = replace(config)
