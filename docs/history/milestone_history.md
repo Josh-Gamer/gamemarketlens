@@ -38,14 +38,28 @@ inactive and refuses downgrade. Rotation/other-session substitution and late
 publication/dispatch fail closed; legitimate spend settles without restored access.
 No production SQL/migration/activation/Action/mail/reset/provider/research occurred.
 
-Local final PG18.6 attempt14 passed34 gates; preceding type-ambiguous fixture and
-catalog-format failures are retained. Focused109, earlier223/95/51 (overlapping),
-Ruff75, win32 typing65, migration-head63, frontend99 and actual synthetic
-account-browser smoke passed. Complete material gates are CI-owned. No real Auth0 or public five-minute
-policy acceptance, new export/full closure or native200% claim follows.
-Task resources stopped, synthetic artifacts retained. Incoming3fdd731 matched
-fresh native/direct/GitHub; direct fast-forward main-only delivery and its actual
-CI outcome are recorded by the compact status correction.
+Local final PG18.6 attempt14 passed34 gates; preceding fixture/catalog failures
+remain. Focused109, earlier223/95/51 (overlapping), Ruff75, win32 typing65,
+migration-head63, frontend99 and synthetic account-browser smoke passed.
+Initial material ade8229 CI35780781282 failed39/8204 passed/2 skipped; its
+downstream skips are not acceptance. The bounded correction a6add1a fixed eager
+driver import, safe session-query error translation and stale regression contracts;
+local747/Ruff16/win32 typing249 passed, with no relaxed assertion/skip/timeout.
+PG/UI were NOT RERUN for that correction's unchanged SQL/catalog/frontend bytes.
+Corrected push CI35782681332 passed; full exact-a6add1a CI35782731273 then passed
+backend8244/2 existing platform skips, mypy469 on Linux/win32, seven offline CLI
+paths, frontend70 files/1160 tests, protected build/loader and extension13
+files/107 tests/typecheck/build. All required CI steps succeeded.
+Both material commits used direct fast-forward main-only delivery from3fdd731;
+native/direct/GitHub SHA/tree/parent read-back matched a6add1a, clean0/0.
+Render Auto-Deploy dep-dapeu9vavr4c73duj7l0 for a6add1a started
+2026-09-22T21:12:07Z and became Deploy succeeded|Live in1m48s; minimal startup
+completed. No environment/secret reads or manual deployment was used.
+This handoff/history status correction does not change runtime. No production
+migration/activation, real recovery/Auth0, public five-minute policy acceptance,
+new export/full closure or native200% claim follows. Task resources stopped;
+synthetic artifacts and stopped containers retained. Full manifest and execution
+limits are in the handoff and phase record.
 
 Historical PARTIAL/custody/Neon/D1-D4 facts and G17AH sole34-row authority remain.
 Delivery was authorized, but no executable tag or Release contract was part of this slice.

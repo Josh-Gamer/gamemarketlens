@@ -15,23 +15,62 @@ BFF disabled remains0. Five-minute D is a tested candidate affecting every adopt
 session, not an approved public default. Future activation requires product
 acceptance, real provider/entitlement evidence, custody, migration/window and drain.
 
-Local accepted: affected Ruff75, win32 typing65, latest focused109 and migration
-head63; earlier focused223/95/51 overlap; account/transport/F.1/F.2 frontend99; actual synthetic
-account UI; final exclusive PG18.6 attempt14 passed34 named test gates, separate
-from G17AH's34 release rows. Failures and repairs remain in the phase record.
-Task PG containers and browser fixture/server are stopped; synthetic artifacts
-are retained. Complete backend/typing/CLI/frontend/build/extension are CI-owned,
-NOT RERUN locally. Real Auth0/reset/native200%/export full closure are NOT RUN.
+Local acceptance: affected Ruff75, win32 typing65, focused109, migration-head63;
+earlier focused223/95/51 overlap; account/transport/F.1/F.2 frontend99 and actual
+synthetic account UI passed. Exclusive PG18.6 attempt14 passed34 named test gates,
+separate from G17AH's34 release rows. The bounded CI correction passed747 tests,
+Ruff16 and win32 typing249; PG/UI were NOT RERUN because SQL/migration/catalog and
+frontend product bytes were unchanged. All failures and fixes remain in the
+phase record. Task containers and fixture server are stopped; synthetic artifacts
+and stopped containers are retained. Real Auth0/reset/native200%/export full
+closure are NOT RUN; complete suites below were CI-owned, NOT RERUN locally.
+
+Initial material CI [35780781282](https://github.com/Josh-Gamer/game-market-intelligence-agent/actions/runs/35780781282)
+failed39/8204 passed/2 skipped; its skipped downstream gates are not passes.
+Corrected push CI [35782681332](https://github.com/Josh-Gamer/game-market-intelligence-agent/actions/runs/35782681332)
+passed8244/2 skipped; frontend/extension were skipped by its backend-only scope.
+Full workflow-dispatch CI [35782731273](https://github.com/Josh-Gamer/game-market-intelligence-agent/actions/runs/35782731273)
+passed on exact a6add1a, attempt1, completing2026-09-22T21:12:05Z:
+Ruff536; Linux/win32 mypy469 each; backend8244 passed/2 existing Windows-only
+skips; seven CLI paths/eight outputs/zero provider calls with outbound guard;
+frontend70 files/1160 tests; protected build/production loader; extension13
+files/107 tests, typecheck/build; final required-step gate. No skip, timeout,
+retry, workflow or classifier contract was changed to obtain this pass.
 
 Incoming main3fdd7315897b67071225634849971ce0592a931a/tree
 f6e3effe5bbabb40ce7aeab21440bd0f6d00fa5f/parent
 af3b2664648b4233e2e12591986699d120c38139 matched native fetch/FETCH_HEAD,
 main/origin/main/direct and GitHub; no external MOVED MAIN at pre-delivery.
-Local branch codex/phase-6g-r5-password-session-safety uses direct fast-forward
-and main-only push. Material CI and final delivery state will be recorded in
-the compact status correction; no PR, remote feature, tag or Release.
+Local branch codex/phase-6g-r5-password-session-safety delivered by direct
+fast-forward and main-only pushes: material ade8229d56c08f163f7a03afaf4ad4d0e241beb5
+(tree4535714cff7a55246c99e8b63dbe65d6020c66af, sole parent3fdd731), then correction
+a6add1a7e60c22533963b8f2097cb358a873e978
+(tree94bdcd3c0a2b14f281401a2df29af6463445fecc, sole parentade8229).
+Fresh native fetch/FETCH_HEAD/main/origin/main/direct and GitHub commit/tree/parent
+read-back matched a6add1a, with clean worktrees and0/0 ahead/behind.
+No external MOVED MAIN; no PR, remote feature branch, tag or Release.
+This compact handoff/history correction is documentation, not another runtime SHA.
 
-Fresh2026-09-22T20:19:59Z precedes the unchanged Reviews Sep25, ITAD Sep27 and
+Existing Render checksPass Auto-Deploy dep-dapeu9vavr4c73duj7l0 started
+2026-09-22T21:12:07Z for exact a6add1a; the supported service UI showed
+Deploy succeeded|Live, duration1m48s. Minimal startup lines showed application
+startup complete, Uvicorn running and service live. This replaces the previously
+observed fdd24a8 runtime. Observation was source/status/minimal startup only:
+no environment/secret reads, manual deployment, restart, login/home/history
+probe, production migration/SQL/grant or policy activation. The unmodified
+r4it0016/disabled compatibility is accepted synthetically; no production DB
+inspection or actual recovery/fresh-auth acceptance is inferred from Live.
+
+Combined material manifest: production41, additive migration1, backend tests38,
+tools10, frontend smoke fixtures3 and docs7. AGENTS, positioning, sample report
+and demo walkthrough were reviewed unchanged because their default workflows,
+report output and authority rules were unchanged. HTTPS native Git used the
+supported approved execution path after an excluded ordinary443 transport
+failure; allowlisted proxy state/config showed no proxy cause. No proxy override
+or persistent Windows/Git/Environment change was made; native/direct/GitHub
+reconciliation was repeated. No provider/source permission follows.
+
+Fresh2026-09-22T21:14:49Z precedes the unchanged Reviews Sep25, ITAD Sep27 and
 registration-mail Sep28 deadlines (all16:00Z). No old private evidence access,
 extension, cleanup or reminder. Registration overallPARTIAL, reports4/5,
 childPARTIAL, four Neon UNABLE TO VERIFY, unavailable old recovery copies and
