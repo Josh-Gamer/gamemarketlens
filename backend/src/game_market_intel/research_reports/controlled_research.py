@@ -10,8 +10,11 @@ from typing import Literal
 from uuid import UUID
 
 from game_market_intel.research_reports.cost_policy import (
+    HISTORIC_MODEL,
+    HISTORIC_PRICING,
     LUNA_CONTEXT,
     LUNA_MODEL,
+    LUNA_PRICING,
     ResearchCostPolicy,
     ResearchCostUnavailable,
 )
@@ -20,18 +23,20 @@ from game_market_intel.research_reports.itad_configuration import (
 )
 
 R3_POLICY_VERSION = "r3-hades-igdb-luna-2026-09-15-v1"
+CURRENT_POLICY_VERSION = "r1r4-gpt6-luna-2026-09-23-v1"
 R3_LIMIT = 5_000_000_000
 
 
 def r3_cost_policy(*, synthetic: bool = False) -> ResearchCostPolicy:
+    """Frozen policy for existing operations and historical accounting."""
     return ResearchCostPolicy(
         version=R3_POLICY_VERSION,
-        model=LUNA_MODEL,
+        model=HISTORIC_MODEL,
         currency="USD",
         unit="usd_nano",
         synthetic=synthetic,
         bound_method="responses-full-context-v1",
-        settlement="openai-direct-luna-standard-2026-09-14",
+        settlement=HISTORIC_PRICING,
         input_ceiling=LUNA_CONTEXT,
         extraction_output=4096,
         synthesis_output=6144,
@@ -39,6 +44,28 @@ def r3_cost_policy(*, synthetic: bool = False) -> ResearchCostPolicy:
         input_rate=500,
         cached_input_rate=40,
         output_rate=1800,
+        service_tier="default",
+        source_policy="existing-free-sources-v1",
+    )
+
+
+def current_cost_policy(*, synthetic: bool = False) -> ResearchCostPolicy:
+    """Approved GPT-6 execution policy, with unchanged stage and source caps."""
+    return ResearchCostPolicy(
+        version=CURRENT_POLICY_VERSION,
+        model=LUNA_MODEL,
+        currency="USD",
+        unit="usd_nano",
+        synthetic=synthetic,
+        bound_method="responses-full-context-v1",
+        settlement=LUNA_PRICING,
+        input_ceiling=LUNA_CONTEXT,
+        extraction_output=4096,
+        synthesis_output=6144,
+        request_bytes=262144,
+        input_rate=250,
+        cached_input_rate=20,
+        output_rate=750,
         service_tier="default",
         source_policy="existing-free-sources-v1",
     )
@@ -124,7 +151,7 @@ class ControlledResearchConfiguration:
             or self.starts_at.tzinfo is not UTC
             or self.ends_at.tzinfo is not UTC
             or not timedelta(0) < self.ends_at - self.starts_at <= timedelta(hours=1)
-            or self.policy_version != R3_POLICY_VERSION
+            or self.policy_version != CURRENT_POLICY_VERSION
             or self.query != "Hades"
             or self.language != "en"
             or (self.mode == "search_only" and self.igdb_id is not None)
@@ -308,7 +335,7 @@ class ControlledResearchAdmission:
             or execution.policy_version != config.policy_version
             or (
                 policy is not None
-                and policy != r3_cost_policy()
+                and policy != current_cost_policy()
                 and not (
                     config.mode
                     in {
@@ -317,7 +344,7 @@ class ControlledResearchAdmission:
                         "steam_feedback_selected",
                         "itad_price_selected",
                     }
-                    and policy == r3_cost_policy(synthetic=True)
+                    and policy == current_cost_policy(synthetic=True)
                 )
             )
         ):

@@ -53,9 +53,9 @@ def luna_policy(**changes: Any) -> ResearchCostPolicy:
         synthetic=False,
         settlement=LUNA_PRICING,
         input_ceiling=LUNA_CONTEXT,
-        input_rate=500,
-        cached_input_rate=40,
-        output_rate=1800,
+        input_rate=250,
+        cached_input_rate=20,
+        output_rate=750,
         extraction_output=4096,
         synthesis_output=8192,
     )
@@ -116,18 +116,18 @@ def test_luna_real_policy_and_exact_price_conversion() -> None:
     policy = luna_policy()
     policy.check_execution()
     assert not policy.synthetic
-    assert policy.model == "gpt-5.6-luna"
+    assert policy.model == "gpt-6-luna"
     assert LUNA_CONTEXT == 1_050_000
     assert LUNA_MAX_INPUT == 922_000 and LUNA_MAX_OUTPUT == 128_000
     for dollars, nano in zip(
-        ("0.20", "0.02", "0.25", "1.20", "0.40", "0.04", "0.50", "1.80"),
+        ("0.10", "0.01", "0.125", "0.50", "0.20", "0.02", "0.25", "0.75"),
         (*LUNA_SHORT_RATES, *LUNA_LONG_RATES),
         strict=True,
     ):
         assert Decimal(dollars) * 1_000_000_000 / 1_000_000 == nano
-    assert policy.reserve("extraction") == 525_000_000 + 4096 * 1800
-    assert policy.reserve("synthesis") == 525_000_000 + 8192 * 1800
-    assert policy.usage_cost("extraction", luna_response()) == 43_700
+    assert policy.reserve("extraction") == 262_500_000 + 4096 * 750
+    assert policy.reserve("synthesis") == 262_500_000 + 8192 * 750
+    assert policy.usage_cost("extraction", luna_response()) == 19_850
 
 
 @pytest.mark.parametrize(
@@ -144,7 +144,7 @@ def test_luna_real_policy_and_exact_price_conversion() -> None:
         {"input_ceiling": 1_047_576},
         {"input_rate": 400},
         {"output_rate": 1200},
-        {"cached_input_rate": 20},
+        {"cached_input_rate": 40},
         {"extraction_output": 128_000},
     ],
 )
@@ -168,7 +168,7 @@ def test_whole_context_pricing_and_reservation_bound(
         incoming if category == "write" else incoming // 3 if category == "mixed" else 0
     )
     raw = luna_response(incoming, outgoing, cached, written, outgoing)
-    rates = (400, 40, 500, 1800) if incoming > 272_000 else (200, 20, 250, 1200)
+    rates = (200, 20, 250, 750) if incoming > 272_000 else (100, 10, 125, 500)
     expected = (
         (incoming - cached - written) * rates[0]
         + cached * rates[1]
@@ -247,7 +247,7 @@ def test_contradictory_missing_and_unknown_usage(mutation: str) -> None:
     elif mutation == "new_usage":
         usage["new_billing"] = 0
     elif mutation == "wrong_model":
-        raw["model"] = "gpt-5.6-luna-unknown"
+        raw["model"] = "gpt-6-luna-unknown"
     else:
         raw["service_tier"] = "flex"
     assert luna_policy().usage_cost("extraction", raw) is None
@@ -259,7 +259,7 @@ def test_two_stage_requests_and_settlement_before_parsing() -> None:
     bounded = CostBoundOpenAIClient(model, model.costs, operation)
     assert invoke_luna(bounded) is not None
     assert invoke_luna(bounded, "synthesis") is not None
-    assert model.costs.spent == 87_400
+    assert model.costs.spent == 39_700
     assert [item["max_output_tokens"] for item in model.requests] == [4096, 8192]
     for item in model.requests:
         assert item["model"] == LUNA_MODEL
@@ -368,5 +368,5 @@ def test_unsuccessful_report_retains_confirmed_luna_cost(fault: str) -> None:
         with pytest.raises(ResearchCostUncertain):
             invoke_luna(bounded)
     model.costs.close(operation)
-    assert model.costs.spent == 43_700 and model.costs.held == 0
+    assert model.costs.spent == 19_850 and model.costs.held == 0
     assert len(model.requests) == 1

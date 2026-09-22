@@ -20,8 +20,9 @@ from game_market_intel.api.render_entry import RenderFreeIngress
 from game_market_intel.identity.service import IdentityCredentials
 from game_market_intel.research_reports.controlled_research import (
     ControlledResearchAdmission,
-    r3_cost_policy,
+    current_cost_policy,
 )
+from game_market_intel.research_reports.cost_policy import LUNA_MODEL
 from game_market_intel.services import research_reports
 from game_market_intel.sources.igdb_game_profile import (
     IgdbGameProfileSourceService,
@@ -62,7 +63,7 @@ async def boot(
     saved_parent: dict[str, str] | None = None,
 ) -> AsyncIterator[tuple[Any, ...]]:
     fixture, model, probe = ItadFixture(), luna_model(), CommandProbe()
-    model.costs.policy = r3_cost_policy()
+    model.costs.policy = current_cost_policy()
     provider = base.ProtocolTransport(key, memory)
     monkeypatch.setattr(
         research_reports, "datetime", SimpleNamespace(now=lambda tz: memory.now)
@@ -116,7 +117,7 @@ async def boot(
             direct,
             "_settings",
             direct._settings.model_copy(
-                update={"research_report_openai_model": "gpt-5.6-luna"}
+                update={"research_report_openai_model": LUNA_MODEL}
             ),
         )
         object.__setattr__(

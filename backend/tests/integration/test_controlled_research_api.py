@@ -15,11 +15,12 @@ import pytest
 from cryptography.hazmat.primitives.asymmetric import rsa
 
 from game_market_intel.research_reports.controlled_research import (
-    R3_POLICY_VERSION,
+    CURRENT_POLICY_VERSION,
     ControlledResearchAdmission,
     ControlledResearchConfiguration,
-    r3_cost_policy,
+    current_cost_policy,
 )
+from game_market_intel.research_reports.cost_policy import LUNA_MODEL
 from game_market_intel.services import research_reports
 from game_market_intel.storage.postgresql.research_cost import ResearchCostAdmission
 
@@ -46,7 +47,7 @@ async def controlled_client(
         fixtures.SyntheticSources(),
         luna_model(),
     )
-    model.costs.policy = r3_cost_policy()
+    model.costs.policy = current_cost_policy()
     monkeypatch.setattr(fixtures, "TITLE", "Hades")
     monkeypatch.setattr(fixtures, "NOW", memory.now)
 
@@ -63,7 +64,7 @@ async def controlled_client(
                 owner=owner,
                 starts_at=memory.now - timedelta(minutes=1),
                 ends_at=memory.now + timedelta(minutes=59),
-                policy_version=R3_POLICY_VERSION,
+                policy_version=CURRENT_POLICY_VERSION,
                 query="Hades",
                 language="en",
                 igdb_id=1942,
@@ -80,7 +81,7 @@ async def controlled_client(
             ResearchCostAdmission(cast(Any, lambda owner: probe), controlled=gate),
         )
         settings = direct._settings.model_copy(
-            update={"research_report_openai_model": "gpt-5.6-luna"}
+            update={"research_report_openai_model": LUNA_MODEL}
         )
         object.__setattr__(direct, "_settings", settings)
         headers = dict(base.SAME_ORIGIN, **{"X-GMI-CSRF": csrf})

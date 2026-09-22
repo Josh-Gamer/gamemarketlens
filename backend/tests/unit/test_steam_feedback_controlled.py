@@ -20,7 +20,7 @@ from game_market_intel.api.render_entry import RenderFreeIngress
 from game_market_intel.research_reports.controlled_research import (
     ControlledResearchAdmission,
     ControlledResearchConfiguration,
-    r3_cost_policy,
+    current_cost_policy,
 )
 from game_market_intel.research_reports.cost_policy import ResearchCostUnavailable
 from game_market_intel.services.steam_browser_handoff import (
@@ -63,7 +63,7 @@ def test_bound_permits_and_separate_store_profile(browser: bool) -> None:
     gate = ControlledResearchAdmission(config, lambda: now[0])
     request = selected()
     permit = gate.select(OWNER, "feedback", request)
-    gate.check(permit, OWNER, r3_cost_policy(synthetic=True))
+    gate.check(permit, OWNER, current_cost_policy(synthetic=True))
     gate.check_selection(permit, "feedback", request)
     for field, value in (
         ("igdb_id", 42),

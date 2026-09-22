@@ -7,6 +7,7 @@ from openai import OpenAI
 from game_market_intel.config import AppSettings
 from game_market_intel.llm.base import ProviderConfigurationError
 from game_market_intel.research_report_examples import ResearchReportExamplePack
+from game_market_intel.research_reports.cost_policy import HISTORIC_MODEL, LUNA_MODEL
 from game_market_intel.research_reports.providers.base import (
     ResearchReportSynthesizer,
     StructuredFactExtractor,
@@ -34,6 +35,14 @@ def _create_configured_openai_client(
         raise ProviderConfigurationError(
             "Selected-game automatic reports require "
             "GMI_RESEARCH_REPORT_PROVIDER=openai."
+        )
+    if (
+        settings.research_report_openai_model
+        and settings.research_report_openai_model.strip() == HISTORIC_MODEL
+    ):
+        raise ProviderConfigurationError(
+            f"GMI_RESEARCH_REPORT_OPENAI_MODEL={HISTORIC_MODEL} is retired "
+            f"for new requests; set GMI_RESEARCH_REPORT_OPENAI_MODEL={LUNA_MODEL}."
         )
     key = (
         settings.openai_api_key.get_secret_value().strip()

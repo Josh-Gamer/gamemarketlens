@@ -19,10 +19,10 @@ from game_market_intel.api.bff_application_config import (
 from game_market_intel.api.bff_direct_research_http import validate_json_body
 from game_market_intel.api.render_entry import RenderFreeIngress
 from game_market_intel.research_reports.controlled_research import (
-    R3_POLICY_VERSION,
+    CURRENT_POLICY_VERSION,
     ControlledResearchAdmission,
     ControlledResearchConfiguration,
-    r3_cost_policy,
+    current_cost_policy,
 )
 from game_market_intel.research_reports.cost_policy import (
     LUNA_MODEL,
@@ -55,7 +55,7 @@ def metadata_inputs(
         "owner": str(OWNER),
         "start": "2030-01-01T00:00:00Z",
         "end": "2030-01-01T01:00:00Z",
-        "policy": R3_POLICY_VERSION,
+        "policy": CURRENT_POLICY_VERSION,
         "query": "Synthetic Quest",
         "language": "en",
     }
@@ -97,7 +97,7 @@ def test_exact_members_and_independent_profiles(families: tuple[str, ...]) -> No
         if family in families:
             execution = gate.select(OWNER, family, request)
             gate.check_selection(execution, family, request)
-            gate.check(execution, OWNER, r3_cost_policy(synthetic=True))
+            gate.check(execution, OWNER, current_cost_policy(synthetic=True))
             assert execution.language == "en" and execution.revision == 1
         else:
             with pytest.raises(ResearchCostUnavailable):
@@ -203,10 +203,18 @@ def test_execution_selection_policy_and_operation_cannot_cross_scope() -> None:
     )
     second = gate.select(OWNER, "wikidata", request)
     for instance, owner, policy in (
-        (ControlledResearchAdmission(config, lambda: START), OWNER, r3_cost_policy()),
-        (gate, UUID(int=2), r3_cost_policy()),
-        (gate, OWNER, r3_cost_policy().model_copy(update={"version": "other"})),
-        (gate, OWNER, r3_cost_policy().model_copy(update={"synthesis_output": 8192})),
+        (
+            ControlledResearchAdmission(config, lambda: START),
+            OWNER,
+            current_cost_policy(),
+        ),
+        (gate, UUID(int=2), current_cost_policy()),
+        (gate, OWNER, current_cost_policy().model_copy(update={"version": "other"})),
+        (
+            gate,
+            OWNER,
+            current_cost_policy().model_copy(update={"synthesis_output": 8192}),
+        ),
     ):
         with pytest.raises(ResearchCostUnavailable):
             instance.check(first, owner, policy)

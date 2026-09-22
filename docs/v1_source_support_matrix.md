@@ -1,5 +1,11 @@
 # Phase 6G — R4: Source Support Matrix
 
+The [R1/R4 GPT-6 Luna migration](phase_6g_gpt6_luna_migration.md) changes
+future model execution and versioned cost policy only. The seven established
+families, bounded personal ITAD acceptance, source permissions, combined
+IGDB+Wikidata semantics and OpenCritic follow-up below are unchanged.
+Production model/configuration/ledger cutover and live quality remain unverified.
+
 Updated 2026-09-21 UTC from repository acceptance records: **seven established
 families plus bounded personal ITAD root/child results**. This correction does
 not rerun source, account, quota, billing or production-data acceptance. Personal

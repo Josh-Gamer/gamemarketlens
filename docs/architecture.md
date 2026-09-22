@@ -101,8 +101,12 @@ Exact old-catalog compatibility keeps the shell/session available and cost execu
 closed; the complete `g18m0014` catalog uses a restricted revision reader. Three
 internal tables retain only owner/operation/policy/amount/state. No report schema,
 local/legacy dependency, real Neon migration or Render activation changes.
-[G18M.1](phase_6g_g18m_1_luna_cost.md) binds new protected paid execution to
-`gpt-5.6-luna`. Original SDK response JSON is validated before any coercion or
+[G18M.1](phase_6g_g18m_1_luna_cost.md) historically bound protected paid
+execution to `gpt-5.6-luna`. [R1/R4 GPT-6 migration](phase_6g_gpt6_luna_migration.md)
+selects `gpt-6-luna` for future execution and preserves that earlier policy
+for old operation settlement. Its additive `r1lm0018` transition leaves
+research closed and R5 inactive; production schema/policy/configuration
+remain separate external steps. Original SDK response JSON is validated before any coercion or
 structured parsing. A versioned Standard/direct-USD schedule prices reasoning,
 cache reads/writes and whole-request long context separately from the conservative
 reservation maxima used by the unchanged SQL formula. Historical policies remain

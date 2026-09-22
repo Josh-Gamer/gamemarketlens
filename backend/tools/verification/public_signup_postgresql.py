@@ -25,7 +25,7 @@ from starlette.types import Receive, Scope, Send
 
 from game_market_intel.api.protected_app import create_protected_app
 from game_market_intel.api.render_entry import RenderFreeIngress
-from game_market_intel.research_reports.controlled_research import r3_cost_policy
+from game_market_intel.research_reports.controlled_research import current_cost_policy
 from game_market_intel.research_reports.cost_policy import ResearchCostUnavailable
 from game_market_intel.storage.postgresql.research_cost import (
     ResearchCostAdmission,
@@ -238,7 +238,7 @@ def verify(container: str, output: Path) -> None:
                     runtime.factories.authenticated
                 ).publish(owner_a, pg._publication_request(32001))
                 assert record.committed
-                policy = r3_cost_policy(synthetic=True)
+                policy = current_cost_policy(synthetic=True)
                 with Session(runtime.operator_engine) as session:
                     # Global configuration and owner grant are separate commands.
                     configure_synthetic_cost(

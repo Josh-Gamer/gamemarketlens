@@ -86,13 +86,32 @@ ALL_FUNCTIONS = PASSWORD_FUNCTIONS | frozenset(
 PASSWORD_CATALOG_SHA256 = (
     "9ab639d4ab2d78543abc97216016d04c1498fceeadc8b875b539dbb76f4cf9a5"
 )
-_LIMITS = CatalogLimits(19, 185, 318, 52, 75, 33)
-_SQL = _CATALOG_TEMPLATE.format(**_LIMITS._asdict())
+TRANSITION_CATALOG_SHA256 = (
+    "653155daa33aeef84aa1c8bdd27335fbdb46dcf38d7ec099616ebfe43a8ecd48"
+)
+TRANSITION_TABLES = ALL_TABLES | {"research_cost_policy_transitions"}
+TRANSITION_FUNCTIONS = ALL_FUNCTIONS | {
+    "transition_research_cost_policy",
+    "inspect_research_cost_transition",
+}
+_R5_LIMITS = CatalogLimits(19, 185, 318, 52, 75, 33)
+_R1_LIMITS = CatalogLimits(20, 193, 334, 53, 77, 35)
+_R5_SQL = _CATALOG_TEMPLATE.format(**_R5_LIMITS._asdict())
+_R1_SQL = _CATALOG_TEMPLATE.format(**_R1_LIMITS._asdict())
 
 
 def password_catalog_snapshot(connection: Connection) -> object:
+    revision = connection.execute(
+        text("SELECT gmi.research_cost_revision()")
+    ).scalar_one()
+    if revision == "r5ps0017":
+        sql, tables, functions = _R5_SQL, ALL_TABLES, ALL_FUNCTIONS
+    elif revision == "r1lm0018":
+        sql, tables, functions = _R1_SQL, TRANSITION_TABLES, TRANSITION_FUNCTIONS
+    else:
+        raise ValueError("Password security revision is incompatible.")
     catalog = connection.execute(
-        text(_SQL), {"tables": sorted(ALL_TABLES), "functions": sorted(ALL_FUNCTIONS)}
+        text(sql), {"tables": sorted(tables), "functions": sorted(functions)}
     ).scalar_one()
     triggers = connection.execute(
         text(
@@ -107,9 +126,16 @@ def password_catalog_snapshot(connection: Connection) -> object:
 
 
 def admit_password_catalog(connection: Connection) -> None:
+    revision = connection.execute(
+        text("SELECT gmi.research_cost_revision()")
+    ).scalar_one()
+    expected = {
+        "r5ps0017": PASSWORD_CATALOG_SHA256,
+        "r1lm0018": TRANSITION_CATALOG_SHA256,
+    }.get(revision)
     if (
-        catalog_fingerprint(password_catalog_snapshot(connection))
-        != PASSWORD_CATALOG_SHA256
+        expected is None
+        or catalog_fingerprint(password_catalog_snapshot(connection)) != expected
     ):
         raise ValueError("Password security catalog is incompatible.")
 

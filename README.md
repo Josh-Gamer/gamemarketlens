@@ -113,9 +113,12 @@ evidence, then reopen, download, delete or regenerate the exact saved scope.
   connects protected research to atomic PostgreSQL global/owner reservations,
   one-use model-stage permits and conservative settlement. The application accepts
   the exact old catalog with research closed and the exact new `g18m0014` catalog.
-  [G18M.1](docs/phase_6g_g18m_1_luna_cost.md) restricts new protected paid execution
-  to the user-selected `gpt-5.6-luna`, with reasoning/cache-write settlement and
-  conservative long-context reservations. Local/offline/legacy use and report
+  [G18M.1](docs/phase_6g_g18m_1_luna_cost.md) records the historical
+  `gpt-5.6-luna` execution and ledger contract. The approved
+  [R1/R4 GPT-6 Luna migration](docs/phase_6g_gpt6_luna_migration.md) moves future
+  execution to `gpt-6-luna` and adds an explicit closed policy transition;
+  historic reports, prices and operations retain their original meanings.
+  Production policy/configuration and actual model access need separate evidence. Local/offline/legacy use and report
   schemas remain unchanged. R2 completed the existing Neon migration. R3 binds
   the approved USD 5 global/author limits to the same spending path, one concurrent
   operation and the fixed Luna policy. No allowance is provisioned by startup.

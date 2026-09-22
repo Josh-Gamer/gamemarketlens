@@ -25,6 +25,16 @@ from game_market_intel.storage.postgresql.account_export import (
     Connection,
     remote_connection,
 )
+from game_market_intel.storage.postgresql.password_recovery_catalog import (
+    _R1_SQL,
+    _R5_SQL,
+    ALL_FUNCTIONS,
+    ALL_TABLES,
+    PASSWORD_CATALOG_SHA256,
+    TRANSITION_CATALOG_SHA256,
+    TRANSITION_FUNCTIONS,
+    TRANSITION_TABLES,
+)
 from game_market_intel.storage.postgresql.research_cost_catalog import (
     CATALOG_SQL,
     COST_FUNCTIONS,
@@ -65,7 +75,48 @@ def _catalog(
     ).fetchone()
     if row is None:
         raise DisablementError("denied")
-    return catalog_fingerprint(next(iter(row.values())))
+    catalog = next(iter(row.values()))
+    return catalog_fingerprint(catalog)
+
+
+def _password_catalog(connection: Connection, revision: str) -> None:
+    if revision == "r1lm0018":
+        sql, tables, functions, expected = (
+            _R1_SQL,
+            TRANSITION_TABLES,
+            TRANSITION_FUNCTIONS,
+            TRANSITION_CATALOG_SHA256,
+        )
+    else:
+        sql, tables, functions, expected = (
+            _R5_SQL,
+            ALL_TABLES,
+            ALL_FUNCTIONS,
+            PASSWORD_CATALOG_SHA256,
+        )
+    statement = sql.replace(":tables", "%(tables)s").replace(
+        ":functions", "%(functions)s"
+    )
+    row = connection.execute(
+        statement, {"tables": sorted(tables), "functions": sorted(functions)}
+    ).fetchone()
+    if row is None:
+        raise DisablementError("denied")
+    triggers = connection.execute("""
+        SELECT c.relname,t.tgname,pg_get_triggerdef(t.oid) AS definition
+        FROM pg_trigger t JOIN pg_class c ON c.oid=t.tgrelid
+        JOIN pg_namespace n ON n.oid=c.relnamespace
+        WHERE n.nspname='gmi' AND NOT t.tgisinternal
+        ORDER BY c.relname,t.tgname LIMIT 4
+    """).fetchall()
+    snapshot = {
+        "catalog": next(iter(row.values())),
+        "triggers": [
+            [item["relname"], item["tgname"], item["definition"]] for item in triggers
+        ],
+    }
+    if catalog_fingerprint(snapshot) != expected:
+        raise DisablementError("denied")
 
 
 def admit_operator(connection: Connection, request: DisablementRequest) -> None:
@@ -142,24 +193,32 @@ def admit_operator(connection: Connection, request: DisablementRequest) -> None:
     version = connection.execute(
         "SELECT gmi.research_cost_revision() AS revision"
     ).fetchone()
-    if version not in ({"revision": REVISION}, {"revision": "r4it0016"}):
+    if version is None:
         raise DisablementError("schema_not_ready")
-    from game_market_intel.storage.postgresql.research_cost_catalog import (
-        DISABLEMENT_COST_CATALOG_SHA256,
-    )
+    revision = version["revision"]
+    if revision in {"r5ps0017", "r1lm0018"}:
+        _password_catalog(connection, revision)
+    elif revision in {REVISION, "r4it0016"}:
+        from game_market_intel.storage.postgresql.research_cost_catalog import (
+            DISABLEMENT_COST_CATALOG_SHA256,
+        )
 
-    if (
-        _catalog(connection, CATALOG_SQL, sorted(COST_TABLES), sorted(COST_FUNCTIONS))
-        != DISABLEMENT_COST_CATALOG_SHA256
-        or _catalog(
+        cost_hash = _catalog(
+            connection, CATALOG_SQL, sorted(COST_TABLES), sorted(COST_FUNCTIONS)
+        )
+        disablement_hash = _catalog(
             connection,
             DISABLEMENT_CATALOG_SQL,
             CATALOG_TABLES,
             sorted(DISABLEMENT_FUNCTIONS),
         )
-        != DISABLEMENT_CATALOG_SHA256
-    ):
-        raise DisablementError("denied")
+        if (cost_hash, disablement_hash) != (
+            DISABLEMENT_COST_CATALOG_SHA256,
+            DISABLEMENT_CATALOG_SHA256,
+        ):
+            raise DisablementError("denied")
+    else:
+        raise DisablementError("schema_not_ready")
     excessive = connection.execute("""
         SELECT EXISTS (SELECT 1 FROM pg_catalog.pg_class c
           JOIN pg_catalog.pg_namespace n ON n.oid=c.relnamespace

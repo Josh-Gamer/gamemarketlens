@@ -4,8 +4,13 @@ from __future__ import annotations
 
 import json
 import os
+import socket
+import sys
+from contextlib import ExitStack
 from dataclasses import replace
+from pathlib import Path
 from typing import Any, cast
+from unittest.mock import patch
 from uuid import UUID
 
 import httpx
@@ -20,6 +25,9 @@ from game_market_intel.research_reports.cost_policy import (
 )
 from game_market_intel.research_reports.cost_provider import CostBoundOpenAIClient
 from game_market_intel.storage.postgresql.research_cost import ResearchCostAdmission
+from tools.verification.offline_isolation import (
+    assert_canonical_offline_child_environment,
+)
 
 
 def verify_luna_sdk(
@@ -159,4 +167,40 @@ def verify_luna_sdk(
             finally:
                 admission.close(operation)
             gates.append(fault)
-    return {"http_mock_attempts": attempts, "cases": gates, "real_model_calls": 0}
+    result = {"http_mock_attempts": attempts, "cases": gates, "real_model_calls": 0}
+    return result
+
+
+def main() -> None:
+    assert sys.argv[1:] == ["--child"]
+    assert_canonical_offline_child_environment(
+        os.environ, Path(__file__).resolve().parents[2]
+    )
+    from tests.unit.test_research_cost_luna import OWNER, luna_model
+
+    with ExitStack() as stack:
+        for target in (
+            "socket.socket.connect",
+            "socket.socket.connect_ex",
+            "socket.socket.sendto",
+            "socket.create_connection",
+            "socket.getaddrinfo",
+            "socket.gethostbyname",
+            "socket.gethostbyname_ex",
+            "socket.getnameinfo",
+        ):
+            stack.enter_context(
+                patch(target, side_effect=AssertionError("SDK no-socket guard"))
+            )
+        try:
+            socket.getaddrinfo("synthetic.invalid", 443)
+        except AssertionError as error:
+            assert str(error) == "SDK no-socket guard"
+        else:
+            raise AssertionError("SDK no-socket guard did not engage")
+        result = verify_luna_sdk(luna_model().costs, OWNER)
+    print(json.dumps(result, sort_keys=True))
+
+
+if __name__ == "__main__":
+    main()

@@ -21,7 +21,7 @@ from game_market_intel.api.igdb_itad_price_report import (
 from game_market_intel.config import AppSettings
 from game_market_intel.identity.service import IdentityCredentials
 from game_market_intel.research_reports.controlled_research import (
-    R3_POLICY_VERSION,
+    CURRENT_POLICY_VERSION,
     ControlledResearchAdmission,
 )
 from game_market_intel.research_reports.cost_policy import (
@@ -73,7 +73,7 @@ def profile_inputs() -> dict[str, str]:
                 "owner": "00000000-0000-4000-8000-000000000001",
                 "start": NOW.isoformat().replace("+00:00", "Z"),
                 "end": (NOW + timedelta(minutes=30)).isoformat().replace("+00:00", "Z"),
-                "policy": R3_POLICY_VERSION,
+                "policy": CURRENT_POLICY_VERSION,
                 "query": "Synthetic Quest",
                 "language": "en",
                 "igdb": {"id": "1942", "title": "Synthetic Quest", "revision": "1"},

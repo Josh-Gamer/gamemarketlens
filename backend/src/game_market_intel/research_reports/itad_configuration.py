@@ -39,7 +39,9 @@ class ItadSavedParentConfiguration:
 
 def validate_itad_configuration(config: ControlledResearchConfiguration) -> None:
     # A saved-parent binding neither changes the fixed scope nor opens the gate.
-    from game_market_intel.research_reports.controlled_research import R3_POLICY_VERSION
+    from game_market_intel.research_reports.controlled_research import (
+        CURRENT_POLICY_VERSION,
+    )
 
     try:
         if (
@@ -52,7 +54,7 @@ def validate_itad_configuration(config: ControlledResearchConfiguration) -> None
             or not timedelta(0)
             < config.ends_at - config.starts_at
             <= timedelta(hours=1)
-            or config.policy_version != R3_POLICY_VERSION
+            or config.policy_version != CURRENT_POLICY_VERSION
             or config.language != "en"
             or config.families != ("igdb_itad_price_snapshot",)
             or type(config.igdb_id) is not int

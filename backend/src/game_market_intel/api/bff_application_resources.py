@@ -310,8 +310,12 @@ class BffApplicationResources:
                     lambda: admit_application_database(engine, category)
                 )
                 if category == "authenticated":
-                    self._itad_schema = admitted_revision in {"r4it0016", "r5ps0017"}
-                if admitted_revision == "r5ps0017":
+                    self._itad_schema = admitted_revision in {
+                        "r4it0016",
+                        "r5ps0017",
+                        "r1lm0018",
+                    }
+                if admitted_revision in {"r5ps0017", "r1lm0018"}:
                     password_active = await await_worker(
                         lambda: require_policy_configuration(
                             engine,

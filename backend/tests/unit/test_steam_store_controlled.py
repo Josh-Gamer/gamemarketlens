@@ -16,10 +16,10 @@ from game_market_intel.api.bff_application_config import load_controlled_researc
 from game_market_intel.api.bff_research_observation import BffResearchObservation
 from game_market_intel.api.render_entry import RenderFreeIngress
 from game_market_intel.research_reports.controlled_research import (
-    R3_POLICY_VERSION,
+    CURRENT_POLICY_VERSION,
     ControlledResearchAdmission,
     ControlledResearchConfiguration,
-    r3_cost_policy,
+    current_cost_policy,
 )
 from game_market_intel.research_reports.cost_policy import (
     LUNA_MODEL,
@@ -52,7 +52,7 @@ def inputs(browser: bool = True) -> dict[str, str]:
                 "owner": str(OWNER),
                 "start": "2030-01-01T00:00:00Z",
                 "end": "2030-01-01T01:00:00Z",
-                "policy": R3_POLICY_VERSION,
+                "policy": CURRENT_POLICY_VERSION,
                 "query": "Synthetic Quest",
                 "language": "en",
                 "families": ["steam", "steam_browser"] if browser else ["steam"],
@@ -85,7 +85,7 @@ def test_complete_selection_and_window_binding(browser: bool) -> None:
     gate = ControlledResearchAdmission(configuration(browser), lambda: now[0])
     request = selected()
     execution = gate.select(OWNER, "steam", request)
-    gate.check(execution, OWNER, r3_cost_policy(synthetic=True))
+    gate.check(execution, OWNER, current_cost_policy(synthetic=True))
     gate.check_selection(execution, "steam", request)
     for field, bad in (
         ("igdb_id", 1943),

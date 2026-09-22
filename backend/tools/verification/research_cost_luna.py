@@ -201,7 +201,7 @@ def verify(container: str, output: Path) -> None:
             operation = admission.reserve(owner, LUNA_MODEL)
             _denied(
                 lambda: admission.dispatch(operation, "synthesis"),
-                (ResearchCostUncertain,),
+                (ResearchCostUnavailable,),
             )
             for stage in ("extraction", "synthesis"):
                 admission.dispatch(operation, stage)
@@ -219,7 +219,7 @@ def verify(container: str, output: Path) -> None:
                 admission.settle(operation, stage, amount)
                 _denied(
                     lambda: admission.dispatch(operation, stage),
-                    (ResearchCostUncertain,),
+                    (ResearchCostUnavailable,),
                 )
             admission.close(operation)
         passed("both_stages_threshold_reasoning_all_writes_upper_bound_one_use")
@@ -231,7 +231,7 @@ def verify(container: str, output: Path) -> None:
             configure(owner=extra_owner)
         before = state()
         evidence["sdk"] = verify_luna_sdk(admission, owner, extra_owners)
-        assert state()[0] == before[0] + 6 * 43_700
+        assert state()[0] == before[0] + 6 * 19_850
         assert state()[1] == before[1] + 11 * policy.reserve("extraction")
         assert state()[2] == before[2] + 11
         passed("sdk_real_shape_settlement_parse_failures_unknown_hold_no_retry")
@@ -244,11 +244,11 @@ def verify(container: str, output: Path) -> None:
             (ResearchCostUnavailable,),
         )
         amount = policy.usage_cost("extraction", luna_response())
-        assert amount == 43_700
+        assert amount == 19_850
         admission.settle(operation, "extraction", amount)
         _denied(
             lambda: admission.dispatch(operation, "synthesis"),
-            (ResearchCostUncertain,),
+            (ResearchCostUnavailable,),
         )
         admission.close(operation)
         assert state() == (before[0] + amount, before[1] - risk, before[2] - 1)
@@ -267,7 +267,7 @@ def verify(container: str, output: Path) -> None:
         )
         _denied(
             lambda: admission.dispatch(operation, "extraction"),
-            (ResearchCostUncertain,),
+            (ResearchCostUnavailable,),
         )
         _denied(
             lambda: uncertain.settle(operation, "extraction", amount),
@@ -329,7 +329,7 @@ def verify(container: str, output: Path) -> None:
         assert old_amount == 420
         _denied(
             lambda: admission.dispatch(frozen, "synthesis"),
-            (ResearchCostUncertain,),
+            (ResearchCostUnavailable,),
         )
         admission.close(frozen)
         admission.settle(frozen, "extraction", old_amount)

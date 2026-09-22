@@ -14,6 +14,7 @@ from game_market_intel.llm.openai_provider import (
     OpenAIClient,
     OpenAICompetitorSummaryProvider,
 )
+from game_market_intel.research_reports.cost_policy import HISTORIC_MODEL, LUNA_MODEL
 
 
 def create_competitor_summary_provider(
@@ -25,6 +26,11 @@ def create_competitor_summary_provider(
 
     if settings.provider == "mock":
         return MockCompetitorSummaryProvider()
+    if settings.openai_model and settings.openai_model.strip() == HISTORIC_MODEL:
+        raise ProviderConfigurationError(
+            f"OPENAI_MODEL={HISTORIC_MODEL} is retired for new requests; "
+            f"set OPENAI_MODEL={LUNA_MODEL}."
+        )
 
     key = (
         settings.openai_api_key.get_secret_value().strip()

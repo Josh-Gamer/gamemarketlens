@@ -8,16 +8,24 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 MAX_MONEY = 9_000_000_000_000_000
-LUNA_MODEL = "gpt-5.6-luna"
+HISTORIC_MODEL = "gpt-5.6-luna"
+HISTORIC_PRICING: Literal["openai-direct-luna-standard-2026-09-14"] = (
+    "openai-direct-luna-standard-2026-09-14"
+)
+HISTORIC_SHORT_RATES = (200, 20, 250, 1200)
+HISTORIC_LONG_RATES = (400, 40, 500, 1800)
+LUNA_MODEL = "gpt-6-luna"
 LUNA_CONTEXT = 1_050_000
-LUNA_MAX_INPUT = 922_000
+LUNA_MAX_INPUT = 922_000  # Existing project admission boundary.
 LUNA_MAX_OUTPUT = 128_000
 LUNA_LONG_CONTEXT_THRESHOLD = 272_000
-LUNA_PRICING = "openai-direct-luna-standard-2026-09-14"
+LUNA_PRICING: Literal["openai-direct-gpt6-luna-standard-2026-09-23-v1"] = (
+    "openai-direct-gpt6-luna-standard-2026-09-23-v1"
+)
 # Integer usd_nano/token: USD per million tokens multiplied by 1,000.
 # ordinary input, cache read, cache write, entire output (including reasoning).
-LUNA_SHORT_RATES = (200, 20, 250, 1200)
-LUNA_LONG_RATES = (400, 40, 500, 1800)
+LUNA_SHORT_RATES = (100, 10, 125, 500)
+LUNA_LONG_RATES = (200, 20, 250, 750)
 STAGES = ("extraction", "synthesis")
 type CostStage = Literal["extraction", "synthesis"]
 
@@ -53,9 +61,13 @@ class ResearchCostPolicy(BaseModel):
     synthetic: bool
     bound_method: Literal["responses-full-context-v1"]
     # Old JSON omits this field; keep frozen receipts byte/shape compatible.
-    settlement: Literal["openai-direct-luna-standard-2026-09-14"] | None = Field(
-        default=None, exclude_if=lambda value: value is None
-    )
+    settlement: (
+        Literal[
+            "openai-direct-luna-standard-2026-09-14",
+            "openai-direct-gpt6-luna-standard-2026-09-23-v1",
+        ]
+        | None
+    ) = Field(default=None, exclude_if=lambda value: value is None)
     input_ceiling: int = Field(gt=0, le=LUNA_CONTEXT)
     extraction_output: int = Field(ge=16, le=32_768)
     synthesis_output: int = Field(ge=16, le=32_768)
@@ -76,12 +88,17 @@ class ResearchCostPolicy(BaseModel):
         ) or (
             self.model == "gpt-4.1-mini-2025-04-14" and self.input_ceiling == 1_047_576
         )
-        if self.model == LUNA_MODEL:
+        if self.model in {HISTORIC_MODEL, LUNA_MODEL}:
+            settlement, reservation = (
+                (HISTORIC_PRICING, (500, 40, 1800))
+                if self.model == HISTORIC_MODEL
+                else (LUNA_PRICING, (250, 20, 750))
+            )
             supported = (
-                self.settlement == LUNA_PRICING
+                self.settlement == settlement
                 and self.input_ceiling == LUNA_CONTEXT
                 and (self.input_rate, self.cached_input_rate, self.output_rate)
-                == (500, 40, 1800)
+                == reservation
             )
         elif self.settlement is not None:
             supported = False
@@ -215,7 +232,10 @@ class ResearchCostPolicy(BaseModel):
             return None
         # Luna requires explicit cache-write usage; missing/null is unknown.
         # Frozen legacy receipts retain their original missing-as-zero contract.
-        if self.model == LUNA_MODEL and "cache_write_tokens" not in details:
+        if (
+            self.model in {HISTORIC_MODEL, LUNA_MODEL}
+            and "cache_write_tokens" not in details
+        ):
             return None
         cached, written, reasoning = (
             details["cached_tokens"],
@@ -242,13 +262,16 @@ class ResearchCostPolicy(BaseModel):
             or reasoning > outgoing
         ):
             return None
-        if self.model == LUNA_MODEL:
+        if self.model in {HISTORIC_MODEL, LUNA_MODEL}:
             if incoming > LUNA_MAX_INPUT or total > LUNA_CONTEXT:
                 return None
+            rates = (
+                (HISTORIC_SHORT_RATES, HISTORIC_LONG_RATES)
+                if self.model == HISTORIC_MODEL
+                else (LUNA_SHORT_RATES, LUNA_LONG_RATES)
+            )
             ordinary_rate, cached_rate, write_rate, output_rate = (
-                LUNA_LONG_RATES
-                if incoming > LUNA_LONG_CONTEXT_THRESHOLD
-                else LUNA_SHORT_RATES
+                rates[1] if incoming > LUNA_LONG_CONTEXT_THRESHOLD else rates[0]
             )
             return (
                 (incoming - cached - written) * ordinary_rate

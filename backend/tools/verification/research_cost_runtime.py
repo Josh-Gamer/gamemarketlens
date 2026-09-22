@@ -76,11 +76,18 @@ def closed_factories() -> BffApplicationFactories:
     )
 
 
-def verify_startup(url: URL, roles: pg._TaskRoleState, bundle: Path) -> None:
+def verify_startup(
+    url: URL,
+    roles: pg._TaskRoleState,
+    bundle: Path,
+    report_model: str | None = None,
+) -> None:
     """Real configured lifespan, public shell, anonymous session and fixed barrier."""
 
     async def run() -> None:
         inputs = inputs_for(url, roles)
+        if report_model is not None:
+            inputs["GMI_BFF_REPORT_MODEL"] = report_model
         inputs["GMI_WEB_BUNDLE_ROOT"] = str(bundle)
         app = create_protected_web_app(inputs, factories=closed_factories())
         origin = inputs["GMI_BFF_EXPECTED_ORIGIN"]

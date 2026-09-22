@@ -31,7 +31,7 @@ from game_market_intel.api.render_entry import RenderFreeIngress
 from game_market_intel.authentication.session_security import (
     ApplicationSessionTokenCodec,
 )
-from game_market_intel.research_reports.controlled_research import r3_cost_policy
+from game_market_intel.research_reports.controlled_research import current_cost_policy
 from game_market_intel.services import research_reports
 from game_market_intel.storage.postgresql.research_cost import configure_synthetic_cost
 from tests.unit.test_itad_report import profile_inputs, selected
@@ -376,7 +376,7 @@ def verify(container: str, output: Path) -> None:
         with Session(runtime.operator_engine) as session:
             configure_synthetic_cost(
                 session,
-                r3_cost_policy(synthetic=True),
+                current_cost_policy(synthetic=True),
                 limit=100_000_000_000,
                 concurrent=4,
                 enabled=True,

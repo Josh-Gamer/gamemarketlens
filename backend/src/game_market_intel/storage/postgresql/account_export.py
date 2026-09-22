@@ -441,7 +441,7 @@ class PostgresqlAccountExportReader:
         ):
             raise ExportError("denied")
         revision = str(revisions[0]["version_num"])
-        if revision == "r5ps0017":
+        if revision in {"r5ps0017", "r1lm0018"}:
             password_roles = self._query(
                 connection,
                 """

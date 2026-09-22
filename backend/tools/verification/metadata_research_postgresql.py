@@ -37,8 +37,8 @@ from game_market_intel.authentication.session_security import (
     ApplicationSessionTokenCodec,
 )
 from game_market_intel.research_reports.controlled_research import (
-    R3_POLICY_VERSION,
-    r3_cost_policy,
+    CURRENT_POLICY_VERSION,
+    current_cost_policy,
 )
 from game_market_intel.services import research_reports
 from game_market_intel.storage.postgresql.account_disablement_catalog import (
@@ -178,7 +178,7 @@ def verify(container: str, output: Path) -> None:
             if owner is None:
                 configure_synthetic_cost(
                     session,
-                    policy or r3_cost_policy(synthetic=True),
+                    policy or current_cost_policy(synthetic=True),
                     limit=100_000_000_000,
                     concurrent=4,
                     enabled=True,
@@ -210,12 +210,12 @@ def verify(container: str, output: Path) -> None:
         evidence["fixture_writes"]["sessions"] += 1
         configure(owner)
         values = inputs_for(url, roles)
-        values["GMI_BFF_REPORT_MODEL"] = "gpt-5.6-luna"
+        values["GMI_BFF_REPORT_MODEL"] = "gpt-6-luna"
         profile = {
             "owner": str(owner),
             "start": (now[0] - timedelta(seconds=1)).isoformat().replace("+00:00", "Z"),
             "end": (now[0] + timedelta(minutes=59)).isoformat().replace("+00:00", "Z"),
-            "policy": R3_POLICY_VERSION,
+            "policy": CURRENT_POLICY_VERSION,
             "query": title,
             "language": "en",
             "families": list(PATHS),
@@ -635,7 +635,7 @@ def verify(container: str, output: Path) -> None:
                                     "CAST(:policy AS jsonb) WHERE singleton=1"
                                 ),
                                 {
-                                    "policy": r3_cost_policy(synthetic=True)
+                                    "policy": current_cost_policy(synthetic=True)
                                     .model_copy(update={"version": "unknown-snapshot"})
                                     .model_dump_json()
                                 },
@@ -655,7 +655,7 @@ def verify(container: str, output: Path) -> None:
                                     "CAST(:policy AS jsonb) WHERE singleton=1"
                                 ),
                                 {
-                                    "policy": r3_cost_policy(
+                                    "policy": current_cost_policy(
                                         synthetic=True
                                     ).model_dump_json()
                                 },

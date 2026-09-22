@@ -16,12 +16,12 @@ from starlette.types import Message, Receive, Scope, Send
 from game_market_intel.api.bff_application_config import load_controlled_research
 from game_market_intel.api.render_entry import RenderFreeIngress
 from game_market_intel.research_reports.controlled_research import (
+    CURRENT_POLICY_VERSION,
     R3_LIMIT,
-    R3_POLICY_VERSION,
     ControlledResearchAdmission,
     ControlledResearchConfiguration,
     ControlledResearchExecution,
-    r3_cost_policy,
+    current_cost_policy,
 )
 from game_market_intel.research_reports.cost_policy import (
     LUNA_MODEL,
@@ -46,7 +46,7 @@ def configuration() -> ControlledResearchConfiguration:
         owner=OWNER,
         starts_at=START,
         ends_at=END,
-        policy_version=R3_POLICY_VERSION,
+        policy_version=CURRENT_POLICY_VERSION,
         query="Hades",
         language="en",
         igdb_id=IGDB_ID,
@@ -59,7 +59,7 @@ def inputs() -> dict[str, str]:
         "GMI_BFF_RESEARCH_OWNER": str(OWNER),
         "GMI_BFF_RESEARCH_START": "2030-01-01T00:00:00Z",
         "GMI_BFF_RESEARCH_END": "2030-01-01T01:00:00Z",
-        "GMI_BFF_RESEARCH_POLICY": R3_POLICY_VERSION,
+        "GMI_BFF_RESEARCH_POLICY": CURRENT_POLICY_VERSION,
         "GMI_BFF_RESEARCH_QUERY": "Hades",
         "GMI_BFF_RESEARCH_LANGUAGE": "en",
         "GMI_BFF_RESEARCH_IGDB_ID": str(IGDB_ID),
@@ -203,14 +203,14 @@ def test_fixed_deadline_context_policy_and_parent_cannot_be_recreated() -> None:
     gate = ControlledResearchAdmission(configuration(), lambda: now[0])
     other = ControlledResearchAdmission(configuration(), lambda: now[0])
     context = gate.igdb(OWNER, IGDB_ID, "Hades", 1)
-    gate.check(context, OWNER, r3_cost_policy())
+    gate.check(context, OWNER, current_cost_policy())
     with pytest.raises(ResearchCostUnavailable):
         ControlledResearchExecution()
     with pytest.raises(ResearchCostUnavailable):
         other.check(context, OWNER)
     for policy in (
-        r3_cost_policy(synthetic=True),
-        r3_cost_policy().model_copy(update={"synthesis_output": 8192}),
+        current_cost_policy(synthetic=True),
+        current_cost_policy().model_copy(update={"synthesis_output": 8192}),
     ):
         with pytest.raises(ResearchCostUnavailable):
             gate.check(context, OWNER, policy)
@@ -259,7 +259,7 @@ class CommandProbe:
 
     def policy(self) -> ResearchCostPolicy:
         self.on_policy()
-        policy = r3_cost_policy()
+        policy = current_cost_policy()
         return policy
 
     def command(self, operation: UUID, action: str, **kwargs: Any) -> dict[str, Any]:
@@ -267,7 +267,7 @@ class CommandProbe:
         if action == "reserve":
             return {
                 "outcome": "reserved",
-                "policy": r3_cost_policy().model_dump(mode="json"),
+                "policy": current_cost_policy().model_dump(mode="json"),
             }
         return {
             "outcome": {
@@ -310,8 +310,8 @@ def test_reserve_dispatch_expiry_and_settlement_have_distinct_time_boundaries() 
     admission.settle(operation, "extraction", 43_700)
     admission.close(operation)
     assert probe.calls[-4:] == ["settle", "commit", "close", "commit"]
-    assert operation.policy.reserve("extraction") == 532_372_800
-    assert operation.policy.reserve("synthesis") == 536_059_200
+    assert operation.policy.reserve("extraction") == 265_572_000
+    assert operation.policy.reserve("synthesis") == 267_108_000
     assert R3_LIMIT == 5_000_000_000
 
 

@@ -11,7 +11,7 @@ from game_market_intel.identity.transport import (
     IdentityTransportTimeoutError,
 )
 from game_market_intel.identity.wikidata_transport import WikidataHttpResponse
-from game_market_intel.research_reports.controlled_research import r3_cost_policy
+from game_market_intel.research_reports.controlled_research import current_cost_policy
 from game_market_intel.sources.wikidata_game_profile import (
     WikidataGameProfileHttpResponse,
     WikidataGameProfileTransportTimeoutError,
@@ -208,6 +208,6 @@ class MetadataTransport(fixtures.SyntheticIdentityTransport):
 
 def metadata_model() -> Any:
     model = luna_model()
-    model.costs.policy = r3_cost_policy(synthetic=True)
+    model.costs.policy = current_cost_policy(synthetic=True)
     model.close = lambda: None  # type: ignore[attr-defined]
     return model

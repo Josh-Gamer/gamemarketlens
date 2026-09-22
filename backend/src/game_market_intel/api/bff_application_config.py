@@ -46,7 +46,7 @@ from game_market_intel.config import AppSettings
 from game_market_intel.research_reports.controlled_research import (
     ControlledResearchConfiguration,
 )
-from game_market_intel.research_reports.cost_policy import LUNA_MODEL
+from game_market_intel.research_reports.cost_policy import HISTORIC_MODEL, LUNA_MODEL
 from game_market_intel.storage.postgresql.configuration import parse_postgresql_url
 
 # This finite table also owns collection-early isolation and documentation tests.
@@ -105,6 +105,11 @@ class BffApplicationConfigurationError(ValueError):
 
 
 def _invalid(field: str) -> BffApplicationConfigurationError:
+    if field == "GMI_BFF_REPORT_MODEL":
+        return BffApplicationConfigurationError(
+            f"BFF configuration invalid: {field}; set {field}={LUNA_MODEL} "
+            "before enabling new research."
+        )
     return BffApplicationConfigurationError(f"BFF configuration invalid: {field}.")
 
 
@@ -658,4 +663,10 @@ def load_bff_application_configuration(
             recovery,
         )
     except Exception:
+        if (
+            field == "GMI_BFF_RESEARCH_MODE"
+            and source.get("GMI_BFF_REPORT_MODEL") == HISTORIC_MODEL
+            and source.get("GMI_BFF_RESEARCH_MODE") != "closed"
+        ):
+            raise _invalid("GMI_BFF_REPORT_MODEL") from None
         raise _invalid(field) from None

@@ -20,7 +20,9 @@ METADATA_JSON_BYTES = 4096
 
 
 def validate_metadata_configuration(config: ControlledResearchConfiguration) -> None:
-    from game_market_intel.research_reports.controlled_research import R3_POLICY_VERSION
+    from game_market_intel.research_reports.controlled_research import (
+        CURRENT_POLICY_VERSION,
+    )
 
     try:
         if (
@@ -33,7 +35,7 @@ def validate_metadata_configuration(config: ControlledResearchConfiguration) -> 
             or not timedelta(0)
             < config.ends_at - config.starts_at
             <= timedelta(hours=1)
-            or config.policy_version != R3_POLICY_VERSION
+            or config.policy_version != CURRENT_POLICY_VERSION
             or config.language != "en"
             or type(config.families) is not tuple
             or any(type(family) is not str for family in config.families)

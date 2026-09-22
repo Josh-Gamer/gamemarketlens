@@ -2,6 +2,19 @@
 
 Last updated: 2026-09-23
 
+## Phase 6G — R1/R4: GPT-6 Luna execution and cost-policy migration
+
+The [bounded migration/acceptance record](docs/phase_6g_gpt6_luna_migration.md)
+selects `gpt-6-luna` for future execution, preserves historic 5.6 reports and
+ledger prices, and adds the closed operator-only `r1lm0018` policy transition
+after R5's inactive `r5ps0017`. Local focused 260 tests, installed SDK
+MockTransport and exclusive synthetic PostgreSQL 18.6 passed; material Git/CI
+and actual automatic deployment require final read-back. The production
+migration/policy, local and Render effective model, project key access and
+real two-stage model quality/cost have not been performed or inferred.
+Research/signup remain closed and R5's five-minute candidate inactive.
+External cutover requires the record's single non-secret confirmation table.
+
 ## Phase 6G — R5: Password-Change Notification and Bounded GMI Session Safety
 
 [Candidate implementation and bounded acceptance](docs/phase_6g_r5_password_session_safety.md)

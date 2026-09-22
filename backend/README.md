@@ -67,8 +67,10 @@ Synthetic profile structure (all identity and numeric selectors are strings):
   "contract": "selected_igdb_itad_price_snapshot_v1"
 }
 ```
-Existing `GMI_BFF_REPORT_MODEL=gpt-5.6-luna` and protected configuration/ledger
-requirements remain. Other source profiles cannot be mixed. Window <=one hour,
+That R4 acceptance used `GMI_BFF_REPORT_MODEL=gpt-5.6-luna` historically.
+Future execution uses `gpt-6-luna` after the separately controlled
+[R1/R4 migration](../docs/phase_6g_gpt6_luna_migration.md); protected
+configuration/ledger requirements remain. Other source profiles cannot be mixed. Window <=one hour,
 single in-flight and two process-local attempts; this is not durable across boots.
 A future live run must not auto-resume across restart. Country/shops/base URL/
 bounds are not client options; no BYOK/user OAuth/background refresh.
@@ -405,8 +407,10 @@ own checkpoints, not the new cost catalog. See [G18M](../docs/phase_6g_g18m_dura
 for observed gates, manual restore reconciliation, retained synthetic resources and
 separate R2 migration/R3 activation requirements.
 
-[G18M.1](../docs/phase_6g_g18m_1_luna_cost.md) fixes the protected paid model to
-`gpt-5.6-luna` (the existing explicit `GMI_BFF_REPORT_MODEL` must agree).
+[G18M.1](../docs/phase_6g_g18m_1_luna_cost.md) fixed the historical protected
+paid model to `gpt-5.6-luna`. The [R1/R4 migration](../docs/phase_6g_gpt6_luna_migration.md)
+selects `gpt-6-luna` for future execution; closed old-model configuration
+remains readable but cannot dispatch.
 Its versioned settlement schedule accepts reasoning and cache writes, selects
 whole-request long-context pricing and validates original SDK JSON before
 coercion. Reservation input/output fields are conservative maxima; settlement
@@ -542,7 +546,9 @@ There is no migration, new route, public DTO or source in this slice.
 Set `GMI_BFF_RESEARCH_MODE` to `metadata_search` or `metadata_selected` only
 under a separately approved exact live contract. Supply one
 `GMI_BFF_RESEARCH_METADATA` JSON object; never mix the old R3 owner/query/ID
-fields with it. Keep the existing `GMI_BFF_REPORT_MODEL=gpt-5.6-luna`.
+fields with it. Historical examples below used `gpt-5.6-luna`; a future
+approved execution window requires `GMI_BFF_REPORT_MODEL=gpt-6-luna`
+and the matching transitioned cost policy.
 The following is an expired, synthetic shape example, not deployment values:
 
 ```json
