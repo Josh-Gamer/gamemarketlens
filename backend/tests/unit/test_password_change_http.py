@@ -15,6 +15,7 @@ from uuid import uuid4
 import httpx
 import pytest
 from fastapi import FastAPI
+from pydantic import SecretStr
 
 from game_market_intel.api.bff_application_config import (
     BffApplicationConfigurationError,
@@ -230,10 +231,41 @@ def candidate() -> dict[str, str]:
             .rstrip(b"=")
             .decode(),
             "GMI_BFF_PASSWORD_DATABASE_URL": "postgresql+psycopg://receiver:synthetic@localhost/task_db"
-            "?sslmode=disable&connect_timeout=2",
+            "?sslmode=disable&connect_timeout=5",
         }
     )
     return result
+
+
+def test_receiver_connect_uses_five_second_ceiling_without_retry(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    gateway = PasswordRecoveryGateway(
+        SecretStr(
+            "postgresql+psycopg://receiver:synthetic@localhost/task_db"
+            "?sslmode=disable&connect_timeout=5"
+        ),
+        CONFIG,
+    )
+    attempts = 0
+
+    async def unavailable(**kwargs: object) -> None:
+        nonlocal attempts
+        attempts += 1
+        assert kwargs["connect_timeout"] == 5
+        raise TimeoutError
+
+    monkeypatch.setattr("psycopg.AsyncConnection.connect", unavailable)
+
+    async def run() -> None:
+        with pytest.raises(PasswordRecoveryUnavailable):
+            await gateway.apply(
+                cast(VerifiedPasswordChange, None),
+                asyncio.get_running_loop().time() + 8,
+            )
+
+    asyncio.run(run())
+    assert attempts == 1
 
 
 def test_candidate_adds_only_one_machine_route_and_default_disabled_has_none() -> None:
@@ -279,13 +311,18 @@ def test_disabled_password_mode_never_reads_secret_fields() -> None:
         ("GMI_BFF_PASSWORD_HMAC_KEY", "P" * 44),
         (
             "GMI_BFF_PASSWORD_DATABASE_URL",
-            "postgresql+psycopg://auth_app:synthetic@localhost/task_db"
+            "postgresql+psycopg://receiver:synthetic@localhost/task_db"
             "?sslmode=disable&connect_timeout=2",
         ),
         (
             "GMI_BFF_PASSWORD_DATABASE_URL",
+            "postgresql+psycopg://auth_app:synthetic@localhost/task_db"
+            "?sslmode=disable&connect_timeout=5",
+        ),
+        (
+            "GMI_BFF_PASSWORD_DATABASE_URL",
             "postgresql+psycopg://receiver:synthetic@other.invalid/task_db"
-            "?sslmode=disable&connect_timeout=2",
+            "?sslmode=disable&connect_timeout=5",
         ),
     ],
 )

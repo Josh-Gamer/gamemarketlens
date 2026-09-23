@@ -71,7 +71,7 @@ browser cookie/auth headers and bodies over 4096 bytes before business SQL.
 Headers are bounded to 32 entries/8192 bytes; body reading has a two-second bound.
 Per process there are at most two active requests, burst four and twelve/minute.
 This is finite local admission, not a distributed abuse service. Total receiver
-budget is eight seconds, connect two, SQL statement five and lock two; timeout
+budget is eight seconds, connect five, SQL statement five and lock two; timeout
 terminates the owned async connection and task. Generic responses are 200 for
 recorded results, 409 conflict, 400 invalid, 429 admission refusal and 503 unavailable
 or inactive. No private event/owner/session/signature is returned.
@@ -162,8 +162,18 @@ Candidate settings are `GMI_BFF_PASSWORD_RECOVERY_MODE=candidate`,
 `GMI_BFF_PASSWORD_HMAC_KEY` and `GMI_BFF_PASSWORD_DATABASE_URL`.
 Issuer/origin/connection reuse the existing finite deployment configuration.
 The receiver has a distinct login on the same database with finite TLS options
-and connect_timeout=2. Disabled is the default and reads none of the new secrets.
+and connect_timeout=5. Disabled is the default and reads none of the new secrets.
 These names are a contract, not instructions to set production values.
+
+On 2026-09-23 the first Render candidate deploy `dep-daplro7lk1mc73c2ru20`
+at `ac9835a` failed during password database admission. The startup log
+suppressed the underlying exception; a separate read-only local receiver check
+passed with a ten-second ceiling and timed out at two seconds. The approved
+bounded correction raises only the receiver startup and transaction connect
+ceiling from two to five seconds, requires `connect_timeout=5` in its URL,
+and retains the eight-second request budget, TLS, privilege checks, and
+fail-closed/no-retry behavior. Hosted acceptance still requires a new Live
+candidate deployment; the failed deploy is not a timeout-root-cause proof.
 
 | Schema / policy / configuration | Actual candidate behavior |
 | --- | --- |

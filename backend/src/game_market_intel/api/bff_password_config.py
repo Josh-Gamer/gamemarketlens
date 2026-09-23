@@ -91,7 +91,7 @@ def password_configuration(
         or set(receiver.query) - {"sslmode", "connect_timeout"}
         or receiver.query.get("sslmode")
         not in {"disable", "require", "verify-ca", "verify-full"}
-        or receiver.query.get("connect_timeout") != "2"
+        or receiver.query.get("connect_timeout") != "5"
     ):
         raise ValueError("Password recovery database binding invalid.")
     return PasswordRecoveryConfiguration(

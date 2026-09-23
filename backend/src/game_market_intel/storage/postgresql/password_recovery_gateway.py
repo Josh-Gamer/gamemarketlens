@@ -47,7 +47,7 @@ class PasswordRecoveryGateway:
             "dbname": parsed.database,
             "user": parsed.username,
             "password": parsed.password,
-            "connect_timeout": 2,
+            "connect_timeout": 5,
             "sslmode": parsed.query.get("sslmode", "require"),
             "options": "-c statement_timeout=5000 -c lock_timeout=2000",
         }
