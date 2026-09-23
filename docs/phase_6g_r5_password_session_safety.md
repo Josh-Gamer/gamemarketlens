@@ -1,5 +1,68 @@
 # Phase 6G — R5: Password-Change Notification and Bounded GMI Session Safety
 
+## 2026-09-23 UTC — private production wiring and bounded live acceptance
+
+This dated continuation supersedes the candidate-only production status below;
+the original implementation and synthetic results remain historical. The author
+separately accepted the persistent global effect of `r5-fresh-auth-300-v1`:
+every applicable session has D no later than trusted auth_time + 300 seconds,
+and ordinary configuration rollback cannot safely restore older sessions.
+This is a permanent product behavior until a separately approved forward change.
+
+Production already had `r1lm0018`; no migration or R1/R4 policy transition was
+replayed. A separate constrained `gmi_password_receiver_r5` LOGIN, independent
+32-byte HMAC secret and Auth0 Action secret were provisioned without exposing
+their values to the agent. The existing Post Login C1, formal connection and
+native recovery mail were preserved. The independent
+`gmi-r5-post-change-password` Action version 1 was deployed and bound only to
+Post Change Password. Render candidate configuration was deployed after one
+bounded connection-timeout correction: receiver connect ceiling 2 -> 5 seconds,
+URL connect_timeout=5; TLS, privileges, eight-second receiver budget and
+fail-closed behavior remained. The earlier failed candidate and local two-second
+timeout are retained as failures, not live acceptance. The compatible Render
+29-route graph was observed Live on runtime `cf8e443` after the approved
+pause/drain and activation sequence. The single operator transition activated
+`r5-fresh-auth-300-v1`; no automatic deactivation or rollback was attempted.
+
+The formal 2026-09-21 registration test identity was used. A disabled B identity
+mistakenly used during preparation was refused by GMI, with no new binding.
+The author completed password recovery in the native Auth0 UI. Four real reset
+successes occurred across the original and separately approved repeat windows:
+the first reused the original password, so the author requested a distinct
+password; the second established a changed-password fresh login; the third
+timing repeat lacked an exact pre-deadline HTTP result; the fourth closed that
+evidence gap. Each extra reset and its fixed window was separately authorized.
+The fourth recovery used one initial email OTP and no Resend. Provider
+accepted/delivered status from a safe single-message endpoint was not observed;
+author receipt, UI completion, Action delivery and database receipt are distinct
+evidence levels.
+
+The fourth notification receipt was `applied`:
+Auth0 reset text 07:17:14.378Z, GMI decision 07:17:14.799863Z and monotonic
+cutoff 07:17:15 UTC. Two independent old sessions for the same owner had
+trusted auth_time 07:14:25/07:14:41, natural D 07:19:25/07:19:41 and no explicit
+logout. Both were valid when the notification committed. Before either D,
+protected `/api/v1/reports` requests returned HTTP 401, and the UI subsequently
+became Signed out. The anonymous `/api/v1/session` check returned HTTP 200 by
+design. This proves the notification cutoff, rather than natural expiry alone,
+blocked those old protected requests. The prior third-round UI observation
+remains unproven on its own. The author then logged in with the fourth new
+password; the fresh session was the same owner, auth_time 07:20:39 > cutoff,
+Saved reports 0/5, and was normally signed out.
+
+Final read-only control check: password policy active; research disabled;
+spent 32454700 usd_nano unchanged, held 0, active 0, unsettled operations 0;
+four receipts for this owner in the accepted live windows. No game source,
+model, report, research allowance, account creation or paid operation was added.
+Live paid in-flight settlement and provider delivery telemetry remain untested.
+Keep the active receiver, Action, matching secrets and Render configuration:
+removing them would break the active policy. Long-lived service secrets and
+database audit/cutoff records are distinct from task-owned private test receipts;
+the latter remain under author custody until 2026-09-26T16:00:00Z without
+automatic cleanup. Earlier synthetic and CI evidence remains separate from
+this live proof. Existing Reviews/backup Sep25, ITAD Sep27, registration mail
+Sep28 and GPT-6 task receipt Sep30 custody remain unchanged.
+
 ## Approved boundary and implementation
 
 This is a default-closed candidate implementation with offline, synthetic

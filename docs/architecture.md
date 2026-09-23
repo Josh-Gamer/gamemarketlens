@@ -1,11 +1,12 @@
 # Current Architecture
 
-## Default-closed password/session candidate
+## Active password/session safety
 
 [R5 password/session safety](phase_6g_r5_password_session_safety.md) adds a separate
 machine notification path and r5ps0017 after r4it0016. The migration initializes
-inactive; startup never migrates or activates. Disabled preserves the current28
-BFF routes, complete candidate composition has29, and disabled BFF remains0.
+inactive; startup never migrates or activates. Disabled composition preserves
+the original28 BFF routes; the current hosted service has29 with the configured
+receiver. A wholly disabled BFF has0.
 An independent producer signs exact notification bytes; a narrow receiver persists
 idempotent receipts and monotonic owner cutoff. Existing JWT/AuthDB owners require
 trusted fresh auth and fix D=min(original absolute,auth_time+300s) only when active.
@@ -15,11 +16,16 @@ actual report and cost transactions. Rotation or another same-owner session cann
 authorize an old operation. Private publication refusal is401; DB unavailability
 is503 without returning the report. Already authorized spend can settle/close.
 Catalog, role admission and minimal owned export adopt the actual new revision.
-The candidate has offline/synthetic acceptance. The separately approved
-[R1/R4 controlled cutover](phase_6g_gpt6_luna_migration.md) installed production
-r5ps0017 and r1lm0018; the password/session policy remains inactive and recovery
-disabled. Five-minute interruption cost, activation drain and real provider/reset
-acceptance remain separate decisions; no public default or instantaneous recall.
+Offline/synthetic acceptance remains distinct from the
+[R1/R4 controlled cutover](phase_6g_gpt6_luna_migration.md), which installed
+production r5ps0017 and r1lm0018, and the later
+[R5 live acceptance](phase_6g_r5_password_session_safety.md#2026-09-23-utc--private-production-wiring-and-bounded-live-acceptance).
+After approved drain, the global five-minute policy became active with the
+matched Action, receiver and Render graph. A native reset produced a durable
+cutoff and two protected HTTP401 results before the old sessions' D; fresh
+same-owner login succeeded. The policy cannot be safely disabled as a routine
+rollback. In-flight pre-activation output and live paid settlement were not
+retested; the database barrier does not recall already emitted bytes.
 
 ## Current ITAD extension
 
@@ -106,10 +112,10 @@ local/legacy dependency, real Neon migration or Render activation changes.
 [G18M.1](phase_6g_g18m_1_luna_cost.md) historically bound protected paid
 execution to `gpt-5.6-luna`. [R1/R4 GPT-6 migration](phase_6g_gpt6_luna_migration.md)
 selects `gpt-6-luna` for future execution and preserves that earlier policy
-for old operation settlement. Its additive `r1lm0018` transition leaves
-research closed and R5 inactive; production schema/policy/configuration
-remain separate external steps. Original SDK response JSON is validated before any coercion or
-structured parsing. A versioned Standard/direct-USD schedule prices reasoning,
+for old operation settlement. At that cutover, its additive `r1lm0018`
+transition left research closed and R5 inactive. The later approved R5 wiring
+and activation are recorded above. Original SDK response JSON is validated
+before any coercion or structured parsing. A versioned Standard/direct-USD schedule prices reasoning,
 cache reads/writes and whole-request long context separately from the conservative
 reservation maxima used by the unchanged SQL formula. Historical policies remain
 readable for settlement and close; they cannot obtain new execution permits.

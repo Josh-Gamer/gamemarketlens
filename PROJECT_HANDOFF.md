@@ -2,6 +2,42 @@
 
 Last updated: 2026-09-23
 
+## Current Phase 6G — R5: private password-recovery wiring and live acceptance
+
+The [dated R5 continuation](docs/phase_6g_r5_password_session_safety.md#2026-09-23-utc--private-production-wiring-and-bounded-live-acceptance)
+supersedes the earlier candidate-only status below. Product runtime
+`cf8e4437529cf70047c5d7fa5b5ff64e72a4bb6a` (tree `759b714a`,
+parent `7c16a022`) is Live on Render deployment
+`dep-dapmnm17lnhs73fte1b0`, with 29 prepared routes. The independent
+`gmi_password_receiver_r5` login, HMAC/Action secrets and
+`gmi-r5-post-change-password` version 1 are in service; the Action is bound
+to Post Change Password. The compatible graph followed an approved pause/drain.
+One operator transition activated global `r5-fresh-auth-300-v1` permanently.
+Keep the matching receiver, Action and Render configuration; an inactive toggle
+is not a safe rollback.
+
+The fourth authorized real Auth0 reset supplied the decisive bounded proof:
+its notification receipt applied at 07:17:14.799863 UTC; cutoff 07:17:15
+preceded two old independent sessions'
+natural D of 07:19:25 and 07:19:41. Both old protected report requests returned
+HTTP 401 before D. The author used a distinct new password and fresh login;
+same-owner auth_time 07:20:39 was after cutoff, the UI showed 0/5 reports,
+and that session was normally signed out. Earlier first-reset password reuse,
+the original naturally expired sessions, and the third repeat's missing exact
+pre-D HTTP attribution remain historical limitations. Provider accepted/delivered
+mail status and live paid in-flight settlement remain unverified.
+
+Final read-only production state: password policy active; research/global and
+signup closed; spent 32454700 usd_nano unchanged, held0, active0, unsettled0,
+four owner receipts in the bounded live windows. No new source, model, report,
+research allowance, account or cost operation. New task-owned private reset/mail
+receipts have a distinct 2026-09-26T16:00:00Z custody deadline; long-lived
+service secrets and database cutoff/audit records are not subject to it. Existing
+Reviews/backup Sep25, ITAD Sep27, old registration mail Sep28 and GPT-6 Sep30
+16:00Z custody remain unchanged. The pre-migration backup is not an R5 rollback.
+Earlier candidate, CI and migration records below remain true at their dates.
+No PR, remote feature branch, tag or Release belongs to this delivery.
+
 ## Phase 6G — R1/R4: GPT-6 Luna execution and cost-policy migration
 
 The [bounded migration/acceptance record](docs/phase_6g_gpt6_luna_migration.md)

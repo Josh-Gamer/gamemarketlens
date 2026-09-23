@@ -67,8 +67,10 @@ remain future work. At least one independently accepted new dimension remains
 public v1.0 Minimum; all three are Preferred.
 [R5's bounded code slice](phase_6g_r5_public_signup_activation.md) adds configured
 signup navigation and synthetic verified-email/owner acceptance. Actual public
-signup, OTP, recovery, necessary mail, abuse and support remain R5 work before
-public v1.0; current production access is still controlled.
+signup, verified-email onboarding, mail observability, abuse and support remain
+R5 work before public v1.0. Private password recovery now has bounded real
+acceptance under the active global five-minute session policy; current production
+access is still controlled.
 Advanced recovery/HA and original commercial Release gates require reassessment.
 [G17AK](phase_6g_g17ak_v1_report_only_cutover.md) retains report-only workflow
 scope; adopted G17AH security and existing data/custody responsibilities remain.

@@ -26,13 +26,14 @@ from the permitted scope. The ITAD profile adds a Windows/US/Steam-GOG price ann
 to the exact IGDB narrative. Finite optional ITAD failures retain an IGDB report
 with a saved missing-price limitation. Old supplier timestamps produce visible
 freshness warnings; expiry and integrity checks remain. The protected inventory
-is28 operations including the R5 public capability read. The default-disabled
-[R5 password/session candidate](docs/phase_6g_r5_password_session_safety.md) adds
-one machine route only when explicitly configured (29 total). Its five-minute
-fresh-auth policy has offline/synthetic acceptance, is inactive in production,
-and is not an approved public default. Production migration
-and bounded live outcomes have separate
-acceptance records; this workflow grants no standing or public research access.
+is28 operations including the R5 public capability read.
+[R5 password/session safety](docs/phase_6g_r5_password_session_safety.md)
+adds one separately configured machine route (29 total in the current hosted
+graph). The active global policy caps applicable sessions at trusted
+auth_time + 300 seconds. A bounded real reset proved that a notification cutoff
+blocked two old protected sessions before their natural deadlines; a fresh
+same-owner login then succeeded. The policy is persistent and does not grant
+standing or public research access.
 See the [ITAD record](docs/phase_6g_r4_itad_price_snapshot.md).
 Protected accounts share five active saved
 report slots across all families, with each root or child using one slot; a full
@@ -118,10 +119,12 @@ evidence, then reopen, download, delete or regenerate the exact saved scope.
   [R1/R4 GPT-6 Luna migration](docs/phase_6g_gpt6_luna_migration.md) moves future
   execution to `gpt-6-luna` and adds an explicit closed policy transition;
   historic reports, prices and operations retain their original meanings.
-  Production policy/configuration and actual model access need separate evidence. Local/offline/legacy use and report
-  schemas remain unchanged. R2 completed the existing Neon migration. R3 binds
-  the approved USD 5 global/author limits to the same spending path, one concurrent
-  operation and the fixed Luna policy. No allowance is provisioned by startup.
+  The bounded production policy/configuration cutover and two exact-model
+  compatibility calls are verified; broader live quality remains separate.
+  Local/offline/legacy use and report schemas remain unchanged. R2 completed the
+  existing Neon migration. R3 binds the approved USD 5 global/author limits to
+  the same spending path, one concurrent operation and the fixed Luna policy.
+  No allowance is provisioned by startup.
 - **Protected report generation:** after explicit selection, **Generate report**
   uses the existing family permitted by the server profile. R3's bounded Hades
   configuration projects the exact IGDB member of a dual-source match. An ITAD
@@ -172,9 +175,11 @@ evidence, then reopen, download, delete or regenerate the exact saved scope.
   A/report/cost data and restored A's working context. B remains disabled; further
   account operations still require separate approval. The code retains exact
   `g18m0014` compatibility. See [contract and CLI](docs/phase_6g_r4_account_disablement.md).
-- **Remaining public/commercial work:** R5 public signup/verification/recovery,
-  necessary mail/abuse/support remains before public v1.0. Full lifecycle/operator
-  automation, advanced recovery/HA and commercial gates require separate scope.
+- **Remaining public/commercial work:** R5 private password recovery has bounded
+  live acceptance; public signup/verification, mail delivery observability,
+  abuse/support and broader lifecycle remain before public v1.0. Full
+  lifecycle/operator automation, advanced recovery/HA and commercial gates
+  require separate scope.
   ITAD has protected synthetic implementation, verified production schema and
   [one accepted personal Hollow Knight loop](docs/phase_6g_r4_live_itad_price_snapshot.md):
   two dated shop quotes, one saved/reopened root and verified originals/cost closure.
@@ -910,8 +915,9 @@ Auth0 email/password identity, private owner-isolated workspaces, FastAPI BFF
 opaque sessions and PostgreSQL. Subsequent bounded implementations and G18I
 portfolio scope supersede that checkpoint's unimplemented status; the current
 handoff distinguishes shipped foundations from remaining lifecycle, import and
-public release work. R5 public verified-email signup/recovery and necessary mail,
-abuse and support remain open. Repository visibility remains separate.
+public release work. R5 private password recovery has bounded live acceptance;
+public verified-email signup, mail observability, abuse and support remain open.
+Repository visibility remains separate.
 
 The historical OpenCritic → ITAD → Gamalytic order is superseded by explicit
 ITAD-first implementation approval. Personal permissions for all three are

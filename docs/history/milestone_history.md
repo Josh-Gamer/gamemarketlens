@@ -29,7 +29,29 @@ This file is historical, not current runtime authority.
 4. Read [PROJECT_HANDOFF.md](../../PROJECT_HANDOFF.md) for current state.
 5. Use this ledger only for historical milestones and original planning context.
 
-## Phase 6G — R1/R4: GPT-6 Luna actual controlled cutover
+## Phase 6G — R5: private wiring and bounded live password acceptance
+
+2026-09-23 UTC: after separate consent to persistent global five-minute session
+limits, the constrained receiver login, independent HMAC/Action secrets and
+Post Change Password Action version 1 were wired to the compatible Render
+29-route service. A bounded receiver connect timeout correction (2 -> 5 seconds)
+was required; the earlier failed candidate remains a failed attempt. Approved
+pause/drain preceded the single operator activation of
+`r5-fresh-auth-300-v1`. The [dated live record](../phase_6g_r5_password_session_safety.md#2026-09-23-utc--private-production-wiring-and-bounded-live-acceptance)
+owns the receipt, chronology, custody and limitations.
+
+The author completed four separately authorized native Auth0 resets, including
+a first same-password submission requested for correction and two timing
+repeats. The final reset applied a durable notification at07:17:14.799863 UTC;
+two independent same-owner protected requests returned HTTP401 before their
+07:19:25/07:19:41 natural deadlines. A same-owner fresh login after the cutoff
+succeeded and was normally signed out. Production ended active with research
+closed, spent32454700 usd_nano unchanged, held0/active0/unsettled0. No source,
+model, report, account or cost operation was added. Earlier timing ambiguity,
+provider mail-status visibility and live paid in-flight settlement remain open.
+This live acceptance does not close all R5, R1-R8, DA, Release or old custody work.
+
+## Historical Phase 6G — R1/R4: GPT-6 Luna actual controlled cutover
 
 2026-09-23 UTC: separately approved execution from pushed main `eaf1a5b5`
 (tree `d28eede9`, parent/runtime `97487344`), verified with native/direct/GitHub

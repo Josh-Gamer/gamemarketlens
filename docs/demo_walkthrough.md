@@ -130,7 +130,12 @@ the existing provider identity; switching from Sign in to registration on the
 provider page cannot create the first GMI binding. Expand account help for
 missing-mail and provider-owned password recovery guidance. A new account has
 an empty five-report space and no automatic research allowance. Provider password
-reset does not establish revocation of existing GMI sessions.
+reset alone is not revocation evidence. The active
+[R5 notification path](phase_6g_r5_password_session_safety.md#2026-09-23-utc--private-production-wiring-and-bounded-live-acceptance)
+persists a cutoff when the signed event is accepted; bounded live acceptance
+observed two old protected sessions return HTTP401 before their natural
+deadlines. If an event is lost or unorderable, the five-minute D remains the
+fallback, so the UI should not promise instant revocation for every reset.
 After Sign in, the compact account row shows Signed in, Account & security and
 Sign out. Open Account &
 security for explicit inventory and session management; open its Advanced
