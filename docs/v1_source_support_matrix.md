@@ -22,11 +22,13 @@ old technical-documentation/ITAD-next checkpoints for this source.
 The author subsequently approved one Hollow Knight root and the initial-selection
 correction: actual revision at Generate, same-detail identity method, and
 IGDB-only Search in OpenCritic mode. The subsequent production r4oc0019 migration
-was committed/verified. One actual ULTRA personal attempt stopped after detail1
-with opencritic_response_invalid, before reviews or model dispatch. No report or
-content quality was accepted; PG and Render were closed and temporary source
-profile/key removed. The dated section owns exact adoption, limits, failure and
-repair/retry authorization; handoff owns CI and live read-back.
+was committed/verified. Four actual ULTRA personal attempts stopped before reviews
+or model dispatch: two JSON rejections, then two identity rejections. The latest
+finite diagnostic identifies type absent/null; official Game.type is optional.
+A separately approved, default-false initial-candidate exception for14593/4002
+records unknown type and preserves actual conflicts. No report/content quality
+is accepted yet. PG and Render were closed and temporary profile/key removed;
+the dated section owns subsequent fixed-window retry authority and exact results.
 
 | New independent family | Code / offline | Synthetic PostgreSQL | Production migration | Live / public |
 | --- | --- | --- | --- | --- |

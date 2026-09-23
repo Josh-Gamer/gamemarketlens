@@ -18,6 +18,7 @@ import rootFixture from "./test/opencritic_root_synthetic.json";
 import partialFixture from "./test/opencritic_partial_synthetic.json";
 import childFixture from "./test/opencritic_child_synthetic.json";
 import initialMatches from "./test/opencritic_initial_matches_synthetic.json";
+import missingTypeFixture from "./test/opencritic_missing_type_synthetic.json";
 
 export function criticResult(value: unknown = rootFixture): OpenCriticRunData {
   const copy: unknown = structuredClone(value);
@@ -105,7 +106,16 @@ describe("attributed professional critic evidence", () => {
     expect(isReportRegenerationResultData(result, "bff")).toBe(true);
     expect(isReportRegenerationResultData(result)).toBe(false);
   });
-  it("keeps selected game, revision and family binding exact", () => {
+  it("renders the confirmed missing-type limitation and rejects another scope", () => {
+    const result = criticResult(missingTypeFixture);
+    render(<OpenCriticEvidence evidence={result.json_export.critic_evidence} />);
+    expect(screen.getByText(/opencritic game type not supplied/)).toBeVisible();
+    expect(screen.getByRole("heading", { name: "Professional critic evidence — partial" })).toBeVisible();
+    const bad = structuredClone(result);
+    bad.json_export.critic_evidence.source.projection.binding.opencritic_game_id = 4003;
+    expect(isOpenCriticRunData(bad)).toBe(false);
+  });
+  it("preserves selected game, revision and family binding exactly", () => {
     const selection = { provider: "igdb" as const, sourceGameId: 1950, title: "Clockwork Orchard", selectionRevision: 1 };
     expect(availableReportGuard({ kind: "igdb", value: selection })(criticResult())).toBe(true);
     for (const change of [{ sourceGameId: 1951 }, { selectionRevision: 2 }, { title: "Clockwork Orchard Remake" }]) {

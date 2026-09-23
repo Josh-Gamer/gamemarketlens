@@ -326,6 +326,19 @@ class OpenCriticInitialScope(Closed):
     opencritic_game_id: int = Field(gt=0)
     contract: Literal["opencritic_rapidapi_swaggerhub_1_0_0"] = CONTRACT
     selection_method: Literal["resolve_from_detail"]
+    allow_missing_game_type: bool = False
+
+    @model_validator(mode="after")
+    def confirmed_missing_type_scope(self) -> Self:
+        if self.allow_missing_game_type and (
+            self.igdb_id != 14593
+            or self.opencritic_game_id != 4002
+            or self.steam_app_id != 367520
+        ):
+            raise ValueError(
+                "Missing game type requires the confirmed Hollow Knight scope."
+            )
+        return self
 
 
 type OpenCriticRequestedMethod = (
@@ -432,7 +445,22 @@ class OpenCriticSnapshot(Closed):
                 "opencritic_rate_limited",
                 "opencritic_upstream",
                 "opencritic_unavailable",
+                "opencritic_game_type_not_supplied",
+                "opencritic_game_type_not_supplied; opencritic_timeout",
+                "opencritic_game_type_not_supplied; opencritic_rate_limited",
+                "opencritic_game_type_not_supplied; opencritic_upstream",
+                "opencritic_game_type_not_supplied; opencritic_unavailable",
             }
+            or (
+                self.limitation is not None
+                and self.limitation.startswith("opencritic_game_type_not_supplied")
+                and (
+                    self.binding.igdb_id != 14593
+                    or self.binding.opencritic_game_id != 4002
+                    or self.title.casefold() != "hollow knight"
+                    or self.binding.steam_app_id not in (None, 367520)
+                )
+            )
         ):
             raise ValueError("Invalid critic snapshot provenance.")
         for identifier in (
@@ -578,6 +606,7 @@ def project_opencritic(
     low_reviews: Any = None,
     limitation: str | None = None,
     selection_method: OpenCriticSelectionMethod = "official_steam_cross_id",
+    allow_missing_game_type: bool = False,
 ) -> OpenCriticSnapshot:
     game = _field("detail_shape", detail, _object)
     supplier_steam = game.get("steamId")
@@ -594,8 +623,20 @@ def project_opencritic(
         != expected_id
     ):
         raise _identity("id", _kind(game.get("id")))
-    if game.get("type") != "BASE":
+    missing_type_confirmed = (
+        allow_missing_game_type
+        and igdb_id == 14593
+        and expected_id == 4002
+        and steam_app_id in (None, 367520)
+        and _name(title).casefold() == "hollow knight"
+        and game.get("type") is None
+    )
+    if game.get("type") != "BASE" and not missing_type_confirmed:
         raise _identity("type", _kind(game.get("type")))
+    if missing_type_confirmed:
+        limitation = "opencritic_game_type_not_supplied" + (
+            f"; {limitation}" if limitation else ""
+        )
     if (
         supplier_steam is not None
         and steam_app_id is not None
@@ -764,6 +805,7 @@ class OpenCriticCriticSource:
         revision: int,
         expected_id: int | None = None,
         selection_method: OpenCriticRequestedMethod = "official_steam_cross_id",
+        allow_missing_game_type: bool = False,
     ) -> OpenCriticSnapshot:
         _int(igdb_id, positive=True)
         if steam_app_id is not None:
@@ -775,6 +817,16 @@ class OpenCriticCriticSource:
                 "author_confirmed_candidate",
                 "resolve_from_detail",
             }
+            or (
+                allow_missing_game_type
+                and (
+                    selection_method != "resolve_from_detail"
+                    or igdb_id != 14593
+                    or expected_id != 4002
+                    or steam_app_id not in (None, 367520)
+                    or _name(title).casefold() != "hollow knight"
+                )
+            )
             or (selection_method == "official_steam_cross_id" and steam_app_id is None)
             or (
                 selection_method
@@ -854,6 +906,7 @@ class OpenCriticCriticSource:
                         revision=revision,
                         expected_id=game_id,
                         selection_method=resolved_method,
+                        allow_missing_game_type=allow_missing_game_type,
                         retrieved_at=self._utc_clock(),
                     )
                     pages: list[Any] = [[], []]
@@ -891,6 +944,7 @@ class OpenCriticCriticSource:
                         revision=revision,
                         expected_id=game_id,
                         selection_method=resolved_method,
+                        allow_missing_game_type=allow_missing_game_type,
                         retrieved_at=self._utc_clock(),
                     )
         except OpenCriticSourceError as error:

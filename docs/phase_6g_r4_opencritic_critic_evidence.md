@@ -755,7 +755,75 @@ and no conflicting evidence becomespartial. The official Game schema was reread:
 type is a string with BASE example; steamId is a string. Local99 critic tests,
 489-file typing and focused Ruff pass; actual CI/deployment must still complete
 before the next explicit live attempt. PG staysclosed during repair; final Render
-closure save remains reserved.
+closure was subsequently completed as recorded below.
+
+### 2026-09-23 UTC - confirmed missing-type correction
+
+Identity diagnostics material e1a291d8fcfecde1b2d4ec60e1ad3fb57195d414,
+tree9110d4b35e144cebe18761f24d95f1d707de9617, parent990b75e, matched
+native/direct/GitHub clean0/0. CI35886924698/job107269322107 passed8358
+backend/2 existing skips,489-file typing per platform, lint and seven CLI paths.
+Unchanged classifier skipped frontend/extension. Normal Auto-Deploy
+dep-dapvn9ss728c73fgoh20 becameLive; startup16:19:28.658376,
+boot31603fd7f0194c16bd769c76ab3c5f57, retained16:30 source end.
+
+The author performed login5 after the retry authorization; created16:23:35.320066,
+D16:28:34. Fresh4/5, explicit IGDB14593/revision1 and the same cost caps were
+verified. Task-attempt4 clicked16:24:58.428, returned409 with datanull,
+opencritic_identity_mismatch and no history_capture. Actual detail rejection
+16:25:02.394697 was type/null: the value was absent or JSONnull; safe diagnostics
+do not distinguish those two cases. The response body was captured, not guessed.
+Contiguous boot receipts1-11 show detail1/reviews0/IGDB2/each Twitch2/model0.
+Actual task totals are Generate4, detail4, reviews0, IGDB8, each Twitch8,
+model0 and model spend increment0; no report or original exists.
+
+PGclose committed16:25:37.402894; read-back16:25:47.921860 confirms both scopes
+closed, spent32454700 each, held/active/unfinished/unknown0, operations29.
+Final audit16:27:55.851102 preserves old4 reports/eight original hashes and active
+R5/r4oc0019. Final config save submitted16:27:22.079; closed startup
+16:28:06.234927, boot9a8a6282b11b4edd939913cf9d25e526, and removal of temporary
+key/profile were observed. The old helper exited and cleared credential mappings.
+
+The official [SwaggerHub Game schema](https://app.swaggerhub.com/apis-docs/OpenCritic/OpenCritic-API/1.0.0)
+shows required id/name; type is optional, string, with BASE/EPISODE/EXPANSION/
+REMAKE/REMASTER/DLC enumeration. Optional does not independently prove documented
+JSONnull support. The normal official game page identifies4002 as Hollow Knight/
+Team Cherry/2017 with mixed platforms; that page is not API/report evidence.
+
+The author specifically approved accepting absent/null type only for the confirmed
+OC4002/IGDB14593/Steam367520 base-game candidate when actual IDs/title do not
+conflict. New configuration-only initial-scope allow_missing_game_type defaults
+false and rejects other ID tuples. The source additionally requires initial
+resolve_from_detail and exact title; ordinary stored bindings and child execution
+cannot acquire this exception. A known non-BASE type or cross-ID conflict still
+rejects. No BASE value is fabricated.
+
+The existing snapshot limitation records opencritic_game_type_not_supplied;
+a finite combined code also preserves any review-page failure. Coverage ispartial.
+The existing canonical JSON/Markdown, frontend decoder and evidence component
+carry that disclosure. Source, service, decoder and existing PG verifier own this
+correction; report shape/family, schema, R5, cost policy and model stages remain.
+A generated synthetic fixture uses the confirmed IDs with entirely invented media;
+it is not a supplier response or a live example.
+
+New approved fixed window16:45-17:15 UTC, overall closure17:30; two additional
+Render config saves and two normal author logins; at most3 explicit attempts,
+additional critic9/IGDB6/each Twitch6/model6, all sharing the original USD1.
+First saved root or an existing stop condition ends attempts. No migration,
+backup, paid upgrade or automatic HTTP retry repeats.
+
+Local112 affected tests,490-file typing and20 React tests/typecheck passed.
+Node24.19.0 was used locally; CI retains its pinned24.14.1. An initial nonexistent
+test filename ran no tests; typing first found a duplicate test-module import,
+then missing annotations; both were fixed without weakening checks. Exact-edit
+precondition failures and a generated-fixture CRLF were corrected. Existing19
+synthetic PG gates passed; the new missing-type BFF/save/reopen/original gate
+passed, then the export verifier caught its stale three-owner count and, on the
+next run, the old [1,1,5] report-set sizes. Exact expectations now cover four
+owners and [1,1,1,5], retaining isolation and byte/hash assertions. The final full
+PG18.6 run passed20 gates, including missing-type Generate/save/reopen/originals,
+R5 boundaries, cost settlement/unknown and old/new catalogs. Actual material CI
+is still required. Public provider/model calls during local verification are0.
 
 ## Retained product/data obligations and original live candidate
 

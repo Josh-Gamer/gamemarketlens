@@ -86,7 +86,32 @@ and canonical typing passed after a wrong-working-directory typing invocation.
 The handoff owns subsequent CI/delivery/live results. This entry does not mark a
 successful critic report or public acceptance.
 
-## Original Phase 6G — R4: OpenCritic actual read contract and default-closed evidence
+## Phase 6G - R4: precise missing-type rejection and bounded correction
+
+2026-09-23 UTC: after the original JSON failure, precision material990b75e passed
+CI35882379021/job107253820371 (8351 backend,489-file typing, seven CLI paths).
+Task-attempt3 progressed through JSON and rejected identity. Finite field
+diagnostics e1a291d8 passed CI35886924698/job107269322107 (8358 backend,
+489-file typing, seven CLI paths) and normal Auto-Deploy. Attempt4 returned409;
+the safe field/type diagnostic was type/null. Official Game.type is optional,
+with six documented string values; null and absent were not distinguished in
+the discarded live response. No ID/title conflict was demonstrated by that code.
+
+Actual aggregate counts after four attempts: detail4, reviews0, IGDB8, each
+Twitch token/validate/revoke8, model0. No report; spent stayed32454700 each scope,
+held/active/unfinished/unknown0, operations29. PGclosed and Renderclosed with
+temporary key/profile removed were read back; old4 reports/eight originals,
+r4oc0019, active R5 and the existing receiver remained preserved.
+
+The author approved a default-false exception only for confirmed14593/4002/
+367520 initial scope, with unknown-type disclosure and rejection of supplied
+non-BASE types or conflicting identifiers. Stored child scope receives no implicit
+exception. The current record owns exact code/PG/UI acceptance and the separately
+approved fixed16:45-17:15 source window/17:30 closure, at most3 attempts and the
+same original USD1 total. This historical entry does not claim a successful live
+report, public source quality, account closure or Release.
+
+## Original Phase 6G - R4: OpenCritic actual read contract and default-closed evidence
 
 2026-09-23 UTC initial local implementation checkpoint: the supplier-published API1.0.0
 read contract supports a strict bounded critic projection, attributed original

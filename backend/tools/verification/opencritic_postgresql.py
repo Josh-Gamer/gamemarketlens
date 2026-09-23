@@ -172,6 +172,7 @@ def verify(container: str, output: Path) -> None:
                 "source_deadline",
                 "model_deadline",
                 "initial_root",
+                "missing_type",
                 "model_unknown",
             ),
             start=21,
@@ -182,7 +183,7 @@ def verify(container: str, output: Path) -> None:
             gates.append("r4oc0019_" + action + "_actual_BFF_PG")
             print(gates[-1] + ": PASS", flush=True)
         gates.extend(verify_export(admin, url, suffix, output))
-        for name in ("root", "child", "partial"):
+        for name in ("root", "child", "partial", "missing_type"):
             rid = records[name]
             (output / (name + "_run.json")).write_text(
                 json.dumps(records[rid + ":run"], ensure_ascii=False, indent=2) + "\n",

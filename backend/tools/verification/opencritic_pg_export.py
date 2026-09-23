@@ -56,7 +56,8 @@ def verify(admin: Any, url: Any, suffix: str, output: Path) -> list[str]:
                 )
             ).scalars()
         )
-    assert len(owners) == 3
+    # root/child, partial, initial root, and confirmed missing-type owners.
+    assert len(owners) == 4
     gates = ["new_disablement_and_report_catalog_exact"]
 
     def connect() -> Any:
@@ -112,7 +113,7 @@ def verify(admin: Any, url: Any, suffix: str, output: Path) -> list[str]:
             assert all(
                 report_ids.isdisjoint(other) for other in report_sets[index + 1 :]
             )
-        assert sorted(map(len, report_sets)) == [1, 1, 5]
+        assert sorted(map(len, report_sets)) == [1, 1, 1, 5]
         gates.append(
             "new_revision_owner_export_exact_annex_original_bytes_and_isolation"
         )

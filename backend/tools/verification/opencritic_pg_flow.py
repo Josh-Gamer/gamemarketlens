@@ -191,6 +191,10 @@ async def exercise(
     records: dict[str, Any],
 ) -> None:
     fixture, model = CriticFixture(partial=action == "partial"), CriticModel()
+    if action == "missing_type":
+        from tests.unit.test_opencritic_missing_type import confirmed_fixture
+
+        fixture = confirmed_fixture()
     now = datetime.now(UTC)
     owner, identity = pg._seed_sign_in_identity(
         admin, seed=seed, now=now - timedelta(hours=1)
@@ -199,11 +203,13 @@ async def exercise(
     records["owners"].append(owner)
     mode = "closed" if action == "closed" else "opencritic_selected"
     values = values_for(url, roles, receiver, fixture, owner, mode)
-    if action == "initial_root":
+    if action in {"initial_root", "missing_type"}:
         profile = json.loads(values["GMI_BFF_RESEARCH_OPENCRITIC"])
         binding = profile["critic"]["binding"]
         binding.pop("selection_revision")
         binding["selection_method"] = "resolve_from_detail"
+        if action == "missing_type":
+            binding["allow_missing_game_type"] = True
         profile["critic"].update(max_generations=1, max_source_requests=3)
         values["GMI_BFF_RESEARCH_OPENCRITIC"] = json.dumps(profile)
     if action in {"closed", "old_schema"}:
@@ -440,14 +446,19 @@ async def exercise(
                     )
                 return
 
-            if action == "initial_root":
+            if action in {"initial_root", "missing_type"}:
                 matches = await post(
                     "/api/v1/game-identities/matches/resolve",
                     {"game_name": fixture.title, "language": "en"},
                 )
                 assert matches.status_code == 200, matches.text
                 match_data = matches.json()["data"]
-                (output / "initial_matches.json").write_text(
+                match_name = (
+                    "missing_type_matches.json"
+                    if action == "missing_type"
+                    else "initial_matches.json"
+                )
+                (output / match_name).write_text(
                     json.dumps(match_data, ensure_ascii=False, indent=2) + "\n",
                     encoding="utf-8",
                 )
@@ -460,7 +471,12 @@ async def exercise(
                 projection = records[root]["json_export"]["critic_evidence"]["source"][
                     "projection"
                 ]
-                assert projection["binding"]["selection_revision"] == 7
+                if action == "missing_type":
+                    assert projection["coverage"] == "partial"
+                    assert (
+                        projection["limitation"] == "opencritic_game_type_not_supplied"
+                    )
+                assert 7 == projection["binding"]["selection_revision"]
                 assert (
                     projection["binding"]["selection_method"]
                     == "official_steam_cross_id"
@@ -492,7 +508,7 @@ async def exercise(
                 assert child.status_code == 503, child.text
                 assert len(fixture.queries) == 2 and len(fixture.requests) == 3
                 assert len(model.requests) == 2 and ledger(admin) == after
-                records["initial_root"] = root
+                records[action] = root
                 return
 
             if action == "model_unknown":

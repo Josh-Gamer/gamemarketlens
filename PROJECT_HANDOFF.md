@@ -135,9 +135,27 @@ PGclose16:02:38.286911/read-back16:02:47.833724 retains spent32454700 each,
 held/active/unfinished/unknown0 and28 operations. Actual total detail3, IGDB6,
 Twitch each6, model0; no report. The author then approved more repairs/retries.
 Finite identity field diagnostics preserve all rejection predicates and add no
-supplier values to logs. Local99 tests/489-file typing/Ruff pass; actual CI and
-corrected deployment remain necessary. PG isclosed; source profile stays in the
-same16:30 window and the second config save remains reserved for final closure.
+supplier values to logs. Materiale1a291d8 passed CI35886924698/job107269322107:
+8358 backend/2 existing skips,489-file typing and seven CLI paths; normal deploy
+becameLive. Login5 and task-attempt4 returned409, now specifically type/null.
+The official optional type field is absent/null; no wrong ID/title is yet proven.
+PGclose16:25:37.402894/read-back16:25:47.921860 preserves spent32454700 each,
+held/active/unfinished/unknown0, operations29 and old4/8 originals. Renderclosed
+startup16:28:06.234927 and temporary key/profile removal were verified.
+Actual total Generate4/detail4/IGDB8/each Twitch8/model0; no report exists.
+
+The author explicitly approved the missing-type exception for confirmed14593/4002/
+367520 only, with typeunknown disclosure and all actual conflict rejections.
+Configuration defaultsfalse; the exception is initial-scope only. The same source,
+Generate service, canonical report/PG and frontend decoder carry the limitation.
+Local112 tests/490-file typing/20 React tests pass; the added synthetic PG case
+saved/reopened both originals and exposed two stale export fixture counts. Both
+exact expectations were corrected; the final complete synthetic PG18.6 run passed
+20 gates with byte/hash/isolation assertions retained. Actual material CI remains
+required before production uses this correction.
+The separately approved fixed16:45-17:15 source/17:30 closure,2 config saves,
+2 normal logins and at most3 attempts share the original USD1. Production stays
+closed during repair; the new foreground input helper owns the next fixed window.
 
 Fresh14:12:32 UTC leaves Sep25/26/27/28/30 16:00Z deadlines future; no old custody
 was renewed. First-attempt safe receipts remain private untilSep30 16:00Z; no new

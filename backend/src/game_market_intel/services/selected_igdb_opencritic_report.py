@@ -109,6 +109,10 @@ class SelectedIgdbOpenCriticReportService:
             revision=request.research_object_revision,
             expected_id=binding.opencritic_game_id,
             selection_method=binding.selection_method,
+            allow_missing_game_type=(
+                isinstance(binding, OpenCriticInitialScope)
+                and binding.allow_missing_game_type
+            ),
         )
         if isinstance(binding, OpenCriticBinding):
             valid_binding = snapshot.binding == binding
