@@ -195,6 +195,12 @@ async def exercise(
         from tests.unit.test_opencritic_missing_type import confirmed_fixture
 
         fixture = confirmed_fixture()
+        # Invented surplus rows prove the fixed inspection window through PG.
+        for page in (fixture.high, fixture.low):
+            page.extend({} for _ in range(8))
+            page.extend(
+                {"snippet": "UNINSPECTED_SYNTHETIC_SENTINEL"} for _ in range(11)
+            )
     now = datetime.now(UTC)
     owner, identity = pg._seed_sign_in_identity(
         admin, seed=seed, now=now - timedelta(hours=1)
@@ -473,6 +479,12 @@ async def exercise(
                 ]
                 if action == "missing_type":
                     assert projection["coverage"] == "partial"
+                    assert projection["returned_review_count"] == 42
+                    assert projection["excluded_review_count"] == 38
+                    assert len(projection["reviews"]) == 4
+                    assert "UNINSPECTED_SYNTHETIC_SENTINEL" not in json.dumps(
+                        records[root]
+                    )
                     assert (
                         projection["limitation"] == "opencritic_game_type_not_supplied"
                     )

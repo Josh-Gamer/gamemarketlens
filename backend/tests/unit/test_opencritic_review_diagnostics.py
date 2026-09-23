@@ -15,6 +15,7 @@ from game_market_intel.api.bff_research_observation import BffResearchObservatio
 from game_market_intel.sources.opencritic_critic import (
     OpenCriticCriticSource,
     OpenCriticSourceError,
+    project_opencritic,
 )
 from tools.verification.opencritic_fixtures import KEY, NOW, SENTINEL, CriticFixture
 
@@ -84,13 +85,30 @@ def test_review_field_rejection_is_value_free_and_bounded(
     ("page", "code", "kind"),
     [
         ({"PRIVATE_SENTINEL": []}, "review_page_shape", "object"),
-        ([None] * 11, "review_page_size", "array"),
+        ([None] * 129, "review_page_size", "array"),
     ],
 )
 def test_review_page_rejection_preserves_size_and_shape_limits(
     page: Any, code: str, kind: str
 ) -> None:
-    assert_rejection(CriticFixture(), page, code, kind)
+    fixture = CriticFixture()
+    if code == "review_page_size":
+        with pytest.raises(OpenCriticSourceError) as caught:
+            project_opencritic(
+                fixture.detail,
+                page,
+                igdb_id=fixture.igdb_id,
+                steam_app_id=fixture.app_id,
+                title=fixture.title,
+                revision=1,
+                expected_id=fixture.game_id,
+                retrieved_at=NOW,
+            )
+        assert caught.value.diagnostic == code
+        assert caught.value.value_kind == kind
+        assert not fixture.requests
+    else:
+        assert_rejection(fixture, page, code, kind)
 
 
 def test_conflicting_duplicate_remains_rejected() -> None:

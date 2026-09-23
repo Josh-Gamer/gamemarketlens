@@ -2,7 +2,40 @@
 
 Last updated: 2026-09-23
 
-## Current Phase 6G — R4: one-game live-root correction and acceptance
+## Current Phase 6G — R4: bounded review pages and fixed acceptance round
+
+Material7ae441ca, tree6a482713, parent1f5797ee matched fresh native/direct/GitHub
+main0/0. CI35915918895/job107367221453 passed8400 backend,2 existing skips,
+491-file typing per platform and seven CLI paths. Normal deployment wasLive.
+Task-attempt6 at20:38:52.778 returned503 before models: exact diagnostic
+review_page_size/array establishes a supplier page larger than documented10.
+Cumulative6 Generate,10 critic calls,12 IGDB/each Twitch category,0 model calls;
+no report. Cost read-back20:39:50 retains spent32454700/limits1032454700 per
+scope and zero held/active/unknown. Both research qualifications remainenabled
+between retries under the author's revised instruction; key/profile retained.
+R5active300s, old4/eight original hashes and productionr4oc0019 remain.
+
+The bounded correction preserves10 inspected per page/10 retained total,
+accepts only the existing128-row JSON ceiling, and discloses returned/excluded
+counts through256. Initial profiles permit one fixed2-hour round; stored scopes
+retain1 hour. Current round20:34:32–22:34:32, closure22:49:32 UTC, remaining2
+attempts/6 critic calls after its first failure, same original USD1. Deployed
+profile still ends21:04:32 until corrected CI/normal deploy and one profile update.
+No reboot resets task usage, no new source/migration/backup or R5 activation.
+Local150 tests,492-file typing,20 complete synthetic PG gates,21 React and
+frontend typecheck pass. Initial I001 and nonexistent-test-path invocation
+are retained; no test assertions weakened. Material CI/delivery remains pending.
+The [dated record](docs/phase_6g_r4_opencritic_critic_evidence.md#2026-09-23-utc--bounded-review-pages-and-one-fixed-acceptance-round)
+owns exact scope, evidence and the CSRF diagnostic-output incident.
+
+After OpenCritic works, the author approved a separate R5 successor contract for
+idle30 minutes/absolute4 hours and sensitive recent authentication; production
+remains on the accepted300s policy. Public joint reports using all adopted sources,
+including Wikidata, with partial-source continuation are now a high-priority
+product contract in the [source matrix](docs/v1_source_support_matrix.md#public-product-priority-unified-multi-source-reports).
+This adds no real provider calls to the current acceptance.
+
+## Earlier Phase 6G — R4: one-game live-root correction and acceptance
 
 The author approved one Hollow Knight root plus three specific runtime corrections.
 The [dated section](docs/phase_6g_r4_opencritic_critic_evidence.md#2026-09-23-utc--one-game-live-root-authorization-and-correction)

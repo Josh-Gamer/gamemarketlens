@@ -27,7 +27,8 @@ export function OpenCriticEvidence({ evidence }: { evidence: CriticEvidence }) {
       Unscored reviews are not zero-score reviews.</p>
     <p>First score-descending and score-ascending pages: {snapshot.returned_review_count} entries returned,
       {" "}{snapshot.reviews.length} retained, {snapshot.excluded_review_count} excluded or duplicate.
-      Up to five per page and one per outlet, with the high page taking priority.
+      Only the first ten returned entries per page are inspected; later entries are excluded.
+      Up to five inspected entries per page and one per outlet are retained, with the high page taking priority.
       These examples are not a random or representative sample.</p>
     {snapshot.limitation && <p>Acquisition limitation: {snapshot.limitation.replaceAll("_", " ")}.</p>}
     <p>High and low refer to relative score order. A high-score excerpt can include criticism and a low-score

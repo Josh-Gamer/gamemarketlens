@@ -58,7 +58,9 @@ def validate_opencritic_configuration(config: ControlledResearchConfiguration) -
             or config.ends_at.tzinfo is not UTC
             or not timedelta(0)
             < config.ends_at - config.starts_at
-            <= timedelta(hours=1)
+            <= timedelta(
+                hours=2 if isinstance(critic.binding, OpenCriticInitialScope) else 1
+            )
             or config.policy_version != CURRENT_POLICY_VERSION
             or config.language != "en"
             or config.families != (FAMILY,)

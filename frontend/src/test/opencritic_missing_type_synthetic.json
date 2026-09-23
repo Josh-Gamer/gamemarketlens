@@ -1,31 +1,31 @@
 {
   "operation": "research_report_igdb_opencritic_critic_evidence_run",
-  "rendered_markdown": "# Hollow Knight automatic research report\n\n## Report foundation disclosure\n\n> This report used one live, exact-ID IGDB game-profile source and two bounded OpenAI calls. No second source or fallback was used.\n> IGDB is a third-party game database, not an official developer or publisher statement. The output passed deterministic source/fact/claim validation and is not final GTM strategy.\n\n## Report trace\n\n- Report ID: `report-de5a0881d7cd`\n- Research object: `game-1bbb64f0bfc3` revision `1`\n- Generated: `2026-09-23T16:33:45.892051+00:00`\n- Provider: `openai` (`online`)\n- Extractor: `gpt-6-luna` / `openai-selected-igdb-opencritic-extraction-v1`\n- Synthesizer: `gpt-6-luna` / `openai-research-report-synthesizer-v6`\n- Provider calls: `2`\n\n## Top findings\n\n- **Game profile finding 1** (`claim-491fe25d16a6`): IGDB identifies the exact-ID game profile as \"Hollow Knight\" with source game ID 14593. Supporting facts: `fact-eba89ce83cfe`\n\n## Executive summary\n\n- Section status: `available`\n\nIGDB identifies the exact-ID game profile as \"Hollow Knight\" with source game ID 14593.\n\n### Executive summary finding 1\n\n- Claim ID: `claim-6d3adfd5eb86`\n- Classification: `observation`\n- Importance: `supporting`\n- Supporting facts: `fact-eba89ce83cfe`\n- Statement: IGDB identifies the exact-ID game profile as \"Hollow Knight\" with source game ID 14593.\n\n## Game profile\n\n- Section status: `available`\n\nIGDB identifies the exact-ID game profile as \"Hollow Knight\" with source game ID 14593.\n\n### Game profile finding 1\n\n- Claim ID: `claim-491fe25d16a6`\n- Classification: `observation`\n- Importance: `primary`\n- Supporting facts: `fact-eba89ce83cfe`\n- Statement: IGDB identifies the exact-ID game profile as \"Hollow Knight\" with source game ID 14593.\n\n### Game profile finding 2\n\n- Claim ID: `claim-f519c2871feb`\n- Classification: `observation`\n- Importance: `supporting`\n- Supporting facts: `fact-f23c128b9972`\n- Statement: IGDB reports the first release date as 2023-11-14 UTC.\n\n### Game profile finding 3\n\n- Claim ID: `claim-33e700687db4`\n- Classification: `observation`\n- Importance: `supporting`\n- Supporting facts: `fact-10de41338fee`\n- Statement: IGDB lists platforms: PC \\(Microsoft Windows\\).\n\n### Game profile finding 4\n\n- Claim ID: `claim-3c556ce8bd9f`\n- Classification: `observation`\n- Importance: `supporting`\n- Supporting facts: `fact-d73ce8d7efb6`\n- Statement: IGDB lists genres: Adventure. IGDB reports game\\_type: Main Game. IGDB reports game\\_status: Released.\n\n## Product positioning\n\n- Section status: `insufficient_evidence`\n\n- Limitation: Validated facts do not support a publishable Product positioning claim for this run.\n\n## Core experience and differentiation\n\n- Section status: `available`\n\nIGDB lists game\\_modes: Single player.\n\n### Core experience and differentiation finding 1\n\n- Claim ID: `claim-92c18dd69d83`\n- Classification: `observation`\n- Importance: `supporting`\n- Supporting facts: `fact-1535aa25c42d`\n- Statement: IGDB lists game\\_modes: Single player.\n\n### Core experience and differentiation finding 2\n\n- Claim ID: `claim-e665a50dfcc0`\n- Classification: `observation`\n- Importance: `supporting`\n- Supporting facts: `fact-50b2737ea456`\n- Statement: IGDB lists themes: Fantasy.\n\n### Core experience and differentiation finding 3\n\n- Claim ID: `claim-0d31afd9fc52`\n- Classification: `observation`\n- Importance: `supporting`\n- Supporting facts: `fact-e674d1233b58`\n- Statement: IGDB lists player\\_perspectives: Third person.\n\n## Strengths\n\n- Section status: `insufficient_evidence`\n\n- Limitation: Validated facts do not support a publishable Strengths claim for this run.\n\n## Weaknesses and player pain points\n\n- Section status: `insufficient_evidence`\n\n- Limitation: Validated facts do not support a publishable Weaknesses and player pain points claim for this run.\n\n## Player-feedback themes\n\n- Section status: `not_collected`\n\n- Limitation: The current research scope did not collect material for Player-feedback themes.\n\n## Competitor comparison\n\n- Section status: `not_collected`\n\n- Limitation: The current research scope did not collect material for Competitor comparison.\n\n## Recent developments\n\n- Section status: `not_collected`\n\n- Limitation: The current research scope did not collect material for Recent developments.\n\n## Opportunities and risks\n\n- Section status: `insufficient_evidence`\n\n- Limitation: Validated facts do not support a publishable Opportunities and risks claim for this run.\n\n## Agent summary and next checks\n\n- Section status: `insufficient_evidence`\n\n- Limitation: Validated facts do not support a publishable Agent summary and next checks claim for this run.\n\n## Evidence and limitations\n\n- Section status: `available`\n\nOne exact-ID IGDB game-profile source was collected; no second source was collected and no provider fallback was used.\n\n### Evidence and limitations finding 1\n\n- Claim ID: `claim-573302f2d037`\n- Classification: `observation`\n- Importance: `supporting`\n- Supporting facts: `fact-c558661cf83d`\n- Statement: One exact-ID IGDB game-profile source was collected; no second source was collected and no provider fallback was used.\n\n## Claim-to-fact citation audit\n\n| Claim | Section | Resolved facts | Resolved sources |\n| --- | --- | --- | --- |\n| `claim-6d3adfd5eb86` | `executive_summary` | `fact-eba89ce83cfe` | `src-0db715ee8f0c` |\n| `claim-491fe25d16a6` | `game_profile` | `fact-eba89ce83cfe` | `src-0db715ee8f0c` |\n| `claim-f519c2871feb` | `game_profile` | `fact-f23c128b9972` | `src-0db715ee8f0c` |\n| `claim-33e700687db4` | `game_profile` | `fact-10de41338fee` | `src-0db715ee8f0c` |\n| `claim-3c556ce8bd9f` | `game_profile` | `fact-d73ce8d7efb6` | `src-0db715ee8f0c` |\n| `claim-92c18dd69d83` | `core_experience_and_differentiation` | `fact-1535aa25c42d` | `src-0db715ee8f0c` |\n| `claim-e665a50dfcc0` | `core_experience_and_differentiation` | `fact-50b2737ea456` | `src-0db715ee8f0c` |\n| `claim-0d31afd9fc52` | `core_experience_and_differentiation` | `fact-e674d1233b58` | `src-0db715ee8f0c` |\n| `claim-573302f2d037` | `evidence_and_limitations` | `fact-c558661cf83d` | `src-0db715ee8f0c` |\n\n## Structured fact register\n\n### `fact-eba89ce83cfe` — Hollow Knight\n\n- Type: `game_profile`\n- Classification: `observation`\n- Statement: IGDB identifies the exact-ID game profile as \"Hollow Knight\" with source game ID 14593.\n- Sources: `src-0db715ee8f0c` (json:igdb\\_game\\_profile\\_source\\_v1\\#/canonical\\_title), `src-0db715ee8f0c` (json:igdb\\_game\\_profile\\_source\\_v1\\#/source\\_game\\_id)\n- Conflict group: Not supplied\n- Limitation: Not supplied\n\n### `fact-f23c128b9972` — Hollow Knight\n\n- Type: `game_profile`\n- Classification: `observation`\n- Statement: IGDB reports the first release date as 2023-11-14 UTC.\n- Sources: `src-0db715ee8f0c` (json:igdb\\_game\\_profile\\_source\\_v1\\#/first\\_release\\_date)\n- Conflict group: Not supplied\n- Limitation: Not supplied\n\n### `fact-10de41338fee` — Hollow Knight\n\n- Type: `game_profile`\n- Classification: `observation`\n- Statement: IGDB lists platforms: PC \\(Microsoft Windows\\).\n- Sources: `src-0db715ee8f0c` (json:igdb\\_game\\_profile\\_source\\_v1\\#/platforms)\n- Conflict group: Not supplied\n- Limitation: Not supplied\n\n### `fact-d73ce8d7efb6` — Hollow Knight\n\n- Type: `game_profile`\n- Classification: `observation`\n- Statement: IGDB lists genres: Adventure. IGDB reports game\\_type: Main Game. IGDB reports game\\_status: Released.\n- Sources: `src-0db715ee8f0c` (json:igdb\\_game\\_profile\\_source\\_v1\\#/genres), `src-0db715ee8f0c` (json:igdb\\_game\\_profile\\_source\\_v1\\#/game\\_type), `src-0db715ee8f0c` (json:igdb\\_game\\_profile\\_source\\_v1\\#/game\\_status)\n- Conflict group: Not supplied\n- Limitation: Not supplied\n\n### `fact-1535aa25c42d` — Hollow Knight\n\n- Type: `core_experience`\n- Classification: `observation`\n- Statement: IGDB lists game\\_modes: Single player.\n- Sources: `src-0db715ee8f0c` (json:igdb\\_game\\_profile\\_source\\_v1\\#/game\\_modes)\n- Conflict group: Not supplied\n- Limitation: Not supplied\n\n### `fact-50b2737ea456` — Hollow Knight\n\n- Type: `core_experience`\n- Classification: `observation`\n- Statement: IGDB lists themes: Fantasy.\n- Sources: `src-0db715ee8f0c` (json:igdb\\_game\\_profile\\_source\\_v1\\#/themes)\n- Conflict group: Not supplied\n- Limitation: Not supplied\n\n### `fact-e674d1233b58` — Hollow Knight\n\n- Type: `core_experience`\n- Classification: `observation`\n- Statement: IGDB lists player\\_perspectives: Third person.\n- Sources: `src-0db715ee8f0c` (json:igdb\\_game\\_profile\\_source\\_v1\\#/player\\_perspectives)\n- Conflict group: Not supplied\n- Limitation: Not supplied\n\n### `fact-c558661cf83d` — IGDB source scope\n\n- Type: `limitation`\n- Classification: `observation`\n- Statement: One exact-ID IGDB game-profile source was collected; no second source was collected and no provider fallback was used.\n- Sources: `src-0db715ee8f0c` (json:igdb\\_game\\_profile\\_source\\_v1\\#/projection\\_limitations/0)\n- Conflict group: Not supplied\n- Limitation: Not supplied\n\n## Source register\n\n### `src-0db715ee8f0c` — IGDB Hollow Knight\n\n- Family / type: `identity_official_metadata` / `igdb\\_game\\_profile`\n- Canonical URL: https://www.igdb.com/games/synthetic-quest\n- Provider source ID: `14593`\n- Retrieved: `2026-09-23T10:00:00+00:00`\n- Published: Not supplied\n- Language / platform / region: Not supplied / Not supplied / Not supplied\n- Time scope: Current run-time IGDB game-profile snapshot\n- Attribution: IGDB — third-party game database metadata\n- Reuse note: Third-party IGDB game-database metadata; not an official developer or publisher statement. Deterministic facts use the typed bounded projection; optional extraction sees only bounded summary/storyline segments and may add at most three drafts. One-source game-profile scope only.\n- Content SHA-256: `34facad5c7f49227c090d712e7d405fef9def12a5edc29a496887a99c50dc590`\n- Safe excerpt: \\{\"canonical\\_title\":\"Hollow Knight\",\"canonical\\_url\":\"https://www.igdb.com/games/synthetic-quest\",\"developers\":\\[\\],\"first\\_release\\_date\":1700000000,\"game\\_modes\":\\[\"Single player\"\\],\"game\\_status\":\"Released\",\"game\\_type\":\"Main Game\",\"genres\":\\[\"Adventure\"\\],\"parent\\_game\":null,\"platforms\":\\[\"PC \\(Microsoft Windows\\)\"\\],\"player\\_perspectives\":\\[\"Third person\"\\],\"projection\\_limitations\":\\[\"One exact-ID IGDB game-profile source was collected; no second source or provider fallback was used.\"\\],\"publishers\":\\[\\],\"release\\_d\n- Validation outcome: `validated`\n\n## Professional critic evidence — OpenCritic\n\n[OpenCritic](<https://opencritic.com/game/4002/hollow-knight>) — professional critic review aggregator.\n- Coverage: partial; retrieved UTC: 2026-09-23T10:00:00+00:00\n- Game scope: PC, Synthetic Console. The aggregate is not a PC-only score.\n- Top Critic Average (0–100): 84.25\n- All numeric review average (0–100): 80\n- Critics recommend (rounded as documented): 78%\n- All review count: 25; Top Critic review count: 12.\n- The numeric-score and recommendation denominators are not supplied; neither review count is substituted for them.\n- Provider game updated: 2026-09-22. New reviews need not update this field.\n- First score-descending and score-ascending pages only; 4 entries returned, 4 retained. One entry per outlet; high page has priority. These are selected examples, not a random or representative sample.\n- High and low describe relative score ordering, not the sentiment of every sentence. No full review article was read.\n\n- Limitation: opencritic&#95;game&#95;type&#95;not&#95;supplied\n\n### Higher-score excerpts\n\n**Synthetic Press 1** — normalized score 95/100; original numeric verdict (calculated using supplier base): 9.5 (x / 10).\nDate: 2026-09-20; platforms: PC. [Original review](<https://reviews.example.org/42/1>)\n\n> The clockwork routes reward careful planning.\n\nEvidence: critic-fact-e29e5bf95e72.\n\n**Synthetic Press 2** — normalized score 90/100; original numeric verdict (calculated using supplier base): 9 (x / 10).\nDate: 2026-09-20; platforms: Synthetic Console. [Original review](<https://reviews.example.org/42/2>)\n\n> The bright orchards make exploration inviting.\n\nEvidence: critic-fact-d52ef1e6d1a7.\n\n### Lower-score excerpts\n\n**Synthetic Press 3** — normalized score 35/100; original numeric verdict (calculated using supplier base): 3.5 (x / 10).\nDate: 2026-09-20; platforms: PC. [Original review](<https://reviews.example.org/42/3>)\n\n> Repeated harvesting makes the final hours drag.\n\nEvidence: critic-fact-5950164eb791.\n\n**Synthetic Press 4** — normalized score 45/100; original numeric verdict (calculated using supplier base): 4.5 (x / 10).\nDate: 2026-09-20; platforms: Synthetic Console. [Original review](<https://reviews.example.org/42/4>)\n\n> The navigation obscures otherwise interesting choices.\n\nEvidence: critic-fact-b42296a967df.\n\n### Agent subjective opinion\n\nAgent opinion based only on the selected excerpts: I would expect engaging exploration, with a risk of repetitive pacing.\n\nEvidence: critic-fact-e29e5bf95e72, critic-fact-d52ef1e6d1a7, critic-fact-5950164eb791, critic-fact-b42296a967df.\n\nSource: src-cae9b0ddc2d4; projection SHA-256: 07be46ec906acbf88f430ff7caa9b2509ec1a1b8df750295f496aec18b9dce85.\n",
+  "rendered_markdown": "# Hollow Knight automatic research report\n\n## Report foundation disclosure\n\n> This report used one live, exact-ID IGDB game-profile source and two bounded OpenAI calls. No second source or fallback was used.\n> IGDB is a third-party game database, not an official developer or publisher statement. The output passed deterministic source/fact/claim validation and is not final GTM strategy.\n\n## Report trace\n\n- Report ID: `report-5e8ffccda03d`\n- Research object: `game-c2f9cc6334da` revision `7`\n- Generated: `2026-09-23T20:54:59.676359+00:00`\n- Provider: `openai` (`online`)\n- Extractor: `gpt-6-luna` / `openai-selected-igdb-opencritic-extraction-v1`\n- Synthesizer: `gpt-6-luna` / `openai-research-report-synthesizer-v6`\n- Provider calls: `2`\n\n## Top findings\n\n- **Game profile finding 1** (`claim-1c831e96a064`): IGDB identifies the exact-ID game profile as \"Hollow Knight\" with source game ID 14593. Supporting facts: `fact-707e25c26bd3`\n\n## Executive summary\n\n- Section status: `available`\n\nIGDB identifies the exact-ID game profile as \"Hollow Knight\" with source game ID 14593.\n\n### Executive summary finding 1\n\n- Claim ID: `claim-4921ad375a7d`\n- Classification: `observation`\n- Importance: `supporting`\n- Supporting facts: `fact-707e25c26bd3`\n- Statement: IGDB identifies the exact-ID game profile as \"Hollow Knight\" with source game ID 14593.\n\n## Game profile\n\n- Section status: `available`\n\nIGDB identifies the exact-ID game profile as \"Hollow Knight\" with source game ID 14593.\n\n### Game profile finding 1\n\n- Claim ID: `claim-1c831e96a064`\n- Classification: `observation`\n- Importance: `primary`\n- Supporting facts: `fact-707e25c26bd3`\n- Statement: IGDB identifies the exact-ID game profile as \"Hollow Knight\" with source game ID 14593.\n\n### Game profile finding 2\n\n- Claim ID: `claim-eaec0f627156`\n- Classification: `observation`\n- Importance: `supporting`\n- Supporting facts: `fact-906e9b20f3ba`\n- Statement: IGDB reports the first release date as 2023-11-14 UTC.\n\n### Game profile finding 3\n\n- Claim ID: `claim-2d63c862e841`\n- Classification: `observation`\n- Importance: `supporting`\n- Supporting facts: `fact-e838bed3ee5a`\n- Statement: IGDB lists platforms: PC \\(Microsoft Windows\\).\n\n### Game profile finding 4\n\n- Claim ID: `claim-611033159966`\n- Classification: `observation`\n- Importance: `supporting`\n- Supporting facts: `fact-87aa9d3da095`\n- Statement: IGDB lists genres: Adventure. IGDB reports game\\_type: Main Game. IGDB reports game\\_status: Released.\n\n## Product positioning\n\n- Section status: `insufficient_evidence`\n\n- Limitation: Validated facts do not support a publishable Product positioning claim for this run.\n\n## Core experience and differentiation\n\n- Section status: `available`\n\nIGDB lists game\\_modes: Single player.\n\n### Core experience and differentiation finding 1\n\n- Claim ID: `claim-761843caf6d2`\n- Classification: `observation`\n- Importance: `supporting`\n- Supporting facts: `fact-5a975df7f965`\n- Statement: IGDB lists game\\_modes: Single player.\n\n### Core experience and differentiation finding 2\n\n- Claim ID: `claim-39acc106663a`\n- Classification: `observation`\n- Importance: `supporting`\n- Supporting facts: `fact-57cb50ca9539`\n- Statement: IGDB lists themes: Fantasy.\n\n### Core experience and differentiation finding 3\n\n- Claim ID: `claim-e24a0bf280ad`\n- Classification: `observation`\n- Importance: `supporting`\n- Supporting facts: `fact-bf05ef5a4544`\n- Statement: IGDB lists player\\_perspectives: Third person.\n\n## Strengths\n\n- Section status: `insufficient_evidence`\n\n- Limitation: Validated facts do not support a publishable Strengths claim for this run.\n\n## Weaknesses and player pain points\n\n- Section status: `insufficient_evidence`\n\n- Limitation: Validated facts do not support a publishable Weaknesses and player pain points claim for this run.\n\n## Player-feedback themes\n\n- Section status: `not_collected`\n\n- Limitation: The current research scope did not collect material for Player-feedback themes.\n\n## Competitor comparison\n\n- Section status: `not_collected`\n\n- Limitation: The current research scope did not collect material for Competitor comparison.\n\n## Recent developments\n\n- Section status: `not_collected`\n\n- Limitation: The current research scope did not collect material for Recent developments.\n\n## Opportunities and risks\n\n- Section status: `insufficient_evidence`\n\n- Limitation: Validated facts do not support a publishable Opportunities and risks claim for this run.\n\n## Agent summary and next checks\n\n- Section status: `insufficient_evidence`\n\n- Limitation: Validated facts do not support a publishable Agent summary and next checks claim for this run.\n\n## Evidence and limitations\n\n- Section status: `available`\n\nOne exact-ID IGDB game-profile source was collected; no second source was collected and no provider fallback was used.\n\n### Evidence and limitations finding 1\n\n- Claim ID: `claim-0bf274693873`\n- Classification: `observation`\n- Importance: `supporting`\n- Supporting facts: `fact-602b8243f19e`\n- Statement: One exact-ID IGDB game-profile source was collected; no second source was collected and no provider fallback was used.\n\n## Claim-to-fact citation audit\n\n| Claim | Section | Resolved facts | Resolved sources |\n| --- | --- | --- | --- |\n| `claim-4921ad375a7d` | `executive_summary` | `fact-707e25c26bd3` | `src-19900d486343` |\n| `claim-1c831e96a064` | `game_profile` | `fact-707e25c26bd3` | `src-19900d486343` |\n| `claim-eaec0f627156` | `game_profile` | `fact-906e9b20f3ba` | `src-19900d486343` |\n| `claim-2d63c862e841` | `game_profile` | `fact-e838bed3ee5a` | `src-19900d486343` |\n| `claim-611033159966` | `game_profile` | `fact-87aa9d3da095` | `src-19900d486343` |\n| `claim-761843caf6d2` | `core_experience_and_differentiation` | `fact-5a975df7f965` | `src-19900d486343` |\n| `claim-39acc106663a` | `core_experience_and_differentiation` | `fact-57cb50ca9539` | `src-19900d486343` |\n| `claim-e24a0bf280ad` | `core_experience_and_differentiation` | `fact-bf05ef5a4544` | `src-19900d486343` |\n| `claim-0bf274693873` | `evidence_and_limitations` | `fact-602b8243f19e` | `src-19900d486343` |\n\n## Structured fact register\n\n### `fact-707e25c26bd3` — Hollow Knight\n\n- Type: `game_profile`\n- Classification: `observation`\n- Statement: IGDB identifies the exact-ID game profile as \"Hollow Knight\" with source game ID 14593.\n- Sources: `src-19900d486343` (json:igdb\\_game\\_profile\\_source\\_v1\\#/canonical\\_title), `src-19900d486343` (json:igdb\\_game\\_profile\\_source\\_v1\\#/source\\_game\\_id)\n- Conflict group: Not supplied\n- Limitation: Not supplied\n\n### `fact-906e9b20f3ba` — Hollow Knight\n\n- Type: `game_profile`\n- Classification: `observation`\n- Statement: IGDB reports the first release date as 2023-11-14 UTC.\n- Sources: `src-19900d486343` (json:igdb\\_game\\_profile\\_source\\_v1\\#/first\\_release\\_date)\n- Conflict group: Not supplied\n- Limitation: Not supplied\n\n### `fact-e838bed3ee5a` — Hollow Knight\n\n- Type: `game_profile`\n- Classification: `observation`\n- Statement: IGDB lists platforms: PC \\(Microsoft Windows\\).\n- Sources: `src-19900d486343` (json:igdb\\_game\\_profile\\_source\\_v1\\#/platforms)\n- Conflict group: Not supplied\n- Limitation: Not supplied\n\n### `fact-87aa9d3da095` — Hollow Knight\n\n- Type: `game_profile`\n- Classification: `observation`\n- Statement: IGDB lists genres: Adventure. IGDB reports game\\_type: Main Game. IGDB reports game\\_status: Released.\n- Sources: `src-19900d486343` (json:igdb\\_game\\_profile\\_source\\_v1\\#/genres), `src-19900d486343` (json:igdb\\_game\\_profile\\_source\\_v1\\#/game\\_type), `src-19900d486343` (json:igdb\\_game\\_profile\\_source\\_v1\\#/game\\_status)\n- Conflict group: Not supplied\n- Limitation: Not supplied\n\n### `fact-5a975df7f965` — Hollow Knight\n\n- Type: `core_experience`\n- Classification: `observation`\n- Statement: IGDB lists game\\_modes: Single player.\n- Sources: `src-19900d486343` (json:igdb\\_game\\_profile\\_source\\_v1\\#/game\\_modes)\n- Conflict group: Not supplied\n- Limitation: Not supplied\n\n### `fact-57cb50ca9539` — Hollow Knight\n\n- Type: `core_experience`\n- Classification: `observation`\n- Statement: IGDB lists themes: Fantasy.\n- Sources: `src-19900d486343` (json:igdb\\_game\\_profile\\_source\\_v1\\#/themes)\n- Conflict group: Not supplied\n- Limitation: Not supplied\n\n### `fact-bf05ef5a4544` — Hollow Knight\n\n- Type: `core_experience`\n- Classification: `observation`\n- Statement: IGDB lists player\\_perspectives: Third person.\n- Sources: `src-19900d486343` (json:igdb\\_game\\_profile\\_source\\_v1\\#/player\\_perspectives)\n- Conflict group: Not supplied\n- Limitation: Not supplied\n\n### `fact-602b8243f19e` — IGDB source scope\n\n- Type: `limitation`\n- Classification: `observation`\n- Statement: One exact-ID IGDB game-profile source was collected; no second source was collected and no provider fallback was used.\n- Sources: `src-19900d486343` (json:igdb\\_game\\_profile\\_source\\_v1\\#/projection\\_limitations/0)\n- Conflict group: Not supplied\n- Limitation: Not supplied\n\n## Source register\n\n### `src-19900d486343` — IGDB Hollow Knight\n\n- Family / type: `identity_official_metadata` / `igdb\\_game\\_profile`\n- Canonical URL: https://www.igdb.com/games/synthetic-quest\n- Provider source ID: `14593`\n- Retrieved: `2026-09-23T20:54:59.591873+00:00`\n- Published: Not supplied\n- Language / platform / region: Not supplied / Not supplied / Not supplied\n- Time scope: Current run-time IGDB game-profile snapshot\n- Attribution: IGDB — third-party game database metadata\n- Reuse note: Third-party IGDB game-database metadata; not an official developer or publisher statement. Deterministic facts use the typed bounded projection; optional extraction sees only bounded summary/storyline segments and may add at most three drafts. One-source game-profile scope only.\n- Content SHA-256: `34facad5c7f49227c090d712e7d405fef9def12a5edc29a496887a99c50dc590`\n- Safe excerpt: \\{\"canonical\\_title\":\"Hollow Knight\",\"canonical\\_url\":\"https://www.igdb.com/games/synthetic-quest\",\"developers\":\\[\\],\"first\\_release\\_date\":1700000000,\"game\\_modes\":\\[\"Single player\"\\],\"game\\_status\":\"Released\",\"game\\_type\":\"Main Game\",\"genres\":\\[\"Adventure\"\\],\"parent\\_game\":null,\"platforms\":\\[\"PC \\(Microsoft Windows\\)\"\\],\"player\\_perspectives\":\\[\"Third person\"\\],\"projection\\_limitations\":\\[\"One exact-ID IGDB game-profile source was collected; no second source or provider fallback was used.\"\\],\"publishers\":\\[\\],\"release\\_d\n- Validation outcome: `validated`\n\n## Professional critic evidence — OpenCritic\n\n[OpenCritic](<https://opencritic.com/game/4002/hollow-knight>) — professional critic review aggregator.\n- Coverage: partial; retrieved UTC: 2026-09-23T20:54:59.621262+00:00\n- Game scope: PC, Synthetic Console. The aggregate is not a PC-only score.\n- Top Critic Average (0–100): 84.25\n- All numeric review average (0–100): 80\n- Critics recommend (rounded as documented): 78%\n- All review count: 25; Top Critic review count: 12.\n- The numeric-score and recommendation denominators are not supplied; neither review count is substituted for them.\n- Provider game updated: 2026-09-22. New reviews need not update this field.\n- First score-descending and score-ascending pages only; 42 entries returned, 4 retained, 38 excluded or duplicate. Only the first ten returned entries per page are inspected; later entries are excluded. Up to five inspected entries per page and one per outlet are retained; high page has priority. These are selected examples, not a random or representative sample.\n- High and low describe relative score ordering, not the sentiment of every sentence. No full review article was read.\n\n- Limitation: opencritic&#95;game&#95;type&#95;not&#95;supplied\n\n### Higher-score excerpts\n\n**Synthetic Press 1** — normalized score 95/100; original numeric verdict (calculated using supplier base): 9.5 (x / 10).\nDate: 2026-09-20; platforms: PC. [Original review](<https://reviews.example.org/42/1>)\n\n> The clockwork routes reward careful planning.\n\nEvidence: critic-fact-e29e5bf95e72.\n\n**Synthetic Press 2** — normalized score 90/100; original numeric verdict (calculated using supplier base): 9 (x / 10).\nDate: 2026-09-20; platforms: Synthetic Console. [Original review](<https://reviews.example.org/42/2>)\n\n> The bright orchards make exploration inviting.\n\nEvidence: critic-fact-d52ef1e6d1a7.\n\n### Lower-score excerpts\n\n**Synthetic Press 3** — normalized score 35/100; original numeric verdict (calculated using supplier base): 3.5 (x / 10).\nDate: 2026-09-20; platforms: PC. [Original review](<https://reviews.example.org/42/3>)\n\n> Repeated harvesting makes the final hours drag.\n\nEvidence: critic-fact-5950164eb791.\n\n**Synthetic Press 4** — normalized score 45/100; original numeric verdict (calculated using supplier base): 4.5 (x / 10).\nDate: 2026-09-20; platforms: Synthetic Console. [Original review](<https://reviews.example.org/42/4>)\n\n> The navigation obscures otherwise interesting choices.\n\nEvidence: critic-fact-b42296a967df.\n\n### Agent subjective opinion\n\nAgent opinion based only on the selected excerpts: I would expect engaging exploration, with a risk of repetitive pacing.\n\nEvidence: critic-fact-e29e5bf95e72, critic-fact-d52ef1e6d1a7, critic-fact-5950164eb791, critic-fact-b42296a967df.\n\nSource: src-94ce76a6909b; projection SHA-256: 18a0e0cc845a106215f41458b47980bb577e6b0a8e8d64d253168533637a19e6.\n",
   "json_export": {
     "schema_version": "selected_igdb_opencritic_critic_evidence_v1",
     "report": {
       "schema_version": "automatic_research_report_v1",
       "report_contract_version": "general_game_report_v1",
-      "report_id": "report-de5a0881d7cd",
+      "report_id": "report-5e8ffccda03d",
       "research_object": {
         "title": "Hollow Knight",
         "canonical_source": "IGDB",
         "canonical_source_id": "14593",
         "canonical_url": "https://www.igdb.com/games/synthetic-quest",
-        "revision": 1,
-        "research_object_id": "game-1bbb64f0bfc3"
+        "revision": 7,
+        "research_object_id": "game-c2f9cc6334da"
       },
       "source_records": [
         {
-          "source_id": "src-0db715ee8f0c",
-          "research_object_id": "game-1bbb64f0bfc3",
-          "research_object_revision": 1,
+          "source_id": "src-19900d486343",
+          "research_object_id": "game-c2f9cc6334da",
+          "research_object_revision": 7,
           "source_family": "identity_official_metadata",
           "source_type": "igdb_game_profile",
           "source_label": "IGDB Hollow Knight",
           "canonical_url": "https://www.igdb.com/games/synthetic-quest",
           "provider_source_id": "14593",
-          "retrieved_at": "2026-09-23T10:00:00Z",
+          "retrieved_at": "2026-09-23T20:54:59.591873Z",
           "published_at": null,
           "language": null,
           "platform": null,
@@ -46,19 +46,19 @@
           "classification": "observation",
           "source_references": [
             {
-              "source_id": "src-0db715ee8f0c",
+              "source_id": "src-19900d486343",
               "locator": "json:igdb_game_profile_source_v1#/canonical_title"
             },
             {
-              "source_id": "src-0db715ee8f0c",
+              "source_id": "src-19900d486343",
               "locator": "json:igdb_game_profile_source_v1#/source_game_id"
             }
           ],
           "conflict_group": null,
           "limitation": null,
-          "fact_id": "fact-eba89ce83cfe",
-          "research_object_id": "game-1bbb64f0bfc3",
-          "research_object_revision": 1
+          "fact_id": "fact-707e25c26bd3",
+          "research_object_id": "game-c2f9cc6334da",
+          "research_object_revision": 7
         },
         {
           "fact_type": "game_profile",
@@ -67,15 +67,15 @@
           "classification": "observation",
           "source_references": [
             {
-              "source_id": "src-0db715ee8f0c",
+              "source_id": "src-19900d486343",
               "locator": "json:igdb_game_profile_source_v1#/first_release_date"
             }
           ],
           "conflict_group": null,
           "limitation": null,
-          "fact_id": "fact-f23c128b9972",
-          "research_object_id": "game-1bbb64f0bfc3",
-          "research_object_revision": 1
+          "fact_id": "fact-906e9b20f3ba",
+          "research_object_id": "game-c2f9cc6334da",
+          "research_object_revision": 7
         },
         {
           "fact_type": "game_profile",
@@ -84,15 +84,15 @@
           "classification": "observation",
           "source_references": [
             {
-              "source_id": "src-0db715ee8f0c",
+              "source_id": "src-19900d486343",
               "locator": "json:igdb_game_profile_source_v1#/platforms"
             }
           ],
           "conflict_group": null,
           "limitation": null,
-          "fact_id": "fact-10de41338fee",
-          "research_object_id": "game-1bbb64f0bfc3",
-          "research_object_revision": 1
+          "fact_id": "fact-e838bed3ee5a",
+          "research_object_id": "game-c2f9cc6334da",
+          "research_object_revision": 7
         },
         {
           "fact_type": "game_profile",
@@ -101,23 +101,23 @@
           "classification": "observation",
           "source_references": [
             {
-              "source_id": "src-0db715ee8f0c",
+              "source_id": "src-19900d486343",
               "locator": "json:igdb_game_profile_source_v1#/genres"
             },
             {
-              "source_id": "src-0db715ee8f0c",
+              "source_id": "src-19900d486343",
               "locator": "json:igdb_game_profile_source_v1#/game_type"
             },
             {
-              "source_id": "src-0db715ee8f0c",
+              "source_id": "src-19900d486343",
               "locator": "json:igdb_game_profile_source_v1#/game_status"
             }
           ],
           "conflict_group": null,
           "limitation": null,
-          "fact_id": "fact-d73ce8d7efb6",
-          "research_object_id": "game-1bbb64f0bfc3",
-          "research_object_revision": 1
+          "fact_id": "fact-87aa9d3da095",
+          "research_object_id": "game-c2f9cc6334da",
+          "research_object_revision": 7
         },
         {
           "fact_type": "core_experience",
@@ -126,15 +126,15 @@
           "classification": "observation",
           "source_references": [
             {
-              "source_id": "src-0db715ee8f0c",
+              "source_id": "src-19900d486343",
               "locator": "json:igdb_game_profile_source_v1#/game_modes"
             }
           ],
           "conflict_group": null,
           "limitation": null,
-          "fact_id": "fact-1535aa25c42d",
-          "research_object_id": "game-1bbb64f0bfc3",
-          "research_object_revision": 1
+          "fact_id": "fact-5a975df7f965",
+          "research_object_id": "game-c2f9cc6334da",
+          "research_object_revision": 7
         },
         {
           "fact_type": "core_experience",
@@ -143,15 +143,15 @@
           "classification": "observation",
           "source_references": [
             {
-              "source_id": "src-0db715ee8f0c",
+              "source_id": "src-19900d486343",
               "locator": "json:igdb_game_profile_source_v1#/themes"
             }
           ],
           "conflict_group": null,
           "limitation": null,
-          "fact_id": "fact-50b2737ea456",
-          "research_object_id": "game-1bbb64f0bfc3",
-          "research_object_revision": 1
+          "fact_id": "fact-57cb50ca9539",
+          "research_object_id": "game-c2f9cc6334da",
+          "research_object_revision": 7
         },
         {
           "fact_type": "core_experience",
@@ -160,15 +160,15 @@
           "classification": "observation",
           "source_references": [
             {
-              "source_id": "src-0db715ee8f0c",
+              "source_id": "src-19900d486343",
               "locator": "json:igdb_game_profile_source_v1#/player_perspectives"
             }
           ],
           "conflict_group": null,
           "limitation": null,
-          "fact_id": "fact-e674d1233b58",
-          "research_object_id": "game-1bbb64f0bfc3",
-          "research_object_revision": 1
+          "fact_id": "fact-bf05ef5a4544",
+          "research_object_id": "game-c2f9cc6334da",
+          "research_object_revision": 7
         },
         {
           "fact_type": "limitation",
@@ -177,15 +177,15 @@
           "classification": "observation",
           "source_references": [
             {
-              "source_id": "src-0db715ee8f0c",
+              "source_id": "src-19900d486343",
               "locator": "json:igdb_game_profile_source_v1#/projection_limitations/0"
             }
           ],
           "conflict_group": null,
           "limitation": null,
-          "fact_id": "fact-c558661cf83d",
-          "research_object_id": "game-1bbb64f0bfc3",
-          "research_object_revision": 1
+          "fact_id": "fact-602b8243f19e",
+          "research_object_id": "game-c2f9cc6334da",
+          "research_object_revision": 7
         }
       ],
       "report_claims": [
@@ -194,12 +194,12 @@
           "statement": "IGDB identifies the exact-ID game profile as \"Hollow Knight\" with source game ID 14593.",
           "classification": "observation",
           "fact_ids": [
-            "fact-eba89ce83cfe"
+            "fact-707e25c26bd3"
           ],
           "importance": "supporting",
-          "claim_id": "claim-6d3adfd5eb86",
-          "research_object_id": "game-1bbb64f0bfc3",
-          "research_object_revision": 1,
+          "claim_id": "claim-4921ad375a7d",
+          "research_object_id": "game-c2f9cc6334da",
+          "research_object_revision": 7,
           "section_id": "executive_summary"
         },
         {
@@ -207,12 +207,12 @@
           "statement": "IGDB identifies the exact-ID game profile as \"Hollow Knight\" with source game ID 14593.",
           "classification": "observation",
           "fact_ids": [
-            "fact-eba89ce83cfe"
+            "fact-707e25c26bd3"
           ],
           "importance": "primary",
-          "claim_id": "claim-491fe25d16a6",
-          "research_object_id": "game-1bbb64f0bfc3",
-          "research_object_revision": 1,
+          "claim_id": "claim-1c831e96a064",
+          "research_object_id": "game-c2f9cc6334da",
+          "research_object_revision": 7,
           "section_id": "game_profile"
         },
         {
@@ -220,12 +220,12 @@
           "statement": "IGDB reports the first release date as 2023-11-14 UTC.",
           "classification": "observation",
           "fact_ids": [
-            "fact-f23c128b9972"
+            "fact-906e9b20f3ba"
           ],
           "importance": "supporting",
-          "claim_id": "claim-f519c2871feb",
-          "research_object_id": "game-1bbb64f0bfc3",
-          "research_object_revision": 1,
+          "claim_id": "claim-eaec0f627156",
+          "research_object_id": "game-c2f9cc6334da",
+          "research_object_revision": 7,
           "section_id": "game_profile"
         },
         {
@@ -233,12 +233,12 @@
           "statement": "IGDB lists platforms: PC (Microsoft Windows).",
           "classification": "observation",
           "fact_ids": [
-            "fact-10de41338fee"
+            "fact-e838bed3ee5a"
           ],
           "importance": "supporting",
-          "claim_id": "claim-33e700687db4",
-          "research_object_id": "game-1bbb64f0bfc3",
-          "research_object_revision": 1,
+          "claim_id": "claim-2d63c862e841",
+          "research_object_id": "game-c2f9cc6334da",
+          "research_object_revision": 7,
           "section_id": "game_profile"
         },
         {
@@ -246,12 +246,12 @@
           "statement": "IGDB lists genres: Adventure. IGDB reports game_type: Main Game. IGDB reports game_status: Released.",
           "classification": "observation",
           "fact_ids": [
-            "fact-d73ce8d7efb6"
+            "fact-87aa9d3da095"
           ],
           "importance": "supporting",
-          "claim_id": "claim-3c556ce8bd9f",
-          "research_object_id": "game-1bbb64f0bfc3",
-          "research_object_revision": 1,
+          "claim_id": "claim-611033159966",
+          "research_object_id": "game-c2f9cc6334da",
+          "research_object_revision": 7,
           "section_id": "game_profile"
         },
         {
@@ -259,12 +259,12 @@
           "statement": "IGDB lists game_modes: Single player.",
           "classification": "observation",
           "fact_ids": [
-            "fact-1535aa25c42d"
+            "fact-5a975df7f965"
           ],
           "importance": "supporting",
-          "claim_id": "claim-92c18dd69d83",
-          "research_object_id": "game-1bbb64f0bfc3",
-          "research_object_revision": 1,
+          "claim_id": "claim-761843caf6d2",
+          "research_object_id": "game-c2f9cc6334da",
+          "research_object_revision": 7,
           "section_id": "core_experience_and_differentiation"
         },
         {
@@ -272,12 +272,12 @@
           "statement": "IGDB lists themes: Fantasy.",
           "classification": "observation",
           "fact_ids": [
-            "fact-50b2737ea456"
+            "fact-57cb50ca9539"
           ],
           "importance": "supporting",
-          "claim_id": "claim-e665a50dfcc0",
-          "research_object_id": "game-1bbb64f0bfc3",
-          "research_object_revision": 1,
+          "claim_id": "claim-39acc106663a",
+          "research_object_id": "game-c2f9cc6334da",
+          "research_object_revision": 7,
           "section_id": "core_experience_and_differentiation"
         },
         {
@@ -285,12 +285,12 @@
           "statement": "IGDB lists player_perspectives: Third person.",
           "classification": "observation",
           "fact_ids": [
-            "fact-e674d1233b58"
+            "fact-bf05ef5a4544"
           ],
           "importance": "supporting",
-          "claim_id": "claim-0d31afd9fc52",
-          "research_object_id": "game-1bbb64f0bfc3",
-          "research_object_revision": 1,
+          "claim_id": "claim-e24a0bf280ad",
+          "research_object_id": "game-c2f9cc6334da",
+          "research_object_revision": 7,
           "section_id": "core_experience_and_differentiation"
         },
         {
@@ -298,12 +298,12 @@
           "statement": "One exact-ID IGDB game-profile source was collected; no second source was collected and no provider fallback was used.",
           "classification": "observation",
           "fact_ids": [
-            "fact-c558661cf83d"
+            "fact-602b8243f19e"
           ],
           "importance": "supporting",
-          "claim_id": "claim-573302f2d037",
-          "research_object_id": "game-1bbb64f0bfc3",
-          "research_object_revision": 1,
+          "claim_id": "claim-0bf274693873",
+          "research_object_id": "game-c2f9cc6334da",
+          "research_object_revision": 7,
           "section_id": "evidence_and_limitations"
         }
       ],
@@ -315,7 +315,7 @@
           "summary": "IGDB identifies the exact-ID game profile as \"Hollow Knight\" with source game ID 14593.",
           "limitation": null,
           "claim_ids": [
-            "claim-6d3adfd5eb86"
+            "claim-4921ad375a7d"
           ]
         },
         {
@@ -325,10 +325,10 @@
           "summary": "IGDB identifies the exact-ID game profile as \"Hollow Knight\" with source game ID 14593.",
           "limitation": null,
           "claim_ids": [
-            "claim-491fe25d16a6",
-            "claim-f519c2871feb",
-            "claim-33e700687db4",
-            "claim-3c556ce8bd9f"
+            "claim-1c831e96a064",
+            "claim-eaec0f627156",
+            "claim-2d63c862e841",
+            "claim-611033159966"
           ]
         },
         {
@@ -346,9 +346,9 @@
           "summary": "IGDB lists game_modes: Single player.",
           "limitation": null,
           "claim_ids": [
-            "claim-92c18dd69d83",
-            "claim-e665a50dfcc0",
-            "claim-0d31afd9fc52"
+            "claim-761843caf6d2",
+            "claim-39acc106663a",
+            "claim-e24a0bf280ad"
           ]
         },
         {
@@ -414,102 +414,102 @@
           "summary": "One exact-ID IGDB game-profile source was collected; no second source was collected and no provider fallback was used.",
           "limitation": null,
           "claim_ids": [
-            "claim-573302f2d037"
+            "claim-0bf274693873"
           ]
         }
       ],
       "top_finding_claim_ids": [
-        "claim-491fe25d16a6"
+        "claim-1c831e96a064"
       ],
       "claim_evidence_audit": [
         {
-          "claim_id": "claim-6d3adfd5eb86",
+          "claim_id": "claim-4921ad375a7d",
           "section_id": "executive_summary",
           "resolved_fact_ids": [
-            "fact-eba89ce83cfe"
+            "fact-707e25c26bd3"
           ],
           "resolved_source_ids": [
-            "src-0db715ee8f0c"
+            "src-19900d486343"
           ]
         },
         {
-          "claim_id": "claim-491fe25d16a6",
+          "claim_id": "claim-1c831e96a064",
           "section_id": "game_profile",
           "resolved_fact_ids": [
-            "fact-eba89ce83cfe"
+            "fact-707e25c26bd3"
           ],
           "resolved_source_ids": [
-            "src-0db715ee8f0c"
+            "src-19900d486343"
           ]
         },
         {
-          "claim_id": "claim-f519c2871feb",
+          "claim_id": "claim-eaec0f627156",
           "section_id": "game_profile",
           "resolved_fact_ids": [
-            "fact-f23c128b9972"
+            "fact-906e9b20f3ba"
           ],
           "resolved_source_ids": [
-            "src-0db715ee8f0c"
+            "src-19900d486343"
           ]
         },
         {
-          "claim_id": "claim-33e700687db4",
+          "claim_id": "claim-2d63c862e841",
           "section_id": "game_profile",
           "resolved_fact_ids": [
-            "fact-10de41338fee"
+            "fact-e838bed3ee5a"
           ],
           "resolved_source_ids": [
-            "src-0db715ee8f0c"
+            "src-19900d486343"
           ]
         },
         {
-          "claim_id": "claim-3c556ce8bd9f",
+          "claim_id": "claim-611033159966",
           "section_id": "game_profile",
           "resolved_fact_ids": [
-            "fact-d73ce8d7efb6"
+            "fact-87aa9d3da095"
           ],
           "resolved_source_ids": [
-            "src-0db715ee8f0c"
+            "src-19900d486343"
           ]
         },
         {
-          "claim_id": "claim-92c18dd69d83",
+          "claim_id": "claim-761843caf6d2",
           "section_id": "core_experience_and_differentiation",
           "resolved_fact_ids": [
-            "fact-1535aa25c42d"
+            "fact-5a975df7f965"
           ],
           "resolved_source_ids": [
-            "src-0db715ee8f0c"
+            "src-19900d486343"
           ]
         },
         {
-          "claim_id": "claim-e665a50dfcc0",
+          "claim_id": "claim-39acc106663a",
           "section_id": "core_experience_and_differentiation",
           "resolved_fact_ids": [
-            "fact-50b2737ea456"
+            "fact-57cb50ca9539"
           ],
           "resolved_source_ids": [
-            "src-0db715ee8f0c"
+            "src-19900d486343"
           ]
         },
         {
-          "claim_id": "claim-0d31afd9fc52",
+          "claim_id": "claim-e24a0bf280ad",
           "section_id": "core_experience_and_differentiation",
           "resolved_fact_ids": [
-            "fact-e674d1233b58"
+            "fact-bf05ef5a4544"
           ],
           "resolved_source_ids": [
-            "src-0db715ee8f0c"
+            "src-19900d486343"
           ]
         },
         {
-          "claim_id": "claim-573302f2d037",
+          "claim_id": "claim-0bf274693873",
           "section_id": "evidence_and_limitations",
           "resolved_fact_ids": [
-            "fact-c558661cf83d"
+            "fact-602b8243f19e"
           ],
           "resolved_source_ids": [
-            "src-0db715ee8f0c"
+            "src-19900d486343"
           ]
         }
       ],
@@ -522,30 +522,30 @@
         "synthesizer_prompt_version": "openai-research-report-synthesizer-v6",
         "provider_call_count": 2
       },
-      "generated_at": "2026-09-23T16:33:45.892051Z",
-      "markdown": "# Hollow Knight automatic research report\n\n## Report foundation disclosure\n\n> This report used one live, exact-ID IGDB game-profile source and two bounded OpenAI calls. No second source or fallback was used.\n> IGDB is a third-party game database, not an official developer or publisher statement. The output passed deterministic source/fact/claim validation and is not final GTM strategy.\n\n## Report trace\n\n- Report ID: `report-de5a0881d7cd`\n- Research object: `game-1bbb64f0bfc3` revision `1`\n- Generated: `2026-09-23T16:33:45.892051+00:00`\n- Provider: `openai` (`online`)\n- Extractor: `gpt-6-luna` / `openai-selected-igdb-opencritic-extraction-v1`\n- Synthesizer: `gpt-6-luna` / `openai-research-report-synthesizer-v6`\n- Provider calls: `2`\n\n## Top findings\n\n- **Game profile finding 1** (`claim-491fe25d16a6`): IGDB identifies the exact-ID game profile as \"Hollow Knight\" with source game ID 14593. Supporting facts: `fact-eba89ce83cfe`\n\n## Executive summary\n\n- Section status: `available`\n\nIGDB identifies the exact-ID game profile as \"Hollow Knight\" with source game ID 14593.\n\n### Executive summary finding 1\n\n- Claim ID: `claim-6d3adfd5eb86`\n- Classification: `observation`\n- Importance: `supporting`\n- Supporting facts: `fact-eba89ce83cfe`\n- Statement: IGDB identifies the exact-ID game profile as \"Hollow Knight\" with source game ID 14593.\n\n## Game profile\n\n- Section status: `available`\n\nIGDB identifies the exact-ID game profile as \"Hollow Knight\" with source game ID 14593.\n\n### Game profile finding 1\n\n- Claim ID: `claim-491fe25d16a6`\n- Classification: `observation`\n- Importance: `primary`\n- Supporting facts: `fact-eba89ce83cfe`\n- Statement: IGDB identifies the exact-ID game profile as \"Hollow Knight\" with source game ID 14593.\n\n### Game profile finding 2\n\n- Claim ID: `claim-f519c2871feb`\n- Classification: `observation`\n- Importance: `supporting`\n- Supporting facts: `fact-f23c128b9972`\n- Statement: IGDB reports the first release date as 2023-11-14 UTC.\n\n### Game profile finding 3\n\n- Claim ID: `claim-33e700687db4`\n- Classification: `observation`\n- Importance: `supporting`\n- Supporting facts: `fact-10de41338fee`\n- Statement: IGDB lists platforms: PC \\(Microsoft Windows\\).\n\n### Game profile finding 4\n\n- Claim ID: `claim-3c556ce8bd9f`\n- Classification: `observation`\n- Importance: `supporting`\n- Supporting facts: `fact-d73ce8d7efb6`\n- Statement: IGDB lists genres: Adventure. IGDB reports game\\_type: Main Game. IGDB reports game\\_status: Released.\n\n## Product positioning\n\n- Section status: `insufficient_evidence`\n\n- Limitation: Validated facts do not support a publishable Product positioning claim for this run.\n\n## Core experience and differentiation\n\n- Section status: `available`\n\nIGDB lists game\\_modes: Single player.\n\n### Core experience and differentiation finding 1\n\n- Claim ID: `claim-92c18dd69d83`\n- Classification: `observation`\n- Importance: `supporting`\n- Supporting facts: `fact-1535aa25c42d`\n- Statement: IGDB lists game\\_modes: Single player.\n\n### Core experience and differentiation finding 2\n\n- Claim ID: `claim-e665a50dfcc0`\n- Classification: `observation`\n- Importance: `supporting`\n- Supporting facts: `fact-50b2737ea456`\n- Statement: IGDB lists themes: Fantasy.\n\n### Core experience and differentiation finding 3\n\n- Claim ID: `claim-0d31afd9fc52`\n- Classification: `observation`\n- Importance: `supporting`\n- Supporting facts: `fact-e674d1233b58`\n- Statement: IGDB lists player\\_perspectives: Third person.\n\n## Strengths\n\n- Section status: `insufficient_evidence`\n\n- Limitation: Validated facts do not support a publishable Strengths claim for this run.\n\n## Weaknesses and player pain points\n\n- Section status: `insufficient_evidence`\n\n- Limitation: Validated facts do not support a publishable Weaknesses and player pain points claim for this run.\n\n## Player-feedback themes\n\n- Section status: `not_collected`\n\n- Limitation: The current research scope did not collect material for Player-feedback themes.\n\n## Competitor comparison\n\n- Section status: `not_collected`\n\n- Limitation: The current research scope did not collect material for Competitor comparison.\n\n## Recent developments\n\n- Section status: `not_collected`\n\n- Limitation: The current research scope did not collect material for Recent developments.\n\n## Opportunities and risks\n\n- Section status: `insufficient_evidence`\n\n- Limitation: Validated facts do not support a publishable Opportunities and risks claim for this run.\n\n## Agent summary and next checks\n\n- Section status: `insufficient_evidence`\n\n- Limitation: Validated facts do not support a publishable Agent summary and next checks claim for this run.\n\n## Evidence and limitations\n\n- Section status: `available`\n\nOne exact-ID IGDB game-profile source was collected; no second source was collected and no provider fallback was used.\n\n### Evidence and limitations finding 1\n\n- Claim ID: `claim-573302f2d037`\n- Classification: `observation`\n- Importance: `supporting`\n- Supporting facts: `fact-c558661cf83d`\n- Statement: One exact-ID IGDB game-profile source was collected; no second source was collected and no provider fallback was used.\n\n## Claim-to-fact citation audit\n\n| Claim | Section | Resolved facts | Resolved sources |\n| --- | --- | --- | --- |\n| `claim-6d3adfd5eb86` | `executive_summary` | `fact-eba89ce83cfe` | `src-0db715ee8f0c` |\n| `claim-491fe25d16a6` | `game_profile` | `fact-eba89ce83cfe` | `src-0db715ee8f0c` |\n| `claim-f519c2871feb` | `game_profile` | `fact-f23c128b9972` | `src-0db715ee8f0c` |\n| `claim-33e700687db4` | `game_profile` | `fact-10de41338fee` | `src-0db715ee8f0c` |\n| `claim-3c556ce8bd9f` | `game_profile` | `fact-d73ce8d7efb6` | `src-0db715ee8f0c` |\n| `claim-92c18dd69d83` | `core_experience_and_differentiation` | `fact-1535aa25c42d` | `src-0db715ee8f0c` |\n| `claim-e665a50dfcc0` | `core_experience_and_differentiation` | `fact-50b2737ea456` | `src-0db715ee8f0c` |\n| `claim-0d31afd9fc52` | `core_experience_and_differentiation` | `fact-e674d1233b58` | `src-0db715ee8f0c` |\n| `claim-573302f2d037` | `evidence_and_limitations` | `fact-c558661cf83d` | `src-0db715ee8f0c` |\n\n## Structured fact register\n\n### `fact-eba89ce83cfe` — Hollow Knight\n\n- Type: `game_profile`\n- Classification: `observation`\n- Statement: IGDB identifies the exact-ID game profile as \"Hollow Knight\" with source game ID 14593.\n- Sources: `src-0db715ee8f0c` (json:igdb\\_game\\_profile\\_source\\_v1\\#/canonical\\_title), `src-0db715ee8f0c` (json:igdb\\_game\\_profile\\_source\\_v1\\#/source\\_game\\_id)\n- Conflict group: Not supplied\n- Limitation: Not supplied\n\n### `fact-f23c128b9972` — Hollow Knight\n\n- Type: `game_profile`\n- Classification: `observation`\n- Statement: IGDB reports the first release date as 2023-11-14 UTC.\n- Sources: `src-0db715ee8f0c` (json:igdb\\_game\\_profile\\_source\\_v1\\#/first\\_release\\_date)\n- Conflict group: Not supplied\n- Limitation: Not supplied\n\n### `fact-10de41338fee` — Hollow Knight\n\n- Type: `game_profile`\n- Classification: `observation`\n- Statement: IGDB lists platforms: PC \\(Microsoft Windows\\).\n- Sources: `src-0db715ee8f0c` (json:igdb\\_game\\_profile\\_source\\_v1\\#/platforms)\n- Conflict group: Not supplied\n- Limitation: Not supplied\n\n### `fact-d73ce8d7efb6` — Hollow Knight\n\n- Type: `game_profile`\n- Classification: `observation`\n- Statement: IGDB lists genres: Adventure. IGDB reports game\\_type: Main Game. IGDB reports game\\_status: Released.\n- Sources: `src-0db715ee8f0c` (json:igdb\\_game\\_profile\\_source\\_v1\\#/genres), `src-0db715ee8f0c` (json:igdb\\_game\\_profile\\_source\\_v1\\#/game\\_type), `src-0db715ee8f0c` (json:igdb\\_game\\_profile\\_source\\_v1\\#/game\\_status)\n- Conflict group: Not supplied\n- Limitation: Not supplied\n\n### `fact-1535aa25c42d` — Hollow Knight\n\n- Type: `core_experience`\n- Classification: `observation`\n- Statement: IGDB lists game\\_modes: Single player.\n- Sources: `src-0db715ee8f0c` (json:igdb\\_game\\_profile\\_source\\_v1\\#/game\\_modes)\n- Conflict group: Not supplied\n- Limitation: Not supplied\n\n### `fact-50b2737ea456` — Hollow Knight\n\n- Type: `core_experience`\n- Classification: `observation`\n- Statement: IGDB lists themes: Fantasy.\n- Sources: `src-0db715ee8f0c` (json:igdb\\_game\\_profile\\_source\\_v1\\#/themes)\n- Conflict group: Not supplied\n- Limitation: Not supplied\n\n### `fact-e674d1233b58` — Hollow Knight\n\n- Type: `core_experience`\n- Classification: `observation`\n- Statement: IGDB lists player\\_perspectives: Third person.\n- Sources: `src-0db715ee8f0c` (json:igdb\\_game\\_profile\\_source\\_v1\\#/player\\_perspectives)\n- Conflict group: Not supplied\n- Limitation: Not supplied\n\n### `fact-c558661cf83d` — IGDB source scope\n\n- Type: `limitation`\n- Classification: `observation`\n- Statement: One exact-ID IGDB game-profile source was collected; no second source was collected and no provider fallback was used.\n- Sources: `src-0db715ee8f0c` (json:igdb\\_game\\_profile\\_source\\_v1\\#/projection\\_limitations/0)\n- Conflict group: Not supplied\n- Limitation: Not supplied\n\n## Source register\n\n### `src-0db715ee8f0c` — IGDB Hollow Knight\n\n- Family / type: `identity_official_metadata` / `igdb\\_game\\_profile`\n- Canonical URL: https://www.igdb.com/games/synthetic-quest\n- Provider source ID: `14593`\n- Retrieved: `2026-09-23T10:00:00+00:00`\n- Published: Not supplied\n- Language / platform / region: Not supplied / Not supplied / Not supplied\n- Time scope: Current run-time IGDB game-profile snapshot\n- Attribution: IGDB — third-party game database metadata\n- Reuse note: Third-party IGDB game-database metadata; not an official developer or publisher statement. Deterministic facts use the typed bounded projection; optional extraction sees only bounded summary/storyline segments and may add at most three drafts. One-source game-profile scope only.\n- Content SHA-256: `34facad5c7f49227c090d712e7d405fef9def12a5edc29a496887a99c50dc590`\n- Safe excerpt: \\{\"canonical\\_title\":\"Hollow Knight\",\"canonical\\_url\":\"https://www.igdb.com/games/synthetic-quest\",\"developers\":\\[\\],\"first\\_release\\_date\":1700000000,\"game\\_modes\":\\[\"Single player\"\\],\"game\\_status\":\"Released\",\"game\\_type\":\"Main Game\",\"genres\":\\[\"Adventure\"\\],\"parent\\_game\":null,\"platforms\":\\[\"PC \\(Microsoft Windows\\)\"\\],\"player\\_perspectives\":\\[\"Third person\"\\],\"projection\\_limitations\":\\[\"One exact-ID IGDB game-profile source was collected; no second source or provider fallback was used.\"\\],\"publishers\":\\[\\],\"release\\_d\n- Validation outcome: `validated`\n"
+      "generated_at": "2026-09-23T20:54:59.676359Z",
+      "markdown": "# Hollow Knight automatic research report\n\n## Report foundation disclosure\n\n> This report used one live, exact-ID IGDB game-profile source and two bounded OpenAI calls. No second source or fallback was used.\n> IGDB is a third-party game database, not an official developer or publisher statement. The output passed deterministic source/fact/claim validation and is not final GTM strategy.\n\n## Report trace\n\n- Report ID: `report-5e8ffccda03d`\n- Research object: `game-c2f9cc6334da` revision `7`\n- Generated: `2026-09-23T20:54:59.676359+00:00`\n- Provider: `openai` (`online`)\n- Extractor: `gpt-6-luna` / `openai-selected-igdb-opencritic-extraction-v1`\n- Synthesizer: `gpt-6-luna` / `openai-research-report-synthesizer-v6`\n- Provider calls: `2`\n\n## Top findings\n\n- **Game profile finding 1** (`claim-1c831e96a064`): IGDB identifies the exact-ID game profile as \"Hollow Knight\" with source game ID 14593. Supporting facts: `fact-707e25c26bd3`\n\n## Executive summary\n\n- Section status: `available`\n\nIGDB identifies the exact-ID game profile as \"Hollow Knight\" with source game ID 14593.\n\n### Executive summary finding 1\n\n- Claim ID: `claim-4921ad375a7d`\n- Classification: `observation`\n- Importance: `supporting`\n- Supporting facts: `fact-707e25c26bd3`\n- Statement: IGDB identifies the exact-ID game profile as \"Hollow Knight\" with source game ID 14593.\n\n## Game profile\n\n- Section status: `available`\n\nIGDB identifies the exact-ID game profile as \"Hollow Knight\" with source game ID 14593.\n\n### Game profile finding 1\n\n- Claim ID: `claim-1c831e96a064`\n- Classification: `observation`\n- Importance: `primary`\n- Supporting facts: `fact-707e25c26bd3`\n- Statement: IGDB identifies the exact-ID game profile as \"Hollow Knight\" with source game ID 14593.\n\n### Game profile finding 2\n\n- Claim ID: `claim-eaec0f627156`\n- Classification: `observation`\n- Importance: `supporting`\n- Supporting facts: `fact-906e9b20f3ba`\n- Statement: IGDB reports the first release date as 2023-11-14 UTC.\n\n### Game profile finding 3\n\n- Claim ID: `claim-2d63c862e841`\n- Classification: `observation`\n- Importance: `supporting`\n- Supporting facts: `fact-e838bed3ee5a`\n- Statement: IGDB lists platforms: PC \\(Microsoft Windows\\).\n\n### Game profile finding 4\n\n- Claim ID: `claim-611033159966`\n- Classification: `observation`\n- Importance: `supporting`\n- Supporting facts: `fact-87aa9d3da095`\n- Statement: IGDB lists genres: Adventure. IGDB reports game\\_type: Main Game. IGDB reports game\\_status: Released.\n\n## Product positioning\n\n- Section status: `insufficient_evidence`\n\n- Limitation: Validated facts do not support a publishable Product positioning claim for this run.\n\n## Core experience and differentiation\n\n- Section status: `available`\n\nIGDB lists game\\_modes: Single player.\n\n### Core experience and differentiation finding 1\n\n- Claim ID: `claim-761843caf6d2`\n- Classification: `observation`\n- Importance: `supporting`\n- Supporting facts: `fact-5a975df7f965`\n- Statement: IGDB lists game\\_modes: Single player.\n\n### Core experience and differentiation finding 2\n\n- Claim ID: `claim-39acc106663a`\n- Classification: `observation`\n- Importance: `supporting`\n- Supporting facts: `fact-57cb50ca9539`\n- Statement: IGDB lists themes: Fantasy.\n\n### Core experience and differentiation finding 3\n\n- Claim ID: `claim-e24a0bf280ad`\n- Classification: `observation`\n- Importance: `supporting`\n- Supporting facts: `fact-bf05ef5a4544`\n- Statement: IGDB lists player\\_perspectives: Third person.\n\n## Strengths\n\n- Section status: `insufficient_evidence`\n\n- Limitation: Validated facts do not support a publishable Strengths claim for this run.\n\n## Weaknesses and player pain points\n\n- Section status: `insufficient_evidence`\n\n- Limitation: Validated facts do not support a publishable Weaknesses and player pain points claim for this run.\n\n## Player-feedback themes\n\n- Section status: `not_collected`\n\n- Limitation: The current research scope did not collect material for Player-feedback themes.\n\n## Competitor comparison\n\n- Section status: `not_collected`\n\n- Limitation: The current research scope did not collect material for Competitor comparison.\n\n## Recent developments\n\n- Section status: `not_collected`\n\n- Limitation: The current research scope did not collect material for Recent developments.\n\n## Opportunities and risks\n\n- Section status: `insufficient_evidence`\n\n- Limitation: Validated facts do not support a publishable Opportunities and risks claim for this run.\n\n## Agent summary and next checks\n\n- Section status: `insufficient_evidence`\n\n- Limitation: Validated facts do not support a publishable Agent summary and next checks claim for this run.\n\n## Evidence and limitations\n\n- Section status: `available`\n\nOne exact-ID IGDB game-profile source was collected; no second source was collected and no provider fallback was used.\n\n### Evidence and limitations finding 1\n\n- Claim ID: `claim-0bf274693873`\n- Classification: `observation`\n- Importance: `supporting`\n- Supporting facts: `fact-602b8243f19e`\n- Statement: One exact-ID IGDB game-profile source was collected; no second source was collected and no provider fallback was used.\n\n## Claim-to-fact citation audit\n\n| Claim | Section | Resolved facts | Resolved sources |\n| --- | --- | --- | --- |\n| `claim-4921ad375a7d` | `executive_summary` | `fact-707e25c26bd3` | `src-19900d486343` |\n| `claim-1c831e96a064` | `game_profile` | `fact-707e25c26bd3` | `src-19900d486343` |\n| `claim-eaec0f627156` | `game_profile` | `fact-906e9b20f3ba` | `src-19900d486343` |\n| `claim-2d63c862e841` | `game_profile` | `fact-e838bed3ee5a` | `src-19900d486343` |\n| `claim-611033159966` | `game_profile` | `fact-87aa9d3da095` | `src-19900d486343` |\n| `claim-761843caf6d2` | `core_experience_and_differentiation` | `fact-5a975df7f965` | `src-19900d486343` |\n| `claim-39acc106663a` | `core_experience_and_differentiation` | `fact-57cb50ca9539` | `src-19900d486343` |\n| `claim-e24a0bf280ad` | `core_experience_and_differentiation` | `fact-bf05ef5a4544` | `src-19900d486343` |\n| `claim-0bf274693873` | `evidence_and_limitations` | `fact-602b8243f19e` | `src-19900d486343` |\n\n## Structured fact register\n\n### `fact-707e25c26bd3` — Hollow Knight\n\n- Type: `game_profile`\n- Classification: `observation`\n- Statement: IGDB identifies the exact-ID game profile as \"Hollow Knight\" with source game ID 14593.\n- Sources: `src-19900d486343` (json:igdb\\_game\\_profile\\_source\\_v1\\#/canonical\\_title), `src-19900d486343` (json:igdb\\_game\\_profile\\_source\\_v1\\#/source\\_game\\_id)\n- Conflict group: Not supplied\n- Limitation: Not supplied\n\n### `fact-906e9b20f3ba` — Hollow Knight\n\n- Type: `game_profile`\n- Classification: `observation`\n- Statement: IGDB reports the first release date as 2023-11-14 UTC.\n- Sources: `src-19900d486343` (json:igdb\\_game\\_profile\\_source\\_v1\\#/first\\_release\\_date)\n- Conflict group: Not supplied\n- Limitation: Not supplied\n\n### `fact-e838bed3ee5a` — Hollow Knight\n\n- Type: `game_profile`\n- Classification: `observation`\n- Statement: IGDB lists platforms: PC \\(Microsoft Windows\\).\n- Sources: `src-19900d486343` (json:igdb\\_game\\_profile\\_source\\_v1\\#/platforms)\n- Conflict group: Not supplied\n- Limitation: Not supplied\n\n### `fact-87aa9d3da095` — Hollow Knight\n\n- Type: `game_profile`\n- Classification: `observation`\n- Statement: IGDB lists genres: Adventure. IGDB reports game\\_type: Main Game. IGDB reports game\\_status: Released.\n- Sources: `src-19900d486343` (json:igdb\\_game\\_profile\\_source\\_v1\\#/genres), `src-19900d486343` (json:igdb\\_game\\_profile\\_source\\_v1\\#/game\\_type), `src-19900d486343` (json:igdb\\_game\\_profile\\_source\\_v1\\#/game\\_status)\n- Conflict group: Not supplied\n- Limitation: Not supplied\n\n### `fact-5a975df7f965` — Hollow Knight\n\n- Type: `core_experience`\n- Classification: `observation`\n- Statement: IGDB lists game\\_modes: Single player.\n- Sources: `src-19900d486343` (json:igdb\\_game\\_profile\\_source\\_v1\\#/game\\_modes)\n- Conflict group: Not supplied\n- Limitation: Not supplied\n\n### `fact-57cb50ca9539` — Hollow Knight\n\n- Type: `core_experience`\n- Classification: `observation`\n- Statement: IGDB lists themes: Fantasy.\n- Sources: `src-19900d486343` (json:igdb\\_game\\_profile\\_source\\_v1\\#/themes)\n- Conflict group: Not supplied\n- Limitation: Not supplied\n\n### `fact-bf05ef5a4544` — Hollow Knight\n\n- Type: `core_experience`\n- Classification: `observation`\n- Statement: IGDB lists player\\_perspectives: Third person.\n- Sources: `src-19900d486343` (json:igdb\\_game\\_profile\\_source\\_v1\\#/player\\_perspectives)\n- Conflict group: Not supplied\n- Limitation: Not supplied\n\n### `fact-602b8243f19e` — IGDB source scope\n\n- Type: `limitation`\n- Classification: `observation`\n- Statement: One exact-ID IGDB game-profile source was collected; no second source was collected and no provider fallback was used.\n- Sources: `src-19900d486343` (json:igdb\\_game\\_profile\\_source\\_v1\\#/projection\\_limitations/0)\n- Conflict group: Not supplied\n- Limitation: Not supplied\n\n## Source register\n\n### `src-19900d486343` — IGDB Hollow Knight\n\n- Family / type: `identity_official_metadata` / `igdb\\_game\\_profile`\n- Canonical URL: https://www.igdb.com/games/synthetic-quest\n- Provider source ID: `14593`\n- Retrieved: `2026-09-23T20:54:59.591873+00:00`\n- Published: Not supplied\n- Language / platform / region: Not supplied / Not supplied / Not supplied\n- Time scope: Current run-time IGDB game-profile snapshot\n- Attribution: IGDB — third-party game database metadata\n- Reuse note: Third-party IGDB game-database metadata; not an official developer or publisher statement. Deterministic facts use the typed bounded projection; optional extraction sees only bounded summary/storyline segments and may add at most three drafts. One-source game-profile scope only.\n- Content SHA-256: `34facad5c7f49227c090d712e7d405fef9def12a5edc29a496887a99c50dc590`\n- Safe excerpt: \\{\"canonical\\_title\":\"Hollow Knight\",\"canonical\\_url\":\"https://www.igdb.com/games/synthetic-quest\",\"developers\":\\[\\],\"first\\_release\\_date\":1700000000,\"game\\_modes\":\\[\"Single player\"\\],\"game\\_status\":\"Released\",\"game\\_type\":\"Main Game\",\"genres\":\\[\"Adventure\"\\],\"parent\\_game\":null,\"platforms\":\\[\"PC \\(Microsoft Windows\\)\"\\],\"player\\_perspectives\":\\[\"Third person\"\\],\"projection\\_limitations\":\\[\"One exact-ID IGDB game-profile source was collected; no second source or provider fallback was used.\"\\],\"publishers\":\\[\\],\"release\\_d\n- Validation outcome: `validated`\n"
     },
     "critic_evidence": {
       "schema_version": "opencritic_critic_evidence_v1",
       "source": {
-        "source_id": "src-cae9b0ddc2d4",
-        "research_object_id": "game-1bbb64f0bfc3",
-        "report_id": "report-de5a0881d7cd",
+        "source_id": "src-94ce76a6909b",
+        "research_object_id": "game-c2f9cc6334da",
+        "report_id": "report-5e8ffccda03d",
         "source_type": "professional_critic_evidence",
         "attribution": "OpenCritic — professional critic review aggregator",
-        "projection_sha256": "07be46ec906acbf88f430ff7caa9b2509ec1a1b8df750295f496aec18b9dce85",
+        "projection_sha256": "18a0e0cc845a106215f41458b47980bb577e6b0a8e8d64d253168533637a19e6",
         "projection": {
           "binding": {
             "igdb_id": 14593,
             "steam_app_id": 367520,
             "opencritic_game_id": 4002,
-            "selection_revision": 1,
+            "selection_revision": 7,
             "contract": "opencritic_rapidapi_swaggerhub_1_0_0",
             "selection_method": "official_steam_cross_id"
           },
           "title": "Hollow Knight",
           "canonical_url": "https://opencritic.com/game/4002/hollow-knight",
-          "retrieved_at": "2026-09-23T10:00:00Z",
+          "retrieved_at": "2026-09-23T20:54:59.621262Z",
           "provider_updated_at": "2026-09-22",
           "game_platforms": [
             "PC",
@@ -638,8 +638,8 @@
               "band": "low"
             }
           ],
-          "returned_review_count": 4,
-          "excluded_review_count": 0,
+          "returned_review_count": 42,
+          "excluded_review_count": 38,
           "review_sort": "score_desc_asc_first_pages",
           "coverage": "partial",
           "limitation": "opencritic_game_type_not_supplied"
@@ -664,8 +664,8 @@
       },
       "facts": [
         {
-          "fact_id": "critic-fact-0b8a8e29b8df",
-          "source_id": "src-cae9b0ddc2d4",
+          "fact_id": "critic-fact-dd1aa2f11334",
+          "source_id": "src-94ce76a6909b",
           "classification": "provider_metric",
           "field": "top_critic_average",
           "provider_pointer": "/topCriticScore",
@@ -674,8 +674,8 @@
           "unit_and_denominator": "0–100; numeric denominator unknown"
         },
         {
-          "fact_id": "critic-fact-ea3287108670",
-          "source_id": "src-cae9b0ddc2d4",
+          "fact_id": "critic-fact-6bf4f4fbbdb4",
+          "source_id": "src-94ce76a6909b",
           "classification": "provider_metric",
           "field": "all_numeric_review_average",
           "provider_pointer": "/averageScore",
@@ -684,8 +684,8 @@
           "unit_and_denominator": "0–100; numeric denominator unknown"
         },
         {
-          "fact_id": "critic-fact-a9da4253f101",
-          "source_id": "src-cae9b0ddc2d4",
+          "fact_id": "critic-fact-09fe5d527975",
+          "source_id": "src-94ce76a6909b",
           "classification": "provider_metric",
           "field": "critics_recommend_percent",
           "provider_pointer": "/percentRecommended",
@@ -694,8 +694,8 @@
           "unit_and_denominator": "percent; denominator unknown"
         },
         {
-          "fact_id": "critic-fact-7188c7dbf257",
-          "source_id": "src-cae9b0ddc2d4",
+          "fact_id": "critic-fact-e3889b3ae71c",
+          "source_id": "src-94ce76a6909b",
           "classification": "provider_metric",
           "field": "all_review_count",
           "provider_pointer": "/numReviews",
@@ -704,8 +704,8 @@
           "unit_and_denominator": "reviews"
         },
         {
-          "fact_id": "critic-fact-9e1fbeab855b",
-          "source_id": "src-cae9b0ddc2d4",
+          "fact_id": "critic-fact-05159fc11507",
+          "source_id": "src-94ce76a6909b",
           "classification": "provider_metric",
           "field": "top_critic_review_count",
           "provider_pointer": "/numTopCriticReviews",
@@ -715,28 +715,28 @@
         },
         {
           "fact_id": "critic-fact-e29e5bf95e72",
-          "source_id": "src-cae9b0ddc2d4",
+          "source_id": "src-94ce76a6909b",
           "pointer": "/reviews/0/snippet",
           "classification": "quotation",
           "quote": "The clockwork routes reward careful planning."
         },
         {
           "fact_id": "critic-fact-d52ef1e6d1a7",
-          "source_id": "src-cae9b0ddc2d4",
+          "source_id": "src-94ce76a6909b",
           "pointer": "/reviews/1/snippet",
           "classification": "quotation",
           "quote": "The bright orchards make exploration inviting."
         },
         {
           "fact_id": "critic-fact-5950164eb791",
-          "source_id": "src-cae9b0ddc2d4",
+          "source_id": "src-94ce76a6909b",
           "pointer": "/reviews/2/snippet",
           "classification": "quotation",
           "quote": "Repeated harvesting makes the final hours drag."
         },
         {
           "fact_id": "critic-fact-b42296a967df",
-          "source_id": "src-cae9b0ddc2d4",
+          "source_id": "src-94ce76a6909b",
           "pointer": "/reviews/3/snippet",
           "classification": "quotation",
           "quote": "The navigation obscures otherwise interesting choices."
@@ -744,42 +744,42 @@
       ],
       "claims": [
         {
-          "claim_id": "critic-claim-0b8a8e29b8df",
+          "claim_id": "critic-claim-dd1aa2f11334",
           "classification": "source_fact",
           "fact_ids": [
-            "critic-fact-0b8a8e29b8df"
+            "critic-fact-dd1aa2f11334"
           ],
           "statement": "OpenCritic Top Critic Average: 84.25 (0–100; numeric denominator unknown)."
         },
         {
-          "claim_id": "critic-claim-ea3287108670",
+          "claim_id": "critic-claim-6bf4f4fbbdb4",
           "classification": "source_fact",
           "fact_ids": [
-            "critic-fact-ea3287108670"
+            "critic-fact-6bf4f4fbbdb4"
           ],
           "statement": "OpenCritic all numeric review average: 80 (0–100; numeric denominator unknown)."
         },
         {
-          "claim_id": "critic-claim-a9da4253f101",
+          "claim_id": "critic-claim-09fe5d527975",
           "classification": "source_fact",
           "fact_ids": [
-            "critic-fact-a9da4253f101"
+            "critic-fact-09fe5d527975"
           ],
           "statement": "OpenCritic critics recommend: 77.75 (percent; denominator unknown)."
         },
         {
-          "claim_id": "critic-claim-7188c7dbf257",
+          "claim_id": "critic-claim-e3889b3ae71c",
           "classification": "source_fact",
           "fact_ids": [
-            "critic-fact-7188c7dbf257"
+            "critic-fact-e3889b3ae71c"
           ],
           "statement": "OpenCritic all critic review count: 25 (reviews)."
         },
         {
-          "claim_id": "critic-claim-9e1fbeab855b",
+          "claim_id": "critic-claim-05159fc11507",
           "classification": "source_fact",
           "fact_ids": [
-            "critic-fact-9e1fbeab855b"
+            "critic-fact-05159fc11507"
           ],
           "statement": "OpenCritic Top Critic review count: 12 (reviews)."
         },
@@ -816,7 +816,7 @@
           "statement": "The navigation obscures otherwise interesting choices."
         },
         {
-          "claim_id": "critic-claim-7847c30853af",
+          "claim_id": "critic-claim-38a166a999ee",
           "classification": "analysis_inference",
           "fact_ids": [
             "critic-fact-e29e5bf95e72",
@@ -828,13 +828,13 @@
         }
       ]
     },
-    "markdown": "# Hollow Knight automatic research report\n\n## Report foundation disclosure\n\n> This report used one live, exact-ID IGDB game-profile source and two bounded OpenAI calls. No second source or fallback was used.\n> IGDB is a third-party game database, not an official developer or publisher statement. The output passed deterministic source/fact/claim validation and is not final GTM strategy.\n\n## Report trace\n\n- Report ID: `report-de5a0881d7cd`\n- Research object: `game-1bbb64f0bfc3` revision `1`\n- Generated: `2026-09-23T16:33:45.892051+00:00`\n- Provider: `openai` (`online`)\n- Extractor: `gpt-6-luna` / `openai-selected-igdb-opencritic-extraction-v1`\n- Synthesizer: `gpt-6-luna` / `openai-research-report-synthesizer-v6`\n- Provider calls: `2`\n\n## Top findings\n\n- **Game profile finding 1** (`claim-491fe25d16a6`): IGDB identifies the exact-ID game profile as \"Hollow Knight\" with source game ID 14593. Supporting facts: `fact-eba89ce83cfe`\n\n## Executive summary\n\n- Section status: `available`\n\nIGDB identifies the exact-ID game profile as \"Hollow Knight\" with source game ID 14593.\n\n### Executive summary finding 1\n\n- Claim ID: `claim-6d3adfd5eb86`\n- Classification: `observation`\n- Importance: `supporting`\n- Supporting facts: `fact-eba89ce83cfe`\n- Statement: IGDB identifies the exact-ID game profile as \"Hollow Knight\" with source game ID 14593.\n\n## Game profile\n\n- Section status: `available`\n\nIGDB identifies the exact-ID game profile as \"Hollow Knight\" with source game ID 14593.\n\n### Game profile finding 1\n\n- Claim ID: `claim-491fe25d16a6`\n- Classification: `observation`\n- Importance: `primary`\n- Supporting facts: `fact-eba89ce83cfe`\n- Statement: IGDB identifies the exact-ID game profile as \"Hollow Knight\" with source game ID 14593.\n\n### Game profile finding 2\n\n- Claim ID: `claim-f519c2871feb`\n- Classification: `observation`\n- Importance: `supporting`\n- Supporting facts: `fact-f23c128b9972`\n- Statement: IGDB reports the first release date as 2023-11-14 UTC.\n\n### Game profile finding 3\n\n- Claim ID: `claim-33e700687db4`\n- Classification: `observation`\n- Importance: `supporting`\n- Supporting facts: `fact-10de41338fee`\n- Statement: IGDB lists platforms: PC \\(Microsoft Windows\\).\n\n### Game profile finding 4\n\n- Claim ID: `claim-3c556ce8bd9f`\n- Classification: `observation`\n- Importance: `supporting`\n- Supporting facts: `fact-d73ce8d7efb6`\n- Statement: IGDB lists genres: Adventure. IGDB reports game\\_type: Main Game. IGDB reports game\\_status: Released.\n\n## Product positioning\n\n- Section status: `insufficient_evidence`\n\n- Limitation: Validated facts do not support a publishable Product positioning claim for this run.\n\n## Core experience and differentiation\n\n- Section status: `available`\n\nIGDB lists game\\_modes: Single player.\n\n### Core experience and differentiation finding 1\n\n- Claim ID: `claim-92c18dd69d83`\n- Classification: `observation`\n- Importance: `supporting`\n- Supporting facts: `fact-1535aa25c42d`\n- Statement: IGDB lists game\\_modes: Single player.\n\n### Core experience and differentiation finding 2\n\n- Claim ID: `claim-e665a50dfcc0`\n- Classification: `observation`\n- Importance: `supporting`\n- Supporting facts: `fact-50b2737ea456`\n- Statement: IGDB lists themes: Fantasy.\n\n### Core experience and differentiation finding 3\n\n- Claim ID: `claim-0d31afd9fc52`\n- Classification: `observation`\n- Importance: `supporting`\n- Supporting facts: `fact-e674d1233b58`\n- Statement: IGDB lists player\\_perspectives: Third person.\n\n## Strengths\n\n- Section status: `insufficient_evidence`\n\n- Limitation: Validated facts do not support a publishable Strengths claim for this run.\n\n## Weaknesses and player pain points\n\n- Section status: `insufficient_evidence`\n\n- Limitation: Validated facts do not support a publishable Weaknesses and player pain points claim for this run.\n\n## Player-feedback themes\n\n- Section status: `not_collected`\n\n- Limitation: The current research scope did not collect material for Player-feedback themes.\n\n## Competitor comparison\n\n- Section status: `not_collected`\n\n- Limitation: The current research scope did not collect material for Competitor comparison.\n\n## Recent developments\n\n- Section status: `not_collected`\n\n- Limitation: The current research scope did not collect material for Recent developments.\n\n## Opportunities and risks\n\n- Section status: `insufficient_evidence`\n\n- Limitation: Validated facts do not support a publishable Opportunities and risks claim for this run.\n\n## Agent summary and next checks\n\n- Section status: `insufficient_evidence`\n\n- Limitation: Validated facts do not support a publishable Agent summary and next checks claim for this run.\n\n## Evidence and limitations\n\n- Section status: `available`\n\nOne exact-ID IGDB game-profile source was collected; no second source was collected and no provider fallback was used.\n\n### Evidence and limitations finding 1\n\n- Claim ID: `claim-573302f2d037`\n- Classification: `observation`\n- Importance: `supporting`\n- Supporting facts: `fact-c558661cf83d`\n- Statement: One exact-ID IGDB game-profile source was collected; no second source was collected and no provider fallback was used.\n\n## Claim-to-fact citation audit\n\n| Claim | Section | Resolved facts | Resolved sources |\n| --- | --- | --- | --- |\n| `claim-6d3adfd5eb86` | `executive_summary` | `fact-eba89ce83cfe` | `src-0db715ee8f0c` |\n| `claim-491fe25d16a6` | `game_profile` | `fact-eba89ce83cfe` | `src-0db715ee8f0c` |\n| `claim-f519c2871feb` | `game_profile` | `fact-f23c128b9972` | `src-0db715ee8f0c` |\n| `claim-33e700687db4` | `game_profile` | `fact-10de41338fee` | `src-0db715ee8f0c` |\n| `claim-3c556ce8bd9f` | `game_profile` | `fact-d73ce8d7efb6` | `src-0db715ee8f0c` |\n| `claim-92c18dd69d83` | `core_experience_and_differentiation` | `fact-1535aa25c42d` | `src-0db715ee8f0c` |\n| `claim-e665a50dfcc0` | `core_experience_and_differentiation` | `fact-50b2737ea456` | `src-0db715ee8f0c` |\n| `claim-0d31afd9fc52` | `core_experience_and_differentiation` | `fact-e674d1233b58` | `src-0db715ee8f0c` |\n| `claim-573302f2d037` | `evidence_and_limitations` | `fact-c558661cf83d` | `src-0db715ee8f0c` |\n\n## Structured fact register\n\n### `fact-eba89ce83cfe` — Hollow Knight\n\n- Type: `game_profile`\n- Classification: `observation`\n- Statement: IGDB identifies the exact-ID game profile as \"Hollow Knight\" with source game ID 14593.\n- Sources: `src-0db715ee8f0c` (json:igdb\\_game\\_profile\\_source\\_v1\\#/canonical\\_title), `src-0db715ee8f0c` (json:igdb\\_game\\_profile\\_source\\_v1\\#/source\\_game\\_id)\n- Conflict group: Not supplied\n- Limitation: Not supplied\n\n### `fact-f23c128b9972` — Hollow Knight\n\n- Type: `game_profile`\n- Classification: `observation`\n- Statement: IGDB reports the first release date as 2023-11-14 UTC.\n- Sources: `src-0db715ee8f0c` (json:igdb\\_game\\_profile\\_source\\_v1\\#/first\\_release\\_date)\n- Conflict group: Not supplied\n- Limitation: Not supplied\n\n### `fact-10de41338fee` — Hollow Knight\n\n- Type: `game_profile`\n- Classification: `observation`\n- Statement: IGDB lists platforms: PC \\(Microsoft Windows\\).\n- Sources: `src-0db715ee8f0c` (json:igdb\\_game\\_profile\\_source\\_v1\\#/platforms)\n- Conflict group: Not supplied\n- Limitation: Not supplied\n\n### `fact-d73ce8d7efb6` — Hollow Knight\n\n- Type: `game_profile`\n- Classification: `observation`\n- Statement: IGDB lists genres: Adventure. IGDB reports game\\_type: Main Game. IGDB reports game\\_status: Released.\n- Sources: `src-0db715ee8f0c` (json:igdb\\_game\\_profile\\_source\\_v1\\#/genres), `src-0db715ee8f0c` (json:igdb\\_game\\_profile\\_source\\_v1\\#/game\\_type), `src-0db715ee8f0c` (json:igdb\\_game\\_profile\\_source\\_v1\\#/game\\_status)\n- Conflict group: Not supplied\n- Limitation: Not supplied\n\n### `fact-1535aa25c42d` — Hollow Knight\n\n- Type: `core_experience`\n- Classification: `observation`\n- Statement: IGDB lists game\\_modes: Single player.\n- Sources: `src-0db715ee8f0c` (json:igdb\\_game\\_profile\\_source\\_v1\\#/game\\_modes)\n- Conflict group: Not supplied\n- Limitation: Not supplied\n\n### `fact-50b2737ea456` — Hollow Knight\n\n- Type: `core_experience`\n- Classification: `observation`\n- Statement: IGDB lists themes: Fantasy.\n- Sources: `src-0db715ee8f0c` (json:igdb\\_game\\_profile\\_source\\_v1\\#/themes)\n- Conflict group: Not supplied\n- Limitation: Not supplied\n\n### `fact-e674d1233b58` — Hollow Knight\n\n- Type: `core_experience`\n- Classification: `observation`\n- Statement: IGDB lists player\\_perspectives: Third person.\n- Sources: `src-0db715ee8f0c` (json:igdb\\_game\\_profile\\_source\\_v1\\#/player\\_perspectives)\n- Conflict group: Not supplied\n- Limitation: Not supplied\n\n### `fact-c558661cf83d` — IGDB source scope\n\n- Type: `limitation`\n- Classification: `observation`\n- Statement: One exact-ID IGDB game-profile source was collected; no second source was collected and no provider fallback was used.\n- Sources: `src-0db715ee8f0c` (json:igdb\\_game\\_profile\\_source\\_v1\\#/projection\\_limitations/0)\n- Conflict group: Not supplied\n- Limitation: Not supplied\n\n## Source register\n\n### `src-0db715ee8f0c` — IGDB Hollow Knight\n\n- Family / type: `identity_official_metadata` / `igdb\\_game\\_profile`\n- Canonical URL: https://www.igdb.com/games/synthetic-quest\n- Provider source ID: `14593`\n- Retrieved: `2026-09-23T10:00:00+00:00`\n- Published: Not supplied\n- Language / platform / region: Not supplied / Not supplied / Not supplied\n- Time scope: Current run-time IGDB game-profile snapshot\n- Attribution: IGDB — third-party game database metadata\n- Reuse note: Third-party IGDB game-database metadata; not an official developer or publisher statement. Deterministic facts use the typed bounded projection; optional extraction sees only bounded summary/storyline segments and may add at most three drafts. One-source game-profile scope only.\n- Content SHA-256: `34facad5c7f49227c090d712e7d405fef9def12a5edc29a496887a99c50dc590`\n- Safe excerpt: \\{\"canonical\\_title\":\"Hollow Knight\",\"canonical\\_url\":\"https://www.igdb.com/games/synthetic-quest\",\"developers\":\\[\\],\"first\\_release\\_date\":1700000000,\"game\\_modes\":\\[\"Single player\"\\],\"game\\_status\":\"Released\",\"game\\_type\":\"Main Game\",\"genres\":\\[\"Adventure\"\\],\"parent\\_game\":null,\"platforms\":\\[\"PC \\(Microsoft Windows\\)\"\\],\"player\\_perspectives\":\\[\"Third person\"\\],\"projection\\_limitations\":\\[\"One exact-ID IGDB game-profile source was collected; no second source or provider fallback was used.\"\\],\"publishers\":\\[\\],\"release\\_d\n- Validation outcome: `validated`\n\n## Professional critic evidence — OpenCritic\n\n[OpenCritic](<https://opencritic.com/game/4002/hollow-knight>) — professional critic review aggregator.\n- Coverage: partial; retrieved UTC: 2026-09-23T10:00:00+00:00\n- Game scope: PC, Synthetic Console. The aggregate is not a PC-only score.\n- Top Critic Average (0–100): 84.25\n- All numeric review average (0–100): 80\n- Critics recommend (rounded as documented): 78%\n- All review count: 25; Top Critic review count: 12.\n- The numeric-score and recommendation denominators are not supplied; neither review count is substituted for them.\n- Provider game updated: 2026-09-22. New reviews need not update this field.\n- First score-descending and score-ascending pages only; 4 entries returned, 4 retained. One entry per outlet; high page has priority. These are selected examples, not a random or representative sample.\n- High and low describe relative score ordering, not the sentiment of every sentence. No full review article was read.\n\n- Limitation: opencritic&#95;game&#95;type&#95;not&#95;supplied\n\n### Higher-score excerpts\n\n**Synthetic Press 1** — normalized score 95/100; original numeric verdict (calculated using supplier base): 9.5 (x / 10).\nDate: 2026-09-20; platforms: PC. [Original review](<https://reviews.example.org/42/1>)\n\n> The clockwork routes reward careful planning.\n\nEvidence: critic-fact-e29e5bf95e72.\n\n**Synthetic Press 2** — normalized score 90/100; original numeric verdict (calculated using supplier base): 9 (x / 10).\nDate: 2026-09-20; platforms: Synthetic Console. [Original review](<https://reviews.example.org/42/2>)\n\n> The bright orchards make exploration inviting.\n\nEvidence: critic-fact-d52ef1e6d1a7.\n\n### Lower-score excerpts\n\n**Synthetic Press 3** — normalized score 35/100; original numeric verdict (calculated using supplier base): 3.5 (x / 10).\nDate: 2026-09-20; platforms: PC. [Original review](<https://reviews.example.org/42/3>)\n\n> Repeated harvesting makes the final hours drag.\n\nEvidence: critic-fact-5950164eb791.\n\n**Synthetic Press 4** — normalized score 45/100; original numeric verdict (calculated using supplier base): 4.5 (x / 10).\nDate: 2026-09-20; platforms: Synthetic Console. [Original review](<https://reviews.example.org/42/4>)\n\n> The navigation obscures otherwise interesting choices.\n\nEvidence: critic-fact-b42296a967df.\n\n### Agent subjective opinion\n\nAgent opinion based only on the selected excerpts: I would expect engaging exploration, with a risk of repetitive pacing.\n\nEvidence: critic-fact-e29e5bf95e72, critic-fact-d52ef1e6d1a7, critic-fact-5950164eb791, critic-fact-b42296a967df.\n\nSource: src-cae9b0ddc2d4; projection SHA-256: 07be46ec906acbf88f430ff7caa9b2509ec1a1b8df750295f496aec18b9dce85.\n"
+    "markdown": "# Hollow Knight automatic research report\n\n## Report foundation disclosure\n\n> This report used one live, exact-ID IGDB game-profile source and two bounded OpenAI calls. No second source or fallback was used.\n> IGDB is a third-party game database, not an official developer or publisher statement. The output passed deterministic source/fact/claim validation and is not final GTM strategy.\n\n## Report trace\n\n- Report ID: `report-5e8ffccda03d`\n- Research object: `game-c2f9cc6334da` revision `7`\n- Generated: `2026-09-23T20:54:59.676359+00:00`\n- Provider: `openai` (`online`)\n- Extractor: `gpt-6-luna` / `openai-selected-igdb-opencritic-extraction-v1`\n- Synthesizer: `gpt-6-luna` / `openai-research-report-synthesizer-v6`\n- Provider calls: `2`\n\n## Top findings\n\n- **Game profile finding 1** (`claim-1c831e96a064`): IGDB identifies the exact-ID game profile as \"Hollow Knight\" with source game ID 14593. Supporting facts: `fact-707e25c26bd3`\n\n## Executive summary\n\n- Section status: `available`\n\nIGDB identifies the exact-ID game profile as \"Hollow Knight\" with source game ID 14593.\n\n### Executive summary finding 1\n\n- Claim ID: `claim-4921ad375a7d`\n- Classification: `observation`\n- Importance: `supporting`\n- Supporting facts: `fact-707e25c26bd3`\n- Statement: IGDB identifies the exact-ID game profile as \"Hollow Knight\" with source game ID 14593.\n\n## Game profile\n\n- Section status: `available`\n\nIGDB identifies the exact-ID game profile as \"Hollow Knight\" with source game ID 14593.\n\n### Game profile finding 1\n\n- Claim ID: `claim-1c831e96a064`\n- Classification: `observation`\n- Importance: `primary`\n- Supporting facts: `fact-707e25c26bd3`\n- Statement: IGDB identifies the exact-ID game profile as \"Hollow Knight\" with source game ID 14593.\n\n### Game profile finding 2\n\n- Claim ID: `claim-eaec0f627156`\n- Classification: `observation`\n- Importance: `supporting`\n- Supporting facts: `fact-906e9b20f3ba`\n- Statement: IGDB reports the first release date as 2023-11-14 UTC.\n\n### Game profile finding 3\n\n- Claim ID: `claim-2d63c862e841`\n- Classification: `observation`\n- Importance: `supporting`\n- Supporting facts: `fact-e838bed3ee5a`\n- Statement: IGDB lists platforms: PC \\(Microsoft Windows\\).\n\n### Game profile finding 4\n\n- Claim ID: `claim-611033159966`\n- Classification: `observation`\n- Importance: `supporting`\n- Supporting facts: `fact-87aa9d3da095`\n- Statement: IGDB lists genres: Adventure. IGDB reports game\\_type: Main Game. IGDB reports game\\_status: Released.\n\n## Product positioning\n\n- Section status: `insufficient_evidence`\n\n- Limitation: Validated facts do not support a publishable Product positioning claim for this run.\n\n## Core experience and differentiation\n\n- Section status: `available`\n\nIGDB lists game\\_modes: Single player.\n\n### Core experience and differentiation finding 1\n\n- Claim ID: `claim-761843caf6d2`\n- Classification: `observation`\n- Importance: `supporting`\n- Supporting facts: `fact-5a975df7f965`\n- Statement: IGDB lists game\\_modes: Single player.\n\n### Core experience and differentiation finding 2\n\n- Claim ID: `claim-39acc106663a`\n- Classification: `observation`\n- Importance: `supporting`\n- Supporting facts: `fact-57cb50ca9539`\n- Statement: IGDB lists themes: Fantasy.\n\n### Core experience and differentiation finding 3\n\n- Claim ID: `claim-e24a0bf280ad`\n- Classification: `observation`\n- Importance: `supporting`\n- Supporting facts: `fact-bf05ef5a4544`\n- Statement: IGDB lists player\\_perspectives: Third person.\n\n## Strengths\n\n- Section status: `insufficient_evidence`\n\n- Limitation: Validated facts do not support a publishable Strengths claim for this run.\n\n## Weaknesses and player pain points\n\n- Section status: `insufficient_evidence`\n\n- Limitation: Validated facts do not support a publishable Weaknesses and player pain points claim for this run.\n\n## Player-feedback themes\n\n- Section status: `not_collected`\n\n- Limitation: The current research scope did not collect material for Player-feedback themes.\n\n## Competitor comparison\n\n- Section status: `not_collected`\n\n- Limitation: The current research scope did not collect material for Competitor comparison.\n\n## Recent developments\n\n- Section status: `not_collected`\n\n- Limitation: The current research scope did not collect material for Recent developments.\n\n## Opportunities and risks\n\n- Section status: `insufficient_evidence`\n\n- Limitation: Validated facts do not support a publishable Opportunities and risks claim for this run.\n\n## Agent summary and next checks\n\n- Section status: `insufficient_evidence`\n\n- Limitation: Validated facts do not support a publishable Agent summary and next checks claim for this run.\n\n## Evidence and limitations\n\n- Section status: `available`\n\nOne exact-ID IGDB game-profile source was collected; no second source was collected and no provider fallback was used.\n\n### Evidence and limitations finding 1\n\n- Claim ID: `claim-0bf274693873`\n- Classification: `observation`\n- Importance: `supporting`\n- Supporting facts: `fact-602b8243f19e`\n- Statement: One exact-ID IGDB game-profile source was collected; no second source was collected and no provider fallback was used.\n\n## Claim-to-fact citation audit\n\n| Claim | Section | Resolved facts | Resolved sources |\n| --- | --- | --- | --- |\n| `claim-4921ad375a7d` | `executive_summary` | `fact-707e25c26bd3` | `src-19900d486343` |\n| `claim-1c831e96a064` | `game_profile` | `fact-707e25c26bd3` | `src-19900d486343` |\n| `claim-eaec0f627156` | `game_profile` | `fact-906e9b20f3ba` | `src-19900d486343` |\n| `claim-2d63c862e841` | `game_profile` | `fact-e838bed3ee5a` | `src-19900d486343` |\n| `claim-611033159966` | `game_profile` | `fact-87aa9d3da095` | `src-19900d486343` |\n| `claim-761843caf6d2` | `core_experience_and_differentiation` | `fact-5a975df7f965` | `src-19900d486343` |\n| `claim-39acc106663a` | `core_experience_and_differentiation` | `fact-57cb50ca9539` | `src-19900d486343` |\n| `claim-e24a0bf280ad` | `core_experience_and_differentiation` | `fact-bf05ef5a4544` | `src-19900d486343` |\n| `claim-0bf274693873` | `evidence_and_limitations` | `fact-602b8243f19e` | `src-19900d486343` |\n\n## Structured fact register\n\n### `fact-707e25c26bd3` — Hollow Knight\n\n- Type: `game_profile`\n- Classification: `observation`\n- Statement: IGDB identifies the exact-ID game profile as \"Hollow Knight\" with source game ID 14593.\n- Sources: `src-19900d486343` (json:igdb\\_game\\_profile\\_source\\_v1\\#/canonical\\_title), `src-19900d486343` (json:igdb\\_game\\_profile\\_source\\_v1\\#/source\\_game\\_id)\n- Conflict group: Not supplied\n- Limitation: Not supplied\n\n### `fact-906e9b20f3ba` — Hollow Knight\n\n- Type: `game_profile`\n- Classification: `observation`\n- Statement: IGDB reports the first release date as 2023-11-14 UTC.\n- Sources: `src-19900d486343` (json:igdb\\_game\\_profile\\_source\\_v1\\#/first\\_release\\_date)\n- Conflict group: Not supplied\n- Limitation: Not supplied\n\n### `fact-e838bed3ee5a` — Hollow Knight\n\n- Type: `game_profile`\n- Classification: `observation`\n- Statement: IGDB lists platforms: PC \\(Microsoft Windows\\).\n- Sources: `src-19900d486343` (json:igdb\\_game\\_profile\\_source\\_v1\\#/platforms)\n- Conflict group: Not supplied\n- Limitation: Not supplied\n\n### `fact-87aa9d3da095` — Hollow Knight\n\n- Type: `game_profile`\n- Classification: `observation`\n- Statement: IGDB lists genres: Adventure. IGDB reports game\\_type: Main Game. IGDB reports game\\_status: Released.\n- Sources: `src-19900d486343` (json:igdb\\_game\\_profile\\_source\\_v1\\#/genres), `src-19900d486343` (json:igdb\\_game\\_profile\\_source\\_v1\\#/game\\_type), `src-19900d486343` (json:igdb\\_game\\_profile\\_source\\_v1\\#/game\\_status)\n- Conflict group: Not supplied\n- Limitation: Not supplied\n\n### `fact-5a975df7f965` — Hollow Knight\n\n- Type: `core_experience`\n- Classification: `observation`\n- Statement: IGDB lists game\\_modes: Single player.\n- Sources: `src-19900d486343` (json:igdb\\_game\\_profile\\_source\\_v1\\#/game\\_modes)\n- Conflict group: Not supplied\n- Limitation: Not supplied\n\n### `fact-57cb50ca9539` — Hollow Knight\n\n- Type: `core_experience`\n- Classification: `observation`\n- Statement: IGDB lists themes: Fantasy.\n- Sources: `src-19900d486343` (json:igdb\\_game\\_profile\\_source\\_v1\\#/themes)\n- Conflict group: Not supplied\n- Limitation: Not supplied\n\n### `fact-bf05ef5a4544` — Hollow Knight\n\n- Type: `core_experience`\n- Classification: `observation`\n- Statement: IGDB lists player\\_perspectives: Third person.\n- Sources: `src-19900d486343` (json:igdb\\_game\\_profile\\_source\\_v1\\#/player\\_perspectives)\n- Conflict group: Not supplied\n- Limitation: Not supplied\n\n### `fact-602b8243f19e` — IGDB source scope\n\n- Type: `limitation`\n- Classification: `observation`\n- Statement: One exact-ID IGDB game-profile source was collected; no second source was collected and no provider fallback was used.\n- Sources: `src-19900d486343` (json:igdb\\_game\\_profile\\_source\\_v1\\#/projection\\_limitations/0)\n- Conflict group: Not supplied\n- Limitation: Not supplied\n\n## Source register\n\n### `src-19900d486343` — IGDB Hollow Knight\n\n- Family / type: `identity_official_metadata` / `igdb\\_game\\_profile`\n- Canonical URL: https://www.igdb.com/games/synthetic-quest\n- Provider source ID: `14593`\n- Retrieved: `2026-09-23T20:54:59.591873+00:00`\n- Published: Not supplied\n- Language / platform / region: Not supplied / Not supplied / Not supplied\n- Time scope: Current run-time IGDB game-profile snapshot\n- Attribution: IGDB — third-party game database metadata\n- Reuse note: Third-party IGDB game-database metadata; not an official developer or publisher statement. Deterministic facts use the typed bounded projection; optional extraction sees only bounded summary/storyline segments and may add at most three drafts. One-source game-profile scope only.\n- Content SHA-256: `34facad5c7f49227c090d712e7d405fef9def12a5edc29a496887a99c50dc590`\n- Safe excerpt: \\{\"canonical\\_title\":\"Hollow Knight\",\"canonical\\_url\":\"https://www.igdb.com/games/synthetic-quest\",\"developers\":\\[\\],\"first\\_release\\_date\":1700000000,\"game\\_modes\":\\[\"Single player\"\\],\"game\\_status\":\"Released\",\"game\\_type\":\"Main Game\",\"genres\":\\[\"Adventure\"\\],\"parent\\_game\":null,\"platforms\":\\[\"PC \\(Microsoft Windows\\)\"\\],\"player\\_perspectives\":\\[\"Third person\"\\],\"projection\\_limitations\":\\[\"One exact-ID IGDB game-profile source was collected; no second source or provider fallback was used.\"\\],\"publishers\":\\[\\],\"release\\_d\n- Validation outcome: `validated`\n\n## Professional critic evidence — OpenCritic\n\n[OpenCritic](<https://opencritic.com/game/4002/hollow-knight>) — professional critic review aggregator.\n- Coverage: partial; retrieved UTC: 2026-09-23T20:54:59.621262+00:00\n- Game scope: PC, Synthetic Console. The aggregate is not a PC-only score.\n- Top Critic Average (0–100): 84.25\n- All numeric review average (0–100): 80\n- Critics recommend (rounded as documented): 78%\n- All review count: 25; Top Critic review count: 12.\n- The numeric-score and recommendation denominators are not supplied; neither review count is substituted for them.\n- Provider game updated: 2026-09-22. New reviews need not update this field.\n- First score-descending and score-ascending pages only; 42 entries returned, 4 retained, 38 excluded or duplicate. Only the first ten returned entries per page are inspected; later entries are excluded. Up to five inspected entries per page and one per outlet are retained; high page has priority. These are selected examples, not a random or representative sample.\n- High and low describe relative score ordering, not the sentiment of every sentence. No full review article was read.\n\n- Limitation: opencritic&#95;game&#95;type&#95;not&#95;supplied\n\n### Higher-score excerpts\n\n**Synthetic Press 1** — normalized score 95/100; original numeric verdict (calculated using supplier base): 9.5 (x / 10).\nDate: 2026-09-20; platforms: PC. [Original review](<https://reviews.example.org/42/1>)\n\n> The clockwork routes reward careful planning.\n\nEvidence: critic-fact-e29e5bf95e72.\n\n**Synthetic Press 2** — normalized score 90/100; original numeric verdict (calculated using supplier base): 9 (x / 10).\nDate: 2026-09-20; platforms: Synthetic Console. [Original review](<https://reviews.example.org/42/2>)\n\n> The bright orchards make exploration inviting.\n\nEvidence: critic-fact-d52ef1e6d1a7.\n\n### Lower-score excerpts\n\n**Synthetic Press 3** — normalized score 35/100; original numeric verdict (calculated using supplier base): 3.5 (x / 10).\nDate: 2026-09-20; platforms: PC. [Original review](<https://reviews.example.org/42/3>)\n\n> Repeated harvesting makes the final hours drag.\n\nEvidence: critic-fact-5950164eb791.\n\n**Synthetic Press 4** — normalized score 45/100; original numeric verdict (calculated using supplier base): 4.5 (x / 10).\nDate: 2026-09-20; platforms: Synthetic Console. [Original review](<https://reviews.example.org/42/4>)\n\n> The navigation obscures otherwise interesting choices.\n\nEvidence: critic-fact-b42296a967df.\n\n### Agent subjective opinion\n\nAgent opinion based only on the selected excerpts: I would expect engaging exploration, with a risk of repetitive pacing.\n\nEvidence: critic-fact-e29e5bf95e72, critic-fact-d52ef1e6d1a7, critic-fact-5950164eb791, critic-fact-b42296a967df.\n\nSource: src-94ce76a6909b; projection SHA-256: 18a0e0cc845a106215f41458b47980bb577e6b0a8e8d64d253168533637a19e6.\n"
   },
   "run_metadata": {
     "schema_version": "automatic_research_report_v1",
     "report_contract_version": "general_game_report_v1",
-    "report_id": "report-de5a0881d7cd",
-    "generated_at": "2026-09-23T16:33:45.892051Z",
+    "report_id": "report-5e8ffccda03d",
+    "generated_at": "2026-09-23T20:54:59.676359Z",
     "provider": "openai",
     "provider_mode": "online",
     "extractor_model": "gpt-6-luna",

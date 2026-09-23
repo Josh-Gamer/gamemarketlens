@@ -439,8 +439,8 @@ class OpenCriticSnapshot(Closed):
     all_review_count: int | None = Field(ge=0)
     top_critic_review_count: int | None = Field(ge=0)
     reviews: tuple[OpenCriticReview, ...] = Field(max_length=10)
-    returned_review_count: int = Field(ge=0, le=20)
-    excluded_review_count: int = Field(ge=0, le=20)
+    returned_review_count: int = Field(ge=0, le=256)
+    excluded_review_count: int = Field(ge=0, le=256)
     review_sort: Literal["score_desc_asc_first_pages"] = "score_desc_asc_first_pages"
     coverage: Literal["available", "partial"] = "available"
     limitation: str | None = Field(default=None, max_length=500)
@@ -718,11 +718,13 @@ def project_opencritic(
     for band, page in pages:
         if type(page) is not list:
             raise _invalid("review_page_shape", _kind(page))
-        if len(page) > 10:
+        if len(page) > 128:
             raise _invalid("review_page_size", "array")
         returned += len(page)
         accepted: list[OpenCriticReview] = []
-        for item in page:
+        # The actual supplier page can exceed its documented ten rows. Retain
+        # the original project inspection window and the existing JSON bound.
+        for item in page[:10]:
             row = _review(item, expected_id)
             if row is not None:
                 previous = seen_urls.get(row.external_url)

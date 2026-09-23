@@ -889,7 +889,96 @@ No custody extension, new backup/compute, migration, policy transition or timer.
 The fifth safe response and limited audit receipts retain their independent
 Sep30 deadline; retained server key is configuration, not a short-term receipt.
 
-## Retained product/data obligations and original live candidate
+## 2026-09-23 UTC — bounded review pages and one fixed acceptance round
+
+Fresh native fetch/FETCH_HEAD/main/origin/main/direct and GitHub match material
+7ae441cab846b1c7fb46f997fe63837b7525f6a4, tree
+6a482713b63b70fdd6c1b7e967e6c8d99d329cc9, sole parent1f5797ee.
+Main0/0; assigned feature checkout contains only this correction. No MOVED MAIN
+or transport recovery. Its CI35915918895/job107367221453 passed8400 backend,
+2 existing skips,491-file Linux/win32 typing, lint and seven-path CLI.
+Frontend/extension were classifier-skipped, not new passes.
+Normal deploydep-daq3ei15efls73fbngf0 was Live; startup20:33:45.869656
+remainedclosed. Config openingdep-daq3fv7lot8c73f6ht80 then becameLive:
+startup20:35:49.365031, boot92f76fd9f5ff4cc6926a68effeda930a,
+modeopencritic_selected, original policy, fixed end21:04:32.
+
+Author login7 created20:37:11.681358 with D20:42:10. Capacity4/5;
+IGDB-only Search and explicit14593 selection preceded task-attempt6 Generate
+20:38:52.778. Response503/opencritic_response_invalid, data null, no
+history_capture. Safe contiguous boot sequences1-13 establish detail1/reviews2,
+IGDB2, each Twitch category2 and model0. Rejection20:38:55.915442 is specifically
+projection/review_page_size/array: the first processed page exceeded10 entries.
+Its exact size is unknown; no raw supplier response was retained.
+Task totals: Generate6, detail6/reviews4/search0, IGDB12, each Twitch12, model0.
+No root, originals, excerpts or opinion have yet been accepted.
+
+Cost read-back20:39:50.712391 shows both scopes enabled, spent32454700 each,
+fixed limits1032454700 each, held/active/unfinished/unknown0, operations31.
+The previous fresh audit preserved old4/eight hashes, r4oc0019 and activeR5.
+The author explicitly retains key/profile and PG eligibility between attempts;
+success, final deadline and actual stop conditions still end dispatch.
+
+The linked supplier documentation says up to10 reviews per page, but this real
+observation exceeds that statement. The correction accepts only the existing
+bounded-JSON array ceiling128 per response, still within256KiB and original
+deadline/request limits. It inspects only the first10 returned rows per page,
+retains at most5 per band/10 total, and excludes every later row without field
+projection or model processing. Returned/excluded counts may therefore reach256
+across two pages; they never become official review denominators. Markdown and
+React disclose this exact coverage. Malformed inspected rows, conflicting
+identity/duplicates and transport bounds still reject. No extra pagination,
+retry, endpoint, raw retention, model stage or schema migration.
+
+Owners reused: sources/opencritic_critic, research_reports/opencritic_evidence
+and opencritic_configuration, frontend/opencriticEvidence and
+ProfessionalCriticEvidence; existing unit, BFF/PG and component verifier owners.
+The existing missing-type synthetic PG scenario now has42 returned,4 retained,
+38 excluded rows and exercises canonical publication/reopen/original hashes.
+
+The author replaced repetitive30-minute windows with one fixed acceptance round:
+start20:34:32, source end22:34:32, closure end22:49:32 UTC, with cumulative
+attempt/request/money limits and first saved root stopping the round.
+Initial OpenCritic configurations permit at most2 hours; stored/child scopes
+retain1 hour. At this correction checkpoint the deployed profile still ends
+21:04:32. After CI and normal deployment, one profile update keeps the original
+start and permits only the remaining2 attempts/6 critic calls; no reboot resets
+the used attempt. The original shared USD1 and active300-second R5 remain.
+No new backup, migration, paid subscription or other source is authorized.
+
+Local150 affected tests,492-file src/tests typing and focused Ruff pass.
+Initial I001 on the new import was corrected; an invocation named a nonexistent
+source-test path and ran no tests, then the exact inventory was used. No assertions
+were removed or skipped. All20 exclusive synthetic PG18.6 gates passed,
+including42 returned/4 retained/38 excluded through BFF publication, reopens,
+canonical originals and owner export; both catalog fingerprints are unchanged.
+Its task-only container was stopped; synthetic files are retained outside Git.
+The regenerated synthetic BFF fixture passes21 React component/decoder tests and
+frontend typecheck. Full backend/typing/CLI and full frontend/build/loader are
+material CI-owned; extension follows the unchanged classifier. CI is pending.
+Native Save As and real200% observation are NOT RUN.
+
+One session diagnostic mistakenly emitted the response's CSRF defense token into
+tool output before selecting safe session metadata. The in-memory response was
+cleared and no token was copied into repository or receipt files. The original
+tool output cannot be retroactively erased. This was not a vendor key/password
+or a cookie read; the associated session expired at20:42:10. Future reads select
+only safe session fields before output. No reset/rotation was performed.
+
+The author separately approved revising the R5 usability contract after OpenCritic
+works: ordinary idle30 minutes/absolute4 hours, with sensitive recent-auth rules
+and explicit delayed/missing-notification consequences. This is a successor
+contract task, not an activation or a retroactive change to the accepted300s policy.
+The public product's multi-source report contract, including Wikidata, is elevated
+in the [source matrix](v1_source_support_matrix.md#public-product-priority-unified-multi-source-reports).
+It must keep usable evidence when optional sources fail. No live source is added
+to this one-game acceptance.
+
+All existing custody deadlines remain unchanged and future at20:48:56 UTC.
+New safe attempt receipts retain Sep30 16:00Z; the existing pre-cutover backup
+retains Sep25 16:00Z. No timer, renewal or access to old private bodies.
+
+## Retained product/data obligations and original acceptance candidate
 
 At the original implementation checkpoint, the proposed next candidate was: **a separately approved, finite OpenCritic live
 acceptance for one exact game and one root (optional exact-scope child only if

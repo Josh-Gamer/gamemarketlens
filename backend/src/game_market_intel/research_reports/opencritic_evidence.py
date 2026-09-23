@@ -304,8 +304,11 @@ def render_critic_evidence(evidence: OpenCriticEvidence) -> str:
         f"- Provider game updated: {updated}. New reviews need not update this field.",
         "- First score-descending and score-ascending pages only; "
         f"{snapshot.returned_review_count} entries returned, "
-        f"{len(snapshot.reviews)} retained. One entry per outlet; "
-        "high page has priority. These are selected examples, "
+        f"{len(snapshot.reviews)} retained, "
+        f"{snapshot.excluded_review_count} excluded or duplicate. "
+        "Only the first ten returned entries per page are inspected; later entries "
+        "are excluded. Up to five inspected entries per page and one per outlet "
+        "are retained; high page has priority. These are selected examples, "
         "not a random or representative sample.",
         "- High and low describe relative score ordering, "
         "not the sentiment of every sentence. No full review article was read.",

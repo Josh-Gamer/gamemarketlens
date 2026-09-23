@@ -108,14 +108,30 @@ describe("attributed professional critic evidence", () => {
   });
   it("renders the confirmed missing-type limitation and rejects another scope", () => {
     const result = criticResult(missingTypeFixture);
+    const projection = result.json_export.critic_evidence.source.projection;
+    expect(projection.returned_review_count).toBe(42);
+    expect(projection.excluded_review_count).toBe(38);
+    expect(projection.reviews).toHaveLength(4);
     render(<OpenCriticEvidence evidence={result.json_export.critic_evidence} />);
+    expect(screen.getByText(/Only the first ten returned entries per page are inspected/)).toBeVisible();
+    expect(screen.getByText(/42 entries returned, 4 retained, 38 excluded/)).toBeVisible();
     expect(screen.getByText(/opencritic game type not supplied/)).toBeVisible();
     expect(screen.getByRole("heading", { name: "Professional critic evidence — partial" })).toBeVisible();
     const bad = structuredClone(result);
     bad.json_export.critic_evidence.source.projection.binding.opencritic_game_id = 4003;
     expect(isOpenCriticRunData(bad)).toBe(false);
   });
-  it("preserves selected game, revision and family binding exactly", () => {
+  it("bounds returned counts separately from retained media rows", () => {
+    const result = criticResult();
+    const projection = result.json_export.critic_evidence.source.projection;
+    projection.returned_review_count = 256;
+    projection.excluded_review_count = 256 - projection.reviews.length;
+    expect(isOpenCriticRunData(result)).toBe(true);
+    projection.returned_review_count = 257;
+    projection.excluded_review_count += 1;
+    expect(isOpenCriticRunData(result)).toBe(false);
+  });
+  it("preserves exact selected game, revision and family binding", () => {
     const selection = { provider: "igdb" as const, sourceGameId: 1950, title: "Clockwork Orchard", selectionRevision: 1 };
     expect(availableReportGuard({ kind: "igdb", value: selection })(criticResult())).toBe(true);
     for (const change of [{ sourceGameId: 1951 }, { selectionRevision: 2 }, { title: "Clockwork Orchard Remake" }]) {

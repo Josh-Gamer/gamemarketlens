@@ -143,7 +143,7 @@ function snapshot(value: unknown): value is CriticSnapshot {
     !["top_critic_average", "all_numeric_review_average", "critics_recommend_percent"].every((k) => value[k] === null || decimal(value[k])) ||
     !["all_review_count", "top_critic_review_count"].every((k) => value[k] === null || integer(value[k])) ||
     !Array.isArray(value.reviews) || value.reviews.length > 10 || !value.reviews.every(review) ||
-    !integer(value.returned_review_count, 0, 20) || !integer(value.excluded_review_count, 0, 20) ||
+    !integer(value.returned_review_count, 0, 256) || !integer(value.excluded_review_count, 0, 256) ||
     value.returned_review_count - value.reviews.length !== value.excluded_review_count ||
     value.review_sort !== "score_desc_asc_first_pages" ||
     ![null, "opencritic_timeout", "opencritic_rate_limited", "opencritic_upstream", "opencritic_unavailable",

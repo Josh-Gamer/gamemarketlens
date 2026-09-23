@@ -26,14 +26,17 @@ was committed/verified. The first four ULTRA personal attempts stopped before
 reviews/model dispatch. The approved missing-type exception for14593/4002 carries
 unknown-type disclosure and preserves actual conflicts. The fifth attempt passed
 detail identity, fetched both review pages, then failed projection before any
-model call. No report/content quality is accepted. PG and Render mode are closed;
-the author now retains the server key and inactive profile between retries.
-Fixed review diagnostics add no supplied values to logs or relaxed validation.
-The dated section owns subsequent fixed-window retry authority and exact results.
+model call. The sixth attempt now identifies review_page_size: actual page size
+exceeded documented10; its exact count is unknown. The bounded correction keeps
+10 inspected per page/10 retained total and the existing128-row JSON ceiling,
+with truthful returned/excluded counts. No report/content quality is accepted.
+PG qualifications and server key/profile are retained between authorized attempts.
+The dated section owns the fixed22:34:32 source/22:49:32 closure UTC deadline,
+remaining2 attempts, actual deployed profile, cumulative requests and CI results.
 
 | New independent family | Code / offline | Synthetic PostgreSQL | Production migration | Live / public |
 | --- | --- | --- | --- | --- |
-| `igdb_opencritic_critic_evidence` | Supplier-published API1.0.0; exact identity, deterministic metrics, attributed bounded excerpts and separate Agent opinion; one Generate, two model stages; default closed | 18 PG18.6 gates: root/child, originals/export, five slots, active R5 and old/new schema; focused51 source/report/boundary and17 React tests plus real Chrome component smoke | r4oc0019 after r1lm0018 adds two CHECK branches; **COMMITTED_VERIFIED 2026-09-23 13:56:09 UTC** with old report/hash/R5 preservation and one verified pre-cutover backup retained without compute. Old r1lm0018 closed compatibility remains code-tested | Actual author-adopted ULTRA; five unsuccessful Hollow Knight attempts, cumulative detail5/reviews2/models0, no report/model-cost increment. Latest attempt passed identity and failed review projection. PG/Render mode closed; key/inactive profile retained by updated author instruction. Bounded repair/retry continues; successful report, content quality and long-term public/commercial acceptance remain open. Exact CI/delivery belongs to handoff |
+| `igdb_opencritic_critic_evidence` | Supplier-published API1.0.0; exact identity, deterministic metrics, attributed bounded excerpts and separate Agent opinion; one Generate, two model stages; default closed | 18 PG18.6 gates: root/child, originals/export, five slots, active R5 and old/new schema; focused51 source/report/boundary and17 React tests plus real Chrome component smoke | r4oc0019 after r1lm0018 adds two CHECK branches; **COMMITTED_VERIFIED 2026-09-23 13:56:09 UTC** with old report/hash/R5 preservation and one verified pre-cutover backup retained without compute. Old r1lm0018 closed compatibility remains code-tested | Actual author-adopted ULTRA; six unsuccessful Hollow Knight attempts, cumulative detail6/reviews4/models0, no report/model-cost increment. Latest failure identifies a review page larger than documented10. PG eligibility and source key/profile retained inside the authorized fixed round; remaining2 attempts share the original USD1, with first-save/stop/final closure boundaries. Bounded repair/retry continues; successful report, content quality and long-term public/commercial acceptance remain open. Exact CI/delivery belongs to handoff |
 | `igdb_itad_price_snapshot` | Protected selected-game action, exact IGDB→Steam→ITAD binding, deterministic price annex; component/unit verified | PG18.6 root/child/save/reopen/original owner export; old-schema closed compatibility; narrow r4it0016 checks verified | [Production operations](phase_6g_r4_itad_production_migration.md): **COMMITTED_VERIFIED**, r4it0016; one upgrade/commit, finite data/ACL preservation, actual application-principal admission and new 8368612 closed boot verified. At that migration checkpoint, one current-data recovery branch was retained without compute under its finite deadline; sole root GET timed out. Its later approved disposition and terminal-operation evidence limit are recorded below | [Personal live](phase_6g_r4_live_itad_price_snapshot.md): first Hollow Knight attempt FAILED after3 ITAD responses, zero model cost/new root; exact exclusion unknown. Production/cost closed. Author approved correction/retry under the same total budget; finite omission diagnostics delivered at ec89c17, material CI35483259207 passed and new closed deployment verified. Second attempt returned both shops but rejected their timestamps as older than seven days; no model call/new root/charge. New closed deployment verified. Author approved age-rule correction and then one Generate entry with partial results. Age correction26d43c3 and exact CI35485183206 passed; its new closed Render deployment is verified. Author-approved R4B now implements one protected Generate report entry and persisted partial IGDB reports for finite optional ITAD failures; local regressions/reflow passed. Material0f7a3ea was pushed; CI35487620025 failed on an omitted new-operation test fixture before full suites/build, blocking deployment. Correctionbc854c9 passed full typing but CI35488196283 failed four old route-count cases (7993 passed,2 skipped). Exact route inventories and combined-member title guards were delivered atdfcf2b9. Its CI35488704766 passed7997 backend tests/2 skipped, full typing and CLI, then failed one of1149 frontend tests on duplicate delayed report focus. Focus correctiond95f6f3 passed full CI35490482192:7997 backend/2 skipped, frontend1149, extension107 and all required gates. Third live attempt's single unified POST was rejected503 by a missing Render ingress route before business admission; no new operation, ITAD/model call, report or cost. Both costs and a new Render boot were verified closed. R4B.1 adds the exact route for existing permitted IGDB/metadata/ITAD modes;183 local regressions and focused typing/lint passed. Runtime1b5bdb2 and exact CI35492210678 PASSED (8009 backend/2 skipped; both447-file typing; required gates). Fourth attempt accepted one Hollow Knight root with complete two-shop dated14.99 USD observations, explicit age warnings and no omissions; two model calls cost USD0.00158955. Generated/saved/settled/reopened/protected-original byte/hash verification passed. Final cost audit and new exact-build Render boot are closed; only the new ITAD key was removed. Cross-store acceptance is bounded to this personal game/US/Windows/61+35 observation, not current checkout freshness, other games or public use. Partial ITAD failure behavior is offline-tested; no extra live root was created. All earlier failures remain recorded |
 
 [ITAD implementation record](phase_6g_r4_itad_price_snapshot.md) owns precise
@@ -76,9 +79,36 @@ acceptance; the [bounded live Reviews record](phase_6g_r4_live_bilingual_reviews
 owns the two-game direct/browser execution, correction and retained failures;
 [handoff](../PROJECT_HANDOFF.md) owns actual Git/CI/deployment state.
 
-## Status: code, configuration, evidence and promise are different
+## Public product priority: unified multi-source reports
 
-Render research and global/author cost admission are **closed**. The
+The author elevates this product requirement above further isolated-source polish:
+one Generate report should use all adopted, eligible sources together, explicitly
+including Wikidata. If five requested sources yield four or three usable sources,
+the report should proceed with those four or three and identify missing coverage.
+A source outage must not erase valid evidence already acquired from other sources.
+If no sufficient evidence remains, report that outcome without inventing findings.
+
+The next joint-report contract must define exact identity across sources;
+requested, acquired and unavailable-source metadata and reasons; minimum evidence;
+per-source budgets/deadlines and caching rights; separate metric meanings and
+Source→Fact→Claim provenance; synthesis with the remaining evidence; immutable
+family/descriptor/originals; and same-scope regeneration. Identity conflicts,
+authorization/session revocation, exhausted budget, unknown paid dispatch and
+publication failure remain distinct from an optional source outage.
+
+Current combined still means only IGDB+Wikidata. The controlled OpenCritic live
+slice explicitly excludes Wikidata dispatch to meet its approved call budget;
+this is not evidence that either service is incompatible or unavailable.
+The future joint family must preserve old families and expose truthful coverage.
+This priority decision authorizes no additional live request or automatic fusion.
+Gamalytic remains Preferred and unimplemented; individual permissions do not
+establish public/commercial use. The sole G17AH34-row authority is unchanged.
+
+## Status: code, configuration, evidence and product promise are different
+
+At the following historical metadata acceptance checkpoint, Render research and
+global/author cost admission were **closed**; the dated OpenCritic record above
+owns the current bounded research round. The
 [bounded live metadata execution](phase_6g_r4_live_metadata_reports.md) completed
 one Hades Wikidata-only authenticated API report and one ordinary UI combined
 report. Both were saved, settled, reopened after closure, and their four original

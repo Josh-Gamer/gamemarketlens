@@ -29,7 +29,23 @@ This file is historical, not current runtime authority.
 4. Read [PROJECT_HANDOFF.md](../../PROJECT_HANDOFF.md) for current state.
 5. Use this ledger only for historical milestones and original planning context.
 
-## Phase 6G — R4: review diagnostics after the fifth live attempt
+## Phase 6G — R4: bounded review-page correction after the sixth attempt
+
+2026-09-23 UTC:7ae441ca and CI35915918895/job107367221453 passed8400 backend,
+491-file typing and CLI. Live attempt6 failed at review_page_size before models,
+proving a page exceeded the documentation's10-row description. Cumulative6
+Generate/10 critic/12 IGDB/12 each Twitch/model0; no root or charge increment.
+The new bounded projection still inspects10 per page/retains10 total, using only
+the existing128-row JSON ceiling and truthful returned/excluded counts.
+One fixed2-hour initial round replaces repetitive30-minute windows; stored
+scopes remain1 hour. Local150 tests/492 typing/20 PG/21 React/typecheck pass.
+The dated [OpenCritic record](../phase_6g_r4_opencritic_critic_evidence.md#2026-09-23-utc--bounded-review-pages-and-one-fixed-acceptance-round)
+preserves failures, current enabled PG/retained key, exact22:34:32 source deadline,
+22:49:32 closure, remaining2 attempts and original USD1. Material delivery/CI
+and subsequent live result remain separate. R5 successor-contract work follows
+OpenCritic acceptance; public joint-source reporting is an elevated priority.
+
+## Earlier Phase 6G — R4: review diagnostics after the fifth live attempt
 
 2026-09-23 UTC: material1f5797ee passed CI35890685652/job107282063827
 (8371 backend,490-file typing, seven CLI paths, frontend1180, extension107,
