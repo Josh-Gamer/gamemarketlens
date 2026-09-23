@@ -55,8 +55,14 @@ and evidence binding, with task-only spend460100 usd_nano (USD0.0004601), held0,
 unknown0; source calls0/hosted reports0. No broader quality or hosted E2E claim.
 
 End homepage200 matched original bytes; the end capabilities request omitted
-required same-origin headers and returned403, NOT PASSED and not repeated.
-Saved signup=false was separately verified. Credentials cleared/process exited0,
+required same-origin headers and returned403, NOT PASSED under that original
+allowance. The author then approved a retry: one anonymous GET at03:29:28 UTC
+returned200, valid schema, signup=false, warnings0/errors0 and the unchanged
+67-byte digest. This separately authorized follow-up completes end capabilities
+read-back while retaining the original failure. No credentials, configuration,
+deployment or model action was added. Its three-document acceptance update uses
+one main-only commit without another recursive status commit.
+Saved signup=false was also verified in Render. Credentials cleared/process exited0,
 connections/client released, task-safe receipts retained until09/30 16:00Z;
 no TTL/reminder. Historical failures, custody and route restrictions persist.
 This follow-through changes acceptance/status documentation and the necessary

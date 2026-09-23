@@ -169,7 +169,22 @@ the task caller omitted Origin/Referer/Fetch metadata required by the existing
 route. Offline read-back of that guard confirmed rejection of absent metadata.
 It was not repeated under the one-end-observation allowance and is **NOT PASSED**;
 this is not evidence that signup became enabled. Saved Render signup=false was
-independently observed. No runtime defect or live end-to-end success is inferred.
+independently observed. No runtime defect or live end-to-end success was inferred
+from that failed observation.
+
+**Separately authorized capabilities follow-up:** after the author explicitly
+permitted a retry, one additional anonymous GET at2026-09-23T03:29:28.365213Z
+supplied the route's required same-origin Origin/Referer/Fetch metadata. It
+returned **HTTP200**,67 bytes, valid `BffCapabilitiesEnvelope`,
+`public_sign_up_enabled=false`, warnings0/errors0, and SHA-256
+`27fcde5efb7f10d92eda8a8fae95881d8e8052bd87590892fac472c13b11ef7a`,
+identical to the start observation. Completed03:29:30.224958Z within the original
+fixed window. This closes the missing end capabilities read-back; the original
+403 remains a failed caller attempt. There was one newly approved GET, zero
+automatic retries/redirects, no authentication/cookies, configuration writes,
+deployments or model calls. Its task-safe receipt has the existing09/30 16:00Z
+custody limit. The bounded follow-up record uses one main-only documentation
+commit; no recursive post-push status commit is needed.
 
 Retained execution diagnostics: initial local credential form rejection occurred
 before acceptance/DB work and was corrected; a partial Neon editor draft was

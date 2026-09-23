@@ -55,8 +55,14 @@ production spent unchanged, source requests0, hosted reports0. This is bounded
 synthetic-input live compatibility, not multi-game quality or hosted E2E.
 
 End homepage200 matched original bytes. The single end capabilities observation
-returned403 because the caller omitted required same-origin headers; it was not
-repeated and is NOT PASSED. Render signup=false was separately read back.
+returned403 because the caller omitted required same-origin headers; that
+attempt remains NOT PASSED. After separate author retry approval, exactly one
+additional anonymous GET at03:29:28 UTC returned200 with the required headers,
+valid schema, signup=false, warnings0/errors0 and the original67-byte digest.
+The end capabilities read-back is now complete. No login/cookie, config write,
+deployment or model call was added; the original fixed window/custody remain.
+This bounded three-document follow-up receives one main-only commit, with actual
+CI/read-back reported separately and no recursive status correction.
 Backup `br-plain-forest-arv6r305` remains until2026-09-25T16:00:00Z; its verified
 temporary compute was deleted. Parent LSN was not observed. Credentials were
 cleared, input process exited0, connections/live client released. Safe task
