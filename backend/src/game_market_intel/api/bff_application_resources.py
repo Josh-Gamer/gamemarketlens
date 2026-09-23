@@ -528,6 +528,7 @@ class BffApplicationResources:
                         key,
                         transport=factories.opencritic_transport(),
                         on_request=observation.opencritic_request,
+                        on_rejection=observation.opencritic_rejected,
                         utc_clock=factories.utc_clock,
                         clock=factories.monotonic_clock,
                     )

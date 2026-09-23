@@ -125,7 +125,50 @@ class BffResearchObservation:
             raise ValueError("Invalid critic request boundary.")
         self._emit("http_attempt", {"category": category})
 
+    def opencritic_rejected(self, stage: str, code: str, value_kind: str) -> None:
+        # Fixed labels only. No response, excerpt, field value, key or exception.
+        if (
+            stage not in {"search", "detail", "reviews", "projection"}
+            or code
+            not in {
+                "projection",
+                "http_status",
+                "response_bytes",
+                "json",
+                "transport",
+                "detail_shape",
+                "steamId",
+                "id",
+                "name",
+                "url",
+                "Platforms",
+                "updatedAt",
+                "topCriticScore",
+                "averageScore",
+                "percentRecommended",
+                "numReviews",
+                "numTopCriticReviews",
+            }
+            or value_kind
+            not in {
+                "unknown",
+                "null",
+                "boolean",
+                "integer",
+                "number",
+                "string",
+                "array",
+                "object",
+            }
+        ):
+            raise ValueError("Invalid critic rejection observation.")
+        self._emit(
+            "opencritic_rejected",
+            {"stage": stage, "code": code, "value_kind": value_kind},
+        )
+
     async def itad_request(self, request: httpx.Request) -> None:
+        # Existing finite ITAD request categories remain separate.
         category = {
             ("GET", "/games/lookup/v1"): "itad.lookup",
             ("GET", "/games/info/v2"): "itad.info",

@@ -44,12 +44,43 @@ Starting authority8cbdca8/treead6ec169/parentf48b2df matched native/direct/GitHu
 Local203 backend,488-file typing,19 React/typecheck and19 synthetic PG gates
 passed. Initial fixture/wire/count assertion failures were corrected with their
 failure record retained. No production/source/model execution occurred in this
-correction; normal main-only delivery and actual applicable CI are separate from
-the subsequently authorized live run. Handoff owns final authority/status.
+correction. Material c72f4ceb13d179b89bfe92f85d210640a9584059, tree
+f0d689e5d5fbeeed18e48db14e7a2f832482f554, sole parent8cbdca8, was delivered
+by local feature/direct fast-forward/main-only push. CI35861411300,
+job107182264353, passed all required steps at13:03:19 UTC: backend8323/2
+existing skips, Linux/win32 typing488 each, seven-path CLI, frontend1179/71
+files, protected build/loader, extension107/13 files and build. Normal checksPass
+Auto-Deploy dep-dapss7ks728c73fce69g reached Live with sourcec72f4ce;
+13:05:23.480069 UTC startup remainedclosed, SDK2.54.0. Native/direct/GitHub
+read-back matched, clean0/0; no external MOVED MAIN or transport recovery.
+The subsequently authorized live run remains separate. Handoff owns current status.
+
+## Phase 6G — R4: first live root attempt and safe rejection diagnosis
+
+2026-09-23 UTC: current-production backupbr-autumn-pine-ar5wf5zm was verified,
+temporary compute deleted, and exact r1lm0018->r4oc0019 two-CHECK migration
+committed/verified. The author independently adopted ULTRAUSD19/month and
+entered the existing source key. One accidental closed Render save was retained;
+the author approved total3 saves, including intended opening and final closure.
+
+The sole first Generate at14:08:01.441 UTC returned503/opencritic_response_invalid
+with datanull. Actual boot receipts show detail1/reviews0, IGDB2, each Twitch
+token/validate/revoke2, OpenAI0. No new report, excerpt selection or opinion was
+created. One zero-cost ledger operation closed; old four reports/original hashes
+and active R5 were preserved. PGglobal/Aclosed and Renderclosed with temporary
+profile/key removed were read back. The [same R4 record](../phase_6g_r4_opencritic_critic_evidence.md)
+owns exact times, catalog fingerprints, custody, failures and further authorization.
+
+The author authorized repair/retry. Finite stage/field/type rejection diagnostics
+are implemented without accepting unknown fields or logging raw responses.
+Local100 focused tests,489-file typing and Ruff pass; the initial11 synthetic-key
+fixture failures and lint/exact-edit corrections remain recorded. Subsequent
+material CI, delivery and any retry result belong to the handoff; this entry
+does not mark a successful critic report or public acceptance.
 
 ## Original Phase 6G — R4: OpenCritic actual read contract and default-closed evidence
 
-2026-09-23 UTC local implementation checkpoint: the supplier-published API1.0.0
+2026-09-23 UTC initial local implementation checkpoint: the supplier-published API1.0.0
 read contract supports a strict bounded critic projection, attributed original
 short quotations and a separate Agent opinion under the author's confirmed use.
 The [single R4 record](../phase_6g_r4_opencritic_critic_evidence.md) owns fields,

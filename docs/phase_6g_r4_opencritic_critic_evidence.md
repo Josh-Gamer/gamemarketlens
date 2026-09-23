@@ -391,9 +391,238 @@ only to specific fact conflicts. New report/originals/limited receipts expire
 Sep30 16:00Z; any approved new backup expires Sep25 16:00Z. Older custody is not
 renewed; no background timer, reminder or cleanup is created.
 
+### Corrective material delivery and subsequent directed preflight
+
+Material c72f4ceb13d179b89bfe92f85d210640a9584059 has tree
+f0d689e5d5fbeeed18e48db14e7a2f832482f554 and sole parent8cbdca8. Direct
+fast-forward main-only delivery and native/direct/GitHub read-back matched;
+no external MOVED MAIN, proxy recovery, PR, remote feature or tag/Release.
+[CI35861411300](https://github.com/Josh-Gamer/game-market-intelligence-agent/actions/runs/35861411300),
+job107182264353, completed successfully at13:03:19 UTC. Actual required gates:
+backend8323 passed/2 existing skips; complete Linux and win32 typing488 files
+each; seven-path offline CLI; full frontend1179 across71 files; protected build
+and production loader; extension107 across13 files and its build; final required
+step verification. These are material gates, not docs-only skipped-runtime runs.
+
+Normal checksPass Auto-Deploy dep-dapss7ks728c73fce69g is Live on that exact
+material. Directed startup read-back: boot2de73e2b09804dec9a713514c22273ba,
+13:05:23.480069 UTC, modeclosed, null policy/end, SDK2.54.0, then application
+startup complete. Only the three authorized non-secret Render values were
+revealed: researchclosed, gpt-6-luna, signupfalse. Existing ITAD research profile
+presence was observed; its temporary removal is needed for mutually exclusive
+OpenCritic configuration. No existing source/receiver credential was revealed.
+Both configuration Save and deploy actions remain unused at this checkpoint.
+
+After action-time confirmation, the existing RapidAPI personal account adopted
+BASIC with monthly/tax/today totalsUSD0, no payment method added. The UI showed
+Subscription Confirmed, then active BASIC, quota usage0% and request quota200.
+The exact subscription/app identifiers are retained only in the private task
+receipt. The account listed one existing default app; no key was opened, copied,
+created or tested. Bandwidth quota displayedN/A; the usage dialog offered only Requests
+and Searches, while the analytics page did not yield an independent bandwidth
+balance. This is not proof of zero supplier bandwidth usage. The author explicitly
+accepted this limited observation boundary for the unchanged three-request/USD 0
+acceptance, relying on the new subscription and documented 10,240 MB allowance.
+The supplier's actual bandwidth counter remains unknown. Long-term public or
+commercial-plan acceptance is not inferred from this personal run or the author
+use confirmation.
+
+Private execution orchestration was created outside every worktree, with a
+current-user/SYSTEM-only directory and in-memory masked credential input.
+Initial local input failures are retained: SID spelling for ACL setup, stdin EOF,
+Chrome idle connection blocking the initial single-thread server, and rejected
+form submission before same-origin referrer handling. The corrected bounded
+threaded input server passed an actual Chrome synthetic form submission and an
+idle-connection smoke. No secret value entered tool output or repository.
+Two subsequent maintenance connection attempts returned the shipped generic
+ExportError before any SQL. Separate exact-target checks confirmed DNS, TCP and
+certificate-verified TLS1.3; they do not establish successful database login.
+The local helper now emits only safe failure categories/SQLSTATE flags, tested
+against a synthetic secret sentinel, and uses tuple rows for SQLAlchemy. The
+initial credential mapping was cleared before the requested safe re-entry.
+That attempt identified a certificate-file failure, not an authentication denial.
+Two subsequent no-password libpq diagnostics isolated the original non-ASCII
+CA path: the original path failed before authentication, while an identical
+SHA-256-verified public CA copy at an ASCII task path passed TLS and stopped at
+`no password supplied`. These diagnostics sent no password and ran no SQL.
+The helper now uses that explicit copy with verify-full and required channel
+binding unchanged. Credentials were cleared for restart and re-entry requested.
+The preflight helper also retains ordinary RLS for the narrow operator and lets
+the existing configure function own its row lock under the same configuration
+advisory lock; it adds no grants or database functions. No production query, DDL, cost mutation,
+GMI login, source/model business call or new report is claimed at this checkpoint.
+T0 has not started.
+
+Directed Neon UI confirmed Free,10 branches/100 compute hours per project,
+2 current branches and production8.36 CU-hours/34.98MB. The sole old backup is
+the earlier GPT-6 pre-cutover branch. Current Backup & Restore advertises a
+6-hour history window, no snapshots or schedule; no Preview/Restore action was
+used. The new-branch draft defaults to one-day auto-delete and exposes no
+compute-size control; it was canceled without creation. The author subsequently
+approved only the new backup's possible automatic 0.25–2 CU attachment followed
+immediately by fixed 0.25 CU before querying it, then deletion of that exact
+temporary compute after verification. One backup/compute, USD 0, no TTL and the
+original deadline remain; production compute is unchanged. No new backup or
+verified recovery copy exists at this checkpoint.
+
+### 2026-09-23 UTC — first production attempt, closure and diagnostic correction
+
+This dated result supersedes the preflight-only facts above. After the TLS fix,
+qualified maintenance/migration/operator logins succeeded. Fresh13:39:15 UTC
+read-back resolved A from the existing identity binding, Bdisabled/deletedfalse,
+capacity4/5, eight original byte/hash pairs, R5active, catalogr1lm0018 and zero
+held/active/unknown. Owner/identity/report identifiers remain in the private
+receipt; no old report body, email, token or full user table was exported.
+
+The author independently upgraded BASIC to active ULTRAUSD19/month. Directed
+subscription/pricing UI showed2000 requests/day and4000 searches/day hard caps,
+20 requests/s and10240MB/month bandwidth, thenUSD0.001/MB. Initial usage was0%;
+the actual bandwidth counter remainedN/A. The author's accepted unknown-counter
+boundary stands; no account-wide bandwidth audit is claimed. ULTRA's Commercial
+Use icon was negative; the personal run does not accept long-term public/
+commercial-plan conditions. The author copied the existing app key into the exact
+temporary Render field. The agent did not reveal, read, copy, rotate or test it.
+The agent made no paid subscription upgrade or additional cloud purchase.
+
+Fixed total window:13:47:41.609165-15:47:41.609165 UTC. Backup
+r4-opencritic-precutover-20260923T134741Z / br-autumn-pine-ar5wf5zm was created
+13:48:09 UTC from productionbr-square-heart-armkku0s. Auto-delete was explicitly
+Never. The auto-attached ep-shiny-dust-arve9bdj initially allowed0.25-2 CU; under
+the author's explicit transition increment it was set to fixed0.25 CU before
+any backup query. Production compute was unchanged. Read-only backup/fresh-prod
+comparison passed13:52:12.165384 UTC across catalog/CHECK, A/B/identity metadata,
+old active reports/eight originals, R5, cost and auth counts. The Console offered
+a parent-LSN copy control, but its value was not captured; no LSN is guessed.
+The exact temporary compute was deleted after action-time confirmation; the
+branch's empty Computes page was observed. Branch/data remain untilSep25 16:00Z.
+No restore, endpoint switch, second backup, migration or report in the copy.
+
+The sole migration attempt began13:55:41.311326 UTC; committed13:55:52.181240
+and verified13:56:09.729787 UTC. It used the qualified migration login, existing
+SET LOCAL schema-owner/transaction/lock contract and the shipped r4oc0019 only:
+two report CHECK branches plus Alembic revision. Old migrations, policy, R5
+activation, grants and data were not replayed. Fingerprints:
+
+| Catalog | Before r1lm0018 | After r4oc0019 |
+| --- | --- | --- |
+| Full admitted catalog | 653155daa33aeef84aa1c8bdd27335fbdb46dcf38d7ec099616ebfe43a8ecd48 | 710c3e1910a2f815e764c082ea87d6ec70b846fb16d32e3e30e1825462801107 |
+| Two report CHECKs | e1be4d2bc09df1a48c8edf7b62cdf0ec23f7878fab1652424162835681a8659e | 8801956c0c962895e27362115b2cfd64c71b9ce946862a2b495367452e24e3e5 |
+
+Receiver catalog/role admission remained its read-only metadata contract, with
+four-function execution and no newly granted revision function. R5active,
+five-minute D, five-second receiver connection/eight-second total budget and
+long-lived Auth0/Action/HMAC/DB/Resend configuration remain. Signup staysfalse.
+
+**Retained operator/UI error:** choosing Render's menu item Save and deploy
+executes the save; it does not merely select a later submit mode. The first click
+therefore saved early with modeclosed and empty critic profile. Its deployment
+dep-daptkmflk1mc73cse2jg was Live on c72f4ce, startup13:56:43.963753 UTC,
+boot26b07e81d2ad4490bb815f8128f2251e, modeclosed/nullpolicy/nullend. PG remained
+closed. The author approved one additional configuration save, total3.
+Masked-field editing also initially awaited asynchronous reveal and discarded
+early fill events; exact non-secret value read-back caught this before later
+submits. Real input after reveal produced the verified configuration.
+
+The intended source window was fixed14:02:37.994524-14:32:37.994524 UTC, never
+extended by deployment. The strict profile used actual A, ULTRA, exact game,
+resolve_from_detail, one generation/three source requests. Save2 produced
+dep-daptotvavr4c73c1t2pg Live, startup14:05:31.001499 UTC,
+bootf16979a66e6a4664aa0b300615603e69, opencritic_selected and exactpolicy/end.
+Only the expired non-secret ITAD profile was removed for mutual exclusion;
+its key and all existing long-term credentials were preserved.
+
+Fresh capacity remained4/5 and all costs idle. The narrow operator set both
+global/A limits to1032454700 = fresh32454700 spent +1000000000, max_active1,
+then enabled only global/A; commit14:06:23.476729 UTC/read-back14:06:33.896422.
+The two scopes constrain one USD1 budget, not USD2. Existing GPT-6 policy,
+settlement, stage/output limits and old ledger were unchanged.
+
+One author-operated normal fresh login created a session at14:06:33.189530 UTC,
+with visible D14:11:31Z. The one Search returned200 with IGDB5 bounded identity
+records and Wikidata disabled. The agent explicitly inspected/selects base
+IGDB14593, not the separate same-name Vita mod or either Silksong candidate.
+Actual aggregationagr-a3585589ee73, matchgim-10056b74cb3a, selectionrevision1.
+Search UI's general transient wording still mentions both providers; the actual
+response says Wikidata is disabled and no Wikidata request was observed.
+
+One Generate click14:08:01.441 UTC yielded HTTP503:
+`data:null, warnings:[], errors:[opencritic_response_invalid]`,
+message OpenCritic returned an unsupported response. The actual response was
+captured before later read-back; no history_capture field or private result was
+returned. The UI displayed that category/message. The original reader did not
+retain raw response or field diagnostics, so the exact rejected field, supplier
+status/bytes and actual official cross-ID/metrics are **unknown**. It is incorrect
+to name a schema mismatch or a particular malformed field as proven.
+
+Contiguous safe boot receipts1-10 record:
+
+| Network category | Actual attempts |
+| --- | --- |
+| Twitch token / validate / revoke | 2 / 2 / 2 |
+| IGDB games | 2 |
+| OpenCritic detail / review pages / search | 1 / 0 / 0 |
+| OpenAI Responses | 0 |
+| Wikidata, Steam, ITAD, other game sources, media full text | 0 observed/dispatched by this workflow |
+
+Detail was attempted14:08:05.622597 UTC; no review page or model stage followed.
+These are project transport observations, not supplier-internal counters.
+Ordinary account/docs/control-plane page reads are separate network activity.
+
+PG close committed14:09:31.734375 UTC; read-back14:09:41.722626 confirmed
+globalfalse/Aineligible, spent32454700 unchanged in both scopes, held0/active0,
+26 total operations vs25 baseline, unfinished0/unknown0. The new operation
+closed/released without model dispatch or cost. Limits1032454700 remain;
+unspent permission is not continuing eligibility, refund or deleted credit.
+Final audit14:11:59.119421 verified r4oc0019, R5active, Bdisabled, four original
+active-report metadata sets and eight original length/hash pairs unchanged.
+Auth counts31->32 sessions,57->58 OIDC attempts,311->315 security audits,
+22->23 password auth attempts,12->13 session evidence,4->4 password-change
+receipts. Normal authentication was not a zero-write account operation.
+
+Save3 removed the temporary OpenCritic profile/key and setclosed. Deployment
+dep-dapts58473hc73c8ehcg is Live on c72f4ce; startup14:12:32.979227 UTC,
+bootfabc98a8a47443f7af83f08a3f0bb0a7, modeclosed/nullpolicy/nullend.
+Expired ITAD authorization was not restored. No RapidAPI key was revoked or
+subscription canceled; receiver/Action and other secrets remain.
+
+**Acceptance:** production migration/adoption and controlled closure are verified;
+the first live root attempt failed. No new durable report or JSON/Markdown
+original exists. New Report/Evidence, history reopen, original GET/bytes/hash,
+native Save As,200% and content quality are NOT RUN, not passed or inferred from
+a row. No selected quotations, Agent opinion or actual game metrics are claimed.
+The user subsequently authorized repair and retry until successful generation.
+That does not turn this failure into a pass or renew the original USD1/window.
+
+The narrow corrective manifest is sources/opencritic_critic.py (fixed
+rejection field/type and phase), api/bff_research_observation.py (finite safe
+receipt whitelist), api/bff_application_resources.py (existing observer wiring),
+and tests/unit/test_opencritic_diagnostics.py. Same strict reader/policies, no raw
+body/field value in logs, no extra request, no new model call/route/schema/PG
+permission. Invalid detail still blocks reviews and generation. Official
+SwaggerHub Game URL/Steam ID/update-date definitions were re-read through Chrome
+without Try it out. They support the existing contract but do not disclose this
+discarded live payload.
+
+Local acceptance:100 affected source/report/resource tests,489-file src/tests
+typing, Ruff format/check. Initial11 new tests failed because the test supplied
+a different synthetic key than the reused fixture required; the fixture header
+assertion was preserved and the test adopted its synthetic constant, adding an
+explicit no-key-in-receipt assertion. I001 then E501 were corrected. Literal
+edit preconditions rejected substring-preserving replacements before any write;
+no fuzzy edit, assertion deletion, added retry or skip. Complete applicable
+material CI is still required. Current R5/PG acceptance is not reclassified as
+new diagnostics acceptance. Public commercial usage and successful critic report
+remain unaccepted.
+
+First-attempt/new orchestration safe receipts stay private untilSep30 16:00Z,
+separate from the retained backup'sSep25 16:00Z. The full supplier response was
+not saved. All older deadlines remain unchanged; at14:12:32 UTC they were future.
+The original foreground helper has not been rearmed; repeat live needs its
+specifically bounded replacement window/configuration/request authority.
+
 ## Retained product/data obligations and original live candidate
 
-The original implementation checkpoint proposed one next candidate: **a separately approved, finite OpenCritic live
+At the original implementation checkpoint the proposed next candidate was: **a separately approved, finite OpenCritic live
 acceptance for one exact game and one root (optional exact-scope child only if
 explicitly included)** using this default-closed graph after verified delivery.
 No automatic activation follows this document. The minimal approval table must supply:

@@ -42,9 +42,43 @@ type OpenCriticErrorCategory = Literal[
 ]
 
 
+type OpenCriticDiagnostic = Literal[
+    "projection",
+    "http_status",
+    "response_bytes",
+    "json",
+    "transport",
+    "detail_shape",
+    "steamId",
+    "id",
+    "name",
+    "url",
+    "Platforms",
+    "updatedAt",
+    "topCriticScore",
+    "averageScore",
+    "percentRecommended",
+    "numReviews",
+    "numTopCriticReviews",
+]
+type OpenCriticReadStage = Literal["search", "detail", "reviews", "projection"]
+type OpenCriticValueKind = Literal[
+    "unknown",
+    "null",
+    "boolean",
+    "integer",
+    "number",
+    "string",
+    "array",
+    "object",
+]
+
+
 @dataclass(repr=False)
 class OpenCriticSourceError(Exception):
     category: OpenCriticErrorCategory
+    diagnostic: OpenCriticDiagnostic = "projection"
+    value_kind: OpenCriticValueKind = "unknown"
 
     def __str__(self) -> str:
         return self.category
@@ -53,8 +87,39 @@ class OpenCriticSourceError(Exception):
         return "OpenCriticSourceError()"
 
 
-def _invalid() -> OpenCriticSourceError:
-    return OpenCriticSourceError("opencritic_response_invalid")
+def _invalid(
+    diagnostic: OpenCriticDiagnostic = "projection",
+    value_kind: OpenCriticValueKind = "unknown",
+) -> OpenCriticSourceError:
+    return OpenCriticSourceError("opencritic_response_invalid", diagnostic, value_kind)
+
+
+def _kind(value: Any) -> OpenCriticValueKind:
+    if value is None:
+        return "null"
+    if type(value) is bool:
+        return "boolean"
+    if type(value) is int:
+        return "integer"
+    if type(value) in (float, Decimal):
+        return "number"
+    if type(value) is str:
+        return "string"
+    if type(value) is list:
+        return "array"
+    if type(value) is dict:
+        return "object"
+    return "unknown"
+
+
+def _field[T](name: OpenCriticDiagnostic, value: Any, read: Callable[[Any], T]) -> T:
+    # Only a fixed field label and a finite type escape; never the field value.
+    try:
+        return read(value)
+    except OpenCriticSourceError as error:
+        raise OpenCriticSourceError(error.category, name, _kind(value)) from None
+    except (ValueError, KeyError, TypeError):
+        raise _invalid(name, _kind(value)) from None
 
 
 def _identity() -> OpenCriticSourceError:
@@ -449,7 +514,7 @@ def project_opencritic(
     limitation: str | None = None,
     selection_method: OpenCriticSelectionMethod = "official_steam_cross_id",
 ) -> OpenCriticSnapshot:
-    game = _object(detail)
+    game = _field("detail_shape", detail, _object)
     supplier_steam = game.get("steamId")
     if supplier_steam is not None and (
         type(supplier_steam) is not str
@@ -458,9 +523,10 @@ def project_opencritic(
         or not 1 <= len(supplier_steam) <= 10
         or supplier_steam.startswith("0")
     ):
-        raise _invalid()
+        raise _invalid("steamId", _kind(supplier_steam))
     if (
-        _int(game.get("id"), positive=True) != expected_id
+        _field("id", game.get("id"), lambda value: _int(value, positive=True))
+        != expected_id
         or game.get("type") != "BASE"
         or (
             supplier_steam is not None
@@ -481,7 +547,7 @@ def project_opencritic(
             "official_steam_cross_id",
             "author_confirmed_candidate",
         }
-        or _name(game.get("name")).casefold() != _name(title).casefold()
+        or _field("name", game.get("name"), _name).casefold() != _name(title).casefold()
     ):
         raise _identity()
     pages = (("high", reviews), ("low", low_reviews if low_reviews is not None else []))
@@ -532,21 +598,34 @@ def project_opencritic(
             selection_method=selection_method,
         ),
         title=_name(game["name"]),
-        canonical_url=_canonical_url(game.get("url"), expected_id),
+        canonical_url=_field(
+            "url", game.get("url"), lambda value: _canonical_url(value, expected_id)
+        ),
         retrieved_at=retrieved_at,
-        provider_updated_at=_timestamp(game.get("updatedAt")),
-        game_platforms=_platforms(game.get("Platforms")),
-        top_critic_average=_metric(game.get("topCriticScore"), insufficient=True),
-        all_numeric_review_average=_metric(game.get("averageScore"), insufficient=True),
-        critics_recommend_percent=_metric(
+        provider_updated_at=_field("updatedAt", game.get("updatedAt"), _timestamp),
+        game_platforms=_field("Platforms", game.get("Platforms"), _platforms),
+        top_critic_average=_field(
+            "topCriticScore",
+            game.get("topCriticScore"),
+            lambda value: _metric(value, insufficient=True),
+        ),
+        all_numeric_review_average=_field(
+            "averageScore",
+            game.get("averageScore"),
+            lambda value: _metric(value, insufficient=True),
+        ),
+        critics_recommend_percent=_field(
+            "percentRecommended",
             game.get("percentRecommended"),
-            insufficient=True,
+            lambda value: _metric(value, insufficient=True),
         ),
         all_review_count=(
-            _int(game["numReviews"]) if game.get("numReviews") is not None else None
+            _field("numReviews", game["numReviews"], _int)
+            if game.get("numReviews") is not None
+            else None
         ),
         top_critic_review_count=(
-            _int(game["numTopCriticReviews"])
+            _field("numTopCriticReviews", game["numTopCriticReviews"], _int)
             if game.get("numTopCriticReviews") is not None
             else None
         ),
@@ -567,6 +646,10 @@ class OpenCriticCriticSource:
         *,
         transport: httpx.AsyncBaseTransport | None = None,
         on_request: Callable[[httpx.Request], Awaitable[None]] | None = None,
+        on_rejection: Callable[
+            [OpenCriticReadStage, OpenCriticDiagnostic, OpenCriticValueKind], None
+        ]
+        | None = None,
         utc_clock: Callable[[], datetime] = lambda: datetime.now(UTC),
         clock: Callable[[], float] = time.monotonic,
     ) -> None:
@@ -575,6 +658,7 @@ class OpenCriticCriticSource:
         self._key = key
         self._transport = transport
         self._on_request = on_request
+        self._on_rejection = on_rejection
         self._utc_clock = utc_clock
         self._clock = clock
 
@@ -600,6 +684,7 @@ class OpenCriticCriticSource:
             self._key,
             transport=self._transport,
             on_request=before_request,
+            on_rejection=self._on_rejection,
             utc_clock=self._utc_clock,
             clock=self._clock,
         )
@@ -637,6 +722,7 @@ class OpenCriticCriticSource:
         if expected_id is not None:
             _int(expected_id, positive=True)
         deadline = self._clock() + 18.0
+        stage: OpenCriticReadStage = "search" if expected_id is None else "detail"
         try:
             async with asyncio.timeout(18.0):
                 async with httpx.AsyncClient(
@@ -669,6 +755,7 @@ class OpenCriticCriticSource:
                         if len(exact) != 1:
                             raise _identity()
                         game_id = next(iter(exact))
+                    stage = "detail"
                     detail = await self._get(
                         client,
                         f"/game/{game_id}",
@@ -685,7 +772,8 @@ class OpenCriticCriticSource:
                         resolved_method = (
                             "official_steam_cross_id"
                             if steam_app_id is not None
-                            and _object(detail).get("steamId") is not None
+                            and _field("detail_shape", detail, _object).get("steamId")
+                            is not None
                             else "author_confirmed_candidate"
                         )
                     else:
@@ -705,6 +793,7 @@ class OpenCriticCriticSource:
                     pages: list[Any] = [[], []]
                     limitation = None
                     for ordinal, order in enumerate(("desc", "asc")):
+                        stage = "reviews"
                         try:
                             pages[ordinal] = await self._get(
                                 client,
@@ -724,6 +813,7 @@ class OpenCriticCriticSource:
                                 raise
                             limitation = error.category
                             break
+                    stage = "projection"
                     return project_opencritic(
                         detail,
                         pages[0],
@@ -737,11 +827,15 @@ class OpenCriticCriticSource:
                         selection_method=resolved_method,
                         retrieved_at=self._utc_clock(),
                     )
-        except OpenCriticSourceError:
+        except OpenCriticSourceError as error:
+            if self._on_rejection is not None:
+                self._on_rejection(stage, error.diagnostic, error.value_kind)
             raise
         except TimeoutError:
             raise OpenCriticSourceError("opencritic_timeout") from None
         except (httpx.HTTPError, UnicodeError, ValueError, KeyError, TypeError):
+            if self._on_rejection is not None:
+                self._on_rejection(stage, "projection", "unknown")
             raise _invalid() from None
 
     async def _get(
@@ -776,13 +870,13 @@ class OpenCriticCriticSource:
                 if status >= 500:
                     raise OpenCriticSourceError("opencritic_upstream")
                 if status != 200:
-                    raise _invalid()
+                    raise _invalid("http_status")
                 data = bytearray()
                 async for chunk in response.aiter_bytes():
                     data.extend(chunk)
                     if len(data) > byte_limit:
-                        raise _invalid()
-                return bounded_json(bytes(data))
+                        raise _invalid("response_bytes")
+                return _field("json", bytes(data), bounded_json)
         except httpx.TimeoutException:
             raise OpenCriticSourceError("opencritic_timeout") from None
         except httpx.HTTPError:

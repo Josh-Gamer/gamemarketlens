@@ -23,22 +23,74 @@ React15/2 and Ruff/exact-edit failures remain in the dated record. Assertions,
 policy, classifier and timeout limits remain intact. The new Search fixture is
 an actual synthetic BFF response, not a vendor observation.
 
-The complete material push must run backend/typing/CLI, full frontend/build/loader
-and extension gates under the unchanged classifier. Code completion is separate
-from production acceptance. No subscription, key input, GMI login, production SQL,
-migration/configuration, real source/model request or report has occurred.
-T0 and the fixed source window have not begun; both Render configuration saves
-remain unused. Existing archived production is r1lm0018/R5active/closed, pending
-the authorized fresh read-back after code delivery. Actual account adoption,
-quota, A UUID/capacity, safe credential/closure channels and current recovery
-point must be verified before the approved cutover and single Generate.
+Material c72f4ceb13d179b89bfe92f85d210640a9584059 was delivered by direct
+fast-forward main-only push; treef0d689e5d5fbeeed18e48db14e7a2f832482f554,
+sole parent8cbdca8. Native/direct/GitHub read-back matchedclean0/0, with another
+native check at13:19:17 UTC. CI35861411300/job107182264353 passed all required
+steps at13:03:19 UTC: backend8323/2 existing skips, Linux/win32 typing488 each,
+seven-path CLI, full frontend1179/71 files, protected build/loader, extension107
+and build. Normal checksPass Auto-Deploy dep-dapss7ks728c73fce69g is Live on
+c72f4ce. Startup13:05:23.480069 UTC remainedclosed, SDK2.54.0. Directed Render
+read-back separately confirmed researchclosed, gpt-6-luna and signupfalse.
 
-Fresh12:32:36 UTC leaves all listed Sep25/26/27/28/30 16:00Z deadlines future.
-No old custody object was accessed or renewed. New-report custody, if generated,
-is independently Sep30 16:00Z; any authorized current-production backup is Sep25
-16:00Z. All four task-only synthetic containers are stopped, artifacts/failure
-logs retained outside worktrees, no task test server or browser tab remains.
-B is disabled, not closed. No tag/Release/PR or source-public-use acceptance.
+The subsequent authorized live attempt used the author's independently upgraded
+ULTRA USD19/month subscription. Directed UI verified active ULTRA,2000 requests/day,
+4000 searches/day,20/s and10240MB/month with overage; bandwidth usage remainsN/A
+under the author's accepted limited observation. The agent incurred no subscription
+upgrade charge. ULTRA's negative Commercial Use icon keeps long-term public/
+commercial-plan acceptance open. The author entered the existing key directly in
+the one temporary Render field; no key was read or copied by the agent.
+
+Fresh qualified DB reads resolved A and capacity4/5, Bdisabled (not deleted),
+active R5, full r1lm0018 catalog and zero held/active/unknown. The new backup
+br-autumn-pine-ar5wf5zm, parentbr-square-heart-armkku0s, was created at13:48:09 UTC
+without TTL. Its automatically attached compute was fixed to0.25 CU before any
+backup query; full bounded baseline comparison passed13:52:12 UTC. After the
+author's exact confirmation, temporary endpointep-shiny-dust-arve9bdj was deleted;
+the branch remains untilSep25 16:00Z. No LSN value or complete disaster recovery
+claim is made. The exact two-CHECK r1lm0018->r4oc0019 migration committed at
+13:55:52.181240 UTC and full catalog/data/R5 preservation passed13:56:09.729787.
+New catalog710c3e1910a2f815e764c082ea87d6ec70b846fb16d32e3e30e1825462801107.
+
+Fixed total window13:47:41.609165-15:47:41.609165 UTC; first source window
+14:02:37.994524-14:32:37.994524 UTC. An accidental first Render Save and deploy
+submitted closed mode before the intended profile was ready. The author approved
+one additional save, total3. All three are now used: accidental closed
+dep-daptkmflk1mc73cse2jg, intended openingdep-daptotvavr4c73c1t2pg, final closure
+dep-dapts58473hc73c8ehcg. Each usedc72f4ce. Final Live startup14:12:32.979227 UTC
+reportsclosed; temporary OpenCritic profile/key were removed, expired ITAD profile
+was not restored. Existing source/receiver/Action/DB secrets and signupfalse remain.
+
+One author-operated fresh login, Search and explicit IGDB14593 selection produced
+aggregationagr-a3585589ee73/revision1. Generate was clicked once14:08:01.441 UTC,
+before D14:11:31Z. Actual response503/opencritic_response_invalid, datanull, no
+history_capture. Safe contiguous boot receipts1-10 show IGDB games2, Twitch
+token/validate/revoke2 each, OpenCritic detail1/reviews0/search0, OpenAI0.
+The exact rejection field is unknown because the original strict reader discarded
+the response and emitted only its public category; it is not evidence of a specific
+vendor schema defect. No new root/original/opinion was produced.
+
+One new ledger operation closed/released without model dispatch. Global/A spent
+remain32454700 each; held/active/unknown0. Both limits now1032454700 and both scopes
+closed, not refunded or deleted. Fresh14:11:59 UTC audit verified old four active
+report metadata and eight original lengths/hashes unchanged, R5active and Bdisabled.
+Normal authentication added one session/attempt/password-proof set; audit events
+rose311->315. No reset or password-change receipt was added.
+
+The author then approved repair and retry until a report succeeds. Current source
+diagnostics add finite stage/field/type labels to the existing safe observation
+owner, preserving strict validation, default closure,29 routes, two-stage model
+policy and schema. Local100 focused tests,489-file typing and Ruff pass; initial
+11 test failures came from the new fixture's wrong synthetic key, then corrected
+without weakening its header assertion. I001/E501 and pre-write exact-edit failures
+are retained. Material CI/delivery and a concrete replacement window/save/request
+increment are pending; no second live attempt is claimed.
+
+Fresh14:12:32 UTC leaves Sep25/26/27/28/30 16:00Z deadlines future; no old custody
+was renewed. First-attempt safe receipts remain private untilSep30 16:00Z; no new
+report body exists. Backup retains its separateSep25 deadline. Synthetic containers
+are stopped. The original private input helper remains foreground and closed to
+rearming while corrective work proceeds. No timer, TTL, reminder, PR or tag/Release.
 
 ## Archived Phase 6G — R4: OpenCritic critic evidence, default closed
 
