@@ -216,6 +216,28 @@ while critic records/tombstones exist; closing the source requires no R5 disable
 
 ## Acceptance and retained failures
 
+Runtime material a66e3f7 and corrective f48b2df were delivered by local feature,
+direct fast-forward and main-only push. [CI35852319454](https://github.com/Josh-Gamer/game-market-intelligence-agent/actions/runs/35852319454),
+job107152650872 on exact f48b2df, passed at11:26:54 UTC:8309 backend/2 existing
+skips; both487-file Linux/win32 typing; seven-path CLI;1177 frontend/71 files;
+protected build/production loader;107 extension tests/build; actual required-step
+verification. The first failed CI below remains failed. This full run covers
+the shared BFF/report/transport changes.
+Local correction with CI-matching Starlette1.7.0 passed204 backend and17 React
+tests; final actual Chrome320px repeated the added excerpt-language display,
+quote disclosure and no-overflow/empty-console checks. Dependency ranges and
+historical prompt hashes are unchanged. Build output retained the large-chunk
+warning and npm's two-moderate finding; no audit remediation or clean-audit claim.
+[Handoff](../PROJECT_HANDOFF.md) owns the exact runtime tree/read-back. Normal
+checksPass Auto-Deploy dep-daprf1h7lnhs7382a9p0 reached Live with source f48b2df
+at11:29:04 UTC. Its safe startup at11:28:59.900239 UTC recorded mode=closed and
+SDK2.54.0, then application startup complete. Only this existing service's
+source/status/safe startup was observed; no manual deploy, configuration, SQL,
+login or report probe. Archived r1lm0018 and active R5 remain unchanged. The
+fresh11:29:36 UTC custody check still found all six deadlines future; no old
+objects were accessed or renewed. Task synthetic containers/artifacts are retained,
+with serving processes and smoke tabs closed. No recursive self-SHA is recorded.
+
 Synthetic Clockwork Orchard (complete) and Harbour of Paper (missing metrics,
 unscored excerpt, mixed platforms) are wholly invented. Stored frontend fixtures
 come from actual task-BFF/PG outputs, not supplier responses. Live source/model

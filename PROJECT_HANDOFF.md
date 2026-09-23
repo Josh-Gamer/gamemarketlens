@@ -20,15 +20,38 @@ One additive r4oc0019 follows r1lm0018 and changes exactly two report CHECKs.
 Old seven families and ITAD, five shared slots, original hashes/lineage, existing
 two GPT-6 stages and active R5 remain. Full configured inventory stays29 with the
 independent receiver (28 without it); no second BFF or model ledger.
-Material a66e3f7 was pushed through direct fast-forward main-only delivery with
-matching native/direct/GitHub authority. Its CI35851128749/job107148804360 passed
-both487-file typing runs and8307 backend tests, but failed2 (new prompt inventory;
-Starlette1.7.0 multipart error detail);2 existing skips remain. CLI/frontend/build/
-extension were not run after failure, so checksPass deployment remains blocked.
-The bounded correction preserves all assertions and the current classifier.
-The local evidence is not production migration, live quality or public acceptance.
-One next candidate is the exact-game finite live confirmation table in the record.
-R5 remains active as archived below; B remains disabled, not full closure.
+Material `a66e3f7e9fc919dd99c6604bd630de39752d8893` was pushed through direct
+fast-forward main-only delivery. Its CI35851128749/job107148804360 failed2
+(new prompt inventory; Starlette1.7.0 multipart error detail), with8307 backend
+passes/2 existing skips; downstream CLI/frontend/build/extension were skipped.
+That failed attempt did not authorize deployment and remains recorded.
+
+Correction `f48b2dfd6f663ccd36612b6692cd93a4136ff1f9` (tree
+`8a2a9d5104ff13b38f47b66f09307289fb51049f`, sole parent a66e3f7) preserves
+all assertions and the classifier. [Actual material CI35852319454](https://github.com/Josh-Gamer/game-market-intelligence-agent/actions/runs/35852319454),
+job107152650872, passed on2026-09-23 at11:26:54 UTC: backend8309/2 existing
+skips, complete Linux/win32 typing487 files each, seven-path offline CLI,
+frontend1177 across71 files, protected build/production loader, extension107
+and its build, then every required-step check. Local correction204 backend and17
+React tests passed; final Chrome320px language/quote/evidence reflow also passed.
+Native fresh fetch/FETCH_HEAD/main/origin/main/direct and GitHub matched the
+runtime commit/tree/parent, clean0/0 with no external MOVED MAIN. No PR, remote
+feature, tag or Release. This compact status correction does not record its own SHA.
+Normal checksPass Auto-Deploy `dep-daprf1h7lnhs7382a9p0` reached Live at
+11:29:04 UTC with source f48b2df. Chrome observed only this existing service's
+source/status and safe startup: boot41db93b295cb44f28201b7239a5b73e0,
+11:28:59.900239 UTC, mode=closed, SDK2.54.0, then application startup complete.
+No manual deploy/restart/configuration, production SQL/migration, account login,
+provider request or report probe. Archived r1lm0018 and active R5 stay in place;
+no new live policy/credential/database audit is claimed. The source remains closed.
+
+Fresh11:29:36 UTC custody check: all six Sep25/26/27/28/30 16:00Z deadlines
+are still future, without accessing, copying, extending or deleting old objects.
+Task-owned synthetic containers/artifacts are retained; all serving processes and
+smoke tabs were stopped/closed. No reminder, TTL or background proof. B remains
+disabled, not full closure; related account wording remains a later UX task.
+One next candidate is the exact-game finite live confirmation table in the record;
+this delivery does not accept real source quality, production migration or public Release.
 
 ## Preserved Phase 6G — R5: private password-recovery wiring and live acceptance
 

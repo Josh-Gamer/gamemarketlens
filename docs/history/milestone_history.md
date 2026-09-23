@@ -42,12 +42,27 @@ r4oc0019 after r1lm0018. The old schema stays runnable with OpenCritic closed;
 active R5, receiver permissions and existing families are preserved.
 
 Focused source/report/boundary51, React17, typed SDK MockTransport,18 synthetic
-PG18.6 gates and actual Chrome320/390/640 component acceptance passed. Full
-applicable material CI and Git delivery are pending at this checkpoint. Real
-source/model requests, subscriptions and production migration/activation are0.
+PG18.6 gates and actual Chrome320/390/640 component acceptance passed. Material
+a66e3f7 reached main; CI35851128749 failed on the omitted prompt hash and the
+new Starlette1.7.0 multipart detail (8307 passed/2 failed/2 existing skipped).
+The correction f48b2df, tree8a2a9d5104ff13b38f47b66f09307289fb51049f and sole
+parent a66e3f7, was delivered by the same local-feature/direct-FF/main-only path.
+Its [CI35852319454](https://github.com/Josh-Gamer/game-market-intelligence-agent/actions/runs/35852319454),
+job107152650872, passed backend8309/2 existing skips, both487-file typing runs,
+CLI, frontend1177, protected build/loader and extension107/build, with the final
+required-step check at11:26:54 UTC. Local correction204 backend/17 React and final
+Chrome320px language/quote reflow passed. All assertions, failures and classifier
+remain. Native/direct/GitHub runtime read-back agreed, clean0/0, no external MOVED MAIN.
+
+Real source/model calls, subscriptions and production migration/activation are0.
 The author's use confirmation is retained; actual account/plan/live quality and
 public Release acceptance remain separate. No custody objects or B account state
-were changed. Handoff will record the one compact delivery correction.
+were changed. Handoff owns the bounded automatic-deploy observation and this single
+compact status correction; no recursive self-SHA, PR, remote feature, tag or Release.
+Normal checksPass Auto-Deploy dep-daprf1h7lnhs7382a9p0 became Live at11:29:04 UTC
+on source f48b2df, with closed-mode/application-complete safe startup. No manual
+production action or report probe followed. Fresh11:29:36 UTC found all listed
+custody deadlines still future; no custody object was accessed or renewed.
 
 ## Preserved Phase 6G — R5: private wiring and bounded live password acceptance
 
