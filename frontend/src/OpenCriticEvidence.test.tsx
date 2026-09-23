@@ -91,7 +91,7 @@ describe("attributed professional critic evidence", () => {
     const dialog = await screen.findByRole("dialog", { name: "Regenerate this exact scope?" });
     fireEvent.click(within(dialog).getByRole("button", { name: "Confirm regeneration" }));
     expect(await screen.findByText("Same-scope regeneration completed.")).toBeVisible();
-    expect(screen.getAllByRole("region", { name: "OpenCritic professional critic evidence" })).toHaveLength(2);
+    expect(await screen.findAllByRole("region", { name: "OpenCritic professional critic evidence" })).toHaveLength(2);
     expect(JSON.stringify(saved)).toBe(original);
     expect(child.run_metadata.report_id).not.toBe(id);
     expect(paths.filter((p) => p.endsWith("/regeneration-intents/run"))).toHaveLength(1);
@@ -133,6 +133,7 @@ describe("attributed professional critic evidence", () => {
     expect(screen.getByText("78% (rounded as documented)")).toBeVisible();
     expect(screen.getByText(/numeric-score and recommendation denominators are unknown/)).toBeVisible();
     expect(screen.getByText(/not a PC-only rating/)).toBeVisible();
+    expect(screen.getAllByText(/Excerpt language: en\./)).toHaveLength(4);
     for (const band of ["Higher-score excerpts", "Lower-score excerpts"]) {
       const region = within(screen.getByRole("region", { name: band }));
       expect(region.getAllByRole("link", { name: /Original review/ })).toHaveLength(2);

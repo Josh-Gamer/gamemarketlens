@@ -1603,7 +1603,7 @@ def create_app(
             request.method == "POST"
             and request.url.path in _CUSTOM_PATHS
             and exc.status_code == 400
-            and exc.detail == _MULTIPART_BODY_PARSE_DETAIL
+            and exc.detail in (_MULTIPART_BODY_PARSE_DETAIL, "Invalid multipart data.")
         ):
             return _json_response(
                 _error(

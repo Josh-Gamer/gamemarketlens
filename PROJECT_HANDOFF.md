@@ -20,8 +20,13 @@ One additive r4oc0019 follows r1lm0018 and changes exactly two report CHECKs.
 Old seven families and ITAD, five shared slots, original hashes/lineage, existing
 two GPT-6 stages and active R5 remain. Full configured inventory stays29 with the
 independent receiver (28 without it); no second BFF or model ledger.
-Material delivery and its actual full applicable CI are pending at this checkpoint;
-the local evidence is not production migration, live quality or public acceptance.
+Material a66e3f7 was pushed through direct fast-forward main-only delivery with
+matching native/direct/GitHub authority. Its CI35851128749/job107148804360 passed
+both487-file typing runs and8307 backend tests, but failed2 (new prompt inventory;
+Starlette1.7.0 multipart error detail);2 existing skips remain. CLI/frontend/build/
+extension were not run after failure, so checksPass deployment remains blocked.
+The bounded correction preserves all assertions and the current classifier.
+The local evidence is not production migration, live quality or public acceptance.
 One next candidate is the exact-game finite live confirmation table in the record.
 R5 remains active as archived below; B remains disabled, not full closure.
 

@@ -2342,6 +2342,9 @@ def test_report_synthesizer_prompt_assets_and_internal_schema_are_aligned() -> N
         "game_market_intel.research_reports.providers.prompts"
     )
     expected_hashes = {
+        "fact_extractor_opencritic_v1.txt": (
+            "d6933166d88ab78fc5c6613f925ab7d5a2fbdf0cbe7091f0b1c469d305c370d1"
+        ),
         "fact_extractor_v1.txt": (
             "931951898d2d299e9c3487c021f4015136702690278038834d46b2508fead169"
         ),

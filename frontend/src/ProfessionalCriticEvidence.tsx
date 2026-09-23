@@ -45,7 +45,8 @@ export function OpenCriticEvidence({ evidence }: { evidence: CriticEvidence }) {
           <p>Normalized score: {row.normalized_score ?? "Not supplied"}/100.
             {" "}Original numeric verdict calculated using supplier base: {original}
             {" "}({row.score_format_short_name ?? "Scale not supplied"}).</p>
-          <p>Published: {row.published_date ?? "Not supplied"} · Platforms: {row.platforms?.join(", ") || "Not supplied"}.</p>
+          <p>Published: {row.published_date ?? "Not supplied"} · Platforms: {row.platforms?.join(", ") || "Not supplied"}.
+            {" "}Excerpt language: {row.language ?? "Not supplied"}.</p>
           <blockquote cite={row.external_url}>{fact.quote}</blockquote>
           <a href={row.external_url} target="_blank" rel="noopener noreferrer">Original review — {row.outlet_name}</a>
           <details><summary>Quotation evidence</summary>

@@ -262,7 +262,9 @@ calls and production SQL are all0.
 | Old ITAD operation-set/catalog/migration-head/ORM expectations | Exact new member and two new CHECKs; all old assertions/hashes preserved |
 | History UI test changed session timestamps on each synthetic session response | Stable same-session fixture plus settled open interaction; no product session weakening |
 | Vendor schema reread explicitly documented averageScore=-1 | Corrected to missing/insufficient and added dedicated regression |
-| Local formatting and exact-edit precondition failures | Corrected before delivery; rejected exact replacements made no write |
+| Material CI35851128749/job107148804360:8307 passed,2 failed,2 existing skipped | New prompt was missing from exact asset hash inventory; register only its hash. The existing Custom multipart handler recognized one framework detail, while CI resolved [Starlette1.7.0](https://github.com/Kludex/starlette/blob/1.7.0/starlette/formparsers.py#L269-L275) and returned another; add the second exact detail, retaining POST/path/400 guards and unchanged error assertions. Subsequent CLI/frontend/build/extension were skipped, not passed |
+| Local correction React15 passed/2 failed | Language fixture supplies en, not English; correct the assertion. History success text preceded the modal exit restoring accessible regions; await those same two regions, preserving assertions and timeout |
+| Local exact-edit and formatting preconditions | Corrected before delivery; rejected exact replacements made no write |
 
 NOT RUN: real OpenCritic response/account/key/quota/paid plan, real critic model
 quality, arbitrary games, full media articles, production migration/activation,
