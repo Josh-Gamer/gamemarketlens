@@ -199,6 +199,13 @@ async def exercise(
     records["owners"].append(owner)
     mode = "closed" if action == "closed" else "opencritic_selected"
     values = values_for(url, roles, receiver, fixture, owner, mode)
+    if action == "initial_root":
+        profile = json.loads(values["GMI_BFF_RESEARCH_OPENCRITIC"])
+        binding = profile["critic"]["binding"]
+        binding.pop("selection_revision")
+        binding["selection_method"] = "resolve_from_detail"
+        profile["critic"].update(max_generations=1, max_source_requests=3)
+        values["GMI_BFF_RESEARCH_OPENCRITIC"] = json.dumps(profile)
     if action in {"closed", "old_schema"}:
 
         class UnreadCriticKey(dict[str, str]):
@@ -433,7 +440,63 @@ async def exercise(
                     )
                 return
 
+            if action == "initial_root":
+                matches = await post(
+                    "/api/v1/game-identities/matches/resolve",
+                    {"game_name": fixture.title, "language": "en"},
+                )
+                assert matches.status_code == 200, matches.text
+                match_data = matches.json()["data"]
+                (output / "initial_matches.json").write_text(
+                    json.dumps(match_data, ensure_ascii=False, indent=2) + "\n",
+                    encoding="utf-8",
+                )
+                assert {
+                    record["provider"] for record in match_data["provider_records"]
+                } == {"igdb"}
+                assert len(fixture.queries) == 1 and not fixture.requests
+                body["selection"]["research_object_revision"] = 7
+                root = await saved(await post(GENERATE, body))
+                projection = records[root]["json_export"]["critic_evidence"]["source"][
+                    "projection"
+                ]
+                assert projection["binding"]["selection_revision"] == 7
+                assert (
+                    projection["binding"]["selection_method"]
+                    == "official_steam_cross_id"
+                )
+                assert len(fixture.queries) == 2 and len(fixture.requests) == 3
+                assert len(model.requests) == 2
+                calls = fixture.sources.calls
+                assert not any(
+                    "wikidata" in call or "enrichment" in call for call in calls
+                )
+                for event in ("identity_token", "identity_validate", "identity_revoke"):
+                    assert calls.count(event) == 2, calls
+                after = ledger(admin)
+                assert after[0] - before[0] == 39_700 and after[1:3] == (0, 0)
+                denied = await post(GENERATE, body)
+                assert denied.status_code == 503, denied.text
+                intent = await post(
+                    "/api/v1/reports/" + root + "/regeneration-intents", {}
+                )
+                assert intent.status_code == 200, intent.text
+                child = await post(
+                    RUN,
+                    {
+                        "regeneration_intent_id": intent.json()["data"][
+                            "regeneration_intent_id"
+                        ]
+                    },
+                )
+                assert child.status_code == 503, child.text
+                assert len(fixture.queries) == 2 and len(fixture.requests) == 3
+                assert len(model.requests) == 2 and ledger(admin) == after
+                records["initial_root"] = root
+                return
+
             if action == "model_unknown":
+                # Preserve uncertain usage rather than repeating dispatch.
                 original = model.create
 
                 def unknown(**kwargs: Any) -> dict[str, Any]:

@@ -1,0 +1,111 @@
+{
+  "operation": "game_identity_match_resolve",
+  "request_mode": "name",
+  "aggregation_revision": "agr-96e5db37fdfa",
+  "requested_name": "Clockwork Orchard",
+  "requested_language": "en",
+  "provider_statuses": [
+    {
+      "provider": "wikidata",
+      "status": "unavailable",
+      "record_count": 0,
+      "warning_categories": [],
+      "error_category": "identity_configuration",
+      "message": "Wikidata is disabled for this source scope."
+    },
+    {
+      "provider": "igdb",
+      "status": "completed",
+      "record_count": 1,
+      "warning_categories": [],
+      "error_category": null,
+      "message": "IGDB returned 1 bounded identity record(s)."
+    }
+  ],
+  "provider_records": [
+    {
+      "record_id": "pir-e9fea02385c3",
+      "source_candidate_id": "idc-5e760eb7a7ed",
+      "display_title": "Clockwork Orchard",
+      "aliases": [],
+      "localized_titles": [],
+      "entity_url": "https://www.igdb.com/games/synthetic-critic-game",
+      "description": null,
+      "first_release_year": null,
+      "developers": [],
+      "publishers": [],
+      "platforms": [
+        "PC (Microsoft Windows)"
+      ],
+      "entity_class": "unknown",
+      "entity_status": "released",
+      "external_identifiers": [],
+      "provider_relation_context": {
+        "version_title": null,
+        "version_parent": null,
+        "parent_game": null
+      },
+      "provider_order": 0,
+      "game_likeness": "likely_game",
+      "game_likeness_reason_code": "igdb_games_identity_context",
+      "provider": "igdb",
+      "provider_record_id": 1950,
+      "provenance": {
+        "provider": "igdb",
+        "attribution_source": "IGDB",
+        "information_url": "https://www.igdb.com/",
+        "entity_url": "https://www.igdb.com/games/synthetic-critic-game"
+      }
+    }
+  ],
+  "matches": [
+    {
+      "match_id": "gim-7dfd920c5369",
+      "display_title": "Clockwork Orchard",
+      "match_classification": "single_source",
+      "presentation_group": "primary",
+      "member_record_ids": [
+        "pir-e9fea02385c3"
+      ],
+      "game_likeness": "likely_game",
+      "match_reason_codes": [
+        "single_provider_record"
+      ],
+      "match_explanations": [
+        "No unique safe cross-provider edge grouped this original record."
+      ],
+      "ambiguity_reason_codes": [],
+      "ambiguity_notes": [],
+      "hard_conflict_reason_codes": [],
+      "relation_notes": [],
+      "capabilities": {
+        "identity_selectable": true,
+        "identity_selectability_reason_code": "deterministic_match_identity_selectable",
+        "identity_selectability_explanation": "This deterministic identity match may be selected explicitly.",
+        "runtime_report_supported": true,
+        "runtime_report_reason_code": "current_igdb_profile_report_on_primary_route",
+        "runtime_report_explanation": "The exact-ID IGDB profile report is available after explicit IGDB-only selection on the primary Research a game route.",
+        "source_coverage_available": [
+          "igdb"
+        ],
+        "report_generation_ready": false,
+        "report_generation_reason_code": "explicit_generate_preflight_required",
+        "report_generation_explanation": "An explicit Generate action must complete current provider, source, identity, guard, and binding preflight before report publication."
+      }
+    }
+  ],
+  "relations": [],
+  "metadata": {
+    "aggregation_mode": "deterministic_only",
+    "agent_call_count": 0,
+    "report_request_count": 0,
+    "report_generated": false,
+    "evidence_created": false,
+    "raw_provider_payload_retained": false,
+    "persistence": "none",
+    "provider_order": [
+      "wikidata",
+      "igdb"
+    ]
+  }
+}

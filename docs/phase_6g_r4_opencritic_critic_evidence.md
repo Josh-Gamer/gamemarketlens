@@ -293,9 +293,107 @@ quality, arbitrary games, full media articles, production migration/activation,
 production R5 re-login/reset/paid in-flight proof, public Release/user acceptance,
 native Save As or real200% zoom. No automatic background proof, polling or TTL.
 
-## Retained product/data obligations and next live candidate
+## 2026-09-23 UTC — One-game live-root authorization and correction
 
-One next candidate only: **a separately approved, finite OpenCritic live
+The author approved One-Game OpenCritic Live Root Acceptance and Controlled
+Closure, then explicitly approved three runtime corrections before production:
+bind the actual first-Generate revision; resolve official/candidate identity from
+that same first detail; dispatch only IGDB in OpenCritic-mode Search. The existing
+two IGDB flows may each acquire, validate and revoke one Twitch token. No extra
+game, source search, model stage, retry or standing entitlement is authorized.
+
+Starting main8cbdca804ce0265cde72dff2910f0dcc42357d1f, tree
+ad6ec169f7b7bdcc2c4b6c417695cc9e65be02b2, sole parent/runtime f48b2df, matched
+native fetch/FETCH_HEAD/main/origin/main/direct and GitHub, clean0/0 without
+MOVED MAIN. Assigned checkout local feature: codex/phase-6g-r4-opencritic-live-root.
+Handoff owns final delivery and applicable material CI.
+
+### Corrected owners and stored contract
+
+- Configuration-only `OpenCriticInitialScope` carries exact IGDB/OpenCritic IDs,
+  optional expected Steam reference, existing contract and explicit
+  `selection_method=resolve_from_detail`. It rejects a guessed revision and
+  requires max_generations1/max_source_requests3. Fixed saved bindings retain
+  their existing strict contract.
+- `controlled_selection` freezes the actual submitted revision in the existing
+  server execution. `selected_igdb_opencritic_report` checks the fresh IGDB
+  profile; `opencritic_critic.acquire` uses one detail to resolve matching known
+  cross-IDs or the already confirmed candidate when a cross-ID is absent.
+  Conflicts/malformed IDs, title/version/type mismatch still reject before
+  reviews/model work. Missing observed cross-IDs remain null.
+- Stored binding/descriptor/family/outer schema, canonical originals, publication
+  and catalog are unchanged. The configuration-only scope is never evidence.
+  Initial scope cannot authorize child execution; a temporary intent alone
+  does not prove child admission. The attempt counter is still process-local,
+  so this task's cumulative limit must survive deployment/re-login operationally.
+- `BffApplicationResources` configures `GameIdentityMatchService` for IGDB-only
+  Search solely in OpenCritic mode. No Wikidata task is dispatched. Other modes
+  and combined=IGDB+Wikidata remain unchanged; route inventory stays29/28/0.
+- Existing unit, BFF/PG and React owners cover the actual request revision,
+  same-detail binding, source/token/model counts, root/original persistence,
+  further-generation/child refusal, and active R5. No new migration, model policy,
+  ledger, source retry, session refresh or public identity UI is introduced.
+
+Affected backend203 and complete src/tests typing488 passed. React19 passed,
+including the actual task-PG IGDB-only Search response, old combined input and
+selection revisions1/2. The initial React run retained15 passes/2 failures from
+asserting IGDB fields on a combined mock request; both wire contracts are now
+asserted explicitly. Ruff line-wrap failures were corrected literally.
+PG attempt1 retained14 completed gates before the new search fixture incorrectly
+returned profile-only fields. Attempt2 saved the new root and verified bytes,
+calls and cost, then wrongly expected intent creation to reject. Attempt3 passed
+all16 application/catalog gates, including actual child-run refusal, then the
+export verifier's old two-owner count failed because the new scenario adds a
+third owner. It now asserts all three owners' pairwise isolation and exact
+report counts1/1/5. No assertion or product guard was weakened. Handoff records
+the actual material CI result. The fourth complete synthetic PG18.6 run passed19
+gates at12:32:36 UTC, retaining both unchanged catalog/CHECK fingerprints. All task
+containers are stopped; synthetic artifacts/failure logs are retained outside
+worktrees. Frontend typecheck also passed. Exact-edit preconditions/UTF-8 transport
+failures stopped before writing; ASCII JSON transport corrected the edit mechanism.
+
+### Finite live scope and still-unverified facts
+
+The existing author A, exact UUID still to resolve safely, may create one Hollow
+Knight base root: IGDB14593/OpenCritic4002, expected Steam367520; actual selection
+revision and first detail determine observed provenance. OC requests max3:
+detail plus descending/ascending first reviews pages; OC search0. IGDB games
+max2; Twitch token/validate/revoke each max2; existing GPT-6 stages max2 and fresh
+USD1 total. New Marketplace/cloud spend is USD0. No child/rerun, other sources,
+old-report deletion, account reset or public opening.
+
+Directed Chrome pricing showed BASIC USD0/month,25 searches/day and200
+requests/day hard caps,4 requests/s,10240MB/month bandwidth with USD0.001/MB
+overage. BASIC confirmation showed Free and no payment method required;
+Subscribe was not submitted. BASIC/ULTRA Commercial Use icons were negative;
+MEGA positive. This limited personal run does not accept commercial/public-plan
+terms. The author use confirmation stands without claiming an independent audit.
+[RapidAPI documentation](https://docs.rapidapi.com/docs/connecting-to-an-api)
+identifies bandwidth per subscription/billing cycle; adopted tier and remaining
+balance still require directed verification. [Official GPT-6 Luna pricing](https://developers.openai.com/api/docs/pricing)
+matched the current settlement at preflight; the production ledger/policy remains
+the execution authority.
+
+After all inputs are ready, one fixed120-minute total window contains one
+absolute30-minute source window and at most two Render configuration saves
+(open/close). Verify fresh capacity<5 and zero active/held/unknown; fresh global/A
+limits each equal their spent+1e9, max_active1. Verify an adequate current recovery
+point before the authorized two-CHECK r1lm0018→r4oc0019 migration. At most one
+approved current-production backup may be created within zero added cost.
+Final closure requires globalfalse/Aineligible, lawful settle/close with unknown
+retained, Renderclosed and temporary OpenCritic profile/key removed. Active R5,
+receiver/Action/long-lived credentials and closed signup remain.
+
+No T0, source window, subscription, key input, GMI login, production migration or
+configuration, real source/model call or report occurred during this corrective
+code work. The original live authorization resumes after applicable CI, subject
+only to specific fact conflicts. New report/originals/limited receipts expire
+Sep30 16:00Z; any approved new backup expires Sep25 16:00Z. Older custody is not
+renewed; no background timer, reminder or cleanup is created.
+
+## Retained product/data obligations and original live candidate
+
+The original implementation checkpoint proposed one next candidate: **a separately approved, finite OpenCritic live
 acceptance for one exact game and one root (optional exact-scope child only if
 explicitly included)** using this default-closed graph after verified delivery.
 No automatic activation follows this document. The minimal approval table must supply:

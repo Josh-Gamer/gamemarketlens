@@ -11,7 +11,10 @@ from pydantic import Field, model_validator
 from game_market_intel.identity.models import normalize_bounded_text
 from game_market_intel.research_reports.cost_policy import ResearchCostUnavailable
 from game_market_intel.sources.itad_projection import Closed
-from game_market_intel.sources.opencritic_critic import OpenCriticBinding
+from game_market_intel.sources.opencritic_critic import (
+    OpenCriticBinding,
+    OpenCriticInitialScope,
+)
 
 if TYPE_CHECKING:
     from game_market_intel.research_reports.controlled_research import (
@@ -22,7 +25,7 @@ FAMILY = "igdb_opencritic_critic_evidence"
 
 
 class OpenCriticConfiguration(Closed):
-    binding: OpenCriticBinding
+    binding: OpenCriticBinding | OpenCriticInitialScope
     provider_plan: Literal["BASIC", "ULTRA", "MEGA"]
     use_authorization: Literal["attributed-excerpts-and-agent-opinion-v1"]
     max_generations: int = Field(ge=1, le=5)
@@ -30,8 +33,11 @@ class OpenCriticConfiguration(Closed):
 
     @model_validator(mode="after")
     def bounded_requests(self) -> Self:
-        if self.max_source_requests != self.max_generations * 3:
-            raise ValueError("Each generation requires at most three source requests.")
+        if self.max_source_requests != self.max_generations * 3 or (
+            isinstance(self.binding, OpenCriticInitialScope)
+            and self.max_generations != 1
+        ):
+            raise ValueError("Initial scope permits one generation and three requests.")
         return self
 
 

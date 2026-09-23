@@ -17,6 +17,7 @@ import { createGameIdentityMatchResolveData } from "./test/gameIdentityMatchFixt
 import rootFixture from "./test/opencritic_root_synthetic.json";
 import partialFixture from "./test/opencritic_partial_synthetic.json";
 import childFixture from "./test/opencritic_child_synthetic.json";
+import initialMatches from "./test/opencritic_initial_matches_synthetic.json";
 
 export function criticResult(value: unknown = rootFixture): OpenCriticRunData {
   const copy: unknown = structuredClone(value);
@@ -157,7 +158,10 @@ describe("attributed professional critic evidence", () => {
     expect(screen.queryByRole("link", { name: /Original review/ })).toBeNull();
     expect(screen.getAllByText("Not supplied").length).toBeGreaterThanOrEqual(3);
   });
-  it.each(["success", "unavailable"])("uses the sole Generate report entry: %s", async (outcome) => {
+  it.each([
+    ["success", "combined"], ["unavailable", "combined"],
+    ["success", "initial_igdb"], ["unavailable", "initial_igdb"]
+  ])("uses the sole Generate report entry: %s / %s", async (outcome, source) => {
     const matches = createGameIdentityMatchResolveData(), result = criticResult();
     matches.requested_name = "Clockwork Orchard"; matches.requested_language = "en";
     for (const record of matches.provider_records) {
@@ -171,9 +175,22 @@ describe("attributed professional critic evidence", () => {
       if (path === "/api/v1/session") return Promise.resolve(json(active));
       if (path === "/api/v1/reports") return Promise.resolve(json({ reports: [],
         retention: { policy: "per_user_five_explicit_delete", retention_limit: 5, secure_erase_guaranteed: false } }));
-      if (path.endsWith("/matches/resolve")) return Promise.resolve(json(matches));
+      if (path.endsWith("/matches/resolve")) {
+        return Promise.resolve(json(source === "initial_igdb" ? initialMatches : matches));
+      }
       expect(path).toBe("/api/v1/research-reports/available-sources");
-      expect(Object.keys(JSON.parse(String(init?.body)))).toEqual(["selection"]);
+      const sent = JSON.parse(String(init?.body));
+      expect(Object.keys(sent)).toEqual(["selection"]);
+      const revision = outcome === "unavailable" ? 2 : 1;
+      if (source === "initial_igdb") {
+        expect(sent.selection).toEqual({ igdb_id: 1950, selected_title: "Clockwork Orchard",
+          research_object_revision: revision });
+      } else {
+        expect(sent.selection.selection_revision).toBe(revision);
+        expect(sent.selection.member_source_references).toContainEqual(expect.objectContaining({
+          provider: "igdb", provider_record_id: 1950
+        }));
+      }
       if (outcome === "unavailable") return Promise.resolve(new Response(JSON.stringify({ data: null,
         errors: [{ code: "opencritic_unavailable", message: "Professional critic evidence is unavailable." }], warnings: []
       }), { status: 503, headers: { "Content-Type": "application/json" } }));
@@ -191,6 +208,10 @@ describe("attributed professional critic evidence", () => {
     fireEvent.click(within(input.form!).getByRole("button", { name: "Search games" }));
     fireEvent.click(await screen.findByRole("button", { name: "Select Clockwork Orchard" }));
     expect(screen.getAllByRole("button", { name: /^Generate/ })).toHaveLength(1);
+    if (outcome === "unavailable") {
+      fireEvent.click(screen.getByRole("button", { name: "Change game" }));
+      fireEvent.click(screen.getByRole("button", { name: "Select Clockwork Orchard" }));
+    }
     fireEvent.click(screen.getByRole("button", { name: "Generate report" }));
     if (outcome === "success") {
       expect(await screen.findByRole("heading", { name: "Professional critic evidence — available" })).toBeVisible();

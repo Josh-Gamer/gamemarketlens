@@ -221,6 +221,24 @@ def _async_test[T](
     return wrapper
 
 
+def test_scoped_igdb_search_never_dispatches_wikidata() -> None:
+    igdb = _FakeIgdbService(
+        result=_igdb_result(_igdb_candidate(1950, "Synthetic Lantern"))
+    )
+    wikidata = _FakeWikidataService()
+    service = GameIdentityMatchService(
+        cast(IdentityResolverService, igdb),
+        cast(WikidataIdentityService, wikidata),
+        igdb_only=True,
+    )
+    result = asyncio.run(service.resolve(_request()))
+    assert igdb.calls == 1 and wikidata.calls == 0
+    assert {record.provider for record in result.data.provider_records} == {"igdb"}
+    statuses = {item.provider: item for item in result.data.provider_statuses}
+    assert statuses["wikidata"].status == "unavailable"
+    assert statuses["wikidata"].error_category == "identity_configuration"
+
+
 @pytest.mark.parametrize(
     ("description", "requested_language", "expected"),
     [

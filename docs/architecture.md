@@ -36,6 +36,11 @@ typed Source→Fact→Claim annex for deterministic metrics, attributed exact ex
 and separate model opinion. Selection/opinion shares extraction; synthesis remains
 the second and final model call. Same-scope child and owner originals use existing
 PG/history/export paths and shared five slots. No added route or source fusion.
+The approved one-root initial scope defers the revision to the actual selected
+request, resolves the official/candidate method from the same first detail, and
+stores only the original strict binding in report provenance. OpenCritic-mode
+Search dispatches IGDB only; other modes retain their source composition. An
+initial scope permits one generation attempt and cannot authorize a child run.
 
 Additive r4oc0019 follows r1lm0018 with exactly two CHECK changes. Explicit exact
 catalog profiles admit both revisions, including the receiver's read-only metadata

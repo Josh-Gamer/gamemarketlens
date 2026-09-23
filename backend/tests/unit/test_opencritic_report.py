@@ -58,6 +58,7 @@ from game_market_intel.sources.igdb_game_profile import IgdbGameProfileSourceSer
 from game_market_intel.sources.opencritic_critic import (
     OpenCriticBinding,
     OpenCriticCriticSource,
+    OpenCriticInitialScope,
     OpenCriticSourceError,
 )
 from game_market_intel.storage.errors import AutomaticReportHistoryValidationError
@@ -124,7 +125,7 @@ def service(
     fixture: CriticFixture,
     model: Any,
     *,
-    confirmed: OpenCriticBinding | None = None,
+    confirmed: OpenCriticBinding | OpenCriticInitialScope | None = None,
 ) -> SelectedIgdbOpenCriticReportService:
     values: dict[str, Any] = {
         "_env_file": None,

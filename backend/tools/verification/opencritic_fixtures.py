@@ -11,6 +11,7 @@ from typing import TYPE_CHECKING, Any
 import httpx
 from pydantic import BaseModel
 
+from game_market_intel.identity.transport import IdentityHttpResponse
 from game_market_intel.research_reports.controlled_research import current_cost_policy
 from game_market_intel.research_reports.providers.opencritic_provider import (
     OpenAISelectedCriticExtractionContent,
@@ -68,6 +69,29 @@ class CriticFixture(ItadFixture):
             self.low = []
         self.http_status: int | None = None
         self.on_request: Callable[[], None] = lambda: None
+
+    async def query_games(
+        self, client_id: str, token: str, query: str, *, timeout_seconds: float
+    ) -> IdentityHttpResponse:
+        if not query.startswith("search "):
+            return await super().query_games(
+                client_id, token, query, timeout_seconds=timeout_seconds
+            )
+        self.queries.append(query)
+        await self.sources.observe("identity_igdb")
+        # Identity search has its own fields; profile-only fields are invalid here.
+        return self.response(
+            [
+                {
+                    "id": self.igdb_id,
+                    "name": self.title,
+                    "slug": "synthetic-critic-game",
+                    "game_type": {"type": "Main Game"},
+                    "game_status": {"status": "Released"},
+                    "platforms": [{"name": "PC (Microsoft Windows)"}],
+                }
+            ]
+        )
 
     def review(self, outlet: int, score: int | None, snippet: str) -> dict[str, Any]:
         return {

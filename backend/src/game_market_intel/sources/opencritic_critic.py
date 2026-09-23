@@ -184,6 +184,25 @@ class OpenCriticBinding(Closed):
         return self
 
 
+class OpenCriticInitialScope(Closed):
+    """Author-confirmed game scope, before a root has an observed binding.
+
+    steam_app_id is an optional expected reference, not an observed cross-ID.
+    This configuration-only type is never accepted as stored report provenance.
+    """
+
+    igdb_id: int = Field(gt=0)
+    steam_app_id: int | None = Field(gt=0, le=2_147_483_647)
+    opencritic_game_id: int = Field(gt=0)
+    contract: Literal["opencritic_rapidapi_swaggerhub_1_0_0"] = CONTRACT
+    selection_method: Literal["resolve_from_detail"]
+
+
+type OpenCriticRequestedMethod = (
+    OpenCriticSelectionMethod | Literal["resolve_from_detail"]
+)
+
+
 class OpenCriticReview(Closed):
     outlet_id: int = Field(gt=0)
     outlet_name: str = Field(min_length=1, max_length=180)
@@ -593,17 +612,23 @@ class OpenCriticCriticSource:
         title: str,
         revision: int,
         expected_id: int | None = None,
-        selection_method: OpenCriticSelectionMethod = "official_steam_cross_id",
+        selection_method: OpenCriticRequestedMethod = "official_steam_cross_id",
     ) -> OpenCriticSnapshot:
         _int(igdb_id, positive=True)
         if steam_app_id is not None:
             _int(steam_app_id, positive=True)
         if (
             selection_method
-            not in {"official_steam_cross_id", "author_confirmed_candidate"}
+            not in {
+                "official_steam_cross_id",
+                "author_confirmed_candidate",
+                "resolve_from_detail",
+            }
             or (selection_method == "official_steam_cross_id" and steam_app_id is None)
             or (
-                selection_method == "author_confirmed_candidate" and expected_id is None
+                selection_method
+                in {"author_confirmed_candidate", "resolve_from_detail"}
+                and expected_id is None
             )
         ):
             raise _identity()
@@ -652,8 +677,20 @@ class OpenCriticCriticSource:
                         6.0,
                         deadline,
                     )
-                    # Revalidate the selected ID and confirmation/cross-ID contract
-                    # before any review request or recoverable review failure.
+                    # Resolve only the already authorized initial game scope,
+                    # using this one detail. The strict projector still rejects
+                    # malformed or conflicting IDs, titles and game types.
+                    resolved_method: OpenCriticSelectionMethod
+                    if selection_method == "resolve_from_detail":
+                        resolved_method = (
+                            "official_steam_cross_id"
+                            if steam_app_id is not None
+                            and _object(detail).get("steamId") is not None
+                            else "author_confirmed_candidate"
+                        )
+                    else:
+                        resolved_method = selection_method
+                    # Revalidate before every review request or partial result.
                     project_opencritic(
                         detail,
                         [],
@@ -662,7 +699,7 @@ class OpenCriticCriticSource:
                         title=title,
                         revision=revision,
                         expected_id=game_id,
-                        selection_method=selection_method,
+                        selection_method=resolved_method,
                         retrieved_at=self._utc_clock(),
                     )
                     pages: list[Any] = [[], []]
@@ -697,7 +734,7 @@ class OpenCriticCriticSource:
                         title=title,
                         revision=revision,
                         expected_id=game_id,
-                        selection_method=selection_method,
+                        selection_method=resolved_method,
                         retrieved_at=self._utc_clock(),
                     )
         except OpenCriticSourceError:

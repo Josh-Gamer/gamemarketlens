@@ -171,6 +171,7 @@ def verify(container: str, output: Path) -> None:
                 "model_rotation",
                 "source_deadline",
                 "model_deadline",
+                "initial_root",
                 "model_unknown",
             ),
             start=21,

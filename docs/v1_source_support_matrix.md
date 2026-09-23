@@ -19,6 +19,11 @@ quota, source quality or public Release. ITAD/Gamalytic personal permissions ret
 their earlier scope; Gamalytic personal-use No-go remains withdrawn.
 The [actual OpenCritic contract](phase_6g_r4_opencritic_critic_evidence.md) supersedes
 old technical-documentation/ITAD-next checkpoints for this source.
+The author subsequently approved one Hollow Knight root and the initial-selection
+correction: actual revision at Generate, same-detail identity method, and
+IGDB-only Search in OpenCritic mode. Corrected code remains closed; approval
+is not a production migration, subscription or live result. The dated section
+in that same record owns limits/failures; handoff owns CI and live read-back.
 
 | New independent family | Code / offline | Synthetic PostgreSQL | Production migration | Live / public |
 | --- | --- | --- | --- | --- |

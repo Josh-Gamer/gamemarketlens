@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 from game_market_intel.research_reports.cost_policy import ResearchCostUnavailable
+from game_market_intel.sources.opencritic_critic import OpenCriticBinding
 
 if TYPE_CHECKING:
     from game_market_intel.research_reports.controlled_research import (
@@ -35,7 +36,11 @@ def controlled_selection(
             or type(request) is not SelectedIgdbResearchReportRequest
             or request.igdb_id != critic.binding.igdb_id
             or request.selected_title != config.igdb_title
-            or request.research_object_revision != critic.binding.selection_revision
+            or (
+                isinstance(critic.binding, OpenCriticBinding)
+                and request.research_object_revision
+                != critic.binding.selection_revision
+            )
         ):
             raise ResearchCostUnavailable()
         return request.research_object_revision, request.model_dump_json()

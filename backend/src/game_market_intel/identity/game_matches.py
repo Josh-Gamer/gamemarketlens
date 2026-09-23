@@ -162,9 +162,12 @@ class GameIdentityMatchService:
         self,
         identity_service: IdentityResolverService,
         wikidata_identity_service: WikidataIdentityService,
+        *,
+        igdb_only: bool = False,
     ) -> None:
         self._identity_service = identity_service
         self._wikidata_identity_service = wikidata_identity_service
+        self._igdb_only = igdb_only
         self._active_guard = threading.Lock()
 
     async def resolve(
@@ -186,15 +189,16 @@ class GameIdentityMatchService:
     ) -> GameIdentityMatchServiceResult:
         igdb_request, wikidata_request = request.provider_requests()
         tasks: dict[ProviderName, asyncio.Task[_ProviderAttempt]] = {
-            "wikidata": asyncio.create_task(
-                self._resolve_wikidata(wikidata_request),
-                name="g11a-wikidata-identity",
-            ),
             "igdb": asyncio.create_task(
                 self._resolve_igdb(igdb_request),
                 name="g11a-igdb-identity",
             ),
         }
+        if not self._igdb_only:
+            tasks["wikidata"] = asyncio.create_task(
+                self._resolve_wikidata(wikidata_request),
+                name="g11a-wikidata-identity",
+            )
         pending: set[asyncio.Task[_ProviderAttempt]] = set()
         try:
             _, pending = await asyncio.wait(
@@ -207,6 +211,16 @@ class GameIdentityMatchService:
                 await asyncio.gather(*pending, return_exceptions=True)
             attempts: dict[ProviderName, _ProviderAttempt] = {}
             for provider in ("wikidata", "igdb"):
+                if provider not in tasks:
+                    attempts[provider] = _ProviderAttempt(
+                        provider=provider,
+                        status="unavailable",
+                        data=None,
+                        warning_categories=(),
+                        error_category="identity_configuration",
+                        message="Wikidata is disabled for this source scope.",
+                    )
+                    continue
                 task = tasks[provider]
                 if task in pending:
                     attempts[provider] = _timeout_attempt(provider)

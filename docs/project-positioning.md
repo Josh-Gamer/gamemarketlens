@@ -62,7 +62,11 @@ grant without reconstructing old receipts. A separately approved
 originals, lineage, immutable parent and cost/closure. Its missing original
 capture enum, generated-response byte parity and early session-total evidence
 keep overall acceptance PARTIAL; no general live-child or public claim follows.
-OpenCritic technical documentation and Gamalytic fields/tier/estimate interpretation
+[OpenCritic](phase_6g_r4_opencritic_critic_evidence.md) has a supplier-published
+read contract and a default-closed professional-critic family, with attributed
+original excerpts and a separate Agent opinion. Its one-root initial selection
+contract has offline acceptance; account adoption, production migration and live
+quality are recorded separately. Gamalytic fields/tier/estimate interpretation
 remain future work. At least one independently accepted new dimension remains
 public v1.0 Minimum; all three are Preferred.
 [R5's bounded code slice](phase_6g_r5_public_signup_activation.md) adds configured

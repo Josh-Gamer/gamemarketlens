@@ -56,7 +56,7 @@ def verify(admin: Any, url: Any, suffix: str, output: Path) -> list[str]:
                 )
             ).scalars()
         )
-    assert len(owners) == 2
+    assert len(owners) == 3
     gates = ["new_disablement_and_report_catalog_exact"]
 
     def connect() -> Any:
@@ -108,8 +108,11 @@ def verify(admin: Any, url: Any, suffix: str, output: Path) -> list[str]:
                         json.loads(raw)["schema_version"]
                         == "selected_igdb_opencritic_critic_evidence_v1"
                     )
-        assert report_sets[0].isdisjoint(report_sets[1])
-        assert sorted(map(len, report_sets)) == [1, 5]
+        for index, report_ids in enumerate(report_sets):
+            assert all(
+                report_ids.isdisjoint(other) for other in report_sets[index + 1 :]
+            )
+        assert sorted(map(len, report_sets)) == [1, 1, 5]
         gates.append(
             "new_revision_owner_export_exact_annex_original_bytes_and_isolation"
         )

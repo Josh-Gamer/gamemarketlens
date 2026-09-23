@@ -2,7 +2,45 @@
 
 Last updated: 2026-09-23
 
-## Current Phase 6G — R4: OpenCritic critic evidence, default closed
+## Current Phase 6G — R4: one-game live-root correction and acceptance
+
+The author approved one Hollow Knight root plus three specific runtime corrections.
+The [dated section](docs/phase_6g_r4_opencritic_critic_evidence.md#2026-09-23-utc--one-game-live-root-authorization-and-correction)
+records actual first-Generate revision binding, same-detail official/candidate
+resolution and IGDB-only Search solely in OpenCritic mode. Existing stored binding,
+family/descriptor/originals, two-stage GPT-6 cost policy and active R5 remain.
+Initial scope permits one attempt, max3 critic calls, no child execution.
+
+Fresh authority at12:32:36 UTC: native fetch/FETCH_HEAD/main/origin/main/direct
+and GitHub matched8cbdca804ce0265cde72dff2910f0dcc42357d1f, tree
+ad6ec169f7b7bdcc2c4b6c417695cc9e65be02b2, sole parent f48b2df, main0/0.
+No MOVED MAIN or transport recovery. Assigned checkout uses local feature
+codex/phase-6g-r4-opencritic-live-root. Only this slice's edits are present.
+Local acceptance passed203 affected backend tests, complete488-file src/tests
+typing,19 React tests and frontend typecheck, focused Ruff, and19 complete
+synthetic PG18.6 gates. Three earlier PG fixture/expectation failures, initial
+React15/2 and Ruff/exact-edit failures remain in the dated record. Assertions,
+policy, classifier and timeout limits remain intact. The new Search fixture is
+an actual synthetic BFF response, not a vendor observation.
+
+The complete material push must run backend/typing/CLI, full frontend/build/loader
+and extension gates under the unchanged classifier. Code completion is separate
+from production acceptance. No subscription, key input, GMI login, production SQL,
+migration/configuration, real source/model request or report has occurred.
+T0 and the fixed source window have not begun; both Render configuration saves
+remain unused. Existing archived production is r1lm0018/R5active/closed, pending
+the authorized fresh read-back after code delivery. Actual account adoption,
+quota, A UUID/capacity, safe credential/closure channels and current recovery
+point must be verified before the approved cutover and single Generate.
+
+Fresh12:32:36 UTC leaves all listed Sep25/26/27/28/30 16:00Z deadlines future.
+No old custody object was accessed or renewed. New-report custody, if generated,
+is independently Sep30 16:00Z; any authorized current-production backup is Sep25
+16:00Z. All four task-only synthetic containers are stopped, artifacts/failure
+logs retained outside worktrees, no task test server or browser tab remains.
+B is disabled, not closed. No tag/Release/PR or source-public-use acceptance.
+
+## Archived Phase 6G — R4: OpenCritic critic evidence, default closed
 
 The [actual read contract and implementation](docs/phase_6g_r4_opencritic_critic_evidence.md)
 adds a protected professional-critic annex to the single Generate report workflow.

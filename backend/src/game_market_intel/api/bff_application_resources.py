@@ -551,6 +551,10 @@ class BffApplicationResources:
                         ),
                     ),
                     WikidataIdentityService(wikidata_identity),
+                    igdb_only=(
+                        self._controlled is not None
+                        and self._controlled.config.mode == "opencritic_selected"
+                    ),
                 ),
                 igdb_source_service=IgdbGameProfileSourceService(
                     igdb_transport, credentials, utc_clock=factories.utc_clock

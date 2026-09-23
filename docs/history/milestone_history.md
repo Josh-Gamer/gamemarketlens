@@ -29,7 +29,25 @@ This file is historical, not current runtime authority.
 4. Read [PROJECT_HANDOFF.md](../../PROJECT_HANDOFF.md) for current state.
 5. Use this ledger only for historical milestones and original planning context.
 
-## Phase 6G — R4: OpenCritic actual read contract and default-closed evidence
+## Phase 6G — R4: one-game initial-root execution correction
+
+2026-09-23 UTC: the author approved one live Hollow Knight root and then the
+minimal increment fixing revision bootstrap, same-detail identity-method selection,
+and unwanted Wikidata dispatch in OpenCritic Search. Existing Twitch validate and
+revoke cleanup remains, each max2 alongside token max2 and IGDB games max2.
+The [dated record](../phase_6g_r4_opencritic_critic_evidence.md#2026-09-23-utc--one-game-live-root-authorization-and-correction)
+owns the correction and finite production authorization. Configuration-only
+initial scope is resolved into the existing strict stored binding; old families,
+child contracts, catalog, costs and active R5 are preserved.
+
+Starting authority8cbdca8/treead6ec169/parentf48b2df matched native/direct/GitHub.
+Local203 backend,488-file typing,19 React/typecheck and19 synthetic PG gates
+passed. Initial fixture/wire/count assertion failures were corrected with their
+failure record retained. No production/source/model execution occurred in this
+correction; normal main-only delivery and actual applicable CI are separate from
+the subsequently authorized live run. Handoff owns final authority/status.
+
+## Original Phase 6G — R4: OpenCritic actual read contract and default-closed evidence
 
 2026-09-23 UTC local implementation checkpoint: the supplier-published API1.0.0
 read contract supports a strict bounded critic projection, attributed original

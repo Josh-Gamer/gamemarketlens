@@ -41,6 +41,7 @@ from game_market_intel.sources.igdb_critic_identity import CriticBoundIgdbProfil
 from game_market_intel.sources.opencritic_critic import (
     OpenCriticBinding,
     OpenCriticCriticSource,
+    OpenCriticInitialScope,
     OpenCriticSnapshot,
     OpenCriticSourceError,
 )
@@ -60,7 +61,7 @@ class SelectedIgdbOpenCriticReportService:
         critic: OpenCriticCriticSource,
         settings: AppSettings,
         *,
-        binding: OpenCriticBinding,
+        binding: OpenCriticBinding | OpenCriticInitialScope,
         openai_client: OpenAIClient | None = None,
         executor: ResearchReportSyncExecutor | None = None,
     ) -> None:
@@ -76,7 +77,10 @@ class SelectedIgdbOpenCriticReportService:
         binding = self._binding
         if (
             request.igdb_id != binding.igdb_id
-            or request.research_object_revision != binding.selection_revision
+            or (
+                isinstance(binding, OpenCriticBinding)
+                and request.research_object_revision != binding.selection_revision
+            )
             or (expected_binding is not None and expected_binding != binding)
         ):
             raise OpenCriticSourceError("opencritic_identity_mismatch")
@@ -84,20 +88,40 @@ class SelectedIgdbOpenCriticReportService:
         if (
             type(profile) is not CriticBoundIgdbProfile
             or profile.source_game_id != binding.igdb_id
-            or profile.steam_app_id != binding.steam_app_id
+            or (
+                profile.steam_app_id != binding.steam_app_id
+                and (
+                    isinstance(binding, OpenCriticBinding)
+                    or (
+                        profile.steam_app_id is not None
+                        and binding.steam_app_id is not None
+                    )
+                )
+            )
             or unicodedata.normalize("NFC", profile.title).casefold()
             != unicodedata.normalize("NFC", request.selected_title).casefold()
         ):
             raise OpenCriticSourceError("opencritic_identity_mismatch")
         snapshot = await self._critic.acquire(
             igdb_id=binding.igdb_id,
-            steam_app_id=binding.steam_app_id,
+            steam_app_id=profile.steam_app_id,
             title=profile.title,
-            revision=binding.selection_revision,
+            revision=request.research_object_revision,
             expected_id=binding.opencritic_game_id,
             selection_method=binding.selection_method,
         )
-        if snapshot.binding != binding:
+        if isinstance(binding, OpenCriticBinding):
+            valid_binding = snapshot.binding == binding
+        else:
+            valid_binding = (
+                snapshot.binding.igdb_id == binding.igdb_id
+                and snapshot.binding.opencritic_game_id == binding.opencritic_game_id
+                and snapshot.binding.steam_app_id == profile.steam_app_id
+                and snapshot.binding.selection_revision
+                == request.research_object_revision
+                and snapshot.binding.contract == binding.contract
+            )
+        if not valid_binding:
             raise OpenCriticSourceError("opencritic_identity_mismatch")
         state = CriticSelectionState()
         eligible = bool(quote_candidates(snapshot))
