@@ -29,7 +29,42 @@ This file is historical, not current runtime authority.
 4. Read [PROJECT_HANDOFF.md](../../PROJECT_HANDOFF.md) for current state.
 5. Use this ledger only for historical milestones and original planning context.
 
-## Phase 6G — R1/R4: GPT-6 Luna Execution and Cost-Policy Migration
+## Phase 6G — R1/R4: GPT-6 Luna actual controlled cutover
+
+2026-09-23 UTC: separately approved execution from pushed main `eaf1a5b5`
+(tree `d28eede9`, parent/runtime `97487344`), verified with native/direct/GitHub
+read-back, clean0/0 and no external MOVED MAIN. Chrome established the accepted
+runtime's earlier automatic deployment before DDL. The [actual cutover record](../phase_6g_gpt6_luna_migration.md#2026-09-23-utc--actual-controlled-cutover)
+contains the fixed02:47:09–04:47:09 UTC window, complete policy digests and limits.
+One verified backup `br-plain-forest-arv6r305`, required NOLOGIN role preparation,
+one `r4it0016 -> r5ps0017 -> r1lm0018` upgrade and one operator transition
+committed. Request `395e3b96-fa55-40a8-a85f-011a28862e8f` has one exact receipt.
+Final inspection preserved all25 old operations, accounts/security/report/artifact
+digests and global/owner allowances/spend; global disabled, held0/active0,
+unfinished0, R5 inactive. Temporary backup compute was deleted; the copy remains
+until2026-09-25T16:00:00Z, with parent LSN explicitly unobserved.
+
+The author changed the User research model to gpt-6-luna; allowlisted effective
+configuration read-back passed, while already-running processes can retain old
+inherited values. Render model=gpt-6-luna, research=closed/signup=false was saved
+in one configuration deployment `dep-dapk4q8473hc73c0kjvg`, Live on exact
+`97487344`; no manual deployment or second configuration deployment. The existing
+OpenAI project's Global/Standard/rate/credit conditions and exact model metadata
+were checked. Exactly2 real Responses POST passed both original strict schemas
+and evidence binding, with task-only spend460100 usd_nano (USD0.0004601), held0,
+unknown0; source calls0/hosted reports0. No broader quality or hosted E2E claim.
+
+End homepage200 matched original bytes; the end capabilities request omitted
+required same-origin headers and returned403, NOT PASSED and not repeated.
+Saved signup=false was separately verified. Credentials cleared/process exited0,
+connections/client released, task-safe receipts retained until09/30 16:00Z;
+no TTL/reminder. Historical failures, custody and route restrictions persist.
+This follow-through changes acceptance/status documentation and the necessary
+current architecture sentence; runtime and SQL contracts remain unchanged.
+Documentation Git/CI evidence is appended after actual delivery.
+Delivery was authorized, but no executable tag or Release contract was part of this slice.
+
+## Phase 6G — R1/R4: GPT-6 Luna code and synthetic acceptance checkpoint
 
 2026-09-23 local date: [bounded record](../phase_6g_gpt6_luna_migration.md)
 documents future `gpt-6-luna` execution, frozen 5.6 ledger/report meaning and

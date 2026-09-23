@@ -19,13 +19,56 @@ the reviewed backend-only classifier, not passed in this run. Local full backend
 pytest, installed SDK MockTransport and exclusive synthetic PostgreSQL 18.6
 also passed. Native fresh fetch/FETCH_HEAD, main/origin/main/direct remote and
 GitHub matched `97487344`, clean and 0/0; no external MOVED MAIN. The
-checksPass automatic deployment result is **not observed** because browser
-control was unavailable; no manual deployment or config read was performed.
-Production migration/policy, local and Render effective model, project-key
-access and real two-stage cost/quality remain unverified. Research/signup stay
-closed by approved policy and R5's five-minute candidate remains inactive;
-actual production state awaits read-back. External cutover requires the record's
-single non-secret confirmation table.
+earlier unobserved external state is superseded by the separately approved
+2026-09-23 UTC controlled cutover below; its initial browser failure remains
+historical. Starting main `eaf1a5b5` (tree `d28eede9`, sole parent `97487344`)
+and docs CI35797661032 were verified. Existing checksPass deployment
+`dep-dapgt2mgekts73dn7r6g` was observed Live on exact `97487344` before DDL.
+
+**Actual cutover:** one verified pre-migration backup, one complete
+`r4it0016 -> r5ps0017 -> r1lm0018` upgrade and one complete-JSON operator policy
+transition succeeded. Request `395e3b96-fa55-40a8-a85f-011a28862e8f` has exactly
+one durable receipt. Production now uses `r1r4-gpt6-luna-2026-09-23-v1` and
+`openai-direct-gpt6-luna-standard-2026-09-23-v1`. Final03:18:30 UTC inspection
+confirmed global disabled, limit1100635100/spent32454700 unchanged, held0,
+active0, max_active1, all25 old operations closed, preserved owner eligibility
+and identical original account/security/report/artifact digests. R5 schema is
+installed but `r5-fresh-auth-300-v1` remains inactive; no Action/receiver LOGIN/
+secret/reset/public-five-minute activation. The R5 section below records its
+original slice; its then-unmigrated production statement is historical.
+
+Render `srv-daj0dkm7bikc73aac6g0` now has model=gpt-6-luna, research=closed,
+signup=false. Exactly one configuration Save and deploy,
+`dep-dapk4q8473hc73c0kjvg`, succeeded Live on runtime `97487344`; startup closed,
+policy/window null, SDK2.54.0. No profile refresh, manual deploy/restart or
+Auto-Deploy change. The author updated Windows User research model to gpt-6-luna;
+read-back and a credential-free effective-config child passed. Both approved
+.env files were absent. Existing processes can retain inherited old values and
+must be reopened; ordinary provider remains mock, OPENAI_MODEL unset.
+
+The existing OpenAI project/key ownership, Global/Standard and rate/credit
+conditions were verified; one exact-model metadata GET succeeded. Exactly two
+real serial Responses calls passed the existing strict extraction/synthesis
+contracts: input1423/648, output314/121, cache-write1420/0, reasoning49/73.
+Separate task ledger cost **460100 usd_nano = USD0.0004601**, held0/unknown0;
+production spent unchanged, source requests0, hosted reports0. This is bounded
+synthetic-input live compatibility, not multi-game quality or hosted E2E.
+
+End homepage200 matched original bytes. The single end capabilities observation
+returned403 because the caller omitted required same-origin headers; it was not
+repeated and is NOT PASSED. Render signup=false was separately read back.
+Backup `br-plain-forest-arv6r305` remains until2026-09-25T16:00:00Z; its verified
+temporary compute was deleted. Parent LSN was not observed. Credentials were
+cleared, input process exited0, connections/live client released. Safe task
+receipts are retained until2026-09-30T16:00:00Z; no TTL/reminders or automatic
+cleanup. Existing custody, PARTIAL and NOT RUN limitations remain in the record.
+The fixed operation window02:47:09–04:47:09 UTC was not extended.
+
+This follow-through changes only acceptance/status documents and the necessary
+current architecture status sentence; runtime/SQL/tests are unchanged. Its
+main-only documentation delivery and actual CI are recorded after read-back.
+R5 private activation, then OpenCritic and remaining Release work are separate
+next slices; none starts automatically.
 
 ## Phase 6G — R5: Password-Change Notification and Bounded GMI Session Safety
 

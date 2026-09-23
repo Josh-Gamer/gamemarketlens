@@ -15,7 +15,9 @@ actual report and cost transactions. Rotation or another same-owner session cann
 authorize an old operation. Private publication refusal is401; DB unavailability
 is503 without returning the report. Already authorized spend can settle/close.
 Catalog, role admission and minimal owned export adopt the actual new revision.
-The candidate is offline/synthetic accepted; production remains unmigrated and
+The candidate has offline/synthetic acceptance. The separately approved
+[R1/R4 controlled cutover](phase_6g_gpt6_luna_migration.md) installed production
+r5ps0017 and r1lm0018; the password/session policy remains inactive and recovery
 disabled. Five-minute interruption cost, activation drain and real provider/reset
 acceptance remain separate decisions; no public default or instantaneous recall.
 
