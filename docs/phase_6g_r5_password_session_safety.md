@@ -1,5 +1,19 @@
 # Phase 6G — R5: Password-Change Notification and Bounded GMI Session Safety
 
+## 2026-09-23 UTC — approved usability successor contract
+
+The author approved the separate [research session usability and independent
+revocation contract](phase_6g_r5_session_usability_contract.md): ordinary idle
+30 minutes/absolute four hours, sensitive real authentication within five
+minutes, committed-event denial at the next protected operation, direct
+application-session revocation, and independent lost-notification compensation
+as a public priority. Its 15-minute target is unverified. Under the proposed
+successor, a continuously active old session may retain its remaining four hours
+if that independent protection is absent. This is contract approval only. Production remains active on
+`r5-fresh-auth-300-v1`; no new API, background task, plan upgrade or production
+policy transition is included. Multi-source report continuity is an equal,
+parallel priority. The following accepted R5 evidence remains unchanged.
+
 ## 2026-09-23 UTC — private production wiring and bounded live acceptance
 
 This dated continuation supersedes the candidate-only production status below;

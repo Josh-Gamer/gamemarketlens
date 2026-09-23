@@ -29,7 +29,47 @@ This file is historical, not current runtime authority.
 4. Read [PROJECT_HANDOFF.md](../../PROJECT_HANDOFF.md) for current state.
 5. Use this ledger only for historical milestones and original planning context.
 
-## Phase 6G — R4: attribution-link exclusion after the seventh attempt
+## Phase 6G — R5: approved research-session usability and independent revocation contract
+
+2026-09-23 UTC: the author approved a separate contract for ordinary 30-minute
+idle/four-hour absolute sessions and sensitive real authentication within five
+minutes. The [contract](../phase_6g_r5_session_usability_contract.md) records
+immutable absolute expiry, activity semantics, committed-event denial, current
+GMI one-other/all-including-current revocation capability, future acceptance and
+version/catalog/cost compatibility. Source review confirms no notification-receipt
+precondition for direct application revocation; the exact lost-notification plus
+new-password live scenario remains unrun. Official Auth0 API/plan/rate references
+were read, with actual tenant entitlement/grants/headroom unverified. Independent
+compensation is a parallel public priority; 15 minutes is an evaluation target,
+and residual four-hour old-session survival remains explicit. No runtime, API,
+background task, plan upgrade or production policy transition was made. Production
+R5 remains active at 300 seconds. Multi-source single-report continuation has
+equal priority, including Wikidata and truthful ordinary-source partial results.
+This is a contract artifact, not a runtime or public-security acceptance milestone.
+
+## Phase 6G — R4: corrected runtime accepted and fixed round closed
+
+2026-09-23 UTC: material af61ff1656465dd26a7617e8a81b8382122aab9b,
+tree fea46e740f6a97aacfdfdb6ae360b421bf221827, sole parent 9ca31527,
+matched native/direct/GitHub main. CI 35924161945/job 107395099657 passed
+8422 backend/2 existing skips, both 493-file typing, seven CLI paths, full
+frontend 1182/71 files, extension 107/13 files and required builds/loaders.
+Normal Auto-Deploy dep-daq4tirncjis73bgs2p0 was Live. Prepared attempt 8 was
+NOT RUN: no fresh author session before the fixed 22:34:32 UTC deadline.
+Cumulative seven Generate attempts, 13 critic calls, 14 IGDB/each Twitch category
+and zero model POSTs remain; no new root, originals or content-quality acceptance.
+
+PG closure committed 22:35:06 UTC; global/A qualification is false, spent remains
+32454700 and limit 1032454700 per scope, with held/active/unknown zero. Final
+audit preserves four reports/eight original hashes, schema r4oc0019 and active
+300-second R5. Render closure dep-daq58fnlk1mc73br6vdg was Live with closed
+startup 22:36:35.108859 UTC; the author's later instruction retains key/profile.
+The private input helper cleared credentials and exited. The
+[final dated record](../phase_6g_r4_opencritic_critic_evidence.md#2026-09-23-utc--corrected-runtime-accepted-and-fixed-round-closed)
+preserves exact receipts, failures, expired-window/NOT RUN and custody boundaries.
+This is accepted runtime plus controlled closure, not successful live-root acceptance.
+
+## Earlier Phase 6G — R4: attribution-link exclusion after the seventh attempt
 
 2026-09-23 UTC: material 9ca31527 passed complete CI 35919543007/job 107379680887
 and normal deployment. One profile update retained the fixed round, key and PG.

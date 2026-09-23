@@ -1048,12 +1048,26 @@ existing escaped Markdown entities. Both are preserved and corrected without
 removing tests. E501/format and two pre-write exact-replacement failures are
 also retained. No real source/model call or production SQL occurred in tests.
 The task-only PG container was stopped; its synthetic output is retained.
-Full backend/typing/CLI and full frontend/build/loader plus applicable extension
-remain owned by the new material CI; that CI and delivery are pending here.
-Native Save As and real 200% remain NOT RUN.
+Material af61ff1656465dd26a7617e8a81b8382122aab9b (tree
+fea46e740f6a97aacfdfdb6ae360b421bf221827, parent 9ca31527) was delivered by local
+feature to direct fast-forward and main-only push. Fresh native fetch/FETCH_HEAD,
+main/origin/main, direct remote and GitHub matched, 0/0; no moved main or transport
+recovery. CI 35924161945/job 107395099657 passed 8422 backend/2 existing skips,
+493-file typing on both platforms, seven CLI paths/eight outputs, all 1182
+frontend tests/71 files (1259.91 seconds), 107 extension tests/13 files, and all
+required builds/loader gates. Existing moderate dependency and bundle-size
+warnings remain. No gates were narrowed to backend-only.
+Normal Auto-Deploy dep-daq4tirncjis73bgs2p0 became Live (123 seconds); startup
+22:14:23.272030 UTC, boot 011ae988bf3c47919cafaddf4c7495e0, SDK 2.54.0,
+opencritic_selected with the unchanged 22:34:32 deadline. No new configuration
+save was needed. Fresh 22:13:46 audit preserved old four/eight hashes, active R5,
+schema/catalog, spent/limits and zero held/active/unknown; one task attempt remains.
+The only local uncommitted differences at this authority check were the approved
+R5 contract and documentation links. Native Save As and real 200% remain NOT RUN.
 
-The author's separate R5 contract direction is idle 30 minutes/absolute 4 hours,
-sensitive real authentication within 5 minutes, and direct other-application-
+The [approved separate R5 contract](phase_6g_r5_session_usability_contract.md)
+records idle 30 minutes/absolute 4 hours, sensitive real authentication within
+5 minutes, and direct other-application-
 session revocation after real new-password authentication. Independent compensation
 for a lost password-change notification is a parallel public-product priority:
 verify actual Auth0 API/plan/semantics/quota first; 15 minutes is an unverified
@@ -1066,6 +1080,97 @@ remains a high priority alongside that security work. Production R5 stays 300s.
 All Sep25/26/27/28/30 16:00Z custody deadlines remain future at this checkpoint;
 no old custody body, timer, renewal, restore or deletion. This seventh safe receipt
 uses the independently approved Sep30 deadline. B remains disabled, not closed.
+
+## 2026-09-23 UTC — corrected runtime accepted and fixed round closed
+
+The corrected material and complete CI above are accepted. Normal Auto-Deploy
+was Live with the fixed deadline, and the 22:13:46 UTC preflight confirmed A at
+4/5, old four/eight hashes, current schema/catalog/R5, exact price policy, unchanged
+spent and no held/active/unknown operation. A single task-attempt 8 allocation
+was prepared. The author was asked for normal fresh authentication only after
+that preparation. No new fresh session was obtained before the fixed source
+window ended at **22:34:32 UTC**. Task-attempt 8 was **NOT RUN**, not another
+failed Generate, and its prepared allocation did not renew any permission.
+
+No new business source/model request, operation, report, excerpt selection or
+Agent opinion was produced in this continuation. Cumulative actual totals remain
+7 Generate attempts; OpenCritic detail 7/review pages 6/search 0; IGDB games 14;
+Twitch token/validate/revoke 14 each; model Responses POST 0. Supplier-internal
+usage remains unobserved. Ordinary documentation, GitHub/Render/account UI,
+authentication and allowed database work are separate from these counts.
+
+No new generation response or history_capture enum exists for attempt 8.
+No new durable root, report/evidence reopening, JSON/Markdown original download,
+byte/hash comparison, native Save As or real 200% observation occurred.
+Those gates are **NOT RUN**; the seven earlier failures and synthetic acceptance
+remain unchanged. No report is manufactured from the supplier fixtures.
+The actual ULTRA subscription and completed r4oc0019 migration are separate
+facts from the still-uncompleted author root/content/public acceptance.
+
+### Verified controlled closure
+
+- PG close was attempted once, committed at **22:35:06.250178 UTC**, and read
+  back at **22:35:16.650183 UTC**: global enabled=false, A eligible=false;
+  each scope retains spent 32454700 and limit 1032454700 usd_nano, max_active=1.
+  The scopes constrain the same usage, not two added budgets. Increment remains
+  USD0; no refund, spent reset or continuing permission follows from the unused
+  USD1. Operations 32, unfinished/held/active/unknown 0; other eligible owners 0.
+- One final Render Save and deploy was submitted at **22:35:39.732 UTC**, changing
+  only research mode to closed. Under the author's later instruction, the
+  OpenCritic key and profile fields were retained. Their values were not read.
+  The independent Auth0/R5/receiver/HMAC/DB/Resend configuration was preserved.
+- Configuration deploy **dep-daq58fnlk1mc73br6vdg**, trigger Environment updated,
+  source af61ff1, was Live in 61 seconds. Startup **22:36:35.108859 UTC**,
+  boot **1cc0d4da142f461e8fc7f57f2f3f9003**, mode=closed,
+  research policy/end=null, SDK2.54.0. Null research policy does not deactivate
+  the persisted GPT-6 cost policy or active R5.
+- Final PG audit **22:36:08.167139 UTC** confirms r4oc0019, catalog/check hashes
+  710c3e19/8801956c, A active, B disabled/not deleted, all old four report
+  metadata and eight original length/hash pairs unchanged, active R5 and closed
+  cost qualifications. History remains **4/5**, not the anticipated 5/5.
+  Receiver role/catalog/startup compatibility is preserved; no new notification
+  or reset probe was sent.
+- Ending auth table counts are sessions39, OIDC attempts65, audit343,
+  password-auth attempts30, password-session evidence20 and change receipts4.
+  These match this continuation's 22:13:46 baseline. The entire multi-window
+  task included real authentication writes; this is not a claim of zero account
+  database changes across the whole task.
+- Directed one-hour application logs contain only sequence-1 startup for both
+  the corrected research boot and final closed boot. The private helper exited
+  0, cleared its credential mapping, and its task input listener count became0.
+  This is process cleanup, not a claim of forensic memory erasure.
+- Task input/research/CI/log tabs were closed. Only GMI and the saved Render
+  environment page are retained for the unfinished, separately bounded live
+  workflow; unrelated user tabs/profile state were preserved.
+
+The private safe closure receipt is af61-final-controlled-closure.json,
+3620 bytes, SHA256
+177efd9c92b9ad17411d754ec7bb3d3adebe138b18b3a6a2729412d12571c4c6.
+Attempt-8's unused allocation is retained as preparation evidence, not execution.
+These finite safe receipts have the separately approved Sep30 16:00Z deadline;
+there is no new report or original to retain. No old custody object was copied,
+extended or deleted. All Sep25/26/27/28/30 16:00Z deadlines remain future at
+closure. The existing br-autumn-pine-ar5wf5zm backup retains its earlier Sep25
+deadline and no compute; no new backup/compute/migration was created.
+
+An initial mode fill reached the pre-edit UI and did not persist. The actual
+named mode textarea was reread and corrected before the sole Save. An old
+Environment-page “Most recent deploy” link was stale; the actual Environment
+updated event and exact new deployment/closed receipt resolved it read-only.
+Neither incident caused an additional save, retry or production change.
+
+The separate [R5 contract](phase_6g_r5_session_usability_contract.md) is the
+approved 30-minute idle/four-hour absolute target with sensitive five-minute
+real authentication, direct application revocation and explicitly unverified
+independent compensation. Production remains active300s. Joint-source reports,
+including Wikidata and ordinary-source partial continuation, remain a parallel
+high priority. No new Auth0 API, background work, plan upgrade or R5 transition.
+
+The sole next live candidate is to use the still-unexecuted one-game root
+attempt when the author can complete fresh login in a newly explicit fixed
+window, under the same unspent original USD1 cap and exact source/request
+bounds. The expired profile/allocation does not reopen itself. No migration,
+backup, account, other game, child, broader public opening or Release is implied.
 
 ## Retained product/data obligations and original acceptance candidate
 

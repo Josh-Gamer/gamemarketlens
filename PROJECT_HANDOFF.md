@@ -2,37 +2,44 @@
 
 Last updated: 2026-09-23
 
-## Current Phase 6G — R4: ineligible review-link exclusion
+## Current Phase 6G — R4: corrected runtime accepted; live root remains open
 
-Material 9ca31527 (tree ffac27af, parent 7ae441ca) matched native/direct/GitHub
-clean 0/0. CI 35919543007/job 107379680887 passed 8409 backend/2 existing skips,
-492-file typing, seven CLI paths, frontend 1181, extension 107 and all builds.
-Normal Auto-Deploy was Live. Configuration deployment dep-daq4726gekts73bgvmc0
-then started at 21:25:03.350269 UTC with the fixed 22:34:32 source deadline.
+Material af61ff1656465dd26a7617e8a81b8382122aab9b (tree fea46e74, parent
+9ca31527) matched fresh native/direct/GitHub main, 0/0. CI 35924161945/job
+107395099657 passed 8422 backend/2 existing skips, both 493-file typing,
+seven CLI paths, full frontend 1182/71 files, extension 107/13 files and all
+build/loader gates. Local 163 focused backend/20 PG/22 React/typecheck/Ruff
+passed; initial failures remain recorded. Normal Auto-Deploy was Live.
 
-Task-attempt 7 at 21:28:41.885 returned 503/review_external_url/string before
-models. The exact rejected link/reason is unknown. Totals: 7 Generate, 13 critic,
-14 IGDB/each Twitch category, model 0. Cost at 21:29:32 preserves spent 32454700,
-limits 1032454700, held/active/unknown 0 and operations 32. Old four/eight hashes,
-r4oc0019 and active R5 remain. PG qualification and key/profile stay retained
-between attempts. One attempt/3 critic calls remains, close by 22:49:32 UTC;
-a boot cannot reset it.
+No new fresh author session was obtained before the fixed 22:34:32 UTC source
+deadline. Prepared task-attempt 8 was NOT RUN. Cumulative totals remain seven
+Generate attempts, 13 critic calls, 14 IGDB/each Twitch category and zero model
+POSTs. No new root, history_capture, original or content-quality acceptance.
+The latest failure remains task-attempt 7's review_external_url/string, with
+the actual URL unknown; its finite row-exclusion correction is now accepted.
 
-The correction excludes only an ineligible attribution-link row and its text,
-retains unchanged URL/identity guards, and records partial coverage plus a finite
-limitation through the backend/React contract. Local 163 backend, 493-file typing,
-Ruff, 20 synthetic PG gates, 22 React and typecheck pass. Initial allowlist and
-Markdown-escape test failures are retained. New material CI/delivery is pending.
-The [dated record](docs/phase_6g_r4_opencritic_critic_evidence.md#2026-09-23-utc--ineligible-review-links-and-the-seventh-live-attempt)
-owns the result and continuing fixed-round limits.
+PG close committed 22:35:06 UTC. Final 22:36:08 audit confirms global=false,
+A eligible=false, spent 32454700/limit 1032454700 per scope, held/active/unknown0,
+operations32, old four/eight original hashes preserved, r4oc0019 and active R5.
+History remains4/5. One final configuration Save retained key/profile and changed
+only research mode to closed. Deployment dep-daq58fnlk1mc73br6vdg was Live;
+closed startup22:36:35.108859 UTC, boot1cc0d4da142f461e8fc7f57f2f3f9003.
+The private input process exited0 and cleared credentials; no task input listener
+remains. All existing custody deadlines remain future and unchanged.
+The [final dated record](docs/phase_6g_r4_opencritic_critic_evidence.md#2026-09-23-utc--corrected-runtime-accepted-and-fixed-round-closed)
+owns exact receipts, failure/NOT RUN boundaries and the one remaining root
+candidate under a newly explicit window, without renewing the original USD1.
 
-The separately approved R5 contract keeps idle 30 minutes/absolute 4 hours,
-sensitive real authentication within 5 minutes, direct other-session revocation
-after a new-password login, and independent lost-notification compensation as a
-public priority. The 15-minute compensation target is unverified; residual
-4-hour survival remains explicit. No runtime/production R5 transition is approved.
-Multi-source single-report continuation and this security work progress in
-parallel; production R5 remains active 300s.
+The separately approved [R5 usability and independent revocation contract](docs/phase_6g_r5_session_usability_contract.md)
+sets idle 30 minutes/absolute 4 hours and sensitive real authentication within
+5 minutes. Existing GMI code directly revokes one other session or all sessions
+including the current one, without waiting for a password notification; that
+lost-notification/new-password scenario has no new production acceptance.
+Independent compensation is a public priority. Official Auth0 APIs and public
+rate tables were reviewed; actual tenant entitlement/grant/headroom and the
+15-minute target remain unverified. Residual four-hour survival is explicit.
+No R5 runtime/production transition is approved. Multi-source single-report
+continuation and this security work progress in parallel; production stays 300s.
 
 ## Earlier Phase 6G — R4: bounded review pages and fixed acceptance round
 
