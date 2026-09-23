@@ -36,7 +36,17 @@ service secrets and database cutoff/audit records are not subject to it. Existin
 Reviews/backup Sep25, ITAD Sep27, old registration mail Sep28 and GPT-6 Sep30
 16:00Z custody remain unchanged. The pre-migration backup is not an R5 rollback.
 Earlier candidate, CI and migration records below remain true at their dates.
-No PR, remote feature branch, tag or Release belongs to this delivery.
+Material documentation commit `3d0493a35285ef5b49d245a113cd8eb9e9c65a12`
+(tree `88e434cbbe65d975cb11864ecde578d226b86eed`, sole parent
+`cf8e4437529cf70047c5d7fa5b5ff64e72a4bb6a`) used the direct
+fast-forward main-only path. [Documentation CI 35832422394](https://github.com/Josh-Gamer/game-market-intelligence-agent/actions/runs/35832422394),
+job 107087881395, passed exact checkout, docs classification and required-step
+verification at 07:34:40 UTC. Backend/frontend/extension runtime suites were
+scope-skipped, not passed. Native fresh fetch, FETCH_HEAD, main/origin/main,
+direct remote and GitHub read-back matched the material commit/tree/parent,
+clean0/0 and no external MOVED MAIN. This compact status correction is limited
+to handoff/history and does not record its own SHA. No PR, remote feature
+branch, tag or Release was created; no docs-driven deployment was requested.
 
 ## Phase 6G — R1/R4: GPT-6 Luna execution and cost-policy migration
 

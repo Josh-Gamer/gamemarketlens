@@ -49,7 +49,14 @@ succeeded and was normally signed out. Production ended active with research
 closed, spent32454700 usd_nano unchanged, held0/active0/unsettled0. No source,
 model, report, account or cost operation was added. Earlier timing ambiguity,
 provider mail-status visibility and live paid in-flight settlement remain open.
-This live acceptance does not close all R5, R1-R8, DA, Release or old custody work.
+R5, R1-R8, DA, Release and old custody work remain open. Material documentation
+commit `3d0493a35285ef5b49d245a113cd8eb9e9c65a12` (tree
+`88e434cbbe65d975cb11864ecde578d226b86eed`, parent `cf8e443`)
+was fast-forwarded and pushed on main only. [CI 35832422394](https://github.com/Josh-Gamer/game-market-intelligence-agent/actions/runs/35832422394)
+passed its docs-only exact-checkout and required-step gates; runtime suites were
+scope-skipped. Native/direct/GitHub read-back matched, clean0/0, no MOVED MAIN.
+The compact handoff/history status correction records no self-SHA. There was no
+PR, remote feature branch, tag, Release or docs-driven deployment.
 
 ## Historical Phase 6G — R1/R4: GPT-6 Luna actual controlled cutover
 
