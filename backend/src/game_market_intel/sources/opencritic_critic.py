@@ -447,6 +447,11 @@ class OpenCriticSnapshot(Closed):
 
     @model_validator(mode="after")
     def safe_snapshot(self) -> Self:
+        limitation = self.limitation
+        if limitation == "opencritic_review_links_excluded":
+            limitation = None
+        elif limitation is not None:
+            limitation = limitation.removeprefix("opencritic_review_links_excluded; ")
         if (
             self.title != _name(self.title)
             or self.canonical_url
@@ -460,7 +465,7 @@ class OpenCriticSnapshot(Closed):
             != self.excluded_review_count
             or len({row.external_url for row in self.reviews}) != len(self.reviews)
             or len({row.outlet_id for row in self.reviews}) != len(self.reviews)
-            or self.limitation
+            or limitation
             not in {
                 None,
                 "opencritic_timeout",
@@ -473,9 +478,10 @@ class OpenCriticSnapshot(Closed):
                 "opencritic_game_type_not_supplied; opencritic_upstream",
                 "opencritic_game_type_not_supplied; opencritic_unavailable",
             }
+            or (self.limitation != limitation and self.excluded_review_count == 0)
             or (
-                self.limitation is not None
-                and self.limitation.startswith("opencritic_game_type_not_supplied")
+                limitation is not None
+                and limitation.startswith("opencritic_game_type_not_supplied")
                 and (
                     self.binding.igdb_id != 14593
                     or self.binding.opencritic_game_id != 4002
@@ -715,6 +721,7 @@ def project_opencritic(
     seen_urls: dict[str, OpenCriticReview] = {}
     seen_outlets: set[int] = set()
     returned = 0
+    excluded_links = 0
     for band, page in pages:
         if type(page) is not list:
             raise _invalid("review_page_shape", _kind(page))
@@ -725,7 +732,18 @@ def project_opencritic(
         # The actual supplier page can exceed its documented ten rows. Retain
         # the original project inspection window and the existing JSON bound.
         for item in page[:10]:
-            row = _review(item, expected_id)
+            try:
+                row = _review(item, expected_id)
+            except OpenCriticSourceError as error:
+                if (
+                    error.category != "opencritic_response_invalid"
+                    or error.diagnostic != "review_external_url"
+                ):
+                    raise
+                # Keep the URL guard intact. An ineligible attribution link
+                # excludes only its review; identity was checked first.
+                excluded_links += 1
+                continue
             if row is not None:
                 previous = seen_urls.get(row.external_url)
                 if previous is not None:
@@ -753,6 +771,10 @@ def project_opencritic(
             projected.append(row.model_copy(update={"band": band}))
             seen_outlets.add(row.outlet_id)
             retained += 1
+    if excluded_links:
+        limitation = "opencritic_review_links_excluded" + (
+            f"; {limitation}" if limitation else ""
+        )
     return OpenCriticSnapshot(
         binding=OpenCriticBinding(
             igdb_id=igdb_id,

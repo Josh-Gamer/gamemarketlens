@@ -42,8 +42,12 @@ stores only the original strict binding in report provenance. OpenCritic-mode
 Search dispatches IGDB only; other modes retain their source composition. An
 initial scope permits an explicitly configured one-to-three attempt bound and
 cannot authorize a child run; successful publication stops further attempts.
+Review rows whose attribution links fail the unchanged HTTPS validator are
+excluded with their text, preserving valid metrics and remaining media evidence.
+A finite partial-coverage limitation crosses the strict backend/React boundary;
+identity conflicts still reject, and no review link is fetched or rewritten.
 
-Additive r4oc0019 follows r1lm0018 with exactly two CHECK changes. Explicit exact
+The additive r4oc0019 follows r1lm0018 with exactly two CHECK changes. Explicit exact
 catalog profiles admit both revisions, including the receiver's read-only metadata
 admission and four-function permission boundary. Old-schema or disabled composition
 reads no new key and constructs no OpenCritic client. The separately authorized

@@ -197,7 +197,10 @@ async def exercise(
         fixture = confirmed_fixture()
         # Invented surplus rows prove the fixed inspection window through PG.
         for page in (fixture.high, fixture.low):
-            page.extend({} for _ in range(8))
+            excluded = fixture.review(99, 50, "EXCLUDED_LINK_SYNTHETIC_SENTINEL")
+            excluded["externalUrl"] = "http://127.0.0.1/never-fetch"
+            page.append(excluded)
+            page.extend({} for _ in range(7))
             page.extend(
                 {"snippet": "UNINSPECTED_SYNTHETIC_SENTINEL"} for _ in range(11)
             )
@@ -485,8 +488,15 @@ async def exercise(
                     assert "UNINSPECTED_SYNTHETIC_SENTINEL" not in json.dumps(
                         records[root]
                     )
-                    assert (
-                        projection["limitation"] == "opencritic_game_type_not_supplied"
+                    assert "EXCLUDED_LINK_SYNTHETIC_SENTINEL" not in json.dumps(
+                        records[root]
+                    )
+                    assert "EXCLUDED_LINK_SYNTHETIC_SENTINEL" not in json.dumps(
+                        model.composite_requests
+                    )
+                    assert projection["limitation"] == (
+                        "opencritic_review_links_excluded; "
+                        "opencritic_game_type_not_supplied"
                     )
                 assert 7 == projection["binding"]["selection_revision"]
                 assert (

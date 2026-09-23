@@ -78,7 +78,26 @@ def test_review_field_rejection_is_value_free_and_bounded(
         target[path[-1]] = value
     else:
         row = value
-    assert_rejection(fixture, [row], code, kind)
+    if code == "review_external_url":
+        # The same unsafe-link negative now proves row exclusion, not widening.
+        snapshot = project_opencritic(
+            fixture.detail,
+            [row],
+            igdb_id=fixture.igdb_id,
+            steam_app_id=fixture.app_id,
+            title=fixture.title,
+            revision=1,
+            expected_id=fixture.game_id,
+            retrieved_at=NOW,
+        )
+        assert snapshot.reviews == ()
+        assert snapshot.returned_review_count == snapshot.excluded_review_count == 1
+        assert snapshot.coverage == "partial"
+        assert snapshot.limitation == "opencritic_review_links_excluded"
+        assert value not in snapshot.model_dump_json()
+        assert not fixture.requests
+    else:
+        assert_rejection(fixture=fixture, high_page=[row], code=code, kind=kind)
 
 
 @pytest.mark.parametrize(

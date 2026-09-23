@@ -978,9 +978,98 @@ All existing custody deadlines remain unchanged and future at20:48:56 UTC.
 New safe attempt receipts retain Sep30 16:00Z; the existing pre-cutover backup
 retains Sep25 16:00Z. No timer, renewal or access to old private bodies.
 
+## 2026-09-23 UTC — ineligible review links and the seventh live attempt
+
+Fresh native fetch/FETCH_HEAD/main/origin/main/direct and GitHub matched
+9ca3152726ba05b9804bf359200f1173b52a571f, tree
+ffac27af246269920fb99acc34e8c114d83f35c5, sole parent 7ae441ca, clean 0/0.
+CI 35919543007/job 107379680887 passed 8409 backend tests, 2 existing skips,
+492-file typing on Linux/win32, seven CLI paths, full frontend
+1181 tests/71 files, protected build/loader and extension 107 tests/build.
+Normal Auto-Deploy dep-daq43cid0e5s73e5n600 was Live. The authorized nonsecret
+profile update was submitted once at 21:24:23.898 UTC; configuration deployment
+dep-daq4726gekts73bgvmc0 became Live, with startup 21:25:03.350269,
+boot 2217e078cec24e63932edffd629127ca and source end 22:34:32.
+It kept the original 20:34:32 start and reduced configuration caps to the then
+remaining 2 attempts/6 critic requests. The key was retained and unread.
+
+Fresh audit 21:24:46.198776 preserved r4oc0019, the exact catalogs, active R5,
+A active/B disabled, old four reports/eight original hashes, and no held,
+active, unfinished or unknown operation. Both cost scopes remained enabled
+under the author's between-attempt instruction. Limits 1032454700/spent 32454700
+per scope remain the original USD1 increment, not new money.
+
+Author login 8 created 21:27:49.565573 with D 21:32:48. One IGDB-only Search,
+explicit Hollow Knight 14593 selection and Generate at 21:28:41.885 followed.
+Response 503/opencritic_response_invalid had data null, warnings empty and no
+history_capture. Contiguous safe boot sequences 1–13 show detail 1/reviews 2,
+IGDB 2, each Twitch category 2 and model 0. Projection rejected
+review_external_url/string at 21:28:45.539419. The rejected URL and exact reason
+inside the URL validator are unknown; no raw response or URL was retained.
+Do not infer that the supplier returned HTTP, a private host or malicious text.
+The official [SwaggerHub Review field](https://app.swaggerhub.com/apis-docs/OpenCritic/OpenCritic-API/1.0.0)
+is required string($url), described as the review URL, with an HTTPS IGN example. This is documentation, not a new API read.
+
+Task totals are 7 Generate, 13 critic requests (7 detail/6 reviews/search 0),
+14 IGDB and 14 each Twitch category, model 0. Cost read-back 21:29:32.904407
+shows operations 32, unchanged spent and zero held/active/unfinished/unknown.
+No root, originals, excerpts or opinion have yet been accepted. One remaining
+attempt/3 critic requests shares the fixed 22:34:32 source and 22:49:32 closure
+deadlines. A subsequent normal boot must not reset this task-level remainder.
+
+The minimum correction keeps the exact existing HTTPS attribution URL validator.
+Only a review_external_url rejection excludes that individual review and its
+entire short quotation. It never fetches, rewrites, upgrades or logs the rejected
+link. The game's identity is checked before this exclusion; identity conflicts,
+other malformed fields, duplicate conflicts, structural/byte/deadline limits,
+permission, cost and session failures retain their existing rejection.
+Valid official metrics and other qualified rows remain. Returned/excluded counts
+include the omission; coverage is partial and the finite limitation
+opencritic_review_links_excluded is recorded. Its combinations with the existing
+missing-type/transport reasons remain strictly allowlisted in backend and React.
+Unknown/repeated reasons and missing-type scope forgery reject; a link-exclusion
+reason requires at least one excluded row. No new wire field, family, model call,
+request, migration or live provider is introduced.
+
+Owners: sources/opencritic_critic, frontend/opencriticEvidence, existing report
+serialization, and existing unit/PG/React verification. The synthetic PG
+missing-type case also includes two inspected bad-link rows: 42 returned,
+4 retained, 38 excluded, with neither excluded text nor URL in model input or
+saved originals. Existing publication/reopen/hash/export/R5/catalog gates pass.
+All-links-excluded acceptance retains official metrics and IGDB's two stages,
+with zero critic text processing, quotes or opinion; it is not a zero-cost
+whole-report claim.
+
+Local 163 focused backend tests, 493-file src/tests typing, Ruff, all 20 exclusive
+PG18.6 gates, 22 React tests and frontend typecheck pass. First execution had
+13 failures because the new limitation was absent from the strict allowlist;
+after correction, 11 new assertions expected raw underscores instead of the
+existing escaped Markdown entities. Both are preserved and corrected without
+removing tests. E501/format and two pre-write exact-replacement failures are
+also retained. No real source/model call or production SQL occurred in tests.
+The task-only PG container was stopped; its synthetic output is retained.
+Full backend/typing/CLI and full frontend/build/loader plus applicable extension
+remain owned by the new material CI; that CI and delivery are pending here.
+Native Save As and real 200% remain NOT RUN.
+
+The author's separate R5 contract direction is idle 30 minutes/absolute 4 hours,
+sensitive real authentication within 5 minutes, and direct other-application-
+session revocation after real new-password authentication. Independent compensation
+for a lost password-change notification is a parallel public-product priority:
+verify actual Auth0 API/plan/semantics/quota first; 15 minutes is an unverified
+target. Retrying the same event or reading only local state is not independent.
+Until verified, continuously active old sessions may survive the residual
+4-hour limit. This grants no new API, background task, plan upgrade or production
+policy transition. Multi-source single-report continuation, including Wikidata,
+remains a high priority alongside that security work. Production R5 stays 300s.
+
+All Sep25/26/27/28/30 16:00Z custody deadlines remain future at this checkpoint;
+no old custody body, timer, renewal, restore or deletion. This seventh safe receipt
+uses the independently approved Sep30 deadline. B remains disabled, not closed.
+
 ## Retained product/data obligations and original acceptance candidate
 
-At the original implementation checkpoint, the proposed next candidate was: **a separately approved, finite OpenCritic live
+The original implementation checkpoint proposed this next candidate: **a separately approved, finite OpenCritic live
 acceptance for one exact game and one root (optional exact-scope child only if
 explicitly included)** using this default-closed graph after verified delivery.
 No automatic activation follows this document. The minimal approval table must supply:

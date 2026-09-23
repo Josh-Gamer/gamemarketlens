@@ -121,7 +121,27 @@ describe("attributed professional critic evidence", () => {
     bad.json_export.critic_evidence.source.projection.binding.opencritic_game_id = 4003;
     expect(isOpenCriticRunData(bad)).toBe(false);
   });
-  it("bounds returned counts separately from retained media rows", () => {
+  it("accepts bounded link omissions but rejects forged limitation or missing-type scope", () => {
+    const result = criticResult(missingTypeFixture);
+    const projection = result.json_export.critic_evidence.source.projection;
+    projection.limitation = "opencritic_review_links_excluded; opencritic_game_type_not_supplied";
+    expect(isOpenCriticRunData(result)).toBe(true);
+    render(<OpenCriticEvidence evidence={result.json_export.critic_evidence} />);
+    expect(screen.getByText(/opencritic review links excluded/)).toBeVisible();
+    projection.binding.opencritic_game_id = 4003;
+    expect(isOpenCriticRunData(result)).toBe(false);
+    projection.binding.opencritic_game_id = 4002;
+    projection.limitation = "opencritic_review_links_excluded; unknown";
+    expect(isOpenCriticRunData(result)).toBe(false);
+    projection.limitation = "opencritic_review_links_excluded; opencritic_review_links_excluded";
+    expect(isOpenCriticRunData(result)).toBe(false);
+    projection.limitation = "opencritic_review_links_excluded";
+    expect(isOpenCriticRunData(result)).toBe(true);
+    projection.returned_review_count = projection.reviews.length;
+    projection.excluded_review_count = 0;
+    expect(isOpenCriticRunData(result)).toBe(false);
+  });
+  it("keeps returned counts separate from retained media rows", () => {
     const result = criticResult();
     const projection = result.json_export.critic_evidence.source.projection;
     projection.returned_review_count = 256;

@@ -132,8 +132,14 @@ function review(value: unknown): value is CriticReview {
   return expected === null ? value.original_numeric_score === null :
     value.original_numeric_score !== null && Math.abs(Number(value.original_numeric_score) - expected) <= 1e-9 * Math.max(1, expected);
 }
+function withoutExcludedLinks(value: unknown): unknown {
+  if (value === "opencritic_review_links_excluded") return null;
+  const prefix = "opencritic_review_links_excluded; ";
+  return typeof value === "string" && value.startsWith(prefix) ? value.slice(prefix.length) : value;
+}
 function snapshot(value: unknown): value is CriticSnapshot {
-  if (!keys(value, ["binding", "title", "canonical_url", "retrieved_at", "provider_updated_at", "game_platforms",
+  if (!keys(value, [
+    "binding", "title", "canonical_url", "retrieved_at", "provider_updated_at", "game_platforms",
     "top_critic_average", "all_numeric_review_average", "critics_recommend_percent", "all_review_count",
     "top_critic_review_count", "reviews", "returned_review_count", "excluded_review_count", "review_sort", "coverage", "limitation"]) ||
     !binding(value.binding) || !text(value.title) || !isPriceUrl(value.canonical_url) ||
@@ -149,8 +155,9 @@ function snapshot(value: unknown): value is CriticSnapshot {
     ![null, "opencritic_timeout", "opencritic_rate_limited", "opencritic_upstream", "opencritic_unavailable",
       "opencritic_game_type_not_supplied", "opencritic_game_type_not_supplied; opencritic_timeout",
       "opencritic_game_type_not_supplied; opencritic_rate_limited", "opencritic_game_type_not_supplied; opencritic_upstream",
-      "opencritic_game_type_not_supplied; opencritic_unavailable"].includes(value.limitation as null) ||
-    (typeof value.limitation === "string" && value.limitation.startsWith("opencritic_game_type_not_supplied") &&
+      "opencritic_game_type_not_supplied; opencritic_unavailable"].includes(withoutExcludedLinks(value.limitation) as null) ||
+    (value.limitation !== withoutExcludedLinks(value.limitation) && value.excluded_review_count === 0) ||
+    (String(withoutExcludedLinks(value.limitation)).startsWith("opencritic_game_type_not_supplied") &&
       (value.binding.igdb_id !== 14593 || value.binding.opencritic_game_id !== 4002 ||
         value.title.toLowerCase() !== "hollow knight" || ![null, 367520].includes(value.binding.steam_app_id))) ||
     value.coverage !== (value.limitation || value.reviews.length < 2 ? "partial" : "available")) return false;

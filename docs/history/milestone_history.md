@@ -29,7 +29,21 @@ This file is historical, not current runtime authority.
 4. Read [PROJECT_HANDOFF.md](../../PROJECT_HANDOFF.md) for current state.
 5. Use this ledger only for historical milestones and original planning context.
 
-## Phase 6G — R4: bounded review-page correction after the sixth attempt
+## Phase 6G — R4: attribution-link exclusion after the seventh attempt
+
+2026-09-23 UTC: material 9ca31527 passed complete CI 35919543007/job 107379680887
+and normal deployment. One profile update retained the fixed round, key and PG.
+Attempt 7 failed at review_external_url/string, before models. Cumulative
+7 Generate/13 critic/14 IGDB/14 each Twitch/model 0; no new root or charge.
+The bounded correction excludes the bad-link row and text without relaxing URL,
+identity or other guards, adds a strict partial limitation and preserves metrics.
+Local 163 tests/493 typing/Ruff/20 PG/22 React/typecheck passed after the recorded
+allowlist/Markdown expectation failures. Material CI/delivery is pending here.
+The [dated record](../phase_6g_r4_opencritic_critic_evidence.md#2026-09-23-utc--ineligible-review-links-and-the-seventh-live-attempt)
+owns remaining one attempt, deadlines and unchanged USD1. R5 successor contract
+and parallel public multi-source/independent-compensation priorities remain separate.
+
+## Earlier Phase 6G — R4: bounded review-page correction after the sixth attempt
 
 2026-09-23 UTC:7ae441ca and CI35915918895/job107367221453 passed8400 backend,
 491-file typing and CLI. Live attempt6 failed at review_page_size before models,

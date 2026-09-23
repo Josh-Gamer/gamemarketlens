@@ -170,8 +170,16 @@ def test_sort_dedup_and_missing_dates() -> None:
     ],
 )
 def test_malicious_review_fields_reject(reviews: list[dict[str, object]]) -> None:
-    with pytest.raises((OpenCriticSourceError, ValueError)):
-        _project(_detail(), reviews)
+    if reviews[0]["externalUrl"] == "http://x.org/r":
+        snapshot = _project(_detail(), reviews)
+        assert not snapshot.reviews
+        assert snapshot.excluded_review_count == snapshot.returned_review_count == 1
+        assert snapshot.coverage == "partial"
+        assert snapshot.limitation == "opencritic_review_links_excluded"
+        assert "http://x.org/r" not in snapshot.model_dump_json()
+    else:
+        with pytest.raises((OpenCriticSourceError, ValueError)):
+            _project(_detail(), reviews)
 
 
 def test_bounded_request_sequence_and_authorization_header() -> None:

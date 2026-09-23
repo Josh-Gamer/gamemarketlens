@@ -2,7 +2,39 @@
 
 Last updated: 2026-09-23
 
-## Current Phase 6G — R4: bounded review pages and fixed acceptance round
+## Current Phase 6G — R4: ineligible review-link exclusion
+
+Material 9ca31527 (tree ffac27af, parent 7ae441ca) matched native/direct/GitHub
+clean 0/0. CI 35919543007/job 107379680887 passed 8409 backend/2 existing skips,
+492-file typing, seven CLI paths, frontend 1181, extension 107 and all builds.
+Normal Auto-Deploy was Live. Configuration deployment dep-daq4726gekts73bgvmc0
+then started at 21:25:03.350269 UTC with the fixed 22:34:32 source deadline.
+
+Task-attempt 7 at 21:28:41.885 returned 503/review_external_url/string before
+models. The exact rejected link/reason is unknown. Totals: 7 Generate, 13 critic,
+14 IGDB/each Twitch category, model 0. Cost at 21:29:32 preserves spent 32454700,
+limits 1032454700, held/active/unknown 0 and operations 32. Old four/eight hashes,
+r4oc0019 and active R5 remain. PG qualification and key/profile stay retained
+between attempts. One attempt/3 critic calls remains, close by 22:49:32 UTC;
+a boot cannot reset it.
+
+The correction excludes only an ineligible attribution-link row and its text,
+retains unchanged URL/identity guards, and records partial coverage plus a finite
+limitation through the backend/React contract. Local 163 backend, 493-file typing,
+Ruff, 20 synthetic PG gates, 22 React and typecheck pass. Initial allowlist and
+Markdown-escape test failures are retained. New material CI/delivery is pending.
+The [dated record](docs/phase_6g_r4_opencritic_critic_evidence.md#2026-09-23-utc--ineligible-review-links-and-the-seventh-live-attempt)
+owns the result and continuing fixed-round limits.
+
+The separately approved R5 contract keeps idle 30 minutes/absolute 4 hours,
+sensitive real authentication within 5 minutes, direct other-session revocation
+after a new-password login, and independent lost-notification compensation as a
+public priority. The 15-minute compensation target is unverified; residual
+4-hour survival remains explicit. No runtime/production R5 transition is approved.
+Multi-source single-report continuation and this security work progress in
+parallel; production R5 remains active 300s.
+
+## Earlier Phase 6G — R4: bounded review pages and fixed acceptance round
 
 Material7ae441ca, tree6a482713, parent1f5797ee matched fresh native/direct/GitHub
 main0/0. CI35915918895/job107367221453 passed8400 backend,2 existing skips,
