@@ -4,6 +4,16 @@ Last updated: 2026-09-23
 
 ## Current Phase 6G — R4: corrected runtime accepted; live root remains open
 
+Documentation material 194eafcf777b6d4c9035cf33c53a9e2373069e10 (tree
+235798802fa30e892f8431e31ac63e63b9c11614, sole parent af61ff16) was delivered
+through local feature/direct fast-forward/main-only push. Native fresh fetch,
+FETCH_HEAD/main/origin/main/direct and GitHub matched, clean 0/0, no external
+MOVED MAIN or transport recovery. Docs CI35930315488/job107415047145 passed;
+runtime steps were skipped, not new product acceptance. Six approved Markdown
+files passed UTF-8/LF, exact-diff and added-link checks. Public authority wording
+was reviewed without a current contradiction. Resolve the later status-only
+main from GitHub; this paragraph does not recursively name its own commit.
+
 Material af61ff1656465dd26a7617e8a81b8382122aab9b (tree fea46e74, parent
 9ca31527) matched fresh native/direct/GitHub main, 0/0. CI 35924161945/job
 107395099657 passed 8422 backend/2 existing skips, both 493-file typing,

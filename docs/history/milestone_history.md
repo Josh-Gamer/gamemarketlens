@@ -47,6 +47,14 @@ R5 remains active at 300 seconds. Multi-source single-report continuation has
 equal priority, including Wikidata and truthful ordinary-source partial results.
 This is a contract artifact, not a runtime or public-security acceptance milestone.
 
+The six-file contract/closure material 194eafcf777b6d4c9035cf33c53a9e2373069e10,
+tree 235798802fa30e892f8431e31ac63e63b9c11614, sole parent af61ff16, was
+delivered local-feature/direct-fast-forward/main-only. Native/direct/GitHub
+read-back matched clean 0/0. Docs CI35930315488/job107415047145 passed with
+runtime steps skipped; no new product or production-policy Pass. Encoding,
+added links and exact diffs were checked; public-authority wording had no current
+contradiction. No PR, remote feature branch, tag or Release was created.
+
 ## Phase 6G — R4: corrected runtime accepted and fixed round closed
 
 2026-09-23 UTC: material af61ff1656465dd26a7617e8a81b8382122aab9b,
