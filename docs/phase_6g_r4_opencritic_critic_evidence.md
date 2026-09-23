@@ -825,9 +825,73 @@ PG18.6 run passed20 gates, including missing-type Generate/save/reopen/originals
 R5 boundaries, cost settlement/unknown and old/new catalogs. Actual material CI
 is still required. Public provider/model calls during local verification are0.
 
+### 2026-09-23 UTC - review projection diagnostics and retained configuration
+
+Missing-type material1f5797ee3b4ae22a049580da13051f90fa38f3e0, tree
+1b69658abeee15765ecf793601477c2469d69312, parente1a291d8, passed the complete
+applicable CI35890685652/job107282063827:8371 backend/2 existing skips,
+490-file Linux/win32 typing, seven CLI paths, frontend1180/71 files,
+protected build/loader and extension107/13 files/build. Normal deployment
+dep-daq0g45g1s2s73fkqb20 becameLive; startup17:12:29.018243 remainedclosed.
+The author extended the prior source/closure deadlines to17:30/17:45; that
+window expired without another business attempt. Its unused input process
+was stopped and unsaved environment edits discarded; no migration or backup repeated.
+
+After renewed author approval, one later attempt used a frozen20:01:32-20:31:32
+source window and20:46:32 closure. Active ULTRA was read again; the key was
+entered by the author. Opening saved20:01:59.863, deployment
+dep-daq30f942hec73akrsi0, startup20:02:51.177065,
+boot155323e6881a4089b733f2d9fd75906e. PG eligibility committed20:04:23.421549.
+Author login6 created20:05:05.489346, D20:10:04; fresh capacity4/5.
+Normal IGDB-only Search and explicit14593 selection bound revision1.
+
+Task-attempt5 Generate20:06:28.647 returned503/opencritic_response_invalid,
+data null and no history_capture. Exact safe response bytes were retained privately.
+Contiguous receipts1-13 establish detail1 and reviews2, IGDB2 and each Twitch
+category2, OpenAI0. Detail identity passed; rejection20:06:31.717853 occurred
+in projection with generic codeprojection/typeunknown. Actual review shape,
+field and values remain unknown; no raw vendor response was saved or inferred.
+Total task Generate5, critic detail5/reviews2/search0, IGDB10, each Twitch10,
+model0. No root, original or Agent opinion exists.
+
+PG close committed20:07:13.434234/read-back20:07:23.033252: both scopesfalse,
+spent32454700 each, fixed limits1032454700, held/active/unfinished/unknown0,
+operations30. Audit20:11:46.927559 preserved old4 reports/eight original
+lengths/hashes, fullr4oc0019 catalog, activeR5 and Bdisabled/not deleted.
+Closing saved20:10:04.278, dep-daq3485g1s2s73ds6p0g becameLive; startup
+20:10:53.893671, boot28a0be32b1f64a83b51fba4306c80ff0, modeclosed.
+
+The author's latest instructions replace repetitive per-attempt removal: retain
+the server-side OpenCritic key and inactive profile in Render. No key was read.
+PG eligibility may stay enabled between authorized attempts within one fixed
+window, subject to remaining budget, no unknown/conflict and first-save stop.
+It was alreadyclosed for attempt5 and is not reopened merely to undo closure.
+Expiry/success/stop still closes new dispatch; retained key/profile grant no new
+research time or model budget. ActiveR5 remains300 seconds; a session-usability
+question did not authorize changing that policy.
+
+The source projection and existing BFF safe observer now distinguish fixed review
+page/field/type rejection labels, including score format, outlet, URL, date,
+platform, snippet and conflicting duplicate. They preserve every validation,
+request/byte/time bound, public error, report shape, cost and session check.
+No supplied value, URL, snippet, key or raw response enters a receipt.
+Local141 affected tests,491-file typing and focused Ruff pass. The new29 cases
+use only MockTransport synthetic values and preserve the3-read maximum.
+An initial fixture read used the wrong directory and read no file; corrected
+to the existing backend/tools owner. A documentation replacement precondition
+failed before writing; the unchanged file was reread and its literal anchor fixed.
+No test failure or weakened assertion. CI is required before the next live attempt. PG/UI full suites are not repeated
+for this diagnostics-only correction; the preceding complete material gates
+remain separately recorded, not relabelled as new passes.
+
+Fresh20:19:07 UTC leaves all Sep25/26/27/28/30 16:00Z custody deadlines future.
+No custody extension, new backup/compute, migration, policy transition or timer.
+The fifth safe response and limited audit receipts retain their independent
+Sep30 deadline; retained server key is configuration, not a short-term receipt.
+
 ## Retained product/data obligations and original live candidate
 
-At the original implementation checkpoint the proposed next candidate was: **a separately approved, finite OpenCritic live
+At the original implementation checkpoint, the proposed next candidate was: **a separately approved, finite OpenCritic live
 acceptance for one exact game and one root (optional exact-scope child only if
 explicitly included)** using this default-closed graph after verified delivery.
 No automatic activation follows this document. The minimal approval table must supply:

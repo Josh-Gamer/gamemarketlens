@@ -40,13 +40,15 @@ The approved one-root initial scope defers the revision to the actual selected
 request, resolves the official/candidate method from the same first detail, and
 stores only the original strict binding in report provenance. OpenCritic-mode
 Search dispatches IGDB only; other modes retain their source composition. An
-initial scope permits one generation attempt and cannot authorize a child run.
+initial scope permits an explicitly configured one-to-three attempt bound and
+cannot authorize a child run; successful publication stops further attempts.
 
 Additive r4oc0019 follows r1lm0018 with exactly two CHECK changes. Explicit exact
 catalog profiles admit both revisions, including the receiver's read-only metadata
 admission and four-function permission boundary. Old-schema or disabled composition
-reads no new key and constructs no OpenCritic client. Production stays on archived
-r1lm0018 with active R5; no startup migration, policy activation or source opening.
+reads no new key and constructs no OpenCritic client. The separately authorized
+production migration installed r4oc0019 while preserving active R5. Startup performs
+no migration, policy activation or source opening.
 
 ## Preserved ITAD extension
 

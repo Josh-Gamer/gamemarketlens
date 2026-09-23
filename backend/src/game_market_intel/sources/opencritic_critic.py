@@ -70,6 +70,28 @@ type OpenCriticDiagnostic = Literal[
     "percentRecommended",
     "numReviews",
     "numTopCriticReviews",
+    "review_page_shape",
+    "review_page_size",
+    "review_row",
+    "review_game",
+    "review_outlet",
+    "review_outlet_id",
+    "review_outlet_name",
+    "review_external_url",
+    "review_score",
+    "review_score_format",
+    "review_format_name",
+    "review_format_short_name",
+    "review_format_numeric",
+    "review_format_base",
+    "review_format_decimals",
+    "review_recommendation",
+    "review_published_date",
+    "review_platforms",
+    "review_snippet",
+    "review_language",
+    "review_record",
+    "review_duplicate",
 ]
 type OpenCriticReadStage = Literal["search", "detail", "reviews", "projection"]
 type OpenCriticValueKind = Literal[
@@ -526,71 +548,102 @@ def _snippet(value: Any) -> str | None:
 
 
 def _review(value: Any, game_id: int) -> OpenCriticReview | None:
-    row = _object(value)
+    row = _field("review_row", value, _object)
     game = row.get("game")
-    if game is not None and _object(game).get("id") != game_id:
-        raise _identity("review_game_id", _kind(_object(game).get("id")))
+    if game is not None:
+        game_obj = _field("review_game", game, _object)
+        if game_obj.get("id") != game_id:
+            raise _identity("review_game_id", _kind(game_obj.get("id")))
     outlet = row.get("Outlet")
     if outlet is None:
         return None
-    outlet_obj = _object(outlet)
+    outlet_obj = _field("review_outlet", outlet, _object)
     if "id" not in outlet_obj or "name" not in outlet_obj:
         return None
     raw_url = row.get("externalUrl")
     if type(raw_url) is not str:
         return None
-    score = _metric(row.get("score"))
+    score = _field("review_score", row.get("score"), _metric)
     fmt_value = row.get("ScoreFormat")
-    fmt = _object(fmt_value) if fmt_value is not None else None
+    fmt = (
+        _field("review_score_format", fmt_value, _object)
+        if fmt_value is not None
+        else None
+    )
     fmt_name = fmt_short = None
     original: Decimal | None = None
     divisor: Decimal | None = None
     decimals: int | None = None
     numeric: bool | None = None
     if fmt is not None:
-        fmt_name = _name(fmt["name"], 120) if fmt.get("name") is not None else None
+        fmt_name = (
+            _field("review_format_name", fmt["name"], lambda value: _name(value, 120))
+            if fmt.get("name") is not None
+            else None
+        )
         fmt_short = (
-            _name(fmt["shortName"], 80) if fmt.get("shortName") is not None else None
+            _field(
+                "review_format_short_name",
+                fmt["shortName"],
+                lambda value: _name(value, 80),
+            )
+            if fmt.get("shortName") is not None
+            else None
         )
         numeric = fmt.get("isNumeric")
         if type(numeric) is not bool:
-            raise _invalid()
+            raise _invalid("review_format_numeric", _kind(numeric))
         if numeric and fmt.get("base") is not None:
             base = fmt["base"]
             if type(base) not in (int, float, Decimal):
-                raise _invalid()
+                raise _invalid("review_format_base", _kind(base))
             divisor = Decimal(str(base))
             if not divisor.is_finite() or not 0 < divisor <= 1000:
-                raise _invalid()
+                raise _invalid("review_format_base", _kind(base))
             original = score / divisor if score is not None else None
         if fmt.get("numDecimals") is not None:
-            decimals = _int(fmt["numDecimals"])
+            decimals = _field("review_format_decimals", fmt["numDecimals"], _int)
             if decimals > 6:
-                raise _invalid()
+                raise _invalid("review_format_decimals", _kind(fmt["numDecimals"]))
     signal = row.get("npScore")
     if signal is not None:
         if type(signal) not in (int, float, Decimal):
-            raise _invalid()
+            raise _invalid("review_recommendation", _kind(signal))
         signal = Decimal(str(signal))
         if not signal.is_finite() or abs(signal) > 1_000_000:
-            raise _invalid()
-    return OpenCriticReview(
-        outlet_id=_int(outlet_obj["id"], positive=True),
-        outlet_name=_name(outlet_obj["name"]),
-        external_url=safe_url(raw_url),
-        published_date=_published_date(row.get("publishedDate")),
-        platforms=_platforms(row.get("Platforms")),
-        normalized_score=score,
-        score_format_name=fmt_name,
-        score_format_short_name=fmt_short,
-        original_numeric_score=original,
-        score_base=divisor,
-        score_decimals=decimals,
-        recommendation_signal=signal,
-        numeric=numeric,
-        snippet=_snippet(row.get("snippet")),
-        language=_name(row["language"], 50) if row.get("language") else None,
-    )
+            raise _invalid("review_recommendation", _kind(row.get("npScore")))
+    try:
+        return OpenCriticReview(
+            outlet_id=_field(
+                "review_outlet_id",
+                outlet_obj["id"],
+                lambda value: _int(value, positive=True),
+            ),
+            outlet_name=_field("review_outlet_name", outlet_obj["name"], _name),
+            external_url=_field("review_external_url", raw_url, safe_url),
+            published_date=_field(
+                "review_published_date", row.get("publishedDate"), _published_date
+            ),
+            platforms=_field("review_platforms", row.get("Platforms"), _platforms),
+            normalized_score=score,
+            score_format_name=fmt_name,
+            score_format_short_name=fmt_short,
+            original_numeric_score=original,
+            score_base=divisor,
+            score_decimals=decimals,
+            recommendation_signal=signal,
+            numeric=numeric,
+            snippet=_field("review_snippet", row.get("snippet"), _snippet),
+            language=(
+                _field(
+                    "review_language", row["language"], lambda value: _name(value, 50)
+                )
+                if row.get("language")
+                else None
+            ),
+        )
+    except (ValueError, KeyError, TypeError):
+        raise _invalid("review_record", "object") from None
 
 
 def project_opencritic(
@@ -663,8 +716,10 @@ def project_opencritic(
     seen_outlets: set[int] = set()
     returned = 0
     for band, page in pages:
-        if type(page) is not list or len(page) > 10:
-            raise _invalid()
+        if type(page) is not list:
+            raise _invalid("review_page_shape", _kind(page))
+        if len(page) > 10:
+            raise _invalid("review_page_size", "array")
         returned += len(page)
         accepted: list[OpenCriticReview] = []
         for item in page:
@@ -673,7 +728,7 @@ def project_opencritic(
                 previous = seen_urls.get(row.external_url)
                 if previous is not None:
                     if previous != row:
-                        raise _invalid()
+                        raise _invalid("review_duplicate", "object")
                     continue
                 seen_urls[row.external_url] = row
                 accepted.append(row)

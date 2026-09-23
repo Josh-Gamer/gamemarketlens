@@ -197,8 +197,10 @@ evidence, then reopen, download, delete or regenerate the exact saved scope.
   persistence/originals/lineage/parent/cost/closure acceptance with overall receipt
   evidence PARTIAL. Other games and reviewer/public use remain open; research
   admission is closed.
-  OpenCritic/Gamalytic implementation remains future work with personal
-  permission user-confirmed for all three. ProjectPG is not scheduled;
+  OpenCritic has a default-closed professional-critic implementation; its first
+  successful personal report and long-term public use remain unaccepted.
+  Gamalytic implementation remains future work, with personal permission
+  user-confirmed for all three. ProjectPG is not scheduled;
   repository visibility is separate.
 
 The following phase summaries describe their original checkpoints; later

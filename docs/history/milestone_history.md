@@ -29,9 +29,25 @@ This file is historical, not current runtime authority.
 4. Read [PROJECT_HANDOFF.md](../../PROJECT_HANDOFF.md) for current state.
 5. Use this ledger only for historical milestones and original planning context.
 
+## Phase 6G — R4: review diagnostics after the fifth live attempt
+
+2026-09-23 UTC: material1f5797ee passed CI35890685652/job107282063827
+(8371 backend,490-file typing, seven CLI paths, frontend1180, extension107,
+protected build/loader). The delayed17:30 window expired without an attempt.
+Renewed task-attempt5 at20:06:28.647 passed detail identity and fetched both review
+pages, then returned503 during projection; no report/model call. Total critic7,
+IGDB10, each Twitch10, model0. Both PG scopes and Render closed; old4/eight hashes,
+spent32454700, r4oc0019 and R5active were preserved. The author then replaced
+per-attempt removal with retained key/inactive profile and permitted eligibility
+continuity inside a fixed retry window. The bounded diagnostic correction adds
+fixed review field/type labels only; local141 tests/491-file typing/Ruff pass.
+Its Git/CI/live result remains separate. The
+[dated record](../phase_6g_r4_opencritic_critic_evidence.md#2026-09-23-utc--review-projection-diagnostics-and-retained-configuration)
+owns exact receipts, preserved limits and custody.
+
 ## Phase 6G — R4: one-game initial-root execution correction
 
-2026-09-23 UTC: the author approved one live Hollow Knight root and then the
+On 2026-09-23 UTC, the author approved one live Hollow Knight root and then the
 minimal increment fixing revision bootstrap, same-detail identity-method selection,
 and unwanted Wikidata dispatch in OpenCritic Search. Existing Twitch validate and
 revoke cleanup remains, each max2 alongside token max2 and IGDB games max2.

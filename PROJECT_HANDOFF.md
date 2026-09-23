@@ -151,17 +151,36 @@ Generate service, canonical report/PG and frontend decoder carry the limitation.
 Local112 tests/490-file typing/20 React tests pass; the added synthetic PG case
 saved/reopened both originals and exposed two stale export fixture counts. Both
 exact expectations were corrected; the final complete synthetic PG18.6 run passed
-20 gates with byte/hash/isolation assertions retained. Actual material CI remains
-required before production uses this correction.
-The separately approved fixed16:45-17:15 source/17:30 closure,2 config saves,
-2 normal logins and at most3 attempts share the original USD1. Production stays
-closed during repair; the new foreground input helper owns the next fixed window.
+20 gates with byte/hash/isolation assertions retained. Material1f5797ee passed
+complete CI35890685652/job107282063827:8371 backend/2 existing skips,
+490-file typing, seven CLI paths, frontend1180/71, protected build/loader,
+extension107/13/build. Normal deployment becameLive and remainedclosed.
+The source/closure window was extended to17:30/17:45 but expired unused.
 
-Fresh14:12:32 UTC leaves Sep25/26/27/28/30 16:00Z deadlines future; no old custody
-was renewed. First-attempt safe receipts remain private untilSep30 16:00Z; no new
-report body exists. Backup retains its separateSep25 deadline. Synthetic containers
-are stopped. The original private input helper remains foreground and closed to
-rearming while corrective work proceeds. No timer, TTL, reminder, PR or tag/Release.
+A renewed one-attempt window20:01:32-20:31:32 used the same ULTRA key and USD1.
+Author login6 and explicit14593/revision1 preceded task-attempt5 at20:06:28.647.
+Detail identity passed and both review pages were requested, then projection
+returned503 with only a generic rejection code. Exact safe response was retained;
+no history_capture, report or model call. Totals: Generate5, critic detail5/reviews2,
+IGDB10, Twitch token/validate/revoke10 each, model0.
+PG closed20:07:13.434234; audit20:11:46.927559 preserved old4/eight hashes,
+r4oc0019/R5active, spent32454700 and limits1032454700 each, no held/active/unknown,
+operations30. Render closed startup20:10:53.893671 on dep-daq3485g1s2s73ds6p0g.
+
+Latest author direction retains the server key and inactive profile between
+attempts; PG eligibility may remain within a fixed authorized retry window.
+Expiry, first saved report or a stop condition still ends dispatch. It is currently
+closed. No R5 policy change follows the user's session-usability question.
+The bounded review diagnostic correction adds only fixed field/type labels to
+the source and existing safe observer. Local141 tests/491-file typing/Ruff pass;
+actual CI/deployment is required before another attempt. See the
+[dated review record](docs/phase_6g_r4_opencritic_critic_evidence.md#2026-09-23-utc--review-projection-diagnostics-and-retained-configuration).
+
+Fresh20:19:07 UTC leaves Sep25/26/27/28/30 16:00Z deadlines future; none renewed.
+Limited new safe receipts remain private untilSep30; no new report body exists.
+Backup retains its separateSep25 deadline. Synthetic containers are stopped;
+the latest foreground credential helper is closed to rearming after one attempt.
+No timer, TTL, reminder, PR or tag/Release.
 
 ## Archived Phase 6G — R4: OpenCritic critic evidence, default closed
 
