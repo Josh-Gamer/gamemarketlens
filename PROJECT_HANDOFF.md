@@ -9,7 +9,8 @@ The [dated section](docs/phase_6g_r4_opencritic_critic_evidence.md#2026-09-23-ut
 records actual first-Generate revision binding, same-detail official/candidate
 resolution and IGDB-only Search solely in OpenCritic mode. Existing stored binding,
 family/descriptor/originals, two-stage GPT-6 cost policy and active R5 remain.
-Initial scope permits one attempt, max3 critic calls, no child execution.
+The original initial scope permitted one attempt, max3 critic calls, no child.
+The subsequently approved bounded retry correction is recorded below.
 
 Fresh authority at12:32:36 UTC: native fetch/FETCH_HEAD/main/origin/main/direct
 and GitHub matched8cbdca804ce0265cde72dff2910f0dcc42357d1f, tree
@@ -83,8 +84,27 @@ owner, preserving strict validation, default closure,29 routes, two-stage model
 policy and schema. Local100 focused tests,489-file typing and Ruff pass; initial
 11 test failures came from the new fixture's wrong synthetic key, then corrected
 without weakening its header assertion. I001/E501 and pre-write exact-edit failures
-are retained. Material CI/delivery and a concrete replacement window/save/request
-increment are pending; no second live attempt is claimed.
+are retained. Diagnostic material e23de3794f204bf74d33811f1e6b8a720b6a7683,
+tree7e938d7d683b95028aae505fa454ca9a57374b85, parentc72f4ce, was delivered
+main-only and matched native/direct/GitHub clean0/0. CI35874194894,
+job107225747169 passed backend8341/2 existing skips,489-file Linux/win32 typing,
+lint and seven-path CLI; frontend/extension were classifier-skipped, not passed.
+A second same-head push run35874196141 was observed; its origin is unknown.
+
+The author approved a replacement fixed30-minute window within the original
+15:47:41.609165 UTC total end, two additional Render saves, at most3 additional
+Generate attempts, OpenCritic9/IGDB6/Twitch token-validate-revoke6 each/model6.
+All attempts share the original fixed1032454700 scope limits and USD1 increment.
+Unknown, identity conflict or first saved root stops further attempts. Initial
+configuration now accepts explicitly set1-3 attempts; successful root publication
+blocks remaining source attempts in the same boot. Default remainsclosed and
+original one-attempt profiles remainone. No automatic retry or new parent/child
+contract is introduced. Local focused retry acceptance and489-file typing pass;
+first typing invocation from repository root missed backend configuration (48
+import errors), corrected by the canonical backend working directory. An exact
+edit precondition and Ruff formatting check failed before correction. Material
+CI/delivery and the next actual live result remain separate; no second live
+attempt is claimed.
 
 Fresh14:12:32 UTC leaves Sep25/26/27/28/30 16:00Z deadlines future; no old custody
 was renewed. First-attempt safe receipts remain private untilSep30 16:00Z; no new

@@ -35,9 +35,9 @@ class OpenCriticConfiguration(Closed):
     def bounded_requests(self) -> Self:
         if self.max_source_requests != self.max_generations * 3 or (
             isinstance(self.binding, OpenCriticInitialScope)
-            and self.max_generations != 1
+            and self.max_generations > 3
         ):
-            raise ValueError("Initial scope permits one generation and three requests.")
+            raise ValueError("Initial scope permits at most three bounded attempts.")
         return self
 
 

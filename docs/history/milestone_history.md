@@ -75,8 +75,16 @@ The author authorized repair/retry. Finite stage/field/type rejection diagnostic
 are implemented without accepting unknown fields or logging raw responses.
 Local100 focused tests,489-file typing and Ruff pass; the initial11 synthetic-key
 fixture failures and lint/exact-edit corrections remain recorded. Subsequent
-material CI, delivery and any retry result belong to the handoff; this entry
-does not mark a successful critic report or public acceptance.
+material e23de379 was delivered main-only; CI35874194894/job107225747169 passed
+8341 backend/2 existing skips,489-file typing per platform, lint and seven CLI
+paths. Frontend/extension skipped under the unchanged classifier. A second
+same-head run35874196141 was observed, causeunknown. The author approved a fixed
+replacement30-minute window, two more config saves and up to3 additional attempts
+within the original total deadline and USD1 budget. Initial profiles can explicitly
+allow1-3 attempts and stop after first successful root publication; focused tests
+and canonical typing passed after a wrong-working-directory typing invocation.
+The handoff owns subsequent CI/delivery/live results. This entry does not mark a
+successful critic report or public acceptance.
 
 ## Original Phase 6G — R4: OpenCritic actual read contract and default-closed evidence
 

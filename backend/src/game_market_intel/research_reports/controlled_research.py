@@ -421,6 +421,10 @@ class ControlledResearchAdmission:
                 if (
                     critic is None
                     or self._opencritic_attempts >= critic.max_generations
+                    or (
+                        critic.binding.selection_method == "resolve_from_detail"
+                        and bool(self._parents)
+                    )
                 ):
                     raise ResearchCostUnavailable()
                 self._opencritic_attempts += 1

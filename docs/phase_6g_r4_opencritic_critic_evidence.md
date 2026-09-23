@@ -609,10 +609,38 @@ a different synthetic key than the reused fixture required; the fixture header
 assertion was preserved and the test adopted its synthetic constant, adding an
 explicit no-key-in-receipt assertion. I001 then E501 were corrected. Literal
 edit preconditions rejected substring-preserving replacements before any write;
-no fuzzy edit, assertion deletion, added retry or skip. Complete applicable
-material CI is still required. Current R5/PG acceptance is not reclassified as
-new diagnostics acceptance. Public commercial usage and successful critic report
-remain unaccepted.
+no fuzzy edit, assertion deletion, added retry or skip. Diagnostic material
+e23de3794f204bf74d33811f1e6b8a720b6a7683 (tree7e938d7d683b95028aae505fa454ca9a57374b85,
+parentc72f4ce) was pushedmain and native/direct/GitHub matchedclean0/0.
+CI35874194894/job107225747169 passed8341 backend tests/2 existing skips,
+Linux/win32 typing489 each, lint and seven CLI paths. Frontend/extension were
+skipped under the unchanged classifier. A second same-head push run35874196141
+was observed; causeunknown, not an agent-requested rerun. Current R5/PG acceptance
+is not reclassified as new diagnostics acceptance. Public commercial usage and
+successful critic report remain unaccepted.
+
+The author approved the concrete retry increment: one new fixed30-minute profile
+within the unchanged15:47:41.609165 UTC total deadline, two additional Render
+configuration saves, at most3 additional Generate attempts, OpenCritic<=9,
+IGDB<=6, Twitch token/validate/revoke<=6 each and model<=6. Original shared USD1
+increment and fixed global/A limits1032454700 remain; first saved root, identity
+conflict or unknown stops. No migration, backup or R5 reactivation repeats.
+
+The related retry correction changes only opencritic_configuration.py,
+controlled_research.py and initial-root tests: explicit initial profiles permit
+1-3 attempts with exactly3 source requests per configured attempt; the remembered
+successful root blocks remaining attempts. Stored binding/revision and child
+rules stay strict. Failed attempts consume their count; no transport retry or
+automatic Generate is added. Cross-boot task counts remain in private orchestration
+and receipts, never reset by deploy/login. Focused offline tests and canonical
+backend489-file typing pass. The first typing command ran from the wrong working
+directory and failed48 imports; the backend command passed unchanged code.
+A pre-write exact-edit rejection and one Ruff-format failure were corrected.
+The new private retry helper reuses existing narrow DB/catalog/cost primitives,
+retains the original total end and scope limits, rejects rearming, and exposes no
+migration/backup action. Its first offline check rejected noncanonical UTC
+strings; changing them to the required Z form passed with0 DB/provider requests.
+New runtime CI/delivery and actual second-attempt acceptance are still separate.
 
 First-attempt/new orchestration safe receipts stay private untilSep30 16:00Z,
 separate from the retained backup'sSep25 16:00Z. The full supplier response was

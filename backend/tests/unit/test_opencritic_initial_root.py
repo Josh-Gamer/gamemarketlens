@@ -173,13 +173,42 @@ def test_configuration_accepts_actual_selection_once_and_freezes_it() -> None:
     with pytest.raises(ResearchCostUnavailable):
         gate.search(OWNER, "Another game", "en", (None, None, None))
     profile = json.loads(values["GMI_BFF_RESEARCH_OPENCRITIC"])
-    profile["critic"].update(max_generations=2, max_source_requests=6)
+    profile["critic"].update(max_generations=4, max_source_requests=12)
     values["GMI_BFF_RESEARCH_OPENCRITIC"] = json.dumps(profile)
     with pytest.raises(ValueError):
         opencritic_configuration(values)
 
 
-def test_initial_scope_requires_explicit_method_and_rejects_guessed_revision() -> None:
+@pytest.mark.parametrize("attempts", [2, 3])
+def test_explicit_initial_retry_count_stops_at_configured_limit(attempts: int) -> None:
+    fixture = CriticFixture()
+    values = initial_inputs(fixture)
+    profile = json.loads(values["GMI_BFF_RESEARCH_OPENCRITIC"])
+    profile["critic"].update(max_generations=attempts, max_source_requests=attempts * 3)
+    values["GMI_BFF_RESEARCH_OPENCRITIC"] = json.dumps(profile)
+    gate = ControlledResearchAdmission(opencritic_configuration(values), lambda: NOW)
+    for _ in range(attempts):
+        gate.consume_source_attempt(OWNER)
+    with pytest.raises(ResearchCostUnavailable):
+        gate.consume_source_attempt(OWNER)
+    assert not fixture.requests and not fixture.queries
+
+
+def test_successful_initial_publication_stops_remaining_attempts() -> None:
+    fixture = CriticFixture()
+    values = initial_inputs(fixture)
+    profile = json.loads(values["GMI_BFF_RESEARCH_OPENCRITIC"])
+    profile["critic"].update(max_generations=3, max_source_requests=9)
+    values["GMI_BFF_RESEARCH_OPENCRITIC"] = json.dumps(profile)
+    gate = ControlledResearchAdmission(opencritic_configuration(values), lambda: NOW)
+    gate.consume_source_attempt(OWNER)
+    gate.remember_parent(OWNER, OWNER, "report-0123456789ab", "synthetic-scope")
+    with pytest.raises(ResearchCostUnavailable):
+        gate.consume_source_attempt(OWNER)
+    assert not fixture.requests and not fixture.queries
+
+
+def test_initial_scope_rejects_guessed_revision_and_missing_method() -> None:
     raw = initial_scope(CriticFixture()).model_dump(mode="json")
     raw["selection_revision"] = 1
     with pytest.raises(ValidationError):
