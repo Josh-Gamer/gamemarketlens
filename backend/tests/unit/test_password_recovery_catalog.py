@@ -1,0 +1,106 @@
+"""Receiver catalog admission keeps the four-function grant boundary."""
+
+from unittest.mock import MagicMock, patch
+
+import pytest
+
+from game_market_intel.storage.postgresql import password_recovery_catalog as catalog
+
+
+@pytest.mark.parametrize(
+    ("transition_present", "revision"),
+    [(False, "r5ps0017"), (True, "r1lm0018")],
+)
+def test_receiver_selects_catalog_profile_without_revision_execute(
+    transition_present: bool, revision: str
+) -> None:
+    connection = MagicMock()
+    engine = MagicMock()
+    engine.connect.return_value.__enter__.return_value = connection
+    statements: list[str] = []
+
+    def execute(statement: object) -> MagicMock:
+        sql = str(statement)
+        statements.append(sql)
+        result = MagicMock()
+        if "current_user=session_user" in sql:
+            result.one.return_value = (True, True, False, False, False, False, False)
+        elif "FROM pg_auth_members" in sql:
+            result.all.return_value = [
+                ("gmi_password_receiver_runtime", True, False, False)
+            ]
+        elif "gmi_password_function_owner" in sql:
+            result.all.return_value = [
+                (
+                    "gmi_password_function_owner",
+                    False,
+                    False,
+                    False,
+                    False,
+                    False,
+                    False,
+                ),
+                (
+                    "gmi_password_receiver_runtime",
+                    False,
+                    False,
+                    False,
+                    False,
+                    False,
+                    False,
+                ),
+            ]
+        elif "has_any_column_privilege" in sql:
+            result.scalar_one.return_value = False
+        elif "has_function_privilege" in sql:
+            result.scalars.return_value.all.return_value = [
+                "apply_password_change",
+                "inspect_password_change",
+                "password_policy_lock",
+                "password_policy_state",
+            ]
+        elif "to_regclass('gmi.research_cost_policy_transitions')" in sql:
+            result.scalar_one.return_value = transition_present
+        elif sql not in {
+            "SET TRANSACTION READ ONLY",
+            "SET LOCAL statement_timeout = '5s'",
+        }:
+            raise AssertionError(f"Unexpected receiver SQL: {sql}")
+        return result
+
+    connection.execute.side_effect = execute
+    with patch.object(catalog, "admit_password_catalog") as admission:
+        catalog.admit_password_receiver(engine)
+    admission.assert_called_once_with(connection, revision=revision)
+    assert not any("research_cost_revision()" in sql for sql in statements)
+
+
+@pytest.mark.parametrize(
+    ("revision", "digest"),
+    [
+        ("r5ps0017", catalog.PASSWORD_CATALOG_SHA256),
+        ("r1lm0018", catalog.TRANSITION_CATALOG_SHA256),
+    ],
+)
+def test_receiver_revision_override_still_requires_exact_fingerprint(
+    revision: str, digest: str
+) -> None:
+    connection = MagicMock()
+    with (
+        patch.object(catalog, "password_catalog_snapshot", return_value={}) as snapshot,
+        patch.object(catalog, "catalog_fingerprint", return_value=digest),
+    ):
+        catalog.admit_password_catalog(connection, revision=revision)
+    connection.execute.assert_not_called()
+    snapshot.assert_called_once_with(connection, revision=revision)
+
+
+def test_receiver_revision_override_rejects_wrong_fingerprint() -> None:
+    connection = MagicMock()
+    with (
+        patch.object(catalog, "password_catalog_snapshot", return_value={}),
+        patch.object(catalog, "catalog_fingerprint", return_value="0" * 64),
+    ):
+        with pytest.raises(ValueError, match="catalog is incompatible"):
+            catalog.admit_password_catalog(connection, revision="r1lm0018")
+    connection.execute.assert_not_called()

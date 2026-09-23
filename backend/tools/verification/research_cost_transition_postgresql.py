@@ -115,6 +115,30 @@ def verify(container: str) -> None:
         with migration.connect() as connection:
             command.upgrade(pg._alembic_config(connection), "r1lm0018")
         print("PASS: r1lm0018 additive migration", flush=True)
+        receiver_name = "gmi_r1_receiver_" + suffix
+        receiver_password = "synthetic-r1-receiver-" + suffix
+        with admin.begin() as connection:
+            connection.exec_driver_sql(
+                f"CREATE ROLE {receiver_name} LOGIN NOSUPERUSER NOCREATEDB "
+                "NOCREATEROLE NOREPLICATION NOBYPASSRLS "
+                f"PASSWORD '{receiver_password}'"
+            )
+            connection.exec_driver_sql(
+                f"GRANT gmi_password_receiver_runtime TO {receiver_name} "
+                "WITH INHERIT TRUE, SET FALSE, ADMIN FALSE"
+            )
+        receiver = pg.create_postgresql_engine(
+            url.set(username=receiver_name, password=receiver_password)
+        )
+        try:
+            from game_market_intel.storage.postgresql.password_recovery_catalog import (
+                admit_password_receiver,
+            )
+
+            admit_password_receiver(receiver)
+        finally:
+            receiver.dispose()
+        print("PASS: r1lm0018 four-function receiver admission", flush=True)
         from game_market_intel.storage.postgresql.password_recovery_catalog import (
             password_catalog_snapshot,
         )

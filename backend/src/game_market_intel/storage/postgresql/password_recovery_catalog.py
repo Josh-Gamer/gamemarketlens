@@ -100,10 +100,13 @@ _R5_SQL = _CATALOG_TEMPLATE.format(**_R5_LIMITS._asdict())
 _R1_SQL = _CATALOG_TEMPLATE.format(**_R1_LIMITS._asdict())
 
 
-def password_catalog_snapshot(connection: Connection) -> object:
-    revision = connection.execute(
-        text("SELECT gmi.research_cost_revision()")
-    ).scalar_one()
+def password_catalog_snapshot(
+    connection: Connection, *, revision: str | None = None
+) -> object:
+    if revision is None:
+        revision = connection.execute(
+            text("SELECT gmi.research_cost_revision()")
+        ).scalar_one()
     if revision == "r5ps0017":
         sql, tables, functions = _R5_SQL, ALL_TABLES, ALL_FUNCTIONS
     elif revision == "r1lm0018":
@@ -125,17 +128,21 @@ def password_catalog_snapshot(connection: Connection) -> object:
     return {"catalog": catalog, "triggers": [list(row) for row in triggers]}
 
 
-def admit_password_catalog(connection: Connection) -> None:
-    revision = connection.execute(
-        text("SELECT gmi.research_cost_revision()")
-    ).scalar_one()
+def admit_password_catalog(
+    connection: Connection, *, revision: str | None = None
+) -> None:
+    if revision is None:
+        revision = connection.execute(
+            text("SELECT gmi.research_cost_revision()")
+        ).scalar_one()
     expected = {
         "r5ps0017": PASSWORD_CATALOG_SHA256,
         "r1lm0018": TRANSITION_CATALOG_SHA256,
     }.get(revision)
     if (
         expected is None
-        or catalog_fingerprint(password_catalog_snapshot(connection)) != expected
+        or catalog_fingerprint(password_catalog_snapshot(connection, revision=revision))
+        != expected
     ):
         raise ValueError("Password security catalog is incompatible.")
 
@@ -251,4 +258,12 @@ def admit_password_receiver(engine: Engine) -> None:
         )
         if len(functions) != len(permitted) or set(functions) != permitted:
             raise ValueError("Password receiver executable surface is invalid.")
-        admit_password_catalog(connection)
+        # The receiver cannot execute research_cost_revision(); select the
+        # catalog profile from metadata, then enforce its exact fingerprint.
+        transition_present = connection.execute(
+            text(
+                "SELECT to_regclass('gmi.research_cost_policy_transitions') IS NOT NULL"
+            )
+        ).scalar_one()
+        revision = "r1lm0018" if transition_present else "r5ps0017"
+        admit_password_catalog(connection, revision=revision)
