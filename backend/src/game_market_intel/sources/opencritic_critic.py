@@ -7,6 +7,7 @@ used. Provider responses are discarded after a strict whitelist projection.
 from __future__ import annotations
 
 import asyncio
+import json
 import time
 import unicodedata
 from collections.abc import Awaitable, Callable
@@ -19,7 +20,7 @@ from urllib.parse import urlsplit
 import httpx
 from pydantic import Field, SecretStr, model_validator
 
-from game_market_intel.sources.itad_prices import bounded_json
+from game_market_intel.sources import itad_prices
 from game_market_intel.sources.itad_projection import Closed, safe_url
 
 HOST = "opencritic-api.p.rapidapi.com"
@@ -47,6 +48,12 @@ type OpenCriticDiagnostic = Literal[
     "http_status",
     "response_bytes",
     "json",
+    "json_encoding",
+    "json_syntax",
+    "json_number",
+    "json_duplicate",
+    "json_constant",
+    "json_bounds",
     "transport",
     "detail_shape",
     "steamId",
@@ -122,8 +129,56 @@ def _field[T](name: OpenCriticDiagnostic, value: Any, read: Callable[[Any], T]) 
         raise _invalid(name, _kind(value)) from None
 
 
+def _critic_number(value: str) -> Decimal:
+    # The supplier publishes averageScore=78.07692307692308. The ITAD
+    # money decoder has a different precision contract; do not round this score.
+    if len(value) > 32:
+        raise _invalid("json_number")
+    result = Decimal(value)
+    if (
+        not result.is_finite()
+        or abs(result) > Decimal("1e20")
+        or not -32 <= int(result.as_tuple().exponent) <= 20
+    ):
+        raise _invalid("json_number")
+    return result
+
+
+def _read_json(body: bytes) -> Any:
+    try:
+        return itad_prices.bounded_json(body, decimal_parser=_critic_number)
+    except ValueError as error:
+        code: OpenCriticDiagnostic = "json_bounds"
+        if isinstance(error, UnicodeError):
+            code = "json_encoding"
+        elif isinstance(error, json.JSONDecodeError):
+            code = "json_syntax"
+        else:
+            # Inspect only our fixed parser function identities, never frame locals,
+            # paths, source text, exception text or any provider value.
+            trace = error.__traceback__
+            for _ in range(8):
+                if trace is None:
+                    break
+                frame_code = trace.tb_frame.f_code
+                if frame_code in (
+                    itad_prices._number.__code__,
+                    itad_prices._integer.__code__,
+                ):
+                    code = "json_number"
+                    break
+                if frame_code is itad_prices._unique.__code__:
+                    code = "json_duplicate"
+                    break
+                if frame_code is itad_prices._constant.__code__:
+                    code = "json_constant"
+                    break
+                trace = trace.tb_next
+        raise _invalid(code) from None
+
+
 def _identity() -> OpenCriticSourceError:
-    return OpenCriticSourceError("opencritic_identity_mismatch")
+    return OpenCriticSourceError(category="opencritic_identity_mismatch")
 
 
 def _object(value: Any) -> dict[str, Any]:
@@ -876,7 +931,7 @@ class OpenCriticCriticSource:
                     data.extend(chunk)
                     if len(data) > byte_limit:
                         raise _invalid("response_bytes")
-                return _field("json", bytes(data), bounded_json)
+                return _read_json(bytes(data))
         except httpx.TimeoutException:
             raise OpenCriticSourceError("opencritic_timeout") from None
         except httpx.HTTPError:

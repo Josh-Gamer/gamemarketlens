@@ -83,7 +83,9 @@ def _unique(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
     return result
 
 
-def bounded_json(body: bytes) -> Any:
+def bounded_json(
+    body: bytes, *, decimal_parser: Callable[[str], Decimal] = _number
+) -> Any:
     # Same pre-decoder lexical-depth pattern as BFF bounded configuration.
     text = body.decode("utf-8", "strict")
     depth = 0
@@ -106,7 +108,7 @@ def bounded_json(body: bytes) -> Any:
             depth -= 1
     result = json.loads(
         text,
-        parse_float=_number,
+        parse_float=decimal_parser,
         parse_int=_integer,
         parse_constant=_constant,
         object_pairs_hook=_unique,

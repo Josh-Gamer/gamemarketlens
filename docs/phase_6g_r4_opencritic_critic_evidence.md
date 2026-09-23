@@ -645,8 +645,53 @@ New runtime CI/delivery and actual second-attempt acceptance are still separate.
 First-attempt/new orchestration safe receipts stay private untilSep30 16:00Z,
 separate from the retained backup'sSep25 16:00Z. The full supplier response was
 not saved. All older deadlines remain unchanged; at14:12:32 UTC they were future.
-The original foreground helper has not been rearmed; repeat live needs its
-specifically bounded replacement window/configuration/request authority.
+The original foreground helper was closed and its credential mapping cleared;
+the approved replacement received only existing maintenance/operator credentials.
+
+### 2026-09-23 UTC — bounded retry and documented numeric-precision correction
+
+Retry material52ddb9105472519df835531024514695b3dacc90, tree
+229fa1ade90b0f36dc27c11173609a1f1bcf0e49, parente23de379, was pushedmain and
+matched native/direct/GitHub clean0/0. CI35875920118/job107231656057 passed8344
+backend/2 existing skips/1 Pydantic alias warning,489-file typing per platform,
+lint and seven CLI paths; frontend/extension classifier-skipped. Normal deploy
+dep-dapud6navr4c73f3a2ag becameLive, closed startup14:49:35.205995 UTC.
+Fresh15:15:22 audit verified the same r4oc0019 catalog, active R5, old4/5 reports,
+original hashes and closed zero-held/unknown budget. The new profile is fixed
+15:16:16.106906-15:46:16.106906 UTC, inside the original15:47:41.609165 end.
+The first additional config save openeddep-dapur1mk1f9s73cvnjfg on52ddb91;
+startup15:18:31.958300, bootb8039e949be94b2bab8542695ed883a8, confirms its scope.
+PGenable committed15:20:29.573455; both scope limits stayed1032454700.
+
+Author login2 created15:20:26.084643, D15:25:24Z. One new Search selected14593,
+aggregationagr-a3585589ee73/revision1. Search status200 was observed, but its CDP
+response body was unavailable; the visible selected identity was read directly.
+Generate task-attempt2 clicked15:22:29.352 returned503/opencritic_response_invalid,
+datanull and no history_capture; the exact response body was captured. Contiguous
+boot1-11 receipts show new IGDB2, Twitch token/validate/revoke2 each, criticdetail1,
+reviews0/search0/model0. Sequence11 at15:22:35.348830 identifies detail JSON
+rejection before identity/metric projection; its exact parser subreason was not
+recorded, so precision is not claimed as the proven live-payload cause.
+PGclose committed15:23:36.342971; read-back15:23:45.723349 confirms global/Aclosed,
+spent32454700 each, held/active/unfinished/unknown0, operations27. No report exists.
+Total task calls so far: criticdetail2, IGDB4, each Twitch category4, models0.
+
+The official SwaggerHub Game schema was re-read through Chrome without Try it out:
+averageScore example78.07692307692308 and percentRecommended92.857142857124 are
+published numbers. The former deterministically fails the shared ITAD decoder
+precision bound of12 fractional places. This is a documented offline contract bug,
+independent of the unknown exact discarded live payload. OpenCritic now supplies
+its own bounded Decimal parser: lexical length32, finite magnitude<=1e20 and
+exponent[-32,20]; metric projection still enforces0-100 and documented -1 missing.
+No rounding or official-aggregate recomputation. ITAD/default configuration parsing
+keeps its original decoder; byte/depth/node/container/string/duplicate/constant
+bounds remain. Fixed JSON subreason labels add encoding/syntax/number/duplicate/
+constant/bounds without raw response, values, exception text, frame locals or paths.
+Local129 affected critic/ITAD tests,489-file typing and Ruff pass. Pre-write exact
+edit and formatting failures were retained/corrected; no skips or retries added.
+The corrected runtime still requires actual material CI and deployment before
+another authorized attempt. Render remains within the same fixed window; PG
+staysclosed during correction, and one config save remains reserved for closure.
 
 ## Retained product/data obligations and original live candidate
 

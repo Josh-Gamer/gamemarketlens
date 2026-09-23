@@ -103,8 +103,25 @@ contract is introduced. Local focused retry acceptance and489-file typing pass;
 first typing invocation from repository root missed backend configuration (48
 import errors), corrected by the canonical backend working directory. An exact
 edit precondition and Ruff formatting check failed before correction. Material
-CI/delivery and the next actual live result remain separate; no second live
-attempt is claimed.
+CI/delivery and the next actual live result remain separate. Retry material52ddb910
+(tree229fa1ad, parente23de379) and CI35875920118/job107231656057 passed8344
+backend/2 existing skips/1 Pydantic warning,489-file typing per platform, lint and
+seven CLI paths. Closed normal deploydep-dapud6navr4c73f3a2ag was read back.
+
+The approved new window is15:16:16.106906-15:46:16.106906 UTC; original total end
+15:47:41.609165 stays. Config openingdep-dapur1mk1f9s73cvnjfg becameLive on52ddb91,
+startup15:18:31.958300. Fresh baseline preservedr4oc0019/R5/4 reports/hash/cost.
+Author login2 D15:25:24; Generate attempt2 at15:22:29.352 again returned503,
+with safe sequence11 identifying detail JSON rejection before field projection.
+New calls: criticdetail1/IGDB2/Twitch each2/model0. PGclose15:23:36.342971 and
+15:23:45.723349 read-back confirm closed/zero-held/unknown and unchangedspent.
+The official SwaggerHub averageScore example78.07692307692308 exposes an offline
+precision-contract bug in the reused ITAD numeric decoder. OpenCritic gets a
+separate finite Decimal parser and JSON subreason diagnostics; ITAD defaults and
+all structural/source/identity/cost guards remain. Local129 tests/489-file typing/
+lint pass; new CI and runtime delivery remain necessary. No successful report or
+proven precise cause of the discarded live JSON is claimed. The same source
+window remains configured, PGclosed during repair, final config save reserved.
 
 Fresh14:12:32 UTC leaves Sep25/26/27/28/30 16:00Z deadlines future; no old custody
 was renewed. First-attempt safe receipts remain private untilSep30 16:00Z; no new

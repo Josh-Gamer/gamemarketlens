@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+from decimal import Decimal
 from typing import Any
 
 import httpx
@@ -14,6 +15,7 @@ from game_market_intel.api.bff_research_observation import BffResearchObservatio
 from game_market_intel.sources.opencritic_critic import (
     OpenCriticCriticSource,
     OpenCriticSourceError,
+    _read_json,
 )
 from tools.verification.opencritic_fixtures import KEY, NOW, SENTINEL, CriticFixture
 
@@ -104,7 +106,13 @@ def test_detail_rejection_names_only_fixed_field_and_type(
             ),
             "http_status",
         ),
-        (httpx.Response(200, content=b"{PRIVATE_SENTINEL"), "json"),
+        (httpx.Response(200, content=b"{PRIVATE_SENTINEL"), "json_syntax"),
+        (httpx.Response(200, content=bytes([255])), "json_encoding"),
+        (httpx.Response(200, content=b'{"score":1e-33}'), "json_number"),
+        (httpx.Response(200, content=b'{"id":123456789012345678901}'), "json_number"),
+        (httpx.Response(200, content=b'{"id":1,"id":2}'), "json_duplicate"),
+        (httpx.Response(200, content=b'{"score":NaN}'), "json_constant"),
+        (httpx.Response(200, json={"unused": ["x"] * 129}), "json_bounds"),
         (httpx.Response(200, content=b"x" * 262145), "response_bytes"),
         (httpx.Response(200, json=["PRIVATE_SENTINEL"]), "detail_shape"),
     ],
@@ -141,8 +149,38 @@ def test_transport_diagnostic_is_finite_without_extra_request(
     assert "PRIVATE_" not in "".join(lines)
 
 
+def test_supplier_documented_precision_is_preserved_only_for_critic() -> None:
+    from game_market_intel.sources.itad_prices import bounded_json
+
+    body = b'{"averageScore":78.07692307692308,"percentRecommended":92.857142857124}'
+    parsed = _read_json(body)
+    assert parsed["averageScore"] == Decimal("78.07692307692308")
+    assert parsed["percentRecommended"] == Decimal("92.857142857124")
+    with pytest.raises(ValueError):
+        bounded_json(body)
+    fixture = CriticFixture()
+    fixture.detail.update(averageScore=78.07692307692308)
+    source = OpenCriticCriticSource(
+        SecretStr(KEY),
+        transport=httpx.MockTransport(fixture.handle),
+        utc_clock=lambda: NOW,
+    )
+    snapshot = asyncio.run(
+        source.acquire(
+            igdb_id=fixture.igdb_id,
+            steam_app_id=fixture.app_id,
+            title=fixture.title,
+            revision=1,
+            expected_id=fixture.game_id,
+            selection_method="resolve_from_detail",
+        )
+    )
+    assert snapshot.all_numeric_review_average == Decimal("78.07692307692308")
+    assert len(fixture.requests) == 3
+
+
 @pytest.mark.parametrize("position", [0, 1, 2])
-def test_observer_refuses_arbitrary_labels(position: int) -> None:
+def test_observer_refuses_untrusted_labels(position: int) -> None:
     lines: list[str] = []
     values = ["detail", "steamId", "integer"]
     values[position] = "PRIVATE_SENTINEL"
