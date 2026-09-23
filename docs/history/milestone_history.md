@@ -61,7 +61,15 @@ connections/client released, task-safe receipts retained until09/30 16:00Z;
 no TTL/reminder. Historical failures, custody and route restrictions persist.
 This follow-through changes acceptance/status documentation and the necessary
 current architecture sentence; runtime and SQL contracts remain unchanged.
-Documentation Git/CI evidence is appended after actual delivery.
+Acceptance documentation `ec3de8d57428b7bae4f453cf9b74e75058e15896`, tree
+`65c08d86ee46fb67f75c353be299d202d059cef9`, sole parent `eaf1a5b5`, changed
+four documents and was fast-forwarded/pushed on main only. Native/direct/GitHub
+read-back matched, clean0/0, no external MOVED MAIN. Actual docs
+CI35814225605/job107032189265 succeeded at03:25:05 UTC; runtime steps were
+scope-skipped, not passed. The single compact correction is handoff/history
+only. Current public wording was reviewed; dated failures/procedural wording and
+separate unaccepted gates remain. No docs-driven deploy, PR, remote feature
+branch, tag or Release; running material remains `97487344`.
 Delivery was authorized, but no executable tag or Release contract was part of this slice.
 
 ## Phase 6G — R1/R4: GPT-6 Luna code and synthetic acceptance checkpoint

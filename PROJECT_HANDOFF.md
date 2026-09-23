@@ -64,9 +64,22 @@ receipts are retained until2026-09-30T16:00:00Z; no TTL/reminders or automatic
 cleanup. Existing custody, PARTIAL and NOT RUN limitations remain in the record.
 The fixed operation window02:47:09–04:47:09 UTC was not extended.
 
-This follow-through changes only acceptance/status documents and the necessary
-current architecture status sentence; runtime/SQL/tests are unchanged. Its
-main-only documentation delivery and actual CI are recorded after read-back.
+Acceptance material `ec3de8d57428b7bae4f453cf9b74e75058e15896` (tree
+`65c08d86ee46fb67f75c353be299d202d059cef9`, sole parent `eaf1a5b5`) changed
+exactly four documents: this handoff, milestone history, migration record and
+the necessary architecture status sentence. Direct fast-forward main-only push
+and native/direct/GitHub read-back passed, clean0/0, no external MOVED MAIN.
+[Documentation CI35814225605](https://github.com/Josh-Gamer/game-market-intelligence-agent/actions/runs/35814225605),
+job107032189265, succeeded at03:25:05 UTC: exact checkout, docs scope and required
+step verification passed; runtime suites were intentionally skipped, not passed.
+Runtime remains `97487344`; no docs-driven deployment was requested. This single
+compact status correction changes only handoff/history and does not record its
+own SHA. No PR, remote feature branch, tag or Release was created.
+AGENTS, README, sample report, positioning and walkthrough were reviewed without
+changes because stable commands/product boundaries remain accurate. The targeted
+public-authority audit preserved historical/procedural wording and separate
+unaccepted gates. UTF-8/LF, literal edit read-back and complete file diffs passed;
+no runtime/SQL/test/CI classifier changes or unrelated full-suite reruns.
 R5 private activation, then OpenCritic and remaining Release work are separate
 next slices; none starts automatically.
 
