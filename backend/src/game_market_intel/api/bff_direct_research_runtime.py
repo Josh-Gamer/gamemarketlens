@@ -106,6 +106,10 @@ from game_market_intel.services.steam_browser_handoff import (
 )
 from game_market_intel.sources.itad_prices import ItadPriceSource
 from game_market_intel.sources.itad_projection import ItadBinding
+from game_market_intel.sources.opencritic_critic import (
+    OpenCriticBinding,
+    OpenCriticCriticSource,
+)
 from game_market_intel.sources.steam_user_reviews import SteamUserReviewsService
 from game_market_intel.storage.postgresql.research_cost import (
     ResearchCostAdmission,
@@ -143,6 +147,8 @@ class BffDirectResearchRuntime:
     _igdb: IgdbGameProfileSource
     _itad_igdb: IgdbGameProfileSource | None
     _itad: ItadPriceSource | None
+    _opencritic: OpenCriticCriticSource | None
+    _opencritic_igdb: IgdbGameProfileSource | None
     _wikidata: WikidataGameProfileSource
     _steam: SteamStoreProductPageSource
     _reviews: SteamUserReviewsService
@@ -211,8 +217,27 @@ class BffDirectResearchRuntime:
         owner: UUID | None = None,
         handoff_coordinator: SteamBrowserHandoffCoordinator | None = None,
         expected_itad_binding: ItadBinding | None = None,
+        expected_opencritic_binding: OpenCriticBinding | None = None,
         available_sources: bool = False,
     ) -> PreparedDirectReport:
+        if family == "igdb_opencritic_critic_evidence":
+            gate = self.controlled_research
+            critic = None if gate is None else gate.config.opencritic
+            if (
+                gate is None
+                or gate.config.mode != "opencritic_selected"
+                or critic is None
+                or self._opencritic is None
+                or self._opencritic_igdb is None
+                or self._cost_admission is None
+                or (
+                    expected_opencritic_binding is not None
+                    and expected_opencritic_binding != critic.binding
+                )
+            ):
+                raise ResearchCostUnavailable()
+        elif expected_opencritic_binding is not None:
+            raise ResearchCostUnavailable()
         if family == "igdb_itad_price_snapshot" and (
             (not available_sources and (self._itad is None or self._itad_igdb is None))
             or (available_sources and expected_itad_binding is not None)
@@ -274,6 +299,13 @@ class BffDirectResearchRuntime:
         descriptor: AutomaticReportRegenerationDescriptor
         settings = copy.deepcopy(self._settings)
         if (
+            family == "igdb_opencritic_critic_evidence"
+            and type(request) is SelectedIgdbResearchReportRequest
+        ):
+            from game_market_intel.api.bff_opencritic_runtime import run_opencritic
+
+            data, descriptor = await run_opencritic(self, request, settings)
+        elif (
             family == "igdb_itad_price_snapshot"
             and type(request) is SelectedIgdbResearchReportRequest
         ):
@@ -563,6 +595,8 @@ def build_direct_research_runtime(
     cost_admission: ResearchCostAdmission | None = None,
     itad_source_service: ItadPriceSource | None = None,
     itad_igdb_source_service: IgdbGameProfileSource | None = None,
+    opencritic_source_service: OpenCriticCriticSource | None = None,
+    opencritic_igdb_source_service: IgdbGameProfileSource | None = None,
     controlled_research: ControlledResearchAdmission | None = None,
     observation: BffResearchObservation | None = None,
     openai_client: OpenAIClient | None = None,
@@ -626,6 +660,8 @@ def build_direct_research_runtime(
         ("_igdb", igdb_source_service),
         ("_itad", itad_source_service),
         ("_itad_igdb", itad_igdb_source_service),
+        ("_opencritic", opencritic_source_service),
+        ("_opencritic_igdb", opencritic_igdb_source_service),
         ("_wikidata", wikidata_source_service),
         ("_steam", steam_source_service),
         ("_reviews", review_source_service),

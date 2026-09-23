@@ -34,6 +34,9 @@ from game_market_intel.research_reports.published_results import (
 from game_market_intel.research_reports.selected_igdb_itad_export import (
     SelectedIgdbItadPriceSnapshotExport,
 )
+from game_market_intel.research_reports.selected_igdb_opencritic_export import (
+    SelectedIgdbOpenCriticExport,
+)
 from game_market_intel.research_reports.selected_igdb_wikidata_export import (
     SelectedIgdbWikidataResearchReportJsonExport,
 )
@@ -55,7 +58,13 @@ from game_market_intel.services.selected_wikidata_research_report import (
 MAX_GENERATION_RESPONSE_BYTES = 16_777_216
 MAX_ERROR_RESPONSE_BYTES = 16_384
 type DirectFamily = Literal[
-    "igdb", "wikidata", "combined", "steam", "feedback", "igdb_itad_price_snapshot"
+    "igdb",
+    "wikidata",
+    "combined",
+    "steam",
+    "feedback",
+    "igdb_itad_price_snapshot",
+    "igdb_opencritic_critic_evidence",
 ]
 type CaptureStatus = Literal[
     "saved",
@@ -171,9 +180,17 @@ class ItadResult(_Closed):
     run_metadata: AutomaticReportRunMetadata
 
 
+class OpenCriticResult(_Closed):
+    operation: Literal["research_report_igdb_opencritic_critic_evidence_run"]
+    rendered_markdown: str = Field(min_length=1, max_length=1_048_576)
+    json_export: SelectedIgdbOpenCriticExport
+    run_metadata: AutomaticReportRunMetadata
+
+
 type DirectResult = Annotated[
     IgdbResult
     | ItadResult
+    | OpenCriticResult
     | WikidataResult
     | CombinedResult
     | SteamResult
@@ -186,6 +203,7 @@ _RESULT: TypeAdapter[DirectResult] = TypeAdapter(DirectResult)
 RESULT_MODELS: dict[ReportFamily, type[BaseModel]] = {
     "igdb": IgdbResult,
     "igdb_itad_price_snapshot": ItadResult,
+    "igdb_opencritic_critic_evidence": OpenCriticResult,
     "wikidata": WikidataResult,
     "combined": CombinedResult,
     "steam": SteamResult,
@@ -338,8 +356,24 @@ type ResearchErrorCode = Literal[
     "itad_timeout",
     "itad_upstream",
     "itad_response_invalid",
+    "opencritic_identity_mismatch",
+    "opencritic_unavailable",
+    "opencritic_permission",
+    "opencritic_rate_limited",
+    "opencritic_timeout",
+    "opencritic_upstream",
+    "opencritic_response_invalid",
 ]
 _ERROR_MESSAGES: dict[ResearchErrorCode, str] = {
+    "opencritic_identity_mismatch": "The selected OpenCritic game identity conflicts.",
+    "opencritic_unavailable": "Professional critic evidence is unavailable.",
+    "opencritic_permission": "OpenCritic did not authorize this request.",
+    "opencritic_rate_limited": (
+        "OpenCritic rate limited this request. No retry occurred."
+    ),
+    "opencritic_timeout": "The bounded OpenCritic request timed out.",
+    "opencritic_upstream": "OpenCritic is temporarily unavailable.",
+    "opencritic_response_invalid": "OpenCritic returned an unsupported response.",
     "itad_identity_mismatch": "The verified game mapping changed or is inconsistent.",
     "itad_unavailable": "No valid ITAD price observations are available.",
     "itad_permission": "ITAD did not authorize this request.",

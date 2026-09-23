@@ -1,0 +1,325 @@
+# Phase 6G — R4: OpenCritic Professional Critic Evidence — Actual Read Contract and Default-Closed MVP
+
+## Decision, authority and limits
+
+2026-09-23 UTC. The author approved implementation and subsequently confirmed
+permission for attributed original short excerpts, Agent selection and a separate
+brief subjective opinion, including the intended public report use. That author
+confirmation is accepted; no renewed personal-licence application is required.
+It is distinct from independently inspecting the supplier agreement, the current
+account's subscribed plan and its remaining quota. Willingness to pay did not
+authorize subscription, payment, key access or live requests.
+
+Starting native fetch/FETCH_HEAD, main/origin/main, direct remote and GitHub
+agreed on `58d6ca205f9350159fb094c9c1ed0654d1797719`, tree
+`15793f2b22edb9bc2b91e2eea848fba6dd21f1ea`, sole parent
+`3d0493a35285ef5b49d245a113cd8eb9e9c65a12`, clean and ahead/behind0/0.
+Title: `docs(phase-6g-r5): record live acceptance delivery status`.
+The assigned main checkout uses the local feature branch
+`codex/phase-6g-r4-opencritic-critic-evidence`. No external MOVED MAIN at start.
+[Handoff](../PROJECT_HANDOFF.md) owns fresh delivery/read-back and actual CI.
+
+Runs35832422394/35832675600 were documentation checks with runtime steps skipped.
+Runtime archive `cf8e4437529cf70047c5d7fa5b5ff64e72a4bb6a` and
+CI35824566472/job107063395311 retain their own acceptance.
+Production r1lm0018, gpt-6-luna, active R5, research/global closed and signup closed
+are archival facts here. No production login, reset, SQL, migration, grant,
+configuration, manual deployment or provider/model/report execution occurred.
+
+[G15](phase_6g_g15_v1_0_operating_model_authentication_postgresql_and_selected_source_portfolio_rebaseline.md),
+[G17AH](phase_6g_g17ah_v1_release_critical_scope_and_restricted_auth0_provisioning_profile.md),
+[source matrix](v1_source_support_matrix.md), existing ITAD/unified Generate,
+[R1/R4](phase_6g_gpt6_luna_migration.md) and
+[R5](phase_6g_r5_password_session_safety.md) remain the reuse authorities.
+G17AH is the sole 34-row/DA register. The old ITAD selection document's next-live
+wording is historical; it does not reorder this task.
+
+## Actual supplier read contract
+
+The supplier-published [OpenCritic SwaggerHub API1.0.0](https://app.swaggerhub.com/apis-docs/OpenCritic/OpenCritic-API/1.0.0)
+identifies OpenCritic, OAS2.0, HTTPS and base host
+`opencritic-api.p.rapidapi.com`, and links its
+[RapidAPI listing](https://rapidapi.com/opencritic-opencritic-default/api/opencritic-api).
+Its [review-by-game operation](https://app.swaggerhub.com/apis-docs/OpenCritic/OpenCritic-API/1.0.0#/Review/getReviewsByGame)
+and expanded Game/Review/ScoreFormat models were read through Chrome integration.
+These are documented read operations, not the publisher submission Portal,
+a third-party package, an internal website endpoint or a mock API.
+
+| Documented method | Parameters used | Project use and boundary |
+| --- | --- | --- |
+| GET `/game/search` | `criteria` string | One bounded exact-title candidate search in the source adapter; current configured Generate supplies the confirmed ID and performs zero OpenCritic searches |
+| GET `/game/{id}` | OpenCritic game ID | One detail read, validate identity before any review read |
+| GET `/review/game/{id}` | `sort=score`, `order=desc` then `asc`, `skip=0` | Documented array of up to10 reviews per call; two first pages, no continuation |
+| Authentication | `X-RapidAPI-Key`, `X-RapidAPI-Host`; Accept application/json | Author-held server SecretStr; no BYOK, query key, cookie or forwarding |
+
+The documented sorts also include popularity/blend/date. They are not used.
+Supplier examples are illustrative and internally inconsistent in places
+(title/game and example review URL); they were not copied into fixtures and are
+not real project collection evidence. Optional/missing/null fields remain unknown
+in this projection. Required identity and incompatible supplied types fail closed.
+The adapter imposes stricter positive integer IDs and integral counts on the
+supplier's numeric schema; it never guesses fractional IDs or coerces strings.
+
+### Supplier fields → report meaning
+
+All supplier rows below cite the expanded models in the
+[published schema](https://app.swaggerhub.com/apis-docs/OpenCritic/OpenCritic-API/1.0.0).
+Exact request success, completeness, account entitlement and real-game quality
+remain unverified.
+
+| Class | Supplier path or project field | Type/meaning and project use |
+| --- | --- | --- |
+| Supplier | Game `id/name/type/steamId/url` | Numeric ID, title, game-type string, optional string Steam ID and canonical link. BASE only in this MVP; exact selected title/revision and fixed ID binding |
+| Supplier | Game `topCriticScore` | 0–100 Top Critic score; -1 means insufficient reviews. Never relabel as all-media average |
+| Supplier | Game `averageScore` | Average of all numeric reviews; ScoreFormat excludes nonnumeric reviews from averages. -1 also means insufficient reviews |
+| Supplier | Game `percentRecommended` | Percent of critics recommending; -1 means insufficient. Preserve exact value; display rounded to nearest integer as instructed |
+| Supplier | Game `numReviews/numTopCriticReviews` | Separate all-review and Top Critic review counts. Zero retained; neither is substituted for numeric-score or recommendation denominators |
+| Supplier | Game `Platforms[].name/updatedAt` | Real platform coverage and supplier update date. New reviews need not update the game date; no PC-only inference |
+| Supplier | Review `Outlet.id`, `Outlet.name`, `externalUrl` | Media identity/name and original review URL; adjacent attribution and link for every selected quotation |
+| Supplier | Review `snippet/language` | Optional original short excerpt/language; retain supplied language; only safe, scored excerpt candidates enter the model; no article body retrieval |
+| Supplier | Review `score/ScoreFormat` | Adjusted0–100 score; retain numeric flag, name/shortName, base divisor and display decimals. Missing/nonnumeric is not a zero |
+| Supplier | Review `npScore` | 100 recommends; another supplied value does not offer a recommendation. Null is unknown; never recompute official percentage from retained rows |
+| Supplier | Review `publishedDate/Platforms[].name/game.id` | Calendar date only (time is not accurate), supplied review platforms, optional game crosscheck. Missing dates retained |
+| Project provenance | binding, contract, selection_revision, selection_method, retrieved_at | IGDB identity, confirmed OpenCritic ID, observed UTC and versioned read contract; not supplier fields |
+| Project provenance | page band, returned/excluded counts, coverage/limitation, Source/Fact/Claim IDs, projection_sha256 | Acquisition/projection metadata and lineage; not official totals, supplier credibility or representative-sample measures |
+| Derived | original_numeric_score; display rounding; exact quotation/opinion fact references | score/base when numeric and base supplied (70/20=3.5). Keep derivation labelled; no reconstruction of unsupported letter/select verdicts or denominators |
+
+No local re-aggregation, sales/revenue/player-satisfaction/GTM inference or
+high-score-to-theme inference is permitted. Higher and lower refer to relative
+score order in the two requested pages. A high-score article may criticize and a
+low-score article may praise. The Agent chooses up to3 eligible excerpts per band
+by stable fact ID; the application copies accepted text verbatim. The separate
+opinion (up to300 characters) cites selected facts and is labelled as an Agent
+inference based only on those excerpts. It does not claim to have read full articles
+or represent all critics. Without eligible text, this component does no model
+processing and produces no opinion; the underlying IGDB report still uses its two
+existing model stages and can incur cost.
+
+### Plan, attribution, storage and public use
+
+The listing's published pricing/resources were read, without Test Endpoint,
+Try it out, registration, subscription or key expansion. The observed BASIC card
+showed25 searches/day and200 requests/day. ULTRA showedUSD19/month,
+4000 searches/day but2000 requests/day; MEGA showedUSD50/month and unlimited
+counters with a100/second rate display. These separate counters and possible
+bandwidth/overage conditions are not interchangeable, guaranteed current account
+allowances or authorization to spend. No tier is enabled by this commit.
+
+The supplier's published use conditions require nearby OpenCritic attribution
+and a do-follow link, prohibit competing-aggregator/resale use, and distinguish
+commercial/monetized use and its commercial/MEGA terms. They allow termination
+and describe deletion within60 days after the supplier's request; that is not a
+generic project TTL. The author's additional use confirmation covers the intended
+attributed excerpt/opinion report flow. The exact subscribed entitlement, applicable
+commercial conditions, any specific cache/export/retention limitation and continuing
+public launch obligations must be represented in the future activation scope;
+this slice neither re-requests licence proof nor asserts an independent supplier audit.
+
+The MVP caches no reusable API payload. It stores only the bounded whitelisted
+projection with bounded retained excerpts, selected quotations, report/provenance and canonical originals
+in owned protected PG; owner JSON/Markdown and owner export include them.
+No review URL is fetched, HTML executed, scraper/upload workflow built, raw
+response logged or response fixture stored. No public sharing route is introduced.
+
+## Identity, bounds and default closure
+
+Reuse the explicitly selected IGDB ID and research-object revision, checking one
+fresh exact-ID IGDB projection. The dedicated critic adapter reuses ITAD's bounded
+IGDB query without changing ITAD's stricter platform/cross-ID contract.
+
+Prefer matching IGDB→Steam and OpenCritic→Steam official cross-IDs. When one link
+is unavailable, the author can explicitly confirm a finite candidate ID and edition
+in the controlled profile (`author_confirmed_candidate`); title similarity alone,
+search order or an LLM cannot authorize that match. Both known but conflicting
+cross-IDs, wrong fixed ID/title/revision and unsupported type fail. When both
+cross-IDs are available, use the official method. Child binding must equal the
+saved descriptor, including the confirmation method. No title-search auto-binding
+is possible in the explicit-candidate mode. This is an author-configured MVP, not
+an arbitrary-game public identity-confirmation UI.
+
+The user requested opposing score examples. One sorted page cannot reliably
+supply both ends, so this slice uses **two first review pages** within a fixed
+three-request configured Generate ceiling: one detail and two reviews.
+The standalone optional source search would add one request, but is unused in
+the configured runtime. No pagination to fill gaps, auto-retry or redirect.
+
+| Project bound (not vendor quota) | Limit |
+| --- | --- |
+| Source deadline | 18 seconds total; search4s, detail6s, each reviews4s, clipped to remaining deadline |
+| Decoded response bytes | search64KiB, detail256KiB, each reviews256KiB |
+| Retention | first10 returned per review page; keep at most5 per band and10 overall |
+| Ordering | numeric scored first; score descending/ascending, date newest, outlet ID then URL; missing dates last |
+| Duplicate policy | same URL and metadata once; conflicting duplicate rejects; one entry/outlet across bands, high-page priority |
+| Text/URL | excerpt800 characters; outlet180; platform100; URL2048 with existing HTTPS/link checks; strict key whitelist |
+| Configured activation | one exact author/game/revision, English, <=1 hour,1–5 generation attempts,3–15 source requests at3 per generation |
+
+Invalid HTML/control/CSV-formula-shaped fields and instruction/secret-shaped
+excerpts are rejected or excluded; quotes are not silently rewritten. The model
+gets bounded untrusted excerpt candidates, not aggregate fields, keys or full raw
+responses. Response/permission/identity errors are finite redacted categories.
+The source attempt counter is process-local: **it is not durable global source
+billing enforcement**. Boot/reopen/production use needs its own explicit budget
+decision; the GPT ledger does not pay for or limit marketplace subscriptions.
+
+The default has no OpenCritic profile, key lookup, client construction or network.
+Explicit old-schema configuration is unavailable before key/client acquisition.
+Missing key creates no source client. A recoverable review failure can produce the
+same family's partial annex only after detail identity is validated; failed
+authentication, identity, policy/cost/capacity or malformed data never become
+source partial. Detail failure returns an error without inventing evidence.
+Children retain the family and scope, without fallback roots.
+
+## Implementation manifest and reused owners
+
+| Owner | Change/reuse |
+| --- | --- |
+| `sources/opencritic_critic.py`, `igdb_critic_identity.py` | Published fixed-host read, strict projection and fresh explicit identity |
+| `research_reports/opencritic_evidence.py`, `opencritic_metrics.py` | Deterministic metrics, exact quotations, own typed Source→Fact→Claim and source hash |
+| `providers/opencritic_provider.py` and one prompt | Existing extraction wraps IGDB extraction plus bounded ID selection/opinion; existing synthesis unchanged; exactly two calls |
+| `selected_igdb_opencritic_report.py` | Reuse acquired IGDB profile and ordinary selected-report pipeline; no third model stage |
+| `published_results.py`, `regeneration_descriptors.py`, export/publication modules | New explicit family/operation/descriptor and strict versioned outer envelope; original IGDB inner report preserved |
+| `api/bff_opencritic_*`, existing resource/direct/available/continuation/Render owners | Deferred author-held key and current window, source-attempt, model-cost and business-session gates |
+| Existing PG history/catalog, cost, disablement, owner export and receiver owners | Same owner transactions/original hashes/capacity/lineage; exact old/new schema profiles |
+| React report, history, available transport/decoder plus `ProfessionalCriticEvidence.tsx` | One Generate, actual report/evidence/history presentation, attributed links and separate Agent opinion |
+| Three source/report/boundary unit files, existing migration/catalog tests, `tools/verification/opencritic_*`, component tests | Focused contracts, real SDK MockTransport and actual task-PG/React acceptance |
+
+The independent family is `igdb_opencritic_critic_evidence`; operation
+`research_report_igdb_opencritic_critic_evidence_run`; outer schema
+`selected_igdb_opencritic_critic_evidence_v1`; descriptor version1.
+It uses existing POST `/api/v1/research-reports/available-sources` and existing
+regeneration endpoints. **No new external route:** zero wholly disabled,
+28 configured business operations without receiver,29 with the independent receiver.
+No second BFF or business ledger. The seven old families and ITAD remain supported;
+combined still means IGDB+Wikidata. No automatic joint ITAD/Reviews/critic fusion.
+
+The sole additive migration is `r4oc0019`, predecessor `r1lm0018`.
+It changes exactly the report operation/family and public-contract CHECKs,
+without rows/functions/grants/policy changes. ORM CHECKs match those literals.
+No old migration is edited; no startup migration/seed; no production application.
+The full catalog SHA-256 is
+`710c3e1910a2f815e764c082ea87d6ec70b846fb16d32e3e30e1825462801107`;
+report CHECK digest
+`8801956c0c962895e27362115b2cfd64c71b9ce946862a2b495367452e24e3e5`.
+Old r1lm0018 fingerprint remains
+`653155daa33aeef84aa1c8bdd27335fbdb46dcf38d7ec099616ebfe43a8ecd48`.
+Receiver admission uses read-only catalog metadata to choose the exact fingerprint,
+retaining its four-function execution surface; it never calls the unauthorized
+revision function. Connect5s, total8s, TLS and permission boundaries remain.
+
+R5 stays active. Frozen server-side session/credential-generation/policy/D proof
+gates each actual source request, model stage, publication and protected read.
+Expiry/revocation/rotation refuses the next admission; legitimately incurred usage
+settles and unknown remains held. No refresh, old-operation replay, unauthorized
+private-result fallback or fee erasure. GPT-6 model/policy/settlement/caps and old
+5.6 ledger originals are unchanged. Downgrade cannot remove the new CHECK branch
+while critic records/tombstones exist; closing the source requires no R5 disablement.
+
+## Acceptance and retained failures
+
+Synthetic Clockwork Orchard (complete) and Harbour of Paper (missing metrics,
+unscored excerpt, mixed platforms) are wholly invented. Stored frontend fixtures
+come from actual task-BFF/PG outputs, not supplier responses. Live source/model
+calls and production SQL are all0.
+
+- Source/report/boundary tests:51 passed after corrections; no public transport.
+- Actual OpenAI SDK2.54.0 MockTransport child: two Responses requests, three
+  synthetic source requests,39700 usd_nano confirmed usage and zero held.
+- Focused typing passed after including the repository's unit/integration test
+  module search paths. Earlier full production-source typing247 files passed;
+  complete src+tests/Linux+win32 remains material-CI-owned.
+- Schema/catalog compatibility tests preserved all historical migration hashes,
+  exact19-node linear graph and new/old constraints. Focused correction14 passed.
+- React critic suite17 passed, including actual Search→Select→single Generate,
+  missing-source error, evidence display, protected decoder, saved history and
+  same-scope child. The accompanying ITAD/history regressions remain preserved.
+- Actual Chrome component acceptance:320/390/640 CSS px, no page horizontal overflow,
+  original-quote/provenance disclosure, keyboard focus and complete/partial state
+  switching; warning/error console empty. Only localhost compiled assets.
+  Real Chrome200% was not independently verified and is not a mandatory gate for
+  this leaf component; these widths do not claim real zoom.
+- Final synthetic PostgreSQL18.6 verifier:18 gates passed, including active R5
+  on18 and19; closed/old-schema key-read sentinel; missing-key no construction;
+  actual root/child Generate/publication/reopen/original hashes; shared five slots,
+  explicit delete and immutable parent; partial second game; owner isolation;
+  source revoke/rotation/D, model rotation/D with legal first-stage settlement;
+  unknown usage held with no private result; owner export bytes/isolation;
+  exact catalog and illegal family/outer CHECK rejection.
+- Full backend/typing/CLI and applicable full frontend/build/loader are owned by
+  the actual material CI. Local complete suites are NOT RERUN—CI-owned.
+  Extension classification follows the unchanged current classifier.
+  Handoff records actual run/job/steps; no earlier green run substitutes for it.
+
+| First failure/observation | Correction or bounded disposition |
+| --- | --- |
+| Source unit assertion assumed one review page and compared QueryParams with dict | Exact opposite-sort pages and dict parameters; no retry added |
+| SDK constructor blocked by pytest isolation; numeric activation JSON used old string-only parser | Guarded child with SDK MockTransport; bounded numeric JSON parser |
+| Type errors in literal contract/dynamic schema/internal operation, later shared acquired-profile annotation and test callback | Exact types and reused base projection; partial mypy invocations missing sibling module paths excluded |
+| Frontend file-case collision/unknown narrowing/fixture union | Unique component filename and strict discriminated types |
+| PG seed41001 exceeded existing synthetic helper's byte bound; route count used FastAPI container count; model lacked close | Bounded seed, actual method/path inventory and owned fake-client lifecycle |
+| Actual Render ingress omitted new mode and family route map | Added exact mode/family mapping to existing unified route |
+| Delete test omitted JSON content type;401 assertion inspected null as dict; reused synthetic rotation digest collided | Correct existing DELETE contract, data-is-null assertion and unique synthetic digest |
+| Reusing initial empty-cluster guard after provisioning | Rejected attempt retained; later directed export used known task labels/schema/evidence, without weakening bootstrap guard |
+| Old ITAD operation-set/catalog/migration-head/ORM expectations | Exact new member and two new CHECKs; all old assertions/hashes preserved |
+| History UI test changed session timestamps on each synthetic session response | Stable same-session fixture plus settled open interaction; no product session weakening |
+| Vendor schema reread explicitly documented averageScore=-1 | Corrected to missing/insufficient and added dedicated regression |
+| Local formatting and exact-edit precondition failures | Corrected before delivery; rejected exact replacements made no write |
+
+NOT RUN: real OpenCritic response/account/key/quota/paid plan, real critic model
+quality, arbitrary games, full media articles, production migration/activation,
+production R5 re-login/reset/paid in-flight proof, public Release/user acceptance,
+native Save As or real200% zoom. No automatic background proof, polling or TTL.
+
+## Retained product/data obligations and next live candidate
+
+One next candidate only: **a separately approved, finite OpenCritic live
+acceptance for one exact game and one root (optional exact-scope child only if
+explicitly included)** using this default-closed graph after verified delivery.
+No automatic activation follows this document. The minimal approval table must supply:
+
+| Item | Future exact decision |
+| --- | --- |
+| Provider/account/plan | OpenCritic's linked RapidAPI read API and existing account; selected paid/free tier, actual joint quotas/rate/overage cap |
+| Use | Carry forward the author's attributed excerpt/opinion/public-use confirmation; enumerate any applicable commercial, cache/export/retention conditions without a new personal-licence application |
+| Key custody | Author server-side holder, exact destination and removal/closure handling; no key in chat, browser or BYOK |
+| Identity | Exact IGDB ID/title/revision, OpenCritic ID/URL/edition, official cross-ID or explicit candidate decision and actual platform coverage |
+| Limits and money | Exact generation attempts,3 requests each,10 retained/6 selected excerpts,18s source deadline; separate model and marketplace budget, no inherited USD1 or quota |
+| Production preparation | Separately approved r1lm0018→r4oc0019 migration and exact compatible config; active R5/receiver preserved; no pre-authorized SQL here |
+| Window | Exact UTC start/end (<=1h), fresh business session, no D extension/replay; source/model stages remain transaction-gated |
+| Reports/custody | Fresh capacity decision in shared5 slots, root/child scope, exact receipt/report custody deadline; no inherited saved_parent or mail/reset window |
+| Stop/close | Permission/identity/cost/capacity/policy errors close admission; finite recoverable review failures disclosed; preserve settled/unknown costs; close source/config without disabling R5 |
+
+At start08:39:19 UTC, all listed custody deadlines were still future; they are
+not renewed. Reviews roots/necessary receipts and pre-migration backup
+`br-plain-forest-arv6r305`:Sep25 16:00Z; R5 private reset/mail receipts:Sep26;
+ITAD parent/child:Sep27; old registration mail:Sep28; GPT-6 safe usage/receipt:
+Sep30 (all16:00Z). Fresh end UTC belongs in delivery status. No old custody object
+was accessed/copied/extended/deleted. Task-only synthetic PG containers/artifacts
+are separate; temporary serving processes are stopped after acceptance.
+Service keys, receiver LOGIN, Action and DB cutoff/audit are not short-term
+receipts. D1–D4 stay closed; baseline/final-files deadlines remain unknown.
+Old four Neon-operation condition C ended. The backup is a pre-migration copy,
+not a lossless rollback of active R5. Archived4/5 history and ITAD child PARTIAL
+and historical mail observation gaps remain.
+
+**B disabled is not account closure.** Preserve disable_preserve_data internally;
+do not describe it as account nonexistence. Future related account UX uses generic
+public login rejection, keeps401 distinct from503, does not blame a verified
+callback on a definitely wrong password, and may name completed closure only from
+a trusted self-closure receipt. Email availability grants no old-owner reactivation
+or automatic relinking. This slice changes no account UX, identity, password
+history/plan or account/data state.
+
+R1/R2/R3 and accepted active R5 are not reset. Abuse/support, long-term entitlement,
+full closure and real paid in-flight production settlement remain open.
+A/R4 source value advances; B–I retain their existing owners and converge on R6
+by actual dependency. Three non-developers/four games remain the formative target.
+R7 requires its independent exact scope/version/main/tree/build/deploy/evidence/
+migration/rollback/tag/Release contract. R8 remains bounded maintenance.
+Gamalytic is Preferred and not implemented here; public Minimum is one accepted
+independent dimension, Preferred all three. This synthetic slice is not public
+live acceptance. No BYOK/default owner allowance, auto-eviction, legacy promotion
+or ProjectPG scheduling. DA/6a/6b/W8 remain open; G17AG amended-byte regression
+is OMITTED BY USER — NOT PASSED; generic proof scheduled slices=0; v0.9 unchanged.
+
+Delivery was authorized, but no executable tag or Release contract was part of
+this slice.

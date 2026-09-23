@@ -35,6 +35,16 @@ blocked two old protected sessions before their natural deadlines; a fresh
 same-owner login then succeeded. The policy is persistent and does not grant
 standing or public research access.
 See the [ITAD record](docs/phase_6g_r4_itad_price_snapshot.md).
+
+The [OpenCritic extension](docs/phase_6g_r4_opencritic_critic_evidence.md) adds a
+separate professional-critic annex: named aggregate metrics, bounded high/low
+score examples with attributed original short quotations, and a distinct brief
+Agent opinion grounded in those excerpts. It uses the same Generate action,
+protected history and original exports, with exactly two existing model stages.
+It is **default closed**, with offline/synthetic acceptance only; production
+migration and finite real-source acceptance remain separate. Full media articles
+are not collected, and relative lower scores are not automatically negative views.
+
 Protected accounts share five active saved
 report slots across all families, with each root or child using one slot; a full
 history blocks new reports until the user explicitly deletes one. No normal

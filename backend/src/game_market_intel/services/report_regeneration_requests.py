@@ -57,9 +57,12 @@ def request_from_regeneration_descriptor(
 ) -> RegenerationRequest:
     from game_market_intel.research_reports.regeneration_descriptors import (
         IgdbItadPriceSnapshotDescriptor,
+        IgdbOpenCriticDescriptor,
     )
 
-    if isinstance(descriptor, IgdbItadPriceSnapshotDescriptor):
+    if isinstance(
+        descriptor, (IgdbItadPriceSnapshotDescriptor, IgdbOpenCriticDescriptor)
+    ):
         return SelectedIgdbResearchReportRequest(
             igdb_id=descriptor.binding.igdb_id,
             selected_title=descriptor.selected_title,

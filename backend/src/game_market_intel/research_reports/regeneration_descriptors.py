@@ -14,6 +14,7 @@ from game_market_intel.identity.models import (
 )
 from game_market_intel.models import ContractModel
 from game_market_intel.sources.itad_projection import ItadBinding
+from game_market_intel.sources.opencritic_critic import OpenCriticBinding
 
 if TYPE_CHECKING:
     from game_market_intel.research_reports.published_results import (
@@ -188,9 +189,21 @@ class IgdbItadPriceSnapshotDescriptor(_SelectedTitleDescriptor):
     binding: ItadBinding
 
 
+class IgdbOpenCriticDescriptor(_SelectedTitleDescriptor):
+    descriptor_version: Literal[1] = 1
+    operation: Literal["research_report_igdb_opencritic_critic_evidence_run"] = (
+        "research_report_igdb_opencritic_critic_evidence_run"
+    )
+    report_family: Literal["igdb_opencritic_critic_evidence"] = (
+        "igdb_opencritic_critic_evidence"
+    )
+    binding: OpenCriticBinding
+
+
 type AutomaticReportRegenerationDescriptor = Annotated[
     IgdbGameProfileRegenerationDescriptor
     | IgdbItadPriceSnapshotDescriptor
+    | IgdbOpenCriticDescriptor
     | WikidataGameProfileRegenerationDescriptor
     | IgdbWikidataGameProfileRegenerationDescriptor
     | IgdbSteamStoreRegenerationDescriptor

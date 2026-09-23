@@ -1,0 +1,846 @@
+{
+  "operation": "research_report_igdb_opencritic_critic_evidence_run",
+  "rendered_markdown": "# Clockwork Orchard automatic research report\n\n## Report foundation disclosure\n\n> This report used one live, exact-ID IGDB game-profile source and two bounded OpenAI calls. No second source or fallback was used.\n> IGDB is a third-party game database, not an official developer or publisher statement. The output passed deterministic source/fact/claim validation and is not final GTM strategy.\n\n## Report trace\n\n- Report ID: `report-7c2c62fca5cf`\n- Research object: `game-a98322b63fa3` revision `1`\n- Generated: `2026-09-23T10:06:39.771460+00:00`\n- Provider: `openai` (`online`)\n- Extractor: `gpt-6-luna` / `openai-selected-igdb-opencritic-extraction-v1`\n- Synthesizer: `gpt-6-luna` / `openai-research-report-synthesizer-v6`\n- Provider calls: `2`\n\n## Top findings\n\n- **Game profile finding 1** (`claim-06e4d208f223`): IGDB identifies the exact-ID game profile as \"Clockwork Orchard\" with source game ID 1950. Supporting facts: `fact-1e7b97478ff7`\n\n## Executive summary\n\n- Section status: `available`\n\nIGDB identifies the exact-ID game profile as \"Clockwork Orchard\" with source game ID 1950.\n\n### Executive summary finding 1\n\n- Claim ID: `claim-88280b58bfa7`\n- Classification: `observation`\n- Importance: `supporting`\n- Supporting facts: `fact-1e7b97478ff7`\n- Statement: IGDB identifies the exact-ID game profile as \"Clockwork Orchard\" with source game ID 1950.\n\n## Game profile\n\n- Section status: `available`\n\nIGDB identifies the exact-ID game profile as \"Clockwork Orchard\" with source game ID 1950.\n\n### Game profile finding 1\n\n- Claim ID: `claim-06e4d208f223`\n- Classification: `observation`\n- Importance: `primary`\n- Supporting facts: `fact-1e7b97478ff7`\n- Statement: IGDB identifies the exact-ID game profile as \"Clockwork Orchard\" with source game ID 1950.\n\n### Game profile finding 2\n\n- Claim ID: `claim-ef99151b5c9c`\n- Classification: `observation`\n- Importance: `supporting`\n- Supporting facts: `fact-aec9892b3ccb`\n- Statement: IGDB reports the first release date as 2023-11-14 UTC.\n\n### Game profile finding 3\n\n- Claim ID: `claim-819edff5e31d`\n- Classification: `observation`\n- Importance: `supporting`\n- Supporting facts: `fact-9e7e44324169`\n- Statement: IGDB lists platforms: PC \\(Microsoft Windows\\).\n\n### Game profile finding 4\n\n- Claim ID: `claim-1c2391c05f20`\n- Classification: `observation`\n- Importance: `supporting`\n- Supporting facts: `fact-39834edd6452`\n- Statement: IGDB lists genres: Adventure. IGDB reports game\\_type: Main Game. IGDB reports game\\_status: Released.\n\n## Product positioning\n\n- Section status: `insufficient_evidence`\n\n- Limitation: Validated facts do not support a publishable Product positioning claim for this run.\n\n## Core experience and differentiation\n\n- Section status: `available`\n\nIGDB lists game\\_modes: Single player.\n\n### Core experience and differentiation finding 1\n\n- Claim ID: `claim-99d92c3e20bc`\n- Classification: `observation`\n- Importance: `supporting`\n- Supporting facts: `fact-9f2d09cc0943`\n- Statement: IGDB lists game\\_modes: Single player.\n\n### Core experience and differentiation finding 2\n\n- Claim ID: `claim-0dee8cc6ec45`\n- Classification: `observation`\n- Importance: `supporting`\n- Supporting facts: `fact-c9b335db85ec`\n- Statement: IGDB lists themes: Fantasy.\n\n### Core experience and differentiation finding 3\n\n- Claim ID: `claim-83d4cc7d8e3e`\n- Classification: `observation`\n- Importance: `supporting`\n- Supporting facts: `fact-3bd6bf04a390`\n- Statement: IGDB lists player\\_perspectives: Third person.\n\n## Strengths\n\n- Section status: `insufficient_evidence`\n\n- Limitation: Validated facts do not support a publishable Strengths claim for this run.\n\n## Weaknesses and player pain points\n\n- Section status: `insufficient_evidence`\n\n- Limitation: Validated facts do not support a publishable Weaknesses and player pain points claim for this run.\n\n## Player-feedback themes\n\n- Section status: `not_collected`\n\n- Limitation: The current research scope did not collect material for Player-feedback themes.\n\n## Competitor comparison\n\n- Section status: `not_collected`\n\n- Limitation: The current research scope did not collect material for Competitor comparison.\n\n## Recent developments\n\n- Section status: `not_collected`\n\n- Limitation: The current research scope did not collect material for Recent developments.\n\n## Opportunities and risks\n\n- Section status: `insufficient_evidence`\n\n- Limitation: Validated facts do not support a publishable Opportunities and risks claim for this run.\n\n## Agent summary and next checks\n\n- Section status: `insufficient_evidence`\n\n- Limitation: Validated facts do not support a publishable Agent summary and next checks claim for this run.\n\n## Evidence and limitations\n\n- Section status: `available`\n\nOne exact-ID IGDB game-profile source was collected; no second source was collected and no provider fallback was used.\n\n### Evidence and limitations finding 1\n\n- Claim ID: `claim-59edfe669215`\n- Classification: `observation`\n- Importance: `supporting`\n- Supporting facts: `fact-8e688042dea1`\n- Statement: One exact-ID IGDB game-profile source was collected; no second source was collected and no provider fallback was used.\n\n## Claim-to-fact citation audit\n\n| Claim | Section | Resolved facts | Resolved sources |\n| --- | --- | --- | --- |\n| `claim-88280b58bfa7` | `executive_summary` | `fact-1e7b97478ff7` | `src-4e924f78db57` |\n| `claim-06e4d208f223` | `game_profile` | `fact-1e7b97478ff7` | `src-4e924f78db57` |\n| `claim-ef99151b5c9c` | `game_profile` | `fact-aec9892b3ccb` | `src-4e924f78db57` |\n| `claim-819edff5e31d` | `game_profile` | `fact-9e7e44324169` | `src-4e924f78db57` |\n| `claim-1c2391c05f20` | `game_profile` | `fact-39834edd6452` | `src-4e924f78db57` |\n| `claim-99d92c3e20bc` | `core_experience_and_differentiation` | `fact-9f2d09cc0943` | `src-4e924f78db57` |\n| `claim-0dee8cc6ec45` | `core_experience_and_differentiation` | `fact-c9b335db85ec` | `src-4e924f78db57` |\n| `claim-83d4cc7d8e3e` | `core_experience_and_differentiation` | `fact-3bd6bf04a390` | `src-4e924f78db57` |\n| `claim-59edfe669215` | `evidence_and_limitations` | `fact-8e688042dea1` | `src-4e924f78db57` |\n\n## Structured fact register\n\n### `fact-1e7b97478ff7` — Clockwork Orchard\n\n- Type: `game_profile`\n- Classification: `observation`\n- Statement: IGDB identifies the exact-ID game profile as \"Clockwork Orchard\" with source game ID 1950.\n- Sources: `src-4e924f78db57` (json:igdb\\_game\\_profile\\_source\\_v1\\#/canonical\\_title), `src-4e924f78db57` (json:igdb\\_game\\_profile\\_source\\_v1\\#/source\\_game\\_id)\n- Conflict group: Not supplied\n- Limitation: Not supplied\n\n### `fact-aec9892b3ccb` — Clockwork Orchard\n\n- Type: `game_profile`\n- Classification: `observation`\n- Statement: IGDB reports the first release date as 2023-11-14 UTC.\n- Sources: `src-4e924f78db57` (json:igdb\\_game\\_profile\\_source\\_v1\\#/first\\_release\\_date)\n- Conflict group: Not supplied\n- Limitation: Not supplied\n\n### `fact-9e7e44324169` — Clockwork Orchard\n\n- Type: `game_profile`\n- Classification: `observation`\n- Statement: IGDB lists platforms: PC \\(Microsoft Windows\\).\n- Sources: `src-4e924f78db57` (json:igdb\\_game\\_profile\\_source\\_v1\\#/platforms)\n- Conflict group: Not supplied\n- Limitation: Not supplied\n\n### `fact-39834edd6452` — Clockwork Orchard\n\n- Type: `game_profile`\n- Classification: `observation`\n- Statement: IGDB lists genres: Adventure. IGDB reports game\\_type: Main Game. IGDB reports game\\_status: Released.\n- Sources: `src-4e924f78db57` (json:igdb\\_game\\_profile\\_source\\_v1\\#/genres), `src-4e924f78db57` (json:igdb\\_game\\_profile\\_source\\_v1\\#/game\\_type), `src-4e924f78db57` (json:igdb\\_game\\_profile\\_source\\_v1\\#/game\\_status)\n- Conflict group: Not supplied\n- Limitation: Not supplied\n\n### `fact-9f2d09cc0943` — Clockwork Orchard\n\n- Type: `core_experience`\n- Classification: `observation`\n- Statement: IGDB lists game\\_modes: Single player.\n- Sources: `src-4e924f78db57` (json:igdb\\_game\\_profile\\_source\\_v1\\#/game\\_modes)\n- Conflict group: Not supplied\n- Limitation: Not supplied\n\n### `fact-c9b335db85ec` — Clockwork Orchard\n\n- Type: `core_experience`\n- Classification: `observation`\n- Statement: IGDB lists themes: Fantasy.\n- Sources: `src-4e924f78db57` (json:igdb\\_game\\_profile\\_source\\_v1\\#/themes)\n- Conflict group: Not supplied\n- Limitation: Not supplied\n\n### `fact-3bd6bf04a390` — Clockwork Orchard\n\n- Type: `core_experience`\n- Classification: `observation`\n- Statement: IGDB lists player\\_perspectives: Third person.\n- Sources: `src-4e924f78db57` (json:igdb\\_game\\_profile\\_source\\_v1\\#/player\\_perspectives)\n- Conflict group: Not supplied\n- Limitation: Not supplied\n\n### `fact-8e688042dea1` — IGDB source scope\n\n- Type: `limitation`\n- Classification: `observation`\n- Statement: One exact-ID IGDB game-profile source was collected; no second source was collected and no provider fallback was used.\n- Sources: `src-4e924f78db57` (json:igdb\\_game\\_profile\\_source\\_v1\\#/projection\\_limitations/0)\n- Conflict group: Not supplied\n- Limitation: Not supplied\n\n## Source register\n\n### `src-4e924f78db57` — IGDB Clockwork Orchard\n\n- Family / type: `identity_official_metadata` / `igdb\\_game\\_profile`\n- Canonical URL: https://www.igdb.com/games/synthetic-quest\n- Provider source ID: `1950`\n- Retrieved: `2026-09-23T10:06:39.471539+00:00`\n- Published: Not supplied\n- Language / platform / region: Not supplied / Not supplied / Not supplied\n- Time scope: Current run-time IGDB game-profile snapshot\n- Attribution: IGDB — third-party game database metadata\n- Reuse note: Third-party IGDB game-database metadata; not an official developer or publisher statement. Deterministic facts use the typed bounded projection; optional extraction sees only bounded summary/storyline segments and may add at most three drafts. One-source game-profile scope only.\n- Content SHA-256: `bf222843a8ffd760976fbe963948f1803364a37699bf4f48c168a3051df68673`\n- Safe excerpt: \\{\"canonical\\_title\":\"Clockwork Orchard\",\"canonical\\_url\":\"https://www.igdb.com/games/synthetic-quest\",\"developers\":\\[\\],\"first\\_release\\_date\":1700000000,\"game\\_modes\":\\[\"Single player\"\\],\"game\\_status\":\"Released\",\"game\\_type\":\"Main Game\",\"genres\":\\[\"Adventure\"\\],\"parent\\_game\":null,\"platforms\":\\[\"PC \\(Microsoft Windows\\)\"\\],\"player\\_perspectives\":\\[\"Third person\"\\],\"projection\\_limitations\":\\[\"One exact-ID IGDB game-profile source was collected; no second source or provider fallback was used.\"\\],\"publishers\":\\[\\],\"relea\n- Validation outcome: `validated`\n\n## Professional critic evidence — OpenCritic\n\n[OpenCritic](<https://opencritic.com/game/42/synthetic>) — professional critic review aggregator.\n- Coverage: available; retrieved UTC: 2026-09-23T10:06:39.490450+00:00\n- Game scope: PC, Synthetic Console. The aggregate is not a PC-only score.\n- Top Critic Average (0–100): 84.25\n- All numeric review average (0–100): 80\n- Critics recommend (rounded as documented): 78%\n- All review count: 25; Top Critic review count: 12.\n- The numeric-score and recommendation denominators are not supplied; neither review count is substituted for them.\n- Provider game updated: 2026-09-22. New reviews need not update this field.\n- First score-descending and score-ascending pages only; 4 entries returned, 4 retained. One entry per outlet; high page has priority. These are selected examples, not a random or representative sample.\n- High and low describe relative score ordering, not the sentiment of every sentence. No full review article was read.\n\n### Higher-score excerpts\n\n**Synthetic Press 1** — normalized score 95/100; original numeric verdict (calculated using supplier base): 9.5 (x / 10).\nDate: 2026-09-20; platforms: PC. [Original review](<https://reviews.example.org/42/1>)\n\n> The clockwork routes reward careful planning.\n\nEvidence: critic-fact-543428cf7ea5.\n\n**Synthetic Press 2** — normalized score 90/100; original numeric verdict (calculated using supplier base): 9 (x / 10).\nDate: 2026-09-20; platforms: Synthetic Console. [Original review](<https://reviews.example.org/42/2>)\n\n> The bright orchards make exploration inviting.\n\nEvidence: critic-fact-ec900919297f.\n\n### Lower-score excerpts\n\n**Synthetic Press 3** — normalized score 35/100; original numeric verdict (calculated using supplier base): 3.5 (x / 10).\nDate: 2026-09-20; platforms: PC. [Original review](<https://reviews.example.org/42/3>)\n\n> Repeated harvesting makes the final hours drag.\n\nEvidence: critic-fact-0c499e0b9c96.\n\n**Synthetic Press 4** — normalized score 45/100; original numeric verdict (calculated using supplier base): 4.5 (x / 10).\nDate: 2026-09-20; platforms: Synthetic Console. [Original review](<https://reviews.example.org/42/4>)\n\n> The navigation obscures otherwise interesting choices.\n\nEvidence: critic-fact-c269f179837d.\n\n### Agent subjective opinion\n\nAgent opinion based only on the selected excerpts: I would expect engaging exploration, with a risk of repetitive pacing.\n\nEvidence: critic-fact-543428cf7ea5, critic-fact-ec900919297f, critic-fact-0c499e0b9c96, critic-fact-c269f179837d.\n\nSource: src-bf12840bae8e; projection SHA-256: e9badc4f065c8b028a5d923d3e6d736fdd9f26992228fee98b2676a3e62f36ff.\n",
+  "json_export": {
+    "schema_version": "selected_igdb_opencritic_critic_evidence_v1",
+    "report": {
+      "schema_version": "automatic_research_report_v1",
+      "report_contract_version": "general_game_report_v1",
+      "report_id": "report-7c2c62fca5cf",
+      "research_object": {
+        "title": "Clockwork Orchard",
+        "canonical_source": "IGDB",
+        "canonical_source_id": "1950",
+        "canonical_url": "https://www.igdb.com/games/synthetic-quest",
+        "revision": 1,
+        "research_object_id": "game-a98322b63fa3"
+      },
+      "source_records": [
+        {
+          "source_id": "src-4e924f78db57",
+          "research_object_id": "game-a98322b63fa3",
+          "research_object_revision": 1,
+          "source_family": "identity_official_metadata",
+          "source_type": "igdb_game_profile",
+          "source_label": "IGDB Clockwork Orchard",
+          "canonical_url": "https://www.igdb.com/games/synthetic-quest",
+          "provider_source_id": "1950",
+          "retrieved_at": "2026-09-23T10:06:39.471539Z",
+          "published_at": null,
+          "language": null,
+          "platform": null,
+          "region": null,
+          "time_scope": "Current run-time IGDB game-profile snapshot",
+          "attribution": "IGDB — third-party game database metadata",
+          "reuse_note": "Third-party IGDB game-database metadata; not an official developer or publisher statement. Deterministic facts use the typed bounded projection; optional extraction sees only bounded summary/storyline segments and may add at most three drafts. One-source game-profile scope only.",
+          "content_sha256": "bf222843a8ffd760976fbe963948f1803364a37699bf4f48c168a3051df68673",
+          "safe_excerpt": "{\"canonical_title\":\"Clockwork Orchard\",\"canonical_url\":\"https://www.igdb.com/games/synthetic-quest\",\"developers\":[],\"first_release_date\":1700000000,\"game_modes\":[\"Single player\"],\"game_status\":\"Released\",\"game_type\":\"Main Game\",\"genres\":[\"Adventure\"],\"parent_game\":null,\"platforms\":[\"PC (Microsoft Windows)\"],\"player_perspectives\":[\"Third person\"],\"projection_limitations\":[\"One exact-ID IGDB game-profile source was collected; no second source or provider fallback was used.\"],\"publishers\":[],\"relea",
+          "validation_outcome": "validated"
+        }
+      ],
+      "structured_facts": [
+        {
+          "fact_type": "game_profile",
+          "subject": "Clockwork Orchard",
+          "statement": "IGDB identifies the exact-ID game profile as \"Clockwork Orchard\" with source game ID 1950.",
+          "classification": "observation",
+          "source_references": [
+            {
+              "source_id": "src-4e924f78db57",
+              "locator": "json:igdb_game_profile_source_v1#/canonical_title"
+            },
+            {
+              "source_id": "src-4e924f78db57",
+              "locator": "json:igdb_game_profile_source_v1#/source_game_id"
+            }
+          ],
+          "conflict_group": null,
+          "limitation": null,
+          "fact_id": "fact-1e7b97478ff7",
+          "research_object_id": "game-a98322b63fa3",
+          "research_object_revision": 1
+        },
+        {
+          "fact_type": "game_profile",
+          "subject": "Clockwork Orchard",
+          "statement": "IGDB reports the first release date as 2023-11-14 UTC.",
+          "classification": "observation",
+          "source_references": [
+            {
+              "source_id": "src-4e924f78db57",
+              "locator": "json:igdb_game_profile_source_v1#/first_release_date"
+            }
+          ],
+          "conflict_group": null,
+          "limitation": null,
+          "fact_id": "fact-aec9892b3ccb",
+          "research_object_id": "game-a98322b63fa3",
+          "research_object_revision": 1
+        },
+        {
+          "fact_type": "game_profile",
+          "subject": "Clockwork Orchard",
+          "statement": "IGDB lists platforms: PC (Microsoft Windows).",
+          "classification": "observation",
+          "source_references": [
+            {
+              "source_id": "src-4e924f78db57",
+              "locator": "json:igdb_game_profile_source_v1#/platforms"
+            }
+          ],
+          "conflict_group": null,
+          "limitation": null,
+          "fact_id": "fact-9e7e44324169",
+          "research_object_id": "game-a98322b63fa3",
+          "research_object_revision": 1
+        },
+        {
+          "fact_type": "game_profile",
+          "subject": "Clockwork Orchard",
+          "statement": "IGDB lists genres: Adventure. IGDB reports game_type: Main Game. IGDB reports game_status: Released.",
+          "classification": "observation",
+          "source_references": [
+            {
+              "source_id": "src-4e924f78db57",
+              "locator": "json:igdb_game_profile_source_v1#/genres"
+            },
+            {
+              "source_id": "src-4e924f78db57",
+              "locator": "json:igdb_game_profile_source_v1#/game_type"
+            },
+            {
+              "source_id": "src-4e924f78db57",
+              "locator": "json:igdb_game_profile_source_v1#/game_status"
+            }
+          ],
+          "conflict_group": null,
+          "limitation": null,
+          "fact_id": "fact-39834edd6452",
+          "research_object_id": "game-a98322b63fa3",
+          "research_object_revision": 1
+        },
+        {
+          "fact_type": "core_experience",
+          "subject": "Clockwork Orchard",
+          "statement": "IGDB lists game_modes: Single player.",
+          "classification": "observation",
+          "source_references": [
+            {
+              "source_id": "src-4e924f78db57",
+              "locator": "json:igdb_game_profile_source_v1#/game_modes"
+            }
+          ],
+          "conflict_group": null,
+          "limitation": null,
+          "fact_id": "fact-9f2d09cc0943",
+          "research_object_id": "game-a98322b63fa3",
+          "research_object_revision": 1
+        },
+        {
+          "fact_type": "core_experience",
+          "subject": "Clockwork Orchard",
+          "statement": "IGDB lists themes: Fantasy.",
+          "classification": "observation",
+          "source_references": [
+            {
+              "source_id": "src-4e924f78db57",
+              "locator": "json:igdb_game_profile_source_v1#/themes"
+            }
+          ],
+          "conflict_group": null,
+          "limitation": null,
+          "fact_id": "fact-c9b335db85ec",
+          "research_object_id": "game-a98322b63fa3",
+          "research_object_revision": 1
+        },
+        {
+          "fact_type": "core_experience",
+          "subject": "Clockwork Orchard",
+          "statement": "IGDB lists player_perspectives: Third person.",
+          "classification": "observation",
+          "source_references": [
+            {
+              "source_id": "src-4e924f78db57",
+              "locator": "json:igdb_game_profile_source_v1#/player_perspectives"
+            }
+          ],
+          "conflict_group": null,
+          "limitation": null,
+          "fact_id": "fact-3bd6bf04a390",
+          "research_object_id": "game-a98322b63fa3",
+          "research_object_revision": 1
+        },
+        {
+          "fact_type": "limitation",
+          "subject": "IGDB source scope",
+          "statement": "One exact-ID IGDB game-profile source was collected; no second source was collected and no provider fallback was used.",
+          "classification": "observation",
+          "source_references": [
+            {
+              "source_id": "src-4e924f78db57",
+              "locator": "json:igdb_game_profile_source_v1#/projection_limitations/0"
+            }
+          ],
+          "conflict_group": null,
+          "limitation": null,
+          "fact_id": "fact-8e688042dea1",
+          "research_object_id": "game-a98322b63fa3",
+          "research_object_revision": 1
+        }
+      ],
+      "report_claims": [
+        {
+          "title": "Executive summary finding 1",
+          "statement": "IGDB identifies the exact-ID game profile as \"Clockwork Orchard\" with source game ID 1950.",
+          "classification": "observation",
+          "fact_ids": [
+            "fact-1e7b97478ff7"
+          ],
+          "importance": "supporting",
+          "claim_id": "claim-88280b58bfa7",
+          "research_object_id": "game-a98322b63fa3",
+          "research_object_revision": 1,
+          "section_id": "executive_summary"
+        },
+        {
+          "title": "Game profile finding 1",
+          "statement": "IGDB identifies the exact-ID game profile as \"Clockwork Orchard\" with source game ID 1950.",
+          "classification": "observation",
+          "fact_ids": [
+            "fact-1e7b97478ff7"
+          ],
+          "importance": "primary",
+          "claim_id": "claim-06e4d208f223",
+          "research_object_id": "game-a98322b63fa3",
+          "research_object_revision": 1,
+          "section_id": "game_profile"
+        },
+        {
+          "title": "Game profile finding 2",
+          "statement": "IGDB reports the first release date as 2023-11-14 UTC.",
+          "classification": "observation",
+          "fact_ids": [
+            "fact-aec9892b3ccb"
+          ],
+          "importance": "supporting",
+          "claim_id": "claim-ef99151b5c9c",
+          "research_object_id": "game-a98322b63fa3",
+          "research_object_revision": 1,
+          "section_id": "game_profile"
+        },
+        {
+          "title": "Game profile finding 3",
+          "statement": "IGDB lists platforms: PC (Microsoft Windows).",
+          "classification": "observation",
+          "fact_ids": [
+            "fact-9e7e44324169"
+          ],
+          "importance": "supporting",
+          "claim_id": "claim-819edff5e31d",
+          "research_object_id": "game-a98322b63fa3",
+          "research_object_revision": 1,
+          "section_id": "game_profile"
+        },
+        {
+          "title": "Game profile finding 4",
+          "statement": "IGDB lists genres: Adventure. IGDB reports game_type: Main Game. IGDB reports game_status: Released.",
+          "classification": "observation",
+          "fact_ids": [
+            "fact-39834edd6452"
+          ],
+          "importance": "supporting",
+          "claim_id": "claim-1c2391c05f20",
+          "research_object_id": "game-a98322b63fa3",
+          "research_object_revision": 1,
+          "section_id": "game_profile"
+        },
+        {
+          "title": "Core experience and differentiation finding 1",
+          "statement": "IGDB lists game_modes: Single player.",
+          "classification": "observation",
+          "fact_ids": [
+            "fact-9f2d09cc0943"
+          ],
+          "importance": "supporting",
+          "claim_id": "claim-99d92c3e20bc",
+          "research_object_id": "game-a98322b63fa3",
+          "research_object_revision": 1,
+          "section_id": "core_experience_and_differentiation"
+        },
+        {
+          "title": "Core experience and differentiation finding 2",
+          "statement": "IGDB lists themes: Fantasy.",
+          "classification": "observation",
+          "fact_ids": [
+            "fact-c9b335db85ec"
+          ],
+          "importance": "supporting",
+          "claim_id": "claim-0dee8cc6ec45",
+          "research_object_id": "game-a98322b63fa3",
+          "research_object_revision": 1,
+          "section_id": "core_experience_and_differentiation"
+        },
+        {
+          "title": "Core experience and differentiation finding 3",
+          "statement": "IGDB lists player_perspectives: Third person.",
+          "classification": "observation",
+          "fact_ids": [
+            "fact-3bd6bf04a390"
+          ],
+          "importance": "supporting",
+          "claim_id": "claim-83d4cc7d8e3e",
+          "research_object_id": "game-a98322b63fa3",
+          "research_object_revision": 1,
+          "section_id": "core_experience_and_differentiation"
+        },
+        {
+          "title": "Evidence and limitations finding 1",
+          "statement": "One exact-ID IGDB game-profile source was collected; no second source was collected and no provider fallback was used.",
+          "classification": "observation",
+          "fact_ids": [
+            "fact-8e688042dea1"
+          ],
+          "importance": "supporting",
+          "claim_id": "claim-59edfe669215",
+          "research_object_id": "game-a98322b63fa3",
+          "research_object_revision": 1,
+          "section_id": "evidence_and_limitations"
+        }
+      ],
+      "sections": [
+        {
+          "section_id": "executive_summary",
+          "title": "Executive summary",
+          "status": "available",
+          "summary": "IGDB identifies the exact-ID game profile as \"Clockwork Orchard\" with source game ID 1950.",
+          "limitation": null,
+          "claim_ids": [
+            "claim-88280b58bfa7"
+          ]
+        },
+        {
+          "section_id": "game_profile",
+          "title": "Game profile",
+          "status": "available",
+          "summary": "IGDB identifies the exact-ID game profile as \"Clockwork Orchard\" with source game ID 1950.",
+          "limitation": null,
+          "claim_ids": [
+            "claim-06e4d208f223",
+            "claim-ef99151b5c9c",
+            "claim-819edff5e31d",
+            "claim-1c2391c05f20"
+          ]
+        },
+        {
+          "section_id": "product_positioning",
+          "title": "Product positioning",
+          "status": "insufficient_evidence",
+          "summary": null,
+          "limitation": "Validated facts do not support a publishable Product positioning claim for this run.",
+          "claim_ids": []
+        },
+        {
+          "section_id": "core_experience_and_differentiation",
+          "title": "Core experience and differentiation",
+          "status": "available",
+          "summary": "IGDB lists game_modes: Single player.",
+          "limitation": null,
+          "claim_ids": [
+            "claim-99d92c3e20bc",
+            "claim-0dee8cc6ec45",
+            "claim-83d4cc7d8e3e"
+          ]
+        },
+        {
+          "section_id": "strengths",
+          "title": "Strengths",
+          "status": "insufficient_evidence",
+          "summary": null,
+          "limitation": "Validated facts do not support a publishable Strengths claim for this run.",
+          "claim_ids": []
+        },
+        {
+          "section_id": "weaknesses_and_player_pain_points",
+          "title": "Weaknesses and player pain points",
+          "status": "insufficient_evidence",
+          "summary": null,
+          "limitation": "Validated facts do not support a publishable Weaknesses and player pain points claim for this run.",
+          "claim_ids": []
+        },
+        {
+          "section_id": "player_feedback_themes",
+          "title": "Player-feedback themes",
+          "status": "not_collected",
+          "summary": null,
+          "limitation": "The current research scope did not collect material for Player-feedback themes.",
+          "claim_ids": []
+        },
+        {
+          "section_id": "competitor_comparison",
+          "title": "Competitor comparison",
+          "status": "not_collected",
+          "summary": null,
+          "limitation": "The current research scope did not collect material for Competitor comparison.",
+          "claim_ids": []
+        },
+        {
+          "section_id": "recent_developments",
+          "title": "Recent developments",
+          "status": "not_collected",
+          "summary": null,
+          "limitation": "The current research scope did not collect material for Recent developments.",
+          "claim_ids": []
+        },
+        {
+          "section_id": "opportunities_and_risks",
+          "title": "Opportunities and risks",
+          "status": "insufficient_evidence",
+          "summary": null,
+          "limitation": "Validated facts do not support a publishable Opportunities and risks claim for this run.",
+          "claim_ids": []
+        },
+        {
+          "section_id": "agent_summary_and_next_checks",
+          "title": "Agent summary and next checks",
+          "status": "insufficient_evidence",
+          "summary": null,
+          "limitation": "Validated facts do not support a publishable Agent summary and next checks claim for this run.",
+          "claim_ids": []
+        },
+        {
+          "section_id": "evidence_and_limitations",
+          "title": "Evidence and limitations",
+          "status": "available",
+          "summary": "One exact-ID IGDB game-profile source was collected; no second source was collected and no provider fallback was used.",
+          "limitation": null,
+          "claim_ids": [
+            "claim-59edfe669215"
+          ]
+        }
+      ],
+      "top_finding_claim_ids": [
+        "claim-06e4d208f223"
+      ],
+      "claim_evidence_audit": [
+        {
+          "claim_id": "claim-88280b58bfa7",
+          "section_id": "executive_summary",
+          "resolved_fact_ids": [
+            "fact-1e7b97478ff7"
+          ],
+          "resolved_source_ids": [
+            "src-4e924f78db57"
+          ]
+        },
+        {
+          "claim_id": "claim-06e4d208f223",
+          "section_id": "game_profile",
+          "resolved_fact_ids": [
+            "fact-1e7b97478ff7"
+          ],
+          "resolved_source_ids": [
+            "src-4e924f78db57"
+          ]
+        },
+        {
+          "claim_id": "claim-ef99151b5c9c",
+          "section_id": "game_profile",
+          "resolved_fact_ids": [
+            "fact-aec9892b3ccb"
+          ],
+          "resolved_source_ids": [
+            "src-4e924f78db57"
+          ]
+        },
+        {
+          "claim_id": "claim-819edff5e31d",
+          "section_id": "game_profile",
+          "resolved_fact_ids": [
+            "fact-9e7e44324169"
+          ],
+          "resolved_source_ids": [
+            "src-4e924f78db57"
+          ]
+        },
+        {
+          "claim_id": "claim-1c2391c05f20",
+          "section_id": "game_profile",
+          "resolved_fact_ids": [
+            "fact-39834edd6452"
+          ],
+          "resolved_source_ids": [
+            "src-4e924f78db57"
+          ]
+        },
+        {
+          "claim_id": "claim-99d92c3e20bc",
+          "section_id": "core_experience_and_differentiation",
+          "resolved_fact_ids": [
+            "fact-9f2d09cc0943"
+          ],
+          "resolved_source_ids": [
+            "src-4e924f78db57"
+          ]
+        },
+        {
+          "claim_id": "claim-0dee8cc6ec45",
+          "section_id": "core_experience_and_differentiation",
+          "resolved_fact_ids": [
+            "fact-c9b335db85ec"
+          ],
+          "resolved_source_ids": [
+            "src-4e924f78db57"
+          ]
+        },
+        {
+          "claim_id": "claim-83d4cc7d8e3e",
+          "section_id": "core_experience_and_differentiation",
+          "resolved_fact_ids": [
+            "fact-3bd6bf04a390"
+          ],
+          "resolved_source_ids": [
+            "src-4e924f78db57"
+          ]
+        },
+        {
+          "claim_id": "claim-59edfe669215",
+          "section_id": "evidence_and_limitations",
+          "resolved_fact_ids": [
+            "fact-8e688042dea1"
+          ],
+          "resolved_source_ids": [
+            "src-4e924f78db57"
+          ]
+        }
+      ],
+      "provider_metadata": {
+        "provider": "openai",
+        "mode": "online",
+        "extractor_model": "gpt-6-luna",
+        "extractor_prompt_version": "openai-selected-igdb-opencritic-extraction-v1",
+        "synthesizer_model": "gpt-6-luna",
+        "synthesizer_prompt_version": "openai-research-report-synthesizer-v6",
+        "provider_call_count": 2
+      },
+      "generated_at": "2026-09-23T10:06:39.771460Z",
+      "markdown": "# Clockwork Orchard automatic research report\n\n## Report foundation disclosure\n\n> This report used one live, exact-ID IGDB game-profile source and two bounded OpenAI calls. No second source or fallback was used.\n> IGDB is a third-party game database, not an official developer or publisher statement. The output passed deterministic source/fact/claim validation and is not final GTM strategy.\n\n## Report trace\n\n- Report ID: `report-7c2c62fca5cf`\n- Research object: `game-a98322b63fa3` revision `1`\n- Generated: `2026-09-23T10:06:39.771460+00:00`\n- Provider: `openai` (`online`)\n- Extractor: `gpt-6-luna` / `openai-selected-igdb-opencritic-extraction-v1`\n- Synthesizer: `gpt-6-luna` / `openai-research-report-synthesizer-v6`\n- Provider calls: `2`\n\n## Top findings\n\n- **Game profile finding 1** (`claim-06e4d208f223`): IGDB identifies the exact-ID game profile as \"Clockwork Orchard\" with source game ID 1950. Supporting facts: `fact-1e7b97478ff7`\n\n## Executive summary\n\n- Section status: `available`\n\nIGDB identifies the exact-ID game profile as \"Clockwork Orchard\" with source game ID 1950.\n\n### Executive summary finding 1\n\n- Claim ID: `claim-88280b58bfa7`\n- Classification: `observation`\n- Importance: `supporting`\n- Supporting facts: `fact-1e7b97478ff7`\n- Statement: IGDB identifies the exact-ID game profile as \"Clockwork Orchard\" with source game ID 1950.\n\n## Game profile\n\n- Section status: `available`\n\nIGDB identifies the exact-ID game profile as \"Clockwork Orchard\" with source game ID 1950.\n\n### Game profile finding 1\n\n- Claim ID: `claim-06e4d208f223`\n- Classification: `observation`\n- Importance: `primary`\n- Supporting facts: `fact-1e7b97478ff7`\n- Statement: IGDB identifies the exact-ID game profile as \"Clockwork Orchard\" with source game ID 1950.\n\n### Game profile finding 2\n\n- Claim ID: `claim-ef99151b5c9c`\n- Classification: `observation`\n- Importance: `supporting`\n- Supporting facts: `fact-aec9892b3ccb`\n- Statement: IGDB reports the first release date as 2023-11-14 UTC.\n\n### Game profile finding 3\n\n- Claim ID: `claim-819edff5e31d`\n- Classification: `observation`\n- Importance: `supporting`\n- Supporting facts: `fact-9e7e44324169`\n- Statement: IGDB lists platforms: PC \\(Microsoft Windows\\).\n\n### Game profile finding 4\n\n- Claim ID: `claim-1c2391c05f20`\n- Classification: `observation`\n- Importance: `supporting`\n- Supporting facts: `fact-39834edd6452`\n- Statement: IGDB lists genres: Adventure. IGDB reports game\\_type: Main Game. IGDB reports game\\_status: Released.\n\n## Product positioning\n\n- Section status: `insufficient_evidence`\n\n- Limitation: Validated facts do not support a publishable Product positioning claim for this run.\n\n## Core experience and differentiation\n\n- Section status: `available`\n\nIGDB lists game\\_modes: Single player.\n\n### Core experience and differentiation finding 1\n\n- Claim ID: `claim-99d92c3e20bc`\n- Classification: `observation`\n- Importance: `supporting`\n- Supporting facts: `fact-9f2d09cc0943`\n- Statement: IGDB lists game\\_modes: Single player.\n\n### Core experience and differentiation finding 2\n\n- Claim ID: `claim-0dee8cc6ec45`\n- Classification: `observation`\n- Importance: `supporting`\n- Supporting facts: `fact-c9b335db85ec`\n- Statement: IGDB lists themes: Fantasy.\n\n### Core experience and differentiation finding 3\n\n- Claim ID: `claim-83d4cc7d8e3e`\n- Classification: `observation`\n- Importance: `supporting`\n- Supporting facts: `fact-3bd6bf04a390`\n- Statement: IGDB lists player\\_perspectives: Third person.\n\n## Strengths\n\n- Section status: `insufficient_evidence`\n\n- Limitation: Validated facts do not support a publishable Strengths claim for this run.\n\n## Weaknesses and player pain points\n\n- Section status: `insufficient_evidence`\n\n- Limitation: Validated facts do not support a publishable Weaknesses and player pain points claim for this run.\n\n## Player-feedback themes\n\n- Section status: `not_collected`\n\n- Limitation: The current research scope did not collect material for Player-feedback themes.\n\n## Competitor comparison\n\n- Section status: `not_collected`\n\n- Limitation: The current research scope did not collect material for Competitor comparison.\n\n## Recent developments\n\n- Section status: `not_collected`\n\n- Limitation: The current research scope did not collect material for Recent developments.\n\n## Opportunities and risks\n\n- Section status: `insufficient_evidence`\n\n- Limitation: Validated facts do not support a publishable Opportunities and risks claim for this run.\n\n## Agent summary and next checks\n\n- Section status: `insufficient_evidence`\n\n- Limitation: Validated facts do not support a publishable Agent summary and next checks claim for this run.\n\n## Evidence and limitations\n\n- Section status: `available`\n\nOne exact-ID IGDB game-profile source was collected; no second source was collected and no provider fallback was used.\n\n### Evidence and limitations finding 1\n\n- Claim ID: `claim-59edfe669215`\n- Classification: `observation`\n- Importance: `supporting`\n- Supporting facts: `fact-8e688042dea1`\n- Statement: One exact-ID IGDB game-profile source was collected; no second source was collected and no provider fallback was used.\n\n## Claim-to-fact citation audit\n\n| Claim | Section | Resolved facts | Resolved sources |\n| --- | --- | --- | --- |\n| `claim-88280b58bfa7` | `executive_summary` | `fact-1e7b97478ff7` | `src-4e924f78db57` |\n| `claim-06e4d208f223` | `game_profile` | `fact-1e7b97478ff7` | `src-4e924f78db57` |\n| `claim-ef99151b5c9c` | `game_profile` | `fact-aec9892b3ccb` | `src-4e924f78db57` |\n| `claim-819edff5e31d` | `game_profile` | `fact-9e7e44324169` | `src-4e924f78db57` |\n| `claim-1c2391c05f20` | `game_profile` | `fact-39834edd6452` | `src-4e924f78db57` |\n| `claim-99d92c3e20bc` | `core_experience_and_differentiation` | `fact-9f2d09cc0943` | `src-4e924f78db57` |\n| `claim-0dee8cc6ec45` | `core_experience_and_differentiation` | `fact-c9b335db85ec` | `src-4e924f78db57` |\n| `claim-83d4cc7d8e3e` | `core_experience_and_differentiation` | `fact-3bd6bf04a390` | `src-4e924f78db57` |\n| `claim-59edfe669215` | `evidence_and_limitations` | `fact-8e688042dea1` | `src-4e924f78db57` |\n\n## Structured fact register\n\n### `fact-1e7b97478ff7` — Clockwork Orchard\n\n- Type: `game_profile`\n- Classification: `observation`\n- Statement: IGDB identifies the exact-ID game profile as \"Clockwork Orchard\" with source game ID 1950.\n- Sources: `src-4e924f78db57` (json:igdb\\_game\\_profile\\_source\\_v1\\#/canonical\\_title), `src-4e924f78db57` (json:igdb\\_game\\_profile\\_source\\_v1\\#/source\\_game\\_id)\n- Conflict group: Not supplied\n- Limitation: Not supplied\n\n### `fact-aec9892b3ccb` — Clockwork Orchard\n\n- Type: `game_profile`\n- Classification: `observation`\n- Statement: IGDB reports the first release date as 2023-11-14 UTC.\n- Sources: `src-4e924f78db57` (json:igdb\\_game\\_profile\\_source\\_v1\\#/first\\_release\\_date)\n- Conflict group: Not supplied\n- Limitation: Not supplied\n\n### `fact-9e7e44324169` — Clockwork Orchard\n\n- Type: `game_profile`\n- Classification: `observation`\n- Statement: IGDB lists platforms: PC \\(Microsoft Windows\\).\n- Sources: `src-4e924f78db57` (json:igdb\\_game\\_profile\\_source\\_v1\\#/platforms)\n- Conflict group: Not supplied\n- Limitation: Not supplied\n\n### `fact-39834edd6452` — Clockwork Orchard\n\n- Type: `game_profile`\n- Classification: `observation`\n- Statement: IGDB lists genres: Adventure. IGDB reports game\\_type: Main Game. IGDB reports game\\_status: Released.\n- Sources: `src-4e924f78db57` (json:igdb\\_game\\_profile\\_source\\_v1\\#/genres), `src-4e924f78db57` (json:igdb\\_game\\_profile\\_source\\_v1\\#/game\\_type), `src-4e924f78db57` (json:igdb\\_game\\_profile\\_source\\_v1\\#/game\\_status)\n- Conflict group: Not supplied\n- Limitation: Not supplied\n\n### `fact-9f2d09cc0943` — Clockwork Orchard\n\n- Type: `core_experience`\n- Classification: `observation`\n- Statement: IGDB lists game\\_modes: Single player.\n- Sources: `src-4e924f78db57` (json:igdb\\_game\\_profile\\_source\\_v1\\#/game\\_modes)\n- Conflict group: Not supplied\n- Limitation: Not supplied\n\n### `fact-c9b335db85ec` — Clockwork Orchard\n\n- Type: `core_experience`\n- Classification: `observation`\n- Statement: IGDB lists themes: Fantasy.\n- Sources: `src-4e924f78db57` (json:igdb\\_game\\_profile\\_source\\_v1\\#/themes)\n- Conflict group: Not supplied\n- Limitation: Not supplied\n\n### `fact-3bd6bf04a390` — Clockwork Orchard\n\n- Type: `core_experience`\n- Classification: `observation`\n- Statement: IGDB lists player\\_perspectives: Third person.\n- Sources: `src-4e924f78db57` (json:igdb\\_game\\_profile\\_source\\_v1\\#/player\\_perspectives)\n- Conflict group: Not supplied\n- Limitation: Not supplied\n\n### `fact-8e688042dea1` — IGDB source scope\n\n- Type: `limitation`\n- Classification: `observation`\n- Statement: One exact-ID IGDB game-profile source was collected; no second source was collected and no provider fallback was used.\n- Sources: `src-4e924f78db57` (json:igdb\\_game\\_profile\\_source\\_v1\\#/projection\\_limitations/0)\n- Conflict group: Not supplied\n- Limitation: Not supplied\n\n## Source register\n\n### `src-4e924f78db57` — IGDB Clockwork Orchard\n\n- Family / type: `identity_official_metadata` / `igdb\\_game\\_profile`\n- Canonical URL: https://www.igdb.com/games/synthetic-quest\n- Provider source ID: `1950`\n- Retrieved: `2026-09-23T10:06:39.471539+00:00`\n- Published: Not supplied\n- Language / platform / region: Not supplied / Not supplied / Not supplied\n- Time scope: Current run-time IGDB game-profile snapshot\n- Attribution: IGDB — third-party game database metadata\n- Reuse note: Third-party IGDB game-database metadata; not an official developer or publisher statement. Deterministic facts use the typed bounded projection; optional extraction sees only bounded summary/storyline segments and may add at most three drafts. One-source game-profile scope only.\n- Content SHA-256: `bf222843a8ffd760976fbe963948f1803364a37699bf4f48c168a3051df68673`\n- Safe excerpt: \\{\"canonical\\_title\":\"Clockwork Orchard\",\"canonical\\_url\":\"https://www.igdb.com/games/synthetic-quest\",\"developers\":\\[\\],\"first\\_release\\_date\":1700000000,\"game\\_modes\":\\[\"Single player\"\\],\"game\\_status\":\"Released\",\"game\\_type\":\"Main Game\",\"genres\":\\[\"Adventure\"\\],\"parent\\_game\":null,\"platforms\":\\[\"PC \\(Microsoft Windows\\)\"\\],\"player\\_perspectives\":\\[\"Third person\"\\],\"projection\\_limitations\":\\[\"One exact-ID IGDB game-profile source was collected; no second source or provider fallback was used.\"\\],\"publishers\":\\[\\],\"relea\n- Validation outcome: `validated`\n"
+    },
+    "critic_evidence": {
+      "schema_version": "opencritic_critic_evidence_v1",
+      "source": {
+        "source_id": "src-bf12840bae8e",
+        "research_object_id": "game-a98322b63fa3",
+        "report_id": "report-7c2c62fca5cf",
+        "source_type": "professional_critic_evidence",
+        "attribution": "OpenCritic — professional critic review aggregator",
+        "projection_sha256": "e9badc4f065c8b028a5d923d3e6d736fdd9f26992228fee98b2676a3e62f36ff",
+        "projection": {
+          "binding": {
+            "igdb_id": 1950,
+            "steam_app_id": 123456,
+            "opencritic_game_id": 42,
+            "selection_revision": 1,
+            "contract": "opencritic_rapidapi_swaggerhub_1_0_0",
+            "selection_method": "official_steam_cross_id"
+          },
+          "title": "Clockwork Orchard",
+          "canonical_url": "https://opencritic.com/game/42/synthetic",
+          "retrieved_at": "2026-09-23T10:06:39.490450Z",
+          "provider_updated_at": "2026-09-22",
+          "game_platforms": [
+            "PC",
+            "Synthetic Console"
+          ],
+          "top_critic_average": "84.25",
+          "all_numeric_review_average": "80",
+          "critics_recommend_percent": "77.75",
+          "all_review_count": 25,
+          "top_critic_review_count": 12,
+          "reviews": [
+            {
+              "outlet_id": 1,
+              "outlet_name": "Synthetic Press 1",
+              "external_url": "https://reviews.example.org/42/1",
+              "published_date": "2026-09-20",
+              "platforms": [
+                "PC"
+              ],
+              "normalized_score": "95",
+              "score_format_name": "Ten-point",
+              "score_format_short_name": "x / 10",
+              "original_numeric_score": "9.5",
+              "score_base": "10",
+              "score_decimals": 1,
+              "recommendation_signal": "100",
+              "snippet": "The clockwork routes reward careful planning.",
+              "language": "en",
+              "numeric": true,
+              "band": "high"
+            },
+            {
+              "outlet_id": 2,
+              "outlet_name": "Synthetic Press 2",
+              "external_url": "https://reviews.example.org/42/2",
+              "published_date": "2026-09-20",
+              "platforms": [
+                "Synthetic Console"
+              ],
+              "normalized_score": "90",
+              "score_format_name": "Ten-point",
+              "score_format_short_name": "x / 10",
+              "original_numeric_score": "9",
+              "score_base": "10",
+              "score_decimals": 1,
+              "recommendation_signal": "100",
+              "snippet": "The bright orchards make exploration inviting.",
+              "language": "en",
+              "numeric": true,
+              "band": "high"
+            },
+            {
+              "outlet_id": 3,
+              "outlet_name": "Synthetic Press 3",
+              "external_url": "https://reviews.example.org/42/3",
+              "published_date": "2026-09-20",
+              "platforms": [
+                "PC"
+              ],
+              "normalized_score": "35",
+              "score_format_name": "Ten-point",
+              "score_format_short_name": "x / 10",
+              "original_numeric_score": "3.5",
+              "score_base": "10",
+              "score_decimals": 1,
+              "recommendation_signal": "0",
+              "snippet": "Repeated harvesting makes the final hours drag.",
+              "language": "en",
+              "numeric": true,
+              "band": "low"
+            },
+            {
+              "outlet_id": 4,
+              "outlet_name": "Synthetic Press 4",
+              "external_url": "https://reviews.example.org/42/4",
+              "published_date": "2026-09-20",
+              "platforms": [
+                "Synthetic Console"
+              ],
+              "normalized_score": "45",
+              "score_format_name": "Ten-point",
+              "score_format_short_name": "x / 10",
+              "original_numeric_score": "4.5",
+              "score_base": "10",
+              "score_decimals": 1,
+              "recommendation_signal": "0",
+              "snippet": "The navigation obscures otherwise interesting choices.",
+              "language": "en",
+              "numeric": true,
+              "band": "low"
+            }
+          ],
+          "returned_review_count": 4,
+          "excluded_review_count": 0,
+          "review_sort": "score_desc_asc_first_pages",
+          "coverage": "available",
+          "limitation": null
+        }
+      },
+      "selection": {
+        "high": [
+          "critic-fact-543428cf7ea5",
+          "critic-fact-ec900919297f"
+        ],
+        "low": [
+          "critic-fact-0c499e0b9c96",
+          "critic-fact-c269f179837d"
+        ],
+        "opinion": "I would expect engaging exploration, with a risk of repetitive pacing.",
+        "opinion_fact_ids": [
+          "critic-fact-543428cf7ea5",
+          "critic-fact-ec900919297f",
+          "critic-fact-0c499e0b9c96",
+          "critic-fact-c269f179837d"
+        ]
+      },
+      "facts": [
+        {
+          "fact_id": "critic-fact-803858096c80",
+          "source_id": "src-bf12840bae8e",
+          "classification": "provider_metric",
+          "field": "top_critic_average",
+          "provider_pointer": "/topCriticScore",
+          "value": "84.25",
+          "label": "OpenCritic Top Critic Average",
+          "unit_and_denominator": "0–100; numeric denominator unknown"
+        },
+        {
+          "fact_id": "critic-fact-5da6f5b25904",
+          "source_id": "src-bf12840bae8e",
+          "classification": "provider_metric",
+          "field": "all_numeric_review_average",
+          "provider_pointer": "/averageScore",
+          "value": "80",
+          "label": "OpenCritic all numeric review average",
+          "unit_and_denominator": "0–100; numeric denominator unknown"
+        },
+        {
+          "fact_id": "critic-fact-927836d23918",
+          "source_id": "src-bf12840bae8e",
+          "classification": "provider_metric",
+          "field": "critics_recommend_percent",
+          "provider_pointer": "/percentRecommended",
+          "value": "77.75",
+          "label": "OpenCritic critics recommend",
+          "unit_and_denominator": "percent; denominator unknown"
+        },
+        {
+          "fact_id": "critic-fact-c60ea7adc68b",
+          "source_id": "src-bf12840bae8e",
+          "classification": "provider_metric",
+          "field": "all_review_count",
+          "provider_pointer": "/numReviews",
+          "value": 25,
+          "label": "OpenCritic all critic review count",
+          "unit_and_denominator": "reviews"
+        },
+        {
+          "fact_id": "critic-fact-b607979a24b5",
+          "source_id": "src-bf12840bae8e",
+          "classification": "provider_metric",
+          "field": "top_critic_review_count",
+          "provider_pointer": "/numTopCriticReviews",
+          "value": 12,
+          "label": "OpenCritic Top Critic review count",
+          "unit_and_denominator": "reviews"
+        },
+        {
+          "fact_id": "critic-fact-543428cf7ea5",
+          "source_id": "src-bf12840bae8e",
+          "pointer": "/reviews/0/snippet",
+          "classification": "quotation",
+          "quote": "The clockwork routes reward careful planning."
+        },
+        {
+          "fact_id": "critic-fact-ec900919297f",
+          "source_id": "src-bf12840bae8e",
+          "pointer": "/reviews/1/snippet",
+          "classification": "quotation",
+          "quote": "The bright orchards make exploration inviting."
+        },
+        {
+          "fact_id": "critic-fact-0c499e0b9c96",
+          "source_id": "src-bf12840bae8e",
+          "pointer": "/reviews/2/snippet",
+          "classification": "quotation",
+          "quote": "Repeated harvesting makes the final hours drag."
+        },
+        {
+          "fact_id": "critic-fact-c269f179837d",
+          "source_id": "src-bf12840bae8e",
+          "pointer": "/reviews/3/snippet",
+          "classification": "quotation",
+          "quote": "The navigation obscures otherwise interesting choices."
+        }
+      ],
+      "claims": [
+        {
+          "claim_id": "critic-claim-803858096c80",
+          "classification": "source_fact",
+          "fact_ids": [
+            "critic-fact-803858096c80"
+          ],
+          "statement": "OpenCritic Top Critic Average: 84.25 (0–100; numeric denominator unknown)."
+        },
+        {
+          "claim_id": "critic-claim-5da6f5b25904",
+          "classification": "source_fact",
+          "fact_ids": [
+            "critic-fact-5da6f5b25904"
+          ],
+          "statement": "OpenCritic all numeric review average: 80 (0–100; numeric denominator unknown)."
+        },
+        {
+          "claim_id": "critic-claim-927836d23918",
+          "classification": "source_fact",
+          "fact_ids": [
+            "critic-fact-927836d23918"
+          ],
+          "statement": "OpenCritic critics recommend: 77.75 (percent; denominator unknown)."
+        },
+        {
+          "claim_id": "critic-claim-c60ea7adc68b",
+          "classification": "source_fact",
+          "fact_ids": [
+            "critic-fact-c60ea7adc68b"
+          ],
+          "statement": "OpenCritic all critic review count: 25 (reviews)."
+        },
+        {
+          "claim_id": "critic-claim-b607979a24b5",
+          "classification": "source_fact",
+          "fact_ids": [
+            "critic-fact-b607979a24b5"
+          ],
+          "statement": "OpenCritic Top Critic review count: 12 (reviews)."
+        },
+        {
+          "claim_id": "critic-claim-543428cf7ea5",
+          "classification": "quotation",
+          "fact_ids": [
+            "critic-fact-543428cf7ea5"
+          ],
+          "statement": "The clockwork routes reward careful planning."
+        },
+        {
+          "claim_id": "critic-claim-ec900919297f",
+          "classification": "quotation",
+          "fact_ids": [
+            "critic-fact-ec900919297f"
+          ],
+          "statement": "The bright orchards make exploration inviting."
+        },
+        {
+          "claim_id": "critic-claim-0c499e0b9c96",
+          "classification": "quotation",
+          "fact_ids": [
+            "critic-fact-0c499e0b9c96"
+          ],
+          "statement": "Repeated harvesting makes the final hours drag."
+        },
+        {
+          "claim_id": "critic-claim-c269f179837d",
+          "classification": "quotation",
+          "fact_ids": [
+            "critic-fact-c269f179837d"
+          ],
+          "statement": "The navigation obscures otherwise interesting choices."
+        },
+        {
+          "claim_id": "critic-claim-cafb94d1b93b",
+          "classification": "analysis_inference",
+          "fact_ids": [
+            "critic-fact-543428cf7ea5",
+            "critic-fact-ec900919297f",
+            "critic-fact-0c499e0b9c96",
+            "critic-fact-c269f179837d"
+          ],
+          "statement": "Agent opinion based only on the selected excerpts: I would expect engaging exploration, with a risk of repetitive pacing."
+        }
+      ]
+    },
+    "markdown": "# Clockwork Orchard automatic research report\n\n## Report foundation disclosure\n\n> This report used one live, exact-ID IGDB game-profile source and two bounded OpenAI calls. No second source or fallback was used.\n> IGDB is a third-party game database, not an official developer or publisher statement. The output passed deterministic source/fact/claim validation and is not final GTM strategy.\n\n## Report trace\n\n- Report ID: `report-7c2c62fca5cf`\n- Research object: `game-a98322b63fa3` revision `1`\n- Generated: `2026-09-23T10:06:39.771460+00:00`\n- Provider: `openai` (`online`)\n- Extractor: `gpt-6-luna` / `openai-selected-igdb-opencritic-extraction-v1`\n- Synthesizer: `gpt-6-luna` / `openai-research-report-synthesizer-v6`\n- Provider calls: `2`\n\n## Top findings\n\n- **Game profile finding 1** (`claim-06e4d208f223`): IGDB identifies the exact-ID game profile as \"Clockwork Orchard\" with source game ID 1950. Supporting facts: `fact-1e7b97478ff7`\n\n## Executive summary\n\n- Section status: `available`\n\nIGDB identifies the exact-ID game profile as \"Clockwork Orchard\" with source game ID 1950.\n\n### Executive summary finding 1\n\n- Claim ID: `claim-88280b58bfa7`\n- Classification: `observation`\n- Importance: `supporting`\n- Supporting facts: `fact-1e7b97478ff7`\n- Statement: IGDB identifies the exact-ID game profile as \"Clockwork Orchard\" with source game ID 1950.\n\n## Game profile\n\n- Section status: `available`\n\nIGDB identifies the exact-ID game profile as \"Clockwork Orchard\" with source game ID 1950.\n\n### Game profile finding 1\n\n- Claim ID: `claim-06e4d208f223`\n- Classification: `observation`\n- Importance: `primary`\n- Supporting facts: `fact-1e7b97478ff7`\n- Statement: IGDB identifies the exact-ID game profile as \"Clockwork Orchard\" with source game ID 1950.\n\n### Game profile finding 2\n\n- Claim ID: `claim-ef99151b5c9c`\n- Classification: `observation`\n- Importance: `supporting`\n- Supporting facts: `fact-aec9892b3ccb`\n- Statement: IGDB reports the first release date as 2023-11-14 UTC.\n\n### Game profile finding 3\n\n- Claim ID: `claim-819edff5e31d`\n- Classification: `observation`\n- Importance: `supporting`\n- Supporting facts: `fact-9e7e44324169`\n- Statement: IGDB lists platforms: PC \\(Microsoft Windows\\).\n\n### Game profile finding 4\n\n- Claim ID: `claim-1c2391c05f20`\n- Classification: `observation`\n- Importance: `supporting`\n- Supporting facts: `fact-39834edd6452`\n- Statement: IGDB lists genres: Adventure. IGDB reports game\\_type: Main Game. IGDB reports game\\_status: Released.\n\n## Product positioning\n\n- Section status: `insufficient_evidence`\n\n- Limitation: Validated facts do not support a publishable Product positioning claim for this run.\n\n## Core experience and differentiation\n\n- Section status: `available`\n\nIGDB lists game\\_modes: Single player.\n\n### Core experience and differentiation finding 1\n\n- Claim ID: `claim-99d92c3e20bc`\n- Classification: `observation`\n- Importance: `supporting`\n- Supporting facts: `fact-9f2d09cc0943`\n- Statement: IGDB lists game\\_modes: Single player.\n\n### Core experience and differentiation finding 2\n\n- Claim ID: `claim-0dee8cc6ec45`\n- Classification: `observation`\n- Importance: `supporting`\n- Supporting facts: `fact-c9b335db85ec`\n- Statement: IGDB lists themes: Fantasy.\n\n### Core experience and differentiation finding 3\n\n- Claim ID: `claim-83d4cc7d8e3e`\n- Classification: `observation`\n- Importance: `supporting`\n- Supporting facts: `fact-3bd6bf04a390`\n- Statement: IGDB lists player\\_perspectives: Third person.\n\n## Strengths\n\n- Section status: `insufficient_evidence`\n\n- Limitation: Validated facts do not support a publishable Strengths claim for this run.\n\n## Weaknesses and player pain points\n\n- Section status: `insufficient_evidence`\n\n- Limitation: Validated facts do not support a publishable Weaknesses and player pain points claim for this run.\n\n## Player-feedback themes\n\n- Section status: `not_collected`\n\n- Limitation: The current research scope did not collect material for Player-feedback themes.\n\n## Competitor comparison\n\n- Section status: `not_collected`\n\n- Limitation: The current research scope did not collect material for Competitor comparison.\n\n## Recent developments\n\n- Section status: `not_collected`\n\n- Limitation: The current research scope did not collect material for Recent developments.\n\n## Opportunities and risks\n\n- Section status: `insufficient_evidence`\n\n- Limitation: Validated facts do not support a publishable Opportunities and risks claim for this run.\n\n## Agent summary and next checks\n\n- Section status: `insufficient_evidence`\n\n- Limitation: Validated facts do not support a publishable Agent summary and next checks claim for this run.\n\n## Evidence and limitations\n\n- Section status: `available`\n\nOne exact-ID IGDB game-profile source was collected; no second source was collected and no provider fallback was used.\n\n### Evidence and limitations finding 1\n\n- Claim ID: `claim-59edfe669215`\n- Classification: `observation`\n- Importance: `supporting`\n- Supporting facts: `fact-8e688042dea1`\n- Statement: One exact-ID IGDB game-profile source was collected; no second source was collected and no provider fallback was used.\n\n## Claim-to-fact citation audit\n\n| Claim | Section | Resolved facts | Resolved sources |\n| --- | --- | --- | --- |\n| `claim-88280b58bfa7` | `executive_summary` | `fact-1e7b97478ff7` | `src-4e924f78db57` |\n| `claim-06e4d208f223` | `game_profile` | `fact-1e7b97478ff7` | `src-4e924f78db57` |\n| `claim-ef99151b5c9c` | `game_profile` | `fact-aec9892b3ccb` | `src-4e924f78db57` |\n| `claim-819edff5e31d` | `game_profile` | `fact-9e7e44324169` | `src-4e924f78db57` |\n| `claim-1c2391c05f20` | `game_profile` | `fact-39834edd6452` | `src-4e924f78db57` |\n| `claim-99d92c3e20bc` | `core_experience_and_differentiation` | `fact-9f2d09cc0943` | `src-4e924f78db57` |\n| `claim-0dee8cc6ec45` | `core_experience_and_differentiation` | `fact-c9b335db85ec` | `src-4e924f78db57` |\n| `claim-83d4cc7d8e3e` | `core_experience_and_differentiation` | `fact-3bd6bf04a390` | `src-4e924f78db57` |\n| `claim-59edfe669215` | `evidence_and_limitations` | `fact-8e688042dea1` | `src-4e924f78db57` |\n\n## Structured fact register\n\n### `fact-1e7b97478ff7` — Clockwork Orchard\n\n- Type: `game_profile`\n- Classification: `observation`\n- Statement: IGDB identifies the exact-ID game profile as \"Clockwork Orchard\" with source game ID 1950.\n- Sources: `src-4e924f78db57` (json:igdb\\_game\\_profile\\_source\\_v1\\#/canonical\\_title), `src-4e924f78db57` (json:igdb\\_game\\_profile\\_source\\_v1\\#/source\\_game\\_id)\n- Conflict group: Not supplied\n- Limitation: Not supplied\n\n### `fact-aec9892b3ccb` — Clockwork Orchard\n\n- Type: `game_profile`\n- Classification: `observation`\n- Statement: IGDB reports the first release date as 2023-11-14 UTC.\n- Sources: `src-4e924f78db57` (json:igdb\\_game\\_profile\\_source\\_v1\\#/first\\_release\\_date)\n- Conflict group: Not supplied\n- Limitation: Not supplied\n\n### `fact-9e7e44324169` — Clockwork Orchard\n\n- Type: `game_profile`\n- Classification: `observation`\n- Statement: IGDB lists platforms: PC \\(Microsoft Windows\\).\n- Sources: `src-4e924f78db57` (json:igdb\\_game\\_profile\\_source\\_v1\\#/platforms)\n- Conflict group: Not supplied\n- Limitation: Not supplied\n\n### `fact-39834edd6452` — Clockwork Orchard\n\n- Type: `game_profile`\n- Classification: `observation`\n- Statement: IGDB lists genres: Adventure. IGDB reports game\\_type: Main Game. IGDB reports game\\_status: Released.\n- Sources: `src-4e924f78db57` (json:igdb\\_game\\_profile\\_source\\_v1\\#/genres), `src-4e924f78db57` (json:igdb\\_game\\_profile\\_source\\_v1\\#/game\\_type), `src-4e924f78db57` (json:igdb\\_game\\_profile\\_source\\_v1\\#/game\\_status)\n- Conflict group: Not supplied\n- Limitation: Not supplied\n\n### `fact-9f2d09cc0943` — Clockwork Orchard\n\n- Type: `core_experience`\n- Classification: `observation`\n- Statement: IGDB lists game\\_modes: Single player.\n- Sources: `src-4e924f78db57` (json:igdb\\_game\\_profile\\_source\\_v1\\#/game\\_modes)\n- Conflict group: Not supplied\n- Limitation: Not supplied\n\n### `fact-c9b335db85ec` — Clockwork Orchard\n\n- Type: `core_experience`\n- Classification: `observation`\n- Statement: IGDB lists themes: Fantasy.\n- Sources: `src-4e924f78db57` (json:igdb\\_game\\_profile\\_source\\_v1\\#/themes)\n- Conflict group: Not supplied\n- Limitation: Not supplied\n\n### `fact-3bd6bf04a390` — Clockwork Orchard\n\n- Type: `core_experience`\n- Classification: `observation`\n- Statement: IGDB lists player\\_perspectives: Third person.\n- Sources: `src-4e924f78db57` (json:igdb\\_game\\_profile\\_source\\_v1\\#/player\\_perspectives)\n- Conflict group: Not supplied\n- Limitation: Not supplied\n\n### `fact-8e688042dea1` — IGDB source scope\n\n- Type: `limitation`\n- Classification: `observation`\n- Statement: One exact-ID IGDB game-profile source was collected; no second source was collected and no provider fallback was used.\n- Sources: `src-4e924f78db57` (json:igdb\\_game\\_profile\\_source\\_v1\\#/projection\\_limitations/0)\n- Conflict group: Not supplied\n- Limitation: Not supplied\n\n## Source register\n\n### `src-4e924f78db57` — IGDB Clockwork Orchard\n\n- Family / type: `identity_official_metadata` / `igdb\\_game\\_profile`\n- Canonical URL: https://www.igdb.com/games/synthetic-quest\n- Provider source ID: `1950`\n- Retrieved: `2026-09-23T10:06:39.471539+00:00`\n- Published: Not supplied\n- Language / platform / region: Not supplied / Not supplied / Not supplied\n- Time scope: Current run-time IGDB game-profile snapshot\n- Attribution: IGDB — third-party game database metadata\n- Reuse note: Third-party IGDB game-database metadata; not an official developer or publisher statement. Deterministic facts use the typed bounded projection; optional extraction sees only bounded summary/storyline segments and may add at most three drafts. One-source game-profile scope only.\n- Content SHA-256: `bf222843a8ffd760976fbe963948f1803364a37699bf4f48c168a3051df68673`\n- Safe excerpt: \\{\"canonical\\_title\":\"Clockwork Orchard\",\"canonical\\_url\":\"https://www.igdb.com/games/synthetic-quest\",\"developers\":\\[\\],\"first\\_release\\_date\":1700000000,\"game\\_modes\":\\[\"Single player\"\\],\"game\\_status\":\"Released\",\"game\\_type\":\"Main Game\",\"genres\":\\[\"Adventure\"\\],\"parent\\_game\":null,\"platforms\":\\[\"PC \\(Microsoft Windows\\)\"\\],\"player\\_perspectives\":\\[\"Third person\"\\],\"projection\\_limitations\":\\[\"One exact-ID IGDB game-profile source was collected; no second source or provider fallback was used.\"\\],\"publishers\":\\[\\],\"relea\n- Validation outcome: `validated`\n\n## Professional critic evidence — OpenCritic\n\n[OpenCritic](<https://opencritic.com/game/42/synthetic>) — professional critic review aggregator.\n- Coverage: available; retrieved UTC: 2026-09-23T10:06:39.490450+00:00\n- Game scope: PC, Synthetic Console. The aggregate is not a PC-only score.\n- Top Critic Average (0–100): 84.25\n- All numeric review average (0–100): 80\n- Critics recommend (rounded as documented): 78%\n- All review count: 25; Top Critic review count: 12.\n- The numeric-score and recommendation denominators are not supplied; neither review count is substituted for them.\n- Provider game updated: 2026-09-22. New reviews need not update this field.\n- First score-descending and score-ascending pages only; 4 entries returned, 4 retained. One entry per outlet; high page has priority. These are selected examples, not a random or representative sample.\n- High and low describe relative score ordering, not the sentiment of every sentence. No full review article was read.\n\n### Higher-score excerpts\n\n**Synthetic Press 1** — normalized score 95/100; original numeric verdict (calculated using supplier base): 9.5 (x / 10).\nDate: 2026-09-20; platforms: PC. [Original review](<https://reviews.example.org/42/1>)\n\n> The clockwork routes reward careful planning.\n\nEvidence: critic-fact-543428cf7ea5.\n\n**Synthetic Press 2** — normalized score 90/100; original numeric verdict (calculated using supplier base): 9 (x / 10).\nDate: 2026-09-20; platforms: Synthetic Console. [Original review](<https://reviews.example.org/42/2>)\n\n> The bright orchards make exploration inviting.\n\nEvidence: critic-fact-ec900919297f.\n\n### Lower-score excerpts\n\n**Synthetic Press 3** — normalized score 35/100; original numeric verdict (calculated using supplier base): 3.5 (x / 10).\nDate: 2026-09-20; platforms: PC. [Original review](<https://reviews.example.org/42/3>)\n\n> Repeated harvesting makes the final hours drag.\n\nEvidence: critic-fact-0c499e0b9c96.\n\n**Synthetic Press 4** — normalized score 45/100; original numeric verdict (calculated using supplier base): 4.5 (x / 10).\nDate: 2026-09-20; platforms: Synthetic Console. [Original review](<https://reviews.example.org/42/4>)\n\n> The navigation obscures otherwise interesting choices.\n\nEvidence: critic-fact-c269f179837d.\n\n### Agent subjective opinion\n\nAgent opinion based only on the selected excerpts: I would expect engaging exploration, with a risk of repetitive pacing.\n\nEvidence: critic-fact-543428cf7ea5, critic-fact-ec900919297f, critic-fact-0c499e0b9c96, critic-fact-c269f179837d.\n\nSource: src-bf12840bae8e; projection SHA-256: e9badc4f065c8b028a5d923d3e6d736fdd9f26992228fee98b2676a3e62f36ff.\n"
+  },
+  "run_metadata": {
+    "schema_version": "automatic_research_report_v1",
+    "report_contract_version": "general_game_report_v1",
+    "report_id": "report-7c2c62fca5cf",
+    "generated_at": "2026-09-23T10:06:39.771460Z",
+    "provider": "openai",
+    "provider_mode": "online",
+    "extractor_model": "gpt-6-luna",
+    "extractor_prompt_version": "openai-selected-igdb-opencritic-extraction-v1",
+    "synthesizer_model": "gpt-6-luna",
+    "synthesizer_prompt_version": "openai-research-report-synthesizer-v6",
+    "provider_call_count": 2
+  }
+}

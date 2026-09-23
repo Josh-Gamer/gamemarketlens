@@ -97,7 +97,8 @@ function baseMetadata(
 
 function ordinaryHistoryReadData(
   published: Exclude<PublishedAutomaticReportJson, {
-    schema_version: "selected_igdb_wikidata_research_report_v1" | "selected_igdb_itad_price_snapshot_v1";
+    schema_version: "selected_igdb_wikidata_research_report_v1" | "selected_igdb_itad_price_snapshot_v1" |
+      "selected_igdb_opencritic_critic_evidence_v1";
   }>,
   family: AutomaticReportHistorySummary["report_family"],
   operation: AutomaticReportHistorySummary["generation_operation"],

@@ -20,6 +20,11 @@ from game_market_intel.api.bff_itad_config import (
     itad_configuration,
     itad_key,
 )
+from game_market_intel.api.bff_opencritic_config import (
+    OPENCRITIC_CONFIGURATION_KEY,
+    OpenCriticKeySource,
+    opencritic_configuration,
+)
 from game_market_intel.api.bff_password_config import (
     PASSWORD_CONFIGURATION_LIMITS,
     PasswordRecoveryConfiguration,
@@ -95,6 +100,8 @@ BFF_CONFIGURATION_KEYS = (
     FEEDBACK_CONFIGURATION_KEY,
     ITAD_CONFIGURATION_KEY,
     ITAD_KEY,
+    OPENCRITIC_CONFIGURATION_KEY,
+    "GMI_BFF_OPENCRITIC_API_KEY",
     "GMI_BFF_PUBLIC_SIGNUP_ENABLED",
     *PASSWORD_CONFIGURATION_LIMITS,
 )
@@ -332,6 +339,7 @@ class BffApplicationConfiguration:
     controlled_research: ControlledResearchConfiguration | None = None
     itad_key: SecretStr | None = None
     password_recovery: PasswordRecoveryConfiguration | None = None
+    opencritic_key_source: OpenCriticKeySource | None = None
 
     def __repr__(self) -> str:
         return "BffApplicationConfiguration()"
@@ -476,12 +484,17 @@ def load_controlled_research(
             STEAM_CONFIGURATION_KEY,
             FEEDBACK_CONFIGURATION_KEY,
             ITAD_CONFIGURATION_KEY,
+            OPENCRITIC_CONFIGURATION_KEY,
         )
     ):
         return None
     mode = source.get("GMI_BFF_RESEARCH_MODE")
     if mode == "closed":
         return ControlledResearchConfiguration()
+    if mode == "opencritic_selected":
+        return opencritic_configuration(source)
+    if OPENCRITIC_CONFIGURATION_KEY in source:
+        raise _invalid(OPENCRITIC_CONFIGURATION_KEY)
     if mode == "itad_price_selected":
         return itad_configuration(source)
     if ITAD_CONFIGURATION_KEY in source:
@@ -661,6 +674,11 @@ def load_bff_application_configuration(
             controlled,
             itad_key(source, controlled),
             recovery,
+            opencritic_key_source=(
+                OpenCriticKeySource(source)
+                if controlled is not None and controlled.mode == "opencritic_selected"
+                else None
+            ),
         )
     except Exception:
         if (

@@ -35,7 +35,8 @@ describe("automatic-report history public guards", () => {
         "igdb_steam_player_feedback",
       research_report_igdb_steam_store_player_feedback_browser_page_run:
         "igdb_steam_player_feedback_browser",
-      research_report_igdb_itad_price_snapshot_run: "igdb_itad_price_snapshot"
+      research_report_igdb_itad_price_snapshot_run: "igdb_itad_price_snapshot",
+      research_report_igdb_opencritic_critic_evidence_run: "igdb_opencritic_critic_evidence"
     });
   });
   it("accepts exact empty, one-report, and five-report list responses", () => {

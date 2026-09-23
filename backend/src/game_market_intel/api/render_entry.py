@@ -71,6 +71,7 @@ class RenderFreeIngress:
                 "steam_store_selected",
                 "steam_feedback_selected",
                 "itad_price_selected",
+                "opencritic_selected",
             }
             or type(research_families) is not tuple
             or any(type(family) is not str for family in research_families)
@@ -89,11 +90,16 @@ class RenderFreeIngress:
                 and research_families != ("igdb_itad_price_snapshot",)
             )
             or (
+                research_mode == "opencritic_selected"
+                and research_families != ("igdb_opencritic_critic_evidence",)
+            )
+            or (
                 research_mode
                 not in {
                     "steam_store_selected",
                     "steam_feedback_selected",
                     "itad_price_selected",
+                    "opencritic_selected",
                 }
                 and (
                     not set(research_families) <= {"igdb", "wikidata", "combined"}
@@ -127,6 +133,9 @@ class RenderFreeIngress:
             "igdb_itad_price_snapshot": (
                 "/api/v1/research-reports/igdb-itad-price-snapshot"
             ),
+            "igdb_opencritic_critic_evidence": (
+                "/api/v1/research-reports/available-sources"
+            ),
             "wikidata": "/api/v1/research-reports/wikidata-game-profile",
             "combined": "/api/v1/research-reports/igdb-wikidata-game-profile",
             "steam": "/api/v1/research-reports/igdb-steam-store-profile",
@@ -147,7 +156,12 @@ class RenderFreeIngress:
             (
                 path == "/api/v1/research-reports/available-sources"
                 and self.research_mode
-                in {"igdb_only", "metadata_selected", "itad_price_selected"}
+                in {
+                    "igdb_only",
+                    "metadata_selected",
+                    "itad_price_selected",
+                    "opencritic_selected",
+                }
             )
             or path in {routes[family] for family in families}
             or path == "/api/v1/research-reports/regeneration-intents/run"

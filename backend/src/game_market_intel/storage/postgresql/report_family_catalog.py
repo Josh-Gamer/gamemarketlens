@@ -17,6 +17,7 @@ REPORT_CHECK_PROFILES = {
     "r4it0016": ITAD_CHECKS_SHA256,
     "r5ps0017": ITAD_CHECKS_SHA256,
     "r1lm0018": ITAD_CHECKS_SHA256,
+    "r4oc0019": "8801956c0c962895e27362115b2cfd64c71b9ce946862a2b495367452e24e3e5",
 }
 REPORT_CHECK_SQL = """
 SELECT conname,pg_catalog.pg_get_constraintdef(c.oid),convalidated
@@ -30,11 +31,15 @@ ORDER BY conname LIMIT 3
 """
 
 
-def admit_report_family_catalog(connection: Connection, revision: str) -> None:
+def report_family_catalog_digest(connection: Connection) -> str:
     rows = [list(row) for row in connection.execute(text(REPORT_CHECK_SQL))]
-    digest = hashlib.sha256(
+    return hashlib.sha256(
         json.dumps(rows, separators=(",", ":"), ensure_ascii=True).encode("utf-8")
     ).hexdigest()
+
+
+def admit_report_family_catalog(connection: Connection, revision: str) -> None:
+    digest = report_family_catalog_digest(connection)
     if (
         revision not in REPORT_CHECK_PROFILES
         or digest != REPORT_CHECK_PROFILES[revision]

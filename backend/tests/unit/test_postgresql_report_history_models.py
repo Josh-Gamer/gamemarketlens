@@ -282,20 +282,22 @@ def test_all_eleven_predecessors_and_linear_child_are_independently_fixed() -> N
     assert actual == PREDECESSOR_HASHES == _migration_literals()["_PREDECESSOR_HASHES"]
     script = ScriptDirectory.from_config(Config(str(BACKEND / "alembic.ini")))
     revisions = tuple(script.walk_revisions())
-    assert script.get_heads() == ["r1lm0018"]
+    assert script.get_heads() == ["r4oc0019"]
     assert script.get_bases() == ["g16b0001"]
-    assert len(revisions) == 18
-    assert revisions[0].revision == "r1lm0018"
-    assert revisions[0].down_revision == "r5ps0017"
-    assert revisions[1].revision == "r5ps0017"
-    assert revisions[1].down_revision == "r4it0016"
-    assert revisions[2].revision == "r4it0016"
-    assert revisions[2].down_revision == "r4ad0015"
-    assert revisions[3].down_revision == "g18m0014"
-    assert revisions[4].down_revision == "g17aj0013"
-    assert revisions[5].down_revision == "g17ai0012"
-    assert revisions[6].revision == "g17ai0012"
-    assert revisions[6].down_revision == "g16v0011"
+    assert len(revisions) == 19
+    assert revisions[0].revision == "r4oc0019"
+    assert revisions[0].down_revision == "r1lm0018"
+    assert revisions[1].revision == "r1lm0018"
+    assert revisions[1].down_revision == "r5ps0017"
+    assert revisions[2].revision == "r5ps0017"
+    assert revisions[2].down_revision == "r4it0016"
+    assert revisions[3].revision == "r4it0016"
+    assert revisions[3].down_revision == "r4ad0015"
+    assert revisions[4].down_revision == "g18m0014"
+    assert revisions[5].down_revision == "g17aj0013"
+    assert revisions[6].down_revision == "g17ai0012"
+    assert revisions[7].revision == "g17ai0012"
+    assert revisions[7].down_revision == "g16v0011"
     assert all(not r.is_branch_point and not r.is_merge_point for r in revisions)
 
 
@@ -316,11 +318,15 @@ def test_frozen_ddl_matches_mapping(row: type[PostgresqlBase], literal: str) -> 
         + ";"
     )
     if row is AutomaticReportRow:
-        current = runpy.run_path(str(VERSIONS / "r4it0016_itad_price_snapshot.py"))
-        for suffix in ("OPERATION", "PUBLIC"):
-            new, old = current["NEW_" + suffix], current["OLD_" + suffix]
-            assert compiled.count(new) == 1
-            compiled = compiled.replace(new, old, 1)
+        for migration in (
+            "r4oc0019_opencritic_critic_evidence.py",
+            "r4it0016_itad_price_snapshot.py",
+        ):
+            current = runpy.run_path(str(VERSIONS / migration))
+            for suffix in ("OPERATION", "PUBLIC"):
+                new, old = current["NEW_" + suffix], current["OLD_" + suffix]
+                assert compiled.count(new) == 1
+                compiled = compiled.replace(new, old, 1)
     assert str(_migration_literals()[literal]).split() == compiled.split()
     # All other columns, constraints and indexes remain byte-for-byte equivalent.
     frozen_indexes = {

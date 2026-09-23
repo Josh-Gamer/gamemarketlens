@@ -27,6 +27,8 @@ import {
 import { useReportDownload, type ReportCapture } from "./reportWorkflow";
 import { ItadPriceEvidence } from "./ItadPriceEvidence";
 import type { ItadPriceSnapshotExport } from "./itadPriceSnapshot";
+import { OpenCriticEvidence } from "./ProfessionalCriticEvidence";
+import type { OpenCriticExport } from "./opencriticEvidence";
 type SelectedIgdbWikidataAutomaticResearchReportRunData = Omit<CombinedWireData, "history_capture">;
 type SelectedIgdbSteamPlayerFeedbackBrowserResearchReportRunData = Omit<FeedbackBrowserWireData, "history_capture">;
 type SelectedIgdbSteamPlayerFeedbackResearchReportRunData = Omit<FeedbackWireData, "history_capture">;
@@ -63,7 +65,10 @@ function resultLabel(data: AutomaticReportResultData): string {
   if (data.operation === "research_report_igdb_itad_price_snapshot_run") {
     return `${data.json_export.report.research_object.title} — IGDB + ITAD price snapshot`;
   }
-  return `${data.research_source.title} automatic research report`; // Selected IGDB narrative.
+  if (data.operation === "research_report_igdb_opencritic_critic_evidence_run") {
+    return `${data.json_export.report.research_object.title} — IGDB + professional critic evidence`;
+  }
+  return `${data.research_source.title} automatic research report`; // Selected IGDB profile.
 }
 
 function captureStatusLabel(data: AutomaticReportResultData, capture?: ReportCapture): string {
@@ -120,7 +125,10 @@ function downloadFileName(
   if (data.operation === "research_report_igdb_itad_price_snapshot_run") {
     return `${safeAutomaticReportTitle(data.json_export.report.research_object.title)}-itad-price-snapshot.${extension}`;
   }
-  return `${safeAutomaticReportTitle(data.research_source.title)}-igdb-${data.research_source.source_game_id}-automatic-report.${extension}`; // Legacy IGDB filename.
+  if (data.operation === "research_report_igdb_opencritic_critic_evidence_run") {
+    return `${safeAutomaticReportTitle(data.json_export.report.research_object.title)}-opencritic-critic-evidence.${extension}`;
+  }
+  return `${safeAutomaticReportTitle(data.research_source.title)}-igdb-${data.research_source.source_game_id}-automatic-report.${extension}`; // IGDB profile filename.
 }
 
 const classificationLabels = {
@@ -571,6 +579,9 @@ function ReportView({
             The nested twelve-section report and evidence contract remain unchanged.
           </Typography>
         </details>
+      </> : data.operation === "research_report_igdb_opencritic_critic_evidence_run" ? <>
+        <Typography component="h3" variant="h2">IGDB narrative with professional critic evidence</Typography>
+        <Typography component="p">Source counts in the narrative refer to IGDB. The OpenCritic section follows below and is also available under Evidence. It separates attributed original excerpts from the Agent subjective opinion, which uses only those excerpts.</Typography>
       </> : data.operation === "research_report_igdb_itad_price_snapshot_run" ? <>
         <Typography component="h3" variant="h2">IGDB narrative with ITAD price evidence</Typography>
         <Typography component="p">Source counts and source-scope statements in the narrative below refer to IGDB only. The independent ITAD price appendix follows the narrative and is also available under Evidence. Its quoted values are preserved directly from the supplier projection.</Typography>
@@ -791,7 +802,8 @@ export interface AutomaticResearchReportPresenterProps {
   publishedJson:
     | AutomaticResearchReportExport
     | SelectedIgdbWikidataResearchReportJsonExport
-    | ItadPriceSnapshotExport;
+    | ItadPriceSnapshotExport
+    | OpenCriticExport;
   renderedMarkdown: string;
   report: AutomaticResearchReportExport;
   scopeContent?: ReactNode;
@@ -919,6 +931,8 @@ export function AutomaticResearchReportPresenter({
       {tab.id === "evidence" ? <EvidenceView idPrefix={idPrefix} report={report} /> : null}
       {(tab.id === "report" || tab.id === "evidence") && publishedJson.schema_version === "selected_igdb_itad_price_snapshot_v1"
         ? <ItadPriceEvidence evidence={publishedJson.price_evidence} /> : null}
+      {(tab.id === "report" || tab.id === "evidence") && publishedJson.schema_version === "selected_igdb_opencritic_critic_evidence_v1"
+        ? <OpenCriticEvidence evidence={publishedJson.critic_evidence} /> : null}
       {tab.id === "markdown" ? <pre className={styles.textBlock}>{renderedMarkdown}</pre> : null}
       {tab.id === "json" ? <pre className={styles.textBlock}>{jsonText}</pre> : null}
     </div>)}

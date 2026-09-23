@@ -27,7 +27,23 @@ same-owner login succeeded. The policy cannot be safely disabled as a routine
 rollback. In-flight pre-activation output and live paid settlement were not
 retested; the database barrier does not recall already emitted bytes.
 
-## Current ITAD extension
+## Default-closed OpenCritic extension
+
+[R4 professional critic evidence](phase_6g_r4_opencritic_critic_evidence.md)
+reuses the protected selected-IGDB, single Generate, cost/session and publication
+owners. The independent versioned family preserves the IGDB report and adds a
+typed Source→Fact→Claim annex for deterministic metrics, attributed exact excerpts
+and separate model opinion. Selection/opinion shares extraction; synthesis remains
+the second and final model call. Same-scope child and owner originals use existing
+PG/history/export paths and shared five slots. No added route or source fusion.
+
+Additive r4oc0019 follows r1lm0018 with exactly two CHECK changes. Explicit exact
+catalog profiles admit both revisions, including the receiver's read-only metadata
+admission and four-function permission boundary. Old-schema or disabled composition
+reads no new key and constructs no OpenCritic client. Production stays on archived
+r1lm0018 with active R5; no startup migration, policy activation or source opening.
+
+## Preserved ITAD extension
 
 [R4 ITAD](phase_6g_r4_itad_price_snapshot.md) adds one protected-only family.
 [R4B's unified action](phase_6g_r4_live_itad_price_snapshot.md) selects the existing

@@ -29,7 +29,27 @@ This file is historical, not current runtime authority.
 4. Read [PROJECT_HANDOFF.md](../../PROJECT_HANDOFF.md) for current state.
 5. Use this ledger only for historical milestones and original planning context.
 
-## Phase 6G — R5: private wiring and bounded live password acceptance
+## Phase 6G — R4: OpenCritic actual read contract and default-closed evidence
+
+2026-09-23 UTC local implementation checkpoint: the supplier-published API1.0.0
+read contract supports a strict bounded critic projection, attributed original
+short quotations and a separate Agent opinion under the author's confirmed use.
+The [single R4 record](../phase_6g_r4_opencritic_critic_evidence.md) owns fields,
+metrics/denominators/platforms, fixed identity or explicit candidate confirmation,
+request limits and retained failures. It adds one protected family through the
+existing Generate/history/export owners, exactly two model stages and additive
+r4oc0019 after r1lm0018. The old schema stays runnable with OpenCritic closed;
+active R5, receiver permissions and existing families are preserved.
+
+Focused source/report/boundary51, React17, typed SDK MockTransport,18 synthetic
+PG18.6 gates and actual Chrome320/390/640 component acceptance passed. Full
+applicable material CI and Git delivery are pending at this checkpoint. Real
+source/model requests, subscriptions and production migration/activation are0.
+The author's use confirmation is retained; actual account/plan/live quality and
+public Release acceptance remain separate. No custody objects or B account state
+were changed. Handoff will record the one compact delivery correction.
+
+## Preserved Phase 6G — R5: private wiring and bounded live password acceptance
 
 2026-09-23 UTC: after separate consent to persistent global five-minute session
 limits, the constrained receiver login, independent HMAC/Action secrets and

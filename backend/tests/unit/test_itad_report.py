@@ -168,7 +168,8 @@ def test_actual_two_request_builders_isolate_itad_and_canonical_outer(
     assert not local_root.exists()
     assert len(LEGACY_REPORT_OPERATIONS) == 7
     assert set(OPERATION_REPORT_FAMILY) == set(LEGACY_REPORT_OPERATIONS) | {
-        "research_report_igdb_itad_price_snapshot_run"
+        "research_report_igdb_itad_price_snapshot_run",
+        "research_report_igdb_opencritic_critic_evidence_run",
     }
     assert descriptor.binding == result.snapshot.binding
     assert "timestamp" not in descriptor.model_dump_json()

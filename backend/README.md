@@ -4,14 +4,32 @@ This directory owns the Game Market Intelligence Agent Python modular monolith,
 its FastAPI wrapper, and its CLI. The repository-root README is the public
 product entrance.
 
-## Phase 6G — R5 password/session candidate
+## Phase 6G — R4 OpenCritic critic evidence (protected, default closed)
 
-[Contract and acceptance](../docs/phase_6g_r5_password_session_safety.md) defines
-the independent Action/receiver and inactive r5ps0017 successor. Default
-`GMI_BFF_PASSWORD_RECOVERY_MODE=disabled` reads no new secret and preserves
-r4it0016 behavior. Candidate configuration is finite and requires matching
-database policy; no startup migration or activation occurs. Five-minute sessions
-are not the public default. Production principal/key/Action/SQL work is separate.
+[Read contract and acceptance](../docs/phase_6g_r4_opencritic_critic_evidence.md)
+adds `igdb_opencritic_critic_evidence` through existing Generate/history/export.
+`GMI_BFF_RESEARCH_MODE=opencritic_selected` requires strict numeric-capable JSON
+`GMI_BFF_RESEARCH_OPENCRITIC` (<=4096 UTF-8 bytes), an exact finite author/game
+profile and the current GPT-6 policy. `GMI_BFF_OPENCRITIC_API_KEY` is an author
+server-side secret, deferred until compatible r4oc0019 admission. Disabled or
+r1lm0018 composition never reads it or constructs a source client; missing key
+constructs none. This guide grants no production configuration or migration.
+
+Synthetic acceptance uses the worktree-owned interpreter with
+`-m tools.verification.opencritic_postgresql` with `--container <exact-task-container>`
+and `--output <new-external-directory>` against an empty labeled task-owned loopback
+PG18.6 cluster. The verifier creates synthetic roles/data and runs actual BFF,
+publication, R5 and export owners. It must never target production. The phase
+record owns request bounds, two SDK MockTransport stages and the18 accepted gates.
+
+## Phase 6G — R5 password/session safety
+
+The [current live acceptance](../docs/phase_6g_r5_password_session_safety.md#2026-09-23-utc--private-production-wiring-and-bounded-live-acceptance)
+records active `r5-fresh-auth-300-v1`, its independent Action/receiver and current
+r1lm0018 production schema. Preserve that configuration. The original migration
+initialized r5ps0017 inactive; a wholly unconfigured deployment can still default
+`GMI_BFF_PASSWORD_RECOVERY_MODE=disabled`, but this is not the current production
+state or a safe rollback. Startup never migrates or activates the policy.
 
 Focused offline feedback uses `.venv/Scripts/python.exe -m pytest` on the
 `test_password_*.py` and business-session/publication tests. Real JS parity executes

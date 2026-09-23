@@ -1,6 +1,16 @@
 # Phase 6G — R4: First New Information Source Selection and Bounded Report Integration Contract
 
-## Current decision — 2026-09-19 UTC supersession
+## Current continuation — 2026-09-23 UTC
+
+The [OpenCritic actual read contract and default-closed implementation](phase_6g_r4_opencritic_critic_evidence.md)
+now owns the professional-critic extension. Published API1.0.0 supports bounded
+metrics and original excerpts; the author confirmed attributed excerpts, separate
+Agent opinion and intended public/save/export use. Offline/synthetic acceptance
+is distinct from future paid-plan/account/live quality and production migration.
+The dated ITAD migration/live next step below is historical and has since advanced;
+it is not restored as the current task. Gamalytic remains Preferred, outside this slice.
+
+## Historical decision — 2026-09-19 UTC supersession
 
 The user has confirmed personal permissions for **OpenCritic, ITAD and Gamalytic**.
 That confirmation is the authority for personal permission; supplier documents

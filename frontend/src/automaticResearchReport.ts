@@ -1,4 +1,5 @@
 import { isItadPriceSnapshotExport, type ItadPriceSnapshotExport, type ItadPriceSnapshotRunData } from "./itadPriceSnapshot";
+import { isOpenCriticExport, type OpenCriticExport, type OpenCriticRunData } from "./opencriticEvidence";
 
 export const AUTOMATIC_REPORT_SECTION_IDS = [
   // The narrative section contract is unchanged by the independent price appendix.
@@ -548,7 +549,7 @@ export type ReportForMode<T, Mode extends ReportWireMode> =
 type WithoutCapture<T> = T extends unknown ? Omit<T, "history_capture"> : never;
 export type SelectedReportCore = WithoutCapture<Exclude<
   AutomaticReportResultData, AutomaticResearchReportRunData
->> | ItadPriceSnapshotRunData;
+>> | ItadPriceSnapshotRunData | OpenCriticRunData;
 export type AutomaticReportPresentationData = AutomaticResearchReportRunData | SelectedReportCore;
 
 const SOURCE_FAMILIES = new Set<AutomaticReportSourceFamily>([
@@ -1167,10 +1168,10 @@ export function isSelectedIgdbWikidataResearchReportJsonExport(
 export function isPublishedAutomaticReportJson(
   value: unknown, mode: ReportWireMode = "filesystem"
 ): value is AutomaticResearchReportExport |
-  SelectedIgdbWikidataResearchReportJsonExport | ItadPriceSnapshotExport {
+  SelectedIgdbWikidataResearchReportJsonExport | ItadPriceSnapshotExport | OpenCriticExport {
   return isAutomaticResearchReportExport(value) ||
     isSelectedIgdbWikidataResearchReportJsonExport(value) ||
-    (mode === "bff" && isItadPriceSnapshotExport(value));
+    (mode === "bff" && (isItadPriceSnapshotExport(value) || isOpenCriticExport(value)));
 }
 
 export function isSelectedIgdbWikidataAutomaticResearchReportRunData<Mode extends ReportWireMode = "filesystem">(
@@ -1295,7 +1296,8 @@ export function automaticResearchReportExport(
   data: AutomaticReportPresentationData
 ): AutomaticResearchReportExport {
   return data.operation === "research_report_igdb_wikidata_game_profile_run" ||
-    data.operation === "research_report_igdb_itad_price_snapshot_run"
+    data.operation === "research_report_igdb_itad_price_snapshot_run" ||
+    data.operation === "research_report_igdb_opencritic_critic_evidence_run"
     ? data.json_export.report
     : data.json_export;
 }

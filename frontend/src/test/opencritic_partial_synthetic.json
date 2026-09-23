@@ -1,0 +1,650 @@
+{
+  "operation": "research_report_igdb_opencritic_critic_evidence_run",
+  "rendered_markdown": "# Harbour of Paper automatic research report\n\n## Report foundation disclosure\n\n> This report used one live, exact-ID IGDB game-profile source and two bounded OpenAI calls. No second source or fallback was used.\n> IGDB is a third-party game database, not an official developer or publisher statement. The output passed deterministic source/fact/claim validation and is not final GTM strategy.\n\n## Report trace\n\n- Report ID: `report-57c9fd8bc5a7`\n- Research object: `game-27dd2ed004c6` revision `1`\n- Generated: `2026-09-23T10:06:43.394613+00:00`\n- Provider: `openai` (`online`)\n- Extractor: `gpt-6-luna` / `openai-research-selected-profile-fact-extractor-v2`\n- Synthesizer: `gpt-6-luna` / `openai-research-report-synthesizer-v6`\n- Provider calls: `2`\n\n## Top findings\n\n- **Game profile finding 1** (`claim-afea6b72a58c`): IGDB identifies the exact-ID game profile as \"Harbour of Paper\" with source game ID 1951. Supporting facts: `fact-113e9a5cb579`\n\n## Executive summary\n\n- Section status: `available`\n\nIGDB identifies the exact-ID game profile as \"Harbour of Paper\" with source game ID 1951.\n\n### Executive summary finding 1\n\n- Claim ID: `claim-2e065822e66e`\n- Classification: `observation`\n- Importance: `supporting`\n- Supporting facts: `fact-113e9a5cb579`\n- Statement: IGDB identifies the exact-ID game profile as \"Harbour of Paper\" with source game ID 1951.\n\n## Game profile\n\n- Section status: `available`\n\nIGDB identifies the exact-ID game profile as \"Harbour of Paper\" with source game ID 1951.\n\n### Game profile finding 1\n\n- Claim ID: `claim-afea6b72a58c`\n- Classification: `observation`\n- Importance: `primary`\n- Supporting facts: `fact-113e9a5cb579`\n- Statement: IGDB identifies the exact-ID game profile as \"Harbour of Paper\" with source game ID 1951.\n\n### Game profile finding 2\n\n- Claim ID: `claim-ee0cb7e0a59e`\n- Classification: `observation`\n- Importance: `supporting`\n- Supporting facts: `fact-863d745df080`\n- Statement: IGDB reports the first release date as 2023-11-14 UTC.\n\n### Game profile finding 3\n\n- Claim ID: `claim-d262177b0642`\n- Classification: `observation`\n- Importance: `supporting`\n- Supporting facts: `fact-ffcc4d9cb78f`\n- Statement: IGDB lists platforms: PC \\(Microsoft Windows\\).\n\n### Game profile finding 4\n\n- Claim ID: `claim-2e8f518b1d0b`\n- Classification: `observation`\n- Importance: `supporting`\n- Supporting facts: `fact-a57d5df13f9f`\n- Statement: IGDB lists genres: Adventure. IGDB reports game\\_type: Main Game. IGDB reports game\\_status: Released.\n\n## Product positioning\n\n- Section status: `insufficient_evidence`\n\n- Limitation: Validated facts do not support a publishable Product positioning claim for this run.\n\n## Core experience and differentiation\n\n- Section status: `available`\n\nIGDB lists game\\_modes: Single player.\n\n### Core experience and differentiation finding 1\n\n- Claim ID: `claim-7a2e54aff0c5`\n- Classification: `observation`\n- Importance: `supporting`\n- Supporting facts: `fact-fbcab5ef7194`\n- Statement: IGDB lists game\\_modes: Single player.\n\n### Core experience and differentiation finding 2\n\n- Claim ID: `claim-69973326a839`\n- Classification: `observation`\n- Importance: `supporting`\n- Supporting facts: `fact-f7ef06d01596`\n- Statement: IGDB lists themes: Fantasy.\n\n### Core experience and differentiation finding 3\n\n- Claim ID: `claim-5e484f0fe510`\n- Classification: `observation`\n- Importance: `supporting`\n- Supporting facts: `fact-7f80e4309e2c`\n- Statement: IGDB lists player\\_perspectives: Third person.\n\n## Strengths\n\n- Section status: `insufficient_evidence`\n\n- Limitation: Validated facts do not support a publishable Strengths claim for this run.\n\n## Weaknesses and player pain points\n\n- Section status: `insufficient_evidence`\n\n- Limitation: Validated facts do not support a publishable Weaknesses and player pain points claim for this run.\n\n## Player-feedback themes\n\n- Section status: `not_collected`\n\n- Limitation: The current research scope did not collect material for Player-feedback themes.\n\n## Competitor comparison\n\n- Section status: `not_collected`\n\n- Limitation: The current research scope did not collect material for Competitor comparison.\n\n## Recent developments\n\n- Section status: `not_collected`\n\n- Limitation: The current research scope did not collect material for Recent developments.\n\n## Opportunities and risks\n\n- Section status: `insufficient_evidence`\n\n- Limitation: Validated facts do not support a publishable Opportunities and risks claim for this run.\n\n## Agent summary and next checks\n\n- Section status: `insufficient_evidence`\n\n- Limitation: Validated facts do not support a publishable Agent summary and next checks claim for this run.\n\n## Evidence and limitations\n\n- Section status: `available`\n\nOne exact-ID IGDB game-profile source was collected; no second source was collected and no provider fallback was used.\n\n### Evidence and limitations finding 1\n\n- Claim ID: `claim-bed49597c6a4`\n- Classification: `observation`\n- Importance: `supporting`\n- Supporting facts: `fact-0adbcd876332`\n- Statement: One exact-ID IGDB game-profile source was collected; no second source was collected and no provider fallback was used.\n\n## Claim-to-fact citation audit\n\n| Claim | Section | Resolved facts | Resolved sources |\n| --- | --- | --- | --- |\n| `claim-2e065822e66e` | `executive_summary` | `fact-113e9a5cb579` | `src-6af7486b955f` |\n| `claim-afea6b72a58c` | `game_profile` | `fact-113e9a5cb579` | `src-6af7486b955f` |\n| `claim-ee0cb7e0a59e` | `game_profile` | `fact-863d745df080` | `src-6af7486b955f` |\n| `claim-d262177b0642` | `game_profile` | `fact-ffcc4d9cb78f` | `src-6af7486b955f` |\n| `claim-2e8f518b1d0b` | `game_profile` | `fact-a57d5df13f9f` | `src-6af7486b955f` |\n| `claim-7a2e54aff0c5` | `core_experience_and_differentiation` | `fact-fbcab5ef7194` | `src-6af7486b955f` |\n| `claim-69973326a839` | `core_experience_and_differentiation` | `fact-f7ef06d01596` | `src-6af7486b955f` |\n| `claim-5e484f0fe510` | `core_experience_and_differentiation` | `fact-7f80e4309e2c` | `src-6af7486b955f` |\n| `claim-bed49597c6a4` | `evidence_and_limitations` | `fact-0adbcd876332` | `src-6af7486b955f` |\n\n## Structured fact register\n\n### `fact-113e9a5cb579` — Harbour of Paper\n\n- Type: `game_profile`\n- Classification: `observation`\n- Statement: IGDB identifies the exact-ID game profile as \"Harbour of Paper\" with source game ID 1951.\n- Sources: `src-6af7486b955f` (json:igdb\\_game\\_profile\\_source\\_v1\\#/canonical\\_title), `src-6af7486b955f` (json:igdb\\_game\\_profile\\_source\\_v1\\#/source\\_game\\_id)\n- Conflict group: Not supplied\n- Limitation: Not supplied\n\n### `fact-863d745df080` — Harbour of Paper\n\n- Type: `game_profile`\n- Classification: `observation`\n- Statement: IGDB reports the first release date as 2023-11-14 UTC.\n- Sources: `src-6af7486b955f` (json:igdb\\_game\\_profile\\_source\\_v1\\#/first\\_release\\_date)\n- Conflict group: Not supplied\n- Limitation: Not supplied\n\n### `fact-ffcc4d9cb78f` — Harbour of Paper\n\n- Type: `game_profile`\n- Classification: `observation`\n- Statement: IGDB lists platforms: PC \\(Microsoft Windows\\).\n- Sources: `src-6af7486b955f` (json:igdb\\_game\\_profile\\_source\\_v1\\#/platforms)\n- Conflict group: Not supplied\n- Limitation: Not supplied\n\n### `fact-a57d5df13f9f` — Harbour of Paper\n\n- Type: `game_profile`\n- Classification: `observation`\n- Statement: IGDB lists genres: Adventure. IGDB reports game\\_type: Main Game. IGDB reports game\\_status: Released.\n- Sources: `src-6af7486b955f` (json:igdb\\_game\\_profile\\_source\\_v1\\#/genres), `src-6af7486b955f` (json:igdb\\_game\\_profile\\_source\\_v1\\#/game\\_type), `src-6af7486b955f` (json:igdb\\_game\\_profile\\_source\\_v1\\#/game\\_status)\n- Conflict group: Not supplied\n- Limitation: Not supplied\n\n### `fact-fbcab5ef7194` — Harbour of Paper\n\n- Type: `core_experience`\n- Classification: `observation`\n- Statement: IGDB lists game\\_modes: Single player.\n- Sources: `src-6af7486b955f` (json:igdb\\_game\\_profile\\_source\\_v1\\#/game\\_modes)\n- Conflict group: Not supplied\n- Limitation: Not supplied\n\n### `fact-f7ef06d01596` — Harbour of Paper\n\n- Type: `core_experience`\n- Classification: `observation`\n- Statement: IGDB lists themes: Fantasy.\n- Sources: `src-6af7486b955f` (json:igdb\\_game\\_profile\\_source\\_v1\\#/themes)\n- Conflict group: Not supplied\n- Limitation: Not supplied\n\n### `fact-7f80e4309e2c` — Harbour of Paper\n\n- Type: `core_experience`\n- Classification: `observation`\n- Statement: IGDB lists player\\_perspectives: Third person.\n- Sources: `src-6af7486b955f` (json:igdb\\_game\\_profile\\_source\\_v1\\#/player\\_perspectives)\n- Conflict group: Not supplied\n- Limitation: Not supplied\n\n### `fact-0adbcd876332` — IGDB source scope\n\n- Type: `limitation`\n- Classification: `observation`\n- Statement: One exact-ID IGDB game-profile source was collected; no second source was collected and no provider fallback was used.\n- Sources: `src-6af7486b955f` (json:igdb\\_game\\_profile\\_source\\_v1\\#/projection\\_limitations/0)\n- Conflict group: Not supplied\n- Limitation: Not supplied\n\n## Source register\n\n### `src-6af7486b955f` — IGDB Harbour of Paper\n\n- Family / type: `identity_official_metadata` / `igdb\\_game\\_profile`\n- Canonical URL: https://www.igdb.com/games/synthetic-quest\n- Provider source ID: `1951`\n- Retrieved: `2026-09-23T10:06:43.260338+00:00`\n- Published: Not supplied\n- Language / platform / region: Not supplied / Not supplied / Not supplied\n- Time scope: Current run-time IGDB game-profile snapshot\n- Attribution: IGDB — third-party game database metadata\n- Reuse note: Third-party IGDB game-database metadata; not an official developer or publisher statement. Deterministic facts use the typed bounded projection; optional extraction sees only bounded summary/storyline segments and may add at most three drafts. One-source game-profile scope only.\n- Content SHA-256: `79849293e647dfa4c25fc6b256263e8cc1a990c6b498a1d0251fcb1160fcf77b`\n- Safe excerpt: \\{\"canonical\\_title\":\"Harbour of Paper\",\"canonical\\_url\":\"https://www.igdb.com/games/synthetic-quest\",\"developers\":\\[\\],\"first\\_release\\_date\":1700000000,\"game\\_modes\":\\[\"Single player\"\\],\"game\\_status\":\"Released\",\"game\\_type\":\"Main Game\",\"genres\":\\[\"Adventure\"\\],\"parent\\_game\":null,\"platforms\":\\[\"PC \\(Microsoft Windows\\)\"\\],\"player\\_perspectives\":\\[\"Third person\"\\],\"projection\\_limitations\":\\[\"One exact-ID IGDB game-profile source was collected; no second source or provider fallback was used.\"\\],\"publishers\":\\[\\],\"releas\n- Validation outcome: `validated`\n\n## Professional critic evidence — OpenCritic\n\n[OpenCritic](<https://opencritic.com/game/43/synthetic>) — professional critic review aggregator.\n- Coverage: partial; retrieved UTC: 2026-09-23T10:06:43.283790+00:00\n- Game scope: PC, Synthetic Console. The aggregate is not a PC-only score.\n- Top Critic Average (0–100): Not supplied\n- All numeric review average (0–100): Not supplied\n- Critics recommend (rounded as documented): Not supplied\n- All review count: 2; Top Critic review count: 0.\n- The numeric-score and recommendation denominators are not supplied; neither review count is substituted for them.\n- Provider game updated: Not supplied. New reviews need not update this field.\n- First score-descending and score-ascending pages only; 1 entries returned, 1 retained. One entry per outlet; high page has priority. These are selected examples, not a random or representative sample.\n- High and low describe relative score ordering, not the sentiment of every sentence. No full review article was read.\n\n### Higher-score excerpts\n\nNo qualifying excerpt was selected from this bounded page.\n\n### Lower-score excerpts\n\nNo qualifying excerpt was selected from this bounded page.\n\n### Agent subjective opinion\n\nInsufficient eligible excerpt evidence for a subjective opinion.\n\nSource: src-6d82124d5abb; projection SHA-256: 4eb5d1373b264e78ee6ef23821a0a01ffa5113345faa24fa32157c83da518661.\n",
+  "json_export": {
+    "schema_version": "selected_igdb_opencritic_critic_evidence_v1",
+    "report": {
+      "schema_version": "automatic_research_report_v1",
+      "report_contract_version": "general_game_report_v1",
+      "report_id": "report-57c9fd8bc5a7",
+      "research_object": {
+        "title": "Harbour of Paper",
+        "canonical_source": "IGDB",
+        "canonical_source_id": "1951",
+        "canonical_url": "https://www.igdb.com/games/synthetic-quest",
+        "revision": 1,
+        "research_object_id": "game-27dd2ed004c6"
+      },
+      "source_records": [
+        {
+          "source_id": "src-6af7486b955f",
+          "research_object_id": "game-27dd2ed004c6",
+          "research_object_revision": 1,
+          "source_family": "identity_official_metadata",
+          "source_type": "igdb_game_profile",
+          "source_label": "IGDB Harbour of Paper",
+          "canonical_url": "https://www.igdb.com/games/synthetic-quest",
+          "provider_source_id": "1951",
+          "retrieved_at": "2026-09-23T10:06:43.260338Z",
+          "published_at": null,
+          "language": null,
+          "platform": null,
+          "region": null,
+          "time_scope": "Current run-time IGDB game-profile snapshot",
+          "attribution": "IGDB — third-party game database metadata",
+          "reuse_note": "Third-party IGDB game-database metadata; not an official developer or publisher statement. Deterministic facts use the typed bounded projection; optional extraction sees only bounded summary/storyline segments and may add at most three drafts. One-source game-profile scope only.",
+          "content_sha256": "79849293e647dfa4c25fc6b256263e8cc1a990c6b498a1d0251fcb1160fcf77b",
+          "safe_excerpt": "{\"canonical_title\":\"Harbour of Paper\",\"canonical_url\":\"https://www.igdb.com/games/synthetic-quest\",\"developers\":[],\"first_release_date\":1700000000,\"game_modes\":[\"Single player\"],\"game_status\":\"Released\",\"game_type\":\"Main Game\",\"genres\":[\"Adventure\"],\"parent_game\":null,\"platforms\":[\"PC (Microsoft Windows)\"],\"player_perspectives\":[\"Third person\"],\"projection_limitations\":[\"One exact-ID IGDB game-profile source was collected; no second source or provider fallback was used.\"],\"publishers\":[],\"releas",
+          "validation_outcome": "validated"
+        }
+      ],
+      "structured_facts": [
+        {
+          "fact_type": "game_profile",
+          "subject": "Harbour of Paper",
+          "statement": "IGDB identifies the exact-ID game profile as \"Harbour of Paper\" with source game ID 1951.",
+          "classification": "observation",
+          "source_references": [
+            {
+              "source_id": "src-6af7486b955f",
+              "locator": "json:igdb_game_profile_source_v1#/canonical_title"
+            },
+            {
+              "source_id": "src-6af7486b955f",
+              "locator": "json:igdb_game_profile_source_v1#/source_game_id"
+            }
+          ],
+          "conflict_group": null,
+          "limitation": null,
+          "fact_id": "fact-113e9a5cb579",
+          "research_object_id": "game-27dd2ed004c6",
+          "research_object_revision": 1
+        },
+        {
+          "fact_type": "game_profile",
+          "subject": "Harbour of Paper",
+          "statement": "IGDB reports the first release date as 2023-11-14 UTC.",
+          "classification": "observation",
+          "source_references": [
+            {
+              "source_id": "src-6af7486b955f",
+              "locator": "json:igdb_game_profile_source_v1#/first_release_date"
+            }
+          ],
+          "conflict_group": null,
+          "limitation": null,
+          "fact_id": "fact-863d745df080",
+          "research_object_id": "game-27dd2ed004c6",
+          "research_object_revision": 1
+        },
+        {
+          "fact_type": "game_profile",
+          "subject": "Harbour of Paper",
+          "statement": "IGDB lists platforms: PC (Microsoft Windows).",
+          "classification": "observation",
+          "source_references": [
+            {
+              "source_id": "src-6af7486b955f",
+              "locator": "json:igdb_game_profile_source_v1#/platforms"
+            }
+          ],
+          "conflict_group": null,
+          "limitation": null,
+          "fact_id": "fact-ffcc4d9cb78f",
+          "research_object_id": "game-27dd2ed004c6",
+          "research_object_revision": 1
+        },
+        {
+          "fact_type": "game_profile",
+          "subject": "Harbour of Paper",
+          "statement": "IGDB lists genres: Adventure. IGDB reports game_type: Main Game. IGDB reports game_status: Released.",
+          "classification": "observation",
+          "source_references": [
+            {
+              "source_id": "src-6af7486b955f",
+              "locator": "json:igdb_game_profile_source_v1#/genres"
+            },
+            {
+              "source_id": "src-6af7486b955f",
+              "locator": "json:igdb_game_profile_source_v1#/game_type"
+            },
+            {
+              "source_id": "src-6af7486b955f",
+              "locator": "json:igdb_game_profile_source_v1#/game_status"
+            }
+          ],
+          "conflict_group": null,
+          "limitation": null,
+          "fact_id": "fact-a57d5df13f9f",
+          "research_object_id": "game-27dd2ed004c6",
+          "research_object_revision": 1
+        },
+        {
+          "fact_type": "core_experience",
+          "subject": "Harbour of Paper",
+          "statement": "IGDB lists game_modes: Single player.",
+          "classification": "observation",
+          "source_references": [
+            {
+              "source_id": "src-6af7486b955f",
+              "locator": "json:igdb_game_profile_source_v1#/game_modes"
+            }
+          ],
+          "conflict_group": null,
+          "limitation": null,
+          "fact_id": "fact-fbcab5ef7194",
+          "research_object_id": "game-27dd2ed004c6",
+          "research_object_revision": 1
+        },
+        {
+          "fact_type": "core_experience",
+          "subject": "Harbour of Paper",
+          "statement": "IGDB lists themes: Fantasy.",
+          "classification": "observation",
+          "source_references": [
+            {
+              "source_id": "src-6af7486b955f",
+              "locator": "json:igdb_game_profile_source_v1#/themes"
+            }
+          ],
+          "conflict_group": null,
+          "limitation": null,
+          "fact_id": "fact-f7ef06d01596",
+          "research_object_id": "game-27dd2ed004c6",
+          "research_object_revision": 1
+        },
+        {
+          "fact_type": "core_experience",
+          "subject": "Harbour of Paper",
+          "statement": "IGDB lists player_perspectives: Third person.",
+          "classification": "observation",
+          "source_references": [
+            {
+              "source_id": "src-6af7486b955f",
+              "locator": "json:igdb_game_profile_source_v1#/player_perspectives"
+            }
+          ],
+          "conflict_group": null,
+          "limitation": null,
+          "fact_id": "fact-7f80e4309e2c",
+          "research_object_id": "game-27dd2ed004c6",
+          "research_object_revision": 1
+        },
+        {
+          "fact_type": "limitation",
+          "subject": "IGDB source scope",
+          "statement": "One exact-ID IGDB game-profile source was collected; no second source was collected and no provider fallback was used.",
+          "classification": "observation",
+          "source_references": [
+            {
+              "source_id": "src-6af7486b955f",
+              "locator": "json:igdb_game_profile_source_v1#/projection_limitations/0"
+            }
+          ],
+          "conflict_group": null,
+          "limitation": null,
+          "fact_id": "fact-0adbcd876332",
+          "research_object_id": "game-27dd2ed004c6",
+          "research_object_revision": 1
+        }
+      ],
+      "report_claims": [
+        {
+          "title": "Executive summary finding 1",
+          "statement": "IGDB identifies the exact-ID game profile as \"Harbour of Paper\" with source game ID 1951.",
+          "classification": "observation",
+          "fact_ids": [
+            "fact-113e9a5cb579"
+          ],
+          "importance": "supporting",
+          "claim_id": "claim-2e065822e66e",
+          "research_object_id": "game-27dd2ed004c6",
+          "research_object_revision": 1,
+          "section_id": "executive_summary"
+        },
+        {
+          "title": "Game profile finding 1",
+          "statement": "IGDB identifies the exact-ID game profile as \"Harbour of Paper\" with source game ID 1951.",
+          "classification": "observation",
+          "fact_ids": [
+            "fact-113e9a5cb579"
+          ],
+          "importance": "primary",
+          "claim_id": "claim-afea6b72a58c",
+          "research_object_id": "game-27dd2ed004c6",
+          "research_object_revision": 1,
+          "section_id": "game_profile"
+        },
+        {
+          "title": "Game profile finding 2",
+          "statement": "IGDB reports the first release date as 2023-11-14 UTC.",
+          "classification": "observation",
+          "fact_ids": [
+            "fact-863d745df080"
+          ],
+          "importance": "supporting",
+          "claim_id": "claim-ee0cb7e0a59e",
+          "research_object_id": "game-27dd2ed004c6",
+          "research_object_revision": 1,
+          "section_id": "game_profile"
+        },
+        {
+          "title": "Game profile finding 3",
+          "statement": "IGDB lists platforms: PC (Microsoft Windows).",
+          "classification": "observation",
+          "fact_ids": [
+            "fact-ffcc4d9cb78f"
+          ],
+          "importance": "supporting",
+          "claim_id": "claim-d262177b0642",
+          "research_object_id": "game-27dd2ed004c6",
+          "research_object_revision": 1,
+          "section_id": "game_profile"
+        },
+        {
+          "title": "Game profile finding 4",
+          "statement": "IGDB lists genres: Adventure. IGDB reports game_type: Main Game. IGDB reports game_status: Released.",
+          "classification": "observation",
+          "fact_ids": [
+            "fact-a57d5df13f9f"
+          ],
+          "importance": "supporting",
+          "claim_id": "claim-2e8f518b1d0b",
+          "research_object_id": "game-27dd2ed004c6",
+          "research_object_revision": 1,
+          "section_id": "game_profile"
+        },
+        {
+          "title": "Core experience and differentiation finding 1",
+          "statement": "IGDB lists game_modes: Single player.",
+          "classification": "observation",
+          "fact_ids": [
+            "fact-fbcab5ef7194"
+          ],
+          "importance": "supporting",
+          "claim_id": "claim-7a2e54aff0c5",
+          "research_object_id": "game-27dd2ed004c6",
+          "research_object_revision": 1,
+          "section_id": "core_experience_and_differentiation"
+        },
+        {
+          "title": "Core experience and differentiation finding 2",
+          "statement": "IGDB lists themes: Fantasy.",
+          "classification": "observation",
+          "fact_ids": [
+            "fact-f7ef06d01596"
+          ],
+          "importance": "supporting",
+          "claim_id": "claim-69973326a839",
+          "research_object_id": "game-27dd2ed004c6",
+          "research_object_revision": 1,
+          "section_id": "core_experience_and_differentiation"
+        },
+        {
+          "title": "Core experience and differentiation finding 3",
+          "statement": "IGDB lists player_perspectives: Third person.",
+          "classification": "observation",
+          "fact_ids": [
+            "fact-7f80e4309e2c"
+          ],
+          "importance": "supporting",
+          "claim_id": "claim-5e484f0fe510",
+          "research_object_id": "game-27dd2ed004c6",
+          "research_object_revision": 1,
+          "section_id": "core_experience_and_differentiation"
+        },
+        {
+          "title": "Evidence and limitations finding 1",
+          "statement": "One exact-ID IGDB game-profile source was collected; no second source was collected and no provider fallback was used.",
+          "classification": "observation",
+          "fact_ids": [
+            "fact-0adbcd876332"
+          ],
+          "importance": "supporting",
+          "claim_id": "claim-bed49597c6a4",
+          "research_object_id": "game-27dd2ed004c6",
+          "research_object_revision": 1,
+          "section_id": "evidence_and_limitations"
+        }
+      ],
+      "sections": [
+        {
+          "section_id": "executive_summary",
+          "title": "Executive summary",
+          "status": "available",
+          "summary": "IGDB identifies the exact-ID game profile as \"Harbour of Paper\" with source game ID 1951.",
+          "limitation": null,
+          "claim_ids": [
+            "claim-2e065822e66e"
+          ]
+        },
+        {
+          "section_id": "game_profile",
+          "title": "Game profile",
+          "status": "available",
+          "summary": "IGDB identifies the exact-ID game profile as \"Harbour of Paper\" with source game ID 1951.",
+          "limitation": null,
+          "claim_ids": [
+            "claim-afea6b72a58c",
+            "claim-ee0cb7e0a59e",
+            "claim-d262177b0642",
+            "claim-2e8f518b1d0b"
+          ]
+        },
+        {
+          "section_id": "product_positioning",
+          "title": "Product positioning",
+          "status": "insufficient_evidence",
+          "summary": null,
+          "limitation": "Validated facts do not support a publishable Product positioning claim for this run.",
+          "claim_ids": []
+        },
+        {
+          "section_id": "core_experience_and_differentiation",
+          "title": "Core experience and differentiation",
+          "status": "available",
+          "summary": "IGDB lists game_modes: Single player.",
+          "limitation": null,
+          "claim_ids": [
+            "claim-7a2e54aff0c5",
+            "claim-69973326a839",
+            "claim-5e484f0fe510"
+          ]
+        },
+        {
+          "section_id": "strengths",
+          "title": "Strengths",
+          "status": "insufficient_evidence",
+          "summary": null,
+          "limitation": "Validated facts do not support a publishable Strengths claim for this run.",
+          "claim_ids": []
+        },
+        {
+          "section_id": "weaknesses_and_player_pain_points",
+          "title": "Weaknesses and player pain points",
+          "status": "insufficient_evidence",
+          "summary": null,
+          "limitation": "Validated facts do not support a publishable Weaknesses and player pain points claim for this run.",
+          "claim_ids": []
+        },
+        {
+          "section_id": "player_feedback_themes",
+          "title": "Player-feedback themes",
+          "status": "not_collected",
+          "summary": null,
+          "limitation": "The current research scope did not collect material for Player-feedback themes.",
+          "claim_ids": []
+        },
+        {
+          "section_id": "competitor_comparison",
+          "title": "Competitor comparison",
+          "status": "not_collected",
+          "summary": null,
+          "limitation": "The current research scope did not collect material for Competitor comparison.",
+          "claim_ids": []
+        },
+        {
+          "section_id": "recent_developments",
+          "title": "Recent developments",
+          "status": "not_collected",
+          "summary": null,
+          "limitation": "The current research scope did not collect material for Recent developments.",
+          "claim_ids": []
+        },
+        {
+          "section_id": "opportunities_and_risks",
+          "title": "Opportunities and risks",
+          "status": "insufficient_evidence",
+          "summary": null,
+          "limitation": "Validated facts do not support a publishable Opportunities and risks claim for this run.",
+          "claim_ids": []
+        },
+        {
+          "section_id": "agent_summary_and_next_checks",
+          "title": "Agent summary and next checks",
+          "status": "insufficient_evidence",
+          "summary": null,
+          "limitation": "Validated facts do not support a publishable Agent summary and next checks claim for this run.",
+          "claim_ids": []
+        },
+        {
+          "section_id": "evidence_and_limitations",
+          "title": "Evidence and limitations",
+          "status": "available",
+          "summary": "One exact-ID IGDB game-profile source was collected; no second source was collected and no provider fallback was used.",
+          "limitation": null,
+          "claim_ids": [
+            "claim-bed49597c6a4"
+          ]
+        }
+      ],
+      "top_finding_claim_ids": [
+        "claim-afea6b72a58c"
+      ],
+      "claim_evidence_audit": [
+        {
+          "claim_id": "claim-2e065822e66e",
+          "section_id": "executive_summary",
+          "resolved_fact_ids": [
+            "fact-113e9a5cb579"
+          ],
+          "resolved_source_ids": [
+            "src-6af7486b955f"
+          ]
+        },
+        {
+          "claim_id": "claim-afea6b72a58c",
+          "section_id": "game_profile",
+          "resolved_fact_ids": [
+            "fact-113e9a5cb579"
+          ],
+          "resolved_source_ids": [
+            "src-6af7486b955f"
+          ]
+        },
+        {
+          "claim_id": "claim-ee0cb7e0a59e",
+          "section_id": "game_profile",
+          "resolved_fact_ids": [
+            "fact-863d745df080"
+          ],
+          "resolved_source_ids": [
+            "src-6af7486b955f"
+          ]
+        },
+        {
+          "claim_id": "claim-d262177b0642",
+          "section_id": "game_profile",
+          "resolved_fact_ids": [
+            "fact-ffcc4d9cb78f"
+          ],
+          "resolved_source_ids": [
+            "src-6af7486b955f"
+          ]
+        },
+        {
+          "claim_id": "claim-2e8f518b1d0b",
+          "section_id": "game_profile",
+          "resolved_fact_ids": [
+            "fact-a57d5df13f9f"
+          ],
+          "resolved_source_ids": [
+            "src-6af7486b955f"
+          ]
+        },
+        {
+          "claim_id": "claim-7a2e54aff0c5",
+          "section_id": "core_experience_and_differentiation",
+          "resolved_fact_ids": [
+            "fact-fbcab5ef7194"
+          ],
+          "resolved_source_ids": [
+            "src-6af7486b955f"
+          ]
+        },
+        {
+          "claim_id": "claim-69973326a839",
+          "section_id": "core_experience_and_differentiation",
+          "resolved_fact_ids": [
+            "fact-f7ef06d01596"
+          ],
+          "resolved_source_ids": [
+            "src-6af7486b955f"
+          ]
+        },
+        {
+          "claim_id": "claim-5e484f0fe510",
+          "section_id": "core_experience_and_differentiation",
+          "resolved_fact_ids": [
+            "fact-7f80e4309e2c"
+          ],
+          "resolved_source_ids": [
+            "src-6af7486b955f"
+          ]
+        },
+        {
+          "claim_id": "claim-bed49597c6a4",
+          "section_id": "evidence_and_limitations",
+          "resolved_fact_ids": [
+            "fact-0adbcd876332"
+          ],
+          "resolved_source_ids": [
+            "src-6af7486b955f"
+          ]
+        }
+      ],
+      "provider_metadata": {
+        "provider": "openai",
+        "mode": "online",
+        "extractor_model": "gpt-6-luna",
+        "extractor_prompt_version": "openai-research-selected-profile-fact-extractor-v2",
+        "synthesizer_model": "gpt-6-luna",
+        "synthesizer_prompt_version": "openai-research-report-synthesizer-v6",
+        "provider_call_count": 2
+      },
+      "generated_at": "2026-09-23T10:06:43.394613Z",
+      "markdown": "# Harbour of Paper automatic research report\n\n## Report foundation disclosure\n\n> This report used one live, exact-ID IGDB game-profile source and two bounded OpenAI calls. No second source or fallback was used.\n> IGDB is a third-party game database, not an official developer or publisher statement. The output passed deterministic source/fact/claim validation and is not final GTM strategy.\n\n## Report trace\n\n- Report ID: `report-57c9fd8bc5a7`\n- Research object: `game-27dd2ed004c6` revision `1`\n- Generated: `2026-09-23T10:06:43.394613+00:00`\n- Provider: `openai` (`online`)\n- Extractor: `gpt-6-luna` / `openai-research-selected-profile-fact-extractor-v2`\n- Synthesizer: `gpt-6-luna` / `openai-research-report-synthesizer-v6`\n- Provider calls: `2`\n\n## Top findings\n\n- **Game profile finding 1** (`claim-afea6b72a58c`): IGDB identifies the exact-ID game profile as \"Harbour of Paper\" with source game ID 1951. Supporting facts: `fact-113e9a5cb579`\n\n## Executive summary\n\n- Section status: `available`\n\nIGDB identifies the exact-ID game profile as \"Harbour of Paper\" with source game ID 1951.\n\n### Executive summary finding 1\n\n- Claim ID: `claim-2e065822e66e`\n- Classification: `observation`\n- Importance: `supporting`\n- Supporting facts: `fact-113e9a5cb579`\n- Statement: IGDB identifies the exact-ID game profile as \"Harbour of Paper\" with source game ID 1951.\n\n## Game profile\n\n- Section status: `available`\n\nIGDB identifies the exact-ID game profile as \"Harbour of Paper\" with source game ID 1951.\n\n### Game profile finding 1\n\n- Claim ID: `claim-afea6b72a58c`\n- Classification: `observation`\n- Importance: `primary`\n- Supporting facts: `fact-113e9a5cb579`\n- Statement: IGDB identifies the exact-ID game profile as \"Harbour of Paper\" with source game ID 1951.\n\n### Game profile finding 2\n\n- Claim ID: `claim-ee0cb7e0a59e`\n- Classification: `observation`\n- Importance: `supporting`\n- Supporting facts: `fact-863d745df080`\n- Statement: IGDB reports the first release date as 2023-11-14 UTC.\n\n### Game profile finding 3\n\n- Claim ID: `claim-d262177b0642`\n- Classification: `observation`\n- Importance: `supporting`\n- Supporting facts: `fact-ffcc4d9cb78f`\n- Statement: IGDB lists platforms: PC \\(Microsoft Windows\\).\n\n### Game profile finding 4\n\n- Claim ID: `claim-2e8f518b1d0b`\n- Classification: `observation`\n- Importance: `supporting`\n- Supporting facts: `fact-a57d5df13f9f`\n- Statement: IGDB lists genres: Adventure. IGDB reports game\\_type: Main Game. IGDB reports game\\_status: Released.\n\n## Product positioning\n\n- Section status: `insufficient_evidence`\n\n- Limitation: Validated facts do not support a publishable Product positioning claim for this run.\n\n## Core experience and differentiation\n\n- Section status: `available`\n\nIGDB lists game\\_modes: Single player.\n\n### Core experience and differentiation finding 1\n\n- Claim ID: `claim-7a2e54aff0c5`\n- Classification: `observation`\n- Importance: `supporting`\n- Supporting facts: `fact-fbcab5ef7194`\n- Statement: IGDB lists game\\_modes: Single player.\n\n### Core experience and differentiation finding 2\n\n- Claim ID: `claim-69973326a839`\n- Classification: `observation`\n- Importance: `supporting`\n- Supporting facts: `fact-f7ef06d01596`\n- Statement: IGDB lists themes: Fantasy.\n\n### Core experience and differentiation finding 3\n\n- Claim ID: `claim-5e484f0fe510`\n- Classification: `observation`\n- Importance: `supporting`\n- Supporting facts: `fact-7f80e4309e2c`\n- Statement: IGDB lists player\\_perspectives: Third person.\n\n## Strengths\n\n- Section status: `insufficient_evidence`\n\n- Limitation: Validated facts do not support a publishable Strengths claim for this run.\n\n## Weaknesses and player pain points\n\n- Section status: `insufficient_evidence`\n\n- Limitation: Validated facts do not support a publishable Weaknesses and player pain points claim for this run.\n\n## Player-feedback themes\n\n- Section status: `not_collected`\n\n- Limitation: The current research scope did not collect material for Player-feedback themes.\n\n## Competitor comparison\n\n- Section status: `not_collected`\n\n- Limitation: The current research scope did not collect material for Competitor comparison.\n\n## Recent developments\n\n- Section status: `not_collected`\n\n- Limitation: The current research scope did not collect material for Recent developments.\n\n## Opportunities and risks\n\n- Section status: `insufficient_evidence`\n\n- Limitation: Validated facts do not support a publishable Opportunities and risks claim for this run.\n\n## Agent summary and next checks\n\n- Section status: `insufficient_evidence`\n\n- Limitation: Validated facts do not support a publishable Agent summary and next checks claim for this run.\n\n## Evidence and limitations\n\n- Section status: `available`\n\nOne exact-ID IGDB game-profile source was collected; no second source was collected and no provider fallback was used.\n\n### Evidence and limitations finding 1\n\n- Claim ID: `claim-bed49597c6a4`\n- Classification: `observation`\n- Importance: `supporting`\n- Supporting facts: `fact-0adbcd876332`\n- Statement: One exact-ID IGDB game-profile source was collected; no second source was collected and no provider fallback was used.\n\n## Claim-to-fact citation audit\n\n| Claim | Section | Resolved facts | Resolved sources |\n| --- | --- | --- | --- |\n| `claim-2e065822e66e` | `executive_summary` | `fact-113e9a5cb579` | `src-6af7486b955f` |\n| `claim-afea6b72a58c` | `game_profile` | `fact-113e9a5cb579` | `src-6af7486b955f` |\n| `claim-ee0cb7e0a59e` | `game_profile` | `fact-863d745df080` | `src-6af7486b955f` |\n| `claim-d262177b0642` | `game_profile` | `fact-ffcc4d9cb78f` | `src-6af7486b955f` |\n| `claim-2e8f518b1d0b` | `game_profile` | `fact-a57d5df13f9f` | `src-6af7486b955f` |\n| `claim-7a2e54aff0c5` | `core_experience_and_differentiation` | `fact-fbcab5ef7194` | `src-6af7486b955f` |\n| `claim-69973326a839` | `core_experience_and_differentiation` | `fact-f7ef06d01596` | `src-6af7486b955f` |\n| `claim-5e484f0fe510` | `core_experience_and_differentiation` | `fact-7f80e4309e2c` | `src-6af7486b955f` |\n| `claim-bed49597c6a4` | `evidence_and_limitations` | `fact-0adbcd876332` | `src-6af7486b955f` |\n\n## Structured fact register\n\n### `fact-113e9a5cb579` — Harbour of Paper\n\n- Type: `game_profile`\n- Classification: `observation`\n- Statement: IGDB identifies the exact-ID game profile as \"Harbour of Paper\" with source game ID 1951.\n- Sources: `src-6af7486b955f` (json:igdb\\_game\\_profile\\_source\\_v1\\#/canonical\\_title), `src-6af7486b955f` (json:igdb\\_game\\_profile\\_source\\_v1\\#/source\\_game\\_id)\n- Conflict group: Not supplied\n- Limitation: Not supplied\n\n### `fact-863d745df080` — Harbour of Paper\n\n- Type: `game_profile`\n- Classification: `observation`\n- Statement: IGDB reports the first release date as 2023-11-14 UTC.\n- Sources: `src-6af7486b955f` (json:igdb\\_game\\_profile\\_source\\_v1\\#/first\\_release\\_date)\n- Conflict group: Not supplied\n- Limitation: Not supplied\n\n### `fact-ffcc4d9cb78f` — Harbour of Paper\n\n- Type: `game_profile`\n- Classification: `observation`\n- Statement: IGDB lists platforms: PC \\(Microsoft Windows\\).\n- Sources: `src-6af7486b955f` (json:igdb\\_game\\_profile\\_source\\_v1\\#/platforms)\n- Conflict group: Not supplied\n- Limitation: Not supplied\n\n### `fact-a57d5df13f9f` — Harbour of Paper\n\n- Type: `game_profile`\n- Classification: `observation`\n- Statement: IGDB lists genres: Adventure. IGDB reports game\\_type: Main Game. IGDB reports game\\_status: Released.\n- Sources: `src-6af7486b955f` (json:igdb\\_game\\_profile\\_source\\_v1\\#/genres), `src-6af7486b955f` (json:igdb\\_game\\_profile\\_source\\_v1\\#/game\\_type), `src-6af7486b955f` (json:igdb\\_game\\_profile\\_source\\_v1\\#/game\\_status)\n- Conflict group: Not supplied\n- Limitation: Not supplied\n\n### `fact-fbcab5ef7194` — Harbour of Paper\n\n- Type: `core_experience`\n- Classification: `observation`\n- Statement: IGDB lists game\\_modes: Single player.\n- Sources: `src-6af7486b955f` (json:igdb\\_game\\_profile\\_source\\_v1\\#/game\\_modes)\n- Conflict group: Not supplied\n- Limitation: Not supplied\n\n### `fact-f7ef06d01596` — Harbour of Paper\n\n- Type: `core_experience`\n- Classification: `observation`\n- Statement: IGDB lists themes: Fantasy.\n- Sources: `src-6af7486b955f` (json:igdb\\_game\\_profile\\_source\\_v1\\#/themes)\n- Conflict group: Not supplied\n- Limitation: Not supplied\n\n### `fact-7f80e4309e2c` — Harbour of Paper\n\n- Type: `core_experience`\n- Classification: `observation`\n- Statement: IGDB lists player\\_perspectives: Third person.\n- Sources: `src-6af7486b955f` (json:igdb\\_game\\_profile\\_source\\_v1\\#/player\\_perspectives)\n- Conflict group: Not supplied\n- Limitation: Not supplied\n\n### `fact-0adbcd876332` — IGDB source scope\n\n- Type: `limitation`\n- Classification: `observation`\n- Statement: One exact-ID IGDB game-profile source was collected; no second source was collected and no provider fallback was used.\n- Sources: `src-6af7486b955f` (json:igdb\\_game\\_profile\\_source\\_v1\\#/projection\\_limitations/0)\n- Conflict group: Not supplied\n- Limitation: Not supplied\n\n## Source register\n\n### `src-6af7486b955f` — IGDB Harbour of Paper\n\n- Family / type: `identity_official_metadata` / `igdb\\_game\\_profile`\n- Canonical URL: https://www.igdb.com/games/synthetic-quest\n- Provider source ID: `1951`\n- Retrieved: `2026-09-23T10:06:43.260338+00:00`\n- Published: Not supplied\n- Language / platform / region: Not supplied / Not supplied / Not supplied\n- Time scope: Current run-time IGDB game-profile snapshot\n- Attribution: IGDB — third-party game database metadata\n- Reuse note: Third-party IGDB game-database metadata; not an official developer or publisher statement. Deterministic facts use the typed bounded projection; optional extraction sees only bounded summary/storyline segments and may add at most three drafts. One-source game-profile scope only.\n- Content SHA-256: `79849293e647dfa4c25fc6b256263e8cc1a990c6b498a1d0251fcb1160fcf77b`\n- Safe excerpt: \\{\"canonical\\_title\":\"Harbour of Paper\",\"canonical\\_url\":\"https://www.igdb.com/games/synthetic-quest\",\"developers\":\\[\\],\"first\\_release\\_date\":1700000000,\"game\\_modes\":\\[\"Single player\"\\],\"game\\_status\":\"Released\",\"game\\_type\":\"Main Game\",\"genres\":\\[\"Adventure\"\\],\"parent\\_game\":null,\"platforms\":\\[\"PC \\(Microsoft Windows\\)\"\\],\"player\\_perspectives\":\\[\"Third person\"\\],\"projection\\_limitations\":\\[\"One exact-ID IGDB game-profile source was collected; no second source or provider fallback was used.\"\\],\"publishers\":\\[\\],\"releas\n- Validation outcome: `validated`\n"
+    },
+    "critic_evidence": {
+      "schema_version": "opencritic_critic_evidence_v1",
+      "source": {
+        "source_id": "src-6d82124d5abb",
+        "research_object_id": "game-27dd2ed004c6",
+        "report_id": "report-57c9fd8bc5a7",
+        "source_type": "professional_critic_evidence",
+        "attribution": "OpenCritic — professional critic review aggregator",
+        "projection_sha256": "4eb5d1373b264e78ee6ef23821a0a01ffa5113345faa24fa32157c83da518661",
+        "projection": {
+          "binding": {
+            "igdb_id": 1951,
+            "steam_app_id": 123457,
+            "opencritic_game_id": 43,
+            "selection_revision": 1,
+            "contract": "opencritic_rapidapi_swaggerhub_1_0_0",
+            "selection_method": "official_steam_cross_id"
+          },
+          "title": "Harbour of Paper",
+          "canonical_url": "https://opencritic.com/game/43/synthetic",
+          "retrieved_at": "2026-09-23T10:06:43.283790Z",
+          "provider_updated_at": null,
+          "game_platforms": [
+            "PC",
+            "Synthetic Console"
+          ],
+          "top_critic_average": null,
+          "all_numeric_review_average": null,
+          "critics_recommend_percent": null,
+          "all_review_count": 2,
+          "top_critic_review_count": 0,
+          "reviews": [
+            {
+              "outlet_id": 1,
+              "outlet_name": "Synthetic Press 1",
+              "external_url": "https://reviews.example.org/43/1",
+              "published_date": null,
+              "platforms": [
+                "PC"
+              ],
+              "normalized_score": null,
+              "score_format_name": "Unscored",
+              "score_format_short_name": null,
+              "original_numeric_score": null,
+              "score_base": null,
+              "score_decimals": null,
+              "recommendation_signal": "0",
+              "snippet": "The harbour offers a quiet setting.",
+              "language": "en",
+              "numeric": false,
+              "band": "high"
+            }
+          ],
+          "returned_review_count": 1,
+          "excluded_review_count": 0,
+          "review_sort": "score_desc_asc_first_pages",
+          "coverage": "partial",
+          "limitation": null
+        }
+      },
+      "selection": {
+        "high": [],
+        "low": [],
+        "opinion": null,
+        "opinion_fact_ids": []
+      },
+      "facts": [
+        {
+          "fact_id": "critic-fact-4bc0320188f0",
+          "source_id": "src-6d82124d5abb",
+          "classification": "provider_metric",
+          "field": "all_review_count",
+          "provider_pointer": "/numReviews",
+          "value": 2,
+          "label": "OpenCritic all critic review count",
+          "unit_and_denominator": "reviews"
+        },
+        {
+          "fact_id": "critic-fact-be99efd9a195",
+          "source_id": "src-6d82124d5abb",
+          "classification": "provider_metric",
+          "field": "top_critic_review_count",
+          "provider_pointer": "/numTopCriticReviews",
+          "value": 0,
+          "label": "OpenCritic Top Critic review count",
+          "unit_and_denominator": "reviews"
+        }
+      ],
+      "claims": [
+        {
+          "claim_id": "critic-claim-4bc0320188f0",
+          "classification": "source_fact",
+          "fact_ids": [
+            "critic-fact-4bc0320188f0"
+          ],
+          "statement": "OpenCritic all critic review count: 2 (reviews)."
+        },
+        {
+          "claim_id": "critic-claim-be99efd9a195",
+          "classification": "source_fact",
+          "fact_ids": [
+            "critic-fact-be99efd9a195"
+          ],
+          "statement": "OpenCritic Top Critic review count: 0 (reviews)."
+        }
+      ]
+    },
+    "markdown": "# Harbour of Paper automatic research report\n\n## Report foundation disclosure\n\n> This report used one live, exact-ID IGDB game-profile source and two bounded OpenAI calls. No second source or fallback was used.\n> IGDB is a third-party game database, not an official developer or publisher statement. The output passed deterministic source/fact/claim validation and is not final GTM strategy.\n\n## Report trace\n\n- Report ID: `report-57c9fd8bc5a7`\n- Research object: `game-27dd2ed004c6` revision `1`\n- Generated: `2026-09-23T10:06:43.394613+00:00`\n- Provider: `openai` (`online`)\n- Extractor: `gpt-6-luna` / `openai-research-selected-profile-fact-extractor-v2`\n- Synthesizer: `gpt-6-luna` / `openai-research-report-synthesizer-v6`\n- Provider calls: `2`\n\n## Top findings\n\n- **Game profile finding 1** (`claim-afea6b72a58c`): IGDB identifies the exact-ID game profile as \"Harbour of Paper\" with source game ID 1951. Supporting facts: `fact-113e9a5cb579`\n\n## Executive summary\n\n- Section status: `available`\n\nIGDB identifies the exact-ID game profile as \"Harbour of Paper\" with source game ID 1951.\n\n### Executive summary finding 1\n\n- Claim ID: `claim-2e065822e66e`\n- Classification: `observation`\n- Importance: `supporting`\n- Supporting facts: `fact-113e9a5cb579`\n- Statement: IGDB identifies the exact-ID game profile as \"Harbour of Paper\" with source game ID 1951.\n\n## Game profile\n\n- Section status: `available`\n\nIGDB identifies the exact-ID game profile as \"Harbour of Paper\" with source game ID 1951.\n\n### Game profile finding 1\n\n- Claim ID: `claim-afea6b72a58c`\n- Classification: `observation`\n- Importance: `primary`\n- Supporting facts: `fact-113e9a5cb579`\n- Statement: IGDB identifies the exact-ID game profile as \"Harbour of Paper\" with source game ID 1951.\n\n### Game profile finding 2\n\n- Claim ID: `claim-ee0cb7e0a59e`\n- Classification: `observation`\n- Importance: `supporting`\n- Supporting facts: `fact-863d745df080`\n- Statement: IGDB reports the first release date as 2023-11-14 UTC.\n\n### Game profile finding 3\n\n- Claim ID: `claim-d262177b0642`\n- Classification: `observation`\n- Importance: `supporting`\n- Supporting facts: `fact-ffcc4d9cb78f`\n- Statement: IGDB lists platforms: PC \\(Microsoft Windows\\).\n\n### Game profile finding 4\n\n- Claim ID: `claim-2e8f518b1d0b`\n- Classification: `observation`\n- Importance: `supporting`\n- Supporting facts: `fact-a57d5df13f9f`\n- Statement: IGDB lists genres: Adventure. IGDB reports game\\_type: Main Game. IGDB reports game\\_status: Released.\n\n## Product positioning\n\n- Section status: `insufficient_evidence`\n\n- Limitation: Validated facts do not support a publishable Product positioning claim for this run.\n\n## Core experience and differentiation\n\n- Section status: `available`\n\nIGDB lists game\\_modes: Single player.\n\n### Core experience and differentiation finding 1\n\n- Claim ID: `claim-7a2e54aff0c5`\n- Classification: `observation`\n- Importance: `supporting`\n- Supporting facts: `fact-fbcab5ef7194`\n- Statement: IGDB lists game\\_modes: Single player.\n\n### Core experience and differentiation finding 2\n\n- Claim ID: `claim-69973326a839`\n- Classification: `observation`\n- Importance: `supporting`\n- Supporting facts: `fact-f7ef06d01596`\n- Statement: IGDB lists themes: Fantasy.\n\n### Core experience and differentiation finding 3\n\n- Claim ID: `claim-5e484f0fe510`\n- Classification: `observation`\n- Importance: `supporting`\n- Supporting facts: `fact-7f80e4309e2c`\n- Statement: IGDB lists player\\_perspectives: Third person.\n\n## Strengths\n\n- Section status: `insufficient_evidence`\n\n- Limitation: Validated facts do not support a publishable Strengths claim for this run.\n\n## Weaknesses and player pain points\n\n- Section status: `insufficient_evidence`\n\n- Limitation: Validated facts do not support a publishable Weaknesses and player pain points claim for this run.\n\n## Player-feedback themes\n\n- Section status: `not_collected`\n\n- Limitation: The current research scope did not collect material for Player-feedback themes.\n\n## Competitor comparison\n\n- Section status: `not_collected`\n\n- Limitation: The current research scope did not collect material for Competitor comparison.\n\n## Recent developments\n\n- Section status: `not_collected`\n\n- Limitation: The current research scope did not collect material for Recent developments.\n\n## Opportunities and risks\n\n- Section status: `insufficient_evidence`\n\n- Limitation: Validated facts do not support a publishable Opportunities and risks claim for this run.\n\n## Agent summary and next checks\n\n- Section status: `insufficient_evidence`\n\n- Limitation: Validated facts do not support a publishable Agent summary and next checks claim for this run.\n\n## Evidence and limitations\n\n- Section status: `available`\n\nOne exact-ID IGDB game-profile source was collected; no second source was collected and no provider fallback was used.\n\n### Evidence and limitations finding 1\n\n- Claim ID: `claim-bed49597c6a4`\n- Classification: `observation`\n- Importance: `supporting`\n- Supporting facts: `fact-0adbcd876332`\n- Statement: One exact-ID IGDB game-profile source was collected; no second source was collected and no provider fallback was used.\n\n## Claim-to-fact citation audit\n\n| Claim | Section | Resolved facts | Resolved sources |\n| --- | --- | --- | --- |\n| `claim-2e065822e66e` | `executive_summary` | `fact-113e9a5cb579` | `src-6af7486b955f` |\n| `claim-afea6b72a58c` | `game_profile` | `fact-113e9a5cb579` | `src-6af7486b955f` |\n| `claim-ee0cb7e0a59e` | `game_profile` | `fact-863d745df080` | `src-6af7486b955f` |\n| `claim-d262177b0642` | `game_profile` | `fact-ffcc4d9cb78f` | `src-6af7486b955f` |\n| `claim-2e8f518b1d0b` | `game_profile` | `fact-a57d5df13f9f` | `src-6af7486b955f` |\n| `claim-7a2e54aff0c5` | `core_experience_and_differentiation` | `fact-fbcab5ef7194` | `src-6af7486b955f` |\n| `claim-69973326a839` | `core_experience_and_differentiation` | `fact-f7ef06d01596` | `src-6af7486b955f` |\n| `claim-5e484f0fe510` | `core_experience_and_differentiation` | `fact-7f80e4309e2c` | `src-6af7486b955f` |\n| `claim-bed49597c6a4` | `evidence_and_limitations` | `fact-0adbcd876332` | `src-6af7486b955f` |\n\n## Structured fact register\n\n### `fact-113e9a5cb579` — Harbour of Paper\n\n- Type: `game_profile`\n- Classification: `observation`\n- Statement: IGDB identifies the exact-ID game profile as \"Harbour of Paper\" with source game ID 1951.\n- Sources: `src-6af7486b955f` (json:igdb\\_game\\_profile\\_source\\_v1\\#/canonical\\_title), `src-6af7486b955f` (json:igdb\\_game\\_profile\\_source\\_v1\\#/source\\_game\\_id)\n- Conflict group: Not supplied\n- Limitation: Not supplied\n\n### `fact-863d745df080` — Harbour of Paper\n\n- Type: `game_profile`\n- Classification: `observation`\n- Statement: IGDB reports the first release date as 2023-11-14 UTC.\n- Sources: `src-6af7486b955f` (json:igdb\\_game\\_profile\\_source\\_v1\\#/first\\_release\\_date)\n- Conflict group: Not supplied\n- Limitation: Not supplied\n\n### `fact-ffcc4d9cb78f` — Harbour of Paper\n\n- Type: `game_profile`\n- Classification: `observation`\n- Statement: IGDB lists platforms: PC \\(Microsoft Windows\\).\n- Sources: `src-6af7486b955f` (json:igdb\\_game\\_profile\\_source\\_v1\\#/platforms)\n- Conflict group: Not supplied\n- Limitation: Not supplied\n\n### `fact-a57d5df13f9f` — Harbour of Paper\n\n- Type: `game_profile`\n- Classification: `observation`\n- Statement: IGDB lists genres: Adventure. IGDB reports game\\_type: Main Game. IGDB reports game\\_status: Released.\n- Sources: `src-6af7486b955f` (json:igdb\\_game\\_profile\\_source\\_v1\\#/genres), `src-6af7486b955f` (json:igdb\\_game\\_profile\\_source\\_v1\\#/game\\_type), `src-6af7486b955f` (json:igdb\\_game\\_profile\\_source\\_v1\\#/game\\_status)\n- Conflict group: Not supplied\n- Limitation: Not supplied\n\n### `fact-fbcab5ef7194` — Harbour of Paper\n\n- Type: `core_experience`\n- Classification: `observation`\n- Statement: IGDB lists game\\_modes: Single player.\n- Sources: `src-6af7486b955f` (json:igdb\\_game\\_profile\\_source\\_v1\\#/game\\_modes)\n- Conflict group: Not supplied\n- Limitation: Not supplied\n\n### `fact-f7ef06d01596` — Harbour of Paper\n\n- Type: `core_experience`\n- Classification: `observation`\n- Statement: IGDB lists themes: Fantasy.\n- Sources: `src-6af7486b955f` (json:igdb\\_game\\_profile\\_source\\_v1\\#/themes)\n- Conflict group: Not supplied\n- Limitation: Not supplied\n\n### `fact-7f80e4309e2c` — Harbour of Paper\n\n- Type: `core_experience`\n- Classification: `observation`\n- Statement: IGDB lists player\\_perspectives: Third person.\n- Sources: `src-6af7486b955f` (json:igdb\\_game\\_profile\\_source\\_v1\\#/player\\_perspectives)\n- Conflict group: Not supplied\n- Limitation: Not supplied\n\n### `fact-0adbcd876332` — IGDB source scope\n\n- Type: `limitation`\n- Classification: `observation`\n- Statement: One exact-ID IGDB game-profile source was collected; no second source was collected and no provider fallback was used.\n- Sources: `src-6af7486b955f` (json:igdb\\_game\\_profile\\_source\\_v1\\#/projection\\_limitations/0)\n- Conflict group: Not supplied\n- Limitation: Not supplied\n\n## Source register\n\n### `src-6af7486b955f` — IGDB Harbour of Paper\n\n- Family / type: `identity_official_metadata` / `igdb\\_game\\_profile`\n- Canonical URL: https://www.igdb.com/games/synthetic-quest\n- Provider source ID: `1951`\n- Retrieved: `2026-09-23T10:06:43.260338+00:00`\n- Published: Not supplied\n- Language / platform / region: Not supplied / Not supplied / Not supplied\n- Time scope: Current run-time IGDB game-profile snapshot\n- Attribution: IGDB — third-party game database metadata\n- Reuse note: Third-party IGDB game-database metadata; not an official developer or publisher statement. Deterministic facts use the typed bounded projection; optional extraction sees only bounded summary/storyline segments and may add at most three drafts. One-source game-profile scope only.\n- Content SHA-256: `79849293e647dfa4c25fc6b256263e8cc1a990c6b498a1d0251fcb1160fcf77b`\n- Safe excerpt: \\{\"canonical\\_title\":\"Harbour of Paper\",\"canonical\\_url\":\"https://www.igdb.com/games/synthetic-quest\",\"developers\":\\[\\],\"first\\_release\\_date\":1700000000,\"game\\_modes\":\\[\"Single player\"\\],\"game\\_status\":\"Released\",\"game\\_type\":\"Main Game\",\"genres\":\\[\"Adventure\"\\],\"parent\\_game\":null,\"platforms\":\\[\"PC \\(Microsoft Windows\\)\"\\],\"player\\_perspectives\":\\[\"Third person\"\\],\"projection\\_limitations\":\\[\"One exact-ID IGDB game-profile source was collected; no second source or provider fallback was used.\"\\],\"publishers\":\\[\\],\"releas\n- Validation outcome: `validated`\n\n## Professional critic evidence — OpenCritic\n\n[OpenCritic](<https://opencritic.com/game/43/synthetic>) — professional critic review aggregator.\n- Coverage: partial; retrieved UTC: 2026-09-23T10:06:43.283790+00:00\n- Game scope: PC, Synthetic Console. The aggregate is not a PC-only score.\n- Top Critic Average (0–100): Not supplied\n- All numeric review average (0–100): Not supplied\n- Critics recommend (rounded as documented): Not supplied\n- All review count: 2; Top Critic review count: 0.\n- The numeric-score and recommendation denominators are not supplied; neither review count is substituted for them.\n- Provider game updated: Not supplied. New reviews need not update this field.\n- First score-descending and score-ascending pages only; 1 entries returned, 1 retained. One entry per outlet; high page has priority. These are selected examples, not a random or representative sample.\n- High and low describe relative score ordering, not the sentiment of every sentence. No full review article was read.\n\n### Higher-score excerpts\n\nNo qualifying excerpt was selected from this bounded page.\n\n### Lower-score excerpts\n\nNo qualifying excerpt was selected from this bounded page.\n\n### Agent subjective opinion\n\nInsufficient eligible excerpt evidence for a subjective opinion.\n\nSource: src-6d82124d5abb; projection SHA-256: 4eb5d1373b264e78ee6ef23821a0a01ffa5113345faa24fa32157c83da518661.\n"
+  },
+  "run_metadata": {
+    "schema_version": "automatic_research_report_v1",
+    "report_contract_version": "general_game_report_v1",
+    "report_id": "report-57c9fd8bc5a7",
+    "generated_at": "2026-09-23T10:06:43.394613Z",
+    "provider": "openai",
+    "provider_mode": "online",
+    "extractor_model": "gpt-6-luna",
+    "extractor_prompt_version": "openai-research-selected-profile-fact-extractor-v2",
+    "synthesizer_model": "gpt-6-luna",
+    "synthesizer_prompt_version": "openai-research-report-synthesizer-v6",
+    "provider_call_count": 2
+  }
+}

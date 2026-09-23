@@ -21,6 +21,10 @@ from game_market_intel.research_reports.cost_policy import (
 from game_market_intel.research_reports.itad_configuration import (
     ItadSavedParentConfiguration,
 )
+from game_market_intel.research_reports.opencritic_configuration import (
+    OpenCriticConfiguration,
+    validate_opencritic_configuration,
+)
 
 R3_POLICY_VERSION = "r3-hades-igdb-luna-2026-09-15-v1"
 CURRENT_POLICY_VERSION = "r1r4-gpt6-luna-2026-09-23-v1"
@@ -82,6 +86,7 @@ class ControlledResearchConfiguration:
         "steam_store_selected",
         "steam_feedback_selected",
         "itad_price_selected",
+        "opencritic_selected",
     ] = "closed"
     owner: UUID | None = None
     starts_at: datetime | None = None
@@ -98,6 +103,7 @@ class ControlledResearchConfiguration:
     steam_title: str | None = None
     itad_revision: int | None = None
     saved_parent: ItadSavedParentConfiguration | None = None
+    opencritic: OpenCriticConfiguration | None = None
 
     def __post_init__(self) -> None:
         if type(self.mode) is not str or self.mode not in {
@@ -109,10 +115,16 @@ class ControlledResearchConfiguration:
             "steam_store_selected",
             "steam_feedback_selected",
             "itad_price_selected",
+            "opencritic_selected",
         }:
             raise ResearchCostUnavailable()
         if self.mode == "closed":
             return
+        if self.mode == "opencritic_selected":
+            validate_opencritic_configuration(self)
+            return
+        if self.opencritic is not None:
+            raise ResearchCostUnavailable()
         if self.mode == "itad_price_selected":
             from game_market_intel.research_reports.itad_configuration import (
                 validate_itad_configuration,
@@ -200,6 +212,7 @@ class ControlledResearchAdmission:
         # A restart loses this receipt and cannot reconstruct a consumed intent.
         self._parents: list[tuple[UUID, UUID, str, str]] = []
         self._itad_attempts = 0
+        self._opencritic_attempts = 0
 
     def __repr__(self) -> str:
         return "ControlledResearchAdmission()"
@@ -220,6 +233,7 @@ class ControlledResearchAdmission:
                         "steam_store_selected",
                         "steam_feedback_selected",
                         "itad_price_selected",
+                        "opencritic_selected",
                     }
                 )
                 or type(owner) is not UUID
@@ -284,13 +298,24 @@ class ControlledResearchAdmission:
             (
                 "igdb_id",
                 config.igdb_id
-                if family in {"igdb", "combined", "igdb_itad_price_snapshot"}
+                if family
+                in {
+                    "igdb",
+                    "combined",
+                    "igdb_itad_price_snapshot",
+                    "igdb_opencritic_critic_evidence",
+                }
                 else None,
             ),
             (
                 "wikidata_qid",
                 config.wikidata_qid
-                if family not in {"igdb", "igdb_itad_price_snapshot"}
+                if family
+                not in {
+                    "igdb",
+                    "igdb_itad_price_snapshot",
+                    "igdb_opencritic_critic_evidence",
+                }
                 else None,
             ),
             ("language", config.language),
@@ -321,13 +346,24 @@ class ControlledResearchAdmission:
             or execution.igdb_id
             != (
                 config.igdb_id
-                if execution.family in {"igdb", "combined", "igdb_itad_price_snapshot"}
+                if execution.family
+                in {
+                    "igdb",
+                    "combined",
+                    "igdb_itad_price_snapshot",
+                    "igdb_opencritic_critic_evidence",
+                }
                 else None
             )
             or execution.wikidata_qid
             != (
                 config.wikidata_qid
-                if execution.family not in {"igdb", "igdb_itad_price_snapshot"}
+                if execution.family
+                not in {
+                    "igdb",
+                    "igdb_itad_price_snapshot",
+                    "igdb_opencritic_critic_evidence",
+                }
                 else None
             )
             or execution.starts_at != config.starts_at
@@ -343,6 +379,7 @@ class ControlledResearchAdmission:
                         "steam_store_selected",
                         "steam_feedback_selected",
                         "itad_price_selected",
+                        "opencritic_selected",
                     }
                     and policy == current_cost_policy(synthetic=True)
                 )
@@ -378,6 +415,15 @@ class ControlledResearchAdmission:
                 if self._itad_attempts >= 2:
                     raise ResearchCostUnavailable()
                 self._itad_attempts += 1
+        if self.config.mode == "opencritic_selected":
+            critic = self.config.opencritic
+            with self._lock:
+                if (
+                    critic is None
+                    or self._opencritic_attempts >= critic.max_generations
+                ):
+                    raise ResearchCostUnavailable()
+                self._opencritic_attempts += 1
 
     def remember_parent(
         self, owner: UUID, session: UUID, report_id: str, scope: str

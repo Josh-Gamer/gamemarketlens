@@ -34,6 +34,9 @@ from game_market_intel.research_reports.regeneration_descriptors import (
 from game_market_intel.research_reports.selected_igdb_itad_export import (
     SelectedIgdbItadPriceSnapshotExport,
 )
+from game_market_intel.research_reports.selected_igdb_opencritic_export import (
+    SelectedIgdbOpenCriticExport,
+)
 from game_market_intel.research_reports.selected_igdb_wikidata_export import (
     SelectedIgdbWikidataResearchReportJsonExport,
 )
@@ -200,9 +203,12 @@ class AutomaticReportHistoryStorage:
     def save(
         self, candidate: PersistedAutomaticReportCandidate
     ) -> AutomaticReportHistoryStorageSaveResult:
-        if candidate.report_family == "igdb_itad_price_snapshot":
+        if candidate.report_family in {
+            "igdb_itad_price_snapshot",
+            "igdb_opencritic_critic_evidence",
+        }:
             raise AutomaticReportHistoryValidationError(
-                "ITAD reports require protected PostgreSQL publication."
+                "This report family requires protected PostgreSQL publication."
             )
         with self._lock:
             self._reconcile_locked()
@@ -588,9 +594,12 @@ class AutomaticReportHistoryStorage:
             raise AutomaticReportHistoryValidationError(
                 "Stored report JSON failed its public schema."
             ) from None
-        if isinstance(published, SelectedIgdbItadPriceSnapshotExport):
+        if isinstance(
+            published,
+            (SelectedIgdbItadPriceSnapshotExport, SelectedIgdbOpenCriticExport),
+        ):
             raise AutomaticReportHistoryValidationError(
-                "ITAD reports are not local filesystem history."
+                "This report family is not local filesystem history."
             )
         if canonical_public_json_bytes(published) != report_json:
             raise AutomaticReportHistoryValidationError(
@@ -747,9 +756,11 @@ class AutomaticReportHistoryStorage:
                 "A new automatic-report save requires a regeneration descriptor."
             )
         outer = candidate.outer_report
-        if isinstance(outer, SelectedIgdbItadPriceSnapshotExport):
+        if isinstance(
+            outer, (SelectedIgdbItadPriceSnapshotExport, SelectedIgdbOpenCriticExport)
+        ):
             raise AutomaticReportHistoryValidationError(
-                "ITAD metadata requires protected PostgreSQL publication."
+                "This metadata requires protected PostgreSQL publication."
             )
         return AutomaticReportHistoryResultMetadataV2(
             report_id=candidate.report_id,

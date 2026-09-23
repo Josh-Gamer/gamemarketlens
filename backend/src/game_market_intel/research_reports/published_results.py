@@ -36,15 +36,20 @@ from game_market_intel.research_reports.regeneration_descriptors import (
 from game_market_intel.research_reports.selected_igdb_itad_export import (
     SelectedIgdbItadPriceSnapshotExport,
 )
+from game_market_intel.research_reports.selected_igdb_opencritic_export import (
+    SelectedIgdbOpenCriticExport,
+)
 from game_market_intel.research_reports.selected_igdb_wikidata_export import (
     SelectedIgdbWikidataResearchReportJsonExport,
     render_selected_igdb_wikidata_outer_markdown,
 )
 from game_market_intel.sources.itad_projection import ItadBinding
+from game_market_intel.sources.opencritic_critic import OpenCriticBinding
 
 EligibleAutomaticReportOperation = Literal[
     "research_report_igdb_game_profile_run",
     "research_report_igdb_itad_price_snapshot_run",
+    "research_report_igdb_opencritic_critic_evidence_run",
     "research_report_wikidata_game_profile_run",
     "research_report_igdb_wikidata_game_profile_run",
     "research_report_igdb_steam_store_profile_run",
@@ -55,6 +60,7 @@ EligibleAutomaticReportOperation = Literal[
 AutomaticReportFamily = Literal[
     "igdb_game_profile",
     "igdb_itad_price_snapshot",
+    "igdb_opencritic_critic_evidence",
     "wikidata_game_profile",
     "igdb_wikidata_game_profile",
     "igdb_steam_store_profile",
@@ -69,6 +75,9 @@ OPERATION_REPORT_FAMILY: dict[
 ] = {
     "research_report_igdb_game_profile_run": "igdb_game_profile",
     "research_report_igdb_itad_price_snapshot_run": "igdb_itad_price_snapshot",
+    "research_report_igdb_opencritic_critic_evidence_run": (
+        "igdb_opencritic_critic_evidence"
+    ),
     "research_report_wikidata_game_profile_run": "wikidata_game_profile",
     "research_report_igdb_wikidata_game_profile_run": ("igdb_wikidata_game_profile"),
     "research_report_igdb_steam_store_profile_run": "igdb_steam_store_profile",
@@ -234,9 +243,18 @@ class IgdbItadPriceSnapshotMetadata(_PublishedModel):
     browser_assisted: Literal[False] = False
 
 
+class IgdbOpenCriticMetadata(_PublishedModel):
+    report_family: Literal["igdb_opencritic_critic_evidence"] = (
+        "igdb_opencritic_critic_evidence"
+    )
+    binding: OpenCriticBinding
+    browser_assisted: Literal[False] = False
+
+
 type AutomaticReportSafeOperationMetadata = Annotated[
     IgdbGameProfileOperationMetadata
     | IgdbItadPriceSnapshotMetadata
+    | IgdbOpenCriticMetadata
     | WikidataGameProfileOperationMetadata
     | IgdbWikidataGameProfileOperationMetadata
     | IgdbSteamStoreOperationMetadata
@@ -249,7 +267,8 @@ type AutomaticReportSafeOperationMetadata = Annotated[
 type PublishedAutomaticReportJson = Annotated[
     AutomaticResearchReportExport
     | SelectedIgdbWikidataResearchReportJsonExport
-    | SelectedIgdbItadPriceSnapshotExport,
+    | SelectedIgdbItadPriceSnapshotExport
+    | SelectedIgdbOpenCriticExport,
     Field(discriminator="schema_version"),
 ]
 
@@ -285,7 +304,7 @@ class AutomaticReportResearchObjectSummary(_PublishedModel):
 
 class AutomaticReportSourceSummary(_PublishedModel):
     source_id: SourceId
-    source_family: SourceFamily | Literal["price_snapshot"]
+    source_family: SourceFamily | Literal["price_snapshot", "professional_critic"]
     source_type: str = Field(min_length=1, max_length=100)
     provider_source_id: str = Field(min_length=1, max_length=200)
     language: str | None = Field(default=None, min_length=1, max_length=50)
@@ -337,6 +356,7 @@ class PersistedAutomaticReportCandidate:
     outer_report: (
         SelectedIgdbWikidataResearchReportJsonExport
         | SelectedIgdbItadPriceSnapshotExport
+        | SelectedIgdbOpenCriticExport
         | None
     )
     run_metadata: AutomaticReportRunMetadata
@@ -416,6 +436,16 @@ def _normalize_published_automatic_report(
         if not isinstance(request, AutomaticReportHistorySaveRequest):
             raise PublishedAutomaticReportValidationError("ITAD requires metadata v2.")
         return normalize_itad_publication(request)
+    if request.operation == "research_report_igdb_opencritic_critic_evidence_run":
+        from game_market_intel.research_reports.opencritic_publication import (
+            normalize_opencritic_publication,
+        )
+
+        if not isinstance(request, AutomaticReportHistorySaveRequest):
+            raise PublishedAutomaticReportValidationError(
+                "OpenCritic requires metadata v2."
+            )
+        return normalize_opencritic_publication(request)
     family = OPERATION_REPORT_FAMILY[request.operation]
     if request.operation_metadata.report_family != family:
         raise PublishedAutomaticReportValidationError(

@@ -1,6 +1,26 @@
 # Portfolio Demo Walkthrough
 
-## Protected ITAD snapshot
+## Synthetic professional-critic evidence demonstration
+
+The [OpenCritic extension](phase_6g_r4_opencritic_critic_evidence.md) has complete
+and partial invented games verified through actual protected Generate, PG history,
+original exports and React components. These fixtures are project test outputs;
+they are not real OpenCritic responses or public live acceptance.
+
+Use the same **Generate report** entry. Inspect named aggregate score and
+recommendation metrics with separate sample counts/platform scope, then selected
+higher/lower score examples with exact attributed excerpts and original links.
+The separate Agent opinion is based only on eligible excerpts. A lower score can
+still be positive; unavailable scores remain missing, and mixed platforms are
+never labeled a PC-only aggregate. Expand the source/fact/claim evidence, reopen
+the saved result and inspect original JSON/Markdown and same-scope child lineage.
+
+The current controlled profile binds one explicit game; at most one detail and
+two oppositely sorted first review pages retain ten entries. No media full text
+is fetched. This source remains default closed, with no production migration,
+paid subscription or source activation authorized by this guide.
+
+## Existing protected ITAD snapshot
 
 The protected selected-game workflow has one **Generate report** action. The
 server selects the existing report family allowed by its configured scope. For

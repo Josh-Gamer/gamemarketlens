@@ -27,6 +27,18 @@ def controlled_selection(
     )
 
     legacy = config.mode == "igdb_only"
+    if config.mode == "opencritic_selected":
+        critic = config.opencritic
+        if (
+            critic is None
+            or family != "igdb_opencritic_critic_evidence"
+            or type(request) is not SelectedIgdbResearchReportRequest
+            or request.igdb_id != critic.binding.igdb_id
+            or request.selected_title != config.igdb_title
+            or request.research_object_revision != critic.binding.selection_revision
+        ):
+            raise ResearchCostUnavailable()
+        return request.research_object_revision, request.model_dump_json()
     if config.mode == "itad_price_selected":
         if (
             family != "igdb_itad_price_snapshot"

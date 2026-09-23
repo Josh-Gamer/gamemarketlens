@@ -2,23 +2,27 @@
 
 The [R1/R4 GPT-6 Luna migration](phase_6g_gpt6_luna_migration.md) changes
 future model execution and versioned cost policy only. The seven established
-families, bounded personal ITAD acceptance, source permissions, combined
-IGDB+Wikidata semantics and OpenCritic follow-up below are unchanged.
+families, bounded personal ITAD acceptance and combined IGDB+Wikidata semantics
+remain. The dated OpenCritic extension below adds its own confirmed use scope.
 The bounded GPT-6 production model/configuration/ledger cutover is verified in
 the R1/R4 record; wider live quality remains unverified. R5 password-recovery
 identity/session wiring is active with bounded same-owner
 [live acceptance](phase_6g_r5_password_session_safety.md#2026-09-23-utc--private-production-wiring-and-bounded-live-acceptance),
 without changing any source family, permission or report claim.
 
-Updated 2026-09-21 UTC from repository acceptance records: **seven established
-families plus bounded personal ITAD root/child results**. This correction does
-not rerun source, account, quota, billing or production-data acceptance. Personal
-permissions for OpenCritic/ITAD/Gamalytic are user-confirmed, not a supplier audit
-or public-use approval. The earlier screen lacked that fact; its Gamalytic
-personal-use No-go is withdrawn. Technical/account gaps are separate.
+Updated 2026-09-23 UTC: **seven established families, bounded personal ITAD
+root/child results, and default-closed OpenCritic code/synthetic acceptance**.
+The author now confirms attributed OpenCritic original excerpts, Agent selection,
+separate brief opinion and intended public display/save/export use. Do not request
+personal-licence proof again. This does not verify a subscription, actual account
+quota, source quality or public Release. ITAD/Gamalytic personal permissions retain
+their earlier scope; Gamalytic personal-use No-go remains withdrawn.
+The [actual OpenCritic contract](phase_6g_r4_opencritic_critic_evidence.md) supersedes
+old technical-documentation/ITAD-next checkpoints for this source.
 
 | New independent family | Code / offline | Synthetic PostgreSQL | Production migration | Live / public |
 | --- | --- | --- | --- | --- |
+| `igdb_opencritic_critic_evidence` | Supplier-published API1.0.0; exact identity, deterministic metrics, attributed bounded excerpts and separate Agent opinion; one Generate, two model stages; default closed | 18 PG18.6 gates: root/child, originals/export, five slots, active R5 and old/new schema; focused51 source/report/boundary and17 React tests plus real Chrome component smoke | r4oc0019 after r1lm0018 adds two CHECK branches; **NOT RUN in production**. r1lm0018 boots with source closed and key unread; current active R5/receiver preserved | Author use confirmation recorded; no subscription/key/live request/quality/public Release accepted. Actual material CI/delivery status belongs to handoff. One finite exact-game live table is the next candidate |
 | `igdb_itad_price_snapshot` | Protected selected-game action, exact IGDB→Steam→ITAD binding, deterministic price annex; component/unit verified | PG18.6 root/child/save/reopen/original owner export; old-schema closed compatibility; narrow r4it0016 checks verified | [Production operations](phase_6g_r4_itad_production_migration.md): **COMMITTED_VERIFIED**, r4it0016; one upgrade/commit, finite data/ACL preservation, actual application-principal admission and new 8368612 closed boot verified. At that migration checkpoint, one current-data recovery branch was retained without compute under its finite deadline; sole root GET timed out. Its later approved disposition and terminal-operation evidence limit are recorded below | [Personal live](phase_6g_r4_live_itad_price_snapshot.md): first Hollow Knight attempt FAILED after3 ITAD responses, zero model cost/new root; exact exclusion unknown. Production/cost closed. Author approved correction/retry under the same total budget; finite omission diagnostics delivered at ec89c17, material CI35483259207 passed and new closed deployment verified. Second attempt returned both shops but rejected their timestamps as older than seven days; no model call/new root/charge. New closed deployment verified. Author approved age-rule correction and then one Generate entry with partial results. Age correction26d43c3 and exact CI35485183206 passed; its new closed Render deployment is verified. Author-approved R4B now implements one protected Generate report entry and persisted partial IGDB reports for finite optional ITAD failures; local regressions/reflow passed. Material0f7a3ea was pushed; CI35487620025 failed on an omitted new-operation test fixture before full suites/build, blocking deployment. Correctionbc854c9 passed full typing but CI35488196283 failed four old route-count cases (7993 passed,2 skipped). Exact route inventories and combined-member title guards were delivered atdfcf2b9. Its CI35488704766 passed7997 backend tests/2 skipped, full typing and CLI, then failed one of1149 frontend tests on duplicate delayed report focus. Focus correctiond95f6f3 passed full CI35490482192:7997 backend/2 skipped, frontend1149, extension107 and all required gates. Third live attempt's single unified POST was rejected503 by a missing Render ingress route before business admission; no new operation, ITAD/model call, report or cost. Both costs and a new Render boot were verified closed. R4B.1 adds the exact route for existing permitted IGDB/metadata/ITAD modes;183 local regressions and focused typing/lint passed. Runtime1b5bdb2 and exact CI35492210678 PASSED (8009 backend/2 skipped; both447-file typing; required gates). Fourth attempt accepted one Hollow Knight root with complete two-shop dated14.99 USD observations, explicit age warnings and no omissions; two model calls cost USD0.00158955. Generated/saved/settled/reopened/protected-original byte/hash verification passed. Final cost audit and new exact-build Render boot are closed; only the new ITAD key was removed. Cross-store acceptance is bounded to this personal game/US/Windows/61+35 observation, not current checkout freshness, other games or public use. Partial ITAD failure behavior is offline-tested; no extra live root was created. All earlier failures remain recorded |
 
 [ITAD implementation record](phase_6g_r4_itad_price_snapshot.md) owns precise

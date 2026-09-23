@@ -212,6 +212,7 @@ TABLE_PROFILES = {
     "r4it0016": PRE_PASSWORD_TABLE_FIELDS,
     "r5ps0017": ALL_TABLE_FIELDS,
     "r1lm0018": ALL_TABLE_FIELDS,
+    "r4oc0019": ALL_TABLE_FIELDS,
 }
 EXCLUSIONS = {
     "external_auth0": "External accounts, passwords, supplier logs/configuration.",

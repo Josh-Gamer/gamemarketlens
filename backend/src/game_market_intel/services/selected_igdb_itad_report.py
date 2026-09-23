@@ -28,7 +28,7 @@ from game_market_intel.sources.itad_projection import ItadBinding, ItadSnapshot
 class _AcquiredProfile:
     """Only the old typed IGDB projection is exposed to the narrative service."""
 
-    def __init__(self, profile: ItadBoundIgdbGameProfile) -> None:
+    def __init__(self, profile: ProjectedIgdbGameProfile) -> None:
         self._profile = ProjectedIgdbGameProfile(
             source_game_id=profile.source_game_id,
             title=profile.title,

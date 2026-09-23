@@ -7,6 +7,7 @@ import {
   type SelectedWikidataAutomaticReportResearchObject
 } from "./automaticResearchReport";
 import { isItadPriceSnapshotRunData } from "./itadPriceSnapshot";
+import { isOpenCriticRunData } from "./opencriticEvidence";
 import type { ProfileReport } from "./reportWorkflow";
 
 export type AvailableReportSelection =
@@ -51,6 +52,6 @@ export function availableReportGuard(selection: AvailableReportSelection) {
         title: member.selectedRecordTitle, selectionRevision: selection.value.selectionRevision };
     } else igdb = selection.value;
     return isSelectedIgdbAutomaticResearchReportRunData(value, igdb, "bff") ||
-      isItadPriceSnapshotRunData(value, igdb);
+      isItadPriceSnapshotRunData(value, igdb) || isOpenCriticRunData(value, igdb);
   };
 }

@@ -61,11 +61,13 @@ from game_market_intel.research_reports.controlled_research import (
 from game_market_intel.research_reports.providers.openai_provider import (
     OpenAIClient,
 )
+from game_market_intel.sources.igdb_critic_identity import IgdbCriticGameProfileAdapter
 from game_market_intel.sources.igdb_game_profile import (
     IgdbGameProfileSourceService,
     IgdbItadGameProfileAdapter,
 )
 from game_market_intel.sources.itad_prices import ItadPriceSource
+from game_market_intel.sources.opencritic_critic import OpenCriticCriticSource
 from game_market_intel.sources.steam_store_product_page import (
     SteamStoreProductPageService,
 )
@@ -162,6 +164,9 @@ class BffApplicationFactories:
     engine: Callable[[URL], Engine] = create_postgresql_engine
     oidc_transport: Callable[[], httpx.AsyncBaseTransport | None] = _no_oidc_transport
     itad_transport: Callable[[], httpx.AsyncBaseTransport | None] = _no_oidc_transport
+    opencritic_transport: Callable[[], httpx.AsyncBaseTransport | None] = (
+        _no_oidc_transport
+    )
     igdb_transport: Callable[[], IdentityTransport] = HttpxIgdbIdentityTransport
     wikidata_identity: Callable[[], WikidataIdentityClient] = (
         HttpxWikidataIdentityClient
@@ -260,6 +265,7 @@ class BffApplicationResources:
         self._direct: BffDirectResearchRuntime | None = None
         self._cost_admission: ResearchCostAdmission | None = None
         self._itad_schema = False
+        self._opencritic_schema = False
         self._password_gateway: PasswordRecoveryGateway | None = None
 
     def password_receiver(self) -> PasswordRecoveryGateway:
@@ -314,8 +320,10 @@ class BffApplicationResources:
                         "r4it0016",
                         "r5ps0017",
                         "r1lm0018",
+                        "r4oc0019",
                     }
-                if admitted_revision in {"r5ps0017", "r1lm0018"}:
+                    self._opencritic_schema = admitted_revision == "r4oc0019"
+                if admitted_revision in {"r5ps0017", "r1lm0018", "r4oc0019"}:
                     password_active = await await_worker(
                         lambda: require_policy_configuration(
                             engine,
@@ -408,6 +416,7 @@ class BffApplicationResources:
             self._cost_admission = None
             self._password_gateway = None
             self._itad_schema = False
+            self._opencritic_schema = False
             try:
                 await owned.close()
             except BaseException:
@@ -504,6 +513,30 @@ class BffApplicationResources:
                     adapter=IgdbItadGameProfileAdapter(),
                     utc_clock=factories.utc_clock,
                 )
+            opencritic = None
+            opencritic_igdb = None
+            if (
+                self._opencritic_schema
+                and config.opencritic_key_source is not None
+                and self._controlled is not None
+                and self._controlled.config.mode == "opencritic_selected"
+            ):
+                key = config.opencritic_key_source.read()
+                if key is not None:
+                    assert observation is not None
+                    opencritic = OpenCriticCriticSource(
+                        key,
+                        transport=factories.opencritic_transport(),
+                        on_request=observation.opencritic_request,
+                        utc_clock=factories.utc_clock,
+                        clock=factories.monotonic_clock,
+                    )
+                    opencritic_igdb = IgdbGameProfileSourceService(
+                        igdb_transport,
+                        credentials,
+                        adapter=IgdbCriticGameProfileAdapter(),
+                        utc_clock=factories.utc_clock,
+                    )
             direct = build_direct_research_runtime(
                 history,
                 settings=config.research,
@@ -535,6 +568,8 @@ class BffApplicationResources:
                 cost_admission=self._cost_admission,
                 itad_source_service=itad,
                 itad_igdb_source_service=itad_igdb,
+                opencritic_source_service=opencritic,
+                opencritic_igdb_source_service=opencritic_igdb,
                 controlled_research=self._controlled,
                 observation=observation,
                 monotonic_clock=factories.monotonic_clock,

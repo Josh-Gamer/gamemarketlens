@@ -323,6 +323,10 @@ def automatic_report_history_save_request(
         from game_market_intel.api.igdb_itad_price_report import itad_save_request
 
         return itad_save_request(data, regeneration_descriptor, lineage)
+    if operation_value == "research_report_igdb_opencritic_critic_evidence_run":
+        from game_market_intel.api.igdb_opencritic_report import opencritic_save_request
+
+        return opencritic_save_request(data, regeneration_descriptor, lineage)
     if (
         not isinstance(operation_value, str)
         or operation_value not in _ELIGIBLE_OPERATIONS

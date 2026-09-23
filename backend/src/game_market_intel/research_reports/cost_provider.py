@@ -30,6 +30,7 @@ from game_market_intel.storage.postgresql.research_cost import (
 _EXTRACTORS = frozenset(
     {
         "OpenAISelectedIgdbProfileFactExtractionContent",
+        "OpenAISelectedCriticExtractionContent",
         "OpenAISelectedWikidataProfileFactExtractionContent",
         "OpenAISelectedIgdbWikidataProfileFactExtractionContent",
         "OpenAISelectedIgdbSteamStoreFactExtractionContent",

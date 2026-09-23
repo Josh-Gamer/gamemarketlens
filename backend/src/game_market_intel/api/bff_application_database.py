@@ -249,12 +249,16 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                     text("SELECT gmi.research_cost_revision()")
                 ).scalar_one()
                 if (
-                    revision in {"r4ad0015", "r4it0016", "r5ps0017", "r1lm0018"}
+                    revision
+                    in {"r4ad0015", "r4it0016", "r5ps0017", "r1lm0018", "r4oc0019"}
                 ) != disablement:
                     raise BffDatabaseAdmissionError()
-                if recovery != (revision in {"r5ps0017", "r1lm0018"}):
+                if recovery != (revision in {"r5ps0017", "r1lm0018", "r4oc0019"}):
                     raise BffDatabaseAdmissionError()
-                if revision == "r1lm0018" and observed_names != TRANSITION_TABLES:
+                if (
+                    revision in {"r1lm0018", "r4oc0019"}
+                    and observed_names != TRANSITION_TABLES
+                ):
                     raise BffDatabaseAdmissionError()
                 if revision == "r5ps0017" and observed_names != ALL_TABLES:
                     raise BffDatabaseAdmissionError()
@@ -266,7 +270,7 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                 expected_names = expected_names | DISABLEMENT_TABLES
             if recovery:
                 expected_names = expected_names | PASSWORD_TABLES
-            if revision == "r1lm0018":
+            if revision in {"r1lm0018", "r4oc0019"}:
                 expected_names = expected_names | {"research_cost_policy_transitions"}
             if len(tables) != len(expected_names) or observed_names != expected_names:
                 raise BffDatabaseAdmissionError()
@@ -334,7 +338,7 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                 | (PASSWORD_TABLES if recovery else set())
                 | (
                     {"research_cost_policy_transitions"}
-                    if revision == "r1lm0018"
+                    if revision in {"r1lm0018", "r4oc0019"}
                     else set()
                 )
             )
@@ -363,7 +367,9 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                 expected_functions = expected_functions | DISABLEMENT_FUNCTIONS
             if recovery:
                 expected_functions = (
-                    TRANSITION_FUNCTIONS if revision == "r1lm0018" else ALL_FUNCTIONS
+                    TRANSITION_FUNCTIONS
+                    if revision in {"r1lm0018", "r4oc0019"}
+                    else ALL_FUNCTIONS
                 )
             if (
                 len(functions) != len(expected_functions)

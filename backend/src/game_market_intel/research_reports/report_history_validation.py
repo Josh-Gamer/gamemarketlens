@@ -31,6 +31,9 @@ from game_market_intel.research_reports.regeneration_descriptors import (
 from game_market_intel.research_reports.selected_igdb_itad_export import (
     SelectedIgdbItadPriceSnapshotExport,
 )
+from game_market_intel.research_reports.selected_igdb_opencritic_export import (
+    SelectedIgdbOpenCriticExport,
+)
 from game_market_intel.research_reports.selected_igdb_wikidata_export import (
     SelectedIgdbWikidataResearchReportJsonExport,
 )
@@ -246,6 +249,7 @@ def _stored_candidate(
             (
                 SelectedIgdbWikidataResearchReportJsonExport,
                 SelectedIgdbItadPriceSnapshotExport,
+                SelectedIgdbOpenCriticExport,
             ),
         )
         else published
@@ -353,6 +357,9 @@ def _validate_identity(row: Mapping[str, Any], owner: UUID) -> None:
     outer = {
         "igdb_wikidata_game_profile": "selected_igdb_wikidata_research_report_v1",
         "igdb_itad_price_snapshot": "selected_igdb_itad_price_snapshot_v1",
+        "igdb_opencritic_critic_evidence": (
+            "selected_igdb_opencritic_critic_evidence_v1"
+        ),
     }.get(row["report_family"])
     if row["outer_schema_version"] != outer:
         raise ValueError

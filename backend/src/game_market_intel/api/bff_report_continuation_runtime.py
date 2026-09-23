@@ -43,6 +43,7 @@ from game_market_intel.research_reports.regeneration_descriptors import (
     AutomaticReportRegenerationDescriptor,
     IgdbGameProfileRegenerationDescriptor,
     IgdbItadPriceSnapshotDescriptor,
+    IgdbOpenCriticDescriptor,
     regeneration_scope_sha256,
 )
 from game_market_intel.research_reports.report_history_validation import (
@@ -96,6 +97,9 @@ _DIRECT_FAMILIES: dict[str, DirectFamily] = {
     "research_report_igdb_steam_store_profile_run": "steam",
     "research_report_igdb_steam_store_player_feedback_run": "feedback",
     "research_report_igdb_itad_price_snapshot_run": "igdb_itad_price_snapshot",
+    "research_report_igdb_opencritic_critic_evidence_run": (
+        "igdb_opencritic_critic_evidence"
+    ),
 }
 
 
@@ -312,6 +316,11 @@ class BffReportContinuationRuntime:
             expected_itad_binding=(
                 descriptor.binding
                 if type(descriptor) is IgdbItadPriceSnapshotDescriptor
+                else None
+            ),
+            expected_opencritic_binding=(
+                descriptor.binding
+                if type(descriptor) is IgdbOpenCriticDescriptor
                 else None
             ),
         )

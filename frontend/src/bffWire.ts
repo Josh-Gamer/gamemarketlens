@@ -139,6 +139,13 @@ export const RESEARCH_ERROR_MESSAGES: Readonly<Record<string, readonly string[]>
   source_rate_limited: ["A required source is rate limited."],
   source_unavailable: ["A required source is unavailable."],
   itad_identity_mismatch: ["The verified game mapping changed or is inconsistent."],
+  opencritic_identity_mismatch: ["The selected OpenCritic game identity conflicts."],
+  opencritic_unavailable: ["Professional critic evidence is unavailable."],
+  opencritic_permission: ["OpenCritic did not authorize this request."],
+  opencritic_rate_limited: ["OpenCritic rate limited this request. No retry occurred."],
+  opencritic_timeout: ["The bounded OpenCritic request timed out."],
+  opencritic_upstream: ["OpenCritic is temporarily unavailable."],
+  opencritic_response_invalid: ["OpenCritic returned an unsupported response."],
   itad_unavailable: ["No valid ITAD price observations are available."],
   itad_permission: ["ITAD did not authorize this request."],
   itad_rate_limited: ["ITAD rate limited this request. No automatic retry occurred."],
@@ -320,6 +327,8 @@ export function bffReportDetailGuard(expectedId: string): Guard<BffReportDetail>
           value.parent_snapshot.operation !== summary.operation || value.parent_snapshot.report_family !== summary.report_family) return false;
     } else return false;
     const published = value.json_export;
+    if ((summary.report_family === "igdb_opencritic_critic_evidence") !==
+        (published.schema_version === "selected_igdb_opencritic_critic_evidence_v1")) return false;
     if ((summary.report_family === "igdb_itad_price_snapshot") !==
         (published.schema_version === "selected_igdb_itad_price_snapshot_v1")) return false;
     const report = published.schema_version === "automatic_research_report_v1" ? published : published.report;

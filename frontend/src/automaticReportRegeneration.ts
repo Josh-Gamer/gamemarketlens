@@ -1,4 +1,5 @@
 import { apiRequest } from "./api";
+import { isOpenCriticRunData } from "./opencriticEvidence";
 import { isItadPriceSnapshotRunData } from "./itadPriceSnapshot";
 import type {
   AutomaticReportHistoryOperation,
@@ -206,6 +207,9 @@ export function isReportRegenerationResultData(
   if (!isRecord(value) || typeof value.operation !== "string") return false;
   if (value.operation === "research_report_igdb_itad_price_snapshot_run") {
     return mode === "bff" && isItadPriceSnapshotRunData(value);
+  }
+  if (value.operation === "research_report_igdb_opencritic_critic_evidence_run") {
+    return mode === "bff" && isOpenCriticRunData(value);
   }
   if (value.operation === "research_report_igdb_game_profile_run") {
     if (!isRecord(value.research_source) || !isRecord(value.json_export) ||

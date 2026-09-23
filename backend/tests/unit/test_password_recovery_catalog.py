@@ -5,11 +5,12 @@ from unittest.mock import MagicMock, patch
 import pytest
 
 from game_market_intel.storage.postgresql import password_recovery_catalog as catalog
+from game_market_intel.storage.postgresql import report_family_catalog as report_catalog
 
 
 @pytest.mark.parametrize(
     ("transition_present", "revision"),
-    [(False, "r5ps0017"), (True, "r1lm0018")],
+    [(False, "r5ps0017"), (True, "r1lm0018"), (True, "r4oc0019")],
 )
 def test_receiver_selects_catalog_profile_without_revision_execute(
     transition_present: bool, revision: str
@@ -69,9 +70,20 @@ def test_receiver_selects_catalog_profile_without_revision_execute(
         return result
 
     connection.execute.side_effect = execute
-    with patch.object(catalog, "admit_password_catalog") as admission:
+    with (
+        patch.object(catalog, "admit_password_catalog") as admission,
+        patch.object(
+            report_catalog,
+            "report_family_catalog_digest",
+            return_value=report_catalog.REPORT_CHECK_PROFILES[revision],
+        ) as digest,
+    ):
         catalog.admit_password_receiver(engine)
     admission.assert_called_once_with(connection, revision=revision)
+    if transition_present:
+        digest.assert_called_once_with(connection)
+    else:
+        digest.assert_not_called()
     assert not any("research_cost_revision()" in sql for sql in statements)
 
 
@@ -80,6 +92,7 @@ def test_receiver_selects_catalog_profile_without_revision_execute(
     [
         ("r5ps0017", catalog.PASSWORD_CATALOG_SHA256),
         ("r1lm0018", catalog.TRANSITION_CATALOG_SHA256),
+        ("r4oc0019", catalog.OPENCRITIC_CATALOG_SHA256),
     ],
 )
 def test_receiver_revision_override_still_requires_exact_fingerprint(

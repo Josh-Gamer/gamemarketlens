@@ -43,7 +43,7 @@ def available_report_target(
     # Resolution is deterministic and does not itself grant source permission.
     # The ordinary configured selection, owner, cost and time gates still run.
     if type(selected) is SelectedIgdbWikidataResearchReportRequest:
-        if mode in ("itad_price_selected", "igdb_only"):
+        if mode in ("itad_price_selected", "opencritic_selected", "igdb_only"):
             if (
                 selected.selected_match_id != _expected_match_id(selected)
                 or selected.selected_title != selected.igdb_member.selected_record_title
@@ -63,6 +63,8 @@ def available_report_target(
         else:
             return "combined", selected
     if type(selected) is SelectedIgdbResearchReportRequest:
+        if mode == "opencritic_selected":
+            return "igdb_opencritic_critic_evidence", selected
         return (
             "igdb_itad_price_snapshot" if mode == "itad_price_selected" else "igdb",
             selected,

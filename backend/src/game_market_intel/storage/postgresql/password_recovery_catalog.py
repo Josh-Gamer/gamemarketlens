@@ -89,6 +89,9 @@ PASSWORD_CATALOG_SHA256 = (
 TRANSITION_CATALOG_SHA256 = (
     "653155daa33aeef84aa1c8bdd27335fbdb46dcf38d7ec099616ebfe43a8ecd48"
 )
+OPENCRITIC_CATALOG_SHA256 = (
+    "710c3e1910a2f815e764c082ea87d6ec70b846fb16d32e3e30e1825462801107"
+)
 TRANSITION_TABLES = ALL_TABLES | {"research_cost_policy_transitions"}
 TRANSITION_FUNCTIONS = ALL_FUNCTIONS | {
     "transition_research_cost_policy",
@@ -109,7 +112,7 @@ def password_catalog_snapshot(
         ).scalar_one()
     if revision == "r5ps0017":
         sql, tables, functions = _R5_SQL, ALL_TABLES, ALL_FUNCTIONS
-    elif revision == "r1lm0018":
+    elif revision in {"r1lm0018", "r4oc0019"}:
         sql, tables, functions = _R1_SQL, TRANSITION_TABLES, TRANSITION_FUNCTIONS
     else:
         raise ValueError("Password security revision is incompatible.")
@@ -138,6 +141,7 @@ def admit_password_catalog(
     expected = {
         "r5ps0017": PASSWORD_CATALOG_SHA256,
         "r1lm0018": TRANSITION_CATALOG_SHA256,
+        "r4oc0019": OPENCRITIC_CATALOG_SHA256,
     }.get(revision)
     if (
         expected is None
@@ -266,4 +270,15 @@ def admit_password_receiver(engine: Engine) -> None:
             )
         ).scalar_one()
         revision = "r1lm0018" if transition_present else "r5ps0017"
+        if transition_present:
+            from game_market_intel.storage.postgresql.report_family_catalog import (
+                REPORT_CHECK_PROFILES,
+                report_family_catalog_digest,
+            )
+
+            if (
+                report_family_catalog_digest(connection)
+                == REPORT_CHECK_PROFILES["r4oc0019"]
+            ):
+                revision = "r4oc0019"
         admit_password_catalog(connection, revision=revision)

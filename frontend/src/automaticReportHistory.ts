@@ -8,6 +8,7 @@ import {
   type SelectedIgdbWikidataResearchReportJsonExport
 } from "./automaticResearchReport";
 import type { ItadPriceSnapshotExport } from "./itadPriceSnapshot";
+import type { OpenCriticExport } from "./opencriticEvidence";
 
 export type AutomaticReportHistoryOperation =
   | "research_report_igdb_game_profile_run"
@@ -17,7 +18,8 @@ export type AutomaticReportHistoryOperation =
   | "research_report_igdb_steam_store_browser_page_run"
   | "research_report_igdb_steam_store_player_feedback_run"
   | "research_report_igdb_steam_store_player_feedback_browser_page_run"
-  | "research_report_igdb_itad_price_snapshot_run";
+  | "research_report_igdb_itad_price_snapshot_run"
+  | "research_report_igdb_opencritic_critic_evidence_run";
 
 export type AutomaticReportFamily =
   | "igdb_game_profile"
@@ -27,18 +29,21 @@ export type AutomaticReportFamily =
   | "igdb_steam_store_browser_profile"
   | "igdb_steam_player_feedback"
   | "igdb_steam_player_feedback_browser"
-  | "igdb_itad_price_snapshot";
+  | "igdb_itad_price_snapshot"
+  | "igdb_opencritic_critic_evidence";
 
 export type PublishedAutomaticReportJson =
   | AutomaticResearchReportExport
   | SelectedIgdbWikidataResearchReportJsonExport
-  | ItadPriceSnapshotExport;
+  | ItadPriceSnapshotExport
+  | OpenCriticExport;
 
 export const AUTOMATIC_REPORT_OPERATION_FAMILY: Readonly<
   Record<AutomaticReportHistoryOperation, AutomaticReportFamily>
 > = {
   research_report_igdb_game_profile_run: "igdb_game_profile",
   research_report_igdb_itad_price_snapshot_run: "igdb_itad_price_snapshot",
+  research_report_igdb_opencritic_critic_evidence_run: "igdb_opencritic_critic_evidence",
   research_report_wikidata_game_profile_run: "wikidata_game_profile",
   research_report_igdb_wikidata_game_profile_run: "igdb_wikidata_game_profile",
   research_report_igdb_steam_store_profile_run: "igdb_steam_store_profile",
@@ -60,6 +65,7 @@ export const AUTOMATIC_REPORT_FAMILY_LABELS: Readonly<
 > = {
   igdb_game_profile: "IGDB game profile",
   igdb_itad_price_snapshot: "IGDB + ITAD price snapshot",
+  igdb_opencritic_critic_evidence: "IGDB + OpenCritic professional critic evidence",
   wikidata_game_profile: "Wikidata game profile",
   igdb_wikidata_game_profile: "IGDB + Wikidata conflict-aware profile",
   igdb_steam_store_profile: "IGDB + Steam Store profile",
@@ -301,6 +307,7 @@ function isStoredMarkdown(value: unknown): value is string {
 
 function isOperation(value: unknown): value is AutomaticReportHistoryOperation {
   return typeof value === "string" && value !== "research_report_igdb_itad_price_snapshot_run" &&
+    value !== "research_report_igdb_opencritic_critic_evidence_run" &&
     Object.prototype.hasOwnProperty.call(AUTOMATIC_REPORT_OPERATION_FAMILY, value);
 }
 
@@ -646,7 +653,8 @@ export function isAutomaticReportHistoryReadData(
   if (combined !== (value.history.report_family === "igdb_wikidata_game_profile")) {
     return false;
   }
-  if (published.schema_version === "selected_igdb_itad_price_snapshot_v1") return false;
+  if (published.schema_version === "selected_igdb_itad_price_snapshot_v1" ||
+      published.schema_version === "selected_igdb_opencritic_critic_evidence_v1") return false;
   const report = published.schema_version === "automatic_research_report_v1" ? published : published.report;
   if (value.rendered_markdown !== published.markdown ||
       value.history.report_id !== report.report_id ||

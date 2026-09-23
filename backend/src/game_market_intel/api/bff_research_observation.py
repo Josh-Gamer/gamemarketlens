@@ -106,6 +106,25 @@ class BffResearchObservation:
             }.get(request.url.params.get("action", ""), "source.unclassified")
         self._emit("http_attempt", {"category": category})
 
+    async def opencritic_request(self, request: httpx.Request) -> None:
+        parts = request.url.path.split("/")
+        category = None
+        if len(parts) == 3 and parts[1] == "game" and parts[2].isascii():
+            if parts[2].isdecimal():
+                category = "opencritic.detail"
+        if len(parts) == 4 and parts[1:3] == ["review", "game"]:
+            if parts[3].isascii() and parts[3].isdecimal():
+                category = "opencritic.reviews"
+        if (
+            category is None
+            or request.method != "GET"
+            or request.url.scheme != "https"
+            or request.url.host != "opencritic-api.p.rapidapi.com"
+            or request.url.port not in (None, 443)
+        ):
+            raise ValueError("Invalid critic request boundary.")
+        self._emit("http_attempt", {"category": category})
+
     async def itad_request(self, request: httpx.Request) -> None:
         category = {
             ("GET", "/games/lookup/v1"): "itad.lookup",

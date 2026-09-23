@@ -2,7 +2,30 @@
 
 Last updated: 2026-09-23
 
-## Current Phase 6G — R5: private password-recovery wiring and live acceptance
+## Current Phase 6G — R4: OpenCritic critic evidence, default closed
+
+The [actual read contract and implementation](docs/phase_6g_r4_opencritic_critic_evidence.md)
+adds a protected professional-critic annex to the single Generate report workflow.
+The author confirmed attributed original excerpts, Agent selection, separate short
+opinion and intended public/save/export use; no further personal-licence proof is
+required. Supplier-published API1.0.0 documents the fixed RapidAPI host and read
+schema. Default is closed: no key read, client or source request on disabled or
+r1lm0018 composition. No real OpenCritic/model call, subscription, production SQL
+or configuration change occurred.
+
+Local acceptance:51 source/report/boundary tests,17 actual React tests, focused
+typing/lint, SDK MockTransport,18 synthetic PostgreSQL18.6 gates, and Chrome
+320/390/640 CSS-pixel component checks passed after the retained corrections.
+One additive r4oc0019 follows r1lm0018 and changes exactly two report CHECKs.
+Old seven families and ITAD, five shared slots, original hashes/lineage, existing
+two GPT-6 stages and active R5 remain. Full configured inventory stays29 with the
+independent receiver (28 without it); no second BFF or model ledger.
+Material delivery and its actual full applicable CI are pending at this checkpoint;
+the local evidence is not production migration, live quality or public acceptance.
+One next candidate is the exact-game finite live confirmation table in the record.
+R5 remains active as archived below; B remains disabled, not full closure.
+
+## Preserved Phase 6G — R5: private password-recovery wiring and live acceptance
 
 The [dated R5 continuation](docs/phase_6g_r5_password_session_safety.md#2026-09-23-utc--private-production-wiring-and-bounded-live-acceptance)
 supersedes the earlier candidate-only status below. Product runtime

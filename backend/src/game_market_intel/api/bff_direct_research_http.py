@@ -104,6 +104,7 @@ type ResearchOperation = Literal[
     "steam",
     "feedback",
     "igdb_itad_price_snapshot",
+    "igdb_opencritic_critic_evidence",
     "available",
 ]
 type ResearchRequest = (
@@ -138,6 +139,7 @@ _REQUEST_TYPES: dict[ResearchOperation, type[ResearchRequest]] = {
     "steam": SelectedIgdbSteamResearchReportRequest,
     "feedback": SelectedIgdbSteamResearchReportRequest,
     "igdb_itad_price_snapshot": SelectedIgdbResearchReportRequest,
+    "igdb_opencritic_critic_evidence": SelectedIgdbResearchReportRequest,
     "available": AvailableReportRequest,
 }
 
@@ -300,7 +302,17 @@ def _service_failure(error: Exception) -> Response:
         ResearchCostUncertain,
     )
     from game_market_intel.sources.itad_prices import ItadSourceError
+    from game_market_intel.sources.opencritic_critic import OpenCriticSourceError
 
+    if isinstance(error, OpenCriticSourceError):
+        return safe_research_error(
+            409
+            if error.category == "opencritic_identity_mismatch"
+            else 504
+            if error.category == "opencritic_timeout"
+            else 503,
+            error.category,
+        )
     if isinstance(error, ItadSourceError):
         return safe_research_error(
             409
