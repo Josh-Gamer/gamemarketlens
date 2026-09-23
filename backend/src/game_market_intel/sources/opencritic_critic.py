@@ -56,6 +56,9 @@ type OpenCriticDiagnostic = Literal[
     "json_bounds",
     "transport",
     "detail_shape",
+    "type",
+    "selection_method",
+    "review_game_id",
     "steamId",
     "id",
     "name",
@@ -177,8 +180,15 @@ def _read_json(body: bytes) -> Any:
         raise _invalid(code) from None
 
 
-def _identity() -> OpenCriticSourceError:
-    return OpenCriticSourceError(category="opencritic_identity_mismatch")
+def _identity(
+    diagnostic: OpenCriticDiagnostic = "projection",
+    value_kind: OpenCriticValueKind = "unknown",
+) -> OpenCriticSourceError:
+    return OpenCriticSourceError(
+        category="opencritic_identity_mismatch",
+        diagnostic=diagnostic,
+        value_kind=value_kind,
+    )
 
 
 def _object(value: Any) -> dict[str, Any]:
@@ -491,7 +501,7 @@ def _review(value: Any, game_id: int) -> OpenCriticReview | None:
     row = _object(value)
     game = row.get("game")
     if game is not None and _object(game).get("id") != game_id:
-        raise _identity()
+        raise _identity("review_game_id", _kind(_object(game).get("id")))
     outlet = row.get("Outlet")
     if outlet is None:
         return None
@@ -582,29 +592,30 @@ def project_opencritic(
     if (
         _field("id", game.get("id"), lambda value: _int(value, positive=True))
         != expected_id
-        or game.get("type") != "BASE"
-        or (
-            supplier_steam is not None
-            and steam_app_id is not None
-            and supplier_steam != str(steam_app_id)
-        )
-        or (
-            selection_method == "official_steam_cross_id"
-            and (steam_app_id is None or supplier_steam != str(steam_app_id))
-        )
-        or (
-            selection_method == "author_confirmed_candidate"
-            and supplier_steam is not None
-            and steam_app_id is not None
-        )
-        or selection_method
-        not in {
-            "official_steam_cross_id",
-            "author_confirmed_candidate",
-        }
-        or _field("name", game.get("name"), _name).casefold() != _name(title).casefold()
     ):
-        raise _identity()
+        raise _identity("id", _kind(game.get("id")))
+    if game.get("type") != "BASE":
+        raise _identity("type", _kind(game.get("type")))
+    if (
+        supplier_steam is not None
+        and steam_app_id is not None
+        and supplier_steam != str(steam_app_id)
+    ) or (
+        selection_method == "official_steam_cross_id"
+        and (steam_app_id is None or supplier_steam != str(steam_app_id))
+    ):
+        raise _identity("steamId", _kind(supplier_steam))
+    if (
+        selection_method == "author_confirmed_candidate"
+        and supplier_steam is not None
+        and steam_app_id is not None
+    ) or selection_method not in {
+        "official_steam_cross_id",
+        "author_confirmed_candidate",
+    }:
+        raise _identity("selection_method", "string")
+    if _field("name", game.get("name"), _name).casefold() != _name(title).casefold():
+        raise _identity("name", _kind(game.get("name")))
     pages = (("high", reviews), ("low", low_reviews if low_reviews is not None else []))
     projected: list[OpenCriticReview] = []
     seen_urls: dict[str, OpenCriticReview] = {}

@@ -179,8 +179,86 @@ def test_supplier_documented_precision_is_preserved_only_for_critic() -> None:
     assert len(fixture.requests) == 3
 
 
+@pytest.mark.parametrize(
+    ("field", "value", "kind"),
+    [
+        ("id", 99, "integer"),
+        ("type", None, "null"),
+        ("type", "DLC", "string"),
+        ("type", "PRIVATE_VALUE_SENTINEL", "string"),
+        ("name", "PRIVATE_VALUE_SENTINEL", "string"),
+        ("steamId", "654321", "string"),
+    ],
+)
+def test_identity_conflict_retains_field_reason_and_stops_after_detail(
+    field: str, value: Any, kind: str
+) -> None:
+    fixture = CriticFixture()
+    fixture.detail[field] = value
+    lines: list[str] = []
+    source = OpenCriticCriticSource(
+        SecretStr(KEY),
+        transport=httpx.MockTransport(fixture.handle),
+        on_rejection=BffResearchObservation(lines.append).opencritic_rejected,
+        utc_clock=lambda: NOW,
+    )
+    with pytest.raises(OpenCriticSourceError) as caught:
+        asyncio.run(
+            source.acquire(
+                igdb_id=fixture.igdb_id,
+                steam_app_id=fixture.app_id,
+                title=fixture.title,
+                revision=1,
+                expected_id=fixture.game_id,
+                selection_method="resolve_from_detail",
+            )
+        )
+    assert caught.value.category == "opencritic_identity_mismatch"
+    assert len(fixture.requests) == 1 and len(lines) == 1
+    receipt = json.loads(lines[0])
+    assert (receipt["stage"], receipt["code"], receipt["value_kind"]) == (
+        "detail",
+        field,
+        kind,
+    )
+    assert all(
+        excluded not in lines[0] + str(caught.value)
+        for excluded in (KEY, SENTINEL, "PRIVATE_", fixture.title, "654321")
+    )
+
+
+def test_identity_method_and_review_conflicts_keep_distinct_reasons() -> None:
+    from game_market_intel.sources.opencritic_critic import project_opencritic
+
+    fixture = CriticFixture()
+    arguments: dict[str, Any] = {
+        "igdb_id": fixture.igdb_id,
+        "steam_app_id": fixture.app_id,
+        "title": fixture.title,
+        "revision": 1,
+        "expected_id": fixture.game_id,
+        "retrieved_at": NOW,
+    }
+    with pytest.raises(OpenCriticSourceError) as method:
+        project_opencritic(
+            fixture.detail,
+            [],
+            selection_method="author_confirmed_candidate",
+            **arguments,
+        )
+    assert method.value.category == "opencritic_identity_mismatch"
+    assert method.value.diagnostic == "selection_method"
+    review = fixture.review(1, 80, "A synthetic review.")
+    review["game"] = {"id": 99}
+    with pytest.raises(OpenCriticSourceError) as wrong_review:
+        project_opencritic(fixture.detail, [review], **arguments)
+    assert wrong_review.value.category == "opencritic_identity_mismatch"
+    assert wrong_review.value.diagnostic == "review_game_id"
+    assert wrong_review.value.value_kind == "integer"
+
+
 @pytest.mark.parametrize("position", [0, 1, 2])
-def test_observer_refuses_untrusted_labels(position: int) -> None:
+def test_observer_rejects_untrusted_labels(position: int) -> None:
     lines: list[str] = []
     values = ["detail", "steamId", "integer"]
     values[position] = "PRIVATE_SENTINEL"

@@ -119,9 +119,25 @@ The official SwaggerHub averageScore example78.07692307692308 exposes an offline
 precision-contract bug in the reused ITAD numeric decoder. OpenCritic gets a
 separate finite Decimal parser and JSON subreason diagnostics; ITAD defaults and
 all structural/source/identity/cost guards remain. Local129 tests/489-file typing/
-lint pass; new CI and runtime delivery remain necessary. No successful report or
-proven precise cause of the discarded live JSON is claimed. The same source
-window remains configured, PGclosed during repair, final config save reserved.
+lint pass. Precision material990b75e0, treed5344bbf, parent52ddb910 was delivered
+main-only; CI35882379021/job107253820371 passed8351 backend/2 existing skips,
+489-file typing per platform and seven CLI paths. Normal deployment succeeded.
+No third Generate occurred before the15:46:16 window ended; PG and Render were
+closed, temporary source key/profile removed, old reports/R5/cost preserved.
+
+The author approved fixed16:00-16:30 source/16:45 closure and two more config
+saves, preserving the original USD1; a separate additional normal login makes
+totalmax4. Openingdep-dapvdpid0e5s73aif4bg isLive on990b75e. Login4 D16:04:53,
+fresh4/5, Search/14593/revision1 and PGenable were verified. Actual task-attempt3
+Generate16:01:48.450 returned409/opencritic_identity_mismatch before reviews/model.
+Its safe detail code isprojection, so the specific conflicting field is unknown.
+PGclose16:02:38.286911/read-back16:02:47.833724 retains spent32454700 each,
+held/active/unfinished/unknown0 and28 operations. Actual total detail3, IGDB6,
+Twitch each6, model0; no report. The author then approved more repairs/retries.
+Finite identity field diagnostics preserve all rejection predicates and add no
+supplier values to logs. Local99 tests/489-file typing/Ruff pass; actual CI and
+corrected deployment remain necessary. PG isclosed; source profile stays in the
+same16:30 window and the second config save remains reserved for final closure.
 
 Fresh14:12:32 UTC leaves Sep25/26/27/28/30 16:00Z deadlines future; no old custody
 was renewed. First-attempt safe receipts remain private untilSep30 16:00Z; no new

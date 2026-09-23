@@ -689,9 +689,73 @@ bounds remain. Fixed JSON subreason labels add encoding/syntax/number/duplicate/
 constant/bounds without raw response, values, exception text, frame locals or paths.
 Local129 affected critic/ITAD tests,489-file typing and Ruff pass. Pre-write exact
 edit and formatting failures were retained/corrected; no skips or retries added.
-The corrected runtime still requires actual material CI and deployment before
-another authorized attempt. Render remains within the same fixed window; PG
-staysclosed during correction, and one config save remains reserved for closure.
+Precision material990b75e0d02efd594095aba0e74b55ef18776d70, tree
+d5344bbfaca345d2e42f715f4266192513081987, parent52ddb910, was delivered by
+main-only fast-forward and matched native/direct/GitHub clean0/0. Actual
+CI35882379021/job107253820371 passed8351 backend tests/2 existing skips,
+489-file Linux/win32 typing, lint and seven CLI paths. Frontend/extension were
+classifier-skipped. Normal deploydep-dapv4vjncjis73fd43gg succeeded; startup
+15:40:21.244058, boot7d4c32d44c9041b3b84b165e8937db35, retained the fixed
+15:46:16.106906 end. No provider/model call was observed in this corrected boot.
+
+A second retry allocation enabled PG at15:41:36.227835, but no third Generate
+was dispatched before the fixed source window ended. Its allocation is not an
+actual generation or provider attempt. PGclose committed15:46:36.267077;
+15:46:46.085040 read-back confirms global/Aclosed, spent32454700 each,
+held/active/unfinished/unknown0 and27 operations. The15:47:57.441223 audit
+preserves the old4 reports/eight originals and r4oc0019/R5. Final config save
+submitted15:46:51.587, removed the temporary OpenCritic key/profile, and
+closed deploydep-dapv8rbncjis73frb2e0 becameLive. Startup15:47:41.687003,
+boote39f6ad091d84db699f1be67e2719bf9, reportsclosed. Directed nonsecret reads
+show researchclosed, signupfalse and the retained password-recovery composition
+modecandidate; the independent database R5 policy remainsactive. Required closure
+continued after source expiry; it dispatched no business requests.
+
+The author then explicitly approved a new fixed16:00-16:30 UTC source window,
+16:45 UTC overall closure end and two further Render configuration saves. Only
+the remaining at most2 actual Generate attempts are available, sharing the same
+original USD1/fixed scope limits; first saved root or existing stop conditions end
+attempts. No migration/backup/R5 action repeats. A delayed third author login
+created15:50:32.396072, D15:55:30, expires before the new source start. The author
+therefore separately approved one additional normal login, totalmax4, only after
+new configuration isLive. No D extension or automatic login is authorized.
+The old retry helper was stopped and its credential mapping cleared. The new
+fixed-window helper reuses the same catalog/role/operator primitives, requests
+only two existing credentials, accepts no migration/backup action, and has an
+exclusive start marker plus2-allocation bound. Its offline configuration checks
+passed with0 DB/provider calls.
+
+The next opening config save submitted15:57:21.398 UTC and normal
+deploydep-dapvdpid0e5s73aif4bg becameLive on990b75e. Startup15:58:09.598537,
+bootbbf1d3ae3ede48bd8cf8a95d33314203, ends16:30. Preparation before16:00 made
+no business source calls. Author login4 created15:59:54.984656, D16:04:53;
+capacity4/5 and PG/catalog preservation were checked. PGenable committed
+16:00:51.221416 and read-back16:01:02.319403 retained both fixed limits.
+
+One Search returned200 with visible five-record results; CDP additionally observed
+net::ERR_ABORTED for that search resource, so clean response-body transport is not
+claimed. Explicit IGDB14593 selection again producedagr-a3585589ee73/revision1.
+Task-attempt3 Generate clicked16:01:48.450 returned409/opencritic_identity_mismatch,
+datanull and no history_capture. The response bytes were captured. Boot receipts
+1-11 show new IGDB2/Twitch token-validate-revoke2 each/detail1/reviews0/model0.
+Detail rejected16:01:53.203624 with codeprojection/value_kindunknown. The JSON
+decoder passed this time, but the exact identity predicate is still unknown;
+no supplier ID, type, Steam ID or title conflict is guessed from that generic code.
+PGclose committed16:02:38.286911; read-back16:02:47.833724 shows both scopesclosed,
+spent32454700 each, held/active/unfinished/unknown0, operations28. Total actual
+task calls are now detail3, IGDB6, each Twitch category6, model0; no report exists.
+
+The author expressly approved further problem-solving and more retries after
+this rejection. The existing USD1 total and fixed source/closure deadlines remain.
+The minimal next change separates the unchanged identity predicates into finite
+field labels: id/type/steamId/name/selection_method and review_game_id. It records
+only field/type labels, never supplied values, titles, full responses or keys.
+No identity condition is relaxed, no retry or request is added by diagnostics,
+and no conflicting evidence becomespartial. The official Game schema was reread:
+type is a string with BASE example; steamId is a string. Local99 critic tests,
+489-file typing and focused Ruff pass; actual CI/deployment must still complete
+before the next explicit live attempt. PG staysclosed during repair; final Render
+closure save remains reserved.
 
 ## Retained product/data obligations and original live candidate
 
