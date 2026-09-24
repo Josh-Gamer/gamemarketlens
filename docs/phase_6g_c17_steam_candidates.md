@@ -62,9 +62,14 @@ The author separately approved replacing the historical Render-origin optional
 permission with exactly https://gamemarketlens.com/* after the domain mismatch
 was identified. The old Render host and www are rejected; no wildcard, new
 permission category, browser grant or live Send is authorized by this correction.
-The production popup offers pairing reuse and the official hosted target.
-Local/development choices are
-restricted to the local-only offline test build after the author's UI correction.
+The production popup normally offers pairing reuse and the official target.
+The author subsequently requested first-use local permission recovery: a closed
+Advanced: local development section exposes a Show local GMI targets checkbox.
+Only after explicit enabling are the two existing local addresses selectable.
+Check/Send reuses or explicitly requests just that selected origin. Opening or
+enabling the advanced UI performs no permission/API work. Disabling it restores
+the official selection when needed; no preference is stored or grant revoked.
+The offline build remains local-only and synthetic-page-only.
 The production default is the official target, reusing its existing grant and
 valid pairing on explicit action. Generic pairing reuse remains a recovery
 choice and the offline default. Popup open checks or requests no permissions.
@@ -179,4 +184,13 @@ fixture still expected developer options and omitted the new permission read;
 its production cases now assert developer refusal and exact hosted permission,
 while all three adapter-level permission checks remain. One exact-edit write
 encountered a Windows mapped-file error; read-back proved the intended line was
-unchanged and the bounded exact edit then succeeded. No assertion was skipped.
+unchanged and the bounded exact edit then succeeded; no assertion was skipped.
+
+The subsequent explicitly requested local first-use entry passed24 popup/target
+tests, typecheck and both builds. The built production popup was served only on
+localhost for UI inspection: default formal target and closed advanced section,
+keyboard Enter/Space, explicit local choices and restoration to the formal target
+passed. Actual320/390/640 widths had no horizontal overflow, console warnings or
+errors. Advanced toggling produced zero requests in a fresh non-truncated event
+window. This is built-popup UI acceptance, not a native Chrome permission grant
+or real Steam Send. Its temporary server/tab were stopped and viewport reset.

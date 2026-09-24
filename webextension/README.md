@@ -4,8 +4,10 @@
 candidate for Chrome and Edge. It transfers one sanitized, request-scoped capsule
 from the active user-completed Steam page to exactly one paired GMI React tab.
 The production popup offers reuse of an existing pairing or the official
-`https://gamemarketlens.com` destination. Local/development destinations appear
-only in the offline acceptance popup. The author separately approved replacing
+`https://gamemarketlens.com` destination by default. Production local targets
+are hidden until the user enables Show local GMI targets under the collapsed
+Advanced: local development section. The offline harness remains local only.
+The author separately approved replacing
 the historical Render-origin permission with this exact current domain. Old
 Render-origin grants do not authorize the new domain. No wildcard or permission
 category is added. It never calls the backend directly.
@@ -52,8 +54,15 @@ are separate outcomes. No verification form is read or operated automatically.
 The production default is the official hosted GMI target. An explicit action
 reuses its existing exact-origin permission and valid pairing; only a missing
 grant requests that existing permission. Reuse an existing GMI pairing remains
-a recovery option. The offline package defaults to pairing reuse.
-GMI received means its tab acknowledged the capsule. Generate new report with
+a recovery option. For first local use, open Advanced: local development, enable
+Show local GMI targets, select the exact local address, and explicitly Check or
+Send. Only that address is requested when its grant is absent. Opening the
+advanced section or enabling targets performs no permission check/request,
+capture or send. Disabling local targets restores the official target if needed;
+it does not revoke an existing browser grant. The preference is not persisted.
+The offline package defaults to pairing reuse and accepts only the synthetic
+fixture, while the production package accepts real Steam pages with a local
+paired GMI destination. GMI received means its tab acknowledged the capsule. Generate new report with
 supplement is a separate user action; only confirmed persistence means Saved.
 
 For localhost acceptance, run the frontend joint-report smoke in its extension
@@ -69,7 +78,7 @@ when browser policy prevents extension-management access.
 2. If the exact same-AppID age-check redirect is classified, press **Prepare browser handoff**.
 3. Press **Open Steam page for manual verification** and manually complete every provider step.
 4. On the final English Steam product page, open the extension popup. Popup open alone performs no capture.
-5. Keep **GMI official website** selected or use the pairing recovery option, then press **Send current Steam page to GMI**. Local and Protected local choices belong to the offline test package. Grant only the selected origin if prompted. Opening the popup or changing the selection does not request permission or capture.
+5. Keep **GMI official website** selected, use pairing recovery, or explicitly enable local targets under **Advanced: local development**, then press **Send current Steam page to GMI**. Grant only the selected origin if prompted. Opening the popup or changing the selection does not request permission or capture.
 6. The extension validates the active final-page URL before, during, and after one top-frame capture; builds an inert allowlisted capsule; finds exactly one matching non-secret GMI marker; and posts one token-free message to the exact GMI origin.
 
 ## Fixed security and privacy boundary

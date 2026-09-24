@@ -24,7 +24,12 @@
       <p>Send one user-completed Steam product page to the selected exact paired GMI target.</p>
       <label for="gmi-target">GMI destination</label>
       <select id="gmi-target" aria-describedby="target-permission"></select>
-      <p id="target-permission">Reuse finds a unique pairing using existing permissions. Select a destination only when recovery is needed. Receipt, report generation and saving are separate.</p>
+      <p id="target-permission">The official website is the default. Reuse finds a unique pairing using existing permissions. Receipt, report generation and saving are separate.</p>
+      <details id="local-setup">
+        <summary>Advanced: local development</summary>
+        <label><input id="enable-local-targets" type="checkbox"> Show local GMI targets</label>
+        <p>Select a local target above, then explicitly Check or Send to grant only that address if needed. Enabling this list grants no permission and sends nothing.</p>
+      </details>
       <button id="check-page" type="button">Check page readiness</button>
       <button id="send-page" type="button">Send current Steam page to GMI</button>
       <p aria-live="polite" id="status" role="status">No capture has occurred. A ready product page can be sent once. Only complete an age check if Steam actually displays one.</p>

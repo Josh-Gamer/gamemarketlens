@@ -9,8 +9,11 @@ explicit candidate discovery, reusable identity evidence/manual Steam URLs,
 actual-page readiness and optional Store input in a new immutable report scope.
 Direct reports remain extension-optional; Store and Reviews availability remain
 independent. No paid task waits on a user, no automatic verification/replay occurs,
-and R5 original session deadlines remain unchanged. Production popup choices are
-pairing reuse and the official target; developer choices are test-package only.
+and R5 original session deadlines remain unchanged. The official website is the
+production default; existing-pair reuse is optional. At the author's request,
+local first-use permission setup is available under collapsed Advanced settings.
+The separately approved exact official-domain replacement uses gamemarketlens.com;
+no browser grant, live Send or new permission category is exercised here.
 
 The approved material is locally implemented on codex/phase-6g-c17-steam-candidates
 from pushed main be7eaea2b534aa5b17821480175956217938f2cc; Git delivery and its

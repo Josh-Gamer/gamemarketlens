@@ -36,9 +36,12 @@ is locally complete after R4 delivery at be7eaea2. Candidate selection reuses
 bounded IGDB/Wikidata identity data with visible provenance and conflict handling.
 Optional explicit page readiness/receipt and new-report supplement provenance
 preserve direct generation, immutable originals, source independence and R5.
-The production popup excludes Local/development choices and defaults to the
-official target with permission reuse; offline testing retains developer choices.
-No additional manifest permission or background operation was introduced.
+The production popup defaults to the official target with permission reuse.
+The author separately approved replacing the historical Render-origin permission
+with gamemarketlens.com, then requested first-use local setup under a collapsed
+advanced section. Ordinary users see no local choices until explicitly enabled.
+Existing local permissions and offline fixture isolation remain; no new permission
+category, browser grant or background operation was introduced.
 
 Local focused backend97/256/final55, mypy13, Ruff/format280, React104 plus expiry10,
 extension124 plus final21 and typechecks/builds passed. Dedicated PG18.6 attempt4

@@ -19,7 +19,9 @@ function installPopupDom(): { button: HTMLButtonElement; status: HTMLParagraphEl
   status.textContent = "No capture has occurred.";
   const target = document.createElement("select");
   target.id = "gmi-target";
-  document.body.append(target, button, status);
+  const localToggle = document.createElement("input");
+  localToggle.id = "enable-local-targets"; localToggle.type = "checkbox";
+  document.body.append(target, localToggle, button, status);
   return { button, status, target };
 }
 
@@ -65,7 +67,29 @@ describe("popup explicit action", () => {
     expect(sendMessage).not.toHaveBeenCalled();
   });
 
-  it("requests only the exact GMI origin and reports permission denial", async () => {
+  it.each(["local", "protected-local"])("exposes first-use %s permission only after explicit local setup", async id => {
+    const { button, target } = installPopupDom();
+    const toggle = document.getElementById("enable-local-targets") as HTMLInputElement;
+    permissionRequest.mockResolvedValue(true);
+    sendMessage.mockResolvedValue({ ok: true, code: "sent", message: "GMI received" });
+    await import("../src/popup/main");
+    toggle.click();
+    expect(Array.from(target.options, option => option.value)).toEqual(["paired", "local", "protected-local", "hosted"]);
+    expect(permissionContains).not.toHaveBeenCalled();
+    expect(permissionRequest).not.toHaveBeenCalled();
+    expect(sendMessage).not.toHaveBeenCalled();
+    target.value = id; button.click();
+    await vi.waitFor(() => expect(sendMessage).toHaveBeenCalledTimes(1));
+    expect(permissionRequest).toHaveBeenCalledExactlyOnceWith({ origins: [id === "local"
+      ? "http://127.0.0.1:5173/*" : "https://g18f.localhost:8443/*"] });
+    expect(sendMessage).toHaveBeenCalledExactlyOnceWith({ action: "gmi.send-current-steam-page.v1", target: id });
+    toggle.click();
+    expect(target.value).toBe("hosted");
+    expect(Array.from(target.options, option => option.value)).toEqual(["paired", "hosted"]);
+    expect(sendMessage).toHaveBeenCalledTimes(1);
+  });
+
+  it("requests only the official GMI origin and reports permission denial", async () => {
     const { button, status, target } = installPopupDom();
     permissionRequest.mockResolvedValue(false);
     await import("../src/popup/main");
