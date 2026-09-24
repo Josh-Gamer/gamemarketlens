@@ -54,7 +54,14 @@ no existing suitable M2M. The one exact section7 external confirmation table is
 recorded in the phase authority and approved unchanged by the author at about
 20:26 UTC, with a fixed21:00-23:00 UTC window. It separates finite live acceptance
 from named-object ongoing service authority and custody. No external operation
-had begun at approval.
+had begun at that approval checkpoint. Subsequent author requests advanced the
+external window to20:30-22:30 UTC and reset to20:30-21:40 UTC. One dedicated
+M2M was created with sole read:users selection. An initial-secret tool-output
+incident was disclosed; the author approved one exact-app rotation, submitted
+once around20:43 UTC. The dialog closed to masked Credentials; no success toast
+was retained. Fresh credentials are supplied through a new task-only masked
+input, not copied into repository or chat. Details and remaining verification
+belong to the dated phase record.
 Production remains archived V1/r4oc0019; code deployment did not migrate or
 adopt a new policy.
 Management business/token calls, production SQL and real authentication/reset

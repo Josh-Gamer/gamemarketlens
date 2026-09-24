@@ -30,16 +30,22 @@ seven canonical offline CLI paths. Frontend/extension steps were out of scope.
 Normal checksPass deployment `dep-daqnn7rncjis73ars1ug` reached Live with source
 `b1fb8e1` at 19:38:04 UTC; startup19:37:57.819942Z reported research closed.
 Code delivery is an intermediate result. Targeted nonsecret Render/Neon metadata
-was read, but separately gated provider/config mutations, Management user/token
-calls, credential use, production SQL and real authentication/reset remain unrun.
+was read. The section7 provider operations were subsequently approved and the
+one dedicated M2M was created; the phase record owns its ID, the initial-secret
+exposure incident and the separately approved single rotation submission.
+Management user/token calls, production SQL and real authentication/reset remained
+unrun at20:49 UTC. Fresh masked credential input is now author-supplied in a new
+task-only process; no secret is read back by the agent.
 Author sign-in resolved the Auth0 blocker. Targeted 20:10-20:22 UTC reads show
 Team Free/USD0 plus ten trial days, M2M0/1000 (24-hour reporting lag), formal
 standard database/OTP, two existing apps with zero Management client grants,
 and no suitable M2M. The phase record now contains the one exact section7
 confirmation table, APPROVED by the author at approximately20:26 UTC: named
-M2M/LOGIN/backup, bounded live calls/reset, fixed21:00-23:00 UTC window, two config
-deploys, atomic transition and separate320-GET/24-token daily continuing budgets.
-External execution has not started; approval alone is not acceptance.
+M2M/LOGIN/backup, bounded live calls/reset, two config deploys, atomic transition
+and separate320-GET/24-token daily continuing budgets. The author's subsequent
+requests advanced the fixed external window to20:30-22:30 UTC and reset subwindow
+to20:30-21:40 UTC. The original table and the dated amendment remain separate;
+other limits and custody are unchanged. Approval alone is not acceptance.
 Production schema/policy remain archived r4oc0019/active V1, research/global/
 signup closed, B disabled; code deployment is not policy adoption. Existing
 backup deadlines and recovery limitations remain. At20:22:02Z Sep25T16Z was

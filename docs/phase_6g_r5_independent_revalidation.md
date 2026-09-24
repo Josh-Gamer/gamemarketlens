@@ -207,10 +207,33 @@ custody deadlines do not apply to service credentials or durable security record
 ## 2026-09-24 UTC — section 7 approved external confirmation
 
 At approximately 20:26 UTC the author explicitly replied “批准按完整表执行”.
-The complete table below is approved unchanged, including its fixed future window,
-conditional A reset, finite live/ongoing budgets, recovery and custody. External
-execution has not started. Credential entry and later operation facts must be
-recorded separately; this approval alone proves none of those gates.
+The original approved table is preserved below. Subsequent explicit requests to
+advance external operations and then the password-reset subwindow amend only
+those times: external operations **2026-09-24 20:30-22:30 UTC** and reset
+**20:30-21:40 UTC** (Beijing September25 04:30-06:30 and 04:30-05:40).
+Conditional A reset, finite live/ongoing budgets, recovery and custody remain
+unchanged. The backup's exact approved name remains unchanged despite its old
+21:00 label; actual creation time must be recorded separately.
+
+Execution began with the one dedicated M2M `gmi-r5-password-revalidation`,
+client ID `ckkMTzufy1zIpC3z3NnOLWjAWAESQIKf`, in the approved tenant. Creation
+selected only `read:users`; subsequent Client Access showed 1/273 permissions.
+A navigation race exposed the initial secret in a tool response from Quickstart.
+The incident was disclosed immediately; that value was never used in an API call
+or copied into repository/local task files. The author explicitly approved one
+secret rotation for this exact M2M. At approximately20:43 UTC the final rotation
+confirmation was submitted once; the dialog subsequently closed and Credentials
+returned to masked state, with Client Secret (Post) unchanged. No second rotation
+or old-secret test is authorized. No success toast was retained, so completion
+must not be overstated as independently verified by that UI observation alone.
+The new value is author-custodied through the provider UI and this task's fresh
+masked input, never read back by the agent.
+
+At the20:49 UTC checkpoint, Management GET/token, production SQL/migration,
+Render config saves, authentication and resets are all zero; production adoption
+is still pending. A new task-only in-memory input process and finite read-only
+preflight/client adapter are prepared outside the repository, without old helper,
+receipt or .env access. Approval alone proves no acceptance gate.
 
 After the author signed in, targeted nonsecret console reads at 20:10-20:22 UTC
 resolved the former Auth0 login blocker. No new provider/config mutation,
