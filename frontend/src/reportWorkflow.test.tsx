@@ -274,6 +274,9 @@ describe("saved download ownership", () => {
     const task = await downloadSetup();
     await act(async () => { task.read.resolve(new Response(task.bytes, { headers: { "Content-Type": "application/json" } })); });
     await waitFor(() => expect(task.click).toHaveBeenCalledTimes(1));
+    expect(screen.getByText(
+      "Original verified. Download requested; check your browser's download list to confirm it was saved."
+    )).toHaveAttribute("role", "status");
     const blob: Blob = task.urls.mock.calls[0][0];
     const actual = await new Promise<ArrayBuffer>((resolve, reject) => {
       const reader = new FileReader(); reader.onload = () => resolve(reader.result as ArrayBuffer); reader.onerror = reject; reader.readAsArrayBuffer(blob);

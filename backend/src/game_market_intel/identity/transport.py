@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
-from typing import Literal, Protocol
+from typing import Literal, Protocol, TypedDict
 
 import httpx
 
@@ -93,6 +93,10 @@ def _validate_declared_length(value: str | None, cap: int) -> None:
         raise IdentityTransportResponseInvalidError
 
 
+class _TransportOptions(TypedDict, total=False):
+    transport: httpx.AsyncBaseTransport
+
+
 class HttpxIgdbIdentityTransport:
     """Production per-call transport for only the four fixed upstream methods."""
 
@@ -103,7 +107,9 @@ class HttpxIgdbIdentityTransport:
         transport: httpx.AsyncBaseTransport | None = None,
     ) -> None:
         self._on_request = on_request
-        self._transport = transport
+        self._transport_options: _TransportOptions = (
+            {} if transport is None else {"transport": transport}
+        )
 
     async def _request(
         self,
@@ -119,7 +125,7 @@ class HttpxIgdbIdentityTransport:
         cap = _STAGE_CAPS[stage]
         try:
             async with httpx.AsyncClient(
-                transport=self._transport,
+                **self._transport_options,
                 cookies={},
                 follow_redirects=False,
                 timeout=httpx.Timeout(timeout_seconds),

@@ -9,7 +9,7 @@ from collections.abc import Awaitable, Callable, Iterator, Mapping, Sequence
 from contextlib import contextmanager
 from dataclasses import dataclass, replace
 from datetime import UTC, datetime
-from typing import Any, Literal, Protocol, cast
+from typing import Any, Literal, Protocol, TypedDict, cast
 from urllib.parse import urlsplit
 
 import httpx
@@ -142,6 +142,10 @@ class WikidataGameProfileClient(Protocol):
     ) -> WikidataGameProfileHttpResponse: ...
 
 
+class _TransportOptions(TypedDict, total=False):
+    transport: httpx.AsyncBaseTransport
+
+
 class HttpxWikidataGameProfileClient:
     """Production client for the primary entity GET and optional labels-only batch."""
 
@@ -154,7 +158,9 @@ class HttpxWikidataGameProfileClient:
     ) -> None:
         self._on_entity_request = on_entity_request
         self._on_labels_request = on_labels_request
-        self._transport = transport
+        self._transport_options: _TransportOptions = (
+            {} if transport is None else {"transport": transport}
+        )
 
     @staticmethod
     def _request_hooks(
@@ -194,7 +200,7 @@ class HttpxWikidataGameProfileClient:
                 follow_redirects=False,
                 timeout=httpx.Timeout(timeout_seconds),
                 trust_env=False,
-                transport=self._transport,
+                **self._transport_options,
                 event_hooks=self._request_hooks(self._on_entity_request),
             ) as client:
                 async with client.stream(
@@ -262,7 +268,7 @@ class HttpxWikidataGameProfileClient:
                 follow_redirects=False,
                 timeout=httpx.Timeout(timeout_seconds),
                 trust_env=False,
-                transport=self._transport,
+                **self._transport_options,
                 event_hooks=self._request_hooks(self._on_labels_request),
             ) as client:
                 async with client.stream(

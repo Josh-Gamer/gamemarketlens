@@ -26,21 +26,23 @@ def test_linear_graph_and_twelve_file_sha256_predecessors() -> None:
     } == expected
     script = ScriptDirectory.from_config(Config(str(BACKEND / "alembic.ini")))
     revisions = tuple(script.walk_revisions())
-    assert script.get_heads() == ["r4oc0019"]
+    assert script.get_heads() == ["r4jg0020"]
     assert script.get_bases() == ["g16b0001"]
-    assert len(revisions) == 19
-    assert revisions[0].revision == "r4oc0019"
-    assert revisions[0].down_revision == "r1lm0018"
-    assert revisions[1].revision == "r1lm0018"
-    assert revisions[1].down_revision == "r5ps0017"
-    assert revisions[2].revision == "r5ps0017"
-    assert revisions[2].down_revision == "r4it0016"
-    assert revisions[3].revision == "r4it0016"
-    assert revisions[3].down_revision == "r4ad0015"
-    assert revisions[4].down_revision == "g18m0014"
-    assert revisions[5].down_revision == "g17aj0013"
-    assert revisions[6].down_revision == "g17ai0012"
-    assert revisions[7].down_revision == "g16v0011"
+    assert len(revisions) == 20
+    assert revisions[0].revision == "r4jg0020"
+    assert revisions[0].down_revision == "r4oc0019"
+    assert revisions[1].revision == "r4oc0019"
+    assert revisions[1].down_revision == "r1lm0018"
+    assert revisions[2].revision == "r1lm0018"
+    assert revisions[2].down_revision == "r5ps0017"
+    assert revisions[3].revision == "r5ps0017"
+    assert revisions[3].down_revision == "r4it0016"
+    assert revisions[4].revision == "r4it0016"
+    assert revisions[4].down_revision == "r4ad0015"
+    assert revisions[5].down_revision == "g18m0014"
+    assert revisions[6].down_revision == "g17aj0013"
+    assert revisions[7].down_revision == "g17ai0012"
+    assert revisions[8].down_revision == "g16v0011"
     assert all(not row.is_branch_point and not row.is_merge_point for row in revisions)
 
 

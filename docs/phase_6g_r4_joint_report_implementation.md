@@ -192,6 +192,28 @@ boundary explicitly. No required assertion, suite, retry or worker contract was
 removed. Formatting used small exact replacements with AST equality, not
 whole-file formatter writes; SQL constants and catalog fingerprints were preserved.
 
+The first material CI35978006955/job107562959939 failed:41 backend failures,
+8466 passes and2 skips; later CLI/frontend/extension gates did not run. Optional
+transport=None changed legacy HTTP mock injection; omission unless explicitly
+injected restores that call contract, with typed finite transport options.
+Catalog ceilings, the closed operation union, additive migration head/length and
+joint CHECK projection needed exact test alignment. Historical migration hashes,
+network isolation and old-schema equality assertions remain enforced. The scoped
+correction passes all176 affected regressions (including joint collectors and
+identity),610-file format/lint and the two changed production modules' mypy.
+An intermediate untyped kwargs attempt failed focused typing and was replaced;
+a partial test-file mypy invocation lacked fixture module context and is not a
+complete typing pass. Frontend typecheck and55 canonical-worker workflow tests
+pass, including the explicit download-request status assertion; an initial
+ambiguous status-role selector failed and was corrected to the exact message.
+Corrected material CI still owns complete acceptance.
+
+Post-material React reflow also passed at320/390/640 CSS pixels:14 destinations,
+keyboard navigation/focus, locally scrolling tables, history reopening, the
+same-scope confirmation dialog/Escape focus return and503 hiding. No page-level
+horizontal overflow or console errors/warnings were observed. Viewport overrides
+were reset, the task tab closed and Vite stopped; no native200% claim is made.
+
 ## Custody and remaining product boundaries
 
 Task-owned browser tabs and Vite were closed. The final PG verifier disposed its
