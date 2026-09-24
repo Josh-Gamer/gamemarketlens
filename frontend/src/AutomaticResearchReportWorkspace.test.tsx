@@ -724,7 +724,7 @@ describe("AutomaticResearchReportWorkspace", () => {
     fireEvent.change(appId, { target: { value: "0" } });
     fireEvent.change(title, { target: { value: "Hades" } });
     fireEvent.click(screen.getByRole("button", { name: "Review Steam binding" }));
-    expect(screen.getByText("Enter a positive Steam AppID from 1 to 4294967295."))
+    expect(screen.getByText("Enter a positive Steam AppID from 1 to 4294967295, or an exact HTTPS Steam store app link."))
       .toBeInTheDocument();
     expect(appId).toHaveFocus();
     expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();

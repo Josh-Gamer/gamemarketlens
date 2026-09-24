@@ -192,5 +192,13 @@ localhost for UI inspection: default formal target and closed advanced section,
 keyboard Enter/Space, explicit local choices and restoration to the formal target
 passed. Actual320/390/640 widths had no horizontal overflow, console warnings or
 errors. Advanced toggling produced zero requests in a fresh non-truncated event
-window. This is built-popup UI acceptance, not a native Chrome permission grant
+window. This accepts the built-popup UI, not a native Chrome permission grant
 or real Steam Send. Its temporary server/tab were stopped and viewport reset.
+
+Initial material CI35992536694/job107609774305 passed backend8520 (2 skipped),
+Linux/win32 mypy526 and CLI, but frontend failed one outdated exact validation-
+message assertion (1231 passed). Protected/extension downstream gates skipped.
+The correction updates that expected message for the approved Steam URL input;
+invalid-input rejection, focus and zero-request assertions remain intact.
+The affected47-test workspace suite then passed with canonical local workers.
+Queued CI35993139044 was superseded/cancelled before execution; it is not a Pass.
