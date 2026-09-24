@@ -46,11 +46,11 @@ and separate320-GET/24-token daily continuing budgets. The author's subsequent
 requests advanced the fixed external window to20:30-22:30 UTC and reset subwindow
 to20:30-21:40 UTC. The original table and the dated amendment remain separate;
 other limits and custody are unchanged. Approval alone is not acceptance.
-Read-only live SQL now confirms r4oc0019/active V1, its complete catalog,
+Earlier read-only live SQL confirmed r4oc0019/active V1, its complete catalog,
 closed/drained research, two active allowed bindings and B disabled. It also found
 DB registration_enabled=true/version1 despite closed provider/signup navigation.
 The author approved one conditional false/version2 update after the approved
-backup; it remains unexecuted. The helper's earlier wrong-credential transmission
+backup; it was unexecuted at that preflight checkpoint. The earlier wrong-credential transmission
 was disclosed and its process stopped. The author then personally rotated the
 production owner password; a fresh private input passed owner connection and
 exact catalog checks. A correct M2M secret obtained a token. Totals are2 token
@@ -66,12 +66,25 @@ and Ruff passed. Selector material0832d10 has successful full CI36062704643:
 Normal Auto-Deploy dep-daqpjo7avr4c73bs5q9g is Live on0832d10; startup21:47:11Z
 is research closed. Chrome integration has been verified for continuation.
 The author approved a continuation window22:30-00:00 UTC, reset22:30-23:45 UTC,
-with all counts carried forward and custody unchanged. Read-only migration/
-operator identity and membership checks passed. No backup, DB mutation/migration/
-transition or Render config Save/deploy has executed. Production adoption is incomplete. Existing
-backup deadlines and recovery limitations remain. At20:22:02Z Sep25T16Z was
-still the earliest deadline; no copy/restore/extension occurred. Account-error semantics and full closure stay
-separate. Synthetic PG containers are stopped; external synthetic artifacts remain.
+with all counts carried forward and custody unchanged. Existing migration/operator
+identity and membership checks passed. Chrome created the one production backup
+br-fancy-frog-ar13u4m1 at22:33:52Z and removed only its automatically attached
+compute; no-compute read-back passed. Its custody ends Sep25T16Z. The approved
+registration closure committed at22:36:35Z, narrow role creation at22:37:15Z,
+and the complete chain to r5ir0022 at22:39:27Z. Exact catalog and the new LOGIN's
+five-function admission passed. Read-back confirms active V1, registration
+false/version2 and independent required=false with zero automatic API calls.
+A's existing Action receipt and unchanged V1 deadline remain separately recorded.
+
+The four candidate Render fields are prepared but unsaved, awaiting the author's
+private paste of the two secret values. No config Save/deploy or atomic adoption
+has occurred. The test reset and actual V2 acceptance remain unrun. Cumulative
+manual counts remain token2/4, GET8/24, auth1/8 and reset1/2. Current process
+credentials expire at00:00Z; no secret is persisted to task files. Full CI and
+the existing Live source remain accepted; docs CI36067679098 also passed.
+Production V2 adoption is incomplete. No restore or custody extension occurred.
+Account-error semantics and full closure remain separate. Synthetic PG containers
+are stopped; external synthetic artifacts and deidentified task receipts remain.
 
 ## Earlier Phase 6G — R5: Research Session v2 and Purpose-Bound Revocation
 

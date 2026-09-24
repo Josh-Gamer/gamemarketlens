@@ -85,9 +85,16 @@ is Live on that source with research-closed startup21:47:11Z.
 After the extended22:15 reset deadline elapsed, the author approved continuation
 22:30-00:00 UTC and reset22:30-23:45 UTC, with counters/custody carried forward.
 Fresh Chrome integration and read-only migration/operator preflight passed.
-Backup, DB mutation/migration/transition and Render configuration saves remain zero.
-Continuing budgets are approved but inactive. Provider/signup
-navigation remains closed while the DB registration closure remains pending.
+At22:33-22:42 UTC, Chrome completed the single approved backup and removal of
+its attached compute. Registration closure, narrow role provisioning and the
+complete production migration to r5ir0022 each committed once. Exact catalog and
+five-function principal admission passed. Read-back retained active V1 and
+independent required=false; no observations or automatic Management calls exist.
+The phase record pins the actual backup/endpoint IDs, timestamps and unchanged
+Sep25T16Z custody. The four candidate Render fields are prepared but unsaved,
+awaiting author-only secret input. Config deployments, atomic adoption, test reset
+and V2 live acceptance remain pending; manual counters remain token2/GET8.
+Continuing budgets are approved but inactive. DB registration is now closed.
 Existing custody, research closure, B disablement and separate lifecycle work remain.
 
 ## Phase 6G — R5: Research Session v2 and Purpose-Bound Revocation

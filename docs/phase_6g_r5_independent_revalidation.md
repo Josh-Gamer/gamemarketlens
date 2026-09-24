@@ -482,4 +482,59 @@ the page finished loading; fresh same-tab state resolved it. These browser-tool
 incidents are not provider, email or production acceptance. No failed action was
 replayed as a provider mutation.
 
+## 2026-09-24 22:42 UTC — production schema installed; V1 retained
+
+Fresh native fetch/FETCH_HEAD/main/origin/main, direct remote and GitHub agreed
+on82acd64d25d6e3383b35ec4e7ab0b6f3daf70e75, tree
+f5d4e7bf8f7bb27e235f29ef0bdc0606b2d75de6, sole parent0832d10, clean and0/0.
+Its documentation CI36067679098 succeeded. Runtime material, accepted full CI
+and normal deployment remain the selector delivery recorded above.
+
+Chrome created the one approved backup at22:33:52Z:
+`r5-independent-precutover-20260924T210000Z`,
+branch `br-fancy-frog-ar13u4m1`, parent production
+`br-square-heart-armkku0s`, current data+schema. Neon attached
+`ep-green-sound-arm7l1cd`; the specifically authorized removal was submitted
+once, and the backup Computes page subsequently showed no compute. Free plan,
+Never auto-delete and six-hour history were observed. Never is not unlimited
+custody: the manual deadline remains2026-09-25T16:00Z. No restore was attempted.
+
+The registration CAS committed once at22:36:35Z: singleton1 is now
+registration_enabled=false/version2, with the approved actor/reason. The narrow
+NOLOGIN/LOGIN creation transaction committed once at22:37:15Z. Existing PUBLIC
+CONNECT was read-only verified; no extra database grant was needed. The existing
+migration identity installed the unchanged complete r4oc0019→r4jg0020→r5su0021
+→r5ir0022 chain in one transaction, committing at22:39:27Z. Exact catalog
+admission passed before commit and on the independent read-back. The new
+`gmi_password_revalidation_r5` login passed accepted principal admission at
+22:39:57Z: sole constrained membership, no broad table/CREATE privileges and
+exactly the five intended executable functions.
+
+At22:40:56Z, read-only reconciliation confirmed r5ir0022, active V1,
+registration false/version2, independent required=false, no adopted owners or
+budget, zero independent observations and no automatic Management calls. The
+22:42Z evidence sample preserved A's original V1 session deadline; the existing
+Action receipt applied A's reset at21:34:11.696850Z. That notification is not
+independent-revalidation causal evidence. The test identity has no new session
+in this continuation.
+
+Render's four approved candidate fields are prepared but unsaved. The author
+must privately paste the current M2M secret and the derived new-LOGIN URL from
+the task's masked handoff; only explicit author Copy actions use the clipboard,
+and a Clear task copy button is provided. Secret values remain in private RAM;
+the helper neither returns them to tools nor persists them to task files. The URL uses the accepted postgresql+psycopg driver,
+sslmode=verify-full and connect_timeout=5; Render's existing trusted CA setting
+continues to apply. The session-policy key is absent in current Render fields,
+so V1 uses its existing default; the approved second Save will add that exact
+key with the approved V2 value.
+
+Atomic adoption, both config Save/deploys, test reset and V2 live acceptance
+remain unexecuted. Current manual totals remain token2/4, GET8/24, auth1/8,
+reset1/2 and recovery email1/2; OTP1/2 remains conservatively reserved.
+All original source/model/research restrictions, USD0, fixed continuation end,
+reset end and custody limits remain. The repository-external task helpers and
+deidentified receipts are retained; current credentials remain only in the
+approved process RAM through00:00Z. This is a production-schema checkpoint,
+not completed V2 adoption.
+
 Delivery was authorized, but no executable tag or Release contract was part of this slice.
