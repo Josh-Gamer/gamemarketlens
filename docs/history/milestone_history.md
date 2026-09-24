@@ -64,8 +64,15 @@ input, not copied into repository or chat. Details and remaining verification
 belong to the dated phase record.
 Production remains archived V1/r4oc0019; code deployment did not migrate or
 adopt a new policy.
-Management business/token calls, production SQL and real authentication/reset
-remain unrun. Continuing service budgets are approved but not activated. Existing custody,
+Subsequent read-only SQL confirms exact r4oc0019 catalog, active V1, drained
+closed research, two allowed bindings and B disabled. DB registration remains
+true/version1; its one conditional closure update was separately approved but
+not executed. One token POST returned401 before a helper input-kind failure was
+identified: the duplicated owner URL had been sent to Auth0 as client_secret.
+The incident was disclosed, credential process stopped, unsubmitted backup
+canceled and exact production-owner rotation confirmation requested. User GET,
+authentication/reset, backup, DB mutation/migration/transition and config saves
+remain zero. Continuing service budgets are approved but not activated. Existing custody,
 research/global/signup closure, B disablement and all separate lifecycle work remain.
 
 ## Phase 6G — R5: Research Session v2 and Purpose-Bound Revocation

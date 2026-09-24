@@ -46,8 +46,18 @@ and separate320-GET/24-token daily continuing budgets. The author's subsequent
 requests advanced the fixed external window to20:30-22:30 UTC and reset subwindow
 to20:30-21:40 UTC. The original table and the dated amendment remain separate;
 other limits and custody are unchanged. Approval alone is not acceptance.
-Production schema/policy remain archived r4oc0019/active V1, research/global/
-signup closed, B disabled; code deployment is not policy adoption. Existing
+Read-only live SQL now confirms r4oc0019/active V1, its complete catalog,
+closed/drained research, two active allowed bindings and B disabled. It also found
+DB registration_enabled=true/version1 despite closed provider/signup navigation.
+The author approved one conditional false/version2 update after the approved
+backup; it remains unexecuted. One token POST returned401, user GET0. In-memory
+validation then established that the Management-secret input duplicated the owner
+URL, which the helper had incorrectly sent to Auth0 as client_secret. The incident
+was disclosed, credential process stopped and unsubmitted backup canceled.
+Production-owner password rotation requires the separately requested confirmation;
+no owner rotation, backup, DB mutation, migration, transition or config deployment
+has executed at this checkpoint. The phase record owns exact counts and recovery.
+Production adoption remains incomplete. Existing
 backup deadlines and recovery limitations remain. At20:22:02Z Sep25T16Z was
 still the earliest deadline; no copy/restore/extension occurred. Account-error semantics and full closure stay
 separate. Synthetic PG containers are stopped; external synthetic artifacts remain.

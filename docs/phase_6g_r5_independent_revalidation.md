@@ -269,8 +269,64 @@ object before any use; they cannot truthfully be supplied before creation.
 | G — 新证据与既有保管 | 本次新测试邮件/OTP 与私密安全回执单独授权至 **2026-09-26T16:00:00Z**，由作者保管；不保存 raw profile/token/password/email 正文到仓库。只归档去身份化计数、UTC 时间、结果与必要审计引用。既有 Reviews/两旧备份 9/25、旧 reset 9/26、ITAD 9/27、注册邮件 9/28、GPT-6/OpenCritic 原件/回执 9/30，均 16:00Z，保持原期限；baseline/final-files 期限仍未知。长期服务 secret、LOGIN、Action、必要安全观察/审计按既有持续数据责任保留，不套短期邮件期限；本片不新增清理器/TTL/提醒，不默延旧资料。 |
 | H — 采用边界 | 按需核查证明的是下一受保护访问前的安全门，不承诺无人访问时定时撤销全部行。正式标准数据库自助 reset 的实际供应商可见性待本次验证；管理员/API/import/social/enterprise 路径仍未验。600s 本地复用与 10s 预算有合成证据，**总体十五分钟最坏上界未成立**。保留 Action/receiver 正常运行，不全 tenant 解绑、不删除 cutoff、不加测试绕过；生产“通知完全丢失”因果项明确 **NOT RUN**，用真实供应商信号与任务专属 PG 无通知场景分别记录。V2 是全局持久策略，两允许身份都须通过补偿；其他未允许 owner 不获得新放行。任何不可接受的字段/身份/权限/费用/恢复缺口均在采用前停下。 |
 
-The console plan and quota observations above are distinct from these official
-contracts: [Free API limits](https://auth0.com/docs/troubleshoot/customer-support/operational-policies/rate-limit-policy/rate-limit-configurations/free-public),
+## 2026-09-24 UTC — live preflight, registration increment and credential incident
+
+Documentation delivery `1ef6640b1d637473a3d36d8b664736ad5a177e14` completed
+through direct FF/main-only push. Fresh native/direct/GitHub matched tree
+`3b13684d64f7c9f52890ea1cec619656b8a469e3`, parent `0931b5433f412838b0c6b37fd316232ca648d7c0`,
+clean and 0/0. Docs CI `36057803375` succeeded; accepted runtime/CI are unchanged.
+
+The first masked owner input failed URL parsing twice before a database
+connection. The author closed that process, which cleared its credentials, then
+re-entered a valid direct owner URL. Native DNS/TCP5432 and PostgreSQL TLS1.3
+verification succeeded. Two initial five-second connections and a later
+five-second connection timed out; bounded fifteen-second local diagnostics
+connected successfully. This task-helper budget is separate from the unchanged
+five-second production configuration. No proxy, TLS weakening or alternate
+provider channel was used. These failures are not passed acceptance.
+
+Read-only production SQL confirmed r4oc0019, its exact complete catalog, active
+`r5-fresh-auth-300-v1` with the approved issuer/tenant/connection/origin, closed
+and drained research, two exact active trusted bindings, one disabled owner and
+availability of the new role names. No report body or raw identity was exported.
+
+The database registration singleton differs from the prior navigation/provider
+closure: `registration_enabled=true`, version1, last changed
+`2026-09-13T05:18:03.504321Z`. Render's signup flag is only a navigation
+capability; Auth0 closure is a separate layer. At approximately21:07 UTC the
+author explicitly approved one additional conditional update of singleton1 to
+false/version2, with the existing A binding as actor and reason
+`phase-6g-r5-close-registration-before-v2`, after the approved backup.
+The exact old version/time must still match, at most one commit is allowed and
+an unknown commit permits only read-back. **This update has not executed.**
+
+One baseline attempt at21:04:52.506511Z sent a token POST; Auth0 returned HTTP401
+at21:04:59.334263Z. No access token was accepted and no user GET was sent.
+Subsequent in-memory shape/equality checks established that the supplied
+Management-secret field contained the same complete Neon owner URL as the first
+input field. The task helper failed to reject that credential-kind mismatch
+before transmitting it as `client_secret` to the fixed Auth0 token endpoint.
+Thus the production owner connection password was sent once to the wrong service.
+No raw value appeared in tool output, chat, repository or local task receipts,
+but that does not undo its unintended transmission.
+
+The incident was immediately disclosed, all provider/database mutation work was
+stopped, the new credential-holding task process was terminated, and the
+unsubmitted backup form was canceled. A targeted, separate confirmation was
+requested for one production `gmi_portfolio_owner` password reset in
+`spring-water-72485860 / br-square-heart-armkku0s`; no owner reset has executed
+at this checkpoint. The helper now rejects URL/Client-ID/masked inputs and
+database-value reuse in the Management-secret field before network access.
+The prior failed token attempt remains charged across any fresh input process.
+
+Current task totals: M2M creation1; its approved secret-rotation submission1;
+token POST1 (failed), Management user GET0, authentication0, reset/email0,
+backup creation0, DB role/configuration/migration/transition writes0 and Render
+config Save/deploy0. Production remains V1; adoption and its required live gates
+are incomplete. Both existing and newly granted permissions retain their fixed
+windows and original budget/custody constraints.
+
+The linked official contracts are separate from console observations: [Free API limits](https://auth0.com/docs/troubleshoot/customer-support/operational-policies/rate-limit-policy/rate-limit-configurations/free-public),
 [Management token audience/lifetime/quota](https://auth0.com/docs/secure/tokens/access-tokens/management-api-access-tokens),
 and [email workflow templates](https://auth0.com/docs/customize/email/email-templates).
 No reset-method-specific visibility SLA or permanent Free OTP entitlement was
