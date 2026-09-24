@@ -32,7 +32,7 @@ This file is historical, not current runtime authority.
 ## Phase 6G — C17: Steam Candidates and Optional Store Page Supplement
 
 2026-09-24 UTC: the separately approved [C17 implementation](../phase_6g_c17_steam_candidates.md)
-is locally complete after R4 delivery at be7eaea2. Candidate selection reuses
+was delivered after R4 at be7eaea2. Candidate selection reuses
 bounded IGDB/Wikidata identity data with visible provenance and conflict handling.
 Optional explicit page readiness/receipt and new-report supplement provenance
 preserve direct generation, immutable originals, source independence and R5.
@@ -50,10 +50,32 @@ Real Chrome receipt passed with manual installation/popup action and independent
 GMI ACK read-back. Earlier expired-pair feedback was corrected and is not a Pass.
 Separate React320/390/640, focus, conflict, optional generation and saved-state
 checks passed; final console/network observations are clean. Real200%, hosted
-Send and live Steam/model are not accepted. Git delivery/current material CI
-remain pending; this records local implementation, not a completed delivery.
-Task servers/PG stopped; synthetic artifacts and installed offline package remain.
-Private custody dates, production research closure and R5 are unchanged.
+Send and live Steam/model are not accepted. Advanced local setup passed24 focused
+tests plus built-popup320/390/640 and keyboard/zero-request checks. Domain47 and
+validation-message workspace47 tests also passed; complete local suites were
+NOT RERUN — CI-owned.
+
+Material04357ab, domain9f6dc3e, local-setup6108115 and final test correction
+64d85216e6d60db00f2ca2728e4febe933f29998 (tree ce5d574fe10a94ab020d4c8d4733ea5fe0f1055a,
+parent6108115) were delivered on codex/phase-6g-c17-steam-candidates by direct
+FF/main-only pushes. Native fresh fetch/FETCH_HEAD/main/origin/main/direct and
+GitHub agree, clean0/0. Final CI35995566555/job107619786248 passed backend8520
+(2 skipped), Linux/win32 mypy526, Ruff/format616, CLI7, frontend1232/76 files,
+protected build/loader and extension129/14 files/typecheck/build. PG owners are
+unchanged by later popup/domain/test corrections; attempt4's33 gates were not
+rerun. Initial CI35992536694 retains its one outdated validation-message failure
+and1231 passes, with downstream gates skipped. Queued35993139044 was superseded
+automatically; running35994466540 was cancelled because it retained that already
+diagnosed assertion. Neither cancellation counts as a Pass.
+
+Checks-pass Auto-Deploy dep-daqh8n3l550s73blruc0 from64d8521 is Live12:17:44Z;
+startup12:17:34.881782Z/boot6f26f51431114e60923129d454f23bf5 is closed with null
+policy/deadline. Production joint remains unmigrated/closed and R5 active300s.
+No PR, remote feature, tag, Release, manual deploy, production SQL/configuration
+or live source/model action. Task servers/PG stopped; synthetic artifacts and
+the installed offline package remain. Private custody dates are unchanged and
+future at12:18Z Sep24; no private artifacts accessed. Resolve the subsequent
+compact two-file status commit from fresh GitHub.
 
 ## Phase 6G — R4: Joint Game Evidence Report Implementation
 

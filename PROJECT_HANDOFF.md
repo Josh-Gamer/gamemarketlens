@@ -15,13 +15,29 @@ local first-use permission setup is available under collapsed Advanced settings.
 The separately approved exact official-domain replacement uses gamemarketlens.com;
 no browser grant, live Send or new permission category is exercised here.
 
-The approved material is locally implemented on codex/phase-6g-c17-steam-candidates
-from pushed main be7eaea2b534aa5b17821480175956217938f2cc; Git delivery and its
-actual material CI remain pending. Local joint97/BFF-identity256 and final55
-backend tests, mypy13, Ruff/format280, React104 plus final expiry10, extension124
-plus final popup/readiness21, both typechecks and extension builds passed.
+Material04357ab, exact-domain correction9f6dc3e, advanced local setup6108115
+and validation-assertion correction64d85216e6d60db00f2ca2728e4febe933f29998
+(tree ce5d574fe10a94ab020d4c8d4733ea5fe0f1055a, parent6108115) were delivered
+from be7eaea2 via codex/phase-6g-c17-steam-candidates, direct fast-forward and
+main-only pushes. Fresh native fetch/FETCH_HEAD/main/origin/main, direct remote
+and GitHub agree; both checkouts are clean with main ahead/behind0/0.
+
+Final material CI35995566555/job107619786248 passed backend8520 (2 skipped),
+Linux/win32 mypy526, Ruff/format616, seven CLI paths, frontend1232/76 files,
+protected build/loader and extension129/14 files/typecheck/build. Local focused
+checks remain in the C17 record; final domain47, advanced-popup24 and workspace47
+corrections passed. Complete local suites were NOT RERUN — CI-owned.
 Exclusive synthetic PG18.6 attempt4 passed33 gates with zero real source/model
-calls or production SQL. Earlier failures and fixture corrections are retained.
+calls or production SQL; later popup/domain/test-only corrections did not change
+PG owners and did not rerun that verifier.
+
+Initial CI35992536694 failed one obsolete validation-message expectation
+(frontend1231 passed); downstream build/extension gates skipped. The exact
+message was aligned with Steam URL input without weakening rejection/focus/
+zero-request assertions. Queued35993139044 was superseded automatically;
+running35994466540 was explicitly cancelled because its source still contained
+that diagnosed assertion, corrected in64d8521. Neither cancelled run is acceptance
+evidence.
 
 The author installed the offline extension and explicitly sent the ready
 localhost fixture. The exact receipt message and agent Chrome GMI read-back
@@ -30,9 +46,17 @@ attempt is not a Pass. Separate React fixtures passed320/390/640 reflow,
 keyboard/focus/conflict and explicit receipt-to-save behavior; a fresh final page
 has zero console warnings/errors and zero action-window network requests.
 Real Chrome200%, hosted Send and live Steam/model acceptance are not claimed.
-Task servers/PG stopped and routine task tabs closed; synthetic artifacts and the
-installed test package remain. No PR, remote feature, tag, Release or manual
-deployment. Existing private custody and production configuration are unchanged.
+Existing checks-pass Auto-Deploy dep-daqh8n3l550s73blruc0 from64d8521 reached
+Live2026-09-24T12:17:44Z. Safe startup12:17:34.881782Z,
+boot6f26f51431114e60923129d454f23bf5, explicitly records mode closed and null
+policy/deadline. This deploys code only: production joint remains unmigrated/
+closed, R5 active300s and production configuration are unchanged.
+Task servers/PG stopped; synthetic artifacts and the installed test package
+remain. No PR, remote feature, tag, Release, manual deployment or live business
+request occurred. Existing private custody remains unchanged and its recorded
+deadlines are future at12:18Z Sep24; no private artifact was accessed.
+The final two-file status commit is resolved from fresh GitHub, not recursively
+recorded here.
 
 ## Earlier Phase 6G — R4: Joint Game Evidence Report Implementation
 
