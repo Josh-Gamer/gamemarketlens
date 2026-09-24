@@ -53,8 +53,8 @@ describe("serialized exact-target bridge", () => {
       if (caseName === "pairing") current.marker.setAttribute("data-pairing-id", "C".repeat(22));
       if (caseName === "revision") current.marker.setAttribute("data-research-object-revision", "2");
       if (caseName === "expiry") current.marker.setAttribute("data-expires-at", "2020-01-01T00:00:00Z");
-      if (caseName === "navigation") window.location.href = "https://gmi-portfolio.onrender.com:444/";
-      if (caseName === "userinfo") window.location.href = "https://user@gmi-portfolio.onrender.com/";
+      if (caseName === "navigation") window.location.href = "https://gamemarketlens.com:444/";
+      if (caseName === "userinfo") window.location.href = "https://user@gamemarketlens.com/";
       expect(() => post(message, caseName === "cross target" ? GMI_TARGETS[0].origin : origin)).toThrow();
       expect(current.postMessage).not.toHaveBeenCalled();
       if (["navigation", "userinfo", "cross target"].includes(caseName)) {
@@ -65,7 +65,7 @@ describe("serialized exact-target bridge", () => {
 });
 
 describe("one selected optional permission", () => {
-  it.each(GMI_TARGETS)("requests only $id after the click and blocks duplicate click", async ({ id, origin }) => {
+  it.each(GMI_TARGETS)("admits only visible production targets: $id", async ({ id, origin }) => {
     const select = document.createElement("select"); select.id = "gmi-target";
     const button = document.createElement("button"); button.id = "send-page";
     const status = document.createElement("p"); status.id = "status";
@@ -73,12 +73,20 @@ describe("one selected optional permission", () => {
     let grant!: (value: boolean) => void;
     const request = vi.fn(() => new Promise<boolean>((resolve) => { grant = resolve; }));
     const sendMessage = vi.fn().mockResolvedValue({ ok: true, code: "sent", message: "Sent" });
-    vi.stubGlobal("chrome", { permissions: { request }, runtime: { sendMessage } });
+    const contains = vi.fn().mockResolvedValue(false);
+    vi.stubGlobal("chrome", { permissions: { request, contains }, runtime: { sendMessage } });
     await import("../src/popup/main");
     expect(request).not.toHaveBeenCalled();
     select.value = id;
     button.click(); button.click();
-    expect(request).toHaveBeenCalledExactlyOnceWith({ origins: [origin + "/*"] });
+    if (id !== "hosted") {
+      expect(select.value).toBe("");
+      expect(contains).not.toHaveBeenCalled();
+      expect(request).not.toHaveBeenCalled();
+      expect(sendMessage).not.toHaveBeenCalled();
+      return;
+    }
+    await vi.waitFor(() => expect(request).toHaveBeenCalledExactlyOnceWith({ origins: [origin + "/*"] }));
     expect(select.disabled).toBe(true);
     grant(true);
     await vi.waitFor(() => expect(sendMessage).toHaveBeenCalledExactlyOnceWith({ action: "gmi.send-current-steam-page.v1", target: id }));

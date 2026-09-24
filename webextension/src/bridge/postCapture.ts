@@ -16,7 +16,7 @@ export function postCaptureToGmi(message: BridgeMessage, expectedOrigin = window
   const origin = window.location.origin;
   const url = new URL(window.location.href);
   if (!["http://127.0.0.1:5173", "https://g18f.localhost:8443",
-    "https://gmi-portfolio.onrender.com"].includes(expectedOrigin) ||
+    "https://gamemarketlens.com"].includes(expectedOrigin) ||
       origin !== expectedOrigin || url.origin !== expectedOrigin ||
       url.username || url.password) {
     throw new Error("GMI target origin changed.");

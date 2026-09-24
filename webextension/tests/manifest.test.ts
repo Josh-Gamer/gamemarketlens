@@ -40,7 +40,7 @@ describe("Chromium manifest contract", () => {
       expect(manifest.permissions).toEqual(["activeTab", "scripting"]);
       expect(manifest.optional_host_permissions).toEqual([
         "http://127.0.0.1:5173/*", "https://g18f.localhost:8443/*",
-        ...(_label === "production" ? ["https://gmi-portfolio.onrender.com/*"] : [])
+        ...(_label === "production" ? ["https://gamemarketlens.com/*"] : [])
       ]);
       expect(manifest.icons).toEqual(icons);
       expect(manifest.action).toEqual({ default_popup: "popup.html", default_icon: icons });

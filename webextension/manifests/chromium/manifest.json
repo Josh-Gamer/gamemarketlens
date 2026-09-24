@@ -4,7 +4,7 @@
   "version": "0.1.0",
   "description": "Explicitly sends a user-completed Steam product page to the selected exact paired GMI target.",
   "permissions": ["activeTab", "scripting"],
-  "optional_host_permissions": ["http://127.0.0.1:5173/*", "https://g18f.localhost:8443/*", "https://gmi-portfolio.onrender.com/*"],
+  "optional_host_permissions": ["http://127.0.0.1:5173/*", "https://g18f.localhost:8443/*", "https://gamemarketlens.com/*"],
   "icons": {
     "16": "icons/gmi-mark-16.png",
     "32": "icons/gmi-mark-32.png",

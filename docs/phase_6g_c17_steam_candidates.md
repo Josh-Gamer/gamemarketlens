@@ -57,9 +57,13 @@ is implemented.
 
 Previously granted exact GMI origins and a single valid pairing are reused.
 Opening either page or popup performs no collection, send or permission request.
-The existing explicit target-selection fallback retains its existing permission
-mechanism; C17 adds no manifest permission. The production popup offers only
-pairing reuse and the official hosted target. Local/development choices are
+The explicit target-selection fallback retains its permission mechanism.
+The author separately approved replacing the historical Render-origin optional
+permission with exactly https://gamemarketlens.com/* after the domain mismatch
+was identified. The old Render host and www are rejected; no wildcard, new
+permission category, browser grant or live Send is authorized by this correction.
+The production popup offers pairing reuse and the official hosted target.
+Local/development choices are
 restricted to the local-only offline test build after the author's UI correction.
 The production default is the official target, reusing its existing grant and
 valid pairing on explicit action. Generic pairing reuse remains a recovery
@@ -165,5 +169,14 @@ user-installed test package remain. Routine task tabs are closed; extension-
 management access/cleanup remains browser-policy blocked. No production Steam,
 hosted Send, real model calls or additional permission acceptance is claimed.
 README, AGENTS, PROJECT_HANDOFF, architecture, demo walkthrough, positioning and
-sample-report authority were reviewed; AGENTS and the historical sample require
-no changes. Earlier R4/G9B.2 acceptance is preserved.
+sample-report authority were reviewed; AGENTS and the historical sample remain
+unchanged. Earlier R4/G9B.2 acceptance is preserved.
+
+The later official-domain correction passed47 focused extension tests in five
+files, typecheck and both builds. This includes exact-origin bridge/manifest
+checks and refusal of old/altered origins. The older multi-target popup test
+fixture still expected developer options and omitted the new permission read;
+its production cases now assert developer refusal and exact hosted permission,
+while all three adapter-level permission checks remain. One exact-edit write
+encountered a Windows mapped-file error; read-back proved the intended line was
+unchanged and the bounded exact edit then succeeded. No assertion was skipped.

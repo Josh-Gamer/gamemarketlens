@@ -4,9 +4,11 @@
 candidate for Chrome and Edge. It transfers one sanitized, request-scoped capsule
 from the active user-completed Steam page to exactly one paired GMI React tab.
 The production popup offers reuse of an existing pairing or the official
-`https://gmi-portfolio.onrender.com` destination. Local/development destinations
-appear only in the offline acceptance popup. Existing exact-origin grants remain
-compatible; no permission is added. It never calls the backend directly.
+`https://gamemarketlens.com` destination. Local/development destinations appear
+only in the offline acceptance popup. The author separately approved replacing
+the historical Render-origin permission with this exact current domain. Old
+Render-origin grants do not authorize the new domain. No wildcard or permission
+category is added. It never calls the backend directly.
 C17 has real Chrome localhost receipt acceptance; hosted Send remains unaccepted.
 
 **Game Market Intelligence Agent** is the canonical public product name, and **GMI** is its approved short form. Both unpacked packages include repository-owned raster icons derived from the canonical [`frontend/public/gmi-mark.svg`](../frontend/public/gmi-mark.svg) vector source; the mark is decorative and visible text remains the product-name authority.
@@ -67,15 +69,16 @@ when browser policy prevents extension-management access.
 2. If the exact same-AppID age-check redirect is classified, press **Prepare browser handoff**.
 3. Press **Open Steam page for manual verification** and manually complete every provider step.
 4. On the final English Steam product page, open the extension popup. Popup open alone performs no capture.
-5. Use the existing paired target or choose GMI portfolio hosted, then press **Send current Steam page to GMI**. Local and Protected local choices belong to the offline test package. Grant only the selected origin if prompted. Opening the popup or changing the selection does not request permission or capture.
+5. Keep **GMI official website** selected or use the pairing recovery option, then press **Send current Steam page to GMI**. Local and Protected local choices belong to the offline test package. Grant only the selected origin if prompted. Opening the popup or changing the selection does not request permission or capture.
 6. The extension validates the active final-page URL before, during, and after one top-frame capture; builds an inert allowlisted capsule; finds exactly one matching non-secret GMI marker; and posts one token-free message to the exact GMI origin.
 
 ## Fixed security and privacy boundary
 
 The production manifest declares only `activeTab`, `scripting`, and optional
 `http://127.0.0.1:5173/*`, `https://g18f.localhost:8443/*`, and
-`https://gmi-portfolio.onrender.com/*`. Each explicit Send requests only the
-selected origin. Denied/revoked permission prevents capture/post. Runtime checks
+`https://gamemarketlens.com/*`. An explicit Check or Send reuses the selected
+origin's existing grant, or requests only that origin when absent. Denied/revoked
+permission prevents capture/post. Runtime checks
 revalidate exact scheme/host/port, userinfo, marker/nonce/AppID/revision/expiry and
 navigation before delivery; injected functions execute without module closures.
 Multiple matching tabs fail, and `sent` is bridge acknowledgement, not saved-report

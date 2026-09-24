@@ -2,7 +2,7 @@ export function readGmiPairingMarker(expectedOrigin = window.location.origin): u
   // executeScript serializes this function without any module closure.
   const origin = window.location.origin;
   if (!["http://127.0.0.1:5173", "https://g18f.localhost:8443",
-    "https://gmi-portfolio.onrender.com"].includes(expectedOrigin) ||
+    "https://gamemarketlens.com"].includes(expectedOrigin) ||
       origin !== expectedOrigin) return null;
   const url = new URL(window.location.href);
   if (url.username || url.password || url.origin !== expectedOrigin) return null;

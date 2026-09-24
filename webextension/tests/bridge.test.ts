@@ -20,7 +20,7 @@ describe("one-time React bridge", () => {
     handoff_protocol: "gmi_steam_page_handoff_v1",
     type: "gmi.steam-page-handoff.capture.v1"
   };
-  it.each(["http://127.0.0.1:5173", "https://g18f.localhost:8443", "https://gmi-portfolio.onrender.com"])(
+  it.each(["http://127.0.0.1:5173", "https://g18f.localhost:8443", "https://gamemarketlens.com"])(
     "reconstructs ordered messages only at the current exact target %s", async (origin) => {
       const events = new EventTarget();
       const fake = { location: { origin, href: origin + "/" },
@@ -62,8 +62,8 @@ describe("one-time React bridge", () => {
     "https://g18f.localhost:8444", "http://g18f.localhost:8443",
     "https://127.0.0.1:8443", "https://127.0.0.1:8444",
     "https://example.invalid", "http://127.0.0.1:8443", "https://localhost:8443",
-    "https://gmi-portfolio.onrender.com:444", "https://gmi-portfolio.onrender.com.evil.invalid",
-    "http://gmi-portfolio.onrender.com"
+    "https://gamemarketlens.com:444", "https://gamemarketlens.com.evil.invalid",
+    "http://gamemarketlens.com", "https://gmi-portfolio.onrender.com", "https://www.gamemarketlens.com"
   ])(
     "refuses marker reads and capsule posts after target navigation to %s", (origin) => {
       const postMessage = vi.fn();

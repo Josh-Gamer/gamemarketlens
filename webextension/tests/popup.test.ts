@@ -73,7 +73,7 @@ describe("popup explicit action", () => {
     button.click();
     await vi.waitFor(() => expect(permissionRequest).toHaveBeenCalledTimes(1));
     expect(permissionRequest).toHaveBeenCalledWith({
-      origins: ["https://gmi-portfolio.onrender.com/*"]
+      origins: ["https://gamemarketlens.com/*"]
     });
     expect(sendMessage).not.toHaveBeenCalled();
     expect(status.textContent).toBe("GMI permission denied. Nothing was captured or sent.");
@@ -91,7 +91,7 @@ describe("popup explicit action", () => {
     button.click();
     await vi.waitFor(() => expect(sendMessage).toHaveBeenCalledTimes(1));
     expect(sendMessage).toHaveBeenCalledWith({ action: "gmi.send-current-steam-page.v1", target: "hosted" });
-    expect(permissionContains).toHaveBeenCalledWith({ origins: ["https://gmi-portfolio.onrender.com/*"] });
+    expect(permissionContains).toHaveBeenCalledWith({ origins: ["https://gamemarketlens.com/*"] });
     expect(permissionRequest).not.toHaveBeenCalled();
     expect(status.textContent).toBe("The current Steam page was sent to the exact paired GMI tab.");
     expect(button.disabled).toBe(false);

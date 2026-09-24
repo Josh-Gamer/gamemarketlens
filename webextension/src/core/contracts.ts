@@ -2,7 +2,7 @@ export const GMI_ORIGIN = "http://127.0.0.1:5173" as const;
 export const GMI_TARGETS = [
   { id: "local", name: "Local GMI (development)", origin: GMI_ORIGIN },
   { id: "protected-local", name: "Protected local GMI (development)", origin: "https://g18f.localhost:8443" },
-  { id: "hosted", name: "GMI portfolio hosted", origin: "https://gmi-portfolio.onrender.com" }
+  { id: "hosted", name: "GMI official website", origin: "https://gamemarketlens.com" }
 ] as const;
 export type GmiTarget = typeof GMI_TARGETS[number];
 export const LOCAL_GMI_TAB_PATTERNS = [
