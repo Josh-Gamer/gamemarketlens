@@ -61,9 +61,14 @@ test binding returned a valid timestamp. A then completed its conditionally
 approved reset: one email and one initiated auth flow, author-attested. A's
 subsequent exact read accepted the new supplier timestamp. The bounded selector
 correction preserves strict parsing; local focused42, three-file strict typing
-and Ruff passed; material CI is pending. The author extended only the reset end
-to22:15 UTC; the external end remains22:30 UTC. No backup, DB mutation/migration/
-transition or Render config save has executed. Production adoption is incomplete. Existing
+and Ruff passed. Selector material0832d10 has successful full CI36062704643:
+8604 tests, two existing skips, full Linux/win32 typing and seven offline CLI paths.
+Normal Auto-Deploy dep-daqpjo7avr4c73bs5q9g is Live on0832d10; startup21:47:11Z
+is research closed. Chrome integration has been verified for continuation.
+The author approved a continuation window22:30-00:00 UTC, reset22:30-23:45 UTC,
+with all counts carried forward and custody unchanged. Read-only migration/
+operator identity and membership checks passed. No backup, DB mutation/migration/
+transition or Render config Save/deploy has executed. Production adoption is incomplete. Existing
 backup deadlines and recovery limitations remain. At20:22:02Z Sep25T16Z was
 still the earliest deadline; no copy/restore/extension occurred. Account-error semantics and full closure stay
 separate. Synthetic PG containers are stopped; external synthetic artifacts remain.

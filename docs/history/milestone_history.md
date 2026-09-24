@@ -78,9 +78,14 @@ the17-field exclusion amendment; A's strict missing-reset diagnostic satisfied
 its condition and the test binding produced a valid timestamp. A completed its
 approved conditional reset with one email/initiated auth flow; its subsequent
 exact read accepted the new reset timestamp. Local selector correction passed42
-focused tests, three-file strict typing and Ruff; material CI remains pending.
-The author extended only the reset end to22:15 UTC, retaining external end22:30.
-Backup, DB mutation/migration/transition and config Save/deploy remain zero.
+focused tests, three-file strict typing and Ruff. Material0832d10 was delivered
+through direct FF/main; CI36062704643 passed8604 tests/two skips, full platform
+typing and all seven offline CLI paths. Normal Auto-Deploy dep-daqpjo7avr4c73bs5q9g
+is Live on that source with research-closed startup21:47:11Z.
+After the extended22:15 reset deadline elapsed, the author approved continuation
+22:30-00:00 UTC and reset22:30-23:45 UTC, with counters/custody carried forward.
+Fresh Chrome integration and read-only migration/operator preflight passed.
+Backup, DB mutation/migration/transition and Render configuration saves remain zero.
 Continuing budgets are approved but inactive. Provider/signup
 navigation remains closed while the DB registration closure remains pending.
 Existing custody, research closure, B disablement and separate lifecycle work remain.

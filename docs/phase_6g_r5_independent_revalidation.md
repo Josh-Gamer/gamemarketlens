@@ -428,7 +428,48 @@ adoption and the remaining test-identity reset. External end stays22:30 UTC;
 reset/auth/email/call counts, exact objects, USD0 and custody do not increase.
 Required checks remain prerequisites and the finite reset cap remains2 (one used).
 
-These official sources are separate from console observations:
+## 2026-09-24 22:25 UTC — accepted selector delivery and continuation window
+
+Selector material `0832d1047e3d007203d9dd6fea929ba69a31b9ea` was delivered
+by direct FF/main-only push, tree `f58ac7bcb0fb5988185a2e535a5de579e393433d`,
+parent `52860247c0e4b607369d35054fba446d5cb271df`. Fresh native fetch,
+FETCH_HEAD/main/origin/main, direct remote and GitHub agree; worktree clean,0/0.
+CI36062704643 / job107845179491 succeeded:8604 tests passed, two existing skips,
+540-file Linux/win32 typing, Ruff and seven offline CLI paths/eight outputs,
+zero provider calls. Frontend/extension gates were outside scope, not passes.
+Render shows this exact source Live in normal Auto-Deploy
+`dep-daqpjo7avr4c73bs5q9g`; startup21:47:11.987437Z reports research closed,
+policy/ends_at null, SDK2.54.0. The live log marker is21:47:19Z. No manual deploy,
+restart or environment Save was performed.
+
+Read-only principal preflight passed at21:40:48Z: the existing owner has
+CREATEROLE without superuser, migration has sole schema-owner membership with
+SET true/INHERIT false/ADMIN false, and operator has sole operator-runtime
+membership with INHERIT true/SET false/ADMIN false. These are capability checks,
+not role creation or migration.
+
+A Computer Use attempt stopped because it could not establish the browser URL
+for its policy check. No UI action from that attempt is treated as completed.
+The author subsequently explicitly directed continuation through Chrome
+integration. Its existing extension binding and task tabs were freshly verified;
+no browser profile, cookies, storage, history or credential value was read.
+The missing local skill entry was not proof that the existing integration was
+unavailable. Production adoption has not occurred.
+
+After the22:15 reset end elapsed, the author explicitly approved this continuation:
+external operations2026-09-24T22:30:00Z through2026-09-25T00:00:00Z; reset
+subwindow2026-09-24T22:30:00Z through23:45:00Z. This changes only timing, allowing
+the remaining approved backup, registration closure, narrow roles, chain,
+two config deployments, atomic adoption and live gates. Carry forward token2/4,
+GET8/24, auth1/8, reset1/2, recovery email1/2 and OTP1/2; the OTP count is
+conservatively reserved for A's author-performed reset, not separately observed.
+No counter resets or extra mutations; USD0 and all exact objects/custody remain.
+The same private input process may hold its current credentials in RAM through
+the approved continuation end, then clear them. No raw value is exported.
+The backup deadline remains2026-09-25T16:00Z and new private evidence deadline
+remains2026-09-26T16:00Z; no earlier custody deadline is extended.
+
+The official contracts below remain distinct from console observations:
 [Free API limits](https://auth0.com/docs/troubleshoot/customer-support/operational-policies/rate-limit-policy/rate-limit-configurations/free-public),
 [Management token audience/lifetime/quota](https://auth0.com/docs/secure/tokens/access-tokens/management-api-access-tokens),
 and [email workflow templates](https://auth0.com/docs/customize/email/email-templates).
