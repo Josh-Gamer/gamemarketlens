@@ -830,7 +830,11 @@ def test_r3_private_owner_receipt_uses_only_authenticated_server_context(
             "authenticated",
             "session",
             "csrf_token",
+            "session_policy",
+            "revocation_intents_enabled",
         }
+        assert response.json()["data"]["session_policy"] == "r5-fresh-auth-300-v1"
+        assert response.json()["data"]["revocation_intents_enabled"] is False
         other = client.get("/api/v1/session", headers=_headers(foreign))
         assert other.headers.get("x-gmi-r3-owner") == (str(OWNER_B) if render else None)
         for path, request_headers in (

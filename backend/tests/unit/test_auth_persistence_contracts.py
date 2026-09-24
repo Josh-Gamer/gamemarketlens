@@ -513,6 +513,7 @@ def test_current_session_touch_records_are_exact_private_and_defensive() -> None
         "observed_at",
         "session_touched_event_id",
         "correlation_id",
+        "business_activity",
     )
     assert tuple(
         field_.name for field_ in fields(CurrentApplicationSessionTouchResult)
@@ -523,6 +524,8 @@ def test_current_session_touch_records_are_exact_private_and_defensive() -> None
         "last_seen_at",
         "idle_expires_at",
         "timestamps_updated",
+        "policy_version",
+        "database_checked_at",
     )
     digest = bytes(bytearray(b"t" * 32))
     request = _touch_request(
@@ -747,6 +750,7 @@ def test_sign_in_records_are_exact_frozen_slotted_utc_and_defensive() -> None:
         "absolute_expires_at",
         "replayed",
         "password_policy_applied",
+        "session_policy_version",
     )
     metadata = {"client_kind": "browser", "browser_family": "chrome"}
     request = _sign_in_request(
@@ -874,6 +878,7 @@ def test_activation_records_are_exact_frozen_slotted_utc_and_defensive() -> None
         "absolute_expires_at",
         "replayed",
         "password_policy_applied",
+        "session_policy_version",
     )
     metadata = {"client_kind": "browser", "browser_family": "chrome"}
     token = bytes(bytearray(b"t" * 32))

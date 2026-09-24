@@ -53,7 +53,12 @@ else:
     )
 
 
-@pytest.mark.parametrize("revision", ["r4oc0019", "r4jg0020"])
+def _inactive_v1(*_args: object, issuance_policy: str) -> bool:
+    assert issuance_policy == "r5-fresh-auth-300-v1"
+    return False
+
+
+@pytest.mark.parametrize("revision", ["r4oc0019", "r4jg0020", "r5su0021"])
 def test_old_and_new_schema_closed_mode_never_activates_joint(
     revision: str, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -68,9 +73,7 @@ def test_old_and_new_schema_closed_mode_never_activates_joint(
     monkeypatch.setattr(
         resources_module, "admit_application_database", lambda *_: revision
     )
-    monkeypatch.setattr(
-        resources_module, "require_policy_configuration", lambda *_: False
-    )
+    monkeypatch.setattr(resources_module, "require_policy_configuration", _inactive_v1)
     monkeypatch.setattr(
         JointKeySource, "_read", lambda *_: pytest.fail("Disabled joint read a key.")
     )
@@ -113,9 +116,7 @@ def test_enabled_joint_on_old_schema_stops_before_model_or_source_clients(
     monkeypatch.setattr(
         resources_module, "admit_application_database", lambda *_: "r4oc0019"
     )
-    monkeypatch.setattr(
-        resources_module, "require_policy_configuration", lambda *_: False
-    )
+    monkeypatch.setattr(resources_module, "require_policy_configuration", _inactive_v1)
     with pytest.raises(RuntimeError):
         with TestClient(create_protected_app(values, factories=probe.factories())):
             pytest.fail("Old schema activated joint.")

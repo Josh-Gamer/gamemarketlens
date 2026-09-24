@@ -357,7 +357,9 @@ def test_provider_request_and_result_records_are_exact_private_and_immutable() -
         "intent",
         "return_destination",
         "correlation_id",
+        "revocation_intent",
     )
+    assert request.revocation_intent is None
     assert tuple(field.name for field in fields(authorization)) == (
         "provider_issuer",
         "client_identity",

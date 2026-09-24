@@ -143,6 +143,28 @@ describe("R5 purpose-bound recent authentication", () => {
     expect(fetcher).toHaveBeenCalledTimes(3);
   });
 
+  it.each([false, true])("keeps V1 revocation without step-up for explicit fields=%s", async (explicitFields) => {
+    const { authenticated, csrf_token, session } = active;
+    const data = explicitFields ? { authenticated, csrf_token, session,
+      session_policy: "r5-fresh-auth-300-v1", revocation_intents_enabled: false
+    } : { authenticated, csrf_token, session };
+    const fetcher = vi.fn(async (url: string) => {
+      if (url === "/api/v1/session") return json(data);
+      if (url === "/api/v1/sessions/" + target) return json({ outcome: "completed", operation: "revoke_other" });
+      throw new Error("V1 must not request a revocation intent");
+    });
+    const account = await setup(fetcher);
+    render(<SessionRevocationDialog account={account} restoreFocus={vi.fn()} />);
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(fetcher).toHaveBeenCalledTimes(1);
+    await act(async () => { await account.mutate("revokeOther", target); });
+    await waitFor(() => expect(account.snapshot().status).toBe("authenticated"));
+    expect(fetcher.mock.calls.map(([url]) => url)).toEqual([
+      "/api/v1/session", "/api/v1/sessions/" + target, "/api/v1/session"
+    ]);
+    expect(account.snapshot().revocationEnabled).toBe(false);
+  });
+
   it("returns focus to session status after a sensitive 401 removes the workspace", async () => {
     let expired = false;
     const fetcher = vi.fn(async (url: string) => {

@@ -60,10 +60,16 @@ def test_entry_orders_session_begin_then_gateway(
 
     class GatewayProbe:
         def __init__(
-            self, gateway_session: Session, guard: object, *, password_candidate: bool
+            self,
+            gateway_session: Session,
+            guard: object,
+            *,
+            password_candidate: bool,
+            research_session_policy: str,
         ) -> None:
             assert gateway_session is session
             assert password_candidate is False
+            assert research_session_policy == "r5-fresh-auth-300-v1"
             assert callable(guard)
             events.append("gateway")
 

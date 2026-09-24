@@ -859,7 +859,7 @@ def test_surface_optional_factory_and_disabled_zero_evaluation() -> None:
         for path, methods in extended.openapi()["paths"].items()
         for method in methods
     }
-    assert len(original_paths) == 14 and len(extended_paths) == 22
+    assert len(original_paths) == 15 and len(extended_paths) == 23
     assert extended_paths - original_paths == set(DIRECT_RESEARCH_OPERATIONS)
     assert not calls
 

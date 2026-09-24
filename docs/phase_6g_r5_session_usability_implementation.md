@@ -181,7 +181,20 @@ files; focused mypy passed73 production/test dependency files, and frontend
 typecheck passed. Complete local backend/frontend suites and both-platform typing
 are NOT RERUN; actual material CI owns them and protected/extension builds.
 
-All failed attempts are retained outside the repository. Earlier PG attempts
+Material19d56a0 CI36024382296/job107717057593 passed full Ruff/format632
+and Linux/win32 mypy533, then failed19 backend cases with8542 passed/two skipped.
+The failures were outdated exact route/DTO/wire inventories and test doubles that
+did not accept the new finite policy argument or catalog metadata probe.
+The bounded correction retains exact sets, default-V1 and no-resource assertions;
+its affected backend430 and frontend13 tests passed, alongside84-file focused
+typing,11-file Ruff/format and frontend typecheck. The frontend correction also
+checks that both old and new V1 bootstrap shapes preserve the original revocation
+flow without requesting a V2 intent. CLI/frontend/build/extension were skipped
+in the failed run and cannot count as acceptance. Production/SQL and the68 PG
+gate owners were unchanged by this test correction. Final CI and deployment
+belong in the handoff/history status record.
+
+Failed attempts are retained outside the repository. Earlier PG attempts
 exposed catalog bounds/pin, fixture seed/key/PKCE/nonce issues, an old-SQL denial
 expectation, guarded SDK fixture construction and authentication rate-limit
 sharing. Later attempts21–23 exposed an exception-vs-unavailable expectation for

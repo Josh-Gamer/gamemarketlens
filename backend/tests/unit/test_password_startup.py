@@ -45,8 +45,12 @@ def test_configured_lifespan_uses_database_policy_without_changing_static_contra
     monkeypatch.setattr(module, "admit_application_database", lambda *_: revision)
 
     def policy(
-        _engine: object, configuration: PasswordChangeConfiguration | None
+        _engine: object,
+        configuration: PasswordChangeConfiguration | None,
+        *,
+        issuance_policy: str,
     ) -> bool:
+        assert issuance_policy == "r5-fresh-auth-300-v1"
         if active and configuration is None:
             raise ValueError("Active configuration required.")
         return active
