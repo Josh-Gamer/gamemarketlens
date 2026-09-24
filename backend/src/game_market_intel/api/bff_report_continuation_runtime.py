@@ -13,6 +13,7 @@ from uuid import UUID
 
 from game_market_intel.api.bff_direct_research_models import (
     DirectFamily,
+    JointInsufficientData,
     ResearchWarning,
     WarningCode,
     validate_capture_budgets,
@@ -34,9 +35,11 @@ from game_market_intel.api.igdb_steam_store_user_page import (
     steam_browser_report_run_data,
 )
 from game_market_intel.api.report_history import automatic_report_history_save_request
+from game_market_intel.research_reports.joint_contract import JointDescriptor
 from game_market_intel.research_reports.published_results import (
     OPERATION_REPORT_FAMILY,
     AutomaticReportHistoryLineageRequest,
+    AutomaticReportHistorySaveRequest,
 )
 from game_market_intel.research_reports.regeneration_descriptors import (
     AUTOMATIC_REPORT_REGENERATION_DESCRIPTOR_ADAPTER,
@@ -100,6 +103,7 @@ _DIRECT_FAMILIES: dict[str, DirectFamily] = {
     "research_report_igdb_opencritic_critic_evidence_run": (
         "igdb_opencritic_critic_evidence"
     ),
+    "research_report_joint_game_evidence_run": "joint_game_evidence",
 }
 
 
@@ -163,6 +167,19 @@ class BffReportContinuationRuntime:
                 )
 
                 config = gate.config
+                joint = isinstance(descriptor, JointDescriptor)
+                if isinstance(descriptor, JointDescriptor):
+                    now = self._utc_clock()
+                    if (
+                        config.mode != "joint_selected"
+                        or config.joint is None
+                        or descriptor.scope != config.joint.scope
+                        or context.lineage_version != 2
+                        or type(now) is not datetime
+                        or now.tzinfo is not UTC
+                        or not summary.generated_at <= summary.saved_at <= now
+                    ):
+                        raise ContinuationUnavailable()
                 try:
                     families: dict[str, str] = {
                         **_DIRECT_FAMILIES,
@@ -184,9 +201,14 @@ class BffReportContinuationRuntime:
                         is not IgdbGameProfileRegenerationDescriptor
                     )
                     or owner != config.owner
-                    or summary.parent_report_id is not None
-                    or summary.root_report_id != summary.report_id
-                    or summary.generation_number != 0
+                    or (
+                        not joint
+                        and (
+                            summary.parent_report_id is not None
+                            or summary.root_report_id != summary.report_id
+                            or summary.generation_number != 0
+                        )
+                    )
                     or config.starts_at is None
                     or config.ends_at is None
                 ):
@@ -210,7 +232,7 @@ class BffReportContinuationRuntime:
                         or not summary.generated_at <= summary.saved_at <= now
                     ):
                         raise ContinuationUnavailable()
-                elif (
+                elif not joint and (
                     not config.starts_at <= summary.generated_at < config.ends_at
                     or not config.starts_at <= summary.saved_at < config.ends_at
                 ):
@@ -264,6 +286,17 @@ class BffReportContinuationRuntime:
         if gate is None:
             return
         gate.check_window(owner, paid=True)
+        if gate.config.mode == "joint_selected":
+            descriptor = binding.regeneration_descriptor
+            if (
+                gate.config.joint is None
+                or not isinstance(descriptor, JointDescriptor)
+                or descriptor.scope != gate.config.joint.scope
+            ):
+                raise ContinuationUnavailable()
+            # The freshly read owner-scoped PG parent is durable authority.
+            # Run admission rechecks the current manifest, grants and R5 proof.
+            return
         if self._uses_saved_parent(binding):
             with self._saved_parent_lock:
                 if self._saved_parent_consumed:
@@ -275,7 +308,7 @@ class BffReportContinuationRuntime:
 
     async def generate_direct(
         self, flow: OwnedContinuationFlow
-    ) -> PreparedDirectReport:
+    ) -> PreparedDirectReport | JointInsufficientData:
         self.require_available()
         binding = flow.binding
         if (
@@ -324,6 +357,8 @@ class BffReportContinuationRuntime:
                 else None
             ),
         )
+        if isinstance(prepared, JointInsufficientData):
+            return prepared
         return self.prepare_child(prepared, binding)
 
     @staticmethod
@@ -339,15 +374,24 @@ class BffReportContinuationRuntime:
             != binding.report_family
         ):
             raise ContinuationUnavailable()
-        request = automatic_report_history_save_request(
-            prepared.result.model_dump(mode="json"),
-            binding.regeneration_descriptor,
-            lineage=AutomaticReportHistoryLineageRequest(
-                refinement_kind="rerun_same_scope",
-                parent_report_id=binding.parent_report_id,
-                refinement_note=None,
-            ),
+        lineage = AutomaticReportHistoryLineageRequest(
+            refinement_kind="rerun_same_scope",
+            parent_report_id=binding.parent_report_id,
+            refinement_note=None,
         )
+        if isinstance(binding.regeneration_descriptor, JointDescriptor):
+            request = AutomaticReportHistorySaveRequest.model_validate_json(
+                prepared.save_request.model_copy(
+                    update={"lineage": lineage},
+                ).model_dump_json(),
+                strict=True,
+            )
+        else:
+            request = automatic_report_history_save_request(
+                prepared.result.model_dump(mode="json"),
+                binding.regeneration_descriptor,
+                lineage=lineage,
+            )
         publication = prepare_automatic_report_publication(request)
         if publication.scope_sha256 != binding.scope_sha256:
             raise ContinuationUnavailable()

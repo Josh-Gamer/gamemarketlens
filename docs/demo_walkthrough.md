@@ -7,9 +7,13 @@ media entries,3+3 attributed excerpts and a separate brief Agent opinion. Its
 partial coverage, canonical view/hash checks and unrun download observations are
 in the [dated live record](phase_6g_r4_opencritic_critic_evidence.md#2026-09-24-utc--hollow-knight-root-saved-and-controlled-closure-verified).
 It is private acceptance evidence, not a public sample or permission to regenerate.
-The [joint-report contract](phase_6g_r4_joint_report_contract.md) makes media and
-prices first-class report sections in a future implementation; the existing
-annex presentation remains current. Use synthetic fixtures for demonstrations.
+The [joint implementation](phase_6g_r4_joint_report_implementation.md) adds media
+and prices as first-class sections in its separate fourteen-section family.
+Use the invented Clockwork Orchard fixtures in the localhost joint-report smoke
+for complete, partial, limited and insufficient states, Evidence, history and
+verified original downloads. Those component fixtures are distinct from the
+actual synthetic PG/SDK acceptance recorded there. The nine older families retain
+their twelve-section/annex presentation. No live joint demonstration is enabled.
 
 The default-closed [OpenCritic extension](phase_6g_r4_opencritic_critic_evidence.md) has complete
 and partial invented games verified through actual protected Generate, PG history,

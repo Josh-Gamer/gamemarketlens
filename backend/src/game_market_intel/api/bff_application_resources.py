@@ -28,6 +28,7 @@ from game_market_intel.api.bff_direct_research_runtime import (
     build_direct_research_runtime,
 )
 from game_market_intel.api.bff_http_common import await_owned, await_worker
+from game_market_intel.api.bff_joint_resources import build_joint_direct_runtime
 from game_market_intel.api.bff_report_continuation_runtime import (
     BffReportContinuationRuntime,
     build_report_continuation_runtime,
@@ -58,9 +59,11 @@ from game_market_intel.identity.wikidata_transport import (
 from game_market_intel.research_reports.controlled_research import (
     ControlledResearchAdmission,
 )
+from game_market_intel.research_reports.joint_contract import Stream
 from game_market_intel.research_reports.providers.openai_provider import (
     OpenAIClient,
 )
+from game_market_intel.services.joint_game_evidence import JointCollectorResources
 from game_market_intel.sources.igdb_critic_identity import IgdbCriticGameProfileAdapter
 from game_market_intel.sources.igdb_game_profile import (
     IgdbGameProfileSourceService,
@@ -87,6 +90,7 @@ from game_market_intel.sources.wikidata_game_profile import (
 )
 from game_market_intel.storage.postgresql.configuration import parse_postgresql_url
 from game_market_intel.storage.postgresql.engine import create_postgresql_engine
+from game_market_intel.storage.postgresql.joint_sources import JointSourceAdmission
 from game_market_intel.storage.postgresql.password_recovery_catalog import (
     admit_password_receiver,
     require_policy_configuration,
@@ -179,6 +183,8 @@ class BffApplicationFactories:
         HttpxSteamUserReviewsTransport
     )
     model_client: Callable[[AppSettings], OpenAIClient] = _create_model_client
+    joint_transport: Callable[[Stream], httpx.AsyncBaseTransport] | None = None
+    joint_synthetic: bool = False
     utc_clock: Callable[[], datetime] = _utc_now
     monotonic_clock: Callable[[], float] = monotonic
 
@@ -264,6 +270,8 @@ class BffApplicationResources:
         self._history: BffReportHistoryRuntime | None = None
         self._direct: BffDirectResearchRuntime | None = None
         self._cost_admission: ResearchCostAdmission | None = None
+        self._joint_sources: JointSourceAdmission | None = None
+        self._joint_schema = False
         self._itad_schema = False
         self._opencritic_schema = False
         self._password_gateway: PasswordRecoveryGateway | None = None
@@ -321,9 +329,19 @@ class BffApplicationResources:
                         "r5ps0017",
                         "r1lm0018",
                         "r4oc0019",
+                        "r4jg0020",
                     }
-                    self._opencritic_schema = admitted_revision == "r4oc0019"
-                if admitted_revision in {"r5ps0017", "r1lm0018", "r4oc0019"}:
+                    self._opencritic_schema = admitted_revision in {
+                        "r4oc0019",
+                        "r4jg0020",
+                    }
+                    self._joint_schema = admitted_revision == "r4jg0020"
+                if admitted_revision in {
+                    "r5ps0017",
+                    "r1lm0018",
+                    "r4oc0019",
+                    "r4jg0020",
+                }:
                     password_active = await await_worker(
                         lambda: require_policy_configuration(
                             engine,
@@ -362,6 +380,13 @@ class BffApplicationResources:
                 ),
                 controlled=self._controlled,
             )
+            if self._joint_schema:
+                self._joint_sources = JointSourceAdmission(
+                    lambda owner: PostgresqlAuthenticatedPersistenceUnitOfWork(
+                        authenticated,
+                        owner_user_id=owner,
+                    ),
+                )
             pre_auth = PreAuthPostgresqlSessionFactory(
                 create_postgresql_session_factory(engines[1])
             )
@@ -414,6 +439,8 @@ class BffApplicationResources:
         finally:
             self._history = None
             self._cost_admission = None
+            self._joint_sources = None
+            self._joint_schema = False
             self._password_gateway = None
             self._itad_schema = False
             self._opencritic_schema = False
@@ -436,6 +463,62 @@ class BffApplicationResources:
         factories, config = self._factories, self._config
         try:
             observation = self._observation
+            if self._controlled is not None and (
+                self._controlled.config.mode == "joint_selected"
+            ):
+                joint = self._controlled.config.joint
+                keys = config.joint_key_source
+                if (
+                    not self._joint_schema
+                    or self._joint_sources is None
+                    or self._cost_admission is None
+                    or joint is None
+                    or keys is None
+                    or factories.joint_synthetic
+                    != (factories.joint_transport is not None)
+                ):
+                    raise RuntimeError("Joint application resources are unavailable.")
+                model = (
+                    _create_model_client(config.research, observation.model_request)
+                    if observation is not None
+                    and factories.model_client is _create_model_client
+                    else factories.model_client(config.research)
+                )
+                owned.own_client(model, required=True)
+                direct = build_joint_direct_runtime(
+                    history,
+                    settings=config.research,
+                    controlled=self._controlled,
+                    cost=self._cost_admission,
+                    sources=self._joint_sources,
+                    resources=JointCollectorResources(
+                        tuple(
+                            stream
+                            for stream in joint.configured_streams
+                            if keys.configured(stream)
+                        ),
+                        igdb_credentials=keys.igdb,
+                        critic_key=keys.critic,
+                        itad_key=keys.itad,
+                        synthetic=factories.joint_synthetic,
+                        transport_factory=factories.joint_transport,
+                    ),
+                    client=model,
+                    utc_clock=factories.utc_clock,
+                    monotonic_clock=factories.monotonic_clock,
+                    observation=observation,
+                )
+                owned.own(direct.aclose)
+                if observation is not None:
+                    observation.startup(
+                        self._controlled.config.mode,
+                        self._controlled.config.policy_version,
+                        self._controlled.config.ends_at,
+                        SDK_VERSION,
+                    )
+                self._direct = direct
+                yield direct
+                return
             igdb_transport = (
                 HttpxIgdbIdentityTransport(observation.source_request)
                 if observation is not None

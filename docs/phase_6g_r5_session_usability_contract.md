@@ -14,6 +14,8 @@ authorized by this document.
 The [existing R5 record](phase_6g_r5_password_session_safety.md) retains its
 implementation, active policy and limited live acceptance. Its five-minute
 fallback cannot be claimed for the proposed four-hour successor.
+The independent [joint-report implementation](phase_6g_r4_joint_report_implementation.md)
+uses the current active300s proof and does not implement this successor policy.
 [OWASP](https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html)
 distinguishes idle from absolute expiry and calls for application-specific
 tradeoffs. The durations here are the author's product decision, not an OWASP

@@ -134,7 +134,7 @@ function ApplicationContent({ ready = true, epoch = 0 }: { ready?: boolean; epoc
           <Typography className={shellStyles.title} component="h1" variant="h1">Game Market Intelligence Agent</Typography>
         </div>
         <Typography className={shellStyles.slogan} component="p">Research one game through a traceable, current-response path.</Typography>
-        <Typography className={shellStyles.trustLine} component="p">Select one game, then generate its supported IGDB, Wikidata, or combined profile. Selections with an exact IGDB member may also bind Steam for a bounded English/Simplified-Chinese player-feedback report.</Typography>
+        <Typography className={shellStyles.trustLine} component="p">Find one game and generate a report from the evidence available to this service. Saved reports retain their sources, limitations and original downloads.</Typography>
       </div>
       <div className={shellStyles.headerActions}>
         <nav aria-label="Product destinations" className={shellStyles.headerNavigation}>
@@ -166,7 +166,7 @@ function ApplicationContent({ ready = true, epoch = 0 }: { ready?: boolean; epoc
         <Typography className={shellStyles.eyebrow} component="p">Primary research</Typography>
         <Typography component="h2" id="research-heading" tabIndex={-1} variant="h2">Research a game</Typography>
         <Typography component="p">
-          Search provider-neutral matches and explicitly select one game, then generate its supported profile or bind a known Steam AppID when the selection includes an exact IGDB member.
+          Search for a game, review its identity and available research scope, then choose whether to generate a report.
         </Typography>
       </Card>
     </section>

@@ -206,6 +206,58 @@ PASSWORD_TABLE_FIELDS = {
     ),
 }
 ALL_TABLE_FIELDS = PRE_PASSWORD_TABLE_FIELDS | PASSWORD_TABLE_FIELDS
+JOINT_TABLE_FIELDS = {
+    "joint_identity_manifests": (
+        "manifest_id",
+        "owner_user_id",
+        "scope_sha256",
+        "scope",
+        "verified_at",
+        "expires_at",
+        "revoked",
+    ),
+    "joint_source_grants": (
+        "grant_id",
+        "owner_user_id",
+        "provider",
+        "account_reference",
+        "window_reference",
+        "starts_at",
+        "ends_at",
+        "scope_sha256",
+        "permission_snapshot",
+        "request_limit",
+        "byte_limit",
+        "requests_occupied",
+        "bytes_occupied",
+        "revoked",
+    ),
+    "joint_runs": (
+        "run_id",
+        "owner_user_id",
+        "manifest_id",
+        "scope_sha256",
+        "session_id",
+        "admitted_at",
+        "deadline",
+        "closed",
+    ),
+    "joint_source_permits": (
+        "permit_id",
+        "run_id",
+        "owner_user_id",
+        "scope_sha256",
+        "grant_id",
+        "stream",
+        "request_key",
+        "occupied_at",
+        "maximum_bytes",
+        "response_observed",
+        "completed",
+        "received_bytes",
+    ),
+}
+KNOWN_TABLE_FIELDS = ALL_TABLE_FIELDS | JOINT_TABLE_FIELDS
 TABLE_PROFILES = {
     "g18m0014": TABLE_FIELDS,
     "r4ad0015": PRE_PASSWORD_TABLE_FIELDS,
@@ -213,6 +265,7 @@ TABLE_PROFILES = {
     "r5ps0017": ALL_TABLE_FIELDS,
     "r1lm0018": ALL_TABLE_FIELDS,
     "r4oc0019": ALL_TABLE_FIELDS,
+    "r4jg0020": KNOWN_TABLE_FIELDS,
 }
 EXCLUSIONS = {
     "external_auth0": "External accounts, passwords, supplier logs/configuration.",

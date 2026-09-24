@@ -29,6 +29,33 @@ This file is historical, not current runtime authority.
 4. Read [PROJECT_HANDOFF.md](../../PROJECT_HANDOFF.md) for current state.
 5. Use this ledger only for historical milestones and original planning context.
 
+## Phase 6G — R4: Joint Game Evidence Report Implementation
+
+2026-09-24 UTC: the approved [joint implementation](../phase_6g_r4_joint_report_implementation.md)
+adds a protected fourteen-section family using six real collector owners,
+partial-source continuation, substantive minimum evidence, immutable identity
+and scope, durable nonrefundable source admission, two separately costed model
+stages and exact root/child originals. Existing nine families retain their
+twelve-section/annex contracts. Additive r4jg0020 preserves original active300s
+R5 and closed r4oc0019 compatibility; no production migration or live activation.
+
+Local acceptance passed 359 focused backend tests, mypy522, Ruff/format610,
+frontend typecheck/77 canonical-worker tests and all30 dedicated PG18.6 gates.
+Synthetic actual BFF/SDK/PG publication, owner export, last-slot concurrency,
+wrong-parent isolation, original deadline/revocation/rotation, unknown usage and
+catalog drift passed. React localhost and Chrome filesystem download evidence
+are bounded as recorded; native Save As and real200% were not run. Earlier
+fixture failures and excluded frontend worker-override output are retained.
+All task-owned processes/containers stopped; synthetic receipts and downloads
+retained. Real source/model/production SQL counts are zero. At08:52 UTC the
+existing private custody deadlines were future and unchanged.
+
+The selected delivery path is local feature/direct fast-forward/main-only;
+exact material/CI/read-back follow in the compact delivery record. No PR,
+remote feature branch, tag, Release or manual deployment is part of this slice.
+The separately approved Steam candidate/optional-page capability follows R4
+delivery; it is not included in this material or authority to change R5.
+
 ## Phase 6G — R4: bounded Hollow Knight root and two successor contracts
 
 2026-09-24 UTC: under the approved fixed03:21:28–04:51:28 source window and

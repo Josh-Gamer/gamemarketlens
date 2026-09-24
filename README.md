@@ -50,8 +50,11 @@ Full articles are not collected; relatively lower scores need not be negative.
 The [joint-report contract](docs/phase_6g_r4_joint_report_contract.md) selects
 professional media and pricing as first-class sections alongside all permitted,
 identity-bound sources including Wikidata. Ordinary source failures retain usable
-remaining evidence. This contract is not yet implemented; existing annexes and
-originals keep their current structure.
+remaining evidence. The protected [joint implementation](docs/phase_6g_r4_joint_report_implementation.md)
+adds fourteen sections, durable per-source admission, one-stream limited reports
+and strict canonical history/export. Its evidence is synthetic; production joint
+migration and activation remain separate. Existing annexes and originals keep
+their current structure.
 
 Protected accounts share five active saved
 report slots across all families, with each root or child using one slot; a full

@@ -12,6 +12,7 @@ from sqlalchemy import Table, and_, delete, insert, select, text, update
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
+from game_market_intel.research_reports.joint_report import JointOperationMetadata
 from game_market_intel.research_reports.report_history_validation import (
     PROJECTION_COLUMNS,
     RETENTION_METADATA,
@@ -30,6 +31,9 @@ from game_market_intel.storage.persistence_errors import (
 )
 from game_market_intel.storage.postgresql.error_translation import (
     translate_postgresql_error,
+)
+from game_market_intel.storage.postgresql.joint_sources import (
+    authorize_joint_publication,
 )
 from game_market_intel.storage.postgresql.password_authorization import (
     require_transaction_authorization,
@@ -363,6 +367,16 @@ class PostgresqlAutomaticReportRepository:
             if len(active) >= 5:
                 raise AutomaticReportCapacityFullError()
             row = self._new_row(prepared, saved_at)
+            if prepared.report_family == "joint_game_evidence":
+                authorize_joint_publication(
+                    self._session,
+                    self._owner_user_id,
+                    JointOperationMetadata.model_validate_json(
+                        json.dumps(row["safe_operation_metadata"]),
+                        strict=True,
+                    ),
+                    self._assert_active,
+                )
             self._insert(_REPORTS, row)
             for kind, media, content, byte_count, digest in (
                 (

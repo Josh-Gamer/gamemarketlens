@@ -98,14 +98,18 @@ per-stream/model budgets, immutable scope/lineage and shared originals/export.
 One substantive remaining source can support a limited report; all/identity-only
 failure returns insufficient evidence without models or a saved-report slot.
 Identity conflict, auth, exhausted budget, unknown cost and publication remain
-terminal. This is a completed contract, not shipped source fusion.
+terminal. The [joint implementation](phase_6g_r4_joint_report_implementation.md)
+adds the protected family and additive r4jg0020 admission. Synthetic source
+collectors, SDK, PG originals/export and React fixtures exercise this contract;
+production migration/activation and real joint content quality are not accepted.
 
 Current combined still means only IGDB+Wikidata. The controlled OpenCritic live
 slice explicitly excludes Wikidata dispatch to meet its approved call budget;
 this is not evidence that either service is incompatible or unavailable.
 The selected joint family preserves old families and exposes truthful coverage;
-its synthetic implementation is the next concrete candidate. This contract
-creates no additional live request or automatic fusion.
+its implementation preserves immutable old originals. Source-use grants and
+requested scope must be explicitly admitted; code delivery creates no live request
+authority or automatic source activation.
 It progresses in parallel with the approved [R5 usability and independent
 revocation contract](phase_6g_r5_session_usability_contract.md), including the
 unverified 15-minute compensation target and explicit residual four-hour risk.

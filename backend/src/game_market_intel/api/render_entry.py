@@ -72,6 +72,7 @@ class RenderFreeIngress:
                 "steam_feedback_selected",
                 "itad_price_selected",
                 "opencritic_selected",
+                "joint_selected",
             }
             or type(research_families) is not tuple
             or any(type(family) is not str for family in research_families)
@@ -94,12 +95,17 @@ class RenderFreeIngress:
                 and research_families != ("igdb_opencritic_critic_evidence",)
             )
             or (
+                research_mode == "joint_selected"
+                and research_families != ("joint_game_evidence",)
+            )
+            or (
                 research_mode
                 not in {
                     "steam_store_selected",
                     "steam_feedback_selected",
                     "itad_price_selected",
                     "opencritic_selected",
+                    "joint_selected",
                 }
                 and (
                     not set(research_families) <= {"igdb", "wikidata", "combined"}
@@ -137,6 +143,7 @@ class RenderFreeIngress:
                 "/api/v1/research-reports/available-sources"
             ),
             "wikidata": "/api/v1/research-reports/wikidata-game-profile",
+            "joint_game_evidence": "/api/v1/research-reports/available-sources",
             "combined": "/api/v1/research-reports/igdb-wikidata-game-profile",
             "steam": "/api/v1/research-reports/igdb-steam-store-profile",
             "steam_browser": (

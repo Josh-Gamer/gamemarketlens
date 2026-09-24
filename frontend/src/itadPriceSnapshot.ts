@@ -95,7 +95,7 @@ function binding(value: unknown): value is PriceBinding {
     value.country === "US" && JSON.stringify(value.shops) === "[61,35]" && value.platform === "Windows" &&
     value.vouchers === false && value.contract === ITAD_SCHEMA;
 }
-function snapshot(value: unknown): value is Snapshot {
+export function snapshot(value: unknown): value is Snapshot {
   if (!keys(value, ["binding", "title", "canonical_url", "retrieved_at", "offers", "omissions", "coverage"]) ||
       !binding(value.binding) || !text(value.title) || !isPriceUrl(value.canonical_url) ||
       !timestamp(value.retrieved_at) || !/(Z|\+00:00)$/.test(value.retrieved_at) ||

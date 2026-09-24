@@ -12,7 +12,13 @@ from starlette.responses import Response
 
 from game_market_intel.api import bff_http_common as common
 from game_market_intel.api.bff_direct_research_http import _service_failure
-from game_market_intel.api.bff_direct_research_models import ResearchErrorCode
+from game_market_intel.api.bff_direct_research_models import (
+    MAX_GENERATION_RESPONSE_BYTES,
+    JointInsufficientData,
+    ResearchEnvelope,
+    ResearchErrorCode,
+    encode_envelope,
+)
 from game_market_intel.api.bff_report_continuation_models import (
     MAX_CONTROL_BYTES,
     MAX_SUBMIT_BYTES,
@@ -284,6 +290,15 @@ async def _execute_owned(
             completed = await completion_authorization(direct, value.metadata, context)
             if isinstance(completed, Response):
                 return completed
+            if isinstance(prepared, JointInsufficientData):
+                return Response(
+                    encode_envelope(
+                        ResearchEnvelope(data=prepared),
+                        MAX_GENERATION_RESPONSE_BYTES,
+                    ),
+                    media_type="application/json",
+                    headers=dict(common.SECURITY_HEADERS),
+                )
             parent = (
                 None
                 if binding is None

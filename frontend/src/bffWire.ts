@@ -2,6 +2,14 @@
 import { AUTOMATIC_REPORT_OPERATION_FAMILY, type AutomaticReportFamily,
   type AutomaticReportHistoryOperation, type PublishedAutomaticReportJson } from "./automaticReportHistory";
 import { isPublishedAutomaticReportJson } from "./automaticResearchReport";
+import { isJointReport, type JointReportExport } from "./jointReport";
+
+export type ProtectedReportFamily = AutomaticReportFamily | "joint_game_evidence";
+export type ProtectedReportOperation = AutomaticReportHistoryOperation | "research_report_joint_game_evidence_run";
+const PROTECTED_OPERATION_FAMILY: Readonly<Record<ProtectedReportOperation, ProtectedReportFamily>> = {
+  ...AUTOMATIC_REPORT_OPERATION_FAMILY,
+  research_report_joint_game_evidence_run: "joint_game_evidence"
+};
 
 export type Guard<T> = (value: unknown) => value is T;
 export function record(value: unknown): value is Record<string, unknown> {
@@ -237,8 +245,8 @@ export const isHistoryCapture: Guard<HistoryCapture> = (value): value is History
 
 export interface BffReportSummary {
   report_id: string;
-  operation: AutomaticReportHistoryOperation;
-  report_family: AutomaticReportFamily;
+  operation: ProtectedReportOperation;
+  report_family: ProtectedReportFamily;
   saved_at: string;
   generated_at: string;
   root_report_id: string;
@@ -261,7 +269,7 @@ export interface BffReportDetail {
   refinement_note: string | null;
   parent_snapshot: BffReportParentSnapshot | null;
   markdown: string;
-  json_export: PublishedAutomaticReportJson;
+  json_export: PublishedAutomaticReportJson | JointReportExport;
   artifacts: { markdown: BffReportArtifact; json: BffReportArtifact };
 }
 export interface BffReportDeleted { outcome: "completed"; operation: "delete"; report_id: string }
@@ -270,11 +278,11 @@ const SUMMARY_KEYS = ["report_id", "operation", "report_family", "saved_at", "ge
 const boundedText = (value: unknown, limit: number): value is string =>
   typeof value === "string" && value.length > 0 && Array.from(value).length <= limit;
 const digest = (value: unknown): value is string => typeof value === "string" && /^[0-9a-f]{64}$/.test(value);
-export const isHistoryOperation = (value: unknown): value is AutomaticReportHistoryOperation =>
-  typeof value === "string" && Object.hasOwn(AUTOMATIC_REPORT_OPERATION_FAMILY, value);
+export const isHistoryOperation = (value: unknown): value is ProtectedReportOperation =>
+  typeof value === "string" && Object.hasOwn(PROTECTED_OPERATION_FAMILY, value);
 function reportSummaryFields(value: Record<string, unknown>): boolean {
   return reportId(value.report_id) && isHistoryOperation(value.operation) &&
-    value.report_family === AUTOMATIC_REPORT_OPERATION_FAMILY[value.operation] &&
+    value.report_family === PROTECTED_OPERATION_FAMILY[value.operation] &&
     utc(value.saved_at) && utc(value.generated_at) && reportId(value.root_report_id) &&
     Number.isInteger(value.generation_number) && Number(value.generation_number) >= 0 && Number(value.generation_number) <= 1_000_000 &&
     typeof value.research_object_id === "string" && /^game-[0-9a-f]{12}$/.test(value.research_object_id) &&
@@ -315,7 +323,8 @@ export function bffReportDetailGuard(expectedId: string): Guard<BffReportDetail>
         !isBffReportSummary(value.summary) || value.summary.report_id !== expectedId ||
         (value.metadata_version !== 1 && value.metadata_version !== 2) || value.lineage_version !== value.metadata_version ||
         (value.refinement_note !== null && !boundedText(value.refinement_note, 500)) || typeof value.markdown !== "string" ||
-        !isPublishedAutomaticReportJson(value.json_export, "bff") || !keys(value.artifacts, ["markdown", "json"]) ||
+        !(isJointReport(value.json_export) || isPublishedAutomaticReportJson(value.json_export, "bff")) ||
+        !keys(value.artifacts, ["markdown", "json"]) ||
         !isBffArtifact(value.artifacts.markdown, expectedId, "markdown") || !isBffArtifact(value.artifacts.json, expectedId, "json")) return false;
     const summary = value.summary;
     if (value.refinement_kind === "initial") {
@@ -327,6 +336,9 @@ export function bffReportDetailGuard(expectedId: string): Guard<BffReportDetail>
           value.parent_snapshot.operation !== summary.operation || value.parent_snapshot.report_family !== summary.report_family) return false;
     } else return false;
     const published = value.json_export;
+    const joint = published.schema_version === "selected_joint_game_evidence_v1";
+    if ((summary.report_family === "joint_game_evidence") !== joint ||
+        (joint && (value.metadata_version !== 2 || value.lineage_version !== 2))) return false;
     if ((summary.report_family === "igdb_opencritic_critic_evidence") !==
         (published.schema_version === "selected_igdb_opencritic_critic_evidence_v1")) return false;
     if ((summary.report_family === "igdb_itad_price_snapshot") !==

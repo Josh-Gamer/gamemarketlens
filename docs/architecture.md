@@ -54,7 +54,7 @@ reads no new key and constructs no OpenCritic client. The separately authorized
 production migration installed r4oc0019 while preserving active R5. Startup performs
 no migration, policy activation or source opening.
 
-## Selected joint-report successor contract
+## Protected joint-report implementation
 
 The [joint contract](phase_6g_r4_joint_report_contract.md) selects a separate
 joint_game_evidence family, strict versioned descriptor/scope and fourteen-section
@@ -63,8 +63,14 @@ sections. A bounded collector merges six evidence streams from five provider
 groups, including Wikidata, with explicit requested/acquired/missing/excluded
 coverage and substantive minimum evidence. Ordinary source failures allow the
 remaining evidence to support a report; identity/auth/cost/publication failures
-retain their own terminal semantics. This is contract-only. Current OpenCritic
-and ITAD annexes, old combined IGDB+Wikidata and all originals remain unchanged.
+retain their own terminal semantics. The
+[joint implementation](phase_6g_r4_joint_report_implementation.md) composes these
+owners through the existing BFF, cost ledger and PG publication path. Additive
+r4jg0020 provides durable manifest/grant/run/permit admission, with no startup DDL
+or default source allowance. Old-schema closed mode remains supported.
+Current OpenCritic and ITAD annexes, old combined IGDB+Wikidata and all originals
+remain unchanged; production joint migration/activation and live quality are
+separate from the synthetic implementation.
 
 The [R5 usability](phase_6g_r5_session_usability_contract.md) and
 [account semantics](phase_6g_r5_account_semantics_contract.md) contracts select

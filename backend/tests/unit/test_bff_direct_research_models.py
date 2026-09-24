@@ -27,6 +27,7 @@ from game_market_intel.api.bff_direct_research_models import (
     validate_direct_result,
 )
 from game_market_intel.api.bff_direct_research_runtime import (
+    PreparedDirectReport,
     build_direct_research_runtime,
 )
 from game_market_intel.identity.game_match_models import GameIdentityMatchResolveRequest
@@ -105,6 +106,7 @@ def test_real_public_fields_and_every_capture_envelope(family: DirectFamily) -> 
             )
             assert not isinstance(request, GameIdentityMatchResolveRequest)
             prepared = await runtime.generate(family, request, owner=UUID(int=9876))
+            assert isinstance(prepared, PreparedDirectReport)
             data = prepared.result.model_dump(mode="json")
             assert set(data) == FIELDS[family]
             validate_capture_budgets(prepared.result, prepared.warnings)

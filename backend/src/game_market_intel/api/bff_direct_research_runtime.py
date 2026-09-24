@@ -16,6 +16,7 @@ from pydantic import SecretStr
 from game_market_intel.api.bff_direct_research_models import (
     DirectFamily,
     DirectResult,
+    JointInsufficientData,
     ResearchWarning,
     WarningCode,
     validate_capture_budgets,
@@ -26,6 +27,8 @@ from game_market_intel.api.bff_http_common import (
     await_owned,
     await_worker,
 )
+from game_market_intel.api.bff_joint_identity import JointIdentityData
+from game_market_intel.api.bff_joint_runtime import BffJointResearch
 from game_market_intel.api.bff_report_history_runtime import BffReportHistoryRuntime
 from game_market_intel.api.bff_research_admission import BffResearchAdmission
 from game_market_intel.api.bff_research_observation import BffResearchObservation
@@ -138,7 +141,9 @@ class PreparedDirectReport:
 @dataclass(frozen=True, slots=True, init=False, repr=False)
 class BffDirectResearchRuntime:
     history: BffReportHistoryRuntime
-    identity: GameIdentityMatchService
+    identity: GameIdentityMatchService | None
+    _joint: BffJointResearch | None
+    _cost_operation: ResearchCostOperation | None
     continuations: OwnedReportContinuationRegistry | None
     admission: BffResearchAdmission
     controlled_research: ControlledResearchAdmission | None
@@ -175,7 +180,13 @@ class BffDirectResearchRuntime:
             self._closed
             or asyncio.get_running_loop() is not self._loop
             or type(self.history) is not BffReportHistoryRuntime
-            or type(self.identity) is not GameIdentityMatchService
+            or (
+                type(self.identity) is not GameIdentityMatchService
+                and (
+                    self.identity is not None
+                    or type(self._joint) is not BffJointResearch
+                )
+            )
             or type(self._executor) is not BffWorkerExecutor
         ):
             raise RuntimeError(_ERROR)
@@ -189,7 +200,7 @@ class BffDirectResearchRuntime:
 
     async def search(
         self, owner: UUID, request: GameIdentityMatchResolveRequest
-    ) -> GameIdentityMatchServiceResult:
+    ) -> GameIdentityMatchServiceResult | JointIdentityData:
         self.require_available()
         if self._cost_admission is not None:
             await await_worker(partial(self._cost_admission.authorize_source, owner))
@@ -200,6 +211,10 @@ class BffDirectResearchRuntime:
                 request.language,
                 (request.platform, request.region, request.release_or_edition),
             )
+        if self._joint is not None:
+            return await self._joint.identity(owner)
+        if self.identity is None:
+            raise ResearchCostUnavailable()
         return await self.identity.resolve(request)
 
     def paid(
@@ -219,7 +234,14 @@ class BffDirectResearchRuntime:
         expected_itad_binding: ItadBinding | None = None,
         expected_opencritic_binding: OpenCriticBinding | None = None,
         available_sources: bool = False,
-    ) -> PreparedDirectReport:
+    ) -> PreparedDirectReport | JointInsufficientData:
+        if family == "joint_game_evidence" and (
+            self._joint is None
+            or self.controlled_research is None
+            or self.controlled_research.config.mode != "joint_selected"
+            or handoff_coordinator is not None
+        ):
+            raise ResearchCostUnavailable()
         if family == "igdb_opencritic_critic_evidence":
             gate = self.controlled_research
             critic = None if gate is None else gate.config.opencritic
@@ -258,6 +280,9 @@ class BffDirectResearchRuntime:
             ):
                 raise ResearchCostUnavailable()
             execution = gate.select(owner, family, request)
+        if family == "joint_game_evidence":
+            assert self._joint is not None and owner is not None
+            self._joint.service.require_session_budget(owner)
         async with self.paid(owner, execution) as bounded:
             # A reserve may have waited/committed as the fixed window expired.
             # Close can release undispatched reservations even after this denial.
@@ -284,7 +309,7 @@ class BffDirectResearchRuntime:
         handoff_coordinator: SteamBrowserHandoffCoordinator | None = None,
         expected_itad_binding: ItadBinding | None = None,
         available_sources: bool = False,
-    ) -> PreparedDirectReport:
+    ) -> PreparedDirectReport | JointInsufficientData:
         self.require_available()
         if self.controlled_research is not None:
             if handoff_coordinator is not None and (
@@ -295,6 +320,19 @@ class BffDirectResearchRuntime:
             ):
                 raise ResearchCostUnavailable()
             self.controlled_research.check_selection(self._execution, family, request)
+        if family == "joint_game_evidence":
+            if (
+                self._joint is None
+                or self._cost_operation is None
+                or self._client is None
+                or self._settings.research_report_openai_model is None
+            ):
+                raise ResearchCostUnavailable()
+            return await self._joint.prepare(
+                self._cost_operation,
+                self._client,
+                self._settings.research_report_openai_model,
+            )
         warnings: tuple[ResearchWarning, ...] = ()
         descriptor: AutomaticReportRegenerationDescriptor
         settings = copy.deepcopy(self._settings)
@@ -551,6 +589,7 @@ class _PaidResearchExecution:
             bounded = copy.copy(runtime)
             object.__setattr__(bounded, "_client", client)
             object.__setattr__(bounded, "_execution", self.execution)
+            object.__setattr__(bounded, "_cost_operation", self.operation)
             return bounded
         except BaseException:
             await self._close()
@@ -652,6 +691,8 @@ def build_direct_research_runtime(
     for name, value in (
         ("history", history),
         ("identity", identity_service),
+        ("_joint", None),
+        ("_cost_operation", None),
         ("continuations", None),
         ("admission", BffResearchAdmission(monotonic_clock)),
         ("controlled_research", controlled_research),

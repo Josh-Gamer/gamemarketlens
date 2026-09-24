@@ -13,6 +13,7 @@ from game_market_intel.identity.models import (
     validate_canonical_language_tag,
 )
 from game_market_intel.models import ContractModel
+from game_market_intel.research_reports.joint_contract import JointDescriptor
 from game_market_intel.sources.itad_projection import ItadBinding
 from game_market_intel.sources.opencritic_critic import OpenCriticBinding
 
@@ -201,7 +202,8 @@ class IgdbOpenCriticDescriptor(_SelectedTitleDescriptor):
 
 
 type AutomaticReportRegenerationDescriptor = Annotated[
-    IgdbGameProfileRegenerationDescriptor
+    JointDescriptor
+    | IgdbGameProfileRegenerationDescriptor
     | IgdbItadPriceSnapshotDescriptor
     | IgdbOpenCriticDescriptor
     | WikidataGameProfileRegenerationDescriptor

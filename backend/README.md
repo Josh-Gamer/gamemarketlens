@@ -4,7 +4,22 @@ This directory owns the Game Market Intelligence Agent Python modular monolith,
 its FastAPI wrapper, and its CLI. The repository-root README is the public
 product entrance.
 
-## Phase 6G — R4 OpenCritic critic evidence (protected, default closed)
+## Phase 6G — R4 joint game evidence (protected, default closed)
+
+The [joint implementation](../docs/phase_6g_r4_joint_report_implementation.md)
+adds the separate fourteen-section `joint_game_evidence` family. Existing
+collectors feed one bounded merge and two model stages; ordinary source failures
+retain substantive remaining evidence. Dedicated PG18.6 verification is
+`python -m tools.verification.joint_postgresql --container <task-container> --output <new-external-directory>`.
+It requires a fresh task-labelled loopback postgres:18.6 container, synthetic
+principals and no live keys; see the verifier's explicit validation.
+
+Additive r4jg0020 has no startup migration or default grant. The implementation
+record owns the exact operator transaction, finite JSON/key settings, default-off
+compatibility, source/model budgets and closed forward-repair boundary. It grants
+no production migration, source activation or live report permission.
+
+## Preserved R4 OpenCritic critic evidence (protected, default closed)
 
 [Read contract and acceptance](../docs/phase_6g_r4_opencritic_critic_evidence.md)
 adds `igdb_opencritic_critic_evidence` through existing Generate/history/export.

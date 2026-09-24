@@ -137,7 +137,7 @@ function withoutExcludedLinks(value: unknown): unknown {
   const prefix = "opencritic_review_links_excluded; ";
   return typeof value === "string" && value.startsWith(prefix) ? value.slice(prefix.length) : value;
 }
-function snapshot(value: unknown): value is CriticSnapshot {
+export function snapshot(value: unknown): value is CriticSnapshot {
   if (!keys(value, [
     "binding", "title", "canonical_url", "retrieved_at", "provider_updated_at", "game_platforms",
     "top_critic_average", "all_numeric_review_average", "critics_recommend_percent", "all_review_count",

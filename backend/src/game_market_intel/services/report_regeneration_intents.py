@@ -45,6 +45,7 @@ _DIRECT_OPERATIONS = frozenset(
         "research_report_igdb_game_profile_run",
         "research_report_igdb_itad_price_snapshot_run",
         "research_report_igdb_opencritic_critic_evidence_run",
+        "research_report_joint_game_evidence_run",
         "research_report_wikidata_game_profile_run",
         "research_report_igdb_wikidata_game_profile_run",
         "research_report_igdb_steam_store_profile_run",

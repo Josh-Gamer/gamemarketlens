@@ -14,7 +14,10 @@ semantics, actual capability findings and the bounded successor implementation.
 It does not establish another account register or claim that every G16H planned
 transition is implemented. The [disablement implementation](phase_6g_r4_account_disablement.md)
 and [original live operation](phase_6g_r4_live_account_disablement.md) retain their
-separate evidence.
+separate evidence. The independent
+[joint-report implementation](phase_6g_r4_joint_report_implementation.md) extends
+owned report/admission export and catalog compatibility, without implementing
+this contract's callback or account-state changes.
 
 Fresh Sep24 safe audit confirms B=disabled, action=disable_preserve_data.
 B is not nonexistent, closed or deleted. Its Auth0 identity and retained GMI data

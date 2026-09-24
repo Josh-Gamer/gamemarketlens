@@ -1,0 +1,397 @@
+"""Joint v1 scope and evidence contracts; legacy twelve-section types stay closed."""
+
+from __future__ import annotations
+
+import hashlib
+import json
+from datetime import datetime, timedelta
+from typing import Annotated, Literal, Self, get_args
+from uuid import UUID
+
+from pydantic import Field, field_validator, model_validator
+
+from game_market_intel.research_reports.models import ResearchObject, SectionStatus
+from game_market_intel.sources.itad_projection import Closed, safe_url
+
+Stream = Literal[
+    "igdb",
+    "wikidata",
+    "steam_store",
+    "steam_reviews",
+    "opencritic",
+    "itad",
+]
+STREAMS: tuple[Stream, ...] = get_args(Stream)
+FACT_CAPS: dict[Stream, int] = dict(zip(STREAMS, (12, 8, 8, 16, 14, 6), strict=True))
+REQUEST_CAPS: dict[Stream, int] = dict(zip(STREAMS, (4, 2, 1, 4, 3, 3), strict=True))
+STREAM_SECONDS: dict[Stream, int] = dict(
+    zip(STREAMS, (20, 16, 10, 40, 18, 18), strict=True)
+)
+ACQUISITION_SECONDS = 120
+EXECUTION_SECONDS = 240
+
+JointSectionId = Literal[
+    "executive_summary",
+    "game_profile",
+    "product_positioning",
+    "core_experience_and_differentiation",
+    "strengths",
+    "weaknesses_and_player_pain_points",
+    "player_feedback_themes",
+    "professional_critic_evaluation",
+    "pricing_and_promotions",
+    "competitor_comparison",
+    "recent_developments",
+    "opportunities_and_risks",
+    "agent_summary_and_next_checks",
+    "evidence_and_limitations",
+]
+JOINT_SECTIONS: tuple[JointSectionId, ...] = get_args(JointSectionId)
+Digest = Annotated[str, Field(pattern=r"^[0-9a-f]{64}$")]
+Reference = Annotated[
+    str, Field(min_length=1, max_length=160, pattern=r"^[A-Za-z0-9:_./-]+$")
+]
+
+
+def digest(value: object) -> str:
+    return hashlib.sha256(
+        json.dumps(
+            value,
+            ensure_ascii=False,
+            sort_keys=True,
+            separators=(",", ":"),
+            allow_nan=False,
+        ).encode("utf-8")
+    ).hexdigest()
+
+
+def utc(value: datetime) -> datetime:
+    if value.tzinfo is None or value.utcoffset() != timedelta(0):
+        raise ValueError("Joint timestamps must use UTC.")
+    return value
+
+
+class JointBinding(Closed):
+    stream: Stream
+    provider_id: str = Field(min_length=1, max_length=64)
+    method: Literal["canonical_igdb", "official_cross_id", "author_confirmed_candidate"]
+    evidence_references: tuple[Reference, ...] = Field(min_length=1, max_length=8)
+    game_type: Literal["base_game", "unknown"]
+    edition: Literal["base_game"] = "base_game"
+    platform: str = Field(min_length=1, max_length=80)
+    region: str = Field(min_length=1, max_length=40)
+
+    @model_validator(mode="after")
+    def exact_identity(self) -> Self:
+        import re
+
+        patterns = {
+            "igdb": r"[1-9][0-9]{0,19}",
+            "wikidata": r"Q[1-9][0-9]{0,19}",
+            "steam_store": r"[1-9][0-9]{0,9}",
+            "steam_reviews": r"[1-9][0-9]{0,9}",
+            "opencritic": r"[1-9][0-9]{0,9}",
+            "itad": r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}",
+        }
+        if re.fullmatch(patterns[self.stream], self.provider_id) is None:
+            raise ValueError("Invalid joint binding identity.")
+        upper = {
+            "igdb": 9_007_199_254_740_991,
+            "steam_store": 4_294_967_295,
+            "steam_reviews": 4_294_967_295,
+            "opencritic": 2_147_483_647,
+        }.get(self.stream)
+        if upper is not None and int(self.provider_id) > upper:
+            raise ValueError("Joint binding identity exceeds its provider bound.")
+        if self.method == "author_confirmed_candidate" and self.stream != "opencritic":
+            raise ValueError("Candidate confirmation is not adopted for this stream.")
+        if (self.stream == "igdb") != (self.method == "canonical_igdb"):
+            raise ValueError("Invalid canonical binding method.")
+        if len(set(self.evidence_references)) != len(self.evidence_references):
+            raise ValueError("Duplicate binding evidence.")
+        return self
+
+
+class SourceUseVersion(Closed):
+    stream: Stream
+    version: Reference
+    storage: bool
+    model_text: bool
+    model_metrics: bool
+    display: bool
+    export: bool
+    retention_until: datetime
+
+    _utc = field_validator("retention_until")(utc)
+
+
+class JointScope(Closed):
+    research_object: ResearchObject
+    requested_streams: tuple[Stream, ...] = Field(min_length=1, max_length=6)
+    bindings: tuple[JointBinding, ...] = Field(min_length=1, max_length=6)
+    use_versions: tuple[SourceUseVersion, ...] = Field(max_length=6)
+    locale: Literal["en", "zh-CN"]
+    country: Literal["US"] = "US"
+    currency: Literal["USD"] = "USD"
+    price_platform: Literal["Windows"] = "Windows"
+    shops: tuple[Literal[61], Literal[35]] = (61, 35)
+    review_strata: Literal["english_schinese_positive_negative_first20_keep4_v1"] = (
+        "english_schinese_positive_negative_first20_keep4_v1"
+    )
+    critic_policy: Literal["score_desc_asc_first10_keep5_unique_outlet_v1"] = (
+        "score_desc_asc_first10_keep5_unique_outlet_v1"
+    )
+    limits_version: Literal["joint_14_evidence_3_twitch_120_240_v1"] = (
+        "joint_14_evidence_3_twitch_120_240_v1"
+    )
+
+    @model_validator(mode="after")
+    def consistent(self) -> Self:
+        from game_market_intel.research_reports.ids import create_research_object_id
+        from game_market_intel.research_reports.models import ResearchObjectInput
+
+        selected = self.research_object
+        original = ResearchObjectInput.model_validate(
+            selected.model_dump(exclude={"research_object_id"})
+        )
+        if (
+            selected.canonical_source != "IGDB"
+            or selected.research_object_id != create_research_object_id(original)
+        ):
+            raise ValueError("Invalid canonical research identity.")
+        requested = tuple(s for s in STREAMS if s in self.requested_streams)
+        if self.requested_streams != requested:
+            raise ValueError("Requested streams must be unique and canonical.")
+        for rows in (self.bindings, self.use_versions):
+            canonical = tuple(s for s in STREAMS if any(r.stream == s for r in rows))
+            if tuple(r.stream for r in rows) != canonical:
+                raise ValueError("Scope entries must be unique and canonical.")
+        bindings = {b.stream: b for b in self.bindings}
+        igdb = bindings.get("igdb")
+        if igdb is None or igdb.provider_id != selected.canonical_source_id:
+            raise ValueError("Canonical identity binding is required.")
+        if all(s in bindings for s in ("steam_store", "steam_reviews")) and (
+            bindings["steam_store"].provider_id != bindings["steam_reviews"].provider_id
+        ):
+            raise ValueError("Steam binding conflict.")
+        return self
+
+    @property
+    def sha256(self) -> str:
+        return digest(self.model_dump(mode="json"))
+
+
+class JointIdentityManifest(Closed):
+    manifest_id: UUID
+    scope: JointScope
+    verified_at: datetime
+    expires_at: datetime
+    revoked: bool = False
+
+    _utc = field_validator("verified_at", "expires_at")(utc)
+
+    @model_validator(mode="after")
+    def bounded(self) -> Self:
+        if not timedelta(0) < self.expires_at - self.verified_at <= timedelta(hours=24):
+            raise ValueError("Identity manifest exceeds 24 hours.")
+        return self
+
+    def require_current(self, now: datetime) -> None:
+        utc(now)
+        if self.revoked or not self.verified_at <= now < self.expires_at:
+            raise JointStop("identity_admission")
+
+
+class JointDescriptor(Closed):
+    descriptor_version: Literal[1] = 1
+    operation: Literal["research_report_joint_game_evidence_run"] = (
+        "research_report_joint_game_evidence_run"
+    )
+    report_family: Literal["joint_game_evidence"] = "joint_game_evidence"
+    outer_schema: Literal["selected_joint_game_evidence_v1"] = (
+        "selected_joint_game_evidence_v1"
+    )
+    scope: JointScope
+
+
+OutcomeReason = Literal[
+    "substantive_evidence",
+    "partial_evidence",
+    "not_requested",
+    "binding_absent",
+    "use_not_admitted",
+    "not_configured",
+    "timeout",
+    "upstream_unavailable",
+    "invalid_upstream_response",
+    "no_data",
+    "age_gate",
+    "transient_rate_limit",
+    "identity_only",
+]
+StopReason = Literal[
+    "identity_admission",
+    "identity_conflict",
+    "source_permission",
+    "use_policy",
+    "quota_exhausted",
+    "dispatch_unknown",
+    "internal_contract",
+    "deadline",
+    "publication",
+    "capacity",
+]
+
+
+class JointStop(RuntimeError):
+    def __init__(self, reason: StopReason) -> None:
+        self.reason = reason
+        super().__init__("Joint execution stopped: " + reason)
+
+
+class JointMissing(Exception):
+    def __init__(self, reason: OutcomeReason) -> None:
+        self.reason = reason
+        super().__init__(reason)
+
+
+class SourceOutcome(Closed):
+    stream: Stream
+    requested: bool
+    disposition: Literal["acquired", "missing", "excluded"]
+    coverage: Literal["complete", "partial"] | None
+    reason: OutcomeReason
+    attempt_at: datetime | None
+    started_at: datetime | None
+    ended_at: datetime | None
+    supplier_observed_at: datetime | None
+    supplier_updated_at: datetime | None
+    attempt_count: int = Field(ge=0, le=4)
+    authorized_dispatch_count: int = Field(ge=0, le=4)
+    observed_response_count: int = Field(ge=0, le=4)
+    supplier_internal_count: None = None
+    received_count: int | None = Field(ge=0, le=256)
+    excluded_count: int | None = Field(ge=0, le=256)
+    retained_count: int | None = Field(ge=0, le=64)
+    binding_reference: str | None = Field(max_length=160)
+    use_grant_reference: str | None = Field(max_length=160)
+    limitations: tuple[str, ...] = Field(max_length=12)
+
+    @model_validator(mode="after")
+    def consistent(self) -> Self:
+        for stamp in (
+            self.attempt_at,
+            self.started_at,
+            self.ended_at,
+            self.supplier_observed_at,
+            self.supplier_updated_at,
+        ):
+            if stamp is not None:
+                utc(stamp)
+        if self.disposition == "excluded":
+            if (
+                self.attempt_count
+                or self.authorized_dispatch_count
+                or self.observed_response_count
+                or self.coverage is not None
+            ):
+                raise ValueError("Excluded stream cannot have dispatches or evidence.")
+        elif not self.requested or self.attempt_at is None:
+            raise ValueError("Attempted stream requires explicit intent and time.")
+        if (self.disposition == "acquired") != (self.coverage is not None):
+            raise ValueError("Coverage must describe acquired evidence only.")
+        if not (
+            self.observed_response_count
+            <= self.authorized_dispatch_count
+            <= self.attempt_count
+            <= REQUEST_CAPS[self.stream]
+        ):
+            raise ValueError("Invalid source request accounting.")
+        if any(not 1 <= len(s) <= 500 for s in self.limitations):
+            raise ValueError("Invalid source limitation.")
+        return self
+
+
+class JointSourceRecord(Closed):
+    source_id: str = Field(pattern=r"^src-[0-9a-f]{12}$")
+    stream: Stream
+    provider_source_id: str = Field(min_length=1, max_length=64)
+    canonical_url: str
+    attribution: str = Field(min_length=1, max_length=200)
+    retrieved_at: datetime
+    language: str | None
+    platform: str | None
+    region: str | None
+    content_sha256: Digest
+    synthetic: bool
+
+    _url = field_validator("canonical_url")(safe_url)
+    _utc = field_validator("retrieved_at")(utc)
+
+
+class JointFact(Closed):
+    fact_id: str = Field(pattern=r"^fact-[0-9a-f]{12}$")
+    source_id: str = Field(pattern=r"^src-[0-9a-f]{12}$")
+    stream: Stream
+    kind: Literal[
+        "metadata",
+        "metadata_text",
+        "store_text",
+        "player_text",
+        "critic_metric",
+        "critic_entry",
+        "offer",
+    ]
+    section_id: JointSectionId
+    locator: str = Field(min_length=1, max_length=300)
+    statement: str = Field(min_length=1, max_length=4000)
+    language: str | None
+    polarity: Literal["positive", "negative"] | None
+    model_eligible: bool
+
+    @model_validator(mode="after")
+    def source_role(self) -> Self:
+        kinds = {
+            "igdb": {"metadata", "metadata_text"},
+            "wikidata": {"metadata", "metadata_text"},
+            "steam_store": {"store_text"},
+            "steam_reviews": {"player_text"},
+            "opencritic": {"critic_metric", "critic_entry"},
+            "itad": {"offer"},
+        }
+        if self.kind not in kinds[self.stream]:
+            raise ValueError("Fact kind differs from its source role.")
+        return self
+
+
+class JointClaim(Closed):
+    claim_id: str = Field(pattern=r"^claim-[0-9a-f]{12}$")
+    section_id: JointSectionId
+    statement: str = Field(min_length=1, max_length=4000)
+    fact_ids: tuple[str, ...] = Field(min_length=1, max_length=12)
+    classification: Literal["observation", "quotation", "analysis_inference"]
+
+
+class JointSection(Closed):
+    section_id: JointSectionId
+    title: str = Field(min_length=1, max_length=160)
+    status: SectionStatus
+    summary: str | None = Field(max_length=4000)
+    limitation: str | None = Field(max_length=1000)
+    claim_ids: tuple[str, ...] = Field(max_length=64)
+    fact_ids: tuple[str, ...] = Field(max_length=64)
+    source_ids: tuple[str, ...] = Field(max_length=9)
+
+    @model_validator(mode="after")
+    def consistent(self) -> Self:
+        if self.status == "available":
+            if (
+                not self.claim_ids
+                or not self.fact_ids
+                or not self.source_ids
+                or not self.summary
+            ):
+                raise ValueError("Available joint section requires evidence.")
+        elif self.claim_ids or not self.limitation:
+            raise ValueError("Unavailable joint section requires its limitation.")
+        return self

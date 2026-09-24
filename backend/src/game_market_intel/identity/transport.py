@@ -99,8 +99,11 @@ class HttpxIgdbIdentityTransport:
     def __init__(
         self,
         on_request: Callable[[httpx.Request], Awaitable[None]] | None = None,
+        *,
+        transport: httpx.AsyncBaseTransport | None = None,
     ) -> None:
         self._on_request = on_request
+        self._transport = transport
 
     async def _request(
         self,
@@ -116,6 +119,7 @@ class HttpxIgdbIdentityTransport:
         cap = _STAGE_CAPS[stage]
         try:
             async with httpx.AsyncClient(
+                transport=self._transport,
                 cookies={},
                 follow_redirects=False,
                 timeout=httpx.Timeout(timeout_seconds),

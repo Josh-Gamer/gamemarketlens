@@ -377,6 +377,15 @@ def _publish(
             status = "saved"
         except Exception:
             return safe_research_error(503, "report_publication_response_unavailable")
+    if prepared.result.operation == "research_report_joint_game_evidence_run" and (
+        status != "saved"
+    ):
+        return safe_research_error(
+            409 if capacity_full else 503,
+            "report_capacity_full"
+            if capacity_full
+            else "report_publication_response_unavailable",
+        )
     try:
         body = encode_envelope(
             capture_envelope(

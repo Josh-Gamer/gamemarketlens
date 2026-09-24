@@ -1,0 +1,155 @@
+"""Finite HTTP dispatches backed by committed, nonrefundable source permits."""
+
+from __future__ import annotations
+
+import asyncio
+from collections.abc import Callable
+from dataclasses import dataclass
+from datetime import UTC, datetime
+from uuid import UUID
+
+import httpx
+
+from game_market_intel.authentication.business_session import (
+    SessionAuthorizationRequired,
+)
+from game_market_intel.research_reports.joint_contract import (
+    JointMissing,
+    JointScope,
+    JointStop,
+    Stream,
+)
+from game_market_intel.services.joint_execution import JointExecution
+from game_market_intel.sources.joint_request_boundary import request_boundary
+from game_market_intel.storage.postgresql.joint_sources import (
+    JointRun,
+    JointSourceAdmission,
+)
+
+
+@dataclass
+class JointTransportReceipt:
+    attempts: int = 0
+    dispatches: int = 0
+    responses: int = 0
+    first_attempt: datetime | None = None
+    last_response: datetime | None = None
+    failure: JointStop | SessionAuthorizationRequired | None = None
+
+
+class JointSourceTransport(httpx.AsyncBaseTransport):
+    """Adapters may sanitize exceptions; the independent failure receipt survives."""
+
+    def __init__(
+        self,
+        admission: JointSourceAdmission,
+        run: JointRun,
+        grant: UUID,
+        stream: Stream,
+        scope: JointScope,
+        provider_lock: asyncio.Lock,
+        *,
+        execution: JointExecution,
+        transport: httpx.AsyncBaseTransport | None = None,
+        clock: Callable[[], datetime] = lambda: datetime.now(UTC),
+    ) -> None:
+        self._execution = execution
+        self._admission, self._run, self._grant = admission, run, grant
+        self._stream, self._scope = stream, scope
+        self._lock, self._clock = provider_lock, clock
+        self._inner = transport or httpx.AsyncHTTPTransport(retries=0)
+        self.receipt = JointTransportReceipt()
+        self._closed = False
+
+    async def aclose(self) -> None:
+        # Each existing collector opens several clients. This run owns transport.
+        return None
+
+    async def close_owned(self) -> None:
+        if not self._closed:
+            self._closed = True
+            await self._inner.aclose()
+
+    async def handle_async_request(self, request: httpx.Request) -> httpx.Response:
+        try:
+            key, maximum = request_boundary(self._stream, self._scope, request)
+            request.headers["Accept-Encoding"] = "identity"
+            if self._closed:
+                raise JointStop("internal_contract")
+            # Cleanup remains possible after a source hard stop; no new business.
+            if self.receipt.failure is not None and key != "revoke":
+                raise self.receipt.failure
+            async with self._lock:
+                self.receipt.attempts += 1
+                self.receipt.first_attempt = self.receipt.first_attempt or self._clock()
+                permit, remaining = await self._execution.run(
+                    lambda: self._admission.permit(
+                        self._run,
+                        self._grant,
+                        self._stream,
+                        key,
+                        maximum,
+                    ),
+                    cleanup=key == "revoke",
+                )
+                self.receipt.dispatches += 1
+                # A confirmed occupation is never refunded after this point.
+                try:
+                    response = await self._inner.handle_async_request(request)
+                except BaseException:
+                    await self._execution.run(
+                        lambda: self._admission.command(
+                            self._run,
+                            "finish",
+                            permit=permit,
+                        ),
+                        cleanup=True,
+                    )
+                    raise
+                self.receipt.responses += 1
+                self.receipt.last_response = self._clock()
+                chunks: list[bytes] = []
+                received = 0
+                try:
+                    # Status authority precedes body validation, even on a bad body.
+                    if response.status_code in (401, 403):
+                        self._execution.stop()
+                        raise JointStop("source_permission")
+                    if response.status_code == 429 and remaining == 0:
+                        self._execution.stop()
+                        raise JointStop("quota_exhausted")
+                    encoding = response.headers.get("content-encoding", "identity")
+                    if encoding.strip().lower() != "identity":
+                        raise JointMissing("invalid_upstream_response")
+                    if response.is_stream_consumed:
+                        received = len(response.content)
+                        chunks.append(response.content)
+                    else:
+                        async for chunk in response.aiter_raw():
+                            received += len(chunk)
+                            if received > maximum:
+                                raise JointMissing("invalid_upstream_response")
+                            chunks.append(chunk)
+                    if received > maximum:
+                        raise JointMissing("invalid_upstream_response")
+                finally:
+                    await response.aclose()
+                    await self._execution.run(
+                        lambda: self._admission.command(
+                            self._run,
+                            "observe",
+                            permit=permit,
+                            maximum_bytes=received if received <= maximum else None,
+                        ),
+                        cleanup=True,
+                    )
+                return httpx.Response(
+                    response.status_code,
+                    headers=response.headers,
+                    stream=httpx.ByteStream(b"".join(chunks)),
+                    request=request,
+                )
+        except (JointStop, SessionAuthorizationRequired) as error:
+            self.receipt.failure = error
+            self._execution.stop()
+            raise

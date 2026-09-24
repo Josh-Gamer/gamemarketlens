@@ -16,6 +16,10 @@ from game_market_intel.storage.postgresql.account_disablement_catalog import (
 from game_market_intel.storage.postgresql.password_recovery_catalog import (
     ALL_FUNCTIONS,
     ALL_TABLES,
+    JOINT_FUNCTIONS,
+    JOINT_SOURCE_FUNCTIONS,
+    JOINT_SOURCE_TABLES,
+    JOINT_TABLES,
     PASSWORD_FUNCTIONS,
     PASSWORD_TABLES,
     TRANSITION_FUNCTIONS,
@@ -229,12 +233,13 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                     "'DELETE,TRUNCATE,TRIGGER') "
                     "FROM pg_catalog.pg_class c JOIN pg_catalog.pg_namespace n "
                     "ON n.oid=c.relnamespace WHERE n.nspname='gmi' "
-                    "AND c.relkind IN ('r','p','v','m','f') ORDER BY c.relname LIMIT 20"
+                    "AND c.relkind IN ('r','p','v','m','f') ORDER BY c.relname LIMIT 24"
                 )
             ).all()
             names = {table.name for table in POSTGRESQL_METADATA.tables.values()}
             observed_names = {row[0] for row in tables}
-            recovery = observed_names in {ALL_TABLES, TRANSITION_TABLES}
+            joint = observed_names == JOINT_TABLES
+            recovery = observed_names in {ALL_TABLES, TRANSITION_TABLES, JOINT_TABLES}
             disablement = recovery or (
                 observed_names == names | COST_TABLES | DISABLEMENT_TABLES
             )
@@ -250,10 +255,19 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                 ).scalar_one()
                 if (
                     revision
-                    in {"r4ad0015", "r4it0016", "r5ps0017", "r1lm0018", "r4oc0019"}
+                    in {
+                        "r4ad0015",
+                        "r4it0016",
+                        "r5ps0017",
+                        "r1lm0018",
+                        "r4oc0019",
+                        "r4jg0020",
+                    }
                 ) != disablement:
                     raise BffDatabaseAdmissionError()
-                if recovery != (revision in {"r5ps0017", "r1lm0018", "r4oc0019"}):
+                if recovery != (
+                    revision in {"r5ps0017", "r1lm0018", "r4oc0019", "r4jg0020"}
+                ) or joint != (revision == "r4jg0020"):
                     raise BffDatabaseAdmissionError()
                 if (
                     revision in {"r1lm0018", "r4oc0019"}
@@ -270,8 +284,10 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                 expected_names = expected_names | DISABLEMENT_TABLES
             if recovery:
                 expected_names = expected_names | PASSWORD_TABLES
-            if revision in {"r1lm0018", "r4oc0019"}:
+            if revision in {"r1lm0018", "r4oc0019", "r4jg0020"}:
                 expected_names = expected_names | {"research_cost_policy_transitions"}
+            if joint:
+                expected_names = expected_names | JOINT_SOURCE_TABLES
             if len(tables) != len(expected_names) or observed_names != expected_names:
                 raise BffDatabaseAdmissionError()
             for row in tables:
@@ -315,7 +331,7 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                     "LEFT JOIN pg_catalog.pg_collation coll "
                     "ON coll.oid=a.attcollation "
                     "WHERE n.nspname='gmi' AND c.relkind='r' AND a.attnum>0 "
-                    "AND NOT a.attisdropped ORDER BY c.relname,a.attnum LIMIT 230"
+                    "AND NOT a.attisdropped ORDER BY c.relname,a.attnum LIMIT 235"
                 )
             ).all()
             required_columns = {
@@ -338,9 +354,10 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                 | (PASSWORD_TABLES if recovery else set())
                 | (
                     {"research_cost_policy_transitions"}
-                    if revision in {"r1lm0018", "r4oc0019"}
+                    if revision in {"r1lm0018", "r4oc0019", "r4jg0020"}
                     else set()
                 )
+                | (JOINT_SOURCE_TABLES if joint else set())
             )
             old_columns = [row for row in columns if row[0] not in extension_tables]
             if {tuple(row) for row in old_columns} != required_columns or len(
@@ -358,7 +375,7 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                     "FROM pg_catalog.pg_proc p JOIN pg_catalog.pg_namespace n "
                     "ON n.oid=p.pronamespace "
                     "WHERE n.nspname='gmi' "
-                    "ORDER BY p.proname, p.oid LIMIT 35"
+                    "ORDER BY p.proname, p.oid LIMIT 39"
                 ),
                 {"role": expected.target},
             ).all()
@@ -367,7 +384,9 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                 expected_functions = expected_functions | DISABLEMENT_FUNCTIONS
             if recovery:
                 expected_functions = (
-                    TRANSITION_FUNCTIONS
+                    JOINT_FUNCTIONS
+                    if joint
+                    else TRANSITION_FUNCTIONS
                     if revision in {"r1lm0018", "r4oc0019"}
                     else ALL_FUNCTIONS
                 )
@@ -393,6 +412,15 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                 argument_types,
                 result_type,
             ) in functions:
+                if joint and name in JOINT_SOURCE_FUNCTIONS:
+                    permitted = category == "authenticated" and name in {
+                        "joint_source_command",
+                        "read_joint_sources",
+                    }
+                    if login_execute != permitted or role_execute != permitted:
+                        raise BffDatabaseAdmissionError()
+                    # Definition, signature, owner and ACL matched the exact catalog.
+                    continue
                 if recovery and name in PASSWORD_FUNCTIONS:
                     if login_execute != role_execute:
                         raise BffDatabaseAdmissionError()

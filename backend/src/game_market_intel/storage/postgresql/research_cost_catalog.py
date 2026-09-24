@@ -147,7 +147,7 @@ def admit_cost_catalog(connection: Connection) -> None:
     revision = connection.execute(
         text("SELECT gmi.research_cost_revision()")
     ).scalar_one()
-    if revision in {"r5ps0017", "r1lm0018", "r4oc0019"}:
+    if revision in {"r5ps0017", "r1lm0018", "r4oc0019", "r4jg0020"}:
         from game_market_intel.storage.postgresql.password_recovery_catalog import (
             admit_password_catalog,
         )

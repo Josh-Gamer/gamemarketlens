@@ -12,6 +12,8 @@ import Card from "@mui/material/Card";
 import Typography from "@mui/material/Typography";
 
 import { isAbortError } from "./api";
+import { isJointIdentity, type JointIdentity } from "./jointReport";
+import { JointReportWorkspace } from "./JointReportWorkspace";
 import { useReportWorkflow, type WorkflowReply, type ReportCapture,
   type ProfileReport, type SteamReport } from "./reportWorkflow";
 import {
@@ -284,6 +286,7 @@ export function GameResearchWorkspace({
   const [values, setValues] = useState<GameIdentityMatchInputValues>(INITIAL_VALUES);
   const [inputErrors, setInputErrors] = useState<GameIdentityMatchInputErrors>({});
   const [state, setState] = useState<SearchState>("idle");
+  const [jointIdentity, setJointIdentity] = useState<JointIdentity | null>(null);
   const [result, setResult] = useState<GameIdentityMatchResolveData | null>(null);
   const [envelope, setEnvelope] = useState<WorkflowReply<GameIdentityMatchResolveData> | null>(null);
   const [selected, setSelected] = useState<SelectedGameIdentity | null>(null);
@@ -385,6 +388,7 @@ export function GameResearchWorkspace({
     setInspectedClaimId(null);
     inspectorOpener.current = null;
     if (clearCompleted) {
+      setJointIdentity(null);
       setReportResult(null);
       setReportCapture(undefined);
       setReportTargetKey(null);
@@ -428,19 +432,26 @@ export function GameResearchWorkspace({
     clearReport(true);
     clearSteamState();
     setState("pending");
-    setAnnouncement("Searching Wikidata and IGDB through one aggregate request.");
+    setAnnouncement("Looking up the game identity through the configured research service.");
     try {
       const nextEnvelope = await resolveGameIdentityMatches(
         validation.request,
         controller.signal
       );
       if (controller.signal.aborted || revision !== requestRevision.current) return;
-      setEnvelope(nextEnvelope);
-      if (nextEnvelope.data) {
-        setResult(nextEnvelope.data);
+      if (isJointIdentity(nextEnvelope.data)) {
+        setJointIdentity(nextEnvelope.data); setResult(null); setEnvelope(null);
+        setState("completed");
+        setAnnouncement("Previously verified game identity ready. Generate a report to collect fresh evidence.");
+        return;
+      }
+      const legacyData = nextEnvelope.data;
+      setEnvelope({ ...nextEnvelope, data: legacyData });
+      if (legacyData) {
+        setResult(legacyData);
         setState("completed");
         setAnnouncement(
-          `${nextEnvelope.data.matches.length} provider-neutral match results ready.`
+          `${legacyData.matches.length} provider-neutral match results ready.`
         );
       } else if (nextEnvelope.errors.some((error) =>
         error.category === "source_identity_mismatch")) {
@@ -966,7 +977,7 @@ export function GameResearchWorkspace({
         Find and select one game
       </Typography>
       <Typography component="p">
-        Search the bounded IGDB and Wikidata identity providers together, select one unified game, then explicitly generate the lawful profile report.
+        Find a game through the configured identity service, review the returned identity and evidence scope, then explicitly generate its report.
       </Typography>
       <ul className={styles.boundaries}>
         <li>Search and selection make no agent, LLM, or report call.</li>
@@ -1087,6 +1098,8 @@ export function GameResearchWorkspace({
       </section>
     </section> : null}
 
+    {jointIdentity && <JointReportWorkspace key={jointIdentity.verified_at}
+      identity={jointIdentity} active={active} />}
     {selected ? <SelectedSummary
       headingRef={selectedHeading}
       onChange={changeGame}

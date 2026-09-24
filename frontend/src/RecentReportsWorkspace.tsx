@@ -22,6 +22,7 @@ import {
 } from "./AutomaticReportRegenerationWorkspace";
 import type { AutomaticReportResultTab } from "./AutomaticResearchReportResult";
 import { EnvelopeMessages } from "./EnvelopeMessages";
+import { JointReportWorkspace } from "./JointReportWorkspace";
 import { StatusChip } from "./components/StatusChip";
 import styles from "./RecentReportsWorkspace.module.css";
 // History state below is a rendering model; transport-specific detail stays tagged.
@@ -80,7 +81,7 @@ function RecentReportCard({
       {selected ? <StatusChip label="Opened" tone="success" /> : null}
     </div>
     <dl className={styles.reportSummary}>
-      <div><dt>Family</dt><dd>{AUTOMATIC_REPORT_FAMILY_LABELS[report.family]}</dd></div>
+      <div><dt>Family</dt><dd>{report.family === "joint_game_evidence" ? "Joint game evidence" : AUTOMATIC_REPORT_FAMILY_LABELS[report.family]}</dd></div>
       <div><dt>Saved</dt><dd><time dateTime={report.savedAt}>{utcText(report.savedAt)}</time></dd></div>
       <div><dt>Generated</dt><dd><time dateTime={report.generatedAt}>{utcText(report.generatedAt)}</time></dd></div>
       <div><dt>Report ID</dt><dd>{report.id}</dd></div>
@@ -221,7 +222,8 @@ export function RecentReportsWorkspace({ active = true }: { active?: boolean }) 
   useEffect(() => {
     if (!active || !workflowCurrent() || !detailEnvelope?.data ||
         detailEnvelope.data.summary.id !== selectedReportId) return;
-    const heading = document.getElementById("saved-automatic-report-result-heading");
+    const heading = document.getElementById(detailEnvelope.data.summary.family === "joint_game_evidence"
+      ? "saved-joint-heading" : "saved-automatic-report-result-heading");
     if (heading?.isConnected && !heading.closest("[hidden]")) heading.focus();
   }, [active, detailEnvelope, selectedReportId]);
 
@@ -459,11 +461,13 @@ export function RecentReportsWorkspace({ active = true }: { active?: boolean }) 
       </section>
     </div> : null}
 
-    <AutomaticReportRegenerationWorkspace
-      active={active && !deleting}
-      parent={detail && selectedSummary ? detail : null}
-      selectedParentId={selectedReportId}
-    />
+    {detail?.kind === "protected" && detail.summary.family === "joint_game_evidence" && selectedSummary ?
+      <JointReportWorkspace key={detail.summary.id} parent={detail} active={active && !deleting} /> :
+      <AutomaticReportRegenerationWorkspace
+        active={active && !deleting}
+        parent={detail && selectedSummary ? detail : null}
+        selectedParentId={selectedReportId}
+      />}
 
     <Card className={[cardStyles.panel, styles.privacyPanel].join(" ")} component="aside">
       <Typography component="h3" variant="h3">{kind === "protected" ? "Your history retention" : "Local history retention"}</Typography>
@@ -494,7 +498,7 @@ export function RecentReportsWorkspace({ active = true }: { active?: boolean }) 
           <DialogContentText component="div" id="delete-saved-report-description">
             <dl className={styles.dialogSummary}>
               <div><dt>Title</dt><dd>{confirmDelete.title}</dd></div>
-              <div><dt>Family</dt><dd>{AUTOMATIC_REPORT_FAMILY_LABELS[confirmDelete.family]}</dd></div>
+              <div><dt>Family</dt><dd>{confirmDelete.family === "joint_game_evidence" ? "Joint game evidence" : AUTOMATIC_REPORT_FAMILY_LABELS[confirmDelete.family]}</dd></div>
               <div><dt>Report ID</dt><dd>{confirmDelete.id}</dd></div>
               <div><dt>Saved</dt><dd>{utcText(confirmDelete.savedAt)}</dd></div>
             </dl>

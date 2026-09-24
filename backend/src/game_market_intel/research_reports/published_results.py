@@ -14,6 +14,13 @@ from game_market_intel.models import ContractModel
 from game_market_intel.research_reports.export import (
     render_automatic_research_report_json,
 )
+from game_market_intel.research_reports.joint_report import (
+    JointOperationMetadata,
+    JointReport,
+    JointReportExport,
+    JointRunMetadata,
+    JointSectionStatusSummary,
+)
 from game_market_intel.research_reports.models import (
     AutomaticResearchReportExport,
     ReportId,
@@ -47,6 +54,7 @@ from game_market_intel.sources.itad_projection import ItadBinding
 from game_market_intel.sources.opencritic_critic import OpenCriticBinding
 
 EligibleAutomaticReportOperation = Literal[
+    "research_report_joint_game_evidence_run",
     "research_report_igdb_game_profile_run",
     "research_report_igdb_itad_price_snapshot_run",
     "research_report_igdb_opencritic_critic_evidence_run",
@@ -58,6 +66,7 @@ EligibleAutomaticReportOperation = Literal[
     "research_report_igdb_steam_store_player_feedback_browser_page_run",
 ]
 AutomaticReportFamily = Literal[
+    "joint_game_evidence",
     "igdb_game_profile",
     "igdb_itad_price_snapshot",
     "igdb_opencritic_critic_evidence",
@@ -73,6 +82,7 @@ RefinementKind = Literal["initial", "rerun_same_scope"]
 OPERATION_REPORT_FAMILY: dict[
     EligibleAutomaticReportOperation, AutomaticReportFamily
 ] = {
+    "research_report_joint_game_evidence_run": "joint_game_evidence",
     "research_report_igdb_game_profile_run": "igdb_game_profile",
     "research_report_igdb_itad_price_snapshot_run": "igdb_itad_price_snapshot",
     "research_report_igdb_opencritic_critic_evidence_run": (
@@ -252,7 +262,8 @@ class IgdbOpenCriticMetadata(_PublishedModel):
 
 
 type AutomaticReportSafeOperationMetadata = Annotated[
-    IgdbGameProfileOperationMetadata
+    JointOperationMetadata
+    | IgdbGameProfileOperationMetadata
     | IgdbItadPriceSnapshotMetadata
     | IgdbOpenCriticMetadata
     | WikidataGameProfileOperationMetadata
@@ -265,10 +276,15 @@ type AutomaticReportSafeOperationMetadata = Annotated[
 ]
 
 type PublishedAutomaticReportJson = Annotated[
-    AutomaticResearchReportExport
+    JointReportExport
+    | AutomaticResearchReportExport
     | SelectedIgdbWikidataResearchReportJsonExport
     | SelectedIgdbItadPriceSnapshotExport
     | SelectedIgdbOpenCriticExport,
+    Field(discriminator="schema_version"),
+]
+type PublishedReportRunMetadata = Annotated[
+    AutomaticReportRunMetadata | JointRunMetadata,
     Field(discriminator="schema_version"),
 ]
 
@@ -277,7 +293,7 @@ class AutomaticReportHistorySaveRequest(_PublishedModel):
     operation: EligibleAutomaticReportOperation
     rendered_markdown: str = Field(min_length=1, max_length=1_048_576)
     json_export: PublishedAutomaticReportJson
-    run_metadata: AutomaticReportRunMetadata
+    run_metadata: PublishedReportRunMetadata
     operation_metadata: AutomaticReportSafeOperationMetadata
     regeneration_descriptor: AutomaticReportRegenerationDescriptor
     lineage: AutomaticReportHistoryLineageRequest = Field(
@@ -352,20 +368,21 @@ class PersistedAutomaticReportCandidate:
     report_id: str
     operation: EligibleAutomaticReportOperation
     report_family: AutomaticReportFamily
-    report: AutomaticResearchReportExport
+    report: AutomaticResearchReportExport | JointReport
     outer_report: (
-        SelectedIgdbWikidataResearchReportJsonExport
+        JointReportExport
+        | SelectedIgdbWikidataResearchReportJsonExport
         | SelectedIgdbItadPriceSnapshotExport
         | SelectedIgdbOpenCriticExport
         | None
     )
-    run_metadata: AutomaticReportRunMetadata
+    run_metadata: PublishedReportRunMetadata
     operation_metadata: AutomaticReportSafeOperationMetadata
     regeneration_descriptor: AutomaticReportRegenerationDescriptor | None
     lineage_request: AutomaticReportHistoryLineageRequest
     research_object: AutomaticReportResearchObjectSummary
     sources: tuple[AutomaticReportSourceSummary, ...]
-    section_statuses: AutomaticReportSectionStatusSummary
+    section_statuses: AutomaticReportSectionStatusSummary | JointSectionStatusSummary
     provider: AutomaticReportProviderSummary
     scope_sha256: str
     report_markdown_bytes: bytes
@@ -406,12 +423,14 @@ def normalize_legacy_published_automatic_report(
     operation: EligibleAutomaticReportOperation,
     rendered_markdown: str,
     json_export: PublishedAutomaticReportJson,
-    run_metadata: AutomaticReportRunMetadata,
+    run_metadata: AutomaticReportRunMetadata | JointRunMetadata,
     operation_metadata: AutomaticReportSafeOperationMetadata,
     lineage: AutomaticReportHistoryLineageRequest,
 ) -> PersistedAutomaticReportCandidate:
     """Revalidate one already persisted v1 bundle without inventing intent."""
 
+    if not isinstance(run_metadata, AutomaticReportRunMetadata):
+        raise PublishedAutomaticReportValidationError("Legacy run metadata mismatch.")
     return _normalize_published_automatic_report(
         _LegacyAutomaticReportHistoryValidationRequest(
             operation=operation,
@@ -428,6 +447,16 @@ def _normalize_published_automatic_report(
     request: AutomaticReportHistorySaveRequest
     | _LegacyAutomaticReportHistoryValidationRequest,
 ) -> PersistedAutomaticReportCandidate:
+    if request.operation == "research_report_joint_game_evidence_run":
+        from game_market_intel.research_reports.joint_publication import (
+            normalize_joint_publication,
+        )
+
+        if not isinstance(request, AutomaticReportHistorySaveRequest):
+            raise PublishedAutomaticReportValidationError("Joint requires metadata v2.")
+        return normalize_joint_publication(request)
+    if not isinstance(request.run_metadata, AutomaticReportRunMetadata):
+        raise PublishedAutomaticReportValidationError("Legacy run metadata mismatch.")
     if request.operation == "research_report_igdb_itad_price_snapshot_run":
         from game_market_intel.research_reports.itad_publication import (
             normalize_itad_publication,

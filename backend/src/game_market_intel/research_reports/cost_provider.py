@@ -31,6 +31,7 @@ _EXTRACTORS = frozenset(
     {
         "OpenAISelectedIgdbProfileFactExtractionContent",
         "OpenAISelectedCriticExtractionContent",
+        "JointExtractionContent",
         "OpenAISelectedWikidataProfileFactExtractionContent",
         "OpenAISelectedIgdbWikidataProfileFactExtractionContent",
         "OpenAISelectedIgdbSteamStoreFactExtractionContent",
@@ -115,7 +116,7 @@ class CostBoundOpenAIClient:
         name = text_format.__name__
         if name in _EXTRACTORS:
             stage = "extraction"
-        elif name == "ReportFactSelectionPlan":
+        elif name in ("ReportFactSelectionPlan", "JointSynthesisContent"):
             stage = "synthesis"
         else:
             raise ResearchCostUnavailable()

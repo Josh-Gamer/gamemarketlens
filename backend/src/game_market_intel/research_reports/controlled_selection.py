@@ -28,6 +28,18 @@ def controlled_selection(
     )
 
     legacy = config.mode == "igdb_only"
+    if config.mode == "joint_selected":
+        joint = config.joint
+        if (
+            joint is None
+            or family != "joint_game_evidence"
+            or type(request) is not SelectedIgdbResearchReportRequest
+            or str(request.igdb_id) != joint.scope.research_object.canonical_source_id
+            or request.selected_title != joint.scope.research_object.title
+            or request.research_object_revision != joint.scope.research_object.revision
+        ):
+            raise ResearchCostUnavailable()
+        return request.research_object_revision, request.model_dump_json()
     if config.mode == "opencritic_selected":
         critic = config.opencritic
         if (

@@ -26,10 +26,14 @@ from game_market_intel.storage.postgresql.account_export import (
     remote_connection,
 )
 from game_market_intel.storage.postgresql.password_recovery_catalog import (
+    _JOINT_SQL,
     _R1_SQL,
     _R5_SQL,
     ALL_FUNCTIONS,
     ALL_TABLES,
+    JOINT_CATALOG_SHA256,
+    JOINT_FUNCTIONS,
+    JOINT_TABLES,
     OPENCRITIC_CATALOG_SHA256,
     PASSWORD_CATALOG_SHA256,
     TRANSITION_CATALOG_SHA256,
@@ -81,7 +85,14 @@ def _catalog(
 
 
 def _password_catalog(connection: Connection, revision: str) -> None:
-    if revision in {"r1lm0018", "r4oc0019"}:
+    if revision == "r4jg0020":
+        sql, tables, functions, expected = (
+            _JOINT_SQL,
+            JOINT_TABLES,
+            JOINT_FUNCTIONS,
+            JOINT_CATALOG_SHA256,
+        )
+    elif revision in {"r1lm0018", "r4oc0019"}:
         sql, tables, functions, expected = (
             _R1_SQL,
             TRANSITION_TABLES,
@@ -199,7 +210,7 @@ def admit_operator(connection: Connection, request: DisablementRequest) -> None:
     if version is None:
         raise DisablementError("schema_not_ready")
     revision = version["revision"]
-    if revision in {"r5ps0017", "r1lm0018", "r4oc0019"}:
+    if revision in {"r5ps0017", "r1lm0018", "r4oc0019", "r4jg0020"}:
         _password_catalog(connection, revision)
     elif revision in {REVISION, "r4it0016"}:
         from game_market_intel.storage.postgresql.research_cost_catalog import (

@@ -19,7 +19,9 @@ from game_market_intel.api.bff_available_report import (
     available_report_target,
 )
 from game_market_intel.api.bff_direct_research_models import (
+    MAX_GENERATION_RESPONSE_BYTES,
     DirectFamily,
+    JointInsufficientData,
     ResearchEnvelope,
     ResearchWarning,
     encode_envelope,
@@ -28,6 +30,7 @@ from game_market_intel.api.bff_direct_research_runtime import (
     BffDirectResearchRuntime,
     DirectRequest,
 )
+from game_market_intel.api.bff_joint_identity import JointIdentityData
 from game_market_intel.api.bff_research_admission import ResearchAdmissionRejected
 from game_market_intel.api.bff_research_http_common import (
     MAX_RESEARCH_BODY_BYTES as MAX_RESEARCH_BODY_BYTES,
@@ -105,6 +108,7 @@ type ResearchOperation = Literal[
     "feedback",
     "igdb_itad_price_snapshot",
     "igdb_opencritic_critic_evidence",
+    "joint_game_evidence",
     "available",
 ]
 type ResearchRequest = (
@@ -140,6 +144,7 @@ _REQUEST_TYPES: dict[ResearchOperation, type[ResearchRequest]] = {
     "feedback": SelectedIgdbSteamResearchReportRequest,
     "igdb_itad_price_snapshot": SelectedIgdbResearchReportRequest,
     "igdb_opencritic_critic_evidence": SelectedIgdbResearchReportRequest,
+    "joint_game_evidence": SelectedIgdbResearchReportRequest,
     "available": AvailableReportRequest,
 }
 
@@ -201,18 +206,26 @@ async def _operation(
             if operation == "search":
                 assert type(request) is GameIdentityMatchResolveRequest
                 found = await runtime.search(context.user_id, request)
-                if type(found) is not GameIdentityMatchServiceResult:
-                    raise ValueError
-                data = GameIdentityMatchResolveData.model_validate_json(
-                    found.data.model_dump_json(), strict=True
-                )
-                envelope = ResearchEnvelope(
-                    data=data,
-                    warnings=tuple(
-                        ResearchWarning(code=w.category, message=w.message)
-                        for w in found.warnings
-                    ),
-                )
+                if isinstance(found, JointIdentityData):
+                    envelope = ResearchEnvelope(
+                        data=JointIdentityData.model_validate_json(
+                            found.model_dump_json(),
+                            strict=True,
+                        ),
+                    )
+                else:
+                    if type(found) is not GameIdentityMatchServiceResult:
+                        raise ValueError
+                    data = GameIdentityMatchResolveData.model_validate_json(
+                        found.data.model_dump_json(), strict=True
+                    )
+                    envelope = ResearchEnvelope(
+                        data=data,
+                        warnings=tuple(
+                            ResearchWarning(code=w.category, message=w.message)
+                            for w in found.warnings
+                        ),
+                    )
                 body = encode_envelope(envelope, MAX_GAME_IDENTITY_MATCH_RESPONSE_BYTES)
                 prepared = None
             else:
@@ -234,13 +247,21 @@ async def _operation(
                     else None
                 )
                 try:
-                    prepared = await runtime.generate(
+                    generated = await runtime.generate(
                         operation,
                         cast(DirectRequest, request),
                         owner=context.user_id,
                         handoff_coordinator=handoff,
                         available_sources=using_available,
                     )
+                    if isinstance(generated, JointInsufficientData):
+                        body = encode_envelope(
+                            ResearchEnvelope(data=generated),
+                            MAX_GENERATION_RESPONSE_BYTES,
+                        )
+                        prepared = None
+                    else:
+                        prepared = generated
                 except SteamStoreProductPageError as error:
                     if (
                         error.category != "source_age_gate_required"

@@ -149,9 +149,12 @@ class HttpxWikidataGameProfileClient:
         self,
         on_entity_request: Callable[[httpx.Request], Awaitable[None]] | None = None,
         on_labels_request: Callable[[httpx.Request], Awaitable[None]] | None = None,
+        *,
+        transport: httpx.AsyncBaseTransport | None = None,
     ) -> None:
         self._on_entity_request = on_entity_request
         self._on_labels_request = on_labels_request
+        self._transport = transport
 
     @staticmethod
     def _request_hooks(
@@ -191,6 +194,7 @@ class HttpxWikidataGameProfileClient:
                 follow_redirects=False,
                 timeout=httpx.Timeout(timeout_seconds),
                 trust_env=False,
+                transport=self._transport,
                 event_hooks=self._request_hooks(self._on_entity_request),
             ) as client:
                 async with client.stream(
@@ -258,6 +262,7 @@ class HttpxWikidataGameProfileClient:
                 follow_redirects=False,
                 timeout=httpx.Timeout(timeout_seconds),
                 trust_env=False,
+                transport=self._transport,
                 event_hooks=self._request_hooks(self._on_labels_request),
             ) as client:
                 async with client.stream(

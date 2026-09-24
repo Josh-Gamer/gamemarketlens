@@ -13,6 +13,10 @@ from uuid import UUID
 
 from pydantic import TypeAdapter
 
+from game_market_intel.research_reports.joint_report import (
+    JointReportExport,
+    JointRunMetadata,
+)
 from game_market_intel.research_reports.published_results import (
     OPERATION_REPORT_FAMILY,
     AutomaticReportHistoryLineageRequest,
@@ -247,6 +251,7 @@ def _stored_candidate(
         if isinstance(
             published,
             (
+                JointReportExport,
                 SelectedIgdbWikidataResearchReportJsonExport,
                 SelectedIgdbItadPriceSnapshotExport,
                 SelectedIgdbOpenCriticExport,
@@ -255,18 +260,25 @@ def _stored_candidate(
         else published
     )
     provider = report.provider_metadata
-    run = AutomaticReportRunMetadata(
-        schema_version=report.schema_version,
-        report_contract_version=report.report_contract_version,
-        report_id=report.report_id,
-        generated_at=report.generated_at,
-        provider=provider.provider,
-        provider_mode=provider.mode,
-        extractor_model=provider.extractor_model,
-        extractor_prompt_version=provider.extractor_prompt_version,
-        synthesizer_model=provider.synthesizer_model,
-        synthesizer_prompt_version=provider.synthesizer_prompt_version,
-        provider_call_count=provider.provider_call_count,
+    run_model = (
+        JointRunMetadata
+        if isinstance(published, JointReportExport)
+        else AutomaticReportRunMetadata
+    )
+    run = run_model.model_validate(
+        {
+            "schema_version": report.schema_version,
+            "report_contract_version": report.report_contract_version,
+            "report_id": report.report_id,
+            "generated_at": report.generated_at,
+            "provider": provider.provider,
+            "provider_mode": provider.mode,
+            "extractor_model": provider.extractor_model,
+            "extractor_prompt_version": provider.extractor_prompt_version,
+            "synthesizer_model": provider.synthesizer_model,
+            "synthesizer_prompt_version": provider.synthesizer_prompt_version,
+            "provider_call_count": provider.provider_call_count,
+        }
     )
     operation_metadata = _OPERATION_METADATA.validate_json(
         immutable_json(row["safe_operation_metadata"]),
@@ -281,6 +293,8 @@ def _stored_candidate(
         strict=True,
     )
     if row["metadata_version"] == 1:
+        if not isinstance(run, AutomaticReportRunMetadata):
+            raise ValueError("Joint metadata cannot use legacy lineage.")
         return normalize_legacy_published_automatic_report(
             operation=row["operation"],
             rendered_markdown=markdown_text,
@@ -350,11 +364,24 @@ def _validate_identity(row: Mapping[str, Any], owner: UUID) -> None:
         or not 0 <= row["generation_number"] <= 1_000_000
         or re.fullmatch(r"[0-9a-f]{64}", row["scope_sha256"]) is None
         or re.fullmatch(r"game-[0-9a-f]{12}", row["research_object_id"]) is None
-        or row["public_schema_version"] != "automatic_research_report_v1"
-        or row["report_contract_version"] != "general_game_report_v1"
     ):
         raise ValueError
+    expected_contract = (
+        ("automatic_joint_game_report_v1", "joint_game_report_v1")
+        if row["report_family"] == "joint_game_evidence"
+        else ("automatic_research_report_v1", "general_game_report_v1")
+    )
+    if (row["public_schema_version"], row["report_contract_version"]) != (
+        expected_contract
+    ):
+        raise ValueError
+    if row["report_family"] == "joint_game_evidence" and (
+        row["metadata_version"],
+        row["lineage_version"],
+    ) != (2, 2):
+        raise ValueError
     outer = {
+        "joint_game_evidence": "selected_joint_game_evidence_v1",
         "igdb_wikidata_game_profile": "selected_igdb_wikidata_research_report_v1",
         "igdb_itad_price_snapshot": "selected_igdb_itad_price_snapshot_v1",
         "igdb_opencritic_critic_evidence": (

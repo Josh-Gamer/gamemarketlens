@@ -44,6 +44,7 @@ REPORT_OPERATION_FAMILIES: Final = (
         "research_report_igdb_opencritic_critic_evidence_run",
         "igdb_opencritic_critic_evidence",
     ),
+    ("research_report_joint_game_evidence_run", "joint_game_evidence"),
 )
 REPORT_PROJECTION_MAX_BYTES: Final = 262_144
 REPORT_ARTIFACT_MAX_BYTES: Final = 1_048_576
@@ -154,6 +155,7 @@ class AutomaticReportRow(PostgresqlBase):
             name="operation_family",
         ),
         CheckConstraint(
+            "(operation <> 'research_report_joint_game_evidence_run' AND "
             "public_schema_version = 'automatic_research_report_v1' "
             "AND report_contract_version = 'general_game_report_v1' AND ("
             "(operation = 'research_report_igdb_wikidata_game_profile_run' "
@@ -170,7 +172,14 @@ class AutomaticReportRow(PostgresqlBase):
             "OR (operation NOT IN ('research_report_igdb_wikidata_game_profile_run', "
             "'research_report_igdb_itad_price_snapshot_run', "
             "'research_report_igdb_opencritic_critic_evidence_run') "
-            "AND outer_schema_version IS NULL))",
+            "AND outer_schema_version IS NULL))) "
+            "OR (operation = 'research_report_joint_game_evidence_run' "
+            "AND report_family = 'joint_game_evidence' "
+            "AND public_schema_version = 'automatic_joint_game_report_v1' "
+            "AND report_contract_version = 'joint_game_report_v1' "
+            "AND outer_schema_version = 'selected_joint_game_evidence_v1' "
+            "AND outer_schema_version IS NOT NULL "
+            "AND metadata_version = 2 AND lineage_version = 2)",
             name="public_contract",
         ),
         CheckConstraint(

@@ -2,7 +2,30 @@
 
 Last updated: 2026-09-24
 
-## Current Phase 6G — R4: Hollow Knight root accepted within limits; research closed
+## Current Phase 6G — R4: Joint Game Evidence Report Implementation
+
+The [implementation record](docs/phase_6g_r4_joint_report_implementation.md)
+owns the approved fourteen-section joint family, partial-source continuation,
+durable source admission and synthetic save/reopen/original/export acceptance.
+Local acceptance passed: 359 focused backend tests, 522-file mypy, frontend
+typecheck/77 tests with canonical workers, Ruff/format610 and all30 dedicated
+PG18.6 gates. Actual React localhost and Chrome filesystem downloads passed the
+bounded synthetic checks in the implementation record. Original-D expiry, shared
+five-slot race, parent isolation, raw usage and catalog drift are covered.
+All task-owned servers/browser tabs and PG containers are stopped; synthetic
+receipts and user downloads are retained. The material/CI/main delivery is now
+being completed on `codex/phase-6g-r4-joint-report`, from starting main
+a38b1dfa696fa0d70bfdd6bf7885cf2ef7cc041b.
+Production joint remains unmigrated/closed; actual R5 active300s is preserved.
+No live source/model request, production SQL, credentials or manual deployment
+belongs to this slice. The automatic deployment effect of eventual main delivery
+must be observed separately, after required CI.
+
+The separately approved Steam candidate and optional Store-page supplement
+follows this slice's acceptance and delivery. It must not change R5 or silently
+search during Generate. No successor implementation is recorded here yet.
+
+## Earlier Phase 6G — R4: Hollow Knight root accepted within limits; research closed
 
 Documentation material31aed6e52f787c5ad2d2f1fb990f0ce3f3562041,
 tree1be2b7baf2a90ba65417f9a1877a0c45b8926b25, sole parent80d7249,

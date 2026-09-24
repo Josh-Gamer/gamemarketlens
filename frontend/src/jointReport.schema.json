@@ -1,0 +1,2608 @@
+{
+  "$defs": {
+    "CriticSelection": {
+      "additionalProperties": false,
+      "properties": {
+        "high": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 3,
+          "title": "High",
+          "type": "array"
+        },
+        "low": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 3,
+          "title": "Low",
+          "type": "array"
+        },
+        "opinion": {
+          "anyOf": [
+            {
+              "maxLength": 300,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Opinion"
+        },
+        "opinion_fact_ids": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 6,
+          "title": "Opinion Fact Ids",
+          "type": "array"
+        }
+      },
+      "required": [
+        "high",
+        "low",
+        "opinion",
+        "opinion_fact_ids"
+      ],
+      "title": "CriticSelection",
+      "type": "object"
+    },
+    "IgdbGameProfileProjectionV1": {
+      "description": "Typed form of the exact canonical ``igdb_game_profile_source_v1`` body.",
+      "properties": {
+        "canonical_title": {
+          "title": "Canonical Title",
+          "type": "string"
+        },
+        "canonical_url": {
+          "title": "Canonical Url",
+          "type": "string"
+        },
+        "developers": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Developers",
+          "type": "array"
+        },
+        "first_release_date": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "First Release Date"
+        },
+        "game_modes": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Game Modes",
+          "type": "array"
+        },
+        "game_status": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Game Status"
+        },
+        "game_type": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Game Type"
+        },
+        "genres": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Genres",
+          "type": "array"
+        },
+        "parent_game": {
+          "anyOf": [
+            {
+              "maxItems": 2,
+              "minItems": 2,
+              "prefixItems": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "string"
+                }
+              ],
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Parent Game"
+        },
+        "platforms": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Platforms",
+          "type": "array"
+        },
+        "player_perspectives": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Player Perspectives",
+          "type": "array"
+        },
+        "projection_limitations": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Projection Limitations",
+          "type": "array"
+        },
+        "publishers": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Publishers",
+          "type": "array"
+        },
+        "release_dates": {
+          "items": {
+            "maxItems": 5,
+            "minItems": 5,
+            "prefixItems": [
+              {
+                "anyOf": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            ],
+            "type": "array"
+          },
+          "title": "Release Dates",
+          "type": "array"
+        },
+        "schema_version": {
+          "const": "igdb_game_profile_source_v1",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "source_game_id": {
+          "title": "Source Game Id",
+          "type": "integer"
+        },
+        "storyline": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Storyline"
+        },
+        "summary": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Summary"
+        },
+        "themes": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Themes",
+          "type": "array"
+        },
+        "version_parent": {
+          "anyOf": [
+            {
+              "maxItems": 2,
+              "minItems": 2,
+              "prefixItems": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "string"
+                }
+              ],
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Version Parent"
+        },
+        "version_title": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Version Title"
+        }
+      },
+      "required": [
+        "canonical_title",
+        "canonical_url",
+        "developers",
+        "first_release_date",
+        "game_modes",
+        "game_status",
+        "game_type",
+        "genres",
+        "parent_game",
+        "platforms",
+        "player_perspectives",
+        "projection_limitations",
+        "publishers",
+        "release_dates",
+        "schema_version",
+        "source_game_id",
+        "storyline",
+        "summary",
+        "themes",
+        "version_parent",
+        "version_title"
+      ],
+      "title": "IgdbGameProfileProjectionV1",
+      "type": "object"
+    },
+    "ItadBinding": {
+      "additionalProperties": false,
+      "properties": {
+        "igdb_id": {
+          "exclusiveMinimum": 0,
+          "title": "Igdb Id",
+          "type": "integer"
+        },
+        "steam_app_id": {
+          "exclusiveMinimum": 0,
+          "maximum": 4294967295,
+          "title": "Steam App Id",
+          "type": "integer"
+        },
+        "itad_id": {
+          "title": "Itad Id",
+          "type": "string"
+        },
+        "selection_revision": {
+          "exclusiveMinimum": 0,
+          "title": "Selection Revision",
+          "type": "integer"
+        },
+        "country": {
+          "const": "US",
+          "default": "US",
+          "title": "Country",
+          "type": "string"
+        },
+        "shops": {
+          "default": [
+            61,
+            35
+          ],
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "const": 61,
+              "type": "integer"
+            },
+            {
+              "const": 35,
+              "type": "integer"
+            }
+          ],
+          "title": "Shops",
+          "type": "array"
+        },
+        "platform": {
+          "const": "Windows",
+          "default": "Windows",
+          "title": "Platform",
+          "type": "string"
+        },
+        "vouchers": {
+          "const": false,
+          "default": false,
+          "title": "Vouchers",
+          "type": "boolean"
+        },
+        "contract": {
+          "const": "selected_igdb_itad_price_snapshot_v1",
+          "default": "selected_igdb_itad_price_snapshot_v1",
+          "title": "Contract",
+          "type": "string"
+        }
+      },
+      "required": [
+        "igdb_id",
+        "steam_app_id",
+        "itad_id",
+        "selection_revision"
+      ],
+      "title": "ItadBinding",
+      "type": "object"
+    },
+    "ItadMoney": {
+      "additionalProperties": false,
+      "properties": {
+        "amount": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+              "type": "string"
+            }
+          ],
+          "title": "Amount"
+        },
+        "amountInt": {
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "title": "Amountint",
+          "type": "integer"
+        },
+        "currency": {
+          "pattern": "^[A-Z]{3}$",
+          "title": "Currency",
+          "type": "string"
+        }
+      },
+      "required": [
+        "amount",
+        "amountInt",
+        "currency"
+      ],
+      "title": "ItadMoney",
+      "type": "object"
+    },
+    "ItadNamedId": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "maximum": 2147483647,
+          "minimum": 0,
+          "title": "Id",
+          "type": "integer"
+        },
+        "name": {
+          "maxLength": 180,
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "name"
+      ],
+      "title": "ItadNamedId",
+      "type": "object"
+    },
+    "ItadOffer": {
+      "additionalProperties": false,
+      "properties": {
+        "shop": {
+          "$ref": "#/$defs/ItadNamedId"
+        },
+        "price": {
+          "$ref": "#/$defs/ItadMoney"
+        },
+        "regular": {
+          "$ref": "#/$defs/ItadMoney"
+        },
+        "cut": {
+          "maximum": 100,
+          "minimum": 0,
+          "title": "Cut",
+          "type": "integer"
+        },
+        "voucher": {
+          "title": "Voucher",
+          "type": "null"
+        },
+        "platforms": {
+          "items": {
+            "$ref": "#/$defs/ItadNamedId"
+          },
+          "maxItems": 16,
+          "minItems": 1,
+          "title": "Platforms",
+          "type": "array"
+        },
+        "drm": {
+          "items": {
+            "$ref": "#/$defs/ItadNamedId"
+          },
+          "maxItems": 16,
+          "title": "Drm",
+          "type": "array"
+        },
+        "timestamp": {
+          "format": "date-time",
+          "title": "Timestamp",
+          "type": "string"
+        },
+        "expiry": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Expiry"
+        },
+        "url": {
+          "title": "Url",
+          "type": "string"
+        }
+      },
+      "required": [
+        "shop",
+        "price",
+        "regular",
+        "cut",
+        "voucher",
+        "platforms",
+        "drm",
+        "timestamp",
+        "expiry",
+        "url"
+      ],
+      "title": "ItadOffer",
+      "type": "object"
+    },
+    "ItadOmission": {
+      "additionalProperties": false,
+      "properties": {
+        "shop_id": {
+          "enum": [
+            61,
+            35
+          ],
+          "title": "Shop Id",
+          "type": "integer"
+        },
+        "reason": {
+          "$ref": "#/$defs/OmissionReason"
+        }
+      },
+      "required": [
+        "shop_id",
+        "reason"
+      ],
+      "title": "ItadOmission",
+      "type": "object"
+    },
+    "ItadSnapshot": {
+      "additionalProperties": false,
+      "properties": {
+        "binding": {
+          "$ref": "#/$defs/ItadBinding"
+        },
+        "title": {
+          "maxLength": 180,
+          "minLength": 1,
+          "title": "Title",
+          "type": "string"
+        },
+        "canonical_url": {
+          "title": "Canonical Url",
+          "type": "string"
+        },
+        "retrieved_at": {
+          "format": "date-time",
+          "title": "Retrieved At",
+          "type": "string"
+        },
+        "offers": {
+          "items": {
+            "$ref": "#/$defs/ItadOffer"
+          },
+          "maxItems": 2,
+          "minItems": 1,
+          "title": "Offers",
+          "type": "array"
+        },
+        "omissions": {
+          "items": {
+            "$ref": "#/$defs/ItadOmission"
+          },
+          "maxItems": 2,
+          "title": "Omissions",
+          "type": "array"
+        },
+        "coverage": {
+          "enum": [
+            "complete",
+            "partial"
+          ],
+          "title": "Coverage",
+          "type": "string"
+        }
+      },
+      "required": [
+        "binding",
+        "title",
+        "canonical_url",
+        "retrieved_at",
+        "offers",
+        "omissions",
+        "coverage"
+      ],
+      "title": "ItadSnapshot",
+      "type": "object"
+    },
+    "JointBinding": {
+      "additionalProperties": false,
+      "properties": {
+        "stream": {
+          "enum": [
+            "igdb",
+            "wikidata",
+            "steam_store",
+            "steam_reviews",
+            "opencritic",
+            "itad"
+          ],
+          "title": "Stream",
+          "type": "string"
+        },
+        "provider_id": {
+          "maxLength": 64,
+          "minLength": 1,
+          "title": "Provider Id",
+          "type": "string"
+        },
+        "method": {
+          "enum": [
+            "canonical_igdb",
+            "official_cross_id",
+            "author_confirmed_candidate"
+          ],
+          "title": "Method",
+          "type": "string"
+        },
+        "evidence_references": {
+          "items": {
+            "maxLength": 160,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9:_./-]+$",
+            "type": "string"
+          },
+          "maxItems": 8,
+          "minItems": 1,
+          "title": "Evidence References",
+          "type": "array"
+        },
+        "game_type": {
+          "enum": [
+            "base_game",
+            "unknown"
+          ],
+          "title": "Game Type",
+          "type": "string"
+        },
+        "edition": {
+          "const": "base_game",
+          "default": "base_game",
+          "title": "Edition",
+          "type": "string"
+        },
+        "platform": {
+          "maxLength": 80,
+          "minLength": 1,
+          "title": "Platform",
+          "type": "string"
+        },
+        "region": {
+          "maxLength": 40,
+          "minLength": 1,
+          "title": "Region",
+          "type": "string"
+        }
+      },
+      "required": [
+        "stream",
+        "provider_id",
+        "method",
+        "evidence_references",
+        "game_type",
+        "platform",
+        "region"
+      ],
+      "title": "JointBinding",
+      "type": "object"
+    },
+    "JointClaim": {
+      "additionalProperties": false,
+      "properties": {
+        "claim_id": {
+          "pattern": "^claim-[0-9a-f]{12}$",
+          "title": "Claim Id",
+          "type": "string"
+        },
+        "section_id": {
+          "enum": [
+            "executive_summary",
+            "game_profile",
+            "product_positioning",
+            "core_experience_and_differentiation",
+            "strengths",
+            "weaknesses_and_player_pain_points",
+            "player_feedback_themes",
+            "professional_critic_evaluation",
+            "pricing_and_promotions",
+            "competitor_comparison",
+            "recent_developments",
+            "opportunities_and_risks",
+            "agent_summary_and_next_checks",
+            "evidence_and_limitations"
+          ],
+          "title": "Section Id",
+          "type": "string"
+        },
+        "statement": {
+          "maxLength": 4000,
+          "minLength": 1,
+          "title": "Statement",
+          "type": "string"
+        },
+        "fact_ids": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 12,
+          "minItems": 1,
+          "title": "Fact Ids",
+          "type": "array"
+        },
+        "classification": {
+          "enum": [
+            "observation",
+            "quotation",
+            "analysis_inference"
+          ],
+          "title": "Classification",
+          "type": "string"
+        }
+      },
+      "required": [
+        "claim_id",
+        "section_id",
+        "statement",
+        "fact_ids",
+        "classification"
+      ],
+      "title": "JointClaim",
+      "type": "object"
+    },
+    "JointCriticEvidence": {
+      "additionalProperties": false,
+      "properties": {
+        "projection": {
+          "$ref": "#/$defs/OpenCriticSnapshot"
+        },
+        "selection": {
+          "$ref": "#/$defs/CriticSelection"
+        }
+      },
+      "required": [
+        "projection",
+        "selection"
+      ],
+      "title": "JointCriticEvidence",
+      "type": "object"
+    },
+    "JointDescriptor": {
+      "additionalProperties": false,
+      "properties": {
+        "descriptor_version": {
+          "const": 1,
+          "default": 1,
+          "title": "Descriptor Version",
+          "type": "integer"
+        },
+        "operation": {
+          "const": "research_report_joint_game_evidence_run",
+          "default": "research_report_joint_game_evidence_run",
+          "title": "Operation",
+          "type": "string"
+        },
+        "report_family": {
+          "const": "joint_game_evidence",
+          "default": "joint_game_evidence",
+          "title": "Report Family",
+          "type": "string"
+        },
+        "outer_schema": {
+          "const": "selected_joint_game_evidence_v1",
+          "default": "selected_joint_game_evidence_v1",
+          "title": "Outer Schema",
+          "type": "string"
+        },
+        "scope": {
+          "$ref": "#/$defs/JointScope"
+        }
+      },
+      "required": [
+        "scope"
+      ],
+      "title": "JointDescriptor",
+      "type": "object"
+    },
+    "JointFact": {
+      "additionalProperties": false,
+      "properties": {
+        "fact_id": {
+          "pattern": "^fact-[0-9a-f]{12}$",
+          "title": "Fact Id",
+          "type": "string"
+        },
+        "source_id": {
+          "pattern": "^src-[0-9a-f]{12}$",
+          "title": "Source Id",
+          "type": "string"
+        },
+        "stream": {
+          "enum": [
+            "igdb",
+            "wikidata",
+            "steam_store",
+            "steam_reviews",
+            "opencritic",
+            "itad"
+          ],
+          "title": "Stream",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "metadata",
+            "metadata_text",
+            "store_text",
+            "player_text",
+            "critic_metric",
+            "critic_entry",
+            "offer"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "section_id": {
+          "enum": [
+            "executive_summary",
+            "game_profile",
+            "product_positioning",
+            "core_experience_and_differentiation",
+            "strengths",
+            "weaknesses_and_player_pain_points",
+            "player_feedback_themes",
+            "professional_critic_evaluation",
+            "pricing_and_promotions",
+            "competitor_comparison",
+            "recent_developments",
+            "opportunities_and_risks",
+            "agent_summary_and_next_checks",
+            "evidence_and_limitations"
+          ],
+          "title": "Section Id",
+          "type": "string"
+        },
+        "locator": {
+          "maxLength": 300,
+          "minLength": 1,
+          "title": "Locator",
+          "type": "string"
+        },
+        "statement": {
+          "maxLength": 4000,
+          "minLength": 1,
+          "title": "Statement",
+          "type": "string"
+        },
+        "language": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Language"
+        },
+        "polarity": {
+          "anyOf": [
+            {
+              "enum": [
+                "positive",
+                "negative"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Polarity"
+        },
+        "model_eligible": {
+          "title": "Model Eligible",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "fact_id",
+        "source_id",
+        "stream",
+        "kind",
+        "section_id",
+        "locator",
+        "statement",
+        "language",
+        "polarity",
+        "model_eligible"
+      ],
+      "title": "JointFact",
+      "type": "object"
+    },
+    "JointReport": {
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": "automatic_joint_game_report_v1",
+          "default": "automatic_joint_game_report_v1",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "report_contract_version": {
+          "const": "joint_game_report_v1",
+          "default": "joint_game_report_v1",
+          "title": "Report Contract Version",
+          "type": "string"
+        },
+        "report_id": {
+          "pattern": "^report-[0-9a-f]{12}$",
+          "title": "Report Id",
+          "type": "string"
+        },
+        "research_object": {
+          "$ref": "#/$defs/ResearchObject"
+        },
+        "source_records": {
+          "items": {
+            "$ref": "#/$defs/JointSourceRecord"
+          },
+          "maxItems": 9,
+          "minItems": 1,
+          "title": "Source Records",
+          "type": "array"
+        },
+        "structured_facts": {
+          "items": {
+            "$ref": "#/$defs/JointFact"
+          },
+          "maxItems": 64,
+          "minItems": 1,
+          "title": "Structured Facts",
+          "type": "array"
+        },
+        "report_claims": {
+          "items": {
+            "$ref": "#/$defs/JointClaim"
+          },
+          "maxItems": 64,
+          "minItems": 1,
+          "title": "Report Claims",
+          "type": "array"
+        },
+        "sections": {
+          "items": {
+            "$ref": "#/$defs/JointSection"
+          },
+          "maxItems": 14,
+          "minItems": 14,
+          "title": "Sections",
+          "type": "array"
+        },
+        "top_finding_claim_ids": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 5,
+          "minItems": 1,
+          "title": "Top Finding Claim Ids",
+          "type": "array"
+        },
+        "provider_metadata": {
+          "$ref": "#/$defs/ResearchReportProviderMetadata"
+        },
+        "generated_at": {
+          "format": "date-time",
+          "title": "Generated At",
+          "type": "string"
+        },
+        "markdown": {
+          "maxLength": 1048576,
+          "minLength": 1,
+          "title": "Markdown",
+          "type": "string"
+        }
+      },
+      "required": [
+        "report_id",
+        "research_object",
+        "source_records",
+        "structured_facts",
+        "report_claims",
+        "sections",
+        "top_finding_claim_ids",
+        "provider_metadata",
+        "generated_at",
+        "markdown"
+      ],
+      "title": "JointReport",
+      "type": "object"
+    },
+    "JointScope": {
+      "additionalProperties": false,
+      "properties": {
+        "research_object": {
+          "$ref": "#/$defs/ResearchObject"
+        },
+        "requested_streams": {
+          "items": {
+            "enum": [
+              "igdb",
+              "wikidata",
+              "steam_store",
+              "steam_reviews",
+              "opencritic",
+              "itad"
+            ],
+            "type": "string"
+          },
+          "maxItems": 6,
+          "minItems": 1,
+          "title": "Requested Streams",
+          "type": "array"
+        },
+        "bindings": {
+          "items": {
+            "$ref": "#/$defs/JointBinding"
+          },
+          "maxItems": 6,
+          "minItems": 1,
+          "title": "Bindings",
+          "type": "array"
+        },
+        "use_versions": {
+          "items": {
+            "$ref": "#/$defs/SourceUseVersion"
+          },
+          "maxItems": 6,
+          "title": "Use Versions",
+          "type": "array"
+        },
+        "locale": {
+          "enum": [
+            "en",
+            "zh-CN"
+          ],
+          "title": "Locale",
+          "type": "string"
+        },
+        "country": {
+          "const": "US",
+          "default": "US",
+          "title": "Country",
+          "type": "string"
+        },
+        "currency": {
+          "const": "USD",
+          "default": "USD",
+          "title": "Currency",
+          "type": "string"
+        },
+        "price_platform": {
+          "const": "Windows",
+          "default": "Windows",
+          "title": "Price Platform",
+          "type": "string"
+        },
+        "shops": {
+          "default": [
+            61,
+            35
+          ],
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "const": 61,
+              "type": "integer"
+            },
+            {
+              "const": 35,
+              "type": "integer"
+            }
+          ],
+          "title": "Shops",
+          "type": "array"
+        },
+        "review_strata": {
+          "const": "english_schinese_positive_negative_first20_keep4_v1",
+          "default": "english_schinese_positive_negative_first20_keep4_v1",
+          "title": "Review Strata",
+          "type": "string"
+        },
+        "critic_policy": {
+          "const": "score_desc_asc_first10_keep5_unique_outlet_v1",
+          "default": "score_desc_asc_first10_keep5_unique_outlet_v1",
+          "title": "Critic Policy",
+          "type": "string"
+        },
+        "limits_version": {
+          "const": "joint_14_evidence_3_twitch_120_240_v1",
+          "default": "joint_14_evidence_3_twitch_120_240_v1",
+          "title": "Limits Version",
+          "type": "string"
+        }
+      },
+      "required": [
+        "research_object",
+        "requested_streams",
+        "bindings",
+        "use_versions",
+        "locale"
+      ],
+      "title": "JointScope",
+      "type": "object"
+    },
+    "JointSection": {
+      "additionalProperties": false,
+      "properties": {
+        "section_id": {
+          "enum": [
+            "executive_summary",
+            "game_profile",
+            "product_positioning",
+            "core_experience_and_differentiation",
+            "strengths",
+            "weaknesses_and_player_pain_points",
+            "player_feedback_themes",
+            "professional_critic_evaluation",
+            "pricing_and_promotions",
+            "competitor_comparison",
+            "recent_developments",
+            "opportunities_and_risks",
+            "agent_summary_and_next_checks",
+            "evidence_and_limitations"
+          ],
+          "title": "Section Id",
+          "type": "string"
+        },
+        "title": {
+          "maxLength": 160,
+          "minLength": 1,
+          "title": "Title",
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "available",
+            "insufficient_evidence",
+            "not_collected",
+            "source_unavailable",
+            "conflicting_sources"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "summary": {
+          "anyOf": [
+            {
+              "maxLength": 4000,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Summary"
+        },
+        "limitation": {
+          "anyOf": [
+            {
+              "maxLength": 1000,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Limitation"
+        },
+        "claim_ids": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 64,
+          "title": "Claim Ids",
+          "type": "array"
+        },
+        "fact_ids": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 64,
+          "title": "Fact Ids",
+          "type": "array"
+        },
+        "source_ids": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 9,
+          "title": "Source Ids",
+          "type": "array"
+        }
+      },
+      "required": [
+        "section_id",
+        "title",
+        "status",
+        "summary",
+        "limitation",
+        "claim_ids",
+        "fact_ids",
+        "source_ids"
+      ],
+      "title": "JointSection",
+      "type": "object"
+    },
+    "JointSourceRecord": {
+      "additionalProperties": false,
+      "properties": {
+        "source_id": {
+          "pattern": "^src-[0-9a-f]{12}$",
+          "title": "Source Id",
+          "type": "string"
+        },
+        "stream": {
+          "enum": [
+            "igdb",
+            "wikidata",
+            "steam_store",
+            "steam_reviews",
+            "opencritic",
+            "itad"
+          ],
+          "title": "Stream",
+          "type": "string"
+        },
+        "provider_source_id": {
+          "maxLength": 64,
+          "minLength": 1,
+          "title": "Provider Source Id",
+          "type": "string"
+        },
+        "canonical_url": {
+          "title": "Canonical Url",
+          "type": "string"
+        },
+        "attribution": {
+          "maxLength": 200,
+          "minLength": 1,
+          "title": "Attribution",
+          "type": "string"
+        },
+        "retrieved_at": {
+          "format": "date-time",
+          "title": "Retrieved At",
+          "type": "string"
+        },
+        "language": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Language"
+        },
+        "platform": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Platform"
+        },
+        "region": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Region"
+        },
+        "content_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Content Sha256",
+          "type": "string"
+        },
+        "synthetic": {
+          "title": "Synthetic",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "source_id",
+        "stream",
+        "provider_source_id",
+        "canonical_url",
+        "attribution",
+        "retrieved_at",
+        "language",
+        "platform",
+        "region",
+        "content_sha256",
+        "synthetic"
+      ],
+      "title": "JointSourceRecord",
+      "type": "object"
+    },
+    "OmissionReason": {
+      "enum": [
+        "voucher_condition",
+        "windows_unconfirmed",
+        "expired",
+        "future_timestamp",
+        "stale_timestamp"
+      ],
+      "type": "string"
+    },
+    "OpenCriticBinding": {
+      "additionalProperties": false,
+      "properties": {
+        "igdb_id": {
+          "exclusiveMinimum": 0,
+          "title": "Igdb Id",
+          "type": "integer"
+        },
+        "steam_app_id": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "maximum": 2147483647,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Steam App Id"
+        },
+        "opencritic_game_id": {
+          "exclusiveMinimum": 0,
+          "title": "Opencritic Game Id",
+          "type": "integer"
+        },
+        "selection_revision": {
+          "exclusiveMinimum": 0,
+          "title": "Selection Revision",
+          "type": "integer"
+        },
+        "contract": {
+          "const": "opencritic_rapidapi_swaggerhub_1_0_0",
+          "default": "opencritic_rapidapi_swaggerhub_1_0_0",
+          "title": "Contract",
+          "type": "string"
+        },
+        "selection_method": {
+          "$ref": "#/$defs/OpenCriticSelectionMethod",
+          "default": "official_steam_cross_id"
+        }
+      },
+      "required": [
+        "igdb_id",
+        "steam_app_id",
+        "opencritic_game_id",
+        "selection_revision"
+      ],
+      "title": "OpenCriticBinding",
+      "type": "object"
+    },
+    "OpenCriticReview": {
+      "additionalProperties": false,
+      "properties": {
+        "outlet_id": {
+          "exclusiveMinimum": 0,
+          "title": "Outlet Id",
+          "type": "integer"
+        },
+        "outlet_name": {
+          "maxLength": 180,
+          "minLength": 1,
+          "title": "Outlet Name",
+          "type": "string"
+        },
+        "external_url": {
+          "maxLength": 2048,
+          "minLength": 1,
+          "title": "External Url",
+          "type": "string"
+        },
+        "published_date": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Published Date"
+        },
+        "platforms": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Platforms"
+        },
+        "normalized_score": {
+          "anyOf": [
+            {
+              "maximum": 100.0,
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Normalized Score"
+        },
+        "score_format_name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Score Format Name"
+        },
+        "score_format_short_name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Score Format Short Name"
+        },
+        "original_numeric_score": {
+          "anyOf": [
+            {
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Original Numeric Score"
+        },
+        "score_base": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0.0,
+              "maximum": 1000.0,
+              "type": "number"
+            },
+            {
+              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Score Base"
+        },
+        "score_decimals": {
+          "anyOf": [
+            {
+              "maximum": 6,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Score Decimals"
+        },
+        "recommendation_signal": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Recommendation Signal"
+        },
+        "snippet": {
+          "anyOf": [
+            {
+              "maxLength": 800,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Snippet"
+        },
+        "language": {
+          "anyOf": [
+            {
+              "maxLength": 50,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Language"
+        },
+        "numeric": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Numeric"
+        },
+        "band": {
+          "default": "high",
+          "enum": [
+            "high",
+            "low"
+          ],
+          "title": "Band",
+          "type": "string"
+        }
+      },
+      "required": [
+        "outlet_id",
+        "outlet_name",
+        "external_url",
+        "published_date",
+        "platforms",
+        "normalized_score",
+        "score_format_name",
+        "score_format_short_name",
+        "original_numeric_score",
+        "recommendation_signal"
+      ],
+      "title": "OpenCriticReview",
+      "type": "object"
+    },
+    "OpenCriticSelectionMethod": {
+      "enum": [
+        "official_steam_cross_id",
+        "author_confirmed_candidate"
+      ],
+      "type": "string"
+    },
+    "OpenCriticSnapshot": {
+      "additionalProperties": false,
+      "properties": {
+        "binding": {
+          "$ref": "#/$defs/OpenCriticBinding"
+        },
+        "title": {
+          "maxLength": 180,
+          "minLength": 1,
+          "title": "Title",
+          "type": "string"
+        },
+        "canonical_url": {
+          "maxLength": 2048,
+          "minLength": 1,
+          "title": "Canonical Url",
+          "type": "string"
+        },
+        "retrieved_at": {
+          "format": "date-time",
+          "title": "Retrieved At",
+          "type": "string"
+        },
+        "provider_updated_at": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Provider Updated At"
+        },
+        "game_platforms": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Game Platforms"
+        },
+        "top_critic_average": {
+          "anyOf": [
+            {
+              "maximum": 100.0,
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Top Critic Average"
+        },
+        "all_numeric_review_average": {
+          "anyOf": [
+            {
+              "maximum": 100.0,
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "All Numeric Review Average"
+        },
+        "critics_recommend_percent": {
+          "anyOf": [
+            {
+              "maximum": 100.0,
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Critics Recommend Percent"
+        },
+        "all_review_count": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "All Review Count"
+        },
+        "top_critic_review_count": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Top Critic Review Count"
+        },
+        "reviews": {
+          "items": {
+            "$ref": "#/$defs/OpenCriticReview"
+          },
+          "maxItems": 10,
+          "title": "Reviews",
+          "type": "array"
+        },
+        "returned_review_count": {
+          "maximum": 256,
+          "minimum": 0,
+          "title": "Returned Review Count",
+          "type": "integer"
+        },
+        "excluded_review_count": {
+          "maximum": 256,
+          "minimum": 0,
+          "title": "Excluded Review Count",
+          "type": "integer"
+        },
+        "review_sort": {
+          "const": "score_desc_asc_first_pages",
+          "default": "score_desc_asc_first_pages",
+          "title": "Review Sort",
+          "type": "string"
+        },
+        "coverage": {
+          "default": "available",
+          "enum": [
+            "available",
+            "partial"
+          ],
+          "title": "Coverage",
+          "type": "string"
+        },
+        "limitation": {
+          "anyOf": [
+            {
+              "maxLength": 500,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Limitation"
+        }
+      },
+      "required": [
+        "binding",
+        "title",
+        "canonical_url",
+        "retrieved_at",
+        "provider_updated_at",
+        "game_platforms",
+        "top_critic_average",
+        "all_numeric_review_average",
+        "critics_recommend_percent",
+        "all_review_count",
+        "top_critic_review_count",
+        "reviews",
+        "returned_review_count",
+        "excluded_review_count"
+      ],
+      "title": "OpenCriticSnapshot",
+      "type": "object"
+    },
+    "ResearchObject": {
+      "additionalProperties": false,
+      "properties": {
+        "title": {
+          "maxLength": 200,
+          "minLength": 1,
+          "title": "Title",
+          "type": "string"
+        },
+        "canonical_source": {
+          "maxLength": 100,
+          "minLength": 1,
+          "title": "Canonical Source",
+          "type": "string"
+        },
+        "canonical_source_id": {
+          "maxLength": 200,
+          "minLength": 1,
+          "title": "Canonical Source Id",
+          "type": "string"
+        },
+        "canonical_url": {
+          "format": "uri",
+          "minLength": 1,
+          "title": "Canonical Url",
+          "type": "string"
+        },
+        "revision": {
+          "exclusiveMinimum": 0,
+          "title": "Revision",
+          "type": "integer"
+        },
+        "research_object_id": {
+          "pattern": "^game-[0-9a-f]{12}$",
+          "title": "Research Object Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "title",
+        "canonical_source",
+        "canonical_source_id",
+        "canonical_url",
+        "revision",
+        "research_object_id"
+      ],
+      "title": "ResearchObject",
+      "type": "object"
+    },
+    "ResearchReportProviderMetadata": {
+      "additionalProperties": false,
+      "properties": {
+        "provider": {
+          "enum": [
+            "mock",
+            "openai"
+          ],
+          "title": "Provider",
+          "type": "string"
+        },
+        "mode": {
+          "enum": [
+            "offline",
+            "online"
+          ],
+          "title": "Mode",
+          "type": "string"
+        },
+        "extractor_model": {
+          "maxLength": 200,
+          "minLength": 1,
+          "title": "Extractor Model",
+          "type": "string"
+        },
+        "extractor_prompt_version": {
+          "maxLength": 200,
+          "minLength": 1,
+          "title": "Extractor Prompt Version",
+          "type": "string"
+        },
+        "synthesizer_model": {
+          "maxLength": 200,
+          "minLength": 1,
+          "title": "Synthesizer Model",
+          "type": "string"
+        },
+        "synthesizer_prompt_version": {
+          "maxLength": 200,
+          "minLength": 1,
+          "title": "Synthesizer Prompt Version",
+          "type": "string"
+        },
+        "provider_call_count": {
+          "maximum": 2,
+          "minimum": 0,
+          "title": "Provider Call Count",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "provider",
+        "mode",
+        "extractor_model",
+        "extractor_prompt_version",
+        "synthesizer_model",
+        "synthesizer_prompt_version",
+        "provider_call_count"
+      ],
+      "title": "ResearchReportProviderMetadata",
+      "type": "object"
+    },
+    "SourceOutcome": {
+      "additionalProperties": false,
+      "properties": {
+        "stream": {
+          "enum": [
+            "igdb",
+            "wikidata",
+            "steam_store",
+            "steam_reviews",
+            "opencritic",
+            "itad"
+          ],
+          "title": "Stream",
+          "type": "string"
+        },
+        "requested": {
+          "title": "Requested",
+          "type": "boolean"
+        },
+        "disposition": {
+          "enum": [
+            "acquired",
+            "missing",
+            "excluded"
+          ],
+          "title": "Disposition",
+          "type": "string"
+        },
+        "coverage": {
+          "anyOf": [
+            {
+              "enum": [
+                "complete",
+                "partial"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Coverage"
+        },
+        "reason": {
+          "enum": [
+            "substantive_evidence",
+            "partial_evidence",
+            "not_requested",
+            "binding_absent",
+            "use_not_admitted",
+            "not_configured",
+            "timeout",
+            "upstream_unavailable",
+            "invalid_upstream_response",
+            "no_data",
+            "age_gate",
+            "transient_rate_limit",
+            "identity_only"
+          ],
+          "title": "Reason",
+          "type": "string"
+        },
+        "attempt_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Attempt At"
+        },
+        "started_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Started At"
+        },
+        "ended_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Ended At"
+        },
+        "supplier_observed_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Supplier Observed At"
+        },
+        "supplier_updated_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Supplier Updated At"
+        },
+        "attempt_count": {
+          "maximum": 4,
+          "minimum": 0,
+          "title": "Attempt Count",
+          "type": "integer"
+        },
+        "authorized_dispatch_count": {
+          "maximum": 4,
+          "minimum": 0,
+          "title": "Authorized Dispatch Count",
+          "type": "integer"
+        },
+        "observed_response_count": {
+          "maximum": 4,
+          "minimum": 0,
+          "title": "Observed Response Count",
+          "type": "integer"
+        },
+        "supplier_internal_count": {
+          "default": null,
+          "title": "Supplier Internal Count",
+          "type": "null"
+        },
+        "received_count": {
+          "anyOf": [
+            {
+              "maximum": 256,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Received Count"
+        },
+        "excluded_count": {
+          "anyOf": [
+            {
+              "maximum": 256,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Excluded Count"
+        },
+        "retained_count": {
+          "anyOf": [
+            {
+              "maximum": 64,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Retained Count"
+        },
+        "binding_reference": {
+          "anyOf": [
+            {
+              "maxLength": 160,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Binding Reference"
+        },
+        "use_grant_reference": {
+          "anyOf": [
+            {
+              "maxLength": 160,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Use Grant Reference"
+        },
+        "limitations": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 12,
+          "title": "Limitations",
+          "type": "array"
+        }
+      },
+      "required": [
+        "stream",
+        "requested",
+        "disposition",
+        "coverage",
+        "reason",
+        "attempt_at",
+        "started_at",
+        "ended_at",
+        "supplier_observed_at",
+        "supplier_updated_at",
+        "attempt_count",
+        "authorized_dispatch_count",
+        "observed_response_count",
+        "received_count",
+        "excluded_count",
+        "retained_count",
+        "binding_reference",
+        "use_grant_reference",
+        "limitations"
+      ],
+      "title": "SourceOutcome",
+      "type": "object"
+    },
+    "SourceUseVersion": {
+      "additionalProperties": false,
+      "properties": {
+        "stream": {
+          "enum": [
+            "igdb",
+            "wikidata",
+            "steam_store",
+            "steam_reviews",
+            "opencritic",
+            "itad"
+          ],
+          "title": "Stream",
+          "type": "string"
+        },
+        "version": {
+          "maxLength": 160,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9:_./-]+$",
+          "title": "Version",
+          "type": "string"
+        },
+        "storage": {
+          "title": "Storage",
+          "type": "boolean"
+        },
+        "model_text": {
+          "title": "Model Text",
+          "type": "boolean"
+        },
+        "model_metrics": {
+          "title": "Model Metrics",
+          "type": "boolean"
+        },
+        "display": {
+          "title": "Display",
+          "type": "boolean"
+        },
+        "export": {
+          "title": "Export",
+          "type": "boolean"
+        },
+        "retention_until": {
+          "format": "date-time",
+          "title": "Retention Until",
+          "type": "string"
+        }
+      },
+      "required": [
+        "stream",
+        "version",
+        "storage",
+        "model_text",
+        "model_metrics",
+        "display",
+        "export",
+        "retention_until"
+      ],
+      "title": "SourceUseVersion",
+      "type": "object"
+    },
+    "WikidataGameProfileProjectionV1": {
+      "properties": {
+        "schema_version": {
+          "const": "wikidata_game_profile_source_v1",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "qid": {
+          "title": "Qid",
+          "type": "string"
+        },
+        "canonical_title": {
+          "title": "Canonical Title",
+          "type": "string"
+        },
+        "canonical_title_language": {
+          "title": "Canonical Title Language",
+          "type": "string"
+        },
+        "canonical_url": {
+          "title": "Canonical Url",
+          "type": "string"
+        },
+        "description": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Description"
+        },
+        "description_language": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Description Language"
+        },
+        "aliases": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Aliases",
+          "type": "array"
+        },
+        "instance_of": {
+          "items": {
+            "$ref": "#/$defs/WikidataItemValue"
+          },
+          "title": "Instance Of",
+          "type": "array"
+        },
+        "publication_dates": {
+          "items": {
+            "$ref": "#/$defs/WikidataTimeValue"
+          },
+          "title": "Publication Dates",
+          "type": "array"
+        },
+        "developers": {
+          "items": {
+            "$ref": "#/$defs/WikidataItemValue"
+          },
+          "title": "Developers",
+          "type": "array"
+        },
+        "publishers": {
+          "items": {
+            "$ref": "#/$defs/WikidataItemValue"
+          },
+          "title": "Publishers",
+          "type": "array"
+        },
+        "platforms": {
+          "items": {
+            "$ref": "#/$defs/WikidataItemValue"
+          },
+          "title": "Platforms",
+          "type": "array"
+        },
+        "genres": {
+          "items": {
+            "$ref": "#/$defs/WikidataItemValue"
+          },
+          "title": "Genres",
+          "type": "array"
+        },
+        "series": {
+          "items": {
+            "$ref": "#/$defs/WikidataItemValue"
+          },
+          "title": "Series",
+          "type": "array"
+        },
+        "game_modes": {
+          "items": {
+            "$ref": "#/$defs/WikidataItemValue"
+          },
+          "title": "Game Modes",
+          "type": "array"
+        },
+        "official_websites": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Official Websites",
+          "type": "array"
+        },
+        "titles": {
+          "items": {
+            "$ref": "#/$defs/WikidataMonolingualTextValue"
+          },
+          "title": "Titles",
+          "type": "array"
+        },
+        "steam_application_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Steam Application Ids",
+          "type": "array"
+        },
+        "igdb_game_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Igdb Game Ids",
+          "type": "array"
+        },
+        "projection_limitations": {
+          "items": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "title": "Projection Limitations",
+          "type": "array"
+        }
+      },
+      "required": [
+        "schema_version",
+        "qid",
+        "canonical_title",
+        "canonical_title_language",
+        "canonical_url",
+        "description",
+        "description_language",
+        "aliases",
+        "instance_of",
+        "publication_dates",
+        "developers",
+        "publishers",
+        "platforms",
+        "genres",
+        "series",
+        "game_modes",
+        "official_websites",
+        "titles",
+        "steam_application_ids",
+        "igdb_game_ids",
+        "projection_limitations"
+      ],
+      "title": "WikidataGameProfileProjectionV1",
+      "type": "object"
+    },
+    "WikidataItemValue": {
+      "properties": {
+        "qid": {
+          "title": "Qid",
+          "type": "string"
+        },
+        "entity_url": {
+          "title": "Entity Url",
+          "type": "string"
+        },
+        "label": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Label"
+        },
+        "label_language": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Label Language"
+        }
+      },
+      "required": [
+        "qid",
+        "entity_url"
+      ],
+      "title": "WikidataItemValue",
+      "type": "object"
+    },
+    "WikidataMonolingualTextValue": {
+      "properties": {
+        "language": {
+          "title": "Language",
+          "type": "string"
+        },
+        "text": {
+          "title": "Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "language",
+        "text"
+      ],
+      "title": "WikidataMonolingualTextValue",
+      "type": "object"
+    },
+    "WikidataTimeValue": {
+      "properties": {
+        "source_time": {
+          "title": "Source Time",
+          "type": "string"
+        },
+        "display": {
+          "title": "Display",
+          "type": "string"
+        },
+        "precision": {
+          "title": "Precision",
+          "type": "integer"
+        },
+        "calendarmodel": {
+          "title": "Calendarmodel",
+          "type": "string"
+        },
+        "before": {
+          "title": "Before",
+          "type": "integer"
+        },
+        "after": {
+          "title": "After",
+          "type": "integer"
+        },
+        "timezone": {
+          "title": "Timezone",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "source_time",
+        "display",
+        "precision",
+        "calendarmodel",
+        "before",
+        "after",
+        "timezone"
+      ],
+      "title": "WikidataTimeValue",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "selected_joint_game_evidence_v1",
+      "default": "selected_joint_game_evidence_v1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "family": {
+      "const": "joint_game_evidence",
+      "default": "joint_game_evidence",
+      "title": "Family",
+      "type": "string"
+    },
+    "descriptor": {
+      "$ref": "#/$defs/JointDescriptor"
+    },
+    "report": {
+      "$ref": "#/$defs/JointReport"
+    },
+    "outcomes": {
+      "items": {
+        "$ref": "#/$defs/SourceOutcome"
+      },
+      "maxItems": 6,
+      "minItems": 6,
+      "title": "Outcomes",
+      "type": "array"
+    },
+    "coverage": {
+      "enum": [
+        "complete",
+        "partial",
+        "limited"
+      ],
+      "title": "Coverage",
+      "type": "string"
+    },
+    "critic_evidence": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/JointCriticEvidence"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "pricing": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ItadSnapshot"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "igdb_projection": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/IgdbGameProfileProjectionV1"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "wikidata_projection": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/WikidataGameProfileProjectionV1"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "markdown": {
+      "maxLength": 1048576,
+      "minLength": 1,
+      "title": "Markdown",
+      "type": "string"
+    }
+  },
+  "required": [
+    "descriptor",
+    "report",
+    "outcomes",
+    "coverage",
+    "critic_evidence",
+    "pricing",
+    "igdb_projection",
+    "wikidata_projection",
+    "markdown"
+  ],
+  "title": "JointReportExport",
+  "type": "object"
+}

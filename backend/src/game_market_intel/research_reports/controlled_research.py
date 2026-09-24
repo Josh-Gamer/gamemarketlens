@@ -21,6 +21,10 @@ from game_market_intel.research_reports.cost_policy import (
 from game_market_intel.research_reports.itad_configuration import (
     ItadSavedParentConfiguration,
 )
+from game_market_intel.research_reports.joint_configuration import (
+    JointConfiguration,
+    validate_joint_configuration,
+)
 from game_market_intel.research_reports.opencritic_configuration import (
     OpenCriticConfiguration,
     validate_opencritic_configuration,
@@ -87,6 +91,7 @@ class ControlledResearchConfiguration:
         "steam_feedback_selected",
         "itad_price_selected",
         "opencritic_selected",
+        "joint_selected",
     ] = "closed"
     owner: UUID | None = None
     starts_at: datetime | None = None
@@ -104,6 +109,7 @@ class ControlledResearchConfiguration:
     itad_revision: int | None = None
     saved_parent: ItadSavedParentConfiguration | None = None
     opencritic: OpenCriticConfiguration | None = None
+    joint: JointConfiguration | None = None
 
     def __post_init__(self) -> None:
         if type(self.mode) is not str or self.mode not in {
@@ -116,7 +122,13 @@ class ControlledResearchConfiguration:
             "steam_feedback_selected",
             "itad_price_selected",
             "opencritic_selected",
+            "joint_selected",
         }:
+            raise ResearchCostUnavailable()
+        if self.mode == "joint_selected":
+            validate_joint_configuration(self)
+            return
+        if self.joint is not None:
             raise ResearchCostUnavailable()
         if self.mode == "closed":
             return
@@ -234,6 +246,7 @@ class ControlledResearchAdmission:
                         "steam_feedback_selected",
                         "itad_price_selected",
                         "opencritic_selected",
+                        "joint_selected",
                     }
                 )
                 or type(owner) is not UUID
@@ -304,6 +317,7 @@ class ControlledResearchAdmission:
                     "combined",
                     "igdb_itad_price_snapshot",
                     "igdb_opencritic_critic_evidence",
+                    "joint_game_evidence",
                 }
                 else None,
             ),
@@ -352,6 +366,7 @@ class ControlledResearchAdmission:
                     "combined",
                     "igdb_itad_price_snapshot",
                     "igdb_opencritic_critic_evidence",
+                    "joint_game_evidence",
                 }
                 else None
             )
@@ -380,6 +395,7 @@ class ControlledResearchAdmission:
                         "steam_feedback_selected",
                         "itad_price_selected",
                         "opencritic_selected",
+                        "joint_selected",
                     }
                     and policy == current_cost_policy(synthetic=True)
                 )

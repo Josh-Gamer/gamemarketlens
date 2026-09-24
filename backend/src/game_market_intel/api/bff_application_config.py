@@ -20,6 +20,12 @@ from game_market_intel.api.bff_itad_config import (
     itad_configuration,
     itad_key,
 )
+from game_market_intel.api.bff_joint_config import (
+    IGDB_KEYS,
+    JOINT_CONFIGURATION_KEY,
+    JointKeySource,
+    joint_configuration,
+)
 from game_market_intel.api.bff_opencritic_config import (
     OPENCRITIC_CONFIGURATION_KEY,
     OpenCriticKeySource,
@@ -100,6 +106,7 @@ BFF_CONFIGURATION_KEYS = (
     FEEDBACK_CONFIGURATION_KEY,
     ITAD_CONFIGURATION_KEY,
     ITAD_KEY,
+    JOINT_CONFIGURATION_KEY,
     OPENCRITIC_CONFIGURATION_KEY,
     "GMI_BFF_OPENCRITIC_API_KEY",
     "GMI_BFF_PUBLIC_SIGNUP_ENABLED",
@@ -340,6 +347,7 @@ class BffApplicationConfiguration:
     itad_key: SecretStr | None = None
     password_recovery: PasswordRecoveryConfiguration | None = None
     opencritic_key_source: OpenCriticKeySource | None = None
+    joint_key_source: JointKeySource | None = None
 
     def __repr__(self) -> str:
         return "BffApplicationConfiguration()"
@@ -484,6 +492,7 @@ def load_controlled_research(
             STEAM_CONFIGURATION_KEY,
             FEEDBACK_CONFIGURATION_KEY,
             ITAD_CONFIGURATION_KEY,
+            JOINT_CONFIGURATION_KEY,
             OPENCRITIC_CONFIGURATION_KEY,
         )
     ):
@@ -491,6 +500,10 @@ def load_controlled_research(
     mode = source.get("GMI_BFF_RESEARCH_MODE")
     if mode == "closed":
         return ControlledResearchConfiguration()
+    if mode == "joint_selected":
+        return joint_configuration(source)
+    if JOINT_CONFIGURATION_KEY in source:
+        raise _invalid(JOINT_CONFIGURATION_KEY)
     if mode == "opencritic_selected":
         return opencritic_configuration(source)
     if OPENCRITIC_CONFIGURATION_KEY in source:
@@ -555,8 +568,12 @@ def _research(values: Mapping[str, str]) -> AppSettings:
             "openai_model": None,
             "research_report_provider": "openai",
             "research_report_openai_model": values["GMI_BFF_REPORT_MODEL"],
-            "igdb_client_id": values["GMI_BFF_IGDB_CLIENT_ID"],
-            "igdb_client_secret": SecretStr(values["GMI_BFF_IGDB_CLIENT_SECRET"]),
+            "igdb_client_id": values.get("GMI_BFF_IGDB_CLIENT_ID"),
+            "igdb_client_secret": (
+                SecretStr(values["GMI_BFF_IGDB_CLIENT_SECRET"])
+                if "GMI_BFF_IGDB_CLIENT_SECRET" in values
+                else None
+            ),
             "project_storage_root": None,
             "report_history_root": None,
             "database_url": None,
@@ -597,6 +614,10 @@ def load_bff_application_configuration(
             raise _invalid(field)
         values = {}
         for field in tuple(INPUT_LIMITS)[1:]:
+            if source.get("GMI_BFF_RESEARCH_MODE") == "joint_selected" and (
+                field in IGDB_KEYS
+            ):
+                continue
             values[field] = _text(source, field)
         field = "GMI_BFF_RESEARCH_MODE"
         controlled = load_controlled_research(source)
@@ -677,6 +698,11 @@ def load_bff_application_configuration(
             opencritic_key_source=(
                 OpenCriticKeySource(source)
                 if controlled is not None and controlled.mode == "opencritic_selected"
+                else None
+            ),
+            joint_key_source=(
+                JointKeySource(source)
+                if controlled is not None and controlled.mode == "joint_selected"
                 else None
             ),
         )

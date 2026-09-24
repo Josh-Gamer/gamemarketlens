@@ -101,8 +101,28 @@ def _expected_types(table: str) -> dict[str, str]:
         },
         "bytea": {"content"},
     }
+    uuid_fields.update(
+        {
+            "manifest_id",
+            "grant_id",
+            "run_id",
+            "permit_id",
+            "window_reference",
+        }
+    )
+    groups["boolean"].update({"revoked", "response_observed", "completed"})
+    groups["integer"].update({"maximum_bytes", "received_bytes"})
+    groups["bigint"].update(
+        {
+            "request_limit",
+            "byte_limit",
+            "requests_occupied",
+            "bytes_occupied",
+        }
+    )
+    groups["jsonb"].update({"scope", "permission_snapshot"})
     result = {}
-    for name in fields.ALL_TABLE_FIELDS[table]:
+    for name in fields.KNOWN_TABLE_FIELDS[table]:
         kind = "text"
         if name in uuid_fields:
             kind = "uuid"
@@ -168,7 +188,7 @@ def remote_connection(target: ExportTarget, password: str) -> Connection:
 
 def _columns(table: str, alias: str) -> sql.Composed:
     parts: list[sql.Composable] = []
-    for name in fields.ALL_TABLE_FIELDS[table]:
+    for name in fields.KNOWN_TABLE_FIELDS[table]:
         expression: sql.Composable
         if name in ("safe_client_metadata", "policy"):
             allowed = fields.CLIENT if name == "safe_client_metadata" else fields.POLICY
@@ -441,7 +461,7 @@ class PostgresqlAccountExportReader:
         ):
             raise ExportError("denied")
         revision = str(revisions[0]["version_num"])
-        if revision in {"r5ps0017", "r1lm0018", "r4oc0019"}:
+        if revision in {"r5ps0017", "r1lm0018", "r4oc0019", "r4jg0020"}:
             password_roles = self._query(
                 connection,
                 """
@@ -625,7 +645,7 @@ class PostgresqlAccountExportReader:
                             row, owner, audit=table == "security_audit_events"
                         )
                     projected = {
-                        key: row[key] for key in fields.ALL_TABLE_FIELDS[table]
+                        key: row[key] for key in fields.KNOWN_TABLE_FIELDS[table]
                     }
                     budget.include(projected)
                     result.append(projected)

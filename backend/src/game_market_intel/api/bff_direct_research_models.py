@@ -14,6 +14,7 @@ from pydantic import (
     model_validator,
 )
 
+from game_market_intel.api.bff_joint_identity import JointIdentityData
 from game_market_intel.api.igdb_steam_player_feedback_report import (
     LimitedBilingualPlayerFeedbackCoverage,
     SelectedIgdbSteamPlayerFeedbackResearchSources,
@@ -24,6 +25,11 @@ from game_market_intel.api.research_report_examples import (
     projected_success_envelope_size,
 )
 from game_market_intel.identity.game_match_models import GameIdentityMatchResolveData
+from game_market_intel.research_reports.joint_contract import SourceOutcome
+from game_market_intel.research_reports.joint_report import (
+    JointReportExport,
+    JointRunMetadata,
+)
 from game_market_intel.research_reports.models import (
     AutomaticResearchReportExport,
     ReportId,
@@ -65,6 +71,7 @@ type DirectFamily = Literal[
     "feedback",
     "igdb_itad_price_snapshot",
     "igdb_opencritic_critic_evidence",
+    "joint_game_evidence",
 ]
 type CaptureStatus = Literal[
     "saved",
@@ -187,8 +194,25 @@ class OpenCriticResult(_Closed):
     run_metadata: AutomaticReportRunMetadata
 
 
+class JointResult(_Closed):
+    operation: Literal["research_report_joint_game_evidence_run"]
+    rendered_markdown: str = Field(min_length=1, max_length=1_048_576)
+    json_export: JointReportExport
+    run_metadata: JointRunMetadata
+
+
+class JointInsufficientData(_Closed):
+    operation: Literal["research_report_joint_game_evidence_run"] = (
+        "research_report_joint_game_evidence_run"
+    )
+    status: Literal["insufficient_evidence"] = "insufficient_evidence"
+    outcomes: tuple[SourceOutcome, ...] = Field(min_length=6, max_length=6)
+    provider_call_count: Literal[0] = 0
+
+
 type DirectResult = Annotated[
     IgdbResult
+    | JointResult
     | ItadResult
     | OpenCriticResult
     | WikidataResult
@@ -202,6 +226,7 @@ type DirectResult = Annotated[
 _RESULT: TypeAdapter[DirectResult] = TypeAdapter(DirectResult)
 RESULT_MODELS: dict[ReportFamily, type[BaseModel]] = {
     "igdb": IgdbResult,
+    "joint_game_evidence": JointResult,
     "igdb_itad_price_snapshot": ItadResult,
     "igdb_opencritic_critic_evidence": OpenCriticResult,
     "wikidata": WikidataResult,
@@ -440,7 +465,13 @@ class GenerationData(_Closed):
 
 
 class ResearchEnvelope(_Closed):
-    data: GenerationData | GameIdentityMatchResolveData | None
+    data: (
+        GenerationData
+        | GameIdentityMatchResolveData
+        | JointIdentityData
+        | JointInsufficientData
+        | None
+    )
     warnings: tuple[ResearchWarning, ...] = Field(default=(), max_length=16)
     errors: tuple[ResearchError, ...] = Field(default=(), max_length=1)
 

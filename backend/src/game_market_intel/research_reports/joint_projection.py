@@ -1,0 +1,475 @@
+"""Bounded source projections into joint facts; identity bookkeeping is not evidence."""
+
+from __future__ import annotations
+
+import json
+from dataclasses import dataclass
+from datetime import datetime
+from typing import Literal
+
+from game_market_intel.research_reports.fact_budgets import OwnedFactDraft
+from game_market_intel.research_reports.igdb_fact_projector import (
+    IgdbStructuredFactProjector,
+)
+from game_market_intel.research_reports.joint_contract import (
+    FACT_CAPS,
+    JointFact,
+    JointScope,
+    JointSectionId,
+    JointSourceRecord,
+    JointStop,
+    SourceUseVersion,
+    Stream,
+    digest,
+)
+from game_market_intel.research_reports.opencritic_evidence import safe_critic_text
+from game_market_intel.research_reports.synthesis import FACT_TYPE_SECTION_MATRIX
+from game_market_intel.research_reports.wikidata_fact_projector import (
+    WikidataStructuredFactProjector,
+)
+from game_market_intel.services.selected_igdb_research_report import (
+    build_igdb_validated_material,
+)
+from game_market_intel.services.selected_wikidata_research_report import (
+    build_wikidata_validated_material,
+)
+from game_market_intel.sources.igdb_game_profile import (
+    IgdbGameProfileProjectionV1,
+    ProjectedIgdbGameProfile,
+)
+from game_market_intel.sources.itad_projection import ItadSnapshot
+from game_market_intel.sources.opencritic_critic import OpenCriticSnapshot
+from game_market_intel.sources.steam_store_html import SteamStoreProductPageProjectionV1
+from game_market_intel.sources.steam_user_reviews import SteamUserReviewsCollection
+from game_market_intel.sources.wikidata_game_profile import (
+    ProjectedWikidataGameProfile,
+    WikidataGameProfileProjectionV1,
+)
+
+
+@dataclass(frozen=True)
+class JointCollected:
+    source: JointSourceRecord
+    facts: tuple[JointFact, ...]
+    partial: bool
+    limitations: tuple[str, ...]
+    received: int | None = None
+    excluded: int | None = None
+    critic: OpenCriticSnapshot | None = None
+    prices: ItadSnapshot | None = None
+    igdb: IgdbGameProfileProjectionV1 | None = None
+    wikidata: WikidataGameProfileProjectionV1 | None = None
+
+
+def _source(
+    scope: JointScope,
+    stream: Stream,
+    provider_id: str,
+    url: str,
+    attribution: str,
+    retrieved: datetime,
+    payload: object,
+    synthetic: bool,
+) -> JointSourceRecord:
+    binding = next(b for b in scope.bindings if b.stream == stream)
+    if provider_id != binding.provider_id:
+        raise JointStop("identity_conflict")
+    content = digest(payload)
+    return JointSourceRecord(
+        source_id="src-" + digest([scope.sha256, stream, content])[:12],
+        stream=stream,
+        provider_source_id=provider_id,
+        canonical_url=url,
+        attribution=attribution,
+        retrieved_at=retrieved,
+        language=None,
+        platform=binding.platform,
+        region=binding.region,
+        content_sha256=content,
+        synthetic=synthetic,
+    )
+
+
+def _fact(
+    source: JointSourceRecord,
+    kind: Literal[
+        "metadata",
+        "metadata_text",
+        "store_text",
+        "player_text",
+        "critic_metric",
+        "critic_entry",
+        "offer",
+    ],
+    section: JointSectionId,
+    locator: str,
+    statement: str,
+    eligible: bool,
+    *,
+    language: str | None = None,
+    polarity: Literal["positive", "negative"] | None = None,
+) -> JointFact:
+    return JointFact(
+        fact_id="fact-" + digest([source.source_id, locator, statement])[:12],
+        source_id=source.source_id,
+        stream=source.stream,
+        kind=kind,
+        section_id=section,
+        locator=locator,
+        statement=statement,
+        model_eligible=eligible,
+        language=language,
+        polarity=polarity,
+    )
+
+
+def _metadata_facts(
+    source: JointSourceRecord,
+    drafts: tuple[OwnedFactDraft, ...],
+    use: SourceUseVersion,
+) -> tuple[JointFact, ...]:
+    excluded = {
+        "igdb.identity",
+        "igdb.version_relationship",
+        "wikidata.identity",
+        "wikidata.instance",
+        "wikidata.official_external",
+    }
+    facts: list[JointFact] = []
+    for owned in drafts:
+        draft = owned.draft
+        if owned.owner_key in excluded or draft.fact_type == "limitation":
+            continue
+        locator = draft.source_references[0].locator
+        if owned.owner_key == "igdb.taxonomy" and "/genres" not in locator:
+            continue
+        facts.append(
+            _fact(
+                source,
+                "metadata",
+                FACT_TYPE_SECTION_MATRIX[draft.fact_type],
+                locator,
+                draft.statement,
+                use.model_metrics,
+            )
+        )
+    return tuple(facts[: FACT_CAPS[source.stream]])
+
+
+def project_joint_source(
+    scope: JointScope,
+    stream: Stream,
+    value: (
+        ProjectedIgdbGameProfile
+        | ProjectedWikidataGameProfile
+        | SteamStoreProductPageProjectionV1
+        | SteamUserReviewsCollection
+        | OpenCriticSnapshot
+        | ItadSnapshot
+    ),
+    use: SourceUseVersion,
+    *,
+    synthetic: bool,
+) -> JointCollected:
+    selected = scope.research_object
+    if stream == "igdb" and isinstance(value, ProjectedIgdbGameProfile):
+        projection = value.structured_projection
+        if (
+            str(value.source_game_id) != selected.canonical_source_id
+            or value.title.casefold() != selected.title.casefold()
+            or projection.parent_game is not None
+            or projection.version_parent is not None
+            or (
+                projection.game_type is not None
+                and projection.game_type.casefold() != "main game"
+            )
+        ):
+            raise JointStop("identity_conflict")
+        _, material = build_igdb_validated_material(value, revision=selected.revision)
+        source = _source(
+            scope,
+            stream,
+            str(value.source_game_id),
+            value.canonical_url,
+            "IGDB — third-party metadata",
+            value.retrieved_at,
+            projection.canonical_dict(),
+            synthetic,
+        )
+        facts = _metadata_facts(
+            source,
+            IgdbStructuredFactProjector().project(material),
+            use,
+        )
+        limitations = tuple(
+            json.dumps(event, ensure_ascii=False, sort_keys=True)[:500]
+            for event in projection.projection_limitations
+        )
+        text_rows: tuple[tuple[str, str | None, JointSectionId], ...] = (
+            ("summary", projection.summary, "product_positioning"),
+            ("storyline", projection.storyline, "core_experience_and_differentiation"),
+        )
+        text_facts = tuple(
+            _fact(
+                source,
+                "metadata_text",
+                section,
+                "/" + name,
+                text[:4000],
+                use.model_text and safe_critic_text(text[:4000], 4000),
+            )
+            for name, text, section in text_rows
+            if text is not None and text.strip()
+        )
+        facts = (*facts[: 12 - len(text_facts)], *text_facts)
+        return JointCollected(
+            source,
+            facts,
+            len(limitations) > 1,
+            limitations[:12],
+            igdb=projection,
+        )
+    if stream == "wikidata" and isinstance(value, ProjectedWikidataGameProfile):
+        wd = value.structured_projection
+        bindings = {b.stream: b for b in scope.bindings}
+        if wd.igdb_game_ids and set(wd.igdb_game_ids) != {
+            selected.canonical_source_id,
+        }:
+            raise JointStop("identity_conflict")
+        steam = bindings.get("steam_store") or bindings.get("steam_reviews")
+        if (
+            steam
+            and wd.steam_application_ids
+            and set(wd.steam_application_ids)
+            != {
+                steam.provider_id,
+            }
+        ):
+            raise JointStop("identity_conflict")
+        _, wd_material = build_wikidata_validated_material(
+            value,
+            revision=selected.revision,
+        )
+        source = _source(
+            scope,
+            stream,
+            value.qid,
+            value.canonical_url,
+            "Wikidata — community structured data (CC0)",
+            value.retrieved_at,
+            wd.canonical_dict(),
+            synthetic,
+        )
+        facts = _metadata_facts(
+            source,
+            WikidataStructuredFactProjector().project(wd_material),
+            use,
+        )
+        if wd.description:
+            description = _fact(
+                source,
+                "metadata_text",
+                "product_positioning",
+                "/description",
+                wd.description[:4000],
+                use.model_text and safe_critic_text(wd.description[:4000], 4000),
+                language=wd.description_language,
+            )
+            facts = (*facts[:7], description)
+        return JointCollected(
+            source,
+            facts,
+            bool(wd.projection_limitations),
+            ("QIDs and qualifiers retained; missing labels are not guessed.",),
+            wikidata=wd,
+        )
+    if stream == "steam_store" and isinstance(value, SteamStoreProductPageProjectionV1):
+        if value.validated_title.casefold() != selected.title.casefold():
+            raise JointStop("identity_conflict")
+        source = _source(
+            scope,
+            stream,
+            str(value.steam_app_id),
+            value.canonical_source_url,
+            "Steam Store — first-party product description",
+            value.retrieved_at,
+            value.canonical_dict(),
+            synthetic,
+        )
+        text_fields: tuple[tuple[str, str, JointSectionId], ...] = (
+            ("short_description", value.short_description, "product_positioning"),
+            ("about_text", value.about_text, "core_experience_and_differentiation"),
+        )
+        facts = tuple(
+            _fact(
+                source,
+                "store_text",
+                section,
+                "/" + name,
+                text[:4000],
+                use.model_text and safe_critic_text(text[:4000], 4000),
+            )
+            for name, text, section in text_fields
+            if text.strip()
+        )
+        truncated = (
+            bool(value.projection_limitation_events) or len(value.about_text) > 4000
+        )
+        notes: tuple[str, ...] = (
+            "Store descriptions are marketing statements, not player testimony.",
+        )
+        if truncated:
+            notes += ("Store text was truncated to the declared 4000-character bound.",)
+        return JointCollected(source, facts, truncated, notes)
+    if stream == "steam_reviews" and isinstance(value, SteamUserReviewsCollection):
+        strata = value.collected_strata
+        if not strata:
+            from game_market_intel.research_reports.joint_contract import JointMissing
+
+            raise JointMissing("no_data")
+        source = _source(
+            scope,
+            stream,
+            str(value.steam_app_id),
+            strata[0].endpoint,
+            "Steam Reviews — bounded language and polarity sample",
+            max(s.retrieved_at for s in strata),
+            [s.canonical_dict() for s in strata],
+            synthetic,
+        )
+        facts = tuple(
+            _fact(
+                source,
+                "player_text",
+                "player_feedback_themes",
+                f"/{s.language_code}/{s.polarity}/{item.locator}",
+                item.text,
+                use.model_text,
+                language=s.language_code,
+                polarity=s.polarity,
+            )
+            for s in strata
+            for item in s.items
+        )
+        # Discarded failed language pairs do not prove a whole-run received total.
+        received = (
+            sum(s.counts.received_count for s in strata) if len(strata) == 4 else None
+        )
+        excluded = received - len(facts) if received is not None else None
+        return JointCollected(
+            source,
+            facts,
+            len(strata) < 4 or received != len(facts),
+            ("Four first-page strata; not a representative player population.",),
+            received,
+            excluded,
+        )
+    if stream == "opencritic" and isinstance(value, OpenCriticSnapshot):
+        binding = value.binding
+        if (
+            str(binding.igdb_id) != selected.canonical_source_id
+            or binding.selection_revision != selected.revision
+        ):
+            raise JointStop("identity_conflict")
+        source = _source(
+            scope,
+            stream,
+            str(binding.opencritic_game_id),
+            value.canonical_url,
+            "OpenCritic — professional critic aggregator",
+            value.retrieved_at,
+            value.model_dump(mode="json"),
+            synthetic,
+        )
+        facts_list: list[JointFact] = []
+        metrics = (
+            ("top_critic_average", "Top Critic Average / 100"),
+            ("all_numeric_review_average", "All numeric review average / 100"),
+            ("critics_recommend_percent", "Critics recommend percent"),
+        )
+        for name, label in metrics:
+            number = getattr(value, name)
+            if number is not None:
+                facts_list.append(
+                    _fact(
+                        source,
+                        "critic_metric",
+                        "professional_critic_evaluation",
+                        "/" + name,
+                        f"OpenCritic {label}: {number}; denominator unknown; "
+                        "mixed-platform aggregate.",
+                        use.model_metrics,
+                    )
+                )
+        # Counts alone cannot cross the substantive evidence gate.
+        for ordinal, entry in enumerate(value.reviews):
+            if entry.snippet is not None and safe_critic_text(entry.snippet, 800):
+                statement = json.dumps(
+                    entry.model_dump(mode="json"),
+                    ensure_ascii=False,
+                    separators=(",", ":"),
+                )
+                facts_list.append(
+                    _fact(
+                        source,
+                        "critic_entry",
+                        "professional_critic_evaluation",
+                        f"/reviews/{ordinal}",
+                        statement,
+                        use.model_text,
+                    )
+                )
+        return JointCollected(
+            source,
+            tuple(facts_list),
+            value.coverage == "partial",
+            ("High/low are score order, not sentiment; not player evidence.",)
+            + ((value.limitation,) if value.limitation else ()),
+            value.returned_review_count,
+            value.excluded_review_count,
+            critic=value,
+        )
+    if stream == "itad" and isinstance(value, ItadSnapshot):
+        price_binding = value.binding
+        if (
+            str(price_binding.igdb_id) != selected.canonical_source_id
+            or price_binding.selection_revision != selected.revision
+        ):
+            raise JointStop("identity_conflict")
+        source = _source(
+            scope,
+            stream,
+            price_binding.itad_id,
+            value.canonical_url,
+            "IsThereAnyDeal — dated US/Windows offers",
+            value.retrieved_at,
+            value.model_dump(mode="json"),
+            synthetic,
+        )
+        if any(offer.price.currency != "USD" for offer in value.offers):
+            raise JointStop("internal_contract")
+        facts = tuple(
+            _fact(
+                source,
+                "offer",
+                "pricing_and_promotions",
+                f"/offers/{i}",
+                json.dumps(
+                    {"country": "US", **offer.model_dump(mode="json")},
+                    ensure_ascii=False,
+                    separators=(",", ":"),
+                ),
+                use.model_metrics,
+            )
+            for i, offer in enumerate(value.offers)
+        )
+        return JointCollected(
+            source,
+            facts,
+            value.coverage == "partial",
+            ("Dated US/USD/Windows offers; affiliate URLs preserved.",),
+            len(value.offers) + len(value.omissions),
+            len(value.omissions),
+            prices=value,
+        )
+    raise JointStop("internal_contract")

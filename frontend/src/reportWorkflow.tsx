@@ -1,5 +1,8 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { downloadText } from "./downloadText";
+import { isJointIdentity, isJointInsufficient, isJointRun,
+  type JointIdentity, type JointInsufficient, type JointRunData, type JointScope } from "./jointReport";
+import { same } from "./jointSchema";
 import { availableReportBody, availableReportGuard, type AvailableReportSelection } from "./availableReport";
 import { isItadPriceSnapshotRunData, type ItadPriceSnapshotRunData } from "./itadPriceSnapshot";
 import { useAccountSession } from "./AccountSessionBoundary";
@@ -60,7 +63,7 @@ function present<T>(reply: BffReply<T>): WorkflowReply<T> {
 /** Rendering fields only. Neither branch manufactures the other transport's metadata. */
 export interface ReportSummaryPresentation {
   id: string; title: string; objectId: string; savedAt: string; generatedAt: string;
-  operation: AutomaticReportHistoryOperation; family: AutomaticReportFamily;
+  operation: BffReportSummary["operation"]; family: BffReportSummary["report_family"];
   rootId: string; parentId: string | null; generation: number;
 }
 export type ReportHistoryDetail =
@@ -151,7 +154,7 @@ export function createReportWorkflow(account: AccountSession | null) {
   async function request<T>(operation: BffOperation, guard: Guard<BffEnvelope<T>>, body: unknown, signal?: AbortSignal, id?: string): Promise<BffReply<T>> {
     if (!account) throw new Error("Protected session boundary is missing.");
     if (!current()) throw staleRequest();
-    const createsReport = ["igdb", "itad", "wikidata", "combined", "steam", "feedback", "createIntent", "runIntent"].includes(operation) ||
+    const createsReport = ["available", "igdb", "itad", "wikidata", "combined", "steam", "feedback", "createIntent", "runIntent"].includes(operation) ||
       (["steamBrowser", "feedbackBrowser", "regenerateSteamBrowser", "regenerateFeedbackBrowser"].includes(operation) &&
         !(typeof body === "object" && body !== null && "handoff_stage" in body && body.handoff_stage === "cancel"));
     if (createsReport && !canGenerate()) return { ok: false, failure: {
@@ -191,6 +194,27 @@ export function createReportWorkflow(account: AccountSession | null) {
     return { data: reply.data.result, capture: { kind: "protected", value: reply.data.history_capture },
       warnings: reply.warnings.map((item) => ({ category: item.code, message: item.message })), errors: [] };
   }
+  async function generateJoint(
+    operation: "available" | "runIntent", body: unknown, selected: SelectedAutomaticReportResearchObject,
+    signal?: AbortSignal, scope?: JointScope, parentId?: string
+  ): Promise<WorkflowReply<JointRunData | JointInsufficient>> {
+    const reportGuard = (value: unknown): value is JointRunData => isJointRun(value, selected) &&
+      (!scope || same(value.json_export.descriptor.scope, scope)) &&
+      value.run_metadata.report_id !== parentId;
+    const generated = generationGuard(reportGuard);
+    const guard = (value: unknown): value is JointInsufficient | { result: JointRunData; history_capture: HistoryCapture } =>
+      isJointInsufficient(value) || generated(value);
+    const reply = await request(operation, researchEnvelopeGuard(guard), body, signal);
+    if (!reply.ok) return present(reply);
+    if ("status" in reply.data) return { data: reply.data, warnings: [], errors: [] };
+    if (reply.data.history_capture.status !== "saved") return { data: null, warnings: [], errors: [
+      { category: "report_publication_response_unavailable", message: "Joint report saving was not confirmed.", field: null }
+    ] };
+    invalidateCapacity(); refreshCapacity();
+    return { data: reply.data.result, capture: { kind: "protected", value: reply.data.history_capture },
+      warnings: [], errors: [] };
+  }
+
   async function localGenerated<T extends SelectedReportCore & { history_capture: AutomaticReportHistoryCaptureStatus }>(
     result: Promise<WorkflowReply<T>>
   ): Promise<WorkflowReply<T>> {
@@ -219,7 +243,7 @@ export function createReportWorkflow(account: AccountSession | null) {
   return {
     kind, current, inFlight, canGenerate, capacityStore, ensureCapacity, refreshCapacity,
     onInvalidation: (cleanup: () => void) => account?.cleanupOnInvalidation(cleanup) ?? (() => undefined),
-    createReportRegenerationIntent: async (parent: ReportHistoryDetail, signal?: AbortSignal): Promise<WorkflowReply<regeneration.ReportRegenerationIntentData>> => {
+    createReportRegenerationIntent: async (parent: ReportHistoryDetail, signal?: AbortSignal) => {
       if (!account && parent.kind === "local") return regeneration.createReportRegenerationIntent(parent.value, signal);
       if (!account || parent.kind !== "protected") throw new Error("History transport does not match the active session.");
       return present(await request("createIntent", researchEnvelopeGuard(bffRegenerationIntentGuard(parent.value)), {}, signal, parent.summary.id));
@@ -265,8 +289,19 @@ export function createReportWorkflow(account: AccountSession | null) {
       return reply;
     },
     resolveGameIdentityMatches: async (input: GameIdentityMatchResolveRequest, signal?: AbortSignal) =>
-      account ? research("search", (value): value is Awaited<ReturnType<typeof local.resolveGameIdentityMatches>>["data"] & {} =>
-        isGameIdentityMatchResolveData(value, input), input, signal) : local.resolveGameIdentityMatches(input, signal),
+      account ? research("search", (value): value is NonNullable<Awaited<ReturnType<typeof local.resolveGameIdentityMatches>>["data"]> | JointIdentity =>
+        isJointIdentity(value) || isGameIdentityMatchResolveData(value, input), input, signal) : local.resolveGameIdentityMatches(input, signal),
+    runJointReport: (identity: JointIdentity, signal?: AbortSignal) => generateJoint("available",
+      { selection: identity.selection }, { provider: "igdb", sourceGameId: identity.selection.igdb_id,
+        title: identity.selection.selected_title, selectionRevision: identity.selection.research_object_revision }, signal),
+    runJointContinuation: (parent: BffReportDetail, intent: string, signal?: AbortSignal) => {
+      if (parent.json_export.schema_version !== "selected_joint_game_evidence_v1") throw new Error("Joint parent required.");
+      const scope = parent.json_export.descriptor.scope, selected = scope.research_object;
+      return generateJoint("runIntent", { regeneration_intent_id: intent }, {
+        provider: "igdb", sourceGameId: Number(selected.canonical_source_id),
+        title: selected.title, selectionRevision: selected.revision
+      }, signal, scope, parent.summary.report_id);
+    },
     runIgdbGameProfileResearchReport: async (selected: SelectedAutomaticReportResearchObject, signal?: AbortSignal) =>
       account ? generate("igdb", (value): value is Extract<SelectedReportCore, { operation: "research_report_igdb_game_profile_run" }> =>
         isSelectedIgdbAutomaticResearchReportRunData(value, selected, "bff"),
@@ -426,7 +461,7 @@ export function useReportDownload(identity: object, enabled = true) {
       document.body.append(link);
       requireCurrent(permit, controller.signal);
       link.click(); link.remove(); link = null;
-      setNote(saved ? "Verified saved artifact sent to your browser's downloads." : "Current response sent to your browser's downloads.");
+      setNote(saved ? "Original verified. Download requested; check your browser's download list to confirm it was saved." : "Download requested; check your browser's download list to confirm it was saved.");
       timer = setTimeout(cleanup, 1000);
     } catch {
       if (permit.current()) setNote("The download could not be completed. You can explicitly try again.");

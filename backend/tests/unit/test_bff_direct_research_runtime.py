@@ -17,6 +17,7 @@ from pydantic import BaseModel
 from game_market_intel.api.bff_direct_research_http import validate_json_body
 from game_market_intel.api.bff_direct_research_models import DirectFamily
 from game_market_intel.api.bff_direct_research_runtime import (
+    PreparedDirectReport,
     build_direct_research_runtime,
 )
 from game_market_intel.config import AppSettings
@@ -571,6 +572,7 @@ def test_partial_coverage_and_review_strata(
             )
             assert not isinstance(request, GameIdentityMatchResolveRequest)
             prepared = await runtime.generate(family, request, owner=UUID(int=9876))
+            assert isinstance(prepared, PreparedDirectReport)
             exported = prepared.result.model_dump(mode="json")["json_export"]
             report = exported["report"] if family == "combined" else exported
             assert len(report["source_records"]) == source_count
@@ -649,6 +651,7 @@ def test_real_services_core_projection_and_preparation(family: DirectFamily) -> 
             )
             assert not isinstance(selected, GameIdentityMatchResolveRequest)
             result = await runtime.generate(family, selected, owner=UUID(int=9876))
+            assert isinstance(result, PreparedDirectReport)
             assert result.save_request.lineage.refinement_kind == "initial"
             assert result.save_request.lineage.parent_report_id is None
             assert model.calls == ["extraction", "selection"]

@@ -101,6 +101,30 @@ _R5_LIMITS = CatalogLimits(19, 185, 318, 52, 75, 33)
 _R1_LIMITS = CatalogLimits(20, 193, 334, 53, 77, 35)
 _R5_SQL = _CATALOG_TEMPLATE.format(**_R5_LIMITS._asdict())
 _R1_SQL = _CATALOG_TEMPLATE.format(**_R1_LIMITS._asdict())
+JOINT_SOURCE_TABLES = frozenset(
+    {
+        "joint_identity_manifests",
+        "joint_source_grants",
+        "joint_runs",
+        "joint_source_permits",
+    }
+)
+JOINT_SOURCE_FUNCTIONS = frozenset(
+    {
+        "joint_source_command",
+        "read_joint_sources",
+        "configure_joint_sources",
+        "revoke_joint_sources",
+    }
+)
+JOINT_TABLES = TRANSITION_TABLES | JOINT_SOURCE_TABLES
+JOINT_FUNCTIONS = TRANSITION_FUNCTIONS | JOINT_SOURCE_FUNCTIONS
+JOINT_CATALOG_SHA256 = (
+    "05f6079bb2059a6482be1876b828aab0e511afd16cf5d2e9aa1cddd755e485dc"
+)
+_JOINT_SQL = _CATALOG_TEMPLATE.format(
+    **CatalogLimits(24, 235, 409, 62, 81, 39)._asdict()
+)
 
 
 def password_catalog_snapshot(
@@ -114,6 +138,8 @@ def password_catalog_snapshot(
         sql, tables, functions = _R5_SQL, ALL_TABLES, ALL_FUNCTIONS
     elif revision in {"r1lm0018", "r4oc0019"}:
         sql, tables, functions = _R1_SQL, TRANSITION_TABLES, TRANSITION_FUNCTIONS
+    elif revision == "r4jg0020":
+        sql, tables, functions = _JOINT_SQL, JOINT_TABLES, JOINT_FUNCTIONS
     else:
         raise ValueError("Password security revision is incompatible.")
     catalog = connection.execute(
@@ -142,6 +168,7 @@ def admit_password_catalog(
         "r5ps0017": PASSWORD_CATALOG_SHA256,
         "r1lm0018": TRANSITION_CATALOG_SHA256,
         "r4oc0019": OPENCRITIC_CATALOG_SHA256,
+        "r4jg0020": JOINT_CATALOG_SHA256,
     }.get(revision)
     if (
         expected is None
@@ -276,9 +303,9 @@ def admit_password_receiver(engine: Engine) -> None:
                 report_family_catalog_digest,
             )
 
-            if (
-                report_family_catalog_digest(connection)
-                == REPORT_CHECK_PROFILES["r4oc0019"]
-            ):
+            digest = report_family_catalog_digest(connection)
+            if digest == REPORT_CHECK_PROFILES["r4jg0020"]:
+                revision = "r4jg0020"
+            elif digest == REPORT_CHECK_PROFILES["r4oc0019"]:
                 revision = "r4oc0019"
         admit_password_catalog(connection, revision=revision)

@@ -13,6 +13,7 @@ import {
   type AutomaticReportSafeOperationMetadata
 } from "./automaticReportHistory";
 import styles from "./AutomaticResearchReportWorkspace.module.css";
+import { JointReportResult } from "./JointReportResult";
 import { localReportSummary, type ReportHistoryDetail } from "./reportWorkflow";
 import cardStyles from "./styles/shared/card.module.css";
 
@@ -57,7 +58,7 @@ function HistoryMetadata({ data }: { data: ReportHistoryDetail }) {
       <div><dt>Generated</dt><dd>{summary.generatedAt}</dd></div>
       <div><dt>Report ID</dt><dd>{summary.id}</dd></div>
       <div><dt>Generation operation</dt><dd>{summary.operation}</dd></div>
-      <div><dt>Report family</dt><dd>{AUTOMATIC_REPORT_FAMILY_LABELS[summary.family]}</dd></div>
+      <div><dt>Report family</dt><dd>{summary.family === "joint_game_evidence" ? "Joint game evidence" : AUTOMATIC_REPORT_FAMILY_LABELS[summary.family]}</dd></div>
       <div><dt>Research object</dt><dd>{summary.title}</dd></div>
       <div><dt>Research object ID</dt><dd>{summary.objectId}</dd></div>
       <div><dt>Root report ID</dt><dd>{summary.rootId}</dd></div>
@@ -112,6 +113,12 @@ export function HistoricalAutomaticResearchReportResult({
   const detail: ReportHistoryDetail = "kind" in data ? data
     : { kind: "local", value: data, summary: localReportSummary(data.history) };
   const published = detail.value.json_export;
+  if (published.schema_version === "selected_joint_game_evidence_v1") {
+    return <JointReportResult value={published}
+      saved={detail.kind === "protected" ? detail.value : undefined}
+      enabled={downloadsEnabled} idPrefix="saved-joint"
+      before={<HistoryMetadata data={detail} />} />;
+  }
   const report = publishedAutomaticReportInner(published);
   const baseName = `${safeAutomaticReportTitle(detail.summary.title)}-${detail.summary.id}-saved-report`;
   return <AutomaticResearchReportPresenter
@@ -130,7 +137,7 @@ export function HistoricalAutomaticResearchReportResult({
     preTabsContent={<>
       <HistoryMetadata data={detail} />
       {detail.kind === "local" ? <OperationMetadata metadata={detail.value.metadata.operation_metadata} /> : null}
-      <CombinedHistoryMetadata data={detail.value} />
+      <CombinedHistoryMetadata data={{ json_export: published }} />
     </>}
     publishedJson={published}
     renderedMarkdown={detail.kind === "local" ? detail.value.rendered_markdown : detail.value.markdown}

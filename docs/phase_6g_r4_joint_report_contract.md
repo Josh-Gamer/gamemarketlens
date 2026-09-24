@@ -1,5 +1,9 @@
 # Phase 6G — R4: Joint Report and Partial Source Continuation Contract
 
+The separately approved [runtime implementation and synthetic acceptance](phase_6g_r4_joint_report_implementation.md)
+implement this contract. The original contract-only decision below is preserved
+as history; its source-use limits still apply and do not grant production activation.
+
 ## Authority and decision
 
 Approved contract only, 2026-09-24 UTC, after the bounded Hollow Knight OpenCritic

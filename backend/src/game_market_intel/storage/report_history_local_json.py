@@ -18,10 +18,13 @@ from typing import TypeVar, cast
 
 from pydantic import BaseModel, TypeAdapter, ValidationError
 
+from game_market_intel.research_reports.joint_report import JointReportExport
+from game_market_intel.research_reports.models import AutomaticResearchReportExport
 from game_market_intel.research_reports.published_results import (
     AutomaticReportHistoryLineageRequest,
     AutomaticReportHistorySaveRequest,
     AutomaticReportRunMetadata,
+    AutomaticReportSectionStatusSummary,
     PersistedAutomaticReportCandidate,
     PublishedAutomaticReportJson,
     canonical_public_json_bytes,
@@ -596,7 +599,11 @@ class AutomaticReportHistoryStorage:
             ) from None
         if isinstance(
             published,
-            (SelectedIgdbItadPriceSnapshotExport, SelectedIgdbOpenCriticExport),
+            (
+                JointReportExport,
+                SelectedIgdbItadPriceSnapshotExport,
+                SelectedIgdbOpenCriticExport,
+            ),
         ):
             raise AutomaticReportHistoryValidationError(
                 "This report family is not local filesystem history."
@@ -756,8 +763,20 @@ class AutomaticReportHistoryStorage:
                 "A new automatic-report save requires a regeneration descriptor."
             )
         outer = candidate.outer_report
-        if isinstance(
-            outer, (SelectedIgdbItadPriceSnapshotExport, SelectedIgdbOpenCriticExport)
+        if (
+            isinstance(
+                outer,
+                (
+                    JointReportExport,
+                    SelectedIgdbItadPriceSnapshotExport,
+                    SelectedIgdbOpenCriticExport,
+                ),
+            )
+            or not isinstance(candidate.report, AutomaticResearchReportExport)
+            or not isinstance(
+                candidate.section_statuses,
+                AutomaticReportSectionStatusSummary,
+            )
         ):
             raise AutomaticReportHistoryValidationError(
                 "This metadata requires protected PostgreSQL publication."
