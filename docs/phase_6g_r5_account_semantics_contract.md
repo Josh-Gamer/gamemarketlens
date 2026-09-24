@@ -1,8 +1,17 @@
 # Phase 6G — R5: Account State, Login Errors and Closure Semantics Contract
 
+## 2026-09-24 UTC — preserved separate scope
+
+The [independent password revalidation and controlled V2 adoption
+slice](phase_6g_r5_independent_revalidation.md) precedes this contract's generic
+account-error and full-closure implementation. Existing eligibility, 401/409/503,
+ordinary logout and retained disabled-account data remain protected. This
+contract is not a prerequisite for that slice's authorized production adoption
+and receives no new callback page, lifecycle transition or full closure.
+
 ## Authority and scope
 
-Approved contract only, 2026-09-24 UTC, following the successful bounded
+Original contract approval only, 2026-09-24 UTC, following the successful bounded
 [OpenCritic root and closure](phase_6g_r4_opencritic_critic_evidence.md).
 Source review uses main80d7249ba302e82bdc471cc658838b158f2a9092 and its accepted
 runtime af61ff16. No runtime, production policy, account mutation, reset,

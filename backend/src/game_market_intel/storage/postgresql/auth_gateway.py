@@ -884,6 +884,7 @@ class PostgresqlAuthPersistenceGateway:
         "_password_candidate",
         "_session",
         "_research_session_policy",
+        "_revalidate",
     )
 
     def __init__(
@@ -893,7 +894,9 @@ class PostgresqlAuthPersistenceGateway:
         *,
         password_candidate: bool = False,
         research_session_policy: str = "r5-fresh-auth-300-v1",
+        revalidate: Callable[[UUID], None] | None = None,
     ) -> None:
+        self._revalidate = revalidate
         from game_market_intel.authentication.research_session_policy import (
             POLICIES,
             V2,
@@ -1043,6 +1046,8 @@ class PostgresqlAuthPersistenceGateway:
         self._active_guard()
         if type(request) is not ExistingBindingSignInSessionRequest:
             raise PersistenceValidationError()
+        if self._revalidate is not None:
+            self._revalidate(request.expected_user_id)
         return self._one(
             _SIGN_IN_STATEMENT,
             {
@@ -1151,6 +1156,26 @@ class PostgresqlAuthPersistenceGateway:
         self._active_guard()
         if type(request) is not CurrentApplicationSessionTouchRequest:
             raise PersistenceValidationError()
+        from game_market_intel.authentication.business_session import (
+            SessionAuthorizationRequired,
+        )
+        from game_market_intel.authentication.password_revalidation_scope import (
+            completing_only,
+            protected_session,
+        )
+
+        if self._revalidate is not None and not completing_only():
+            try:
+                with protected_session(
+                    request.expected_user_id,
+                    request.current_session_id,
+                    request.current_session_token_hash,
+                ):
+                    self._revalidate(request.expected_user_id)
+            except SessionAuthorizationRequired:
+                return CurrentApplicationSessionTouchResult(
+                    "unavailable", None, None, None, None, False
+                )
         if self._password_candidate:
             from game_market_intel.storage.postgresql.research_session_gateway import (
                 resolve_research_session,

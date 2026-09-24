@@ -222,9 +222,12 @@ evidence, then reopen, download, delete or regenerate the exact saved scope.
   The approved [R5 usability contract](docs/phase_6g_r5_session_usability_contract.md)
   has a [default-unactivated implementation](docs/phase_6g_r5_session_usability_implementation.md)
   for30m idle/4h absolute and5m purpose-bound sensitive authentication.
-  Production still uses active300s. Independent revocation compensation and
-  truthful [account/closure semantics](docs/phase_6g_r5_account_semantics_contract.md)
-  remain separate open priorities; neither is completed by this session slice.
+  Production adoption is tracked separately from code availability. The
+  [independent revalidation extension](docs/phase_6g_r5_independent_revalidation.md)
+  adds exact-user password checks, 600-second freshness and persistent fail-closed
+  V2 adoption; its live permissions and evidence remain separately gated.
+  Truthful [account/closure semantics](docs/phase_6g_r5_account_semantics_contract.md)
+  remain a separate open priority.
   Gamalytic implementation remains future work, with personal permission
   user-confirmed for all three. ProjectPG is not scheduled;
   repository visibility is separate.

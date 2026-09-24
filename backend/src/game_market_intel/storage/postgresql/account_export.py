@@ -123,6 +123,10 @@ def _expected_types(table: str) -> dict[str, str]:
         }
     )
     groups["jsonb"].update({"scope", "permission_snapshot"})
+    uuid_fields.add("policy_request_id")
+    groups["boolean"].update({"token_permitted", "user_permitted"})
+    groups["numeric"] = {"reset_value"}
+    groups["timestamp with time zone"] = {"valid_until"}
     result = {}
     for name in fields.KNOWN_TABLE_FIELDS[table]:
         kind = "text"
@@ -192,7 +196,11 @@ def _columns(table: str, alias: str) -> sql.Composed:
     parts: list[sql.Composable] = []
     for name in fields.KNOWN_TABLE_FIELDS[table]:
         expression: sql.Composable
-        if name in ("safe_client_metadata", "policy"):
+        if name == "reset_value":
+            expression = sql.SQL("{}::text AS {}").format(
+                sql.Identifier(alias, name), sql.Identifier(name)
+            )
+        elif name in ("safe_client_metadata", "policy"):
             allowed = fields.CLIENT if name == "safe_client_metadata" else fields.POLICY
             pairs: list[sql.Composable] = []
             for key in allowed:
@@ -463,7 +471,14 @@ class PostgresqlAccountExportReader:
         ):
             raise ExportError("denied")
         revision = str(revisions[0]["version_num"])
-        if revision in {"r5ps0017", "r1lm0018", "r4oc0019", "r4jg0020", "r5su0021"}:
+        if revision in {
+            "r5ps0017",
+            "r1lm0018",
+            "r4oc0019",
+            "r4jg0020",
+            "r5su0021",
+            "r5ir0022",
+        }:
             password_roles = self._query(
                 connection,
                 """
@@ -479,6 +494,23 @@ class PostgresqlAccountExportReader:
             if len(password_roles) != 2 or any(
                 row["inherits"] or row["can_set"] or row["rolname"] == target.reader
                 for row in password_roles
+            ):
+                raise ExportError("denied")
+        if revision == "r5ir0022":
+            independent_roles = self._query(
+                connection,
+                """
+                SELECT rolname, pg_has_role(current_user,oid,'USAGE') AS inherits,
+                       pg_has_role(current_user,oid,'SET') AS can_set
+                FROM pg_roles WHERE rolname='gmi_password_revalidation_runtime'
+                LIMIT 2
+                """,
+                (),
+                budget,
+            )
+            if len(independent_roles) != 1 or any(
+                row["inherits"] or row["can_set"] or row["rolname"] == target.reader
+                for row in independent_roles
             ):
                 raise ExportError("denied")
         for table, columns in fields.TABLE_PROFILES[revision].items():

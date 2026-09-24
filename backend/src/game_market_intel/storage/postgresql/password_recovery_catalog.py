@@ -165,6 +165,16 @@ def password_catalog_snapshot(
         sql, tables, functions = _JOINT_SQL, JOINT_TABLES, JOINT_FUNCTIONS
     elif revision == "r5su0021":
         sql, tables, functions = _USABILITY_SQL, USABILITY_TABLES, USABILITY_FUNCTIONS
+    elif revision == "r5ir0022":
+        from game_market_intel.storage.postgresql.password_revalidation_catalog import (
+            REVALIDATION_FUNCTIONS,
+            REVALIDATION_SQL,
+            REVALIDATION_TABLES,
+        )
+
+        sql = REVALIDATION_SQL
+        tables = USABILITY_TABLES | REVALIDATION_TABLES
+        functions = USABILITY_FUNCTIONS | REVALIDATION_FUNCTIONS
     else:
         raise ValueError("Password security revision is incompatible.")
     catalog = connection.execute(
@@ -189,7 +199,12 @@ def admit_password_catalog(
         revision = connection.execute(
             text("SELECT gmi.research_cost_revision()")
         ).scalar_one()
+    from game_market_intel.storage.postgresql.password_revalidation_catalog import (
+        REVALIDATION_CATALOG_SHA256,
+    )
+
     expected = {
+        "r5ir0022": REVALIDATION_CATALOG_SHA256,
         "r5ps0017": PASSWORD_CATALOG_SHA256,
         "r1lm0018": TRANSITION_CATALOG_SHA256,
         "r4oc0019": OPENCRITIC_CATALOG_SHA256,
@@ -351,4 +366,9 @@ def admit_password_receiver(engine: Engine) -> None:
         ).scalar_one()
         if usability_present:
             revision = "r5su0021"
+        independent_present = connection.execute(
+            text("SELECT to_regclass('gmi.password_revalidation_policy') IS NOT NULL")
+        ).scalar_one()
+        if independent_present:
+            revision = "r5ir0022"
         admit_password_catalog(connection, revision=revision)

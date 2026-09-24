@@ -122,9 +122,19 @@ class JointSourceAdmission:
         key: str | None = None,
         maximum_bytes: int | None = None,
     ) -> dict[str, Any]:
+        from game_market_intel.authentication.password_revalidation_scope import (
+            completion_scope,
+        )
+
         commit_started = False
         try:
-            with self._factory(run.owner) as uow:
+            with (
+                completion_scope(
+                    action in {"close", "observe", "finish"}
+                    or (action == "permit" and stream == "igdb" and key == "revoke")
+                ),
+                self._factory(run.owner) as uow,
+            ):
                 result = uow.joint_sources.command(
                     {
                         "run": run.run_id,

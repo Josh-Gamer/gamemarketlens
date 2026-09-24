@@ -1,8 +1,18 @@
 # Phase 6G — R5: Research Session v2, Purpose-Bound Recent Authentication and Direct Own-Session Revocation
 
+## 2026-09-24 UTC — independent revalidation continuation
+
+The separately approved [independent revalidation and controlled adoption
+record](phase_6g_r5_independent_revalidation.md) adds r5ir0022 after this slice's
+unchanged r5su0021. It reuses the accepted V2 implementation and existing R4/C17
+owners, adds no public route, and atomically requires compensation with V2.
+Its code/CI, production schema, configuration, policy and actual runtime evidence
+are separate from this earlier slice. Earlier inactive and delivery statements
+below describe their dated checkpoints and are not current authority overrides.
+
 ## Scope and delivery state
 
-This separately approved implementation follows the
+This original separately approved implementation follows the
 [session contract](phase_6g_r5_session_usability_contract.md). It implements the
 30-minute idle/four-hour absolute ordinary policy and the two purpose-bound
 sensitive session actions. It does not close all R5, the

@@ -185,9 +185,13 @@ unactivated in production. In an explicitly adopted V2 environment, research use
 revocation first show a purpose/target confirmation. If recent authentication is
 needed, explicitly sign in, return to that same confirmation, then confirm the
 revocation; return from sign-in never performs it automatically. Cancel leaves
-sessions intact. Without a committed notification or independent compensation,
-a continuously active old V2 credential can survive until its remaining D.
-Current-session Sign out stays immediate.
+sessions intact. An environment that has adopted
+[independent revalidation](phase_6g_r5_independent_revalidation.md) must have a
+committed observation younger than 600 seconds for protected admission. Provider
+failure with stale evidence returns unavailable; it does not extend I or D.
+This on-demand rule does not promise timed revocation while nobody accesses the
+service, or a supplier-independent 15-minute guarantee. Current-session Sign out
+stays immediate.
 
 After successful Sign in, the compact account row shows Signed in, Account & security and
 Sign out. Open Account &

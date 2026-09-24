@@ -137,11 +137,26 @@ def resolve_research_session(
     ).scalar_one()
     if present is None:
         return None
+    from game_market_intel.authentication.password_revalidation_scope import (
+        completing_only,
+    )
+
+    statement = (
+        "SELECT gmi.research_session_state("
+        ":owner,:session,:digest,:lock,:activity,:event,:correlation)"
+    )
+    if (
+        completing_only()
+        and session.execute(
+            text("SELECT to_regprocedure('gmi.password_logout_state(uuid,uuid,bytea)')")
+        ).scalar_one()
+        is not None
+    ):
+        if request.business_activity:
+            raise PersistenceValidationError()
+        statement = "SELECT gmi.password_logout_state(:owner,:session,:digest)"
     value = session.execute(
-        text(
-            "SELECT gmi.research_session_state("
-            ":owner,:session,:digest,:lock,:activity,:event,:correlation)"
-        ),
+        text(statement),
         {
             "owner": request.expected_user_id,
             "session": request.current_session_id,

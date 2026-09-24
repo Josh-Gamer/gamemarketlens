@@ -1,0 +1,152 @@
+"""Metadata-only admission for the independent, function-only security principal."""
+
+from sqlalchemy import text
+from sqlalchemy.engine import Engine
+
+from game_market_intel.authentication.password_revalidation import (
+    ManagementConfiguration,
+)
+from game_market_intel.storage.postgresql.password_recovery_catalog import (
+    admit_password_catalog,
+)
+from game_market_intel.storage.postgresql.research_cost_catalog import (
+    _CATALOG_TEMPLATE,
+    CatalogLimits,
+)
+
+# Reviewed complete PG 18.6 projection, including the three session triggers.
+REVALIDATION_CATALOG_SHA256 = (
+    "01f867adaffc16f830b2c23c9fe58cc6bf0abb9aff06b5faed398a7eb48e6f13"
+)
+REVALIDATION_SQL = _CATALOG_TEMPLATE.format(
+    **CatalogLimits(30, 285, 489, 74, 92, 55)._asdict()
+)
+
+REVALIDATION_TABLES = frozenset(
+    {
+        "password_revalidation_policy",
+        "password_revalidation_budget",
+        "password_revalidation_requests",
+        "password_revalidation_observations",
+    }
+)
+REVALIDATION_FUNCTIONS = frozenset(
+    {
+        "password_revalidation_state",
+        "password_revalidation_guard",
+        "password_session_basis_guard",
+        "claim_password_revalidation",
+        "permit_password_revalidation",
+        "complete_password_revalidation",
+        "confirm_password_revalidation",
+        "password_logout_state",
+        "adopt_password_revalidation",
+    }
+)
+
+
+def require_revalidation_configuration(
+    engine: Engine,
+    configuration: ManagementConfiguration | None,
+) -> None:
+    with engine.connect() as connection:
+        connection.execute(text("SET TRANSACTION READ ONLY"))
+        connection.execute(text("SET LOCAL statement_timeout = '5s'"))
+        state = connection.execute(
+            text("SELECT gmi.password_revalidation_state()")
+        ).scalar_one()
+        if type(state) is not dict or type(state.get("required")) is not bool:
+            raise ValueError("Password verification policy unavailable.")
+        if state["required"] and (
+            configuration is None
+            or state["client_id"] != configuration.client_id
+            or state["connection_name"] != configuration.connection
+        ):
+            raise ValueError("Adopted password verification configuration required.")
+
+
+def admit_revalidation_principal(engine: Engine) -> None:
+    with engine.connect() as connection:
+        connection.execute(text("SET TRANSACTION READ ONLY"))
+        connection.execute(text("SET LOCAL statement_timeout = '5s'"))
+        identity = connection.execute(
+            text(
+                "SELECT current_user=session_user,rolcanlogin,rolsuper,rolcreatedb,"
+                "rolcreaterole,rolreplication,rolbypassrls FROM pg_roles "
+                "WHERE rolname=session_user"
+            )
+        ).one()
+        if tuple(identity) != (True, True, False, False, False, False, False):
+            raise ValueError("Password verification principal invalid.")
+        membership = connection.execute(
+            text(
+                "SELECT c.rolname,m.inherit_option,m.set_option,m.admin_option "
+                "FROM pg_auth_members m JOIN pg_roles c ON c.oid=m.roleid "
+                "JOIN pg_roles u ON u.oid=m.member "
+                "WHERE u.rolname IN(session_user,'gmi_password_revalidation_runtime') "
+                "ORDER BY c.rolname LIMIT 2"
+            )
+        ).all()
+        if [tuple(row) for row in membership] != [
+            ("gmi_password_revalidation_runtime", True, False, False)
+        ]:
+            raise ValueError("Password verification membership invalid.")
+        capabilities = connection.execute(
+            text(
+                "SELECT rolname,rolcanlogin,rolsuper,rolcreatedb,rolcreaterole,"
+                "rolreplication,rolbypassrls FROM pg_roles WHERE rolname IN("
+                "'gmi_password_function_owner','gmi_password_revalidation_runtime') "
+                "ORDER BY rolname"
+            )
+        ).all()
+        if [tuple(row) for row in capabilities] != [
+            ("gmi_password_function_owner", False, False, False, False, False, False),
+            (
+                "gmi_password_revalidation_runtime",
+                False,
+                False,
+                False,
+                False,
+                False,
+                False,
+            ),
+        ]:
+            raise ValueError("Password verification capability invalid.")
+        broad = connection.execute(
+            text(
+                "SELECT EXISTS(SELECT 1 FROM pg_class c "
+                "JOIN pg_namespace n ON n.oid=c.relnamespace "
+                "WHERE n.nspname='gmi' AND c.relkind='r' AND ("
+                "has_any_column_privilege(current_user,c.oid,"
+                "'SELECT,INSERT,UPDATE,REFERENCES') "
+                "OR has_table_privilege(current_user,c.oid,"
+                "'DELETE,TRUNCATE,TRIGGER'))) "
+                "OR has_schema_privilege(current_user,'gmi','CREATE') "
+                "OR has_database_privilege(current_user,current_database(),'CREATE')"
+            )
+        ).scalar_one()
+        if broad:
+            raise ValueError("Password verification privileges invalid.")
+        functions = (
+            connection.execute(
+                text(
+                    "SELECT p.proname FROM pg_proc p "
+                    "JOIN pg_namespace n ON n.oid=p.pronamespace "
+                    "WHERE n.nspname='gmi' "
+                    "AND has_function_privilege(current_user,p.oid,'EXECUTE') "
+                    "ORDER BY p.proname LIMIT 6"
+                )
+            )
+            .scalars()
+            .all()
+        )
+        expected = {
+            "password_revalidation_state",
+            "claim_password_revalidation",
+            "permit_password_revalidation",
+            "complete_password_revalidation",
+            "confirm_password_revalidation",
+        }
+        if len(functions) != len(expected) or set(functions) != expected:
+            raise ValueError("Password verification executable surface invalid.")
+        admit_password_catalog(connection, revision="r5ir0022")

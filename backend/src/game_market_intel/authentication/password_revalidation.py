@@ -1,0 +1,287 @@
+"""Exact-identity Management reads; no scheduler, notification or public endpoint."""
+
+from __future__ import annotations
+
+import asyncio
+import hashlib
+import json
+import re
+from collections.abc import Awaitable, Callable
+from dataclasses import dataclass, field
+from datetime import UTC, datetime
+from decimal import Decimal
+from time import monotonic
+from typing import Any, Literal
+from urllib.parse import quote, urlsplit
+
+import httpx
+from pydantic import SecretStr
+
+OBSERVATION_SECONDS = 600
+CHECK_SECONDS = 10
+FIELDS = (
+    "user_id,last_password_reset,identities.connection,identities.provider,"
+    "identities.user_id,identities.isSocial"
+)
+
+
+class PasswordRevalidationUnavailable(RuntimeError):
+    def __init__(self) -> None:
+        super().__init__("Password safety verification unavailable.")
+
+
+@dataclass(frozen=True, slots=True, repr=False)
+class ManagementConfiguration:
+    issuer: str
+    connection: str
+    client_id: str
+    client_secret: SecretStr
+
+    def __post_init__(self) -> None:
+        parsed = urlsplit(self.issuer)
+        if (
+            parsed.scheme != "https"
+            or parsed.path != "/"
+            or parsed.query
+            or parsed.fragment
+            or parsed.username
+            or parsed.password
+            or parsed.port is not None
+            or not parsed.hostname
+            or parsed.netloc != parsed.hostname
+            or re.fullmatch(r"[a-z0-9-]+(?:\.[a-z0-9-]+)*\.auth0\.com", parsed.hostname)
+            is None
+            or re.fullmatch(r"[A-Za-z0-9_-]{1,128}", self.connection) is None
+            or re.fullmatch(r"[A-Za-z0-9_-]{1,128}", self.client_id) is None
+            or not isinstance(self.client_secret, SecretStr)
+            or not 16 <= len(self.client_secret.get_secret_value()) <= 4096
+        ):
+            raise ValueError("Password verification configuration invalid.")
+
+    @property
+    def audience(self) -> str:
+        return self.issuer + "api/v2/"
+
+
+@dataclass(frozen=True, slots=True, repr=False)
+class PasswordObservation:
+    reset_text: str
+    reset_value: Decimal
+    cutoff_second: int
+    received_at: datetime
+    digest: bytes = field(repr=False)
+
+
+def _unique(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+    result: dict[str, Any] = {}
+    for key, value in pairs:
+        if key in result:
+            raise PasswordRevalidationUnavailable()
+        result[key] = value
+    return result
+
+
+def _json(raw: bytes) -> dict[str, Any]:
+    # Check nesting before parsing, including adversarial tiny deeply nested JSON.
+    depth = 0
+    quoted = escaped = False
+    for byte in raw:
+        if quoted:
+            if escaped:
+                escaped = False
+            elif byte == 92:
+                escaped = True
+            elif byte == 34:
+                quoted = False
+        elif byte == 34:
+            quoted = True
+        elif byte in (91, 123):
+            depth += 1
+            if depth > 5:
+                raise PasswordRevalidationUnavailable()
+        elif byte in (93, 125):
+            depth -= 1
+    value = json.loads(raw.decode("utf-8", "strict"), object_pairs_hook=_unique)
+    if type(value) is not dict:
+        raise PasswordRevalidationUnavailable()
+    return value
+
+
+def parse_observation(
+    raw: bytes, *, subject: str, connection: str, received_at: datetime
+) -> PasswordObservation:
+    """Missing is deliberately unavailable, including a never-reset new account."""
+    try:
+        if len(raw) > 8192 or received_at.tzinfo is None:
+            raise PasswordRevalidationUnavailable()
+        value = _json(raw)
+        identities = value.get("identities")
+        if (
+            set(value) != {"user_id", "last_password_reset", "identities"}
+            or value["user_id"] != subject
+            or type(identities) is not list
+            or len(identities) != 1
+            or type(identities[0]) is not dict
+            or identities[0].get("isSocial") is not False
+            or identities[0]
+            != {
+                "connection": connection,
+                "provider": "auth0",
+                "user_id": subject.removeprefix("auth0|"),
+                "isSocial": False,
+            }
+            or not subject.startswith("auth0|")
+        ):
+            raise PasswordRevalidationUnavailable()
+        reset = value["last_password_reset"]
+        if (
+            type(reset) is not str
+            or re.fullmatch(
+                r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,9})?Z", reset
+            )
+            is None
+        ):
+            raise PasswordRevalidationUnavailable()
+        whole, _, fraction = reset[:-1].partition(".")
+        epoch = int(datetime.fromisoformat(whole).replace(tzinfo=UTC).timestamp())
+        numeric = Decimal(epoch) + (Decimal("0." + fraction) if fraction else 0)
+        now = Decimal(str(received_at.timestamp()))
+        if numeric < 0 or numeric > now:
+            raise PasswordRevalidationUnavailable()
+        cutoff = int(numeric.to_integral_value(rounding="ROUND_CEILING"))
+        return PasswordObservation(
+            reset,
+            numeric,
+            cutoff,
+            received_at.astimezone(UTC),
+            hashlib.sha256(raw).digest(),
+        )
+    except (ValueError, TypeError, KeyError, OverflowError, RecursionError):
+        raise PasswordRevalidationUnavailable() from None
+
+
+class ManagementPasswordClient:
+    """One total deadline, bounded bodies and no redirect/retry/cookie reuse."""
+
+    def __init__(
+        self,
+        configuration: ManagementConfiguration,
+        *,
+        transport: httpx.AsyncBaseTransport | None = None,
+    ) -> None:
+        self._configuration = configuration
+        self._transport = transport
+        self._token: SecretStr | None = None
+        self._token_until = 0.0
+
+    def __repr__(self) -> str:
+        return "ManagementPasswordClient()"
+
+    def close(self) -> None:
+        self._token = None
+        self._token_until = 0.0
+
+    async def _read(
+        self, client: httpx.AsyncClient, method: str, url: str, **kwargs: Any
+    ) -> bytes:
+        async with client.stream(method, url, **kwargs) as response:
+            if (
+                response.status_code != 200
+                or response.headers.get("content-encoding", "identity") != "identity"
+            ):
+                raise PasswordRevalidationUnavailable()
+            body = bytearray()
+            async for chunk in response.aiter_bytes():
+                body.extend(chunk)
+                if len(body) > 8192:
+                    raise PasswordRevalidationUnavailable()
+            return bytes(body)
+
+    async def observe(
+        self,
+        subject: str,
+        *,
+        deadline: float,
+        permit: Callable[[Literal["token", "user"]], Awaitable[None]],
+    ) -> PasswordObservation:
+        cfg = self._configuration
+        if (
+            type(subject) is not str
+            or not 7 <= len(subject) <= 255
+            or not subject.startswith("auth0|")
+            or not subject.isascii()
+            or any(ord(c) < 33 or ord(c) > 126 for c in subject)
+        ):
+            raise PasswordRevalidationUnavailable()
+        remaining = min(CHECK_SECONDS, deadline - monotonic())
+        if remaining <= 0:
+            raise PasswordRevalidationUnavailable()
+        try:
+            async with asyncio.timeout(remaining):
+                async with httpx.AsyncClient(
+                    transport=self._transport,
+                    trust_env=False,
+                    follow_redirects=False,
+                    timeout=httpx.Timeout(remaining),
+                    headers={
+                        "Accept": "application/json",
+                        "Accept-Encoding": "identity",
+                    },
+                ) as client:
+                    if self._token is None or self._token_until <= monotonic():
+                        await permit("token")
+                        started = monotonic()
+                        raw = await self._read(
+                            client,
+                            "POST",
+                            cfg.issuer + "oauth/token",
+                            json={
+                                "grant_type": "client_credentials",
+                                "client_id": cfg.client_id,
+                                "client_secret": cfg.client_secret.get_secret_value(),
+                                "audience": cfg.audience,
+                                "scope": "read:users",
+                            },
+                        )
+                        token = _json(raw)
+                        if (
+                            token.keys()
+                            != {"access_token", "expires_in", "scope", "token_type"}
+                            or token["scope"] != "read:users"
+                            or token["token_type"] != "Bearer"
+                            or type(token["expires_in"]) is not int
+                            or not 1 <= token["expires_in"] <= 86400
+                            or type(token["access_token"]) is not str
+                            or re.fullmatch(
+                                r"[A-Za-z0-9_.-]{16,7000}", token["access_token"]
+                            )
+                            is None
+                        ):
+                            raise PasswordRevalidationUnavailable()
+                        self._token = SecretStr(token["access_token"])
+                        self._token_until = started + token["expires_in"] - 1
+                    if self._token_until <= monotonic():
+                        raise PasswordRevalidationUnavailable()
+                    await permit("user")
+                    # Never transmit a cookie set by the token endpoint.
+                    client.cookies.clear()
+                    raw = await self._read(
+                        client,
+                        "GET",
+                        cfg.audience + "users/" + quote(subject, safe=""),
+                        params={"fields": FIELDS, "include_fields": "true"},
+                        headers={
+                            "Authorization": "Bearer " + self._token.get_secret_value()
+                        },
+                    )
+                    return parse_observation(
+                        raw,
+                        subject=subject,
+                        connection=cfg.connection,
+                        received_at=datetime.now(UTC),
+                    )
+        except asyncio.CancelledError:
+            raise
+        except Exception:
+            # No raw response, request, bearer, token or private exception survives.
+            raise PasswordRevalidationUnavailable() from None

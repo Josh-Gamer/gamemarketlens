@@ -38,6 +38,9 @@ from game_market_intel.api.bff_report_history_runtime import (
     build_report_history_bff_runtime,
 )
 from game_market_intel.api.bff_research_observation import BffResearchObservation
+from game_market_intel.authentication.password_revalidation import (
+    ManagementPasswordClient,
+)
 from game_market_intel.authentication.session_security import (
     ApplicationSessionTokenCodec,
 )
@@ -97,6 +100,13 @@ from game_market_intel.storage.postgresql.password_recovery_catalog import (
 )
 from game_market_intel.storage.postgresql.password_recovery_gateway import (
     PasswordRecoveryGateway,
+)
+from game_market_intel.storage.postgresql.password_revalidation_catalog import (
+    admit_revalidation_principal,
+    require_revalidation_configuration,
+)
+from game_market_intel.storage.postgresql.password_revalidation_gateway import (
+    PasswordRevalidationGateway,
 )
 from game_market_intel.storage.postgresql.research_cost import ResearchCostAdmission
 from game_market_intel.storage.postgresql.session import (
@@ -168,6 +178,9 @@ class BffApplicationFactories:
     engine: Callable[[URL], Engine] = create_postgresql_engine
     oidc_transport: Callable[[], httpx.AsyncBaseTransport | None] = _no_oidc_transport
     itad_transport: Callable[[], httpx.AsyncBaseTransport | None] = _no_oidc_transport
+    management_transport: Callable[[], httpx.AsyncBaseTransport | None] = (
+        _no_oidc_transport
+    )
     opencritic_transport: Callable[[], httpx.AsyncBaseTransport | None] = (
         _no_oidc_transport
     )
@@ -331,19 +344,26 @@ class BffApplicationResources:
                         "r4oc0019",
                         "r4jg0020",
                         "r5su0021",
+                        "r5ir0022",
                     }
                     self._opencritic_schema = admitted_revision in {
                         "r4oc0019",
                         "r4jg0020",
                         "r5su0021",
+                        "r5ir0022",
                     }
-                    self._joint_schema = admitted_revision in {"r4jg0020", "r5su0021"}
+                    self._joint_schema = admitted_revision in {
+                        "r4jg0020",
+                        "r5su0021",
+                        "r5ir0022",
+                    }
                 if admitted_revision in {
                     "r5ps0017",
                     "r1lm0018",
                     "r4oc0019",
                     "r4jg0020",
                     "r5su0021",
+                    "r5ir0022",
                 }:
                     password_active = await await_worker(
                         lambda: require_policy_configuration(
@@ -359,6 +379,17 @@ class BffApplicationResources:
                     or config.http.research_session_policy != "r5-fresh-auth-300-v1"
                 ):
                     raise RuntimeError("Password security schema is unavailable.")
+                if admitted_revision == "r5ir0022":
+                    await await_worker(
+                        lambda: require_revalidation_configuration(
+                            engine,
+                            config.password_revalidation.management
+                            if config.password_revalidation is not None
+                            else None,
+                        )
+                    )
+                elif config.password_revalidation is not None:
+                    raise RuntimeError("Independent password schema unavailable.")
                 stage = "database acquisition"
             if config.password_recovery is not None:
                 stage = "password database admission"
@@ -378,12 +409,37 @@ class BffApplicationResources:
                     recovery.database_url, recovery.notification
                 )
                 owned.own(self._password_gateway.aclose)
+                engines.append(receiver_engine)
+            revalidate = None
+            if config.password_revalidation is not None:
+                stage = "independent password database admission"
+                independent = config.password_revalidation
+                check_engine = self._factories.engine(
+                    parse_postgresql_url(independent.database_url)
+                )
+                if any(check_engine is previous for previous in engines):
+                    raise RuntimeError("Independent database ownership invalid.")
+
+                async def dispose_check() -> None:
+                    await await_worker(check_engine.dispose)
+
+                owned.own(dispose_check)
+                await await_worker(lambda: admit_revalidation_principal(check_engine))
+                client = ManagementPasswordClient(
+                    independent.management,
+                    transport=self._factories.management_transport(),
+                )
+                check = PasswordRevalidationGateway(
+                    independent.database_url, independent.management, client
+                )
+                owned.own_client(check)
+                revalidate = check.ensure
             authenticated = AuthenticatedPostgresqlSessionFactory(
                 create_postgresql_session_factory(engines[0])
             )
             self._cost_admission = ResearchCostAdmission(
                 lambda owner: PostgresqlAuthenticatedPersistenceUnitOfWork(
-                    authenticated, owner_user_id=owner
+                    authenticated, owner_user_id=owner, revalidate=revalidate
                 ),
                 controlled=self._controlled,
             )
@@ -392,6 +448,7 @@ class BffApplicationResources:
                     lambda owner: PostgresqlAuthenticatedPersistenceUnitOfWork(
                         authenticated,
                         owner_user_id=owner,
+                        revalidate=revalidate,
                     ),
                 )
             pre_auth = PreAuthPostgresqlSessionFactory(
@@ -423,10 +480,11 @@ class BffApplicationResources:
                     auth,
                     password_candidate=password_active,
                     research_session_policy=config.http.research_session_policy,
+                    revalidate=revalidate,
                 ),
                 authenticated_uow_factory=lambda owner: (
                     PostgresqlAuthenticatedPersistenceUnitOfWork(
-                        authenticated, owner_user_id=owner
+                        authenticated, owner_user_id=owner, revalidate=revalidate
                     )
                 ),
                 clock=self._factories.utc_clock,

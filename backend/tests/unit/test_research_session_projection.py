@@ -43,7 +43,9 @@ def test_export_intent_is_owned_bounded_and_excludes_credential_material(
 ) -> None:
     request = request_for(tmp_path)
     rows = snapshot_for(request).rows
-    rows.update({table: [] for table in fields.KNOWN_TABLE_FIELDS if table not in rows})
+    rows.update(
+        {table: [] for table in fields.TABLE_PROFILES["r5su0021"] if table not in rows}
+    )
     session = session_for(request.owner)
     rows["application_sessions"] = [session]
     rows["session_revocation_intents"] = [

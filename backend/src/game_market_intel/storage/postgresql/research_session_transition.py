@@ -1,5 +1,7 @@
 """One explicit operator transition; never called by startup or a BFF route."""
 
+import re
+from dataclasses import dataclass
 from uuid import UUID
 
 from sqlalchemy import text
@@ -14,8 +16,36 @@ from game_market_intel.storage.postgresql.password_recovery_catalog import (
 )
 
 
+@dataclass(frozen=True, slots=True)
+class PasswordRevalidationAdoption:
+    client_id: str
+    connection_name: str
+    owners: tuple[UUID, ...]
+    daily_users: int
+    daily_tokens: int
+
+    def __post_init__(self) -> None:
+        if (
+            re.fullmatch(r"[A-Za-z0-9_-]{1,128}", self.client_id) is None
+            or re.fullmatch(r"[A-Za-z0-9_-]{1,128}", self.connection_name) is None
+            or type(self.owners) is not tuple
+            or not 1 <= len(self.owners) <= 10
+            or any(type(owner) is not UUID for owner in self.owners)
+            or len(set(self.owners)) != len(self.owners)
+            or type(self.daily_users) is not int
+            or not 1 <= self.daily_users <= 1000
+            or type(self.daily_tokens) is not int
+            or not 1 <= self.daily_tokens <= 24
+        ):
+            raise ValueError("Invalid independent password adoption.")
+
+
 def transition_research_session_policy(
-    session: Session, request_id: UUID, configuration: PasswordChangeConfiguration
+    session: Session,
+    request_id: UUID,
+    configuration: PasswordChangeConfiguration,
+    *,
+    revalidation: PasswordRevalidationAdoption | None = None,
 ) -> None:
     """Caller owns commit; exact catalog admission and transition share a barrier."""
     if (
@@ -25,12 +55,34 @@ def transition_research_session_policy(
         raise ValueError("Invalid session policy transition.")
     connection = session.connection()
     connection.execute(text("SELECT pg_advisory_xact_lock(18417,1)"))
-    admit_password_catalog(connection, revision="r5su0021")
+    revision = connection.execute(
+        text("SELECT gmi.research_cost_revision()")
+    ).scalar_one()
+    if revision not in {"r5su0021", "r5ir0022"} or (
+        (revision == "r5ir0022") != (type(revalidation) is PasswordRevalidationAdoption)
+    ):
+        raise ValueError("Coordinated password policy adoption required.")
+    admit_password_catalog(connection, revision=revision)
+    sql = (
+        "SELECT gmi.transition_research_session_policy("
+        ":request,:expected,:target,:issuer,:tenant,:connection,:origin)"
+    )
+    independent: dict[str, object] = {}
+    if revalidation is not None:
+        sql = (
+            "SELECT gmi.adopt_password_revalidation("
+            ":request,:expected,:target,:issuer,:tenant,:connection,:origin,"
+            ":client,:name,:owners,:users,:tokens)"
+        )
+        independent = dict(
+            client=revalidation.client_id,
+            name=revalidation.connection_name,
+            owners=list(revalidation.owners),
+            users=revalidation.daily_users,
+            tokens=revalidation.daily_tokens,
+        )
     result = connection.execute(
-        text(
-            "SELECT gmi.transition_research_session_policy("
-            ":request,:expected,:target,:issuer,:tenant,:connection,:origin)"
-        ),
+        text(sql),
         {
             "request": request_id,
             "expected": V1,
@@ -39,6 +91,7 @@ def transition_research_session_policy(
             "tenant": configuration.tenant,
             "connection": configuration.connection_id,
             "origin": configuration.target_origin,
+            **independent,
         },
     ).scalar_one()
     if result != {"outcome": "transitioned", "request_id": str(request_id)}:

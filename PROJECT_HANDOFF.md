@@ -2,7 +2,32 @@
 
 Last updated: 2026-09-24
 
-## Current Phase 6G — R5: Research Session v2 and Purpose-Bound Revocation
+## Current Phase 6G — R5: Independent Password-Change Revalidation and Controlled Production V2 Adoption
+
+The [independent revalidation record](docs/phase_6g_r5_independent_revalidation.md)
+owns the approved continuation from main `35dccb571b8029e2ea64124bf4fd0285ebc5cee7`.
+It adds r5ir0022 after unchanged r5su0021, exact-user Management reads, 600-second
+observations and atomic V2/required-check adoption. The independently admitted
+principal has five functions; the existing notification receiver retains four.
+Default/old r4oc0019 active-V1 composition reads no new secret or Management API.
+
+Local acceptance passed 38 named PG 18.6 gates plus the migration chain, actual
+BFF state semantics, lawful source/cost settlement and C17 submit revalidation.
+Focused suites passed 222, 50 and 102 cases (overlapping, not summed); strict
+affected typing passed 37 files; Ruff format/lint passed. Failures and corrected
+Windows cancellation defects remain recorded. Full backend/platform typing/CLI
+acceptance belongs to actual material CI; frontend/runtime assets are unchanged.
+
+The local feature `codex/phase-6g-r5-independent-revalidation` owns the material
+checkpoint. Direct FF/main-only delivery and CI remain pending here. Code
+delivery is an intermediate result: one exact external confirmation must precede
+new provider/DB/config mutations, live reads/reset and production V2 adoption.
+No external action or new credential has been used. Production archive remains
+r4oc0019/active V1, research/global/signup closed, B disabled. Live permissions,
+ongoing service budgets and fresh recovery/custody facts are not inferred from
+synthetic acceptance. Account-error semantics and full closure stay separate.
+
+## Earlier Phase 6G — R5: Research Session v2 and Purpose-Bound Revocation
 
 The [R5 implementation record](docs/phase_6g_r5_session_usability_implementation.md) owns ordinary30m idle/four-hour absolute
 sessions, explicit recent-auth confirmation for other/all own-session revocation,

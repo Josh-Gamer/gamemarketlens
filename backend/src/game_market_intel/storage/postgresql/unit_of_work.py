@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from types import TracebackType
 from typing import Literal, Self
 from uuid import UUID
@@ -196,7 +197,9 @@ class PostgresqlAuthenticatedPersistenceUnitOfWork:
         session_factory: AuthenticatedPostgresqlSessionFactory,
         *,
         owner_user_id: UUID,
+        revalidate: Callable[[UUID], None] | None = None,
     ) -> None:
+        self._revalidate = revalidate
         if not isinstance(session_factory, AuthenticatedPostgresqlSessionFactory):
             raise PersistenceValidationError()
         if not isinstance(owner_user_id, UUID):
@@ -262,6 +265,23 @@ class PostgresqlAuthenticatedPersistenceUnitOfWork:
     def __enter__(self) -> Self:
         if self._state != "new":
             raise PersistenceUnitOfWorkStateError()
+        from game_market_intel.authentication.business_session import (
+            current_authorization,
+        )
+        from game_market_intel.authentication.password_revalidation_scope import (
+            completing_only,
+            protected_session,
+        )
+
+        if self._revalidate is not None and not completing_only():
+            proof = current_authorization()
+            if proof is None:
+                self._revalidate(self._owner_user_id)
+            else:
+                with protected_session(
+                    proof.owner, proof.session, proof.credential_digest
+                ):
+                    self._revalidate(self._owner_user_id)
         try:
             session = self._session_factory()
         except SQLAlchemyError as error:
@@ -408,7 +428,9 @@ class PostgresqlAuthPersistenceUnitOfWork:
         *,
         password_candidate: bool = False,
         research_session_policy: str = "r5-fresh-auth-300-v1",
+        revalidate: Callable[[UUID], None] | None = None,
     ) -> None:
+        self._revalidate = revalidate
         self._research_session_policy = research_session_policy
         if (
             not isinstance(session_factory, AuthPostgresqlSessionFactory)
@@ -454,6 +476,7 @@ class PostgresqlAuthPersistenceUnitOfWork:
             self._assert_gateway_active,
             password_candidate=self._password_candidate,
             research_session_policy=self._research_session_policy,
+            revalidate=self._revalidate,
         )
         self._state = "active"
         return self

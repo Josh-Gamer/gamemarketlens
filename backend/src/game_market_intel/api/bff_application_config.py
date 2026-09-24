@@ -36,6 +36,11 @@ from game_market_intel.api.bff_password_config import (
     PasswordRecoveryConfiguration,
     password_configuration,
 )
+from game_market_intel.api.bff_revalidation_config import (
+    REVALIDATION_KEYS,
+    PasswordRevalidationConfiguration,
+    revalidation_configuration,
+)
 from game_market_intel.authentication.auth0_profile import (
     Auth0ProviderProfileConfiguration,
 )
@@ -111,6 +116,7 @@ BFF_CONFIGURATION_KEYS = (
     "GMI_BFF_OPENCRITIC_API_KEY",
     "GMI_BFF_PUBLIC_SIGNUP_ENABLED",
     *PASSWORD_CONFIGURATION_LIMITS,
+    *REVALIDATION_KEYS,
     "GMI_BFF_RESEARCH_SESSION_POLICY",
 )
 
@@ -349,6 +355,7 @@ class BffApplicationConfiguration:
     password_recovery: PasswordRecoveryConfiguration | None = None
     opencritic_key_source: OpenCriticKeySource | None = None
     joint_key_source: JointKeySource | None = None
+    password_revalidation: PasswordRevalidationConfiguration | None = None
 
     def __repr__(self) -> str:
         return "BffApplicationConfiguration()"
@@ -624,6 +631,18 @@ def load_bff_application_configuration(
         controlled = load_controlled_research(source)
         field = "GMI_BFF_PASSWORD_RECOVERY_MODE"
         recovery = password_configuration(source, values)
+        field = REVALIDATION_KEYS[0]
+        revalidation = revalidation_configuration(source, values)
+        if revalidation is not None:
+            if recovery is None:
+                raise ValueError("Password notification configuration is required.")
+            if (
+                parse_postgresql_url(revalidation.database_url).username
+                == parse_postgresql_url(recovery.database_url).username
+                or revalidation.management.client_secret.get_secret_value().encode()
+                == recovery.notification.key
+            ):
+                raise ValueError("Independent password credentials are required.")
         field = "GMI_BFF_EXPECTED_ORIGIN"
         http = BffAuthenticationHttpConfig(
             "auth0",
@@ -699,6 +718,7 @@ def load_bff_application_configuration(
             controlled,
             itad_key(source, controlled),
             recovery,
+            password_revalidation=revalidation,
             opencritic_key_source=(
                 OpenCriticKeySource(source)
                 if controlled is not None and controlled.mode == "opencritic_selected"

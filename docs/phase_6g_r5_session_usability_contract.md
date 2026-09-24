@@ -1,8 +1,18 @@
 # Phase 6G — R5: Research Session Usability and Independent Revocation Contract
 
+## 2026-09-24 UTC — independent revalidation continuation
+
+The separately approved [independent revalidation implementation and adoption
+record](phase_6g_r5_independent_revalidation.md) adds exact-user Management reads,
+a 600-second observation limit and persistent fail-closed adoption. It preserves
+the V2 deadlines and sensitive five-minute rule below. Production migration,
+credentials, ongoing budgets and V2 adoption require the record's single exact
+external confirmation; synthetic acceptance does not establish a provider
+visibility SLA or a 15-minute end-to-end guarantee.
+
 ## Approved direction and implementation status
 
-The author approved this separate contract during the
+The author approved this original contract during the
 [OpenCritic live acceptance](phase_6g_r4_opencritic_critic_evidence.md).
 Ordinary research uses **30 minutes idle and four hours absolute**; sensitive
 operations require **real authentication within five minutes**. This is an

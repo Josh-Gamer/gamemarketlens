@@ -35,7 +35,15 @@ class JointExecution:
     async def run[T](self, operation: Callable[[], T], *, cleanup: bool = False) -> T:
         if not cleanup:
             self.check()
-        task = asyncio.create_task(self.executor.run(operation))
+        from game_market_intel.authentication.password_revalidation_scope import (
+            execution_budget,
+        )
+
+        def bounded() -> T:
+            with execution_budget((self.deadline - self.clock()).total_seconds()):
+                return operation()
+
+        task = asyncio.create_task(self.executor.run(bounded))
         interrupted = False
         while True:
             try:

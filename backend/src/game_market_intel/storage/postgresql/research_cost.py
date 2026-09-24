@@ -171,10 +171,15 @@ class ResearchCostAdmission:
             or operation.owner != self._context.owner
         ):
             raise ResearchCostUnavailable()
+        from game_market_intel.authentication.password_revalidation_scope import (
+            completion_scope,
+        )
+
         commit_attempted = False
         try:
             with (
                 authorization_scope(operation.authorization),
+                completion_scope(action in {"settle", "close"}),
                 self._uow_factory(operation.owner) as uow,
             ):
                 if action == "dispatch" and self._controlled is not None:

@@ -14,7 +14,17 @@ r4jg0020; installation never transitions the global policy automatically.
 The finite operator transition requires exact catalog/configuration, a closed and
 drained ledger, and a separate production authorization.
 
-Run the guarded synthetic verifier from this workspace:
+The [independent revalidation continuation](../docs/phase_6g_r5_independent_revalidation.md)
+adds r5ir0022, the four optional `GMI_BFF_PASSWORD_REVALIDATION_*` inputs,
+an independently admitted function-only LOGIN and atomic V2/required-check adoption.
+Its default is disabled; no optional secret is read on the old production schema.
+Run `python -m tools.verification.password_revalidation_postgresql --container
+<task-container> --output <new-absolute-external-directory>` against a fresh
+task-labelled loopback postgres:18.6 container. This verifier establishes canonical
+offline isolation, checks old active V1 before migration, then exercises exact
+catalogs, concurrent checks, real BFF/source/cost owners and C17 submit.
+
+Run the original guarded session verifier from this workspace:
 `python -m tools.verification.research_session_offline --container <task-container> --output <new-absolute-external-directory>`.
 Use a fresh task-labelled loopback postgres:18.6 instance. The launcher establishes
 the offline environment before imports; its real BFF/PG and signed mock OIDC

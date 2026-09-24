@@ -270,7 +270,30 @@ USABILITY_TABLE_FIELDS = {
         "state",
     ),
 }
-KNOWN_TABLE_FIELDS = ALL_TABLE_FIELDS | JOINT_TABLE_FIELDS | USABILITY_TABLE_FIELDS
+REVALIDATION_TABLE_FIELDS = {
+    "password_revalidation_requests": (
+        "request_id",
+        "external_identity_id",
+        "owner_user_id",
+        "policy_request_id",
+        "started_at",
+        "deadline",
+        "valid_until",
+        "token_permitted",
+        "user_permitted",
+        "received_at",
+        "decision_at",
+        "confirmed_at",
+        "reset_value",
+        "outcome",
+    ),
+}
+KNOWN_TABLE_FIELDS = (
+    ALL_TABLE_FIELDS
+    | JOINT_TABLE_FIELDS
+    | USABILITY_TABLE_FIELDS
+    | REVALIDATION_TABLE_FIELDS
+)
 TABLE_PROFILES = {
     "g18m0014": TABLE_FIELDS,
     "r4ad0015": PRE_PASSWORD_TABLE_FIELDS,
@@ -279,7 +302,8 @@ TABLE_PROFILES = {
     "r1lm0018": ALL_TABLE_FIELDS,
     "r4oc0019": ALL_TABLE_FIELDS,
     "r4jg0020": ALL_TABLE_FIELDS | JOINT_TABLE_FIELDS,
-    "r5su0021": KNOWN_TABLE_FIELDS,
+    "r5su0021": ALL_TABLE_FIELDS | JOINT_TABLE_FIELDS | USABILITY_TABLE_FIELDS,
+    "r5ir0022": KNOWN_TABLE_FIELDS,
 }
 EXCLUSIONS = {
     "external_auth0": "External accounts, passwords, supplier logs/configuration.",

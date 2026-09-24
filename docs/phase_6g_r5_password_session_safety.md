@@ -1,8 +1,18 @@
 # Phase 6G — R5: Password-Change Notification and Bounded GMI Session Safety
 
+## 2026-09-24 UTC — independent read and controlled V2 adoption
+
+The approved [independent revalidation continuation](phase_6g_r5_independent_revalidation.md)
+adds separate exact-user Management observations, fixed 600-second freshness,
+and an atomic required-compensation/V2 transition. Notification receipts retain
+their original provenance and four-function receiver. A provider read or Action-
+caused refusal alone does not prove production lost-notification causality.
+Production actions and continuing service budgets require the exact confirmation
+in that record; the accepted historical reset below is not repeated implicitly.
+
 ## 2026-09-23 UTC — approved usability successor contract
 
-The author approved the separate [research session usability and independent
+At that checkpoint the author approved the separate [research session usability and independent
 revocation contract](phase_6g_r5_session_usability_contract.md): ordinary idle
 30 minutes/absolute four hours, sensitive real authentication within five
 minutes, committed-event denial at the next protected operation, direct

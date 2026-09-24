@@ -91,8 +91,18 @@ retain their original V1 policy/D and default new issuance remains V1.
 Receiver privileges/budgets, R4 settlement and C17 pairing caps stay bounded.
 Production remains active300s and joint closed/unmigrated.
 The separate [account semantics](phase_6g_r5_account_semantics_contract.md) gap,
-including callback303 infrastructure classification, remains. Independent
-compensation and production transition are unimplemented/unapproved here.
+including callback303 infrastructure classification, remains.
+
+The [independent revalidation extension](phase_6g_r5_independent_revalidation.md)
+adds r5ir0022 after r5su0021: four forced-RLS coordination tables, an independent
+function-only principal, exact-user Management reads and a 600-second observation
+limit. HTTP occurs outside user/session/cost locks; original transaction owners
+recheck freshness and cutoff at each admission. One atomic operator transition
+requires compensation together with V2 behind the existing closed/drained barrier.
+Ordinary logout and lawful settle/close survive provider unavailability.
+Disabled composition retains old r4oc0019/V1 startup with zero Management clients.
+Installation and checks-pass code deployment do not adopt the production policy;
+credentials, live evidence and continuing call budgets are separate controls.
 
 ## Preserved ITAD extension
 

@@ -379,8 +379,15 @@ class OwnSessionRevocationService:
     ) -> CurrentSessionRevocationResult:
         if type(request) is not SessionMutationRequestMetadata:
             raise ValueError(_INPUT_ERROR)
+        from game_market_intel.authentication.password_revalidation_scope import (
+            completion_scope,
+        )
+
         try:
-            material = self._mutation_guard._authorize_with_mutation_material(request)
+            with completion_scope():
+                material = self._mutation_guard._authorize_with_mutation_material(
+                    request
+                )
             if type(material) is not _SessionMutationAuthorizationMaterial:
                 raise ValueError(_INPUT_ERROR)
             denied = _non_authorized(material)
