@@ -4,7 +4,8 @@ import type { AutomaticResearchReportExport, AutomaticReportProviderMetadata,
 import { isPriceUrl, snapshot as priceSnapshot, type PriceEvidence } from "./itadPriceSnapshot";
 import { snapshot as criticSnapshot, type CriticSnapshot, type CriticSelection,
   OPINION_PREFIX } from "./opencriticEvidence";
-import { exact, integer, jointOutcomesSchema, jointSchema, same, stamp, text } from "./jointSchema";
+import { exact, integer, jointOutcomesSchema, jointSchema, jointSteamBindingSchema, object, same, stamp, text } from "./jointSchema";
+import { supplementEvidenceValid, type SteamSupplementProvenance } from "./jointSteamSupplement";
 
 export const JOINT_OPERATION = "research_report_joint_game_evidence_run" as const;
 export const JOINT_STREAMS = ["igdb", "wikidata", "steam_store", "steam_reviews", "opencritic", "itad"] as const;
@@ -65,7 +66,8 @@ export interface JointReport {
 export interface JointReportExport {
   schema_version: "selected_joint_game_evidence_v1"; family: "joint_game_evidence";
   descriptor: { descriptor_version: 1; operation: typeof JOINT_OPERATION; report_family: "joint_game_evidence";
-    outer_schema: "selected_joint_game_evidence_v1"; scope: JointScope };
+    outer_schema: "selected_joint_game_evidence_v1"; scope: JointScope;
+    steam_supplement?: SteamSupplementProvenance };
   report: JointReport; outcomes: JointOutcome[]; coverage: "complete" | "partial" | "limited";
   critic_evidence: { projection: CriticSnapshot; selection: CriticSelection } | null;
   pricing: PriceEvidence["source"]["projection"] | null;
@@ -86,6 +88,7 @@ export interface JointIdentity {
   selection: { igdb_id: number; selected_title: string; research_object_revision: number };
   requested_streams: JointStream[]; verified_at: string; expires_at: string;
   fresh_source_requests: 0; report_generated: false;
+  steam_candidate?: { title: string; binding: JointBinding; source_url: string } | null;
 }
 export interface JointInsufficient {
   operation: typeof JOINT_OPERATION; status: "insufficient_evidence";
@@ -100,13 +103,20 @@ const kinds: Record<JointStream, JointFact["kind"][]> = {
   steam_reviews: ["player_text"], opencritic: ["critic_metric", "critic_entry"], itad: ["offer"]
 };
 export function isJointIdentity(value: unknown): value is JointIdentity {
-  if (!exact(value, ["operation", "selection", "requested_streams", "verified_at", "expires_at", "fresh_source_requests", "report_generated"]) ||
+  const fields = ["operation", "selection", "requested_streams", "verified_at", "expires_at", "fresh_source_requests", "report_generated"];
+  if (object(value) && Object.hasOwn(value, "steam_candidate")) fields.push("steam_candidate");
+  if (!exact(value, fields) ||
       value.operation !== "joint_game_identity_manifest" || value.fresh_source_requests !== 0 || value.report_generated !== false ||
       !exact(value.selection, ["igdb_id", "selected_title", "research_object_revision"]) ||
       !integer(value.selection.igdb_id, 1) || !text(value.selection.selected_title, 180) ||
       !integer(value.selection.research_object_revision, 1) || !Array.isArray(value.requested_streams) ||
       !value.requested_streams.length || !canonicalStreams(value.requested_streams) ||
       !stamp(value.verified_at) || !stamp(value.expires_at)) return false;
+  const candidate = value.steam_candidate;
+  if (candidate !== undefined && candidate !== null && (
+    !exact(candidate, ["title", "binding", "source_url"]) ||
+    candidate.title !== value.selection.selected_title || !jointSteamBindingSchema(candidate.binding) ||
+    !isPriceUrl(candidate.source_url))) return false;
   const age = Date.parse(value.expires_at) - Date.parse(value.verified_at);
   return age > 0 && age <= 86400000;
 }
@@ -127,6 +137,7 @@ export function isJointInsufficient(value: unknown): value is JointInsufficient 
 export function isJointReport(value: unknown): value is JointReportExport {
   if (!jointSchema(value)) return false;
   const v = value as JointReportExport, r = v.report, scope = v.descriptor.scope;
+  if (!supplementEvidenceValid(v)) return false;
   const facts = new Map(r.structured_facts.map((f) => [f.fact_id, f]));
   const sources = new Map(r.source_records.map((s) => [s.source_id, s]));
   const claims = new Map(r.report_claims.map((c) => [c.claim_id, c]));

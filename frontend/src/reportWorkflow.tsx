@@ -2,7 +2,8 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalS
 import { downloadText } from "./downloadText";
 import { isJointIdentity, isJointInsufficient, isJointRun,
   type JointIdentity, type JointInsufficient, type JointRunData, type JointScope } from "./jointReport";
-import { same } from "./jointSchema";
+import { exact, same } from "./jointSchema";
+import { pairingGuard, supplementSelection, supplementSubmission, type JointSupplementPairing } from "./jointSteamSupplement";
 import { availableReportBody, availableReportGuard, type AvailableReportSelection } from "./availableReport";
 import { isItadPriceSnapshotRunData, type ItadPriceSnapshotRunData } from "./itadPriceSnapshot";
 import { useAccountSession } from "./AccountSessionBoundary";
@@ -196,11 +197,16 @@ export function createReportWorkflow(account: AccountSession | null) {
   }
   async function generateJoint(
     operation: "available" | "runIntent", body: unknown, selected: SelectedAutomaticReportResearchObject,
-    signal?: AbortSignal, scope?: JointScope, parentId?: string
+    signal?: AbortSignal, scope?: JointScope, parentId?: string,
+    supplement?: { appId: number; pageUrl: string; previous: string | null }
   ): Promise<WorkflowReply<JointRunData | JointInsufficient>> {
     const reportGuard = (value: unknown): value is JointRunData => isJointRun(value, selected) &&
       (!scope || same(value.json_export.descriptor.scope, scope)) &&
-      value.run_metadata.report_id !== parentId;
+      value.run_metadata.report_id !== parentId &&
+      (supplement ? value.json_export.descriptor.steam_supplement?.steam_app_id === supplement.appId &&
+        value.json_export.descriptor.steam_supplement.page_url === supplement.pageUrl &&
+        value.json_export.descriptor.steam_supplement.previous_report_id === supplement.previous &&
+        value.run_metadata.report_id !== supplement.previous : !value.json_export.descriptor.steam_supplement);
     const generated = generationGuard(reportGuard);
     const guard = (value: unknown): value is JointInsufficient | { result: JointRunData; history_capture: HistoryCapture } =>
       isJointInsufficient(value) || generated(value);
@@ -291,9 +297,26 @@ export function createReportWorkflow(account: AccountSession | null) {
     resolveGameIdentityMatches: async (input: GameIdentityMatchResolveRequest, signal?: AbortSignal) =>
       account ? research("search", (value): value is NonNullable<Awaited<ReturnType<typeof local.resolveGameIdentityMatches>>["data"]> | JointIdentity =>
         isJointIdentity(value) || isGameIdentityMatchResolveData(value, input), input, signal) : local.resolveGameIdentityMatches(input, signal),
+    beginJointSteamSupplement: (identity: JointIdentity, previous: string | null, signal?: AbortSignal) =>
+      research("available", pairingGuard(identity), { selection: identity.selection,
+        steam_supplement: { handoff: supplementSelection(identity), previous_report_id: previous } }, signal),
+    cancelJointSteamSupplement: (identity: JointIdentity, pairing: JointSupplementPairing, previous: string | null, signal?: AbortSignal) =>
+      research("available", (value): value is { operation: "joint_steam_supplement_cancelled"; cancelled: true } =>
+        exact(value, ["operation", "cancelled"]) && value.operation === "joint_steam_supplement_cancelled" && value.cancelled === true,
+      { selection: identity.selection, steam_supplement: { previous_report_id: previous,
+        handoff: { ...pairing.research_object, handoff_stage: "cancel", pairing_id: pairing.pairing_id,
+          pairing_token: pairing.pairing_token, bridge_nonce: pairing.bridge_nonce, cancel_reason: "user_cancelled" } } }, signal),
+    runJointSteamSupplement: (identity: JointIdentity, pairing: JointSupplementPairing,
+      capture: SteamBrowserCaptureMessage, previous: string | null, signal?: AbortSignal) => generateJoint("available",
+      { selection: identity.selection, steam_supplement: {
+        handoff: supplementSubmission(pairing, capture), previous_report_id: previous } },
+      { provider: "igdb", sourceGameId: identity.selection.igdb_id,
+        title: identity.selection.selected_title, selectionRevision: identity.selection.research_object_revision },
+      signal, undefined, undefined, { appId: pairing.research_object.steam_app_id, pageUrl: capture.page_url, previous }),
     runJointReport: (identity: JointIdentity, signal?: AbortSignal) => generateJoint("available",
       { selection: identity.selection }, { provider: "igdb", sourceGameId: identity.selection.igdb_id,
         title: identity.selection.selected_title, selectionRevision: identity.selection.research_object_revision }, signal),
+
     runJointContinuation: (parent: BffReportDetail, intent: string, signal?: AbortSignal) => {
       if (parent.json_export.schema_version !== "selected_joint_game_evidence_v1") throw new Error("Joint parent required.");
       const scope = parent.json_export.descriptor.scope, selected = scope.research_object;

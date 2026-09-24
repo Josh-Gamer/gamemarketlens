@@ -21,9 +21,14 @@ describe("one-time React bridge", () => {
     type: "gmi.steam-page-handoff.capture.v1"
   };
   it.each(["http://127.0.0.1:5173", "https://g18f.localhost:8443", "https://gmi-portfolio.onrender.com"])(
-    "reconstructs ordered messages only at the current exact target %s", (origin) => {
-      const postMessage = vi.fn<(message: BridgeMessage, origin: string) => void>();
-      vi.stubGlobal("window", { location: { origin, href: origin + "/" }, postMessage });
+    "reconstructs ordered messages only at the current exact target %s", async (origin) => {
+      const events = new EventTarget();
+      const fake = { location: { origin, href: origin + "/" },
+        addEventListener: events.addEventListener.bind(events), removeEventListener: events.removeEventListener.bind(events),
+        setTimeout: window.setTimeout.bind(window), clearTimeout: window.clearTimeout.bind(window),
+        postMessage: vi.fn<(message: BridgeMessage, origin: string) => void>() };
+      const postMessage = fake.postMessage;
+      vi.stubGlobal("window", fake);
       const marker = document.createElement("div");
       marker.id = "gmi-steam-page-handoff-marker";
       for (const [key, value] of Object.entries(capture)) {
@@ -31,8 +36,16 @@ describe("one-time React bridge", () => {
       }
       marker.setAttribute("data-expires-at", new Date(Date.now() + 60000).toISOString());
       document.body.replaceChildren(marker);
-      postCaptureToGmi(capture);
+      const receipt = postCaptureToGmi(capture);
       expect(postMessage).toHaveBeenCalledTimes(1);
+      const ack = new MessageEvent("message", { origin, data: {
+        type: "gmi.steam-page-handoff.received.v1", pairing_id: capture.pairing_id,
+        bridge_nonce: capture.bridge_nonce, steam_app_id: capture.steam_app_id,
+        research_object_revision: capture.research_object_revision
+      } });
+      Object.defineProperty(ack, "source", { value: fake });
+      events.dispatchEvent(ack);
+      expect(await receipt).toBe(true);
       const [message, targetOrigin] = postMessage.mock.calls[0];
       expect(Object.keys(message)).toEqual([
         "type", "handoff_protocol", "capture_protocol", "pairing_id", "bridge_nonce",

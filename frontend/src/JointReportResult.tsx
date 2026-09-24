@@ -57,7 +57,15 @@ export function JointReportResult({ value, saved, capture, enabled = true, idPre
     <h2 id={idPrefix + "-heading"} tabIndex={-1}>{r.research_object.title}</h2>
     <p>{r.provider_metadata.provider === "mock" ? "Synthetic demonstration — invented sources and model response." : "Evidence-backed report from the admitted sources."}</p>
     <p>Generated: {r.generated_at}. {capture?.kind === "protected" && capture.value.status === "saved" ? "Saved to your history." : ""}</p>
-    {before}<JointCoverage outcomes={value.outcomes} />
+    {before}
+    {value.descriptor.steam_supplement && <p>
+      Browser supplement received: {value.descriptor.steam_supplement.received_at}.
+      Input scope: a new report root with a user-supplied Steam store page.
+      {value.descriptor.steam_supplement.previous_report_id &&
+        " Previous report retained: " + value.descriptor.steam_supplement.previous_report_id + "."}
+      {" "}This is not a same-scope regeneration.
+    </p>}
+    <JointCoverage outcomes={value.outcomes} />
     <div className={styles.actions}>
       <Button disabled={!enabled || readingOriginal || download.busy} onClick={() => void original("markdown")}>Download original Markdown</Button>
       <Button disabled={!enabled || readingOriginal || download.busy} onClick={() => void original("json")}>Download original JSON</Button>

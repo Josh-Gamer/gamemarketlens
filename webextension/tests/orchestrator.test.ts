@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import type {
   BridgeMessage,
   CaptureAttempt,
+  PageCheck,
   HandoffPort,
   TabReference
 } from "../src/core/contracts";
@@ -35,14 +36,34 @@ class FakePort implements HandoffPort {
   markers = new Map<number, unknown>([[2, marker()]]);
   posts: Array<{ tabId: number; message: BridgeMessage }> = [];
 
+  page: PageCheck = { ok: true, appId: 1_145_360, pageUrl: steamUrl };
   async activeTab() { return this.active; }
+  async inspect() { return this.page; }
   async capture() { return this.captureResult; }
   async gmiTabs() { return this.tabs; }
   async marker(tabId: number) { return this.markers.get(tabId) ?? null; }
-  async post(tabId: number, message: BridgeMessage) { this.posts.push({ tabId, message }); }
+  async post(tabId: number, message: BridgeMessage) { this.posts.push({ tabId, message }); return true; }
 }
 
 describe("one-action handoff orchestration", () => {
+  it("checks readiness without collecting or sending, then sends once without an age step", async () => {
+    const port = new FakePort(), capture = vi.spyOn(port, "capture");
+    const checked = await performExplicitSend(port, productionPageIdentityAdapter, Date.now, true);
+    expect(checked).toMatchObject({ ok: true, code: "ready" });
+    expect(checked.message).toContain("No age confirmation");
+    expect(capture).not.toHaveBeenCalled(); expect(port.posts).toHaveLength(0);
+    expect((await performExplicitSend(port, productionPageIdentityAdapter)).code).toBe("sent");
+    expect(capture).toHaveBeenCalledTimes(1); expect(port.posts).toHaveLength(1);
+  });
+  it("never promotes an unconfirmed or failed send to received and never retries", async () => {
+    const port = new FakePort(), post = vi.spyOn(port, "post").mockResolvedValue(false);
+    expect((await performExplicitSend(port, productionPageIdentityAdapter)).code).toBe("delivery_unconfirmed");
+    expect(post).toHaveBeenCalledTimes(1);
+    post.mockRejectedValue(new Error("interrupted"));
+    const failed = await performExplicitSend(port, productionPageIdentityAdapter);
+    expect(failed.code).toBe("worker_interrupted");
+    expect(failed.message).toContain("Check GMI"); expect(post).toHaveBeenCalledTimes(2);
+  });
   it("posts one exact token-free bridge message to one matching GMI tab", async () => {
     const port = new FakePort();
     const result = await performExplicitSend(
@@ -62,11 +83,12 @@ describe("one-action handoff orchestration", () => {
 
   it.each([
     ["age check", "https://store.steampowered.com/agecheck/app/1145360/", "age_check_incomplete"],
-    ["login", "https://store.steampowered.com/login/", "unsupported_page"],
+    ["login", "https://store.steampowered.com/login/", "login_required"],
     ["foreign page", "https://example.com/app/1145360/", "unsupported_page"]
-  ])("rejects %s before capture", async (_label, url, code) => {
+  ] as const)("rejects %s before capture", async (_label, url, code) => {
     const port = new FakePort();
     port.active = { id: 1, url };
+    port.page = { ok: false, code };
     const captureSpy = vi.spyOn(port, "capture");
     expect((await performExplicitSend(port, productionPageIdentityAdapter)).code).toBe(code);
     expect(captureSpy).not.toHaveBeenCalled();

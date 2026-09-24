@@ -1,5 +1,6 @@
 import { postCaptureToGmi } from "../bridge/postCapture";
 import { readGmiPairingMarker } from "../bridge/readMarker";
+import { inspectCurrentSteamPage } from "../capture/inspectCurrentPage";
 import { captureCurrentSteamPage } from "../capture/captureCurrentPage";
 import {
   gmiTarget,
@@ -40,6 +41,16 @@ export function createChromiumHandoffPort(targetId: GmiTarget["id"]): HandoffPor
     const tabs = await chrome.tabs.query({ active: true, currentWindow: true });
     return tabs.length === 1 ? tabReference(tabs[0]) : null;
   },
+  async inspect(tabId) {
+    await permission();
+    const results = await chrome.scripting.executeScript({
+      target: { tabId }, func: inspectCurrentSteamPage
+    });
+    if (results.length !== 1 || results[0].frameId !== 0 || !results[0].result) {
+      return { ok: false, code: "capture_structure_unavailable" };
+    }
+    return results[0].result;
+  },
   async capture(tabId) {
     await permission();
     const results = await chrome.scripting.executeScript({
@@ -75,6 +86,7 @@ export function createChromiumHandoffPort(targetId: GmiTarget["id"]): HandoffPor
       args: [message, origin]
     });
     if (results.length !== 1 || results[0].frameId !== 0) throw new Error("Bridge interrupted");
+    return results[0].result === true;
   }
   };
 }

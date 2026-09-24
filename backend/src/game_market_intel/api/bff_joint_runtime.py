@@ -13,7 +13,10 @@ from game_market_intel.api.bff_direct_research_models import (
     validate_capture_budgets,
 )
 from game_market_intel.api.bff_http_common import await_worker
-from game_market_intel.api.bff_joint_identity import JointIdentityData
+from game_market_intel.api.bff_joint_identity import (
+    JointIdentityData,
+    JointSteamCandidate,
+)
 from game_market_intel.research_reports.joint_configuration import JointConfiguration
 from game_market_intel.research_reports.joint_contract import JointStop
 from game_market_intel.research_reports.joint_publication import joint_run_metadata
@@ -28,6 +31,10 @@ from game_market_intel.research_reports.report_history_validation import (
 from game_market_intel.services.joint_game_evidence import (
     JointGameEvidenceService,
     JointInsufficientResult,
+)
+from game_market_intel.services.joint_steam_supplement import (
+    JointSteamSupplementRegistry,
+    PreparedSteamSupplement,
 )
 from game_market_intel.storage.postgresql.joint_sources import (
     JointRun,
@@ -44,6 +51,7 @@ class BffJointResearch:
     configuration: JointConfiguration
     admission: JointSourceAdmission
     service: JointGameEvidenceService
+    supplements: JointSteamSupplementRegistry | None = None
 
     async def identity(self, owner: UUID) -> JointIdentityData:
         from game_market_intel.services.selected_igdb_research_report import (
@@ -62,6 +70,9 @@ class BffJointResearch:
         if registry.manifest.scope != config.scope:
             raise JointStop("identity_admission")
         selected = config.scope.research_object
+        steam = next(
+            (b for b in config.scope.bindings if b.stream == "steam_store"), None
+        )
         return JointIdentityData(
             selection=SelectedIgdbResearchReportRequest(
                 igdb_id=int(selected.canonical_source_id),
@@ -71,6 +82,15 @@ class BffJointResearch:
             requested_streams=config.scope.requested_streams,
             verified_at=registry.manifest.verified_at,
             expires_at=registry.manifest.expires_at,
+            steam_candidate=(
+                JointSteamCandidate(
+                    title=selected.title,
+                    binding=steam,
+                    source_url=str(selected.canonical_url),
+                )
+                if steam is not None and selected.canonical_url is not None
+                else None
+            ),
         )
 
     async def prepare(
@@ -78,6 +98,7 @@ class BffJointResearch:
         operation: ResearchCostOperation,
         client: OpenAIClient,
         model: str,
+        supplement: PreparedSteamSupplement | None = None,
     ) -> PreparedDirectReport | JointInsufficientData:
         from game_market_intel.api.bff_direct_research_runtime import (
             PreparedDirectReport,
@@ -106,6 +127,7 @@ class BffJointResearch:
             {str(provider): grant for provider, grant in registry.grants.items()},
             client,
             model,
+            supplement=supplement,
         )
         if isinstance(value, JointInsufficientResult):
             return JointInsufficientData(outcomes=value.outcomes)

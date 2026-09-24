@@ -4,7 +4,15 @@ The separately approved [runtime implementation and synthetic acceptance](phase_
 implement this contract. The original contract-only decision below is preserved
 as history; its source-use limits still apply and do not grant production activation.
 
-## Authority and decision
+The independently approved [C17 successor](phase_6g_c17_steam_candidates.md)
+adds explicit cached Steam candidates and optional public Store-page input.
+Its closed provenance is an additive descriptor field, omitted for original R4
+reports. Supplied content creates a new input-scope root, never a same-scope
+child or overwrite. Direct collection, independent Reviews and substantive
+minimum evidence remain governed by this contract. No provider grant or R5
+session authority is widened.
+
+## Original authority and decision
 
 Approved contract only, 2026-09-24 UTC, after the bounded Hollow Knight OpenCritic
 root and controlled closure. Starting main 80d7249ba302e82bdc471cc658838b158f2a9092,

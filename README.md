@@ -56,7 +56,16 @@ and strict canonical history/export. Its evidence is synthetic; production joint
 migration and activation remain separate. Existing annexes and originals keep
 their current structure.
 
-Protected accounts share five active saved
+[C17 Steam candidates and optional page supplement](docs/phase_6g_c17_steam_candidates.md)
+reuses existing IGDB/Wikidata cross-IDs through an explicit candidate action,
+with source links, conflict notices and manual AppID/store-link fallback.
+Joint reports can use direct sources without an extension. An optional public
+Store-page supplement checks the actual page state, acknowledges receipt, and
+requires a separate Generate action. Supplied content creates a new report/input
+scope with provenance while saved originals remain unchanged. Age confirmation
+is conditional and manual; session limits and production source closure remain.
+
+Protected accounts share five active stored
 report slots across all families, with each root or child using one slot; a full
 history blocks new reports until the user explicitly deletes one. No normal
 publication evicts an older report. The optional local filesystem history retains

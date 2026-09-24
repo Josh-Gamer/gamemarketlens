@@ -2,7 +2,36 @@
 
 Last updated: 2026-09-24
 
-## Current Phase 6G — R4: Joint Game Evidence Report Implementation
+## Current Phase 6G — C17: Steam Candidates and Optional Store Page Supplement
+
+The [C17 implementation record](docs/phase_6g_c17_steam_candidates.md) owns bounded
+explicit candidate discovery, reusable identity evidence/manual Steam URLs,
+actual-page readiness and optional Store input in a new immutable report scope.
+Direct reports remain extension-optional; Store and Reviews availability remain
+independent. No paid task waits on a user, no automatic verification/replay occurs,
+and R5 original session deadlines remain unchanged. Production popup choices are
+pairing reuse and the official target; developer choices are test-package only.
+
+The approved material is locally implemented on codex/phase-6g-c17-steam-candidates
+from pushed main be7eaea2b534aa5b17821480175956217938f2cc; Git delivery and its
+actual material CI remain pending. Local joint97/BFF-identity256 and final55
+backend tests, mypy13, Ruff/format280, React104 plus final expiry10, extension124
+plus final popup/readiness21, both typechecks and extension builds passed.
+Exclusive synthetic PG18.6 attempt4 passed33 gates with zero real source/model
+calls or production SQL. Earlier failures and fixture corrections are retained.
+
+The author installed the offline extension and explicitly sent the ready
+localhost fixture. The exact receipt message and agent Chrome GMI read-back
+agree: received-ACK, no automatic generation/save. An earlier expired-pair
+attempt is not a Pass. Separate React fixtures passed320/390/640 reflow,
+keyboard/focus/conflict and explicit receipt-to-save behavior; a fresh final page
+has zero console warnings/errors and zero action-window network requests.
+Real Chrome200%, hosted Send and live Steam/model acceptance are not claimed.
+Task servers/PG stopped and routine task tabs closed; synthetic artifacts and the
+installed test package remain. No PR, remote feature, tag, Release or manual
+deployment. Existing private custody and production configuration are unchanged.
+
+## Earlier Phase 6G — R4: Joint Game Evidence Report Implementation
 
 The [implementation record](docs/phase_6g_r4_joint_report_implementation.md)
 owns the approved fourteen-section joint family, partial-source continuation,

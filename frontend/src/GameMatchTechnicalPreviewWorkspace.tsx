@@ -14,6 +14,7 @@ import Typography from "@mui/material/Typography";
 import { isAbortError } from "./api";
 import { isJointIdentity, type JointIdentity } from "./jointReport";
 import { JointReportWorkspace } from "./JointReportWorkspace";
+import { SteamCandidates } from "./SteamCandidatePanel";
 import { useReportWorkflow, type WorkflowReply, type ReportCapture,
   type ProfileReport, type SteamReport } from "./reportWorkflow";
 import {
@@ -1127,6 +1128,14 @@ export function GameResearchWorkspace({
       <Typography component="h3" variant="h3">Steam-backed report unavailable</Typography>
       <Typography component="p">Steam-backed reporting currently requires an exact IGDB member because the shipped report reacquires IGDB before collecting Steam Store and bounded player-feedback sources. Wikidata-only Steam attachment remains separately gated.</Typography>
     </Card> : null}
+    {selected && result && result.matches.find(match => match.match_id === selected.selectedMatchId) && <SteamCandidates
+      key={selected.selectedMatchId + ":" + selected.selectionRevision}
+      records={result.provider_records}
+      confirmable={steamEligible}
+      match={result.matches.find(match => match.match_id === selected.selectedMatchId)!}
+      disabled={!active || reportState === "pending" || steamRunStatus === "running" || !canGenerate()}
+      onConfirm={confirmSteamBinding}
+    />}
     {selected && steamEligible && selectedSteamProfileObject ? <AutomaticResearchReportWorkspace
       completedResultIdPrefix="primary-game-research-report"
       onClearSteamBinding={clearSteamBinding}

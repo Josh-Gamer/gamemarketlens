@@ -290,6 +290,9 @@ class WikidataProviderIdentityRecord(ProviderIdentityRecordBase):
     provider_record_id: Annotated[str, Field(pattern=r"^Q[1-9][0-9]*$")]
     source_candidate_id: Annotated[str, Field(pattern=r"^wdc-[0-9a-f]{12}$")]
     provenance: WikidataRecordProvenance
+    external_identifiers: tuple[ProviderExternalIdentifier, ...] = Field(
+        max_length=2 * MAX_LIST_ITEMS
+    )
 
     @model_validator(mode="after")
     def validate_wikidata_projection(self) -> WikidataProviderIdentityRecord:
@@ -317,11 +320,20 @@ class WikidataProviderIdentityRecord(ProviderIdentityRecordBase):
             or self.first_release_year is not None
             or self.entity_class is not None
         )
-        invalid_enriched_identifiers = self.provenance.projection_mode == (
-            "bounded_match_enrichment"
-        ) and any(
-            identifier.source.casefold() != "igdb"
-            for identifier in self.external_identifiers
+        invalid_enriched_identifiers = (
+            self.provenance.projection_mode == "bounded_match_enrichment"
+            and any(
+                identifier.source.casefold() not in {"igdb", "steam"}
+                for identifier in self.external_identifiers
+            )
+            or any(
+                sum(
+                    item.source.casefold() == source
+                    for item in self.external_identifiers
+                )
+                > MAX_LIST_ITEMS
+                for source in ("igdb", "steam")
+            )
         )
         invalid_enriched_class = self.provenance.projection_mode == (
             "bounded_match_enrichment"

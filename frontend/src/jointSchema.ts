@@ -73,9 +73,11 @@ function validate(value: unknown, schema: Schema, depth: number): boolean {
     case "object": {
       if (!object(value)) return false;
       if (schema.properties) {
-        // Public model_dump includes defaults too. No unknown or omitted wire field.
-        return exact(value, Object.keys(schema.properties)) &&
-          Object.entries(schema.properties).every(([key, part]) => validate(value[key], part, depth + 1));
+        // Only C17's absent supplement is omitted, preserving every R4 artifact byte.
+        const properties = Object.entries(schema.properties).filter(([key]) =>
+          !(schema === definitions.JointDescriptor && key === "steam_supplement" && !Object.hasOwn(value, key)));
+        return exact(value, properties.map(([key]) => key)) &&
+          properties.every(([key, part]) => value[key] !== undefined && validate(value[key], part, depth + 1));
       }
       return object(schema.additionalProperties) && Object.values(value).every((item) =>
         validate(item, schema.additionalProperties as Schema, depth + 1));
@@ -83,6 +85,13 @@ function validate(value: unknown, schema: Schema, depth: number): boolean {
     default: return false;
   }
 }
+export function jointSteamBindingSchema(value: unknown): boolean {
+  return validate(value, definitions.JointBinding, 0) && object(value) &&
+    value.stream === "steam_store" && value.method === "official_cross_id" &&
+    typeof value.provider_id === "string" && /^[1-9][0-9]{0,9}$/.test(value.provider_id) &&
+    integer(Number(value.provider_id), 1, 4_294_967_295);
+}
+
 export function jointOutcomesSchema(value: unknown): boolean {
   return Array.isArray(value) && value.length === 6 &&
     value.every((row) => validate(row, definitions.SourceOutcome, 0));

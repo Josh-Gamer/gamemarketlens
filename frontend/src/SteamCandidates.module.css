@@ -1,0 +1,5 @@
+.panel { padding: 1rem; margin-block: 1rem; overflow-wrap: anywhere; }
+.candidate { border-block-start: 1px solid var(--mui-palette-divider); padding-block: 0.75rem; }
+.candidate dl { display: grid; gap: 0.5rem; margin-block: 0.5rem; }
+.candidate dt { font-weight: 600; }
+.candidate dd { margin: 0; }

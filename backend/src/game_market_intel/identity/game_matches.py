@@ -628,9 +628,15 @@ def _project_wikidata_records(
                 external_identifiers=(
                     ()
                     if enrichment is None
-                    else tuple(
-                        ProviderExternalIdentifier(source="IGDB", uid=value)
-                        for value in enrichment.igdb_game_ids
+                    else (
+                        *(
+                            ProviderExternalIdentifier(source="IGDB", uid=value)
+                            for value in enrichment.igdb_game_ids
+                        ),
+                        *(
+                            ProviderExternalIdentifier(source="Steam", uid=value)
+                            for value in enrichment.steam_application_ids
+                        ),
                     )
                 ),
                 provider_relation_context=ProviderRelationContext(),

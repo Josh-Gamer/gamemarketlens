@@ -10,6 +10,7 @@ import type { JointIdentity, JointRunData, JointInsufficient } from "./jointRepo
 import { JointCoverage } from "./JointEvidence";
 import { SessionConfirmation } from "./SessionConfirmation";
 import { JointReportResult } from "./JointReportResult";
+import { JointSteamSupplementPanel } from "./JointSteamSupplementPanel";
 import { EnvelopeMessages } from "./EnvelopeMessages";
 import styles from "./JointReportResult.module.css";
 
@@ -18,6 +19,9 @@ export function JointReportWorkspace({ identity, parent, active = true }: {
 }) {
   const workflow = useReportWorkflow();
   const [pending, setPending] = useState(false);
+  const [supplementBusy, setSupplementBusy] = useState(false);
+  const sameScopeUnavailable = parent?.value.json_export.schema_version === "selected_joint_game_evidence_v1" &&
+    !!parent.value.json_export.descriptor.steam_supplement;
   const [confirm, setConfirm] = useState(false);
   const [reply, setReply] = useState<WorkflowReply<JointRunData | JointInsufficient> | null>(null);
   const [completed, setCompleted] = useState<{ data: JointRunData; capture?: ReportCapture } | null>(null);
@@ -31,7 +35,7 @@ export function JointReportWorkspace({ identity, parent, active = true }: {
     return () => { alive.current = false; cancel(); unregister(); };
   }, [active, identity, parent, workflow]);
   async function generate() {
-    if (pending || request.current || !active || !workflow.canGenerate() || (!identity && !parent)) return;
+    if (pending || supplementBusy || sameScopeUnavailable || request.current || !active || !workflow.canGenerate() || (!identity && !parent)) return;
     const controller = new AbortController();
     request.current = controller;
     setPending(true); setConfirm(false); setReply(null);
@@ -65,7 +69,8 @@ export function JointReportWorkspace({ identity, parent, active = true }: {
       <p>One joint report with 14 sections. Missing sources remain explicit; one substantive stream can support a limited report.
         A fresh run uses the admitted source and model allowances and can create one of your five saved reports.</p>
       {parent && <p>The saved parent stays unchanged. Bindings, requested streams, permissions, limits and report family remain the same.</p>}
-      <Button variant="contained" disabled={!active || pending || !workflow.canGenerate()}
+      {sameScopeUnavailable && <p>This report includes one-time browser input. Select the game and explicitly prepare a new supplement to create another report.</p>}
+      <Button variant="contained" disabled={!active || pending || supplementBusy || sameScopeUnavailable || !workflow.canGenerate()}
         onClick={() => parent ? setConfirm(true) : void generate()}>
         {pending ? "Generating report…" : parent ? "Create same-scope report" : "Generate report"}
       </Button>
@@ -76,6 +81,12 @@ export function JointReportWorkspace({ identity, parent, active = true }: {
         <JointCoverage outcomes={insufficient.outcomes} />
       </section>}
     </Card>
+    {identity && <JointSteamSupplementPanel key={identity.selection.igdb_id + ":" + identity.selection.research_object_revision}
+      identity={identity} active={active} locked={pending} previousReportId={completed?.data.run_metadata.report_id ?? null}
+      onBusy={setSupplementBusy} onResult={next => {
+        setReply(next);
+        if (next.data && "json_export" in next.data) setCompleted({ data: next.data, capture: next.capture });
+      }} />}
     <SessionConfirmation open={confirm} onInvalidate={() => setConfirm(false)}>
       <Dialog open={confirm && active} onClose={() => setConfirm(false)} aria-labelledby="joint-confirm-heading">
         <DialogTitle id="joint-confirm-heading">Generate a fresh report?</DialogTitle>

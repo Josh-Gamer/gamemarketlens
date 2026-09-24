@@ -8,9 +8,16 @@ from datetime import datetime, timedelta
 from typing import Annotated, Literal, Self, get_args
 from uuid import UUID
 
-from pydantic import Field, field_validator, model_validator
+from pydantic import (
+    Field,
+    SerializerFunctionWrapHandler,
+    field_validator,
+    model_serializer,
+    model_validator,
+)
 
 from game_market_intel.research_reports.models import ResearchObject, SectionStatus
+from game_market_intel.research_reports.steam_supplement import SteamSupplement
 from game_market_intel.sources.itad_projection import Closed, safe_url
 
 Stream = Literal[
@@ -212,6 +219,30 @@ class JointDescriptor(Closed):
         "selected_joint_game_evidence_v1"
     )
     scope: JointScope
+    steam_supplement: SteamSupplement | None = None
+
+    @model_serializer(mode="wrap")
+    def stable_original(
+        self, handler: SerializerFunctionWrapHandler
+    ) -> dict[str, object]:
+        value: dict[str, object] = handler(self)
+        if self.steam_supplement is None:
+            value.pop("steam_supplement", None)
+        return value
+
+    @model_validator(mode="after")
+    def supplement_binding(self) -> Self:
+        supplement = self.steam_supplement
+        if supplement is not None and (
+            "steam_store" not in self.scope.requested_streams
+            or not any(
+                b.stream == "steam_store"
+                and b.provider_id == str(supplement.steam_app_id)
+                for b in self.scope.bindings
+            )
+        ):
+            raise ValueError("Supplement differs from the admitted Steam identity.")
+        return self
 
 
 OutcomeReason = Literal[

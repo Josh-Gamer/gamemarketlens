@@ -1,0 +1,169 @@
+# Phase 6G C17 — Steam Candidate Recommendations and Optional Store Page Supplement
+
+## Authority and scope
+
+C17 is the separately approved successor to R4 Joint Game Evidence Report
+Implementation, after R4 delivery at be7eaea2b534aa5b17821480175956217938f2cc.
+It adds one user-facing capability under the next integer capability number.
+It does not reopen R4 live authority, modify R5, migrate production or deploy
+manually. Delivery uses local feature/direct fast-forward/main-only pushes.
+No PR, remote feature branch, tag or Release is selected.
+
+## Candidate discovery
+
+The explicit Find Steam candidates action reuses identity records already
+returned by IGDB/Wikidata matching. Wikidata P1733 is projected alongside P5794
+from the existing bounded enrichment response; no additional request is added.
+The local selector inspects at most ten provider records and 24 external IDs per
+record, performs zero HTTP/model calls, groups duplicate AppIDs and retains
+source links and matching reasons. One reliable mapping produces one candidate;
+ambiguity produces multiple candidates requiring confirmation. Name similarity
+alone never establishes identity; hard conflicts block confirmation and missing
+metadata is marked unknown. Existing type/version/platform/year/publisher
+details are displayed when present. Manual AppID or exact HTTPS Steam store URL
+input remains available and is validated before binding.
+
+Protected joint mode already admits one exact source-bound identity. Its explicit
+Find action displays only that admitted Steam mapping, with its IGDB source URL
+and cross-ID evidence references. Manual input must agree with that binding;
+C17 cannot create a new provider grant or silently replace a configured identity.
+No Steam search or model discovery occurs inside Generate.
+
+## Direct generation and optional supplement
+
+R4 direct generation and its substantive-evidence threshold remain authoritative.
+A missing/age-gated Store stream does not disable independently qualified Steam
+Reviews. Reports may proceed with other substantive evidence without an extension.
+Only Supplement Steam store page creates a pairing. This control operation
+reserves no paid model task and performs no source request while the user works.
+
+The existing available-report endpoint receives a closed optional supplement
+action (begin/cancel/submit), rather than adding a route. The finite in-memory
+registry holds at most 32 current session entries, including consumed ledgers.
+Each entry binds the original owner, session, credential generation and D,
+admitted scope digest, selected game/revision and optional previous report ID.
+Pair expiry is capped by original D. Explicit begin replaces that session's old
+pairing; expiry/restart/cancellation requires explicit recovery. There is no
+renewal, login, replay, automatic retry, background monitor or R5 change.
+A submitted pair is consumed before parsing or model-cost admission.
+
+The extension checks the actual page only on Check or Send. A normal English
+product page is ready without age confirmation. Visible age, login, additional
+verification, access errors, wrong identity and incomplete body have distinct
+outcomes. Page title, canonical/OG identity and body structure are checked
+without reading form values. Users handle provider verification themselves.
+No birthday fill, age-form submission, verification solving or declaration click
+is implemented.
+
+Previously granted exact GMI origins and a single valid pairing are reused.
+Opening either page or popup performs no collection, send or permission request.
+The existing explicit target-selection fallback retains its existing permission
+mechanism; C17 adds no manifest permission. The production popup offers only
+pairing reuse and the official hosted target. Local/development choices are
+restricted to the local-only offline test build after the author's UI correction.
+The production default is the official target, reusing its existing grant and
+valid pairing on explicit action. Generic pairing reuse remains a recovery
+choice and the offline default. Popup open checks or requests no permissions.
+
+## Receipt, publication and provenance
+
+One explicit Send posts an allowlisted inert public capsule to the exact GMI
+origin. A bounded two-second acknowledgement distinguishes GMI receipt from an
+unconfirmed transfer. The acknowledgement contains only type, pair ID, nonce,
+AppID and revision. It is not model/publication confirmation. React clears the
+marker after one accepted receipt and separately offers Generate new report with
+supplement. Only the protected history capture status saved produces Saved.
+Interrupted/failed results instruct the user to inspect current GMI/history;
+they never automatically resend or regenerate.
+
+Python revalidates the closed capsule, identity, language and substantive content.
+No cookies, account data, birthdays, credentials or raw HTML enter persistence,
+exports or model input. Raw capsule memory is request-scoped.
+The optional version-one descriptor steam_supplement records the public page URL,
+AppID, receipt time, typed projection digest, user-supplied method and
+new_input_scope_root relationship, plus an optional prior report reference.
+Store dispatch/response counts are zero for this supplied input. Reviews and all
+other selected streams retain their independent admission and collection.
+The report receives a fresh ID, root and generation zero. The original report and
+its exact bytes remain unchanged. The old same-scope regeneration endpoint
+rejects a supplemented parent; a new explicit supplement creates a new input
+scope. Absent supplement metadata is omitted, preserving earlier R4 originals.
+
+## Owners and compatibility
+
+- Identity: identity/wikidata.py, game_matches.py and the closed identity models;
+  React steamCandidates.ts and SteamCandidatePanel.tsx.
+- Protected supplement: joint_steam_supplement.py, bff_joint_supplement.py and
+  existing joint runtime, available-report and HTTP owners.
+- Evidence/export: joint_game_evidence.py, joint_contract.py, joint_integrity.py,
+  joint_report.py and steam_supplement.py; generated React JSON schema and guards.
+- Interaction: JointSteamSupplementPanel, reportWorkflow and joint result UI;
+  extension readiness, orchestration, paired-target lookup and receipt bridge.
+- Acceptance: focused unit/components, existing extension suite, exclusive-PG
+  joint_postgresql --c17, and localhost synthetic browser fixtures.
+
+The earlier G9B.2 age-triggered legacy workflow and historical acceptance remain
+recorded. C17 supplies an independently optional joint-family entry; it does not
+claim the legacy families have adopted new joint report semantics. Existing
+direct Store/manual bindings accept a validated pasted store URL.
+No new route, database migration, source permission, provider, model stage,
+production configuration or global typography/navigation system is added.
+
+## Verification record — 2026-09-24
+
+Local focused backend joint97 and BFF/identity256 tests passed. Initial new
+fixture failures (missing required OG identity) were corrected, not skipped.
+Extension initial compatibility run failed three tests plus three unhandled
+errors because old serialized bridge fixtures lacked window event/timer/ACK
+behavior; fixtures were repaired. Corrected extension124/14 files and typecheck
+passed. Focused React104/6 files and typecheck passed, including actual PG
+supplement originals, forged provenance rejection, candidate ambiguity/conflict,
+expiry, receipt/generation/save distinctions, cancellation and focus return.
+
+Exclusive synthetic PostgreSQL18.6 attempt4 passed all33 gates, including three
+C17 control/publication/replay gates and every original R4 session/usage/RLS/
+export/capacity assertion. Real source/model calls and production SQL were zero.
+Attempt1 failed ordinary publication with an unknown root cause retained.
+Diagnostic attempt2 passed the C17 path but exposed the verifier's old three-
+deleted-report export expectation; the expectation now also requires C17's
+explicitly deleted report without removing any original assertion.
+Attempt3 reached original-D waiting but the outer launcher expired at300 seconds;
+attempt4 uses a480-second launcher budget. Product/session/test D stays300 seconds.
+All attempt artifacts are retained; the task PG container is stopped.
+
+Final focused backend55, mypy13 files, Ruff checks and format280 passed.
+Final receipt-expiry React10 tests preserve the known receipt fact while
+explicitly discarding expired input; frontend typecheck passed. Final extension
+popup/readiness21 tests, typecheck and production build passed, including mixed-
+case public identity markers and exclusion of developer options from the
+production popup. Complete backend/typing/CLI/frontend/build acceptance remains
+owned by actual material CI, rather than duplicated complete local runs.
+
+Browser extension-management navigation was policy-blocked; no alternative
+surface bypassed it. The author installed/reloaded the offline package manually.
+The first Send failed because the synthetic harness used a60-second pairing;
+the original report of receipt was explicitly corrected and is not a Pass.
+The harness now uses the real600-second cap bounded by unchanged original300s D.
+After a fresh explicit pair, the author observed the exact GMI received message;
+agent Chrome read-back independently observed received-ACK, receipt-only status,
+Generate still explicit and zero saved reports. No generation or saving is
+claimed for that native-extension receipt-only fixture.
+
+Separate actual React UI acceptance with PG originals passed320/390/640 CSS-pixel
+reflow, keyboard/focus return, conflict recovery, generation without extension,
+receipt without publication, and explicit supplement generation to Saved2/5.
+Earlier HMR root warnings are retained as harness-development observations;
+a fresh final page completed the critical flow with zero warnings/errors and
+zero network requests in a fresh non-truncated CDP event window. The initial
+Chrome viewport override did not change its actual width and its screenshot
+request timed out; these are not reflow evidence. The verified widths came from
+the built-in browser. Real Chrome200% was not independently verified and is not
+required for this leaf panel change. No native PNG artifact or picker is claimed.
+
+Task servers and the PG container are stopped; synthetic artifacts and the
+user-installed test package remain. Routine task tabs are closed; extension-
+management access/cleanup remains browser-policy blocked. No production Steam,
+hosted Send, real model calls or additional permission acceptance is claimed.
+README, AGENTS, PROJECT_HANDOFF, architecture, demo walkthrough, positioning and
+sample-report authority were reviewed; AGENTS and the historical sample require
+no changes. Earlier R4/G9B.2 acceptance is preserved.

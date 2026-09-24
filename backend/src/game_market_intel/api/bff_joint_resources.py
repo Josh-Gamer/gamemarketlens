@@ -27,6 +27,9 @@ from game_market_intel.services.joint_game_evidence import (
     JointCollectorResources,
     JointGameEvidenceService,
 )
+from game_market_intel.services.joint_steam_supplement import (
+    JointSteamSupplementRegistry,
+)
 from game_market_intel.storage.postgresql.joint_sources import JointSourceAdmission
 from game_market_intel.storage.postgresql.research_cost import ResearchCostAdmission
 
@@ -63,6 +66,7 @@ def build_joint_direct_runtime(
             clock=utc_clock,
             executor=executor,
         ),
+        JointSteamSupplementRegistry(utc_clock, monotonic_clock),
     )
     # Legacy source slots are inactive; the closed joint mode rejects those
     # families before any collector call. No placeholder transport performs IO.

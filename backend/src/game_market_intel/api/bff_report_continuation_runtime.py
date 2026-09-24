@@ -291,6 +291,7 @@ class BffReportContinuationRuntime:
             if (
                 gate.config.joint is None
                 or not isinstance(descriptor, JointDescriptor)
+                or descriptor.steam_supplement is not None
                 or descriptor.scope != gate.config.joint.scope
             ):
                 raise ContinuationUnavailable()

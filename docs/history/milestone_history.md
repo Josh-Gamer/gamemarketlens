@@ -29,6 +29,29 @@ This file is historical, not current runtime authority.
 4. Read [PROJECT_HANDOFF.md](../../PROJECT_HANDOFF.md) for current state.
 5. Use this ledger only for historical milestones and original planning context.
 
+## Phase 6G — C17: Steam Candidates and Optional Store Page Supplement
+
+2026-09-24 UTC: the separately approved [C17 implementation](../phase_6g_c17_steam_candidates.md)
+is locally complete after R4 delivery at be7eaea2. Candidate selection reuses
+bounded IGDB/Wikidata identity data with visible provenance and conflict handling.
+Optional explicit page readiness/receipt and new-report supplement provenance
+preserve direct generation, immutable originals, source independence and R5.
+The production popup excludes Local/development choices and defaults to the
+official target with permission reuse; offline testing retains developer choices.
+No additional manifest permission or background operation was introduced.
+
+Local focused backend97/256/final55, mypy13, Ruff/format280, React104 plus expiry10,
+extension124 plus final21 and typechecks/builds passed. Dedicated PG18.6 attempt4
+passed33 gates; prior failures and the larger outer launcher budget are retained.
+Real Chrome receipt passed with manual installation/popup action and independent
+GMI ACK read-back. Earlier expired-pair feedback was corrected and is not a Pass.
+Separate React320/390/640, focus, conflict, optional generation and saved-state
+checks passed; final console/network observations are clean. Real200%, hosted
+Send and live Steam/model are not accepted. Git delivery/current material CI
+remain pending; this records local implementation, not a completed delivery.
+Task servers/PG stopped; synthetic artifacts and installed offline package remain.
+Private custody dates, production research closure and R5 are unchanged.
+
 ## Phase 6G — R4: Joint Game Evidence Report Implementation
 
 2026-09-24 UTC: the approved [joint implementation](../phase_6g_r4_joint_report_implementation.md)

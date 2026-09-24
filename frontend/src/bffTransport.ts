@@ -47,7 +47,7 @@ const specs = {
   search: ["POST", "/api/v1/game-identities/matches/resolve", 524_288, CONTROL, false],
   igdb: ["POST", RESEARCH + "igdb-game-profile", REPORT, CONTROL, false],
   itad: ["POST", RESEARCH + "igdb-itad-price-snapshot", REPORT, CONTROL, false],
-  available: ["POST", RESEARCH + "available-sources", REPORT, CONTROL, false],
+  available: ["POST", RESEARCH + "available-sources", REPORT, 262_144, false],
   wikidata: ["POST", RESEARCH + "wikidata-game-profile", REPORT, CONTROL, false],
   combined: ["POST", RESEARCH + "igdb-wikidata-game-profile", REPORT, CONTROL, false],
   steam: ["POST", RESEARCH + "igdb-steam-store-profile", REPORT, CONTROL, false],

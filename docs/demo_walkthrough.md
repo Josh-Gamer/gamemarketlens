@@ -15,7 +15,16 @@ verified original downloads. Those component fixtures are distinct from the
 actual synthetic PG/SDK acceptance recorded there. The nine older families retain
 their twelve-section/annex presentation. No live joint demonstration is enabled.
 
-The default-closed [OpenCritic extension](phase_6g_r4_opencritic_critic_evidence.md) has complete
+For [C17](phase_6g_c17_steam_candidates.md), explicitly find and confirm the cached
+Steam mapping or validate a pasted store link. First demonstrate Generate without
+an extension. Then choose Supplement Steam store page: inspect readiness, handle
+an age page only if one actually appears, send once, observe GMI receipt, and
+explicitly generate a new report. Receipt is not saving. Inspect the new input
+scope/provenance and unchanged original. The localhost smoke separates the
+actual PG-derived report fixture from the extension-receipt-only fixture; neither
+authorizes a live request. Installation/opening alone collects nothing.
+
+The separately default-closed [OpenCritic extension](phase_6g_r4_opencritic_critic_evidence.md) has complete
 and partial invented games verified through actual protected Generate, PG history,
 original exports and React components. These fixtures are project test outputs;
 they are not real OpenCritic responses or public live acceptance.

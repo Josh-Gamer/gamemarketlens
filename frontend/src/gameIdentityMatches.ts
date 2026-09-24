@@ -390,7 +390,8 @@ function commonRecordIsValid(value: Record<string, unknown>): boolean {
     isStringArray(value.platforms, 12, 300) &&
     (value.entity_class === null || ENTITY_CLASSES.has(String(value.entity_class))) &&
     (value.entity_status === null || ENTITY_STATUSES.has(String(value.entity_status))) &&
-    Array.isArray(value.external_identifiers) && value.external_identifiers.length <= 12 &&
+    Array.isArray(value.external_identifiers) &&
+    value.external_identifiers.length <= (value.provider === "wikidata" ? 24 : 12) &&
     value.external_identifiers.every(isExternalIdentifier) &&
     isRelationContext(value.provider_relation_context) &&
     Number.isInteger(value.provider_order) && (value.provider_order as number) >= 0 &&
@@ -431,7 +432,9 @@ function isProviderRecord(value: unknown): value is ProviderIdentityRecord {
       record.entity_class === null && record.external_identifiers.length === 0
     : provenance.projection_mode === "bounded_match_enrichment" &&
       (record.entity_class === null || record.entity_class === "video game") &&
-      record.external_identifiers.every(identifier => identifier.source.toLowerCase() === "igdb");
+      record.external_identifiers.every(identifier => ["igdb", "steam"].includes(identifier.source.toLowerCase())) &&
+      ["igdb", "steam"].every(source =>
+        record.external_identifiers.filter(identifier => identifier.source.toLowerCase() === source).length <= 12);
   return record.entity_url === expectedUrl && discoveryFieldsAreValid &&
     record.localized_titles.length === 0 &&
     record.developers.length === 0 && record.publishers.length === 0 &&

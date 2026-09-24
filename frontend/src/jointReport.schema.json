@@ -803,6 +803,17 @@
         },
         "scope": {
           "$ref": "#/$defs/JointScope"
+        },
+        "steam_supplement": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SteamSupplement"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
         }
       },
       "required": [
@@ -2228,6 +2239,71 @@
         "retention_until"
       ],
       "title": "SourceUseVersion",
+      "type": "object"
+    },
+    "SteamSupplement": {
+      "additionalProperties": false,
+      "properties": {
+        "input_version": {
+          "const": 1,
+          "default": 1,
+          "title": "Input Version",
+          "type": "integer"
+        },
+        "method": {
+          "const": "user_supplied_steam_store_capsule",
+          "default": "user_supplied_steam_store_capsule",
+          "title": "Method",
+          "type": "string"
+        },
+        "relationship": {
+          "const": "new_input_scope_root",
+          "default": "new_input_scope_root",
+          "title": "Relationship",
+          "type": "string"
+        },
+        "steam_app_id": {
+          "exclusiveMinimum": 0,
+          "maximum": 4294967295,
+          "title": "Steam App Id",
+          "type": "integer"
+        },
+        "page_url": {
+          "maxLength": 2048,
+          "title": "Page Url",
+          "type": "string"
+        },
+        "received_at": {
+          "format": "date-time",
+          "title": "Received At",
+          "type": "string"
+        },
+        "content_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Content Sha256",
+          "type": "string"
+        },
+        "previous_report_id": {
+          "anyOf": [
+            {
+              "pattern": "^report-[0-9a-f]{12}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Previous Report Id"
+        }
+      },
+      "required": [
+        "steam_app_id",
+        "page_url",
+        "received_at",
+        "content_sha256"
+      ],
+      "title": "SteamSupplement",
       "type": "object"
     },
     "WikidataGameProfileProjectionV1": {

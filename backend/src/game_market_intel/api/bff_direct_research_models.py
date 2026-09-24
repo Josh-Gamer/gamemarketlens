@@ -51,6 +51,10 @@ from game_market_intel.research_reports.steam_user_review_fact_filtering import 
     PARTIAL_FILTERING_WARNING,
 )
 from game_market_intel.services.available_itad_report import PARTIAL_PRICE_MESSAGES
+from game_market_intel.services.joint_steam_supplement import (
+    JointSupplementCancelled,
+    JointSupplementPairing,
+)
 from game_market_intel.services.selected_igdb_research_report import (
     SelectedIgdbResearchSource,
 )
@@ -470,6 +474,8 @@ class ResearchEnvelope(_Closed):
         | GameIdentityMatchResolveData
         | JointIdentityData
         | JointInsufficientData
+        | JointSupplementPairing
+        | JointSupplementCancelled
         | None
     )
     warnings: tuple[ResearchWarning, ...] = Field(default=(), max_length=16)

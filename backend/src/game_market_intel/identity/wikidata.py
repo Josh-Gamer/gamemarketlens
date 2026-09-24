@@ -178,6 +178,7 @@ class WikidataMatchEnrichment:
     entity_class: Literal["video game"] | None
     is_video_game: bool
     igdb_game_ids: tuple[str, ...]
+    steam_application_ids: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -501,6 +502,7 @@ def _match_enrichment_from_profile(
         entity_class="video game" if is_video_game else None,
         is_video_game=is_video_game,
         igdb_game_ids=igdb_game_ids,
+        steam_application_ids=projection.steam_application_ids,
     )
 
 

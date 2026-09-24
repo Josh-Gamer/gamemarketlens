@@ -71,6 +71,7 @@ from game_market_intel.research_reports.regeneration_descriptors import (
 from game_market_intel.research_reports.report_history_validation import (
     prepare_automatic_report_publication,
 )
+from game_market_intel.services.joint_steam_supplement import PreparedSteamSupplement
 from game_market_intel.services.owned_report_continuations import (
     OwnedReportContinuationRegistry,
 )
@@ -196,6 +197,12 @@ class BffDirectResearchRuntime:
         # The external resource context owns source/provider clients, not this facade.
         if not self._closed:
             self.require_available()
+            if (
+                self._cost_operation is None
+                and self._joint is not None
+                and self._joint.supplements is not None
+            ):
+                self._joint.supplements.clear()
             object.__setattr__(self, "_closed", True)
 
     async def search(
@@ -234,7 +241,10 @@ class BffDirectResearchRuntime:
         expected_itad_binding: ItadBinding | None = None,
         expected_opencritic_binding: OpenCriticBinding | None = None,
         available_sources: bool = False,
+        steam_supplement: PreparedSteamSupplement | None = None,
     ) -> PreparedDirectReport | JointInsufficientData:
+        if steam_supplement is not None and family != "joint_game_evidence":
+            raise ResearchCostUnavailable()
         if family == "joint_game_evidence" and (
             self._joint is None
             or self.controlled_research is None
@@ -299,6 +309,7 @@ class BffDirectResearchRuntime:
                 handoff_coordinator=handoff_coordinator,
                 expected_itad_binding=expected_itad_binding,
                 available_sources=available_sources,
+                steam_supplement=steam_supplement,
             )
 
     async def _generate(
@@ -309,8 +320,11 @@ class BffDirectResearchRuntime:
         handoff_coordinator: SteamBrowserHandoffCoordinator | None = None,
         expected_itad_binding: ItadBinding | None = None,
         available_sources: bool = False,
+        steam_supplement: PreparedSteamSupplement | None = None,
     ) -> PreparedDirectReport | JointInsufficientData:
         self.require_available()
+        if steam_supplement is not None and family != "joint_game_evidence":
+            raise ResearchCostUnavailable()
         if self.controlled_research is not None:
             if handoff_coordinator is not None and (
                 family not in ("steam", "feedback")
@@ -332,6 +346,7 @@ class BffDirectResearchRuntime:
                 self._cost_operation,
                 self._client,
                 self._settings.research_report_openai_model,
+                supplement=steam_supplement,
             )
         warnings: tuple[ResearchWarning, ...] = ()
         descriptor: AutomaticReportRegenerationDescriptor

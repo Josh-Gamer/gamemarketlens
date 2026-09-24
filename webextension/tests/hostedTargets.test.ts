@@ -13,24 +13,36 @@ const message: BridgeMessage = {
 const read = new Function("return (" + readGmiPairingMarker.toString() + ")")() as typeof readGmiPairingMarker;
 const post = new Function("return (" + postCaptureToGmi.toString() + ")")() as typeof postCaptureToGmi;
 function page(origin: string, href = origin + "/") {
-  const postMessage = vi.fn();
-  vi.stubGlobal("window", { location: { origin, href }, postMessage });
+  const events = new EventTarget();
+  const fake = { location: { origin, href }, postMessage: vi.fn(),
+    addEventListener: events.addEventListener.bind(events), removeEventListener: events.removeEventListener.bind(events),
+    setTimeout: window.setTimeout.bind(window), clearTimeout: window.clearTimeout.bind(window) };
+  const postMessage = fake.postMessage;
+  vi.stubGlobal("window", fake);
   const marker = document.createElement("div");
   marker.id = "gmi-steam-page-handoff-marker";
   for (const [key, value] of Object.entries(message)) marker.setAttribute("data-" + key.replaceAll("_", "-"), String(value));
   marker.setAttribute("data-expires-at", new Date(Date.now() + 60000).toISOString());
   document.body.replaceChildren(marker);
-  return { postMessage, marker };
+  return { postMessage, marker, events, fake };
 }
 beforeEach(() => vi.resetModules());
 afterEach(() => { vi.unstubAllGlobals(); vi.restoreAllMocks(); document.body.replaceChildren(); });
 
 describe("serialized exact-target bridge", () => {
-  it.each(GMI_TARGETS)("runs without imported module closures at $id", ({ origin }) => {
+  it.each(GMI_TARGETS)("runs without imported module closures at $id", async ({ origin }) => {
     const current = page(origin);
     expect(read(origin)).toMatchObject({ steam_app_id: 42, bridge_nonce: message.bridge_nonce });
-    post(message, origin);
+    const receipt = post(message, origin);
     expect(current.postMessage).toHaveBeenCalledExactlyOnceWith(message, origin);
+    const ack = new MessageEvent("message", { origin, data: {
+      type: "gmi.steam-page-handoff.received.v1", pairing_id: message.pairing_id,
+      bridge_nonce: message.bridge_nonce, steam_app_id: message.steam_app_id,
+      research_object_revision: message.research_object_revision
+    } });
+    Object.defineProperty(ack, "source", { value: current.fake });
+    current.events.dispatchEvent(ack);
+    expect(await receipt).toBe(true);
   });
   it.each(["nonce", "appid", "pairing", "revision", "expiry", "navigation", "userinfo", "cross target"])(
     "refuses a stale or redirected capture: %s", (caseName) => {

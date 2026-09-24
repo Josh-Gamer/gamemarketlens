@@ -267,6 +267,23 @@ def render_joint_markdown(value: JointReportExport) -> str:
             f"{outcome.disposition} | {outcome.coverage or 'not applicable'} | "
             f"{outcome.reason} |"
         )
+    supplement = value.descriptor.steam_supplement
+    if supplement is not None:
+        lines.extend(
+            [
+                "",
+                "## Optional Steam store page supplement",
+                "",
+                "Explicit user-supplied public fields; zero Store HTTP requests.",
+                "New input scope / new root report; saved originals are unchanged.",
+                f"- [Steam page](<{supplement.page_url}>)",
+                f"- Received: {supplement.received_at.isoformat()}.",
+                f"- Projection SHA-256: {supplement.content_sha256}.",
+                "- Previous saved report: "
+                + (supplement.previous_report_id or "None")
+                + ".",
+            ]
+        )
     claims = {c.claim_id: c for c in report.report_claims}
     for section in report.sections:
         lines.extend(

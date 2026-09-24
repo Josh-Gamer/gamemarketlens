@@ -12,6 +12,7 @@ import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
 
 import { isAbortError } from "./api";
+import { steamAppIdFromInput } from "./steamCandidates";
 import { useReportWorkflow, type WorkflowReply, type SteamReport, type ReportCapture } from "./reportWorkflow";
 import {
   type AutomaticReportPresentationData as AutomaticReportResultData,
@@ -507,6 +508,12 @@ export function AutomaticResearchReportWorkspace({
       // Pairing expiry governs capture admission, not the dispatched response.
       setPairingMarker(null);
       setHandoffStatus("capture_received");
+      window.postMessage({
+        type: "gmi.steam-page-handoff.received.v1",
+        pairing_id: message.pairing_id, bridge_nonce: message.bridge_nonce,
+        steam_app_id: message.steam_app_id,
+        research_object_revision: message.research_object_revision
+      }, window.location.origin);
       const controller = new AbortController();
       handoffController.current = controller;
       queueFocus(() => handoffController.current === controller ? handoffHeading.current : null, true);
@@ -658,11 +665,10 @@ export function AutomaticResearchReportWorkspace({
   }, [completedResult, twoSourceKey]);
 
   function reviewSteamBinding(opener: HTMLButtonElement): void {
-    const normalizedAppId = steamAppIdInput.trim();
+    const normalizedAppId = steamAppIdFromInput(steamAppIdInput);
     const normalizedTitle = steamTitleInput.normalize("NFC").trim();
-    if (!/^[1-9][0-9]{0,9}$/.test(normalizedAppId) ||
-        Number(normalizedAppId) > 4_294_967_295) {
-      setSteamBindingError("Enter a positive Steam AppID from 1 to 4294967295.");
+    if (normalizedAppId === null) {
+      setSteamBindingError("Enter a positive Steam AppID from 1 to 4294967295, or an exact HTTPS Steam store app link.");
       document.getElementById("steam-store-app-id")?.focus();
       return;
     }
@@ -902,8 +908,9 @@ export function AutomaticResearchReportWorkspace({
           <TextField
             disabled={runStatus === "running"}
             id="steam-store-app-id"
-            inputMode="numeric"
+            inputMode="text"
             label="Steam AppID"
+            helperText="Paste an AppID or an HTTPS store.steampowered.com/app/ link."
             onChange={(event) => {
               setSteamAppIdInput(event.target.value);
               setSteamBindingError(null);

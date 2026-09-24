@@ -53,6 +53,8 @@ def run_joint_flow(
     roles: Any,
     output: Path,
     gates: list[str],
+    *,
+    c17: bool = False,
 ) -> None:
     import asyncio
 
@@ -71,7 +73,9 @@ def run_joint_flow(
         )
     receiver = url.set(username=name, password=password)
     with installed_offline_cli_guards():
-        asyncio.run(exercise_joint(admin, runtime, url, roles, receiver, output, gates))
+        asyncio.run(
+            exercise_joint(admin, runtime, url, roles, receiver, output, gates, c17=c17)
+        )
 
 
 async def exercise_joint(
@@ -82,6 +86,8 @@ async def exercise_joint(
     receiver: Any,
     output: Path,
     gates: list[str],
+    *,
+    c17: bool = False,
 ) -> None:
     now = datetime.now(UTC)
     owner, identity = pg._seed_sign_in_identity(
@@ -315,6 +321,23 @@ async def exercise_joint(
                 assert len(model.requests) == 2
                 after = ledger(admin)
                 assert after[0] > before[0] and after[1:3] == (0, 0)
+                if action == "root" and c17:
+                    from tools.verification.joint_pg_supplement import (
+                        verify as verify_supplement,
+                    )
+
+                    records["supplement_deleted"] = await verify_supplement(
+                        admin,
+                        client,
+                        post,
+                        headers,
+                        fixture,
+                        model,
+                        records["root"],
+                        records,
+                        output,
+                        gates,
+                    )
                 if action == "child":
                     from tools.verification.joint_pg_capacity import verify
 
@@ -340,6 +363,7 @@ async def exercise_joint(
                 "root": records["root"],
                 "child": records["child"],
                 "deleted": records["deleted"],
+                "supplement_deleted": records.get("supplement_deleted"),
                 "scope_sha256": selected.sha256,
                 "mock_source_request_count": len(fixture.requests),
                 "real_source_calls": 0,

@@ -14,21 +14,30 @@ import rootRaw from "../src/test/joint-root.json?raw";
 import childRaw from "../src/test/joint-child.json?raw";
 import completeRaw from "../src/test/joint-complete.json?raw";
 import limitedRaw from "../src/test/joint-limited.json?raw";
+import c17RootRaw from "../src/test/c17-root.json?raw";
+import c17SupplementRaw from "../src/test/c17-supplement.json?raw";
 import "../src/styles/tokens.css";
 import "../src/styles/global.css";
 import "../src/styles.css";
 
-const raw = { root: rootRaw, partial: childRaw, child: childRaw, complete: completeRaw, limited: limitedRaw };
+const raw = { root: rootRaw, partial: childRaw, child: childRaw, complete: completeRaw, limited: limitedRaw,
+  c17: c17RootRaw, supplement: c17SupplementRaw };
 const originals = new Map<string, Record<"json" | "markdown", Uint8Array>>();
 const details = new Map<string, BffReportDetail>();
 const saved = new Map<string, BffReportDetail>();
 const logs: string[] = [];
 const listeners = new Set<() => void>();
 const notify = () => listeners.forEach((listener) => listener());
+window.addEventListener("message", event => {
+  if (event.source === window && event.origin === window.location.origin &&
+      event.data?.type === "gmi.steam-page-handoff.received.v1") {
+    logs.push("received-ACK"); notify();
+  }
+});
 const sha = async (bytes: Uint8Array) => Array.from(new Uint8Array(
   await crypto.subtle.digest("SHA-256", Uint8Array.from(bytes).buffer)
 ), (b) => b.toString(16).padStart(2, "0")).join("");
-let scenario: "root" | "partial" | "complete" | "limited" | "insufficient" = "root";
+let scenario: "root" | "partial" | "complete" | "limited" | "insufficient" | "c17" | "bridge" = "root";
 let failure: 401 | 503 | null = null;
 let issued = Date.now();
 let intentParent: BffReportDetail | undefined;
@@ -45,8 +54,9 @@ class FixtureTransport extends BffTransport {
       code: failure === 503 ? "service_unavailable" : "authentication_required",
       status: failure ?? 401, outcomeUncertain: false
     } };
-    const selected = details.get(scenario === "insufficient" ? "partial" : scenario)!;
+    const selected = details.get(scenario === "insufficient" ? "partial" : scenario === "bridge" ? "c17" : scenario)!;
     const report = jointFixture(selected.json_export);
+    const handoff = (options.body as { steam_supplement?: { handoff: Record<string, unknown> } })?.steam_supplement?.handoff;
     let data: unknown = null;
     if (operation === "session") data = session();
     else if (operation === "capabilities") data = { public_signup: "disabled" };
@@ -54,9 +64,13 @@ class FixtureTransport extends BffTransport {
       .sort((a, b) => b.saved_at.localeCompare(a.saved_at) || a.report_id.localeCompare(b.report_id)),
       retention: { policy: "per_user_five_explicit_delete", retention_limit: 5, secure_erase_guaranteed: false } };
     else if (operation === "search") data = { operation: "joint_game_identity_manifest",
-      selection: { igdb_id: 1950, selected_title: report.report.research_object.title, research_object_revision: 1 },
+      selection: { igdb_id: 1950, selected_title: scenario === "bridge" ? "Synthetic Quest" : report.report.research_object.title, research_object_revision: 1 },
       requested_streams: report.descriptor.scope.requested_streams, verified_at: new Date(issued).toISOString(),
-      expires_at: new Date(issued + 86400000).toISOString(), fresh_source_requests: 0, report_generated: false };
+      expires_at: new Date(issued + 86400000).toISOString(), fresh_source_requests: 0, report_generated: false,
+      steam_candidate: { title: scenario === "bridge" ? "Synthetic Quest" : report.report.research_object.title,
+        source_url: "https://www.igdb.com/games/clockwork-orchard",
+        binding: { ...report.descriptor.scope.bindings.find(b => b.stream === "steam_store"),
+          ...(scenario === "bridge" ? { provider_id: "1145360" } : {}) } } };
     else if (operation === "detail") data = saved.get(options.id!);
     else if (operation === "createIntent") {
       intentParent = saved.get(options.id!);
@@ -66,12 +80,20 @@ class FixtureTransport extends BffTransport {
         expires_at: new Date(Date.now() + 60000).toISOString(),
         research_object: { research_object_id: intentParent.summary.research_object_id,
           title: intentParent.summary.research_object_title } };
+    } else if (operation === "available" && handoff?.handoff_stage === "begin") {
+      data = { operation: "joint_steam_supplement_pairing", pairing_id: "A".repeat(22),
+        pairing_token: "T".repeat(43), bridge_nonce: "B".repeat(22),
+        capture_protocol: "steam_store_browser_parser_capsule_v1",
+        expires_at: new Date(Math.min(Date.now() + 600000, issued + 300000)).toISOString(), research_object: handoff };
+    } else if (operation === "available" && handoff?.handoff_stage === "cancel") {
+      data = { operation: "joint_steam_supplement_cancelled", cancelled: true };
     } else if (operation === "available" || operation === "runIntent") {
-      if (scenario === "insufficient") data = { operation: JOINT_OPERATION, status: "insufficient_evidence",
+      if (scenario === "insufficient") data = { status: "insufficient_evidence", operation: JOINT_OPERATION,
         provider_call_count: 0, outcomes: report.outcomes.map((o) => ({ ...o, disposition: "missing",
           coverage: null, reason: "no_data", retained_count: 0 })) };
       else {
-        const detail = structuredClone(operation === "runIntent" ? details.get("child")! : selected);
+        const detail = structuredClone(handoff?.handoff_stage === "submit" ? details.get("supplement")! :
+          operation === "runIntent" ? details.get("child")! : selected);
         if (operation === "runIntent" && intentParent) {
           const { parent_report_id: ignored, ...parent } = intentParent.summary; void ignored;
           detail.summary = { ...detail.summary, root_report_id: parent.root_report_id,
@@ -115,7 +137,20 @@ function Controls() {
       scenario = event.target.value as typeof scenario; notify();
     }}><option value="root">Complete, six acquired streams</option><option value="partial">Partial, Wikidata unavailable</option>
       <option value="complete">Complete, IGDB and offers</option>
-      <option value="limited">Limited, offers only</option><option value="insufficient">Insufficient evidence</option></select></label>
+      <option value="limited">Limited, offers only</option><option value="insufficient">Insufficient evidence</option>
+      <option value="c17">C17 original and supplemented report</option>
+      <option value="bridge">Extension receipt only, synthetic AppID 1145360</option></select></label>
+    <button onClick={() => {
+      if (scenario !== "c17") return;
+      const marker = document.getElementById("gmi-steam-page-handoff-marker");
+      if (!marker) return;
+      window.postMessage({ type: "gmi.steam-page-handoff.capture.v1",
+        handoff_protocol: "gmi_steam_page_handoff_v1", capture_protocol: "steam_store_browser_parser_capsule_v1",
+        pairing_id: marker.dataset.pairingId, bridge_nonce: marker.dataset.bridgeNonce,
+        steam_app_id: Number(marker.dataset.steamAppId), research_object_revision: 1,
+        page_url: "https://store.steampowered.com/app/123456/",
+        page_html: '<html lang="en"><head></head><body>Synthetic UI receipt only</body></html>' }, window.location.origin);
+    }}>Inject synthetic C17 page receipt (UI only)</button>
     <button onClick={() => { failure = 503; notify(); void account.check(); }}>Observe synthetic 503</button>
     <button onClick={() => { failure = 401; notify(); void account.check(); }}>Observe synthetic 401</button>
     <button onClick={() => { failure = null; issued = Date.now(); notify(); void account.check(); }}>Explicit synthetic fresh session</button>

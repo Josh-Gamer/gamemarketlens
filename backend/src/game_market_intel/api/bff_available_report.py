@@ -8,6 +8,7 @@ from game_market_intel.api.bff_direct_research_models import DirectFamily
 from game_market_intel.research_reports.controlled_research import (
     ControlledResearchConfiguration,
 )
+from game_market_intel.services.joint_steam_supplement import JointSupplementAction
 from game_market_intel.services.selected_igdb_research_report import (
     SelectedIgdbResearchReportRequest,
 )
@@ -32,6 +33,7 @@ class AvailableReportRequest(BaseModel):
         extra="forbid", frozen=True, strict=True, hide_input_in_errors=True
     )
     selection: AvailableSelection
+    steam_supplement: JointSupplementAction | None = None
 
 
 def available_report_target(

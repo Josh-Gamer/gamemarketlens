@@ -64,7 +64,21 @@ FUNCTIONS = {
 }
 
 
-def verify(container: str, output: Path) -> None:
+def _safe_error_codes(error: BaseException) -> list[str]:
+    if not isinstance(error, AssertionError) or len(error.args) != 1:
+        return []
+    try:
+        value = json.loads(str(error.args[0]))
+        return [
+            item["code"]
+            for item in value["errors"]
+            if isinstance(item["code"], str) and item["code"].replace("_", "").isalpha()
+        ]
+    except (ValueError, TypeError, KeyError):
+        return []
+
+
+def verify(container: str, output: Path, *, c17: bool = False) -> None:
     inspected = subprocess.check_output(
         [
             "docker",
@@ -80,8 +94,9 @@ def verify(container: str, output: Path) -> None:
     raw_labels, running, raw_ports = inspected.strip().split("|")
     labels, ports = json.loads(raw_labels), json.loads(raw_ports)
     suffix = UUID(labels["gmi.task"]).hex[:12]
-    assert labels["gmi.slice"] == "phase-6g-r4-joint"
-    assert container == "gmi-r4-joint-" + suffix and json.loads(running) is True
+    prefix = "gmi-c17-" if c17 else "gmi-r4-joint-"
+    assert labels["gmi.slice"] == ("phase-6g-c17" if c17 else "phase-6g-r4-joint")
+    assert container == prefix + suffix and json.loads(running) is True
     bindings = ports["5432/tcp"]
     assert len(bindings) == 1 and bindings[0]["HostIp"] == "127.0.0.1"
     assert not output.exists()
@@ -223,7 +238,7 @@ def verify(container: str, output: Path) -> None:
         print(gates[-1] + ": PASS", flush=True)
         from tools.verification.joint_pg_flow import run_joint_flow
 
-        run_joint_flow(admin, runtime, url, roles, output, gates)
+        run_joint_flow(admin, runtime, url, roles, output, gates, c17=c17)
         from tools.verification.joint_pg_admission import verify as verify_admission
         from tools.verification.joint_pg_export import verify as verify_export
 
@@ -268,6 +283,7 @@ def verify(container: str, output: Path) -> None:
             causes.append(
                 {
                     "type": type(current).__name__,
+                    "http_error_codes": _safe_error_codes(current),
                     "frames": [
                         [Path(frame.filename).name, frame.lineno, frame.name]
                         for frame in traceback.extract_tb(current.__traceback__)
@@ -413,8 +429,9 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--container", required=True)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--c17", action="store_true")
     args = parser.parse_args()
-    verify(args.container, args.output)
+    verify(args.container, args.output, c17=args.c17)
 
 
 if __name__ == "__main__":

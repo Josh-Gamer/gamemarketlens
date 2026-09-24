@@ -2,11 +2,12 @@
 
 `GMI — Steam Page Handoff` 0.1.0 is an unpacked Chromium Manifest V3 extension
 candidate for Chrome and Edge. It transfers one sanitized, request-scoped capsule
-from the active user-completed Steam page to exactly one paired GMI React tab at
-the explicitly selected target: `http://127.0.0.1:5173`,
-`https://g18f.localhost:8443`, or `https://gmi-portfolio.onrender.com`.
-It never calls the backend directly. R4 prepares the exact hosted target in code
-and offline builds; real Chrome permission/activeTab/hosted Send is not accepted.
+from the active user-completed Steam page to exactly one paired GMI React tab.
+The production popup offers reuse of an existing pairing or the official
+`https://gmi-portfolio.onrender.com` destination. Local/development destinations
+appear only in the offline acceptance popup. Existing exact-origin grants remain
+compatible; no permission is added. It never calls the backend directly.
+C17 has real Chrome localhost receipt acceptance; hosted Send remains unaccepted.
 
 **Game Market Intelligence Agent** is the canonical public product name, and **GMI** is its approved short form. Both unpacked packages include repository-owned raster icons derived from the canonical [`frontend/public/gmi-mark.svg`](../frontend/public/gmi-mark.svg) vector source; the mark is decorative and visible text remains the product-name authority.
 
@@ -38,13 +39,35 @@ The offline harness is loaded separately from `webextension/dist/chromium-test` 
 `GMI — Steam Page Handoff — Offline Acceptance Harness`. Hosted target selection
 is rejected before capture; diagnostic code cannot post fixtures to the hosted app. It accepts only `http://127.0.0.1:4179/offline-steam-product/1145360` and maps that fixture identity to a synthetic Steam final-page URL. The test adapter and fixture are absent from the production bundle.
 
-## User flow
+## C17 optional joint-report flow
+
+[C17](../docs/phase_6g_c17_steam_candidates.md) keeps direct reports usable without
+this extension. Explicitly find/confirm a Steam candidate in GMI, then choose
+Supplement Steam store page only when desired. Open that exact product page.
+Use Check page readiness or Send once: normal body is ready, a visible age form
+requires the user's manual action, and login/verification/errors/wrong games
+are separate outcomes. No verification form is read or operated automatically.
+The production default is the official hosted GMI target. An explicit action
+reuses its existing exact-origin permission and valid pairing; only a missing
+grant requests that existing permission. Reuse an existing GMI pairing remains
+a recovery option. The offline package defaults to pairing reuse.
+GMI received means its tab acknowledged the capsule. Generate new report with
+supplement is a separate user action; only confirmed persistence means Saved.
+
+For localhost acceptance, run the frontend joint-report smoke in its extension
+receipt-only scenario and the backend tools.verification.c17_steam_fixture
+server. The latter serves only the fixed4179 synthetic page. The test build uses
+activeTab/scripting and the existing local optional origins; no hosted permission
+or live Steam request is part of this check. Installation or reload is manual
+when browser policy prevents extension-management access.
+
+## Preserved G9B.2 legacy flow
 
 1. Run the existing direct limited report in GMI.
 2. If the exact same-AppID age-check redirect is classified, press **Prepare browser handoff**.
 3. Press **Open Steam page for manual verification** and manually complete every provider step.
 4. On the final English Steam product page, open the extension popup. Popup open alone performs no capture.
-5. Choose Local, Protected local, or GMI portfolio hosted, then press **Send current Steam page to GMI**. Grant only that selected origin if prompted. Opening the popup or changing the selection does not request permission or capture.
+5. Use the existing paired target or choose GMI portfolio hosted, then press **Send current Steam page to GMI**. Local and Protected local choices belong to the offline test package. Grant only the selected origin if prompted. Opening the popup or changing the selection does not request permission or capture.
 6. The extension validates the active final-page URL before, during, and after one top-frame capture; builds an inert allowlisted capsule; finds exactly one matching non-secret GMI marker; and posts one token-free message to the exact GMI origin.
 
 ## Fixed security and privacy boundary
@@ -58,7 +81,8 @@ navigation before delivery; injected functions execute without module closures.
 Multiple matching tabs fail, and `sent` is bridge acknowledgement, not saved-report
 or model-settlement confirmation. It declares no `tabs` permission, Steam host permission, persistent content script, `cookies`, `history`, `storage`, web-request, native messaging, clipboard, download, `<all_urls>`, or externally-connectable authority.
 
-The extension performs no fetch, XHR, backend call, storage write, background monitoring, navigation observation, screenshot, automatic capture, form action, date-of-birth action, challenge solving, Cookie/session/account import, retry loop, or raw-page display. Its module service worker is a one-action relay. A worker interruption requires another explicit Send action.
+The extension performs no fetch, XHR, backend call, storage write, background monitoring, navigation observation, screenshot, automatic capture, form action, date-of-birth action, challenge solving, Cookie/session/account import, retry loop, or raw-page display. Its module service worker is a one-action relay. After a worker interruption,
+check GMI for receipt before preparing a fresh pairing; no automatic replay occurs.
 
 Only the production Python parser establishes final AppID, canonical/OG URL, title, language, short description, About structure, text bounds, facts, source records, and report content. The raw capsule remains in request memory only and is not retained. Manual HTML upload, Firefox, Safari and store publication remain unsupported.
 Authentication, research admission, persistence and history belong to the existing

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import asyncio
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import UTC, datetime, timedelta
 from typing import Literal
 from uuid import UUID
@@ -40,6 +40,7 @@ from game_market_intel.research_reports.joint_report import JointReportExport
 from game_market_intel.research_reports.joint_synthesis import synthesize_joint
 from game_market_intel.research_reports.providers.openai_provider import OpenAIClient
 from game_market_intel.services.joint_execution import JointExecution
+from game_market_intel.services.joint_steam_supplement import PreparedSteamSupplement
 from game_market_intel.services.research_report_execution import (
     ResearchReportSyncExecutor,
 )
@@ -294,8 +295,11 @@ class JointGameEvidenceService:
         grants: dict[str, UUID],
         client: OpenAIClient,
         model: str,
+        supplement: PreparedSteamSupplement | None = None,
     ) -> JointReportExport | JointInsufficientResult:
         now = self.require_session_budget(run.owner)
+        if supplement is not None:
+            manifest.require_current(now)
         if manifest.revoked or manifest.verified_at > now:
             raise JointStop("identity_admission")
         if (
@@ -324,6 +328,7 @@ class JointGameEvidenceService:
                     client,
                     model,
                     execution,
+                    supplement,
                 )
         except TimeoutError:
             raise JointStop("deadline") from None
@@ -342,8 +347,13 @@ class JointGameEvidenceService:
         client: OpenAIClient,
         model: str,
         execution: JointExecution,
+        supplement: PreparedSteamSupplement | None = None,
     ) -> JointReportExport | JointInsufficientResult:
         scope = manifest.scope
+        descriptor = JointDescriptor(
+            scope=scope,
+            steam_supplement=supplement.provenance if supplement else None,
+        )
         bindings = {binding.stream: binding for binding in scope.bindings}
         uses = {use.stream: use for use in scope.use_versions}
         verified: set[Stream] = set()
@@ -381,6 +391,8 @@ class JointGameEvidenceService:
             ):
                 reason = "use_not_admitted"
             if reason is not None:
+                if stream == "steam_store" and supplement is not None:
+                    raise JointStop("use_policy")
                 return _outcome(
                     stream,
                     reason,
@@ -420,7 +432,11 @@ class JointGameEvidenceService:
                 collected = None
                 try:
                     async with asyncio.timeout(STREAM_SECONDS[stream]):
-                        value = await self._resources.collect(scope, stream, transport)
+                        value = (
+                            supplement.projection
+                            if stream == "steam_store" and supplement is not None
+                            else await self._resources.collect(scope, stream, transport)
+                        )
                         collected = project_joint_source(
                             scope,
                             stream,
@@ -428,6 +444,23 @@ class JointGameEvidenceService:
                             use,
                             synthetic=self._resources.synthetic,
                         )
+                        if stream == "steam_store" and supplement is not None:
+                            collected = replace(
+                                collected,
+                                source=collected.source.model_copy(
+                                    update={
+                                        "attribution": (
+                                            "Steam Store — user-supplied "
+                                            "public product page"
+                                        ),
+                                    }
+                                ),
+                                limitations=(
+                                    *collected.limitations,
+                                    "Explicit browser supplement; "
+                                    "zero Store HTTP requests.",
+                                ),
+                            )
                         verified.add(stream)
                         if not collected.facts:
                             collected = None
@@ -482,7 +515,6 @@ class JointGameEvidenceService:
             await asyncio.gather(*tasks, return_exceptions=True)
         outcomes = tuple(result[0] for result in results)
         acquired = tuple(result[1] for result in results if result[1] is not None)
-        descriptor = JointDescriptor(scope=scope)
         execution.check()
         if manifest.expires_at <= self._clock():
             if not set(bindings).issubset(verified):

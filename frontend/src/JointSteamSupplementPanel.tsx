@@ -1,0 +1,165 @@
+import { useEffect, useRef, useState } from "react";
+import Button from "@mui/material/Button";
+import TextField from "@mui/material/TextField";
+import type { JointIdentity, JointInsufficient, JointRunData } from "./jointReport";
+import type { JointSupplementPairing } from "./jointSteamSupplement";
+import { useReportWorkflow, type WorkflowReply } from "./reportWorkflow";
+import { isSteamBrowserCaptureMessage, type SteamBrowserCaptureMessage } from "./steamBrowserHandoff";
+import { steamAppIdFromInput } from "./steamCandidates";
+import styles from "./SteamCandidates.module.css";
+
+export function JointSteamSupplementPanel({ identity, active, locked, previousReportId, onBusy, onResult }: {
+  identity: JointIdentity; active: boolean; locked: boolean; previousReportId: string | null;
+  onBusy: (busy: boolean) => void; onResult: (reply: WorkflowReply<JointRunData | JointInsufficient>) => void;
+}) {
+  const workflow = useReportWorkflow();
+  const [discovered, setDiscovered] = useState(false);
+  const [confirmed, setConfirmed] = useState(false);
+  const [manual, setManual] = useState("");
+  const [note, setNote] = useState("");
+  const [stage, setStage] = useState<"idle" | "preparing" | "waiting" | "received" | "generating" | "saved">("idle");
+  const [marker, setMarker] = useState<JointSupplementPairing | null>(null);
+  const pair = useRef<JointSupplementPairing | null>(null);
+  const capture = useRef<SteamBrowserCaptureMessage | null>(null);
+  const prior = useRef<string | null>(null);
+  const request = useRef<AbortController | null>(null);
+  const actionButton = useRef<HTMLButtonElement | null>(null);
+  const alive = useRef(true);
+  const candidate = identity.steam_candidate;
+  const busy = stage === "preparing" || stage === "generating";
+  const available = active && !locked && !busy && workflow.canGenerate();
+  const choosing = available && stage !== "waiting" && stage !== "received";
+  const canCancel = active && !locked && !busy && workflow.current();
+  const restoreFocus = useRef(false);
+  useEffect(() => {
+    if (restoreFocus.current && !busy) { restoreFocus.current = false; actionButton.current?.focus(); }
+  }, [busy]);
+  function clear() {
+    request.current?.abort(); request.current = null;
+    pair.current = null; capture.current = null; setMarker(null); setStage("idle");
+  }
+  useEffect(() => {
+    alive.current = true;
+    const unregister = workflow.onInvalidation(() => { clear(); setNote(""); setConfirmed(false); });
+    return () => { alive.current = false; clear(); unregister(); };
+  }, [identity, workflow]);
+  useEffect(() => { if (!active || locked) clear(); }, [active, locked]);
+  useEffect(() => { onBusy(busy); }, [busy, onBusy]);
+  useEffect(() => {
+    if (!marker || stage !== "waiting") return;
+    const receive = (event: MessageEvent<unknown>) => {
+      if (!active || locked || !workflow.inFlight() || event.source !== window ||
+          event.origin !== window.location.origin || pair.current !== marker || capture.current ||
+          Date.parse(marker.expires_at) <= Date.now()) return;
+      const selected = { igdbId: identity.selection.igdb_id, selectedTitle: identity.selection.selected_title,
+        steamAppId: marker.research_object.steam_app_id, steamExpectedTitle: marker.research_object.steam_expected_title,
+        researchObjectRevision: identity.selection.research_object_revision };
+      if (!isSteamBrowserCaptureMessage(event.data, { pairingId: marker.pairing_id,
+        bridgeNonce: marker.bridge_nonce, expiresAt: marker.expires_at, selected })) return;
+      if (steamAppIdFromInput(event.data.page_url) !== selected.steamAppId ||
+          !/^https:\/\/store\.steampowered\.com\/app\/[1-9][0-9]{0,9}(?:\/[A-Za-z0-9_-]+)?\/$/.test(event.data.page_url)) {
+        setNote("Page identity does not match the confirmed Steam game. Check the exact store page before sending."); return;
+      }
+      capture.current = event.data;
+      setMarker(null); setStage("received");
+      setNote("GMI received the page in this tab. No report has been generated or saved.");
+      window.postMessage({ type: "gmi.steam-page-handoff.received.v1",
+        pairing_id: marker.pairing_id, bridge_nonce: marker.bridge_nonce,
+        steam_app_id: marker.research_object.steam_app_id,
+        research_object_revision: marker.research_object.research_object_revision }, window.location.origin);
+    };
+    window.addEventListener("message", receive);
+    return () => window.removeEventListener("message", receive);
+  }, [active, locked, marker, stage, identity, workflow]);
+  useEffect(() => {
+    const pairing = pair.current;
+    if (!pairing || (stage !== "waiting" && stage !== "received")) return;
+    const timer = window.setTimeout(() => {
+      const received = capture.current !== null;
+      clear(); setNote(received
+        ? "GMI received the page, but pairing expired before generation. The page was discarded; no report started. Explicitly prepare a new supplement."
+        : "Pairing expired. Explicitly prepare a new supplement in the current valid session. Nothing was replayed.");
+    }, Math.max(0, Date.parse(pairing.expires_at) - Date.now()));
+    return () => window.clearTimeout(timer);
+  }, [stage]);
+  async function act(action: "begin" | "generate" | "cancel") {
+    if (request.current || (action === "cancel" ? !canCancel : !available || !candidate || !confirmed)) return;
+    const pairing = pair.current, page = capture.current;
+    if (action !== "begin" && !pairing) return;
+    if (action === "generate" && (!page || Date.parse(pairing!.expires_at) <= Date.now())) {
+      clear(); setNote("Pairing expired. Prepare a new supplement; no report started."); return;
+    }
+    const controller = new AbortController();
+    request.current = controller;
+    const current = () => alive.current && request.current === controller &&
+      !controller.signal.aborted && workflow.inFlight();
+    setStage(action === "generate" ? "generating" : "preparing"); setNote("");
+    try {
+      if (action === "begin") {
+        prior.current = previousReportId;
+        const reply = await workflow.beginJointSteamSupplement(identity, prior.current, controller.signal);
+        if (!current()) return;
+        if (!reply.data) { setStage("idle"); setNote(reply.errors[0]?.message ?? "Pairing unavailable. Nothing was sent."); return; }
+        pair.current = reply.data; capture.current = null; setMarker(reply.data); setStage("waiting");
+        setNote("Waiting for your explicit Send. No model task is running.");
+      } else if (action === "cancel") {
+        restoreFocus.current = true;
+        pair.current = null; capture.current = null; setMarker(null);
+        const reply = await workflow.cancelJointSteamSupplement(identity, pairing!, prior.current, controller.signal);
+        if (current()) { setStage("idle"); setNote(reply.data ? "Supplement cancelled. You can generate without the extension." :
+          "Local supplement cleared. Server cancellation was not confirmed; the old pairing will not be replayed."); actionButton.current?.focus(); }
+      } else {
+        pair.current = null; capture.current = null; setMarker(null);
+        const reply = await workflow.runJointSteamSupplement(identity, pairing!, page!, prior.current, controller.signal);
+        if (!current()) return;
+        onResult(reply);
+        const saved = !!reply.data && "json_export" in reply.data && reply.capture?.kind === "protected" && reply.capture.value.status === "saved";
+        setStage(saved ? "saved" : "idle");
+        setNote(saved ? "Saved. A new report with the supplement is in your history; previous reports are unchanged." :
+          reply.errors[0]?.message ?? "No report was saved. Nothing will be retried automatically.");
+      }
+    } catch {
+      if (current()) { pair.current = null; capture.current = null; setMarker(null); setStage("idle");
+        setNote("Completion is unconfirmed. Check report history before starting again. Nothing was replayed."); }
+    } finally { if (request.current === controller) request.current = null; }
+  }
+  return <section className={styles.panel} aria-label="Steam candidates and optional supplement">
+    <h4>Steam candidates</h4>
+    <p>Find uses the existing verified identity: at most one admitted mapping, zero new source requests and zero model calls.</p>
+    <Button disabled={!available} onClick={() => setDiscovered(true)}>Find Steam candidates</Button>
+    {discovered && (candidate ? <article className={styles.candidate}>
+      <h5>{candidate.title} · Steam AppID {candidate.binding.provider_id}</h5>
+      <p><a href={"https://store.steampowered.com/app/" + candidate.binding.provider_id + "/"} target="_blank" rel="noreferrer">Steam store page</a>
+        {" · "}<a href={candidate.source_url} target="_blank" rel="noreferrer">Matching source</a></p>
+      <p>Previously verified official cross-ID. Evidence: {candidate.binding.evidence_references.join(", ")}.</p>
+      <p>Type: {candidate.binding.game_type.replaceAll("_", " ")}. Edition: {candidate.binding.edition.replaceAll("_", " ")}.
+        Platform: {candidate.binding.platform}. Region: {candidate.binding.region}. Release information: unknown.</p>
+      <Button disabled={!available || confirmed} onClick={() => setConfirmed(true)}>{confirmed ? "Steam game confirmed" : "Confirm Steam game"}</Button>
+    </article> : <p>No reliable Steam candidate is admitted for this selection. Unknown AppIDs are not invented.</p>)}
+    <TextField label="Steam AppID or store link" value={manual} disabled={!choosing}
+      onChange={event => setManual(event.target.value)} fullWidth />
+    <Button disabled={!choosing || !manual} onClick={() => {
+      if (candidate && steamAppIdFromInput(manual) === Number(candidate.binding.provider_id)) {
+        setConfirmed(true); setDiscovered(true); setNote("The manual input matches the admitted Steam identity.");
+      } else { setConfirmed(false); setNote("This AppID is not the admitted identity. Resolve the identity conflict before using it."); }
+    }}>Confirm manual Steam input</Button>
+    <h4>Optional Steam store page supplement</h4>
+    <p>You can generate a report without installing an extension. Missing Store content does not exclude Steam Reviews or other qualified evidence.</p>
+    <Button ref={actionButton} disabled={!available || !confirmed || stage === "waiting" || stage === "received"}
+      onClick={() => void act("begin")}>Supplement Steam store page</Button>
+    {(stage === "waiting" || stage === "received") && <>
+      <p>Open the confirmed Steam page. If its game description is already visible, it is ready.
+        Only if Steam shows an age check, complete it yourself. Login, additional verification and errors must be resolved separately.</p>
+      <p>The extension checks only after your action. Use Check page readiness or Send current Steam page once.
+        Only public store fields are sent; no birthday, cookies or account information.</p>
+      <Button disabled={!canCancel} onClick={() => void act("cancel")}>Cancel supplement</Button>
+    </>}
+    {stage === "received" && <Button variant="contained" disabled={!available} onClick={() => void act("generate")}>Generate new report with supplement</Button>}
+    <p role="status">{stage === "preparing" ? "Preparing supplement…" : stage === "generating" ? "Report generating… Saving is not yet confirmed." : note}</p>
+    {marker && active && !locked && <div id="gmi-steam-page-handoff-marker" hidden
+      data-handoff-protocol="gmi_steam_page_handoff_v1" data-capture-protocol={marker.capture_protocol}
+      data-pairing-id={marker.pairing_id} data-bridge-nonce={marker.bridge_nonce}
+      data-steam-app-id={marker.research_object.steam_app_id}
+      data-research-object-revision={marker.research_object.research_object_revision} data-expires-at={marker.expires_at} />}
+  </section>;
+}

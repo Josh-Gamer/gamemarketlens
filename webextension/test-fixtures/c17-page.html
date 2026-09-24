@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>C17 localhost Steam page fixture</title>
+<link rel="canonical" href="https://store.steampowered.com/app/1145360/synthetic-quest/">
+<meta property="og:url" content="https://store.steampowered.com/app/1145360/synthetic-quest/">
+<style>body{font:18px system-ui;margin:24px;max-width:800px}select,button{font:inherit;max-width:100%}section{border:1px solid #888;padding:16px;margin-top:20px}</style></head>
+<body><h1>C17 synthetic Steam page</h1><p>Local fixture only. No Steam request, account data, birthday or verification action.</p>
+<label>Simulated page state <select id="state">
+<option value="ready">Ready without age confirmation</option><option value="age">Age confirmation page</option>
+<option value="login">Login page</option><option value="verification">Additional verification</option>
+<option value="error">Access error</option><option value="wrong">Wrong AppID metadata</option>
+<option value="empty">Page not ready</option></select></label>
+<section id="fixture"></section>
+<script>
+const fixture = document.getElementById("fixture"), state = document.getElementById("state");
+const ready = '<div class="apphub_AppName">Synthetic Quest</div><div class="game_description_snippet">A bounded synthetic product description for offline acceptance.</div><div id="game_area_description"><h2>About This Game</h2><p>Explore a fully synthetic world in this local-only acceptance fixture.</p><ul><li>One bounded feature</li><li>No live provider content</li></ul></div>';
+function render() {
+  const value = state.value;
+  document.querySelector('link[rel="canonical"]').href = value === "wrong" ? "https://store.steampowered.com/app/1145361/" : "https://store.steampowered.com/app/1145360/synthetic-quest/";
+  fixture.innerHTML = value === "ready" || value === "wrong" ? ready :
+    value === "age" ? '<form id="agecheck_form">Synthetic age confirmation is incomplete. No form fields or submit action are provided.</form>' :
+    value === "login" ? '<form id="login_form">Synthetic login is required.</form>' :
+    value === "verification" ? '<div id="captcha_entry">Synthetic additional verification.</div>' :
+    value === "error" ? '<div id="error_box">Synthetic access failure.</div>' : '<p>Product body has not loaded.</p>';
+}
+state.addEventListener("change", render); render();
+</script></body></html>

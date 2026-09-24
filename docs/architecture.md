@@ -72,7 +72,15 @@ Current OpenCritic and ITAD annexes, old combined IGDB+Wikidata and all original
 remain unchanged; production joint migration/activation and live quality are
 separate from the synthetic implementation.
 
-The [R5 usability](phase_6g_r5_session_usability_contract.md) and
+[C17](phase_6g_c17_steam_candidates.md) adds explicit zero-request Steam candidate
+projection and an optional joint Store capsule through the existing available
+endpoint. A finite registry binds pairing to the original session proof, scope
+and prior report; waiting reserves no model task. Closed public-page projection
+enters a new input-scope root with receipt time and digest. Reviews stay
+independent, raw capsules stay in request memory, and older R4 descriptors omit
+the optional field exactly. No route, DDL, browser permission or R5 policy changes.
+
+The separate [R5 usability](phase_6g_r5_session_usability_contract.md) and
 [account semantics](phase_6g_r5_account_semantics_contract.md) contracts select
 future30m/4h/5m session behavior, independent-compensation evaluation and truthful
 public failure/closure semantics. The callback303 infrastructure-classification

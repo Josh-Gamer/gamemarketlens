@@ -312,8 +312,24 @@ def test_matching_mode_enriches_at_most_five_candidates_in_one_batch() -> None:
     assert enrichment.igdb_game_ids == ("1942",)
 
 
-def test_matching_mode_accepts_wikibase_source_language_fallback_metadata() -> None:
+def test_matching_mode_reuses_steam_ids_without_an_extra_request() -> None:
     entity = _match_entity("Q101")
+    entity["claims"]["P1733"] = [
+        _statement("P1733", "external-id", {"type": "string", "value": "123456"}),
+        _statement("P1733", "external-id", {"type": "string", "value": "789012"}),
+    ]
+    client = FakeClient(
+        _response({"search": [{"id": "Q101", "label": "Synthetic Quest"}]}),
+        _response({"entities": {"Q101": entity}, "success": 1}),
+    )
+    result = _resolve_for_matching(client)
+    assert [call[0] for call in client.calls] == ["search", "match_enrichment"]
+    assert result.match_enrichments[0].steam_application_ids == ("123456", "789012")
+    assert result.match_enrichments[0].igdb_game_ids == ("1942",)
+
+
+def test_matching_mode_accepts_wikibase_source_language_fallback_metadata() -> None:
+    entity = _match_entity(qid="Q101")
     entity["labels"]["zh-Hans"] = {
         "language": "zh-hans",
         "value": "合成任务 重制版",

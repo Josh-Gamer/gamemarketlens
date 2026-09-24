@@ -6,7 +6,7 @@ import asyncio
 from collections.abc import Awaitable, Callable
 from contextlib import AbstractAsyncContextManager
 from functools import partial
-from typing import Literal, cast, overload
+from typing import Literal, TypedDict, cast, overload
 
 from fastapi import APIRouter, Request
 from pydantic import ValidationError
@@ -31,6 +31,7 @@ from game_market_intel.api.bff_direct_research_runtime import (
     DirectRequest,
 )
 from game_market_intel.api.bff_joint_identity import JointIdentityData
+from game_market_intel.api.bff_joint_supplement import prepare_supplement
 from game_market_intel.api.bff_research_admission import ResearchAdmissionRejected
 from game_market_intel.api.bff_research_http_common import (
     MAX_RESEARCH_BODY_BYTES as MAX_RESEARCH_BODY_BYTES,
@@ -64,6 +65,7 @@ from game_market_intel.identity.game_matches import (
     GameIdentityMatchServiceError,
     GameIdentityMatchServiceResult,
 )
+from game_market_intel.services.joint_steam_supplement import PreparedSteamSupplement
 from game_market_intel.services.owned_report_continuations import (
     ContinuationUnavailable,
 )
@@ -87,7 +89,10 @@ from game_market_intel.services.selected_wikidata_research_report import (
     SelectedWikidataResearchReportError,
     SelectedWikidataResearchReportRequest,
 )
+from game_market_intel.services.steam_browser_handoff import SteamBrowserHandoffError
 from game_market_intel.sources.igdb_game_profile import IgdbGameProfileSourceError
+from game_market_intel.sources.steam_store_browser_capsule import SteamBrowserPageError
+from game_market_intel.sources.steam_store_html import SteamStoreHtmlProjectionError
 from game_market_intel.sources.steam_store_product_page import (
     SteamStoreProductPageError,
 )
@@ -115,6 +120,12 @@ type ResearchRequest = (
     GameIdentityMatchResolveRequest | DirectRequest | AvailableReportRequest
 )
 type BorrowRuntime = Callable[[], AbstractAsyncContextManager[BffDirectResearchRuntime]]
+
+
+class _SupplementOptions(TypedDict, total=False):
+    steam_supplement: PreparedSteamSupplement
+
+
 DIRECT_RESEARCH_OPERATIONS = (
     ("POST", "/api/v1/game-identities/matches/resolve"),
     ("POST", "/api/v1/research-reports/igdb-game-profile"),
@@ -168,9 +179,16 @@ def validate_json_body(
 
 
 def validate_json_body(body: bytes, operation: ResearchOperation) -> ResearchRequest:
-    validate_json_object(body)
+    validate_json_object(body, 262_144 if operation == "available" else 65_536)
     try:
-        return _REQUEST_TYPES[operation].model_validate_json(body, strict=True)
+        selected = _REQUEST_TYPES[operation].model_validate_json(body, strict=True)
+        if len(body) > 65_536 and (
+            not isinstance(selected, AvailableReportRequest)
+            or selected.steam_supplement is None
+            or selected.steam_supplement.handoff.handoff_stage != "submit"
+        ):
+            raise common.RejectedRequest(413)
+        return selected
     except (ValueError, TypeError, KeyError):
         raise common.RejectedRequest() from None
 
@@ -178,7 +196,12 @@ def validate_json_body(body: bytes, operation: ResearchOperation) -> ResearchReq
 async def read_research_body(
     request: Request, length: int | None, operation: ResearchOperation
 ) -> ResearchRequest:
-    return validate_json_body(await read_body(request, length), operation)
+    return validate_json_body(
+        await read_body(
+            request, length, 262_144 if operation == "available" else 65_536
+        ),
+        operation,
+    )
 
 
 async def _operation(
@@ -194,15 +217,47 @@ async def _operation(
         return context
     bind_session(context)
     using_available = operation == "available"
+    supplement_action = None
     if using_available:
         assert type(request) is AvailableReportRequest
+        supplement_action = request.steam_supplement
         operation, request = available_report_target(
             request,
             runtime.controlled_research.config if runtime.controlled_research else None,
         )
-    with runtime.admission.admit("search" if operation == "search" else "generation"):
+    flow: Literal["control", "search", "generation"] = (
+        "control"
+        if supplement_action is not None
+        and supplement_action.handoff.handoff_stage != "submit"
+        else "search"
+        if operation == "search"
+        else "generation"
+    )
+    with runtime.admission.admit(flow):
         try:
             await asyncio.sleep(0)
+            supplement = None
+            if supplement_action is not None:
+                if (
+                    operation != "joint_game_evidence"
+                    or type(request) is not SelectedIgdbResearchReportRequest
+                ):
+                    raise common.RejectedRequest()
+                action_result = await prepare_supplement(
+                    runtime, context.user_id, request, supplement_action
+                )
+                if not isinstance(action_result, PreparedSteamSupplement):
+                    completed = await completion_authorization(
+                        runtime, value.metadata, context
+                    )
+                    if isinstance(completed, Response):
+                        return completed
+                    return Response(
+                        encode_envelope(ResearchEnvelope(data=action_result), 16_384),
+                        media_type="application/json",
+                        headers=dict(common.SECURITY_HEADERS),
+                    )
+                supplement = action_result
             if operation == "search":
                 assert type(request) is GameIdentityMatchResolveRequest
                 found = await runtime.search(context.user_id, request)
@@ -247,12 +302,16 @@ async def _operation(
                     else None
                 )
                 try:
+                    supplement_options: _SupplementOptions = {}
+                    if supplement is not None:
+                        supplement_options["steam_supplement"] = supplement
                     generated = await runtime.generate(
                         operation,
                         cast(DirectRequest, request),
                         owner=context.user_id,
                         handoff_coordinator=handoff,
                         available_sources=using_available,
+                        **supplement_options,
                     )
                     if isinstance(generated, JointInsufficientData):
                         body = encode_envelope(
@@ -325,6 +384,22 @@ def _service_failure(error: Exception) -> Response:
     from game_market_intel.sources.itad_prices import ItadSourceError
     from game_market_intel.sources.opencritic_critic import OpenCriticSourceError
 
+    if isinstance(error, common.RejectedRequest):
+        return safe_research_error(error.status, "invalid_request")
+    if isinstance(error, SteamBrowserHandoffError):
+        return safe_research_error(
+            409,
+            "source_identity_mismatch"
+            if error.category == "source_identity_mismatch"
+            else "continuation_unavailable",
+        )
+    if isinstance(error, (SteamStoreHtmlProjectionError, SteamBrowserPageError)):
+        return safe_research_error(
+            409,
+            "source_identity_mismatch"
+            if error.category == "source_identity_mismatch"
+            else "source_unavailable",
+        )
     if isinstance(error, OpenCriticSourceError):
         return safe_research_error(
             409
@@ -414,7 +489,12 @@ def build_direct_research_router(
                     ):
                         return safe_research_error(503, "service_unavailable")
                     runtime.require_available()
-                    value = _metadata(request, runtime, path)
+                    value = _metadata(
+                        request,
+                        runtime,
+                        path,
+                        262_144 if operation == "available" else 65_536,
+                    )
                     selected = await read_research_body(
                         request, value.content_length, operation
                     )

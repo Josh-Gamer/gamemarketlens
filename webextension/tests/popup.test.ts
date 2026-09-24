@@ -6,6 +6,7 @@ import { resolve } from "node:path";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const permissionRequest = vi.fn();
+const permissionContains = vi.fn();
 const sendMessage = vi.fn();
 
 function installPopupDom(): { button: HTMLButtonElement; status: HTMLParagraphElement; target: HTMLSelectElement } {
@@ -25,9 +26,10 @@ function installPopupDom(): { button: HTMLButtonElement; status: HTMLParagraphEl
 beforeEach(() => {
   vi.resetModules();
   permissionRequest.mockReset();
+  permissionContains.mockReset().mockResolvedValue(false);
   sendMessage.mockReset();
   vi.stubGlobal("chrome", {
-    permissions: { request: permissionRequest },
+    permissions: { request: permissionRequest, contains: permissionContains },
     runtime: { sendMessage }
   });
 });
@@ -56,14 +58,18 @@ describe("popup explicit action", () => {
     const { target } = installPopupDom();
     await import("../src/popup/main");
     expect(target.value).toBe("hosted");
+    expect(permissionContains).not.toHaveBeenCalled();
+    expect(Array.from(target.options, option => option.value)).toEqual(["paired", "hosted"]);
+    expect(target.textContent).not.toMatch(/local|development/i);
     expect(permissionRequest).not.toHaveBeenCalled();
     expect(sendMessage).not.toHaveBeenCalled();
   });
 
   it("requests only the exact GMI origin and reports permission denial", async () => {
-    const { button, status } = installPopupDom();
+    const { button, status, target } = installPopupDom();
     permissionRequest.mockResolvedValue(false);
     await import("../src/popup/main");
+    target.value = "hosted";
     button.click();
     await vi.waitFor(() => expect(permissionRequest).toHaveBeenCalledTimes(1));
     expect(permissionRequest).toHaveBeenCalledWith({
@@ -73,9 +79,9 @@ describe("popup explicit action", () => {
     expect(status.textContent).toBe("GMI permission denied. Nothing was captured or sent.");
   });
 
-  it("relays exactly one Send action and displays only the safe result", async () => {
+  it("reuses the official target's existing permission for exactly one Send", async () => {
     const { button, status } = installPopupDom();
-    permissionRequest.mockResolvedValue(true);
+    permissionContains.mockResolvedValue(true);
     sendMessage.mockResolvedValue({
       ok: true,
       code: "sent",
@@ -85,15 +91,17 @@ describe("popup explicit action", () => {
     button.click();
     await vi.waitFor(() => expect(sendMessage).toHaveBeenCalledTimes(1));
     expect(sendMessage).toHaveBeenCalledWith({ action: "gmi.send-current-steam-page.v1", target: "hosted" });
+    expect(permissionContains).toHaveBeenCalledWith({ origins: ["https://gmi-portfolio.onrender.com/*"] });
+    expect(permissionRequest).not.toHaveBeenCalled();
     expect(status.textContent).toBe("The current Steam page was sent to the exact paired GMI tab.");
     expect(button.disabled).toBe(false);
   });
 
-  it("requires another explicit action after a worker interruption", async () => {
-    const { button, status } = installPopupDom();
-    permissionRequest.mockResolvedValue(true);
+  it("requires another explicit action after a worker interruption in pairing reuse", async () => {
+    const { button, status, target } = installPopupDom();
     sendMessage.mockRejectedValue(new Error("worker stopped"));
     await import("../src/popup/main");
+    target.value = "paired";
     button.click();
     await vi.waitFor(() => expect(status.textContent).toContain("interrupted"));
     expect(sendMessage).toHaveBeenCalledTimes(1);

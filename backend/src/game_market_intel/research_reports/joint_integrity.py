@@ -19,6 +19,32 @@ def validate_joint_originals(value: JointReportExport) -> None:
     scope = value.descriptor.scope
     uses = {use.stream: use for use in scope.use_versions}
     sources = {source.stream: source for source in value.report.source_records}
+    supplement = value.descriptor.steam_supplement
+    if supplement is not None:
+        source = sources.get("steam_store")
+        if (
+            source is None
+            or source.content_sha256 != supplement.content_sha256
+            or source.retrieved_at != supplement.received_at
+            or source.provider_source_id != str(supplement.steam_app_id)
+            or source.attribution != "Steam Store — user-supplied public product page"
+        ):
+            raise ValueError(
+                "Supplement provenance differs from its acquired evidence."
+            )
+        outcome = next(row for row in value.outcomes if row.stream == "steam_store")
+        if (
+            outcome.disposition != "acquired"
+            or outcome.attempt_count != 0
+            or outcome.authorized_dispatch_count != 0
+            or outcome.observed_response_count != 0
+        ):
+            raise ValueError("A browser supplement cannot claim Store HTTP collection.")
+    elif any(
+        source.attribution == "Steam Store — user-supplied public product page"
+        for source in sources.values()
+    ):
+        raise ValueError("Browser input provenance is required.")
     for stream, snapshot in (
         (
             "opencritic",

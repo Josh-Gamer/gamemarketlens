@@ -24,9 +24,10 @@
       <p>Send one user-completed Steam product page to the selected exact paired GMI target.</p>
       <label for="gmi-target">GMI destination</label>
       <select id="gmi-target" aria-describedby="target-permission"></select>
-      <p id="target-permission">Send requests access only to the selected destination. A sent capsule does not confirm report generation or saving.</p>
+      <p id="target-permission">Reuse finds a unique pairing using existing permissions. Select a destination only when recovery is needed. Receipt, report generation and saving are separate.</p>
+      <button id="check-page" type="button">Check page readiness</button>
       <button id="send-page" type="button">Send current Steam page to GMI</button>
-      <p aria-live="polite" id="status" role="status">No capture has occurred. Use Send only after completing every Steam step manually.</p>
+      <p aria-live="polite" id="status" role="status">No capture has occurred. A ready product page can be sent once. Only complete an age check if Steam actually displays one.</p>
     </main>
     <script type="module" src="/src/popup/main.ts"></script>
   </body>

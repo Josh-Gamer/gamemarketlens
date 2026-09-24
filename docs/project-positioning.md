@@ -47,7 +47,13 @@ Hosted reviewers have no standing research entitlement. Generation memory, full 
 shutdown and report backup/restore/deletion remain unaccepted. Sleep, cold starts,
 low concurrency and lost in-memory intents are disclosed limits.
 The demonstrated default above remains local; repository visibility remains a
-separate decision.
+separate decision. [C17](phase_6g_c17_steam_candidates.md) reduces repeated Steam
+identity entry with explicit existing-record candidate discovery and an optional
+Store-page supplement for joint reports. Direct reports need no extension;
+actual page state determines whether manual age confirmation is necessary.
+Receipt, generation and persistence are separate states, and supplied content
+creates a new report scope with traceable provenance. These synthetic/local
+capabilities do not establish broader live or public source acceptance.
 
 The user confirmed personal permissions for OpenCritic, ITAD and Gamalytic.
 ITAD has a protected independent price-snapshot family with synthetic

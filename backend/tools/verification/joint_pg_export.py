@@ -76,6 +76,11 @@ def verify(admin: Any, url: Any, output: Path, gates: list[str]) -> None:
     expected_ids = {receipts["root"], receipts["child"]}
     deleted_ids = set(receipts["deleted"])
     assert len(deleted_ids) == 3 and not deleted_ids & expected_ids
+    supplement_deleted = receipts.get("supplement_deleted")
+    if supplement_deleted is not None:
+        assert supplement_deleted not in deleted_ids | expected_ids
+        deleted_ids.add(supplement_deleted)
+        assert len(deleted_ids) == 4
     exported_hashes = {}
     try:
         for selected in (owner, other):

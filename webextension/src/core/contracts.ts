@@ -59,6 +59,11 @@ export interface BridgeMessage {
 
 export type SendCode =
   | "sent"
+  | "ready"
+  | "delivery_unconfirmed"
+  | "login_required"
+  | "verification_required"
+  | "access_failed"
   | "unsupported_page"
   | "age_check_incomplete"
   | "wrong_app_id"
@@ -82,12 +87,19 @@ export interface TabReference {
   url: string;
 }
 
+export type PageCheck = { ok: true; appId: number; pageUrl: string } | {
+  ok: false; code: "unsupported_page" | "age_check_incomplete" | "wrong_app_id" |
+    "login_required" | "verification_required" | "access_failed" |
+    "capture_structure_unavailable" | "page_not_english" | "page_navigated";
+};
+
 export interface HandoffPort {
   activeTab(): Promise<TabReference | null>;
+  inspect(tabId: number): Promise<PageCheck>;
   capture(tabId: number): Promise<CaptureAttempt>;
   gmiTabs(): Promise<Array<Pick<TabReference, "id">>>;
   marker(tabId: number): Promise<unknown>;
-  post(tabId: number, message: BridgeMessage): Promise<void>;
+  post(tabId: number, message: BridgeMessage): Promise<boolean>;
 }
 
 export interface PageIdentityAdapter {
