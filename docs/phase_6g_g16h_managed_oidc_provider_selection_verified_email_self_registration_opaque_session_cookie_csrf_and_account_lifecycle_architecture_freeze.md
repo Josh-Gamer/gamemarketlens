@@ -667,6 +667,16 @@ transactions. GMI stores no Auth0 refresh/access token merely to monitor lifecyc
 
 ## 30. Account status lifecycle
 
+2026-09-24 clarification: this table remains the sole lifecycle register. The
+[account semantics contract](phase_6g_r5_account_semantics_contract.md) distinguishes
+implemented disable_preserve_data (B remains disabled, data retained) from the
+planned closure flow below. Its successor sensitive-auth requirement is five
+minutes under the [R5 usability contract](phase_6g_r5_session_usability_contract.md),
+superseding the historical ten-minute proposal for that future flow only.
+Historical grace/tombstone/backup durations and provider-event designs below are
+not new production facts, retention extensions or implementation authorization.
+Production R5 remains active300s; no new lifecycle transition was performed.
+
 | Status | Authentication/session/data behavior |
 | --- | --- |
 | `active` | may authenticate, own sessions, and use private workspace |

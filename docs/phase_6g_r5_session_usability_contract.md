@@ -208,11 +208,15 @@ Treat both as high-priority public-product work:
 2. Usable research sessions plus direct revocation and independently verified
    compensation for lost password-change notifications.
 
-Neither priority waits indefinitely for the other. The next joint-report
-contract must define family/version/scope, metric boundaries, source permissions,
-provenance, deterministic partial behavior and minimum evidence. Existing
-combined remains IGDB + Wikidata. This direction does not add Wikidata or any
-other request to the current OpenCritic live window.
+Neither priority waits indefinitely for the other. The approved
+[joint-report contract](phase_6g_r4_joint_report_contract.md) now fixes family,
+version/scope, source permissions, minimum evidence and deterministic partial
+behavior, with professional media and prices as first-class report sections.
+Existing combined remains IGDB + Wikidata. The independent
+[account semantics contract](phase_6g_r5_account_semantics_contract.md) reuses
+G16H's lifecycle register and records the callback401/503 implementation gap.
+Both are contracts only; they add no provider request to the completed OpenCritic
+acceptance and no production R5 switch.
 
 B remains disabled, not closed/deleted. Generic login rejection and accurate
 401/503/account-lifecycle copy remain a separate UX task. No existing report,

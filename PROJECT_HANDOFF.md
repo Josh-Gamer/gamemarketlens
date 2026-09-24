@@ -1,8 +1,77 @@
 # Game Market Intelligence Agent - Project Handoff
 
-Last updated: 2026-09-23
+Last updated: 2026-09-24
 
-## Current Phase 6G — R4: corrected runtime accepted; live root remains open
+## Current Phase 6G — R4: Hollow Knight root accepted within limits; research closed
+
+Fresh native fetch/FETCH_HEAD/main/origin/main/direct and GitHub matched
+80d7249ba302e82bdc471cc658838b158f2a9092, tree
+e78a371c2002b3c9295cc3ad87af2938033f933e, sole parent194eafcf; assigned checkout
+clean0/0, no external MOVED MAIN or transport recovery. Runtime remainsaf61ff16
+with its complete CI35924161945/job107395099657 acceptance below.
+This continuation's approved repository changes are documentation only.
+
+[Sep24 live record](docs/phase_6g_r4_opencritic_critic_evidence.md#2026-09-24-utc--hollow-knight-root-saved-and-controlled-closure-verified):
+one Generate saved report-d84d671fee16 at03:34:13.867652 UTC, author A,
+igdb_opencritic_critic_evidence, initial root/generation0/no parent; exact
+IGDB14593/Steam367520/OpenCritic4002, revision1, author_confirmed_candidate.
+Top Critic89.459459/100, recommend97.222222%; denominator gaps remain.
+Two first review pages returned40 total, retained10; selected3 higher and3 lower
+excerpts plus a separately grounded short opinion. Mixed-platform coverage and
+excluded-link/missing-type limitations remain PARTIAL; no full articles fetched.
+
+Current Report/Evidence and history reopening passed bounded observation.
+JSON91027 bytes and Markdown22388 match canonical PG lengths/hashes and one
+private copy each. Current/reopened view parity passed; JSON view's terminal LF
+was restored before exact hash verification. Raw original response envelope,
+dedicated artifact GET, native Save As and real200% are NOT RUN. The saved outcome
+was observed by its exact UI label, not captured as raw history_capture JSON.
+History is now5/5. Old four metadata/eight original hash pairs are unchanged.
+
+Sep24 used one Generate, OC3/search0, IGDB3, Twitch token/validate/revoke3 each
+and two GPT-6 calls, including the explicitly approved extra search after session
+expiry. Whole-task totals:8 Generate attempts,16 OC calls,17 IGDB/each Twitch
+category,2 model calls. Seven earlier failures remain recorded.
+Cost1145725 usd_nano (USD0.001145725), extraction796800/synthesis348925;
+global/A spent each33600425, limit1032454700, held/active/unfinished/unknown0.
+The two scopes constrain the same spend. No unused budget becomes permission.
+
+PG close committed03:38:03.590898; final audit03:41:11 confirms global=false,
+Aeligible=false, r4oc0019, active R5 r5-fresh-auth-300-v1 and signupfalse.
+Render closing deploydep-daq9mhp42hec738sdh80, sourceaf61ff16, Live03:39:29;
+closed startup03:39:27.554232/boot475b8111e8c4473ca0009961b3b10e60.
+Key/profile remain by the author's later instruction. Receiver/Action/HMAC/DB/
+Resend remain. Both private helpers exited0, cleared credential mappings and
+left zero input/writer listeners. Log/plan/input/writer tabs closed; GMI/Render
+pages remain. No new backup/compute/migration or account operation.
+
+New report/originals/finite receipts have independent Sep30T16 custody.
+Existing backup br-autumn-pine-ar5wf5zm and Reviews/old backup remainSep25T16;
+R5 mailSep26, ITADSep27, registration mailSep28, GPT-6 receiptsSep30, all16:00Z.
+All are future at this closure; none renewed. Bdisabled is not full closure.
+
+The approved [joint-report contract](docs/phase_6g_r4_joint_report_contract.md)
+selects joint_game_evidence/selected_joint_game_evidence_v1, six evidence streams
+from five provider groups including Wikidata, fixed identity/scope, substantive
+minimum evidence and ordinary-source failure continuation. Professional critic
+evaluation and pricing/promotions become first-class sections in the new report.
+Existing combined remains IGDB+Wikidata; current originals are unchanged.
+The [account semantics contract](docs/phase_6g_r5_account_semantics_contract.md)
+reuses G16H's lifecycle register, preserves generic public denial and accurate
+401/403/503, and records callback infrastructure failures currently hidden by303.
+No runtime/account-state/closure implementation is claimed.
+
+The [R5 successor contract](docs/phase_6g_r5_session_usability_contract.md) remains
+idle30m/absolute4h, sensitive real-auth5m, committed-event next-operation denial,
+direct GMI revocation and unverified independent compensation. Actual Auth0
+tenant capability/headroom and the15-minute target remain open; continuous old
+sessions may survive the remaining4h under that future policy. Production is300s.
+These three public priorities proceed in parallel. One next implementation
+candidate: the joint-family synthetic Generate→save→reopen loop including both
+new sections. No new live activation, public Minimum/Release closure or
+3-nondeveloper/4-game credit follows this author acceptance.
+
+## Earlier Phase 6G — R4: corrected runtime accepted; live root was still open
 
 Documentation material 194eafcf777b6d4c9035cf33c53a9e2373069e10 (tree
 235798802fa30e892f8431e31ac63e63b9c11614, sole parent af61ff16) was delivered

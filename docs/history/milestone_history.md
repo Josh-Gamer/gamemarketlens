@@ -29,6 +29,40 @@ This file is historical, not current runtime authority.
 4. Read [PROJECT_HANDOFF.md](../../PROJECT_HANDOFF.md) for current state.
 5. Use this ledger only for historical milestones and original planning context.
 
+## Phase 6G — R4: bounded Hollow Knight root and two successor contracts
+
+2026-09-24 UTC: under the approved fixed03:21:28–04:51:28 source window and
+one explicit session/search increment, Generate saved report-d84d671fee16,
+initial OpenCritic root/generation0/no parent, IGDB14593/Steam367520/OC4002.
+Ten retained media entries, three higher/three lower excerpts and a distinct
+Agent opinion were observed; coverage remains partial for excluded links and
+missing type, with mixed platforms and unknown metric denominators. Report/
+Evidence/history reopening and canonical JSON91027/Markdown22388 byte/hash
+verification passed by the documented UI-view/private-file method. Raw original
+generation envelope, artifact-download GET, native Save As and200% were not run.
+One slot was used,4/5→5/5; old four metadata/eight original hashes are preserved.
+
+Runtimeaf61ff16 was reused without code/migration changes. Sep24 used one Generate,
+three OC, three IGDB/each Twitch category and two model calls; task totals8
+Generate,16 OC,17 IGDB/each Twitch category,2 models. Earlier seven failures and
+the missed fresh-session interval remain recorded. The settled GPT-6 increment
+was USD0.001145725; both scope spent values33600425, held/active/unknown0.
+PG closed03:38:03; Renderdep-daq9mhp42hec738sdh80 closed startup03:39:27,
+key/profile retained under revised instructions, active R5 and signupfalse.
+Helpers exited, task listeners0, no new backup or compute. New root/originals/
+safe receipts expireSep30T16; earlier dates remain unchanged and future.
+
+After closure, two independent docs-only contracts were completed:
+[joint report](../phase_6g_r4_joint_report_contract.md), including Wikidata,
+ordinary-source continuation and first-class professional-media/price sections;
+and [account semantics](../phase_6g_r5_account_semantics_contract.md), preserving
+Bdisabled/data retained and truthful generic401/403/503 through existing lifecycle
+owners. The latter records the callback303 infrastructure-classification gap.
+The separate R5 usability contract remains30m/4h/5m with unverified compensation;
+production remainsactive300s. No successor runtime, public use, account mutation,
+new endpoint/background task or Release acceptance follows these documents.
+Exact material/delivery/CI status belongs to the current handoff.
+
 ## Phase 6G — R5: approved research-session usability and independent revocation contract
 
 2026-09-23 UTC: the author approved a separate contract for ordinary 30-minute

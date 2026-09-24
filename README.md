@@ -41,9 +41,17 @@ separate professional-critic annex: named aggregate metrics, bounded high/low
 score examples with attributed original short quotations, and a distinct brief
 Agent opinion grounded in those excerpts. It uses the same Generate action,
 protected history and original exports, with exactly two existing model stages.
-It is **default closed**, with offline/synthetic acceptance only; production
-migration and finite real-source acceptance remain separate. Full media articles
-are not collected, and relative lower scores are not automatically negative views.
+It is **default closed**. Production r4oc0019 and one personal Hollow Knight
+root have bounded acceptance:10 retained media entries, selected3+3 excerpts,
+saved/reopened originals and settled cost, with partial type/link/platform coverage.
+The record distinguishes canonical view/hash verification from unrun artifact
+GET/native-download gates. Long-term public/commercial use remains unaccepted.
+Full articles are not collected; relatively lower scores need not be negative.
+The [joint-report contract](docs/phase_6g_r4_joint_report_contract.md) selects
+professional media and pricing as first-class sections alongside all permitted,
+identity-bound sources including Wikidata. Ordinary source failures retain usable
+remaining evidence. This contract is not yet implemented; existing annexes and
+originals keep their current structure.
 
 Protected accounts share five active saved
 report slots across all families, with each root or child using one slot; a full
@@ -197,8 +205,13 @@ evidence, then reopen, download, delete or regenerate the exact saved scope.
   persistence/originals/lineage/parent/cost/closure acceptance with overall receipt
   evidence PARTIAL. Other games and reviewer/public use remain open; research
   admission is closed.
-  OpenCritic has a default-closed professional-critic implementation; its first
-  successful personal report and long-term public use remain unaccepted.
+  OpenCritic has one saved/reopened personal root with explicit partial coverage;
+  other-game and long-term public/commercial acceptance remain open.
+  The approved [R5 usability contract](docs/phase_6g_r5_session_usability_contract.md)
+  selects30m idle/4h absolute and5m sensitive authentication; production still
+  uses active300s. Independent revocation compensation and truthful
+  [account/closure semantics](docs/phase_6g_r5_account_semantics_contract.md)
+  remain parallel public priorities, with no new runtime or account mutation.
   Gamalytic implementation remains future work, with personal permission
   user-confirmed for all three. ProjectPG is not scheduled;
   repository visibility is separate.

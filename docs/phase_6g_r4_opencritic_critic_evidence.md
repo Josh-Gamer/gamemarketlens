@@ -1172,9 +1172,239 @@ window, under the same unspent original USD1 cap and exact source/request
 bounds. The expired profile/allocation does not reopen itself. No migration,
 backup, account, other game, child, broader public opening or Release is implied.
 
-## Retained product/data obligations and original acceptance candidate
+## 2026-09-24 UTC — Hollow Knight root saved and controlled closure verified
 
-The original implementation checkpoint proposed this next candidate: **a separately approved, finite OpenCritic live
+### Fresh authority, preparation and actual account
+
+Starting03:09:17 UTC native fetch/FETCH_HEAD/main/origin/main/direct and GitHub
+matched80d7249ba302e82bdc471cc658838b158f2a9092, tree
+e78a371c2002b3c9295cc3ad87af2938033f933e, sole parent194eafcf,
+clean0/0 in the assigned checkout. The same material was rechecked before final
+production closure, with no external MOVED MAIN or transport recovery. Documentation
+delivery uses local codex/phase-6g-r4-opencritic-live-root and direct main-only FF.
+Runtime remainedaf61ff16, accepted by complete CI35924161945/job107395099657.
+No new runtime, migration, backup or R5 policy change was made this continuation.
+
+Directed existing-app billing read confirmed author-adopted ULTRA, USD19/month;
+the author independently upgraded earlier. Current listing:2000 requests/day
+hard limit,4000 searches/day hard limit,20 requests/second,10240 MB/month,
+USD0.001/MB overage. Displayed request use0.65% and bandwidth0.00% are rounded
+indicators, not exact counters or proof of zero bandwidth. No additional purchase,
+subscription mutation, key test or account traversal occurred. Personal attributed
+excerpt/selection/opinion permission is author-confirmed; the listing's commercial
+use indicator and long-term public/cache/model/export conditions remain separately
+unresolved. This author report is not an independent audit of supplier agreements.
+
+The fixed source window was03:21:28–04:51:28 UTC; overall closure deadline05:21:28.
+Opening Save03:21:58.532 produced Environment-updated deploy
+dep-daq9em2d0e5s739oqohg, sourceaf61ff16, Live03:23 with
+startup03:22:53 and boote4cdde07cbbe4ee68ae8f519b73466bf.
+PG single-run qualification committed03:24:43.567544 and was read back03:24:54.
+R5 remainedactive300s, public signupfalse. Exact r4oc0019 catalog and cost policy
+matched; no held/unfinished/unknown work and A's active history4/5.
+Old report metadata and eight original length/hash pairs were captured without
+reading old report bodies.
+
+The first fresh session expired03:31:45 after one search/selection but before
+Generate. Agent preparation/context restoration consumed the available interval.
+No paid/source Generate was attempted under that expired session. The author
+explicitly approved one additional normal login plus one IGDB search and one
+Twitch token/validate/revoke allowance. A fresh login then preceded the successful
+search and Generate. This scheduling failure is retained; the later success
+does not turn the missed session into an accepted attempt.
+
+### Actual one-root result and content
+
+One explicit Generate at03:33:54.091 returned HTTP200; saved at
+03:34:13.867652. The UI displayed “Report generated and saved to your history”
+and history5/5. No second Generate, child, rerun, deletion or account substitution.
+
+| Field | Actual result |
+| --- | --- |
+| Durable report | report-d84d671fee16; author A; root self, parentnull, generation0/initial |
+| Family / operation | igdb_opencritic_critic_evidence / research_report_igdb_opencritic_critic_evidence_run |
+| Outer / metadata | selected_igdb_opencritic_critic_evidence_v1; metadata2, lineage2, descriptor1 |
+| Identity | research-object game-00e3c8576cdc/revision1; IGDB14593, Steam367520, OpenCritic4002; Hollow Knight base game |
+| Binding method | author_confirmed_candidate; missing supplier type disclosed under the exact approved exception; conflicting known IDs/types remain rejected |
+| Scope SHA256 | ea7b4c5609d39bdcd19e5e81c9a2db12782beaf69562ec53f9fdc2a9857f66a0 |
+| Source records | IGDB src-b3eda905b11a; critic src-3831856b1e7f |
+| Critic projection SHA256 | 78c6117aba3888a45a3ab98c6430cdd9fa3a7588dac0cf1e94afa5b1ac8933b9 |
+| Observation | retrieved03:33:57.400130; supplier game updated03:27:12.075000 UTC, not a guarantee of every review's freshness |
+| Top Critic Average |89.45945945945945/100 |
+| All numeric-score average |null/not supplied |
+| Critics Recommend |97.22222222222221%; UI rounds97% |
+| Counts | all reviews74, top critics40; numeric-score and recommendation denominators unknown, not inferred from either count |
+| Platform scope |PC, Switch, PS4, Xbox One, Xbox Series X/S, PS5; mixed scope, not PC-only |
+| Bounded pages |score-desc and score-asc first pages; total returned40, retained10, excluded/duplicate30; per-page totals were not separately retained |
+| Selected text |3 higher100-score examples and3 lower80-score examples, attributed with original links; no full articles fetched |
+
+Higher examples are DASHGAMER.com, GamingBolt and33bits; lower examples are
+XboxEra, Kinglink Reviews andMetro GameCentral. Lower80 is not inherently a
+negative review. The bounded sample is neither all media nor a representative
+random sample. Some retained review coverage concerns console/Voidheart releases
+within the provider's mixed-platform base-game entry. Provider language metadata
+is preserved even where the visible snippet appears English; no translation
+quality or inferred language correction is claimed.
+
+The separate Agent opinion is present, cites five selected critic facts and stays
+under300 characters. Its exact text remains in the private originals. It is a
+labelled judgment from selected short excerpts, not a full-article review or proof
+of player agreement, sales, revenue or GTM effectiveness. Supplier responses,
+report body and media quotations are not copied into repository fixtures.
+
+Coverage is **PARTIAL**, with opencritic_review_links_excluded and
+opencritic_game_type_not_supplied. No extra page/request was used to fill gaps.
+The report's professional content is usable within those explicit limits; this
+does not establish general-game quality or long-term public use.
+
+### Request and cost accounting
+
+Contiguous safe boot receipts1–20 were observed: startup; two search sequences
+each token/validate/games/revoke; one generation IGDB sequence; OpenCritic
+detail/reviews/reviews; extraction dispatch/settle; synthesis dispatch/settle.
+No gap in this boot's safe receipt sequence was inferred away.
+
+| Request | Sep24 continuation | Whole OpenCritic task cumulative |
+| --- | --- | --- |
+| Explicit Generate |1 successful |8 attempts, seven prior failures |
+| IGDB games POST |3: two searches plus one exact profile |17 |
+| Twitch token / validate / revoke |3 each |17 each |
+| OpenCritic detail / reviews / search |1 /2 /0 |8 /8 /0 |
+| GPT-6 Responses POST |2 |2 |
+
+Account/official-document/browser/PG/configuration reads are separate network
+activity. The table is business dispatch accounting, not “only three network
+requests.” Provider-internal counting is unknown. No retry, redirect, continuation
+page, other game, Steam/Wikidata/ITAD call or full media fetch occurred in this run.
+Wikidata was deliberately outside this mode's authorized scope; unavailable
+wording here does not establish an outage.
+
+New hosted cost operationc8d88eec-748b-466a-a15b-6a155c8f71898 used the original
+reserve→dispatch→settle→close ledger, closedtrue and slot_releasedtrue.
+
+| Stage | Input / cached-read / cache-write / output / reasoning tokens | Cost usd_nano |
+| --- | --- | --- |
+| Extraction |3099 /0 /3096 /819 /337 |796800 |
+| Synthesis |1708 /0 /1705 /271 /202 |348925 |
+| Total |two existing model calls |1145725 = USD0.001145725 |
+
+Modelgpt-6-luna, medium/standard/default tier and4096/6144 output caps were
+unchanged. Exact current policy r1r4-gpt6-luna-2026-09-23-v1 and settlement
+openai-direct-gpt6-luna-standard-2026-09-23-v1 matched the freshly checked official
+price reference. No fallback, third stage, tools, store/stream/background,
+truncation or automatic retry. Existing5.6 and earlier operations are unchanged.
+
+Global and A each went from32454700 to33600425 usd_nano spent. Both constrain
+the same1145725 increment; they are not summed into a double charge.
+Their limits remain1032454700, max_active1; original USD1 unspent remainder is
+USD0.998854275. This is not refunded/deleted credit or standing research permission.
+Final held/active/unfinished/unknown0, operations33, other eligible owners0.
+This normal settled loop is not live paid-in-flight revocation/rotation acceptance.
+
+### Report, history and original evidence boundaries
+
+Actual current Report/Evidence/JSON/Markdown and history reopen were observed.
+The single new history GET returned200; current and reopened JSON view strings
+matched, and Markdown view strings matched. The visible saved label plus its
+actual AutomaticResearchReportResult enum mapping establish the saved UI outcome.
+The original generation response envelope was not retained, so raw
+history_capture JSON enumeration is **not claimed as captured**.
+
+CDP response-body reads returned “No data found” for generation/history despite
+their observed200 events. No extra Generate or read replay was made to conceal
+this observation gap. JSON DOM text omitted its terminal LF: adding exactly one
+LF matched the independently read canonical PG length/hash. Markdown matched
+without a change. One copy of each was saved through a strict one-shot local
+writer to this task's private directory, and actual disk read-back matched:
+
+| Original | Bytes | SHA256 |
+| --- | --- | --- |
+| JSON |91027 |046b1e7950681965167b1a468ec0754f9d4b0f367ce6b0e07fb65fb0b75062a4 |
+| Markdown |22388 |aa55f0197fc4fcc70a717a9916b87d873257dd65db5a22cc124a666c4fa6b1c1 |
+
+This proves canonical bytes/hash and view parity through that stated method.
+The dedicated original-download endpoint GET, raw generation-envelope parity,
+native Save As and real200% observation are **NOT RUN**. An unsupported Chrome
+download-behavior call made no setting change or download. An initial local
+serialization helper failed before writing; corrected finite serialization
+saved only these two already-observed originals. Full owner export, child,
+new R5 policy and public/multi-user acceptance were not run.
+
+### Final closure, preservation and custody
+
+PG close attempted03:37:52.220853, committed03:38:03.590898 and read
+back03:38:13.210152: globalfalse/Aeligiblefalse. One Render closing Save at
+03:38:43.607 changed only research mode toclosed. Under the author's later
+instruction, the key and profile remain configured; their values were not read.
+No expired window or retained limit/key authorizes further research.
+
+Deploymentdep-daq9mhp42hec738sdh80, Environment updated/sourceaf61ff16,
+was Live03:39:29 after40.5s. Startup03:39:27.554232,
+boot475b8111e8c4473ca0009961b3b10e60, modeclosed, research policy/endnull.
+Null research settings do not disable the persisted cost policy or active R5.
+A mode fill initially missed the editable control and was corrected before
+the sole closing Save; a stale Environment deploy link was resolved against
+the exact Events/deploy record. Neither caused an extra configuration save.
+
+Final PG audit03:41:11.179588 confirmed old four report metadata and all eight
+original length/hash pairs **unchanged**, Aactive, Bdisabled/notdeleted,
+history5/5, r4oc0019 catalogSHA710c3e1910a2f815e764c082ea87d6ec70b846fb16d32e3e30e1825462801107
+and two-CHECK SHA8801956c0c962895e27362115b2cfd64c71b9ce946862a2b495367452e24e3e5.
+Active R5, receiver role/catalog, five-second connection/eight-second total budget,
+four-function privileges, independent Action/HMAC/DB/Resend and signupfalse remain.
+No notification probe/reset/receiver credential rotation occurred.
+
+Auth counts baseline→final: sessions39→41, OIDC attempts65→67, audit343→351,
+password-auth attempts30→32, password-session evidence20→22, change receipts4→4.
+Normal authentication has writes; this is not a zero-account-write task.
+Both private helpers exited0; credentials were cleared from their mapping,
+clients/server stopped and task input/writer listeners0. No claim of forensic
+memory erasure. Log/plan/writer/input tabs closed; GMI result and saved Render
+page remain, preserving unrelated user tabs. No background cleanup was created.
+
+The new report, one JSON/Markdown copy and finite safe receipts are held by the
+author until2026-09-30T16:00:00Z in production and the approved private task directory.
+The compact sep24-final-root-closure.json receipt is4282 bytes, SHA256
+9f71f94e974d6ed78994d7d8210b9e5802620dc917d6377ecf6f8540777471b7.
+No originals/private receipts were committed. The existing
+br-autumn-pine-ar5wf5zm backup retains its Sep25T16 deadline and no compute.
+Reviews/old backupSep25, R5 mailSep26, ITADSep27, registration mailSep28,
+GPT-6/new root receiptsSep30 remain future at closure; all deadlines16:00Z.
+No old retained body/private receipt access, custody copy/extension/deletion,
+restore, migration, backup or TTL was performed this continuation. D1–D4 and old Neon conditionC remain closed.
+
+### Separate contract delivery and next implementation
+
+After this successful root and controlled closure, the approved
+[joint-report contract](phase_6g_r4_joint_report_contract.md) selects one new
+versioned family with all adopted/permitted identity-bound streams, including
+Wikidata, and ordinary-source failure continuation. The author's latest UI
+correction makes professional critic evaluation and pricing/promotions first-class
+sections in the new report, its navigation, originals and exports. Existing
+OpenCritic/ITAD annex reports and their original bytes remain unchanged.
+
+The [account semantics contract](phase_6g_r5_account_semantics_contract.md)
+reuses G16H's lifecycle register and distinguishes disabled, revocation, identity
+deletion, report deletion and full closure. A callback infrastructure-failure
+classification gap is recorded; no account copy/state or runtime change is claimed.
+The separately delivered [R5 contract](phase_6g_r5_session_usability_contract.md)
+remains30m idle/4h absolute/5m sensitive, with unverified independent compensation
+and explicit residual four-hour risk. Production remainsactive300s.
+
+This continuation changes only necessary Markdown records/contracts. Existing
+runtime/offline/PG/UI gates remain accepted; new successor runtime tests are
+NOT RUN. Actual docs-only CI/delivery and final fresh UTC belong to handoff.
+Reviewed AGENTS, positioning and synthetic samples remain unchanged; the README,
+architecture and demo receive only affected source/contract status alignment.
+No second34-row authority, public Minimum closure,3-nondeveloper/4-game credit,
+Release, other-source integration, or automatic production activation follows.
+The one next implementation candidate is the joint-family synthetic
+Generate→save→reopen loop with the two first-class sections and truthful partial
+coverage; no additional OpenCritic root is needed to finish this acceptance.
+
+## Earlier product/data obligations and original acceptance candidate
+
+The implementation checkpoint originally proposed this candidate: **a separately approved, finite OpenCritic live
 acceptance for one exact game and one root (optional exact-scope child only if
 explicitly included)** using this default-closed graph after verified delivery.
 No automatic activation follows this document. The minimal approval table must supply:

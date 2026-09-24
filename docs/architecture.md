@@ -54,6 +54,25 @@ reads no new key and constructs no OpenCritic client. The separately authorized
 production migration installed r4oc0019 while preserving active R5. Startup performs
 no migration, policy activation or source opening.
 
+## Selected joint-report successor contract
+
+The [joint contract](phase_6g_r4_joint_report_contract.md) selects a separate
+joint_game_evidence family, strict versioned descriptor/scope and fourteen-section
+report. Professional critic evaluation and pricing/promotions are first-class
+sections. A bounded collector merges six evidence streams from five provider
+groups, including Wikidata, with explicit requested/acquired/missing/excluded
+coverage and substantive minimum evidence. Ordinary source failures allow the
+remaining evidence to support a report; identity/auth/cost/publication failures
+retain their own terminal semantics. This is contract-only. Current OpenCritic
+and ITAD annexes, old combined IGDB+Wikidata and all originals remain unchanged.
+
+The [R5 usability](phase_6g_r5_session_usability_contract.md) and
+[account semantics](phase_6g_r5_account_semantics_contract.md) contracts select
+future30m/4h/5m session behavior, independent-compensation evaluation and truthful
+public failure/closure semantics. The callback303 infrastructure-classification
+gap is documented. Current R5 remains active300s; no new runtime, Auth0 API,
+background task, account operation or policy switch follows these contracts.
+
 ## Preserved ITAD extension
 
 [R4 ITAD](phase_6g_r4_itad_price_snapshot.md) adds one protected-only family.

@@ -1,8 +1,17 @@
 # Portfolio Demo Walkthrough
 
-## Synthetic professional-critic evidence demonstration
+## Bounded professional-critic evidence demonstration
 
-The [OpenCritic extension](phase_6g_r4_opencritic_critic_evidence.md) has complete
+One personal Hollow Knight root has been saved and reopened with ten retained
+media entries,3+3 attributed excerpts and a separate brief Agent opinion. Its
+partial coverage, canonical view/hash checks and unrun download observations are
+in the [dated live record](phase_6g_r4_opencritic_critic_evidence.md#2026-09-24-utc--hollow-knight-root-saved-and-controlled-closure-verified).
+It is private acceptance evidence, not a public sample or permission to regenerate.
+The [joint-report contract](phase_6g_r4_joint_report_contract.md) makes media and
+prices first-class report sections in a future implementation; the existing
+annex presentation remains current. Use synthetic fixtures for demonstrations.
+
+The default-closed [OpenCritic extension](phase_6g_r4_opencritic_critic_evidence.md) has complete
 and partial invented games verified through actual protected Generate, PG history,
 original exports and React components. These fixtures are project test outputs;
 they are not real OpenCritic responses or public live acceptance.
