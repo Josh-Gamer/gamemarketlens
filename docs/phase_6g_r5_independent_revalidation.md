@@ -201,7 +201,62 @@ inactive/unimplemented passages are dated historical checkpoints, superseded by
 this continuation for code status. Sample reports retain their original evidence.
 No whole-repository review or new acceptance claim is implied. Task-owned synthetic
 PG containers are stopped; synthetic external verification artifacts are retained.
-No live-data artifact was created. Existing short-term custody deadlines are not
-applied to future service credentials or durable security records.
+No live-data artifact had been created at that checkpoint. Existing short-term
+custody deadlines do not apply to service credentials or durable security records.
+
+## 2026-09-24 UTC — section 7 approved external confirmation
+
+At approximately 20:26 UTC the author explicitly replied “批准按完整表执行”.
+The complete table below is approved unchanged, including its fixed future window,
+conditional A reset, finite live/ongoing budgets, recovery and custody. External
+execution has not started. Credential entry and later operation facts must be
+recorded separately; this approval alone proves none of those gates.
+
+After the author signed in, targeted nonsecret console reads at 20:10-20:22 UTC
+resolved the former Auth0 login blocker. No new provider/config mutation,
+Management business GET/token POST, production SQL, actual GMI authentication or
+password reset has occurred. This table is a proposal, not an execution receipt.
+Native fetch/FETCH_HEAD/main/origin/main/direct remote and GitHub still agree on
+`dd5f3e3e5bed5a4436627bcfbd7778cadf003244`, tree
+`45e2c944a81eccb10c0ed5af89ac035ed5ab37ac`, sole parent
+`b1fb8e1a1f0f7431c9500bffedde665ad32fbc51`, clean and 0/0 before this record edit.
+Accepted material CI and ordinary checksPass deployment above remain unchanged.
+
+The following is the one concrete external-operations confirmation table.
+Approval includes the stated conditional branches and maxima; it never permits
+a larger scope, another account, wider grant, paid service or an expired window.
+Provider-assigned IDs are captured after creation and bound to the exact named
+object before any use; they cannot truthfully be supplied before creation.
+
+| 项目 | 已核实事实与本次待确认的精确操作 |
+| --- | --- |
+| A — 正式目标 | Render `srv-daj0dkm7bikc73aac6g0`，origin `https://gamemarketlens.com`。Neon `spring-water-72485860 / br-square-heart-armkku0s / ep-restless-night-arv3aoeu / gmi_portfolio`。Auth0 issuer `https://dev-te4jlf78n2vyb8mg.us.auth0.com/`；正式连接 `con_pjymA3fa09Wp0T18 / Username-Password-Authentication`。只覆盖 A 与已有 R5-registration-test-user；subject/owner 从可信现有 GMI 绑定定向解析，私密映射不进仓库。B 保持 disabled。 |
+| A — 套餐、字段、速率 | Team `team-rogk6ld` 当前 **Free、USD0**；Development 租户另显示 10 天试用权益。配额页：外部活跃用户 3/25000、M2M 0/1000，每 24 小时刷新，不能视为即时余额。正式连接的自定义数据库和导入均关闭，signup 关闭，Email OTP 与 Change Password (Code) 模板启用，现有原生 Resend 已选中。只接受顶层 `last_password_reset` 与单一正式 auth0 identity；缺失/null/坏值/未来/回退均不当作安全。官方 Free Management 限额为 burst 2、持续 2/s；本应用 GET 至少间隔 1s。即时剩余额度尚未知，仅从首个获批 GET 的限额头读取，不为探测另发请求。 |
+| A/B — Management 与 M2M | audience 固定 `https://dev-te4jlf78n2vyb8mg.us.auth0.com/api/v2/`；API 当前最大 token lifetime 86400s、RS256、Per-app authorization。两个已有应用均为 client access 0/273，无适用 M2M；Create Application 可用。最多新建 **1 个 `gmi-r5-password-revalidation` M2M**，仅 grant `read:users`，记录生成的 client ID 后固定接线。该 scope 可覆盖 tenant 用户；两身份/字段白名单是应用限制，并非单用户 scope。无 Dashboard 临时测试 token。 |
+| B — 安全输入与保管 | 新 M2M secret、新 LOGIN 密码由作者在供应商 UI、Render 秘密字段及本任务掩码输入中直接输入并私下保管。必要的既有 owner/migration/operator 和实际 runtime 连接也仅由作者重新安全输入；不读旧 .env、旧 helper/回执、浏览器 cookie/storage。临时执行仅内存使用凭据，不写 argv、聊天、日志或仓库；结束清除任务进程内凭据。 |
+| C — 数据库权限及迁移 | 已见管理身份 `gmi_portfolio_owner`、迁移 `gmi_portfolio_migration`、operator `gmi_portfolio_operator`。owner 仅执行一次窄角色配置事务：新增 NOLOGIN `gmi_password_revalidation_runtime` 与独立 LOGIN **`gmi_password_revalidation_r5`**；均 NOSUPERUSER/NOCREATEDB/NOCREATEROLE/NOREPLICATION/NOBYPASSRLS。LOGIN 仅一个 runtime membership，INHERIT TRUE、SET FALSE、ADMIN FALSE；无直接表 DML/CREATE/operator 权限。迁移身份一次执行 **r4oc0019 → r4jg0020 → r5su0021 → r5ir0022**，不改旧 migration，不安装后自动采用。新增能力最终只可执行 state/claim/permit/complete/confirm 五函数，receiver 仍为四函数。 |
+| C — Render 字段与接线顺序 | 新增 `GMI_BFF_PASSWORD_REVALIDATION_MODE=candidate`、`GMI_BFF_PASSWORD_REVALIDATION_CLIENT_ID=<上述新建对象实际ID>`、`GMI_BFF_PASSWORD_REVALIDATION_CLIENT_SECRET=<作者安全输入>`、`GMI_BFF_PASSWORD_REVALIDATION_DATABASE_URL=<同一生产DB、独立LOGIN、TLS、connect_timeout=5>`。**恰好两次配置 Save/deploy 上限**：①安装完整 schema 后，四字段一起保存，以现有 V1 验证 candidate graph；②原子采用成功后，将既有 `GMI_BFF_RESEARCH_SESSION_POLICY` 改为下述 V2 并部署匹配 graph。两次均须核对源码、startup 与实际权限；不手动任意 Deploy/Restart。 |
+| C — 原子策略采用 | Fresh SQL 先证明原 schema、active V1、research/global/signup closed、无在途/held/unsettled 工作及精确 catalog；不读取旧报告原件。operator 仅调用已接受的 helper，expected **`r5-fresh-auth-300-v1`**，target **`r5-research-idle1800-absolute14400-v2`**，同时 required=true、两 owner allowlist 与持续预算。固定 request ID **`cefdcb10-60f2-4682-90fc-1ea7b28fca48`**；至多一次提交，不确定只读核对同 ID。采用后、第二次部署前，旧配置拒绝新发行，不存在无补偿四小时放行。旧 V1 行不重标、不延寿。 |
+| D — 本次 live 总预算 | **Management exact-user GET ≤24、M2M token POST ≤4、正常用户授权流程 ≤8、真实 reset ≤2**；失败、人工诊断和部署后自动触发的独立核查都计入本次总数，不能拿持续预算绕过测试上限。GET 预分配：两身份基线 2、reset 后可见性最多 4、正常 V2/600s/撤销观察最多 16、最终复核 2；token 预分配：定向基线 1、首次 V2 运行 1、过期/冷启动备用 2，均非必须用完。游戏来源、模型、新报告、生产研究额度、额外费用均 **0 / USD0**；不升级、购买或接受 overage。 |
+| D — 两次 reset 与邮件 | **测试身份一次**正常自助 reset，用于页面完成、API 可见、独立 provenance/cutoff 和旧会话拒绝的分层时序；**A 最多一次，仅当首次定向读取证实顶层改密时间缺失时**，在 V1 下由作者正常自助 reset 建立可验证基线；A 已有有效字段则省略第二次。每个实际 reset 只触发一次初始 Change Password (Code) 邮件，最多 **2 封恢复邮件/2 个 OTP**，作者在原生 UI 输入 OTP/新密码。Code 邮件可以同时含恢复链接，不另触发 Link 邮件。新增 signup/verification/welcome/MFA 邮件 0，resend/provider test 0；出现额外挑战、异常邮件或需要第三次 reset 即停，不猜一次 reset 总有固定邮件数。 |
+| D — 有限真实接受 | 在现有正常 UI 中验证新 V2 发行的签名 auth_time 与 DB I/D；同一普通 session 超过旧 300s 后仍可访问；主动活动推进 I、被动检查不推进 I、D 固定。测试身份在五分钟后验证敏感操作 409，正常 fresh-auth 回来只恢复确认，再显式执行一次 other 与一次 all 撤销；必要普通 logout 仍允许。仅撤销本次已核对属于测试身份的会话，A 的 reset 影响另按上一行明确范围。四小时实等不执行。 |
+| E — 固定窗口与停止通道 | **2026-09-24 21:00–23:00 UTC**（北京时间 9/25 05:00–07:00），reset 子窗口 **21:20–22:10 UTC**。仅在确认和安全输入准备好后进入；未能在窗口内完成则停止新增操作并报告，不自行滚动延长。正常计划：1 M2M 创建/窄 grant、1 备份分支、1 角色配置事务、1 完整迁移链、1 原子 transition、2 Render Save/deploy。采用前阻断保留 V1；采用后若 matching graph 无法成立，最多 **1 次 Suspend Web Service**，不通过删除补偿配置放宽。Suspend 会暂时中断全部 HTTP；先保留已确认的 drained 屏障，恢复需前向修复，不授权任意 Resume/Restart。窗口结束不自动关闭成功采用的 V2/补偿。 |
+| F — 独立的持续运行授权 | 仅 A 与已有正式测试身份，正式连接；每身份观察从请求开始最多 **600s**，按需运行，无扫描/heartbeat/新 worker。tenant 最大在途 **1**，总检查期限 **10s**，GET 至少隔 **1s**、token 至少隔 **10s**。UTC 每日 GET 上限 **320**、token 上限 **24**；两身份持续每 600s 访问的基准约 288 GET/日，留 32 次失败/边界余量，月 GET 最多 9920（31日）。token 按真实 expires_in 安全复用，日预算跨重启持久；24/日最多 744/31日。本 Management 内部 audience 的 token 官方不计入 custom-audience token quota；0/1000 报表仍非实时保证。超额、429、冷启动/网络/字段/commit 不确定且观察已过期时 fail closed，不自动续费/加额/重试；已有未过期观察只用到原截止。作者保管长期 secret 并负责故障决策；超过 24 次冷启动取 token 可能影响当日可用性。 |
+| G — 新备份与恢复 | 当前 Free、6h history、3 个分支，两旧备份无 compute；这些 UI 事实不是恢复演练通过。迁移前最多新建 **`r5-independent-precutover-20260924T210000Z`**，仅从当前 production 复制当前 data+schema；手工保管截止 **2026-09-25T16:00:00Z**，不晚于其中 Reviews 的既有期限。界面默认 Auto-delete=After 1 day，拟明确选择 **Never** 仅代表不设自动 TTL，不代表无限保留。若平台自动附加一个 compute，授权只删除该新备份分支上的这个新 endpoint，最终必须无 compute；不得碰 production endpoint。新 branch/endpoint 实际 ID 创建后定向记录，USD0，出现付费要求即停。复制前若发现已到期或无法确认可复制的数据即停；不复制旧备份、不恢复 D1–D4、不自动 restore。故障保留审计/cutoff，使用安全暂停和前向修复。 |
+| G — 新证据与既有保管 | 本次新测试邮件/OTP 与私密安全回执单独授权至 **2026-09-26T16:00:00Z**，由作者保管；不保存 raw profile/token/password/email 正文到仓库。只归档去身份化计数、UTC 时间、结果与必要审计引用。既有 Reviews/两旧备份 9/25、旧 reset 9/26、ITAD 9/27、注册邮件 9/28、GPT-6/OpenCritic 原件/回执 9/30，均 16:00Z，保持原期限；baseline/final-files 期限仍未知。长期服务 secret、LOGIN、Action、必要安全观察/审计按既有持续数据责任保留，不套短期邮件期限；本片不新增清理器/TTL/提醒，不默延旧资料。 |
+| H — 采用边界 | 按需核查证明的是下一受保护访问前的安全门，不承诺无人访问时定时撤销全部行。正式标准数据库自助 reset 的实际供应商可见性待本次验证；管理员/API/import/social/enterprise 路径仍未验。600s 本地复用与 10s 预算有合成证据，**总体十五分钟最坏上界未成立**。保留 Action/receiver 正常运行，不全 tenant 解绑、不删除 cutoff、不加测试绕过；生产“通知完全丢失”因果项明确 **NOT RUN**，用真实供应商信号与任务专属 PG 无通知场景分别记录。V2 是全局持久策略，两允许身份都须通过补偿；其他未允许 owner 不获得新放行。任何不可接受的字段/身份/权限/费用/恢复缺口均在采用前停下。 |
+
+The console plan and quota observations above are distinct from these official
+contracts: [Free API limits](https://auth0.com/docs/troubleshoot/customer-support/operational-policies/rate-limit-policy/rate-limit-configurations/free-public),
+[Management token audience/lifetime/quota](https://auth0.com/docs/secure/tokens/access-tokens/management-api-access-tokens),
+and [email workflow templates](https://auth0.com/docs/customize/email/email-templates).
+No reset-method-specific visibility SLA or permanent Free OTP entitlement was
+established. The table does not authorize a plan upgrade after the trial.
+
+A label-based read-only template selector timed out with no match; selecting the
+freshly inspected native select ID succeeded. A Neon navigation timed out before
+the page finished loading; fresh same-tab state resolved it. These browser-tool
+incidents are not provider, email or production acceptance. No failed action was
+replayed as a provider mutation.
 
 Delivery was authorized, but no executable tag or Release contract was part of this slice.

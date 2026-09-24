@@ -48,11 +48,17 @@ and the detailed failure ledger are retained in the phase record.
 Normal checksPass deployment `dep-daqnn7rncjis73ars1ug` reached Live on
 `b1fb8e1` at19:38:04 UTC; startup19:37:57.819942Z reported research closed.
 Targeted Render/Neon metadata was read without secrets or configuration mutations.
-Auth0 Dashboard requires author sign-in before actual plan/grant/headroom and the
-one exact external confirmation can be completed. Production remains archived
-V1/r4oc0019; code deployment did not migrate or adopt a new policy.
-Management business/token calls, production SQL, real authentication/reset and
-continuing service authorization remain unrun/unconfirmed. Existing custody,
+After author sign-in, targeted Auth0 reads at20:10-20:22 UTC established Free/USD0
+plus trial rights, reported M2M0/1000 with24-hour lag, standard database/OTP and
+no existing suitable M2M. The one exact section7 external confirmation table is
+recorded in the phase authority and approved unchanged by the author at about
+20:26 UTC, with a fixed21:00-23:00 UTC window. It separates finite live acceptance
+from named-object ongoing service authority and custody. No external operation
+had begun at approval.
+Production remains archived V1/r4oc0019; code deployment did not migrate or
+adopt a new policy.
+Management business/token calls, production SQL and real authentication/reset
+remain unrun. Continuing service budgets are approved but not activated. Existing custody,
 research/global/signup closure, B disablement and all separate lifecycle work remain.
 
 ## Phase 6G — R5: Research Session v2 and Purpose-Bound Revocation

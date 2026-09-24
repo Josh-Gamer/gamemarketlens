@@ -32,12 +32,18 @@ Normal checksPass deployment `dep-daqnn7rncjis73ars1ug` reached Live with source
 Code delivery is an intermediate result. Targeted nonsecret Render/Neon metadata
 was read, but separately gated provider/config mutations, Management user/token
 calls, credential use, production SQL and real authentication/reset remain unrun.
-Auth0 Dashboard needs author sign-in before actual plan/grant/headroom can be
-established and the one exact external confirmation table completed. Production
-schema/policy remain archived r4oc0019/active V1, research/global/signup closed,
-B disabled; code deployment is not policy adoption. Existing backup deadlines and
-recovery limitations remain. At19:38:36Z Sep25T16Z was still the earliest deadline;
-no copy/restore/extension occurred. Account-error semantics and full closure stay
+Author sign-in resolved the Auth0 blocker. Targeted 20:10-20:22 UTC reads show
+Team Free/USD0 plus ten trial days, M2M0/1000 (24-hour reporting lag), formal
+standard database/OTP, two existing apps with zero Management client grants,
+and no suitable M2M. The phase record now contains the one exact section7
+confirmation table, APPROVED by the author at approximately20:26 UTC: named
+M2M/LOGIN/backup, bounded live calls/reset, fixed21:00-23:00 UTC window, two config
+deploys, atomic transition and separate320-GET/24-token daily continuing budgets.
+External execution has not started; approval alone is not acceptance.
+Production schema/policy remain archived r4oc0019/active V1, research/global/
+signup closed, B disabled; code deployment is not policy adoption. Existing
+backup deadlines and recovery limitations remain. At20:22:02Z Sep25T16Z was
+still the earliest deadline; no copy/restore/extension occurred. Account-error semantics and full closure stay
 separate. Synthetic PG containers are stopped; external synthetic artifacts remain.
 
 ## Earlier Phase 6G — R5: Research Session v2 and Purpose-Bound Revocation
