@@ -12,14 +12,36 @@ typecheck/77 tests with canonical workers, Ruff/format610 and all30 dedicated
 PG18.6 gates. Actual React localhost and Chrome filesystem downloads passed the
 bounded synthetic checks in the implementation record. Original-D expiry, shared
 five-slot race, parent isolation, raw usage and catalog drift are covered.
+Material cb9b4e149c26142d51f27d784473224beecd34cd and compatibility correction
+ed09066ac8df4e6ad9e956c87f980cc2e6cbcdd2 (tree
+aafd557c41ead4467efddaac7290ccf271625024, sole parent cb9b4e1) were delivered
+from a38b1dfa by local feature `codex/phase-6g-r4-joint-report`, direct
+fast-forward and main-only pushes. Fresh native fetch/FETCH_HEAD/main/origin/main,
+direct remote and GitHub agree; both checkouts are clean, main ahead/behind0/0.
+No PR, remote feature branch, tag, Release or manual deployment was created.
+
+First CI35978006955 failed41 backend tests (8466 passed); downstream gates were
+skipped. The correction preserves optional-transport legacy call shape and
+updates additive migration/closed-union compatibility assertions. Local176
+affected backend and55 report-workflow tests passed, with typecheck/Ruff610.
+Corrected CI35980049627/job107569522831 passed every required step: backend8507
+(2 skipped), Linux/win32 mypy522, seven offline CLI paths, frontend1201/73 files,
+protected build/loader and extension107/13 files/typecheck/build. The30 PG gates
+remain attempt16 evidence; they were not rerun for this correction, whose SQL,
+catalog and PG owners are unchanged. Browser320/390/640 reflow and the exact
+download-request status regression passed; disk-verified JSON/Markdown remain.
+
+Existing checks-pass Auto-Deploy dep-daqeunmq1p3s73efs5dg ran corrected source
+ed09066, with closed startup2026-09-24T09:39:29.672037Z,
+boot f629319f927d406c82f97776cd616259, and Live log09:39:38Z.
+This is a production code deployment, not joint activation: production remains
+unmigrated/closed with actual R5 active300s. No live source/model request,
+production SQL, credential/configuration change or manual deployment occurred.
 All task-owned servers/browser tabs and PG containers are stopped; synthetic
-receipts and user downloads are retained. The material/CI/main delivery is now
-being completed on `codex/phase-6g-r4-joint-report`, from starting main
-a38b1dfa696fa0d70bfdd6bf7885cf2ef7cc041b.
-Production joint remains unmigrated/closed; actual R5 active300s is preserved.
-No live source/model request, production SQL, credentials or manual deployment
-belongs to this slice. The automatic deployment effect of eventual main delivery
-must be observed separately, after required CI.
+receipts and user downloads are retained. Existing private custody deadlines
+remain future at09:43Z Sep24 and unchanged; no private artifact was accessed.
+Resolve the subsequent compact two-file status commit from fresh GitHub rather
+than recursively recording its own SHA here.
 
 The separately approved Steam candidate and optional Store-page supplement
 follows this slice's acceptance and delivery. It must not change R5 or silently

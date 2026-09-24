@@ -50,11 +50,26 @@ All task-owned processes/containers stopped; synthetic receipts and downloads
 retained. Real source/model/production SQL counts are zero. At08:52 UTC the
 existing private custody deadlines were future and unchanged.
 
-The selected delivery path is local feature/direct fast-forward/main-only;
-exact material/CI/read-back follow in the compact delivery record. No PR,
-remote feature branch, tag, Release or manual deployment is part of this slice.
-The separately approved Steam candidate/optional-page capability follows R4
-delivery; it is not included in this material or authority to change R5.
+Delivered material cb9b4e149c26142d51f27d784473224beecd34cd and correction
+ed09066ac8df4e6ad9e956c87f980cc2e6cbcdd2 (tree aafd557c41ead4467efddaac7290ccf271625024,
+parent cb9b4e1), local feature/direct fast-forward/main-only. Native fresh
+fetch/FETCH_HEAD/main/origin/main/direct and GitHub match, clean0/0. No PR,
+remote feature, tag, Release or manual deployment. First CI35978006955 remains
+failed41/8466 passed with downstream gates skipped; corrected CI35980049627,
+job107569522831 passed backend8507/2 skipped, both mypy522 targets, CLI7,
+frontend1201/73 files, protected build/loader and extension107/13 files/build.
+Correction-local176 backend and55 frontend tests passed; unchanged PG owners
+retain attempt16's30 gates (not rerun). Reflow320/390/640 passed.
+
+Checks-pass Auto-Deploy dep-daqeunmq1p3s73efs5dg from ed09066 is Live09:39:38Z,
+closed startup09:39:29.672037Z/boot f629319f927d406c82f97776cd616259.
+Production code changed while joint remains unmigrated/closed and R5 active300s
+unchanged. No production SQL/configuration/key or live source/model action.
+Task processes/containers/tabs stopped; synthetic evidence and disk-verified
+downloads retained; custody dates unchanged and future at09:43Z Sep24.
+The following compact status commit is resolved from GitHub, not self-recorded.
+The separately approved Steam candidate/optional-page capability follows this
+R4 delivery and has not been implemented here.
 
 ## Phase 6G — R4: bounded Hollow Knight root and two successor contracts
 
