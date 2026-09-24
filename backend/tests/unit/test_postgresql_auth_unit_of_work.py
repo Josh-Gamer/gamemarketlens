@@ -66,10 +66,12 @@ def test_entry_orders_session_begin_then_gateway(
             *,
             password_candidate: bool,
             research_session_policy: str,
+            revalidate: object,
         ) -> None:
             assert gateway_session is session
             assert password_candidate is False
             assert research_session_policy == "r5-fresh-auth-300-v1"
+            assert revalidate is None
             assert callable(guard)
             events.append("gateway")
 
