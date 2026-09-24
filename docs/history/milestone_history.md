@@ -37,10 +37,29 @@ versioned30m idle/four-hour absolute ordinary sessions and same-owner/purpose/
 target/credential-bound recent authentication for explicit other/all revocation.
 One additive migration follows r4jg0020; V1 defaults and production active300s
 remain. Local acceptance passed68 dedicated PG gates and actual React Chrome
-layout/keyboard/error checks. Failed attempts and exact gate owners are retained
-in the implementation record. At this material checkpoint, Git delivery, actual
-full material CI and safe existing Auto-Deploy read-back remain pending; this
-entry does not claim deployment or V2 activation.
+layout/keyboard/error checks; failed attempts remain in the implementation record.
+Material19d56a0bfd3e0c4af1433967b145ac0629ab5999 and test correction
+03ac7958ddc8bb94ee82c27e44c44b0c6b39db99 (tree0473b79f647133034119cb9e3681360a356bbaf7,
+parent19d56a0) were delivered from6756588 by local feature, direct FF/main-only
+pushes. Native fresh fetch/FETCH_HEAD/main/origin/main/direct and GitHub matched,
+both checkouts clean, ahead/behind0/0; no unexpected main movement.
+
+Final CI36026036653/job107722691718 passed backend8562/two skipped,
+Linux/win32 mypy533, Ruff/format632, CLI7, frontend1245/77 files, protected
+build/loader and extension129/14 files/typecheck/build. Initial CI36024382296
+failed19 outdated inventory/test-double cases with8542 passes; downstream gates
+were skipped. Local correction430 backend/13 frontend, typing84 and Ruff11 passed
+without weakening assertions or changing production/SQL; PG68 was not rerun.
+Complete local suites were NOT RERUN — CI-owned.
+
+Checks-pass Auto-Deploy dep-daql6hvlot8c73agb600, source03ac795, reached
+Live16:45:55Z. Startup16:45:47.737277Z/bootb27001f8613e4a9d969e2d6ab51cda52
+records research closed and null policy/ends_at. Production stays r4oc0019,
+active V1, joint unmigrated/closed and V2 unadopted. No manual deployment,
+production SQL/configuration, live account/source/model action, PR, remote
+feature, tag or Release. Task tabs/servers/PG stopped; synthetic evidence retained.
+Private custody is unchanged and future at16:46Z Sep24; no old private artifact
+was accessed. Resolve the subsequent compact two-file status commit from GitHub.
 
 ## Earlier Phase 6G — C17: Steam Candidates and Optional Store Page Supplement
 

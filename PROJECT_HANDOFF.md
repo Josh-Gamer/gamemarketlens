@@ -17,10 +17,45 @@ injected browser transport and actual BFF/PG acceptance from live provider work.
 Independent compensation remains unimplemented;15 minutes is not guaranteed.
 The separate account-error/lifecycle contract remains open.
 
-This material checkpoint starts at main675658804c38b4eba73e2821c5cb3dfd288cd536.
-Direct fast-forward/main-only delivery, actual material CI and safe existing
-Auto-Deploy source/status/startup read-back are pending. Complete suites belong
-to that CI; no production migration, configuration or real account action follows.
+Material19d56a0bfd3e0c4af1433967b145ac0629ab5999 and compatibility-test correction
+03ac7958ddc8bb94ee82c27e44c44b0c6b39db99 (tree0473b79f647133034119cb9e3681360a356bbaf7,
+sole parent19d56a0) were delivered from6756588 through the local feature
+codex/phase-6g-r5-session-usability, direct fast-forward and main-only pushes.
+Fresh native fetch/FETCH_HEAD/main/origin/main/direct remote and GitHub agree;
+both checkouts are clean and main ahead/behind0/0. No unexpected MOVED MAIN.
+
+Final [CI36026036653](https://github.com/Josh-Gamer/game-market-intelligence-agent/actions/runs/36026036653),
+job107722691718, passed every required step: backend8562/two skipped,
+Linux/win32 mypy533, Ruff/format632, seven offline CLI paths/eight mock outputs,
+frontend1245/77 files, protected build/loader and extension129/14 files/typecheck/build.
+Complete local suites were NOT RERUN — CI-owned. Local focused evidence remains
+in the implementation record, including the correction's430 backend/13 frontend,
+84-file typing and11-file Ruff/format passes. Production/SQL/PG owners were
+unchanged by that correction; the68 PG gates were not rerun.
+
+Initial CI36024382296/job107717057593 failed19 obsolete exact inventory and
+test-double cases, with8542 passes/two skipped; its downstream CLI/frontend/
+build/extension gates were skipped. Exact sets, field values, V1 defaults and
+no-resource assertions were retained. No retry, timeout or classifier change
+masked failure. One connector status-read transport error was excluded and
+recovered; it was not a test failure or a Git transport repair.
+
+Existing checks-pass Auto-Deploy dep-daql6hvlot8c73agb600 from03ac795 reached
+Live2026-09-24T16:45:55Z. Safe startup16:45:47.737277Z,
+bootb27001f8613e4a9d969e2d6ab51cda52, records research mode closed and null
+research policy/ends_at. This is compatibility-code deployment only: production
+r4oc0019/active V1 remains, joint is unmigrated/closed, and V2 is unadopted.
+No manual deployment, production SQL/configuration, actual login/reset/revocation
+or source/model request occurred.
+
+Task tabs, page server and dedicated PG containers are stopped; synthetic logs/
+containers remain. Authorized official-cache repair restored Chrome without
+changing trust controls or profile state. At fresh2026-09-24T16:46Z, existing
+custody deadlines remain future and unchanged; no old private artifact was read.
+AGENTS, positioning and immutable samples were reviewed without changes because
+their rules, controlled-production claims and sample outputs remain applicable.
+The final compact two-file status commit is resolved from fresh GitHub, not
+recursively recorded here. No PR, remote feature branch, tag or Release.
 
 ## Earlier Phase 6G — C17: Steam Candidates and Optional Store Page Supplement
 
