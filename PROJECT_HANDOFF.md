@@ -18,14 +18,27 @@ affected typing passed 37 files; Ruff format/lint passed. Failures and corrected
 Windows cancellation defects remain recorded. Full backend/platform typing/CLI
 acceptance belongs to actual material CI; frontend/runtime assets are unchanged.
 
-The local feature `codex/phase-6g-r5-independent-revalidation` owns the material
-checkpoint. Direct FF/main-only delivery and CI remain pending here. Code
-delivery is an intermediate result: one exact external confirmation must precede
-new provider/DB/config mutations, live reads/reset and production V2 adoption.
-No external action or new credential has been used. Production archive remains
-r4oc0019/active V1, research/global/signup closed, B disabled. Live permissions,
-ongoing service budgets and fresh recovery/custody facts are not inferred from
-synthetic acceptance. Account-error semantics and full closure stay separate.
+Material `232b7ec` and test-only compatibility correction `b1fb8e1` were
+delivered through the local feature and direct FF/main-only pushes. Native/direct/
+GitHub refs matched with main ahead/behind 0/0. Initial CI `36047192565` failed
+seven historical fixture cases (8592 passed, two skipped); it remains excluded.
+The correction passed 73 focused cases and six-file typing without production
+changes. Accepted CI `36048533436` / job `107797996044` passed 8599 backend
+cases (two existing skips), 540-file Linux/win32 typing, Ruff format/lint and all
+seven canonical offline CLI paths. Frontend/extension steps were out of scope.
+
+Normal checksPass deployment `dep-daqnn7rncjis73ars1ug` reached Live with source
+`b1fb8e1` at 19:38:04 UTC; startup19:37:57.819942Z reported research closed.
+Code delivery is an intermediate result. Targeted nonsecret Render/Neon metadata
+was read, but separately gated provider/config mutations, Management user/token
+calls, credential use, production SQL and real authentication/reset remain unrun.
+Auth0 Dashboard needs author sign-in before actual plan/grant/headroom can be
+established and the one exact external confirmation table completed. Production
+schema/policy remain archived r4oc0019/active V1, research/global/signup closed,
+B disabled; code deployment is not policy adoption. Existing backup deadlines and
+recovery limitations remain. At19:38:36Z Sep25T16Z was still the earliest deadline;
+no copy/restore/extension occurred. Account-error semantics and full closure stay
+separate. Synthetic PG containers are stopped; external synthetic artifacts remain.
 
 ## Earlier Phase 6G — R5: Research Session v2 and Purpose-Bound Revocation
 

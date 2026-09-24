@@ -29,9 +29,35 @@ This file is historical, not current runtime authority.
 4. Read [PROJECT_HANDOFF.md](../../PROJECT_HANDOFF.md) for current state.
 5. Use this ledger only for historical milestones and original planning context.
 
+## Phase 6G — R5: Independent Password-Change Revalidation — code accepted, production adoption pending
+
+2026-09-24 UTC: [the independent revalidation continuation](../phase_6g_r5_independent_revalidation.md)
+delivered material `232b7ec` and test-fixture correction `b1fb8e1` by direct
+FF/main-only pushes. Additive r5ir0022, a separate five-function principal,
+600-second observations and persistent fail-closed V2 adoption reuse the existing
+V2/R4/C17 owners. No production migration or policy adoption is implied.
+
+Dedicated synthetic PG18.6 passed 38 gates plus the chain, including old r4oc0019
+active-V1 startup with zero Management clients and actual C17 submit revalidation.
+Initial CI `36047192565` failed seven historical fixture expectations and is
+preserved. Accepted correction CI `36048533436` / job `107797996044` passed
+8599 backend tests (two existing skips), Linux/win32 typing, Ruff and seven offline
+CLI paths. Frontend and extension steps were out of scope. Local focused suites
+and the detailed failure ledger are retained in the phase record.
+
+Normal checksPass deployment `dep-daqnn7rncjis73ars1ug` reached Live on
+`b1fb8e1` at19:38:04 UTC; startup19:37:57.819942Z reported research closed.
+Targeted Render/Neon metadata was read without secrets or configuration mutations.
+Auth0 Dashboard requires author sign-in before actual plan/grant/headroom and the
+one exact external confirmation can be completed. Production remains archived
+V1/r4oc0019; code deployment did not migrate or adopt a new policy.
+Management business/token calls, production SQL, real authentication/reset and
+continuing service authorization remain unrun/unconfirmed. Existing custody,
+research/global/signup closure, B disablement and all separate lifecycle work remain.
+
 ## Phase 6G — R5: Research Session v2 and Purpose-Bound Revocation
 
-2026-09-24 UTC: the separately approved
+2026-09-24 UTC: the earlier separately approved
 [R5 implementation](../phase_6g_r5_session_usability_implementation.md) adds
 versioned30m idle/four-hour absolute ordinary sessions and same-owner/purpose/
 target/credential-bound recent authentication for explicit other/all revocation.

@@ -120,12 +120,65 @@ guard stays active. A focused typing failure in the test Mapping helper was
 corrected without changing production behavior. No assertions, retries, skips,
 worker contracts or production timeouts were weakened.
 
-The external confirmation table must still name actual objects, budgets, UTC
-window, configuration/deploy count, ongoing service authority and custody before
-the first new external mutation or business API call. V1 remains the production
-archive until fresh authorized verification proves otherwise. Real supplier
-signal, production wiring, production no-notification causality and worst-case
-15-minute latency are separate, unexecuted acceptance items.
+The external confirmation table must name actual objects, budgets, UTC window,
+configuration/deploy count, ongoing service authority and custody before the first
+new external mutation or business API call. V1 remains the production archive
+until fresh authorized verification proves otherwise. Real supplier signal,
+production wiring, production no-notification causality and worst-case 15-minute
+latency are separate acceptance items; none has been executed in this slice.
+
+## 2026-09-24 UTC — material delivery and verification correction
+
+Material `232b7eccfdb2d288250e8b268d3bcfc80972ba10`, tree
+`9af6238419677d8360aef30a580042377714c845`, sole parent `35dccb5`, was
+committed on the assigned feature and delivered by direct FF/main-only push.
+Native fresh fetch/FETCH_HEAD/main/origin/main/direct remote and GitHub matched;
+ahead/behind was 0/0 and both worktrees were clean.
+
+Actual CI `36047192565` / job `107793534020` failed: 7 failed, 8592 passed,
+2 skipped. Full typing and lint/format passed, but CLI was consequently skipped;
+this run is NOT accepted. Three historical fixtures still expected the former
+metadata limits, lacked the independent-policy metadata response, or omitted the
+new optional gateway argument. Test-only correction `b1fb8e1a1f0f7431c9500bffedde665ad32fbc51`,
+tree `85d1afa03d834d58373ca0fd527bcef54e64b71e`, parent `232b7ec`, preserves
+all assertions and exact bounds. Its 73 focused cases, three-file Ruff/format and
+six-file typing passed. A first focused mypy invocation omitted source roots and
+failed import discovery; including the actual three source owners passed without
+configuration or code changes. No production, migration or verifier bytes changed.
+The correction was direct-FF pushed and native/direct/GitHub refs matched at 0/0.
+Replacement material CI `36048533436` / job `107797996044` passed: 8599 backend
+cases, two existing skips, 540-file Linux and win32 typing, Ruff format/lint and
+seven canonical offline CLI paths. Frontend/extension steps were out of scope
+and skipped under the unchanged classifier, not reported as passed.
+
+Targeted console metadata at approximately 19:25-19:30 UTC matched the exact
+Render service and Neon project/production branch/endpoint. Render is Free with
+After CI Checks Pass and an available Suspend Web Service control; maintenance
+mode requires a paid instance and is not an authorized recovery method. Its live
+source was still `03ac795` / `dep-daql6hvlot8c73agb600`. Neon shows Free,
+PostgreSQL18, 0.25-2CU, six-hour history retention, 3 branches, 9.94CU-hours,
+35.09MB storage and 284.9MB network usage. These are UI observations, not a new
+accepted recovery guarantee or SQL/catalog/policy read.
+
+Both old precutover backup branches remain listed, without attached compute;
+their existing Sep25T16Z custody deadline is unchanged. Existing role labels
+`gmi_portfolio_operator` and `gmi_portfolio_migration` were read without credentials.
+Auth0 Dashboard requires the author to sign in; actual tenant plan, M2M/grant,
+lifetime and quota headroom cannot yet be freshly established. The exact external
+confirmation table remains unsubmitted. Separately gated provider/config mutations,
+Management business/token calls, production SQL and real authentication/reset
+remain unrun.
+No credentials, old private helpers/receipts, cookies or storage were accessed.
+
+Normal checksPass Auto-Deploy `dep-daqnn7rncjis73ars1ug` accepted source
+`b1fb8e1a1f0f7431c9500bffedde665ad32fbc51` and reached Deploy succeeded/Live.
+Its startup receipt is `2026-09-24T19:37:57.819942Z`, research mode `closed`,
+policy/end null, followed by Application startup complete. The service-live marker
+shows 19:38:04 UTC (the Console displayed GMT+8). No manual deployment, restart,
+configuration Save, migration, transition or new Management client was requested.
+Code deployment does not establish fresh production schema/policy or V2 adoption.
+At 19:38:36 UTC the earliest existing custody deadline remained Sep25T16Z; no old
+object was read, copied, deleted or extended. Later continuation must recheck UTC.
 
 ## Custody and retained boundaries
 
@@ -136,9 +189,19 @@ work and closing. No old private artifacts, helpers, receipts or .env were read.
 No copying, deletion, extension, TTL or reminder is authorized implicitly.
 Service credentials and durable security records have separate ongoing custody.
 
-G17AH remains sole34-row/DA; G17AG is OMITTED BY USER — NOT PASSED.
+G17AH remains the sole34-row/DA authority; G17AG is OMITTED BY USER — NOT PASSED.
 DA/6a/6b/W8 remain open; generic proof scheduled=0. B remains disabled. Research,
 global quotas and signup stay closed. No games, models, reports, extra funding,
 full closure, callback error pages, PR, remote feature branch, tag or Release.
+
+The final scoped documentation review covered AGENTS, handoff, README, backend
+README, architecture, positioning, walkthrough and history. Current public V1
+statements remain accurate because production adoption is still pending; older
+inactive/unimplemented passages are dated historical checkpoints, superseded by
+this continuation for code status. Sample reports retain their original evidence.
+No whole-repository review or new acceptance claim is implied. Task-owned synthetic
+PG containers are stopped; synthetic external verification artifacts are retained.
+No live-data artifact was created. Existing short-term custody deadlines are not
+applied to future service credentials or durable security records.
 
 Delivery was authorized, but no executable tag or Release contract was part of this slice.
