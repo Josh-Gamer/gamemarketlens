@@ -452,13 +452,21 @@ class SessionMutationGuard:
     def authorize(
         self,
         request: SessionMutationRequestMetadata,
+        *,
+        business_activity: bool = False,
     ) -> SessionMutationAuthorizationResult:
-        return self._authorize_with_mutation_material(request).authorization
+        return self._authorize_with_mutation_material(
+            request, business_activity=business_activity
+        ).authorization
 
     def _authorize_with_mutation_material(
         self,
         request: SessionMutationRequestMetadata,
+        *,
+        business_activity: bool = False,
     ) -> _SessionMutationAuthorizationMaterial:
+        if type(business_activity) is not bool:
+            raise ValueError(_REQUEST_ERROR)
         if type(request) is not SessionMutationRequestMetadata or not (
             _request_field_types_are_exact(request)
         ):
@@ -546,6 +554,59 @@ class SessionMutationGuard:
             return _SessionMutationAuthorizationMaterial(
                 _rejected(retain_cookie=True), None, None
             )
+        if business_activity:
+            from game_market_intel.authentication.business_session import (
+                BusinessSessionAuthorization,
+            )
+            from game_market_intel.authentication.research_session_policy import V2
+
+            original = resolution.context
+            assert original is not None
+            if original.policy_version == V2:
+                # Only after same-origin and CSRF verification. The input body
+                # is already validated by the business route; no client flag.
+                refreshed = self._current_session_service._resolve_with_proof(
+                    request.session_cookie,
+                    correlation_id=request.correlation_id,
+                    business_activity=True,
+                )
+                current = refreshed.resolution.context
+                if current is None:
+                    if refreshed.resolution.outcome == "authenticated":
+                        return _SessionMutationAuthorizationMaterial(
+                            _service_unavailable(), None, None
+                        )
+                    return _SessionMutationAuthorizationMaterial(
+                        SessionMutationAuthorizationResult(
+                            refreshed.resolution.outcome,
+                            refreshed.resolution.cookie_disposition,
+                            None,
+                        ),
+                        None,
+                        None,
+                    )
+
+                def binding(
+                    value: SafeAuthenticatedSessionContext,
+                ) -> BusinessSessionAuthorization:
+                    assert value.credential_digest is not None
+                    return BusinessSessionAuthorization(
+                        value.user_id,
+                        value.session_id,
+                        value.credential_digest,
+                        value.absolute_expires_at,
+                        value.policy_version,
+                    )
+
+                if binding(original) != binding(current):
+                    return _SessionMutationAuthorizationMaterial(
+                        SessionMutationAuthorizationResult(
+                            "invalid_session", "clear_cookie", None
+                        ),
+                        None,
+                        None,
+                    )
+                resolution = refreshed.resolution
         return _SessionMutationAuthorizationMaterial(
             SessionMutationAuthorizationResult(
                 "authorized",

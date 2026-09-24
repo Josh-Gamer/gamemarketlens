@@ -10,6 +10,7 @@ import { AccountSession, type AccountOperation } from "./accountSession";
 import { readPublicSignupCapability, type PublicSignupCapability } from "./accountCapabilities";
 import type { InventoryData } from "./bffWire";
 import { PrivateSessionGate } from "./PrivateSessionGate";
+import { SessionRevocationDialog } from "./SessionRevocationDialog";
 import styles from "./AccountSessionBoundary.module.css";
 
 export function PrivateWorkspace({ children, label = "Protected report workspace" }: { children: ReactNode; label?: string }) {
@@ -53,6 +54,10 @@ function AccountPanel({ account }: { account: AccountSession }) {
     const current = account.snapshot();
     if (!mounted.current || current.epoch !== state.epoch || current.status !== "authenticated" || current.busy) return;
     restoreFocus.current = { epoch: current.epoch, target };
+    if (current.revocationEnabled && (operation === "revokeOther" || operation === "revokeAll")) {
+      void account.revocationIntent("create", operation === "revokeOther" ? "revoke_other" : "revoke_all", id);
+      return;
+    }
     setConfirmation({ epoch: current.epoch, observation: current.observation, operation, id });
   }
   function finishConfirmationExit() {
@@ -60,8 +65,15 @@ function AccountPanel({ account }: { account: AccountSession }) {
     const restore = restoreFocus.current;
     restoreFocus.current = null;
     const current = account.snapshot();
-    if (!mounted.current || !restore || current.epoch !== restore.epoch || current.status !== "authenticated") return;
-    if (restore.target.isConnected && !restore.target.closest("[hidden], [inert], [aria-hidden='true']")) restore.target.focus({ preventScroll: true });
+    if (!mounted.current) return;
+    if (current.status !== "authenticated") {
+      document.getElementById("account-session-status")?.focus({ preventScroll: true });
+      return;
+    }
+    if (restore && current.epoch === restore.epoch && restore.target.isConnected &&
+        !restore.target.closest("[hidden], [inert], [aria-hidden='true']")) {
+      restore.target.focus({ preventScroll: true });
+    } else document.getElementById("account-session-status")?.focus({ preventScroll: true });
   }
   useEffect(() => { mounted.current = true; return () => { mounted.current = false; ++inventoryRevision.current; }; }, []);
   useEffect(() => {
@@ -146,6 +158,9 @@ function AccountPanel({ account }: { account: AccountSession }) {
       {securityOpen && summary ? <PrivateWorkspace label="Account security details"><Card className={styles.security}>
       <Typography component="h2" variant="h2">Account &amp; security</Typography>
       <p>Manage application sessions. These actions do not sign out your identity provider or delete downloaded files.</p>
+      <p>{state.sessionPolicy === "r5-research-idle1800-absolute14400-v2"
+        ? "This research session has a 30-minute inactivity limit and a fixed limit of up to 4 hours after authentication. Session checks do not extend it."
+        : "This session uses the existing short authentication policy. The expiry times below apply."}</p>
       <div className={styles.actions}>
         <Button type="button" disabled={!authenticated || state.busy || inventoryBusy} onClick={() => void loadSessions()}>Show or refresh my sessions</Button>
         <Button type="button" disabled={!authenticated || state.busy} onClick={(event) => openConfirmation("revokeAll", event.currentTarget)}>Revoke all my sessions</Button>
@@ -198,6 +213,7 @@ function AccountPanel({ account }: { account: AccountSession }) {
         }}>Confirm session action</Button>
       </DialogActions>
     </Dialog> : null}
+    <SessionRevocationDialog account={account} restoreFocus={finishConfirmationExit} />
   </section>;
 }
 

@@ -240,6 +240,39 @@ def test_supplement_keeps_reviews_independent_and_changes_input_scope() -> None:
         JointReportExport.model_validate_json(json.dumps(forged))
 
 
+@pytest.mark.parametrize("idle_seconds", [120, 1800])
+def test_v2_pairing_keeps_initial_idle_and_cap_after_legitimate_activity(
+    idle_seconds: int,
+) -> None:
+    from game_market_intel.authentication.research_session_policy import V2
+
+    clock = [NOW]
+    selected = scope(("steam_store",))
+    registry = JointSteamSupplementRegistry(lambda: clock[0], lambda: 0)
+    original = replace(
+        proof(),
+        policy_version=V2,
+        deadline=NOW + timedelta(hours=4),
+        idle_deadline=NOW + timedelta(seconds=idle_seconds),
+    )
+    with authorization_scope(original):
+        pair = registry.act(selected, begin())
+    assert isinstance(pair, JointSupplementPairing)
+    assert pair.expires_at <= NOW + timedelta(minutes=10)
+    assert pair.expires_at <= original.admission_deadline
+    advanced = replace(original, idle_deadline=NOW + timedelta(minutes=31))
+    clock[0] = NOW + timedelta(seconds=1)
+    with authorization_scope(advanced):
+        received = registry.act(selected, submit(pair))
+    assert isinstance(received, PreparedSteamSupplement)
+    with authorization_scope(original):
+        second = registry.act(selected, begin())
+    assert isinstance(second, JointSupplementPairing)
+    clock[0] = second.expires_at
+    with authorization_scope(advanced), pytest.raises(SteamBrowserHandoffError):
+        registry.act(selected, submit(second))
+
+
 def test_r4_saved_descriptor_and_export_roundtrip_unchanged() -> None:
     path = Path(__file__).resolve().parents[3] / "frontend/src/test/joint-root.json"
     original = json.loads(path.read_text("utf-8"))

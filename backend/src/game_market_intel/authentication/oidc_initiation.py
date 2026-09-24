@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import re
 from collections.abc import Callable
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import UTC, datetime, timedelta
 from enum import Enum
 from typing import Literal, cast
@@ -27,6 +27,10 @@ from game_market_intel.authentication.oidc_transaction import (
     _OidcTransactionHmacBundleRecord,
     _seal_pkce_verifier,
     _strict_canonical_base64url_decode,
+)
+from game_market_intel.authentication.session_revocation_intent import (
+    RevocationIntentCommand,
+    RevocationIntentGateway,
 )
 from game_market_intel.storage.auth import (
     AuthPersistenceUnitOfWork,
@@ -145,10 +149,20 @@ class OidcInitiationRequest:
     intent: str = field(repr=False)
     return_destination: str = field(repr=False)
     correlation_id: UUID = field(repr=False)
+    revocation_intent: RevocationIntentCommand | None = field(default=None, repr=False)
 
     def __post_init__(self) -> None:
         if (
-            type(self.intent) is not str
+            (
+                self.revocation_intent is not None
+                and (
+                    type(self.revocation_intent) is not RevocationIntentCommand
+                    or self.revocation_intent.action != "link"
+                    or self.revocation_intent.authorization_attempt_id is not None
+                    or self.intent != "sign_in"
+                )
+            )
+            or type(self.intent) is not str
             or self.intent not in _ORDINARY_INTENTS
             or not _valid_destination(self.return_destination)
             or type(self.correlation_id) is not UUID
@@ -473,6 +487,17 @@ class OidcAuthorizationInitiationService:
                         created_at=observed_at,
                         expires_at=expires_at,
                     )
+                    if request.revocation_intent is not None:
+                        if not isinstance(gateway, RevocationIntentGateway):
+                            raise ValueError(_INPUT_ERROR)
+                        linked = gateway.session_revocation_intent(
+                            replace(
+                                request.revocation_intent,
+                                authorization_attempt_id=authorization_attempt_id,
+                            )
+                        )
+                        if linked.outcome != "pending":
+                            raise ValueError(_INPUT_ERROR)
                 except Exception:
                     try:
                         uow.rollback()

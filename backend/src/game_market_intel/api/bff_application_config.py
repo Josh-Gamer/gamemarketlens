@@ -111,6 +111,7 @@ BFF_CONFIGURATION_KEYS = (
     "GMI_BFF_OPENCRITIC_API_KEY",
     "GMI_BFF_PUBLIC_SIGNUP_ENABLED",
     *PASSWORD_CONFIGURATION_LIMITS,
+    "GMI_BFF_RESEARCH_SESSION_POLICY",
 )
 
 
@@ -642,6 +643,9 @@ def load_bff_application_configuration(
             controlled_account_activation=controlled_account_activation,
             public_sign_up_enabled=public_signup,
             password_candidate=recovery is not None,
+            research_session_policy=source.get(
+                "GMI_BFF_RESEARCH_SESSION_POLICY", "r5-fresh-auth-300-v1"
+            ),
         )
         http.require_enabled()
         field = "GMI_BFF_OIDC_ORIGINS"

@@ -29,6 +29,7 @@ from game_market_intel.storage.postgresql.password_recovery_catalog import (
     _JOINT_SQL,
     _R1_SQL,
     _R5_SQL,
+    _USABILITY_SQL,
     ALL_FUNCTIONS,
     ALL_TABLES,
     JOINT_CATALOG_SHA256,
@@ -39,6 +40,9 @@ from game_market_intel.storage.postgresql.password_recovery_catalog import (
     TRANSITION_CATALOG_SHA256,
     TRANSITION_FUNCTIONS,
     TRANSITION_TABLES,
+    USABILITY_CATALOG_SHA256,
+    USABILITY_FUNCTIONS,
+    USABILITY_TABLES,
 )
 from game_market_intel.storage.postgresql.research_cost_catalog import (
     CATALOG_SQL,
@@ -85,7 +89,14 @@ def _catalog(
 
 
 def _password_catalog(connection: Connection, revision: str) -> None:
-    if revision == "r4jg0020":
+    if revision == "r5su0021":
+        sql, tables, functions, expected = (
+            _USABILITY_SQL,
+            USABILITY_TABLES,
+            USABILITY_FUNCTIONS,
+            USABILITY_CATALOG_SHA256,
+        )
+    elif revision == "r4jg0020":
         sql, tables, functions, expected = (
             _JOINT_SQL,
             JOINT_TABLES,
@@ -210,7 +221,7 @@ def admit_operator(connection: Connection, request: DisablementRequest) -> None:
     if version is None:
         raise DisablementError("schema_not_ready")
     revision = version["revision"]
-    if revision in {"r5ps0017", "r1lm0018", "r4oc0019", "r4jg0020"}:
+    if revision in {"r5ps0017", "r1lm0018", "r4oc0019", "r4jg0020", "r5su0021"}:
         _password_catalog(connection, revision)
     elif revision in {REVISION, "r4it0016"}:
         from game_market_intel.storage.postgresql.research_cost_catalog import (

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import hmac
 from collections.abc import Callable, Mapping
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import UTC, datetime, timedelta
 from typing import Literal
 from uuid import UUID
@@ -276,6 +276,16 @@ def _validate_rotated_result(
     observed_at: datetime,
     expected_idle_expires_at: datetime,
 ) -> None:
+    from game_market_intel.authentication.research_session_policy import V2
+
+    last_seen = _utc(value.last_seen_at)
+    idle = _utc(value.idle_expires_at)
+    timestamps_valid = (
+        observed_at <= last_seen < idle
+        and context.idle_expires_at <= idle <= context.absolute_expires_at
+        if context.policy_version == V2
+        else last_seen == observed_at and idle == expected_idle_expires_at
+    )
     if (
         type(value.outcome) is not str
         or value.outcome != "rotated"
@@ -283,8 +293,7 @@ def _validate_rotated_result(
         or value.user_id != context.user_id
         or type(value.session_id) is not UUID
         or value.session_id != context.session_id
-        or _utc(value.last_seen_at) != observed_at
-        or _utc(value.idle_expires_at) != expected_idle_expires_at
+        or not timestamps_valid
         or _utc(value.absolute_expires_at) != _utc(context.absolute_expires_at)
         or type(value.rotation_counter) is not int
         or not 1 <= value.rotation_counter <= 2_147_483_647
@@ -387,9 +396,15 @@ class CurrentSessionRotationService:
             new_digest_lock = _derive_session_digest_advisory_lock_key(
                 issued.session_digest
             )
-            expected_idle_expires_at = min(
-                observed_at + timedelta(hours=12),
-                _utc(context.absolute_expires_at),
+            from game_market_intel.authentication.research_session_policy import V2
+
+            expected_idle_expires_at = (
+                context.idle_expires_at
+                if context.policy_version == V2
+                else min(
+                    observed_at + timedelta(hours=12),
+                    _utc(context.absolute_expires_at),
+                )
             )
             predicted_context = SafeAuthenticatedSessionContext(
                 user_id=context.user_id,
@@ -399,6 +414,8 @@ class CurrentSessionRotationService:
                 last_seen_at=observed_at,
                 idle_expires_at=expected_idle_expires_at,
                 absolute_expires_at=_utc(context.absolute_expires_at),
+                credential_digest=issued.session_digest,
+                policy_version=context.policy_version,
             )
             new_proof = _CurrentApplicationSessionProof(
                 key_id=issued.key_id,
@@ -460,12 +477,26 @@ class CurrentSessionRotationService:
                     raise ValueError(_ROTATION_INPUT_ERROR)
                 if _is_exact_unavailable(persistence_result):
                     uow.rollback()
+                    if context.policy_version == V2:
+                        selected_result = _closed_result(
+                            "invalid_session", "clear_cookie"
+                        )
                 else:
                     _validate_rotated_result(
                         persistence_result,
                         context=context,
                         observed_at=observed_at,
                         expected_idle_expires_at=expected_idle_expires_at,
+                    )
+                    # Concurrent activity can advance I while fixed identity and D stay
+                    # unchanged. Publish the transaction's verified deadlines.
+                    success_result = replace(
+                        success_result,
+                        context=replace(
+                            predicted_context,
+                            last_seen_at=_utc(persistence_result.last_seen_at),
+                            idle_expires_at=_utc(persistence_result.idle_expires_at),
+                        ),
                     )
                     commit_attempted = True
                     uow.commit()

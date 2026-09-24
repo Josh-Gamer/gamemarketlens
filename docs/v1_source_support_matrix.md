@@ -9,8 +9,11 @@ the R1/R4 record; wider live quality remains unverified. R5 password-recovery
 identity/session wiring is active with bounded same-owner
 [live acceptance](phase_6g_r5_password_session_safety.md#2026-09-23-utc--private-production-wiring-and-bounded-live-acceptance),
 without changing any source family, permission or report claim.
+The separate [R5 session V2 implementation](phase_6g_r5_session_usability_implementation.md)
+is default-unactivated; its synthetic session/source/cost compatibility grants
+no new source permission, live content acceptance or production policy switch.
 
-Updated 2026-09-24 UTC: **seven established families, bounded personal ITAD
+Updated on 2026-09-24 UTC: **seven established families, bounded personal ITAD
 root/child results, and one saved/reopened personal OpenCritic root with partial
 coverage**. The author confirms attributed original excerpts, Agent selection,
 separate brief opinion and intended public display/save/export; no renewed

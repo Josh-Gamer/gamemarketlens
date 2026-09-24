@@ -258,9 +258,14 @@ def safe_research_error(
 
 
 def _authorization(
-    runtime: BffDirectResearchRuntime, metadata: SessionMutationRequestMetadata
+    runtime: BffDirectResearchRuntime,
+    metadata: SessionMutationRequestMetadata,
+    *,
+    business_activity: bool = False,
 ) -> SafeAuthenticatedSessionContext | Response:
-    value = runtime.history.authentication.session.mutation_guard.authorize(metadata)
+    value = runtime.history.authentication.session.mutation_guard.authorize(
+        metadata, business_activity=business_activity
+    )
     if type(value) is not SessionMutationAuthorizationResult:
         return safe_research_error(503, "service_unavailable")
     result = replace(value)
@@ -454,11 +459,13 @@ async def completion_authorization(
         completed.session_id,
         completed.credential_digest,
         completed.absolute_expires_at,
+        completed.policy_version,
     ) != (
         context.user_id,
         context.session_id,
         context.credential_digest,
         context.absolute_expires_at,
+        context.policy_version,
     ):
         return safe_research_error(401, "authentication_required", clear=True)
     return completed

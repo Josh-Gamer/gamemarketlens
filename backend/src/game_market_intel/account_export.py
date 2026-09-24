@@ -318,6 +318,7 @@ def build_bundle(request: ExportRequest, snapshot: ExportSnapshot) -> ExportBund
             "account_disablement_operations",
             *fields.PASSWORD_TABLE_FIELDS,
             *fields.JOINT_TABLE_FIELDS,
+            *fields.USABILITY_TABLE_FIELDS,
         ):
             if any(
                 row["owner_user_id"] != request.owner for row in rows.get(table, [])
@@ -339,6 +340,16 @@ def build_bundle(request: ExportRequest, snapshot: ExportSnapshot) -> ExportBund
         if rows["research_cost_operations"] and not rows["research_cost_owners"]:
             raise ExportError("integrity")
         validate_joint_export(rows, session_ids, operation_ids)
+        intents = rows.get("session_revocation_intents", [])
+        if len(intents) > 1 or any(
+            row["session_id"] not in session_ids
+            or (
+                row["target_session_id"] is not None
+                and row["target_session_id"] not in session_ids
+            )
+            for row in intents
+        ):
+            raise ExportError("integrity")
         members = _reports(rows, request.owner)
         projections = {
             name: [_project(row, keys) for row in rows[name]]
@@ -407,7 +418,11 @@ def build_bundle(request: ExportRequest, snapshot: ExportSnapshot) -> ExportBund
                 "account_disablement_operations"
             ]
         size = sum(map(len, members.values()))
-        for table in (*fields.PASSWORD_TABLE_FIELDS, *fields.JOINT_TABLE_FIELDS):
+        for table in (
+            *fields.PASSWORD_TABLE_FIELDS,
+            *fields.JOINT_TABLE_FIELDS,
+            *fields.USABILITY_TABLE_FIELDS,
+        ):
             if table in projections:
                 documents[table + ".json"] = projections[table]
         for name, value in documents.items():

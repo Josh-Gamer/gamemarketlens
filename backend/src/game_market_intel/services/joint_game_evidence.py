@@ -283,7 +283,7 @@ class JointGameEvidenceService:
         if (
             proof is None
             or proof.owner != owner
-            or proof.deadline - now < timedelta(seconds=EXECUTION_SECONDS)
+            or proof.admission_deadline - now < timedelta(seconds=EXECUTION_SECONDS)
         ):
             raise SessionAuthorizationRequired()
         return now

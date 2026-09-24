@@ -48,6 +48,8 @@ def _expected_types(table: str) -> dict[str, str]:
         "sign_in_session_id",
         "subject_user_id",
         "application_session_id",
+        "intent_id",
+        "target_session_id",
     }
     groups = {
         "boolean": {
@@ -461,7 +463,7 @@ class PostgresqlAccountExportReader:
         ):
             raise ExportError("denied")
         revision = str(revisions[0]["version_num"])
-        if revision in {"r5ps0017", "r1lm0018", "r4oc0019", "r4jg0020"}:
+        if revision in {"r5ps0017", "r1lm0018", "r4oc0019", "r4jg0020", "r5su0021"}:
             password_roles = self._query(
                 connection,
                 """

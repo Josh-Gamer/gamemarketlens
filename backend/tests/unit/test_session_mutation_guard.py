@@ -364,7 +364,10 @@ def test_public_authorize_delegates_once_and_returns_exact_authorization(
     def private_authorize(
         _self: SessionMutationGuard,
         request: SessionMutationRequestMetadata,
+        *,
+        business_activity: bool = False,
     ) -> mutation_guard._SessionMutationAuthorizationMaterial:
+        assert business_activity is False
         calls.append(request)
         return material
 

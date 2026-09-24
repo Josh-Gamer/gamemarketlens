@@ -55,7 +55,9 @@ export interface InventorySummary extends SessionSummary {
 }
 export type SessionData =
   | { authenticated: false; session: null; csrf_token: null }
-  | { authenticated: true; session: SessionSummary; csrf_token: string };
+  | { authenticated: true; session: SessionSummary; csrf_token: string;
+      session_policy?: "r5-fresh-auth-300-v1" | "r5-research-idle1800-absolute14400-v2";
+      revocation_intents_enabled?: boolean };
 export type AuthenticatedSession = Extract<SessionData, { authenticated: true }>;
 export interface InventoryData { sessions: InventorySummary[] }
 export interface CompletedData {
@@ -73,10 +75,15 @@ function summaryFields(value: Record<string, unknown>): boolean {
 }
 export const isSessionSummary: Guard<SessionSummary> = (value): value is SessionSummary =>
   keys(value, SESSION_KEYS) && summaryFields(value);
-export const isSessionData: Guard<SessionData> = (value): value is SessionData =>
-  keys(value, ["authenticated", "session", "csrf_token"]) &&
-  (value.authenticated === false ? value.session === null && value.csrf_token === null :
-    value.authenticated === true && isSessionSummary(value.session) && csrfToken(value.csrf_token));
+export const isSessionData: Guard<SessionData> = (value): value is SessionData => {
+  const original = keys(value, ["authenticated", "session", "csrf_token"]);
+  const versioned = keys(value, ["authenticated", "session", "csrf_token", "session_policy", "revocation_intents_enabled"]) &&
+    ["r5-fresh-auth-300-v1", "r5-research-idle1800-absolute14400-v2"].includes(value.session_policy as string) &&
+    typeof value.revocation_intents_enabled === "boolean";
+  return (original || versioned) && record(value) &&
+    (value.authenticated === false ? original && value.session === null && value.csrf_token === null :
+      value.authenticated === true && isSessionSummary(value.session) && csrfToken(value.csrf_token));
+};
 export const isAuthenticatedSession: Guard<AuthenticatedSession> = (value): value is AuthenticatedSession =>
   isSessionData(value) && value.authenticated;
 function isInventorySummary(value: unknown): value is InventorySummary {
@@ -111,6 +118,28 @@ export const isAuthorizationData: Guard<AuthorizationData> = (value): value is A
     const url = new URL(value.authorization_url);
     return url.protocol === "https:" && Boolean(url.hostname) && !url.username && !url.password && !url.hash && Boolean(url.search);
   } catch { return false; }
+};
+
+export interface PendingSessionRevocation {
+  intent_id: string;
+  purpose: "revoke_other" | "revoke_all";
+  target_session_id: string | null;
+  expires_at: string;
+  recent_authentication: boolean;
+}
+export interface SessionRevocationData {
+  outcome: "pending" | "cancelled";
+  intent: PendingSessionRevocation | null;
+}
+export const isSessionRevocationData: Guard<SessionRevocationData> = (value): value is SessionRevocationData => {
+  if (!keys(value, ["outcome", "intent"])) return false;
+  if (value.outcome === "cancelled") return value.intent === null;
+  const item = value.intent;
+  return value.outcome === "pending" &&
+    keys(item, ["intent_id", "purpose", "target_session_id", "expires_at", "recent_authentication"]) &&
+    uuid(item.intent_id) && utc(item.expires_at) && typeof item.recent_authentication === "boolean" &&
+    (item.purpose === "revoke_other" ? uuid(item.target_session_id) :
+      item.purpose === "revoke_all" && item.target_session_id === null);
 };
 
 export interface AuthenticationCapabilities { public_sign_up_enabled: boolean }

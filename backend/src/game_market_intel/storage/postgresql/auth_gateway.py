@@ -27,6 +27,10 @@ from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 from sqlalchemy.sql.selectable import TextualSelect
 
+from game_market_intel.authentication.session_revocation_intent import (
+    RevocationIntentCommand,
+    RevocationIntentResult,
+)
 from game_market_intel.storage.auth import (
     AllApplicationSessionsRevocationOutcome,
     AllApplicationSessionsRevocationRequest,
@@ -61,6 +65,9 @@ from game_market_intel.storage.auth import (
 from game_market_intel.storage.persistence_errors import PersistenceValidationError
 from game_market_intel.storage.postgresql.error_translation import (
     translate_postgresql_error,
+)
+from game_market_intel.storage.postgresql.research_session_gateway import (
+    issued_research_session,
 )
 
 _T = TypeVar("_T")
@@ -872,7 +879,12 @@ def _validate_return_destination(value: object) -> str:
 class PostgresqlAuthPersistenceGateway:
     """Invoke the bounded auth functions through one caller-owned Session."""
 
-    __slots__ = ("_active_guard", "_password_candidate", "_session")
+    __slots__ = (
+        "_active_guard",
+        "_password_candidate",
+        "_session",
+        "_research_session_policy",
+    )
 
     def __init__(
         self,
@@ -880,13 +892,36 @@ class PostgresqlAuthPersistenceGateway:
         active_guard: Callable[[], None],
         *,
         password_candidate: bool = False,
+        research_session_policy: str = "r5-fresh-auth-300-v1",
     ) -> None:
+        from game_market_intel.authentication.research_session_policy import (
+            POLICIES,
+            V2,
+        )
+
+        if research_session_policy not in POLICIES or (
+            research_session_policy == V2 and not password_candidate
+        ):
+            raise PersistenceValidationError()
+        self._research_session_policy = research_session_policy
         self._session = session
         self._active_guard = active_guard
         self._password_candidate = password_candidate
 
     def __repr__(self) -> str:
         return "PostgresqlAuthPersistenceGateway()"
+
+    def session_revocation_intent(
+        self, command: RevocationIntentCommand
+    ) -> RevocationIntentResult:
+        self._active_guard()
+        if self._research_session_policy != "r5-research-idle1800-absolute14400-v2":
+            raise PersistenceValidationError()
+        from game_market_intel.storage.postgresql.research_session_gateway import (
+            revocation_intent_command,
+        )
+
+        return revocation_intent_command(self._session, command)
 
     def _one(
         self,
@@ -904,6 +939,14 @@ class PostgresqlAuthPersistenceGateway:
         policy_active = False
         try:
             if self._password_candidate and password_request is not None:
+                if self._research_session_policy != "r5-fresh-auth-300-v1":
+                    self._session.execute(
+                        text(
+                            "SELECT set_config("
+                            "'app.research_session_policy',:policy,true)"
+                        ),
+                        {"policy": self._research_session_policy},
+                    )
                 policy_active = (
                     self._session.execute(
                         text("SELECT gmi.password_policy_lock()")
@@ -944,6 +987,15 @@ class PostgresqlAuthPersistenceGateway:
                 ):
                     raise PersistenceValidationError()
                 if result.outcome != "unavailable":
+                    if self._research_session_policy != "r5-fresh-auth-300-v1":
+                        return cast(
+                            _T,
+                            issued_research_session(
+                                self._session,
+                                result,
+                                password_request.session_token_hash,
+                            ),
+                        )
                     auth_time = password_request.verified_auth_time
                     if (
                         auth_time is None
@@ -1099,6 +1151,14 @@ class PostgresqlAuthPersistenceGateway:
         self._active_guard()
         if type(request) is not CurrentApplicationSessionTouchRequest:
             raise PersistenceValidationError()
+        if self._password_candidate:
+            from game_market_intel.storage.postgresql.research_session_gateway import (
+                resolve_research_session,
+            )
+
+            result = resolve_research_session(self._session, request)
+            if result is not None:
+                return result
         return self._one(
             _TOUCH_STATEMENT,
             {

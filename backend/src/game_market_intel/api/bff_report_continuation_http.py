@@ -153,7 +153,9 @@ async def _execute_owned(
 ) -> Response:
     direct, registry = runtime.direct, runtime.registry
     binding: RegenerationIntentBinding | None
-    context = await common.await_worker(partial(_authorization, direct, value.metadata))
+    context = await common.await_worker(
+        partial(_authorization, direct, value.metadata, business_activity=True)
+    )
     if isinstance(context, Response):
         return context
     bind_session(context)

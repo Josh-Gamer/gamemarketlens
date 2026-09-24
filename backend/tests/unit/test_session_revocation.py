@@ -449,6 +449,8 @@ def test_public_results_accept_only_exact_lawful_matrix(
     }
     if allow_reauthentication:
         lawful.add(("reauthentication_required", "clear_cookie"))
+    if record_type in (OtherSessionRevocationResult, AllSessionsRevocationResult):
+        lawful.add(("reauthentication_required", "retain_cookie"))
     outcomes = {item[0] for item in lawful} | {"unknown", "reauthentication_required"}
     cookies = {"no_cookie_action", "retain_cookie", "clear_cookie", "replace_cookie"}
     for outcome, cookie in product(outcomes, cookies):
@@ -1410,9 +1412,9 @@ def test_public_method_signatures_are_exact() -> None:
     )
     assert str(inspect.signature(OwnSessionRevocationService.revoke_other_session)) == (
         "(self, request: 'SessionMutationRequestMetadata', *, target_session_id: "
-        "'UUID') -> 'OtherSessionRevocationResult'"
+        "'UUID', intent_id: 'UUID | None' = None) -> 'OtherSessionRevocationResult'"
     )
     assert str(inspect.signature(OwnSessionRevocationService.revoke_all_sessions)) == (
-        "(self, request: 'SessionMutationRequestMetadata') -> "
-        "'AllSessionsRevocationResult'"
+        "(self, request: 'SessionMutationRequestMetadata', *, "
+        "intent_id: 'UUID | None' = None) -> 'AllSessionsRevocationResult'"
     )

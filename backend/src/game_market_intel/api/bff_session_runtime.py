@@ -23,6 +23,9 @@ from game_market_intel.authentication.session_inventory import (
 from game_market_intel.authentication.session_revocation import (
     OwnSessionRevocationService,
 )
+from game_market_intel.authentication.session_revocation_intent import (
+    SessionRevocationIntentService,
+)
 from game_market_intel.authentication.session_rotation import (
     CurrentSessionRotationService,
 )
@@ -72,6 +75,8 @@ class BffSessionRuntime:
     inventory: OwnSessionInventoryService = field(repr=False)
     rotation: CurrentSessionRotationService = field(repr=False)
     revocation: OwnSessionRevocationService = field(repr=False)
+    revocation_intents: SessionRevocationIntentService = field(repr=False)
+    research_session_v2: bool
     _clock: Callable[[], datetime] = field(repr=False)
     _uuid_factory: Callable[[], UUID] = field(repr=False)
 
@@ -86,6 +91,7 @@ class BffSessionRuntime:
         clock: Callable[[], datetime],
         uuid_factory: Callable[[], UUID],
         expected_origin: str,
+        research_session_v2: bool = False,
     ) -> None:
         if not canonical_origin(expected_origin):
             raise ValueError(_CONFIG_ERROR)
@@ -113,8 +119,19 @@ class BffSessionRuntime:
             uuid_factory=uuid_factory,
         )
         revocation = OwnSessionRevocationService(
-            guard, auth_uow_factory=auth_uow_factory, uuid_factory=uuid_factory
+            guard,
+            auth_uow_factory=auth_uow_factory,
+            uuid_factory=uuid_factory,
+            requires_intent=research_session_v2,
         )
+        intents = SessionRevocationIntentService(
+            guard,
+            auth_uow_factory=auth_uow_factory,
+            uuid_factory=uuid_factory,
+            enabled=research_session_v2,
+        )
+        object.__setattr__(self, "research_session_v2", research_session_v2)
+        object.__setattr__(self, "revocation_intents", intents)
         object.__setattr__(self, "expected_origin", expected_origin)
         object.__setattr__(self, "current_session", current)
         object.__setattr__(self, "bootstrap", bootstrap)
@@ -155,6 +172,7 @@ def build_bff_session_runtime(
     clock: Callable[[], datetime],
     uuid_factory: Callable[[], UUID],
     expected_origin: str,
+    research_session_v2: bool = False,
 ) -> BffSessionRuntime:
     return BffSessionRuntime(
         token_codec=token_codec,
@@ -165,4 +183,5 @@ def build_bff_session_runtime(
         clock=clock,
         uuid_factory=uuid_factory,
         expected_origin=expected_origin,
+        research_session_v2=research_session_v2,
     )

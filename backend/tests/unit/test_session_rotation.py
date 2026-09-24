@@ -875,6 +875,7 @@ def test_successful_rotation_builds_exact_request_and_orders_one_transaction(
         last_seen_at=NOW,
         idle_expires_at=NOW + timedelta(hours=12),
         absolute_expires_at=NOW + timedelta(days=1),
+        credential_digest=gateway.requests[0].new_session_token_hash,
     )
     assert type(result.replacement_intent) is SessionCredentialReplacementIntent
     assert ledger == [

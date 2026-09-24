@@ -160,7 +160,7 @@ def test_only_render_entry_selects_controlled_navigation(
     assert profile.attestation_claim_name == inputs["GMI_BFF_C1_CLAIM"]
     assert not probe.events
     paths = app.openapi()["paths"]
-    assert sum(len(methods) for methods in paths.values()) == 28
+    assert sum(len(methods) for methods in paths.values()) == 29
     assert set(paths["/api/v1/research-reports/available-sources"]) == {"post"}
     base_url = origin.replace("https:", "http:") if render else origin
     with TestClient(app, base_url=base_url) as client:

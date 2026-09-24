@@ -78,6 +78,7 @@ class _Entry:
     scope_sha256: str
     previous_report_id: str | None
     coordinator: SteamBrowserHandoffCoordinator
+    expires_at: datetime
 
 
 class JointSteamSupplementRegistry:
@@ -101,7 +102,7 @@ class JointSteamSupplementRegistry:
     ) -> JointSupplementPairing | JointSupplementCancelled | PreparedSteamSupplement:
         proof = current_authorization()
         now = self._clock()
-        if proof is None or now >= proof.deadline:
+        if proof is None or now >= proof.admission_deadline:
             raise SessionAuthorizationRequired()
         selected = scope.research_object
         binding = next((b for b in scope.bindings if b.stream == "steam_store"), None)
@@ -124,7 +125,7 @@ class JointSteamSupplementRegistry:
             self._entries = {
                 key: entry
                 for key, entry in self._entries.items()
-                if entry.proof.deadline > now
+                if entry.expires_at > now
             }
             if isinstance(request, SteamBrowserHandoffBeginRequest):
                 # Explicit replacement only; opening the page never invokes this.
@@ -143,14 +144,19 @@ class JointSteamSupplementRegistry:
                 )
                 coordinator.register_eligibility(composite)
                 issue = coordinator.begin(composite)
+                expires_at = min(issue.expires_at, proof.admission_deadline)
                 self._entries[issue.pairing_id] = _Entry(
-                    proof, scope.sha256, action.previous_report_id, coordinator
+                    proof,
+                    scope.sha256,
+                    action.previous_report_id,
+                    coordinator,
+                    expires_at,
                 )
                 return JointSupplementPairing(
                     pairing_id=issue.pairing_id,
                     pairing_token=issue.pairing_token,
                     bridge_nonce=issue.bridge_nonce,
-                    expires_at=min(issue.expires_at, proof.deadline),
+                    expires_at=expires_at,
                     research_object=request,
                 )
             entry = self._entries.get(request.pairing_id)

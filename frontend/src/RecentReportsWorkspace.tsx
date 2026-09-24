@@ -155,7 +155,7 @@ export function RecentReportsWorkspace({ active = true }: { active?: boolean }) 
     listController.current = controller;
     setLoadingList(true);
     try {
-      const envelope = await listAutomaticReportHistory(controller.signal);
+      const envelope = await listAutomaticReportHistory(controller.signal, reason === "delete");
       if (!mounted.current || !activeWorkspace.current ||
           sequence !== listSequence.current) return;
       setListEnvelope(envelope);

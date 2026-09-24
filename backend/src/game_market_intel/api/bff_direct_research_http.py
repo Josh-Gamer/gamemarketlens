@@ -211,7 +211,7 @@ async def _operation(
     request: ResearchRequest,
 ) -> Response:
     context = await common.await_worker(
-        partial(_authorization, runtime, value.metadata)
+        partial(_authorization, runtime, value.metadata, business_activity=True)
     )
     if isinstance(context, Response):
         return context

@@ -18,6 +18,7 @@ from game_market_intel.api.bff_application_config import (
 )
 from game_market_intel.api.bff_application_resources import BffApplicationFactories
 from game_market_intel.api.render_entry import RenderFreeIngress
+from game_market_intel.authentication.research_session_policy import V1
 from game_market_intel.authentication.session_security import (
     ApplicationSessionTokenCodec,
 )
@@ -88,6 +89,7 @@ async def exercise_joint(
     gates: list[str],
     *,
     c17: bool = False,
+    session_policy: str = V1,
 ) -> None:
     now = datetime.now(UTC)
     owner, identity = pg._seed_sign_in_identity(
@@ -181,10 +183,18 @@ async def exercise_joint(
     profile = json.loads(values["GMI_BFF_RESEARCH_JOINT"])
     profile["policy"] = CURRENT_POLICY_VERSION
     values["GMI_BFF_RESEARCH_JOINT"] = json.dumps(profile)
+    values["GMI_BFF_RESEARCH_SESSION_POLICY"] = session_policy
     config = load_bff_application_configuration(values)
     assert config is not None
     token = ApplicationSessionTokenCodec(config.session_keys).issue()
-    issue(runtime, owner, identity, 92, token.session_digest)
+    issue(
+        runtime,
+        owner,
+        identity,
+        92,
+        token.session_digest,
+        session_policy=session_policy,
+    )
     headers = {
         "Origin": CONFIG.target_origin,
         "Sec-Fetch-Site": "same-origin",
@@ -213,6 +223,16 @@ async def exercise_joint(
             factories=factories,
             controlled_account_activation=True,
         )
+        inventory = sorted(
+            (method.upper(), path)
+            for path, methods in app.openapi()["paths"].items()
+            for method in methods
+        )
+        (output / (action + "-routes.json")).write_text(
+            json.dumps(inventory, indent=2) + "\n", encoding="utf-8"
+        )
+        assert ("POST", "/api/v1/sessions/revocation-intent") in inventory
+        print("configured_joint_route_count=" + str(len(inventory)), flush=True)
         wrapped = RenderFreeIngress(
             app,
             host=CONFIG.target_origin.removeprefix("https://"),

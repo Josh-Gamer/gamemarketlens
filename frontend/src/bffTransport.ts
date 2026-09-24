@@ -40,7 +40,9 @@ const specs = {
   logout: ["POST", "/api/v1/auth/logout", SMALL, 1024, false],
   revokeOther: ["DELETE", "/api/v1/sessions/", SMALL, 1024, false],
   revokeAll: ["POST", "/api/v1/sessions/revoke-all", SMALL, 1024, false],
+  sessionRevocationIntent: ["POST", "/api/v1/sessions/revocation-intent", SMALL, 1024, false],
   reports: ["GET", "/api/v1/reports", CONTROL, 0, false],
+  reportCapacity: ["GET", "/api/v1/reports?view=capacity", CONTROL, 0, false],
   detail: ["GET", "/api/v1/reports/", REPORT, 0, false],
   deleteReport: ["DELETE", "/api/v1/reports/", SMALL, 1024, false],
   createIntent: ["POST", "/api/v1/reports/", CONTROL, CONTROL, false],
@@ -193,7 +195,10 @@ export class BffTransport {
       const body = JSON.stringify(options.body ?? {});
       if (!body || new TextEncoder().encode(body).length > maxRequest) throw new Error("Request byte budget exceeded.");
       headers["Content-Type"] = "application/json";
-      if (!preSession) headers["X-GMI-CSRF"] = permit.csrf!;
+      if (!preSession || (operation === "signIn" && permit.csrf !== undefined)) {
+        if (!csrfToken(permit.csrf)) throw new Error("A current session is required.");
+        headers["X-GMI-CSRF"] = permit.csrf;
+      }
       init.body = body;
     }
     try {

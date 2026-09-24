@@ -125,6 +125,29 @@ JOINT_CATALOG_SHA256 = (
 _JOINT_SQL = _CATALOG_TEMPLATE.format(
     **CatalogLimits(24, 235, 409, 62, 81, 39)._asdict()
 )
+USABILITY_SOURCE_TABLES = frozenset(
+    {"session_policy_transition", "session_revocation_intents"}
+)
+USABILITY_TABLES = JOINT_TABLES | USABILITY_SOURCE_TABLES
+USABILITY_SOURCE_FUNCTIONS = frozenset(
+    {
+        "research_session_basis",
+        "research_session_state",
+        "session_revocation_intent",
+        "rebind_session_revocation_intent",
+        "require_session_revocation_intent",
+        "transition_research_session_policy",
+        "inspect_research_session_policy",
+    }
+)
+USABILITY_FUNCTIONS = JOINT_FUNCTIONS | USABILITY_SOURCE_FUNCTIONS
+# Filled only after reviewing the task-PG projection of this additive migration.
+USABILITY_CATALOG_SHA256 = (
+    "3844b81f388bd1a66d5516b8e29a063ea1b55af4312a66d8ca6e95f6d239c7d0"
+)
+_USABILITY_SQL = _CATALOG_TEMPLATE.format(
+    **CatalogLimits(26, 253, 445, 67, 87, 46)._asdict()
+)
 
 
 def password_catalog_snapshot(
@@ -140,6 +163,8 @@ def password_catalog_snapshot(
         sql, tables, functions = _R1_SQL, TRANSITION_TABLES, TRANSITION_FUNCTIONS
     elif revision == "r4jg0020":
         sql, tables, functions = _JOINT_SQL, JOINT_TABLES, JOINT_FUNCTIONS
+    elif revision == "r5su0021":
+        sql, tables, functions = _USABILITY_SQL, USABILITY_TABLES, USABILITY_FUNCTIONS
     else:
         raise ValueError("Password security revision is incompatible.")
     catalog = connection.execute(
@@ -169,6 +194,7 @@ def admit_password_catalog(
         "r1lm0018": TRANSITION_CATALOG_SHA256,
         "r4oc0019": OPENCRITIC_CATALOG_SHA256,
         "r4jg0020": JOINT_CATALOG_SHA256,
+        "r5su0021": USABILITY_CATALOG_SHA256,
     }.get(revision)
     if (
         expected is None
@@ -181,6 +207,8 @@ def admit_password_catalog(
 def require_policy_configuration(
     engine: Engine,
     configuration: PasswordChangeConfiguration | None,
+    *,
+    issuance_policy: str = POLICY_VERSION,
 ) -> bool:
     with engine.connect() as connection:
         connection.execute(text("SET TRANSACTION READ ONLY"))
@@ -195,7 +223,17 @@ def require_policy_configuration(
         state = connection.execute(
             text("SELECT gmi.password_policy_state()")
         ).scalar_one()
-        if type(state) is not dict or state.get("version") != POLICY_VERSION:
+        from game_market_intel.authentication.research_session_policy import (
+            POLICIES,
+            V2,
+        )
+
+        if (
+            issuance_policy not in POLICIES
+            or type(state) is not dict
+            or state.get("version") != issuance_policy
+            or (issuance_policy == V2 and state.get("active") is not True)
+        ):
             raise ValueError("Password security policy is incompatible.")
         if state.get("active") is True:
             if configuration is None or any(
@@ -308,4 +346,9 @@ def admit_password_receiver(engine: Engine) -> None:
                 revision = "r4jg0020"
             elif digest == REPORT_CHECK_PROFILES["r4oc0019"]:
                 revision = "r4oc0019"
+        usability_present = connection.execute(
+            text("SELECT to_regclass('gmi.session_policy_transition') IS NOT NULL")
+        ).scalar_one()
+        if usability_present:
+            revision = "r5su0021"
         admit_password_catalog(connection, revision=revision)

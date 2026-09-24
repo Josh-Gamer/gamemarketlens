@@ -257,7 +257,20 @@ JOINT_TABLE_FIELDS = {
         "received_bytes",
     ),
 }
-KNOWN_TABLE_FIELDS = ALL_TABLE_FIELDS | JOINT_TABLE_FIELDS
+USABILITY_TABLE_FIELDS = {
+    "session_revocation_intents": (
+        "intent_id",
+        "owner_user_id",
+        "session_id",
+        "purpose",
+        "target_session_id",
+        "created_at",
+        "expires_at",
+        "authorization_attempt_id",
+        "state",
+    ),
+}
+KNOWN_TABLE_FIELDS = ALL_TABLE_FIELDS | JOINT_TABLE_FIELDS | USABILITY_TABLE_FIELDS
 TABLE_PROFILES = {
     "g18m0014": TABLE_FIELDS,
     "r4ad0015": PRE_PASSWORD_TABLE_FIELDS,
@@ -265,7 +278,8 @@ TABLE_PROFILES = {
     "r5ps0017": ALL_TABLE_FIELDS,
     "r1lm0018": ALL_TABLE_FIELDS,
     "r4oc0019": ALL_TABLE_FIELDS,
-    "r4jg0020": KNOWN_TABLE_FIELDS,
+    "r4jg0020": ALL_TABLE_FIELDS | JOINT_TABLE_FIELDS,
+    "r5su0021": KNOWN_TABLE_FIELDS,
 }
 EXCLUSIONS = {
     "external_auth0": "External accounts, passwords, supplier logs/configuration.",

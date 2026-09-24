@@ -17,7 +17,11 @@ and [original live operation](phase_6g_r4_live_account_disablement.md) retain th
 separate evidence. The independent
 [joint-report implementation](phase_6g_r4_joint_report_implementation.md) extends
 owned report/admission export and catalog compatibility, without implementing
-this contract's callback or account-state changes.
+this contract's callback or account-state changes. The separately approved
+[R5 session implementation](phase_6g_r5_session_usability_implementation.md)
+applies401/409/403/503 semantics only to its sensitive-session workflow and keeps
+account eligibility checks. Generic callback303 classification, lifecycle/support
+and full closure remain this separate contract's unimplemented scope.
 
 Fresh Sep24 safe audit confirms B=disabled, action=disable_preserve_data.
 B is not nonexistent, closed or deleted. Its Auth0 identity and retained GMI data

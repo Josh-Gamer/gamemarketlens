@@ -44,11 +44,15 @@ from game_market_intel.api.bff_http_common import (
     raw_headers,
     replacement_cookie,
 )
+from game_market_intel.api.bff_session_http import _intent_response, _intent_uuid
 from game_market_intel.api.bff_session_runtime import canonical_origin
 from game_market_intel.authentication.auth0_profile import (
     adapt_auth0_authorization_request,
 )
-from game_market_intel.authentication.mutation_guard import http_origin_matches
+from game_market_intel.authentication.mutation_guard import (
+    SessionMutationRequestMetadata,
+    http_origin_matches,
+)
 from game_market_intel.authentication.oidc_authorization import (
     OidcAuthorizationAdaptationOutcome,
     OidcAuthorizationAdaptationResult,
@@ -79,6 +83,10 @@ from game_market_intel.authentication.oidc_provider import (
 )
 from game_market_intel.authentication.session_client_metadata import (
     SafeBrowserClientMetadata,
+)
+from game_market_intel.authentication.session_revocation_intent import (
+    RevocationIntentCommand,
+    RevocationIntentResult,
 )
 
 AUTHENTICATION_OPERATIONS = (
@@ -213,14 +221,16 @@ def _validated_metadata(
 
 
 async def _initiate(
-    runtime: BffAuthenticationRuntime, intent: Literal["sign_in", "sign_up"]
+    runtime: BffAuthenticationRuntime,
+    intent: Literal["sign_in", "sign_up"],
+    revocation_intent: RevocationIntentCommand | None = None,
 ) -> Response:
     with runtime.admission.admit("initiation"):
         metadata = _validated_metadata(
             await runtime.provider_adapter.preflight_authorization(), runtime
         )
         request = OidcInitiationRequest(
-            intent, "research", runtime.session.correlation_id()
+            intent, "research", runtime.session.correlation_id(), revocation_intent
         )
         result = await await_worker(partial(runtime.initiation.initiate, request))
         if type(result) is not OidcInitiationResult:
@@ -389,7 +399,7 @@ def build_bff_authentication_router(
                         != "application/json"
                     ):
                         raise RejectedRequest()
-                    cookie_values(
+                    selected_cookies = cookie_values(
                         cookies,
                         str(request.scope.get("http_version", "1.1")),
                         names=(SESSION_COOKIE_NAME, TRANSACTION_COOKIE_NAME),
@@ -401,8 +411,40 @@ def build_bff_authentication_router(
                         sec_fetch_site=headers.get(b"sec-fetch-site"),
                     ):
                         raise RejectedRequest(403)
-                    await bounded_body(request, content_length(headers), mutation=True)
-                    return await await_owned(lambda: _initiate(runtime, intent))
+                    payload = await bounded_body(
+                        request,
+                        content_length(headers),
+                        mutation=True,
+                        fields=frozenset({"revocation_intent_id"})
+                        if intent == "sign_in"
+                        else None,
+                    )
+                    binding = None
+                    if payload:
+                        intent_id = _intent_uuid(payload["revocation_intent_id"])
+                        metadata = SessionMutationRequestMetadata(
+                            method=request.method,
+                            origin=headers.get(b"origin"),
+                            referer=headers.get(b"referer"),
+                            sec_fetch_site=headers.get(b"sec-fetch-site"),
+                            content_type=headers.get(b"content-type"),
+                            csrf_token=headers.get(b"x-gmi-csrf"),
+                            session_cookie=selected_cookies.get(SESSION_COOKIE_NAME),
+                            correlation_id=runtime.session.correlation_id(),
+                        )
+                        checked = await await_worker(
+                            partial(
+                                runtime.session.revocation_intents.reauthentication_binding,
+                                metadata,
+                                intent_id,
+                            )
+                        )
+                        if isinstance(checked, RevocationIntentResult):
+                            return _intent_response(checked)
+                        binding = checked
+                    return await await_owned(
+                        lambda: _initiate(runtime, intent, binding)
+                    )
             except RejectedRequest as error:
                 return safe_auth_error(
                     error.status,

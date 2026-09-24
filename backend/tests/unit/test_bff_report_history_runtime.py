@@ -79,7 +79,7 @@ def test_disabled_factory_is_never_evaluated_and_surfaces_are_separate() -> None
     assert operations == set(
         AUTHENTICATION_OPERATIONS + SESSION_OPERATIONS + REPORT_HISTORY_OPERATIONS
     )
-    assert len(operations) == 14
+    assert len(operations) == 15
     assert (
         sum(
             len(methods)
@@ -87,7 +87,7 @@ def test_disabled_factory_is_never_evaluated_and_surfaces_are_separate() -> None
             .openapi()["paths"]
             .values()
         )
-        == 10
+        == 11
     )
     with pytest.raises(RuntimeError, match="resource lifecycle failed"):
         with TestClient(enabled):

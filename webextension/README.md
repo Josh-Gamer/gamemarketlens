@@ -65,7 +65,13 @@ fixture, while the production package accepts real Steam pages with a local
 paired GMI destination. GMI received means its tab acknowledged the capsule. Generate new report with
 supplement is a separate user action; only confirmed persistence means Saved.
 
-For localhost acceptance, run the frontend joint-report smoke in its extension
+The [default-unactivated R5 V2 implementation](../docs/phase_6g_r5_session_usability_implementation.md)
+caps each pairing at the minimum of its original cap, session I at issuance and D.
+Later ordinary activity can renew I but never extends an existing pairing.
+A replaced/rotated/revoked/expired credential or changed scope needs explicit
+re-pairing. No new extension permission or background activity is introduced.
+
+For bounded localhost acceptance, run the frontend joint-report smoke in its extension
 receipt-only scenario and the backend tools.verification.c17_steam_fixture
 server. The latter serves only the fixed4179 synthetic page. The test build uses
 activeTab/scripting and the existing local optional origins; no hosted permission

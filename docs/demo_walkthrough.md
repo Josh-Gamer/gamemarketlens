@@ -178,7 +178,18 @@ persists a cutoff when the signed event is accepted; bounded live acceptance
 observed two old protected sessions return HTTP401 before their natural
 deadlines. If an event is lost or unorderable, the five-minute D remains the
 fallback, so the UI should not promise instant revocation for every reset.
-After Sign in, the compact account row shows Signed in, Account & security and
+
+The [R5 V2 implementation](phase_6g_r5_session_usability_implementation.md) remains
+unactivated in production. In an explicitly adopted V2 environment, research uses
+30-minute idle/four-hour absolute deadlines. Other-session and all-session
+revocation first show a purpose/target confirmation. If recent authentication is
+needed, explicitly sign in, return to that same confirmation, then confirm the
+revocation; return from sign-in never performs it automatically. Cancel leaves
+sessions intact. Without a committed notification or independent compensation,
+a continuously active old V2 credential can survive until its remaining D.
+Current-session Sign out stays immediate.
+
+After successful Sign in, the compact account row shows Signed in, Account & security and
 Sign out. Open Account &
 security for explicit inventory and session management; open its Advanced
 section only when technical details, manual checks or rotation are needed.

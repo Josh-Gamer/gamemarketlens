@@ -65,8 +65,18 @@ class BffAuthenticationHttpConfig:
     controlled_account_activation: bool = False
     public_sign_up_enabled: bool = False
     password_candidate: bool = False
+    research_session_policy: str = "r5-fresh-auth-300-v1"
 
     def __post_init__(self) -> None:
+        from game_market_intel.authentication.research_session_policy import (
+            POLICIES,
+            V2,
+        )
+
+        if self.research_session_policy not in POLICIES or (
+            self.research_session_policy == V2 and not self.password_candidate
+        ):
+            raise ValueError(_ERROR)
         try:
             if (
                 type(self.controlled_account_activation) is not bool
@@ -212,6 +222,8 @@ async def build_bff_authentication_runtime(
         clock=clock,
         uuid_factory=uuid_factory,
         expected_origin=origin,
+        research_session_v2=selected.research_session_policy
+        == "r5-research-idle1800-absolute14400-v2",
     )
     initiation = OidcAuthorizationInitiationService(
         auth_uow_factory=auth_uow_factory,

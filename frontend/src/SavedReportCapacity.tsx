@@ -11,10 +11,12 @@ export function SavedReportCapacity({ onManage }: { onManage: () => void }) {
     : capacity.status === "loading" || capacity.status === "idle"
       ? "Checking saved report capacity…"
       : "Saved report capacity could not be confirmed. Refresh before creating a report.";
-  return <section aria-label="Saved report capacity">
-    <p role="status" aria-live="polite">{message}</p>
-    <Button type="button" disabled={!workflow.current() || capacity.status === "loading"}
-      onClick={workflow.refreshCapacity}>Refresh saved reports</Button>
-    <Button type="button" disabled={!workflow.current()} onClick={onManage}>Manage saved reports</Button>
-  </section>;
+  return (
+    <section aria-label="Saved report capacity">
+      <p role="status" aria-live="polite">{message}</p>
+      <Button type="button" disabled={!workflow.current() || capacity.status === "loading"}
+        onClick={() => workflow.refreshCapacity()}>Refresh saved reports</Button>
+      <Button type="button" disabled={!workflow.current()} onClick={onManage}>Manage saved reports</Button>
+    </section>
+  );
 }

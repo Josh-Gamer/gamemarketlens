@@ -19,6 +19,7 @@ REPORT_CHECK_PROFILES = {
     "r1lm0018": ITAD_CHECKS_SHA256,
     "r4oc0019": "8801956c0c962895e27362115b2cfd64c71b9ce946862a2b495367452e24e3e5",
     "r4jg0020": "113b91f87878f1edc7ce505b8d952543d164525cb5a723db1e8e8c5fa413f11d",
+    "r5su0021": "113b91f87878f1edc7ce505b8d952543d164525cb5a723db1e8e8c5fa413f11d",
 }
 REPORT_CHECK_SQL = """
 SELECT conname,pg_catalog.pg_get_constraintdef(c.oid),convalidated

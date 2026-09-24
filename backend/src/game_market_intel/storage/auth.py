@@ -237,11 +237,14 @@ class VerifiedSelfRegistrationActivationResult:
     absolute_expires_at: datetime | None
     replayed: bool
     password_policy_applied: bool = False
+    session_policy_version: str = "r5-fresh-auth-300-v1"
 
     def __post_init__(self) -> None:
         if (
             type(self.replayed) is not bool
             or type(self.password_policy_applied) is not bool
+            or self.session_policy_version
+            not in ("r5-fresh-auth-300-v1", "r5-research-idle1800-absolute14400-v2")
         ):
             raise ValueError("Activation replay state is invalid.")
         identifiers = (
@@ -363,11 +366,14 @@ class ExistingBindingSignInSessionResult:
     absolute_expires_at: datetime | None
     replayed: bool
     password_policy_applied: bool = False
+    session_policy_version: str = "r5-fresh-auth-300-v1"
 
     def __post_init__(self) -> None:
         if (
             type(self.replayed) is not bool
             or type(self.password_policy_applied) is not bool
+            or self.session_policy_version
+            not in ("r5-fresh-auth-300-v1", "r5-research-idle1800-absolute14400-v2")
         ):
             raise ValueError("Sign-in replay state is invalid.")
         identifiers = (
@@ -412,8 +418,11 @@ class CurrentApplicationSessionTouchRequest:
     observed_at: datetime = field(repr=False)
     session_touched_event_id: UUID = field(repr=False)
     correlation_id: UUID = field(repr=False)
+    business_activity: bool = False
 
     def __post_init__(self) -> None:
+        if type(self.business_activity) is not bool:
+            raise ValueError("Session activity is invalid.")
         for name in (
             "expected_user_id",
             "current_session_id",
@@ -444,6 +453,8 @@ class CurrentApplicationSessionTouchResult:
     last_seen_at: datetime | None
     idle_expires_at: datetime | None
     timestamps_updated: bool
+    policy_version: str = "r5-fresh-auth-300-v1"
+    database_checked_at: datetime | None = None
 
     def __post_init__(self) -> None:
         if type(self.timestamps_updated) is not bool:

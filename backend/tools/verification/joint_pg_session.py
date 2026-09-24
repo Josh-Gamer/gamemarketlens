@@ -16,6 +16,7 @@ from game_market_intel.authentication.business_session import (
     SessionAuthorizationRequired,
     authorization_scope,
 )
+from game_market_intel.authentication.research_session_policy import V1
 from game_market_intel.research_reports.controlled_research import current_cost_policy
 from game_market_intel.research_reports.cost_provider import CostBoundOpenAIClient
 from game_market_intel.research_reports.joint_contract import JointStop
@@ -42,13 +43,17 @@ def verify(admin: Any, runtime: Any, gates: list[str]) -> None:
         asyncio.run(_verify(admin, runtime, gates))
 
 
-async def _verify(admin: Any, runtime: Any, gates: list[str]) -> None:
+async def _verify(
+    admin: Any, runtime: Any, gates: list[str], *, session_policy: str = V1
+) -> None:
     for index, (stage, event) in enumerate(
         (stage, event)
         for stage in ("source", "extraction", "publication")
         for event in ("revoke", "rotation")
     ):
-        case = make_case(admin, runtime, 120 + index, 3, 786432)
+        case = make_case(
+            admin, runtime, 120 + index, 3, 786432, session_policy=session_policy
+        )
         fixture = JointFixtures()
         sdk = JointSdkMock()
         admission = JointSourceAdmission(case.factory)
@@ -177,12 +182,14 @@ async def _verify(admin: Any, runtime: Any, gates: list[str]) -> None:
                 )
                 is True
             )
-        gates.append("active300_joint_" + stage + "_" + event + "_no_replay_settled")
+        gates.append(
+            session_policy + "_joint_" + stage + "_" + event + "_no_replay_settled"
+        )
         print(gates[-1] + ": PASS", flush=True)
 
     # The local deadline is a controlled clock crossing the original session D.
     # PG's real clock and unchanged active policy independently own transaction gates.
-    case = make_case(admin, runtime, 126, 3, 786432)
+    case = make_case(admin, runtime, 126, 3, 786432, session_policy=session_policy)
     fixture = JointFixtures()
     sdk = JointSdkMock()
     stamp = [datetime.now(UTC)]

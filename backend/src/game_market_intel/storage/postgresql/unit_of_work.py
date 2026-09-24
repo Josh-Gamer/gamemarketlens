@@ -407,7 +407,9 @@ class PostgresqlAuthPersistenceUnitOfWork:
         session_factory: AuthPostgresqlSessionFactory,
         *,
         password_candidate: bool = False,
+        research_session_policy: str = "r5-fresh-auth-300-v1",
     ) -> None:
+        self._research_session_policy = research_session_policy
         if (
             not isinstance(session_factory, AuthPostgresqlSessionFactory)
             or type(password_candidate) is not bool
@@ -451,6 +453,7 @@ class PostgresqlAuthPersistenceUnitOfWork:
             session,
             self._assert_gateway_active,
             password_candidate=self._password_candidate,
+            research_session_policy=self._research_session_policy,
         )
         self._state = "active"
         return self

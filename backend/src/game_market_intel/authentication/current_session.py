@@ -8,6 +8,7 @@ from datetime import UTC, datetime, timedelta
 from typing import Literal
 from uuid import UUID
 
+from game_market_intel.authentication.research_session_policy import POLICIES, V1, V2
 from game_market_intel.authentication.session_security import (
     ApplicationSessionTokenCodec,
     _CurrentApplicationSessionProof,
@@ -66,8 +67,11 @@ class SafeAuthenticatedSessionContext:
     idle_expires_at: datetime
     absolute_expires_at: datetime
     credential_digest: bytes | None = field(default=None, repr=False)
+    policy_version: str = V1
 
     def __post_init__(self) -> None:
+        if self.policy_version not in POLICIES:
+            raise ValueError(_SERVICE_CONFIG_ERROR)
         if self.credential_digest is not None and (
             type(self.credential_digest) is not bytes
             or len(self.credential_digest) != 32
@@ -247,6 +251,26 @@ def _validate_touch_result(
         raise ValueError(_SERVICE_CONFIG_ERROR)
     last_seen_at = _utc(result.last_seen_at)
     idle_expires_at = _utc(result.idle_expires_at)
+    if result.database_checked_at is not None:
+        checked_at = _utc(result.database_checked_at)
+        if (
+            result.policy_version not in POLICIES
+            or not projection.last_seen_at <= last_seen_at <= checked_at
+            or not checked_at < idle_expires_at <= projection.absolute_expires_at
+            or idle_expires_at < projection.idle_expires_at
+            or (
+                result.policy_version == V2
+                and idle_expires_at
+                > min(
+                    checked_at + timedelta(seconds=1800),
+                    projection.absolute_expires_at,
+                )
+            )
+        ):
+            raise ValueError(_SERVICE_CONFIG_ERROR)
+        return last_seen_at, idle_expires_at
+    if result.policy_version != V1:
+        raise ValueError(_SERVICE_CONFIG_ERROR)
     if result.timestamps_updated:
         try:
             expected_idle = min(
@@ -321,10 +345,12 @@ class CurrentSessionService:
         session_cookie: str | None,
         *,
         correlation_id: UUID,
+        business_activity: bool = False,
     ) -> CurrentSessionResolution:
         proof_resolution = self._resolve_with_proof(
             session_cookie,
             correlation_id=correlation_id,
+            business_activity=business_activity,
         )
         return proof_resolution.resolution
 
@@ -333,7 +359,10 @@ class CurrentSessionService:
         session_cookie: str | None,
         *,
         correlation_id: UUID,
+        business_activity: bool = False,
     ) -> _CurrentSessionProofResolution:
+        if type(business_activity) is not bool:
+            raise ValueError(_SERVICE_INPUT_ERROR)
         if type(correlation_id) is not UUID or (
             session_cookie is not None and type(session_cookie) is not str
         ):
@@ -379,6 +408,7 @@ class CurrentSessionService:
                 None,
             )
         try:
+            observed_at = _utc(self._clock())
             projection = _validate_projection(projection_value, observed_at)
         except Exception:
             return _CurrentSessionProofResolution(
@@ -400,6 +430,7 @@ class CurrentSessionService:
                 user_session_set_lock_key=lock_key,
                 observed_at=observed_at,
                 session_touched_event_id=event_id,
+                business_activity=business_activity,
                 correlation_id=correlation_id,
             )
         except Exception:
@@ -434,6 +465,7 @@ class CurrentSessionService:
                 idle_expires_at=idle_expires_at,
                 absolute_expires_at=projection.absolute_expires_at,
                 credential_digest=session_digest,
+                policy_version=result.policy_version,
             )
             proof = _CurrentApplicationSessionProof(
                 key_id=decoded.key_id,

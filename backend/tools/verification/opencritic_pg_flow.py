@@ -23,6 +23,10 @@ from game_market_intel.api.bff_application_config import (
 )
 from game_market_intel.api.bff_application_resources import BffApplicationFactories
 from game_market_intel.api.render_entry import RenderFreeIngress
+from game_market_intel.authentication.research_session_policy import (
+    V1,
+    issuance_deadlines,
+)
 from game_market_intel.authentication.session_security import (
     ApplicationSessionTokenCodec,
 )
@@ -56,6 +60,8 @@ def issue(
     digest: bytes,
     age: int = 1,
     identity_seed: int | None = None,
+    *,
+    session_policy: str = V1,
 ) -> tuple[Any, Any]:
     """Use the existing restricted auth gateway with trusted synthetic claims."""
     now = datetime.now(UTC)
@@ -64,7 +70,9 @@ def issue(
     )
     for consume in (False, True):
         with PostgresqlAuthPersistenceUnitOfWork(
-            runtime.factories.auth, password_candidate=True
+            runtime.factories.auth,
+            password_candidate=True,
+            research_session_policy=session_policy,
         ) as unit:
             if consume:
                 result = unit.gateway.consume_oidc_authorization_attempt(
@@ -91,15 +99,18 @@ def issue(
         verified_issued_at=int(now.timestamp()),
     )
     with PostgresqlAuthPersistenceUnitOfWork(
-        runtime.factories.auth, password_candidate=True
+        runtime.factories.auth,
+        password_candidate=True,
+        research_session_policy=session_policy,
     ) as unit:
         result = unit.gateway.sign_in_existing_binding_and_issue_application_session(
             request
         )
         unit.commit()
     assert result.outcome == "issued" and result.password_policy_applied
-    assert result.absolute_expires_at == datetime.fromtimestamp(
-        request.verified_auth_time + 300, UTC
+    assert result.session_policy_version == session_policy
+    assert (result.idle_expires_at, result.absolute_expires_at) == issuance_deadlines(
+        session_policy, result.session_created_at, request.verified_auth_time
     )
     return request, result
 

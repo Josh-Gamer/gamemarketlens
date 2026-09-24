@@ -16,6 +16,7 @@ from game_market_intel.authentication.business_session import (
     BusinessSessionAuthorization,
     authorization_scope,
 )
+from game_market_intel.authentication.research_session_policy import V1
 from game_market_intel.research_reports.controlled_research import current_cost_policy
 from game_market_intel.research_reports.joint_contract import (
     JointIdentityManifest,
@@ -88,6 +89,8 @@ def make_case(
     seed: int,
     requests: int,
     byte_limit: int,
+    *,
+    session_policy: str = V1,
 ) -> Case:
     now = datetime.now(UTC)
     owner, identity = pg._seed_sign_in_identity(
@@ -96,12 +99,21 @@ def make_case(
         now=now - timedelta(hours=1),
     )
     configure(runtime, owner)
-    request, issued = issue(runtime, owner, identity, seed, uuid4().bytes * 2)
+    request, issued = issue(
+        runtime,
+        owner,
+        identity,
+        seed,
+        uuid4().bytes * 2,
+        session_policy=session_policy,
+    )
     proof = BusinessSessionAuthorization(
         owner,
         request.session_id,
         request.session_token_hash,
         issued.absolute_expires_at,
+        issued.session_policy_version,
+        issued.idle_expires_at,
     )
     selected = scope(("opencritic",))
     manifest = JointIdentityManifest(

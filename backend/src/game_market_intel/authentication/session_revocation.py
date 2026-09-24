@@ -18,6 +18,9 @@ from game_market_intel.authentication.mutation_guard import (
     SessionMutationRequestMetadata,
     _SessionMutationAuthorizationMaterial,
 )
+from game_market_intel.authentication.session_revocation_intent import (
+    consume_revocation_intent,
+)
 from game_market_intel.authentication.session_security import (
     _derive_user_session_set_advisory_lock_key,
 )
@@ -44,6 +47,7 @@ type CurrentSessionRevocationOutcome = Literal[
 ]
 
 type OtherSessionRevocationOutcome = Literal[
+    "reauthentication_required",
     "not_applicable",
     "revoked",
     "rejected",
@@ -98,6 +102,7 @@ def _result_is_lawful(
     *,
     success_cookie: CookieDisposition,
     allow_reauthentication: bool,
+    retain_reauthentication: bool = False,
 ) -> bool:
     if type(outcome) is not str or type(cookie_disposition) is not str:
         return False
@@ -112,7 +117,13 @@ def _result_is_lawful(
         "service_unavailable": ("retain_cookie",),
     }
     if allow_reauthentication:
-        expected["reauthentication_required"] = ("clear_cookie",)
+        expected["reauthentication_required"] = (
+            ("retain_cookie",)
+            if retain_reauthentication and success_cookie == "retain_cookie"
+            else ("clear_cookie", "retain_cookie")
+            if retain_reauthentication
+            else ("clear_cookie",)
+        )
     return cookie_disposition in expected.get(outcome, ())
 
 
@@ -141,7 +152,8 @@ class OtherSessionRevocationResult:
             self.outcome,
             self.cookie_disposition,
             success_cookie="retain_cookie",
-            allow_reauthentication=False,
+            allow_reauthentication=True,
+            retain_reauthentication=True,
         ):
             raise ValueError(_RESULT_ERROR)
 
@@ -157,6 +169,7 @@ class AllSessionsRevocationResult:
             self.cookie_disposition,
             success_cookie="clear_cookie",
             allow_reauthentication=True,
+            retain_reauthentication=True,
         ):
             raise ValueError(_RESULT_ERROR)
 
@@ -329,7 +342,12 @@ def _all_is_unavailable(value: AllApplicationSessionsRevocationResult) -> bool:
 
 
 class OwnSessionRevocationService:
-    __slots__ = ("_auth_uow_factory", "_mutation_guard", "_uuid_factory")
+    __slots__ = (
+        "_auth_uow_factory",
+        "_mutation_guard",
+        "_uuid_factory",
+        "_requires_intent",
+    )
 
     def __init__(
         self,
@@ -337,6 +355,7 @@ class OwnSessionRevocationService:
         *,
         auth_uow_factory: Callable[[], AuthPersistenceUnitOfWork],
         uuid_factory: Callable[[], UUID],
+        requires_intent: bool = False,
     ) -> None:
         if (
             type(mutation_guard) is not SessionMutationGuard
@@ -347,6 +366,9 @@ class OwnSessionRevocationService:
         self._mutation_guard = mutation_guard
         self._auth_uow_factory = auth_uow_factory
         self._uuid_factory = uuid_factory
+        if type(requires_intent) is not bool:
+            raise ValueError(_CONFIG_ERROR)
+        self._requires_intent = requires_intent
 
     def __repr__(self) -> str:
         return "OwnSessionRevocationService()"
@@ -427,6 +449,7 @@ class OwnSessionRevocationService:
         request: SessionMutationRequestMetadata,
         *,
         target_session_id: UUID,
+        intent_id: UUID | None = None,
     ) -> OtherSessionRevocationResult:
         if (
             type(request) is not SessionMutationRequestMetadata
@@ -473,6 +496,18 @@ class OwnSessionRevocationService:
         try:
             with self._auth_uow_factory() as uow:
                 gateway = uow.gateway
+                if self._requires_intent:
+                    refusal = consume_revocation_intent(
+                        gateway,
+                        context,
+                        current_digest,
+                        intent_id,
+                        "revoke_other",
+                        target_session_id,
+                    )
+                    if refusal is not None:
+                        uow.rollback()
+                        return OtherSessionRevocationResult(*refusal)
                 persistence_result = gateway.revoke_one_other_own_application_session(
                     persistence_request
                 )
@@ -503,6 +538,8 @@ class OwnSessionRevocationService:
     def revoke_all_sessions(
         self,
         request: SessionMutationRequestMetadata,
+        *,
+        intent_id: UUID | None = None,
     ) -> AllSessionsRevocationResult:
         if type(request) is not SessionMutationRequestMetadata:
             raise ValueError(_INPUT_ERROR)
@@ -543,6 +580,13 @@ class OwnSessionRevocationService:
         try:
             with self._auth_uow_factory() as uow:
                 gateway = uow.gateway
+                if self._requires_intent:
+                    refusal = consume_revocation_intent(
+                        gateway, context, current_digest, intent_id, "revoke_all", None
+                    )
+                    if refusal is not None:
+                        uow.rollback()
+                        return AllSessionsRevocationResult(*refusal)
                 persistence_result = gateway.revoke_all_application_sessions(
                     persistence_request
                 )

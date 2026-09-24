@@ -5,8 +5,9 @@
 [R5 password/session safety](phase_6g_r5_password_session_safety.md) adds a separate
 machine notification path and r5ps0017 after r4it0016. The migration initializes
 inactive; startup never migrates or activates. Disabled composition preserves
-the original28 BFF routes; the current hosted service has29 with the configured
-receiver. A wholly disabled BFF has0.
+the original28 BFF routes at that checkpoint,29 with its configured receiver.
+The separate R5 session implementation below adds one finite intent route,
+for29/30 in the new graph. A wholly disabled BFF still has0.
 An independent producer signs exact notification bytes; a narrow receiver persists
 idempotent receipts and monotonic owner cutoff. Existing JWT/AuthDB owners require
 trusted fresh auth and fix D=min(original absolute,auth_time+300s) only when active.
@@ -80,19 +81,25 @@ enters a new input-scope root with receipt time and digest. Reviews stay
 independent, raw capsules stay in request memory, and older R4 descriptors omit
 the optional field exactly. No route, DDL, browser permission or R5 policy changes.
 
-The separate [R5 usability](phase_6g_r5_session_usability_contract.md) and
-[account semantics](phase_6g_r5_account_semantics_contract.md) contracts select
-future30m/4h/5m session behavior, independent-compensation evaluation and truthful
-public failure/closure semantics. The callback303 infrastructure-classification
-gap is documented. Current R5 remains active300s; no new runtime, Auth0 API,
-background task, account operation or policy switch follows these contracts.
+The [R5 session implementation](phase_6g_r5_session_usability_implementation.md)
+adds default-unactivated30m idle/four-hour absolute sessions. Post-lock database
+time controls I/D; explicit activity renews only I, while fixed operation binding
+excludes that mutable field. Sensitive other/all revocation consumes a same-owner,
+credential/purpose/target-bound recent-auth intent in the mutation transaction,
+only after explicit confirmation. Additive r5su0021 follows r4jg0020; old rows
+retain their original V1 policy/D and default new issuance remains V1.
+Receiver privileges/budgets, R4 settlement and C17 pairing caps stay bounded.
+Production remains active300s and joint closed/unmigrated.
+The separate [account semantics](phase_6g_r5_account_semantics_contract.md) gap,
+including callback303 infrastructure classification, remains. Independent
+compensation and production transition are unimplemented/unapproved here.
 
 ## Preserved ITAD extension
 
 [R4 ITAD](phase_6g_r4_itad_price_snapshot.md) adds one protected-only family.
 [R4B's unified action](phase_6g_r4_live_itad_price_snapshot.md) selects the existing
-permitted report family on the server (28 enabled BFF operations including R5
-capability; disabled zero).
+permitted report family on the server (28 enabled BFF operations at that checkpoint
+including R5 capability; the later session-intent route brings this to29; disabled zero).
 Finite optional ITAD availability failures reuse the acquired IGDB profile and
 save a partial report with its limitation. Exact identity, source permission,
 cost, capacity and window gates remain. Supplier dates older than seven days

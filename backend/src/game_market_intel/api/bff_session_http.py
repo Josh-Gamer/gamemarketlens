@@ -8,7 +8,7 @@ from collections.abc import Callable
 from contextlib import AbstractAsyncContextManager
 from dataclasses import dataclass, replace
 from functools import partial
-from typing import Literal
+from typing import Literal, cast
 from uuid import UUID
 
 from fastapi import APIRouter, Request
@@ -23,8 +23,11 @@ from game_market_intel.api.bff_session_models import (
     BffError,
     BffErrorCode,
     BffInventoryData,
+    BffPendingRevocationIntent,
+    BffRevocationIntentData,
     BffSessionData,
     BffSessionEnvelope,
+    SessionPolicy,
     inventory_summary,
     session_summary,
 )
@@ -46,6 +49,10 @@ from game_market_intel.authentication.session_revocation import (
     CurrentSessionRevocationResult,
     OtherSessionRevocationResult,
 )
+from game_market_intel.authentication.session_revocation_intent import (
+    RevocationIntentResult,
+    RevocationPurpose,
+)
 from game_market_intel.authentication.session_rotation import (
     CurrentSessionRotationResult,
 )
@@ -65,6 +72,7 @@ SESSION_OPERATIONS = (
     ("POST", "/api/v1/auth/logout"),
     ("DELETE", "/api/v1/sessions/{session_id}"),
     ("POST", "/api/v1/sessions/revoke-all"),
+    ("POST", "/api/v1/sessions/revocation-intent"),
 )
 _SECURITY_HEADERS = {
     "Cache-Control": "no-store",
@@ -80,7 +88,13 @@ _CLEAR_COOKIE = (
 _TOKEN_NAME = re.compile(rb"[!#$%&'*+.^_`|~0-9a-zA-Z-]+")
 _UUID_PATH = re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}")
 type Operation = Literal[
-    "bootstrap", "inventory", "rotate", "logout", "revoke_other", "revoke_all"
+    "bootstrap",
+    "inventory",
+    "rotate",
+    "logout",
+    "revoke_other",
+    "revoke_all",
+    "revocation_intent",
 ]
 type BorrowRuntime = Callable[[], AbstractAsyncContextManager[BffSessionRuntime]]
 
@@ -167,8 +181,27 @@ def _metadata(
     return _Input(metadata, length, target)
 
 
-async def _body(request: Request, value: _Input, *, mutation: bool) -> None:
-    await common.bounded_body(request, value.content_length, mutation=mutation)
+async def _body(
+    request: Request,
+    value: _Input,
+    *,
+    mutation: bool,
+    operation: Operation = "logout",
+    research_session_v2: bool = False,
+) -> dict[str, str | None]:
+    fields = (
+        frozenset({"action", "intent_id", "purpose", "target_session_id"})
+        if operation == "revocation_intent"
+        else frozenset({"intent_id"})
+        if research_session_v2 and operation in {"revoke_other", "revoke_all"}
+        else None
+    )
+    return await common.bounded_body(
+        request,
+        value.content_length,
+        mutation=mutation,
+        fields=fields,
+    )
 
 
 def _response(
@@ -229,7 +262,11 @@ def _failure(outcome: str, action: str) -> Response:
     if outcome == "rejected":
         return safe_error_response(403, "forbidden")
     if outcome == "reauthentication_required":
-        return safe_error_response(401, "reauthentication_required", clear=True)
+        return safe_error_response(
+            409 if action == "retain_cookie" else 401,
+            "reauthentication_required",
+            clear=action == "clear_cookie",
+        )
     return safe_error_response(503, "service_unavailable")
 
 
@@ -247,6 +284,10 @@ def _project(
                 BffAuthenticatedData(
                     session=session_summary(replace(resolution.context)),
                     csrf_token=result.csrf_token,
+                    session_policy=cast(
+                        SessionPolicy, resolution.context.policy_version
+                    ),
+                    revocation_intents_enabled=runtime.research_session_v2,
                 )
             )
         if resolution.outcome == "service_unavailable":
@@ -287,10 +328,15 @@ def _project(
         )
         return _response(
             BffAuthenticatedData(
-                session=session_summary(context), csrf_token=intent.csrf_token
+                session=session_summary(context),
+                csrf_token=intent.csrf_token,
+                session_policy=cast(SessionPolicy, context.policy_version),
+                revocation_intents_enabled=runtime.research_session_v2,
             ),
             cookie=cookie,
         )
+    if operation == "revocation_intent" and type(result) is RevocationIntentResult:
+        return _intent_response(result)
     if operation == "logout" and type(result) is CurrentSessionRevocationResult:
         result = replace(result)
     elif operation == "revoke_other" and type(result) is OtherSessionRevocationResult:
@@ -309,10 +355,74 @@ def _project(
     return _failure(result.outcome, result.cookie_disposition)
 
 
+def _intent_response(result: RevocationIntentResult) -> Response:
+    item = result.pending
+    if result.outcome in {"pending", "cancelled"}:
+        return _response(
+            BffRevocationIntentData(
+                outcome=cast(Literal["pending", "cancelled"], result.outcome),
+                intent=None
+                if item is None
+                else BffPendingRevocationIntent(
+                    intent_id=item.intent_id,
+                    purpose=item.purpose,
+                    target_session_id=item.target_session_id,
+                    expires_at=item.expires_at,
+                    recent_authentication=item.recent_authentication,
+                ),
+            )
+        )
+    if result.outcome == "authentication_required":
+        return safe_error_response(401, "authentication_required", clear=True)
+    if result.outcome == "forbidden":
+        return safe_error_response(403, "forbidden")
+    return _failure(result.outcome, result.cookie_disposition)
+
+
+def _intent_uuid(value: str | None) -> UUID:
+    if value is None or _UUID_PATH.fullmatch(value) is None:
+        raise _RejectedRequest()
+    return UUID(value)
+
+
 def _operation(
-    runtime: BffSessionRuntime, value: _Input, operation: Operation
+    runtime: BffSessionRuntime,
+    value: _Input,
+    operation: Operation,
+    payload: dict[str, str | None] | None = None,
 ) -> object:
     metadata = value.metadata
+    payload = {} if payload is None else payload
+    if operation == "revocation_intent":
+        action = payload.get("action")
+        if action == "read" and set(payload) == {"action"}:
+            return runtime.revocation_intents.execute(metadata, action="read")
+        if (
+            action not in {"create", "cancel"}
+            or set(payload)
+            != (
+                {"action", "purpose", "target_session_id"}
+                | ({"intent_id"} if action == "cancel" else set())
+            )
+            or payload.get("purpose") not in {"revoke_other", "revoke_all"}
+        ):
+            raise _RejectedRequest()
+        purpose = cast(RevocationPurpose, payload["purpose"])
+        target = payload["target_session_id"]
+        if (purpose == "revoke_other" and target is None) or (
+            purpose == "revoke_all" and target is not None
+        ):
+            raise _RejectedRequest()
+        return runtime.revocation_intents.execute(
+            metadata,
+            action=cast(Literal["create", "cancel"], action),
+            intent_id=_intent_uuid(payload["intent_id"])
+            if action == "cancel"
+            else None,
+            purpose=purpose,
+            target_session_id=None if target is None else _intent_uuid(target),
+        )
+    intent_id = _intent_uuid(payload["intent_id"]) if payload else None
     if operation == "bootstrap":
         return runtime.bootstrap.bootstrap(
             metadata.session_cookie, correlation_id=metadata.correlation_id
@@ -328,10 +438,10 @@ def _operation(
     if operation == "logout":
         return runtime.revocation.revoke_current_session(metadata)
     if operation == "revoke_all":
-        return runtime.revocation.revoke_all_sessions(metadata)
+        return runtime.revocation.revoke_all_sessions(metadata, intent_id=intent_id)
     assert value.target is not None
     return runtime.revocation.revoke_other_session(
-        metadata, target_session_id=value.target
+        metadata, target_session_id=value.target, intent_id=intent_id
     )
 
 
@@ -357,13 +467,15 @@ def build_bff_session_router(
                     ):
                         return safe_error_response(503, "service_unavailable")
                     value = _metadata(request, runtime, operation)
-                    await _body(
+                    payload = await _body(
                         request,
                         value,
                         mutation=operation not in ("bootstrap", "inventory"),
+                        operation=operation,
+                        research_session_v2=runtime.research_session_v2,
                     )
                     result = await _await_service(
-                        partial(_operation, runtime, value, operation)
+                        partial(_operation, runtime, value, operation, payload)
                     )
                     rotated = (
                         type(result) is CurrentSessionRotationResult
@@ -406,6 +518,7 @@ def build_bff_session_router(
         "logout",
         "revoke_other",
         "revoke_all",
+        "revocation_intent",
     )
     for (method, path), operation in zip(SESSION_OPERATIONS, names, strict=True):
         router.add_api_route(

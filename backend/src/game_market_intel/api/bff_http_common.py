@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import json
 import math
 import re
 from collections.abc import Awaitable, Callable
@@ -114,7 +115,13 @@ def content_length(headers: dict[bytes, str]) -> int | None:
     return length
 
 
-async def bounded_body(request: Request, length: int | None, *, mutation: bool) -> None:
+async def bounded_body(
+    request: Request,
+    length: int | None,
+    *,
+    mutation: bool,
+    fields: frozenset[str] | None = None,
+) -> dict[str, str | None]:
     collected = bytearray()
     try:
         async with asyncio.timeout(BODY_DEADLINE_SECONDS):
@@ -140,9 +147,36 @@ async def bounded_body(request: Request, length: int | None, *, mutation: bool) 
     if not mutation:
         if collected:
             raise RejectedRequest()
-        return
+        return {}
+    if fields is not None:
+
+        def pairs(values: list[tuple[str, object]]) -> dict[str, str | None]:
+            result: dict[str, str | None] = {}
+            for key, value in values:
+                if (
+                    key not in fields
+                    or key in result
+                    or (
+                        value is not None
+                        and (type(value) is not str or len(value) > 128)
+                    )
+                ):
+                    raise ValueError
+                result[key] = value
+            return result
+
+        try:
+            parsed = json.loads(
+                collected.decode("utf-8", "strict"), object_pairs_hook=pairs
+            )
+            if type(parsed) is not dict:
+                raise ValueError
+            return parsed
+        except (ValueError, TypeError, UnicodeError, RecursionError):
+            raise RejectedRequest() from None
     if re.fullmatch(rb"[ \t\r\n]*\{[ \t\r\n]*\}[ \t\r\n]*", collected) is None:
         raise RejectedRequest()
+    return {}
 
 
 def clear_cookie(name: str) -> str:

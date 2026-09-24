@@ -5,10 +5,11 @@ from __future__ import annotations
 from collections.abc import Iterator
 from contextlib import contextmanager
 from contextvars import ContextVar, Token
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import datetime
 from uuid import UUID
 
+from game_market_intel.authentication.research_session_policy import POLICIES, V1, V2
 from game_market_intel.research_reports.cost_policy import ResearchCostUnavailable
 from game_market_intel.storage.report_history_records import (
     AutomaticReportOwnerUnavailableError,
@@ -34,7 +35,14 @@ class BusinessSessionAuthorization:
     session: UUID
     credential_digest: bytes
     deadline: datetime
-    policy_version: str = "r5-fresh-auth-300-v1"
+    policy_version: str = V1
+    idle_deadline: datetime | None = field(default=None, compare=False)
+
+    @property
+    def admission_deadline(self) -> datetime:
+        if self.policy_version == V2 and self.idle_deadline is None:
+            raise SessionAuthorizationRequired()
+        return min(self.deadline, self.idle_deadline or self.deadline)
 
     def __post_init__(self) -> None:
         if (
@@ -44,7 +52,15 @@ class BusinessSessionAuthorization:
             or len(self.credential_digest) != 32
             or type(self.deadline) is not datetime
             or self.deadline.tzinfo is None
-            or self.policy_version != "r5-fresh-auth-300-v1"
+            or self.policy_version not in POLICIES
+            or (
+                self.idle_deadline is not None
+                and (
+                    type(self.idle_deadline) is not datetime
+                    or self.idle_deadline.tzinfo is None
+                    or self.idle_deadline > self.deadline
+                )
+            )
         ):
             raise ValueError("Session authorization unavailable.")
 
@@ -83,6 +99,8 @@ def bind_session(context: object) -> None:
             context.session_id,
             context.credential_digest,
             context.absolute_expires_at,
+            context.policy_version,
+            context.idle_expires_at,
         )
     install_authorization(proof)
 

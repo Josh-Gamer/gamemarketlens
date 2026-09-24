@@ -6,16 +6,17 @@ The author approved this separate contract during the
 [OpenCritic live acceptance](phase_6g_r4_opencritic_critic_evidence.md).
 Ordinary research uses **30 minutes idle and four hours absolute**; sensitive
 operations require **real authentication within five minutes**. This is an
-approved successor target, not a deployed policy. Production
-`r5-fresh-auth-300-v1` remains active. No new endpoint, background task,
-Auth0 grant, plan upgrade, credential, migration or production transition is
-authorized by this document.
+approved target with a separately approved
+[default-unactivated implementation](phase_6g_r5_session_usability_implementation.md).
+Production `r5-fresh-auth-300-v1` remains active. This contract alone grants no
+background task, Auth0 grant, plan upgrade, credential or production transition.
 
 The [existing R5 record](phase_6g_r5_password_session_safety.md) retains its
 implementation, active policy and limited live acceptance. Its five-minute
 fallback cannot be claimed for the proposed four-hour successor.
 The independent [joint-report implementation](phase_6g_r4_joint_report_implementation.md)
-uses the current active300s proof and does not implement this successor policy.
+originally used the active300s proof. The separate R5 implementation adds versioned
+I/D admission to its existing source/cost/publication owners without opening production.
 [OWASP](https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html)
 distinguishes idle from absolute expiry and calls for application-specific
 tradeoffs. The durations here are the author's product decision, not an OWASP
@@ -23,7 +24,7 @@ certification or a vendor guarantee.
 
 ## Ordinary research session
 
-Proposed policy identifier: `r5-research-idle1800-absolute14400-v2`.
+Implemented, default-unactivated policy identifier: `r5-research-idle1800-absolute14400-v2`.
 For issuance time t and verified signed authentication time a:
 
 - Absolute deadline D = min(t + 14400 seconds, a + 14400 seconds).
@@ -162,18 +163,17 @@ expiry or revocation; uncertain dispatch retains unknown occupation.
 Do not return a private report after failed authorization, refund spent usage,
 borrow a fresh session for an old operation, or introduce a third model stage.
 
-A future coordinated implementation affects password_recovery_security,
-business_session, oidc_handoff, current_session, session_rotation, session
-mutation guards, BFF authorization/transport/UI, PostgreSQL issuance/touch/
-report/cost functions and strict catalog fingerprints. Current code includes
-legacy 12-hour idle/30-day absolute defaults and an active 300-second R5 clamp;
-changing one timeout constant is insufficient.
+The separately approved implementation coordinates business_session, oidc_handoff,
+current_session, session_rotation, mutation guards, BFF transport/UI, PostgreSQL
+issuance/activity/intent functions and strict catalog fingerprints. Existing
+report/cost transactions continue to own admission and settlement. Legacy defaults
+are not substituted for a missing or expired versioned proof.
 
-If schema changes are necessary, use one additive migration after the actual
-then-current revision (presently r4oc0019); do not edit old migrations or seed at
-startup. Preserve old report families, cost policy, five shared slots, receiver
-admission and narrow privileges. Existing v1 sessions/evidence/operations keep
-their original policy and deadline. They are not extended or reinterpreted.
+Additive r5su0021 follows r4jg0020; production remains at r4oc0019. No old
+migration is edited and startup performs no migration/seed. Old report families,
+cost policy, five shared slots, receiver admission and narrow privileges remain.
+Existing v1 sessions/evidence/operations keep their original policy and deadline;
+they are neither extended nor reinterpreted.
 Version-aware code must handle valid predecessor rows while v2 issuance remains
 disabled until an approved production transition; normal v1 issuance continues.
 Transition requires fresh authority, exact catalog/deploy compatibility,
@@ -194,7 +194,9 @@ lost-notification detection, staleness, 429/outages and worst-case denial timing
 Preserve paid usage settlement/unknown, publication privacy, owner/family/slot
 isolation, current route inventory and receiver startup compatibility.
 Full applicable CI and separately bounded production acceptance remain required.
-This contract itself has no runtime-test or production-policy Pass.
+The implementation record owns completed bounded local evidence and subsequent CI;
+this contract itself supplies no production-policy Pass. Independent compensation
+and separately authorized production acceptance remain unverified.
 
 ## Parallel public-product priorities and preserved scope
 
@@ -217,8 +219,9 @@ behavior, with professional media and prices as first-class report sections.
 Existing combined remains IGDB + Wikidata. The independent
 [account semantics contract](phase_6g_r5_account_semantics_contract.md) reuses
 G16H's lifecycle register and records the callback401/503 implementation gap.
-Both are contracts only; they add no provider request to the completed OpenCritic
-acceptance and no production R5 switch.
+Joint and session implementations have their own bounded records; the account
+contract remains a separate candidate. None adds a provider request to completed
+OpenCritic acceptance or switches production R5.
 
 B remains disabled, not closed/deleted. Generic login rejection and accurate
 401/503/account-lifecycle copy remain a separate UX task. No existing report,

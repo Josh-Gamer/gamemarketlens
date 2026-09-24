@@ -330,17 +330,20 @@ class BffApplicationResources:
                         "r1lm0018",
                         "r4oc0019",
                         "r4jg0020",
+                        "r5su0021",
                     }
                     self._opencritic_schema = admitted_revision in {
                         "r4oc0019",
                         "r4jg0020",
+                        "r5su0021",
                     }
-                    self._joint_schema = admitted_revision == "r4jg0020"
+                    self._joint_schema = admitted_revision in {"r4jg0020", "r5su0021"}
                 if admitted_revision in {
                     "r5ps0017",
                     "r1lm0018",
                     "r4oc0019",
                     "r4jg0020",
+                    "r5su0021",
                 }:
                     password_active = await await_worker(
                         lambda: require_policy_configuration(
@@ -348,9 +351,13 @@ class BffApplicationResources:
                             config.password_recovery.notification
                             if config.password_recovery is not None
                             else None,
+                            issuance_policy=config.http.research_session_policy,
                         )
                     )
-                elif config.password_recovery is not None:
+                elif (
+                    config.password_recovery is not None
+                    or config.http.research_session_policy != "r5-fresh-auth-300-v1"
+                ):
                     raise RuntimeError("Password security schema is unavailable.")
                 stage = "database acquisition"
             if config.password_recovery is not None:
@@ -413,7 +420,9 @@ class BffApplicationResources:
                     pre_auth
                 ),
                 auth_uow_factory=lambda: PostgresqlAuthPersistenceUnitOfWork(
-                    auth, password_candidate=password_active
+                    auth,
+                    password_candidate=password_active,
+                    research_session_policy=config.http.research_session_policy,
                 ),
                 authenticated_uow_factory=lambda owner: (
                     PostgresqlAuthenticatedPersistenceUnitOfWork(

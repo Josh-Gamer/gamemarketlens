@@ -1,6 +1,7 @@
 import { BffTransport, requireCurrent, staleRequest, type BffReply, type RequestPermit } from "./bffTransport";
 import { AUTH_ERRORS, SESSION_ERRORS, envelopeGuard, isAuthenticatedSession, isAuthorizationData,
   isCompleted, isInventoryData, isSessionData, type AuthenticatedSession, type CompletedData,
+  isSessionRevocationData, type PendingSessionRevocation,
   type InventoryData, type SessionSummary } from "./bffWire";
 
 export type AccountStatus = "checking" | "authenticated" | "anonymous" | "unavailable";
@@ -9,6 +10,9 @@ export interface AccountSnapshot {
   epoch: number;
   observation: number;
   session: SessionSummary | null;
+  sessionPolicy: AuthenticatedSession["session_policy"] | null;
+  revocationEnabled: boolean;
+  revocationIntent: PendingSessionRevocation | null;
   busy: boolean;
   note: string;
 }
@@ -16,7 +20,9 @@ export type AccountOperation = "rotate" | "logout" | "revokeOther" | "revokeAll"
 
 /** A tab-local UI boundary, never an identity or server-authorization authority. */
 export class AccountSession {
-  #snapshot: AccountSnapshot = { status: "checking", epoch: 0, observation: 0, session: null, busy: false, note: "Checking your session." };
+  #snapshot: AccountSnapshot = { status: "checking", epoch: 0, observation: 0, session: null,
+    sessionPolicy: null, revocationEnabled: false, revocationIntent: null,
+    busy: false, note: "Checking your session." };
   #authenticated: AuthenticatedSession | null = null;
   #listeners = new Set<() => void>();
   #cleanups = new Set<() => void>();
@@ -44,7 +50,8 @@ export class AccountSession {
   }
   #advance(note: string, status: AccountStatus = "checking"): number {
     this.#authenticated = null;
-    this.#snapshot = Object.freeze({ ...this.#snapshot, epoch: this.#snapshot.epoch + 1, session: null, status, note });
+    this.#snapshot = Object.freeze({ ...this.#snapshot, epoch: this.#snapshot.epoch + 1, session: null,
+      sessionPolicy: null, revocationEnabled: false, revocationIntent: null, status, note });
     const cleanups = Array.from(this.#cleanups);
     this.#cleanups.clear();
     for (const cleanup of cleanups) {
@@ -83,6 +90,8 @@ export class AccountSession {
   #adopt(data: AuthenticatedSession): void {
     this.#authenticated = data;
     this.#publish({ status: "authenticated", session: data.session,
+      sessionPolicy: data.session_policy ?? "r5-fresh-auth-300-v1",
+      revocationEnabled: data.revocation_intents_enabled === true,
       observation: this.#snapshot.observation + 1, note: "Current session confirmed." });
   }
   invalidate(reason = "Your session needs to be checked again.", broadcast = false): void {
@@ -156,17 +165,83 @@ export class AccountSession {
     this.observeFailure(reply, permit);
     return reply;
   }
-  async startAuthorization(operation: "signUp" | "signIn", navigate: (url: string) => void): Promise<void> {
+  async revocationIntent(action: "read" | "create" | "cancel", purpose?: "revoke_other" | "revoke_all", target?: string): Promise<void> {
+    if (this.#snapshot.busy || this.#disposed || this.#snapshot.status !== "authenticated" ||
+        !this.#authenticated || !this.#snapshot.revocationEnabled) return;
+    const item = this.#snapshot.revocationIntent;
+    if (action === "cancel" && !item) return;
+    const revision = ++this.#controlRevision;
+    const permit = this.#controlPermit(this.#snapshot.epoch, this.#authenticated.csrf_token);
+    this.#publish({ busy: true });
+    try {
+      const body = action === "read" ? { action } : action === "cancel" && item
+        ? { action, intent_id: item.intent_id, purpose: item.purpose, target_session_id: item.target_session_id }
+        : { action, purpose, target_session_id: target ?? null };
+      const reply = await this.transport.request("sessionRevocationIntent", envelopeGuard(isSessionRevocationData, SESSION_ERRORS), permit, { body });
+      requireCurrent(permit);
+      if (reply.ok) this.#publish({ revocationIntent: reply.data.intent,
+        note: reply.data.intent ? "Review the exact session action before confirming." : "Session action cancelled." });
+      else if (reply.failure.status === 401) this.invalidate("Your session is no longer available.");
+      else this.#publish({ revocationIntent: null,
+        note: action === "read" && reply.failure.status === 403 ? "No pending session action."
+          : "The session action could not be confirmed. It will not be retried automatically." });
+    } catch {
+      if (permit.current()) this.#publish({ revocationIntent: null, note: "The session action could not be confirmed." });
+    } finally {
+      if (revision === this.#controlRevision && !this.#disposed) {
+        this.#publish({ busy: false });
+        if (this.#pendingRevalidation) { this.#pendingRevalidation = false; void this.check(); }
+      }
+    }
+  }
+  async confirmRevocation(intentId: string): Promise<void> {
+    const item = this.#snapshot.revocationIntent;
+    if (this.#snapshot.busy || this.#disposed || this.#snapshot.status !== "authenticated" ||
+        !this.#authenticated || !item || item.intent_id !== intentId || !item.recent_authentication) return;
+    const revision = ++this.#controlRevision;
+    const permit = this.#controlPermit(this.#snapshot.epoch, this.#authenticated.csrf_token);
+    this.#publish({ busy: true });
+    try {
+      const reply = await this.transport.request(item.purpose === "revoke_other" ? "revokeOther" : "revokeAll",
+        envelopeGuard(isCompleted(item.purpose), SESSION_ERRORS), permit,
+        { id: item.target_session_id ?? undefined, body: { intent_id: item.intent_id } });
+      requireCurrent(permit);
+      if (reply.ok) {
+        if (item.purpose === "revoke_all") this.#advance("All your application sessions were revoked, including this one.", "anonymous");
+        else this.#publish({ revocationIntent: null, note: "The selected other application session was revoked." });
+        this.#broadcast();
+      } else if (reply.failure.status === 409 && reply.failure.code === "reauthentication_required") {
+        this.#publish({ revocationIntent: { ...item, recent_authentication: false },
+          note: "Sign in again to confirm this action. Your ordinary session remains available." });
+      } else if (reply.failure.status === 401) this.invalidate("Your session is no longer available.");
+      else this.#publish({ revocationIntent: null,
+        note: reply.failure.status === 403 ? "This session action is unavailable. Choose the action again."
+          : "The revocation outcome is uncertain. It will not be replayed. Explicitly inspect your sessions before choosing another action." });
+    } catch {
+      if (permit.current()) this.#publish({ revocationIntent: null,
+        note: "The revocation outcome is uncertain. It will not be replayed." });
+    } finally {
+      if (revision === this.#controlRevision && !this.#disposed) {
+        this.#publish({ busy: false });
+        if (this.#pendingRevalidation) { this.#pendingRevalidation = false; void this.check(); }
+      }
+    }
+  }
+  async startAuthorization(operation: "signUp" | "signIn", navigate: (url: string) => void, revocationIntentId?: string): Promise<void> {
     if (this.#snapshot.busy || this.#disposed) return;
+    if (revocationIntentId && (operation !== "signIn" ||
+        revocationIntentId !== this.#snapshot.revocationIntent?.intent_id || !this.#authenticated)) return;
+    const csrf = revocationIntentId ? this.#authenticated?.csrf_token : undefined;
     const revision = ++this.#controlRevision;
     ++this.#bootstrapRevision;
     this.#bootstrapAbort?.abort();
     const epoch = this.#advance("Starting secure sign-in. The outcome is not yet confirmed.");
     this.#publish({ busy: true });
     this.#broadcast();
-    const permit = this.#controlPermit(epoch);
+    const permit = this.#controlPermit(epoch, csrf);
     try {
-      const reply = await this.transport.request(operation, envelopeGuard(isAuthorizationData, AUTH_ERRORS), permit, { body: {} });
+      const reply = await this.transport.request(operation, envelopeGuard(isAuthorizationData, [...AUTH_ERRORS, ...SESSION_ERRORS]), permit,
+        { body: revocationIntentId ? { revocation_intent_id: revocationIntentId } : {} });
       requireCurrent(permit);
       if (reply.ok) navigate(reply.data.authorization_url);
       else this.#publish({ status: "unavailable", note: "Sign-in could not be started. Its outcome is not confirmed. Check your session or explicitly try signing in again." });

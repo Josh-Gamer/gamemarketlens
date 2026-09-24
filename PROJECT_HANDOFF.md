@@ -2,7 +2,27 @@
 
 Last updated: 2026-09-24
 
-## Current Phase 6G — C17: Steam Candidates and Optional Store Page Supplement
+## Current Phase 6G — R5: Research Session v2 and Purpose-Bound Revocation
+
+The [R5 implementation record](docs/phase_6g_r5_session_usability_implementation.md) owns ordinary30m idle/four-hour absolute
+sessions, explicit recent-auth confirmation for other/all own-session revocation,
+and versioned R4/C17 authorization. V1 remains the default; production active300s
+and r4oc0019 are unchanged. Additive r5su0021 follows r4jg0020, with no startup
+migration or automatic policy transition. Joint research remains unmigrated/closed.
+
+Bounded local acceptance includes68 dedicated PostgreSQL18.6 gates,215 migration/
+route compatibility tests, route/transaction-failure tests and actual React Chrome
+320/390/640 keyboard/focus/error checks. The record separates mock signed OIDC,
+injected browser transport and actual BFF/PG acceptance from live provider work.
+Independent compensation remains unimplemented;15 minutes is not guaranteed.
+The separate account-error/lifecycle contract remains open.
+
+This material checkpoint starts at main675658804c38b4eba73e2821c5cb3dfd288cd536.
+Direct fast-forward/main-only delivery, actual material CI and safe existing
+Auto-Deploy source/status/startup read-back are pending. Complete suites belong
+to that CI; no production migration, configuration or real account action follows.
+
+## Earlier Phase 6G — C17: Steam Candidates and Optional Store Page Supplement
 
 The [C17 implementation record](docs/phase_6g_c17_steam_candidates.md) owns bounded
 explicit candidate discovery, reusable identity evidence/manual Steam URLs,

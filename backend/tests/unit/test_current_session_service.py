@@ -382,6 +382,7 @@ def test_pre_auth_lookup_uses_exact_digest_and_exits_before_auth_entry() -> None
         "pre_auth.enter",
         "pre_auth.resolve",
         "pre_auth.exit",
+        "clock",
         "uuid",
         "auth.factory",
         "auth.enter",
@@ -661,9 +662,11 @@ def test_safe_context_shape_normalizes_utc_and_hides_identifiers() -> None:
         "idle_expires_at",
         "absolute_expires_at",
         "credential_digest",
+        "policy_version",
     )
     assert context.credential_digest is None
-    assert fields(type(context))[-1].repr is False
+    assert context.policy_version == "r5-fresh-auth-300-v1"
+    assert fields(type(context))[-2].repr is False
     assert str(USER_ID) not in repr(context)
     assert str(SESSION_ID) not in repr(context)
     assert not hasattr(context, "__dict__")
@@ -840,7 +843,9 @@ def test_public_resolve_signature_delegates_once_and_returns_no_proof(
         session_cookie: str | None,
         *,
         correlation_id: UUID,
+        business_activity: bool = False,
     ) -> current_session._CurrentSessionProofResolution:
+        assert business_activity is False
         calls.append((session_cookie, correlation_id))
         return proof_resolution
 
@@ -852,7 +857,13 @@ def test_public_resolve_signature_delegates_once_and_returns_no_proof(
     signature = inspect.signature(CurrentSessionService.resolve)
     result = service.resolve(None, correlation_id=CORRELATION_ID)
 
-    assert tuple(signature.parameters) == ("self", "session_cookie", "correlation_id")
+    assert tuple(signature.parameters) == (
+        "self",
+        "session_cookie",
+        "correlation_id",
+        "business_activity",
+    )
+    assert signature.parameters["business_activity"].default is False
     assert signature.parameters["correlation_id"].kind is inspect.Parameter.KEYWORD_ONLY
     assert result is resolution
     assert calls == [(None, CORRELATION_ID)]
@@ -886,6 +897,7 @@ def test_private_resolve_returns_one_exact_proof_after_one_resolution_chain(
         "pre_auth.enter",
         "pre_auth.resolve",
         "pre_auth.exit",
+        "clock",
         "uuid",
         "auth.factory",
         "auth.enter",
@@ -967,7 +979,17 @@ def test_private_resolve_never_returns_proof_for_non_authenticated_outcomes(
     assert value.resolution.outcome != "authenticated"
     assert value.proof is None
     assert "proof" not in repr(value)
-    assert ledger.count("clock") == 1
+    assert ledger.count("clock") == (
+        1
+        if scenario
+        in {
+            "missing_cookie",
+            "malformed_cookie",
+            "missing_projection",
+            "pre_auth_failure",
+        }
+        else 2
+    )
 
 
 @pytest.mark.parametrize("role", ["user", "operator_admin"])

@@ -4,6 +4,22 @@ This directory owns the Game Market Intelligence Agent Python modular monolith,
 its FastAPI wrapper, and its CLI. The repository-root README is the public
 product entrance.
 
+## Phase 6G — R5 research sessions (V2 default unactivated)
+
+The [implementation and acceptance record](../docs/phase_6g_r5_session_usability_implementation.md)
+owns post-lock idle/absolute admission, purpose-bound recent-auth intents and
+direct own-session revocation. Default configuration continues V1; production
+active300s/r4oc0019 and joint closed mode are unchanged. Additive r5su0021 follows
+r4jg0020; installation never transitions the global policy automatically.
+The finite operator transition requires exact catalog/configuration, a closed and
+drained ledger, and a separate production authorization.
+
+Run the guarded synthetic verifier from this workspace:
+`python -m tools.verification.research_session_offline --container <task-container> --output <new-absolute-external-directory>`.
+Use a fresh task-labelled loopback postgres:18.6 instance. The launcher establishes
+the offline environment before imports; its real BFF/PG and signed mock OIDC
+evidence does not authorize live provider, source or model calls.
+
 ## Phase 6G — R4 joint game evidence (protected, default closed)
 
 The [joint implementation](../docs/phase_6g_r4_joint_report_implementation.md)
@@ -144,7 +160,9 @@ ITAD record blocks reduction to old CHECKs. Do not delete/relabel rows to roll
 back. Empty-new-family rollback was verified only in the task synthetic database.
 Runtime gains no DDL/grants/RLS expansion. The unified report entry brings the
 protected route count to27 at that checkpoint. R5 adds one finite capability
-read for28 enabled/zero disabled; historical25/26/27 counts retain their scope.
+read for28 enabled/zero disabled at that checkpoint. The later R5 session-intent
+path gives29, or30 with the separately configured receiver; disabled remains zero.
+Historical25/26/27/28 counts retain their original scope.
 
 ## Earlier R4 author-assisted account disablement
 

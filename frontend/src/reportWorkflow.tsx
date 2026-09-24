@@ -113,6 +113,7 @@ export function createReportWorkflow(account: AccountSession | null) {
   let capacity: ReportCapacity = { status: "idle", count: null };
   let historyRevision = 0;
   let historyPending: Promise<WorkflowReply<ReportHistoryList>> | null = null;
+  let historyPendingPassive = false;
   const listeners = new Set<() => void>();
   const setCapacity = (value: ReportCapacity) => { capacity = value; listeners.forEach((notify) => notify()); };
   const canGenerate = () => current() && (!account || (capacity.status === "ready" && capacity.count !== null && capacity.count < 5));
@@ -122,16 +123,21 @@ export function createReportWorkflow(account: AccountSession | null) {
   };
   const invalidateCapacity = () => { ++historyRevision; historyPending = null; setCapacity({ status: "unknown", count: null }); };
   account?.cleanupOnInvalidation(invalidateCapacity);
-  async function listReports(signal?: AbortSignal): Promise<WorkflowReply<ReportHistoryList>> {
+  async function listReports(signal?: AbortSignal, passiveCapacity = false): Promise<WorkflowReply<ReportHistoryList>> {
     if (!account) return mapReply(await localHistory.listAutomaticReportHistory(signal),
       (value) => ({ reports: value.reports.map(localReportSummary), cleanupPending: value.cleanup_pending }));
     if (!current()) throw staleRequest();
-    if (historyPending) return historyPending;
+    // An explicit history open must reach its activity route even if a passive
+    // capacity observation is already in flight. The newest observation owns UI state.
+    const passive = passiveCapacity && account.snapshot().sessionPolicy === "r5-research-idle1800-absolute14400-v2";
+    if (historyPending && (passive || !historyPendingPassive)) return historyPending;
+    historyPendingPassive = passive;
     const revision = ++historyRevision;
     setCapacity({ status: "loading", count: null });
     const pending = (async () => {
       try {
-        const reply = mapReply(present(await request("reports", envelopeGuard(isBffReportList, HISTORY_ERRORS), undefined)),
+        const operation = passive ? "reportCapacity" : "reports";
+        const reply = mapReply(present(await request(operation, envelopeGuard(isBffReportList, HISTORY_ERRORS), undefined)),
           (value) => ({ reports: value.reports.map(protectedReportSummary), cleanupPending: false }));
         if (current() && revision === historyRevision) setCapacity(reply.data
           ? { status: "ready", count: reply.data.reports.length } : { status: "unknown", count: null });
@@ -144,13 +150,13 @@ export function createReportWorkflow(account: AccountSession | null) {
     historyPending = pending;
     return pending;
   }
-  function refreshCapacity() {
+  function refreshCapacity(passive = false) {
     if (!account || !current()) return;
-    // Only explicit refresh, initial entry and confirmed mutation outcomes call this.
-    void listReports().catch(() => undefined);
+    // Automatic capacity reads have a finite passive server contract.
+    void listReports(undefined, passive).catch(() => undefined);
   }
   function ensureCapacity() {
-    if (capacity.status === "idle") refreshCapacity();
+    if (capacity.status === "idle") refreshCapacity(true);
   }
   async function request<T>(operation: BffOperation, guard: Guard<BffEnvelope<T>>, body: unknown, signal?: AbortSignal, id?: string): Promise<BffReply<T>> {
     if (!account) throw new Error("Protected session boundary is missing.");
@@ -174,7 +180,7 @@ export function createReportWorkflow(account: AccountSession | null) {
       account.observeFailure(result, permit);
       requireCurrent(permit, controller.signal);
       if (!result.ok && result.failure.code === "report_capacity_full") {
-        invalidateCapacity(); refreshCapacity();
+        invalidateCapacity(); refreshCapacity(true);
       }
       return result;
     } finally {
@@ -190,7 +196,7 @@ export function createReportWorkflow(account: AccountSession | null) {
     const reply = await request(operation, researchEnvelopeGuard(generationGuard(guard)), body, signal);
     if (!reply.ok) return present(reply);
     if (reply.data.history_capture.status === "saved" || reply.warnings.some((item) => item.code === "report_capacity_full")) {
-      invalidateCapacity(); refreshCapacity();
+      invalidateCapacity(); refreshCapacity(true);
     }
     return { data: reply.data.result, capture: { kind: "protected", value: reply.data.history_capture },
       warnings: reply.warnings.map((item) => ({ category: item.code, message: item.message })), errors: [] };
@@ -216,7 +222,7 @@ export function createReportWorkflow(account: AccountSession | null) {
     if (reply.data.history_capture.status !== "saved") return { data: null, warnings: [], errors: [
       { category: "report_publication_response_unavailable", message: "Joint report saving was not confirmed.", field: null }
     ] };
-    invalidateCapacity(); refreshCapacity();
+    invalidateCapacity(); refreshCapacity(true);
     return { data: reply.data.result, capture: { kind: "protected", value: reply.data.history_capture },
       warnings: [], errors: [] };
   }
@@ -291,7 +297,7 @@ export function createReportWorkflow(account: AccountSession | null) {
       invalidateCapacity();
       const reply = mapReply(present(await request("deleteReport", envelopeGuard(bffReportDeletedGuard(id), HISTORY_ERRORS), {}, signal, id)),
         (value) => ({ id: value.report_id, cleanupPending: false }));
-      if (reply.data) refreshCapacity();
+      if (reply.data) refreshCapacity(true);
       return reply;
     },
     resolveGameIdentityMatches: async (input: GameIdentityMatchResolveRequest, signal?: AbortSignal) =>

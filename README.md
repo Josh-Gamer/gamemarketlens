@@ -26,10 +26,10 @@ from the permitted scope. The ITAD profile adds a Windows/US/Steam-GOG price ann
 to the exact IGDB narrative. Finite optional ITAD failures retain an IGDB report
 with a saved missing-price limitation. Old supplier timestamps produce visible
 freshness warnings; expiry and integrity checks remain. The protected inventory
-is28 operations including the R5 public capability read.
-[R5 password/session safety](docs/phase_6g_r5_password_session_safety.md)
-adds one separately configured machine route (29 total in the current hosted
-graph). The active global policy caps applicable sessions at trusted
+is29 operations including the R5 public capability and finite revocation-intent
+path. [R5 password/session safety](docs/phase_6g_r5_password_session_safety.md)
+adds one separately configured machine route (30 in the new complete graph;
+the previous hosted graph had29). The default active V1 policy caps sessions at trusted
 auth_time + 300 seconds. A bounded real reset proved that a notification cutoff
 blocked two old protected sessions before their natural deadlines; a fresh
 same-owner login then succeeded. The policy is persistent and does not grant
@@ -220,10 +220,11 @@ evidence, then reopen, download, delete or regenerate the exact saved scope.
   OpenCritic has one saved/reopened personal root with explicit partial coverage;
   other-game and long-term public/commercial acceptance remain open.
   The approved [R5 usability contract](docs/phase_6g_r5_session_usability_contract.md)
-  selects30m idle/4h absolute and5m sensitive authentication; production still
-  uses active300s. Independent revocation compensation and truthful
-  [account/closure semantics](docs/phase_6g_r5_account_semantics_contract.md)
-  remain parallel public priorities, with no new runtime or account mutation.
+  has a [default-unactivated implementation](docs/phase_6g_r5_session_usability_implementation.md)
+  for30m idle/4h absolute and5m purpose-bound sensitive authentication.
+  Production still uses active300s. Independent revocation compensation and
+  truthful [account/closure semantics](docs/phase_6g_r5_account_semantics_contract.md)
+  remain separate open priorities; neither is completed by this session slice.
   Gamalytic implementation remains future work, with personal permission
   user-confirmed for all three. ProjectPG is not scheduled;
   repository visibility is separate.

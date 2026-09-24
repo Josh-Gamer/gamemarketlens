@@ -6,22 +6,41 @@ import { AccountSession } from "../src/accountSession";
 import { AccountSessionProvider } from "../src/AccountSessionBoundary";
 import { AppThemeProvider } from "../src/theme/AppThemeProvider";
 import { BffTransport, requireCurrent, staleRequest, type BffOperation, type BffReply, type RequestPermit } from "../src/bffTransport";
-import type { BffEnvelope, Guard } from "../src/bffWire";
+import type { BffEnvelope, Guard, PendingSessionRevocation } from "../src/bffWire";
 import "../src/styles/tokens.css";
 import "../src/styles/global.css";
 import "../src/styles.css";
 
 let mode: "active" | "expired" | "unavailable" = "active";
 let generation = 1;
+let v2 = true;
+let recent = false;
+let otherPresent = true;
+let intentSequence = 100;
+let pending: PendingSessionRevocation | null = null;
+let mutationFailure: 0 | 401 | 403 | 409 | 503 = 0;
+const otherId = "00000000-0000-4000-8000-000000000099";
 const calls: string[] = [];
 const listeners = new Set<() => void>();
 const notify = () => listeners.forEach((listener) => listener());
-const active = () => ({ authenticated: true, csrf_token: "c1.test." + String(generation).repeat(43),
+const active = () => ({ authenticated: true, csrf_token: "c1.test." + String(generation).padStart(43, "0"),
+  ...(v2 ? { session_policy: "r5-research-idle1800-absolute14400-v2", revocation_intents_enabled: true } : {}),
   session: {
     session_id: "00000000-0000-4000-8000-" + String(generation).padStart(12, "0"),
     created_at: "2026-09-22T00:00:00Z", last_seen_at: "2026-09-22T00:00:00Z",
-    idle_expires_at: "2026-09-22T00:05:00Z", absolute_expires_at: "2026-09-22T00:05:00Z"
+    idle_expires_at: v2 ? "2026-09-22T00:30:00Z" : "2026-09-22T00:05:00Z",
+    absolute_expires_at: v2 ? "2026-09-22T04:00:00Z" : "2026-09-22T00:05:00Z"
   } });
+function intentData(body: unknown) {
+  const command = body as { action: string; purpose?: "revoke_other" | "revoke_all"; target_session_id?: string };
+  if (command.action === "create" && command.purpose) pending = {
+    intent_id: "00000000-0000-4000-8000-" + String(++intentSequence).padStart(12, "0"),
+    purpose: command.purpose, target_session_id: command.target_session_id ?? null,
+    expires_at: "2026-09-22T00:10:00Z", recent_authentication: recent
+  };
+  if (command.action === "cancel") pending = null;
+  return { outcome: pending ? "pending" : "cancelled", intent: pending };
+}
 class FixtureTransport extends BffTransport {
   override async request<T>(operation: BffOperation, guard: Guard<BffEnvelope<T>>, permit: RequestPermit,
     options: { id?: string; body?: unknown; signal?: AbortSignal } = {}): Promise<BffReply<T>> {
@@ -34,14 +53,28 @@ class FixtureTransport extends BffTransport {
       permit.deny?.();
       throw staleRequest();
     }
+    if ((operation === "revokeOther" || operation === "revokeAll") && mutationFailure) {
+      const status = mutationFailure;
+      if (status === 401) mode = "expired";
+      return { ok: false, failure: { status, outcomeUncertain: status === 503,
+        code: status === 401 ? "authentication_required" : status === 409 ? "reauthentication_required"
+          : status === 403 ? "forbidden" : "service_unavailable" } };
+    }
+    if (operation === "revokeOther") { otherPresent = false; pending = null; }
+    if (operation === "revokeAll" || operation === "logout") { mode = "expired"; pending = null; }
     const data = operation === "session" ? mode === "expired"
       ? { authenticated: false, csrf_token: null, session: null } : active()
       : operation === "capabilities" ? { public_sign_up_enabled: false }
-        : operation === "reports" ? { reports: [], retention: {
+        : operation === "reports" || operation === "reportCapacity" ? { reports: [], retention: {
           policy: "per_user_five_explicit_delete", retention_limit: 5, secure_erase_guaranteed: false
         } } : operation === "sessions" ? { sessions: [{ ...active().session,
           is_current: true, browser_family: "chrome", operating_system_family: "windows"
-        }] } : null;
+        }, ...(otherPresent ? [{ ...active().session, session_id: otherId,
+          is_current: false, browser_family: "chrome", operating_system_family: "windows"
+        }] : [])] } : operation === "sessionRevocationIntent" ? intentData(options.body)
+          : operation === "revokeOther" || operation === "revokeAll" || operation === "logout"
+            ? { outcome: "completed", operation: operation === "revokeOther" ? "revoke_other"
+              : operation === "revokeAll" ? "revoke_all" : "logout" } : null;
     const envelope = { data, warnings: [], errors: [] };
     if (!guard(envelope) || envelope.data === null) {
       return { ok: false, failure: { code: "response_unavailable", status: 503, outcomeUncertain: false } };
@@ -54,14 +87,27 @@ const account = new AccountSession(new FixtureTransport({
 }));
 function Controls() {
   useSyncExternalStore((listener) => { listeners.add(listener); return () => listeners.delete(listener); },
-    () => calls.join(",") + mode);
-  return <section aria-label="Synthetic acceptance controls">
+    () => calls.join(",") + mode + v2 + recent + mutationFailure);
+  return <section aria-label="Synthetic acceptance controls" style={{ overflowWrap: "anywhere" }}>
     <h2>R5 local synthetic fixture</h2>
     <p>Actual account components; injected transport. No Auth0, model, source, database or TLS acceptance.</p>
     <button onClick={() => { mode = "expired"; notify(); }}>Cross D before next user action</button>
     <button onClick={() => { mode = "unavailable"; notify(); void account.check(); }}>Observe session 503</button>
     <button onClick={() => { mode = "active"; notify(); }}>Restore synthetic service</button>
-    <button onClick={() => { mode = "active"; ++generation; notify(); void account.check(); }}>Complete explicit synthetic fresh sign-in</button>
+    <button onClick={() => { mode = "active"; recent = true; ++generation;
+      if (pending) pending = { ...pending, recent_authentication: true };
+      notify(); void account.check(); }}>Complete explicit synthetic fresh sign-in</button>
+    <button onClick={() => { v2 = !v2; pending = null; ++generation; mode = "active";
+      notify(); void account.check(); }}>Switch policy: {v2 ? "V2" : "V1"}</button>
+    <button onClick={() => { recent = !recent; notify(); }}>Recent authentication: {String(recent)}</button>
+    <button onClick={() => { otherPresent = true; pending = null; mode = "active"; mutationFailure = 0;
+      ++generation; notify(); void account.check(); }}>Reset synthetic sessions</button>
+    <label>Next synthetic mutation response <select aria-label="Next synthetic mutation response"
+      value={mutationFailure} onChange={(event) => { mutationFailure = Number(event.target.value) as typeof mutationFailure; notify(); }}>
+      <option value={0}>Success</option><option value={401}>401 invalid session</option>
+      <option value={409}>409 recent authentication required</option><option value={403}>403 unavailable action</option>
+      <option value={503}>503 uncertain mutation</option>
+    </select></label>
     <output aria-label="Synthetic request log">{calls.join(", ")}</output>
   </section>;
 }

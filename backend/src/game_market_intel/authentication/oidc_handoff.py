@@ -528,6 +528,7 @@ def _expected_expiries(
     *,
     policy_applied: bool = False,
     verified_auth_time: int | None = None,
+    policy_version: str = "r5-fresh-auth-300-v1",
 ) -> tuple[_datetime, _datetime] | None:
     try:
         idle = observed_at + _IDLE_LIFETIME
@@ -535,12 +536,13 @@ def _expected_expiries(
         if policy_applied:
             if type(verified_auth_time) is not int:
                 return None
-            absolute = min(
-                absolute,
-                _datetime.fromtimestamp(verified_auth_time, _UTC)
-                + _timedelta(seconds=300),
+            from game_market_intel.authentication.research_session_policy import (
+                issuance_deadlines,
             )
-            idle = min(idle, absolute)
+
+            idle, absolute = issuance_deadlines(
+                policy_version, observed_at, verified_auth_time
+            )
         return idle, absolute
     except (OverflowError, ValueError):
         return None
@@ -576,10 +578,21 @@ def _validate_activation_result(
         )
     if value.outcome != "activated":
         return _MutationValidation("malformed", None)
+    session_issued_at = observed_at
+    if value.session_policy_version == "r5-research-idle1800-absolute14400-v2":
+        created = _result_time(value.session_created_at)
+        if (
+            not value.password_policy_applied
+            or created is None
+            or created < observed_at
+        ):
+            return _MutationValidation("malformed", None)
+        session_issued_at = created
     expected_expiries = _expected_expiries(
-        observed_at,
+        session_issued_at,
         policy_applied=value.password_policy_applied,
         verified_auth_time=prepared.request.verified_auth_time,
+        policy_version=value.session_policy_version,
     )
     if expected_expiries is None:
         return _MutationValidation("malformed", None)
@@ -596,7 +609,7 @@ def _validate_activation_result(
     )
     timestamps_match = (
         _result_time(value.activated_at) == observed_at
-        and _result_time(value.session_created_at) == observed_at
+        and _result_time(value.session_created_at) == session_issued_at
         and _result_time(value.idle_expires_at) == idle_expiry
         and _result_time(value.absolute_expires_at) == absolute_expiry
     )
@@ -635,10 +648,21 @@ def _validate_sign_in_result(
         )
     if value.outcome != "issued":
         return _MutationValidation("malformed", None)
+    session_issued_at = observed_at
+    if value.session_policy_version == "r5-research-idle1800-absolute14400-v2":
+        created = _result_time(value.session_created_at)
+        if (
+            not value.password_policy_applied
+            or created is None
+            or created < observed_at
+        ):
+            return _MutationValidation("malformed", None)
+        session_issued_at = created
     expected_expiries = _expected_expiries(
-        observed_at,
+        session_issued_at,
         policy_applied=value.password_policy_applied,
         verified_auth_time=prepared.request.verified_auth_time,
+        policy_version=value.session_policy_version,
     )
     if expected_expiries is None:
         return _MutationValidation("malformed", None)
@@ -655,7 +679,7 @@ def _validate_sign_in_result(
     )
     timestamps_match = (
         _result_time(value.signed_in_at) == observed_at
-        and _result_time(value.session_created_at) == observed_at
+        and _result_time(value.session_created_at) == session_issued_at
         and _result_time(value.idle_expires_at) == idle_expiry
         and _result_time(value.absolute_expires_at) == absolute_expiry
     )

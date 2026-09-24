@@ -24,6 +24,10 @@ from game_market_intel.storage.postgresql.password_recovery_catalog import (
     PASSWORD_TABLES,
     TRANSITION_FUNCTIONS,
     TRANSITION_TABLES,
+    USABILITY_FUNCTIONS,
+    USABILITY_SOURCE_FUNCTIONS,
+    USABILITY_SOURCE_TABLES,
+    USABILITY_TABLES,
     admit_password_catalog,
 )
 from game_market_intel.storage.postgresql.report_family_catalog import (
@@ -233,13 +237,19 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                     "'DELETE,TRUNCATE,TRIGGER') "
                     "FROM pg_catalog.pg_class c JOIN pg_catalog.pg_namespace n "
                     "ON n.oid=c.relnamespace WHERE n.nspname='gmi' "
-                    "AND c.relkind IN ('r','p','v','m','f') ORDER BY c.relname LIMIT 24"
+                    "AND c.relkind IN ('r','p','v','m','f') ORDER BY c.relname LIMIT 26"
                 )
             ).all()
             names = {table.name for table in POSTGRESQL_METADATA.tables.values()}
             observed_names = {row[0] for row in tables}
-            joint = observed_names == JOINT_TABLES
-            recovery = observed_names in {ALL_TABLES, TRANSITION_TABLES, JOINT_TABLES}
+            usability = observed_names == USABILITY_TABLES
+            joint = usability or observed_names == JOINT_TABLES
+            recovery = observed_names in {
+                ALL_TABLES,
+                TRANSITION_TABLES,
+                JOINT_TABLES,
+                USABILITY_TABLES,
+            }
             disablement = recovery or (
                 observed_names == names | COST_TABLES | DISABLEMENT_TABLES
             )
@@ -262,12 +272,16 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                         "r1lm0018",
                         "r4oc0019",
                         "r4jg0020",
+                        "r5su0021",
                     }
                 ) != disablement:
                     raise BffDatabaseAdmissionError()
                 if recovery != (
-                    revision in {"r5ps0017", "r1lm0018", "r4oc0019", "r4jg0020"}
-                ) or joint != (revision == "r4jg0020"):
+                    revision
+                    in {"r5ps0017", "r1lm0018", "r4oc0019", "r4jg0020", "r5su0021"}
+                ) or joint != (revision in {"r4jg0020", "r5su0021"}):
+                    raise BffDatabaseAdmissionError()
+                if usability != (revision == "r5su0021"):
                     raise BffDatabaseAdmissionError()
                 if (
                     revision in {"r1lm0018", "r4oc0019"}
@@ -284,8 +298,10 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                 expected_names = expected_names | DISABLEMENT_TABLES
             if recovery:
                 expected_names = expected_names | PASSWORD_TABLES
-            if revision in {"r1lm0018", "r4oc0019", "r4jg0020"}:
+            if revision in {"r1lm0018", "r4oc0019", "r4jg0020", "r5su0021"}:
                 expected_names = expected_names | {"research_cost_policy_transitions"}
+            if usability:
+                expected_names = expected_names | USABILITY_SOURCE_TABLES
             if joint:
                 expected_names = expected_names | JOINT_SOURCE_TABLES
             if len(tables) != len(expected_names) or observed_names != expected_names:
@@ -331,7 +347,7 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                     "LEFT JOIN pg_catalog.pg_collation coll "
                     "ON coll.oid=a.attcollation "
                     "WHERE n.nspname='gmi' AND c.relkind='r' AND a.attnum>0 "
-                    "AND NOT a.attisdropped ORDER BY c.relname,a.attnum LIMIT 235"
+                    "AND NOT a.attisdropped ORDER BY c.relname,a.attnum LIMIT 253"
                 )
             ).all()
             required_columns = {
@@ -354,10 +370,11 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                 | (PASSWORD_TABLES if recovery else set())
                 | (
                     {"research_cost_policy_transitions"}
-                    if revision in {"r1lm0018", "r4oc0019", "r4jg0020"}
+                    if revision in {"r1lm0018", "r4oc0019", "r4jg0020", "r5su0021"}
                     else set()
                 )
                 | (JOINT_SOURCE_TABLES if joint else set())
+                | (USABILITY_SOURCE_TABLES if usability else set())
             )
             old_columns = [row for row in columns if row[0] not in extension_tables]
             if {tuple(row) for row in old_columns} != required_columns or len(
@@ -375,7 +392,7 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                     "FROM pg_catalog.pg_proc p JOIN pg_catalog.pg_namespace n "
                     "ON n.oid=p.pronamespace "
                     "WHERE n.nspname='gmi' "
-                    "ORDER BY p.proname, p.oid LIMIT 39"
+                    "ORDER BY p.proname, p.oid LIMIT 46"
                 ),
                 {"role": expected.target},
             ).all()
@@ -384,7 +401,9 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                 expected_functions = expected_functions | DISABLEMENT_FUNCTIONS
             if recovery:
                 expected_functions = (
-                    JOINT_FUNCTIONS
+                    USABILITY_FUNCTIONS
+                    if usability
+                    else JOINT_FUNCTIONS
                     if joint
                     else TRANSITION_FUNCTIONS
                     if revision in {"r1lm0018", "r4oc0019"}
@@ -412,6 +431,21 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                 argument_types,
                 result_type,
             ) in functions:
+                if usability and name in USABILITY_SOURCE_FUNCTIONS:
+                    permitted = name == "inspect_research_session_policy" or (
+                        category == "auth"
+                        and name
+                        in {
+                            "research_session_basis",
+                            "research_session_state",
+                            "session_revocation_intent",
+                            "rebind_session_revocation_intent",
+                        }
+                    )
+                    if login_execute != permitted or role_execute != permitted:
+                        raise BffDatabaseAdmissionError()
+                    # Exact body, owner, signature and ACL matched the catalog.
+                    continue
                 if joint and name in JOINT_SOURCE_FUNCTIONS:
                     permitted = category == "authenticated" and name in {
                         "joint_source_command",

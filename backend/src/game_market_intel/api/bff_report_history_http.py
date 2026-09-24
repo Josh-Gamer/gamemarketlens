@@ -75,6 +75,7 @@ class _Input:
     content_length: int | None
     report_id: str | None
     artifact_kind: Literal["markdown", "json"] | None
+    capacity_check: bool = False
 
 
 def _metadata(
@@ -82,8 +83,10 @@ def _metadata(
 ) -> _Input:
     scope = request.scope
     headers, fields = common.raw_headers(request)
+    query = scope.get("query_string", b"")
+    capacity_check = operation == "list" and query == b"view=capacity"
     if (
-        scope.get("query_string", b"")
+        (query and not capacity_check)
         or scope.get("scheme") != "https"
         or any(name in headers for name in _REJECTED_HEADERS)
     ):
@@ -158,7 +161,7 @@ def _metadata(
         metadata
     ):
         raise common.RejectedRequest(403)
-    return _Input(metadata, length, report_id, kind)
+    return _Input(metadata, length, report_id, kind, capacity_check)
 
 
 def _response(
@@ -221,7 +224,9 @@ def _operation(
     committed = False
     try:
         if operation == "delete":
-            authorization = session.mutation_guard.authorize(metadata)
+            authorization = session.mutation_guard.authorize(
+                metadata, business_activity=True
+            )
             if type(authorization) is not SessionMutationAuthorizationResult:
                 raise ValueError("Report authorization is unavailable.")
             authorization = replace(authorization)
@@ -230,7 +235,9 @@ def _operation(
             context = authorization.context
         else:
             resolution = session.current_session.resolve(
-                metadata.session_cookie, correlation_id=metadata.correlation_id
+                metadata.session_cookie,
+                correlation_id=metadata.correlation_id,
+                business_activity=not value.capacity_check,
             )
             if type(resolution) is not CurrentSessionResolution:
                 raise ValueError("Report authentication is unavailable.")

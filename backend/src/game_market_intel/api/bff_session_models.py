@@ -63,10 +63,17 @@ class BffAnonymousData(_ClosedModel):
     csrf_token: None = None
 
 
+type SessionPolicy = Literal[
+    "r5-fresh-auth-300-v1", "r5-research-idle1800-absolute14400-v2"
+]
+
+
 class BffAuthenticatedData(_ClosedModel):
     authenticated: Literal[True] = True
     session: BffSessionSummary
     csrf_token: CsrfToken = Field(repr=False)
+    session_policy: SessionPolicy = "r5-fresh-auth-300-v1"
+    revocation_intents_enabled: bool = False
 
 
 class BffInventoryData(_ClosedModel):
@@ -115,8 +122,25 @@ class BffError(_ClosedModel):
     code: BffErrorCode
 
 
+class BffPendingRevocationIntent(_ClosedModel):
+    intent_id: UUID
+    purpose: Literal["revoke_other", "revoke_all"]
+    target_session_id: UUID | None
+    expires_at: datetime
+    recent_authentication: bool
+
+
+class BffRevocationIntentData(_ClosedModel):
+    outcome: Literal["pending", "cancelled"]
+    intent: BffPendingRevocationIntent | None
+
+
 type BffSessionData = (
-    BffAnonymousData | BffAuthenticatedData | BffInventoryData | BffCompletedData
+    BffAnonymousData
+    | BffAuthenticatedData
+    | BffInventoryData
+    | BffCompletedData
+    | BffRevocationIntentData
 )
 
 
@@ -135,6 +159,7 @@ class BffSessionEnvelope(_ClosedModel):
                 BffAuthenticatedData,
                 BffInventoryData,
                 BffCompletedData,
+                BffRevocationIntentData,
             ):
                 raise ValueError("Session response data is invalid.")
         return value

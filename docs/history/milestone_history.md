@@ -29,7 +29,20 @@ This file is historical, not current runtime authority.
 4. Read [PROJECT_HANDOFF.md](../../PROJECT_HANDOFF.md) for current state.
 5. Use this ledger only for historical milestones and original planning context.
 
-## Phase 6G — C17: Steam Candidates and Optional Store Page Supplement
+## Phase 6G — R5: Research Session v2 and Purpose-Bound Revocation
+
+2026-09-24 UTC: the separately approved
+[R5 implementation](../phase_6g_r5_session_usability_implementation.md) adds
+versioned30m idle/four-hour absolute ordinary sessions and same-owner/purpose/
+target/credential-bound recent authentication for explicit other/all revocation.
+One additive migration follows r4jg0020; V1 defaults and production active300s
+remain. Local acceptance passed68 dedicated PG gates and actual React Chrome
+layout/keyboard/error checks. Failed attempts and exact gate owners are retained
+in the implementation record. At this material checkpoint, Git delivery, actual
+full material CI and safe existing Auto-Deploy read-back remain pending; this
+entry does not claim deployment or V2 activation.
+
+## Earlier Phase 6G — C17: Steam Candidates and Optional Store Page Supplement
 
 2026-09-24 UTC: the separately approved [C17 implementation](../phase_6g_c17_steam_candidates.md)
 was delivered after R4 at be7eaea2. Candidate selection reuses
