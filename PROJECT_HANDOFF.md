@@ -4,7 +4,23 @@ Last updated: 2026-09-24
 
 ## Current Phase 6G — R4: Hollow Knight root accepted within limits; research closed
 
-Fresh native fetch/FETCH_HEAD/main/origin/main/direct and GitHub matched
+Documentation material31aed6e52f787c5ad2d2f1fb990f0ce3f3562041,
+tree1be2b7baf2a90ba65417f9a1877a0c45b8926b25, sole parent80d7249,
+was delivered local-feature→direct FF→main-only push. Native fresh fetch,
+FETCH_HEAD/main/origin/main/direct and GitHub matched clean0/0. Required docs
+CI35954128616/job107488706976 passed; all19 runtime steps were skipped.
+Eleven Markdown files passed UTF-8/no-BOM/LF, exact-diff and45 added relative-link
+checks. One row-replacement postcondition rejected the proposed text before any
+write; the unchanged row was reread and corrected without weakening the check.
+No runtime tests were rerun for these docs, no new product Pass is implied.
+The public-authority audit found no current delivery contradiction; hits were
+rules, transaction terminology or retained historical/independent-review gates.
+AGENTS, positioning and existing synthetic samples were reviewed without changes.
+Resolve the following compact status commit from fresh GitHub rather than
+recursively naming it here. All existing deadlines remain future at04:06 UTC
+Sep24; no custody, source authority or production policy is renewed.
+
+At this continuation's start, native fetch/FETCH_HEAD/main/origin/main/direct and GitHub matched
 80d7249ba302e82bdc471cc658838b158f2a9092, tree
 e78a371c2002b3c9295cc3ad87af2938033f933e, sole parent194eafcf; assigned checkout
 clean0/0, no external MOVED MAIN or transport recovery. Runtime remainsaf61ff16

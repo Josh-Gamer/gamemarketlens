@@ -61,7 +61,13 @@ owners. The latter records the callback303 infrastructure-classification gap.
 The separate R5 usability contract remains30m/4h/5m with unverified compensation;
 production remainsactive300s. No successor runtime, public use, account mutation,
 new endpoint/background task or Release acceptance follows these documents.
-Exact material/delivery/CI status belongs to the current handoff.
+Material31aed6e52f787c5ad2d2f1fb990f0ce3f3562041, tree1be2b7ba, parent80d7249,
+was delivered by direct fast-forward/main-only push. Native/direct/GitHub matched
+clean0/0; CI35954128616/job107488706976 passed with19 runtime steps skipped.
+Eleven Markdown files/45 added relative links and UTF-8/LF diffs passed. One
+pre-write exact-edit assertion rejected a bad proposed row; corrected without
+changing the guard or any runtime. Public-authority wording had no current
+contradiction. No PR, remote feature, tag or Release was created.
 
 ## Phase 6G — R5: approved research-session usability and independent revocation contract
 
