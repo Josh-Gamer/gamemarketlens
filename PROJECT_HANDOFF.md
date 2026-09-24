@@ -50,14 +50,20 @@ Read-only live SQL now confirms r4oc0019/active V1, its complete catalog,
 closed/drained research, two active allowed bindings and B disabled. It also found
 DB registration_enabled=true/version1 despite closed provider/signup navigation.
 The author approved one conditional false/version2 update after the approved
-backup; it remains unexecuted. One token POST returned401, user GET0. In-memory
-validation then established that the Management-secret input duplicated the owner
-URL, which the helper had incorrectly sent to Auth0 as client_secret. The incident
-was disclosed, credential process stopped and unsubmitted backup canceled.
-Production-owner password rotation requires the separately requested confirmation;
-no owner rotation, backup, DB mutation, migration, transition or config deployment
-has executed at this checkpoint. The phase record owns exact counts and recovery.
-Production adoption remains incomplete. Existing
+backup; it remains unexecuted. The helper's earlier wrong-credential transmission
+was disclosed and its process stopped. The author then personally rotated the
+production owner password; a fresh private input passed owner connection and
+exact catalog checks. A correct M2M secret obtained a token. Totals are2 token
+POSTs and8 GETs (five400, three200). The endpoint rejects last_password_reset
+in its inclusion list. The author approved the exact17-field exclusion amendment;
+its diagnostic returned the strict otherwise-missing-reset shape for A, and the
+test binding returned a valid timestamp. A then completed its conditionally
+approved reset: one email and one initiated auth flow, author-attested. A's
+subsequent exact read accepted the new supplier timestamp. The bounded selector
+correction preserves strict parsing; local focused42, three-file strict typing
+and Ruff passed; material CI is pending. The author extended only the reset end
+to22:15 UTC; the external end remains22:30 UTC. No backup, DB mutation/migration/
+transition or Render config save has executed. Production adoption is incomplete. Existing
 backup deadlines and recovery limitations remain. At20:22:02Z Sep25T16Z was
 still the earliest deadline; no copy/restore/extension occurred. Account-error semantics and full closure stay
 separate. Synthetic PG containers are stopped; external synthetic artifacts remain.

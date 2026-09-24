@@ -69,11 +69,21 @@ closed research, two allowed bindings and B disabled. DB registration remains
 true/version1; its one conditional closure update was separately approved but
 not executed. One token POST returned401 before a helper input-kind failure was
 identified: the duplicated owner URL had been sent to Auth0 as client_secret.
-The incident was disclosed, credential process stopped, unsubmitted backup
-canceled and exact production-owner rotation confirmation requested. User GET,
-authentication/reset, backup, DB mutation/migration/transition and config saves
-remain zero. Continuing service budgets are approved but not activated. Existing custody,
-research/global/signup closure, B disablement and all separate lifecycle work remain.
+The incident was disclosed and that credential process stopped. The author
+personally rotated the owner password; a fresh private input passed connection
+and catalog checks. A correct M2M secret obtained a token. Cumulative totals are
+2 token POSTs and8 GETs (five400, three200). The exact endpoint excludes
+last_password_reset from its19-field inclusion allowlist. The author approved
+the17-field exclusion amendment; A's strict missing-reset diagnostic satisfied
+its condition and the test binding produced a valid timestamp. A completed its
+approved conditional reset with one email/initiated auth flow; its subsequent
+exact read accepted the new reset timestamp. Local selector correction passed42
+focused tests, three-file strict typing and Ruff; material CI remains pending.
+The author extended only the reset end to22:15 UTC, retaining external end22:30.
+Backup, DB mutation/migration/transition and config Save/deploy remain zero.
+Continuing budgets are approved but inactive. Provider/signup
+navigation remains closed while the DB registration closure remains pending.
+Existing custody, research closure, B disablement and separate lifecycle work remain.
 
 ## Phase 6G — R5: Research Session v2 and Purpose-Bound Revocation
 

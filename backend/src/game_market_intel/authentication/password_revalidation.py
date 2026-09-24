@@ -19,9 +19,12 @@ from pydantic import SecretStr
 
 OBSERVATION_SECONDS = 600
 CHECK_SECONDS = 10
-FIELDS = (
-    "user_id,last_password_reset,identities.connection,identities.provider,"
-    "identities.user_id,identities.isSocial"
+# The exact-user endpoint rejects last_password_reset in its inclusion list.
+# Exclude unrelated fields; parse_observation still rejects every extra field.
+EXCLUDED_FIELDS = (
+    "phone_number,email,email_verified,picture,username,name,nickname,created_at,"
+    "app_metadata,user_metadata,last_ip,last_login,logins_count,updated_at,blocked,"
+    "family_name,given_name"
 )
 
 
@@ -269,7 +272,10 @@ class ManagementPasswordClient:
                         client,
                         "GET",
                         cfg.audience + "users/" + quote(subject, safe=""),
-                        params={"fields": FIELDS, "include_fields": "true"},
+                        params={
+                            "fields": EXCLUDED_FIELDS,
+                            "include_fields": "false",
+                        },
                         headers={
                             "Authorization": "Bearer " + self._token.get_secret_value()
                         },

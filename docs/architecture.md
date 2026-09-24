@@ -99,7 +99,12 @@ function-only principal, exact-user Management reads and a 600-second observatio
 limit. HTTP occurs outside user/session/cost locks; original transaction owners
 recheck freshness and cutoff at each admission. One atomic operator transition
 requires compensation together with V2 behind the existing closed/drained barrier.
-Ordinary logout and lawful settle/close survive provider unavailability.
+The exact-user request excludes17 named unrelated profile fields because the
+provider rejects last_password_reset in its inclusion list. The response parser
+still accepts only the three required top-level fields and one exact database
+identity; any optional/future field fails closed. Responses remain bounded and
+are never logged or retained as profiles.
+Ordinary logout and lawful settle/close remain available during provider outages.
 Disabled composition retains old r4oc0019/V1 startup with zero Management clients.
 Installation and checks-pass code deployment do not adopt the production policy;
 credentials, live evidence and continuing call budgets are separate controls.

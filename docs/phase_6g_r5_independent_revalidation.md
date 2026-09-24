@@ -326,7 +326,110 @@ config Save/deploy0. Production remains V1; adoption and its required live gates
 are incomplete. Both existing and newly granted permissions retain their fixed
 windows and original budget/custody constraints.
 
-The linked official contracts are separate from console observations: [Free API limits](https://auth0.com/docs/troubleshoot/customer-support/operational-policies/rate-limit-policy/rate-limit-configurations/free-public),
+## 2026-09-24 21:29 UTC — rotation recovery and field-selection blocker
+
+The author personally rotated the production owner password and reported
+completion at approximately21:13 UTC. A newly entered owner URL passed read-only
+connection, exact catalog and V1/drained/binding checks at21:17:57Z. Rotation is
+author-attested; the former password was not retained or retried. Nine synthetic
+helper guards passed before client construction, counters or network.
+
+A correctly supplied current M2M secret obtained a token. Cumulative token POSTs
+are2 (one earlier401 and one success). Five exact-A user GETs returned HTTP400,
+all charged against24; no successful profile was retrieved. The first two used
+the implemented dotted identity selectors, the next two used
+`user_id,last_password_reset,identities`, and the fifth requested only
+`last_password_reset`. At21:28:50.546616Z, bounded in-memory error classification
+established `invalid_query_string` and a19-field server allowlist including
+user_id/identities but excluding last_password_reset. No raw error/profile,
+subject, token or secret was recorded. A's reset state is UNKNOWN, not absent;
+its conditional reset is not triggered.
+
+The public exact-user API documentation describes fields/include_fields and a
+top-level reset property, but the observed endpoint rejects that property in its
+include list. This live compatibility blocker remains despite synthetic/client
+CI acceptance. No production parser or required-check policy has been weakened.
+The author authorized increasing the finite token budget if needed; no increase
+has been exercised and the local cap remains4.
+
+Checkpoint `52860247c0e4b607369d35054fba446d5cb271df` has tree
+`0b8fa6353cf4e168d7a77102cfcdcbd15b33b853`, parent
+`1ef6640b1d637473a3d36d8b664736ad5a177e14` and successful docs CI36059941009.
+Fresh native/direct/GitHub main matched, clean and0/0 before these edits.
+Production remains r4oc0019/active V1 with DB registration true/version1.
+Backup, DB closure/roles/migration/transition, Render config saves,
+authentication, reset and email counts remain zero. Reset ends21:40 UTC and
+external operations end22:30 UTC; neither window has been extended.
+
+### Bounded selector amendment — APPROVED; diagnostic condition satisfied
+
+At approximately21:31 UTC the author explicitly approved the following diagnostic
+and its conditional implementation. The exact-A diagnostic returned200 at
+21:31:43.219420Z with only user_id/identities, one exact database identity and no
+reset property. This satisfied the otherwise exact missing-reset condition below:
+
+- Same fixed exact-user endpoint, issuer, audience, read:users-only M2M and
+  trusted A/test bindings; no search, email lookup, added endpoint/IdP-token scope,
+  mutation, additional user or unfiltered full-profile request.
+- First, one exact-A diagnostic GET with `include_fields=false` and exactly:
+  `phone_number,email,email_verified,picture,username,name,nickname,created_at,app_metadata,user_metadata,last_ip,last_login,logins_count,updated_at,blocked,family_name,given_name`.
+- Exclude these17 known unrelated fields. This is not a server-side necessary-field
+  allowlist: optional/future fields could enter bounded process memory. Never
+  emit/store their names or values, raw body or full profile; discard on shape
+  failure. Preserve8192-byte/five-level JSON/ten-second bounds, no redirects/
+  retries, permit counters and safe status/count/boolean-only diagnostics.
+- Preserve the exact top-level set `user_id,last_password_reset,identities` and
+  single exact four-property database identity. Additional/linked/social/missing/
+  null/invalid data never becomes a valid observation. A diagnostic may identify
+  only an otherwise exact missing-reset shape; production still fails closed.
+- Only if that diagnostic yields the required shape (or an otherwise exact
+  missing-reset shape), implement this same selector for both approved bindings
+  and continuing on-demand service. Required local/material-CI acceptance,
+  deployment and strict parsing remain. Otherwise stop with V1 retained and no
+  automatic full-profile fallback.
+- Original24-GET finite cap, separate320-GET/24-token daily continuing budgets,
+  USD0, mutation counts and custody remain. Approval does not extend either
+  fixed window or authorize an expired reset.
+
+### 21:35 UTC — approved selector observations and bounded correction
+
+The exact test binding returned200 at21:33:26.611457Z with the unchanged strict
+shape and valid reset timestamp. A's exact missing baseline triggered its one
+already approved normalization reset. The author reported completing self-service
+A reset, one recovery email and one initiated login flow. One subsequent exact-A
+GET returned200 at21:35:07.441228Z with reset21:34:11.266Z and the required
+strict shape. This proves visibility at that observation, not the first instant
+of visibility or any universal supplier SLA. The normal Action remains active.
+
+Cumulative counts: token POST2, user GET8 (five400, three200), initiated auth1,
+password reset1 and recovery email1. No resend/provider test, backup, DB write,
+migration, policy transition or Render config Save/deploy has occurred.
+The test identity's purposeful revocation reset remains unexecuted.
+
+The bounded production correction changes only the fixed selector to the
+approved17-field exclusion query; parser, permissions, limits, schema and
+catalogs are unchanged. Five new rejection cases cover optional/future top-level
+fields and nested profile/token fields. The request regression independently
+checks the exact literal query and false inclusion flag. Local focused tests
+passed42; Ruff format/lint passed648 files and affected strict typing passed3
+files. Actual material CI is pending. Complete local backend/CLI/frontend/PG were NOT
+RERUN: CI owns applicable full suites; unchanged migration/PG gates retain their
+earlier evidence. Frontend/extension assets are unchanged.
+
+README, project positioning, demo walkthrough and sample report were reviewed
+without changes because their capability/adoption boundaries remain accurate.
+Architecture, phase record, handoff and history are updated. Three literal-edit
+guard failures stopped before writes and were corrected with narrower context;
+they are not test or runtime failures.
+
+The author explicitly approved extending only the reset-subwindow end from
+21:40 to22:15 UTC on2026-09-24 for accepted-code deployment, compensated V2
+adoption and the remaining test-identity reset. External end stays22:30 UTC;
+reset/auth/email/call counts, exact objects, USD0 and custody do not increase.
+Required checks remain prerequisites and the finite reset cap remains2 (one used).
+
+These official sources are separate from console observations:
+[Free API limits](https://auth0.com/docs/troubleshoot/customer-support/operational-policies/rate-limit-policy/rate-limit-configurations/free-public),
 [Management token audience/lifetime/quota](https://auth0.com/docs/secure/tokens/access-tokens/management-api-access-tokens),
 and [email workflow templates](https://auth0.com/docs/customize/email/email-templates).
 No reset-method-specific visibility SLA or permanent Free OTP entitlement was

@@ -12,7 +12,6 @@ import pytest
 from pydantic import SecretStr
 
 from game_market_intel.authentication.password_revalidation import (
-    FIELDS,
     ManagementConfiguration,
     ManagementPasswordClient,
     PasswordRevalidationUnavailable,
@@ -115,6 +114,20 @@ def test_identity_and_top_level_field_isolation(change: str) -> None:
 
 
 @pytest.mark.parametrize(
+    "extra",
+    ["phone_verified", "multifactor", "future_field", "profileData", "access_token"],
+)
+def test_exclusion_response_extras_fail_closed(extra: str) -> None:
+    payload = profile()
+    if extra in {"profileData", "access_token"}:
+        payload["identities"][0][extra] = {"synthetic": True}
+    else:
+        payload[extra] = {"synthetic": True}
+    with pytest.raises(PasswordRevalidationUnavailable):
+        parse(payload)
+
+
+@pytest.mark.parametrize(
     "raw",
     [
         b'{"user_id":"a","user_id":"b"}',
@@ -171,8 +184,14 @@ def test_client_exact_request_token_reuse_and_cookie_isolation() -> None:
                 headers={"set-cookie": "unwanted=private; Path=/"},
             )
         assert request.url.raw_path.startswith(b"/api/v2/users/auth0%7Csynthetic-user?")
-        assert request.url.params["fields"] == FIELDS
-        assert request.url.params["include_fields"] == "true"
+        assert dict(request.url.params) == {
+            "fields": (
+                "phone_number,email,email_verified,picture,username,name,nickname,"
+                "created_at,app_metadata,user_metadata,last_ip,last_login,"
+                "logins_count,updated_at,blocked,family_name,given_name"
+            ),
+            "include_fields": "false",
+        }
         assert request.headers["authorization"] == "Bearer synthetic-access-token"
         return httpx.Response(200, json=profile())
 
