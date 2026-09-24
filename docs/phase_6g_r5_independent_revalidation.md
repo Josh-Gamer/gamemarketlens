@@ -535,6 +535,174 @@ All original source/model/research restrictions, USD0, fixed continuation end,
 reset end and custody limits remain. The repository-external task helpers and
 deidentified receipts are retained; current credentials remain only in the
 approved process RAM through00:00Z. This is a production-schema checkpoint,
-not completed V2 adoption.
+not completed V2 adoption at that checkpoint.
+
+## 2026-09-24 23:17 UTC — compensated production V2 adopted; live acceptance continuing
+
+Fresh native/direct/GitHub authority agreed on
+6580aa750fcedfc767f5ba702c6c1bdd7b577941, tree
+a6b00b35e3be57cc8eaf5ee49d23f6e96c198d5d, parent82acd64, clean and0/0.
+Documentation CI36069826956 succeeded. Its runtime is identical to accepted
+selector material0832d10; only handoff, history and this phase record differ.
+
+The author privately supplied both Render secrets; task-copy cleanup is recorded below.
+The first approved configuration Save deployed candidate
+`dep-daqqjomgekts739dv6s0` from6580aa7, Live with startup22:55:03.032015Z.
+Read-only candidate-graph verification preceded atomic adoption. The operator
+submitted fixed request `cefdcb10-60f2-4682-90fc-1ea7b28fca48` once.
+The durable transition receipt records22:57:05.572932Z; the local commit receipt
+uses a separately measured clock22:57:05.536173Z. These clocks are not a strict
+cross-system ordering proof. Read-back confirmed active V2, independent
+required=true, the exact two approved owners/client/connection, and320GET/24token
+per UTC day. Research remains closed/drained, registration false/version2,
+and the disabled-owner count remains one.
+
+The second approved Save added the previously absent exact session-policy key
+with `r5-research-idle1800-absolute14400-v2`. Deployment
+`dep-daqqltmgekts739e68cg` from6580aa7 is Live, startup22:59:46.589625Z.
+Both startups report research closed, policy/end null and SDK2.54.0. The two
+configuration Save/deploy allowance is exhausted. No arbitrary manual deploy,
+restart, rollback, Suspend or Resume occurred.
+
+The exact post-migration catalog hash is
+01f867adaffc16f830b2c23c9fe58cc6bf0abb9aff06b5faed398a7eb48e6f13:
+29tables/284columns/488constraints/73indexes/91policies/54functions/3triggers.
+New LOGIN five-function admission passed; notification receiver remains four.
+
+The initial actual test V2 session has signed auth_time1790290900
+(23:01:40Z), creation23:01:48.841960Z, idle23:31:48.841960Z and fixed
+absolute/deadline2026-09-25T03:01:40Z. It has rotation0 and the exact V2 policy.
+A's earlier V1 row, auth_time and21:40:30Z deadline were unchanged. A passive
+session check left I/D unchanged. Report-list activity moved I first to
+23:33:54.508917Z, then23:38:25.429508Z; D and auth_time did not move.
+The latter successful empty0/5 report-list refresh occurred at23:08:25.429508Z,
+405 seconds after the same authentication, without an intervening login.
+No game search, provider research, model or report generation was performed.
+
+A staged all-session confirmation submitted after300 seconds displayed
+"Sign in again to confirm this action. Your ordinary session remains available."
+This is the existing UI branch restricted to409/reauthentication_required;
+the unchanged unrevoked session and pending intent were independently read.
+There was no retained wire-level HTTP capture: browser console had no409 log
+and server access logging is disabled. These are UI/DB evidence, not a claimed
+network trace. The intent was cancelled; ordinary access then succeeded above.
+A new normal purpose-bound authentication returned to confirmation only.
+At23:10:45Z both sessions remained unrevoked and the all intent remained pending.
+The replacement session's auth_time is23:09:52Z, fixed D03:09:52Z.
+That intent was subsequently cancelled to test explicit other-session revocation.
+
+Independent runtime provenance is separate from Action notifications.
+The first exact test read started23:01:48.011169Z, received23:01:48.663737Z,
+decision23:01:48.699307Z, confirmed23:01:48.806162Z and expires
+23:11:48.011169Z:600 seconds from start, not completion. A second read started
+23:15:01.903961Z and expires23:25:01.903961Z, retaining the same prior reset.
+The first two runtime reads reused one token. Manual targeted reads9/10 at
+22:53Z returned strict200 for A/test and reused the existing manual token.
+At23:16Z totals are manualGET10/token2 plus runtimeGET2/token1, auth4/8
+(the fourth flow is in progress), reset1/2 and recovery email1/2.
+Actual other/all confirmation and the test reset remain pending at this checkpoint.
+
+Full four-hour real waiting and isolated production notification-loss causality
+remain NOT RUN. Dedicated synthetic no-notification gates remain accepted.
+The supplier reset-visibility SLA is unestablished, so a15-minute end-to-end
+worst-case guarantee is not established. Normal Action cutoff remains immediate;
+this evidence must not be attributed to the independent path.
+
+## 2026-09-24 23:30 UTC — finite live acceptance complete and credentials cleared
+
+Explicit other-session confirmation revoked only test-session-1 at
+23:17:45.490146Z with user_revoked_session. Its intent was consumed; the current
+session and other test session remained unrevoked. One subsequent explicit
+all-session confirmation consumed its own intent and revoked test-session-2/3
+at23:18:12.824043Z with user_revoked_all_sessions. The UI became Signed out.
+A and its historical V1 row were unchanged.
+
+A new test-session-4 was issued at23:19:33.397795Z with signed auth_time
+23:19:31Z, idle23:49:33.397795Z and fixed D03:19:31Z. After its sensitive
+five-minute period naturally elapsed, a normal purpose-bound sign-in opened
+the provider recovery page while retaining that GMI session. No second all
+revocation was submitted. The author completed the single approved test reset
+and reported one recovery email and one code entry, without resend.
+The page-completion report was received by23:26:45Z; exact completion time
+was not independently captured.
+
+| Separate signal | Actual timestamp/result |
+| --- | --- |
+| Supplier top-level reset | 2026-09-24T23:26:25.266Z |
+| Manual exact-user GET | started23:26:45.937234Z; HTTP200 received23:26:52.565879Z; strict identity/shape accepted |
+| Action receipt | received23:26:25.798791Z; decision23:26:25.929968Z; applied |
+| Monotonic cutoff | ceil-second1790292386; old session auth_time1790291971 is below it |
+| Retained old session use | returning to the normal application showed Signed out; no cookie/storage inspection or replacement |
+| Independent runtime read | started23:27:48.511178Z; received23:27:48.934056Z; decision23:27:48.967932Z; confirmed23:27:49.021005Z |
+| Independent validity | until23:37:48.511178Z, exactly600 seconds from start; observed the new reset value |
+
+The old row still has revoked_at=null: cutoff admission, not a claim of eager
+row revocation, explains the refusal. Action committed before either new
+independent read; this production refusal is Action-causal evidence only.
+The independent read has its own request/observation provenance and confirms
+real post-reset provider visibility and production wiring. Dedicated PG proves
+the no-notification causal path; isolated production notification loss remains
+NOT RUN. This one successful latency is not a supplier or15-minute SLA.
+
+The author's final new-password login produced test-session-5 at
+23:27:49.095122Z, auth_time23:27:47Z, idle23:57:49.095122Z and D03:27:47Z.
+The UI was Signed in with saved reports0/5 and no pending applicable action.
+Ordinary logout, without step-up, committed23:28:20.409138Z with user_logout
+and returned Signed out. The unconsumed pre-reset intent remains a historical
+credential-bound pending row until its fixed23:34:49.645876Z deadline; it was
+not accepted for the post-reset session and was not manually rewritten.
+
+Final read-only reconciliation completed23:29:42.800475Z: exact r5ir0022 catalog
+PASS, active V2, independent required=true, exact two owners/client/connection,
+320GET/24token per UTC day, fixed transition receipt, registration false/version2,
+research closed/drained and one disabled owner. Three runtime checks created
+separate request provenance and one latest observation row for the test owner.
+The production secrets, narrow LOGIN and ongoing service remain in place.
+
+| Finite live budget, including failures and automatic calls | Used / cap |
+| --- | --- |
+| Exact-user GET | 14/24: manual11 plus runtime3 |
+| Token POST | 3/4: manual2 including the preserved401 incident, runtime1 |
+| Initiated normal authorization flows | 7/8, including the recovery-entry flow |
+| Password resets | 2/2: one A normalization, one test revocation check |
+| Recovery emails | 2/2, author-attested |
+| OTP | 2/2 conservatively accounted: A reserved, test one author-attested entry |
+| Explicit other/all revocations | 1/1 each |
+| Config Save/deploy | 2/2 |
+| Resend/provider test/source/model/new report/research grant | 0 |
+| Incremental paid spend | USD0 |
+
+Token-cap expansion permission was not exercised. No real pressure test, new
+account, public signup opening, plan purchase or overage occurred. The separate
+daily320/24 continuing authority is active and does not expire with this live
+window. On-demand checks fail closed when required evidence or budget is absent.
+
+Cleanup was verified, not inferred from the author's paste acknowledgment:
+the task-owned Render handoff window was still open and was closed, the clipboard
+was cleared without reading it, then the main masked-input window closed through
+its normal shutdown. Safe status records closed at23:30:23.799171Z; both task
+processes exited. This releases their credentials/tokens; it is not a secure
+memory-erasure guarantee. The credentials, backup, application and Render-log
+task tabs were closed. The two nonsecret Auth0 plan/quota task tabs are retained
+only for the separately approved capacity slice's entitlement review.
+
+The new backup deadline remains2026-09-25T16:00Z, with no compute and no automatic
+TTL. New test email/OTP/private evidence ends2026-09-26T16:00Z. Necessary
+repository-external synthetic artifacts and deidentified task helpers/receipts
+remain under their existing custody; no automatic deletion or extension.
+Earlier Reviews/two backups Sep25, reset Sep26, ITAD Sep27, registration Sep28
+and GPT-6/OpenCritic Sep30 all retain16:00Z deadlines. Baseline/final-files
+deadlines remain unknown; D1-D4 are not restored. Long-lived service secrets
+and durable security records have their separate continuing responsibilities.
+
+Runtime/PG/full suites were NOT RERUN for this documentation reconciliation:
+accepted material CI36062704643 and the separately recorded PG evidence remain
+the runtime gates. The original failures/skips and unrun gates are preserved.
+README, positioning, walkthrough and sample report were reviewed; architecture,
+session contract/implementation, password-safety continuation, handoff and history
+are aligned. This is compensated V2 adoption and bounded live acceptance,
+not public launch, full R5/account lifecycle closure or a four-hour real wait.
+The newly approved public-test capacity slice has separate implementation and
+production-approval boundaries and has not changed this production policy.
 
 Delivery was authorized, but no executable tag or Release contract was part of this slice.

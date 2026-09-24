@@ -6,9 +6,12 @@ The separately approved [independent revalidation implementation and adoption
 record](phase_6g_r5_independent_revalidation.md) adds exact-user Management reads,
 a 600-second observation limit and persistent fail-closed adoption. It preserves
 the V2 deadlines and sensitive five-minute rule below. Production migration,
-credentials, ongoing budgets and V2 adoption require the record's single exact
-external confirmation; synthetic acceptance does not establish a provider
-visibility SLA or a 15-minute end-to-end guarantee.
+credentials, ongoing budgets and V2 adoption were separately confirmed in that
+record. At22:57 UTC on2026-09-24, production atomically adopted V2 with
+required compensation; the matching graph subsequently reached Live.
+The earlier active-V1 statements below are historical checkpoints.
+Synthetic or finite live acceptance does not establish a provider visibility SLA
+or a 15-minute end-to-end guarantee.
 
 ## Approved direction and implementation status
 

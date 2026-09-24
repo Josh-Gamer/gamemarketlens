@@ -7,8 +7,11 @@ adds separate exact-user Management observations, fixed 600-second freshness,
 and an atomic required-compensation/V2 transition. Notification receipts retain
 their original provenance and four-function receiver. A provider read or Action-
 caused refusal alone does not prove production lost-notification causality.
-Production actions and continuing service budgets require the exact confirmation
-in that record; the accepted historical reset below is not repeated implicitly.
+Production actions and continuing service budgets received the exact confirmation
+in that record. The2026-09-24 continuation installed r5ir0022 and adopted V2
+with required compensation. Its separately approved A/test resets have their
+own evidence and custody; the accepted historical reset below was not repeated
+implicitly. The production notification-loss causal case remains NOT RUN.
 
 ## 2026-09-23 UTC — approved usability successor contract
 

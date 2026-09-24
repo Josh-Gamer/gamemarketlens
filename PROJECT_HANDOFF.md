@@ -76,15 +76,44 @@ five-function admission passed. Read-back confirms active V1, registration
 false/version2 and independent required=false with zero automatic API calls.
 A's existing Action receipt and unchanged V1 deadline remain separately recorded.
 
-The four candidate Render fields are prepared but unsaved, awaiting the author's
-private paste of the two secret values. No config Save/deploy or atomic adoption
-has occurred. The test reset and actual V2 acceptance remain unrun. Cumulative
-manual counts remain token2/4, GET8/24, auth1/8 and reset1/2. Current process
-credentials expire at00:00Z; no secret is persisted to task files. Full CI and
-the existing Live source remain accepted; docs CI36067679098 also passed.
-Production V2 adoption is incomplete. No restore or custody extension occurred.
-Account-error semantics and full closure remain separate. Synthetic PG containers
-are stopped; external synthetic artifacts and deidentified task receipts remain.
+Those paragraphs describe successive checkpoints through22:42 UTC.
+The subsequent compensated production adoption is complete: r5ir0022,
+active V2 and required=true with the exact two-owner scope and320GET/24token
+daily budgets. Atomic receipt cefdcb10 (full ID in the phase record) committed
+at22:57:05.572932Z. Candidate deployment dep-daqqjomgekts739dv6s0 and matching
+V2 deployment dep-daqqltmgekts739e68cg each reached Live on6580aa7; the latter
+startup is22:59:46.589625Z. Both authorized config Save/deploys are used.
+Runtime remains identical to accepted0832d10; docs CI36069826956 succeeded.
+No restore, Suspend, restart or custody extension occurred.
+
+Actual V2 issuance, passive I/D preservation, active I-only renewal, same-session
+ordinary access405 seconds after authentication, the sensitive409 UI branch,
+fresh return without automatic revocation and one explicit other/all revocation
+have been verified. The test reset completed at provider timestamp23:26:25.266Z;
+Action applied23:26:25.929968Z and the retained old session was denied. The
+independent runtime read confirmed the new signal at23:27:49.021005Z with its
+own provenance and600-second deadline. New-password V2 issuance and ordinary
+logout passed; logout committed23:28:20.409138Z. Final23:29:42Z read-only
+catalog/policy/budget/closure reconciliation passed. Live totals are GET14/24,
+token3/4, auth7/8, reset2/2, email2/2 and conservatively accounted OTP2/2.
+The masked-input processes exited23:30:23Z and task clipboard was cleared
+without reading it. Task credentials are no longer retained in process RAM;
+production service credentials/configuration and continuing budgets remain.
+This final status correction delivers the adoption/live evidence; runtime suites
+were NOT RERUN for documentation-only changes. The phase record preserves
+full four-hour real waiting and production notification-loss causality as NOT RUN,
+and the15-minute worst-case guarantee as NOT ESTABLISHED. Research/registration
+stay closed; B remains disabled. Account-error semantics and full closure remain
+separate. Synthetic PG containers are stopped; external synthetic artifacts and
+deidentified task receipts retain the recorded custody deadlines.
+
+The author separately approved public-test capacity implementation for about
+100DAU/two hours per user, all eligible application users,3000GET/day,
+24token/day initially, bounded cross-user concurrency and70/90% warnings.
+That successor must retain required=true and600-second freshness, use local
+simulation only, and obtain a new exact external confirmation before production
+adoption. It does not authorize public registration, real Auth0 pressure testing
+or plan purchases. Production remains on the two-owner320/24 policy above.
 
 ## Earlier Phase 6G — R5: Research Session v2 and Purpose-Bound Revocation
 

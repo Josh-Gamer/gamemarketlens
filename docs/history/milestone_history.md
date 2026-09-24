@@ -29,9 +29,33 @@ This file is historical, not current runtime authority.
 4. Read [PROJECT_HANDOFF.md](../../PROJECT_HANDOFF.md) for current state.
 5. Use this ledger only for historical milestones and original planning context.
 
-## Phase 6G — R5: Independent Password-Change Revalidation — code accepted, production adoption pending
+## Phase 6G — R5: Independent Password-Change Revalidation — compensated production V2 adopted
 
-2026-09-24 UTC: [the independent revalidation continuation](../phase_6g_r5_independent_revalidation.md)
+Final2026-09-24T23:30Z continuation: after the checkpoints preserved below,
+production reached r5ir0022 and atomically adopted V2 with required compensation
+at22:57:05.572932Z. Both approved configuration deployments completed; matching
+dep-daqqltmgekts739e68cg reached Live on6580aa7, startup22:59:46.589625Z,
+with runtime identical to accepted0832d10. Exact catalog/LOGIN/owner/policy/
+budget/drained/registration/disabled-owner read-back passed.
+
+Bounded real acceptance proved V2 I/D issuance, passive preservation, I-only
+activity renewal, same-session ordinary access after405 seconds, sensitive409
+UI/DB behavior, fresh return without auto-revocation, explicit one other/all,
+test self-reset visibility, Action cutoff refusal, separate post-reset independent
+provenance, new-password login and ordinary logout. The phase record retains
+exact timestamps, no-notification PG evidence and the production causal boundary.
+No full four-hour wait or production notification-loss isolation was run; the
+overall15-minute worst-case guarantee is not established. Final live counts:
+GET14/24, token3/4, auth7/8, reset2/2, email2/2, OTP2/2 conservatively, USD0.
+No source/model/research call, new report or public signup opening occurred.
+Task input processes exited23:30:23Z; secrets were not persisted to task files.
+Production ongoing authority remains two eligible owners,320GET/24token per UTC
+day,600-second observations and required=true. Backup/private evidence custody
+remains Sep25/Sep26T16Z respectively; old custody and all limitations remain.
+The separate public-test capacity implementation was subsequently approved with
+a new production confirmation gate; it is not production adoption or public launch.
+
+Earlier2026-09-24 checkpoints: [the independent revalidation continuation](../phase_6g_r5_independent_revalidation.md)
 delivered material `232b7ec` and test-fixture correction `b1fb8e1` by direct
 FF/main-only pushes. Additive r5ir0022, a separate five-function principal,
 600-second observations and persistent fail-closed V2 adoption reuse the existing

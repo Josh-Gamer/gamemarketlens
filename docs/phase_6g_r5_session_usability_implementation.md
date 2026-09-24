@@ -7,8 +7,12 @@ record](phase_6g_r5_independent_revalidation.md) adds r5ir0022 after this slice'
 unchanged r5su0021. It reuses the accepted V2 implementation and existing R4/C17
 owners, adds no public route, and atomically requires compensation with V2.
 Its code/CI, production schema, configuration, policy and actual runtime evidence
-are separate from this earlier slice. Earlier inactive and delivery statements
-below describe their dated checkpoints and are not current authority overrides.
+are separate from this earlier slice. On2026-09-24, production reached r5ir0022,
+atomically adopted required compensation/V2 at22:57 UTC and loaded the matching
+Live graph at22:59 UTC. Actual issuance and same-session activity beyond300
+seconds have been observed; the continuation record owns the bounded live gates.
+Earlier inactive and delivery statements below describe dated checkpoints and
+are not current authority overrides.
 
 ## Scope and delivery state
 

@@ -89,7 +89,9 @@ credential/purpose/target-bound recent-auth intent in the mutation transaction,
 only after explicit confirmation. Additive r5su0021 follows r4jg0020; old rows
 retain their original V1 policy/D and default new issuance remains V1.
 Receiver privileges/budgets, R4 settlement and C17 pairing caps stay bounded.
-Production remains active300s and joint closed/unmigrated.
+The production continuation installed the chain through r5ir0022 and adopted
+V2 with required independent compensation. Joint research and public registration
+remain closed; schema installation grants no research or public-launch authority.
 The separate [account semantics](phase_6g_r5_account_semantics_contract.md) gap,
 including callback303 infrastructure classification, remains.
 
