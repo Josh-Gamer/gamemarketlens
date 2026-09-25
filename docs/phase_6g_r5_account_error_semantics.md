@@ -20,7 +20,28 @@ SQL/migration remains prohibited and NOT RUN. No route, flag, secret, provider
 configuration, account lifecycle transition, public registration or support
 service is added. No PR, remote feature branch, tag or Release is selected.
 
-## Owners and material manifest
+## September25 continuation — production migration approved
+
+After code delivery, the author asked whether production should move from
+r5pt0024 to r5ae0025 and explicitly approved that move if needed. It is needed
+to close the actual concurrent-owner denial classification gap. This supersedes
+the initial production-SQL prohibition only for that exact forward migration and
+its necessary bounded target/catalog/security preflight and post-commit readback.
+It grants no live authentication, Management API, account change, policy/budget
+adoption, new backup, restore, credential disclosure or deployment-setting change.
+The production operation must wait for corrected complete CI and compatible Live
+code. Execution evidence remains NOT RUN at this approval checkpoint.
+
+Initial material0fc6f545b0dbbef81501c9385e6c502e81d37543 reached main. Actual
+CI36132971751/job108064275147 passed Ruff and549-file Linux/win32 typing, then
+failed24 stale303 expectations in controlled-activation/public-signup tests;
+9501 backend cases passed and two existing cases skipped. CLI/frontend/build/
+extension were skipped, not passed. The correction changes three assertion sites
+to401 HTML/no Location and preserves no-binding/no-session/token-count checks.
+Affected two-file local acceptance passed66 cases. No production runtime change
+or retry/skip/timeout relaxation is involved. Corrected full CI remains required.
+
+## Material manifest and verification owners
 
 | Area | Existing owners reused and changed |
 | --- | --- |

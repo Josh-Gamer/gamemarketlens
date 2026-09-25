@@ -213,7 +213,9 @@ def test_signed_unverified_claims_never_activate(
             response = await client.get(
                 "/api/v1/auth/callback?" + query, headers=auth.NAVIGATION
             )
-            assert response.status_code == 303
+            assert response.status_code == 401
+            assert response.headers["content-type"].startswith("text/html")
+            assert "location" not in response.headers
             assert auth.COOKIE not in client.cookies
             assert not memory.bindings and not memory.rows
             assert not (await auth.bootstrap(client))["authenticated"]

@@ -180,7 +180,9 @@ def test_controlled_activation_binds_once_and_sign_in_reuses_owner(
         async with auth.client_for(memory, provider) as client:
             # An unbound sign-in must never become account activation.
             rejected = await auth.login(client, provider, "sign-in")
-            assert rejected.status_code == 303
+            assert rejected.status_code == 401
+            assert rejected.headers["content-type"].startswith("text/html")
+            assert "location" not in rejected.headers
             assert not memory.bindings and not memory.rows
             assert not (await auth.bootstrap(client))["authenticated"]
             started = await client.post(
@@ -248,8 +250,9 @@ def test_controlled_navigation_does_not_relax_callback_checks(
             response = await client.get(
                 "/api/v1/auth/callback?" + query, headers=auth.NAVIGATION
             )
-            assert response.status_code == 303
-            assert response.headers["location"] == "/"
+            assert response.status_code == 401
+            assert response.headers["content-type"].startswith("text/html")
+            assert "location" not in response.headers
             assert not memory.bindings and not memory.rows
             assert auth.COOKIE not in client.cookies
             assert not (await auth.bootstrap(client))["authenticated"]
