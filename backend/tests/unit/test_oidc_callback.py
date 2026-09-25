@@ -482,6 +482,7 @@ def test_exact_enum_and_record_surface() -> None:
     assert [(value.name, value.value) for value in OidcCallbackOutcome] == [
         ("HANDOFF_READY", "handoff_ready"),
         ("RESTART_REQUIRED", "restart_required"),
+        ("SERVICE_UNAVAILABLE", "service_unavailable"),
     ]
     assert [
         (value.name, value.value) for value in OidcTransactionCookieDisposition
@@ -827,7 +828,7 @@ def test_unavailable_with_private_projection_rolls_back() -> None:
         consume_result=value,
     )
     result = _complete(service, _code_request())
-    assert result.outcome is OidcCallbackOutcome.RESTART_REQUIRED
+    assert result.outcome is OidcCallbackOutcome.SERVICE_UNAVAILABLE
     assert factory.calls == 1
     assert tracker.uows[0].commits == 0
     assert tracker.uows[0].rollbacks == 1
@@ -862,7 +863,7 @@ def test_malformed_consumed_projection_rolls_back_before_post_consume_work(
         consume_result=value,
     )
     result = _complete(service, _code_request())
-    assert result.outcome is OidcCallbackOutcome.RESTART_REQUIRED
+    assert result.outcome is OidcCallbackOutcome.SERVICE_UNAVAILABLE
     assert factory.calls == 1
     assert clock.calls == 1
     assert uuid_factory.calls == 1
@@ -883,7 +884,7 @@ def test_consume_transaction_faults_never_start_post_consume_work(
         consume_close_error=RuntimeError("bounded") if fault == "close" else None,
     )
     result = _complete(service, _code_request())
-    assert result.outcome is OidcCallbackOutcome.RESTART_REQUIRED
+    assert result.outcome is OidcCallbackOutcome.SERVICE_UNAVAILABLE
     assert factory.calls == 1
     assert clock.calls == 1
     assert uuid_factory.calls == 1
@@ -911,7 +912,11 @@ def test_provider_error_mapping_uses_one_second_uow_and_zero_exchange(
     tracker = _Tracker()
     service, factory, clock, uuid_factory = _service(tracker=tracker)
     result = _complete(service, _error_request(provider_error))
-    assert result.outcome is OidcCallbackOutcome.RESTART_REQUIRED
+    assert result.outcome is (
+        OidcCallbackOutcome.SERVICE_UNAVAILABLE
+        if category == "provider_unavailable"
+        else OidcCallbackOutcome.RESTART_REQUIRED
+    )
     assert factory.calls == 2
     assert clock.calls == 2
     assert uuid_factory.calls == 2
@@ -946,7 +951,7 @@ def test_missing_or_ineligible_pkce_key_records_sealed_failure(
         pkce_keyring=pkce_keyring,
     )
     result = _complete(service, _code_request())
-    assert result.outcome is OidcCallbackOutcome.RESTART_REQUIRED
+    assert result.outcome is OidcCallbackOutcome.SERVICE_UNAVAILABLE
     assert factory.calls == 2
     assert tracker.uows[1]._gateway.failure_calls[0]["failure_category"] == (
         "sealed_verifier_unavailable"
@@ -992,7 +997,7 @@ def test_unseal_authentication_failure_records_sealed_failure() -> None:
         consume_result=consumed,
     )
     result = _complete(service, _code_request())
-    assert result.outcome is OidcCallbackOutcome.RESTART_REQUIRED
+    assert result.outcome is OidcCallbackOutcome.SERVICE_UNAVAILABLE
     assert factory.calls == 2
     assert tracker.uows[1]._gateway.failure_calls[0]["failure_category"] == (
         "sealed_verifier_unavailable"
@@ -1030,7 +1035,11 @@ def test_runtime_two_outcome_matrix_and_f1(
     )
     service, factory, _clock, _uuid = _service(tracker=tracker)
     result = _complete(service, _code_request())
-    assert result.outcome is OidcCallbackOutcome.RESTART_REQUIRED
+    assert result.outcome is (
+        OidcCallbackOutcome.SERVICE_UNAVAILABLE
+        if category == "provider_unavailable"
+        else OidcCallbackOutcome.RESTART_REQUIRED
+    )
     assert tracker.events.count("exchange") == 1
     assert factory.calls == 2
     assert tracker.uows[1]._gateway.failure_calls[0]["failure_category"] == category
@@ -1056,7 +1065,7 @@ def test_malformed_or_contradictory_exchange_result_is_provider_unavailable(
     )
     service, factory, _clock, _uuid = _service(tracker=tracker)
     result = _complete(service, _code_request())
-    assert result.outcome is OidcCallbackOutcome.RESTART_REQUIRED
+    assert result.outcome is OidcCallbackOutcome.SERVICE_UNAVAILABLE
     assert factory.calls == 2
     assert tracker.uows[1]._gateway.failure_calls[0]["failure_category"] == (
         "provider_unavailable"
@@ -1084,7 +1093,7 @@ def test_provider_exception_is_safe_without_retry(
     )
     service, factory, _clock, _uuid = _service(tracker=tracker)
     result = _complete(service, _code_request())
-    assert result.outcome is OidcCallbackOutcome.RESTART_REQUIRED
+    assert result.outcome is OidcCallbackOutcome.SERVICE_UNAVAILABLE
     assert calls == 1
     assert factory.calls == 2
     assert tracker.uows[1]._gateway.failure_calls[0]["failure_category"] == (
@@ -1145,10 +1154,15 @@ def test_claim_revalidation_or_nonce_mismatch_records_token_failure(
     )
     service, factory, _clock, _uuid = _service(tracker=tracker)
     result = _complete(service, _code_request())
-    assert result.outcome is OidcCallbackOutcome.RESTART_REQUIRED
+    malformed = field_name in {"subject", "verified_email"}
+    assert result.outcome is (
+        OidcCallbackOutcome.SERVICE_UNAVAILABLE
+        if malformed
+        else OidcCallbackOutcome.RESTART_REQUIRED
+    )
     assert factory.calls == 2
     assert tracker.uows[1]._gateway.failure_calls[0]["failure_category"] == (
-        "token_validation_failed"
+        "provider_unavailable" if malformed else "token_validation_failed"
     )
 
 
@@ -1208,7 +1222,7 @@ def test_failure_record_faults_never_change_restart_or_retry(fault: str) -> None
         ],
     )
     result = _complete(service, _error_request(OidcProviderCallbackError.SERVER_ERROR))
-    assert result.outcome is OidcCallbackOutcome.RESTART_REQUIRED
+    assert result.outcome is OidcCallbackOutcome.SERVICE_UNAVAILABLE
     assert factory.calls == (1 if fault in {"clock", "uuid"} else 2)
     assert clock.calls == 2
     assert uuid_factory.calls == (1 if fault == "clock" else 2)
@@ -1247,14 +1261,16 @@ def test_static_privacy_async_and_package_boundaries() -> None:
         "OidcCallbackOrchestrationService",
     ]
     await_nodes = [node for node in ast.walk(tree) if isinstance(node, ast.Await)]
-    assert len(await_nodes) == 7
+    assert len(await_nodes) == 9
     awaited_names = []
     for node in await_nodes:
         awaited = node.value
         assert isinstance(awaited, ast.Call)
         assert isinstance(awaited.func, ast.Attribute)
         awaited_names.append(awaited.func.attr)
-    assert sorted(awaited_names) == ["exchange_authorization_code"] + ["run"] * 6
+    assert sorted(awaited_names) == (
+        ["_terminal_failure"] * 6 + ["exchange_authorization_code"] + ["run"] * 2
+    )
     assert "OidcCallbackSyncExecutor" not in authentication.__all__
     imported_roots = {
         node.module.split(".")[0]

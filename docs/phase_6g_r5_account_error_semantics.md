@@ -1,0 +1,237 @@
+# Phase 6G — R5: Account Error Semantics and Safe Callback Failure Pages
+
+## Authority and bounded delivery
+
+Approved September25,2026 from pushed main
+84e1be9b912b5c334ef89c5f8ff19f3a1b96729f,
+tree4dfe3aabb57b715583367f34be2f5fd7e9350a0c,
+sole parentb488a84279177a41227af166fe1c01871179692e.
+Native fetch/FETCH_HEAD/local main/origin/main/direct remote and GitHub agreed;
+the assigned worktree was clean and started at that commit. The selected branch
+is codex/phase-6g-r5-account-error-semantics, direct fast-forward/main-only delivery.
+Actual delivery, CI and deployment observations are recorded in PROJECT_HANDOFF.md
+and docs/history/milestone_history.md after the material push.
+
+This implements the remaining bounded error portion of the
+[account semantics contract](phase_6g_r5_account_semantics_contract.md). The author
+separately approved the identified minimal migration after the actual SQL owner
+was found to collapse definite owner denial and dependency failure. Production
+SQL/migration remains prohibited and NOT RUN. No route, flag, secret, provider
+configuration, account lifecycle transition, public registration or support
+service is added. No PR, remote feature branch, tag or Release is selected.
+
+## Owners and material manifest
+
+| Area | Existing owners reused and changed |
+| --- | --- |
+| Callback/provider/handoff | authentication/oidc_callback.py, oidc_provider.py, oidc_handoff.py |
+| HTTP and resource composition | api/bff_auth_http.py, bff_http_common.py, bff_session_http.py; bff_application_database.py and bff_application_resources.py admit the new exact catalog |
+| Typed storage result | storage/postgresql/auth_gateway.py and password_revalidation_gateway.py |
+| Additive schema and catalog admission | alembic/versions/r5ae0025_account_error_semantics.py; password_revalidation_catalog.py, password_recovery_catalog.py, account_disablement.py, account_disablement_catalog.py, research_cost_catalog.py, report_family_catalog.py, account_export.py; account_export_projection.py |
+| React | accountSession.ts, AccountSessionBoundary.tsx, bffTransport.ts, bffWire.ts; no second state machine |
+| Focused regression | existing callback/handoff/provider/BFF/cache/catalog and ten migration-head tests; new integration/test_account_error_semantics.py, test_account_error_outages.py; accountSession.test.ts and accountErrorSemantics.test.tsx |
+| Local acceptance | tools/verification/account_error_postgresql.py, account_error_cases.py, account_error_browser.py; existing frontend/tools/r5-account-smoke.tsx |
+| Documentation | this record, account semantics contract, README, architecture, demo walkthrough, handoff and milestone history |
+
+Backend paths above are relative to backend/src/game_market_intel unless explicitly
+a test, tool or migration; frontend owners are under frontend/src. Existing
+web_cache, readiness, protocol adapter, session/intent owners, report/history/joint/
+C17 cleanup and transaction/cost/publication owners retain their production bytes.
+AGENTS, positioning, sample report and source matrix were reviewed by relevant
+scope and need no behavior change: product purpose, sources and report schemas
+are unchanged. F.1/F.2, R4 account UX, joint/C17, G16H lifecycle and G17AH obligations
+remain separate authorities, not new whole-project passes.
+
+## Failure propagation and visible behavior
+
+The existing callback and handoff result enums retain success and definite denial
+and add SERVICE_UNAVAILABLE. Invalid transaction/state/issuer/nonce and finite
+provider denial produce denial. Discovery/JWKS/token dependency failure, missing
+configuration, internal DTO/executor faults and storage/resource failures produce
+unavailability. Provider invalid_client maps to configuration unavailable;
+server_error/temporarily_unavailable map to provider unavailable only after the
+original transaction/state binding and finite error decoder. Untrusted description,
+URL, CRLF and long text cannot select or enter page content.
+
+Known missing/nonactive bindings deny before spending independent provider budget.
+SQL sign-in denial and SessionAuthorizationRequired stay denial. Failed audit
+recording cannot replace the original category. Commit uncertainty or failed
+post-commit credential assembly returns unavailable, without a second session,
+exchange, attempt consumption or compensating deletion.
+
+The BFF maps definite denial to fixed401 HTML and unavailability to fixed503 HTML.
+Success retains303 to the safe root and application-cookie issuance only after
+the existing committed handoff. The error page has fixed title, bounded English
+copy and one relative Return to GMI link. It has no external assets, inline script,
+refresh, provider link, support claim, identity or internal reason. CSP remains
+default-src 'none', with base-uri/frame-ancestors/form-action 'none'.
+
+Target/host/raw path, framing, Fetch metadata, cookies, query bound and body checks
+precede runtime borrowing. Empty query or absent transaction returns401 with zero
+runtime/DB/provider work. An owned resource-borrow failure returns503 without
+another borrow. Existing400/403/405/413/429 admission boundaries remain. Only an
+owned target may clear the transaction cookie; callback failure neither issues
+an application cookie nor unconditionally revokes an existing ordinary session.
+
+| React event | Result |
+| --- | --- |
+| Bootstrap200 authenticated=false | Anonymous, Sign in to continue |
+| Current protected401 | Hard private-state/intent/lease cleanup, explicit Sign in |
+| Current403 | Generic unavailable action, no owner/target disclosure |
+| Sensitive409/reauthentication_required | Preserve ordinary session, exact purpose/target, fresh authentication then explicit confirmation |
+| 503 or uncertain mutation | Unavailable/uncertain explanation, explicit status inspection, no automatic replay |
+| 429 | Generic bounded limit message; no provider-text-derived wait or automatic request |
+
+F.1 soft confirmation and F.2 submitted-request settlement still apply. A stale
+request cannot invalidate a new session. Hard invalidation destroys old drafts,
+pairings and pending bytes; a new session cannot restore them. Account-state
+denials use the same public401 body and root action. This establishes controllable
+output/call-count parity, not constant-time Auth0/network behavior. B remains
+disabled / disable_preserve_data, with retained identity/data; no re-enable,
+email linking, default credit, deletion or full closure occurred.
+
+## Approved migration and production compatibility
+
+r5ae0025 follows unchanged r5pt0024. It changes only the existing
+claim_password_revalidation, complete_password_revalidation and
+confirm_password_revalidation bodies: their inactive/missing owner branch raises
+the closed SQLSTATE GM401 rather than the shared unavailable/false result.
+The gateway decodes psycopg.Error.sqlstate exactly; arbitrary exception messages
+containing GM401 do not become denial. No persistent grant, role, table, policy,
+RLS, trigger, budget or session deadline changes. Temporary function-owner CREATE
+is revoked inside the migration. Downgrade refuses; a separately reviewed forward
+repair is required.
+
+The PostgreSQL18.6 catalog digest is
+dbf73b9dc5f80c17478b437f6f2a2a9b8fd88a8597671cc51b870c13eb9c12cd.
+The marker selects a candidate version but never replaces full fingerprint and
+permission verification. All five principals admit both exact predecessor and
+new catalog. The operator V2/capacity adoption commands retain their original
+predecessor restrictions; this slice does not adopt another policy.
+
+The deployed r5pt0024 schema remains accepted by the new code. Known eligibility
+denials and HTTP errors work without migration. A concurrent owner denial that
+the old three SQL functions cannot distinguish stays conservatively unavailable,
+not guessed401. Complete SQL denial classification is accepted on synthetic
+r5ae0025 only; production adoption requires separate authority. Startup does not
+run migrations and no new enable flag is introduced.
+
+## Cache, readiness and performance preservation
+
+The shared PRIVATE_CACHE_HEADERS owner supplies Cache-Control, CDN-Cache-Control
+and Cloudflare-CDN-Cache-Control: no-store. Standalone renderers and the actual
+outer protected graph accept401/403/409/429/503/303 with duplicate/case-conflicting
+public cache headers removed. Conditional private requests remain their actual
+status, never304; request headers and filename suffixes confer no public marker.
+
+Only the unchanged trusted static-owner marker, hashed public asset, successful
+GET/HEAD200 and no Set-Cookie admit public,max-age=31536000,immutable. Readiness
+GET/HEAD204 and startup/shutdown503 remain unchanged, with no per-probe DB/Auth0
+work. Dependency failure may coexist with readiness204. Common static files,
+USD7/month0.5CPU/512MB single instance/worker, pools5+5/timeout30, application25s/
+platform30s drain, checksPass, five filters, Auto Sync No and sync:false are
+preserved archived facts, not newly queried configuration.
+
+## Local acceptance and preserved failures
+
+- Focused backend aggregate: 1,310 passed in36.27s across18 files; subsequent
+  actual protocol/resource-outage integration file:13 passed in0.59s.
+  These include existing success-cookie/attempt/commit-unknown regressions,
+  the full cache matrix extended with409, strict catalog and migration heads.
+- Current strict Windows mypy src/tests:549 files, zero errors. Changed Python
+  Ruff check and format check:41 files passed. Frontend typecheck passed.
+  Complete backend/Linux+win32 typing/CLI/full frontend/build/loader and extension
+  acceptance belongs to actual material CI, not a duplicate local full run.
+- Frontend new semantic tests:9 passed; wire tests28 passed in the final focused
+  pair. The preceding five-file run had67 passed and one429 wire-allowlist
+  failure, corrected by the subsequent pair. Existing account/session/409
+  confirmation tests passed. Groups overlap and are not summed as a new suite.
+- Task-owned PostgreSQL18.6:23 named gates passed. Exact r5pt predecessor admission,
+  only-three-body migration diff, all-five-principal new admission, V2 required
+  30m/4h and600s/3000GET/24token/eight-in-flight policy, inactive/pending/deleted/
+  unknown denial, expired unavailable observation, failure during owner change,
+  both observed lock orders for claim/complete/confirm and source/cost-reserve/
+  dispatch/publication passed. Actual pg_blocking_pids proves ordering. Authorized
+  dispatch can settle/close after disablement; unknown usage is not refunded.
+  Provider HTTP is injected offline. No production SQL or provider call occurred.
+- Actual in-app localhost browser: actual callback router/HTML and React App/
+  AccountSession components, synthetic account transport. Observed401/503,
+  relative Return→Sign in→Retry, refresh from503 to401 without another borrow,
+  malicious query non-reflection, Back returning anonymous,320/390/640 layouts,
+  confirmation Cancel/focus return,409 fresh-auth instruction, uncertain503
+  followed by one explicit inventory read,401 clearing a synthetic private draft
+  and a new session not restoring it. No Generate or automatic mutation replay.
+  Callback log:401, fixture303,503,401,401; one deliberate failing resource borrow,
+  zero DB/provider. Every recorded response had all three no-store headers.
+  The fixture maps its exact loopback Host to a synthetic configured ingress;
+  this is not production TLS/Host acceptance or native200% qualification.
+  Vite's disabled development WebSocket warning and omitted fixture brand asset
+  are local-fixture limitations, not callback/provider errors.
+
+Failures remain part of the record: initial backend expectations assumed303 or
+collapsed denial (136 failures/1025 passes), then one old-origin expectation and
+five new fixture cases exposed incorrect test setup (query below the actual
+16384-byte bound and prevalidation expectations). They were corrected without
+weakening ingress or assertions; later aggregate passed. The new outage fixture
+initially had one wrong configured Host and12 passes; corrected13 passed.
+Frontend initially exposed stale401 expectations, duplicate status regions and
+the missing429 decoder entry; production fixes and affected reruns passed.
+
+PG discovery passed, then four acceptance attempts failed on synthetic setup:
+missing mock token scope, an absolute-deadline assertion anchored to creation
+instead of auth_time, missing cost global policy and missing V2 business proof.
+The final fixture uses real proofs/guards and passed23 gates. No retry/skip or
+weakened deadline/worker policy was added. Type feedback included a state literal
+and misplaced ignore; both fixed. One file-only mypy invocation had invalid
+import context and is excluded; complete549-file check passed. Browser startup
+first rejected a numeric production origin; task-only ingress mapping corrected
+the verifier without relaxing production validation. Exact-edit postcondition
+failures made no writes. Formatter feedback was corrected by literal hunks.
+
+All six task PostgreSQL containers were stopped (tmpfs clusters cleared);
+container metadata and synthetic gate/catalog summaries remain in task temp
+directories. Task frontend/backend processes and browser tab were closed;
+viewport override was reset. No user browser or private artifact was changed.
+Real Auth0 success, production503 injection, all-error CDN behavior, native200%,
+extension installation/Steam Send and paid report execution are NOT RUN.
+
+## Custody and remaining obligations
+
+Fresh time and any delivery observations belong to the final handoff. This slice
+reads no old receipt, backup, .env, cookie/storage, secret or private report, and
+creates no backup, retention extension or deletion. Reviews two roots/receipts
+and all recorded pre-migration backups, including br-fancy-frog-ar13u4m1 and
+br-quiet-morning-arz1h52x, retain September25 16:00Z. R5 finite private evidence
+retains September26 16:00Z; ITAD parent/child September27 16:00Z; registration mail
+September28 16:00Z; GPT-6/OpenCritic roots/receipts September30 16:00Z.
+Earlier disposition remains unknown where unverified; expiry never implies
+deletion or extension. Long-term service/M2M/receiver/checker secrets and DB
+security records do not inherit these short deadlines. D1–D4 remain closed,
+baseline/final-files TTL unknown, four earlier Neon condition-C operations closed.
+The previous credential incident/rotation facts remain; no claim erases log copies.
+
+Post-trial Auth0 mail/OTP/recovery rights and actual token expires_in remain
+unknown. Required independent checks are adopted, but complete production
+notification-loss isolation is NOT RUN and no15-minute worst-case guarantee is
+established.100 stale checks cannot complete in10 seconds at one GET/second.
+Windows synthetic timing is not a Linux production SLA.
+
+A–I remain: sources/report quality; sustained research/cost/abuse; identity/mail/
+sessions/support; data rights/full closure/recovery; configuration/deployment/
+rollback; reliability/resources; browser/dependencies/downloads/extension;
+exclusions and adopted minimum duties; human value/Release. R1 ledger, R2 current
+schema, R3 history, R4 joint/C17 code and R5 production adoption remain accepted
+within their bounds. Joint schema is installed through the current chain, but
+research/global are closed and joint live quality/public source-use are open.
+Export/full closure/restore/support/trial rights remain open.
+
+Preserve single Generate, old family/combined meanings, joint14 sections, C17
+formal/advanced-local entries, server-held author keys/no BYOK, five slots/no
+auto-eviction, no default research credit, legacy local/opt-in, ProjectPG unscheduled.
+R6 joins seven workstreams and3 nondevelopers/4 games; R7 needs exact independent
+Release authority; R8 is bounded maintenance. Synthetic acceptance substitutes
+for none of those human goals. G17AH remains sole34-row/DA authority; DA/6a/6b/W8
+are not wholly closed. G17AG amended-byte regression remains
+OMITTED BY USER — NOT PASSED; generic proof scheduled=0; existing v0.9 is preserved.
+
+Delivery was authorized, but no executable tag or Release contract was part of this slice.

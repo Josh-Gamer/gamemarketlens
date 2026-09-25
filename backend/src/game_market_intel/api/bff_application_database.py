@@ -282,6 +282,7 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                         "r5ir0022",
                         "r5pc0023",
                         "r5pt0024",
+                        "r5ae0025",
                     }
                 ) != disablement:
                     raise BffDatabaseAdmissionError()
@@ -296,16 +297,27 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                         "r5ir0022",
                         "r5pc0023",
                         "r5pt0024",
+                        "r5ae0025",
                     }
                 ) or joint != (
                     revision
-                    in {"r4jg0020", "r5su0021", "r5ir0022", "r5pc0023", "r5pt0024"}
+                    in {
+                        "r4jg0020",
+                        "r5su0021",
+                        "r5ir0022",
+                        "r5pc0023",
+                        "r5pt0024",
+                        "r5ae0025",
+                    }
                 ):
                     raise BffDatabaseAdmissionError()
-                if independent != (revision in {"r5ir0022", "r5pc0023", "r5pt0024"}):
+                if independent != (
+                    revision in {"r5ir0022", "r5pc0023", "r5pt0024", "r5ae0025"}
+                ):
                     raise BffDatabaseAdmissionError()
                 if usability != (
-                    revision in {"r5su0021", "r5ir0022", "r5pc0023", "r5pt0024"}
+                    revision
+                    in {"r5su0021", "r5ir0022", "r5pc0023", "r5pt0024", "r5ae0025"}
                 ):
                     raise BffDatabaseAdmissionError()
                 if (
@@ -331,6 +343,7 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                 "r5ir0022",
                 "r5pc0023",
                 "r5pt0024",
+                "r5ae0025",
             }:
                 expected_names = expected_names | {"research_cost_policy_transitions"}
             if independent:
@@ -414,6 +427,7 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                         "r5ir0022",
                         "r5pc0023",
                         "r5pt0024",
+                        "r5ae0025",
                     }
                     else set()
                 )

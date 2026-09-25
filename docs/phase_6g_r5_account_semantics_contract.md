@@ -1,6 +1,19 @@
 # Phase 6G — R5: Account State, Login Errors and Closure Semantics Contract
 
-## 2026-09-24 UTC — preserved separate scope
+## 2026-09-25 UTC — account-error implementation
+
+The approved [R5 account-error implementation](phase_6g_r5_account_error_semantics.md)
+now supplies typed callback/handoff denial versus unavailability, fixed401/503
+HTML and explicit React recovery. Success remains303. Sensitive proof failure
+is409/reauthentication_required and preserves a valid ordinary session; ordinary
+invalid sessions are401. Production V2 and required independent revalidation
+were already adopted, with600-second observations and application3000/24/8.
+The separately approved r5ae0025 migration is implemented and accepted only on
+synthetic PostgreSQL. Production remains the archived r5pt0024: production SQL
+and migration are NOT RUN. Full closure and provider identity deletion remain
+unimplemented. Earlier findings below are dated history where explicitly marked.
+
+## 2026-09-24 UTC — historical separate scope
 
 The [independent password revalidation and controlled V2 adoption
 slice](phase_6g_r5_independent_revalidation.md) precedes this contract's generic
@@ -39,7 +52,10 @@ contract; metadata read-back and the existing transactional implementation are
 the evidence. The real prior observation that a password was reusable remains;
 no password-history change or new reset test follows.
 
-## Actual call chain and capability
+## Historical call-chain findings — 2026-09-24 UTC
+
+The following gap inventory records the pre-implementation review. The current
+failure mapping and accepted owners are in the September25 implementation record.
 
 | Owner | Verified behavior | Boundary or gap |
 | --- | --- | --- |
@@ -74,16 +90,19 @@ It does not require hiding a genuine infrastructure outage as a password error.
 | Path and selected wire outcome | Protected internal reason | Public English copy and executable next action |
 | --- | --- | --- |
 | Existing bootstrap200/authenticated=false | anonymous, invalid_session, account_unavailable or deletion_pending | “Sign in to continue.” Existing Sign in; no public explanation of owner state |
-| Failed callback authentication or validated callback followed by business denial:401 | Existing provider/transaction validation result, or the closed GMI handoff reason; account state remains internal | “Sign-in could not be completed. Try signing in again. If the problem continues, contact support.” Sign in and the existing support route if configured; no assertion that the password is wrong |
+| Failed callback authentication or validated callback followed by business denial:401 | Existing provider/transaction validation result, or the closed GMI handoff reason; account state remains internal | “Sign-in could not be completed. Return to GMI and try signing in again.” Fixed Return to GMI link to `/`, then explicit Sign in; no support service is invented |
 | Protected operation401 | invalid/expired/revoked/rotated session or account_unavailable/pending | “Your session is no longer available. Sign in again to continue.” Clear private state; explicit login, never replay Generate or a submitted mutation |
-| Sensitive-operation401/reauthentication_required | missing/expired/wrong-purpose recent-auth proof | “Please sign in again to confirm this action.” Bind step-up to the exact owner/action/target; explicit confirmation after return |
+| Sensitive-operation409/reauthentication_required | missing/expired/wrong-purpose recent-auth proof | “Please sign in again to confirm this action.” Preserve the valid ordinary session; bind step-up to the exact owner/action/target and require explicit confirmation after return |
 | Protected operation403/forbidden | same-origin/CSRF failure or authenticated authorization denial | “This action is not available.” Return to the workspace or explicitly check the session; do not disclose another owner/target's existence |
 | Actual service dependency failure503/service_unavailable | provider/database/runtime unavailable, safely categorized; no raw exception | “The service is temporarily unavailable. Try again later.” Explicit status retry; no password claim, automatic paid replay or forced new identity |
 | Admission429 | rate/capacity admission before authentication semantics | “Too many requests. Try again later.” Respect any valid bounded retry information; no automatic business retry |
 
-The future callback correction returns a no-store finite HTML error response
-at the existing callback route with401 or503 as above, cleared transaction
-cookie and safe sign-in navigation. Success retains its303/cookie flow.
+The implemented callback correction returns finite HTML at the existing route:
+401 uses the denial copy above;503 says “The service is temporarily unavailable.
+Return to GMI and try again later.” Both provide only Return to GMI at `/` and
+all three no-store headers. The transaction cookie clears only after target
+validation; an existing ordinary session cookie is preserved. Success retains
+its303/post-commit cookie flow.
 No query parameter containing an owner, email, subject, raw provider error or
 internal account reason is added. The page uses the same public copy across
 account-state denials; provider error text is never inserted as HTML.
@@ -92,7 +111,8 @@ Infrastructure classification must be propagated as a typed outcome from its
 actual owner, not guessed from exception strings. Do not classify invalid internal
 schemas as a wrong password or manufacture successful authentication.
 
-These selected messages are contract text, not a claim that new copy shipped.
+The September25 implementation record identifies the shipped error surfaces and
+synthetic acceptance; it adds no support service or public correlation lookup.
 Existing finite internal codes remain inside protected audit/operation records.
 Any required new outcome is a versioned allowlist addition shared by backend and
 decoder, with exact tests. Raw email/token/password/provider text is not logged.
@@ -123,11 +143,12 @@ the exact notification-lost scenario has not received a new live acceptance.
 The [R5 usability contract](phase_6g_r5_session_usability_contract.md) selects
 30-minute idle/four-hour absolute ordinary sessions and five-minute real
 authentication for sensitive intent. It preserves committed-event next-operation
-denial. Production remains r5-fresh-auth-300-v1 active; no four-hour switch occurred.
-Until an independent provider signal is verified, a continuously active old
-session may survive its remaining four-hour lifetime under the successor.
-Fifteen-minute compensation is a priority evaluation target, not a delivered
-guarantee; retries of one notification and local-only reads are not independent.
+denial. The later approved production adoption is active
+r5-research-idle1800-absolute14400-v2 with required independent revalidation and
+600-second observations; the previous active-V1 checkpoint is historical.
+Expired observations fail closed when refresh is unavailable. Production complete
+notification-loss isolation is NOT RUN and a fifteen-minute worst-case guarantee
+is not established. Notification retries and local reads are not independent.
 
 ## Lifecycle distinctions and verified-owner receipts
 
@@ -180,7 +201,11 @@ recipient or an authorized operator sees those truthful details. A public callba
 continues the generic denial. Any future receipt-retrieval mechanism requires
 separate exact authentication and expiry design; no email-only lookup is added.
 
-## Minimal successor implementation and acceptance
+## Historical successor plan — 2026-09-24 UTC
+
+The bounded error correction below is now implemented by the September25 record.
+Its tests and delivery evidence supersede this original docs-only checkpoint.
+Full-closure cases and live provider acceptance retain separate authority.
 
 One bounded account-error correction reuses callback/handoff/session outcomes,
 BFF decoder and current AccountSessionBoundary. Add the finite callback401/503

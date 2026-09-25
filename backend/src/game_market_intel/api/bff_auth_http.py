@@ -164,12 +164,39 @@ def safe_auth_error(
     )
 
 
-def _restart() -> Response:
+def callback_failure(status: Literal[401, 503]) -> Response:
+    """Fixed navigation only; no runtime, private values or retryable operation."""
+    if type(status) is not int or status not in (401, 503):
+        raise ValueError(_ERROR)
+    title, message = (
+        (
+            "Sign-in could not be completed",
+            "Sign-in could not be completed. Return to GMI and try signing in again.",
+        )
+        if status == 401
+        else (
+            "Service temporarily unavailable",
+            "The service is temporarily unavailable. "
+            "Return to GMI and try again later.",
+        )
+    )
     headers = dict(SECURITY_HEADERS)
     headers["Vary"] = "Cookie, Origin, Sec-Fetch-Site, Sec-Fetch-Mode, Sec-Fetch-Dest"
-    headers["Location"] = "/"
     headers["Set-Cookie"] = clear_cookie(TRANSACTION_COOKIE_NAME)
-    return Response(status_code=303, headers=headers)
+    headers["Content-Security-Policy"] = (
+        "default-src 'none'; base-uri 'none'; "
+        "frame-ancestors 'none'; form-action 'none'"
+    )
+    return Response(
+        '<!doctype html><html lang="en"><head><meta charset="utf-8">'
+        '<meta name="viewport" content="width=device-width, initial-scale=1">'
+        f"<title>{title} | GMI</title></head><body><main>"
+        f"<h1>{title}</h1><p>{message}</p>"
+        '<p><a href="/">Return to GMI</a></p></main></body></html>',
+        status_code=status,
+        media_type="text/html",
+        headers=headers,
+    )
 
 
 def _target(
@@ -285,18 +312,20 @@ async def _callback(
     with runtime.admission.admit("callback"):
         result = await runtime.callback.complete_callback(request)
         if type(result) is not OidcCallbackResult:
-            return _restart()
+            return callback_failure(503)
         result = replace(result)
+        if result.outcome is OidcCallbackOutcome.RESTART_REQUIRED:
+            return callback_failure(401)
         if (
             result.outcome is not OidcCallbackOutcome.HANDOFF_READY
             or type(request) is not OidcAuthorizationCodeCallbackRequest
         ):
-            return _restart()
+            return callback_failure(503)
         material = result.handoff_material
         assert material is not None
         material = replace(material, identity=replace(material.identity))
         if material.return_destination != "research":
-            return _restart()
+            return callback_failure(503)
         completed = await await_worker(
             partial(
                 runtime.handoff.complete_handoff,
@@ -306,15 +335,17 @@ async def _callback(
             )
         )
         if type(completed) is not OidcAuthenticationHandoffResult:
-            return _restart()
+            return callback_failure(503)
         completed = replace(completed)
+        if completed.outcome is OidcAuthenticationHandoffOutcome.RESTART_REQUIRED:
+            return callback_failure(401)
         credential = completed.session_credential_intent
         if (
             completed.outcome is not OidcAuthenticationHandoffOutcome.SESSION_READY
             or completed.return_destination != "research"
             or type(credential) is not ApplicationSessionCredentialIntent
         ):
-            return _restart()
+            return callback_failure(503)
         credential = replace(credential)
         cookie = replacement_cookie(
             SESSION_COOKIE_NAME,
@@ -465,57 +496,67 @@ def build_bff_authentication_router(
     async def callback_handler(request: Request) -> Response:
         owned_target = False
         try:
+            # Validate configured ownership and ingress before borrowing resources.
+            headers, cookies = _target(request, expected_origin, CALLBACK_PATH)
+            owned_target = True
+            length = content_length(headers)
+            if (
+                b"content-type" in headers
+                or length not in (None, 0)
+                or headers.get(b"sec-fetch-mode") != "navigate"
+                or headers.get(b"sec-fetch-dest") != "document"
+                or headers.get(b"sec-fetch-site")
+                not in ("same-origin", "same-site", "cross-site", "none")
+            ):
+                raise RejectedRequest()
+            selected = cookie_values(
+                cookies,
+                str(request.scope.get("http_version", "1.1")),
+                names=(SESSION_COOKIE_NAME, TRANSACTION_COOKIE_NAME),
+            )
+            query = request.scope.get("query_string", b"")
+            if len(query) > MAX_QUERY_BYTES:
+                raise RejectedRequest(413)
+            await bounded_body(request, length, mutation=False)
+            transaction = selected.get(TRANSACTION_COOKIE_NAME)
+            if not query or transaction is None:
+                return callback_failure(401)
             async with borrow_runtime() as runtime:
                 runtime.require_available()
                 if runtime.config.expected_origin != expected_origin:
                     raise ValueError(_ERROR)
-                headers, cookies = _target(request, expected_origin, CALLBACK_PATH)
-                owned_target = True
-                length = content_length(headers)
-                if (
-                    b"content-type" in headers
-                    or length not in (None, 0)
-                    or headers.get(b"sec-fetch-mode") != "navigate"
-                    or headers.get(b"sec-fetch-dest") != "document"
-                    or headers.get(b"sec-fetch-site")
-                    not in ("same-origin", "same-site", "cross-site", "none")
-                ):
-                    raise RejectedRequest()
-                selected = cookie_values(
-                    cookies,
-                    str(request.scope.get("http_version", "1.1")),
-                    names=(SESSION_COOKIE_NAME, TRANSACTION_COOKIE_NAME),
-                )
-                query = request.scope.get("query_string", b"")
-                if len(query) > MAX_QUERY_BYTES:
-                    raise RejectedRequest(413)
-                await bounded_body(request, length, mutation=False)
                 provider = runtime.config.provider_configuration
                 assert provider is not None
-                value = callback_request(
-                    query,
-                    transaction_cookie=selected.get(TRANSACTION_COOKIE_NAME),
-                    issuer=provider.provider_issuer,
-                    correlation_id=runtime.session.correlation_id(),
-                )
+                correlation_id = runtime.session.correlation_id()
+                try:
+                    value = callback_request(
+                        query,
+                        transaction_cookie=transaction,
+                        issuer=provider.provider_issuer,
+                        correlation_id=correlation_id,
+                    )
+                except ValueError:
+                    return callback_failure(401)
                 return await await_owned(lambda: _callback(runtime, value))
         except AuthAdmissionRejected as error:
+            if error.status == 503 and owned_target:
+                return callback_failure(503)
             return safe_auth_error(
                 error.status,
                 "rate_limited" if error.status == 429 else "service_unavailable",
                 clear_transaction=owned_target,
             )
         except RejectedRequest as error:
-            if owned_target:
-                return _restart()
-            return safe_auth_error(error.status, "invalid_request")
+            return safe_auth_error(
+                error.status, "invalid_request", clear_transaction=owned_target
+            )
         except ClientDisconnect:
-            return (
-                _restart() if owned_target else safe_auth_error(400, "invalid_request")
+            return safe_auth_error(
+                400, "invalid_request", clear_transaction=owned_target
             )
         except Exception:
             return (
-                _restart()
+                callback_failure(503)
                 if owned_target
                 else safe_auth_error(503, "service_unavailable")
             )

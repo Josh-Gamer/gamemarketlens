@@ -77,10 +77,9 @@ export class AccountSession {
         signal.addEventListener("abort", finish, { once: true });
         finish();
       }),
-      deny: () => {
+      deny: (status) => {
         if (!inFlight()) return;
-        this.invalidate("Access could not be confirmed. Check your session before continuing.");
-        this.#publish({ status: "unavailable" });
+        this.#denyAccess(status);
       }
     };
   }
@@ -122,7 +121,13 @@ export class AccountSession {
       try {
         const reply = await this.transport.request("session", envelopeGuard(isSessionData, SESSION_ERRORS), permit, { signal: controller.signal });
         if (!permit.current() || revision !== this.#bootstrapRevision) return;
-        if (!reply.ok) { this.#advance("Your session could not be confirmed. Check again when ready.", "unavailable"); return; }
+        if (!reply.ok) {
+          if (reply.failure.status === 401 || reply.failure.status === 403) this.#denyAccess(reply.failure.status);
+          else this.#advance(reply.failure.status === 429
+            ? "Too many requests. Try checking your session later."
+            : "Your session could not be confirmed. Check again when ready.", "unavailable");
+          return;
+        }
         if (reply.data.authenticated) {
           const next = reply.data;
           if (candidate && (candidate.csrf_token !== next.csrf_token ||
@@ -132,7 +137,7 @@ export class AccountSession {
             this.#advance("The session changed. Previous private work was cleared.");
           }
           this.#adopt(next);
-        } else this.#advance("No active application session was confirmed.", "anonymous");
+        } else this.#advance("Sign in to continue.", "anonymous");
       } catch {
         if (permit.current() && revision === this.#bootstrapRevision) this.#advance("Your session could not be confirmed.", "unavailable");
       } finally {
@@ -147,11 +152,18 @@ export class AccountSession {
     this.#bootstrap = work();
     return this.#bootstrap;
   }
+  #denyAccess(status?: 401 | 403): void {
+    this.invalidate(status === 401
+      ? "Your session is no longer available. Sign in again to continue."
+      : status === 403 ? "This action is not available. Check your session before continuing."
+        : "Access could not be confirmed. Check your session before continuing.");
+    this.#pendingRevalidation = false;
+    this.#publish({ status: status === 401 ? "anonymous" : "unavailable" });
+  }
   observeFailure(reply: BffReply<unknown>, permit: RequestPermit): void {
     if (!permit.current() || reply.ok) return;
     if (reply.failure.status === 401 || reply.failure.status === 403) {
-      this.invalidate("Access could not be confirmed. Check your session before continuing.");
-      this.#publish({ status: "unavailable" });
+      this.#denyAccess(reply.failure.status);
     }
   }
   async inventory(): Promise<BffReply<InventoryData>> {
@@ -181,10 +193,12 @@ export class AccountSession {
       requireCurrent(permit);
       if (reply.ok) this.#publish({ revocationIntent: reply.data.intent,
         note: reply.data.intent ? "Review the exact session action before confirming." : "Session action cancelled." });
-      else if (reply.failure.status === 401) this.invalidate("Your session is no longer available.");
+      else if (reply.failure.status === 401) this.#denyAccess(401);
       else this.#publish({ revocationIntent: null,
-        note: action === "read" && reply.failure.status === 403 ? "No pending session action."
-          : "The session action could not be confirmed. It will not be retried automatically." });
+        note: reply.failure.status === 403 ? "This action is not available."
+          : reply.failure.status === 429 ? "Too many requests. Try again later."
+            : reply.failure.status === 503 ? "The service is temporarily unavailable. The session action was not confirmed."
+              : "The session action could not be confirmed. It will not be retried automatically." });
     } catch {
       if (permit.current()) this.#publish({ revocationIntent: null, note: "The session action could not be confirmed." });
     } finally {
@@ -213,10 +227,11 @@ export class AccountSession {
       } else if (reply.failure.status === 409 && reply.failure.code === "reauthentication_required") {
         this.#publish({ revocationIntent: { ...item, recent_authentication: false },
           note: "Sign in again to confirm this action. Your ordinary session remains available." });
-      } else if (reply.failure.status === 401) this.invalidate("Your session is no longer available.");
+      } else if (reply.failure.status === 401) this.#denyAccess(401);
       else this.#publish({ revocationIntent: null,
-        note: reply.failure.status === 403 ? "This session action is unavailable. Choose the action again."
-          : "The revocation outcome is uncertain. It will not be replayed. Explicitly inspect your sessions before choosing another action." });
+        note: reply.failure.status === 403 ? "This action is not available."
+          : reply.failure.status === 429 ? "Too many requests. Inspect your sessions before choosing another action."
+            : "The revocation outcome is uncertain. It will not be replayed. Explicitly inspect your sessions before choosing another action." });
     } catch {
       if (permit.current()) this.#publish({ revocationIntent: null,
         note: "The revocation outcome is uncertain. It will not be replayed." });
@@ -244,7 +259,12 @@ export class AccountSession {
         { body: revocationIntentId ? { revocation_intent_id: revocationIntentId } : {} });
       requireCurrent(permit);
       if (reply.ok) navigate(reply.data.authorization_url);
-      else this.#publish({ status: "unavailable", note: "Sign-in could not be started. Its outcome is not confirmed. Check your session or explicitly try signing in again." });
+      else if (reply.failure.status === 401) this.#denyAccess(401);
+      else this.#publish({ status: "unavailable",
+        note: reply.failure.status === 403 ? "This action is not available."
+          : reply.failure.status === 429 ? "Too many requests. Try again later."
+            : reply.failure.status === 503 ? "The service is temporarily unavailable. Try again later."
+              : "Sign-in could not be started. Its outcome is not confirmed. Check your session or explicitly try signing in again." });
     } catch {
       if (permit.current()) this.#publish({ status: "unavailable", note: "Sign-in navigation could not be confirmed. Check your session again." });
     } finally {
@@ -270,13 +290,20 @@ export class AccountSession {
         const reply = await this.transport.request(operation, envelopeGuard(isAuthenticatedSession, SESSION_ERRORS), permit, { body: {} });
         requireCurrent(permit);
         if (reply.ok) this.#adopt(reply.data);
-        else this.#publish({ status: "unavailable", note: "Session rotation could not be confirmed. It will not be replayed. Check your session again." });
+        else if (reply.failure.status === 401 || reply.failure.status === 403) this.#denyAccess(reply.failure.status);
+        else this.#publish({ status: "unavailable", note: reply.failure.status === 429
+          ? "Too many requests. Check your session later."
+          : "Session rotation could not be confirmed. It will not be replayed. Check your session again." });
       } else {
         const completed: CompletedData["operation"] = operation === "logout" ? "logout" : operation === "revokeAll" ? "revoke_all" : "revoke_other";
         const reply = await this.transport.request(operation, envelopeGuard(isCompleted(completed), SESSION_ERRORS), permit, { id, body: {} });
         requireCurrent(permit);
-        if (!reply.ok) this.#publish({ status: "unavailable", note: "The session operation outcome is uncertain. It will not be replayed. Check your session again." });
-        else if (operation === "revokeOther") {
+        if (!reply.ok) {
+          if (reply.failure.status === 401 || reply.failure.status === 403) this.#denyAccess(reply.failure.status);
+          else this.#publish({ status: "unavailable", note: reply.failure.status === 429
+            ? "Too many requests. Check your session later."
+            : "The session operation outcome is uncertain. It will not be replayed. Check your session again." });
+        } else if (operation === "revokeOther") {
           this.#publish({ note: "The other-session operation completed. This does not reveal whether that session existed." });
           this.#pendingRevalidation = true;
         } else this.#publish({ status: "anonymous", note: operation === "logout" ? "Current application session signed out." : "All your application sessions were revoked, including this one." });

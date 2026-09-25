@@ -358,11 +358,11 @@ def _oauth_error_outcome(value: Mapping[str, object]) -> OidcProtocolOutcome:
         raise ValueError(_TOKEN_INPUT_ERROR)
     if "error_uri" in value and not _valid_error_uri(value["error_uri"]):
         raise ValueError(_TOKEN_INPUT_ERROR)
-    return (
-        OidcProtocolOutcome.CONFIGURATION_UNAVAILABLE
-        if error == "invalid_client"
-        else OidcProtocolOutcome.PROVIDER_REJECTED
-    )
+    if error == "invalid_client":
+        return OidcProtocolOutcome.CONFIGURATION_UNAVAILABLE
+    if error in {"server_error", "temporarily_unavailable"}:
+        return OidcProtocolOutcome.PROVIDER_UNAVAILABLE
+    return OidcProtocolOutcome.PROVIDER_REJECTED
 
 
 def _prevalidation_response_outcome(

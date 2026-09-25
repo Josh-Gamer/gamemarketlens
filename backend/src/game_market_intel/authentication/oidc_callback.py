@@ -84,6 +84,11 @@ class OidcProviderCallbackError(Enum):
 class OidcCallbackOutcome(Enum):
     HANDOFF_READY = "handoff_ready"
     RESTART_REQUIRED = "restart_required"
+    SERVICE_UNAVAILABLE = "service_unavailable"
+
+
+class _InvalidTransaction(ValueError):
+    """Untrusted transaction material failed validation before persistence."""
 
 
 class OidcTransactionCookieDisposition(Enum):
@@ -231,7 +236,11 @@ class OidcCallbackResult:
         )
         restart_required = (
             type(self.outcome) is OidcCallbackOutcome
-            and self.outcome is OidcCallbackOutcome.RESTART_REQUIRED
+            and self.outcome
+            in {
+                OidcCallbackOutcome.RESTART_REQUIRED,
+                OidcCallbackOutcome.SERVICE_UNAVAILABLE,
+            }
             and type(self.transaction_cookie_disposition)
             is OidcTransactionCookieDisposition
             and self.transaction_cookie_disposition
@@ -258,9 +267,11 @@ class _ConsumedCallbackMaterial:
     consumed_at: datetime
 
 
-def _restart_result() -> OidcCallbackResult:
+def _restart_result(*, unavailable: bool = False) -> OidcCallbackResult:
     return OidcCallbackResult(
-        OidcCallbackOutcome.RESTART_REQUIRED,
+        OidcCallbackOutcome.SERVICE_UNAVAILABLE
+        if unavailable
+        else OidcCallbackOutcome.RESTART_REQUIRED,
         OidcTransactionCookieDisposition.CLEAR_COOKIE,
         None,
     )
@@ -412,11 +423,13 @@ def _exchange_failure_category(
     ):
         return "provider_unavailable"
     if value.outcome is OidcProtocolOutcome.AVAILABLE:
-        return (
-            None
-            if type(value.validated_claims) is OidcValidatedIdTokenClaims
-            else ("token_validation_failed")
-        )
+        if type(value.validated_claims) is not OidcValidatedIdTokenClaims:
+            return "provider_unavailable"
+        try:
+            value.validated_claims.__post_init__()
+        except Exception:
+            return "provider_unavailable"
+        return None
     if value.validated_claims is not None:
         return "provider_unavailable"
     if value.outcome is OidcProtocolOutcome.PROVIDER_UNAVAILABLE:
@@ -513,21 +526,24 @@ class OidcCallbackOrchestrationService:
         request: OidcCallbackRequest,
     ) -> tuple[_ConsumedCallbackMaterial, _OidcTransactionHmacBundleRecord] | None:
         observed_at = _utc(self._wall_clock(), message=_INPUT_ERROR)
-        decoded, transaction_bundle = _decode_transaction_cookie(
-            request.transaction_cookie_value,
-            keyring=self._transaction_hmac_keyring,
-            observed_at=observed_at,
-        )
+        try:
+            decoded, transaction_bundle = _decode_transaction_cookie(
+                request.transaction_cookie_value,
+                keyring=self._transaction_hmac_keyring,
+                observed_at=observed_at,
+            )
+            raw_state = _strict_canonical_base64url_decode(
+                request.state,
+                decoded_length=32,
+            )
+        except ValueError:
+            raise _InvalidTransaction(_INPUT_ERROR) from None
         if (
             type(decoded) is not _DecodedOidcTransactionCookie
             or type(transaction_bundle) is not _OidcTransactionHmacBundleRecord
         ):
             raise ValueError(_INPUT_ERROR)
         raw_handle = _copy_exact_bytes(decoded.raw_handle, length=32)
-        raw_state = _strict_canonical_base64url_decode(
-            request.state,
-            decoded_length=32,
-        )
         handle_digest = _derive_handle_digest(
             transaction_bundle.handle_key_bytes,
             raw_handle,
@@ -653,6 +669,29 @@ class OidcCallbackOrchestrationService:
         except Exception:
             return
 
+    async def _terminal_failure(
+        self,
+        material: _ConsumedCallbackMaterial,
+        category: OidcAuthorizationFailureCategory,
+        correlation_id: UUID,
+    ) -> OidcCallbackResult:
+        # Audit and executor failures cannot replace the original classification.
+        try:
+            await self._executor.run(
+                partial(
+                    self._record_terminal_failure,
+                    material=material,
+                    failure_category=category,
+                    correlation_id=correlation_id,
+                )
+            )
+        except Exception:
+            pass
+        return _restart_result(
+            unavailable=category
+            in {"provider_unavailable", "sealed_verifier_unavailable"}
+        )
+
     async def complete_callback(
         self,
         request: OidcCallbackRequest,
@@ -662,22 +701,20 @@ class OidcCallbackOrchestrationService:
             consumed_state = await self._executor.run(
                 partial(self._consume_callback, request)
             )
-        except Exception:
+        except _InvalidTransaction:
             return _restart_result()
+        except Exception:
+            return _restart_result(unavailable=True)
         if consumed_state is None:
             return _restart_result()
         material, transaction_bundle = consumed_state
 
         if type(request) is OidcProviderErrorCallbackRequest:
-            await self._executor.run(
-                partial(
-                    self._record_terminal_failure,
-                    material=material,
-                    failure_category=_provider_error_category(request.provider_error),
-                    correlation_id=request.correlation_id,
-                )
+            return await self._terminal_failure(
+                material,
+                _provider_error_category(request.provider_error),
+                request.correlation_id,
             )
-            return _restart_result()
 
         assert type(request) is OidcAuthorizationCodeCallbackRequest
         try:
@@ -703,54 +740,30 @@ class OidcCallbackOrchestrationService:
                 pkce_verifier=canonical_verifier,
             )
         except Exception:
-            await self._executor.run(
-                partial(
-                    self._record_terminal_failure,
-                    material=material,
-                    failure_category="sealed_verifier_unavailable",
-                    correlation_id=request.correlation_id,
-                )
+            return await self._terminal_failure(
+                material, "sealed_verifier_unavailable", request.correlation_id
             )
-            return _restart_result()
 
         try:
             exchange_result = await self._provider_adapter.exchange_authorization_code(
                 exchange_request
             )
         except Exception:
-            await self._executor.run(
-                partial(
-                    self._record_terminal_failure,
-                    material=material,
-                    failure_category="provider_unavailable",
-                    correlation_id=request.correlation_id,
-                )
+            return await self._terminal_failure(
+                material, "provider_unavailable", request.correlation_id
             )
-            return _restart_result()
 
         failure_category = _exchange_failure_category(exchange_result)
         if failure_category is not None:
-            await self._executor.run(
-                partial(
-                    self._record_terminal_failure,
-                    material=material,
-                    failure_category=failure_category,
-                    correlation_id=request.correlation_id,
-                )
+            return await self._terminal_failure(
+                material, failure_category, request.correlation_id
             )
-            return _restart_result()
 
         try:
             claims = exchange_result.validated_claims
-            if (
-                type(claims) is not OidcValidatedIdTokenClaims
-                or not _valid_issuer(claims.issuer)
-                or claims.issuer != material.provider_issuer
-                or not _valid_subject(claims.subject)
-                or not _valid_raw_email(claims.verified_email)
-                or not _valid_canonical_wire_lexical(claims.nonce)
-            ):
-                raise ValueError(_INPUT_ERROR)
+            assert type(claims) is OidcValidatedIdTokenClaims
+            if claims.issuer != material.provider_issuer:
+                raise _InvalidTransaction(_INPUT_ERROR)
             raw_nonce = _strict_canonical_base64url_decode(
                 claims.nonce,
                 decoded_length=32,
@@ -761,7 +774,7 @@ class OidcCallbackOrchestrationService:
             )
             derived_nonce_digest = _copy_exact_bytes(derived_nonce_digest, length=32)
             if not hmac.compare_digest(derived_nonce_digest, material.nonce_digest):
-                raise ValueError(_INPUT_ERROR)
+                raise _InvalidTransaction(_INPUT_ERROR)
             identity = OidcTransactionBoundIdentity(
                 issuer=claims.issuer,
                 subject=claims.subject,
@@ -781,13 +794,11 @@ class OidcCallbackOrchestrationService:
                 OidcTransactionCookieDisposition.CLEAR_COOKIE,
                 handoff,
             )
-        except Exception:
-            await self._executor.run(
-                partial(
-                    self._record_terminal_failure,
-                    material=material,
-                    failure_category="token_validation_failed",
-                    correlation_id=request.correlation_id,
-                )
+        except _InvalidTransaction:
+            return await self._terminal_failure(
+                material, "token_validation_failed", request.correlation_id
             )
-            return _restart_result()
+        except Exception:
+            return await self._terminal_failure(
+                material, "provider_unavailable", request.correlation_id
+            )

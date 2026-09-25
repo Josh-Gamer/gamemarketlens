@@ -482,6 +482,12 @@ def _assert_restart(result: OidcAuthenticationHandoffResult) -> None:
     assert result.return_destination is None
 
 
+def _assert_unavailable(result: OidcAuthenticationHandoffResult) -> None:
+    assert result.outcome is OidcAuthenticationHandoffOutcome.SERVICE_UNAVAILABLE
+    assert result.session_credential_intent is None
+    assert result.return_destination is None
+
+
 def test_exact_surface_records_enum_and_package_boundary() -> None:
     assert handoff.__all__ == (
         "ApplicationSessionCredentialIntent",
@@ -501,14 +507,17 @@ def test_exact_surface_records_enum_and_package_boundary() -> None:
     assert tuple(OidcAuthenticationHandoffOutcome) == (
         OidcAuthenticationHandoffOutcome.SESSION_READY,
         OidcAuthenticationHandoffOutcome.RESTART_REQUIRED,
+        OidcAuthenticationHandoffOutcome.SERVICE_UNAVAILABLE,
     )
     assert [member.name for member in OidcAuthenticationHandoffOutcome] == [
         "SESSION_READY",
         "RESTART_REQUIRED",
+        "SERVICE_UNAVAILABLE",
     ]
     assert [member.value for member in OidcAuthenticationHandoffOutcome] == [
         "session_ready",
         "restart_required",
+        "service_unavailable",
     ]
     assert [item.name for item in fields(ApplicationSessionCredentialIntent)] == [
         "session_cookie_value",
@@ -826,7 +835,10 @@ def test_normalization_failure_stops_before_pre_auth(
 
     monkeypatch.setattr(handoff, "_normalize_verified_email", failed)
     result = harness.service().complete_handoff(_request())
-    _assert_restart(result)
+    if mode == "raise":
+        _assert_restart(result)
+    else:
+        _assert_unavailable(result)
     assert harness.ledger == []
 
 
@@ -857,6 +869,18 @@ def test_complete_routing_matrix_r1_s1_and_uuid_counts(
     result = harness.service().complete_handoff(
         _request(cast(Literal["sign_in", "sign_up"], intent))
     )
+    if (intent == "sign_in" and projection is None) or (
+        isinstance(projection, PreAuthExternalIdentityProjection)
+        and projection.user_status != "active"
+    ):
+        _assert_restart(result)
+        assert harness.pre_factory_calls == 1
+        assert harness.resolver.calls == [(ISSUER, SUBJECT)]
+        assert harness.auth_factory_calls == 0
+        assert harness.uuid_calls == []
+        assert "token" not in harness.ledger
+        assert harness.ledger[-1] == "pre_exit"
+        return
     assert result.outcome is OidcAuthenticationHandoffOutcome.SESSION_READY
     assert harness.ledger.count(expected_call) == 1
     assert (
@@ -912,7 +936,7 @@ def _forged_projection(case: str) -> object:
 def test_malformed_pre_auth_projection_fails_before_later_work(case: str) -> None:
     harness = _Harness(projection=_forged_projection(case))
     result = harness.service().complete_handoff(_request())
-    _assert_restart(result)
+    _assert_unavailable(result)
     assert harness.ledger[-1] == "pre_exit"
     assert "token" not in harness.ledger
     assert harness.auth_factory_calls == 0
@@ -932,7 +956,7 @@ def test_pre_auth_ordinary_failures_close_and_stop_later_work(
 ) -> None:
     harness = cast(Any, _Harness)(**kwargs)
     result = harness.service().complete_handoff(_request())
-    _assert_restart(result)
+    _assert_unavailable(result)
     assert "token" not in harness.ledger
     assert "clock" not in harness.ledger
     assert harness.auth_factory_calls == 0
@@ -975,7 +999,7 @@ def test_metadata_wrong_mapping_shape_stops_before_clock_and_token(
         lambda _value: mapped,
     )
     result = harness.service().complete_handoff(_request())
-    _assert_restart(result)
+    _assert_unavailable(result)
     assert "clock" not in harness.ledger
     assert "token" not in harness.ledger
     assert harness.auth_factory_calls == 0
@@ -1028,7 +1052,7 @@ def test_clock_failure_stops_before_epoch_token_uuid_and_mutation(
 ) -> None:
     harness = _Harness(clock=clock)
     result = harness.service().complete_handoff(_request())
-    _assert_restart(result)
+    _assert_unavailable(result)
     assert "token" not in harness.ledger
     assert harness.uuid_calls == []
     assert harness.auth_factory_calls == 0
@@ -1042,7 +1066,7 @@ def test_no_eligible_epoch_has_no_fallback_or_token() -> None:
         current_effective_from=NOW + timedelta(seconds=1),
     )
     result = harness.service().complete_handoff(_request())
-    _assert_restart(result)
+    _assert_unavailable(result)
     assert "token" not in harness.ledger
     assert harness.uuid_calls == []
     assert harness.auth_factory_calls == 0
@@ -1054,7 +1078,7 @@ def test_token_issue_wrong_type_exception_and_malformed_shape_stop_before_uuid(
     harness = _Harness()
     monkeypatch.setattr(ApplicationSessionTokenCodec, "issue", lambda _self: object())
     result = harness.service().complete_handoff(_request())
-    _assert_restart(result)
+    _assert_unavailable(result)
     assert harness.uuid_calls == []
     assert harness.auth_factory_calls == 0
 
@@ -1063,7 +1087,7 @@ def test_token_issue_wrong_type_exception_and_malformed_shape_stop_before_uuid(
 
     monkeypatch.setattr(ApplicationSessionTokenCodec, "issue", failed)
     result = harness.service().complete_handoff(_request())
-    _assert_restart(result)
+    _assert_unavailable(result)
     assert harness.uuid_calls == []
 
 
@@ -1088,7 +1112,7 @@ def test_forged_issued_token_is_revalidated(
     object.__setattr__(forged, field_name, replacements[field_name])
     monkeypatch.setattr(ApplicationSessionTokenCodec, "issue", lambda _self: forged)
     result = harness.service().complete_handoff(_request())
-    _assert_restart(result)
+    _assert_unavailable(result)
     assert harness.uuid_calls == []
     assert harness.auth_factory_calls == 0
 
@@ -1111,6 +1135,11 @@ def test_uuid_order_maps_exactly_to_persistence_request(
     result = harness.service().complete_handoff(
         _request(cast(Literal["sign_in", "sign_up"], intent))
     )
+    if intent == "sign_in" and projection is None:
+        _assert_restart(result)
+        assert harness.uuid_calls == []
+        assert harness.auth_factory_calls == 0
+        return
     assert result.outcome is OidcAuthenticationHandoffOutcome.SESSION_READY
     assert harness.uuid_calls == values[:expected]
     if intent == "sign_up":
@@ -1168,7 +1197,7 @@ def test_uuid_failure_has_no_retry_or_mutation(value: object) -> None:
         harness = _Harness(uuid_values=values)
         service = harness.service()
     result = service.complete_handoff(_request())
-    _assert_restart(result)
+    _assert_unavailable(result)
     assert harness.auth_factory_calls == 0
 
 
@@ -1221,6 +1250,12 @@ def test_lock_and_replay_builders_use_one_selected_epoch_and_exact_inputs(
     result = harness.service().complete_handoff(
         _request(cast(Literal["sign_in", "sign_up"], intent))
     )
+    if intent == "sign_in" and projection is None:
+        _assert_restart(result)
+        assert observed_epochs == []
+        assert captured_replay == []
+        assert harness.auth_factory_calls == 0
+        return
     assert result.outcome is OidcAuthenticationHandoffOutcome.SESSION_READY
     assert observed_epochs and all(epoch is selected for epoch in observed_epochs)
     assert len(captured_replay) == 1
@@ -1374,7 +1409,7 @@ def test_malformed_activation_and_sign_in_results_rollback_once(
     result = harness.service().complete_handoff(
         _request(cast(Literal["sign_in", "sign_up"], intent))
     )
-    _assert_restart(result)
+    _assert_unavailable(result)
     assert harness.auth_uow.commits == 0
     assert harness.auth_uow.rollbacks == 1
     assert harness.auth_uow.implicit_rollbacks == 0
@@ -1396,7 +1431,7 @@ def test_mutation_operational_and_ambiguity_failures_publish_no_credential(
 ) -> None:
     harness = cast(Any, _Harness)(**kwargs)
     result = harness.service().complete_handoff(_request())
-    _assert_restart(result)
+    _assert_unavailable(result)
     assert len(harness.gateway.activation_requests) <= 1
     assert len(harness.gateway.sign_in_requests) == 0
     assert harness.auth_uow.commits <= 1
@@ -1413,7 +1448,7 @@ def test_malformed_result_rollback_failure_closes_and_fail_closed(
         rollback_error=error,
     )
     if isinstance(error, Exception):
-        _assert_restart(harness.service().complete_handoff(_request()))
+        _assert_unavailable(harness.service().complete_handoff(_request()))
     else:
         with pytest.raises(_FatalSignal):
             harness.service().complete_handoff(_request())
@@ -1559,7 +1594,7 @@ def test_postcommit_construction_failure_restart_or_baseexception(
             fail_success_only,
         )
     if isinstance(error, Exception):
-        _assert_restart(harness.service().complete_handoff(_request()))
+        _assert_unavailable(harness.service().complete_handoff(_request()))
     else:
         with pytest.raises(_FatalSignal):
             harness.service().complete_handoff(_request())
@@ -1623,7 +1658,7 @@ def test_no_oracle_errors_repr_and_results_contain_no_private_values() -> None:
     harness = _Harness(gateway_error=RuntimeError("database private detail"))
     request = _request()
     result = harness.service().complete_handoff(request)
-    _assert_restart(result)
+    _assert_unavailable(result)
     private_values = (
         RAW_EMAIL,
         SUBJECT,

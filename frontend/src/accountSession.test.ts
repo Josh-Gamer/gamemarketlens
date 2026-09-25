@@ -117,7 +117,7 @@ describe("tab-local session epochs with real bounded transport", () => {
       else if (failure === "invalid DTO") pending.resolve(json({ ...active, csrf_token: "invalid" }));
       else if (failure !== "network") pending.resolve(new Response("untrusted", { status: Number(failure) }));
       await checking;
-      expect(account.snapshot().status).toBe("unavailable");
+      expect(account.snapshot().status).toBe(failure === "401" ? "anonymous" : "unavailable");
       expect(account.snapshot().session).toBeNull();
       expect(cleanup).toHaveBeenCalledTimes(1); expect(lease.inFlight?.()).toBe(false);
       fetcher.mockResolvedValueOnce(json(active)); await account.check();

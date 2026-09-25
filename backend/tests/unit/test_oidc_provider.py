@@ -957,7 +957,7 @@ def test_exact_basic_header_form_order_single_snapshot_and_success_mapping(
                 status=400,
                 body={"error": "temporarily_unavailable"},
             ),
-            OidcProtocolOutcome.PROVIDER_REJECTED,
+            OidcProtocolOutcome.PROVIDER_UNAVAILABLE,
         ),
         (
             _token_response(status=418, body={"error": "temporarily_unavailable"}),

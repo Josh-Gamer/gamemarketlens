@@ -8,7 +8,7 @@ export interface RequestPermit {
   /** An already dispatched request still belongs to this hard boundary and scope. */
   inFlight?(): boolean;
   confirmed?(signal: AbortSignal): Promise<void>;
-  deny?(): void;
+  deny?(status?: 401 | 403): void;
   csrf?: string;
 }
 function requireInFlight(permit: RequestPermit, signal?: AbortSignal): void {
@@ -125,7 +125,7 @@ async function exchange<T>(
         (response.status >= 300 && response.status < 400)) throw new Error("Unexpected redirect or status.");
     if (response.status === 401 || response.status === 403) {
       accessStatus = response.status;
-      permit.deny?.();
+      permit.deny?.(response.status);
       requireInFlight(permit, signal ?? undefined);
     }
     const responseLimit = response.status === 200 ? maxBytes : Math.min(SMALL, maxBytes);

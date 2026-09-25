@@ -192,7 +192,17 @@ committed observation younger than 600 seconds for protected admission. Provider
 failure with stale evidence returns unavailable; it does not extend I or D.
 This on-demand rule does not promise timed revocation while nobody accesses the
 service, or a supplier-independent 15-minute guarantee. Current-session Sign out
-stays immediate.
+remains available without a provider check.
+
+[R5 account errors](phase_6g_r5_account_error_semantics.md) give callback denial
+and service failure fixed401/503 pages. Use Return to GMI, then explicitly Sign in
+or Retry session check. A callback failure does not itself revoke a still-valid
+ordinary session. Protected401 clears previous private work and offers Sign in;
+403 stays generic. Sensitive409 asks for fresh authentication and confirmation.
+An uncertain operation is not automatically replayed: inspect current sessions
+explicitly before choosing another action. Do not reload an old callback to log
+in again. The local synthetic browser fixture verifies these paths without live
+Auth0, source, model or account operations.
 
 After successful Sign in, the compact account row shows Signed in, Account & security and
 Sign out. Open Account &

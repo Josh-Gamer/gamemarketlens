@@ -32,6 +32,10 @@ CAPACITY_SQL = _CATALOG_TEMPLATE.format(
 TOKEN_PACING_CATALOG_SHA256 = (
     "0fad2debbd347ed506d18d40f199132bdb9243833df254ed4cde6dd12d386f85"
 )
+# Exact three-body projection verified on an isolated PG18.6 cluster.
+ACCOUNT_ERRORS_CATALOG_SHA256 = (
+    "dbf73b9dc5f80c17478b437f6f2a2a9b8fd88a8597671cc51b870c13eb9c12cd"
+)
 
 REVALIDATION_TABLES = frozenset(
     {
@@ -65,8 +69,16 @@ def capacity_catalog_revision(connection: Connection) -> str:
             "'gmi.permit_password_revalidation(uuid,text)'::regprocedure)) > 0"
         )
     ).scalar_one()
-    if type(paced) is not bool:
+    account_errors = connection.execute(
+        text(
+            "SELECT position('account_denial_r5ae0025' IN pg_get_functiondef("
+            "'gmi.confirm_password_revalidation(uuid)'::regprocedure)) > 0"
+        )
+    ).scalar_one()
+    if type(paced) is not bool or type(account_errors) is not bool:
         raise ValueError("Password verification metadata unavailable.")
+    if account_errors:
+        return "r5ae0025"
     return "r5pt0024" if paced else "r5pc0023"
 
 

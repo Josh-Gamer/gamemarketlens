@@ -148,7 +148,7 @@ export const isAuthenticationCapabilities: Guard<AuthenticationCapabilities> = (
 
 export const SESSION_ERRORS = [
   "invalid_request", "forbidden", "authentication_required", "reauthentication_required",
-  "service_unavailable", "not_found", "method_not_allowed"
+  "rate_limited", "service_unavailable", "not_found", "method_not_allowed"
 ] as const;
 export const AUTH_ERRORS = ["invalid_request", "forbidden", "rate_limited", "service_unavailable", "not_found", "method_not_allowed"] as const;
 export const HISTORY_ERRORS = ["invalid_request", "forbidden", "authentication_required", "service_unavailable",

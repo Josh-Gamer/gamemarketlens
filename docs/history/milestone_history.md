@@ -29,7 +29,23 @@ This file is historical, not current runtime authority.
 4. Read [PROJECT_HANDOFF.md](../../PROJECT_HANDOFF.md) for current state.
 5. Use this ledger for completed milestones and preserved planning history only.
 
-## Phase 6G — R5.1: Render Paid-Instance Performance — production adopted
+## Phase 6G — R5: Account Error Semantics and Safe Callback Failure Pages
+
+September25 implementation checkpoint: the approved
+[bounded error slice](../phase_6g_r5_account_error_semantics.md) adds typed denial
+versus unavailability, safe401/503 callback HTML, accurate React recovery and
+shared no-store coverage while retaining successful303 and sensitive409. The
+incrementally approved r5ae0025 changes three existing SQL function bodies only;
+production SQL/migration is NOT RUN and r5pt0024 compatibility is retained.
+
+Local acceptance:1,310 focused backend cases,13 outage cases,549-file Windows
+mypy,41-file Ruff,frontend typecheck and affected React/wire groups;23 task-PG
+18.6 gates and bounded actual HTML/React browser checks. Historical failures and
+limits are retained. At this checkpoint material Git/CI delivery is not complete;
+the final handoff and compact post-push correction own that evidence. No live
+OIDC, production503 injection, paid report, PR, remote feature branch or Release.
+
+## Earlier Phase 6G — R5.1: Render Paid-Instance Performance — production adopted
 
 September25: material aa206358d86e34c663e569b53457939f3d2c909f retains one
 worker after four matched0.5CPU/512MiB Windows trials. One/two-worker means were

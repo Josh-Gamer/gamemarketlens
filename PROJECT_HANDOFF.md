@@ -2,7 +2,36 @@
 
 Last updated: 2026-09-25
 
-## Current Phase 6G — R5 / R5.1: Capacity and Paid-Instance Performance — production adopted
+## Current Phase 6G — R5: Account Error Semantics and Safe Callback Failure Pages
+
+The [implementation record](docs/phase_6g_r5_account_error_semantics.md) owns the
+approved slice from84e1be9b912b5c334ef89c5f8ff19f3a1b96729f. Typed callback/handoff
+failure now reaches fixed401/503 HTML; successful303, post-commit session cookies,
+ordinary sessions and sensitive409 confirmation remain. React gives explicit
+Sign in/status Retry and clears private state on401 without replay. Shared cache
+policy covers all three no-store headers; static/readiness/performance owners stay.
+
+Local focused acceptance passed1,310 backend cases plus13 outage cases,549-file
+Windows typing,41-file Ruff,frontend typecheck and affected component/wire groups.
+Task PG18.6 passed23 gates including both actual transaction lock orders. Actual
+localhost HTML/React browser checks passed the bounded navigation, confirmation,
+private-state and320/390/640 cases. Failures and fixture limitations remain recorded.
+Full applicable backend/platform/CLI/frontend/build/extension gates are CI-owned.
+Task browsers/processes and all six synthetic PG containers are stopped.
+
+The separately approved additive r5ae0025 changes only three revalidation function
+bodies to preserve definite owner denial via GM401, with unchanged catalog/ACL
+boundaries and accepted r5pt0024 compatibility. Production migration is NOT RUN;
+production stays the archived r5pt0024, whose ambiguous concurrent owner-denial
+case remains conservative503. Required V2/application3000/24/8 and600s freshness,
+B disabled, closed registration/research and the paid single instance remain.
+
+At this pre-delivery checkpoint, the material is on the assigned local feature
+codex/phase-6g-r5-account-error-semantics. Main push, actual CI, permitted deployment
+observation and compact status correction have not yet occurred. No PR, remote
+feature branch, tag, Release, production SQL or live identity operation.
+
+## Earlier Phase 6G — R5 / R5.1: Capacity and Paid-Instance Performance — production adopted
 
 The [capacity record](docs/phase_6g_r5_public_test_capacity.md) owns the approved
 100-DAU/two-hours slice from main 8ca73f4. Material154152e adds r5pc0023 and

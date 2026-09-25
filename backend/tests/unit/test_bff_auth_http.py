@@ -363,7 +363,12 @@ def test_callback_input_rejects_without_authentication(
             headers.append((b"origin", ORIGIN.encode()))
         async with app.router.lifespan_context(app):
             status, out, _, _ = await raw_request(app, headers, **kwargs)
-            assert status == 303 and dict(out)[b"location"] == b"/"
+            expected = (
+                401
+                if case in {"missing_cookie", "query", "iss", "origin_forgery"}
+                else 400
+            )
+            assert status == expected and b"location" not in dict(out)
             assert memory.uow_count == 0 and not provider.calls
             assert all(
                 not value.startswith(COOKIE.encode() + b"=")

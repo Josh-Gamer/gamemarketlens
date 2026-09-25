@@ -114,7 +114,10 @@ function AccountPanel({ account }: { account: AccountSession }) {
     : state.status === "anonymous" ? "Signed out" : "Session unavailable";
   return <section aria-label="Account" className={styles.panel} data-session-display={display}>
     <div className={styles.toolbar}>
-      <p id="account-session-status" role="status" aria-live="polite" tabIndex={-1}>{statusText}</p>
+      <p id="account-session-status" role="status" aria-live="polite" tabIndex={-1}>{statusText}
+        {(state.status === "anonymous" || state.status === "unavailable") && state.note
+          ? <span><br />{state.note}</span> : null}
+      </p>
       {summary ? <div className={styles.actions}>
         <Button type="button" disabled={!authenticated || state.busy} aria-expanded={securityOpen} aria-controls="account-security"
           onClick={() => { if (account.snapshot().status === "authenticated") setSecurityOpen((open) => !open); }}>Account &amp; security</Button>
@@ -136,7 +139,7 @@ function AccountPanel({ account }: { account: AccountSession }) {
           }}>Retry session check</Button> : null}
     </div>
     {state.status === "anonymous" ? <>
-      <p>Sign in to open your reports. {publicSignup === "enabled"
+      <p>{publicSignup === "enabled"
         ? "Create account opens the secure identity page for password setup and email verification."
         : publicSignup === "disabled" ? "Self-service registration is not available."
           : publicSignup === "unavailable" ? "Registration status is temporarily unavailable. Sign in is still available."

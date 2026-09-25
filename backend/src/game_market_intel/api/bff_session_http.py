@@ -74,13 +74,7 @@ SESSION_OPERATIONS = (
     ("POST", "/api/v1/sessions/revoke-all"),
     ("POST", "/api/v1/sessions/revocation-intent"),
 )
-_SECURITY_HEADERS = {
-    "Cache-Control": "no-store",
-    "Pragma": "no-cache",
-    "X-Content-Type-Options": "nosniff",
-    "Referrer-Policy": "no-referrer",
-    "Vary": "Cookie, Origin",
-}
+_SECURITY_HEADERS = common.SECURITY_HEADERS
 _CLEAR_COOKIE = (
     "__Host-gmi_session=; Path=/; Secure; HttpOnly; SameSite=Lax; "
     "Max-Age=0; Expires=Thu, 01 Jan 1970 00:00:00 GMT"

@@ -95,8 +95,22 @@ Receiver privileges/budgets, R4 settlement and C17 pairing caps stay bounded.
 The production continuation installed the chain through r5ir0022 and adopted
 V2 with required independent compensation. Joint research and public registration
 remain closed; schema installation grants no research or public-launch authority.
-The separate [account semantics](phase_6g_r5_account_semantics_contract.md) gap,
-including callback303 infrastructure classification, remains.
+The [account-error correction](phase_6g_r5_account_error_semantics.md) extends the
+existing callback/handoff enums with service_unavailable. The real owner produces
+typed denial or dependency failure; the BFF emits fixed401/503 HTML and preserves
+successful303/post-commit cookie issuance. Host/path/framing admission precedes
+resource borrowing; an empty callback uses no DB/provider. The shared cache owner
+forces three no-store headers on private/errors, preserving admitted hashed assets.
+React retains anonymous200, explicit401 Sign in, generic403, sensitive409 with
+ordinary-session continuity, and explicit status checks after uncertain outcomes.
+
+The approved r5ae0025 successor changes only three password-revalidation function
+bodies to raise SQLSTATE GM401 for inactive/missing owner denial. The gateway
+maps that exact typed signal without parsing exception text. Full catalog hashes
+admit both r5pt0024 and r5ae0025 with unchanged grants, RLS, budgets and policies.
+Production migration is NOT RUN: the archived production schema stays r5pt0024,
+whose ambiguous concurrent owner-denial result remains conservatively503 until
+separate adoption. Startup never migrates. Lifecycle/full closure remain open.
 
 The [independent revalidation extension](phase_6g_r5_independent_revalidation.md)
 adds r5ir0022 after r5su0021: four forced-RLS coordination tables, an independent

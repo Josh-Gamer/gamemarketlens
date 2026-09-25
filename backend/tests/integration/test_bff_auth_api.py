@@ -631,10 +631,9 @@ def test_fault_durability_and_safe_publication(
                 response = await client.get(
                     "/api/v1/auth/callback?" + query.decode(), headers=NAVIGATION
                 )
-                assert (
-                    response.status_code == 303
-                    and len(response.headers.get_list("set-cookie")) == 1
-                )
+                assert response.status_code == (401 if action == "failure" else 503)
+                assert len(response.headers.get_list("set-cookie")) == 1
+                assert "location" not in response.headers
                 require(client.cookies.get(COOKIE) == previous)
                 attempt = list(memory.attempts.values())[-1]
                 if action == "consume":
@@ -679,7 +678,7 @@ def test_handoff_preauth_failure_cannot_issue(
         async with client_for(memory, provider) as client:
             memory.fault = ("pre" if point == "entry" else "resolve_identity", point)
             response = await login(client, provider)
-            assert response.status_code == 303 and COOKIE not in client.cookies
+            assert response.status_code == 503 and COOKIE not in client.cookies
             assert (
                 not memory.rows
                 and not memory.bindings
@@ -700,7 +699,7 @@ def test_unknown_kid_one_refresh(key: rsa.RSAPrivateKey, refresh_success: bool) 
         async with client_for(memory, provider) as client:
             response = await login(client, provider)
             assert (
-                response.status_code == 303
+                response.status_code == (303 if refresh_success else 401)
                 and (COOKIE in client.cookies) is refresh_success
             )
             assert provider.token_count == 1
@@ -726,7 +725,7 @@ def test_changed_k2_rejects_valid_cookie_state(key: rsa.RSAPrivateKey) -> None:
                 "/api/v1/auth/callback?" + query.decode(),
                 headers={**NAVIGATION, "Cookie": TX + "=" + cookie},
             )
-            assert response.status_code == 303 and COOKIE not in client.cookies
+            assert response.status_code == 401 and COOKIE not in client.cookies
             assert second.token_count == 1 and not memory.rows
 
     asyncio.run(run())
@@ -756,7 +755,7 @@ def test_response_assembly_failure_preserves_durable_work(
                     "/api/v1/auth/callback?" + query.decode(), headers=NAVIGATION
                 )
                 assert (
-                    response.status_code == 303
+                    response.status_code == 503
                     and len(memory.rows) == 1
                     and provider.token_count == 1
                 )
@@ -796,7 +795,7 @@ def test_concurrent_callback_consumes_once(key: rsa.RSAPrivateKey) -> None:
                 await asyncio.wait_for(entered.wait(), 3)
                 second = await client.get(url, headers=headers)
                 assert (
-                    second.status_code == 303
+                    second.status_code == 401
                     and len(second.headers.get_list("set-cookie")) == 1
                 )
                 assert memory.active == 0 and not memory.rows
@@ -914,7 +913,7 @@ def test_invalid_signed_claims_never_publish_session(
         provider = ProtocolTransport(key, memory)
         async with client_for(memory, provider) as client:
             response = await login(client, provider, case=case)
-            assert response.status_code == 303 and response.headers["location"] == "/"
+            assert response.status_code == 401 and "location" not in response.headers
             assert len(response.headers.get_list("set-cookie")) == 1
             assert (
                 COOKIE not in client.cookies and not memory.rows and not memory.bindings
@@ -942,7 +941,7 @@ def test_replay_cookie_swap_expiry_and_provider_denial(key: rsa.RSAPrivateKey) -
             swapped = await client.get(
                 "/api/v1/auth/callback?" + query_a.decode(), headers=NAVIGATION
             )
-            assert swapped.status_code == 303 and provider.token_count == 0
+            assert swapped.status_code == 401 and provider.token_count == 0
             client.cookies.set(TX, cookie_b, domain="app.example.test", path="/")
             success = await client.get(
                 "/api/v1/auth/callback?" + query_b.decode(), headers=NAVIGATION
@@ -967,7 +966,7 @@ def test_replay_cookie_swap_expiry_and_provider_denial(key: rsa.RSAPrivateKey) -
                     },
                 )
                 assert (
-                    replay.status_code == 303
+                    replay.status_code == 401
                     and len(replay.headers.get_list("set-cookie")) == 1
                 )
             assert provider.token_count == 1 and len(memory.rows) == 1
@@ -977,7 +976,7 @@ def test_replay_cookie_swap_expiry_and_provider_denial(key: rsa.RSAPrivateKey) -
             expired = await client.get(
                 "/api/v1/auth/callback?" + query_c.decode(), headers=NAVIGATION
             )
-            assert expired.status_code == 303 and provider.token_count == 1
+            assert expired.status_code == 401 and provider.token_count == 1
             d = await client.post("/api/v1/auth/sign-in", headers=SAME_ORIGIN, json={})
             state = dict(
                 parse_qsl(urlsplit(d.json()["data"]["authorization_url"]).query)
@@ -987,7 +986,7 @@ def test_replay_cookie_swap_expiry_and_provider_denial(key: rsa.RSAPrivateKey) -
                 + urlencode({"state": state, "error": "access_denied"}),
                 headers=NAVIGATION,
             )
-            assert denial.status_code == 303 and provider.token_count == 1
+            assert denial.status_code == 401 and provider.token_count == 1
             require(client.cookies[COOKIE] == original_session)
 
     asyncio.run(run())
@@ -1000,7 +999,7 @@ def test_signin_cannot_register_and_email_conflict_does_not_link(
         memory = AuthMemory()
         provider = ProtocolTransport(key, memory)
         async with client_for(memory, provider) as client:
-            assert (await login(client, provider, "sign-in")).status_code == 303
+            assert (await login(client, provider, "sign-in")).status_code == 401
             assert not memory.bindings and not memory.rows
             await login(client, provider)
             original = client.cookies[COOKIE]

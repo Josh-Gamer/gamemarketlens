@@ -53,7 +53,11 @@ class PasswordRevalidationGateway:
         self._client.close()
 
     async def _command(self, sql: str, values: tuple[object, ...]) -> object:
-        from psycopg import AsyncConnection
+        from psycopg import AsyncConnection, Error
+
+        from game_market_intel.authentication.business_session import (
+            SessionAuthorizationRequired,
+        )
 
         connection = None
 
@@ -75,6 +79,11 @@ class PasswordRevalidationGateway:
             # asyncio.wait never propagates caller cancellation into psycopg.
             await asyncio.wait({work})
             return work.result()
+        except Error as error:
+            # A closed SQLSTATE, never provider text or an exception message.
+            if error.sqlstate == "GM401":
+                raise SessionAuthorizationRequired() from None
+            raise PasswordRevalidationUnavailable() from None
         finally:
             # Spend only the reserved cleanup budget on server cancellation.
             if connection is not None and not work.done():

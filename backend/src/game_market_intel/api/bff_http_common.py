@@ -14,6 +14,8 @@ from fastapi import Request
 from starlette.concurrency import run_in_threadpool
 from starlette.requests import ClientDisconnect
 
+from game_market_intel.api.web_cache import PRIVATE_CACHE_HEADERS
+
 MAX_HEADER_FIELDS = 128
 MAX_HEADER_BYTES = 32768
 MAX_COOKIE_BYTES = 8192
@@ -24,7 +26,7 @@ MAX_RESPONSE_BYTES = 16384
 SESSION_COOKIE_NAME = "__Host-gmi_session"
 TRANSACTION_COOKIE_NAME = "__Host-gmi_oidc_tx"
 SECURITY_HEADERS = {
-    "Cache-Control": "no-store",
+    **PRIVATE_CACHE_HEADERS,
     "Pragma": "no-cache",
     "X-Content-Type-Options": "nosniff",
     "Referrer-Policy": "no-referrer",

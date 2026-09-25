@@ -11,7 +11,7 @@ import "../src/styles/tokens.css";
 import "../src/styles/global.css";
 import "../src/styles.css";
 
-let mode: "active" | "expired" | "unavailable" = "active";
+let mode: "active" | "expired" | "unavailable" = "expired";
 let generation = 1;
 let v2 = true;
 let recent = false;
@@ -50,7 +50,7 @@ class FixtureTransport extends BffTransport {
       return { ok: false, failure: { code: "service_unavailable", status: 503, outcomeUncertain: false } };
     }
     if (mode === "expired" && !["session", "capabilities"].includes(operation)) {
-      permit.deny?.();
+      permit.deny?.(401);
       throw staleRequest();
     }
     if ((operation === "revokeOther" || operation === "revokeAll") && mutationFailure) {

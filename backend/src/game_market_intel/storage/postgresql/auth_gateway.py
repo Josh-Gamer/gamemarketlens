@@ -956,9 +956,8 @@ class PostgresqlAuthPersistenceGateway:
                     ).scalar_one()
                     is True
                 )
-                if (
-                    policy_active
-                    and self._session.execute(
+                if policy_active:
+                    prepared = self._session.execute(
                         text(
                             "SELECT gmi.prepare_password_authentication("
                             ":attempt,:auth,:iat,:session)"
@@ -970,9 +969,14 @@ class PostgresqlAuthPersistenceGateway:
                             "session": password_request.session_id,
                         },
                     ).scalar_one()
-                    is not True
-                ):
-                    raise PersistenceValidationError()
+                    if prepared is False:
+                        from game_market_intel.authentication.business_session import (
+                            SessionAuthorizationRequired,
+                        )
+
+                        raise SessionAuthorizationRequired()
+                    if prepared is not True:
+                        raise PersistenceValidationError()
             rows = self._session.execute(statement, parameters).mappings().all()
         except SQLAlchemyError as error:
             raise translate_postgresql_error(error) from None

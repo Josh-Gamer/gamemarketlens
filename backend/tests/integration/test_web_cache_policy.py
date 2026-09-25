@@ -43,7 +43,8 @@ def private(response: httpx2.Response) -> None:
     ).split(),
 )
 @pytest.mark.parametrize(
-    "status", [200, 206, 301, 302, 303, 400, 401, 403, 404, 405, 410, 429, 500, 503]
+    "status",
+    [200, 206, 301, 302, 303, 400, 401, 403, 404, 405, 409, 410, 429, 500, 503],
 )
 def test_private_response_overrides_even_higher_priority_cache_headers(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, extension: str, status: int

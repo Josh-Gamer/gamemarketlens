@@ -137,6 +137,7 @@ def _copy_digest(value: object) -> bytes:
 class OidcAuthenticationHandoffOutcome(_Enum):
     SESSION_READY = "session_ready"
     RESTART_REQUIRED = "restart_required"
+    SERVICE_UNAVAILABLE = "service_unavailable"
 
 
 @_dataclass(frozen=True, slots=True, repr=False)
@@ -191,7 +192,11 @@ class OidcAuthenticationHandoffResult:
         )
         restart_required = (
             type(self.outcome) is OidcAuthenticationHandoffOutcome
-            and self.outcome is OidcAuthenticationHandoffOutcome.RESTART_REQUIRED
+            and self.outcome
+            in {
+                OidcAuthenticationHandoffOutcome.RESTART_REQUIRED,
+                OidcAuthenticationHandoffOutcome.SERVICE_UNAVAILABLE,
+            }
             and self.session_credential_intent is None
             and self.return_destination is None
         )
@@ -236,9 +241,11 @@ class _MutationValidation:
     absolute_expires_at: _datetime | None
 
 
-def _restart_result() -> OidcAuthenticationHandoffResult:
+def _restart_result(*, unavailable: bool = False) -> OidcAuthenticationHandoffResult:
     return OidcAuthenticationHandoffResult(
-        OidcAuthenticationHandoffOutcome.RESTART_REQUIRED,
+        OidcAuthenticationHandoffOutcome.SERVICE_UNAVAILABLE
+        if unavailable
+        else OidcAuthenticationHandoffOutcome.RESTART_REQUIRED,
         None,
         None,
     )
@@ -740,10 +747,12 @@ class OidcAuthenticationHandoffService:
             normalized_email = _normalize_verified_email(
                 handoff.identity.raw_verified_email
             )
-            if type(normalized_email) is not _NormalizedVerifiedEmail:
-                raise ValueError(_INPUT_ERROR)
-        except Exception:
+        except ValueError:
             return _restart_result()
+        except Exception:
+            return _restart_result(unavailable=True)
+        if type(normalized_email) is not _NormalizedVerifiedEmail:
+            return _restart_result(unavailable=True)
 
         try:
             with self._pre_auth_uow_factory() as pre_auth_uow:
@@ -754,6 +763,12 @@ class OidcAuthenticationHandoffService:
                 )
                 binding = _validate_projection(projection)
         except Exception:
+            return _restart_result(unavailable=True)
+        if (handoff.intent == "sign_in" and binding is None) or (
+            projection is not None and projection.user_status != "active"
+        ):
+            # Do not spend independent provider budget on a known-ineligible owner.
+            # Concurrent changes still belong to the guarded database operation.
             return _restart_result()
 
         try:
@@ -787,7 +802,11 @@ class OidcAuthenticationHandoffService:
                     uuid_factory=self._uuid_factory,
                 )
         except Exception:
-            return _restart_result()
+            return _restart_result(unavailable=True)
+
+        from game_market_intel.authentication.business_session import (
+            SessionAuthorizationRequired,
+        )
 
         validation: _MutationValidation | None = None
         try:
@@ -822,15 +841,19 @@ class OidcAuthenticationHandoffService:
                     auth_uow.rollback()
                 else:
                     auth_uow.commit()
-        except Exception:
+        except SessionAuthorizationRequired:
             return _restart_result()
+        except Exception:
+            return _restart_result(unavailable=True)
 
+        if validation is not None and validation.outcome == "unavailable":
+            return _restart_result()
         if (
             validation is None
             or validation.outcome != "success"
             or validation.absolute_expires_at is None
         ):
-            return _restart_result()
+            return _restart_result(unavailable=True)
         try:
             credential = ApplicationSessionCredentialIntent(
                 session_cookie_value=token.wire_token,
@@ -842,4 +865,4 @@ class OidcAuthenticationHandoffService:
                 handoff.return_destination,
             )
         except Exception:
-            return _restart_result()
+            return _restart_result(unavailable=True)
