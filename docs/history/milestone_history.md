@@ -29,14 +29,28 @@ This file is historical, not current runtime authority.
 4. Read [PROJECT_HANDOFF.md](../../PROJECT_HANDOFF.md) for current state.
 5. Use this ledger only for historical milestones and original planning context.
 
-## Phase 6G — R5: Public Test Capacity — implementation checkpoint
+## Phase 6G — R5: Public Test Capacity — implementation delivered
 
-September 25: approved all-eligible-user compensation, r5pc0023, 3,000 GET /
-24 token daily, eight slots, one-second permits and durable 70/90% warnings.
-Seventeen task-PG gates and focused code/catalog tests passed. Material Git/CI
-delivery is not yet complete; [the phase record](../phase_6g_r5_public_test_capacity.md)
-owns exact evidence and the unapproved production table. No public registration,
-live Auth0 load, production migration/adoption or plan purchase occurred.
+September 25: material 154152e delivered all-eligible-user compensation,
+r5pc0023, 3,000 GET / 24 token daily, eight slots, one-second permits and durable
+70/90% warnings. Seventeen task-PG gates and focused code/catalog tests passed.
+Actual CI 36079234143 passed 8,623 backend cases (two existing skips), complete
+543-file Linux/win32 typing, Ruff and seven offline CLI paths. Frontend/extension
+were out of scope. Render Live source 154152e matches dep-daqscqavcj2c739pnvg0.
+
+Documentation 91fba10 and 82c4659 followed direct FF/main-only delivery; docs CI
+36099131148 passed. Native/direct/GitHub agreed, clean and 0/0; this two-file
+status correction follows. No PR, remote feature branch, tag or Release.
+The [phase record](../phase_6g_r5_public_test_capacity.md) owns acceptance and the
+unapproved replacement production table. Production remains r5ir0022/two-owner
+320/24 until that separate adoption. No public registration or Auth0 load test.
+
+The author independently upgraded Render to USD7/month, 0.5CPU/512MB, one instance.
+Single warm-worker sizing retains24 tokens/day. Performance work is a separate
+local checkpoint, not this material. Common static files was briefly saved under
+prior settings authority, then restored to None and read back05:33 UTC under the
+author's incomplete-header-coverage fallback. No static-cache benefit was claimed.
+All further performance production changes await final section7 confirmation.
 
 ## Phase 6G — R5: Independent Password-Change Revalidation — compensated production V2 adopted
 

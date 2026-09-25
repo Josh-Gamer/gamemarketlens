@@ -2,38 +2,47 @@
 
 Last updated: 2026-09-25
 
-## Current Phase 6G — R5: Public Test Capacity for Independent Password Revalidation
+## Current Phase 6G — R5: Public Test Capacity — implementation delivered
 
 The [capacity record](docs/phase_6g_r5_public_test_capacity.md) owns the approved
-100-DAU/two-hours slice from main 8ca73f4. r5pc0023 adds an explicit operator
-adoption for all eligible application users, 3,000 GET / 24 token per UTC day,
-eight concurrent checks, one-second global permits and durable 70/90% warnings.
-Required compensation, 600-second freshness and existing session/identity rules
-remain. Migration alone preserves the existing two-owner production policy.
-Public registration, Auth0 pressure tests and plan purchases are not authorized.
+100-DAU/two-hours slice from main 8ca73f4. Material154152e adds r5pc0023 and
+explicit operator adoption for all eligible application users, 3,000 GET /
+24 token daily, eight slots, one-second permits and durable70/90% warnings.
+required=true,600-second freshness and session/identity boundaries remain.
+Migration alone preserves two-owner320/24. Production adoption is NOT complete.
 
-Local acceptance: 17 task-PG 18.6 gates passed. Client/gateway regressions passed
-60 cases, then the expanded capacity file passed 19 (overlapping, not summed).
-The separate 183-case regression run had six obsolete query-fixture failures;
-after correction the affected 66 passed. Focused strict typing passed five and
-14 files (overlapping); Ruff format/lint passed for all 654 files. Historical
-failures are retained. Full backend/Linux+win32 typing/offline CLI acceptance is
-NOT RERUN locally — actual material CI owns it. No frontend owner changed.
+Local17-gate PG18.6 acceptance passed, with all synthetic containers stopped.
+Focused60/19 and66-case suites and5/14-file typing passed (overlapping groups,
+not summed). Historical failed PG/fixture runs remain recorded. Actual material
+CI36079234143/job107897210411 passed8,623 backend cases, two existing skips,
+complete543-file Linux/win32 typing,654-file Ruff and seven offline CLI paths.
+Full suites were NOT RERUN locally — CI-owned. Frontend/extension were out of scope.
+Native Render showed154152e Live in dep-daqscqavcj2c739pnvg0.
 
-Chrome integration recovered using the current runtime setup contract.
-Read-only native Auth0 confirms Free, ten trial days, database/custom SMTP
-included, Email Workflow Trial and Management API configured lifetime 86,400s.
-Actual newly issued expires_in and post-trial OTP/recovery entitlement remain
-unverified. The 25-cold-start simulation exhausts 24 tokens; a conditional 96/day
-option is documented but unimplemented. All task PG containers and Auth0 research
-tabs are closed; synthetic failed/accepted receipts remain in task temp storage.
+Direct FF/main-only delivery from codex/phase-6g-r5-public-test-capacity completed
+for154152e and documentation91fba10/82c4659; docsCI36099131148 passed. Native fresh
+fetch, FETCH_HEAD, main/origin/main, direct remote and connector matched82c4659,
+clean and0/0. This compact status commit follows; no PR/remote feature/tag/Release.
 
-Implementation is locally accepted on codex/phase-6g-r5-public-test-capacity;
-material commit, direct FF/main push and actual CI are not yet complete.
-The exact section 7 production proposal remains unapproved. Production's last
-authorized SQL facts remain r5ir0022, required V2, two-owner 320/24,
-registration false/version 2, research closed and B disabled. Public launch
-has not occurred. Original backup/evidence custody deadlines remain unchanged.
+Native Auth0 showed Free, ten trial days, database/custom SMTP included,
+Email Workflow Trial and configured Management lifetime86,400s. Newly issued
+expires_in and post-trial OTP/recovery rights remain unverified. The author
+independently upgraded Render to USD7/month,0.5CPU/512MB,one instance. Retain24
+ tokens/day for the single warm worker; the old96/day Free-idle option is no
+longer the current recommendation. No new provider load or plan purchase by agent.
+
+The author's performance slice is separate. Its six-file cache/plan checkpoint
+5440eb3 is local only on codex/phase-6g-r5-1-render-performance-checkpoint.
+Common static files was saved under earlier setting authority, then restored to
+None and read back05:33 UTC under the author's explicit incomplete-coverage
+fallback. Production assets remain no-store; no optimization is claimed active.
+Further performance production changes await exact final section7 approval.
+
+The capacity section7 replacement window08:00-12:00 UTC September25 remains
+UNAPPROVED. Last authorized SQL facts: r5ir0022, required V2, two-owner320/24,
+registration false/version2, research closed and B disabled. No public launch.
+Original custody deadlines remain, including September25 16:00UTC backups.
+Synthetic receipts remain outside the repository; previous task secrets are closed.
 
 ## Earlier Phase 6G — R5: Independent Password-Change Revalidation and Controlled Production V2 Adoption
 
