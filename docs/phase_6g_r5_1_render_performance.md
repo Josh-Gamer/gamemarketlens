@@ -413,7 +413,7 @@ No production action or repository mutation resulted from that rejected attempt.
 
 本表替代上一条尚未获批、未包含 Blueprint 同步的确认请求。
 当前仅代码、配置、验证和本地 Git 工作已获授权；本表尚未批准。
-目标为本切片最终本地提交，固定 SHA 与回归结果须在下节填齐后才发出确认。
+采用对象、固定 SHA 与完整回归/定向复验结果已记录在下节，供本次最终确认。
 拟部署的应用源码与739e54d中的 backend/src 及迁移一致，分别固定为
 7d81c47b303da564746a40995da626df5395c0b2、
 2cce671e0f648d044172916d419c2eb54aa0778e；
@@ -453,8 +453,19 @@ No production action or repository mutation resulted from that rejected attempt.
 
 ## 8. 最终本地交付与确认状态
 
-Blueprint 修正的最终本地提交及新完整回归尚在收尾，未发出本表的最终确认。
-先前739e54d保留为已验证的实现检查点；当前生产仍为154152e/r5pc0023/Cache None。
-本表的写入与本地Git提交不授权外部执行。
+最终采用对象固定为本地材料提交 **aa206358d86e34c663e569b53457939f3d2c909f**，
+tree **d29c2d34968ea50ccd48575f58ad55ceefcf7f8c**，父提交739e54d。
+它包含修正后的Blueprint与局部测试等待预算；应用源码和迁移树仍与上节固定值相同。
+本节状态记录只形成文档后续提交，不改变上述运行对象。
+
+本地验收与全部原始失败见前文：451项Blueprint相关检查、完整547文件严格类型检查，
+最新全量前端1242通过/3项等待超时后的36项定向复验，以及前端类型检查均已记录。
+额外全量运行采用AGENTS的local-wait-budget例外，不能表述为全量零失败。
+实际完整CI、main推送及生产性能采用仍待本表批准后执行。
+
+提交前native fresh fetch、FETCH_HEAD、main、origin/main、direct remote与GitHub
+均为d558135d191c844b8ea3f348f90654c680bf95e7，main与origin/main为0/0，
+主worktree干净；本地材料提交后本worktree也干净。没有远程feature、PR、tag或Release。
+当前生产仍为154152e/r5pc0023/Cache None；本表和本地提交不授权外部执行。
 
 Delivery was authorized, but no executable tag or Release contract was part of this slice.

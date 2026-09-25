@@ -56,8 +56,10 @@ to10s;16 test titles/callbacks remained byte-identical,36 owning-file cases and
 typecheck passed. Additional full: NOT RERUN - local-wait-budget exception.
 Both original failed results remain recorded,not full passes. Actual complete CI
 and production adoption are pending; main push is held because checksPass would
-deploy. Material739e54d remains the earlier local implementation checkpoint.
-The complete section7 table is now written and unapproved,including one bounded
+deploy. Final local materialaa206358d86e34c663e569b53457939f3d2c909f follows739e54d;
+its tree isd29c2d34968ea50ccd48575f58ad55ceefcf7f8c. The main authority remains
+d558135,native/direct/GitHub matched and0/0; no performance push occurred.
+The complete section7 table fixes that material and remains unapproved,with one bounded
 manual Blueprint sync in place of the earlier standalone health Save. It covers
 exact code,migration,health/cache settings,live budget,cost and rollback together.
 Common static files was saved under earlier setting authority, then restored to
