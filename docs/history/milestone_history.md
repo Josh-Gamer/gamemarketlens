@@ -29,7 +29,7 @@ This file is historical, not current runtime authority.
 4. Read [PROJECT_HANDOFF.md](../../PROJECT_HANDOFF.md) for current state.
 5. Use this ledger only for historical milestones and original planning context.
 
-## Phase 6G — R5: Public Test Capacity — implementation delivered
+## Phase 6G — R5: Public Test Capacity — production adopted
 
 September 25: material 154152e delivered all-eligible-user compensation,
 r5pc0023, 3,000 GET / 24 token daily, eight slots, one-second permits and durable
@@ -38,12 +38,24 @@ Actual CI 36079234143 passed 8,623 backend cases (two existing skips), complete
 543-file Linux/win32 typing, Ruff and seven offline CLI paths. Frontend/extension
 were out of scope. Render Live source 154152e matches dep-daqscqavcj2c739pnvg0.
 
-Documentation 91fba10 and 82c4659 followed direct FF/main-only delivery; docs CI
-36099131148 passed. Native/direct/GitHub agreed, clean and 0/0; this two-file
-status correction follows. No PR, remote feature branch, tag or Release.
-The [phase record](../phase_6g_r5_public_test_capacity.md) owns acceptance and the
-unapproved replacement production table. Production remains r5ir0022/two-owner
-320/24 until that separate adoption. No public registration or Auth0 load test.
+Initial code/docs delivery closed atd4b44ca. The author then approved the exact
+06:00-10:00 UTC production table. One no-compute backupbr-quiet-morning-arz1h52x,
+one r5ir0022→r5pc0023 migration and one fixed-ID operator adoption completed.
+Application coverage,3000 GET/24 tokens,eight in-flight and required checks became
+active at06:06:27.330529Z. Full catalog,receiver4/checker5,closed registration and
+research,B disabled and preserved counters passed. Both approved users completed
+sign-in/protected-list/ordinary-logout,seeing5 and0 reports. Final06:13:13Z usage
+was2 GET/1 token; authorization2,reset/mail/OTP/source/model/pressure0. Task secrets
+and clipboard were cleared at06:13:57Z,with both input processes exited.
+Additional feeUSD0; no Render Save/deploy/restart/suspension. Backup deadline
+September25 16:00UTC; deidentified evidence September26 16:00UTC; old deadlines
+unchanged. Registration remains closed and public launch was not performed.
+
+The [phase record](../phase_6g_r5_public_test_capacity.md) owns the full receipt.
+Approvaleef39a9 and live documentation1c72414 followed direct FF/main-only delivery;
+docs CI36102037939/job107966395927 passed with runtime checks out of scope.
+Native/direct/GitHub matched1c72414,clean and0/0. This two-file status correction
+follows. No PR,remote feature branch,tag or Release.
 
 The author independently upgraded Render to USD7/month, 0.5CPU/512MB, one instance.
 Single warm-worker sizing retains24 tokens/day. Performance work is a separate

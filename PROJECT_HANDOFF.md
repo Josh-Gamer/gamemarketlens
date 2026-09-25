@@ -2,14 +2,16 @@
 
 Last updated: 2026-09-25
 
-## Current Phase 6G — R5: Public Test Capacity — implementation delivered
+## Current Phase 6G — R5: Public Test Capacity — production adopted
 
 The [capacity record](docs/phase_6g_r5_public_test_capacity.md) owns the approved
 100-DAU/two-hours slice from main 8ca73f4. Material154152e adds r5pc0023 and
 explicit operator adoption for all eligible application users, 3,000 GET /
 24 token daily, eight slots, one-second permits and durable70/90% warnings.
 required=true,600-second freshness and session/identity boundaries remain.
-Migration alone preserves two-owner320/24. Production adoption is NOT complete.
+Migration alone preserves two-owner320/24. Separately approved production adoption
+completed at2026-09-25T06:06:27.330529Z: r5pc0023,application coverage,3000/24,
+max_inflight8,required=true. Registration and research remain closed; B disabled.
 
 Local17-gate PG18.6 acceptance passed, with all synthetic containers stopped.
 Focused60/19 and66-case suites and5/14-file typing passed (overlapping groups,
@@ -19,10 +21,14 @@ complete543-file Linux/win32 typing,654-file Ruff and seven offline CLI paths.
 Full suites were NOT RERUN locally — CI-owned. Frontend/extension were out of scope.
 Native Render showed154152e Live in dep-daqscqavcj2c739pnvg0.
 
-Direct FF/main-only delivery from codex/phase-6g-r5-public-test-capacity completed
-for154152e and documentation91fba10/82c4659; docsCI36099131148 passed. Native fresh
-fetch, FETCH_HEAD, main/origin/main, direct remote and connector matched82c4659,
-clean and0/0. This compact status commit follows; no PR/remote feature/tag/Release.
+Initial implementation delivery closed atd4b44ca, with material and documentation
+CI accepted. The authorized production continuation then delivered approvaleef39a9
+and acceptance documentation1c72414 through direct FF/main-only delivery from
+codex/phase-6g-r5-capacity-production. Docs CI36102037939/job107966395927 passed;
+runtime suites were correctly out of scope. Native fresh fetch/FETCH_HEAD/main/
+origin/main/direct remote and GitHub matched1c72414, tree57575c783ecce4f33953e1665d49f2eec8de2d30,
+parenteef39a9, clean and0/0. This two-file status correction follows. No PR,
+remote feature branch, tag or Release.
 
 Native Auth0 showed Free, ten trial days, database/custom SMTP included,
 Email Workflow Trial and configured Management lifetime86,400s. Newly issued
@@ -32,17 +38,27 @@ independently upgraded Render to USD7/month,0.5CPU/512MB,one instance. Retain24
 longer the current recommendation. No new provider load or plan purchase by agent.
 
 The author's performance slice is separate. Its six-file cache/plan checkpoint
-5440eb3 is local only on codex/phase-6g-r5-1-render-performance-checkpoint.
+5440eb3 was reapplied as86ace65 on codex/phase-6g-r5-1-render-performance;
+73d38f3 preserves its baseline. Both remain local, undeployed and unaccepted as
+a complete performance slice.
 Common static files was saved under earlier setting authority, then restored to
 None and read back05:33 UTC under the author's explicit incomplete-coverage
 fallback. Production assets remain no-store; no optimization is claimed active.
 Further performance production changes await exact final section7 approval.
 
-The capacity section7 replacement window08:00-12:00 UTC September25 remains
-UNAPPROVED. Last authorized SQL facts: r5ir0022, required V2, two-owner320/24,
-registration false/version2, research closed and B disabled. No public launch.
-Original custody deadlines remain, including September25 16:00UTC backups.
-Synthetic receipts remain outside the repository; previous task secrets are closed.
+The author approved the complete capacity table for06:00-10:00 UTC September25.
+One no-compute backup br-quiet-morning-arz1h52x, one transactional migration and
+one operator adoption completed. Receipt76662436-23fa-4b50-bbb4-92cd4e49720e
+references predecessorcefdcb10-60f2-4682-90fc-1ea7b28fca48. Full catalog and
+checker5/receiver4 permissions passed; counters were preserved. A and the existing
+test user each passed sign-in/protected-list/ordinary-logout, seeing5 and0 reports.
+Final read-back06:13:13.110896Z retained all safety states,zero in-flight checks,
+and2 GET/1 token usage with alert flags false. Acceptance used2/12 GET,1/2 token,
+2/2 authorization flows,zero resets/mail/OTP/source/model calls or pressure tests.
+No Render Save/deploy/restart/suspension or additional fee; base remainsUSD7/month.
+The task input window/clipboard closed at06:13:57.172224Z and both processes exited.
+Backup custody ends September25 16:00UTC; deidentified acceptance evidence ends
+September26 16:00UTC. Earlier deadlines are not extended. No public launch.
 
 ## Earlier Phase 6G — R5: Independent Password-Change Revalidation and Controlled Production V2 Adoption
 
