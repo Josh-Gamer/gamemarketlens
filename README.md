@@ -241,9 +241,10 @@ evidence, then reopen, download, delete or regenerate the exact saved scope.
   [Account-error handling](docs/phase_6g_r5_account_error_semantics.md) preserves
   typed denial/unavailability as safe callback401/503 pages, explicit Sign in or
   status Retry, and ordinary-session-preserving sensitive409 confirmation.
-  Production r5pt0024 remains compatible; the separately approved r5ae0025 denial
-  signal migration has synthetic acceptance only. Full closure and account support
-  remain open under the [lifecycle contract](docs/phase_6g_r5_account_semantics_contract.md).
+  Production uses r5ae0025 for the typed SQL owner-denial signal, with unchanged
+  permissions, V2 and revalidation budgets; r5pt0024 compatibility is retained.
+  Full closure and account support remain open under the
+  [lifecycle contract](docs/phase_6g_r5_account_semantics_contract.md).
   Gamalytic implementation remains future work, with personal permission
   user-confirmed for all three. ProjectPG is not scheduled;
   repository visibility is separate.

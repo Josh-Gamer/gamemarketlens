@@ -8,9 +8,11 @@ HTML and explicit React recovery. Success remains303. Sensitive proof failure
 is409/reauthentication_required and preserves a valid ordinary session; ordinary
 invalid sessions are401. Production V2 and required independent revalidation
 were already adopted, with600-second observations and application3000/24/8.
-The separately approved r5ae0025 migration is implemented and accepted only on
-synthetic PostgreSQL. Production remains the archived r5pt0024: production SQL
-and migration are NOT RUN. Full closure and provider identity deletion remain
+The separately approved r5ae0025 migration was adopted in production on
+September25 after complete CI and compatible code became Live. A new read-only
+connection verified its exact catalog and unchanged policy/usage and permissions
+at13:27:19Z. Only three revalidation functions gained the typed owner-denial signal;
+r5pt0024 compatibility remains. Full closure and provider identity deletion are
 unimplemented. Earlier findings below are dated history where explicitly marked.
 
 ## 2026-09-24 UTC — historical separate scope

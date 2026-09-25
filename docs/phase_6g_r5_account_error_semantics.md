@@ -59,8 +59,16 @@ The affected58-case local run passed. Typecheck then rejected a Testing Library
 option borrowed from a different API; removing that unsupported option preserves
 exact string matching. The changed owning file and typecheck are reverified.
 Production bytes remain unchanged. The existing classifier selects full frontend
-and extension for this two-test-file correction, so its next actual push CI owns
-the complete gate without another dispatch or classifier change.
+and extension for this two-test-file correction. Commit
+4dd9435a44390714bec763f5daf7f363eb0b607c reached main through the same direct
+fast-forward path. Complete push CI36137458412/job108078864693 passed:671-file
+Ruff,549-file Linux and win32 typing,9,525 backend cases/two existing skips
+(321.39s), seven CLI paths/eight outputs/zero provider calls, frontend typecheck
+and all1,254 cases across78 files (1266.14s), protected build/production loader,
+and extension typecheck/129 cases across14 files/build. The final required-step
+audit confirmed every selected gate actually succeeded. There was no second
+dispatch, classifier change, retry or timeout adjustment. Production bytes and
+the approved migration remained identical to initial material0fc6f545.
 
 ### Production preflight checkpoint
 
@@ -68,8 +76,8 @@ The existing Neon project/production branch/endpoint/database match the approved
 performance record. Console read-only SQL confirmed PostgreSQL18.6/r5pt0024; the
 console owner had no SET access to migration/schema/function owners, so that
 surface performed no migration. A new task-local masked input window accepted
-fresh author-supplied migration/operator direct URLs without reading old helpers,
-credentials or .env. The initial host allowlist incorrectly omitted Neon c-4:
+fresh author-supplied migration/operator direct URLs without accessing earlier-task
+helpers, old credentials or .env. The initial host allowlist incorrectly omitted Neon c-4:
 two input submissions were rejected locally before connection. After the author
 provided the hostname alone, the exact endpoint was pinned. One subsequent
 read-only attempt returned only OperationalError; its specific cause was not
@@ -82,9 +90,46 @@ strict verify-full/channel-binding TLS, exact database/login identities,
 receiver4/checker5 function-only permissions, required V2/application3000/24/8
 and no independent checks in flight. Inputs are cleared from the UI; only this
 fresh task process holds its connection state until completion or its bounded
-expiry. No production migration has run at this preflight checkpoint. Compatible
-Live code and complete CI are still prerequisites; no provider calls or account
-changes are included in this operation.
+expiry. No production migration had run at that preflight checkpoint;
+compatible Live code and complete CI were prerequisites.
+
+### Production adoption and bounded anonymous observation
+
+After complete CI success, checksPass automatically deployed
+4dd9435a44390714bec763f5daf7f363eb0b607c as dep-dar7b00ae00c73e6uld0.
+Render showed Auto-Deploy, startup complete at13:23:27Z, service Live at13:23:34Z,
+and Deploy succeeded/Live. The prior instance completed application shutdown and
+finished its server process at13:24:33Z. No manual deploy/restart or setting changed.
+Direct remote main and GitHub still matched4dd9435 before migration.
+
+The single approved forward transaction committed at2026-09-25T13:26:54.155537Z;
+a new read-only connection verified completion at13:27:19.458864Z. Production is
+now r5ae0025 with the full expected dbf73b9d…9c12cd fingerprint recorded below.
+Only claim_password_revalidation, complete_password_revalidation and
+confirm_password_revalidation changed prosrc. Their metadata, all other catalog
+objects, triggers, grants/RLS and receiver4/checker5 surfaces matched. The exact
+policy/usage snapshots were unchanged, including active V2 and required
+application3000/24/eight-in-flight policy. No provider calls or account changes
+occurred. The operation neither created a backup nor exercised downgrade/restore.
+No replay was needed. The fresh masked-input process disposed its engines and
+exited; its two task-owned processes were verified absent. No URL/password was
+written to a task file or tool output; physical erasure of OS/provider/tool history
+or clipboard contents is not claimed.
+
+Exactly two independent requests without Cookie/Authorization followed, with no
+redirect following or retry: /health/ready at13:27:45.675156Z returned204 and zero
+bytes; empty-query /api/v1/auth/callback at13:27:52.304801Z returned401 and371-byte
+HTML exactly matching the fixed renderer, SHA256
+5aa9000af001513737a75c76ea6daddc32a714f02eaa32e46ee60114d7f24a26.
+Both returned Cache-Control and CDN-Cache-Control no-store, CF-Cache-Status DYNAMIC
+and no Age. Cloudflare-CDN-Cache-Control was not forwarded, so no downstream
+third-header claim is made. Callback CSP was default-src/base-uri/frame-ancestors/
+form-action 'none'; Set-Cookie presence was recorded without copying its value.
+The local owner tests establish transaction-cookie clearing and no application
+cookie issuance. These two observations do not prove real OIDC success, production
+503 injection or the complete CDN error matrix. The four recovery-session task
+tabs were closed. Public helper code and credential-free status/HTTP summaries
+remain in task temp directories; earlier private artifacts were not accessed.
 
 ## Material manifest and verification owners
 
@@ -99,8 +144,10 @@ changes are included in this operation.
 | Local acceptance | tools/verification/account_error_postgresql.py, account_error_cases.py, account_error_browser.py; existing frontend/tools/r5-account-smoke.tsx |
 | Documentation | this record, account semantics contract, README, architecture, demo walkthrough, handoff and milestone history |
 
-Backend paths above are relative to backend/src/game_market_intel unless explicitly
-a test, tool or migration; frontend owners are under frontend/src. Existing
+The delivered implementation plus two test corrections spans59 files:23 production,
+25 tests,4 verification tools and7 documents. Backend owner paths in the table are
+relative to backend/src/game_market_intel; tests, tools and migrations are identified
+separately. Frontend owners are under frontend/src. Existing
 web_cache, readiness, protocol adapter, session/intent owners, report/history/joint/
 C17 cleanup and transaction/cost/publication owners retain their production bytes.
 AGENTS, positioning, sample report and source matrix were reviewed by relevant
@@ -175,12 +222,13 @@ permission verification. All five principals admit both exact predecessor and
 new catalog. The operator V2/capacity adoption commands retain their original
 predecessor restrictions; this slice does not adopt another policy.
 
-The deployed r5pt0024 schema remains accepted by the new code. Known eligibility
-denials and HTTP errors work without migration. A concurrent owner denial that
-the old three SQL functions cannot distinguish stays conservatively unavailable,
-not guessed401. Complete SQL denial classification is accepted on synthetic
-r5ae0025 only; production adoption requires separate authority. Startup does not
-run migrations and no new enable flag is introduced.
+The code continues to admit the exact r5pt0024 predecessor for compatibility;
+its ambiguous concurrent owner-denial result remains conservatively unavailable.
+Production adopted r5ae0025 in the separately approved operation above, closing
+that SQL classification gap with the typed GM401 signal. Synthetic acceptance
+covers the actual denial/race behavior; production verification covers migration,
+exact catalog and unchanged permissions/policy/usage, not a live account-denial
+test. Startup does not run migrations and no new enable flag is introduced.
 
 ## Cache, readiness and performance preservation
 
@@ -263,9 +311,11 @@ extension installation/Steam Send and paid report execution are NOT RUN.
 
 ## Custody and remaining obligations
 
-Fresh time and any delivery observations belong to the final handoff. This slice
-reads no old receipt, backup, .env, cookie/storage, secret or private report, and
-creates no backup, retention extension or deletion. Reviews two roots/receipts
+At2026-09-25T13:27Z, the deadlines below had not yet arrived. Final delivery time
+belongs to the handoff. No earlier-task receipt, backup, .env, browser cookie/storage
+or private report was accessed. Only fresh author-entered credentials served the
+bounded migration; their task process is closed. No backup, retention extension
+or deletion was created. Reviews two roots/receipts
 and all recorded pre-migration backups, including br-fancy-frog-ar13u4m1 and
 br-quiet-morning-arz1h52x, retain September25 16:00Z. R5 finite private evidence
 retains September26 16:00Z; ITAD parent/child September27 16:00Z; registration mail

@@ -108,9 +108,10 @@ The approved r5ae0025 successor changes only three password-revalidation functio
 bodies to raise SQLSTATE GM401 for inactive/missing owner denial. The gateway
 maps that exact typed signal without parsing exception text. Full catalog hashes
 admit both r5pt0024 and r5ae0025 with unchanged grants, RLS, budgets and policies.
-Production migration is NOT RUN: the archived production schema stays r5pt0024,
-whose ambiguous concurrent owner-denial result remains conservatively503 until
-separate adoption. Startup never migrates. Lifecycle/full closure remain open.
+Production adopted r5ae0025 after compatible code became Live; bounded post-commit
+verification confirmed the exact catalog and unchanged permissions/policy/usage.
+The predecessor remains compatible and conservative for its ambiguous SQL denial.
+Startup never migrates. Lifecycle/full closure remain open.
 
 The [independent revalidation extension](phase_6g_r5_independent_revalidation.md)
 adds r5ir0022 after r5su0021: four forced-RLS coordination tables, an independent
