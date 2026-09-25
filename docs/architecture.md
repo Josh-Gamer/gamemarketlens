@@ -10,7 +10,10 @@ The separate R5 session implementation below adds one finite intent route,
 for29/30 in the new graph. A wholly disabled BFF still has0.
 An independent producer signs exact notification bytes; a narrow receiver persists
 idempotent receipts and monotonic owner cutoff. Existing JWT/AuthDB owners require
-trusted fresh auth and fix D=min(original absolute,auth_time+300s) only when active.
+trusted fresh auth. Under active V1, D=min(original absolute,auth_time+300s).
+The separately adopted V2 described below uses 30-minute idle/four-hour absolute
+limits with required independent 600-second observations; its sensitive actions
+retain the five-minute recent-authentication requirement.
 
 Frozen server owner/session/credential-generation/policy/D proof is checked in
 actual report and cost transactions. Rotation or another same-owner session cannot

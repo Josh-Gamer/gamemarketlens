@@ -29,8 +29,11 @@ freshness warnings; expiry and integrity checks remain. The protected inventory
 is29 operations including the R5 public capability and finite revocation-intent
 path. [R5 password/session safety](docs/phase_6g_r5_password_session_safety.md)
 adds one separately configured machine route (30 in the new complete graph;
-the previous hosted graph had29). The default active V1 policy caps sessions at trusted
-auth_time + 300 seconds. A bounded real reset proved that a notification cutoff
+the previous hosted graph had29). The V1 policy caps sessions at trusted
+auth_time + 300 seconds. Controlled production has separately adopted V2 with
+30-minute idle/four-hour absolute limits and required 600-second independent
+observations; new environments still require explicit policy adoption.
+A bounded real reset proved that a notification cutoff
 blocked two old protected sessions before their natural deadlines; a fresh
 same-owner login then succeeded. The policy is persistent and does not grant
 standing or public research access.
