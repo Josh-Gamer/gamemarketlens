@@ -70,8 +70,14 @@ Additional costUSD0; existingUSD7/month. Production optimization is adopted;
 public registration is still closed and local tests do not guarantee capacity.
 Evidence expires September26 16:00UTC; both older backups retain September25
 16:00UTC custody deadlines. No automatic deletion or deadline extension.
-The production acceptance documentation is ready for final Git delivery;
-no PR,remote feature branch,tag or Release is part of this path.
+Production acceptance documentation b488a84279177a41227af166fe1c01871179692e
+(tree98e92e2a0c86b35b930c6c7d45c4b704e90249c8,parent33eb893) completed
+native direct FF/main-only delivery. Fresh fetch/FETCH_HEAD/main/origin/main,
+direct remote and GitHub matched b488a84,clean and0/0. Docs-only
+CI36122185173/job108029995485 passed classification and required-step audit;
+runtime suites were out of scope,not rerun or counted as new passes.
+This compact two-file status correction follows. No PR,remote feature branch,
+tag or Release. The runtime deployment remains33eb893.
 
 The author approved the complete capacity table for06:00-10:00 UTC September25.
 One no-compute backup br-quiet-morning-arz1h52x, one transactional migration and

@@ -63,8 +63,12 @@ Task credentials/clipboard cleared10:02:30Z and input processes exited.
 Backup/evidence deadlines remain unchanged; no automatic cleanup was installed.
 Public signup was not opened. Post-trial email/OTP/recovery rights and actual
 new-token expires_in remain unresolved. The [performance record](../phase_6g_r5_1_render_performance.md)
-owns evidence,rollback and limits. Production acceptance documentation proceeds
-through direct FF/main-only delivery; no PR,remote feature,tag or Release.
+owns evidence,rollback and limits. Production acceptance document commit
+b488a84279177a41227af166fe1c01871179692e completed direct FF/main-only delivery;
+native/direct/GitHub matched,clean and0/0. Docs-only CI36122185173 and
+job108029995485 passed; runtime suites were correctly out of scope. This
+compact handoff/history status correction follows without changing deployed
+runtime33eb893. No PR,remote feature,tag or Release.
 
 ## Phase 6G — R5: Public Test Capacity — production adopted
 
