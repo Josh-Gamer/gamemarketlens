@@ -55,7 +55,7 @@ transaction ownership/RLS planning authority; G16F/G16F.1 and G16G remain the
 implemented capability-role, Session-family, migration-feasibility, RLS, and
 pre-auth foundations. [G16H](phase_6g_g16h_managed_oidc_provider_selection_verified_email_self_registration_opaque_session_cookie_csrf_and_account_lifecycle_architecture_freeze.md)
 continues to own the Auth0, public verified-email registration, opaque-session,
-Cookie/CSRF, account lifecycle, and BFF decisions. [G16I](phase_6g_g16i_dormant_invitation_table_persistence_and_pre_auth_surface_removal.md)
+Cookie/CSRF, account lifecycle, and BFF decisions. [G16I](contracts/data/phase_6g_g16i_dormant_invitation_table_persistence_and_pre_auth_surface_removal.md)
 owns the invitation-free current head.
 
 G16J is the unique direct planning authority for the four-part authentication-
@@ -1096,7 +1096,7 @@ prompt, and no implementation started.
 
 ## 35. Later G16K implementation relationship
 
-[G16K](phase_6g_g16k_authentication_capability_oidc_attempt_and_minimal_security_audit_foundation.md)
+[G16K](contracts/identity/phase_6g_g16k_authentication_capability_oidc_attempt_and_minimal_security_audit_foundation.md)
 later implements AuthDB-1 exactly at the frozen `g16j0005` identity. G16J
 remains Closed planning authority and every decision-time statement above remains
 historical. G16K does not implement or approve AuthDB-2, AuthDB-3, or AuthDB-4;
@@ -1104,7 +1104,7 @@ those slices remain unapproved and not started.
 
 ## 36. Later G16L AuthDB-2 refinement
 
-[G16L](phase_6g_g16l_verified_account_activation_initial_session_issuance_critical_path_decomposition_and_exact_first_migration_contract_freeze.md)
+[G16L](contracts/identity/phase_6g_g16l_verified_account_activation_initial_session_issuance_critical_path.md)
 later selects Outcome B and supersedes only G16J's broad descriptive AuthDB-2
 grouping. It freezes future `g16l0006` for absent-binding verified self-
 registration, one user/identity/first-session transaction, attempt completion,
@@ -1114,7 +1114,7 @@ head remains `g16j0005`; no AuthDB-2 runtime is implemented or started.
 
 ## 37. Later G16M AuthDB-2A implementation
 
-[G16M](phase_6g_g16m_verified_self_registration_activation_and_first_application_session_foundation.md)
+[G16M](contracts/identity/phase_6g_g16m_verified_self_registration_activation_and_first_application_session_foundation.md)
 later implements only G16L's exact first sub-slice as linear child `g16l0006`.
 G16J remains Closed historical decomposition authority and its AuthDB-1 decision-
 time statements remain unchanged. G16M is uncomposed and does not approve or
@@ -1122,7 +1122,7 @@ implement AuthDB-2B, AuthDB-3/4, provider services, Auth0, or the FastAPI BFF.
 
 ## 38. Later G16N AuthDB-2B refinement
 
-[G16N](phase_6g_g16n_existing_binding_sign_in_repeat_application_session_issuance_critical_path_decomposition_and_exact_first_migration_contract_freeze.md)
+[G16N](contracts/identity/phase_6g_g16n_existing_binding_sign_in_repeat_application_session_issuance_critical_path.md)
 later selects Outcome B and supersedes only the broad descriptive AuthDB-2B
 grouping. It freezes future `g16n0007` for existing-binding sign-in, repeat
 application-session issuance, and a hard maximum of ten active sessions with no
@@ -1132,7 +1132,7 @@ runtime and does not alter G16J's decision-time AuthDB-1 authority.
 
 ## 39. Later G16O AuthDB-2B implementation
 
-[G16O](phase_6g_g16o_existing_binding_sign_in_repeat_application_session_hard_cap_foundation.md)
+[G16O](contracts/identity/phase_6g_g16o_existing_binding_sign_in_repeat_application_session_hard_cap_foundation.md)
 later implements only G16N's first AuthDB-2B sub-slice as linear child
 `g16n0007`: existing-binding sign-in, repeat application-session issuance, and a
 hard ten-active-session cap without eviction. G16J remains Closed historical
@@ -1141,14 +1141,14 @@ implement eviction, AuthDB-3/4, provider services, Auth0, or the FastAPI BFF.
 
 ## 40. Later G16Q eviction implementation
 
-[G16Q](phase_6g_g16q_stable_least_recently_seen_session_eviction_runtime_foundation.md)
+[G16Q](contracts/identity/phase_6g_g16q_stable_least_recently_seen_session_eviction_runtime_foundation.md)
 later evolves only G16O's count-ten behavior in place at `g16p0008`. G16J's
 AuthDB-1 authority remains unchanged; AuthDB-3/4, providers and application
 composition remain outside G16Q.
 
 ## 41. Later G16R AuthDB-3 decomposition
 
-[G16R](phase_6g_g16r_current_session_touch_idle_expiry_refresh_and_current_session_revocation_critical_path_decomposition_and_exact_first_migration_contract_freeze.md)
+[G16R](contracts/identity/phase_6g_g16r_current_session_touch_idle_expiry_refresh_and_current_session_revocation.md)
 later refines G16J's broad AuthDB-3 node into 3A current-session touch/revoke, 3B
 rotation, and 3C own-session inventory/set revocation. It freezes only future
 `g16r0009` for 3A and approves no implementation. G16J's AuthDB-1 authority
@@ -1157,7 +1157,7 @@ and G16H's provider/BFF authority remain unchanged; current head is
 
 ## 42. Later G16R.1 provider-alias correction
 
-[G16R.1](phase_6g_g16r_1_security_audit_provider_alias_contract_correction_and_authdb_3a_runtime_readiness_alignment.md)
+[G16R.1](contracts/identity/phase_6g_g16r_1_security_audit_provider_alias_contract_correction_and_authdb_3a_runtime.md)
 later corrects G16R's two future session-lifecycle audit rows to preserve this
 document's exact `provider_alias = 'auth0'` authority. It does not rewrite
 G16J's decision-time body, AuthDB-1 design, or runtime evidence. The provider
@@ -1166,7 +1166,7 @@ no G16R.1 runtime or migration exists.
 
 ## 43. Later G16S AuthDB-3A implementation
 
-[G16S](phase_6g_g16s_current_session_touch_idle_expiry_refresh_and_current_session_revocation_runtime_foundation.md)
+[G16S](contracts/identity/phase_6g_g16s_current_session_touch_idle_expiry_refresh_and_current_session_revocation.md)
 later implements G16R/G16R.1's corrected AuthDB-3A contract at `g16r0009` as
 two function-only current-session mutations. G16J's AuthDB-1 authority and
 decomposition remain unchanged. G16S adds no provider adapter, BFF, Cookie,
@@ -1175,7 +1175,7 @@ AuthDB-3C, and AuthDB-4 remain unapproved and unimplemented.
 
 ## 44. Later G16T AuthDB-3B exact contract
 
-[G16T](phase_6g_g16t_application_session_rotation_critical_path_decomposition_and_exact_migration_contract_freeze.md)
+[G16T](contracts/identity/phase_6g_g16t_application_session_rotation_critical_path_decomposition_and_exact_migration.md)
 later exacts G16J/G16R's broad rotation node. It freezes future linear child
 `g16t0010` and one hardened function-only in-place rotation contract with no
 expected-counter input, no replacement row, no grace, one `session_rotated`
@@ -1186,7 +1186,7 @@ Auth0/BFF/Cookie/CSRF behavior, or application composition; current head remains
 
 ## 45. Later G16U AuthDB-3B implementation
 
-[G16U](phase_6g_g16u_application_session_rotation_runtime_foundation.md)
+[G16U](contracts/identity/phase_6g_g16u_application_session_rotation_runtime_foundation.md)
 later implements G16T's exact contract at `g16t0010` as an uncomposed
 function-only same-row rotation foundation. G16J's AuthDB-1 decisions and broad
 decomposition remain unchanged. G16U adds no provider service,
@@ -1195,7 +1195,7 @@ AuthDB-4 remain future.
 
 ## 46. Later G16V AuthDB-3C exact contract
 
-[G16V](phase_6g_g16v_own_session_inventory_revoke_one_other_and_revoke_all_critical_path_decomposition_and_exact_migration_contract_freeze.md)
+[G16V](contracts/identity/phase_6g_g16v_own_session_inventory_revoke_one_other_and_revoke_all_critical_path.md)
 later exacts G16J/G16R's broad AuthDB-3C node. It freezes future linear child
 `g16v0011`, one safe authenticated owner-context session projection, service-
 derived current marking, authenticated facade and grant narrowing, and two
@@ -1206,7 +1206,7 @@ Auth0/BFF/Cookie/CSRF behavior, or application composition; current head remains
 
 ## 47. Later G16W AuthDB-3C implementation
 
-[G16W](phase_6g_g16w_own_session_inventory_revoke_one_other_and_revoke_all_runtime_foundation.md)
+[G16W](contracts/identity/phase_6g_g16w_own_session_inventory_revoke_one_other_and_revoke_all_runtime_foundation.md)
 later implements the exact G16V contract at `g16v0011`: one restricted
 authenticated summary repository and two hardened auth-function mutations.
 G16J's AuthDB-1 decisions and decomposition remain unchanged. The current-marker
@@ -1215,7 +1215,7 @@ remain future; the current product stays filesystem-backed 30/30.
 
 ## 48. Later G16X provider-neutral service decomposition
 
-[G16X](phase_6g_g16x_provider_neutral_session_security_current_session_proof_session_bootstrap_and_csrf_critical_path_decomposition_and_exact_first_runtime_contract_freeze.md)
+[G16X](contracts/identity/phase_6g_g16x_provider_neutral_session_security_current_session_proof_session_bootstrap.md)
 later records that AuthDB-1, AuthDB-2, and AuthDB-3 are implemented but
 uncomposed persistence/database foundations, while AuthDB-4 remains without an
 exact planning contract. G16X selects Outcome B for a separate provider-neutral
@@ -1230,7 +1230,7 @@ composition, or current authentication capability. Database head remains
 
 ## 49. Later G16Y SessionSvc-1 implementation
 
-[G16Y](phase_6g_g16y_provider_neutral_opaque_application_session_token_keyring_current_session_proof_touch_and_safe_session_context_runtime_foundation.md)
+[G16Y](contracts/identity/phase_6g_g16y_provider_neutral_opaque_application_session_token_keyring_current_session.md)
 later implements only the G16X SessionSvc-1 provider-neutral runtime foundation
 over existing pre-auth read-only and auth function-only UoWs. AuthDB-3
 persistence/database work remains Closed at `g16v0011`. G16Y composes no
@@ -1239,7 +1239,7 @@ role, grant, function, or schema. AuthDB-4 remains future and unstarted.
 
 ## 50. Later G16Z SessionSvc-2 planning
 
-[G16Z](phase_6g_g16z_session_svc_2_contract_freeze.md)
+[G16Z](contracts/identity/phase_6g_g16z_session_svc_2_contract_freeze.md)
 later freezes only a provider-neutral service contract: future SessionSvc-2A
 private proof handoff and CSRF bootstrap first, then future SessionSvc-2B request
 guarding. AuthDB-3 remains Closed at `g16v0011`; G16Y and G16Z implement no
@@ -1250,7 +1250,7 @@ added by G16Z.
 
 ## 51. Later G17A SessionSvc-2A implementation
 
-[G17A](phase_6g_g17a_session_svc_2a_csrf_bootstrap_runtime_foundation.md)
+[G17A](contracts/identity/phase_6g_g17a_session_svc_2a_csrf_bootstrap_runtime_foundation.md)
 later implements only the provider-neutral SessionSvc-2A service foundation.
 AuthDB-3 remains Closed at `g16v0011`; G17A adds no database object, migration,
 role, grant, function, repository, unit-of-work contract, or FastAPI PostgreSQL
@@ -1258,7 +1258,7 @@ composition. AuthDB-4 remains future and unstarted.
 
 ## 52. Later G17K AuthDB-1 application-service composition
 
-[G17K](phase_6g_g17k_oidc_authorization_initiation_runtime_foundation.md)
+[G17K](contracts/identity/phase_6g_g17k_oidc_authorization_initiation_runtime_foundation.md)
 later reuses, without changing, the exact AuthDB-1 authorization-attempt create
 contract implemented from this freeze. One provider-neutral initiation service
 passes the existing 15 keyword arguments once, accepts only exact create-result

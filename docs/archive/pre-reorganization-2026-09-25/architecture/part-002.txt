@@ -1,0 +1,1932 @@
+
+```mermaid
+flowchart TD
+    subgraph CL["CLI"]
+        CLEX["examples list / examples run"]
+        CLSAMPLE["sample"]
+        CLCUSTOM["custom"]
+        CLPRE["custom-preview"]
+        CLREPORT["research-report list / run checked-in example"]
+        CLREC["optional metadata-only local project records"]
+        CLEX --> EXROUTE
+        CLSAMPLE --> EXROUTE
+        CLCUSTOM --> CURUN
+        CLPRE --> PREVIEW
+        CLREPORT --> RRSERVICE
+        CLCUSTOM -->|"--save-project + explicit root"| CLREC
+    end
+
+    subgraph HTTP["Local-only FastAPI delivery wrapper: thirty current backend operations"]
+        HEALTH["GET /api/health"]
+        CATALOG["GET /api/examples"]
+        EXRUN["POST /api/examples/{example_id}/run"]
+        CUPRE["POST /api/custom/preview"]
+        CURHTTP["POST /api/custom/run"]
+        SCFETCH["POST /api/source-candidates/steam-news/fetch"]
+        IDRESOLVE["POST /api/game-identities/resolve"]
+        WDRESOLVE["POST /api/game-identities/wikidata/resolve"]
+        G11ARESOLVE["POST /api/game-identities/matches/resolve"]
+        PCREATE["POST /api/projects"]
+        PLIST["GET /api/projects"]
+        PSHOW["GET /api/projects/{project_id}"]
+        DREAD["GET /api/projects/{project_id}/runs/{run_id}/decision-context"]
+        PDELETE["DELETE /api/projects/{project_id}"]
+        RRCATALOG["GET /api/research-report-examples"]
+        RRUN["POST /api/research-report-examples/{example_id}/run"]
+        G4RUN["POST /api/research-reports/igdb-game-profile"]
+        G11BRUN["POST /api/research-reports/wikidata-game-profile"]
+        G11CRUN["POST /api/research-reports/igdb-wikidata-game-profile"]
+        G9BRUN["POST /api/research-reports/igdb-steam-store-profile"]
+        G9BUSERPAGE["POST /api/research-reports/igdb-steam-store-profile/user-page"]
+        G10BRUN["POST /api/research-reports/igdb-steam-store-player-feedback"]
+        G10BUSERPAGE["POST /api/research-reports/igdb-steam-store-player-feedback/user-page"]
+        RHISTORY["GET /api/research-reports/history"]
+        RHISTORYREAD["GET /api/research-reports/history/{report_id}"]
+        RHISTORYDELETE["DELETE /api/research-reports/history/{report_id}"]
+        RINTENT["POST /api/research-reports/history/{report_id}/regeneration-intents"]
+        RRERUN["POST /api/research-reports/regeneration-intents/run"]
+        RPROFILEPAGE["POST /api/research-reports/regeneration-intents/igdb-steam-store-profile/user-page"]
+        RFEEDBACKPAGE["POST /api/research-reports/regeneration-intents/igdb-steam-store-player-feedback/user-page"]
+        EXRUN --> EXROUTE
+        CUPRE --> PREVIEW
+        CURHTTP --> CURUN
+        RRUN --> RRSERVICE
+        G11BRUN --> RRSERVICE
+        G11CRUN --> RRSERVICE
+    end
+
+    subgraph RX["Historical legacy React primary route and Advanced tools workspace"]
+        REACT["Research a game primary route"]
+        RXREPORT["Compatible profile and Steam current-response owners"]
+        RXEX["Examples catalogue and selection"]
+        RXMANUAL["Ephemeral Manual Intake batch/import/candidates/review states"]
+        RXSETUP["Volatile analyst-confirmed title and research objective"]
+        RXDIAGNOSTICS["Read-only Game identity diagnostics"]
+        RXIDENTITY["IGDB identity-only candidates"]
+        RXWIKIDATA["Wikidata identity-only candidates"]
+        RXEXACT["Isolated Exact-ID IGDB compatibility"]
+        RXSELECTED["Provider-neutral selected identity"]
+        RXCOMPOSITE["Volatile reviewed Steam binding + monotonic composite revision"]
+        RXBROWSERPAIR["Volatile marker + non-DOM token ref + waiting bridge listener"]
+        RXMATCHES["Unified game matches with preserved provider records"]
+        RXNEWS["Volatile Steam News Source Candidates"]
+        RXMAP["Approved-only deterministic CSV Files"]
+        RXFILES["Custom title/context + File references"]
+        RXGATE["Current successful preview gating"]
+        RXRESULT["Shared completed-result views"]
+        RXTRIAGE["CompletedResultPanel-owned live shortlist and triage"]
+        RXBRIEF["Disclosure-gated current-response decision brief"]
+        RXSAVE["Metadata save or explicit decision-continuity capture"]
+        RXPROJECTS["Display-safe Project Records list/show/delete"]
+        RXHIST["Separate read-only historical decision view"]
+        RXRECENT["Nested-lazy Recent reports list and immutable detail"]
+        RXREGENPAIR["Regeneration-only marker + token ref + exact message guard"]
+        RXREGENRESULT["Distinct same-scope current response"]
+        RXHANDOFF["Typed display-safe saved-context handoff"]
+        REACT --> HEALTH
+        REACT -->|"one explicit aggregate Search"| G11ARESOLVE
+        G11ARESOLVE --> RXMATCHES
+        RXMATCHES -->|"explicit Select game"| RXSELECTED
+        REACT --> RXREPORT
+        RXREPORT -->|"lazy catalogue; no automatic run"| RRCATALOG
+        RXREPORT -->|"explicit checked-in run"| RRUN
+        RXSELECTED -->|"IGDB-only profile dispatch"| G4RUN
+        RXSELECTED -->|"Wikidata-only profile dispatch"| G11BRUN
+        RXSELECTED -->|"combined profile dispatch"| G11CRUN
+        RXCOMPOSITE -->|"single normal Generate report action"| G10BRUN
+        RXCOMPOSITE -->|"player-feedback-specific Prepare after exact age gate"| G10BUSERPAGE
+        G9BUSERPAGE -->|"internal compatibility: marker + token only in ref"| RXBROWSERPAIR
+        G10BUSERPAGE -->|"begin response: non-secret marker + token only in ref"| RXBROWSERPAIR
+        REACT --> CATALOG
+        REACT --> RXEX
+        RXEX --> EXRUN
+        REACT --> RXMANUAL
+        RXMANUAL --> RXSETUP
+        REACT -->|"request-free Advanced view"| RXDIAGNOSTICS
+        REACT -->|"isolated compatibility view"| RXEXACT
+        RXEXACT -->|"explicit bounded lookup"| IDRESOLVE
+        RXSELECTED -->|"explicit title/scope handoff only"| RXSETUP
+        RXSELECTED -->|"compatible profile action/result"| RXREPORT
+        RXSELECTED -->|"exact IGDB member: zero-request Review and Confirm"| RXCOMPOSITE
+        RXMANUAL --> RXNEWS
+        RXNEWS -->|"explicit bounded fetch"| SCFETCH
+        SCFETCH -->|"validated non-evidence candidates"| RXNEWS
+        RXNEWS -->|"metadata-only draft"| RXMANUAL
+        RXMANUAL -->|"approved mapping"| RXMAP
+        RXMAP -->|"fresh Files; no automatic preview"| RXFILES
+        RXSETUP -->|"title + objective only; non-evidence"| RXFILES
+        REACT --> RXFILES
+        RXFILES -->|"fresh multipart uploads"| CUPRE
+        CUPRE --> RXGATE
+        RXGATE -->|"unchanged reviewed request"| CURHTTP
+        RXFILES -->|"edit makes preview stale"| RXGATE
+        RXRESULT --> RXTRIAGE
+        RXTRIAGE -->|"confirm-time immutable capture; zero request"| RXBRIEF
+        RXTRIAGE -->|"explicit save-time immutable capture"| RXSAVE
+        RXSAVE --> PCREATE
+        REACT --> RXPROJECTS
+        REACT -->|"explicit Saved work leaf"| RXRECENT
+        RXRECENT --> RHISTORY
+        RXRECENT -->|"explicit immutable detail"| RHISTORYREAD
+        RXRECENT -->|"confirmed one-record delete"| RHISTORYDELETE
+        RXRECENT -->|"eligible v2 confirmation"| RINTENT
+        RINTENT -->|"five direct families"| RRERUN
+        RINTENT -->|"fresh profile browser pairing"| RPROFILEPAGE
+        RINTENT -->|"fresh feedback browser pairing"| RFEEDBACKPAGE
+        RRERUN --> RXREGENRESULT
+        RPROFILEPAGE --> RXREGENPAIR
+        RFEEDBACKPAGE --> RXREGENPAIR
+        RPROFILEPAGE --> RXREGENRESULT
+        RFEEDBACKPAGE --> RXREGENRESULT
+        RXPROJECTS --> PLIST
+        RXPROJECTS --> PSHOW
+        RXPROJECTS -->|"explicit Open saved decision"| DREAD
+        DREAD --> RXHIST
+        RXPROJECTS --> PDELETE
+        RXPROJECTS -->|"guarded current detail only"| RXHANDOFF
+        RXHANDOFF -->|"new draft; files empty"| RXFILES
+    end
+
+    subgraph WEBEXT["Chrome/Edge Manifest V3 explicit active-tab handoff"]
+        EXTPOPUP["Popup: Send current Steam page to GMI"]
+        EXTCAPTURE["Allowlisted inert parser capsule; no full-page HTML"]
+        EXTBRIDGE["Exact paired React tab + bridge nonce + one-time postMessage"]
+        EXTPOPUP -->|"activeTab + scripting; explicit user click"| EXTCAPTURE
+        EXTCAPTURE -->|"no fetch, storage, Cookie, or backend call"| EXTBRIDGE
+        EXTBRIDGE --> RXBROWSERPAIR
+        EXTBRIDGE --> RXREGENPAIR
+        RXBROWSERPAIR -->|"ordinary React API submit/cancel"| G9BUSERPAGE
+        RXBROWSERPAIR -->|"capability-matched React submit/cancel"| G10BUSERPAGE
+        RXREGENPAIR -->|"profile regeneration submit/cancel"| RPROFILEPAGE
+        RXREGENPAIR -->|"feedback regeneration submit/cancel"| RFEEDBACKPAGE
+    end
+
+    subgraph STORE["Explicit-root private project persistence"]
+        PROJECTS["ProjectPersistenceService"]
+        LOCALJSON["LocalJsonStorage"]
+        SIDECARS["manifest/run plus optional immutable snapshot/decision sidecars"]
+        PROJECTS --> LOCALJSON
+        LOCALJSON --> SIDECARS
+        PLIST --> PROJECTS
+        PSHOW --> PROJECTS
+        DREAD --> PROJECTS
+        PDELETE --> PROJECTS
+    end
+
+    subgraph APP["Shared application and analysis services"]
+        IDENTITY["IdentityResolverService: Model D and process guard/latch"]
+        IGDBADAPTER["Identity-only IgdbIdentityAdapter: fixed candidate projection"]
+        IGDBTRANSPORT["Fixed bounded Twitch/IGDB transport primitives"]
+        G4SERVICE["SelectedIgdbResearchReportService: preflight and active-run guard"]
+        G4SOURCE["Independent exact-ID IGDB profile adapter/service + cleanup latch"]
+        G9BSERVICE["SelectedIgdbSteamResearchReportService: preflight, ordering, atomic guard"]
+        G9BIGDBSOURCE["Reused exact-ID IGDB profile source lifecycle"]
+        STEAMSOURCE["Fixed bounded Steam Store product-page transport and projection"]
+        REDIRECT["Pure exact same-AppID age-check redirect classifier"]
+        COORD["App-instance process-memory grant/pairing coordinator"]
+        CAPSULE["Strict inert capsule validator + existing Python Steam parser"]
+        BROWSERSERVICE["Browser-assisted two-source service + shared full-run guard"]
+        G10BSERVICE["Bilingual player-feedback coordinator + isolated active-run guard"]
+        REVIEWSSOURCE["Four fixed bounded Steam User Reviews strata + pair atomicity"]
+        REVIEWTRUST["Deterministic review projection + private 32-draft trust validator"]
+        G10BBROWSERSERVICE["Browser-assisted player-feedback service + capability pairing"]
+        WDSERVICE["Bounded Wikidata identity service + independent guard"]
+        WDTRANSPORT["Fixed credential-free Wikidata Action API transport"]
+        EXROUTE["Shared example analysis route"]
+        PREVIEW["Shared custom preview / ingestion route"]
+        CURUN["Shared custom analysis route"]
+        RRSERVICE["G1 run_research_report_example checked-in wrapper"]
+        RRCORE["Generic validated-material automatic-report core"]
+        RREXPORT["automatic_research_report_v1 current response"]
+        NORM["Normalize accepted cmp-* / fb-* evidence"]
+        MATRIX["Deterministic competitor matrix"]
+        PROVIDER["Competitor-summary provider boundary"]
+        MOCK["Mock default"]
+        OPENAI["Optional OpenAI: competitor-summary only"]
+        DET["Deterministic themes, opportunities/risks, recommendations, snapshot"]
+        CITE["Citation validation"]
+        AUDIT["evidence_audit: citation coverage"]
+        SOURCES["source_register: supplied metadata grouping"]
+        MARKDOWN["Markdown report"]
+        JSON["Public JSON schema 3c.3"]
+        IDRESOLVE --> IDENTITY
+        IDENTITY --> IGDBADAPTER
+        IGDBADAPTER --> IGDBTRANSPORT
+        WDRESOLVE --> WDSERVICE
+        WDSERVICE --> WDTRANSPORT
+        WDSERVICE -->|"bounded projection; confirmation required"| RXWIKIDATA
+        IDENTITY -->|"revoke succeeds, then publish"| RXIDENTITY
+        EXROUTE --> NORM
+        CURUN --> NORM
+        RRSERVICE --> RRCORE
+        G4RUN --> G4SERVICE
+        G4SERVICE -->|"OpenAI config preflight"| G4SOURCE
+        G4SOURCE -->|"token → validate → one Games → revoke"| IGDBTRANSPORT
+        G4SOURCE -->|"one validated source after cleanup"| RRCORE
+        G9BRUN --> G9BSERVICE
+        G9BSERVICE -->|"preflight; then exact-ID IGDB lifecycle"| G9BIGDBSOURCE
+        G9BIGDBSOURCE --> IGDBTRANSPORT
+        G9BIGDBSOURCE -->|"validated IGDB material returned after cleanup"| G9BSERVICE
+        G9BSERVICE -->|"after IGDB cleanup: one fixed GET"| STEAMSOURCE
+        STEAMSOURCE -->|"strict title parity and bounded projection"| G9BSERVICE
+        STEAMSOURCE -->|"eligible redirect only; no follow/body parse"| REDIRECT
+        REDIRECT -->|"five-minute exact-composite grant"| COORD
+        G9BUSERPAGE --> COORD
+        G9BUSERPAGE --> BROWSERSERVICE
+        BROWSERSERVICE -->|"consume pairing before projection/source work"| CAPSULE
+        CAPSULE -->|"bounded Steam material; raw capsule released"| BROWSERSERVICE
+        BROWSERSERVICE -->|"reacquire exact IGDB profile and clean token"| G9BIGDBSOURCE
+        BROWSERSERVICE -->|"two ordered validated sources; one core invocation"| RRCORE
+        G9BSERVICE -->|"two ordered validated sources; one core invocation"| RRCORE
+        G10BRUN --> G10BSERVICE
+        G10BSERVICE -->|"reacquire exact-ID IGDB"| G9BIGDBSOURCE
+        G10BSERVICE -->|"direct route only: fixed Store GET"| STEAMSOURCE
+        G10BSERVICE -->|"four ordered non-paginated review GETs"| REVIEWSSOURCE
+        REVIEWSSOURCE -->|"0, 2, or 4 atomic stratum projections"| REVIEWTRUST
+        REVIEWTRUST -->|"2, 4, or 6 records; one core invocation"| RRCORE
+        G10BUSERPAGE --> COORD
+        G10BUSERPAGE --> G10BBROWSERSERVICE
+        G10BBROWSERSERVICE -->|"capability-matched pairing and bounded Store capsule"| CAPSULE
+        G10BBROWSERSERVICE -->|"accepted Steam projection; no Store fetch"| G10BSERVICE
+        RRCORE --> RREXPORT
+        NORM --> MATRIX
+        NORM --> PROVIDER
+        PROVIDER --> MOCK
+        PROVIDER --> OPENAI
+        NORM --> DET
+        MATRIX --> CITE
+        MOCK --> CITE
+        OPENAI --> CITE
+        DET --> CITE
+        CITE --> AUDIT
+        NORM --> SOURCES
+        CITE --> MARKDOWN
+        AUDIT --> MARKDOWN
+        SOURCES --> MARKDOWN
+        CITE --> JSON
+        AUDIT --> JSON
+        SOURCES --> JSON
+    end
+
+    MARKDOWN --> CLRETURN["Return/write through CLI"]
+    JSON --> CLRETURN
+    MARKDOWN --> ENVELOPE["Safe FastAPI envelope"]
+    JSON --> ENVELOPE
+    ENVELOPE --> RXRESULT
+    RREXPORT -->|"strict report/evidence views and exact downloads"| RXREPORT
+```
+
+The diagram exposes compatible metadata-only Project Record creation plus one
+explicit private decision-context capture/read path without exposing either root
+or adding saved-file restore/rerun, general history beyond the bounded automatic-
+report latest five, Project Record report snapshots, source acquisition beyond the
+fixed A1 operation, G4/G9B exact-ID IGDB profile acquisition, and G9B's one fixed
+explicitly bound Steam Store page, identity-provider paths beyond fixed C1 and E3,
+deployment, or production API nodes. React's only
+external-File content read is
+the explicit bounded Manual Intake candidate import; Custom continues not to
+read File contents. Manual Intake also constructs fresh approved-only Files from
+structured current-memory candidates. Its optional saved browser draft and import
+reads never cross the local HTTP boundary; generated Files cross that boundary
+only for explicit preview/run requests and are never reused by D1 continuity.
+Neither selected-game report branch has an edge to project storage. The separate
+Advanced technical-demo catalogue remains registry metadata. A G4 run creates one
+volatile validated material from its bounded exact-ID source; a G9B run first
+creates that IGDB material, then one strictly projected Steam Store material, and
+publishes neither unless the complete two-source run succeeds. All call the same
+core and presenter. Current results remain React memory, while a separately
+configured history root may capture only the final eligible public artifacts.
+G12.4A adds a private stable request descriptor to new captures without retaining
+raw source material. G12.4B reconstructs that exact request only after a single-
+use intent is consumed; it reacquires all sources and never reads prior source or
+provider payloads from history.
+
+## Current execution sequence
+
+The ordinary selected-game sequence is:
+
+1. Initial React mount requests health only.
+2. One explicit Search posts once to `/api/game-identities/matches/resolve` and
+   presents one provider-neutral aggregate with preserved provider records.
+3. The user explicitly selects one game. Selection itself requests no profile or
+   report and creates no evidence, Project Record, history, URL, or storage state.
+4. IGDB-only, Wikidata-only, and combined identities dispatch G4, G11B, and G11C
+   respectively. A successful one-source G11C partial remains publication;
+   `source_identity_mismatch` invalidates the whole selected identity.
+5. An exact-IGDB-member selection may separately bind Steam with zero request and
+   invoke G10B. The profile action/result remains compatible; the Steam result owns
+   only IGDB + Steam Store + bounded review strata and never claims Wikidata.
+6. Ordinary failures preserve lawful selection, binding, and compatible prior
+   result. Steam identity mismatch invalidates only the binding.
+
+The separate Custom Analysis sequence is:
+
+1. A delivery layer selects Hades or Trails, or supplies a Custom title/context
+   with competitor CSV and feedback TXT/CSV. React may use externally selected
+   Files or approved-only Files generated by Manual Intake; both still require an
+   explicit current successful preview before run.
+2. Example routing loads checked-in fixtures. Custom preview parses bounded
+   inputs into display-safe preview facts without provider execution, analysis,
+   persistence, or report/export assembly.
+3. Custom run validates the current request and uses the shared ingestion path.
+   React permits it only after current successful preview gating; input edits
+   make the prior preview stale.
+4. Normalization creates the typed project and accepted `cmp-*` / `fb-*`
+   evidence. User-supplied context, preview facts, and saved metadata stay
+   outside accepted evidence.
+5. The application derives the competitor matrix, selects the mock-default or
+   optional OpenAI competitor-summary provider, and runs deterministic themes,
+   opportunities/risks, recommendation candidates, and executive snapshot.
+6. Citation validation rejects unresolved evidence IDs. The application derives
+   `evidence_audit` citation coverage and `source_register` supplied source
+   metadata grouping only after the underlying result is valid.
+7. The validated result is rendered as Markdown and serialized as public JSON
+   schema `3c.3`, including safe trace, snapshot, audit, register, provider,
+   timestamp, and normalized input metadata.
+8. The exact outputs return through CLI or the safe FastAPI envelope.
+   React renders the envelope through shared result views and may save one frozen
+   metadata-only capture or explicitly add current triage for backend projection.
+   For continuity, the backend canonicalizes completed Custom context once, then
+   validates the manifest, run, snapshot, decision, and their staged JSON
+   round-trip before publishing the atomic four-object bundle. The API explicitly
+   validates and serializes success data; if that last mapping rejects a newly
+   published bundle, an exact manifest/run-guarded rollback removes it. A rejected
+   new create is therefore not exposed as a partial or unreadable project. Project
+   Records does not fetch the private context during list/show; availability is
+   true only for a complete bundle that passes the same semantic validation as the
+   explicit historical read. Optional CLI local records remain
+   metadata-only, and any new analysis still requires fresh uploads.
+
+The separate G2 sequence begins only when the analyst enters Advanced tools →
+Examples and technical demos → Automatic report technical demo. React lazily
+requests the registry catalogue at that leaf, performs no automatic run, then
+posts one bodyless registry ID after the explicit action. FastAPI calls the G1
+service once, validates the complete export and projected response size, and
+returns a no-store envelope. React preserves returned order, resolves evidence
+only through the strict export, and produces exact current-response downloads
+without another request or any storage/history write. Primary-route entry never
+loads that catalogue.
+G2.1 adds only React-derived status counts and local focus transitions over that
+same envelope. Its section and Top-finding navigation and inspector lifecycle issue
+zero requests and mutate no URL, history, local storage, or session storage.
+
+The separate G4 operation sequence begins only after the ordinary aggregate has
+published an IGDB-only selected identity and the analyst explicitly chooses
+Generate. React posts only the selected IGDB ID, title, and selection revision.
+FastAPI preflights research-report OpenAI configuration, then the independent source
+service acquires and validates one token, performs one fixed exact-ID Games query,
+strictly projects the upstream item/URL, revokes the token, and only after cleanup
+passes one validated material to the shared core for exactly one extraction and one
+primary selection call. Strict API/TypeScript cross-checks publish the same current-
+response presenter and downloads. A same-selection failure preserves the prior
+valid result; a new aggregate Search or selection aborts/invalidates only stale
+selected runs/results.
+
+The separate G9B sequence begins only after that selected object receives an
+explicitly reviewed Steam AppID/expected-title binding. Review and Confirm performs
+zero requests and creates a monotonic composite revision. Explicit generation
+posts only the exact five-field request. The service preflights OpenAI, completes
+the IGDB acquisition and token cleanup, then performs one fixed no-query Steam
+Store product-page GET with `en-US` request language. Exact expected-title parity
+and strict bounded projection
+produce the second material. The generic core receives exactly two Source Records
+in IGDB-then-Steam order, uses the 18-draft preset, requires one publishable Steam
+fact, and performs exactly one extraction plus one primary selection. Any failure
+is atomic; same-object failure preserves a prior compatible result, while binding
+or selection change aborts and clears stale composite work. No step writes a
+Project Record, history, URL, browser storage, raw HTML, or source snapshot.
+
+The G9B.2 continuation is available only after the direct service classifies the
+single exact same-AppID age-check redirect without following it or reading its
+body. The app-instance coordinator issues one five-minute composite-bound grant;
+an explicit React Prepare action consumes it into one ten-minute digest-stored,
+single-use pairing. The Manifest V3 popup performs no work until the user clicks
+**Send current Steam page to GMI**. It validates the current final page, builds an
+allowlisted inert capsule, finds exactly one non-secret pairing marker, and posts
+through that exact React tab. React alone adds the pairing token from a non-DOM
+ref and calls the strict user-page submit. Python revalidates URL, capsule,
+canonical/OG identity, language, title, short description, and About structure;
+then it releases raw-capsule references, reacquires IGDB, and uses the existing
+ordered two-source core. There is no WebExtension-to-backend edge and no Cookie,
+account, storage, history, URL-state, or persistence edge.
+
+## Module responsibilities
+
+| Area | Current responsibility |
+| --- | --- |
+| `ingestion/` | Parse checked-in or bounded Custom inputs and normalize accepted evidence |
+| `models.py` | Define typed domain, provider, result, trace, audit, register, and export contracts |
+| `llm/` | Provider protocol, mock default, OpenAI adapter, factory, and versioned prompt |
+| `analysis/competitors.py` | Derive the competitor comparison matrix from normalized records |
+| `analysis/feedback.py` | Derive deterministic player-feedback themes |
+| `analysis/opportunities.py` | Derive supported opportunity/risk findings |
+| `analysis/recommendations.py` | Derive bounded recommendation candidates |
+| `analysis/executive_snapshot.py` | Derive the provider-independent executive snapshot |
+| `analysis/evidence_audit.py` | Derive citation-coverage rows from validated outputs |
+| `analysis/source_register.py` | Group accepted evidence by supplied source metadata |
+| `analysis/report.py` | Render cited Markdown with explicit analysis/inference labels |
+| `analysis/export.py` | Assemble public JSON schema `3c.3` from validated results |
+| `services/analysis.py` | Sample/Custom entry points over one citation-validating core |
+| `services/input_review.py` | Convert preview facts to compact display-safe record metadata |
+| `services/decision_continuity.py` | Validate export/metadata equality and project shortlisted decision context |
+| `research_reports/`, `services/research_reports.py` | Own the unchanged G1 checked-in packet, source/fact/claim, provider, validation, report, and export path |
+| `storage/`, `services/projects.py` | Explicit-root manifest/run records, optional immutable snapshot/decision sidecars, atomic publication, reads, and deletion |
+| `examples.py` | Checked-in current-analysis example catalogue and shared-service routing |
+| `api/research_report_examples.py` | Project G2 display-safe registry metadata, validate completed G1 export equality, and enforce the shared report response cap |
+| `api/igdb_game_profile_report.py`, `services/selected_igdb_research_report.py` | Bind the strict selected request/source/result, preflight the OpenAI-only one-source path, and call the generic core |
+| `api/igdb_steam_store_report.py`, `services/selected_igdb_steam_research_report.py` | Bind the exact composite request/result, own IGDB-first/Steam-second orchestration and atomic publication, and call the generic core once |
+| `sources/steam_store_redirect.py`, `services/steam_browser_handoff.py` | Own the pure redirect classifier and app-instance monotonic grant/pairing state with digest-only token storage |
+| `api/igdb_steam_store_user_page.py`, `services/selected_igdb_steam_browser_research_report.py` | Own strict begin/submit/cancel projection and browser-assisted IGDB-first/Steam-second orchestration over the shared full-run guard |
+| `sources/steam_store_browser_capsule.py`, `research_reports/steam_store_browser_source_projection.py` | Validate the inert capsule allowlist, reuse the production parser, and project explicit browser-assisted provenance |
+| `sources/igdb_game_profile.py` | Own the independent exact-ID IGDB query, strict projection, source bounds, token cleanup, guard, and latch |
+| `sources/steam_store_html.py`, `sources/steam_store_transport.py`, `sources/steam_store_product_page.py` | Own the fixed Steam Store URL/transport bounds, HTML title and metadata projection, title parity, guard, and safe validated material |
+| `research_reports/steam_store_source_projection.py`, `research_reports/steam_store_fact_projector.py` | Own the typed Steam Store source projection and deterministic fact slots under the G9B budget |
+| `sources/steam_news.py` | Fixed public Steam News transport, bounds, validation, and safe candidate projection |
+| `identity/` | Strict IGDB and Wikidata identity models; provider-neutral IGDB Model D service/adapter/transport; separate bounded Wikidata service/transport and guard; G11A deterministic provider-record projection and non-destructive match aggregation |
+| `api/` | Thirty-operation local-only FastAPI wrapper with strict source, identity, aggregate/profile reports, projects, examples, direct/browser selected reports, automatic-report history, and four same-scope regeneration operations |
+| `frontend/` | One continuous provider-neutral `Research a game` path, selected profile/Steam results, five `Advanced tools`, nested-lazy Recent reports reopen/download/delete plus v2 single-use same-scope regeneration and fresh browser re-handoff, read-only Custom Analysis history, MUI, bounded Manual Intake, and a separate browser-local draft |
+| `webextension/` | Shared browser-neutral TypeScript contracts plus Chromium production/offline-test adapters for one explicit active-tab capsule handoff through React; generated builds remain untracked |
+| `cli.py` | Non-interactive Examples, Custom, preview, outputs, and optional record commands |
+
+Domain and analysis modules do not import delivery-layer code. The shared
+application service owns provider selection, deterministic analyzer sequencing,
+citation validation, and output assembly. The same validated result object feeds
+Markdown, JSON, FastAPI response data, CLI output, and React
+result views.
+
+Delivery layers are responsible only for transport and presentation concerns.
+The CLI parses explicit commands and file paths. FastAPI maps local requests to
+existing helpers/services, uses only its startup-configured project root, and
+returns the safe envelope. React manages browser form state, preview staleness,
+Project Records state, cancellation/races, safe messages, and presentation.
+None may reinterpret evidence, bypass citation validation, expose internal
+storage references, or assemble an alternate public report/export contract.
+
+The FastAPI wrapper maps controlled input, provider, citation, and export
+failures into stable display-safe categories. Successful Custom responses are
+assembled only after the existing complete `AnalysisExport` and Markdown
+equality checks pass. Undeclared multipart fields are not recognized as project
+context or analysis inputs.
+
+React keeps the selected-profile, composite-profile, and technical-demo result discriminants, Examples,
+Custom input/preview/run/result, Manual Intake, and Project Records state separate
+while preserving their single owning component instances across shell round trips. Manual Intake review facts and analyst
+notes stay non-evidence planning data; only explicit Save/Replace may retain them
+in its one browser-local draft. Preview and saved Project Record review facts stay
+display-only. Historical decisions remain React process-memory display data after
+the explicit read and never become evidence, analysis input, live triage, or browser
+storage. A stale preview cannot gate a changed run. Current downloads are derived
+only from active analysis responses; Project Records has no saved-output download
+surface.
+
+Storage and project-service modules remain internal continuity infrastructure.
+They are not public export storage, input-copying services, run-history engines,
+or automatic project-load mechanisms. Any future delivery layer expansion must
+wrap these same service boundaries or receive separate approval for a real
+contract change.
+
+## Provider boundary
+
+Both current-analysis provider modes implement the same competitor-summary
+protocol.
+
+- Mock is the deterministic, credential-free, offline current-analysis default.
+- OpenAI requires explicit provider, API-key, and analysis-model configuration.
+- Missing configuration or provider failure does not silently fall back.
+- OpenAI receives bounded normalized competitor records only.
+- Imported content is treated as untrusted data in a versioned prompt.
+- Structured output is validated before crossing the provider boundary.
+- Player themes, opportunities/risks, recommendation candidates, and executive
+  snapshot remain deterministic and provider-independent.
+
+G1 has independent provider-neutral extractor and synthesizer protocols. Fixture
+providers are its offline default and read strict checked-in outputs only. G1.5.1
+makes extraction the sole model-owned source-to-fact semantic classification
+boundary. After validation, shared Python builds one deterministic inventory: every
+publishable ordinary fact appears exactly once in validated fact order, its
+`fact_type` maps through the fixed matrix to one lawful section, and section status
+comes structurally from publishable facts, conflict-blocked facts, and registry/G4
+coverage. The inventory must contain 1–43 ordinary facts and at least one eligible
+primary candidate before the selector runs.
+
+Both fixture and OpenAI synthesis now return the same flat strict
+`ReportFactSelectionPlan` containing only 1–5 `primary_fact_ids`. Eligible candidates
+are observation or quotation-summary facts; inference is never primary, remains
+publishable only with two distinct sources and no conflict, and stays supporting.
+Selector order is membership-only. Python publishes all inventory facts, assigns
+exact fact text/classification, fixed titles, first-claim summaries, fixed
+unavailable limitations, and supporting executive-summary duplicates. It never
+repairs extractor omission or misclassification. Structural `available` means only
+that at least one lawful publishable claim exists, not adequacy, completeness,
+quality, credibility, freshness, representativeness, or usefulness.
+
+Optional OpenAI adapters require `GMI_RESEARCH_REPORT_PROVIDER=openai`, an
+explicit `GMI_RESEARCH_REPORT_OPENAI_MODEL`, and `OPENAI_API_KEY`; they never
+borrow the analysis model or fall back. Each stage uses `responses.parse`,
+`store=False`, a strict Pydantic output type, 30-second client timeout, and zero
+retries. Extraction and selection make at most one call each, use no tools or web,
+and treat all supplied content as untrusted. Selection input contains only research
+identity/title/revision and primary candidates with fact ID, deterministic section,
+subject, exact statement, classification, distinct-source count, and optional
+limitation. It contains no source ID/record/body/excerpt/URL/attribution, coverage,
+section contract, public claim, or report structure.
+Selected G4/G9B/G9B.2 runs use a separate provider-private extraction schema and
+prompt version that require exactly one source reference per model draft and
+forbid merging declared segments or sources. The existing generic checked-in
+extractor keeps its current schema and prompt version. Both adapters still return
+the same generic validated result to the shared core, use `store=False`, and make
+no repair call.
+
+G4 requires this OpenAI configuration before its first Twitch/IGDB source request,
+uses the same explicit model for both stages, and permits no fixture/current-
+analysis fallback. Cleanup precedes both calls; missing configuration therefore
+produces zero source/provider calls.
+
+## Evidence and output boundaries
+
+Accepted evidence is limited to normalized current-pipeline `cmp-*` and
+`fb-*` records. User-supplied project context, display-safe preview facts,
+saved-record review metadata, source candidates, and local project metadata are
+not accepted evidence.
+
+Provider claims and deterministic outputs retain citations. Unknown competitor,
+feedback, opportunity/risk, recommendation, or snapshot references fail before
+render/export. The competitor matrix displays the same `cmp-*` IDs that
+resolve in the evidence register.
+
+`analysis_trace` is safe reproducibility metadata, not evidence.
+`executive_snapshot` is derived from already validated outputs.
+`evidence_audit` is citation coverage, not input, source, validation,
+acceptance, or readiness scoring. `source_register` groups supplied source
+metadata attached to accepted evidence; it is not credibility scoring, ranking,
+URL validation, or freshness assessment.
+
+Markdown distinguishes supplied context from analysis/inference, records dataset
+size and limitations, and preserves citations and the evidence register. Public
+JSON schema `3c.3` contains normalized inputs, safe provider metadata,
+rendered Markdown, `analysis_trace`, `executive_snapshot`,
+`evidence_audit`, and `source_register`. It contains no API key, token,
+cookie, `.env`, raw provider response, or secret field.
+
+G1 publishes a separate `automatic_research_report_v1` /
+`general_game_report_v1` contract with twelve fixed sections, ordered ordinary
+primary findings, Python-derived supporting executive duplicates,
+`claim_evidence_audit`, strict research-object/revision ownership, and Python-
+derived `src-*` / `fact-*` / `claim-*` IDs. Every ordinary public claim has one
+fact, exact fact statement/classification, and a controlled section-local title;
+available summaries repeat the first exact claim. This establishes semantic
+identity at claim → fact projection, not independent source truth, credibility,
+freshness, or provider-wide factual accuracy. Its Source Register contains
+safe metadata, digest, and at-most-500-character excerpt only. Complete packet
+content, raw model request/response, credentials, paths, and hidden reasoning are
+excluded. A missing relationship blocks both Markdown and JSON publication. G4's
+sole Source Record uses the existing `identity_official_metadata` family and
+`igdb_game_profile` type, but visible attribution/reuse wording labels IGDB as a
+third-party database—not an official developer/publisher statement—and discloses
+one-source scope. G9B preserves that IGDB record and adds one
+`official_product_page` / `steam_store_app_page` Source Record with a
+canonical upstream store URL, digest, bounded excerpt, and explicit storefront-
+metadata limitation. Unsupported report sections remain explicitly unavailable;
+the automatic schema and current-analysis schema `3c.3` are unchanged.
+
+## Persistence and privacy boundary
+
+**Current shipped capability** and **Selected v1.0 target:** automatic-report
+history, Project Records, and the Manual Intake draft remain three independent
+local persistence domains.
+
+`AutomaticReportHistoryService` and `AutomaticReportHistoryStorage` own the
+explicit report-history filesystem root, immutable canonical Markdown/JSON,
+metadata-v1 read compatibility, metadata-v2/lineage-v2 new saves, reconciliation,
+cleanup-pending behavior, and global latest-five retention. They do not reuse
+Project Records or browser storage.
+
+`ProjectPersistenceService` and `LocalJsonStorage` independently own the explicit
+Project Records filesystem root. CLI records stay metadata-only. React D1 may
+additionally publish:
+
+```text
+projects/<project_id>/
+  manifest.json
+  runs/<run_id>.json
+  snapshots/<snapshot_id>.json
+  decisions/<decision_id>.json
+```
+
+The private `decision_context_v1` / snapshot version `1` projection contains
+scope, safe trace, shortlisted opportunity/risk/recommendation context, and only
+the normalized competitor/feedback evidence those items reference. Decision
+version `1`, revision `1`, stores one canonical item per shortlist key with one
+of four dispositions and an untrimmed note capped at 500 JavaScript UTF-16 code
+units. It excludes unshortlisted items, full normalized datasets, executive
+snapshot, competitor summary, feedback themes, complete public JSON, rendered
+Markdown, raw uploads, full paths, raw provider responses, and secrets.
+
+Manifest, run, snapshot, and decision are fully validated in a private staging
+project directory and exposed by one project-directory rename. Reconciliation
+accepts only an exact complete bundle. Reads fail closed on missing, corrupt,
+unsupported-version, mismatched, or orphaned sidecars and never return partial
+context. Old manifest/run-only records need no migration. Project deletion first
+renames the complete directory to a root-contained private tombstone, removes it
+recursively, and returns success only after cleanup; this is not secure erase.
+Internal run deletion cascades its deterministic snapshot and decision.
+
+Decision sidecars are plaintext JSON with no application-layer encryption. They
+may contain sensitive commercial judgment, generated analysis, feedback text,
+source URLs, and referenced normalized evidence. Retention lasts until explicit
+project or internal run deletion, with no automatic TTL. Backup/cloud-sync
+behavior and access by other OS users are outside application control, and no
+secure-erase guarantee is made.
+
+The separate Manual Intake draft is owned entirely by same-origin browser
+`localStorage`, not `LocalJsonStorage`, `ProjectPersistenceService`, FastAPI, or
+Project Records. D1 never uses that key, localStorage, sessionStorage, IndexedDB,
+URL, or history state. The historical read exists only in React process memory.
+
+New analysis still requires fresh competitor and feedback uploads through the
+ordinary ingestion and analysis path. Historical context cannot restore File
+references, preview, live evidence/results, or B6 triage. CLI has no project
+load/rerun. React has no arbitrary project editing, saved-file recovery, automatic
+rerun, decision edit/resave/history, comparison, cross-run matching, or general
+run-history surface. Current-response downloads are not durable storage.
+
+## Verification boundary
+
+All automated verification remains offline. Coverage is organized by contract:
+
+- ingestion, normalization, stable evidence IDs, and bounded input errors;
+- deterministic matrix, themes, opportunities/risks, recommendations, snapshot,
+  evidence audit, source register, report, and export;
+- mock-default and fake-client OpenAI provider behavior;
+- checked-in Hades/Trails examples and repository-owned Custom format templates;
+- CLI Examples, Custom, preview, output, and explicit-root record commands;
+- FastAPI app creation, exactly thirty current operations, safe envelopes,
+  shared-service reuse, multipart limits, metadata/continuity create idempotency
+  and conflict, explicit no-store reads, no-orphan behavior, privacy leakage
+  controls, G2 registry/run/export/size validation; G4 strict body/source/result
+  projection, exact-ID query and URL allowlist, source caps, one-source/report
+  binding, OpenAI preflight, exact lifecycle/call order, cleanup, active guard and
+  latch; G9B exact five-field request/six-field result, fixed Steam URL/transport/
+  parser/title-parity projection, two-source order and shapes, 18-draft budgets,
+  required Steam fact, one core invocation, atomic failures, full-run guard and
+  cancellation; G9B.2 redirect/grant/pairing TTL and replay transitions, strict
+  user-page JSON/body/capsule contracts, browser-assisted provenance, and shared
+  guard behavior; G10B four-stratum request construction, transport/Unicode bounds,
+  deduplication, pair atomicity, 2/4/6-source shapes, capability-private 32-draft
+  schema, deterministic trust gates, count-only public coverage, isolated direct/
+  browser coordinators, and prior-result preservation; plus fixed Steam News and
+  identity request construction, strict
+  projection, Model D order
+  and cleanup, cancellation, process guard/latch,
+  bounds, no-store behavior, and zero-live-call fake-transport coverage;
+- React API/UI states with mocked fetch, including the automatic-report-only
+  selected object lifecycle, zero-request Steam Review/Confirm, monotonic composite
+  revisions, separate exact one-source/composite requests, abort/stale/same-object
+  retry preservation, source-disclosure distinctions, shared presenter/downloads,
+  lazy checked-in catalogue, explicit example run, complete strict guards, five-
+  state section counts, exact
+  twelve-section and Top-finding focus round trips, inspector announcement/focus/opener-
+  fallback/tab closure, report/evidence views and downloads; Examples; Custom;
+  metadata and frozen continuity save/retry/cancel/locking;
+  explicit-only historical reads,
+  read-only rendering, race invalidation, Project Records handoff/deletion,
+  Manual Intake strict draft parsing/serialization, progressive independent
+  provider completion orders and states, lightweight Wikidata projection, manual
+  zero-call fallback, confirmation cancellation/stale protection, identity/objective
+  separation, zero identity/decision browser persistence, fresh-preview gating,
+  deterministic current-response brief validation/formatting, disclosure/focus/
+  download behavior, zero brief request/storage effects, and regressions;
+- storage/project-service atomic pair/four-object publication, exact
+  reconciliation, version/relationship validation, tombstone/cascade deletion,
+  and isolation from public Markdown and JSON schema `3c.3`.
+
+Live provider calls, live source calls, and production services are excluded
+from tests.
+
+## Phase 6G architecture direction — G1–G9B.2 bounded deliveries shipped
+
+[Phase 6G-G0](game_name_to_automatic_research_report_north_star_rebaseline_planning.md)
+is the canonical authority for the future product architecture. Its target
+journey is **Select game → Generate report → Inspect evidence → Download or
+reopen → Refine only when needed**. The current E5 identity workflow can inform
+the first selection step, but G0 does not promote either identity helper into a
+validated primary foundation.
+
+G1 ships the checked-in-packet Source Record, structured-fact, generalized
+relationship-validation, fixed-section synthesis, deterministic Markdown/JSON,
+and CLI nodes shown below. G2 reuses those nodes through exactly two example-only
+FastAPI operations and one current-response React destination. G3 separately ships
+only the existing-response IGDB card portion of Route 2B. G4 adds the sole
+sixteenth operation and one partial Route 3: a selected, exact-ID IGDB profile is
+strictly reacquired and passed to the same automatic-report core. G9B adds the sole
+seventeenth operation: an explicitly reviewed AppID/title binding lets a separate
+limited run add one fixed Steam Store page to that reacquired IGDB profile. G9B.2
+adds the sole eighteenth operation and one exact local Chrome/Edge continuation
+when direct G9B encounters the classified same-AppID age-check redirect. This is
+not the end-to-end multi-source Route 4 journey. G10B adds the sole nineteenth
+direct operation and sole twentieth browser-continuation operation for bounded
+recent English/Simplified-Chinese player-feedback samples over the same explicit
+identity binding. It publishes aggregate English paraphrases and count-only
+coverage without representative-market meaning or live-provider acceptance. Its
+successful eligible public result may be captured by the separate configured
+history layer; raw reviews and provider bodies remain volatile. G10B.1.4 exposes the unchanged deterministic quotation-
+overlap validator boundary through one Python-owned provider metadata policy and
+the G10B-only v6 extractor prompt: cited English review runs reject at 20 Unicode
+scalar values and cited Simplified-Chinese review runs reject at 12, before trusted
+fact IDs or primary selection. G10B.1.5 keeps whole-response structural failures
+fatal but filters uniquely attributable review trust failures before trusted IDs,
+then publishes only survivors or the unchanged lawful IGDB/Steam base coverage.
+The same post-product-page core owns direct and browser-assisted filtering,
+warnings, persistent limitations, selector input, and history eligibility. React
+now separates genuine handoff failures from proven downstream report failures and
+neutral ambiguous failures. G10B.1.6A classifies only expected pair failures into
+five private process-memory categories, removes broad built-in exception swallowing,
+and projects safe current-response pair warnings before trust and history warnings.
+Unclassified source exceptions fail the complete report before model work; pair
+diagnostics do not enter public coverage, report/history content, or regeneration
+scope. G10B.1.6B.1 further classifies only the existing `response_contract`
+category through a closed 32-reason-to-seven-substage private mapping. Canonical
+frozen diagnostics enforce exception and pair invariants, and direct/browser
+warnings expose only the substage-owned safe label. Exact reasons and diagnostics
+remain outside reports, history, regeneration descriptors, lineage, and Project
+Records; validators, accepted response shapes, operations, schemas, model calls,
+frontend production, and WebExtension behavior remain unchanged. G10B.1.6C then
+splits each review item into a complete structural preflight followed by one exact
+type-correct language/polarity value gate. Only mismatches at that second gate are
+omitted locally and counted in private process memory; any structural defect still
+rejects the stratum and atomically discards its pair. Collected pairs may contain
+zero survivors. The shared direct/browser report core projects ordered count-only
+omission warnings before pair, trust, and history warnings while keeping the
+private count and rejected items out of canonical Source Records, model input,
+report/history artifacts, regeneration descriptors, lineage, and Project Records.
+Surviving Simplified-Chinese and cross-language review facts still pass through the
+unchanged support thresholds and fact-local trust filter. Requests, projection
+thresholds, schemas, operation/capability counts, prompts, model calls, frontend
+production, and WebExtension production remain unchanged. G12.1–G12.3 separately
+own the current immutable latest-five capture/reopen surface. Steam discovery/
+auto-match, representative market evidence, non-game filtering, candidate source-
+detail links, Wikidata detail, and additional live sources remain separately gated.
+
+[Phase 6D-D0](igdb_real_data_product_checkpoint_protocol_planning.md) remains the
+historical protocol authority that froze evaluation cases, call budgets,
+credential governance, projected-metric retention, result taxonomy, stop
+conditions, and cleanup. The later separately approved execution is closed by the
+[Phase 6D-D1 result authority](igdb_real_data_product_checkpoint_result.md) as a
+Valid Fail. D0 and D1 add no runtime node, endpoint, storage, job, provider,
+fallback, source, evidence, analysis handoff, or diagram edge. The conceptual
+flow below therefore starts with the shipped optional C1 helper, not a D1-
+validated primary foundation.
+
+[Phase 6B-B2](steam_store_html_name_lookup_experimental_spike_contract_planning.md)
+selects **Outcome 2 — Hold Steam HTML Runtime Experiment** at moderate-high
+confidence. Its disabled conceptual ownership boundary was React collection and
+plain-text candidate display, a strict local FastAPI envelope, shared Python
+identity validation and deterministic ordering, and one disposable Steam HTML
+adapter with an exact host/path/query allowlist. B2 itself added no runtime node
+or twelfth operation; later C1 uses only IGDB and adds no Steam HTML behavior.
+B2 does not approve a generic crawler or connector framework, multi-source
+adapters, a catalogue, index, cache, background work, persistence, or any live
+Steam Store request.
+
+```mermaid
+flowchart TD
+    SELECT["Planned: select the intended game"]
+    ORCH["Planned research orchestration service"]
+    ADAPTERS["Separately approved live source adapters"]
+    PACKET["G1: checked-in bounded packet"]
+    SOURCES["G1: validated Source Records, src-*"]
+    EXTRACTOR["G1: fixture/OpenAI bounded fact extractor"]
+    FACTS["G1: validated Structured Facts, fact-*"]
+    EVIDENCE["G1: generalized relationship validation"]
+    SYNTH["G1: fixture/OpenAI fixed-report synthesizer"]
+    CLAIMS["G1: validated Report Claims, claim-*"]
+    REPORT["G1: current-run Markdown/JSON report"]
+    HISTORY["G12.1-G12.4B: latest-five history, private v2 scope, and same-scope rerun"]
+    REFINE["Planned optional refinement / analyst override"]
+    CURRENT["Existing analysis service: Examples, Custom, cmp-* / fb-*, schema 3c.3"]
+
+    SELECT --> ORCH
+    ORCH --> ADAPTERS
+    ADAPTERS --> SOURCES
+    PACKET --> SOURCES
+    SOURCES --> EXTRACTOR
+    EXTRACTOR --> FACTS
+    FACTS --> EVIDENCE
+    EVIDENCE --> SYNTH
+    SYNTH --> CLAIMS
+    CLAIMS --> REPORT
+    REPORT --> HISTORY
+    REPORT --> REFINE
+    REFINE --> ORCH
+    CURRENT -.-> SYNTH
+```
+
+Current and planned ownership remain thin at delivery edges:
+
+- G2 keeps React and FastAPI thin over G1 for a checked-in, example-only current
+  response. It adds no acquisition, orchestration, evidence, analysis, or history
+  implementation.
+- G4 keeps the same thin presenter and generic validated-material core while adding
+  exactly one independent exact-ID IGDB source adapter/service. Its output is one-
+  source, current-response-only and OpenAI-only after source cleanup; it adds no
+  history, persistence, second source family, or new report schema.
+- G8A.2 changes only the configured selected-profile extractor used by G4, G9B,
+  and G9B.2. Its private exact-one-reference model shape is converted to the
+  unchanged generic contract before shared validation; the checked-in G1/G2
+  extractor remains multi-reference-capable.
+- G9B adds one separate service that reuses the exact-ID IGDB lifecycle, then owns
+  one fixed bounded Steam Store page transport/projection and the ordered two-source
+  atomic handoff to the unchanged generic core. Its React binding is volatile and
+  zero-request; its output is limited, current-response-only, and not representative
+  market evidence. It adds no discovery, auto-match, fallback, persistence, history,
+  broad orchestration, or new public report schema.
+- G9B.1 adds no runtime node or edge and remains the historical decision-time
+  authority for user-completed provider challenges and the prohibited CAPTCHA,
+  Cookie/session, account, payment, automated-browser, proxy/region, and
+  undocumented/third-party paths. Its manual-HTML-only preferred handoff is
+  superseded by G9B.1.1.
+- G9B.1.1 remains the historical planning authority that froze an explicit
+  active-tab WebExtension as the primary bridge, Chrome and Edge first, React-
+  mediated capsule transfer, and manual HTML as separately gated rather than a
+  closure requirement. G9B.2 now implements that exact bounded local runtime: one
+  sole eighteenth route, app-instance grant/pairing state, the Chromium production
+  package and isolated offline harness, and no manual fallback. Firefox, Safari,
+  extension-store distribution, deployment, and distributed pairing remain
+  unimplemented.
+- G9B.2.1 and G9B.2.2 are sequential bounded capture-semantic corrections. The
+  first preserves candidate order/multiplicity and excludes parser-ignored
+  subtrees; the second exactly aligns attribute emptiness and canonical-marker
+  edge stripping with Python while preserving original values, ASCII-only
+  internal tokenization, and complete-value OG comparison. They change no route,
+  permission, capsule protocol, parser, pairing, React, report, privacy, retention,
+  persistence, or history edge. G9B.2 semantic closure requires both corrections.
+- G9B.3.1 is the later shared-parser compatibility correction. Direct raw HTML and
+  browser capsules still converge on one `project_steam_store_html()` authority;
+  exactly one first-nonempty `About This Game` heading is structural, later
+  nonempty content headings are projected as ordered block lines, empty headings
+  are inert, and missing/duplicate/pre-marker structures fail closed. It changes
+  no source, request, route, capsule, permission, provider, report, persistence, or
+  history edge.
+- G10B adds a capability-isolated direct service and browser continuation over the
+  same explicit identity binding. Exactly four bounded recent review strata feed a
+  private multi-reference trust boundary and the unchanged generic report core;
+  G9B/G9B.2 behavior, the WebExtension package, public report schema, retention,
+  and history remain unchanged.
+- G12.1 adds one independent backend-only immutable latest-five storage/service
+  boundary. G12.2 appends capture status to seven selected-game public successes
+  only after public projection, relationship checks, and the worst-case response
+  cap; it exposes bounded no-store list/read/delete API projections. The optional
+  report-history root is independent from Project Records. G12.3 owns the nested-
+  lazy read-only Recent reports client, reopen, exact stored download, and confirmed
+  delete UI. G12.4A adds strict private descriptors and metadata/lineage v2 for new
+  saves while preserving exact v1 read/list/download/delete behavior. G12.4B adds
+  the v2-only, single-use **Regenerate same scope** action with five direct family
+  dispatches and two fresh browser re-handoffs. The four new routes/capabilities
+  bring the exact inventory to 30/30 without changing existing report schemas.
+- The future G0 UI collects game selection, starts or cancels generation, and
+  presents progress, reports, evidence, history, and optional refinement; it does
+  not create a second source, evidence, or analysis path.
+- A planned research orchestration service owns research-object revision,
+  bounded presets and budgets, cancellation, stage outcomes, and publication.
+- Planned source adapters own source/domain allowlists, transport bounds,
+  attribution, validation, and `src-*` projection; they do not create facts or
+  reports by themselves.
+- The shipped G1 fact-extraction boundary invokes its deterministic fixture or
+  explicitly configured bounded OpenAI extractor and validates `fact-*` output
+  against checked-in source provenance.
+- The shipped G1 generalized validation boundary owns `src-*` → `fact-*` →
+  `claim-*` relationships, citation resolution, conflicts, and insufficient-
+  evidence states for the isolated automatic report.
+- The shipped G1 report-synthesis boundary validates the fixed report contract and
+  assembles cited current-run Markdown/JSON without filling missing facts from
+  model memory.
+- The shipped G12.1/G12.2 report-history service owns immutable publication,
+  global latest-five eviction, capture, and bounded backend list/read/delete.
+  G12.3 owns React browse/reopen/exact-download/delete; G12.4A owns the private
+  descriptor plus v1/v2 metadata and lineage dispatch foundation. G12.4B owns
+  single-use intent authority, exact request reconstruction, regeneration dispatch,
+  browser-private parent context, and current-response React continuity.
+- The existing analysis service remains authoritative during migration for
+  Examples, Custom Analysis, normalized `cmp-*` / `fb-*`, deterministic analyzers,
+  citation validation, and schema `3c.3` output.
+
+Phase 6B-B4 historically formalized **Outcome 1 — Approve a Bounded Future
+Implementation Slice** at moderate-high confidence. Phase 6C-C1 then made
+`POST /api/game-identities/resolve` the twelfth operation, and E3 made the
+separately explicit Wikidata route the thirteenth. E5 added no route: it migrated
+that Wikidata route to lightweight one-call discovery and made React own the then-
+current explicit progressive fan-out over both existing routes. G11D later
+superseded that delivery-time ownership with one backend provider-neutral aggregate
+Search for the ordinary route. G2 later
+adds only the separate fourteenth and fifteenth checked-in automatic-report
+example operations. G4's selected IGDB game-profile run is the sole sixteenth;
+G9B's explicitly bound IGDB + Steam Store limited-report run is the sole
+seventeenth, G9B.2's user-page begin/submit/cancel route is the sole eighteenth,
+G10B's direct bilingual player-feedback run is the sole nineteenth, and its
+capability-isolated user-page route is the sole twentieth.
+All are independent from and do not alter either identity route.
+
+C1 follows B4 Route B. Manual Intake issues one explicit action through the
+strict envelope to shared Python `IdentityResolverService`, one explicit
+`IgdbIdentityAdapter`, and fixed Twitch/IGDB transport. Model D owns one request-
+scoped token: acquire, immediately validate, perform exactly one IGDB query,
+successfully revoke, discard, then atomically publish. React receives no
+credential or token. `GMI_IGDB_CLIENT_ID` and `GMI_IGDB_CLIENT_SECRET` are
+backend-only; missing values disable only the identity operation.
+
+The current routes add no generic framework, adapter registry, automatic fallback,
+cross-provider truth winner, identity persistence, source acquisition, accepted
+evidence, analysis input, browser draft content, Project Records, D1, report/export,
+public schema, provider/analyzer change, catalogue, index, cache, or background
+work. Historical E5 progressive React fan-out remains delivery-time truth; the
+ordinary route now uses the bounded G11D backend aggregate without widening the
+underlying identity-provider query or transport contracts.
+
+G0 supersedes B0 only as the future north-star and architecture-direction
+authority. B0 remains historical authority for the earlier guided-autonomy
+sequence, review checkpoints, rationale, baseline, and time-scoped boundaries.
+G0's broader LLM roles remain bounded fact extraction, report synthesis, and
+optional relevance assistance. G1 implements only the first two roles over one
+checked-in packet with an explicit per-run research-report model configuration;
+it selects no repository-wide model and adds no relevance, acquisition, or
+orchestration role. Current-analysis OpenAI authority remains competitor-summary
+only.
+
+G0's bounded latest-five history direction is now partially implemented by
+G12.1-G12.3 for the seven eligible selected-game families. G12.4A adds a private
+same-scope descriptor and versioned metadata foundation for new saves while exact
+v1 bundles remain readable. G12.4B implements only the explicit v2 same-scope
+regeneration action; it creates a new report and never edits scope or the parent.
+Current Project Records remain metadata-only by default with the narrow D1 opt-in
+decision projection; they do not store full reports, expose automatic-report
+history endpoints, or perform its eviction. Arbitrary refinement, an additional
+retention rule, storage migration, or another API operation still requires
+separate approval.
+
+## Phase 6G-G11 staged boundary — G11A through G11D implemented
+
+[Phase 6G-G11](provider_neutral_game_match_aggregation_and_report_eligible_selection_planning.md)
+remains planning authority for the staged game-first identity family. G11A first
+introduced one isolated technical-preview aggregate; G11B/G11B.1 and G11C/G11C.1
+added the profile/report seams. G11D now owns the ordinary provider-neutral route:
+one aggregate Search, one selected identity, and IGDB-only, Wikidata-only, or
+combined profile dispatch. G12.4B later brought the API to exactly thirty operations.
+
+The implemented current ownership is:
+
+```text
+bounded IGDB and Wikidata identity services
+→ backend-owned strict ProviderIdentityRecord normalization
+→ deterministic, non-destructive GameIdentityMatch aggregation
+→ React game-match presentation and explicit selection
+→ volatile SelectedGameIdentity with exact source membership and revision
+→ separately explicit report-source reacquisition and validation
+```
+
+The implemented G11A aggregator preserves every normalized original provider record and
+its provider order, owns hard matches/conflicts, isolates partial-provider
+failure, and publishes selectable matches only after configured providers are
+terminal or the overall deadline expires. Preview-local React owns presentation, original-
+record expansion, focus, and explicit selection; it does not create identity
+truth or evidence. G11A executes zero agent/LLM calls and includes no assistance
+interface; any later assistance remains separately gated.
+
+The G11A selected identity is user-confirmed volatile scope, not a Source Record or
+accepted evidence. Report generation must reacquire each exact selected provider
+entity through a bounded report adapter, validate it independently, and then
+publish source-local facts, attribution, visible conflicts, and coverage. Search
+labels, descriptions, candidate links, and other discovery metadata do not cross
+that report-source boundary.
+
+The delivery history and current follow-through are:
+
+- At G11A delivery, its backend aggregation operation, normalized records, unified
+  presentation, and volatile selection were isolated in a technical preview. G11D
+  later moved that owner into the ordinary route without changing the operation.
+- G11B implements one exact-QID, allowlisted, deterministic Wikidata profile source
+  and Wikidata-only current-response profile report after official transport and
+  property review. It reuses the shared report presenter and adds no combined
+  conflict orchestration.
+- G11B.1 adds at most one same-source labels-only batch for the first 32 stable
+  unique linked QIDs. Requested-language, English, then QID fallback preserves
+  exact QIDs and entity URLs; optional-stage failure keeps the validated primary
+  projection. The composite remains one community-maintained Source Record and
+  creates no independent triangulation, model input, operation, or schema field.
+- [G11C](phase_6g_g11c_combined_igdb_wikidata_conflict_aware_report_foundation_contract.md)
+  implements stateless selected-match binding, fresh exact-ID IGDB then exact-QID
+  Wikidata source-local revalidation, ordinary-failure one-source partial
+  publication, and at most three complete-representation deterministic
+  unresolved-difference groups. It keeps both sources separate and adds no Steam
+  migration or primary-route cutover.
+- [G11C.1](phase_6g_g11c_1_technical_preview_report_handoff_and_selection_invalidation_closure.md)
+  adds no operation or source. The Advanced preview locally derives the exact
+  existing G4 request for a selectable IGDB-only match and reuses the shared
+  report presenter. Only the combined operation's current
+  `source_identity_mismatch` clears its volatile selection, aggregate result,
+  report, and inspectors and returns focus to Resolve; ordinary failures preserve
+  continuity and one-source partial responses remain successful publications.
+- [G11C.2](phase_6g_g11c_2_combined_report_outer_markdown_hostile_text_escaping_hardening.md)
+  makes the G11C API projection and outer-render boundary the sole owner of
+  context-specific table-cell literal escaping and balanced inline-code spans.
+  Source validation and every public JSON field retain validated original values;
+  only the G11C-owned outer Markdown prefix is escaped. The nested automatic-
+  report Markdown, shared report core, source acquisition, comparison, provider,
+  schema, current-response behavior, and modular-monolith seams are unchanged.
+
+G11A, G11B, G11C, G11C.1, and G11C.2 are implemented only to their named runtime
+contracts. [G11D](phase_6g_g11d_provider_neutral_primary_route_cutover_and_steam_binding_continuity_contract.md)
+now makes that provider-neutral aggregate plus one volatile selected identity the
+ordinary `Research a game` owner. The same owner dispatches existing IGDB-only,
+Wikidata-only, and combined profile operations. A separate volatile binding may
+attach an exact IGDB member to the existing Steam-backed operation; mismatched
+Steam identity invalidates only that binding, while fresh profile-source identity
+mismatch invalidates the whole selection. Advanced diagnostics are read-only,
+exact-ID IGDB compatibility is state-isolated, and explicit Manual research
+handoff carries only title plus a local scope revision. At G11D delivery, the API
+had exactly twenty-three operations and health had exactly twenty-two
+capabilities. G12.1–G12.5 later shipped automatic-report history and same-scope
+regeneration without changing the public report schemas, bringing the current
+inventory to 30/30. A third source, Wikidata-only Steam attachment, true three-
+source reports, and agent assistance remain separately gated.
+
+## Future boundaries and history
+
+The following remain outside the current architecture: live scraping, source
+acquisition, or arbitrary URL fetching beyond A1's single fixed public Steam News
+method; G4/G9B/G10B exact-ID IGDB game-profile acquisition; G9B/G10B's fixed
+explicitly bound Steam Store product-page GET; G10B's four fixed recent English/
+Simplified-Chinese Steam User Reviews requests; and G11B/G11B.1's one exact-QID
+Wikidata game-profile request plus at most one bounded same-source labels-only
+batch. Identity-provider calls beyond C1's fixed Twitch
+authentication and IGDB `games` path plus E5's one fixed Wikidata
+`wbsearchentities` request also remain outside; G11A reuses those existing bounded
+identity services and changes no provider query or transport. G9B.2 adds no
+accepted-page backend fetch and only accepts one paired bounded browser capsule
+after the exact redirect. Steam search/discovery/auto-match/fallback, manual HTML
+fallback, Firefox/Safari packages, extension-store distribution, crawlers,
+candidate-URL following, freshness, source scoring, candidate registries,
+runtime review queues, packet import, arbitrary React project editing, saved-file
+recovery, scope-changing or bulk saved-record rerun, CLI load/rerun, durable general
+run history, full generated report snapshots, copied raw inputs, decision edit/
+resave/history, cross-run matching or inheritance, comparison, historical or multi-
+record analyst decision export, backend/API operations beyond the current thirty,
+generated clients, auth, Docker, deployment, background jobs, multi-user features,
+any additional live automatic-report source, broader player-review/competitor/market/
+recent-announcement collection, analyzer or accepted-evidence expansion, arbitrary
+report refinement, retention beyond the global latest five, and report/schema
+changes beyond the current isolated contracts.
+
+Under G15, OpenCritic, IsThereAnyDeal, and Gamalytic are conditional selected
+pre-v1.0 source targets. Each still requires an independent method, identity,
+commercial-use, attribution, caching/retention, offline, runtime, live-acceptance,
+and exit-strategy decision before inclusion. Auth0 Customer Identity Cloud and
+public verified-email self-registration are planning-selected by G16H; G16J
+freezes the four-part authentication-database sequence, G16K implements only
+AuthDB-1 at `g16j0005`, G16L freezes the split AuthDB-2A contract, and G16M
+implements only that uncomposed database/persistence foundation at current
+`g16l0006`. G16N freezes `g16n0007` for the hard-cap, no-eviction first
+AuthDB-2B sub-slice, and G16O later implements exactly that uncomposed foundation.
+G16P later freezes future `g16p0008` for in-place stable least-recently-seen
+count-ten eviction, and G16Q implements exactly that uncomposed foundation at
+current database head `g16p0008`. G16R later splits AuthDB-3 into three
+bounded slices and freezes only future `g16r0009` for 3A touch/idle-refresh/
+current-revocation planning; it creates no runtime. G16R.1 later corrects the
+two future audit rows to exact `auth0` without changing the provider constraint,
+mapping, inventory, or runtime graph. Authentication composition, AuthDB-3/4,
+report/project PostgreSQL persistence,
+filesystem migration, hosted deployment, and all three sources remain
+unimplemented. The current local runtime is unchanged.
+
+Future work must arrive through separately approved bounded slices and keep
+delivery layers thin over shared services. Planning references include the
+[current Phase 6G-G15 product and operating-model authority](phase_6g_g15_v1_0_operating_model_authentication_postgresql_and_selected_source_portfolio_rebaseline.md),
+[the G16J authentication-database first-slice contract](phase_6g_g16j_authentication_database_mutation_critical_path_decomposition_and_exact_first_migration_contract_freeze.md),
+[the G16L verified-activation first-sub-slice contract](phase_6g_g16l_verified_account_activation_initial_session_issuance_critical_path_decomposition_and_exact_first_migration_contract_freeze.md),
+[the G16N existing-binding hard-cap first-sub-slice contract](phase_6g_g16n_existing_binding_sign_in_repeat_application_session_issuance_critical_path_decomposition_and_exact_first_migration_contract_freeze.md),
+[the G16O existing-binding hard-cap implementation](phase_6g_g16o_existing_binding_sign_in_repeat_application_session_hard_cap_foundation.md),
+[the G16P stable least-recently-seen eviction contract](phase_6g_g16p_stable_least_recently_seen_session_eviction_critical_path_decomposition_and_exact_migration_contract_freeze.md),
+the [historical Phase 6G-G13 decision](phase_6g_g13_v1_0_product_scope_local_first_operating_model_and_post_v1_hosted_postgresql_direction_freeze.md),
+the [predecessor Phase 6G-G0 product north star](game_name_to_automatic_research_report_north_star_rebaseline_planning.md),
+[historical Phase 6B-B0 guided-autonomy boundary](game_name_first_product_north_star_autonomous_research_boundary_planning.md),
+[Phase 6B-B4 IGDB identity-only runtime-approval authority](igdb_identity_only_resolver_runtime_approval_planning.md),
+[Phase 6B-B2 held Steam HTML experimental contract](steam_store_html_name_lookup_experimental_spike_contract_planning.md),
+[backend/API boundary](backend_api_boundary_planning.md),
+[Backend API / React contract boundary](backend_api_react_contract_boundary_planning.md),
+[source-intake index](source_intake_planning_index.md),
+[historical G9B.1 age-gate compatibility decision](phase_6g_g9b_1_steam_age_gate_redirect_classification_and_compatibility_decision.md),
+[current G9B.1.1 browser-assisted handoff amendment](phase_6g_g9b_1_1_browser_assisted_steam_page_handoff_authority_amendment.md), and
+[persistence/productization checkpoint](post_c3_persistence_productization_decision.md).
+Historical implementation chronology belongs in
+[the milestone history](history/milestone_history.md).
+
+`v0.5-portfolio-demo` remains the historical Phase 2 portfolio release and
+does not contain Phase 4C, the local-only FastAPI delivery wrapper, React, or
+C10B.
+
+## G16Q implemented eviction foundation
+
+[G16Q](phase_6g_g16q_stable_least_recently_seen_session_eviction_runtime_foundation.md)
+implements G16P's exact `g16p0008` contract as an uncomposed child of
+`g16n0007`. The same canonical sign-in function owns stable count-ten eviction,
+neutral terminal-event ownership, and v1/v2 replay. PostgreSQL remains
+disconnected from the filesystem-backed 30/30 application; AuthDB-3/4, Auth0,
+BFF and React account/session UX remain future.
+
+## G16R AuthDB-3 decomposition and first contract
+
+[G16R](phase_6g_g16r_current_session_touch_idle_expiry_refresh_and_current_session_revocation_critical_path_decomposition_and_exact_first_migration_contract_freeze.md)
+selects the three-slice AuthDB-3 decomposition and freezes only future
+`g16r0009` for current-session touch, five-minute-coalesced 12-hour idle
+refresh under the absolute ceiling, and local current-session revocation. The
+future functions share G16Q's per-user session-set lock domain and preserve the
+25-policy matrix. Rotation and own-session inventory/set revocation remain
+separate deferred slices. G16R adds no runtime; AuthDB-3/4, provider-neutral
+services, Auth0, BFF and React account/session UX remain future.
+
+[G16R.1](phase_6g_g16r_1_security_audit_provider_alias_contract_correction_and_authdb_3a_runtime_readiness_alignment.md)
+corrects only the future `session_touched` and `session_revoked` rows to exact
+`provider_alias = 'auth0'`. That bounded value identifies the selected provider
+family bound to the application session/account context; it does not represent
+an Auth0 request or provider-authored event. The `TEXT NOT NULL` column,
+non-null mapping, `ck_security_audit_events_provider`, five-constraint rebuild
+set, and all inventory values remain exact. G16R.1 adds no runtime node.
+
+## G16S current-session lifecycle foundation — implemented, uncomposed
+
+[G16S](phase_6g_g16s_current_session_touch_idle_expiry_refresh_and_current_session_revocation_runtime_foundation.md)
+advances the single database head to `g16r0009` and implements two hardened
+auth function-gateway operations: five-minute-coalesced current-session touch
+with 12-hour idle refresh capped by absolute expiry, and local current-session
+revocation with `user_logout`. Both reuse G16Q's per-user session-set lock and
+write exact `provider_alias = 'auth0'` audit rows only for persisted mutations.
+The 25 FORCE-RLS policies and all current application edges are unchanged.
+There is deliberately no edge from FastAPI to the auth Session family and no
+React, Auth0, Cookie, CSRF, or provider-network node.
+
+## G16U application-session rotation foundation — implemented, uncomposed
+
+[G16U](phase_6g_g16u_application_session_rotation_runtime_foundation.md)
+advances the single database head to `g16t0010` and implements one hardened auth
+function-gateway operation for in-place same-row application-session rotation.
+It preserves the session UUID and active count, replaces only the digest and
+four bounded lifecycle/metadata values, increments the server-owned counter,
+provides no old-digest grace or replay reconstruction, and appends exact
+`session_rotated` with `provider_alias = 'auth0'`. G16Q capacity/eviction and
+G16S touch/revoke share the per-user session-set lock domain. The graph adds no
+FastAPI, React, Auth0, Cookie, CSRF, or provider-network edge. AuthDB-3C and
+AuthDB-4 remain future.
+
+## G16V owner-session management contract — Closed planning
+
+[G16V](phase_6g_g16v_own_session_inventory_revoke_one_other_and_revoke_all_critical_path_decomposition_and_exact_migration_contract_freeze.md)
+closes the AuthDB-3C planning node. It freezes linear child `g16v0011` over
+implemented `g16t0010`, one authenticated owner-context read edge for a safe
+active-session summary, a later service-derived current marker, and two auth
+function-gateway mutation edges for revoke-one-other and revoke-all.
+
+## G16W owner-session management foundation — implemented, uncomposed
+
+[G16W](phase_6g_g16w_own_session_inventory_revoke_one_other_and_revoke_all_runtime_foundation.md)
+advances the single database head to `g16v0011` and implements the G16V
+persistence edges. The authenticated read edge projects only session UUID and
+bounded timestamps/browser/OS families, uses the active owner predicate and
+stable ordering, and fails closed at an eleventh row. Authenticated direct
+session access is narrowed to eight safe SELECT columns with zero UPDATE.
+Revoke-one-other and revoke-all use two hardened auth function-gateway edges,
+the shared session-set lock, exact Auth0-labelled audits, and zero policy delta.
+No edge is added from FastAPI, React, Auth0, Cookie, CSRF, or provider network.
+The current-marker service and AuthDB-4 remain future; the source-method track
+stays parallel.
+
+## G16X provider-neutral session-security contract — Closed planning
+
+[G16X](phase_6g_g16x_provider_neutral_session_security_current_session_proof_session_bootstrap_and_csrf_critical_path_decomposition_and_exact_first_runtime_contract_freeze.md)
+closes planning only for Outcome B's three-slice provider-neutral service
+decomposition. The AuthDB-3 persistence/database family is Closed and remains
+implemented but uncomposed at `g16v0011`. SessionSvc-1 is the exact first future
+runtime candidate for opaque token/keyring/digest/advisory-key derivation,
+current-session proof, one touch transaction, and a safe context. SessionSvc-2
+separately owns future session-bound CSRF and the same-origin mutation guard.
+SessionSvc-3 separately owns future inventory/current-marker, rotation, logout,
+revoke-one, and revoke-all application orchestration. All three runtimes remain
+unapproved, unimplemented, and not started.
+
+The selected-future dependency graph is:
+
+```mermaid
+flowchart LR
+    DB3["AuthDB-3 persistence<br/>Closed / uncomposed"] --> S1["SessionSvc-1<br/>future / unimplemented"]
+    S1 --> S2["SessionSvc-2 CSRF<br/>future / unimplemented"]
+    S2 --> S3["SessionSvc-3 lifecycle<br/>future / unimplemented"]
+    S2 --> OIDC["OIDC Core<br/>future / unimplemented"]
+    OIDC --> AUTH0["Auth0 adapter/configuration<br/>future / unconfigured"]
+    AUTH0 --> BFF["FastAPI BFF<br/>future / uncomposed"]
+    S3 --> BFF
+    BFF --> UX["React account/session UX<br/>future / unimplemented"]
+    A4["AuthDB-4<br/>separate future track"] -. "planning may proceed in parallel" .-> S1
+```
+
+This future graph adds no edge to the current application graph. FastAPI still
+constructs no PostgreSQL Engine/Session/UoW, performs no Cookie or CSRF work,
+and exposes no authentication or session route. The current application remains
+filesystem-backed and PostgreSQL-uncomposed at 30 operations and 30 health
+capabilities.
+
+## G16Y SessionSvc-1 foundation — implemented, uncomposed
+
+[G16Y](phase_6g_g16y_provider_neutral_opaque_application_session_token_keyring_current_session_proof_touch_and_safe_session_context_runtime_foundation.md)
+implements only the first G16X service slice. The new provider-neutral Python
+package owns strict opaque `s1` token parsing/issuance, a one-active/two-retiring
+HMAC keyring, exact session digests, deterministic advisory-key serialization,
+request-scoped secret records, a closed safe session context, and one ordered
+pre-auth-read/auth-function-only current-session touch flow. It reuses existing
+AuthDB-3 ports and UoWs without altering persistence or database state.
+
+```mermaid
+flowchart LR
+    DB3["AuthDB-3 persistence<br/>Closed / implemented / uncomposed"] --> S1["G16Y SessionSvc-1<br/>implemented / accepted / uncomposed"]
+    S1 --> S2["SessionSvc-2 CSRF<br/>future / unimplemented"]
+    S2 --> S3["SessionSvc-3 lifecycle<br/>future / unimplemented"]
+    S2 --> OIDC["OIDC Core / Auth0<br/>future / unconfigured"]
+    S3 --> BFF["FastAPI BFF<br/>future / uncomposed"]
+    OIDC --> BFF
+    BFF --> UX["React account/session UX<br/>future / unimplemented"]
+    A4["AuthDB-4<br/>future"] -. "separate track" .-> S1
+```
+
+There is deliberately no edge from G16Y to the current FastAPI graph. FastAPI
+still creates no PostgreSQL Engine/Session/UoW, uses no authentication Cookie or
+CSRF mechanism, and exposes no authentication/session route. The application
+remains filesystem-backed and PostgreSQL-uncomposed at exact 30/30.
+
+## G16Z selected-future SessionSvc-2 split — planning only
+
+[G16Z](phase_6g_g16z_session_svc_2_contract_freeze.md)
+selects Outcome B and further decomposes only the future SessionSvc-2 node. The
+selected-future graph is now:
+
+```mermaid
+flowchart LR
+    DB3["AuthDB-3 persistence<br/>Closed / implemented / uncomposed"] --> S1["G16Y SessionSvc-1<br/>implemented / accepted / uncomposed"]
+    S1 --> S2A["SessionSvc-2A proof + CSRF bootstrap<br/>future / unapproved"]
+    S2A --> S2B["SessionSvc-2B same-origin guard<br/>future / unapproved"]
+    S2B --> BFF["FastAPI BFF<br/>future / uncomposed"]
+    OIDC["OIDC Core + Auth0<br/>future / unconfigured"] --> BFF
+    BFF --> UX["React account/session UX<br/>future / unimplemented"]
+    S1 --> S3["SessionSvc-3 lifecycle<br/>future / unapproved"]
+    A4["AuthDB-4<br/>future"] -. "separate planning track" .-> S2A
+```
+
+This is a selected-future graph only. It adds no edge to the current application
+graph. SessionSvc-2A and SessionSvc-2B remain unapproved, unimplemented, and not
+started; current FastAPI remains filesystem-backed, PostgreSQL-uncomposed, and
+exact 30/30 with no authentication Cookie or CSRF enforcement.
+
+## G17A implemented SessionSvc-2A boundary
+
+[G17A](phase_6g_g17a_session_svc_2a_csrf_bootstrap_runtime_foundation.md)
+implements and accepts only SessionSvc-2A while preserving the current
+application graph:
+
+```mermaid
+flowchart LR
+    DB3["AuthDB-3<br/>implemented / uncomposed"] --> S1["G16Y SessionSvc-1<br/>implemented / uncomposed"]
+    S1 --> S2A["G17A SessionSvc-2A proof + CSRF bootstrap<br/>implemented / uncomposed"]
+    S2A --> S2B["SessionSvc-2B same-origin guard<br/>future"]
+    S1 --> S3["SessionSvc-3 lifecycle<br/>future"]
+    S2B --> BFF["FastAPI BFF<br/>future / uncomposed"]
+    OIDC["OIDC Core + Auth0<br/>future / unconfigured"] --> BFF
+    BFF --> UX["React account/session UX<br/>future / unimplemented"]
+```
+
+There is deliberately no edge from G17A to the current FastAPI graph. FastAPI
+constructs no CSRF keyring or bootstrap service, reads no CSRF key, opens no
+PostgreSQL connection, runs no migration, and exposes no authentication/CSRF
+route. The current application remains filesystem-backed and
+PostgreSQL-uncomposed at exact 30/30.
+
+## G17B frozen SessionSvc-2B contract boundary
+
+[G17B](phase_6g_g17b_session_svc_2b_contract_freeze.md) selects one bounded
+future `mutation_guard.py`: strict metadata preflight precedes one private
+current-session proof resolution, and only an authenticated result reaches one
+guard clock read and one private c1 verification. Safe methods do no session
+work; denied mutations return no authenticated context. This is a docs-only
+contract freeze with no new edge to the current FastAPI graph. SessionSvc-2B
+runtime and all BFF/Cookie/browser composition remain future; current 30/30 is
+unchanged.
+
+## G17C implemented SessionSvc-2B boundary
+
+[G17C](phase_6g_g17c_session_mutation_guard_runtime_foundation.md) implements
+and accepts the frozen provider-neutral guard without adding an edge to the
+current FastAPI application graph:
+
+```mermaid
+flowchart LR
+    DB3["AuthDB-3<br/>implemented / uncomposed"] --> S1["G16Y SessionSvc-1<br/>implemented / uncomposed"]
+    S1 --> S2A["G17A SessionSvc-2A proof + c1 bootstrap<br/>implemented / uncomposed"]
+    S2A --> S2B["G17C SessionSvc-2B mutation guard<br/>implemented / uncomposed"]
+    S1 --> S3["SessionSvc-3 lifecycle<br/>future"]
+    S2B --> BFF["FastAPI BFF<br/>future / uncomposed"]
+    OIDC["OIDC Core + Auth0<br/>future / unconfigured"] --> BFF
+    BFF --> UX["React account/session UX<br/>future / unimplemented"]
+```
+
+The guard owns request-policy authorization only. Current FastAPI imports and
+constructs none of SessionSvc-1/2A/2B, so there is no authentication Cookie,
+browser mutation enforcement, or complete browser CSRF protection. The current
+application remains filesystem-backed and PostgreSQL-uncomposed at exact 30/30;
+database head `g16v0011` and its catalog remain unchanged.
+
+## G17D frozen SessionSvc-3 decomposition
+
+[G17D](phase_6g_g17d_session_svc_3_contract_freeze.md) selects three bounded
+future SessionSvc-3 runtimes without adding an edge to the current application:
+
+```mermaid
+flowchart LR
+    DB3["AuthDB-3<br/>implemented / uncomposed"] --> S1["G16Y SessionSvc-1<br/>implemented / uncomposed"]
+    S1 --> S2A["G17A SessionSvc-2A<br/>implemented / uncomposed"]
+    S2A --> S2B["G17C SessionSvc-2B<br/>implemented / uncomposed"]
+    S1 --> S3A["G17E SessionSvc-3A inventory<br/>implemented / uncomposed"]
+    S2B --> S3B["3B rotation<br/>future"]
+    S2B --> S3C["3C revocations<br/>future"]
+    S3A --> BFF["FastAPI BFF<br/>future"]
+    S3B --> BFF
+    S3C --> BFF
+    OIDC["OIDC Core + Auth0<br/>future"] --> BFF
+    BFF --> UX["React account/session UX<br/>future"]
+```
+
+3A uses one public current-session resolution and one owner-bound authenticated
+read UoW, explicitly rolls the successful read back, and publishes inventory
+only with exactly one current marker. 3B/3C remain descriptive future mutation
+boundaries over one guard-owned private material path; proof/digest stay private.
+Future transport owns typed safe browser classification and 3B alone maps it to
+the existing persistence metadata contract. G17D creates no runtime or
+composition. G17E later implements only the S1-to-S3A foundation: it calls the
+public resolver once, uses an independent inventory observation and one owner-
+bound read UoW, explicitly rolls a successful read back, closes the UoW, and
+only then validates/project summaries in the existing stable order with exactly
+one current marker. CurrentSessionService may retain its existing touch;
+SessionSvc-3A adds no inventory-owned mutation, commit, or audit. No edge from
+S3A to current FastAPI exists. Database head `g16v0011`, its catalog, and the
+filesystem-backed current 30/30 application remain unchanged.
+
+## G17F frozen SessionSvc-3B rotation contract
+
+[G17F](phase_6g_g17f_session_rotation_contract_freeze.md) exactizes the
+previously descriptive rotation boundary without adding a current application
+edge:
+
+```mermaid
+flowchart LR
+    GUARD["G17C guard + future private material<br/>implemented base / future extension"] --> ROT["G17G SessionSvc-3B<br/>reserved / unapproved"]
+    TOKEN["Existing s1 codec<br/>fresh secret + digest"] --> ROT
+    PG["Existing g16v0011 rotation function<br/>function-only auth UoW"] --> ROT
+    META["SafeBrowserClientMetadata<br/>future shared value"] --> ROT
+    ROT --> INTENT["Replacement Cookie/c1 intent<br/>future Python value"]
+    INTENT --> BFF["FastAPI BFF transport<br/>future / uncomposed"]
+```
+
+The future service validates exact codec identity and the complete
+`created <= last_seen <= observed < idle <= absolute` relationship before
+credential generation. Known guard invalidity clears the Cookie. Generic
+rotation `unavailable` retains it because the locked row may have received a
+later lawful touch; no second resolution or lifecycle oracle is added. Commit
+ambiguity or known commit followed by close failure requires reauthentication
+and clear intent. G17F itself is documentation only: current database head,
+30/30 FastAPI graph, SessionSvc-3A runtime, and all browser transport remain
+unchanged.
+
+## G17H frozen SessionSvc-3C revocation contract
+
+[G17H](phase_6g_g17h_session_revocation_contract_freeze.md) exactizes the
+remaining revocation node without adding a current application edge:
+
+```mermaid
+flowchart LR
+    GUARD["Existing private guard material<br/>one authorization execution"] --> REV["Future G17I SessionSvc-3C<br/>reserved / unapproved"]
+    LOCK["Existing user-session-set lock"] --> REV
+    PG["Existing current / one-other / all functions<br/>one auth UoW per operation"] --> REV
+    REV --> LOCAL["Operation-specific result<br/>CookieDisposition"]
+    LOCAL --> BFF["FastAPI BFF + provider logout<br/>future / outside DB transaction"]
+```
+
+The future service validates
+`created <= last_seen <= observed < idle <= absolute`, derives the actor lock
+before one event UUID, and calls exactly one existing persistence operation.
+Current/all success clears; one-other success retains. Generic unavailable
+retains without target or lifecycle oracle. Commit/close ambiguity clears and
+requires reauthentication only when the current session may have been revoked;
+one-other ambiguity retains. Provider logout is later BFF/OIDC/Auth0 ownership
+after local commit. G17H is documentation only: the current 30/30 filesystem-
+backed application, database, Python surface, and browser transport are unchanged.
+
+## Later G17I runtime relationship
+
+G17I separately implements G17H's frozen SessionSvc-3C application-service
+boundary. One exact mutation-guard material execution supplies the already-
+resolved context, digest, and observation; the service then validates the full
+temporal relation, derives the actor lock before the event UUID, and calls one
+existing current/one-other/all persistence function in one auth UoW. Current and
+all postcommit ambiguity clear and require reauthentication, while one-other
+retains and remains generically unavailable. The no-oracle and provider-logout
+separation remain exact. This is an uncomposed backend foundation with no route,
+transport, provider, schema, or 30/30 application change.
+
+## Phase 6G-G17K provider-neutral initiation runtime
+
+G17K implements only the first G17J OIDC Core runtime. A caller-supplied,
+immutable provider configuration and a closed ordinary sign-in/sign-up request
+enter `OidcAuthorizationInitiationService`. The service snapshots independent
+transaction-HMAC and PKCE-sealing keyrings, creates short-lived material, and
+calls the existing AuthDB-1 create function once in one auth unit of work.
+
+```mermaid
+flowchart LR
+    CALLER["future BFF / not composed"] --> INIT["OIDC initiation service"]
+    INIT --> TX["K2 + HMAC + PKCE/AES-GCM"]
+    INIT --> AUTHDB["existing AuthDB-1 create"]
+    INIT --> AR["private authorization-request intent"]
+    INIT --> CI["private transaction-Cookie intent"]
+    AR --> STOP["no current HTTP/provider boundary"]
+    CI --> STOP
+```
+
+The K2 wire is `t1.<bundle-id>.<raw-handle-wire>` (55 ASCII characters).
+Provider-facing state and nonce are canonical base64url strings; only their
+domain-separated HMAC-SHA-256 digests are stored. The 32-byte PKCE verifier is
+sealed in one 61-byte AES-256-GCM envelope with canonical length-prefixed AAD.
+Both keyring retirement deadlines are exclusive at ten minutes. No route,
+actual Cookie/header, discovery, JWKS, token exchange, JWT validation, callback,
+Auth0 adapter, migration, or application PostgreSQL composition is introduced.
+
+## Phase 6G-G17M provider-neutral protocol-metadata runtime
+
+G17M implements G17L Runtime 2A as an uncomposed direct-module foundation.
+Strict JSON feeds a Cookie-isolated bounded HTTPX wrapper; exact-origin discovery
+and validator-aware per-resource caches produce validated metadata and bounded
+local RSA projections; pure authorization adaptation then returns an ordered
+redirect intent rather than a URL or HTTP response.
+
+```mermaid
+flowchart LR
+    CALLER["future explicit caller / not composed"] --> FACADE["OIDC protocol adapter"]
+    FACADE --> HTTP["Cookie-isolated bounded HTTPX"]
+    HTTP --> DISC["discovery cache + validation"]
+    DISC --> JWKS["JWKS cache + bounded RSA selection"]
+    DISC --> ADAPT["typed authorization adaptation"]
+    ADAPT --> INTENT["endpoint + ordered parameter intent"]
+    INTENT --> STOP["no current URL / 303 / Cookie header"]
+```
+
+Origin policy admits only an immutable one-to-four exact canonical HTTPS-origin
+set. The runtime performs no DNS precheck and claims no DNS pinning or production
+SSRF certification. Cache deadlines are monotonic, HTTP dates use aware UTC,
+freshness is capped at six hours with a five-minute fallback, and stale entries
+are never returned. ETag/Last-Modified, valid 304 reuse, cancellation-safe
+single-flight, unknown-`kid` forced refresh, and 2,048..8,192-bit local RSA
+policy are bounded. The application does not construct this adapter: there is no
+route, actual redirect/Cookie transport, token exchange, JWT validation, Auth0
+adapter, database change, or filesystem-backed 30/30 composition change.
+
+## Phase 6G-G17N provider-neutral token-validation runtime
+
+G17N implements G17L Runtime 2B by extending the same uncomposed protocol
+adapter. Full-protocol construction injects one immutable confidential-client
+credential and one pure claim policy; metadata-only G17M construction remains
+lawful and cannot exchange a code.
+
+```mermaid
+flowchart LR
+    CALLER["future explicit caller / not composed"] --> ADAPTER["G17M/G17N protocol adapter"]
+    ADAPTER --> DISC["one captured discovery snapshot"]
+    DISC --> TOKEN["one confidential token POST"]
+    TOKEN --> STRICT["strict JSON + compact-JWS parse"]
+    STRICT --> JWKS["validated local JWK selection"]
+    JWKS --> RS256["one fixed-RS256 PyJWT verification"]
+    RS256 --> CLAIMS["standard/hash validation"]
+    CLAIMS --> POLICY["deep-frozen provider policy"]
+    POLICY --> RESULT["redacted four-field claims result"]
+    RESULT --> STOP["no callback / Cookie / AuthDB handoff"]
+```
+
+The token request uses independently form-encoded client identity and secret in
+one bounded Basic header; the secret is never a form field. Strict repository
+JSON remains semantic authority and must exactly match PyJWT's verified header,
+payload, and signature. Only local validated RSA material and exactly RS256 are
+accepted. Issuer, one trusted audience, optional `azp`, NumericDate bounds,
+255-ASCII subject, E2 raw verified email, N2 nonce shape, optional `auth_time`/
+`amr`, and present `at_hash`/`c_hash` are validated before the policy sees a
+deep-frozen payload. Runtime 2B remains direct-module-only, uncomposed, and not
+user-facing. It adds no current API edge, database edge, provider configuration,
+actual redirect/Cookie/header transport, callback consume, nonce-digest binding,
+Auth0 provisioning, or change to the filesystem-backed 30/30 application.
+
+## Phase 6G-G17O provider-neutral callback contract
+
+[G17O](phase_6g_g17o_oidc_callback_orchestration_contract_freeze.md) closes
+G17N.1 as Pass and freezes one future Runtime-3 application-service state
+machine. The callback consumes the AuthDB-1 attempt and commits/closes before
+PKCE unseal or provider work; the code branch performs at most one Runtime-2
+exchange and proves nonce with the same K2 bundle, while the provider-error
+branch performs zero exchange. T1 clears the transaction Cookie on every
+terminal result, F1 maps configuration unavailable to the existing
+`provider_unavailable` bucket, and Runtime 4 retains normalization, lookup,
+AuthDB-2 mutation, and session issuance.
+
+```mermaid
+flowchart LR
+    R1["OIDC Runtime 1<br/>implemented / accepted / uncomposed"] --> R3["OIDC Runtime 3<br/>implemented / accepted<br/>uncomposed<br/>not user-facing"]
+    R2["OIDC Runtime 2A/2B<br/>implemented / accepted / uncomposed"] --> R3
+    DB1["AuthDB-1 create/consume/failure<br/>implemented / accepted / uncomposed"] --> R3
+    R3 --> H["Private transaction-bound handoff<br/>request-local only"]
+    H --> R4["G17Q Runtime-4 contract<br/>frozen"]
+    R4 --> R4A["G17R Runtime-4A<br/>implemented / accepted<br/>uncomposed / not user-facing"]
+    R4A --> R4B["G17S Runtime-4B<br/>implemented / accepted<br/>uncomposed / not user-facing"]
+    R4B --> AB["Auth0 adapter and FastAPI BFF<br/>future"]
+```
+
+G17P implements and accepts Runtime 3; G17Q freezes the handoff contract; G17R
+implements the pure Runtime-4A node; and G17S implements the Runtime-4B handoff
+application service. Every implemented node is still uncomposed and not
+user-facing. The Auth0/provider and BFF node remains future only. No current
+FastAPI/application-graph edge imports, constructs, calls, or transports Runtime
+3 or Runtime 4.
+
+## G17Q Runtime-4 dependency boundary
+
+[G17Q](phase_6g_g17q_oidc_runtime_4_authentication_handoff_contract_freeze.md)
+selects Outcome B. [G17R](phase_6g_g17r_oidc_runtime_4a_identity_normalization_and_auth_mutation_security_foundation.md)
+now supplies a homogeneous, versioned
+verified-email normalization profile and dedicated auth-mutation HMAC/canonical
+builders. G17S consumes only that accepted pure surface plus the existing
+private Runtime-3 handoff, pre-auth resolver/UoW, session-token codec, and
+AuthDB-2 UoW. It performs one read-only pre-auth transaction followed by at most
+one non-overlapping mutation transaction. G17R and G17S are implemented and
+accepted but remain uncomposed and not user-facing. Auth0/provider and BFF
+composition remains future.
+
+## G17T selected Auth0 composition graph
+
+[G17T](phase_6g_g17t_auth0_provider_profile_and_hosted_authentication_composition_contract_freeze.md)
+records G17S closure and the provider-specific contract.
+[G17AH](phase_6g_g17ah_v1_release_critical_scope_and_restricted_auth0_provisioning_profile.md)
+now governs release-critical dependencies and the declared
+gmi_v1_restricted_auth0_provisioning_v1 profile:
+
+```text
+accepted Runtime/SessionSvc/G17U/Action interfaces + synthetic configuration
+→ separately approved offline BFF contract/runtime/tests → React
+actual W3 inputs + restricted profile + deployment safety
+→ W4 configuration → W5 readback → W6/W7 real provider-only 6a
+implemented BFF/React + accepted actual target → real browser/session 6b
+production zero-user W8 + applicable W4–W8/6a/6b/data/recovery/Release gates
+→ separately authorized production activation
+```
+
+P1/A1/C1/T1/I1/S1/L1/M5 preserve existing protocol, strict Action claim, three
+tenants, permanent production issuer, quiesced rotation, local logout and hybrid
+IaC/readback. D2 permits offline BFF/React before W8; W8 still gates production
+cutover/accounts. Generic proof expansion is paused; incomplete Full L3 retains
+research meaning, not a universal development/release predecessor. Actual
+v1.0 Auth0 Deployment Acceptance retains allowlist, secret/state custody,
+configuration/Action readback, failure/recovery, application security and
+production operations; documentation does not implement enforcement.
+
+At its decision point, G17AH selected owner-isolated PostgreSQL Report History
+foundation under G16A from the historical `g16v0011` checkpoint.
+[G17AI](phase_6g_g17ai_pg_report_history_foundation.md) implements that separately
+approved foundation as linear child `g17ai0012`: two adapter-private mappings on
+the existing shared metadata, 30 report columns and eight artifact columns,
+owner-composite keys, bounded projections, canonical BYTEA storage, six new
+command-specific policies and ENABLE/FORCE RLS. The authenticated runtime has
+SELECT/INSERT/DELETE only; controlled downgrade refuses any nonempty new table.
+That historical checkpoint has twelve revisions, eight business tables,
+107 columns, 36 indexes, 31 policies and thirteen production functions.
+
+[G17AJ](phase_6g_g17aj_pg_report_publication.md) adds the internal
+OwnedAutomaticReportHistoryService, immutable prepared/results records, an
+owner-bound Core repository and the existing authenticated UoW's report port.
+Pure copied-input validation precedes factory/Session creation. At the original
+G17AJ checkpoint, one owner-locked transaction validated replay/lineage, wrote
+metadata plus exactly two canonical artifacts and retained the latest five.
+Historical retirement removed artifacts and left the minimal tombstone shape.
+A bounded LEFT JOIN returns one consistent read/list snapshot.
+
+[R4 five-report capacity](phase_6g_r4_report_capacity_guard.md) replaces normal
+protected publication eviction. A short owner history read rejects full or
+unknown capacity before cost reservation/source/model work. Final publication
+locks the owner, handles exact replay, validates the active set (more than five
+is an integrity error), rejects a new sixth report, then inserts metadata and two
+artifacts atomically. Root and child reports share five slots per owner across
+the original seven families plus independent ITAD, not per family or an extra
+ITAD pool. Explicit owner deletion alone frees space; no report transaction stays
+open across remote work. A late race yields the existing `conflict` capture with
+`report_capacity_full`, preserves the generated response and settles incurred
+cost. The current list policy is `per_user_five_explicit_delete`; exact historical
+policy records and eviction tombstones remain compatible without rewriting bytes.
+The React session workflow shares an ephemeral capacity snapshot and explicit
+refresh, keeps unknown capacity closed to new generation and preserves F.1/F.2
+in-flight settlement. Local filesystem latest-five semantics are unchanged.
+
+The sole g17aj0013 permission migration adds lock_automatic_report_owner(uuid),
+thirteen UPDATE column grants and one active-to-retired owner policy.
+The G17AJ checkpoint contained thirteen revisions, eight tables, 107 columns,
+36 indexes, 32 policies and fourteen functions. The old twelve migrations and G17AI mappings
+remain unchanged. PostgreSQL enforces shape/roles/RLS; the trusted repository
+enforces bundle completeness, canonical projections, replay, retention and lineage.
+RLS does not authenticate an arbitrary caller controlling the owner GUC.
+
+The service explicitly commits writes or rolls back reads and returns durable
+success only after commit and clean close. Commit exceptions are uncertain;
+post-commit close failures are separate. Explicit reconciliation reads a new
+snapshot and never retries publication or proves historical success from absence.
+The canonical PostgreSQL verifier retains G17AI's SQL matrix and adds independent
+repository/service concurrency, rollback, read-snapshot and preservation-downgrade
+acceptance. Application/BFF composition and filesystem migration remain separate.
+G15 tiers, seven families and Gates1–6 remain; G17AH retains current
+release-critical/34-row authority.
+FastAPI remains filesystem-backed 30/30, PostgreSQL/auth foundations remain
+uncomposed, and no current application edge transports Auth0/Runtime1–4.
+
+[G17U](phase_6g_g17u_auth0_provider_profile_runtime_foundation.md) owns only
+`authentication/auth0_profile.py` and its new unit/MockTransport owners. Its
+four-field profile performs lexical validation without namespace ownership
+proof. Its synchronous decorator revalidates all ten initiation fields and the
+exact eight generic wire pairs, then prepends A1 and reuses generic ASCII/4096
+validation. Metadata/issuer/environment provenance remains trusted composition's
+responsibility. Its C1 validator consumes the existing deeply frozen payload and
+checks only the four-key attestation child; standard signature/claims validation
+and Runtime-3 nonce binding stay with their existing owners. C1 false remains
+token-validation failure; a policy exception/non-bool remains configuration
+unavailable; invalid profile construction blocks composition before Runtime 2.
+No serializer, configuration reader, network, storage or BFF edge is added.
+The foundation is uncomposed and not user-facing; independent closure remains
+required. The current filesystem-backed 30/30 application, `g16v0011`, 28 root
+exports, dependencies and provider-neutral source remain unchanged.
+
+## G17W isolated offline Action build and test relationship
+
+[G17W](phase_6g_g17w_offline_auth0_post_login_action_artifact_foundation.md)
+implements only G17V W1. The isolated dependency flow is:
+
+```text
+Existing G17U public profile constructor + fixed tracked CommonJS body
+→ offline tools renderer → complete generated bytes in external task space
+→ Node VM behavior/capture → existing strict JSON/freeze → existing C1 policy
+```
+
+The renderer reads only its sibling body and writes nothing. The Action consumes
+immutable embedded configuration, requests one ID-token attestation only after
+all predicates pass, or denies/rejects under the frozen failure taxonomy.
+This graph has no FastAPI, React or tenant edge. It creates no provider resource,
+deployment, JWT signer, application configuration or persistence composition.
+The filesystem application remains exactly 30 operations/30 capabilities.
+Existing Runtime 1–4, SessionSvc, G17U, database and export contracts remain
+unchanged. G17V W2–W9 and all G15/G17T roadmap and acceptance gates remain separate.
+
+## G18A bounded session HTTP and lifespan composition
+
+[G18A](phase_6g_g18a_bff_session_http.md) adds an explicit session-only factory
+and reusable router without importing it into the ordinary application.
+The default product remains filesystem-backed 16/16; explicit local legacy
+remains 30/30. Disabled session composition exposes zero operations; enabled
+composition exposes only the six /api/v1 session operations recorded in G18A.
+
+The dependency flow is raw ASGI metadata and pure origin/preflight checks,
+bounded asynchronous empty-object body validation, then one complete
+synchronous accepted service call in the framework threadpool. One shared
+CurrentSessionService feeds CSRF bootstrap, mutation authorization and owner
+inventory; accepted rotation/revocation preserve their UoW contracts. The
+transport projects a closed public response and complete Cookie headers before
+send. The two direct-module pure preflight additions return only bool and
+do not change the ordered 28 authentication-root exports.
+
+An explicit lifespan resource context supplies codec/keyring and the three
+request UoW families through the runtime builder. UoWs remain request-local;
+the router borrows resources and shutdown waits for started workers before
+the external owner disposes resources. No Session crosses workers or requests.
+Cancellation is not proof of rollback or client delivery and never triggers
+automatic mutation retry. No extra outer transaction, pool or provider adapter
+is introduced.
+
+The canonical PostgreSQL verifier adds the actual HTTP/service/role-UoW chain,
+two-owner isolation and 15 real commit/close fault cases while preserving all
+catalog/report/migration acceptance. It adds no migration, table, function,
+grant or RLS; head remains g17aj0013. In-process HTTPS/ASGI evidence does not
+replace native-browser Cookie/CSRF/TLS or real 6b acceptance.
+
+OIDC initiation/callback/transaction Cookie, actual resource/config/adapter/cache
+ownership, pre-session abuse/readiness, React accounts and protection of every
+report operation remain incomplete. Full composition must close anonymous
+report and global filesystem-history bypasses. G17AK remains product authority;
+G17AH remains the sole 34-row disposition and deployment-acceptance authority.
+This predecessor grants no production admission or Project/Advanced reinstatement.
+
+## G18B OIDC authentication and unified session HTTP
+
+[G18B](phase_6g_g18b_oidc_http.md) composes actual OIDC Runtime1-4 and G17U with
+the existing G18A router in one explicit factory. Its three new auth routes plus
+six session routes are nine enabled operations, zero disabled; ordinary 16/16,
+legacy 30/30 and session-only 0/6 remain independent. No default import, report
+mount, new root export or database object is introduced.
+
+Initiation validates bounded raw HTTP and same-origin empty JSON, admits local
+work, preflights provider metadata, then executes one full initiation UoW in a
+worker. Its unchanged intent passes through generic and Auth0 A1 adaptation once,
+then publishes a bounded URL and the existing eight-minute transaction Cookie.
+Callback uses navigation metadata, independent tx/state and strict single-decode
+query validation; it retains PKCE/nonce/issuer/audience/signature/time/verified-email/
+C1. The optional direct-module callback executor runs whole consume/failure UoWs
+in workers while provider async operations remain on their original loop. The
+inline default keeps old callers compatible. Exact HANDOFF_READY then permits one
+worker Runtime4 call; definite SESSION_READY publishes s1 with a separate tx-clear
+Set-Cookie and empty fixed 303 /. Failure preserves the existing session and never
+replays a token exchange or committed mutation.
+
+Common helpers own bounded headers/Cookies/body, secure Cookie projection and
+owned waits. A single borrow/drain coordinator first rejects new work, drains all
+owned tasks/transactions, closes provider/cache/client, then lets the external
+context close Engines. Cancellation does not abandon dispatched work. Ten combined
+initiations and sixty callbacks per rolling minute share four immediate-admission
+slots; clocks fail closed and no identity/IP state is retained. Provider outage
+and auth buckets do not affect existing session routes. Cross-instance abuse,
+real server/proxy log suppression and browser/provider acceptance remain separate.
+
+Default report ownership/PG wiring, React accounts, migration/lifecycle, real
+Auth0/email, 6a/6b/W8 and hosting/recovery remain unimplemented here. The current
+catalog remains g17aj0013 with 13 revisions/8 tables/107 columns/36 indexes/
+32 policies/14 functions. The phase authority retains every owner, gate, tier and
+historical pre-contraction estimate; independent G18B review is pending.
+
+## G18C authenticated PostgreSQL report-history composition
+
+[G18C](phase_6g_g18c_authenticated_report_history_http.md) introduces one future-
+extensible report BFF composition owner. It includes the original authentication
+router, original session router and four-operation report-history router,
+sharing BffHttpResources and one actual authentication runtime. Enabled is
+exactly thirteen operations, disabled zero; default 16/16, legacy 30/30,
+session-only 0/6 and authentication-only 0/9 are separate entry points.
+
+The async builder supplies the same explicit UTC clock and owner-bound
+AutomaticReportUnitOfWorkFactory to G18B and G17AJ. Every report GET validates
+raw HTTP and body then resolves once; DELETE pure-preflights metadata, validates
+{}, and authorizes once. The trusted context user_id alone selects owner.
+The complete auth/guard -> report service chain runs in an owned worker;
+each service closes its own UoW before the next opens. No request-provided
+context, cross-service Session, outer transaction, ORM shortcut, extra pool,
+admin report exception or filesystem fallback is introduced.
+
+List rejects invalid/oversized/duplicate/unsorted/wrong-owner results. Detail
+reads one consistent verified bundle, exposes only the safe summary/lineage
+and existing public JSON schema, and derives fixed relative artifact paths.
+Authenticated attachments return unchanged stored BYTEA, exact length and
+validated ASCII filenames. Local 64 KiB list/16 MiB detail/16 KiB small-response
+budgets leave the 1 MiB artifact and original session budgets intact.
+Private projections/descriptors/owner fields are not serialized; legal report
+content is not truncated to meet a privacy string check.
+
+Idempotent delete retains G17AJ's active-owner lock, artifact removal and
+minimal tombstone transaction. Commit-uncertain and committed-but-response-
+unavailable are distinct safe 503 outcomes, with no retry or compensation.
+Business errors do not clear a valid session. Cancellation drains dispatched
+work; shutdown drains all routers before auth adapter/client and Engine close.
+Already authorized in-flight work may finish during later revocation; new
+requests must revalidate. This is not retrospective distributed cancellation.
+
+At the G18C checkpoint the app mounted no anonymous FS routes or
+generation/publish/import/debug path. It adds no health capabilities, migration,
+table, grant, RLS or database rule;
+g17aj0013 and 13/8/107/36/32/14 remain. Synthetic-provider/task-PG history access
+is the accepted scope, not a complete logged-in report lifecycle. At the G18C
+checkpoint, protected search/generation/capture, owner/session-bound regeneration
+and browser pairing, React accounts/report UI and data migration/lifecycle
+remained. G18D composes the
+direct path below. Supplied bounded G18C review is recorded in its successor;
+real Auth0/6a/6b/W8, sources, hosting/recovery and production activation retain
+their separate gates.
+
+## G18D optional authenticated direct research composition
+
+[Phase 6G-G18D](phase_6g_g18d_authenticated_direct_research.md) extends the same
+report BFF through an explicit research async resource factory over its actual
+history runtime. No factory retains 0/13; a complete enabled factory composes
+0/19. Default filesystem 16/16, legacy 30/30, session 0/6 and auth 0/9 remain
+independent. No health capability, SQL object, migration, new repository or
+parallel research app is added.
+
+One aggregate identity POST and five exact selected-game generation POSTs reuse
+the original identity service, selected report services, public projections,
+descriptor builders, report core/renderer/export validation, pure save-request
+preparation and G17AJ owner-bound publication. The generation facade constructs
+only the selected family for the authorized request. Trusted composition owns
+settings/provider/model and external client lifetime; request data cannot select
+credentials, owner, model, prompt, budget, arbitrary source or upload/import.
+
+All six routes retain canonical HTTPS/raw metadata/same-origin/session/CSRF
+checks. Their own body reader bounds complete JSON to 65536 bytes, five seconds,
+32 nested levels and 4096 values/containers before existing model validation.
+Only real authorization consumes separate process-local search 30/minute and
+generation 10/minute slots, one active request per group. Slots contain no user
+data and fail closed on invalid monotonic time.
+
+The initial trusted owner and session are fixed. After successful source/model
+work, the original Cookie/CSRF is independently reauthorized and must resolve
+the same owner/session. No request DB transaction spans source or model calls.
+A completed auth UoW precedes the owner-bound publication UoW. Later revocation
+cannot retrospectively cancel all commits/sends; future React must invalidate
+old in-flight/current/saved state by account/session epoch.
+
+The complete synchronous report-core call uses the existing owned worker while
+async sources remain on their loop. Default optional executor semantics preserve
+old local/browser callers. Observed cancellation stops future phases and drains
+started workers or dispatched commit/close before guards/resources release.
+One receive owner watches disconnect after body completion. Shutdown quiesces
+the existing shared borrow counter, drains all routers, exits research resources,
+then auth/client and external Engines. In G18D research-only mode, request-local
+Steam eligibility is discarded. G18E below adds explicit owner/session-bound
+retention after an actual direct age-gate and completion authorization.
+
+Closed generation responses separate the valid current report from confirmed
+history capture. Only saved supplies a detail path after committed=True and
+exact binding/clean close. save_unavailable, commit_uncertain,
+committed_response_unavailable and conflict preserve distinct durability
+meanings, null paths and fixed safe warnings. Canonical/prepublication and all
+five envelope budgets are checked before PG writes; post-publication response
+assembly failure returns a bounded error without retry/compensation. Network
+send failure cannot establish rollback or guarantee delivery of a replacement.
+The HTTP 16 MiB envelope does not enlarge original source/model/public-result,
+1 MiB artifact or 262144-byte PG projection limits.
+
+G18D composed five direct families with synthetic source/provider acceptance
+and task-owned PG. Its supplied bounded source/contract and delivery Pass is
+recorded by G18E. React account/research/history composition, migration/lifecycle/
+data closure, actual providers, hosting and activation remain separately gated.
+
+## G18E protected browser continuation and same-scope regeneration
+
+[Phase 6G-G18E](phase_6g_g18e_owned_browser_regeneration.md) adds six POSTs to the
+same explicit report BFF through continuation_runtime_factory. It receives the
+actual direct runtime and borrows the same history/auth graph, clients, owned
+executor and generation admission. Composition is independently 0/13, 0/19 or
+0/25; default filesystem 16/16, legacy 30/30, session 0/6 and auth 0/9 remain.
+There is no new schema, migration, role, grant, repository, health capability,
+parallel application or production launcher.
+
+OwnedReportContinuationRegistry wraps the unchanged Steam and regeneration
+coordinators. Trusted user UUID plus application-session UUID, initial versus
+regeneration purpose, Store versus feedback capability and complete research
+composite bind every flow. Parent-backed flows additionally retain only the
+validated private metadata-v2 descriptor and exact scope digest. Wrong bindings
+are rejected before any lower token operation; replay, unknown and stale state
+have a uniform safe response. The bounded list is the only retained index:
+32 active and 128 total records, including terminal replay and reserved pairing
+slots. In-flight claims survive expiration until worker/commit settlement.
+Monotonic and UTC faults latch closed. No persistence or distributed-state
+assumption follows; restart invalidates controls.
+
+The real direct Steam failure supplies initial eligibility; fabricated source
+errors and successful requests cannot mint grants. Eligibility remains 300
+seconds. Pairing and regeneration intent remain 600 seconds under their original
+coordinators. Saved browser-parent regeneration intentionally uses accepted
+server-owned browser scope and does not claim new direct age-gate evidence.
+HTML/URL/token/composite validation and capsule parsing remain original owners;
+the BFF retains no raw HTML, reviews, session credentials or full report.
+
+Six routes reuse strict bounded HTTP/session/CSRF/completion and publication
+helpers extracted from G18D. Control uses 65536 bytes, submit 262144 outer bytes;
+begin/cancel keep the smaller limit. Inner HTML/URL limits and depth/time/node
+budgets remain fixed. Control admission is 60/minute with four slots; all report
+execution shares generation 10/minute with one slot. Auth/history remain usable
+while a pairing waits or a model worker runs.
+
+Intent creation reads the owned parent without acquiring sources or model work.
+Five direct and two browser-assisted execution paths reconstruct only the stored
+scope through original builders and services. Each child uses rerun_same_scope,
+unchanged descriptor/scope, immutable root/parent/generation and no refinement
+note. Parent checks occur at claim/completion and finally in G17AJ's locked
+publication transaction; deletion/retention races cannot recreate the parent or
+publish a partial child. Parent/root retirement does not invalidate legal child
+artifacts.
+
+Each real source/model phase runs outside auth/report transactions. Cancellation
+keeps the claim, generation slot and borrowed resources until workers or a
+dispatched commit/close settle. No known cancellation starts a later save.
+Terminal flows cannot be reopened after parser/provider/parent/DB/response
+failure. The five original capture outcomes retain their durability meanings;
+a child lineage conflict is a separate unavailable continuation. A durable
+commit followed by assembly/send failure is not rolled back, retried or
+reconciled automatically. Single execution is bounded to a claimed in-process
+flow, not global HTTP/network exactly-once delivery.
+
+Shutdown quiesces the shared borrow counter, drains all work, clears continuation
+state and exits continuation/direct/auth resources before caller-owned Engines.
+The canonical verifier exercises real HTTP identity and report pipelines with
+synthetic providers plus task PG, seven-family parent/child byte parity, isolation,
+parent races and durability. Independent G18E closure/readiness remains pending.
+React account/session epochs, real browser bridge/6b, process-routing/restart
+strategy, filesystem cutover, lifecycle/migration, W8 and production activation
+remain in the complete nine-owner register, tiers and Gates1-6.

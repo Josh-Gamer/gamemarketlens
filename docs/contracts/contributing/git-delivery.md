@@ -1,0 +1,189 @@
+# Git Delivery — Complete Segment
+
+Normative contributor rules, relocated without removing conditions or exceptions. MUST READ when the root AGENTS task-domain table applies. Source: AGENTS.md lines 1755–1938 at `59c3ae5e5e6b532471ec951025f677d2f2bf13e7`.
+
+## Change and Git discipline
+
+### GitHub CLI, native Git, connector, and Computer Use authority
+
+Coding agents MUST NOT run any `gh` CLI command. The prohibition includes
+authentication, API reads, repository operations, pull request operations,
+Release operations, and Actions operations. The Codex sandbox must not depend on
+a user's local `gh` credential; repository workflows must remain executable
+through native Git and an approved connector, and a user must not be asked to
+refresh sandbox `gh` authentication for a coding-agent task.
+
+Native Git is the repository authority for fetches; branches and refs; commits;
+ancestry; trees and blobs; diffs; status; worktrees; merges; pushes; annotated
+tag creation and push; and tag-object and peeled-target verification. Git writes
+must stay inside the automatic delivery envelope for an explicitly approved
+slice that permits repository changes or the separately explicit Git scope of a
+task. Read-only and zero-repository-write instructions override both. This tool
+division grants no product scope, safety exception, or permission to ignore a
+narrower prompt.
+
+Use the available GitHub connector first for pushed-`main` read-back, commit
+metadata, comparisons, repository files, and any other read-only GitHub platform
+state the connector actually supports. If a needed interface is unavailable,
+report that limitation accurately; do not fall back to `gh`.
+
+Connector evidence never satisfies or substitutes for a mandatory native-Git
+remote gate. A connector success proves only that connector's supported platform
+read path; it does not prove that the native command runner fetched, resolved,
+pushed, or re-read the configured remote. When the delivery or acceptance
+contract requires native `fetch`, direct remote-ref resolution, push, tag, or
+post-action reconciliation, execute and preserve that native proof separately.
+If the required native action is blocked, the native gate remains incomplete
+even when the connector shows the expected commit or file. Do not claim native
+delivery complete from connector-only evidence.
+
+Computer Use may operate GitHub only when the platform action is part of an
+approved delivery contract or is separately explicit in the task scope.
+Typical eligible actions are reading live Release state when the connector has
+no Release interface, creating or editing a draft or published GitHub Release,
+and publishing a Release. Annotated tags remain native-Git actions and require
+the executable tag specification above. Computer Use cannot bypass GitHub login,
+MFA, or repository permissions; stop and ask the user to handle an unmet login,
+MFA, or permission requirement. Preserve the user's unrelated browser windows
+and tabs, operate only the approved repository and platform action, and do not
+inspect or manipulate unrelated private browser state.
+
+Release read-back, create, draft, edit, and publish are distinct operations that
+must be covered by the executable Release contract. Automatic delivery
+authorization covers them only for a Release-qualified slice with that
+specification; permission to use Computer Use does not itself make a slice
+Release-qualified. Pull requests, tags, and Releases remain subject to the
+approval gate and any narrower prompt. A task outside the automatic envelope
+without explicit GitHub platform-write authorization has no platform-write
+authority.
+
+If Release metadata cannot be re-read through the connector and the current task
+does not modify or depend on that Release, the missing interface is not a Git
+workflow blocker. Distinguish Git tag authority reverified in the current task
+from previously recorded Release authority. Do not claim that unobserved Release
+metadata was reverified, and do not claim that the Release changed.
+
+### Codex worktree branch preparation
+
+A newly created Codex worktree may legitimately begin with a detached `HEAD`
+at the exact verified GitHub pushed `main` commit. This expected detached
+baseline is not a stop condition only when all of the following are true:
+
+- the working tree is clean;
+- `HEAD` equals the exact verified GitHub pushed `main` SHA;
+- after fetch, local `origin/main` equals that same verified SHA;
+- the one explicitly approved feature branch does not exist locally;
+- the approved branch does not exist on the remote;
+- the approved branch is not checked out in any other worktree; and
+- the worktree is writable.
+
+When all conditions are satisfied, create the approved branch directly from
+the verified baseline:
+
+```powershell
+git switch -c <approved-branch-name> <verified-baseline-sha>
+```
+
+Do not switch to `main` first.
+
+Stop and report an unexpected detached state if any condition above is not
+satisfied, including a dirty working tree, a `HEAD` / `origin/main` / GitHub
+baseline mismatch, a moved baseline, a local or remote branch-name conflict,
+the branch being checked out in another worktree, branch-creation failure, an
+unwritable worktree, or a detached state that cannot be explained by the
+approved new-worktree workflow.
+
+- Preserve user-authored work in a dirty tree. Inspect status before editing and
+  stop on unrelated changes that overlap the task.
+- An explicitly approved slice that permits repository changes carries the
+  automatic delivery envelope above. For non-runtime work, an explicit request
+  to modify, implement, add, align, or deliver a repository artifact satisfies
+  the activation rule. Discussion, inspection, and read-only scopes do not.
+- Use fast-forward merges only for direct delivery. Do not create unapproved
+  merge commits or force push.
+- Do not create, move, delete, recreate, or push a tag unless the approved slice
+  is Release-qualified and supplies the exact executable specification, or the
+  task separately authorizes that exact tag action.
+- Stop on every stop condition listed above, including a dirty tree, unexpected
+  detached state, branch divergence, failed verification, moved remote baseline,
+  rejected push, remote divergence, or non-fast-forward merge.
+- Status documents record only facts that already happened. Never claim merge,
+  push, tag, or status-correction state before the action succeeds.
+- Never invent a status-correction SHA before the commit exists. A final
+  status-maintenance commit is resolved from GitHub by the next session rather
+  than recursively recording its own SHA.
+- Keep post-push status correction docs/status-only and compact. Do not expand
+  this file with a per-slice narrative or duplicate milestone ledger.
+
+When the direct fast-forward path is selected, the normal non-tag sequence is:
+
+```text
+implementation commit
+-> fast-forward merge into main
+-> push main
+-> compact post-push status correction
+-> status correction commit
+-> push main again
+```
+
+When the pull-request path is selected, use the remote feature branch and pull
+request through its approved merge strategy; do not also directly deliver the
+same material commit. Apply a compact status correction after the merge when the
+slice contract requires it. Do not create a pull request after the direct path
+has already delivered the material change.
+
+The status correction updates current material implementation state in
+`PROJECT_HANDOFF.md` and adds or updates one row in the milestone history. It
+does not add a full milestone narrative here and does not trigger a default
+Project Sources re-upload request.
+
+### Release follow-through and partial completion
+
+A complete Release follow-through is executable only when the selected delivery
+contract is Release-qualified and supplies the exact specification above. It
+uses this sequence:
+
+```text
+release preparation implementation
+-> implementation commit
+-> selected direct or pull-request material delivery
+-> resolve exact release target
+-> create annotated tag
+-> create or update the specified GitHub Release
+-> read back and verify tag and Release metadata
+-> compact post-release authority sync
+-> authority-sync commit
+-> push main when that sync is part of the selected path
+-> final verification
+```
+
+For an explicitly approved runtime or non-runtime slice that permits repository
+changes, the automatic delivery envelope authorizes this sequence without
+action-by-action reauthorization once the Release-qualified executable
+specification exists. Read-only and zero-repository-write instructions still
+override the envelope. The sequence defines completion but does not make an
+underspecified slice Release-qualified; when required details are absent, make
+no tag or Release write and use the exact missing-contract report sentence
+above. If the user limits authority to `tag-only`, `Release-only`, `create-only`,
+`draft Release only`, `no-docs-follow-through`, or another narrower scope, honor
+that scope literally. Complete Release follow-through includes the compact post-
+release authority sync.
+
+After a tag and GitHub Release are created, repository authority documentation
+must be synchronized with the verified live state. If current docs still say the
+Release does not exist, report exactly: `Release creation succeeded, but
+repository authority documentation is not yet synchronized.` Do not report the
+complete workflow as finished until the authorized sync succeeds.
+
+Release documentation must distinguish the material implementation commit, the
+annotated tag / Release peeled target, the post-release authority-sync commit,
+and current pushed `main`. Never move, delete, or recreate a tag merely to point
+it at later documentation commits.
+
+If tag or Release creation succeeds but a later documentation edit, commit, or
+push fails, preserve the successful tag and Release unchanged, report partial
+completion, and resume from the reconciled live GitHub Release state within the
+original unrevoked delivery contract. Do not keep claiming that the Release does
+not exist, and do not repeat successful tag or Release writes as a recovery step.
+
+<!-- End of retained source segment. -->

@@ -1,0 +1,2187 @@
+
+Phase 6G-G17G is Closed. SessionSvc-3B is implemented, accepted, uncomposed and
+not user-facing; SessionSvc-3C remains future.
+
+The slice started from exact pushed G17F status
+`92d468069db09605fa83bf57c379e063d840e184`, title
+`docs: record Phase 6G-G17F push status`, tree
+`dc6adae66f5991da8e9d5087c37c0308b0813e49`, sole parent G17F material
+`53331a8f4f7f6a71a8b74361f6597b3cedcc5569`. Native/local/tracking/
+FETCH_HEAD/direct/GitHub authority aligned at preflight and moved-main guard;
+ahead/behind was `0/0`; 33 registered worktrees were clean and operation-free;
+the local/remote branch, future material, associated PR, and fixed-v0.9 state
+matched the approved contract.
+
+G17F remains Closed without correction. The exact nine-Python-path/24-export
+contract is implemented: one closed `SafeBrowserClientMetadata`, one repr-
+suppressed private authorization material, one authoritative private guard path,
+public `authorize()` compatibility, T2 exact token-codec object identity, C1
+guard-owned replacement `c1`, one fresh `s1`/digest, two existing lock helpers,
+one predicted safe context/private proof, one repr-suppressed replacement intent,
+one closed rotation result/Cookie-action matrix, and one unchanged function-only
+auth UoW/rotation call.
+
+Credential generation requires exact
+`created <= last_seen <= observed < idle <= absolute`. Known guard invalidity
+clears. Exact generic database unavailable explicitly rolls back and retains
+without a second-resolution oracle. Precommit ordinary failure retains; commit
+ambiguity and successful commit followed by close failure require
+reauthentication and clear with no replacement material. Only successful commit
+and close publish the preconstructed replacement intent to the in-process caller.
+There is zero duplicate decode/resolution/touch/clock/token/`c1`/UoW work and
+zero retry, service-owned audit, log, telemetry, provider, or network call.
+
+Material `0527c79228d02a6a09b754efdd9357eca4e9e3e2`, title
+`feat: add current-session rotation service`, tree
+`8fb9a153d2f34e333a60faee57c72486fdf4452a`, sole parent the starting
+authority, has exact 25-file / 3,740-insertion / 26-deletion scope: nine Python
+source/test paths (six existing plus three new) and sixteen Markdown/current-
+authority paths. The four new files are
+`authentication/session_client_metadata.py`,
+`authentication/session_rotation.py`, its owning unit test, and the G17G
+authority. `mutation_guard.py`, package exports, three existing export owners,
+and the single PostgreSQL integration owner are the only other Python changes.
+The full exact path/per-file statistics ledger is in `PROJECT_HANDOFF.md`.
+
+All protected current-session/token/CSRF/inventory/storage/Alembic/verifier/API/
+configuration/dependency/lock/Environment/frontend/WebExtension blobs remain
+byte-identical. There is no migration, database object, binary, rename, delete,
+mode, or unexpected path. The package surface is exactly 24 ordered exports with
+four executable exact-equality owners and no private proof/digest/parser/lock/
+persistence export.
+
+Python 3.13.11 Environment Setup, editable imports, `pip check`, all-287-file
+Ruff, and strict 266-file mypy passed. The exact focused preservation suite
+passed 856 tests with three known Alembic warnings; the final rotation/guard/
+export group passed 522. Independent clean and exact-seven-variable-hostile full
+pytest each passed 3,423 with the same 19 known deprecation warnings, default
+execution settings, and zero retry. Clean/hostile canonical CLI each passed 7
+paths / 8 outputs / fixture-only / outbound guard / zero provider calls; both
+external roots were removed.
+
+Alembic remains byte-identical at `g16b0001` → `g16v0011`, eleven linear
+revisions, with 7,530-line upgrade and 3,302-line downgrade offline SQL. The
+unchanged PostgreSQL 18.6 foundation verifier and the extended SessionSvc-
+1/2A/2B/3A/3B integration both passed with `mandatory skips: 0` and complete
+cleanup. The latter accepted success/new credential/no-grace, exact audit,
+later-touch no-oracle, collision/counter/lifecycle/concurrency, commit/close
+ambiguity, and privacy matrices. Task database, roles, schema/data, credentials,
+Engines, container, and volume were removed.
+
+Database inventory remains 11/6/69/31/25/13 with ACL/EXECUTE 27/11, capability
+roles/environment logins 8/5, memberships 3/5, four Engine/Session families, 16
+failure categories, and 15 audit events. Absent/unreachable database settings
+each preserve exact FastAPI 30/30 and zero Engine/connection/migration/auth-
+session route/guard/inventory/rotation construction. The current product remains
+filesystem-backed and PostgreSQL-uncomposed.
+
+FastAPI exposes no rotation route. The current application reads, writes,
+replaces and clears no authentication Cookie, and no replacement credential
+crosses HTTP. Frontend/WebExtension/browser/real-Chrome/native-download/Cookie-
+replacement/complete-authentication/complete-CSRF/BFF penetration/OIDC/Auth0/
+email/live-provider/hosted/managed-production-PostgreSQL/backup/PITR/Gate-2
+acceptance was **OMITTED — NOT PASSED**. There is no production security or
+hosted-readiness certification and no human-user validation.
+
+Clean local `main` fast-forwarded and first-pushed only `main` as
+`92d4680..0527c79`. Fresh native/direct/GitHub read-back agreed on exact material
+identity, 25 files, `3740/26`, `0/0`, remote-feature absence, and PR absence.
+The feature branch remains local-only at material. This exact two-file status
+correction records the first pushed state and intentionally does not self-record
+its own future status SHA.
+
+Fixed v0.9 remains tag object
+`3146118e5184a0ed50e0f26ab17e54443a47faa1`, peeled target
+`6f0f503a7367d5b3b5ccaf8d12fa8e583872c005`, and latest published non-draft,
+non-prerelease zero-asset Release `370723421`,
+`v0.9 — Provider-Neutral Game Research`. SessionSvc-3C and its revoke services,
+OIDC/Auth0/AuthDB-4, BFF/Cookie/React, report/project PostgreSQL, filesystem
+migration, selected sources, deployment/recovery, and Gates 2–6 remain future.
+
+Delivery was authorized, but no executable tag or Release contract was part of this slice.
+
+## Phase 6G-G17F delivered
+
+Phase 6G-G17F is Closed as a docs-only exact-contract planning slice.
+
+SessionSvc-3B is exact-planned but unapproved, unimplemented and not started.
+Phase 6G-G17G is reserved only and is not approved.
+
+G17F started from pushed `main`
+`6e92d72c3e034511b4f212c702b31f77602f78a5`, title
+`docs: record Phase 6G-G17E push status`, tree
+`4b398e44ac7fd7ba39d7654a19c3d4721896b9e8`, sole parent G17E material
+`027a6005163006aa83c7eb29a5e8172c215bb6d5`. Native/local/tracking/FETCH_HEAD,
+direct HTTPS remote, and GitHub agreed at preflight and the moved-main guard;
+ahead/behind was `0/0`; all worktrees were clean and operation-free; fixed v0.9
+matched; and the future authority/runtime/private seam, remote branch, and PR
+were absent.
+
+G17E remains Pass and Closed with material/status
+`027a6005163006aa83c7eb29a5e8172c215bb6d5` /
+`6e92d72c3e034511b4f212c702b31f77602f78a5`, exact 18-path scope, exact
+18-name package surface, one public resolution, one inventory clock, one owner-
+bound read UoW, one ordered read and successful-read rollback, post-close
+validation, stable/current-marker validation, and no inventory-owned mutation,
+commit, or audit. G17F reran none of G17E's historical runtime gates.
+
+Candidate A freezes one future bounded runtime. Its exact nine Python paths are:
+
+```text
+backend/src/game_market_intel/authentication/__init__.py
+backend/src/game_market_intel/authentication/mutation_guard.py
+backend/src/game_market_intel/authentication/session_client_metadata.py
+backend/src/game_market_intel/authentication/session_rotation.py
+backend/tests/unit/test_session_security.py
+backend/tests/unit/test_session_mutation_guard.py
+backend/tests/unit/test_session_inventory.py
+backend/tests/unit/test_session_rotation.py
+backend/tests/integration/test_current_session_service_postgresql.py
+```
+
+Six existing plus three new equals nine. Future exports append exactly
+`SafeBrowserClientMetadata`, `CurrentSessionRotationService`,
+`CurrentSessionRotationOutcome`, `CurrentSessionRotationCookieAction`,
+`SessionCredentialReplacementIntent`, and `CurrentSessionRotationResult` to
+the current ordered eighteen, reaching 24 with four exact-list test owners.
+
+T2 requires exact constructor-time codec identity. C1 keeps replacement-c1
+issuance inside the guard. Shared closed browser metadata carries no raw
+transport value. The canonical repr-suppressed replacement intent is a Python
+service value, not a JSON/React schema. K2 is rotation-specific and does not
+change historical `CookieDisposition`.
+
+Known guard invalidity clears the Cookie. Generic rotation-function
+`unavailable` instead returns service-unavailable/retain with no context,
+intent, retry, or second resolution because it conflates terminal states with a
+benign later-touch race. This preserves no-oracle behavior. Credential work
+also requires exact
+`created <= last_seen <= observed < idle <= absolute`; failure retains without
+generating credentials or opening the UoW.
+
+The future path issues and validates all UUID/token/digest/locks/context/proof/
+c1/intent/request/results before one function-only UoW call. Precommit failure
+retains; generic unavailable explicitly rolls back and retains; ambiguous
+commit exception or known commit followed by close failure clears and requires
+reauthentication; only successful commit and close returns rotated/replace.
+There is no fallible postcommit construction, retry, old-token grace, previous
+digest, server raw-token recovery, or replay. HTTP response loss may still
+require fresh authentication; losing only c1 after receiving the new Cookie may
+later use separately composed CSRF bootstrap.
+
+Material `53331a8f4f7f6a71a8b74361f6597b3cedcc5569`, title
+`docs: freeze current-session rotation service contract`, tree
+`4ed858affb8c5b313953b0c1948bd8515fb098ad`, sole parent the starting commit,
+has exact 14-Markdown-path `1152/0` scope: 13 existing authority/readme paths
+plus new `docs/phase_6g_g17f_session_rotation_contract_freeze.md`. It contains
+zero Python/test/database/migration/verifier/configuration/dependency/API/
+frontend/WebExtension delta and zero provider/live request.
+
+Complete unstaged/staged/blob and `git diff --check` review; strict UTF-8/LF/
+whitespace/final-newline; heading/fence/table/inline-code; 23 Mermaid blocks;
+281 relative links; path portability; exact 9 and 24 arithmetic; four export
+owners; contract matrices; temporal/call-count/transaction consistency;
+privacy/history/fixed-v0.9; and no binary/rename/delete/mode checks passed.
+Environment Setup/Automatic Setup, `pip check`, Ruff, mypy, pytest, Offline CLI,
+Alembic, PostgreSQL, Docker, frontend, WebExtension, browser/real Chrome/native
+download, OIDC/Auth0/email, live provider/source/model, penetration testing,
+deployment, backup/restore/PITR, and Gate 2 were **OMITTED — NOT PASSED**.
+
+Database head stays `g16v0011` with 11 revisions / 6 tables / 69 columns / 31
+indexes / 25 policies / 13 functions, ACL/EXECUTE 27/11, roles/logins 8/5,
+memberships 3/5, four Engine/Session families, 16 authorization failures, and
+15 audit events. Current application stays filesystem-backed and PostgreSQL-
+uncomposed at 30/30 with no rotation, Cookie, auth route, BFF, or React edge.
+
+The material fast-forwarded and first-pushed only to `main`; native/direct/
+GitHub read-back confirmed exact identity/scope at `0/0`. The feature branch is
+local-only at material; remote branch and PR are absent. This exact two-file
+correction records first-push truth without its own not-yet-existing status SHA.
+Fixed v0.9 remains tag object
+`3146118e5184a0ed50e0f26ab17e54443a47faa1`, peeled
+`6f0f503a7367d5b3b5ccaf8d12fa8e583872c005`, and latest published non-draft,
+non-prerelease zero-asset Release `370723421` with unchanged title.
+
+Future separately approved G17G may implement SessionSvc-3B. SessionSvc-3C,
+OIDC/Auth0, AuthDB-4, BFF/React, data persistence/migration, selected sources,
+deployment/recovery, and Gates 2–6 remain separately gated.
+
+Delivery was authorized, but no executable tag or Release contract was part of this slice.
+
+## Phase 6G-G17E delivered
+
+Phase 6G-G17E is Closed. SessionSvc-3A is implemented, accepted, uncomposed and
+not user-facing. Starting pushed `main` was
+`15e6502565b7f49d5fa8a23279164f62b0e6de0c`, title
+`docs: record Phase 6G-G17D.1 push status`, tree
+`8bae83e72921b1253b1d0abdb0e26b5e587b7551`, sole parent G17D.1 material
+`be961bdd4ce34c7be91b8d0e3635bd0b3959a9a8`. Native/direct/GitHub authority
+agreed, ahead/behind was `0/0`, every worktree was clean and operation-free, and
+the moved-main guard passed. G17D material/status
+`6cd058fc60b1e738f92353011127a9c6000a294e` /
+`c36f514bcdbaf4f326bad8e8c78d37692fd19d6c` and G17D.1 material/status
+`be961bdd4ce34c7be91b8d0e3635bd0b3959a9a8` /
+`15e6502565b7f49d5fa8a23279164f62b0e6de0c` remain Closed and preserved.
+
+G17E honors the corrected six-Python-path contract: four existing files changed
+and two new files created. Both existing ordered-export tests advance from
+fourteen to eighteen names, the new unit owner independently asserts the same
+surface, and no hidden fourth owner or seventh Python path exists. The original
+fourteen package exports append `OwnSessionInventoryService`,
+`OwnSessionInventoryOutcome`, `OwnApplicationSessionSummary`, and
+`OwnSessionInventoryResult` in exact order.
+
+The service consumes public `CurrentSessionService.resolve` exactly once.
+Unauthenticated outcomes do no inventory work. An authenticated outcome reads one
+independent clock, opens one owner-bound UoW, verifies the owner, performs one
+ordered `list_active_summaries` read, explicitly rolls a successful read back,
+closes, and only then validates/projects. Available output is exactly one through
+ten already-canonical safe summaries with unique IDs, closed metadata families,
+valid UTC timestamps, exactly one derived current marker, and frozen current-row
+timestamp parity. Ordinary inconsistency returns service-unavailable/retain/
+empty with no retry or partial list.
+
+CurrentSessionService may still perform its existing touch, commit, and audit.
+G17E adds no inventory-owned mutation, commit or audit. It accesses no private
+proof/digest/token seam and adds no logging or telemetry.
+
+Material `027a6005163006aa83c7eb29a5e8172c215bb6d5`, title
+`feat: add own-session inventory service`, tree
+`3dacd7f955dc9ee31df0ece340a2071252cfc882`, sole parent the starting commit,
+has exact eighteen-path `2753/31` scope: six Python paths and twelve documentation
+paths. The three new files are `authentication/session_inventory.py`, its owning
+unit test, and the G17E authority. Protected current-session/token/CSRF/mutation-
+guard/persistence/Alembic/verifier/configuration/API/frontend/WebExtension blobs
+remain byte-identical.
+
+Python 3.13.11 Environment Setup and `pip check` passed. Ruff and strict mypy each
+passed 270 files. The G17E unit module passed 129 tests, the focused suite passed
+596, and independent clean/hostile full pytest each passed 3,320 with the same 19
+known deprecation warnings. Clean/hostile canonical CLI each passed 7 paths / 8
+outputs / mock-fixture only / active outbound guard / 0 provider calls, followed
+by external-root cleanup. Alembic remained one root, one `g16v0011` head, eleven
+linear revisions, byte-identical, with full offline SQL pass.
+
+The unchanged PostgreSQL 18.6 foundation verifier and the extended SessionSvc-
+1/2A/2B/3A integration each passed with `mandatory skips: 0` and cleanup. The
+database stays 11 revisions / 6 tables / 69 columns / 31 indexes / 25 policies /
+13 functions and ACL/EXECUTE 27/11. The task container/storage were removed.
+Absent and valid-unreachable database settings preserved exact FastAPI 30/30 with
+zero Engine/connection/migration/auth-session route/guard/inventory-service
+construction. Current application remains filesystem-backed and PostgreSQL-
+uncomposed; no provider/live request occurred.
+
+The material fast-forwarded to clean `main`, first-pushed only `main`, and read
+back through native/direct/GitHub authority at `0/0` with exact identity and
+scope. The feature branch remains local-only at material; remote feature branch
+and associated PR are absent. This exact two-file compact status correction
+records the first push without self-recording its own future status SHA.
+
+Browser session-list, production security, hosted, Auth0/OIDC, and human-user
+acceptance were **OMITTED — NOT PASSED**. SessionSvc-3B/3C, private mutation
+material, SafeBrowserClientMetadata, OIDC Core, Auth0 adapter/configuration,
+AuthDB-4, FastAPI BFF, Cookie transport, React session UX, report/project
+PostgreSQL, filesystem migration, selected sources, deployment/recovery, and
+Gates 2–6 remain future. FastAPI exposes no inventory route and current
+application reads/writes/replaces/clears no browser Cookie.
+
+Fixed v0.9 remains annotated tag object
+`3146118e5184a0ed50e0f26ab17e54443a47faa1`, peeled
+`6f0f503a7367d5b3b5ccaf8d12fa8e583872c005`, with latest published non-draft,
+non-prerelease zero-asset Release `370723421`,
+`v0.9 — Provider-Neutral Game Research`.
+
+Delivery was authorized, but no executable tag or Release contract was part of this slice.
+
+## Phase 6G-G17D.1 delivered
+
+G17D.1 is Closed as a docs-only authority and future-path correction. Starting
+pushed `main` was `c36f514bcdbaf4f326bad8e8c78d37692fd19d6c`, title
+`docs: record Phase 6G-G17D push status`, tree
+`ca1d0d7abe9b9ed7b066679f81702f52b92c9445`, sole parent G17D material
+`6cd058fc60b1e738f92353011127a9c6000a294e`. Native/direct/GitHub authority
+agreed, local/tracking were `0/0`, every worktree was clean and operation-free,
+and the moved-main guard passed. The correction authority and future G17E
+runtime paths, local/remote branch, and associated PR were absent at preflight.
+
+G17D originally delivered an incomplete five-path future G17E contract while
+freezing an exact 18-name package export order. Current
+`test_session_security.py` and `test_session_mutation_guard.py` both correctly
+assert exact ordered equality against the current 14-name
+`authentication.__all__`; no third current exact assertion exists. The second
+test would fail after the four G17D names were appended if it remained outside
+the future implementation allowlist. This was a future-path authority omission,
+not a current test, G17C runtime, G17D decomposition, or SessionSvc-3A API defect.
+
+The corrected future G17E allowlist is exactly:
+
+```text
+backend/src/game_market_intel/authentication/__init__.py
+backend/src/game_market_intel/authentication/session_inventory.py
+backend/tests/unit/test_session_security.py
+backend/tests/unit/test_session_mutation_guard.py
+backend/tests/unit/test_session_inventory.py
+backend/tests/integration/test_current_session_service_postgresql.py
+```
+
+Future arithmetic is four existing modified plus two new created, six total;
+`test_session_mutation_guard.py` is the added existing export-test owner. Both
+existing ordered assertions must evolve from 14 to 18 without weakening, and
+the new inventory test cannot replace them. A seventh Python path is a future
+stop. The exact 18 export names/order, Candidate B, 3A/3B/3C boundaries, public
+API, execution order and call limits, explicit read rollback/zero commit,
+inventory/current-marker/timestamp/result/Cookie/privacy contracts, PostgreSQL
+acceptance owner, private mutation-material direction, typed safe-browser-
+metadata direction, roadmap, and Gates are unchanged. G17E remains reserved,
+unapproved, unimplemented, and not started.
+
+Material `be961bdd4ce34c7be91b8d0e3635bd0b3959a9a8`, title
+`docs: correct SessionSvc-3A future path scope`, tree
+`0bc127f6aa7fddc39008dd947e37bb65db0de148`, sole parent the starting commit,
+has exact six-path `393/24` Markdown scope:
+
+```text
+9/0    AGENTS.md
+11/9   README.md
+14/10  backend/README.md
+7/5    docs/phase_6g_g16x_provider_neutral_session_security_current_session_proof_session_bootstrap_and_csrf_critical_path_decomposition_and_exact_first_runtime_contract_freeze.md
+339/0  docs/phase_6g_g17d_1_session_svc_3a_path_allowlist_correction.md
+13/0   docs/phase_6g_g17d_session_svc_3_contract_freeze.md
+```
+
+Complete unstaged/staged review, index/worktree equality, diff, strict UTF-8/
+LF/final-newline/whitespace, heading/fence/table/inline-code/link, path-
+portability, authority identity and arithmetic, export-test ownership, 14-to-18,
+seventh-path stop, historical five-path, Candidate B, privacy, fixed-v0.9,
+secret/path, and zero-runtime-delta checks passed. Two initial verifier
+assertions had literal/array-parsing false negatives; corrected checks passed
+without artifact changes. Environment Setup, pip/Ruff/mypy/pytest/CLI,
+Alembic/PostgreSQL/Docker, frontend/WebExtension/browser/Chrome/native-download,
+OIDC/Auth0/email/live providers, penetration testing, deployment, backup/PITR/
+restore, and Gate 2 were **OMITTED — NOT PASSED**.
+
+The material was fast-forwarded with no merge commit and first-pushed only to
+`main`. Fresh native/local/tracking/FETCH_HEAD/direct/GitHub read-back agreed on
+SHA/title/tree/parent, six files, `393/24`, and `0/0`. The feature branch remains
+local-only at material; remote branch and PR are absent. Fixed v0.9 remains tag
+object `3146118e5184a0ed50e0f26ab17e54443a47faa1`, peeled target
+`6f0f503a7367d5b3b5ccaf8d12fa8e583872c005`, with latest published non-draft,
+non-prerelease zero-asset Release `370723421`,
+`v0.9 — Provider-Neutral Game Research`.
+
+There is zero Python/test/migration/verifier/database/config/dependency/API/
+frontend/WebExtension delta. Database root/head and exact inventory remain
+`g16b0001` / `g16v0011`, 11/6/69/31/25/13, ACL/EXECUTE 27/11, role/login/
+membership/session-family 8/5/3/5/4, and authorization/audit 16/15. The shipped
+application remains filesystem-backed, PostgreSQL-uncomposed, and exact 30/30.
+G17D is Closed as corrected planning authority; after G17D.1 closure, G17E may
+become eligible for separate user approval.
+
+Delivery was authorized, but no executable tag or Release contract was part of this slice.
+
+## Phase 6G-G17D delivered
+
+G17D is Closed as a docs-only exact-contract planning slice. Starting
+pushed `main` was `ca3a195d4d29b7e590b14918d7330f48c8b53a44`, title
+`docs: record Phase 6G-G17C push status`, tree
+`1a72cf33bd06d8224ff1f3232dc6dcd4abf6d298`, sole parent G17C material
+`652e12b604612cc6cc8113ec345ca19f5f0eddfe`. Native/direct/GitHub authority
+agreed, local/tracking were `0/0`, all worktrees were clean, and the moved-main
+guard passed. G17C closure revalidated **Pass** with no correction or hardening;
+SessionSvc-2B remains implemented, accepted, uncomposed, and not user-facing.
+Its recorded runtime evidence was not rerun by this docs-only slice.
+
+Candidate B was selected: SessionSvc-3A owns owner-safe active-session inventory
+and exactly one current marker; SessionSvc-3B owns current-session rotation and
+replacement-Cookie intent; SessionSvc-3C owns logout, revoke-one-other, and
+revoke-all orchestration. The broad, two-slice all-mutation, per-revocation
+micro-slice, and OIDC/Auth0/BFF-deferral candidates were rejected because read
+and mutation UoWs, fresh-secret/digest ownership, Cookie/race models,
+acceptance, and BFF misuse resistance require the selected boundaries.
+
+Phase 6G-G17E is reserved only for exact-planned SessionSvc-3A and remains
+unapproved, unimplemented, and not started. Its future contract changes exactly
+three existing and creates two new Python paths: authentication `__init__.py`,
+new `session_inventory.py`, existing export tests, new inventory unit tests, and
+the existing PostgreSQL current-session integration. The fourteen current
+exports append `OwnSessionInventoryService`, `OwnSessionInventoryOutcome`,
+`OwnApplicationSessionSummary`, and `OwnSessionInventoryResult`, producing an
+exact eighteen-name order.
+
+The future 3A execution contract performs one public current-session resolution,
+then only on authentication one independent aware-UTC inventory clock, one
+owner-bound authenticated UoW, one ordered `list_active_summaries` call, one
+explicit successful-read rollback, zero commits, and independent post-close
+validation. Available inventory has 1–10 unique safe rows in repository order
+and exactly one service-derived current marker with current-context timestamp
+parity. All other current-session and failure outcomes retain the frozen closed
+Cookie matrix and publish no unsafe information.
+
+Future 3B/3C may use one guard-owned same-package private material path carrying
+only public authorization, a defensive 32-byte current digest, and one aware-
+UTC guard observation time on authorization. Public `authorize()` remains
+unchanged and discards private material; 3B/3C call the private path once with no
+second resolution. Proof, digest, token, Cookie, and c1 remain nonpublic. Future
+transport/BFF owns typed `SafeBrowserClientMetadata`; 3B validates it and maps
+only closed browser/OS families plus `client_kind = "browser"` into the existing
+database contract. Raw User-Agent, IP, provider requests, old summaries,
+unknown stored metadata, and placeholders are excluded. Exact 3B/3C runtime
+contracts remain separately gated.
+
+Material `6cd058fc60b1e738f92353011127a9c6000a294e`, title
+`docs: freeze SessionSvc-3 contract`, tree
+`2dd2926fb39cd24096979cd7887f738c34321dc2`, sole parent the starting commit,
+has exact 12-path `890/0` scope:
+
+```text
+15/0  AGENTS.md
+13/0  README.md
+14/0  backend/README.md
+29/0  docs/architecture.md
+12/0  docs/phase_6g_g15_v1_0_operating_model_authentication_postgresql_and_selected_source_portfolio_rebaseline.md
+12/0  docs/phase_6g_g16h_managed_oidc_provider_selection_verified_email_self_registration_opaque_session_cookie_csrf_and_account_lifecycle_architecture_freeze.md
+11/0  docs/phase_6g_g16x_provider_neutral_session_security_current_session_proof_session_bootstrap_and_csrf_critical_path_decomposition_and_exact_first_runtime_contract_freeze.md
+10/0  docs/phase_6g_g16z_session_svc_2_contract_freeze.md
+10/0  docs/phase_6g_g17a_session_svc_2a_csrf_bootstrap_runtime_foundation.md
+12/0  docs/phase_6g_g17b_session_svc_2b_contract_freeze.md
+12/0  docs/phase_6g_g17c_session_mutation_guard_runtime_foundation.md
+740/0 docs/phase_6g_g17d_session_svc_3_contract_freeze.md
+```
+
+All proportional documentation/static gates passed: exact scope and complete
+unstaged/staged review, index/worktree equality, diff/encoding/line-ending/
+whitespace checks, Markdown/Mermaid/table/link structure, portability, authority
+and arithmetic, matrices/call counts, privacy, fixed-v0.9, and zero runtime delta.
+Environment Setup, pip/Ruff/mypy/pytest/CLI, Alembic/PostgreSQL/Docker,
+frontend/WebExtension/browser/Chrome/native-download, OIDC/Auth0/email/live
+providers, penetration testing, deployment, backup/PITR/restore, and Gate 2 were
+**OMITTED — NOT PASSED**.
+
+The material was fast-forwarded with no merge commit and pushed only to `main`.
+Fresh native/direct/GitHub read-back agreed on SHA/title/tree/parent, 12 files,
+`890/0`, and `0/0`. The feature branch remains local-only at material; remote
+branch and PR are absent. There is zero Python/test/migration/database/config/
+dependency/API/frontend/WebExtension delta and zero provider/live request.
+
+Database root/head remain `g16b0001` / `g16v0011`; exact inventory remains
+11/6/69/31/25/13 with ACL/EXECUTE 27/11, roles/login/membership/session-family
+counts 8/5/3/5/4, and authorization/audit counts 16/15. The shipped application
+remains filesystem-backed, PostgreSQL-uncomposed, and exact 30/30 with no
+SessionSvc-3, FastAPI auth/Cookie/CSRF composition, Auth0, or OIDC behavior.
+
+Fixed v0.9 remains tag object
+`3146118e5184a0ed50e0f26ab17e54443a47faa1`, peeled target
+`6f0f503a7367d5b3b5ccaf8d12fa8e583872c005`, and latest published Release
+`370723421`, `v0.9 — Provider-Neutral Game Research`, non-draft,
+non-prerelease, with zero custom assets. SessionSvc-3B/3C, OIDC/Auth0, AuthDB-4,
+BFF/React, report/project PostgreSQL and migration, selected sources, hosted
+operations, deployment/recovery, formative testing, and Gates 2–6 remain
+separately gated.
+
+SessionSvc-3A is exact-planned but unapproved, unimplemented and not started.
+SessionSvc-3B and SessionSvc-3C remain descriptive future runtime boundaries.
+G17E is reserved only and is not approved.
+
+Delivery was authorized, but no executable tag or Release contract was part of this slice.
+
+## Phase 6G-G17C delivered
+
+G17C is **Closed as an accepted backend-only runtime-foundation slice**.
+Starting pushed `main` was
+`cc41e8dd1e8fe474248315ee1c6c1500cb481c08`, title
+`docs: record Phase 6G-G17B push status`, tree
+`df58e1387bd1b2705ba8d68ed1c7efb05fa99828`, sole parent G17B material
+`392bed1989b6d1676bafcf27cc899fa5978db4f1`. Native/direct/GitHub agreed and
+did not move before delivery. G17B's docs-only closure revalidated **Pass** and
+its Outcome A/five-Python-path contract remains governing.
+
+SessionSvc-2B is implemented, accepted, uncomposed and not user-facing. The
+original ten ordered authentication exports append exactly
+`SessionMutationGuard`, `SessionMutationOutcome`,
+`SessionMutationRequestMetadata`, and `SessionMutationAuthorizationResult`.
+The sole new private record is `_TrustedOrigin`; existing proof and c1 seams
+remain private. The implementation enforces the frozen strict trusted-origin,
+Origin/Referer, Fetch Metadata, method, parameter-free JSON, value-bound,
+metadata-first, one-resolution/one-clock/one-verify, closed-result, Cookie, and
+privacy contracts.
+
+Material `652e12b604612cc6cc8113ec345ca19f5f0eddfe`, title
+`feat: add session mutation guard`, tree
+`da6340c5f81260bc525679dd39d50d8bfcfdba10`, sole parent the starting commit,
+has exact 16-path `2443/5` scope:
+
+```text
+AGENTS.md
+README.md
+backend/README.md
+backend/src/game_market_intel/authentication/__init__.py
+backend/src/game_market_intel/authentication/mutation_guard.py
+backend/tests/integration/test_current_session_service_postgresql.py
+backend/tests/unit/test_session_mutation_guard.py
+backend/tests/unit/test_session_security.py
+docs/architecture.md
+docs/phase_6g_g15_v1_0_operating_model_authentication_postgresql_and_selected_source_portfolio_rebaseline.md
+docs/phase_6g_g16h_managed_oidc_provider_selection_verified_email_self_registration_opaque_session_cookie_csrf_and_account_lifecycle_architecture_freeze.md
+docs/phase_6g_g16x_provider_neutral_session_security_current_session_proof_session_bootstrap_and_csrf_critical_path_decomposition_and_exact_first_runtime_contract_freeze.md
+docs/phase_6g_g16z_session_svc_2_contract_freeze.md
+docs/phase_6g_g17a_session_svc_2a_csrf_bootstrap_runtime_foundation.md
+docs/phase_6g_g17b_session_svc_2b_contract_freeze.md
+docs/phase_6g_g17c_session_mutation_guard_runtime_foundation.md
+```
+
+The exact new-guard unit, focused, clean-full, and hostile-full counts were
+236, 578, 3191, and 3191 passed; both full runs reported the same 18 known
+Alembic warnings. `pip check`, all-282-file Ruff format/lint, and strict
+261-file mypy passed. Clean and hostile Offline CLI each passed 7 paths,
+8 outputs, fixture-only authority, active outbound guard, and 0 provider calls;
+both external roots were cleaned. Alembic stayed byte-identical at one root,
+one `g16v0011` head, and 11 revisions with bidirectional offline SQL clean.
+
+The unchanged PostgreSQL 18.6 verifier and extended G17C integration each
+passed separately with `mandatory skips: 0` and cleanup. Foundation inventory
+remains 11/6/69/31/25/13 with ACL/EXECUTE 27/11. The task container was removed.
+Absent and valid-unreachable `GMI_DATABASE_URL` matrices each preserved exact
+30/30 with zero Engine, connection, migration, auth/session route, or guard
+construction. There is zero migration/database/config/dependency/API/frontend/
+WebExtension delta, zero live provider request, and no unclean output root.
+
+The material commit was fast-forwarded and pushed only to `main`. Native fetch,
+local/tracking/FETCH_HEAD/direct/GitHub read-back agreed at the material commit
+and `0/0`; GitHub reported 16 files. The feature branch remains local-only;
+remote branch and PR are absent; all worktrees were clean. Fixed v0.9 tag object
+`3146118e5184a0ed50e0f26ab17e54443a47faa1`, peeled target
+`6f0f503a7367d5b3b5ccaf8d12fa8e583872c005`, and Release `370723421` title,
+published/non-draft/non-prerelease/latest state, and zero assets are unchanged.
+
+FastAPI still exposes no authentication/session/CSRF route. No browser Cookie
+is read, written, replaced or cleared. Complete browser CSRF protection is not
+shipped. Frontend/WebExtension/browser/real-Chrome/native-download/BFF-
+penetration/OIDC/Auth0/email/live-provider/hosted-deployment/managed-production-
+PostgreSQL/backup/PITR/Gate-2 work is **OMITTED — NOT PASSED**. SessionSvc-3,
+OIDC, Auth0, AuthDB-4, BFF, and React remain future.
+
+Delivery was authorized, but no executable tag or Release contract was part of
+this slice.
+
+## Phase 6G-G17B delivered
+
+G17B is **Closed as a docs-only exact-contract planning slice**. Starting pushed
+`main` was `f83bc807aeb31e2a6f6d59e2bdc9bd31837c7703`, title
+`docs: record Phase 6G-G17A.1 push status`, tree
+`7ddbb86128e0d8e15fb48742d1c1ece23dec4e5f`, sole parent G17A.1 material
+`2b64a1a83982fda72d06d5cd6c93c815afc37ff6`. Native/direct/GitHub authority
+agreed at `0/0`; 25 worktrees were clean/unlocked/non-prunable and `main` did not
+move. Current G16Z authority is
+`docs/phase_6g_g16z_session_svc_2_contract_freeze.md`; its old long path is
+current-tree absent and historical-only.
+
+The separate G17A and G17A.1 verdicts were **Pass**. Their material/status pairs
+remain `ed3f7723978bca2ac23f0d49c55f0c7e8a6ad3b4` /
+`81846fe63927c4482a8184ad42c6cce2b08204db` and
+`2b64a1a83982fda72d06d5cd6c93c815afc37ff6` / the starting commit. G17A.1's
+material `R100` remains byte-identical. Earlier runtime/tool/checkout evidence is
+repository-recorded historical evidence reported by Codex, not rerun in G17B.
+
+Current source retains the exact ten ordered authentication exports, public
+`resolve()` to private `_resolve_with_proof()` handoff, repr-safe proof/context
+parity, private application-session proof, private strict proof-bound c1 codec,
+one service clock, and at most one pre-auth plus one auth-touch UoW. The guard,
+its test, FastAPI/Cookie composition, and browser enforcement remain absent.
+
+Official review on 2026-09-02 classified RFC 6454/9110/8259 and RFC 6838 as
+IETF standards/BCP, WHATWG Fetch as a Living Standard, W3C Fetch Metadata as a
+standards-track Working Draft, Python 3.13 parser/HMAC pages as official library
+docs, and OWASP CSRF material as security guidance. These support external
+protocol/library facts only; all GMI names, bounds, ordering, outcomes, c1
+windows, paths, and phase sequence are repository decisions.
+
+Candidate A, one provider-neutral guard, was selected over B's split/misuse seam;
+C transport booleans, D premature FastAPI, and F public proof/c1 were rejected;
+E deferral was not selected. Terminal **Outcome A** freezes one exact future
+`authentication/mutation_guard.py`, reserved as Phase 6G-G17C only if separately
+approved. The current ten exports stay ordered and append exactly
+`SessionMutationGuard`, `SessionMutationOutcome`,
+`SessionMutationRequestMetadata`, and `SessionMutationAuthorizationResult`.
+`_TrustedOrigin` is the sole new private record; proof and c1 types remain private.
+
+The immutable/repr-safe request carries exact selected method, Origin, Referer,
+Fetch Metadata, media type, c1, Cookie, and correlation UUID. Trusted origin is
+parsed once: strict HTTPS lowercase ASCII DNS/A-label, no localhost/IP/IPv6/
+trailing dot/Unicode conversion, exact effective port, and no path/query/
+fragment/userinfo/percent/control/whitespace/DNS/PSL/network work. Present Origin
+is authoritative and tuple-exact; Referer is absolute same-origin fallback only
+when Origin is absent. Protected methods require exact `same-origin` and strict
+parameter-free `application/json`. Safe GET/HEAD/OPTIONS return non-authenticating
+`not_applicable`; POST/PUT/PATCH/DELETE are protected; TRACE, unknown, malformed,
+and case variants reject.
+
+Exact execution is type/method validation, safe/closed return, protected metadata
+preflight, one private session resolution, non-auth mapping, one guard clock, and
+one private c1 verify. Safe/preflight rejection is 0/0/0; non-authentication has
+no guard clock/c1; authenticated valid-clock work verifies c1 once. Closed
+outcomes are `not_applicable`, `authorized`, `rejected`, `anonymous`,
+`invalid_session`, `account_unavailable`, `deletion_pending`, and
+`service_unavailable`. Denial returns no context; request/c1 rejection is generic
+and does not clear a valid Cookie; current terminal Cookie dispositions remain;
+ordinary failures close without original text and non-`Exception`
+`BaseException` propagates. Raw request/session/proof/c1/key/UUID data is absent
+from repr/error/result/log/audit, and 2B does not persist or log.
+
+Future implementation/acceptance is exactly three existing plus two new paths:
+
+```text
+backend/src/game_market_intel/authentication/__init__.py
+backend/src/game_market_intel/authentication/mutation_guard.py
+backend/tests/unit/test_session_security.py
+backend/tests/unit/test_session_mutation_guard.py
+backend/tests/integration/test_current_session_service_postgresql.py
+```
+
+Unit acceptance owns the policy/result/privacy/call matrix; existing PostgreSQL
+acceptance owns valid stored-session authorization, one-touch/UoW limits, zero-
+database preflight rejection, no non-auth c1 work, and database/audit secret
+absence. No database/config/API/verifier/migration belongs to 2B. SessionSvc-3
+must call the guard internally and cannot accept a boolean, caller context/proof/
+origin success, or precomputed result; future BFF owns raw duplicates, Cookie,
+body, status/envelope, transport, and Set-Cookie/clear.
+
+Material `392bed1989b6d1676bafcf27cc899fa5978db4f1`, title
+`docs: freeze SessionSvc-2B mutation guard contract`, tree
+`285a87cc4eaffe39d82c76ce2aa559601c8bd8b2`, parent the starting commit, has
+exact 10-path 701/0 scope: `AGENTS.md` 11/0; README 10/0; backend README 8/0;
+architecture 11/0; G15 10/0; G16H 11/0; G16X 9/0; compact G16Z 11/0; G17A 9/0;
+new G17B authority 611/0, blob `b6635a9163fe007ad8f4e4570dbfaa3bd8dcdc3a`.
+The new authority is 52/47 ASCII. Exact scope, UTF-8/LF/final newline,
+whitespace, Markdown/tables/code, relative/official links, privacy,
+historical-path classification, staged/worktree equality, and diff checks passed.
+
+Automatic Setup, Python, `pip check`, Ruff, mypy, pytest, Alembic, PostgreSQL,
+Docker, CLI, frontend/WebExtension, browser/Chrome/download, SessionSvc-2B/3
+runtime, OIDC/Auth0/OAuth/email/providers, penetration, deployment, managed
+database, backup/restore/PITR, and Gate 2 were **OMITTED — NOT PASSED**. There is
+zero runtime/test/database/migration/verifier/dependency/config/API/frontend/
+WebExtension delta.
+
+G17A/G17A.1 remain Closed; SessionSvc-1/2A remain implemented, accepted,
+uncomposed, and not user-facing. SessionSvc-2B contract is frozen while runtime
+is unapproved, unimplemented, uncomposed, not started, and not user-facing.
+SessionSvc-3/OIDC/Auth0/AuthDB-4/BFF/Cookie/React/report-project PostgreSQL/
+migration/sources/deployment/Gates 2–6 remain future. AuthDB-3 remains Closed at
+`g16v0011`; the filesystem-backed PostgreSQL-uncomposed application remains
+30/30 with no browser auth, authentication Cookie, CSRF route, same-origin guard,
+or complete CSRF protection.
+
+Direct fast-forward delivery first-pushed only `main`; material three-way
+read-back agreed at `0/0`, with feature branch local-only/remote-absent and no PR.
+Fixed v0.9 remains tag object `3146118e5184a0ed50e0f26ab17e54443a47faa1`,
+peeled `6f0f503a7367d5b3b5ccaf8d12fa8e583872c005`, and latest published Release
+`370723421`, `v0.9 — Provider-Neutral Game Research`, non-draft/non-prerelease,
+zero assets. No PR/merge/rebase/squash/cherry-pick/force push/tag/Release/asset/
+metadata action occurred. This exact two-file correction omits its own future
+commit SHA.
+
+## Phase 6G-G17A.1 delivered
+
+G17A.1 is **Closed** as an approved docs-only Windows worktree path-portability
+correction. Starting pushed `main` was
+`81846fe63927c4482a8184ad42c6cce2b08204db`, title
+`docs: record Phase 6G-G17A push status`, tree
+`5453f53b3a1a9edd1bf48ec48365a288cec4c365`, sole parent G17A material
+`ed3f7723978bca2ac23f0d49c55f0c7e8a6ad3b4`. Native/direct/GitHub authority,
+`0/0`, 24 clean unlocked/non-prunable worktrees, branch availability, and fixed
+v0.9 agreed. G17A material retains exact tree
+`2caa53fb943e18708305fb33e849b7709d14092d`, parent
+`7d249a1a82773ec370f89a32252c13fda7ba3938`, and 19-path 2,179/23 scope; its
+two-path 243/0 status is the starting commit. The bounded G17A closure verdict
+was **Pass** and its SessionSvc-1/2A runtime boundary remains unchanged.
+
+The observed `Filename too long` / `Could not reset index file to revision
+'HEAD'` class traced to the sole starting tracked path above the approved
+80-root/259-full-path envelope. Its old measurements were 191 relative and 186
+filename characters, projecting to 272. The current compact path measures
+51/46, a 140-character reduction:
+
+```text
+historical old current path:
+docs/phase_6g_g16z_session_svc_2_private_current_session_proof_handoff_session_bound_csrf_and_same_origin_mutation_guard_critical_path_decomposition_and_exact_first_runtime_contract_freeze.md
+
+current path:
+docs/phase_6g_g16z_session_svc_2_contract_freeze.md
+```
+
+The [G17A.1 authority](../phase_6g_g17a_1_g16z_path_portability_correction.md)
+records the 719-path pre-audit, sole-offender result, exact mapping, and bounded
+acceptance. The G16Z object remains mode `100644`, blob
+`db6d21b0c6b7d627add18c25737baa482f4e22ef`, 33,570 bytes, 707 LF-terminated
+lines, and SHA-256
+`0bbe4a31c52f170453cef99c2a6397d550027f96a4a4abae4f8e2047ffa6d3c5`.
+Git reports `R100`; content, encoding, LF/final newline, H1, links, and decisions
+are byte-identical.
+
+Material `2b64a1a83982fda72d06d5cd6c93c815afc37ff6`, title
+`docs: shorten G16Z authority path`, tree
+`33fbbc16ab3c8aad48f04844bacf7a237dab6d47`, sole parent the starting commit,
+has exact 13-entry 298/9 scope: `AGENTS.md` 14/1; README, backend README,
+architecture, G15, G16H, G16J, G16X, and G16Y each 1/1; G16Z.1 9/0; the
+old-to-new G16Z `R100` rename 0/0; new G17A.1 authority 258/0; and G17A 9/0.
+
+One repository-external ASCII GUID-scoped detached root resolved to exactly 80
+UTF-16 code units. Command-scoped `core.longpaths=false` checked out the exact
+material HEAD/tree, clean, with all 720 tree/index paths present, no sparse or
+skip-worktree state, old path absent, compact path present, and blob equality.
+The maximum actual full path was the G16X authority at 253 units. Normal cleanup
+removed the worktree and empty task parent, restored 24 registrations, and left
+no lock/prunable or filesystem residue. No persistent Git setting changed; the
+local configuration context is not repository authority. This is the approved
+80-root envelope only, not arbitrary-root or universal tool certification.
+
+Current links use the compact path; historical exact G16Z/G16Z.1/G17A commit
+inventories retain the old path. The new prospective contributor rule limits
+new `docs/` phase-authority paths to 120 ASCII characters and filename
+components to 100, keeps the full title in H1, and requires a separate review
+for a longer new path. It does not auto-rename history or promise universal
+operating-system support.
+
+Executed gates were Git/path/occurrence/rename/blob/Markdown/link/history/static
+validation, bounded detached checkout, cleanup, and native/direct/GitHub
+read-back. Automatic Setup, Python, `pip check`, Ruff, mypy, pytest, Alembic,
+PostgreSQL, Docker, CLI, frontend, WebExtension, browser/real Chrome, native
+download, SessionSvc-2B/3, OIDC, Auth0, OAuth, email, providers, penetration,
+deployment, backup/restore/PITR, and Gate 2 were **OMITTED — NOT PASSED**.
+Historical G17A runtime evidence was not rerun.
+
+There is zero runtime/test/database/configuration/dependency/API/frontend/
+WebExtension delta. G17A and G17A.1 are Closed; SessionSvc-1/2A remain
+implemented, accepted, uncomposed, and not user-facing; SessionSvc-2B/3 remain
+future. AuthDB-3 stays Closed at `g16v0011`, 11/6/69/31/25/13 with ACL/EXECUTE
+27/11, and the filesystem-backed PostgreSQL-uncomposed application stays 30/30.
+
+Direct fast-forward delivery first-pushed only `main`; three-way material
+read-back agreed at `0/0`. The feature branch remains local-only and remote-
+absent, with no PR, merge/rebase/squash/cherry-pick/force push, tag, Release,
+asset, or metadata action. Fixed v0.9 remains tag object
+`3146118e5184a0ed50e0f26ab17e54443a47faa1`, peeled target
+`6f0f503a7367d5b3b5ccaf8d12fa8e583872c005`, and latest published Release
+`370723421`, `v0.9 — Provider-Neutral Game Research`, non-draft,
+non-prerelease, with zero assets. This correction changes only this file and
+`PROJECT_HANDOFF.md` and omits its own future commit SHA.
+
+## Phase 6G-G17A delivered
+
+G17A is **Closed** as an approved backend-only runtime-foundation slice.
+SessionSvc-2A is implemented, accepted, uncomposed, and not user-facing.
+Starting pushed `main` was `7d249a1a82773ec370f89a32252c13fda7ba3938`,
+title `docs: record Phase 6G-G16Z.1 push status`, tree
+`3fd3c98b5a2f2373074907cb8d3cc083fd7b0817`, sole parent
+`041baddad7a47804e7c1711319d754617036458a`. Native/direct/GitHub authority,
+zero/zero ahead/behind, clean worktrees, branch availability, and fixed-v0.9
+checks agreed; pushed `main` did not move before delivery.
+
+G16Z material `fa1f6a20b7cf4de4842c07ff00c1a7d887ec71e4`, tree
+`3a42628b72ecf4c9474a85d9cb061bff212973e4`, parent
+`29b556d6eab18aed4fb4f0eb463dd8f74e2b8a3d`, retains exact 10-path 765/0
+scope; its status `277d2e7f6ba06cce87d6c8d177996df3f562d7fd`, tree
+`2ac0eb573b42ac62aca378929e4fe4831cbc65e3`, parent G16Z material, retains
+exact two-path 323/0 scope. G16Z.1 material
+`041baddad7a47804e7c1711319d754617036458a`, tree
+`4a66229a419ade6c5916e1d5a7e80c26849f1e70`, parent G16Z status, retains
+exact three-path 301/6 scope; its exact two-path 236/0 status is the G17A
+starting commit. The G16Z/G16Z.1 closure verdict was **Pass**: Outcome B, the
+corrected seven paths, five-existing/two-new arithmetic, exact ten exports,
+fixed vector, failure/privacy boundaries, and SessionSvc-2B exclusion agree
+with current source.
+
+The [G17A authority](../phase_6g_g17a_session_svc_2a_csrf_bootstrap_runtime_foundation.md)
+implements exactly seven Python paths: existing authentication `__init__.py`,
+`current_session.py`, current-session unit tests, package-export unit tests, and
+PostgreSQL acceptance plus new `csrf.py` and `test_session_csrf.py`. Package
+exports are exactly `ApplicationSessionTokenCodec`, `SessionHmacKeyring`,
+`CurrentSessionService`, `CurrentSessionOutcome`, `CookieDisposition`,
+`SafeAuthenticatedSessionContext`, `CurrentSessionResolution`,
+`CsrfHmacKeyring`, `SessionCsrfBootstrapService`, and
+`SessionCsrfBootstrapResult`, in that order; all proof/key-record/codec/decoded
+types remain private and root-absent.
+
+Private `_CurrentSessionProofResolution` preserves proof/context parity while
+public `resolve()` delegates once and returns only the compatible safe
+resolution. The separate immutable bounded CSRF keyring, private strict `c1`
+codec, exact `gmi.csrf.v1` HMAC and exclusive 31-day retiring window passed.
+The fixed digest is
+`521b048d493a0bbcb14d34d2fc90997d1d49d3d1b39fc99c3ea4038530a5f5ea`; the
+53-character token is
+`c1.csrf_1.UhsEjUk6C7yxTTTS_JCZfR1J09Gzn8mcPqQDhTCl9eo`. Bootstrap calls
+private resolution once, preserves ordinary non-authenticated outcomes, issues
+one token only for valid authenticated proof/context, and adds no clock, UUID,
+entropy, decode, UoW, touch, query, transaction, provider, or network work.
+Unexpected ordinary private/issuance failure maps closed. Secret material is
+absent from public exports, repr/errors/output, persistence, and audit.
+
+Material commit `ed3f7723978bca2ac23f0d49c55f0c7e8a6ad3b4`, title
+`feat: add session-bound CSRF bootstrap`, tree
+`2caa53fb943e18708305fb33e849b7709d14092d`, sole parent
+`7d249a1a82773ec370f89a32252c13fda7ba3938`, has exact 19-path / 2,179-
+insertion / 23-deletion scope: `AGENTS.md` (12/0), `README.md` (12/0), backend
+README (11/0), authentication `__init__.py` (8/0), new `csrf.py` (355/0),
+`current_session.py` (79/15), PostgreSQL acceptance (294/8), current-session
+tests (267/0), new CSRF tests (765/0), package-export tests (7/0), architecture
+(23/0), G15 (12/0), G16H (11/0), G16J (8/0), G16X/G16Y/G16Z/G16Z.1 (9/0
+each), and new G17A authority (279/0).
+
+Environment Setup and `pip check` passed with Python 3.13.11, exact editable
+root/imports, and unchanged manifests/locks. Ruff passed exactly 280 files,
+strict mypy passed 259 files, and focused pytest passed 459 tests. Independent
+clean and exact-seven-variable-hostile full pytest each passed 2,955 with 18
+known Alembic warnings. Clean/hostile CLI each passed 7 paths / 8 outputs /
+mock-fixture only / zero provider calls / active outbound guard.
+
+Alembic stayed one `g16b0001` root, one `g16v0011` head, 11 revisions,
+7,530-line upgrade, 3,302-line downgrade, and 13 byte-identical Alembic files.
+Absent/unreachable database configuration each retained exact 30/30 and zero
+Engine constructions/connections. The unchanged PostgreSQL 18.6 foundation
+verifier and extended SessionSvc-1/2A PostgreSQL 18.6 acceptance each passed
+with zero mandatory skips and cleanup. All task roots, roles/schema/data,
+Engines, environment values, container, and volume were removed.
+
+There is zero migration, database-object, persistence-contract, configuration,
+dependency, API, frontend, or WebExtension delta. The current application stays
+filesystem-backed, PostgreSQL-uncomposed, and exact 30/30 with no browser
+authentication, Cookie, delivered `c1`, CSRF endpoint, same-origin guard, or
+complete browser CSRF protection. SessionSvc-2B/3, OIDC/Auth0, AuthDB-4, BFF,
+and React account/session UX remain future.
+
+Direct fast-forward delivery first-pushed only `main`; native/direct/GitHub
+material read-back agreed at `0/0`. The feature branch stayed local-only and
+remote-absent. No PR, merge/rebase/squash/cherry-pick/force push, tag, Release,
+asset, visibility, ruleset, branch-protection, or metadata action occurred.
+Fixed v0.9 remains tag object
+`3146118e5184a0ed50e0f26ab17e54443a47faa1`, peeled target
+`6f0f503a7367d5b3b5ccaf8d12fa8e583872c005`, and latest published Release
+`370723421`, title `v0.9 — Provider-Neutral Game Research`, non-draft,
+non-prerelease, with zero assets. This compact correction changes only this file
+and `PROJECT_HANDOFF.md` and intentionally omits its own future commit SHA.
+
+## Phase 6G-G16Z.1 delivered
+
+G16Z.1 is **Closed** as a docs-only, authority-correction-only,
+future-runtime-path-alignment-only slice. Starting pushed `main` was
+`277d2e7f6ba06cce87d6c8d177996df3f562d7fd`, title
+`docs: record Phase 6G-G16Z push status`, tree
+`2ac0eb573b42ac62aca378929e4fe4831cbc65e3`, sole parent
+`fa1f6a20b7cf4de4842c07ff00c1a7d887ec71e4`. Native/direct/GitHub authority,
+zero/zero ahead/behind, clean worktrees, branch availability, and fixed-v0.9
+checks agreed; pushed `main` did not move before delivery.
+
+G16Z material `fa1f6a20b7cf4de4842c07ff00c1a7d887ec71e4`, title
+`docs: freeze session-bound CSRF bootstrap contract`, tree
+`3a42628b72ecf4c9474a85d9cb061bff212973e4`, parent
+`29b556d6eab18aed4fb4f0eb463dd8f74e2b8a3d`, retains exact 10-path 765/0
+scope. Its exact two-path 323/0 status commit is the G16Z.1 starting commit.
+G16Z's governing **Outcome B**, SessionSvc-2A/2B split, security design,
+public/private API, fixed vector, acceptance matrix, sequencing, closure, and
+zero-runtime delivery remain unchanged.
+
+Current `backend/tests/unit/test_session_security.py` uses ordered list equality
+to assert the current exact seven-name package `__all__` and checks that
+`_SessionHmacKeyRecord`, `_DecodedApplicationSessionToken`,
+`_IssuedApplicationSessionToken`, and `_CurrentApplicationSessionProof` are
+absent from the package root. The test is correct for the current seven-name
+runtime and was not changed or weakened. G16Z freezes a future exact ten-name
+export contract, so the separately approved future 2A runtime must update the
+existing expected ordered list. G16Z's pre-correction complete path list was
+internally incomplete because it omitted that existing test.
+
+The [G16Z.1 authority](../phase_6g_g16z_1_session_svc_2a_future_path_allowlist_and_existing_export_test_alignment_correction.md)
+corrects the exact future 2A paths to:
+
+```text
+backend/src/game_market_intel/authentication/__init__.py
+backend/src/game_market_intel/authentication/current_session.py
+backend/src/game_market_intel/authentication/csrf.py
+backend/tests/unit/test_current_session_service.py
+backend/tests/unit/test_session_security.py
+backend/tests/unit/test_session_csrf.py
+backend/tests/integration/test_current_session_service_postgresql.py
+```
+
+The future arithmetic is exactly seven paths: five existing files to modify and
+two new files—`csrf.py` and `test_session_csrf.py`—to create. The future exact
+export order remains:
+
+```text
+ApplicationSessionTokenCodec
+SessionHmacKeyring
+CurrentSessionService
+CurrentSessionOutcome
+CookieDisposition
+SafeAuthenticatedSessionContext
+CurrentSessionResolution
+CsrfHmacKeyring
+SessionCsrfBootstrapService
+SessionCsrfBootstrapResult
+```
+
+Future 2A must retain exact ordered-list equality, original-name order, existing
+private-name absence checks, and the secret-minimized package root and must add
+appropriate checks for `_CurrentSessionProofResolution`,
+`_CurrentApplicationSessionProof`, `_CsrfHmacKeyRecord`,
+`_SessionBoundCsrfTokenCodec`, and `_DecodedCsrfToken`. Delete, skip/xfail,
+subset, unordered-set, dynamic-`__all__`, and accepted full-suite-failure
+workarounds remain forbidden.
+
+Material commit `041baddad7a47804e7c1711319d754617036458a`, title
+`docs: align G16Z SessionSvc-2A path contract`, tree
+`4a66229a419ade6c5916e1d5a7e80c26849f1e70`, sole parent
+`277d2e7f6ba06cce87d6c8d177996df3f562d7fd`, has exact three-path 301/6 scope:
+
+```text
+AGENTS.md  13/0
+docs/phase_6g_g16z_1_session_svc_2a_future_path_allowlist_and_existing_export_test_alignment_correction.md  239/0
+docs/phase_6g_g16z_session_svc_2_private_current_session_proof_handoff_session_bound_csrf_and_same_origin_mutation_guard_critical_path_decomposition_and_exact_first_runtime_contract_freeze.md  49/6
+```
+
+Executed checks covered exact scope, complete unstaged/staged review,
+staged/worktree equality, `git diff --check`, UTF-8/no-BOM, LF/final-LF,
+whitespace, headings, fences, tables, inline code, relative links, privacy,
+seven-path and five-plus-two arithmetic, future ten-name order, fixed-vector
+preservation, and protected runtime/test/verifier/configuration/migration blobs.
+
+Automatic Setup, Python environment execution, `pip check`, Ruff, mypy, pytest,
+Alembic execution, PostgreSQL, Docker, CLI, frontend, WebExtension, browser,
+real Chrome, native download, SessionSvc-2A/2B/3 runtime, OIDC, Auth0, OAuth,
+email, live provider, penetration testing, deployment, backup/restore/PITR, and
+Gate 2 were **OMITTED — NOT PASSED**. Historical G16Y runtime/PostgreSQL and
+G16Z documentation/static evidence were not rerun as G16Z.1 evidence.
+
+G16Y remains Closed and SessionSvc-1 implemented, accepted, uncomposed, and not
+user-facing. G16Z remains **Closed as corrected planning and exact-contract
+authority**; G16Z.1 is Closed. SessionSvc-2A, SessionSvc-2B, and SessionSvc-3
+remain unapproved, unimplemented, and not started. AuthDB-3 remains Closed;
+database head is `g16v0011`, inventory 11/6/69/31/25/13, ACL/EXECUTE 27/11.
+The current product remains filesystem-backed, PostgreSQL-uncomposed, and exact
+30/30 with no browser authentication, authentication Cookie, or CSRF.
+
+Direct fast-forward delivery pushed only `main`; native/direct/GitHub material
+read-back agreed at `0/0`. The feature branch stayed local-only and remote-
+absent, with no PR, merge/rebase/squash/cherry-pick/force push, tag, Release,
+asset, or metadata action. Fixed v0.9 remains tag object
+`3146118e5184a0ed50e0f26ab17e54443a47faa1`, peeled target
+`6f0f503a7367d5b3b5ccaf8d12fa8e583872c005`, and latest published Release
+`370723421`, title `v0.9 — Provider-Neutral Game Research`, non-draft,
+non-prerelease, with zero assets. This compact correction changes only this file
+and `PROJECT_HANDOFF.md` and intentionally omits its own future commit SHA.
+
+## Phase 6G-G16Z delivered
+
+G16Z is **Closed as planning and exact-contract authority**: docs-only,
+planning-only, and zero runtime. Starting pushed `main` was
+`29b556d6eab18aed4fb4f0eb463dd8f74e2b8a3d`
+(`docs: record Phase 6G-G16Y push status`), tree
+`f1eee425f9b3e2325992e0f225dc26f93cca58aa`, sole parent
+`6bddbc1e1731951fc4c1da5219e6239707228584`. Native/direct/GitHub authority,
+zero/zero ahead/behind, clean worktrees, branch availability, and fixed-v0.9
+checks agreed; pushed `main` did not move before delivery.
+
+G16Y material `6bddbc1e1731951fc4c1da5219e6239707228584`, title
+`feat: add provider-neutral session security`, tree
+`a359c274f361e58d73f628086912d5480f973495`, parent
+`69722bf589e8f64c5befb183bbaa59e83e75db22`, retains exact 15-path 3,363/3
+scope. Its two-path 180/0 status commit is the G16Z starting commit. The G16Y
+closure verdict was **Pass**: source retains the strict `s1` token/keyring,
+digest/advisory keys, one-clock pre-auth-exit then auth-function-only touch,
+closed safe public resolution, and zero direct DML/network/FastAPI/Cookie/CSRF
+behavior. `_CurrentApplicationSessionProof` remains private, request-scoped,
+unexported, uncached, and intentionally released before public `resolve()`
+returns. Historical G16Y test/PostgreSQL/cleanup evidence was not rerun in G16Z.
+
+The [G16Z authority](../phase_6g_g16z_session_svc_2_contract_freeze.md)
+compares Candidate A combined runtime, B bounded split, C public proof/raw
+bytes, D direct FastAPI CSRF/BFF, and E OIDC or SessionSvc-3 first. **Outcome B**
+is selected: A is decomposed, C/D are rejected, and E is not immediate. Public
+proof is rejected to preserve G16Y's safe secret boundary.
+
+SessionSvc-2 is split into future 2A **Private Current-Session Proof Handoff and
+Session-Bound CSRF Token Bootstrap Core** and future 2B **Same-Origin JSON
+Mutation Authorization Guard**. Only 2A is the exact first future runtime
+candidate; both remain unapproved, unimplemented, not started, and without a
+final implementation phase number. SessionSvc-3 remains future.
+
+The exact future 2A paths are:
+
+```text
+backend/src/game_market_intel/authentication/__init__.py
+backend/src/game_market_intel/authentication/current_session.py
+backend/src/game_market_intel/authentication/csrf.py
+backend/tests/unit/test_current_session_service.py
+backend/tests/unit/test_session_security.py
+backend/tests/unit/test_session_csrf.py
+backend/tests/integration/test_current_session_service_postgresql.py
+```
+
+As corrected by G16Z.1, the list contains exactly seven future Python
+source/test paths: five existing files and two new files.
+
+Future package exports preserve this exact ten-name order:
+
+```text
+ApplicationSessionTokenCodec
+SessionHmacKeyring
+CurrentSessionService
+CurrentSessionOutcome
+CookieDisposition
+SafeAuthenticatedSessionContext
+CurrentSessionResolution
+CsrfHmacKeyring
+SessionCsrfBootstrapService
+SessionCsrfBootstrapResult
+```
+
+`_CurrentSessionProofResolution`,
+`_CurrentApplicationSessionProof`, `_CsrfHmacKeyRecord`,
+`_SessionBoundCsrfTokenCodec`, and `_DecodedCsrfToken` stay private. Public
+`resolve()` remains compatible; only the same-package bootstrap service may
+consume the one request-scoped proof, without re-decode, repeated touch, cache,
+thread-local/context variable, public projection, or persistence.
+
+The separate CSRF keyring freezes one active/zero-to-two-retiring exact 32-byte
+keys, unique `[A-Za-z0-9_-]{1,16}` IDs, defensive copies, and a 31-day exclusive
+retiring window. `c1` freezes 43-character canonical unpadded base64url HMAC
+payload and 48–63 ASCII-character whole token. Its exact HMAC is
+`HMAC-SHA-256(csrf_key, ASCII("gmi.csrf.v1") || 0x00 || raw_32_session_bytes)`;
+verification uses caller-supplied aware UTC and `hmac.compare_digest` and
+returns only boolean.
+
+The literal vector is raw bytes
+`000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f`, key
+`0x02` repeated 32 times, ID `csrf_1`, digest
+`521b048d493a0bbcb14d34d2fc90997d1d49d3d1b39fc99c3ea4038530a5f5ea`,
+payload `UhsEjUk6C7yxTTTS_JCZfR1J09Gzn8mcPqQDhTCl9eo`, and exact 53-character
+token `c1.csrf_1.UhsEjUk6C7yxTTTS_JCZfR1J09Gzn8mcPqQDhTCl9eo`. Runtime-vector
+execution was **OMITTED — NOT PASSED**.
+
+Future bootstrap invokes the private current service exactly once, returns a
+safe resolution and repr-suppressed token only for authenticated, preserves
+ordinary outcome/Cookie intent with no token, and maps unexpected post-proof
+failure to unavailable/retain/no-context/no-token. Deferred 2B will own method,
+Origin, Referer fallback, `Sec-Fetch-Site: same-origin`, exact
+`application/json`, `X-GMI-CSRF`, proof-bound token verification, and the closed
+mutation decision. The BFF retains raw/duplicate headers, exactly-one
+`__Host-gmi_session` parsing, body limits, status/envelope/response headers,
+`Set-Cookie`, and route composition. 2B remains unapproved.
+
+Sequencing is AuthDB-1/2/3 → G16Y SessionSvc-1 → G16Z planning → future 2A →
+future 2B. After accepted 2A, 2B and OIDC Core may proceed separately.
+AuthDB-4 planning may proceed in parallel and is not required for 2A.
+SessionSvc-3 may be planned but no HTTP mutation may precede 2B/BFF. Auth0 and
+database composition also remain BFF prerequisites.
+
+Material commit `fa1f6a20b7cf4de4842c07ff00c1a7d887ec71e4`
+(`docs: freeze session-bound CSRF bootstrap contract`) has tree
+`3a42628b72ecf4c9474a85d9cb061bff212973e4`, sole parent
+`29b556d6eab18aed4fb4f0eb463dd8f74e2b8a3d`, and exact 10-path / 765-
+insertion / zero-deletion scope: `AGENTS.md` (12/0), `README.md` (9/0),
+`backend/README.md` (10/0), architecture (23/0), G15 (11/0), G16H (12/0),
+G16J (11/0), G16X (11/0), G16Y (11/0), and the new G16Z authority (655/0).
+
+Official Python, RFC/IETF, W3C, OWASP, and active HTTP state-management sources
+were retrieved on **2026-09-02**, distinguishing mechanisms, guidance, dated
+work in progress, repository decisions, and inference. Exact scope, complete
+unstaged/staged review, staged/worktree equality, `git diff --check`, UTF-8/no-
+BOM, LF/final-LF, whitespace, Markdown/Mermaid/link, terminology/vector,
+placeholder, privacy, and binary/rename/delete/mode/runtime-preservation checks
+passed.
+
+Automatic Setup, Python execution, `pip check`, Ruff, mypy, pytest, Alembic,
+PostgreSQL, Docker, CLI, frontend, WebExtension, browser, real Chrome, native
+download, SessionSvc-2A/2B/3 runtime, OIDC, Auth0, OAuth, email, live provider,
+penetration testing, deployment, backup/restore/PITR, and Gate 2 were **OMITTED
+— NOT PASSED**.
+
+There is zero runtime, database, migration, dependency, configuration, API,
+frontend, or WebExtension delta. AuthDB-3 remains Closed at `g16v0011` with
+inventory 11/6/69/31/25/13 and ACL/EXECUTE 27/11. The current product remains
+filesystem-backed, PostgreSQL-uncomposed, and exact 30/30 with no browser
+authentication, authentication Cookie, or CSRF. OIDC, Auth0, AuthDB-4, BFF,
+SessionSvc-3, React account/session UX, report/project PostgreSQL, filesystem
+migration, selected-source runtime, deployment, and Gate 2 remain future.
+
+Direct fast-forward delivery pushed only `main`; native/direct/GitHub material
+read-back agreed at `0/0`. The feature branch stayed local-only and remote-
+absent, with no PR, merge/rebase/squash/cherry-pick/force push, tag, Release,
+asset, or metadata action. Fixed v0.9 remains tag object
+`3146118e5184a0ed50e0f26ab17e54443a47faa1`, peeled target
+`6f0f503a7367d5b3b5ccaf8d12fa8e583872c005`, and latest published Release
+`370723421`, title `v0.9 — Provider-Neutral Game Research`, non-draft,
+non-prerelease, with zero assets. This compact correction changes only this file
+and `PROJECT_HANDOFF.md` and intentionally omits its own commit SHA.
+
+## Phase 6G-G16Y delivered
+
+G16Y is **Closed** as an approved runtime-foundation slice. SessionSvc-1 is
+implemented, accepted, uncomposed, and not user-facing. Starting pushed `main`
+was `69722bf589e8f64c5befb183bbaa59e83e75db22`
+(`docs: record Phase 6G-G16X push status`), tree
+`3842bf48a7f36cfddc3a76204806eb94eb707788`, sole parent
+`7d8cbc5a456d31038cba70ee3b7384ce406f78a4`. Native/direct/GitHub authority,
+zero/zero ahead/behind, clean worktrees, branch availability, and fixed-v0.9
+checks agreed before work began; `main` did not move before delivery.
+
+G16X material `7d8cbc5a456d31038cba70ee3b7384ce406f78a4`, tree
+`dc0b0b97b8aa28fa72ee45ea040e20664b7ee1e6`, parent
+`28cb85267e33b06c054f4227c970bc7394fe5724`, retains exact seven-path 892/0
+scope. Its exact two-path 168/0 status commit is the G16Y starting commit. The
+G16X closure verdict was **Pass**: Outcome B, six frozen paths, seven public
+names, and current persistence/transaction/privacy boundaries agree without a
+planning correction.
+
+The [G16Y authority](../phase_6g_g16y_provider_neutral_opaque_application_session_token_keyring_current_session_proof_touch_and_safe_session_context_runtime_foundation.md)
+implements only SessionSvc-1 in three production files with three test files.
+The package exports exactly `ApplicationSessionTokenCodec`,
+`SessionHmacKeyring`, `CurrentSessionService`, `CurrentSessionOutcome`,
+`CookieDisposition`, `SafeAuthenticatedSessionContext`, and
+`CurrentSessionResolution`. It implements the strict canonical `s1` opaque
+token, one-active/zero-to-two-retiring keyring, exact digest and advisory keys,
+request-scoped private current proof, safe context, closed outcomes/Cookie
+intent, complete pre-auth-read then auth-function-only touch order, exact
+commit/rollback behavior, and secret-safe failure/representation boundaries.
+There is no raw-token persistence, direct DML, provider/network call, or current
+FastAPI/Cookie/CSRF composition.
+
+Material commit `6bddbc1e1731951fc4c1da5219e6239707228584`
+(`feat: add provider-neutral session security`) has tree
+`a359c274f361e58d73f628086912d5480f973495`, sole parent
+`69722bf589e8f64c5befb183bbaa59e83e75db22`, and exact 15-path / 3,363-
+insertion / 3-deletion scope: `AGENTS.md` (14/0), `README.md` (15/3),
+`backend/README.md` (12/0), authentication `__init__.py` (23/0),
+`current_session.py` (383/0), `session_security.py` (352/0), explicit
+PostgreSQL acceptance (1014/0), current-session unit tests (730/0), token/
+keyring unit tests (412/0), `docs/architecture.md` (27/0), G15 (10/0), G16H
+(10/0), G16J (9/0), G16X (11/0), and the G16Y authority (341/0).
+
+Environment Setup and `pip check` passed with Python 3.13.11, exact editable
+root/imports, and unchanged manifests/locks. Ruff passed 278 files, strict mypy
+passed 257 files, focused pytest passed 368 tests, and independent clean and
+exact-seven-variable-hostile full pytest each passed 2,872 with 18 known
+Alembic warnings. Clean/hostile canonical CLI each passed 7 paths / 8 outputs /
+mock-fixture only / zero provider calls / active outbound guard. Alembic stayed
+one root, one `g16v0011` head, 11 revisions, bidirectional offline-SQL clean,
+and byte-unchanged. Exact 30/30 no-connect passed. The unchanged PostgreSQL
+18.6 foundation verifier and new explicit SessionSvc-1 PostgreSQL 18.6
+acceptance each passed with zero mandatory skips and cleanup; all task-owned
+database/container/volume/environment and external temporary artifacts were
+removed.
+
+There is zero migration, persistence-contract, configuration, dependency, API,
+frontend, or WebExtension delta. The application remains filesystem-backed,
+PostgreSQL-uncomposed, and exact 30/30 with no current browser authentication,
+authentication Cookie, or CSRF. SessionSvc-2/3, OIDC Core, Auth0 configuration,
+AuthDB-4, FastAPI BFF, and React account/session UX remain future.
+
+Direct fast-forward delivery pushed only `main`; native/direct/GitHub material
+read-back agreed at `0/0`. The feature branch stayed local-only and remote-
+absent, with no PR, merge/rebase/squash/cherry-pick/force push, tag, Release,
+asset, or metadata action. Fixed v0.9 remains tag object
+`3146118e5184a0ed50e0f26ab17e54443a47faa1`, peeled target
+`6f0f503a7367d5b3b5ccaf8d12fa8e583872c005`, and latest published Release
+`370723421`, title `v0.9 — Provider-Neutral Game Research`, non-draft,
+non-prerelease, with zero assets. This compact correction changes only this file
+and `PROJECT_HANDOFF.md` and intentionally omits its own commit SHA.
+
+## Phase 6G-G16X delivered
+
+G16X is **Closed as planning and exact-contract authority**: docs-only,
+planning-only, and zero runtime. Starting pushed `main` was
+`28cb85267e33b06c054f4227c970bc7394fe5724`
+(`docs: record Phase 6G-G16W.1 push status`), tree
+`15a922f8425243ad2ff61fa0c859dea9adadfe86`, sole parent
+`a5f0303f5d2e04452bcd42273f7af0543f96edcc`. Native/direct/GitHub authority,
+zero/zero ahead/behind, clean registered worktrees, branch availability, and
+fixed-v0.9 checks agreed before the local-only branch was created.
+
+The bounded G16W.1 closure review verdict was **Pass**. Its material/status
+identity, pure linear ancestry, exact 261/21 three-path material scope, actor
+lock order, revoke-all `session_id ASC` row-lock order, summary display order,
+and function-hardening/search-path/PUBLIC-EXECUTE wording match current source.
+G16W remains **Pass and Closed**, AuthDB-3 remains **Closed**, head remains
+`g16v0011`, and historical G16W execution was not rerun.
+
+The [G16X authority](../phase_6g_g16x_provider_neutral_session_security_current_session_proof_session_bootstrap_and_csrf_critical_path_decomposition_and_exact_first_runtime_contract_freeze.md)
+selects Outcome B: split provider-neutral session work into SessionSvc-1 token/
+keyring/digest/advisory-key/current-proof/touch/safe-context foundation,
+SessionSvc-2 session-bound CSRF and same-origin mutation guard, and SessionSvc-3
+inventory/current-marker/rotation/logout/revoke-one/revoke-all orchestration.
+Only SessionSvc-1 receives an exact first future runtime contract. SessionSvc-1,
+SessionSvc-2, and SessionSvc-3 all remain unapproved, unimplemented, and not
+started. AuthDB-4, OIDC Core, Auth0, FastAPI BFF, Cookie mutation, and React
+account/session UX remain future; AuthDB-4 exact planning and selected-source
+method planning may proceed independently.
+
+Material commit `7d8cbc5a456d31038cba70ee3b7384ce406f78a4`
+(`docs: freeze provider-neutral session security contract`) has tree
+`dc0b0b97b8aa28fa72ee45ea040e20664b7ee1e6`, sole parent
+`28cb85267e33b06c054f4227c970bc7394fe5724`, and exact seven-path / 892-
+insertion / zero-deletion scope: `AGENTS.md` (15/0), `README.md` (17/0),
+`docs/architecture.md` (34/0),
+`docs/phase_6g_g15_v1_0_operating_model_authentication_postgresql_and_selected_source_portfolio_rebaseline.md`
+(14/0),
+`docs/phase_6g_g16h_managed_oidc_provider_selection_verified_email_self_registration_opaque_session_cookie_csrf_and_account_lifecycle_architecture_freeze.md`
+(15/0),
+`docs/phase_6g_g16j_authentication_database_mutation_critical_path_decomposition_and_exact_first_migration_contract_freeze.md`
+(15/0), and
+`docs/phase_6g_g16x_provider_neutral_session_security_current_session_proof_session_bootstrap_and_csrf_critical_path_decomposition_and_exact_first_runtime_contract_freeze.md`
+(782/0).
+
+Official primary sources were retrieved on 2026-09-02 with mechanism facts,
+guidance, dated observations, repository decisions, and inference distinguished.
+Exact scope, complete unstaged/staged review, staged/worktree equality,
+`git diff --check`, UTF-8/no-BOM, LF/final-LF, whitespace, Markdown structure,
+Mermaid relationships, links, terminology, placeholders, source/date, privacy,
+and binary/rename/delete/mode/runtime preservation passed. Python environment
+execution, Ruff, mypy, pytest, Alembic execution, PostgreSQL, Docker, CLI,
+frontend, WebExtension, browser, real Chrome, native download,
+Auth0/OIDC/OAuth/email, live provider, penetration testing, deployment,
+backup/restore/PITR, and Gate 2 were **OMITTED — NOT PASSED**.
+
+G16X changes zero runtime, database, migration, dependency, configuration, API,
+health capability, frontend, or WebExtension. Database head remains `g16v0011`;
+the application remains filesystem-backed and PostgreSQL-uncomposed at 30
+operations and 30 health capabilities. No application-session token, CSRF,
+Cookie, Auth0, BFF, or current authentication behavior was implemented.
+
+Direct fast-forward delivery pushed only `main`; native/direct/GitHub material
+read-back agreed with zero/zero ahead/behind. The feature branch stayed local-
+only and remote-absent. No PR, merge/rebase/squash/cherry-pick/force push, tag,
+Release, asset, or metadata action occurred. Fixed v0.9 remains tag object
+`3146118e5184a0ed50e0f26ab17e54443a47faa1`, peeled target
+`6f0f503a7367d5b3b5ccaf8d12fa8e583872c005`, and latest published Release
+`370723421`, titled `v0.9 — Provider-Neutral Game Research`, non-draft,
+non-prerelease, with zero custom assets. This compact correction changes only
+this file and `PROJECT_HANDOFF.md` and intentionally omits its own commit SHA.
+
+## Phase 6G-G16W.1 delivered
+
+G16W.1 is **Closed** as a docs-only authority correction. Starting pushed
+`main` was `d45b60ec5b00ad64b4ce7e3caacbd8a4352baff6`
+(`docs: record Phase 6G-G16W push status`), tree
+`3c51549b579bdbb019bb8f4776634eadedb3ed86`, sole parent
+`91ed22b5ece41754b8f94ebf880f31b77d21b217`. Native/direct/GitHub authority,
+zero/zero ahead/behind, clean registered worktrees, branch availability, and
+fixed-v0.9 checks agreed before the local-only branch was created.
+
+G16W's retained material commit is
+`91ed22b5ece41754b8f94ebf880f31b77d21b217`
+(`feat: add own-session management`), tree
+`555ec5b726fede2102702af6f6927109a70280d3`, sole parent
+`89298c8b57063b0a77b848d6c56b4e141a5afc53`. G16W.1 material commit
+`a5f0303f5d2e04452bcd42273f7af0543f96edcc`
+(`docs: align G16W session-management authority`) has tree
+`ba5e3b4490d3b1ecfc074235771cc5040379fc11`, sole parent
+`d45b60ec5b00ad64b4ce7e3caacbd8a4352baff6`, and exact three-path /
+261-insertion / 21-deletion scope: `AGENTS.md` (15/0), the new G16W.1 authority
+document (195/0), and the corrected G16W subject (51/21).
+
+The corrected contract is exact expected-user row `FOR UPDATE` → per-user
+session-set advisory transaction lock → current actor session row `FOR UPDATE`.
+Session-summary display remains `last_seen_at DESC` → `created_at DESC` →
+`session_id ASC`, while revoke-all active-row locking is only `session_id ASC`.
+Both exact functions are `LANGUAGE plpgsql`, `VOLATILE`, `PARALLEL UNSAFE`,
+`STRICT`, `SECURITY DEFINER`, non-LEAKPROOF, owned by
+`gmi_auth_function_owner`, use `search_path = pg_catalog, gmi, pg_temp`, and
+have no PUBLIC EXECUTE. The G16W subject now records these facts without
+changing the already-correct runtime.
+
+G16W runtime remains **Pass and Closed**. G16W.1 changes zero runtime, database,
+migration, production Python, test, verifier, RLS, ACL, function signature/body,
+inventory, route, or health capability. The AuthDB-3 persistence/database family
+remains **Closed** at `g16v0011`; the current application remains filesystem-
+backed and PostgreSQL-uncomposed at exact 30/30. Historical G16W execution is
+repository-recorded evidence and was not rerun.
+
+Documentation/static checks passed. Python environment execution, Ruff, mypy,
+pytest, Alembic execution, PostgreSQL, Docker, CLI, frontend, WebExtension,
+browser, real Chrome, native download, Auth0/OIDC/OAuth/email, live provider,
+deployment, backup/restore/PITR, and Gate 2 were **OMITTED — NOT PASSED**.
+
+Direct fast-forward delivery first pushed only `main`; native/direct/GitHub
+material read-back agreed with zero/zero ahead/behind. The feature branch stayed
+local-only and remote-absent. No PR, merge/force push, tag, Release, asset, or
+repository-metadata action occurred. Fixed v0.9 remains tag object
+`3146118e5184a0ed50e0f26ab17e54443a47faa1`, peeled target
+`6f0f503a7367d5b3b5ccaf8d12fa8e583872c005`, and latest published Release
+`370723421`, titled `v0.9 — Provider-Neutral Game Research`, non-draft,
+non-prerelease, with zero custom assets. This compact correction changes only
+this file and `PROJECT_HANDOFF.md` and intentionally omits its own commit SHA.
+
+## Phase 6G-G16W delivered
+
+G16W is **Closed** as the bounded backend/database-security implementation of
+G16V's exact AuthDB-3C persistence contract. Starting pushed `main` was
+`89298c8b57063b0a77b848d6c56b4e141a5afc53`
+(`docs: record Phase 6G-G16V push status`), tree
+`fc1e9c80681afd0497f8fa31fe1b5d9136a1f245`, sole parent
+`79d3dddb8068053a9dce791a2a1cb4f0e9e3c14a`. Native/direct/GitHub authority,
+moved-main, 18 clean worktrees, existing-task-worktree, Automatic Setup, branch,
+and fixed-v0.9 checks agreed; no second worktree was created. G16U, G16U.1, and
+G16V revalidated as Pass.
+
+Material commit `91ed22b5ece41754b8f94ebf880f31b77d21b217`
+(`feat: add own-session management`) has tree
+`555ec5b726fede2102702af6f6927109a70280d3`, sole parent
+`89298c8b57063b0a77b848d6c56b4e141a5afc53`, and exact 43-path /
+4,492-insertion / 606-deletion scope. Linear head `g16v0011` implements the
+owner-safe active-session summary with stable order and limit-11 invariant,
+narrows authenticated session access to the summary protocol plus eight safe
+SELECT columns and zero UPDATE, and adds exact function-only revoke-one-other
+and revoke-all operations. Both re-prove the current actor under the shared
+session-set lock; write exact `user_revoked_session` or
+`user_revoked_all_sessions`; append one `session_revoked` or aggregate
+`all_sessions_revoked` audit with `provider_alias = 'auth0'`; preserve all 25
+RLS policies and 27 logical ACL groups; and bring auth-runtime EXECUTEs to 11.
+Current inventory is exact 11/6/69/31/25/13, 27/11, 8/5/3/5/4, and 16/15.
+Guarded downgrade preserves compatible rows and rejects new history/reasons,
+dependencies, overloads, or catalog/security drift.
+
+Ruff passed 272 files; strict mypy passed 251 files; focused pytest passed 311;
+independent clean and hostile full pytest each passed 2,756 with 18 known
+Alembic warnings. Clean/hostile canonical CLI each passed 7 paths / 8 outputs /
+zero provider calls / active outbound guard. Alembic head/history/full offline
+upgrade and downgrade SQL, 2/2 exact 30/30 no-connect, and the final PostgreSQL
+18.6 verifier passed with exact inventory, zero mandatory skips, and complete
+cleanup. Exact scope, staged/worktree blob equality, protected paths, all ten
+predecessor hashes, UTF-8/no-BOM, LF/final-LF, links/fences, privacy, and
+`git diff --check` passed.
+
+The current application remains filesystem-backed and PostgreSQL-uncomposed at
+30/30. No current-marker/token service, FastAPI auth composition, Auth0/BFF,
+Cookie/CSRF, React account UX, frontend/WebExtension/browser, live provider,
+deployment, backup/PITR, or AuthDB-4 runtime was added. Frontend/WebExtension,
+browser/real Chrome/native-download, Auth0/OIDC/OAuth/email, live-provider,
+hosted-deployment, backup/PITR, and Gate-2 gates were omitted—not passed. Direct
+fast-forward first-pushed only `main`; native/direct/GitHub material read-back
+aligned, the feature branch remained local-only and remote-absent, and no PR,
+merge/force push, tag, Release, asset, or metadata action occurred. Fixed v0.9
+tag object/peeled target and latest published Release `370723421` remained
+unchanged. This compact correction changes only this file and
+`PROJECT_HANDOFF.md` and intentionally omits its own commit SHA.
+
+## Phase 6G-G16V delivered
+
+G16V is **Closed** as the approved docs-only, planning-only, zero-runtime
+AuthDB-3C exact-contract freeze. Starting pushed `main` was
+`5f2acdcf4c16d391bb801b8bf3461d6e0e9f9bd1`
+(`docs: record Phase 6G-G16U.1 push status`), tree
+`16410ef4fd09dcba15d44a1d354e6126fd16f68e`, sole parent
+`2ca577eb042c71f98be265ea521b4e7262f81cec`. Native/local/tracking/direct/
+GitHub authority, zero/zero ahead/behind, moved-main, 17 clean worktrees,
+existing-task-worktree, Automatic Setup, branch, and fixed-v0.9 checks agreed;
+no second worktree was created. Independent closure review classified G16U
+**Pass** and G16U.1 **Pass**. Historical runtime evidence was not rerun, and its
+prior local execution and external cleanup are not independently verifiable
+through the GitHub connector.
+
+The [G16V authority](../phase_6g_g16v_own_session_inventory_revoke_one_other_and_revoke_all_critical_path_decomposition_and_exact_migration_contract_freeze.md)
+selects Outcome A: one coherent owner-session management contract with separate
+read and mutation transaction owners. Future `g16v0011` would be the sole child
+of `g16t0010` and target exact 11/6/69/31/25/13 revision/table/column/index/
+policy/function counts, 27/11 ACL/EXECUTE counts, 8/5/3/5/4 role/login/
+membership/Engine counts, and 16/15 failure/audit-name counts.
+
+The frozen safe read returns only active owner-session summary fields in stable
+order with a limit-11 invariant probe and no caller limit. A later service
+derives current from a trusted UUID that must match exactly once. The future
+authenticated facade narrows to `list_active_summaries`, removes broad full-row
+and mutation methods, loses table-level SELECT and UPDATE, and retains the exact
+eight safe SELECT columns. Reads use authenticated owner context plus explicit
+predicates and RLS; mutations use the auth function-only UoW.
+
+The two exact future functions revoke one non-current own active session or the
+stable 1-through-10 active own set including current. Both re-prove the active
+account and current actor session. Foreign targets are never locked and all
+unavailable actor/target states are non-oracular. Exact reasons are
+`user_revoked_session` and `user_revoked_all_sessions`; audits are one reused
+`session_revoked` or one aggregate new `all_sessions_revoked`, both with
+`provider_alias = 'auth0'`. Policy delta is zero, ACL groups remain 27, and
+runtime EXECUTEs would rise from 9 to 11. Ordered fail-closed upgrade,
+data-preserving guarded downgrade, concurrency, least privilege, lifecycle,
+re-upgrade, and cleanup are frozen for future PostgreSQL 18.6 acceptance.
+
+Material commit `79d3dddb8068053a9dce791a2a1cb4f0e9e3c14a`
+(`docs: freeze own-session management slice`) has tree
+`643fd2830dc7e8539e97ee964f5ad38787c089e8`, sole parent
+`5f2acdcf4c16d391bb801b8bf3461d6e0e9f9bd1`, and exact 14-path /
+1,130-insertion / 0-deletion documentation scope. Exact allowlists, complete and
+staged diff review, `git diff --check`, UTF-8/no-BOM, LF/final-LF, whitespace,
+heading/fence/table/link, exact contract strings/counts, predecessor hash,
+staged-object, mode, no-binary/rename/delete, privacy, no-runtime, and fixed-v0.9
+checks passed.
+
+Python, Ruff, mypy, pytest, Alembic execution, PostgreSQL, Docker, CLI,
+frontend, WebExtension, browser/real Chrome, native download,
+Auth0/OIDC/OAuth/email, live providers, hosted deployment,
+backup/restore/PITR, and Gate 2 were **OMITTED — NOT PASSED**. Current head
+remains `g16t0010`; the application remains filesystem-backed and PostgreSQL-
+uncomposed at exact 30/30. Future `g16v0011`, the safe summary, and both
+functions do not exist. AuthDB-3C runtime is eligible but remains unapproved,
+unimplemented, and not started. AuthDB-4, provider-neutral services, browser
+authentication composition, and source-method work remain future or separate;
+no next runtime prompt was generated.
+
+Direct fast-forward delivery first pushed only `main`, with native/direct/
+GitHub read-back aligned at material and the feature branch local-only and
+remote-absent. No PR, merge/force push, feature-branch push, tag, Release, asset,
+or repository-metadata action occurred. Fixed v0.9 remains tag object
+`3146118e5184a0ed50e0f26ab17e54443a47faa1`, peeled target
+`6f0f503a7367d5b3b5ccaf8d12fa8e583872c005`, latest published Release
+`370723421`, non-draft, non-prerelease, with zero custom assets. The compact
+status correction changes only `PROJECT_HANDOFF.md` and this file and
+intentionally omits its own commit SHA.
+
+## Phase 6G-G16U.1 delivered
+
+G16U.1 is **Closed** as a docs-only authority correction. Starting pushed
+`main` was `d907abb394ef81bce23d33e7f26de678a7605a38`
+(`docs: record Phase 6G-G16U push status`), tree
+`c9cf5556c7354d1274df0948ba495576373bf84d`, sole parent
+`97ede98a031bbeb4218f8576a215237d51a5a695`. Native/local/tracking/direct/
+GitHub authority, zero/zero ahead/behind, moved-main, registered-worktree,
+branch, and fixed-v0.9 checks agreed. The existing task worktree was used; no
+second worktree was created.
+
+The [G16U.1 authority](../phase_6g_g16u_1_g16u_starting_authority_tree_correction_and_closure_alignment.md)
+records that G16U's exact starting commit
+`50cdd9ed98af105678848bc26202ed19736af70b` has canonical tree
+`b96a89510f8e687e4441eb6707a6c6a6fb5ef315`, exact title
+`docs: record Phase 6G-G16T push status`, and sole parent
+`c1cc1bd0a9b082efa8d5c038cff5aca70da1db64`. Native `show`/`cat-file`,
+direct fetch, and the GitHub raw commit object agreed. The G16U subject's former
+`b96a9814…6681` value and the former handoff/history `b96a720c…8662` value were
+documentation-only transcription errors. Git commits, trees, parents, ancestry,
+history, and G16U material linkage were not rewritten.
+
+The historical G16U runtime record remains valid: implementation verdict
+**Pass**, closure **Closed**, current head `g16t0010`, exact 10/6/69/31/25/11
+revision/table/column/index/policy/function inventory, 27/9 ACL/EXECUTE counts,
+8/5/3/5/4 role/login/membership/Engine counts, 16/14 failure/audit-name counts,
+and filesystem-backed, PostgreSQL-uncomposed application 30/30. G16U.1 changed
+no runtime, source, migration, test, verifier, configuration, inventory, or
+application behavior and reran no historical runtime gate. Historical execution
+remains repository-recorded; local execution and external cleanup are not
+independently verifiable through the GitHub connector.
+
+Material commit `2ca577eb042c71f98be265ea521b4e7262f81cec`
+(`docs: correct G16U starting authority tree`) has tree
+`27a93381fdbb54ed6bfac99e9774964a78f0577a`, sole parent
+`d907abb394ef81bce23d33e7f26de678a7605a38`, and exact 3-path /
+224-addition / 1-deletion scope. Exact changed paths, complete and staged diffs,
+`git diff --check`, UTF-8/no-BOM, LF/final-LF, trailing whitespace, heading,
+fence, table, relative-link, exact title/metadata, wrong-value, runtime-blob,
+staged-blob, mode, rename/delete/binary, and fixed-v0.9 checks passed.
+
+Ruff, mypy, pytest, Alembic execution, PostgreSQL, Docker, CLI, frontend,
+WebExtension, browser/real Chrome, native download, Auth0/OIDC/OAuth/email,
+live providers, hosted deployment, backup/restore/PITR, and Gate 2 were
+**OMITTED — NOT PASSED**. Direct fast-forward delivery pushed only `main`; the
+feature branch stayed local-only. No PR, merge/force push, feature-branch push,
+tag, Release, asset, or repository-metadata action occurred. Fixed v0.9 remains
+tag object `3146118e5184a0ed50e0f26ab17e54443a47faa1`, peeled target
+`6f0f503a7367d5b3b5ccaf8d12fa8e583872c005`, latest published Release
+`370723421`, non-draft, non-prerelease, with zero custom assets.
+
+AuthDB-3C exact planning is again the next descriptive candidate but remains
+unapproved, unimplemented, and not started. G16U.1 creates no next-phase prompt
+and starts no AuthDB-4, provider-neutral service, BFF, Auth0, or source-method
+track. The compact correction changes only `PROJECT_HANDOFF.md` and this file
+and intentionally omits its own commit SHA.
+
+## Phase 6G-G16U delivered
+
+G16U is **Closed** as the bounded backend/database-security runtime
+implementation of AuthDB-3B. Starting pushed `main` was
+`50cdd9ed98af105678848bc26202ed19736af70b` (`docs: record Phase 6G-G16T push
+status`), tree `b96a89510f8e687e4441eb6707a6c6a6fb5ef315`, sole parent
+`c1cc1bd0a9b082efa8d5c038cff5aca70da1db64`. Native/local/tracking/direct/
+GitHub authority, moved-main, fixed-v0.9, branch, and clean 16-worktree checks
+agreed. Independent source, migration, test, graph, catalog, and documentation
+inspection revalidated G16S and G16T as **Pass** before implementation.
+
+The [G16U authority](../phase_6g_g16u_application_session_rotation_runtime_foundation.md)
+records the implemented but uncomposed foundation. Exact provider-neutral
+request/result contracts and one function-only gateway method dispatch linear
+head `g16t0010` over `g16r0009` through the unchanged auth UoW. The exact
+function is `gmi.rotate_application_session(uuid, uuid, bytea, bytea, bigint,
+bigint, jsonb, timestamptz, uuid, uuid)`.
+
+Each lawful rotation preserves the session row/UUID, absolute expiry,
+revocation state, and active count while replacing the digest, refreshing
+last-seen/capped idle expiry, incrementing the server counter, and replacing
+safe metadata. It appends one exact `session_rotated`/`succeeded` audit with
+`provider_alias = 'auth0'`. Generic unavailable writes nothing; collision and
+counter errors roll back completely. Old-digest grace/replay, replacement rows,
+raw tokens, durable lost-response reconstruction, and expected-counter input do
+not exist.
+
+Final inventory is exactly 10 revisions, 6 tables, 69 columns, 31 indexes, 25
+forced policies, 11 functions, 27 function-owner ACL groups, 9 auth-runtime
+EXECUTEs, 8/5/3/5/4 role/login/membership/Engine counts, and 16/14 failure/
+audit-name counts. Policy delta is zero and all nine predecessors remain byte-
+identical. Real PostgreSQL covers success/replay, no-grace, digest/event/counter
+boundaries, rotation with rotation/touch/revoke/sign-in/count-ten eviction,
+same-new-digest and advisory-lock collisions, temporary object/search-path
+poisoning, guarded downgrade, row preservation, re-upgrade, and cleanup.
+
+Material commit `97ede98a031bbeb4218f8576a215237d51a5a695`
+(`feat: add application-session rotation`) has tree
+`11dc138dd9c338607fd4a1bc54aa31900cf92ff0`, sole parent
+`50cdd9ed98af105678848bc26202ed19736af70b`, and exact 31-path /
+4,101-insertion / 219-deletion scope. Python 3.13.11 editable-install and `pip
+check`, Ruff 270 files, strict mypy 250 files, 164 focused tests, independent
+clean/exact-hostile full pytest at 2,696/2,696 with 15 known warnings each, and
+clean/hostile offline CLI at seven paths/eight outputs/mock-fixture/zero calls/
+outbound guard passed. Alembic proved sole head and ten linear revisions;
+no-connect passed 2/2 at exact 30/30.
+
+The PostgreSQL 18.6 verifier passed exact 10/6/69/31/25/11, 27/9, and
+8/5/3/5/4 inventories, all mandatory matrices, zero mandatory skips, and
+cleanup. Exact scope/staged diff, encoding, Markdown/link, predecessor-hash,
+protected-path, privacy, and synthetic-fixture gates passed. All task rows,
+roles, memberships, credentials, database contents, external outputs,
+container/volume, and task-pulled image were removed. Invalid output-root
+probes, wrapper-path/regex errors, and one discarded parallel pytest shared-
+directory race were excluded; independent or corrected reruns passed without
+weakening any contract.
+
+The current application remains filesystem-backed and PostgreSQL-uncomposed at
+30/30, without FastAPI DB startup composition, browser auth/Cookie/CSRF,
+Auth0/provider network, BFF, React account UX, provider-neutral service, or
+hosted deployment. AuthDB-3C/4 and browser-auth composition remain unapproved,
+unimplemented, and not started.
+
+Direct fast-forward first-pushed only `main`; native/direct/GitHub read-back
+aligned at material with ahead/behind zero/zero. The feature branch stayed local-
+only and remote-absent; fixed v0.9 stayed unchanged. Frontend/WebExtension,
+browser/real Chrome 200%, native download, Auth0/OIDC/OAuth/email, live-provider/
+network, hosted deployment, backup/restore/PITR, and Gate 2 were **OMITTED — NOT
+PASSED**. No PR, merge/force push, feature-branch push, tag, Release, asset, or
+repository-metadata mutation occurred. The compact correction is limited to
+`PROJECT_HANDOFF.md` and this file and intentionally omits its own commit SHA.
+
+## Phase 6G-G16T delivered
+
+G16T is **Closed** as an approved docs-only, planning-only, zero-runtime
+AuthDB-3B exact-contract freeze. Starting pushed `main` was
+`ad074bcae195e8488c8caf320d38dd6e13952966` (`docs: record Phase 6G-G16S
+push status`), tree `e4bae18b8ed09ec5141745fbe371a623edee305c`, sole parent
+`26833adfa1e56f255870e7d2dbbad8f3678f4fde`; native/local/tracking/direct/
+GitHub authority, clean-worktree, moved-main, branch-ownership, and fixed-v0.9
+checks agreed. Independent current-source and commit inspection classified G16S
+**Pass**. Its historical gates remained repository-recorded and were not rerun;
+prior external PostgreSQL state and cleanup were not independently connector-
+verifiable.
+
+The [G16T authority](../phase_6g_g16t_application_session_rotation_critical_path_decomposition_and_exact_migration_contract_freeze.md)
+selects Outcome A: future `g16t0010`, the sole child of current `g16r0009`,
+would implement one in-place same-row rotation with the same session UUID and
+unchanged active count. Replacement-row, provider-neutral-service-first, and
+generic-repository candidates are rejected. Target inventory is exactly
+10/6/69/31/25/11 revisions/tables/columns/indexes/policies/functions, 27/9
+function-owner ACL groups/runtime EXECUTEs, 8/5/3/5/4 role/login/membership/
+Engine counts, and 16/14 authorization-failure/audit-event counts.
+
+The exact future function is
+`gmi.rotate_application_session(uuid, uuid, bytea, bytea, bigint, bigint,
+jsonb, timestamptz, uuid, uuid)` with outcome, user/session UUID, timestamp,
+expiry, and counter results. `ApplicationSessionRotationOutcome`,
+`ApplicationSessionRotationRequest`, and `ApplicationSessionRotationResult`
+freeze exact provider-neutral fields/order/private repr; request order is
+expected user, current session, old/new digest, user-session-set/new-digest lock
+keys, safe metadata, observed time, event ID, correlation ID. Result order is
+outcome, user/session UUIDs, last-seen, idle/absolute expiry, counter. No
+expected-counter input exists.
+
+Success proves the exact active current session and old digest; takes user-row,
+per-user session-set, current-row, proof-reread, new-digest, collision-read,
+event, update, and audit locks/steps in that order; and updates only token digest,
+last-seen, idle expiry, rotation counter, and safe client metadata. The new-
+digest claimant owns collision serialization without locking a foreign user's
+row. Idle expiry remains capped by absolute expiry and the counter is server-
+owned. The first lawful commit wins; no replacement row, grace, dual-token
+acceptance, or replay repair exists. A committed rotation with lost Cookie
+delivery requires future local-state clearing and fresh authentication.
+
+Each success writes exactly one `session_rotated`/`succeeded` audit with exact
+`provider_alias = 'auth0'`, null reason/attempt/intent/external identity, and
+non-null subject user/current session; unavailable or rejected calls write none.
+The policy delta is zero. The future migration adds one logical function-owner
+UPDATE ACL group and one runtime EXECUTE, rebuilds only the five exact audit
+constraints, and preserves all RLS/provider/role/session-family structure.
+Upgrade and downgrade are predecessor-hash/catalog/privilege guarded; rotation
+audit history blocks downgrade and lawful session data is never reversed.
+Future unit/static and real-PostgreSQL acceptance must prove graph, catalog,
+behavior, collision, concurrency, downgrade/re-upgrade, and cleanup with zero
+mandatory skips.
+
+Material commit `c1cc1bd0a9b082efa8d5c038cff5aca70da1db64`
+(`docs: freeze application-session rotation slice`) has tree
+`bce84ba873a836f84414a351ffc1d49c0d6d1dcb`, sole parent
+`ad074bcae195e8488c8caf320d38dd6e13952966`, and exact 11-path /
+1,038-insertion / 4-deletion documentation scope. Documentation/static,
+encoding, link, privacy, exact-contract, fixed-release, and staged-blob gates
+passed. All runtime/tool/browser/provider/deployment/recovery/Gate-2 gates were
+**OMITTED — NOT PASSED**.
+
+The current application remains filesystem-backed and PostgreSQL-uncomposed at
+30/30. Head remains `g16r0009`; future `g16t0010` and the rotation function do
+not exist. G16S/AuthDB-3A remain Closed. AuthDB-3B runtime becomes separately
+eligible but remains unapproved, unimplemented, and not started; AuthDB-3C/4,
+provider-neutral services, Auth0/BFF/Cookie/CSRF, and React account UX remain
+future, while source-method planning may proceed independently.
+
+Direct fast-forward first-pushed only `main`, and native/direct/GitHub material
+read-back agreed at one ahead and zero behind. The feature branch remained
+local-only. Fixed v0.9 stayed unchanged at tag object
+`3146118e5184a0ed50e0f26ab17e54443a47faa1`, peeled target
+`6f0f503a7367d5b3b5ccaf8d12fa8e583872c005`, with published latest,
+non-prerelease, asset-free Release 370723421. No PR, merge/force push, remote
+feature branch, tag, Release, asset, or repository-metadata mutation occurred.
+The compact status correction is limited to `PROJECT_HANDOFF.md` and this file
+and does not record its own commit SHA.
+
+## Phase 6G-G16S delivered
+
+G16S is **Closed** as the bounded backend/database-security runtime
+implementation of AuthDB-3A. Starting authority was pushed `main`
+`673de94ba7788114e8a0c33cbb16752d06169c49`, title
+`docs: record Phase 6G-G16R.1 push status`, tree
+`69fe898aceec50aea564dd033a1688daa8a701e1`, sole parent
+`b878fb0139c1232b20770a9c18ff4e0ee39f2f32`; native/local/tracking/direct/
+GitHub authority, moved-main, clean-worktree, branch-ownership, and fixed-v0.9
+checks agreed. Independent source, migration, test, graph, catalog, and
+documentation inspection revalidated G16R and G16R.1 as **Pass** before G16S
+implemented their corrected exact-`auth0` AuthDB-3A contract.
+
+The [G16S authority](../phase_6g_g16s_current_session_touch_idle_expiry_refresh_and_current_session_revocation_runtime_foundation.md)
+records the implemented but uncomposed foundation. Provider-neutral Python adds
+two request/result pairs; the function-only auth gateway adds exactly touch and
+current-revoke methods; the existing auth unit of work stays byte-identical. New
+linear head `g16r0009` implements
+`gmi.touch_current_application_session(uuid, uuid, bytea, bigint,
+timestamptz, uuid, uuid)` and
+`gmi.revoke_current_application_session(uuid, uuid, bytea, bigint,
+timestamptz, uuid, uuid)` over `g16p0008` with no graph branch or merge.
+
+Touch proves the exact active current session and token digest, coalesces below
+five minutes, and otherwise refreshes last-seen plus the 12-hour idle window
+without exceeding absolute expiry. Current revoke changes only revoked-at and
+reason `user_logout`. Persisted touch and first lawful revoke each write exactly
+one corresponding succeeded audit with exact non-null `provider_alias =
+'auth0'`; coalesced, repeat, and unavailable outcomes write none. Both operations
+reuse G16Q's per-user session-set advisory lock and deterministic row/event lock
+order, preserving serial commit-order outcomes with sign-in/eviction and complete
+rollback on event-ID conflict.
+
+Final inventory is exactly 9 revisions, 6 tables, 69 columns, 31 indexes, 25
+forced policies, 10 functions, 26 auth-function-owner ACL groups, 8 auth-runtime
+EXECUTEs, 8/5/3/5/4 capability-role/environment-login/membership/Engine counts,
+16 authorization failure categories, and 13 audit names. Policy delta is zero;
+one logical touch UPDATE ACL group and two runtime EXECUTEs are added while
+revoke reuses its predecessor grant. Historical migrations remain byte-identical.
+Downgrade is fail-closed for lifecycle data or catalog/security drift and a clean
+downgrade preserves written touch timestamps.
+
+Material commit `26833adfa1e56f255870e7d2dbbad8f3678f4fde`
+(`feat: add current-session lifecycle mutations`) has tree
+`7ba1d60a30e6c538194e215949a3014c3d5604a8`, sole parent
+`673de94ba7788114e8a0c33cbb16752d06169c49`, and exact 29-path /
+4,268-insertion / 240-deletion scope. Python 3.13.11 editable-install and
+`pip check`, Ruff 268 files, strict mypy 249 files, focused pytest 179 tests,
+clean and exact-hostile full pytest 2,658 tests each, and clean/hostile offline
+CLI with 7 paths, 8 files, mock/fixture providers, zero provider calls, and the
+outbound guard passed. Alembic proved one head, nine revisions, and 6,110/2,468
+upgrade/downgrade SQL lines; no-connect remained exact 30/30.
+
+The repository-owned PostgreSQL 18.6 verifier passed graph, catalog, role,
+function, behavior, concurrency, downgrade/re-upgrade, and cleanup acceptance
+with zero mandatory skips. Static/documentation/privacy/encoding/link/hash/
+staged-blob gates passed. Task rows, scratch objects, grants, roles, credentials,
+database contents, external task infrastructure, untracked artifacts, and
+repository-external test artifacts were removed.
+
+The filesystem-backed current application remains PostgreSQL-uncomposed at
+30/30: no FastAPI composition/startup connection, browser session, Cookie, CSRF,
+Auth0 adapter/network, BFF, React account UX, provider-neutral service, or hosted
+deployment was added. AuthDB-3B, AuthDB-3C, and AuthDB-4 remain unapproved and
+unimplemented.
+
+Direct fast-forward first-pushed only `main`; native/direct/GitHub material
+read-back agreed at one ahead and zero behind. The feature branch remained
+local-only and absent remotely. Fixed v0.9 stayed unchanged at tag object
+`3146118e5184a0ed50e0f26ab17e54443a47faa1`, peeled target
+`6f0f503a7367d5b3b5ccaf8d12fa8e583872c005`, with published latest
+non-prerelease asset-free Release 370723421. No PR, merge/force push, remote
+feature branch, tag, Release, asset, or repository-metadata action occurred.
+The compact status correction is limited to `PROJECT_HANDOFF.md` and this file
+and does not record its own commit SHA.
+
+## Phase 6G-G16R.1 delivered
+
+G16R.1 is **Closed** as the approved docs-only/planning-only security-audit
+provider-alias contract correction. Starting authority was pushed `main`
+`505c7e4641830e21386fd4aca769b44e55cc0fdd`, title
+`docs: record Phase 6G-G16R push status`, tree
+`a33d7f66cb59239f30077c071e24fb370d7699cb`, sole parent
+`da1a8f8a5d53da93c938ed40f247fddeb73394ba`; native Git, direct remote,
+GitHub connector, exact G16R topology/scope, clean 12-worktree state, and fixed
+v0.9 checks agreed. G16R's delivered commits and files remain unchanged.
+
+The correction resolves one independently proven contradiction. G16R assigned
+null `provider_alias` to future `session_touched` and `session_revoked` audit
+rows, but current `g16j0005`, ORM, catalog verifier, and G16J require the column
+to be non-null and exactly `auth0`. The selected exact correction is
+`provider_alias = 'auth0'` for both events. The `NOT NULL` column, provider
+check constraint, ORM mapping, verifier expectation, and five-constraint
+inventory do not change.
+
+The [G16R.1 authority](../phase_6g_g16r_1_security_audit_provider_alias_contract_correction_and_authdb_3a_runtime_readiness_alignment.md)
+freezes the corrected shapes and aligns G16J/G16R relationships. G16R's Outcome
+B, AuthDB-3A/3B/3C split, function signatures and semantics, lock order,
+authorization and reason contracts, downgrade/re-upgrade rules, privacy
+boundary, and future inventory remain unchanged. Future `g16r0009` remains
+absent over current `g16p0008`; its two future current-session functions remain
+absent.
+
+Material commit `b878fb0139c1232b20770a9c18ff4e0ee39f2f32`
+(`docs: correct current-session audit provider alias`) has tree
+`4fba3e66bd4d22309f1259c37cf924a2c95aef17`, sole parent
+`505c7e4641830e21386fd4aca769b44e55cc0fdd`, and exact 5-path /
+368-insertion / 19-deletion documentation scope. Allowlist, complete/staged
+diff, `git diff --check`, strict UTF-8/LF/final-newline/trailing-whitespace,
+heading/fence/table/link structure, exact title and 22 sections, stale-null and
+placeholder scans, privacy, immutable migration hashes, zero-runtime scope, and
+staged-blob equality passed.
+
+Ruff, mypy, pytest, Alembic execution, PostgreSQL, Docker, CLI, frontend,
+WebExtension, browser/Chrome, Auth0, live-provider, deployment, recovery, and
+Gate 2 were **OMITTED — NOT PASSED**. The application remains filesystem-backed
+at exactly 30 operations and 30 health capabilities; current database head is
+`g16p0008`. AuthDB-3A is eligible for separate approval but remains unapproved,
+unimplemented, and not started. AuthDB-3B, AuthDB-3C, and AuthDB-4 remain future
+scope.
+
+Direct fast-forward delivery used only `main`; the feature branch remained
+local-only and absent remotely. Native/direct/GitHub material read-back agreed.
+Fixed v0.9 remains unchanged at tag object
+`3146118e5184a0ed50e0f26ab17e54443a47faa1`, peeled target
+`6f0f503a7367d5b3b5ccaf8d12fa8e583872c005`, with published latest
+non-prerelease asset-free Release 370723421. No PR, merge commit, force push,
+feature-branch push, tag, Release, asset, or repository-metadata action
+occurred. The compact status correction is limited to `PROJECT_HANDOFF.md` and
+`docs/history/milestone_history.md` and does not record its own commit SHA.
+
+## Phase 6G-G16R delivered
+
+G16R is **Closed** as the approved docs-only/planning-only current-session
+lifecycle critical-path decomposition and exact first future-migration contract
+freeze. Starting authority was pushed `main`
+`0d33821abbcd16cae5ed4c980e07b25df6cd68a4`, title
+`docs: record Phase 6G-G16Q push status`, tree
+`2cced18a90db357ef2a22a9a542c84873ab29fc5`, sole parent
+`c155d133269034a3007bde5f111252e21cd27e1c`; native/local/tracking/
+direct/GitHub authority, clean 11-worktree state, `0/0`, moved-main, branch
+ownership and fixed-v0.9 checks agreed. A transient TLS EOF on one direct read
+succeeded on ordinary retry after credential-safe no-proxy diagnosis; no
+command-scoped recovery was used.
+
+The [G16R authority](../phase_6g_g16r_current_session_touch_idle_expiry_refresh_and_current_session_revocation_critical_path_decomposition_and_exact_first_migration_contract_freeze.md)
+records **G16Q closure verdict: Pass** from independent current-source and
+contract inspection; historical G16Q runtime/PostgreSQL gates were not rerun.
+G16R selects Outcome B and splits AuthDB-3 into 3A current-session touch/idle
+refresh/current revoke, 3B rotation, and 3C own-session inventory/revoke one
+other/revoke all. Only 3A is frozen; 3B/3C receive no revision identity or
+implementation phase.
+
+Future `g16r0009` is the exact linear child of `g16p0008`, with no branch
+label or dependency. Its expected inventory is 9 revisions, 6 tables, 69
+columns, 31 indexes, 25 policies, 10 functions, 26 auth-function-owner ACL
+groups, 8 auth-runtime EXECUTEs, unchanged 8/5/3/5/4 role/login/membership/
+Engine counts, 16 failure categories, and 13 audit names. Structural delta is
+zero tables/columns/indexes/policies/roles/logins/memberships/Engines.
+
+The frozen functions are `gmi.touch_current_application_session` and
+`gmi.revoke_current_application_session`. Touch uses the G16Q session-set
+lock, five-minute coalescing and a 12-hour idle refresh under the absolute
+ceiling, writing `session_touched` only on persistence. Current revoke changes
+only revoked-at/reason `user_logout`, writes one `session_revoked`, and
+is locally final regardless of later Auth0 logout failure. Exact signatures,
+Python records, gateway SQL, proof, lock order, audit shapes, zero policy delta,
+one touch ACL group, two EXECUTEs, hardening, upgrade guards, immutable hashes,
+fail-closed downgrade and future PostgreSQL 18 acceptance are frozen.
+
+Material commit `da1a8f8a5d53da93c938ed40f247fddeb73394ba`
+(`docs: freeze current-session lifecycle slice`) has tree
+`a8ed71931420bf1c903f5448c6e88e73a84db645`, sole parent
+`0d33821abbcd16cae5ed4c980e07b25df6cd68a4`, and exact 10-path /
+839-insertion / 5-deletion documentation scope. Allowlist, complete/staged diff,
+encoding/LF/whitespace, heading/fence/table/Mermaid/link, terminology/count/
+signature/audit/reason, runtime-absence, staged-blob and Git static checks
+passed.
+
+Ruff, mypy, pytest, Alembic, PostgreSQL, Docker, CLI, frontend, WebExtension,
+browser/Chrome, Auth0, live-provider, deployment and recovery gates were
+**OMITTED — NOT PASSED**. The filesystem-backed application remains 30/30,
+current database head remains `g16p0008`, and `g16r0009`/the functions do
+not exist. AuthDB-3A runtime, 3B, 3C, AuthDB-4 and application/provider
+composition remain future and unapproved; source-method planning may continue
+independently.
+
+Direct fast-forward first-pushed only `main`; native/direct/GitHub read-back
+aligned one-ahead/zero-behind from the starting authority. The feature branch
+remained local-only and fixed v0.9 stayed exact. This history and
+`PROJECT_HANDOFF.md` are the only status-correction paths; the status commit
+does not self-record its SHA. No PR, merge/force push, tag, Release, asset or
+repository-metadata action occurred.
+
+## Phase 6G-G16Q delivered
+
+G16Q is **Closed** as the bounded stable least-recently-seen session-eviction
+runtime foundation. Starting authority was pushed `main`
+`f832bd7a6180926b36e38ce919a25aaf36885263`, title
+`docs: record Phase 6G-G16P push status`, tree
+`b5854e2bc6cb48c8abaf8387cd3b9d7e7433f8ca`, sole parent
+`438a8a26ee58b4c2dddbdc88b2f50a8a08ad16a6`; native/local/tracking/direct/
+GitHub authority, clean worktrees, ahead/behind `0/0`, moved-main and fixed-v0.9
+checks agreed.
+
+The [G16Q authority](../phase_6g_g16q_stable_least_recently_seen_session_eviction_runtime_foundation.md)
+implements `g16p0008` with exact 8/6/69/31/25/8 catalogs, 25/6 ACL/EXECUTE,
+8/5/3/5/4 role/login/membership/Engine counts, 16 failure categories and 11
+audit events. It preserves the canonical function identity/type signature,
+renames only the neutral seventeenth event input, adds one two-column revocation
+ACL group, changes no policy, and leaves the auth UoW byte-identical.
+
+Counts 0–9 issue without eviction; count ten stably selects one locked victim by
+last-seen/created/UUID, changes exactly revoked-at/reason, issues once and writes
+`session_evicted`; counts above ten roll back without terminalization. New v2
+no-eviction and eviction replay are zero-write and historical v1 success,
+ordinary local-failure and capacity-failure replay remain exact. Current
+positional gateway replay works after guarded downgrade to `g16n0007`.
+
+Material commit `c155d133269034a3007bde5f111252e21cd27e1c`, title
+`feat: add stable session eviction`, tree
+`deb343004459c4c6a74ea0e642c03ff9a8f1de34`, sole parent
+`f832bd7a6180926b36e38ce919a25aaf36885263`, changes exactly 31 approved paths
+with 2,817 insertions and 79 deletions. Ruff passed 266 files; strict mypy passed
+255; focused pytest passed 135; independent clean/hostile full pytest each
+passed 2,614; clean/hostile CLI each passed 7 paths/8 outputs/0 provider calls;
+offline Alembic produced 5,524/2,035 upgrade/downgrade lines; FastAPI no-connect
+remained 30/30. PostgreSQL 18.6 passed catalog, replay, count-nine/count-ten
+concurrency, sequential/stable victim, collision, rollback, downgrade/history,
+safe-output and cleanup matrices with mandatory skips zero.
+
+Corrected pre-final evidence included a Windows URI probe, migration data-guard
+role and catalog-signature checks, test indentation/type imports, root-relative
+Alembic invocation, and task-temp cleanup command construction. Fresh complete
+gates passed without weakening. Frontend, WebExtension, browser/Chrome/native
+download, Auth0/OIDC/email, live providers, BFF penetration, hosted/managed
+PostgreSQL, deployment/recovery and Gate 2 were **OMITTED — NOT PASSED**.
+
+The application remains filesystem-backed 30/30 with no authentication runtime,
+Cookie/CSRF, React account UX, AuthDB-3/4, report/project PostgreSQL,
+filesystem migration or selected-source runtime. AuthDB-3 is unapproved and not
+started. Fixed v0.9 is unchanged. Direct fast-forward first-pushed only `main`;
+native/direct/GitHub material read-back aligned. This history and
+`PROJECT_HANDOFF.md` are the exact two status paths; the status commit does not
+self-record its SHA. No feature-branch push, PR, merge commit, force push, tag,
+Release, asset or repository-metadata action occurs.
+
+## Phase 6G-G16P delivered
+
+G16P is **Closed** as the approved docs-only/planning-only stable least-recently-
+seen session-eviction decomposition and exact future-migration contract freeze.
+It started from pushed `main` `39d2ebc1eb9760396b5bbbbedd9c786dd0c54e10`,
+title `docs: record Phase 6G-G16O push status`, tree
+`65a22b39a8926707ab73e3e9b4233e789a226756`, sole parent
+`b6fb31e42b2e16807d67ddc677c5a41d2be710ac`; native/local/tracking/direct/
+GitHub authority, clean eight-worktree preflight, ahead/behind `0/0`, branch
+ownership, moved-main guard, and fixed v0.9 agreed. A ninth isolated worktree and
+local-only feature branch were created from that exact authority.
+
+The [G16P authority](../phase_6g_g16p_stable_least_recently_seen_session_eviction_critical_path_decomposition_and_exact_migration_contract_freeze.md)
+records **G16O closure verdict: Pass** after reconciling exact commit/statistics,
+linear `g16n0007`, 7/6/69/31/25/8 plus 24/6 and 8/5/3/5/4 inventories,
+provider-neutral records, function-only gateway, byte-preserved UoW, email
+refresh, repeat issuance, hard cap, replay/audit, zero policy delta, no eviction,
+no FastAPI composition, filesystem 30/30, predecessor hashes, and fixed v0.9.
+No material runtime/database/security contradiction was found; historical G16O
+gates were not rerun or claimed as G16P execution.
+
+Candidate A evolves the existing exact sign-in signature in place; Candidate B
+duplicates sign-in through a parallel eviction function/gateway; Candidate C
+defers capacity behavior to AuthDB-3. **Outcome A** is selected. Future
+`g16p0008` is a linear child of `g16n0007` with eight revisions, six tables, 69
+columns, 31 indexes, 25 policies, eight functions, 25 ACL groups, six auth
+EXECUTEs, unchanged 8/5/3/5/4, eleven audit events, and sixteen failure
+categories. No future revision file or runtime was created.
+
+The canonical 18-input/10-output function remains the sole mutation path and is
+future-recreated under the same type signature with `RESTRICT` dependency
+guards. Its failure-specific event input/request field becomes neutral terminal-
+event ownership: unused by ordinary success audit, `login_failed` for local
+failure, and `session_evicted` for eviction success. New attempts use replay v2
+and `stable-lrs-eviction-v1`; historical v1 success/failure and
+`session_capacity_reached` replay remain exact and new capacity failures cease.
+
+The active predicate is unchanged. Counts 0–9 issue without eviction; count ten
+selects the first active row by last-seen/created/session UUID, applies observed-
+time `session_capacity_eviction`, issues once, and records exact three-row
+success audit; count above ten rolls back without terminalization. Eviction
+replay recovers the victim from its audit row, proves exact revocation, and
+cannot update or evict again. No victim appears in the result.
+
+Policy delta is zero; one exact two-column application-session UPDATE grant
+brings ACL groups to 25 and EXECUTE remains six. Upgrade/downgrade freeze six
+lexical table locks, v1/v2 transition guards, exact audit constraints, guarded
+same-signature recreation, and data preservation. Downgrade rejects eviction
+markers or dependencies and never deletes audit, un-revokes a session, rewrites
+state, uses `CASCADE`, or silently loses data. The future PostgreSQL 18.6 matrix
+owns catalog, behavior, concurrency, replay, audit, downgrade/re-upgrade,
+historical lifecycle, safe-output, and cleanup acceptance with zero skips.
+
+Material commit `438a8a26ee58b4c2dddbdc88b2f50a8a08ad16a6`, title
+`docs: freeze stable session eviction slice`, tree
+`3b4f4d7ec95f2f7ffa4eab440ce69d7d1be48dde`, sole parent
+`39d2ebc1eb9760396b5bbbbedd9c786dd0c54e10`, changes exactly nine approved
+documentation paths with 1,016 insertions and five deletions. Static acceptance
+passed exact allowlist/diffs/blob equality, `git diff --check`, UTF-8/LF/text and
+Markdown structure, links/official-source/retrieval-date, Mermaid, wording,
+inventory/signature/terminal/replay/victim/count/audit/RLS/ACL/migration/
+downgrade/verifier consistency, scope/privacy, and mode/binary/rename/delete
+checks.
+
+Ruff, mypy, pytest, offline CLI, Alembic execution, PostgreSQL, Docker, frontend,
+WebExtension, browser/real Chrome/native download, Auth0/OIDC/email, live
+providers, penetration testing, deployment, backup/restore/PITR, and Gate 2 were
+**OMITTED — NOT PASSED**. Current head remains `g16n0007`; the product remains
+filesystem-backed 30/30 with no eviction runtime, AuthDB-3/4, auth network,
+Cookie/CSRF, FastAPI/React account composition, report/project PostgreSQL,
+filesystem migration, selected-source runtime, deployment, or recovery. Gates
+2–6 remain not started; runtime eviction remains separately unapproved and has
+no final implementation phase number.
+
+Direct fast-forward delivery uses exactly two `main`-only pushes. First-push
+native/direct/GitHub read-back proved exact material metadata/statistics, clean
+primary/task worktrees, ahead/behind `0/0`, and remote absence of the feature
+branch. This history and `PROJECT_HANDOFF.md` form the compact status commit
+titled `docs: record Phase 6G-G16P push status`; its own final SHA is
+intentionally not self-recorded. No PR, merge commit, force push, tag, Release,
+asset, or metadata action occurs. Fixed v0.9 remains tag object
+`3146118e5184a0ed50e0f26ab17e54443a47faa1`, peeled target
+`6f0f503a7367d5b3b5ccaf8d12fa8e583872c005`; Release 370723421 remains
+unchanged, published, non-prerelease, latest, and asset-free.
+
+## Phase 6G-G16O delivered
+
+G16O is **Closed** as the bounded AuthDB-2B existing-binding sign-in and repeat-
+session hard-cap foundation. It started from pushed `main`
+`dd59d659138beba2bb975cabd65f356186260355`, title
+`docs: record Phase 6G-G16N push status`, tree
+`2190363f503ac7be777b21d573d7107ecf1f1864`, sole parent
+`38fcc2d532aab575c65a12c12a3fb5ef465451e0`; native/direct/GitHub authority,
+clean eight-worktree state, ahead/behind `0/0`, fixed v0.9, and the moved-main
+guard agreed.
+
+The [G16O authority](../phase_6g_g16o_existing_binding_sign_in_repeat_application_session_hard_cap_foundation.md)
+implements linear head `g16n0007`: seven revisions, six tables, 69 columns, 31
+indexes, 25 policies, eight functions, 24 auth-function-owner ACL groups, six
+auth-runtime EXECUTEs, and unchanged 8/5/3/5/4 role/login/membership/Engine
+counts. One provider-neutral 18-field request, ten-field result, and one new
+function-only gateway operation preserve the byte-identical auth UoW.
+
+Exact existing-binding and expected-ID/ownership checks admit active ordinary
+and operator-admin basic sign-in even while registration is paused. Success
+refreshes only the verified-email/last-seen identity snapshot and inserts one
+12-hour-idle/30-day-absolute session. The strict active predicate and ordered
+user-session locking issue at counts 0–9 and return generic capacity at 10; no
+eleventh session, victim selection, revocation, deletion, rewrite, or eviction
+audit is possible.
+
+Four sign-in linkage fields, an opaque replay digest, exact success/failure
+reconstruction, six committed local categories, `login_succeeded`,
+`login_failed`, and sign-in `session_issued` complete attempt/audit continuity.
+Audit constraints align in exact name/reason/intent/attempt/subject-links order.
+The two G16N-recorded AuthDB-1 module-docstring drifts are resolved by G16O.
+Policy delta is zero; three ACL groups and one sole runtime EXECUTE are added.
+Preserve-compatible downgrade retains representable session/email state and
+rejects incompatible sign-in markers or dependencies without cleanup.
+
+Material commit `b6fb31e42b2e16807d67ddc677c5a41d2be710ac`, title
+`feat: add existing-binding session issuance`, tree
+`5a2a07b373e27206445fb9052ccf45ae71b73f8e`, sole parent
+`dd59d659138beba2bb975cabd65f356186260355`, changes exact 31 approved paths
+with 3,856 insertions and 99 deletions. Protected production/history paths,
+dependencies, and lockfiles remain byte-identical/unchanged.
+
+Environment/Python 3.13.11/editable/pip health passed; Ruff passed 262 files;
+mypy passed 247; focused pytest passed 129; independent clean and exact hostile
+full pytest passed 2,602/2,602; final clean/hostile CLI passed seven paths/eight
+outputs with zero provider calls; Alembic head/history and 4,562/1,263-line
+bidirectional offline SQL passed. PostgreSQL 18.6 passed exact
+7/6/69/31/25/8 and 24/6 inventory, full existing-binding/email/session/replay/
+failure/concurrency/hard-cap/downgrade/history matrices, mandatory skips zero,
+and complete row/object/role/Engine/database/container/listener/image/temp cleanup.
+FastAPI remained exact no-connect 30/30.
+
+Pre-final corrections included Environment invocation and image-pull recovery;
+safe verifier fixture/projection/replay and task-database-wrapper corrections;
+Ruff, focused-test, mypy, import, temp-boundary, and Alembic-marker corrections;
+and discarded read-only tag shorthand. Every final gate ran fresh without retry,
+skip, timeout/worker override, assertion reduction, or contract weakening.
+
+Frontend/WebExtension gates, browser/real Chrome/native download, Auth0/OIDC/
+email, live providers, composed-BFF penetration, deployment, managed PostgreSQL,
+backup/restore/PITR, and Gate 2 were **OMITTED — NOT PASSED**. The current product
+remains filesystem-backed 30/30 with no auth/BFF/React/database composition,
+eviction, session/account/operator lifecycle, report/project PostgreSQL,
+filesystem migration, or selected-source runtime. Stable least-recently-seen
+eviction remains unapproved/unimplemented/not started; Gates 2–6 remain not
+started.
+
+Direct fast-forward delivery uses exactly two `main`-only pushes. First-push
+native/direct/GitHub read-back proved material metadata, statistics, clean
+worktrees, ahead/behind `0/0`, and the feature branch remained local-only. This
+history and `PROJECT_HANDOFF.md` form the compact status commit titled
+`docs: record Phase 6G-G16O push status`; its own final SHA is intentionally not
+self-recorded. No PR, merge commit, force push, tag, Release, asset, or metadata
+action occurs. Fixed tag `v0.9-provider-neutral-game-research` remains object
+`3146118e5184a0ed50e0f26ab17e54443a47faa1`, peeled
+`6f0f503a7367d5b3b5ccaf8d12fa8e583872c005`; Release 370723421 remains
+unchanged, published, non-prerelease, latest, and asset-free.
+
+## Phase 6G-G16N delivered
+
+G16N is **Closed** as the approved docs-only/planning-only AuthDB-2B decomposition
+and exact first-migration contract freeze. It started from pushed `main`
+`4973df3db261903a0d6fcaecc9bafddf7accd27a`, title
+`docs: record Phase 6G-G16M push status`, tree
+`0151fa1b0265eb85b1724efa70460c50d2918f43`, sole parent
+`9553f5d74cde38785cb72fc9ed832a525b3ac8a4`. Native/local/tracking/direct/
+GitHub authority, clean worktrees, ahead/behind `0/0`, local-only branch
+ownership, and fixed v0.9 agreed; pushed `main` did not move.
+
+G16M closes with **Pass with non-blocking documentation/comment alignment**.
+Its implemented `g16l0006`, exact 6/65/30/25/7 inventory, persistence/RLS/ACL/
+replay/verifier evidence, filesystem 30/30 application, predecessor hashes, and
+fixed v0.9 remain authoritative. G16N aligns only three documentation phrases
+and records two non-authoritative AuthDB-1 module-docstring drifts without
+modifying Python.
+
+The [G16N authority](../phase_6g_g16n_existing_binding_sign_in_repeat_application_session_issuance_critical_path_decomposition_and_exact_first_migration_contract_freeze.md)
+selects Outcome B and freezes future `g16n0007` over `g16l0006` for one atomic
+existing-binding `sign_in`, verified-email snapshot update, identity last-seen
+update, and repeat application-session issuance under a hard ten-active-session
+maximum. Capacity terminalizes the attempt with generic unavailable and no new
+session or eviction. Stable least-recently-seen eviction remains descriptive and
+unapproved, with no revision or final implementation phase number.
+
+Future inventory is exact at seven revisions, six tables, 69 columns, 31 indexes,
+25 policies, eight functions, 24 auth-function-owner ACL groups, six auth-runtime
+EXECUTE signatures, and preserved 8/5/3/5/4 role/login/membership/Engine counts.
+Option 2 adds four separate `sign_in_*` linkage fields. One hardened
+18-input/10-output
+`gmi.sign_in_existing_binding_and_issue_application_session` function owns
+binding/email/session/capacity/attempt/audit atomically. Three new categories
+produce a 16-value failure allowlist and exact six-value sign-in set; two new
+events plus the `session_issued` extension produce ten event names. Exact replay,
+the strict active predicate, owning-user/session-set locks, stable active-row
+order, and collision behavior prevent a duplicate or eleventh active session.
+
+All 25 FORCE-RLS policies remain unchanged. Three column ACL groups produce 24;
+the runtime receives only one new exact EXECUTE. Upgrade requires exact current
+catalogs/hashes/data, six lexical ACCESS EXCLUSIVE locks, and no cleanup/rewrite.
+The preserve-compatible downgrade retains representable session/identity rows,
+rejects every incompatible linkage/category/audit/dependency, and deletes or
+rewrites nothing. Future runtime acceptance remains PostgreSQL 18.6, zero-skip,
+with the full catalog/behavior/concurrency/downgrade/cleanup matrix.
+
+Material commit `38fcc2d532aab575c65a12c12a3fb5ef465451e0`, title
+`docs: freeze existing-binding session slice`, tree
+`834748c7ad812548361e240debc94716c635e567`, sole parent
+`4973df3db261903a0d6fcaecc9bafddf7accd27a`, changes exactly ten approved paths
+with 975 insertions and 24 deletions. Exact scope, complete diff,
+staged/worktree equality, `git diff --check`, UTF-8/LF, Markdown/table/link/
+Mermaid, official-source/retrieval-date, current/historical wording, exact
+contract arithmetic, privacy/path/secret, and text/mode/binary/rename/delete
+static gates passed.
+
+Ruff, mypy, pytest, offline CLI, Alembic execution, PostgreSQL, Docker, frontend,
+WebExtension, browser/real Chrome/native download, Auth0/OIDC/email, live
+providers, penetration testing, deployment, backup/restore/PITR, and Gate 2 were
+**OMITTED — NOT PASSED**. Historical G16M execution was not counted as a G16N
+gate.
+
+The current head remains `g16l0006`; the current application remains PostgreSQL-
+disconnected and filesystem-backed at exact 30/30. No AuthDB-2B runtime, Auth0/
+OIDC network, Cookie/CSRF, FastAPI/React account composition, AuthDB-3/4,
+report/project PostgreSQL, filesystem migration, selected-source runtime,
+deployment/recovery, or Gates 2–6 work started.
+
+Direct fast-forward delivery uses two `main`-only pushes. First-push native/
+direct/GitHub reconciliation proved the material metadata, 10 paths, 975/24
+statistics, ahead/behind `0/0`, clean worktrees, and the feature branch remained
+local-only. This history and `PROJECT_HANDOFF.md` are the compact correction
+titled `docs: record Phase 6G-G16N push status`; its own final SHA is not self-
+recorded. No PR, merge commit, force push, tag, Release, asset, or metadata action
+occurred. Fixed v0.9 tag object
+`3146118e5184a0ed50e0f26ab17e54443a47faa1`, peeled target
+`6f0f503a7367d5b3b5ccaf8d12fa8e583872c005`, and latest Release 370723421 remain
+unchanged/non-draft/non-prerelease/asset-free. No implementation prompt was
+generated.
+
+## Phase 6G-G16M delivered
+
+G16M is **Closed** as the approved AuthDB-2A backend/database-security runtime
+slice. It started from pushed `main`
+`c227c5ee2fcd49a4d19aed49b3060dd2cb8078ee`, title
+`docs: record Phase 6G-G16L push status`, tree
+`7ea70d63a72109a5edbd2851dc308ecfb5344f17`, sole parent
+`720a84f7a2912701018afafd95538b37eb067477`. Native/direct/GitHub authority,
+clean worktrees, ahead/behind `0/0`, local-only branch ownership, and fixed v0.9
+authority agreed; pushed `main` did not move.
+
+The [G16M authority](../phase_6g_g16m_verified_self_registration_activation_and_first_application_session_foundation.md)
+implements G16L's exact AuthDB-2A first sub-slice at linear head `g16l0006`: one
+registration-control singleton, provider-neutral immutable request/result, one
+18-input/10-output function-only gateway, atomic verified absent-binding user/
+identity/first-session creation, durable replay, six bounded committed local
+failures, audit/linkage expansion, eleven new policies, exact ACL/SECURITY DEFINER
+hardening, and untouched-state-only downgrade. The database inventory is six
+revisions/tables, 65 columns, 30 indexes, 25 policies, seven functions, with
+role/login/membership/Engine counts unchanged at 8/5/3/5/4. FastAPI remains
+disconnected and filesystem-backed at exact 30/30; AuthDB-2B remains descriptive,
+unapproved, unimplemented, and without a final phase number.
+
+Material commit `9553f5d74cde38785cb72fc9ed832a525b3ac8a4`, title
+`feat: add verified self-registration activation`, tree
+`7debeb9202b1e2f8d4cfd4d42a196fb45e80e16b`, sole parent
+`c227c5ee2fcd49a4d19aed49b3060dd2cb8078ee`, changes 27 approved paths with
+4,306 insertions and 110 deletions. Five predecessor migrations and all protected
+production paths remain byte-identical. Complete material/static/privacy/scope/
+encoding/Markdown/link/mode/diff, Alembic, mapping no-drift, 30/30, and missing/
+unreachable database no-connect gates passed.
+
+Environment Setup/pip, Ruff 262, mypy 246, focused 147, independent clean and
+hostile full pytest 2,577/2,577 each, and clean/hostile seven-path/eight-output
+offline CLI passed. The PostgreSQL 18.6 verifier passed exact 6/65/30/25/7,
+complete historical and activation/replay/failure/concurrency/downgrade matrices,
+mandatory skips zero, and cleanup. All task database/container/volume/listener/
+image and external verification artifacts were removed.
+
+Pre-final corrections covered stale verifier naming/ACL/linkage fixtures, an
+ambiguous SQL status parameter, the new one-identity-per-user fixture contract,
+activation concurrency coverage, Alembic safe-output containment, and two Ruff
+lines; fresh owning and canonical gates passed. An invalid non-GUID offline root
+was safely rejected before fresh clean/hostile UUID-root passes. One discarded
+PowerShell tree read and two pre-execution-blocked cleanup commands made no
+repository or platform change; exact replacement reads and cleanup passed.
+
+Frontend/WebExtension, browser/real Chrome/download, Auth0/OIDC/email, live
+providers/models/sources, composed-BFF penetration, hosted deployment, managed
+PostgreSQL, backup/restore/PITR, and Gate 2 were **OMITTED — NOT PASSED**.

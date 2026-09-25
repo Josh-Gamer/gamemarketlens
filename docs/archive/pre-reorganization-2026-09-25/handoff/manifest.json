@@ -1,0 +1,176 @@
+{
+  "source_path": "PROJECT_HANDOFF.md",
+  "baseline_commit": "59c3ae5e5e6b532471ec951025f677d2f2bf13e7",
+  "git_blob": "936364f16ac28149a2c6cee38230e302e44e5916",
+  "bytes": 1875937,
+  "lines": 29341,
+  "sha256": "eab17685acdcdf30c9f2d8b6212ea941732a04a9c279a2cd271dcce74fa41556",
+  "reconstruction": "byte-identical",
+  "volumes": [
+    {
+      "path": "docs/archive/pre-reorganization-2026-09-25/handoff/part-001.txt",
+      "order": 1,
+      "line_start": 1,
+      "line_end": 1875,
+      "byte_start": 0,
+      "byte_end_exclusive": 130466,
+      "bytes": 130466,
+      "sha256": "01fe279483e798f215e94990181fecc69cc69a5a3baebb59d1804346b5199683",
+      "heading": "# Game Market Intelligence Agent - Project Handoff"
+    },
+    {
+      "path": "docs/archive/pre-reorganization-2026-09-25/handoff/part-002.txt",
+      "order": 2,
+      "line_start": 1876,
+      "line_end": 3807,
+      "byte_start": 130466,
+      "byte_end_exclusive": 260850,
+      "bytes": 130384,
+      "sha256": "052655201c2d620014c93a17b33003974873fed238adc2f6b98b677235ed5b85",
+      "heading": "## Phase 6G — R4: ITAD Price Snapshot Independent Family Implementation and Bounded Offline/PostgreSQL Acceptance — original checkpoint"
+    },
+    {
+      "path": "docs/archive/pre-reorganization-2026-09-25/handoff/part-003.txt",
+      "order": 3,
+      "line_start": 3808,
+      "line_end": 5791,
+      "byte_start": 260850,
+      "byte_end_exclusive": 391581,
+      "bytes": 130731,
+      "sha256": "76c3df6b9137894cae4d650dde4c00185574c0e5080d9e56f86b32c961eb0f5b",
+      "heading": "## Phase 6G-G18L.2 - Backend Metadata and Internal Verifier CI Scope Correction"
+    },
+    {
+      "path": "docs/archive/pre-reorganization-2026-09-25/handoff/part-004.txt",
+      "order": 4,
+      "line_start": 5792,
+      "line_end": 7837,
+      "byte_start": 391581,
+      "byte_end_exclusive": 522513,
+      "bytes": 130932,
+      "sha256": "37d60cca2d51b1306bfa852c64c1fc32a5ff9d456fc97f6c4ff7c54253dd6f89",
+      "heading": "## Phase 6G-G17AG — B2 Configured Encryption-Key Removal Proof"
+    },
+    {
+      "path": "docs/archive/pre-reorganization-2026-09-25/handoff/part-005.txt",
+      "order": 5,
+      "line_start": 7838,
+      "line_end": 10042,
+      "byte_start": 522513,
+      "byte_end_exclusive": 653550,
+      "bytes": 131037,
+      "sha256": "77630ceaf227667ef8896d1cc94a2e7c9588cc29299f8ec4c2a720eedf469dba",
+      "heading": "## Phase 6G-G17P — Provider-Neutral OIDC Callback Orchestration Runtime Foundation"
+    },
+    {
+      "path": "docs/archive/pre-reorganization-2026-09-25/handoff/part-006.txt",
+      "order": 6,
+      "line_start": 10043,
+      "line_end": 12200,
+      "byte_start": 653550,
+      "byte_end_exclusive": 784115,
+      "bytes": 130565,
+      "sha256": "bee09378d1cd4e8f32afa27947f44d59d333b55632399480c383e519a8056500",
+      "heading": "## Phase 6G-G17B — SessionSvc-2B Exact Contract Freeze"
+    },
+    {
+      "path": "docs/archive/pre-reorganization-2026-09-25/handoff/part-007.txt",
+      "order": 7,
+      "line_start": 12201,
+      "line_end": 14250,
+      "byte_start": 784115,
+      "byte_end_exclusive": 914870,
+      "bytes": 130755,
+      "sha256": "ad1570372d103b5c35dd4653753e9ca4489da8deafcbabd02ca4b809a9fd20a9",
+      "heading": "## Phase 6G-G16M — Verified Self-Registration Activation and First Application Session Foundation"
+    },
+    {
+      "path": "docs/archive/pre-reorganization-2026-09-25/handoff/part-008.txt",
+      "order": 8,
+      "line_start": 14251,
+      "line_end": 16394,
+      "byte_start": 914870,
+      "byte_end_exclusive": 1045235,
+      "bytes": 130365,
+      "sha256": "21f454e364396674c268dd91db4638c0aa472ca4c91d3684464e9c7a3c3c7070",
+      "heading": "## Phase 6G-G14.1A.6.4.7 — Privacy-Safe Wikidata Match-Enrichment Envelope Reason Classification"
+    },
+    {
+      "path": "docs/archive/pre-reorganization-2026-09-25/handoff/part-009.txt",
+      "order": 9,
+      "line_start": 16395,
+      "line_end": 18387,
+      "byte_start": 1045235,
+      "byte_end_exclusive": 1175747,
+      "bytes": 130512,
+      "sha256": "70af7b1fa33ba311dc3dbd10ef550b2b3a45046dab28a642a0f7b4108be542cd",
+      "heading": "## Phase 6G-G12.2 — Automatic-Report History Capture and API"
+    },
+    {
+      "path": "docs/archive/pre-reorganization-2026-09-25/handoff/part-010.txt",
+      "order": 10,
+      "line_start": 18388,
+      "line_end": 20385,
+      "byte_start": 1175747,
+      "byte_end_exclusive": 1306102,
+      "bytes": 130355,
+      "sha256": "ebed85b0f06eea2e962d6ef3f6f4b0527cbb5ffc6ceeea68b99005f2ba185c55",
+      "heading": "### Phase 6G-G1.3 — Structurally Bounded Primary-Claim Selection Contract"
+    },
+    {
+      "path": "docs/archive/pre-reorganization-2026-09-25/handoff/part-011.txt",
+      "order": 11,
+      "line_start": 20386,
+      "line_end": 22373,
+      "byte_start": 1306102,
+      "byte_end_exclusive": 1436970,
+      "bytes": 130868,
+      "sha256": "6f1a88ac830c7ab40789142e5a8de5f67774c60a99f19697779c936dccfc0d5f",
+      "heading": "### Phase 6G-G9B.2.1 — WebExtension Parser-Candidate Parity and Ignored-Subtree Exclusion Correction"
+    },
+    {
+      "path": "docs/archive/pre-reorganization-2026-09-25/handoff/part-012.txt",
+      "order": 12,
+      "line_start": 22374,
+      "line_end": 24436,
+      "byte_start": 1436970,
+      "byte_end_exclusive": 1568036,
+      "bytes": 131066,
+      "sha256": "da911456e9a3e547624bdb130ab9c9fc8876321ef1721a759a83d1b845ae2fd8",
+      "heading": "### Maintenance — Worktree-Scoped Vitest Residual-Process Preflight and Rerun Hygiene"
+    },
+    {
+      "path": "docs/archive/pre-reorganization-2026-09-25/handoff/part-013.txt",
+      "order": 13,
+      "line_start": 24437,
+      "line_end": 26505,
+      "byte_start": 1568036,
+      "byte_end_exclusive": 1698482,
+      "bytes": 130446,
+      "sha256": "6eff893748b7b01a07f94924cc470340dd30a17dee02bdc9870432a11bb99168",
+      "heading": "### Phase 6C-C1.3 — Bounded IGDB Games Response Compatibility Hardening"
+    },
+    {
+      "path": "docs/archive/pre-reorganization-2026-09-25/handoff/part-014.txt",
+      "order": 14,
+      "line_start": 26506,
+      "line_end": 28572,
+      "byte_start": 1698482,
+      "byte_end_exclusive": 1826750,
+      "bytes": 128268,
+      "sha256": "a95b8283eafb47a9775275a10f7e6ac2f340c97fcd3eeaf32d1dbfa25f9aca13",
+      "heading": "### Phase 5B-B3 — Structured Review Local Navigation and Focus Continuity pushed status"
+    },
+    {
+      "path": "docs/archive/pre-reorganization-2026-09-25/handoff/part-015.txt",
+      "order": 15,
+      "line_start": 28573,
+      "line_end": 29341,
+      "byte_start": 1826750,
+      "byte_end_exclusive": 1875937,
+      "bytes": 49187,
+      "sha256": "8697b32475588beff5759606ad88fee005bbdc654184eea546e5f2b2c88c28e6",
+      "heading": "### Phase 5D-D1.2 — Decision Continuity Current-Main Pointer Historical Qualification pushed status"
+    }
+  ]
+}

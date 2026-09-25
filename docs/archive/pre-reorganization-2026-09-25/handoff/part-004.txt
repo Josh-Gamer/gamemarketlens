@@ -1,0 +1,2046 @@
+
+Final document checks passed: exact authority/scope/ancestry; complete incremental
+diff and file readback; UTF-8/no-BOM/LF/final newline; 253 local links; Markdown
+table/fence structure; all34 current IDs and unchanged original Master rows.
+Current blockers were classified and normative dependencies actually replaced.
+Runtime/tooling/scaffold/config text inspection found no implemented product/CI
+Full-L3/W8-before-BFF gate; documentation still cannot create enforcement.
+Public README/positioning/demo/sample guides need no capability correction.
+
+Text-work development corrected an unlaunched overlength command, an exact-match
+helper postcondition after verified intended-byte readback, a missing final LF,
+and read-only link-check false-positive/parser errors. Final checks above passed;
+no access-denial, unknown/partial-write or policy-rejection recovery was used.
+No Setup/project/unit/static/native/DB/browser/live/Gate2 execution occurred:
+**OMITTED — NOT PASSED**. Historical failures/waivers are not reclassified.
+
+First push used only `git push --no-follow-tags origin refs/heads/main:refs/heads/main`.
+Fresh native main/origin/main/FETCH_HEAD/direct remote and GitHub agreed on M
+full SHA/title/tree/sole parent, ahead/behind0/0, clean task/actual primary.
+Preflight found37 registered worktrees and34 clean Windows statuses; three
+historical WSL statuses remain explicitly unverified. No transport recovery
+or persistent configuration change. The local-only feature remains M.
+This S changes only handoff/history after first readback; its own SHA and
+second-push outcome belong to final readback, not a recursive status commit.
+Fixed v0.9 annotated/peeled tag and Release370723421 remain unchanged.
+No remote feature, PR, new tag or Release is authorized by this delivery path.
+
+Current runtime remains filesystem-backed30/30; g16v0011 and accepted
+authentication/session/database foundations remain uncomposed.
+
+Delivery was authorized, but no executable tag or Release contract was part of this slice.
+
+Stop after delivery, awaiting independent G17AH review and specific next-runtime
+approval. Do not automatically run PG, Auth0, BFF, hosting or more proof work.
+
+## Phase 6G-G17AG — B2 Configured Encryption-Key Removal Proof
+
+Historical G17AG checkpoint; the current bounded-review disposition and release
+dependencies are recorded by G17AH above. Original execution facts below remain.
+
+[Implementation, all five native results, exact identities and complete remaining roadmap](infrastructure/auth0_synthetic_proof/README.md).
+
+2026-09-10. Approved bounded synthetic implementation is delivered by material M
+and its first main-only push/readback. The supplied independent G17AF review was
+conditional on four cardinality corrections, not an unconditional clean Pass.
+Those exact corrections are response15/state11/finding13/terminal14. Subsequent
+explicit user amendments authorize only raw/API null versus exact U/V engine {},
+U serial=N+2 with exact N backup, and the AGENTS bounded Windows-contention rule.
+Explicit-empty configuration, arbitrary serial increments and wider B2 remain
+excluded. Independent G17AG post-delivery closure/readiness review is pending.
+
+Material M: **b880e869c5adc2b1676d5e2ce0e6bfa1dde2ce95**.
+Title: `feat: add Phase 6G-G17AG configured-key removal proof`.
+Tree: `c79615a17e0b160af7618938cbbcb4566d6f5c1a`.
+Sole parent / B: `b03637da8f26d8a374f1534c43ef1f2b05b10ccc`.
+Exactly11 existing modified material paths, +12540/-1206, all100644:
+nine proof owners, AF contract and the explicitly added AGENTS rule amendment.
+All810 other existing blobs/modes, six fixtures/locks and physical15-file proof
+inventory are preserved. Product/config/dependencies/Environment/CI/migrations
+are unchanged. No new proof owner or separate governance/correction commit.
+
+Original AF blob `e224967003d898e2b364d0f1e853ce9455680d45` reconstructs
+exactly from four numeric, nine engine and one serial substitutions. Effective
+AF blob `a015552fcd7909d11ee3672b9182265bcfcc2a93`, SHA256
+`2b7e1978e0f62efbf99eee95e46551069cac0ef8271f3460645411eedd32f67f`.
+AGENTS blob `f399f9e5d0f826d4d830b3348e86acbe797c1a5b` (+37/-4) permits only
+verified identical text-write recovery for confirmed contention, never native/
+test/grant retries, access-denial or tool-policy bypass. Both recovered
+mapped-file incidents and all development failures remain in the README.
+
+Fifth fresh grant completed run `run-20cee3333042ec6d3d2d58ca`, public/launcher
+exit0/0,572.312762 seconds: proof_complete_hazards_excluded. All130 admissions
+(129 Terraform plus Q0) completed through Q+LC+single C5C+B2UP+B2UH. Each new
+chain has25 commands/eight responses/three durable effects; epochs0/0/1/1,
+serials1/2/4/4, exact B/N backups and byte-identical U/V current state.
+B2UP normal_complete/candidate_admissible; B2UH hazard_control_complete/forbidden.
+All2270 HE findings are expected historical/configured origins; T/G and
+unexpected persistence remain excluded. Full B2/L3/L4/real Auth0 are not closed.
+
+Whole HTTP/TLS/failed-TLS/effects/additional/reconciliation/IPC=56/27/4/17/0/0/157.
+All113 manifests/452 producer windows,8100 artifact-binding rows,7434 regular
+files/209137215 bytes,2215 directories/six authenticated mirror links and13
+dead/reaped families validate. Summary1700 artifact rows/combined43531 nodes.
+Same-evidence readback revalidated closed records, all physical hashes,16 raw
+responses/six receipts/eight states, source identities and external settlement.
+The ledger is verified_complete/hazards_excluded, unblocked, counts complete,
+no pending file, zero outstanding reservation; conservative consumption equals
+observed. Immutable completion retains154/192/56/17/48/0/792 admission binding.
+Attempted/retry/redirect internals stay unknown. Earlier runs1/2 Invalid and3/4
+Valid Fail remain quarantined with full non-reusable reservations; none is
+relabeled by the fifth Pass. No sixth grant or admission was started.
+
+Current amended-byte gates: unit-79 ten methods/94.597s, unit-80 twelve/0.462s,
+Ruff format/lint and strict mypy static-16, full fifth native and readback PASS.
+Full regression is **OMITTED BY USER — NOT PASSED**; historical305/306-method
+passes and old/new scale evidence retain their original source provenance.
+Product pytest/CLI/frontend/extension/build, DB/Alembic, WindowsG17Y, browser/
+200%/download, live provider/hosted/Gate2 are **OMITTED — NOT PASSED**.
+Historical policy-blocked activities remain **BLOCKED — NOT PASSED**.
+Reporting-helper shape/argument errors were corrected read-only and recorded.
+
+Fifth executed README SHA256:
+`cfcbe041063b8f4456355dd22c0ce3cb894fe8b6b0d844cd48d3212d555ed834` (229540 bytes).
+Post-result README blob `f5863668e2b97675036e9adbbdd5ca38214501f0`,
+SHA256 `a85d2828fcfbaa89219c373d55610b87c407db1dd1f8fedd7982de55a0d69e29`
+(239615 bytes). Other14 proof files and AF retain exact execution bytes.
+All five stages/four failed ledgers remain frozen. Josh-Gamer retains new
+private evidence under the approved seven-days-after-independent-review custody.
+
+First push used only `git push --no-follow-tags origin refs/heads/main:refs/heads/main`.
+Native main/origin/main/FETCH_HEAD/direct remote and GitHub agreed on M full
+SHA/title/tree/sole parent, ahead/behind0/0 and clean task/actual primary.
+Preflight:36 registered worktrees/33 Windows statuses; three historical WSL
+statuses remain explicitly unverified. No network recovery/config mutation.
+The local-only feature stays M. This correction edits only handoff/history
+after first readback; its own SHA and second-push result belong to final readback.
+Fixed v0.9 annotated/peeled tags and Release370723421 remain unchanged.
+
+Product remains filesystem30/30, DBg16v0011 and accepted foundations uncomposed.
+The linked complete34-row register preserves remaining B2/P1/P2, independent
+L3/L4, W3/Resend/backend custody, W4–W8/6a before separate BFF/React/6b,
+AuthDB-4/operator/lifecycle/audit/quota, PG report/project/migration/rollback/
+export-delete, three individually gated sources and hosted security/recovery.
+Model H Minimum/Preferred/Post-v1.0 tiers, Gates1–6 and inherited estimates are
+unchanged. Gate2 is mandatory/unapproved/unstarted, >=3 non-developers/>=4 games.
+No successor phase, successor prompt, remote feature, PR, tag or Release starts.
+
+Delivery was authorized, but no executable tag or Release contract was part of this slice.
+
+Stop at bounded G17AG delivery, awaiting independent post-delivery review.
+Earlier preparation and pending-implementation statements are historical.
+
+## Phase 6G-G17AF — B2 Configured Encryption-Key Removal and Update Exact Contract Freeze
+
+[Exact contract, supplied closure, complete34-row register and roadmap](docs/phase_6g_g17af_auth0_b2_configured_encryption_key_removal_update_exact_contract_freeze.md).
+
+2026-09-09. Approved docs-only contract delivered through material M and first
+main-only push/readback. Supplied independent bounded G17AE source/contract
+closure Pass is recorded; its nine distinct grants, approved corrections and
+historical results remain in the unchanged proof README. No247-test/static/native,
+private-original hash, binary/platform or retention acceptance was rerun.
+Independent G17AF closure/readiness review remains pending.
+
+Material M: **d3361c774a5cf84ac9ced47ed2abea55c3df0360**.
+Title: `docs: freeze Phase 6G-G17AF B2 configured-key removal contract`.
+Tree: `4966e9bf936ed0b9cbebf5f16b7aebd034f3d349`.
+Sole parent / B: `c4ba974dea5b9e1820647bc9e865b9b2c64c0f24`.
+Contract blob: `e224967003d898e2b364d0f1e853ce9455680d45`.
+Exactly3 material Markdown paths, one new/two append-only, +1185/-0, all100644.
+AGENTS and Master retain their complete original byte prefixes. All818 other
+existing blobs/modes are preserved; all15 proof files and infrastructure tree
+`ad12352e1b2f833cf5c9f31431eeff7e3194db48` are unchanged. Old contracts/product/
+fixtures/config/dependencies/Environment/CI/migrations remain unchanged.
+
+First push used only `git push --no-follow-tags origin refs/heads/main:refs/heads/main`.
+Native main/origin/main/FETCH_HEAD/direct remote and GitHub agreed on M's full
+SHA/title/tree/sole parent, ahead/behind0/0, with clean task/actual primary
+worktrees. The local-only feature remains at M. Preflight found35 registered
+worktrees/32 clean Windows statuses; three historical WSL statuses stayed
+unverified under the narrow exception. No transport recovery/config mutation.
+This status correction changes only handoff/history after successful first
+readback; its own identity and second-push outcome belong to final Git readback.
+
+Selected future candidate: B2UP public and B2UH forbidden configured-hazard,
+fresh B/N/U/V, nonempty -> null. Each25-command chain uses two immutable epochs,
+eight requests and three durable commits (CREATE/nullable PATCH/typed PATCH).
+The update ends in fresh full Read. Removal preserves old config/plan/prior/
+backup/history. Empty-map update/shape/replacement/PKCS7/combinations remain B2
+responsibilities; five accepted G17AE chains are not full B2 closure.
+
+Closed schemas, one Scanner, exact origins/saved-plan admission, nine existing
+future modified owners, unchanged six fixtures, finite Q+LC+one C5C compatibility,
+whole56 HTTP/17 effect expectations and154/192/56/17/48/0/792 capacities are frozen
+for a separately approved new grant. Old247 semantics/scales and new130-admission/
+113-manifest/452-window complete-record acceptance remain mandatory, unexecuted.
+No fixture/grant/native/provider resource or successor runtime phase starts.
+
+Actual documentation gates passed: exact readback, UTF-8/noBOM/LF/final newline,
+byte-prefix hashes, Markdown tables/fences/references/local paths, pinned-source
+and case/command/config/request/effect/state/history/schema/budget/scale cross-check,
+complete incremental diff/privacy/current status/roadmap and non-material tree
+preservation. An initial text-check selector also counted repeated budget labels;
+the corrected argv-table-only check verified all25 distinct commands and order.
+This was a documentation-check issue, not runtime evidence or another admission.
+Runtime/tests/static/package/WSL/Terraform/provider/TLS/DB/browser/200%/live/Gate2
+are **OMITTED — NOT PASSED**. Historical policy-blocked work remains
+**BLOCKED — NOT PASSED**, not replayed. Public advisory reread confirms affected
+bubblewrap0.11.0; no binary/topology requalification or patched claim.
+
+Product stays filesystem30/30, DB head g16v0011 and accepted foundations
+uncomposed. The linked current register preserves all34 rows, independent L3/L4,
+W3–W8/6a before separate BFF/React/6b, AuthDB-4/operator/lifecycle, PG report/project
+persistence/migration/rollback/export/delete, separately gated sources and hosted
+security/recovery. Model H tiers, Gates1–6 and inherited estimates are unchanged;
+Gate2 still requires at least3 non-developer participants/4 games. No mechanical
+DB/backlog decrement. Fixed v0.9 tag/Release370723421 stays unchanged. No feature
+push, PR, tag, Release, successor phase or prompt.
+
+Delivery was authorized, but no executable tag or Release contract was part of this slice.
+
+Stop at G17AF documentation delivery, awaiting independent closure/readiness
+review. B2 configured-removal runtime/native needs separate explicit approval.
+Earlier G17AE pending-review statements below are historical and superseded only
+by the supplied bounded source/contract review recorded here.
+
+## Phase 6G-G17AE — B2 Client Key-Material Persistence Hazard Proof
+
+[Implementation, exact acceptance and all nine native attempts](infrastructure/auth0_synthetic_proof/README.md).
+[Unchanged complete remaining register and roadmap](docs/phase_6g_g17ad_auth0_b2_client_key_material_persistence_exact_contract_freeze.md).
+
+2026-09-09. Approved bounded implementation and synthetic native acceptance
+delivered by direct fast-forward. The user also approved source-based contract/
+admission corrections and further distinct native runs. Supplied independent
+G17AD documentation closure is accepted within its documentation scope.
+G17AE independent post-delivery closure/readiness review remains pending.
+
+Material M: **82a78b5bbeec530864e7a7b0a9cba035d3617438**.
+Title: `feat: add Phase 6G-G17AE B2 key-material proof`.
+Tree: `ee335f45b4a0262e851edace491073433e88daaf`.
+Sole parent / B: `00d4d6a45c1ab3cc9b472a182e0c76142969c2e4`.
+Exactly11 material paths, nine modified/two added, +22763/-455, all100644.
+All non-material blobs/modes and four old HCL/locks are unchanged; the new lock
+is byte-identical. No product, migration, dependency or Environment change.
+
+First main-only push and native/direct/GitHub readback completed at M.
+SHA/title/tree/sole-parent agree; main/origin/main/FETCH_HEAD match with
+ahead/behind0/0. Task and actual primary worktrees are clean at that checkpoint;
+the local-only feature remains at M. Registered worktrees:34, with31 Windows
+statuses checked and only authorized task changes before commit; three
+historical WSL statuses remain user-waived. No proxy, ACL or platform mutation.
+One outer wrapper misclassified a still-running readback as failure; the same
+session finished with exit0. The successful first push was not repeated.
+
+Frozen v174 canonical regression:247 methods PASS in1514.559 seconds, including
+the original mandatory12000-file/9500-binding/176-manifest/704-window/190-admission/
+16-family and1200-independent-negative-row scale models. All eight Python
+owners pass format/lint/strict typing. Native ninth run
+`run-cce14cb3004fd7877c2849ce`, separate repair-8 grant, exits0/0,
+647.177 measured launcher seconds. All190 commands,110 B2 commands,17 B2 stages,
+22 B2 responses and five B2 effects pass; compatibility is Q+LC+single C5C.
+B2M/P/C are normal_complete and candidate_admissible; B2S/H are expected
+hazard_control_complete, forbidden, omission-fail/control-pass.
+
+Native whole counts HTTP/TLS/failed-TLS/effects/additional/reconciliation/IPC:
+62/34/4/16/0/0/229. All176 checkpoint manifests,704 producer windows,8379 snapshot
+bindings,10572 regular files/291747973 bytes,3346 directories/nine authenticated
+mirror links, and16 dead/reaped owned families validate. All2866 findings are
+expected HS/HE; no unexpected persistence is accepted. Summary2430 rows,
+combined61213/nonartifact19903 nodes. Native sizes are distinct from scale
+fixture dimensions. Closed run/summary/terminal/final-manifest and external
+ledger pass; verified_complete/hazards_excluded, counts complete, no unknown
+budget totals, no pending file, outstanding reservations zero. External
+completion.reserved preserves the initial grant binding. Unobserved client
+attempt/retry/transport internals remain null, not inferred from server counts.
+
+All eight failures remain separately quarantined and non-reusable, with their
+originals and conservative reservations retained. Causes and independent
+finalization defects are recorded in README; native eighth completed commands
+but failed the canonical deadline and separately the failure-summary row cap.
+Exact JSON token binding and explicitly incomplete physical-manifest projection
+resolved that final gap without relaxing limits. No failed run became a pass.
+
+Executed source manifest:
+`b4c4b61a4661043de7e970985cb2d585b2c0c46c2d2688aaafb45553a06e2e76`.
+Executed README:
+`c8dc79515b5ba5242740a5e6090040a6ec059ab78ffa163c04bda005d1b098e2`;
+outcome-only material README:
+`97631da8cb4d8c0c11ef06a8817bd701c62d9147dc5419cd0d56aa428043308d`.
+All14 other executed source/test/fixture files remain byte-identical.
+Final manifest:
+`a2dd7de8805da65a80a98e727c741bf3cf068e0f94853c5ed27dd73a61b54047`.
+Private custody/retention stays with Josh-Gamer,0600 files/0700 directories,
+seven days after independent review subject to explicit extensions; no upload
+or deletion. Bubblewrap0.11.0 remains affected and accepted only within the
+fresh qualified fixed-mount topology; no patched-binary claim.
+
+Product remains filesystem-backed30/30; uncomposed authentication/database
+foundations and the complete G17AD Sections10–12/G17AB Sections11–13 register,
+owners, tiers, gates and estimates remain unchanged. Remaining work includes
+strict P0 client observation, Proof-P1/P2 and full L3; independent L4 custody;
+W3/account/legal/Resend/backend decisions; W4–W8 and6a before BFF freeze,
+then BFF/React/6b; AuthDB-4/operator MFA/lifecycle; owner-bound PG report/project
+persistence, migration/rollback/export/delete; independently accepted new sources;
+and hosting/security/backup/restore. L4 is not a circular prerequisite to synthetic
+L3, and design/data/source/hosting work may follow their separate dependencies.
+
+Model H Minimum still requires account/BFF/React/operator/data/lifecycle/
+migration/export-delete/quota/audit/hosted security and recovery plus at least
+one accepted new source. Preferred retains all three separately accepted sources.
+Gate1 remains Mixed/Narrow; Gate2 remains mandatory/unapproved/unstarted,
+at least3 non-developer participants and4 games; Gates3–6 remain separately
+gated. Inherited estimates remain Gross34–61/41–72, Critical14–24/16–27,
+Parallel20–37/25–45, Authentication9–14/11–17, AuthDB-4 4–7, and Data11–18
+before hosted recovery/13–22 including recovery; do not sum overlapping views
+or reduce the database countdown for this proof slice.
+
+Product backend/fullpytest/CLI, frontend/WebExtension/build, real PostgreSQL,
+Windows G17Y, browser/200%/native-download, live providers, hosted and Gate2:
+**OMITTED — NOT PASSED**. Historical policy-blocked work remains
+**BLOCKED — NOT PASSED**, not replayed. Fixed v0.9 annotated/peeled objects and
+latest published non-prerelease Release370723421 with zero assets remain
+unchanged. No feature push, PR, tag, Release, successor phase or prompt.
+
+Delivery was authorized, but no executable tag or Release contract was part of this slice.
+
+The following G17AD and earlier pending/unapproved statements are historical
+and superseded only by this bounded G17AE acceptance and the supplied closure.
+
+## Phase 6G-G17AD — B2 Client Signing/Encryption Field Persistence Hazard Exact Contract Freeze
+
+[Exact B2 contract, full remaining register and roadmap](docs/phase_6g_g17ad_auth0_b2_client_key_material_persistence_exact_contract_freeze.md).
+
+2026-09-08. Approved docs-only/planning-only contract delivered by direct
+fast-forward. The supplied independent bounded G17AC fixed-four-strategy C5 Pass
+is accepted; earlier pending-review statements are historical. B2 runtime/native
+remains unapproved, unimplemented and not started. Independent G17AD documentation
+closure/readiness review remains pending.
+
+Material M: **e5d248a9069eb52bf6757d602d5b0e2793f0fe88**.
+Title: `docs: freeze Phase 6G-G17AD B2 key-material proof contract`.
+Tree: `4501cfbe5e6d9da9e2fe7e5821d33afa16df8ef8`.
+Sole parent / B: `ecaa7d549343423299b985e8971fcca3adb67741`.
+Exactly three Markdown material paths, +1285/-0: new authority1221 lines,
+AGENTS27 appended lines and Master37 appended lines. Both complete original byte
+prefixes remain intact. All three material files are mode100644; all other
+blobs/modes, including thirteen proof files and README, product/configuration/
+dependencies/migrations, remain unchanged.
+
+First main-only push and fresh native/direct/GitHub readback completed at M:
+SHA/title/tree/sole-parent and all three material blobs/modes agree,
+main/origin/main/FETCH_HEAD match, ahead/behind0/0. Task and actual primary
+worktrees are clean at that checkpoint; the local-only feature remains at M.
+Preflight/recheck found33 registered worktrees,30 Windows statuses checked with
+only the authorized task changes before commit; three historical WSL statuses
+remain user-waived/unverified. No WSL/safe.directory/ACL/proxy/Environment change.
+
+The candidate selects client-key-material-b2-blackbox /
+client_key_material_b2_blackbox_v1: five fixed one-client chains distinguish
+public certificates, signing-map hazards and configured-encryption persistence.
+Source-derived B2 graph110 commands/115 checkpoints/22 HTTP/5 effects; finite
+same-future-source Q+LC+single C5C yields expected whole62 HTTP/16 effects,
+187 or189 Terraform commands plus Q0 probe and176 checkpoint manifests.
+Whole ceiling174/208/70/16/62/0/1176 is in HTTP/TLS/TLS-fail/effects/additional/
+reconciliation/IPC order, with each B2 chain at most128 IPC.
+These are frozen expectations, not native measurements. Exact response/config
+provenance, ALL originals, one Scanner, closed hazard outcomes and an independent
+future grant/settlement are specified. Expected hazardous persistence may complete
+a forbidden control; it never becomes operation omission Pass or production
+approval. Future scope is nine modified proof owners plus two exact new fixtures;
+no such runtime files or private grants were created in this docs-only slice.
+
+Actual acceptance includes exact whole-document/addition readback, original-byte
+prefixes, complete incremental diff/privacy review, UTF-8/no-BOM/LF/final newline,
+headings/tables/fences/inline code, resolved local/reference locators,34-row register
+and command/response/state/finding/schema/budget cross-checks, plus native/GitHub
+objects/scope/non-material preservation. A missing reference was corrected;
+one old/new-literal overlap caused a text-check postcondition failure and was
+corrected with successful exact readback. A broad row-count query also included
+the historical C5 counter row; section-scoped review confirms the34-row register.
+These were documentation/checker corrections, not runtime or policy failures.
+
+All runtime/tests/package/WSL/Terraform/provider/TLS/DB/browser/live/Gate2:
+**OMITTED — NOT PASSED**. G17AC's historical105 tests/native/private hashes and
+three separate admissions retain their original provenance: first primary code
+unknown, repair-1 json_limit, separately approved repair-2 final success.
+Two failed grants remain quarantined; no fourth C5 run, private evidence/key/
+credential/grant access, custody revalidation, upload or cleanup occurred.
+
+Product stays filesystem30/30 with accepted uncomposed auth/data foundations.
+The full34-row register, independent L3/L4, W3/Resend/backend/custody, W4–W8 before
+BFF/React/6b, parallel data/lifecycle/migration/source/hosting, Model H tiers,
+Gates1–6 and inherited estimates remain. Candidate readiness is subject to
+separate implementation approval and unexecuted platform/native/observation/hazard
+acceptance; full B2 is not closed. No successor phase number, prompt or run starts.
+
+Fixed v0.9 annotated/peeled objects and latest published non-prerelease
+Release370723421/zero assets were read-only verified unchanged. No remote feature,
+PR, tag or Release was created. This record states actual M/first-push facts;
+it predicts no own SHA, second push or independent G17AD closure.
+
+Delivery was authorized, but no executable tag or Release contract was part of this slice.
+
+## Phase 6G-G17AC — C5 Secret-Response Proof Implementation and Acceptance
+
+2026-09-08. Approved bounded synthetic proof implementation and native acceptance
+under the supplied independent G17AB documentation/contract closure.
+[Implementation, actual acceptance, retained failures and limits](infrastructure/auth0_synthetic_proof/README.md).
+
+Material M: **bdc8846dacd5663400e4396675e06541827699e0**.
+Title: `feat: add Phase 6G-G17AC C5 secret-response proof`.
+Tree: `84636d2b9691ace3741003cdeb43bf0fd72e896c`.
+Sole parent / approved B: `cc00f834b900760837026b51f9610c517de7e574`.
+Exactly nine existing material files modified, +6850/-480, mode100644.
+No added/deleted/renamed path; all non-material blobs/modes and four HCL/lock
+files remain unchanged. The physical proof inventory remains thirteen files.
+
+The separately approved repair-2 grant's one complete public suite exited0.
+Terminal valid_pass, operation/omission pass, external ledger verified_complete:
+counts_complete=true, zero reservation, no required unknown totals and exact
+observed/conservative counts85/32/4/23/0/0/188 in HTTP/TLS/TLS-fail/effects/
+additional/reconciliation/IPC order. Q6/3 + LC19/4 + C5 60/16 HTTP/effects
+reconcile once. All154 Terraform commands and Q0 probe completed,139 checkpoints
+sealed,29 group caps passed and all100 C5 command exits matched. B/N/R/U retain
+markers1/1/1/2, serials3/4/4/6, one lineage per case and exact pre-U backup binding.
+The four variants are nonempty/missing/null/empty; all60 original C5 responses
+were revalidated. All100 C5 stderr files are empty.
+
+Readback verified139 manifest/registry chains and summary references,556 complete
+producer windows,7,133 snapshot bindings and all8,916 physical-file final-evidence
+hashes over242,237,807 bytes. Fourteen owned families were dead/reaped; custody
+modes and seven exact readonly mirror links passed. The summary has49,064 nodes
+and598,824 bytes, with1,810 metadata entries. Complete physical copies remain
+scanned/counted independently behind existing manifest references. The frozen
+100000-node and shared120-second canonical/terminal limits were not relaxed.
+
+Final discovery105 tests/34.711 seconds, eight-file Ruff format/lint and strict
+mypy passed. Full-scale metadata success/failure round trips supplement existing
+regressions. Two earlier Invalid grants remain quarantined and retained; scanner
+needle preparation/primary-error preservation and flat-summary projection were
+repaired only after explicit approval. Failed or omitted checks were not renamed
+passes. Historical policy-blocked work remains BLOCKED — NOT PASSED.
+
+First main-only push and fresh native/direct/GitHub readback completed at M:
+SHA/title/tree/sole-parent and all nine material blobs/modes agree; main0/0,
+task/primary clean at that checkpoint, local-only feature remains M. Preflight
+found32 registrations:29 Windows worktrees checked, with only the nine authorized
+task edits before commit; three historical WSL statuses remain unverified under
+the existing narrow exception. No proxy, ACL, safe.directory or Environment change.
+Thirteen execution-source hashes and1,195 bundle entries were reverified.
+Execution-time README SHA256:
+`0de2654a428da743dca6ba03a6e2368b9f9522b1262c99caecdc7893057d71fe`.
+M differs from that executed source only in post-execution README reporting.
+
+Fixed v0.9 annotated/peeled objects and latest published non-prerelease
+Release370723421/zero assets remain unchanged. No remote feature, PR, tag or
+Release was created. This status records actual M/first-push facts only, without
+predicting its own SHA, second push or independent G17AC closure.
+
+Product stays filesystem30/30; g16v0011 and all accepted auth/data foundations
+remain uncomposed. Product backend/CLI/frontend/extension/build, real PostgreSQL,
+Windows G17Y, browser/200%/download, live providers, hosted and Gate2 are
+OMITTED — NOT PASSED. G17AB Sections11–13 retain the complete34-row proof register,
+W3/Resend/custody, W4–W8 before BFF/React/6b, parallel lifecycle/data/migration/
+source/hosting work, product tiers, Gates1–6 and inherited estimates.
+Evidence remains private under Josh-Gamer custody through seven days after
+independent review; no upload, deletion schedule or old-root cleanup.
+Independent G17AC post-delivery closure/readiness review remains pending.
+No successor phase or prompt is started.
+
+Delivery was authorized, but no executable tag or Release contract was part of this slice.
+
+## Phase 6G-G17AB — C5 Secret-Response Variant Exact Contract Freeze
+
+2026-09-07. Approved docs-only/planning-only material delivered by direct
+fast-forward. [Exact C5 contract and complete remaining register](docs/phase_6g_g17ab_auth0_c5_secret_response_variant_exact_contract_freeze.md).
+The supplied independent G17AA bounded C2–C4 source/contract closure is Pass;
+G17AA remains implemented/accepted within its original provenance. Earlier
+pending-review statements below and in the unchanged proof README are historical.
+
+Material M: **d5c0d3dfa41b00e2ff5cdde42b0be49fb4f1aba9**.
+Title: `docs: freeze Phase 6G-G17AB C5 secret-response contract`.
+Tree: `47f8a69b5c5fb1ca51e388d4037d8549dfe741bd`.
+Sole parent / approved B: `45d43f9cd791fc0902f456eea1c77b52ad2e20b9`.
+Exactly three Markdown paths, one added/two append-only, +1297/-0: new authority
+1250 lines, AGENTS relationship18, master relationship29. All non-material blobs
+and modes remain unchanged, including thirteen proof files, product/configuration/
+dependencies/migrations and accepted G17AA README. Original AGENTS/master byte
+prefixes were checked at append; all three material files are mode100644.
+
+First main-only push completed, followed by fresh native/direct/GitHub readback:
+main/origin/main/FETCH_HEAD/direct/connector SHA/title/tree/sole-parent agree at M,
+ahead/behind0/0, and all three connector/native material blob identities agree.
+Primary main and local material worktrees are clean at that checkpoint; the
+local-only codex/phase-6g-g17ab-auth0-c5-secret-response-contract remains at M.
+Preflight found31 registrations and28 clean Windows worktrees; three historical
+WSL working-directory statuses remain unverified under the user's explicit narrow
+exception after dubious-ownership refusal. Shared registration/branch/operation
+checks were completed; no WSL/safe.directory/ACL/environment change was made.
+
+C5 selects secret-response-c5-blackbox / secret_response_c5_blackbox_v1. Four
+independent cases C5C/C5M/C5N/C5E use nonempty/missing/null/empty response policies;
+each must traverse B bootstrap -> N marked normal refresh -> R refresh-only
+-> U marker advance. Thirteen selected response occurrences and two unchanged
+ID-only SELECTs per case; source-derived C5 totals100 commands/104 checkpoints/
+60 HTTP/16 effects, with same-future-source Q+LC compatibility yielding expected
+whole85 HTTP/23 effects. These are contract expectations, not observed execution.
+Exact commands/env/state/backup/artifacts/observation, closed schemas, independent
+future grant and seven-field whole cap187/254/60/23/52/0/1136 are frozen. Nine
+existing future proof owners, no new fixture, no second runner/scanner. Unexpected
+normal-path failures stop/quarantine; no historical control permits C5 Invalid Pass.
+
+Public pinned provider/SDK/Go/Terraform source and applicable test code were read
+on2026-09-07. Literal readback, original prefixes, complete incremental diffs and
+manual Markdown/link/owner/contract cross-review were completed. One composite
+read-only text/Git checker was rejected before execution with blocked by policy;
+it was not split/replayed and remains **BLOCKED — NOT PASSED**. This does not
+replace the completed independent native Git object/delivery checks. No automated
+composite Markdown-validator pass is claimed. All runtime/tests/package/WSL/
+Terraform/provider/TLS/DB/browser/live/Gate2 gates: **OMITTED — NOT PASSED**.
+No private evidence/grant/credential/log access or new native execution occurred.
+
+The full34-row Proof-P1/P2/L3/L4 register, W3/business/tenant/Resend/backend/custody,
+W4–W8 before separate BFF/React/6b, parallel AuthDB-4/data/migration/source/hosting,
+Minimum/Preferred/Post-v1.0, Gates1–6 and inherited estimates remain explicit.
+Product remains filesystem30/30 with uncomposed auth/data foundations; no hosted
+capability is added. C5 runtime/native remains unapproved/unimplemented/not_started.
+Stop for independent G17AB documentation closure/readiness review; no successor
+phase, grant, implementation prompt or execution is started.
+
+Fixed v0.9 annotated object/peeled target and latest published non-prerelease
+Release370723421/zero custom assets were read-only verified. No remote feature,
+PR, tag or Release was created. This S record states actual M/first-push facts;
+it predicts no own SHA, second push or independent G17AB closure.
+
+Delivery was authorized, but no executable tag or Release contract was part of this slice.
+
+## Phase 6G-G17AA — Auth0 Credential Lifecycle Proof Implementation
+
+2026-09-07. Approved implementation and bounded native acceptance of Proof-P1's
+first C2–C4 slice. The supplied independent G17Z documentation closure is accepted.
+[Implementation, failures, final acceptance and remaining gates](infrastructure/auth0_synthetic_proof/README.md).
+
+Material M: **a3d26a2ac5ec595edd9055f28648cdce6a27f732**.
+Title: `feat: add Phase 6G-G17AA credential lifecycle proof`.
+Tree: cc312daa15e3a53eafccb47857ff4e0d31b621a8.
+Sole parent / approved B: 256d2f8412b36ec63257557af877f7005bd98d71.
+Exactly eleven material paths, nine modified/two added, +6579/-145.
+Thirteen proof files; fresh_basic HCL/lock and all other repository paths remain
+unchanged. Eight Python owners, fixtures and executed source bytes match M;
+the README alone adds post-execution results with both identities retained.
+
+Final discovery: 80 tests passed; exact eight-file format/lint/strict mypy passed.
+The final fixed repair-v5 grant's sole suite exited 0 in 215.032 seconds, stderr0.
+Q0–Q4 compatibility and LC1–LC6 passed: 34 matching command exits, 35 sealed
+checkpoints, one lineage, marker1/V1 -> marker2/V2, unchanged marker1 backup
+through LC6 and no normal-output canary matches. LC3 was plan-only with D input
+and remote V1; LC2 accepted only the user's exact nine-field metadata amendment.
+Compatibility observed HTTP6/effects3; LC19/4; aggregate25/7, TLS12/fail4,
+additional0/reconcile0/IPC64. The external ledger is verified_complete with zero
+reservations, exact consumption, no unknown totals and 83 verified evidence hashes.
+All ten owned namespaces/descendants were dead/reaped; all four Q4 targets
+retained expected Invalid/2/SIGKILL. Canonical metadata: 2,899 entries,
+75,703,268 bytes, eleven optional absences, one declared unsafe Q3 tmp match.
+All 55 controls passed. No required native gate or cap was waived.
+
+Five preceding G17AA Invalid/2 attempts remain separately quarantined and retained.
+User-authorized repairs corrected fault dispatch, checkpoint start/reap counting,
+refresh-only prior_state parsing, the explicitly approved LC2 normalization and
+bounded duplicate-encoding inspection. Earlier failures are not relabeled passes;
+old P0-BB/F1/F2 grants and evidence were not read, reset or reused.
+
+First main-only push and fresh native/direct/GitHub readback completed at M.
+main/origin/main/FETCH_HEAD/direct/GitHub SHA/title/tree/sole-parent agree;
+all eleven material blobs/modes agree, mode100644. Primary/material clean,
+main0/0; actual registered worktrees30, no unrelated dirty changes or operation
+conflicts. The local-only codex/phase-6g-g17aa-auth0-credential-lifecycle-proof
+remains M. Fixed v0.9 annotated/peeled objects and latest Release370723421
+remain unchanged, published/non-prerelease/zero assets. No remote feature, PR,
+tag or Release was created. This status records actual M and first-push facts
+only; it predicts no status SHA, second push or independent G17AA closure.
+
+Evidence stays private under Josh-Gamer custody, 0700/0600, through seven days
+after independent review; failure extensions need an explicit custodian decision.
+No upload/destroy/background deletion, real Auth0/credential/cloud access or
+package acquisition/install/rebuild/upgrade occurred. Product remains filesystem
+30/30, eleven revisions through g16v0011, 28 authentication exports/five equality
+owners and uncomposed foundations. Backend full pytest/CLI, frontend/extension,
+Windows G17Y, real DB/browser/live/hosted/Gate2: **OMITTED — NOT PASSED**.
+Remaining Proof-P1/P2/L3/L4, W3/Resend/backend/custody, W4–W8 before separate
+BFF/React/6b, parallel lifecycle/data/migration/sources/hosting and all G17Z
+Section10 product gates/support/estimates remain unchanged and not_started where
+unexecuted. Stop for independent G17AA closure/readiness review.
+
+Delivery was authorized, but no executable tag or Release contract was part of this slice.
+
+## Historical Phase 6G-G17Z — Auth0 Credential Lifecycle Proof Contract Freeze
+
+2026-09-07. Approved docs-only exact-contract freeze for Proof-P1's first
+credential-lifecycle responsibility, C2–C4. No lifecycle runtime, grant or native
+acceptance was created. [Contract and remaining-work register](docs/phase_6g_g17z_auth0_write_only_credential_lifecycle_proof_contract_freeze.md).
+
+Material M: **df5bfbf8bd0e18a68a837bfa9b36f692c98c47b8**.
+Title: `docs: freeze Phase 6G-G17Z credential lifecycle proof contract`.
+Tree: 2d49df249e74a4f91c2291d16a531901692240ad.
+Sole parent / approved B: c2027c154650cb9ae7214cdf1be12aceb98cdacc.
+Exactly three Markdown material paths, one new/two existing, +782/-0.
+AGENTS and master preserve their exact 212878/162782-byte B prefixes;
+all material changes outside those three paths are absent.
+
+Selected sequence: fresh LC1 bootstrap -> LC2 same marker/input no-op -> LC3
+same marker/changed input plan-only -> LC4 restored-v1 refresh-only -> LC5
+marker2/v2 update -> LC6 v2 refresh-only. Terraform1.15.9/Auth0 1.56.0 pinned
+source supports 34 fixed commands, expected LC19 HTTP/four effects, and
+compatibility-inclusive25/seven; these are expectations, not observations.
+The contract freezes state/plan/backup/input-version custody, immutable command
+checkpoints, closed API/effect windows, finite ceilings, one independent future
+grant and durable failure/quarantine/finalization. Existing P0-BB/F1/F2 behavior
+and consumed grants stay preserved. Future material scope: nine modified/two
+new harness paths, with unchanged fresh_basic fixture/lock and full compatibility.
+
+The supplied independent P0-BB conclusion is accepted only within
+p0_isolated_blackbox_v1: source/contract consistency plus repository-recorded
+native evidence; no reviewer rerun or private-evidence inspection is inferred.
+This task checked B identity/ancestry, predecessor scope, G17Z non-occupation,
+28 actual worktree statuses/ownership/operation guards, pinned source, exact
+commands/API/artifacts/budget/schema consistency, links, UTF-8/no-BOM/LF,
+byte-identical append prefixes and complete material diffs. Fixed v0.9 was
+read back unchanged. No private grant/evidence was reread or execution resumed.
+
+First main-only push and fresh native/direct/GitHub readback completed at M:
+main/origin/main/FETCH_HEAD/direct/GitHub SHA/title/tree/sole parent agree;
+primary and material trees clean, main 0/0. All three material blobs/modes agree
+between native and GitHub; modes100644:
+AGENTS f7adf45865ce68d0e4645e9712fd4f02685b20ed;
+master f77bd10ed3674340138c7253a955cc02e992f12a;
+G17Z eb98d0f4cbc273b9a23b06e6c8b746d749cb7f5d.
+The local-only codex/phase-6g-g17z-auth0-credential-lifecycle-contract remains M.
+No remote feature, PR, tag or Release was made. This status records only actual
+M/first-push facts, not its own SHA, second push or independent G17Z closure.
+
+Exact C2–C4 candidate ready for separate implementation approval, subject to
+unexecuted native acceptance gates. Independent G17Z closure/readiness review
+is pending. Strict P0, remaining Proof-P1/P2, complete L3/independent L4 and
+real provisioning remain open. Product stays filesystem30/30, eleven revisions
+g16b0001->g16v0011, 28 authentication exports/five equality owners, uncomposed.
+W3/Resend/backend/custody -> W4->W5->W6->W7 provider-only6a->W8 -> separate
+BFF freeze/runtime->React->6b; parallel data/lifecycle/source/hosting owners,
+Minimum/Preferred/Post-v1.0, language/support, Gates1–6 and inherited estimates
+remain in contract Section10 without a new completion/count decrement.
+All runtime/test/package/WSL/native/provider/TLS/DB/browser/live/Gate2 acceptance:
+**OMITTED — NOT PASSED**. No lifecycle execution or entire Proof-P1 completion
+is claimed. Stop for independent review and separate implementation approval.
+
+Delivery was authorized, but no executable tag or Release contract was part of this slice.
+
+## Historical P0-BB Bounded Closure Correction — Budget and Artifact Recovery
+
+2026-09-07. Approved bounded implementation correction, regression/native
+acceptance and direct fast-forward delivery. This is neither P1 nor a successor
+phase or evidence-scope rebaseline. The user confirmed all predecessor
+additional approvals: existing WSL2/tool preparation, investigation/trials,
+narrow owned tracing, exact read-only mirror symlink and effects 3 -> 6 -> 9.
+That confirmation does not claim a web rerun of historical execution.
+
+Material M: **4f5adcd449406489417554267068e391a70da815**.
+Title: `fix: close Auth0 proof budget and artifact recovery gaps`.
+Tree: a49cda0931f506d7009e7c09d4e10f9afe753028.
+Sole parent / approved B: 707699b9d8b96a20781926b1c558c34499f0558d.
+Exactly ten existing material paths, +1316/-122, zero added files.
+All 803 other tracked blobs/modes remain unchanged, including HCL/lock,
+AGENTS, infrastructure/auth0, backend/frontend/WebExtension and configuration.
+
+F1 and F2 were reproduced before repair. Durable grant-bound in-flight
+reservation precedes any namespace; stable lock plus atomic/fsynced snapshots
+survive replacement, process exit and incomplete delivery. Unexpected failure
+retains reservation/unknowns and refuses readmission even after successful reap.
+Only complete event/original/count/lifetime reconciliation and durable final
+run/summary permit verified_complete. No automatic retry, recovery or credit
+renewal exists. Actual observed counts, conservative consumption, reservation
+and unknown totals remain separate.
+
+Absolute /tmp and TMPDIR share retained outputs/tmp; /dev/shm shares outputs/shm.
+Fresh ownership/mode/alias checks precede launch. Canonical backing is scanned
+after namespace termination. Exact declared-input path/hash identity is separate
+from omission; unknown input changes and ordinary output links/format/size gaps
+reject. Only the predeclared no-provider Q3 temporary positive is unsafe.
+
+Final eight-file format/lint/strict mypy passed; full two-owner discovery passed
+55 tests. A standalone no-provider native Q3 control passed before provider
+execution. The correction's sole public Q0-Q4 run returned 0 in 47.168 seconds,
+with zero stderr. Q0/Q3 and four Q4 outer controls passed; Q4 targets remain
+Invalid/2 with exact fault detection and full SIGKILL/reap. Q1 completed ten
+commands, plan 2/apply 0; Q2 plan 2/apply 1 proved real certificate rejection
+before 15 seconds. Nine suite namespaces plus one prior no-provider control
+were owned and reaped. No unexpected native failure or repeated apply occurred.
+
+The independent correction grant records received 6/64, TLS 5/96, TLS failures
+4/16, effects 3/3, additional 0/8, reconciliation 0/8 and IPC 21/64 per suite.
+It is verified_complete: all reservations zero, exact consumption equal to
+observations and no unknown required budget totals. Client attempted/retries/
+redirects/internal stages remain null/not_observed_by_design, gate not_claimed.
+Metadata has 351 entries, eight optional absences and 2,881,773 bytes; 195 entries
+are input identity checks. One declared Q3 /tmp positive and zero normal-output
+matches; every backing pair and all four abnormal-exit files remain.
+Executed eight Python/HCL/lock bytes match M; the non-executable README records
+actual results afterward with both hashes retained.
+
+The first main-only push and fresh native/direct/GitHub readback completed at M:
+main/origin/main/FETCH_HEAD/direct/GitHub SHA, title, tree and sole parent agree;
+primary and material worktrees are clean, main is 0/0. The local-only
+`codex/auth0-p0bb-budget-artifact-closure-correction` branch stays at M.
+There were 27 actual registered worktrees; unrelated worktrees were clean,
+with no operation/lock conflict. No remote feature, PR, tag or Release was made.
+This status records only those completed first-push facts; it does not predict
+its own commit or second-push result.
+
+All fourteen predecessor runs (twelve Invalid/2, two exit0), final historical
+45.872-second/41-test acceptance and 18/15/12/9 totals remain separate.
+Old 9/9 effects are consumed; old evidence and ledger were not reread or changed.
+Existing qualified tools/bundle were revalidated and reused; acquisition was
+zero. New raw evidence remains private under Josh-Gamer custody, 0700/0600,
+for seven days after independent review; failure extensions need an explicit
+custodian decision. No upload, destroy, background deletion or old-root cleanup.
+
+Product remains filesystem 30/30, eleven revisions g16b0001 -> g16v0011,
+28 authentication exports/five equality owners, with foundations uncomposed.
+Original strict P0/G-OBS-CLIENT, P1/P2, complete L3/L4 and real provisioning
+remain open. W3 + unapproved Resend exception + full omission/custody/backend
+gates -> W4 -> W5 -> W6 -> W7 provider-only 6a -> W8 -> separate BFF
+freeze/runtime -> React -> 6b is unchanged. Independent persistence/migration,
+AuthDB-4/lifecycle, selected sources, hosted recovery, compatibility/formative,
+Gates 1-6, language/support matrices and inherited estimates remain as recorded.
+Backend full pytest/CLI, frontend/WebExtension, Windows G17Y, real DB/browser/
+live gates are **OMITTED — NOT PASSED**. No independent post-delivery closure
+is claimed; stop for independent closure/readiness review, without starting P1.
+
+Delivery was authorized, but no executable tag or Release contract was part of this slice.
+
+Correction details: [implementation and acceptance](infrastructure/auth0_synthetic_proof/README.md);
+[governing contract](docs/auth0_synthetic_provider_secret_state_omission_proof_contract.md).
+
+## Historical P0-BB — Isolated Release-Binary Black-Box Omission Evidence
+
+2026-09-07. Approved implementation and bounded native acceptance, using the
+descriptive P0-BB name without a successor phase number.
+[Governing contract](docs/auth0_synthetic_provider_secret_state_omission_proof_contract.md).
+[Implementation, acceptance and remaining responsibilities](infrastructure/auth0_synthetic_proof/README.md).
+The supplied predecessor closure accepted the contract scope only; actual
+platform/package/native execution was independently completed in this slice.
+
+Material M: **ebab75e9d59e841ae1b6941aa5fa08fb22054d24**.
+Title: `feat: add isolated Auth0 black-box omission proof`.
+Tree: 869490f83a59667dcc88808e99f44400276c97e7.
+Sole parent / approved B: 47df90bb51e63c1438c162ccfa81247a1f730467.
+Exactly 11 added paths, +6652/-0: eight Python files, one HCL, one lock and one
+README. All 802 existing file blobs/modes, including contract, AGENTS and the
+infrastructure/auth0 tree, were preserved. The tool imports no GMI application.
+
+The final-source public CLI returned 0 in 45.872 seconds. Eight-file formatting,
+lint and strict type checks passed; full two-owner unittest discovery passed
+41 tests with explicit doubles. Q0 qualified source/bundle/platform, isolation,
+file/egress/IPC/readiness/guards and lifetime. Q3's detector corpus ran before
+provider admission: 44 outer controls passed, with 28 child exits 0, 16 expected
+Invalid exits 2 and 22 declared unsafe controls. Q1 then completed the ten fixed
+commands, plan 2/apply 0, exact six provider receipts/two resources/three effects.
+Q2 completed plan 2/apply 1 for actual certificate rejection in 2.924 seconds,
+four TLS failures and zero HTTP/effects; its existing empty state required both
+conditional show-state/output commands. Q4's four injected children remain
+Invalid/2; all outer controls passed with actual namespace kill/reap and joins.
+All nine owned namespaces were dead/reaped. ALL metadata contains 150 entries,
+eight optional absences, 2682754 scanned bytes and zero canary matches.
+
+The profile is p0_isolated_blackbox_v1, suite fresh-basic-blackbox; the three-flag
+CLI and closed v2 run/summary/observation schemas are fixed. Provider-run client
+attempted/retries/redirects/internal stages remain null/not_observed_by_design,
+client_gate not_claimed. Six receipts do not establish six client dispatches.
+The executed eight Python/HCL/lock bytes match M; only this tool's non-executable
+README was updated after acceptance to record actual results.
+
+Fourteen native public executions are retained: twelve Invalid/2 and two exit 0.
+The earlier Pass preceded a validator repair; final bytes passed after strict
+integer and descriptor-identity regressions. Failed evidence remains Invalid.
+Task cumulative receipts/TLS/TLS failures/effects are 18/15/12/9; additional
+receipts and reconciliation are zero. Explicit user grants extended effects
+3 -> 6 -> 9, keeping three per suite and all other caps/deadlines unchanged.
+No more provider execution follows in this slice; the effects grant is exhausted.
+
+Separately approved task-local preparation used existing Ubuntu WSL2 x86-64,
+UID/GID 1000, Python 3.13.15, cryptography 50.0.1 and non-setuid bubblewrap 0.11.0.
+No administrator/sudo or host security change was needed. The approved narrow
+Terraform mirror symlink exception verifies its exact read-only authenticated
+target; writable copies retain ordinary artifact limits. Official Terraform
+1.15.9/Auth0 1.56.0 signatures, source revisions, archive/executable hashes,
+actual Go compiler builds, lock and closed bundle were qualified. Acquisition
+used 13/24 package HTTP requests, separately from 30 toolchain-preparation HTTP
+requests, with zero automatic retries or proof-time installation. The pinned
+bubblewrap advisory and bounded setup policy are disclosed in the README.
+
+M was direct-fast-forwarded in primary main and pushed with one main refspec
+and explicit no-follow-tags. Fresh native main/origin/main/FETCH_HEAD, direct
+remote and GitHub matched M's full SHA/title/tree/sole parent and all 11 blobs/
+modes. Primary/task were clean, main/origin 0/0; 25 actual registered worktrees
+were enumerated, with 24 unrelated trees clean and no operations/locks.
+Local-only codex/auth0-p0-blackbox-omission-proof remains at M. This status records
+completed first-push facts, without predicting its own SHA or second push.
+
+Custodian Josh-Gamer retains private originals and unsafe controls for seven
+days after independent review; any failure extension needs a recorded decision.
+All originals are hash-sealed with owned termination confirmed. No raw state,
+plan, canary, log, certificate or private key was uploaded; no automatic deletion
+or Terraform destroy is promised. Original strict P0/G-OBS-CLIENT remains blocked;
+this does not close full L3/L4, real provisioning or hosted authentication.
+
+Existing backend full pytest/CLI, frontend/WebExtension suites/builds, Windows
+G17Y verifier and real DB/browser/live gates: **OMITTED — NOT PASSED**.
+Filesystem 30/30, eleven g16b0001 -> g16v0011 revisions, 28 exports/five equality
+owners and all accepted foundations remain uncomposed. Full P1/P2/L4/W3/Resend,
+W4 -> W5 -> W6 -> W7 provider-only 6a -> W8 -> BFF freeze/runtime -> React -> 6b,
+AuthDB-4, data/source/hosted/recovery/lifecycle and Gates 1-6 responsibilities,
+Minimum/Preferred/Post-v1.0, language/support decisions and inherited estimates
+remain as linked in the README and current contract. Fixed v0.9 tag object/target
+and published/non-prerelease/latest Release 370723421 with zero custom assets
+remain unchanged. Await independent post-delivery closure/readiness review.
+Earlier entries below retain their historical scope.
+
+Delivery was authorized, but no executable tag or Release contract was part of this slice.
+
+## Synthetic Auth0 P0 Black-Box Evidence-Scope Rebaseline and Exact Candidate Contract
+
+2026-09-07. [Current contract](docs/auth0_synthetic_provider_secret_state_omission_proof_contract.md).
+Approved docs-only/planning-only evidence-scope change, no successor number.
+The supplied independent predecessor Pass accepts bounded reconciliation and
+blocked-readiness; no runtime failure was established or acceptance rerun.
+
+Material M: **95d2ff0559e087a6aeb26869edfbac061966ed72**.
+Title: `docs: rebaseline synthetic Auth0 black-box evidence contract`.
+Tree: 1e259a1555e457840c178bf958f8391c94575604.
+Sole parent / B: 5978191e42a1818736381f0ffb0622368deee0a4.
+Exactly two existing Markdown paths, +495/-147:
+proof contract +479/-147; AGENTS +16/-0. The original 211766-byte
+AGENTS prefix is byte-identical; all other repository blobs/modes are unchanged.
+
+P0-BB p0_isolated_blackbox_v1 is exact-contract-ready for separate implementation
+approval, conditional on unexecuted platform/package/native gates. Original
+strict P0 remains Outcome C blocked for its stronger client-event claim.
+This is an approved reduction of evidence scope, not improved client observation.
+Server/supervisor/scanner evidence, ALL originals/controls, isolation/capture/
+reap and numeric server/effect/deadline limits remain mandatory. Internal
+attempted/retries/client stages stay null/not_observed_by_design; client_gate
+is not_claimed. New v2 run/summary/observation semantics select only
+fresh-basic-blackbox with the same three public flags. Q0–Q4/exit 0/1/2
+distinguish real trust rejection, omission failure and Invalid evidence;
+no server-to-client count substitution, generic null waiver or runtime fallback.
+
+Actual checks: full baseline/predecessor native/GitHub identities and scope,
+registered-worktree/branch/operation/lock preflight, complete contract read,
+focused official sources, claim/owner/counter/budget/Q-case/security review,
+per-file full diff/readback/privacy, UTF-8/no-BOM/LF/EOF/fences/links and staged
+whitespace/blob/mode checks. All 34 matrix rows, Section 4, eleven future-file
+owners, HCL/command/API fixtures, product/security inventory and remaining
+roadmap except its proof-status row were verified unchanged. The 24 worktrees
+were enumerated; task and primary main were clean, with no checked conflict.
+
+M was direct-fast-forwarded in primary main and pushed main-only/no-follow-tags.
+Fresh native main/origin/main/FETCH_HEAD, direct remote and GitHub matched
+M's full SHA/title/tree/sole parent and both material blobs/modes; task/primary
+were clean and main/origin was 0/0. Local-only feature
+codex/auth0-p0-blackbox-evidence-contract remains at M.
+This status records those completed first-push facts only; it predicts no
+status SHA, second push, independent closure or native proof result.
+
+Filesystem 30/30, g16v0011/11 revisions, 28 exports/five equality owners,
+accepted-but-uncomposed foundations and full P1/P2/L4/W3/Resend/custody/
+W4->W5->W6->W7 6a->W8->BFF freeze/runtime->React->6b remain.
+All other data/source/hosted/recovery/lifecycle/formative/release gates,
+Minimum/Preferred/Post-v1.0, languages/support decisions and estimates remain.
+
+All runtime/test/package/Linux/Terraform/provider/TLS/server/observer/proof/
+DB/browser/live/hosted/Gate2 execution: **OMITTED — NOT PASSED**.
+No package/executor/proof file/evidence root/retention period or private-data
+access; historical failures/waivers/cleanup retained. Redundant final-static
+batch/nonessential cleanup omitted, not passed. Fixed v0.9 tag object/target
+and latest published Release metadata were read-only verified unchanged.
+Next is independent post-delivery closure/readiness review; later execution
+needs qualified Linux, package qualification and approved evidence custody.
+No credentials/private logs, implementation or successor prompt is requested.
+
+Delivery was authorized, but no executable tag or Release contract was part of this slice.
+
+## Historical reconciliation — Synthetic Auth0 Proof Request Observation
+
+Date: 2026-09-07. [Reconciled contract](docs/auth0_synthetic_provider_secret_state_omission_proof_contract.md).
+Approved docs-only delivery, no successor phase number or G17Y correction.
+The supplied review accepted repository delivery and found documentation/readiness
+Mixed only for client request observation and attempt-budget acceptance. No
+runtime failure was established; previous execution and documentation checks
+retain their historical scope.
+
+Material M: **e0e8c036b2a2da07f0cd7f2ccc667f7e9abbddc0**.
+Title: `docs: reconcile synthetic Auth0 request observation contract`.
+Tree: 9e9ca1fa4122d5c9f0a566feff47d668ddb35585.
+Sole parent / B: 9395c62ac2663217728f718a5168f1026cf8d3bd.
+Actual material: exactly two existing Markdown paths, +452/-85:
+contract +440/-85 and AGENTS +12/-0. AGENTS' entire original 210945-byte
+Git blob remains a byte-identical prefix. All other blobs/modes are unchanged.
+
+**Outcome C: P0 execution readiness blocked.** The retained attempted counter
+now has an exact transport-dispatch boundary, separate from HTTP writes,
+server/TLS/effect counts. Source review includes provider/SDK/OAuth2/rehttp and
+Go internal retries. The evaluated httptrace candidate requires in-process
+attachment absent from the unchanged official-provider interface; server and
+supervisor journals cannot close G-OBS-CLIENT. Missing events/unknown retries/
+incomplete reap remain Invalid, with explicit Q0–Q4/control/summary/exit rules.
+The only minimum decision gap is an admissible complete event source or an
+explicitly approved alternative evidence/security contract before P0 readiness.
+
+Actual review covered exact native/GitHub B and predecessor objects/scope,
+selected-source identities and branches, counter/event/gate/security semantics,
+complete per-file diffs/readback/privacy, UTF-8 without BOM/LF/EOF, links/tables/
+fences, AGENTS prefix, staged/disk blob equality and exact material scope.
+The 34-row matrix, artifact/detector contract, eleven future files/three flags,
+product inventory, roadmap/gates/estimates and original execution record were
+verified preserved. Preflight found 24 clean registered worktrees without checked
+operation/lock conflicts. One literal-edit readback initially rejected an old
+anchor retained in new prose; it was corrected and the exact readback passed.
+
+M was fast-forwarded in primary main and pushed with one main-only refspec and
+no-follow-tags. Fresh native main/origin/main/FETCH_HEAD, direct remote and
+GitHub matched M's SHA/title/tree/sole parent; both material blobs/modes matched.
+Task and primary were clean, main/origin/main 0/0. The local-only feature
+codex/auth0-synthetic-request-observation-contract remains at M.
+This status update records only completed first-push/readback facts; its own
+SHA, second-push success and independent closure are not predicted.
+
+G-PLATFORM/G-PACKAGE/native observation and all language/runtime/test/package/
+Terraform/provider/Linux/TLS/server/proof/tracing/DB/browser/live/hosted/Gate2
+execution are **OMITTED — NOT PASSED**. No private evidence/credential/state,
+old temporary root, new proof root or retention period was accessed/started.
+Fixed v0.9 tag object/peeled target and latest published Release metadata were
+read-only reverified unchanged. Full omission/L4 and downstream gates remain;
+independent post-delivery closure/readiness review is still required.
+
+Delivery was authorized, but no executable tag or Release contract was part of this slice.
+
+## Auth0 Synthetic Real-Provider Secret/State Omission Proof — Exact Contract Freeze
+
+[The full contract](docs/auth0_synthetic_provider_secret_state_omission_proof_contract.md)
+records this approved docs-only/planning-only work and the supplied independent
+bounded G17Y Pass. No G17Y correction or successor phase number is assigned.
+It does not change the historical execution facts below or implement proof.
+
+Material M: **e347cd341f71fdccc68ed4fccbdc8005c18528f0**.
+Title: `docs: freeze synthetic Auth0 secret-state proof contract`.
+Tree: cb85e11e0de957250265e602658a09dd9d61d591.
+Sole parent / Starting B: 2f56b4db5f4946f318667806c5e6a382c218dfa5.
+Actual material scope: four Markdown paths, +1011/-0; one new contract (954
+lines), AGENTS +15, G17X +15 and G17Y acceptance +27. The three original Git
+blob prefixes remain byte-identical (209874 / 80654 / 19687 bytes respectively).
+All existing runtime/test/config/dependency/Environment/infrastructure and
+other protected blobs/modes are unchanged; material did not edit status files.
+
+Outcome B freezes 34 matrix rows, four evidence levels, separate execution and
+omission results, and the first candidate Linux Release-Binary HTTPS and Fresh
+Basic Write-Only Proof. Its eleven future files live outside G17Y's exact tree
+under infrastructure/auth0_synthetic_proof. Terraform 1.15.9/auth0 1.56.0 remain
+selected. Source supports owned host:port HTTPS, Linux process-scoped CA trust
+and namespace isolation; G-PLATFORM/G-PACKAGE and all native proof results remain
+unexecuted. Windows G17Y acceptance is not Linux acceptance. Provider inner
+retry and unbounded outer 429 behavior have separate finite future budgets,
+observer/uncertainty and whole-tree cancellation gates. Ordinary OIDC retains
+one code / at most one token POST / no retry.
+
+Full matrix ownership retains lifecycle/version 2, imports/legacy copies,
+alternate data sources, errors/retries, actual plan/state formats, detector
+controls and HTTP-backend spill/emergency-output diagnostics. An unsafe-control
+detection never approves its operation. L4 real custody/backend acceptance
+remains separate; complete omission and actual provisioning are not ready.
+
+Actual checks covered pinned public primary sources and repository contracts,
+authority/source/requirement mapping, full actual diff/privacy/scope, UTF-8/LF/
+EOF/links/headings/fences/tables, prefix and staged/disk byte equality, exact
+Git identities/parents/scope and protected files. All 23 registered worktrees
+were clean at preflight. M was direct-fast-forwarded in primary main and first-
+pushed with one main-only refspec/no-follow-tags. Fresh native main/origin/main/
+FETCH_HEAD, direct remote and GitHub matched M at 0/0; four material blobs/modes
+matched, and current task/main were clean. The local-only feature
+codex/auth0-synthetic-secret-state-proof-contract remains at M.
+
+This two-file correction records completed first-push facts only, not its own
+SHA, second-push success or independent post-delivery closure. No PR, remote
+feature, tag, Release or visibility/metadata action occurred. Fixed v0.9 was
+read-only preserved; independent review of this contract remains required.
+
+W3/business/settings, unapproved whole-object Resend exception, real credentials/
+backend/custody, W4->W5->W6->W7 6a->W8 zero-user readiness->BFF freeze/runtime->
+React->6b remain. W8 precedes BFF freeze. AuthDB-4/operator/lifecycle, PG report/
+project artifacts, migration/export-delete, sources and hosted recovery retain
+parallel design eligibility and their own gates. Minimum/Preferred/Post-v1.0,
+Gate1 Mixed/Narrow, mandatory unstarted Gate2 and Gates3–6/inherited estimates
+are preserved. Current filesystem product stays 30/30, g16v0011/11 revisions,
+28 ordered exports/five equality owners, accepted foundations uncomposed.
+
+Setup/language tools/tests/CLI, Terraform/provider/packages/signatures, synthetic
+API/TLS/canary/state/plan, real Auth0/Resend/email/backend/DB/Docker/migration,
+frontend/WebExtension/browser/native download, hosted recovery/source-live/Gate2
+are **OMITTED — NOT PASSED**. Extra final-static batch and nonessential cleanup
+were omitted, not passed or newly waived. Historical G17Y 48 ceiling / 32–35
+actual acquisition, trace failure/reconciliation, 1385 repair, G17U cleanup and
+G17W waivers remain unchanged. Stop after authorized status delivery; no proof
+implementation, live service or successor implementation prompt follows.
+
+Delivery was authorized, but no executable tag or Release contract was part of this slice.
+
+## Phase 6G-G17Y — Credential-Free Auth0 IaC Scaffold
+
+[Acceptance record](docs/auth0_iac_offline_scaffold_contract_acceptance.md)
+records the approved G17X Section 7 implementation and supersedes the older
+scaffold-unstarted statements below. The supplied predecessor bounded maintenance
+Pass remains limited to its original evidence; it is not new G17Y execution.
+
+Material M: **911794b3f25accbb5d2318bda4d79f118bcc3325**.
+Title: `feat: add credential-free Auth0 IaC scaffold`.
+Tree: 3c2f45bc49a78a39342cdd1114354fbdbd7a36d5.
+Sole parent / Starting B: cac752b58e237002aee701089bd75ac90cf2bda5.
+Actual material scope: eleven paths, +2229/-0; eight added files, including
+exactly two new Python files, and three append-only authority relationships.
+Existing source/dependency/environment/API/migration changes: zero.
+
+Source is implemented: one fixed offline root, one local Action module,
+exact incoming-authority/source-shape/integrity guards and six native mocked
+command=plan runs. There is one undeployed resource model and zero actual
+resources, drafts, deployed versions or bindings. G17U/G17W remain unchanged.
+The explicitly approved exact-account SeInteractiveLogonRight repair resolved
+Windows 1385; the real official elevated offline entry, restricted token,
+process Job, file boundary, non-loopback network denial and local plugin IPC
+were exercised. Offline Python/Terraform/provider descendants stayed inside
+that entry; administrator repair and Git network authority did not exempt them.
+
+Terraform 1.15.9 and auth0/auth0 1.56.0 selected packages were authenticated
+using isolated public keyrings and actual signature/checksum verification.
+Native lock generation and independent h1 review cover windows_amd64 and
+linux_amd64; only Windows executed native acceptance. The user's acquisition
+amendment permits 48 requests, provider retry limit one and the selected
+discovery client's separate maximum three retries. Evidence bounds actual
+acquisition at 32–35 requests; discovery retries are not fully observable.
+The live trace read failed on file sharing; post-exit reconciliation is retained.
+Offline limits/retries/network denial were not relaxed.
+
+Final source: six native mock plans passed; focused owner 106 passed;
+clean full pytest 5094 passed / 20 warnings / 195.69 s; exact-seven-hostile
+full pytest 5094 passed / 19 warnings / 227.42 s. pip, Ruff and both mypy
+owners passed. Clean/hostile canonical CLI each passed 7 paths / 8 outputs /
+zero provider calls. Existing warnings and classified failed attempts remain;
+older successful suites are not substituted for these final-source runs.
+
+M was directly fast-forwarded in main's primary worktree and first-pushed
+with one main-only refspec and no-follow-tags. Fresh native fetch, direct
+remote and GitHub matched M at 0/0; all eleven material blobs and modes matched.
+All 22 registered worktrees were checked during preflight; the local-only
+`codex/phase-6g-g17y-offline-auth0-iac-scaffold` remains at M.
+This correction changes only handoff/history, records completed first-push
+facts and predicts neither its own SHA, second-push success nor independent
+closure. No PR, remote feature, tag or Release action was performed.
+
+Real secret-exclusion proof: NOT performed. Actual provisioning: NOT ready.
+W3–W9/BFF, live C1 rebaseline, Resend/custody/business/security decisions,
+AuthDB-4, PostgreSQL report/project continuity, migration/export/deletion,
+source portfolio, hosted recovery and all release gates/estimates remain.
+W8 zero-user production readiness still precedes BFF freeze. Current runtime
+is filesystem 30/30, g16v0011/11 revisions, 28 exports/five equality owners;
+accepted authentication foundations remain uncomposed.
+Real Auth0, live IaC/backend/plan/apply/import, email, 6a/6b, real DB/Docker,
+frontend/WebExtension/browser/native download, hosted recovery/source-live
+and Gate 2 are OMITTED — NOT PASSED. New external evidence is retained;
+old cleanup and an extra final-static batch were omitted, not passed.
+Fixed v0.9 remains unchanged; independent post-delivery closure is required.
+
+Delivery was authorized, but no executable tag or Release contract was part of this slice.
+
+## Maintenance — bounded execution and failure classification
+
+[Evidence record](docs/maintenance_codex_bounded_execution_and_failure_classification.md)
+records the supplied bounded jsdom maintenance Pass, including its documented
+Browserslist/test scope extensions and local timing changes. The independent
+review did not rerun audits, installed scans or tests/build. Approval history
+is supplied-report/repository evidence, not independently witnessed missing
+conversations. The jsdom record's original 410 lines / 52,654 bytes are preserved.
+
+Material M: **18c3a9e089c8ff4c37c4923d36ca69eff5262bd8**.
+Title: `docs: record bounded execution and failure handling`.
+Tree: a95fe403167bc2840ee516aa94271b8b5b11550c.
+Sole parent B: f25457ffcaf686e8afbe83e8773a52dcbdf0b9c9.
+Actual diff: three Markdown paths, +276/-0: AGENTS +58, new record +189,
+jsdom append +29. The exact original proportional rule remains unchanged;
+canonical verifiers, Setup ownership and substantive gates retain authority.
+
+M was directly fast-forwarded into main in its owning primary worktree and
+pushed with one main-only refspec and no-follow-tags. Fresh native fetch,
+direct remote and GitHub read-back matched M at 0/0; all three material blobs,
+modes and full authored UTF-8 contents matched. Initial 21 registered worktrees
+were clean with no checked operation/lock conflict. The local-only feature
+`codex/maintenance-bounded-execution-diagnostics` stays at M.
+
+P1 exact reads/diffs succeeded. P2's synthetic dictionary proved absent=false,
+empty-present=true and after-Remove=false; no real environment or child was
+observed. P3 was unnecessary and not executed; no new temporary root exists.
+Opaque policy root cause and an old-denial command-length cause remain
+unestablished. Old actions/roots were not replayed/touched. G17W's two
+historical User-waived — NOT PASSED activities and jsdom's proportional
+omissions/retained diagnostics remain. Extra final batch/cleanup and all
+product/runtime/provider/browser/regression gates are OMITTED — NOT PASSED.
+
+This is governance/documentation maintenance only: no runtime/test/dependency/
+config/IaC change or new runner. Filesystem 30/30, g16v0011/11 revisions,
+28 root exports/five equality owners and the full roadmap/gates/estimates remain.
+G17X scaffold is unstarted; secret-exclusion, Resend exception, custody/business
+settings, W3–W9, 6a/6b and production zero-user/BFF order remain separate gates.
+Fixed v0.9 tag/Release was read-only verified and unchanged.
+
+This status records completed material first-push/read-back only. It does not
+predict its own SHA, second-push success or independent closure of this new
+maintenance. No successor implementation phase or prompt starts here.
+
+Delivery was authorized, but no executable tag or Release contract was part of this slice.
+
+## Maintenance — jsdom test dependency chains
+
+[Maintenance record](docs/maintenance_jsdom_test_dependency_chain_upgrade.md)
+records exact jsdom 27.4.0 in frontend and WebExtension, removal of
+whatwg-encoding from both full lock graphs and installed trees, and the
+separately user-approved Browserslist 4.28.5 -> 4.28.7 high-severity repair.
+The original five-path scope was explicitly extended for actual test failures:
+two existing test files retain every assertion, with one focus-effect wait,
+five approved case deadlines and one approved navigation wait adjustment.
+Material is seven paths; status is two paths; aggregate scope is nine paths.
+Business source, global/suite defaults, workers, retry, snapshots and
+configuration files remain unchanged.
+
+Starting B was 758ecdf889e695bbeeaf986526e6decca145c586, tree
+c785c259328f36a20430ed4a1afaf84d6926cb13, sole parent
+389d8d509daa35c345a7f6d2285759f4aca10a8a. Native/direct/GitHub authority
+matched B before delivery. The supplied independent G17X review accepted only
+bounded planning/core contracts; provisioning and executable secret-exclusion
+proof remain unverified.
+
+Material M is **46cd1019ad66426df95b2f4f7315511d0ca6864e**, title
+`chore: upgrade jsdom test dependency chains`, tree
+3bf0c72ed382d0c6d7902250d5661802e0671797, sole parent B.
+Actual material diff: seven paths, 940 additions / 325 deletions.
+The verified material commit was fast-forwarded into main in its owning
+primary worktree and pushed with one main-only refspec and --no-follow-tags.
+Fresh native fetch, direct remote and GitHub read-back matched M, 0/0;
+all seven material file blobs, modes and full bytes matched the native objects.
+All 19 registered worktrees were checked without unrelated dirty work or
+operation/lock conflict. The local maintenance feature remains at M and was
+not pushed; no PR, tag or Release action was performed.
+
+Same-toolchain baseline/final evidence used Node 22.23.2, npm 10.9.3 and
+the exact worktree-local Python 3.13.11. The unchanged tracked Setup passed
+before and after lock changes with a verified final schema-2 marker; this
+was manual task-authorized execution, not automatic lifecycle proof.
+Final frontend: 53 files / 871 tests passed (1029.54 s), typecheck/build
+passed. WebExtension: 12 files / 69 tests, typecheck and both builds passed.
+All three output inventories, 46 files total, matched baseline bytes/SHA-256;
+production dependency identities are unchanged. Encoding probes passed 6/6
+before and after. All four final npm audits exited zero with zero findings.
+
+Backend pip/Ruff/mypy gates passed; clean and exact-seven-hostile full pytest
+each passed 4,988 tests. Both canonical CLI suites passed 7 paths / 8 outputs /
+zero provider calls. Absent/unreachable DB probes retained 30/30 with zero
+engines/connections. Prior real baseline/overlap/isolated failures and the
+user-approved local timing exceptions are retained in the maintenance record.
+Four new WebExtension CSS fixture diagnostics, the existing Vite size advisory
+and 19 backend deprecation warnings per suite remain unsuppressed.
+
+Task artifacts are retained. No extra final-static batch or nonessential
+recursive cleanup was required; both are omitted, not passed. Predecessor
+G17U/G17W external artifacts and waivers remain unchanged. Real browser/Chrome/
+Edge/200%/native-download, real DB/Docker, Auth0/Resend/providers/IaC,
+harness 6a/BFF 6b, hosted recovery/source-live and Gate 2 are
+**OMITTED — NOT PASSED**.
+
+Filesystem 30/30, g16v0011/eleven revisions, 28 auth exports/five equality
+owners and accepted Runtime 1–4/G17U/G17W remain unchanged. G17X W2 stays
+planning-closed with Terraform 1.15.9/auth0 1.56.0; no scaffold or new
+authentication phase started. AuthDB-4/lifecycle, report/project PostgreSQL
+and owner migration/export/deletion, selected source portfolio and hosted
+recovery retain their separate gates. Gate 1 remains Mixed-Narrow; Gate 2
+remains mandatory/unapproved/unstarted (three non-developers/four games);
+Gates 3–6, minimum/preferred/post-v1.0, language boundaries and estimates
+are not closed or recalculated here.
+
+This status records the completed material first-push/read-back only.
+It does not predict its own commit identity, a second push, or independent
+post-delivery closure. A separate independent review of final pushed main
+remains required. No successor implementation prompt was generated.
+
+Delivery was authorized, but no executable tag or Release contract was part of this slice.
+
+## Phase 6G-G17X — Auth0 IaC planning freeze
+
+[G17X](docs/phase_6g_g17x_auth0_iac_engine_provider_resource_coverage_and_state_secret_contract_freeze.md)
+closes G17V W2 as docs-only/planning-only. It selects Terraform 1.15.9 and
+auth0/auth0 1.56.0 with exact equality constraints and one primary toolchain.
+Resource/setting ownership, bootstrap exceptions, full ordered trigger binding,
+complete secret/state/plan pathways, two-stage identity -> rendered artifact
+-> deployment/readback and the exact credential-free offline scaffold contract
+are frozen. No engine, provider executable, runtime or live resource was run.
+
+The supplied independent review accepted G17W's bounded offline foundation
+with both auxiliary waivers retained. It reviewed sources/GitHub/contracts,
+not rerun tests. Approval-history evidence is the supplied Codex reports and
+repository execution records, not unseen approval messages. Both G17W cleanup
+and final combined static check remain **User-waived — NOT PASSED**; artifacts
+remain retained. G17U cleanup remains user-owned/unverified; no predecessor
+external directory was inspected, traversed, read or deleted.
+
+Starting B was b2bcab0c3240228d168a9a757a688d32626923fc, tree
+4ea5dcdd35fb598033f246c6e8eec4ce86d9d114, sole parent
+b0676ef694191eb1e6163bdeb43404e347638843. Native objects independently confirmed
+the supplied G17W material/status identities and 11+2-path, 2,412+/23- aggregate.
+Fresh preflight and pre-merge native/direct/GitHub authority matched B, 0/0;
+all 18 registered worktrees were clean with no checked operation/lock conflict.
+
+Material M is **389d8d509daa35c345a7f6d2285759f4aca10a8a**, title
+**docs: freeze Auth0 IaC and secret-state contract**, tree
+**17ea32334ed2a718055353f50d9ea1c0d6568620**, sole parent B.
+Actual scope is exactly four Markdown paths, one added/three modified,
+**910 additions/zero deletions**: G17X 860 new lines and 13/13/24-line
+AGENTS/G17V/G17W appends. All three original byte prefixes and every other
+tracked blob/mode remain unchanged. Existing runtime modifications are zero.
+
+First primary-main fast-forward and main-only --no-follow-tags push completed.
+Fresh fetched bytes, main/origin/main/FETCH_HEAD/direct remote and GitHub
+main/commit agree at M, ahead/behind 0/0. GitHub's complete non-truncated tree
+matches all four native material blobs/modes; full native/worktree readback
+matches **377,579 bytes**. File-scoped immediate readback and complete diffs,
+exact scope/identity/ancestry and source-backed contract review completed.
+A redundant combined final-static batch/standalone diff --check was omitted,
+not passed. No additional cleanup or runtime validation is claimed.
+
+The offline candidate has an exact eleven-material-path/two-status-path future
+contract, one draft Action module, fixed synthetic profile, no data sources or
+live mode, denied provider egress and explicit mocked plan runs. It is ready
+for separate approval subject to executable toolchain/mock/isolation gates;
+no final successor phase number or implementation prompt is supplied.
+Actual provisioning remains blocked on business/tenant/region/domain/plan/
+settings, backend/secret custody, complete executable secret-exclusion proof
+and a separately approved bounded native Resend exception or proven alternative.
+Pinned provider email credentials are not write-only; encryption is not exclusion.
+
+W3–W9 remain unstarted; zero-user production readiness precedes BFF freeze,
+then runtime/React/full 6b. Full parallel roadmap, Gates 1–6, minimum/preferred/
+post-v1.0/language boundaries and all inherited estimates remain unchanged.
+Filesystem 30/30, g16v0011/eleven revisions, 28 authentication exports/five
+equality owners and all existing schema/security/session inventories remain.
+
+This two-file status records actual M and first-push evidence only. It predicts
+neither its own SHA nor second-push success. The local-only feature
+codex/phase-6g-g17x-auth0-iac-contract remains at M; preservation branches remain.
+No PR, remote feature, merge commit, tag or Release was created. Fixed v0.9
+retains tag object 3146118e5184a0ed50e0f26ab17e54443a47faa1 and peeled
+6f0f503a7367d5b3b5ccaf8d12fa8e583872c005; published/non-prerelease/latest/
+zero-custom-asset Release 370723421 remains the read-only fixed checkpoint.
+
+Setup, Python/Node/tests, IaC/plan/apply/import/schema execution, resources/
+Action deployment, harness 6a, BFF 6b, browser/database/hosted/recovery/
+source-live/Gate 2 are **OMITTED — NOT PASSED**. No credentials or real state
+were accessed. Public documentation/source reading is not live acceptance.
+
+Delivery was authorized, but no executable tag or Release contract was part of this slice.
+
+## Historical G17W delivery checkpoint
+
+G17W is implemented and offline-tested, uncomposed and not user-facing;
+independent post-delivery closure remains required. The
+[G17W authority](docs/phase_6g_g17w_offline_auth0_post_login_action_artifact_foundation.md)
+records the supplied bounded G17V planning-review Pass, exact five tooling/test
+owners, executed evidence, limitations, two explicit user waivers and the later
+approved general contributor-rule changes. No Auth0 resource or deployed
+authentication is implied.
+
+Starting B was `0e286c3d136c5e9badc8b8045069b38b0993f76c`, tree
+`4ff5ae3469826b36e9d082d1c1416e91029bef36`, sole parent
+`3b00046f06f3f09516e0fd89f110e83953b4dede`. Fresh native/direct/GitHub checks
+agreed; seventeen registered worktrees were inspected, with sixteen other
+worktrees clean and only the current owned changes. No checked operation/lock,
+remote-feature or pull-request conflict was found.
+
+Material M is `b0676ef694191eb1e6163bdeb43404e347638843`, title
+`feat: add offline Auth0 Action artifact`, tree
+`aa1533c4e1b68e508a62030d2d0cbf255ff39b25`, sole parent B.
+Actual Git objects show eleven paths, six added/five modified, 2,212 additions
+and 21 deletions. Exactly three Python/two CJS files are new. Existing
+production/test/configuration/dependency/migration files and the 28-name
+authentication root remain unchanged. The user explicitly superseded the
+original AGENTS-prefix requirement to amend its original rule body; G17V's
+original 674-line prefix remains preserved.
+
+The pure renderer revalidates G17U's exact four-field profile and returns
+deterministic complete bytes from one fixed CommonJS body. The Action evaluates
+every required predicate before its sole C1 claim attempt; policy denial,
+unavailable API, API failure and event-evaluation failure remain distinct.
+Actual Node output passes the existing strict JSON/deep-freeze/C1 boundary.
+The pwd flag establishes neither fresh password entry nor MFA.
+
+| Executed gate | Actual result |
+| --- | --- |
+| Python / actual official Action-test Node | 3.13.11 / 22.23.2 win32 x64 |
+| pip check / Ruff format and lint / strict mypy | Pass; 324 formatted files; mypy src/tests 302 files plus renderer 1 file |
+| New Python focused owners | 136 passed, no warnings |
+| Actual rendered-artifact Node behavior | 203 passed; zero fail/skip/todo/cancelled |
+| Explicit 52 existing preservation owners | 2,619 passed, 19 warnings |
+| Independent clean / hostile full pytest | Each 4,988 passed, each 19 warnings |
+| Independent clean / hostile canonical CLI | Each 7 paths, 8 outputs, 0 provider calls |
+| Absent / unreachable DB startup probes | Each 30 operations/30 capabilities, 0 Engine/connection |
+
+Final warnings were one Starlette/AnyIO and eighteen Alembic deprecations per
+preservation/full run; Setup emitted two whatwg-encoding deprecations.
+New-file corrections and launcher/GUID/distribution-name probe failures are
+recorded in G17W; failed attempts are not passes. Required runtime contracts and
+assertions were not weakened. Full dependency versions, binary/source/rendered
+hashes and byte counts remain in the authority. The tracked body is 3,162 bytes;
+the complete canonical synthetic artifact is 3,575 bytes, deterministic and
+unchanged by execution.
+
+The user first waived recursive cleanup of this task's temporary directory,
+then explicitly waived the final combined static check. Both are **User-waived
+— NOT PASSED**. The user expressly approved omitting these activities when
+unnecessary and modifying rules that required them, and then requested a
+general original-rule-body change. AGENTS now requires automatic skipping and
+reporting for these two classes when the tool only returns `blocked by policy`
+without an actionable reason, including inherited mandatory wording; repeated
+retries and repeated waiver requests are unnecessary. Runtime/security failures,
+concrete safety concerns and native-Git delivery checks remain stop conditions.
+A new explicit instruction prohibiting a particular skip still governs.
+
+The user's stated reason was repeated problems after upgrading to GPT-6 Astra;
+the tool supplied no specific cause, so model causation is not established.
+No rejected action was bypassed. This task's temporary artifacts remain retained,
+not cleaned. G17U cleanup was pending at handoff and assigned to the user;
+completion has not been independently verified. Its two directories were not
+inspected, traversed, read or deleted.
+
+The first direct fast-forward and main-only --no-follow-tags push B → M
+completed. Fresh fetch/FETCH_HEAD/local main/origin/main/direct remote/GitHub
+main and commit agreed at M, ahead/behind 0/0. GitHub's non-truncated tree and
+all eleven full native fetched/worktree blob bytes and modes agreed, totaling
+643,676 bytes. Native objects supplied full bodies; platform tree identities
+were not treated as displayed-body execution evidence. The first blob-reader
+invocation selected multiple installed Git command matches and failed before
+reading; selecting the shell's first resolved native Git corrected that task
+invocation, after which full read-back passed. No material change was needed.
+
+This status changes only handoff/history and records actual M and first-push
+proof. It does not predict its own SHA, second-push success or independent
+closure. The local-only feature `codex/phase-6g-g17w-offline-auth0-action`
+remains at M. No PR, remote feature, tag or Release was created. Fixed v0.9
+retains tag object `3146118e5184a0ed50e0f26ab17e54443a47faa1`, peeled
+`6f0f503a7367d5b3b5ccaf8d12fa8e583872c005`; Release 370723421 remains
+published, non-prerelease, latest and without custom assets at read-back.
+
+The filesystem product remains 30/30; uncomposed PostgreSQL remains
+g16b0001 → g16v0011, eleven revisions, six tables, 69 columns, 31 indexes,
+25 policies, thirteen functions, 27 ACL groups, eleven auth EXECUTEs,
+eight capability roles, five login classes, four Session families and
+28 ordered authentication exports/five equality owners.
+
+G15 Model H, G17T P1/A1/C1/T1/I1/S1/L1/M5/D2 and the full G17V/G17W roadmap
+remain. W2–W9 are not started; zero-user production readiness precedes BFF
+freeze and full 6b follows runtime/React. AuthDB-4, owner-RLS/canonical BYTEA
+persistence, copy-first filesystem migration, deletion/retention, selected
+sources OpenCritic → IsThereAnyDeal → Gamalytic and hosted recovery remain
+separate. G12.1–G12.5 remain Closed; Gate 1 stays Mixed-Narrow; Gate 2 remains
+mandatory, unapproved/not started with at least three non-developer participants
+and four games. Gates 3–6, language boundaries, minimum/preferred/post-v1 scope
+and all inherited estimate axes remain unchanged, with no automatic decrement.
+
+Real PostgreSQL/Docker, provider resources/IaC/deployment/binding, email/OTP/reset,
+harness/6a, BFF/Cookie/CSRF/React/6b, frontend/extension build/test, browser/
+real-Chrome 200%/native download, hosting/backup/PITR/restore, selected-source
+live gates and Gate 2 are **OMITTED — NOT PASSED**. No next implementation prompt
+or W2–W9 work is supplied.
+
+Delivery was authorized, but no executable tag or Release contract was part of this slice.
+
+## Historical G17V delivery checkpoint
+
+G17V is **Closed**, **Docs-only**, and **Planning-only**. Its
+[G17V authority](docs/phase_6g_g17v_auth0_tenant_convergence_and_post_login_action_artifact_contract_freeze.md)
+records the supplied independent conclusion: **Pass — bounded offline G17U
+foundation accepted; temporary cleanup remains pending and user-owned.** No
+blocking G17U or Runtime 1–4 correction was identified by that independent review.
+G17V separately verified native/GitHub objects; G17U test counts remain historical
+repository-recorded/Codex-reported execution, not G17V runtime passes.
+
+G17U temporary cleanup was pending at handoff and assigned to the user;
+completion has not been independently verified. G17V did not inspect, traverse,
+read or delete those two previously reported external directories. The historical
+G17U delivery checkpoint below retains its decision-time pending-closure wording;
+this later entry records bounded acceptance without claiming cleanup or live proof.
+
+Material M is `3b00046f06f3f09516e0fd89f110e83953b4dede`, title
+`docs: freeze Auth0 Action artifact contract`, tree
+`064004282f805361368c8ec6eac6f18573e7626f`, sole parent
+`c25ad6066c5324b37add63935cef71e07c0a0ddd`. Actual native objects show exactly four
+Markdown paths, one added/three modified, 717 additions/zero deletions: the new
+674-line authority plus 12/13/18-line appends to AGENTS/G17T/G17U. All three
+original byte prefixes are preserved. Every other tracked blob/mode is unchanged;
+five frozen future source/test paths remain absent.
+
+W1 is the separately approved future **Offline Post-Login Action Artifact and
+Contract Tests**, without an implementation phase number. Five exact future
+owners freeze one Python renderer, one tracked JavaScript body, Python unit,
+Node built-in behavior/capture and Python C1 parity. The renderer reuses G17U's
+four-field validation, embeds non-secret configuration in deterministic UTF-8/LF
+bytes and distinguishes template/rendered hashes from provider version/binding.
+W1 needs only synthetic profiles. No Action or generated artifact exists here.
+
+W2–W9 retain separate IaC pins/coverage, business tenant/region/plan/domain
+approval, resources/email, sanitized read-back/drift, harness, provider-only 6a,
+zero-user production readiness, BFF freeze/runtime/React and post-BFF 6b owners.
+Production readiness precedes BFF freeze; full browser acceptance follows runtime.
+Unresolved business/secret values block their deployment/live gates, not the
+synthetic W1 contract. P1/A1/C1/T1/I1/S1/L1/M5/D2 and the full G15/G17T roadmap,
+Gates 1–6, minimum/preferred/post-v1.0 scope, English prose/language boundaries and
+inherited estimates are preserved. No successor implementation is approved here.
+
+The direct fast-forward and first main-only push B → M completed. Fresh native
+fetch/FETCH_HEAD/local main/origin/main/direct remote and GitHub main/commit agreed
+at M with ahead/behind 0/0. GitHub's complete non-truncated tree matched all four
+native fetched material blob identities and modes. Full unstaged/staged content
+review, exact scope, staged/worktree equality, original-prefix bytes, protected
+blobs/modes, encoding, Markdown links/tables/fences, privacy and diff checks passed.
+An oversized write was rejected before execution; a no-match edit guard and an
+over-broad drive-path checker were corrected before final checks. Those initial
+attempts are not passes. No project runtime or repository check-script file was executed or created.
+
+This status changes only handoff/history and records the completed first push;
+it does not predict its own SHA or second-push success. The local-only feature
+`codex/phase-6g-g17v-auth0-action-contract` remains at M. No PR, remote feature,
+tag or Release was created. Fixed v0.9 retains tag object
+`3146118e5184a0ed50e0f26ab17e54443a47faa1`, peeled
+`6f0f503a7367d5b3b5ccaf8d12fa8e583872c005`; Release 370723421 remains published,
+non-prerelease, latest, zero custom assets at the verified checkpoint.
+
+Current filesystem runtime remains exactly 30 operations/30 capabilities;
+PostgreSQL remains uncomposed at `g16v0011`, with unchanged inventories and
+28 ordered authentication-root exports/five equality owners. Setup, Python/Node/
+quality/tests/CLI/build, Action/IaC, database/Docker, live provider/source/model,
+OTP/reset/email/harness/6a, BFF/Cookie/CSRF/React/6b, browser/real-Chrome 200%/native
+download, hosted deployment/backup/PITR/restore and Gate 2 are
+**OMITTED — NOT PASSED**. Further runtime/resource/live work requires separate
+approval. G17V delivery ends at this planning boundary, without a next prompt.
+
+## Historical G17U delivery checkpoint
+
+G17U is implemented, offline-tested, uncomposed and not user-facing; independent
+post-delivery closure remains required. The current implementation authority is
+[G17U](docs/phase_6g_g17u_auth0_provider_profile_runtime_foundation.md). Earlier G17T reservation statements below retain their
+decision-time meaning. The user-supplied independent review closed G17T's
+historical correction at starting B `d2dfc362d753cebb40952f7237341d27892c194a` for the reviewed documentation/
+identity issues; native and GitHub preflight independently verified B. This
+neither erases the historical Valid Fail nor provides live authentication proof.
+
+Material M is `9d9242a0285e0413d51e162f6a51f691b7ef2134`, title
+`feat: add Auth0 provider profile`, tree
+`dda777d05d63a3d19f38120b547651fc871d9867`, sole parent
+`d2dfc362d753cebb40952f7237341d27892c194a`. Actual native objects show exactly nine paths,
+four added and five modified, with 1,933 additions and 13 deletions. Only three
+Python paths are new: the pure `auth0_profile.py` module, its unit owner and its
+real-adapter MockTransport owner. Existing Python modifications, authentication
+root export delta and new dependencies are all zero. AGENTS and G17T retain
+complete original-byte prefixes with compact implementation appends.
+
+P1 provides four immutable redacted fields; A1 revalidates all ten initiation
+fields and binds the exact eight standard pairs, including scope tuple
+`("openid", "email")` to wire `openid email`, before fixed sign-in/sign-up
+prefixes and generic ASCII/4096 validation. C1 validates only the exact deeply
+frozen signed four-key child; False, policy error and construction failure
+retain distinct existing outcomes. Trusted composition still owns provenance.
+The pwd flag proves neither fresh password entry nor MFA.
+
+Final Windows Setup completed from the unchanged tracked body after the README
+edit; local interpreter/editable ownership and schema-2 root/six-input hashes
+matched. Python 3.13.11 / Unicode 15.1.0 / idna 3.19 / IDNA data 17.0.0 passed
+normalizer compatibility. Pip check, Ruff (321 files) and mypy (300 files) passed.
+New owners passed 366 tests (297 unit, 69 integration), with no warnings;
+41 existing preservation owners passed 1,895 with 19 warnings. Fresh clean full
+pytest passed 4,852 with 20 warnings in 188.49 seconds; the separate seven-variable
+hostile full run passed 4,852 with 19 warnings in 178.57 seconds. Both canonical
+CLI environments passed seven paths/eight outputs/zero provider calls, with
+outbound guards active and external task-owned outputs inspected. Absent and
+unreachable database checks preserved 30/30 with zero Engine/connection attempts.
+The 68 synthetic protocol attempts assert 198 requests: 68 discovery GETs,
+68 token POSTs and 62 JWKS GETs; UserInfo/refresh/live counts are zero.
+
+The authority records actual versions, all warnings and excluded initial
+attempts. Clean alone emitted an existing concurrent Project Records Pydantic
+`target_market` alias warning; both full runs retained one Starlette/AnyIO and
+18 Alembic warnings. Two unchanged-lockfile npm deprecations were hydration
+messages. No tests, workers, timeouts or warning policy were weakened.
+
+The first direct fast-forward and main-only push advanced B to M. Fresh native
+fetch, FETCH_HEAD, local main, origin/main, direct remote main and GitHub commit
+agreed at M with ahead/behind 0/0. GitHub compare proved one commit/nine paths;
+its complete tree and four new raw source/test/authority bodies matched commit
+patches and native blob identities. Full staged/worktree scope, encoding,
+Markdown links/structure, privacy and protected-mode/blob checks passed.
+This compact status changes only handoff/history and does not predict its own
+SHA or second-push success. The feature branch
+`codex/phase-6g-g17u-auth0-provider-profile` remains local-only at M.
+
+The product remains filesystem-backed 30 operations/30 health capabilities;
+PostgreSQL stays `g16v0011` with eleven linear revisions and unchanged inventories;
+the authentication root retains 28 ordered exports and five equality owners.
+Fixed v0.9 remains tag object `3146118e5184a0ed50e0f26ab17e54443a47faa1`, peeled
+`6f0f503a7367d5b3b5ccaf8d12fa8e583872c005`; Release 370723421 remains published,
+non-prerelease, latest, with zero custom assets. No tag/Release action is included.
+
+Real PostgreSQL/Docker; live Auth0; tenant/Action/IaC/email/OTP/reset; live harness
+and staging 6a; BFF/Cookie/CSRF/React/browser and 6b; frontend/WebExtension/native
+downloads; hosted deployment/backup/PITR/restore; selected-source live acceptance;
+and Gate 2 are **OMITTED — NOT PASSED**. G15 Model H, the complete roadmap,
+G14.2 Gate-1 limitations, mandatory unstarted Gate 2, unstarted Gates 3–6,
+minimum/preferred/post-v1.0 scope, language boundaries and inherited G17T estimates
+remain unchanged. G17U delivery authorizes no tenant/Action/harness/BFF successor;
+independent closure is the next separate boundary.
+
+## Phase 6G-G17T — Auth0 Provider Profile and Hosted Authentication Composition Contract Freeze
+
+Phase 6G-G17T is **Closed**, **Docs-only**, and **Planning-only**. Its reconciled
+authority is
+[phase_6g_g17t_auth0_provider_profile_and_hosted_authentication_composition_contract_freeze.md](docs/phase_6g_g17t_auth0_provider_profile_and_hosted_authentication_composition_contract_freeze.md).
+G17Q is the delivered contract, G17R and G17S are implemented/accepted Runtime
+4A and 4B, and G17U remains reserved, unapproved, unimplemented, and not
+started. A review of the original G17T delivery plus two corrections at pushed
+`main` `8d2cfcde7e3cde2bf4c1ee66a6b99977bd19b955` found residual documentation
+semantics; that result was **documentation Mixed**, not a G17S runtime failure.
+This user-approved reconciliation corrects those semantics without reopening or
+rerunning G17S. An independent successor closure/readiness review remains
+required.
+
+The reconciliation preflight independently aligned fetched `main`, local
+`main`, `origin/main`, direct native remote read, and GitHub branch/commit at
+`8d2cfcde7e3cde2bf4c1ee66a6b99977bd19b955`, title
+`docs: correct G17T status summaries`, tree
+`4d6af0cb434c54a82b1c58ca8c80acd8989fa2b1`, sole parent
+`dd9a0f728b7f647d5202dfeca317a74b0d0e3ae3`, ahead/behind `0/0`. All registered
+worktrees were clean; the reconciliation branch/path/PR were absent; protected
+blobs and the three absent future G17U paths matched. Fixed v0.9 remained tag
+object `3146118e5184a0ed50e0f26ab17e54443a47faa1`, peeled commit
+`6f0f503a7367d5b3b5ccaf8d12fa8e583872c005`. GitHub Release/latest readback
+independently confirmed Release `370723421`, title
+`v0.9 — Provider-Neutral Game Research`, published, non-prerelease, latest, and
+zero custom assets.
+
+The corrected G17S description distinguishes public request revalidation from
+one public-normalizer email normalization. Pre-auth is a lookup-only `READ ONLY`
+transaction whose projection is a routing hint; its UoW has no commit and exits
+by rollback then close before any clock/key/token/mutation work. The AuthDB-2
+matrix commits exact success and exact unavailable results, rolls back malformed
+results, publishes a credential only after success commit plus clean close, and
+fails closed on ambiguity. Runtime 3 remains operation-specific: consume-
+unavailable commits while record-terminal-failure unavailable rolls back. The
+historical preliminary container rejection enforced task-owned-cluster
+preconditions because non-task roles existed; its reported cleanup was not a
+Pass. The unchanged verifier's later task-owned-cluster Pass remains G17S
+evidence, distinct from the credential-publication invariant.
+
+G17U remains exactly three future paths and one module-local three-name export.
+The selected decoration signature accepts `profile`, the already returned
+`generic_result`, and the same `initiation_intent`; the rejected historical
+metadata-taking/internal-generic-call signature has no overload. Trusted
+composition calls current `OidcProviderProtocolAdapter.adapt_authorization` with
+`metadata=...` and `initiation_intent=...`, owns same-environment metadata/issuer/client/redirect
+provenance, and only then calls Auth0 decoration. AVAILABLE validation binds an
+exact eight-pair tuple in current order to the same intent, including actual
+scope tuple `("openid", "email")` encoded as wire value `openid email`, with
+same-client cross-attempt negatives. A1 prefixes only `connection` for sign-in
+or `connection`, `screen_hint=signup`, `prompt=login` for sign-up; full decorated
+URL remains ASCII and at most 4096. Inputs remain immutable; endpoint/query,
+forbidden-parameter and failure A–E handling are exact and value-free.
+
+C1 remains the exact four-key child object at
+`https://<GMI-controlled-domain>/claims/auth0-session-attestation`. Current
+`OidcProviderClaimPolicy` supplies the deep-frozen synchronous-validator
+mechanism; only future `build_auth0_provider_claim_policy` owns the exact C1
+schema. `False` maps to token-validation failure, ordinary exception or
+non-exact-bool maps to configuration unavailable, construction failure blocks
+Runtime 2, Action denial follows the provider-rejection path, and tenant drift
+remains a callback policy failure plus separate readback drift. The future
+Action also denies every present organization context, including malformed
+`null`, false, empty-string/object and wrong-type cases; only missing/undefined
+is absent.
+
+The 300-second ID-token lifetime is a candidate requirement, not selected or
+configured, and blocks tenant acceptance but not offline G17U. SSO lifetimes,
+password preset, attack settings/thresholds, tenant/region/plan, production
+domain/issuer/origin/callback/namespace, exact clients/connections, Resend From/
+Reply-To/domain, IaC pins/state behavior, and secret-manager vendor/paths remain
+explicitly unresolved. Authorization remains exact `openid email` with no custom
+audience and empty tenant default audience; live C1 proof is mandatory. Failure
+there stops convergence for a separate rebaseline—no audience/UserInfo/refresh/
+access-token/weak-policy/retry/Mock workaround. Provider logout remains optional:
+current metadata/composition expose no complete `end_session_endpoint`; future
+`/oidc/logout` is neither current runtime nor G17U.
+
+The dependency sequence now separates pre-BFF provider-only development/staging
+acceptance from post-BFF browser/Cookie/CSRF acceptance. A future separately
+approved controlled HTTPS callback harness may own the former while reusing
+accepted Runtime 1–4 and G17U; it is non-production, non-user-facing, outside
+`create_app()`, does not change 30/30, and requires its own path/resource/secret/
+live/data-lifecycle approval. Before a BFF contract freeze, accepted G17U,
+Action source, sanitized dev/staging readback, provider-only proof, exact
+literals/failure taxonomy, and zero-user production pre-account readiness are
+required. Full BFF/browser acceptance follows BFF implementation. Candidate
+nine operations or 39/39 remain unfrozen.
+
+Original G17T delivery history is a four-commit chain, not the planned two:
+
+```text
+41b52db45c4fc5482a6a7bd41e4ddfebbcc5fe07
+→ c8e0fdfa07b6b7385dac54c598413a2d474eeca1
+→ 964ba07fa9f9ed0d249b2dd359ab8e8ab3af5f93
+→ dd9a0f728b7f647d5202dfeca317a74b0d0e3ae3
+→ 8d2cfcde7e3cde2bf4c1ee66a6b99977bd19b955
+```
+
+The commits respectively cover
+14 Markdown paths at `1033/10`, G17T only at `1/1`, handoff/history at `248/1`,
+and handoff/history at `8/6`. The full historical aggregate is 16 unique
+Markdown paths at `1283/11`, not an original 16-path material. Repository
+history reports three pushes: `41b52db→c8e0fdf`, `c8e0fdf→dd9a0f7`, and
+`dd9a0f7→8d2cfcd`.
+
+This reconciliation uses only the G17T authority, this handoff, and milestone
+history. Material commit
+`0bc02a61b7eea1ef8043adf78bb008040446ac6d`, title
+`docs: reconcile G17T authentication contract`, tree
+`39e14a91b886d69f5892389815d6222bb9a33a2d`, and sole parent
+`8d2cfcde7e3cde2bf4c1ee66a6b99977bd19b955` changes exactly those three existing
+Markdown paths with 671 additions and 380 deletions: handoff `118/135`, history
+`69/102`, and G17T authority `484/143`. The documentation/static material checks
+passed on 2026-09-05, including complete unstaged/staged review, format/structure/
+links/privacy, protected blobs, staged/worktree equality, and moved-main guards.
+
+The first direct fast-forward and main-only push advanced
+`8d2cfc…→0bc02a6…`. Fresh fetch, local `main`, `origin/main`, direct remote read,
+and the primary worktree aligned at the material SHA with ahead/behind `0/0`.
+GitHub fetched the exact material commit, compared it as one commit ahead of the
+baseline with the same three paths/statistics, and returned the exact three
+`main` file blobs. The feature branch remains local-only at the material commit.
+This compact status commit changes only this handoff and milestone history with
+title `docs: record G17T reconciliation push status`; it does not predict its own
+SHA or second-push success. Runtime/provider/environment/test/database/browser/
+deployment/recovery and Gate 2 checks remain **OMITTED — NOT PASSED**.
+
+The current product remains filesystem-backed at exact 30 operations and 30
+health capabilities. Database authority remains `g16v0011`; authentication
+retains 28 ordered exports and five equality owners; accepted Runtime 1–4 remain
+uncomposed and not user-facing. No Python, test, dependency, configuration,
+migration, API, frontend, WebExtension, tenant, Action, IaC, email, BFF, Cookie,
+or hosted runtime is changed or approved. The complete v1.0 roadmap—including
+AuthDB-4/operator MFA, report/project PostgreSQL, migration/rollback,
+export/deletion, selected sources, hosted recovery, formative work, and Gates
+2–6—and its inherited non-countdown estimates remain in G17T Section 26. G17U
+is still unapproved and unstarted; an independent post-delivery closure/readiness
+review remains required before any successor approval.
+
+### Historical Git-object identity correction (2026-09-06)
+
+Starting B: [119072d7b87756e8f41fa7c7e16cdaeccde5635c](https://github.com/Josh-Gamer/game-market-intelligence-agent/commit/119072d7b87756e8f41fa7c7e16cdaeccde5635c).
+Title: `docs: record G17T reconciliation push status`;
+tree `c95fb453fab55c33ab4c21b47fd7cd1875213371`;
+sole parent `0bc02a61b7eea1ef8043adf78bb008040446ac6d`.
+The completed reconciliation `0bc02a6→119072d` remains intact.
+The original four-commit span ends at `8d2cfcd`; this separately approved
+identity correction continues linearly from B and does not rewrite either span.
+
+The supplied independent web review of B confirmed the reconciliation delivery
+and retained its corrected authentication semantics, but found **Valid Fail —
+limited to the evidenced historical Git-object identity consistency gate.**
+Those checks were reported as passed at that delivery; the subsequent
+independent review found that the historical Git-object identity consistency
+check had not sufficiently validated the final document.
+This does not reopen G17S or accepted Runtime 1–4, or imply that all other
+historical static checks were unexecuted.
+
+This correction derives fields from actual native Git parents, cross-checks
+pinned GitHub objects, and checks generated fields against final staged content.
+Historical push grouping and approval chronology remain repository-recorded /
+execution-reported; this approval supplies no retrospective proof of them.
+
+The staged object/relationship checks passed; across the two ledgers, the same
+checker rejected all 20 in-memory negative cases, then accepted the real content.
+Raw protected-section bytes, all 776 other tracked mode/blob identities,
+staged/worktree equality, Markdown structure, unique prefixes, invalid-reference
+scan, diff checks and privacy review passed. These are document-identity/static
+results only, not product unit tests or runtime/security/provider acceptance.
+
+Authentication contracts, the complete roadmap, Gates and inherited estimates
+are preserved. Runtime/provider/database/browser/deployment/recovery and Gate 2
+remain **OMITTED — NOT PASSED**. G17U remains unapproved and unimplemented;
+an independent post-delivery closure/readiness review is still required.
+
+#### Identity-correction material delivery
+
+Material [ae595ae138ca30a8f633ed4375808d5ff85522b3](https://github.com/Josh-Gamer/game-market-intelligence-agent/commit/ae595ae138ca30a8f633ed4375808d5ff85522b3),
+title `docs: correct G17T historical Git identities`,
+tree `9329be1f694f34a0c019085b5260e2ba49a1f369`,
+sole parent `119072d7b87756e8f41fa7c7e16cdaeccde5635c`, changed exactly the three existing
+allowlisted Markdown paths at `121/13`: handoff `40/4`, history `40/4`,
+and G17T authority `41/5`. Its staged, committed and pushed identity checks passed.
+The first direct fast-forward and main-only push advanced `119072d→ae595ae`.
+Fresh native fetch/local/direct refs and GitHub main aligned at M, with
+ahead/behind `0/0`. GitHub commit/tree/blob identities and the full pinned G17T
+body matched; full handoff/history content was checked through native fetched
+blobs cross-verified against GitHub blob identities, not connector body reads.
+The feature branch remains local-only at M. This compact status changes only
+handoff/history, records no self SHA/tree and predicts no second-push result.
+The 20 negative cases and static results remain document-identity evidence.
+Runtime/provider/browser gates remain **OMITTED — NOT PASSED**; the preserved
+30/30 product and G17U approval/independent-readiness boundary are unchanged.
+
+## Phase 6G-G17S — Provider-Neutral OIDC Runtime-4B Authentication Handoff Foundation
+
+Phase 6G-G17S is **Implemented**, **Accepted**, **Uncomposed**, and **Not
+user-facing**. Its authority is
+[phase_6g_g17s_oidc_runtime_4b_authentication_handoff_foundation.md](docs/phase_6g_g17s_oidc_runtime_4b_authentication_handoff_foundation.md).
+It independently closes G17R as **Pass**, with correction required **No**,
+hardening required **No**, hidden blocking contradiction **No**, and G17S
+readiness **Ready**. G17R's recorded execution remains historical G17R
+evidence and is not relabeled as G17S execution.
+
+Starting pushed `main` was
+`e71282f282aa37b57e1fccf5498accf30f553ab0`, title
+`docs: record Phase 6G-G17R push status`, tree
+`dfdfa21396c6fa6fc9dee20b363561cd71d8a2b8`, and sole parent G17R material
+`5c3691120185d7771fffd4475ab93005351caacd`. Native/direct/GitHub preflight
+agreed at ahead/behind `0/0`; seven registered worktrees were clean and
+operation-free; expected blobs, intended-path absence, local/remote branch
+absence, associated-PR absence, and fixed v0.9 all matched.
+
+The direct `authentication/oidc_handoff.py` module exports exactly:
+
+```text
+ApplicationSessionCredentialIntent
+OidcAuthenticationHandoffRequest
+OidcAuthenticationHandoffOutcome
+OidcAuthenticationHandoffResult
+OidcAuthenticationHandoffService
+```
+
+The exact new Python owners are:
+
+```text
+backend/src/game_market_intel/authentication/oidc_handoff.py
+backend/tests/unit/test_oidc_handoff.py
+backend/tests/integration/test_oidc_authentication_handoff_postgresql.py
+```
+
+Nothing is added to the 28-name authentication package root, so the five
+complete export-equality owners remain unchanged. The three public records are
+frozen, slotted, serializer-free, and redacted. The exact two-member `Enum` is
+`SESSION_READY` / `RESTART_REQUIRED`. The keyword-only synchronous service
+constructor takes the two UoW factories, session-token codec, auth-mutation HMAC
+keyring, wall clock, and UUID factory in frozen order, performs zero hidden
+work, and exposes only `complete_handoff`.
+
+Method entry revalidates the complete private Runtime-3 handoff and safe browser
+metadata before hidden work. It then performs exactly one public verified-email
+normalization; one read-only pre-auth transaction and issuer-plus-subject
+resolver call that fully closes before later work; one safe metadata mapping;
+one aware observed-time read; one mutation-epoch selection; and one strict `s1`
+session-token issuance. All `sign_up` rows use S1 activation. Existing
+`sign_in` rows use projected expected IDs; R1 absent sign-in uses fresh opaque
+expected IDs. Pre-auth is only a routing hint and never mutation authority;
+ordinary operator sign-in grants no step-up evidence.
+
+Activation generates seven UUIDs, derives identity/email/session-digest locks
+with the same selected epoch, binds activation replay v1, and constructs one
+current activation request. Existing sign-in generates four UUIDs; R1 generates
+six. Both sign-in routes derive identity/email/user-session-set/session-digest
+locks with the same epoch, bind sign-in replay v2, maximum ten, and
+`stable-lrs-eviction-v1`, and construct one current sign-in request. Only the
+session digest reaches AuthDB-2.
+
+Exactly one mutation UoW, one gateway, and one selected AuthDB-2 function call
+are permitted. Exact success and fully empty unavailable results are validated;
+success and unavailable commit, while malformed results roll back. Commit or
+post-commit close ambiguity returns the same generic restart without a resolving
+read, credential, second call, or retry. Only exact success commit plus clean
+close publishes the private wire-token/absolute-expiry credential intent and
+bounded return destination. Runtime 4 creates no CSRF token, serializes no
+Cookie/header, performs no provider/network call or `await`, and adds no log,
+telemetry, or audit vocabulary.
+
+Tracked Environment Setup accepted Python 3.13.11, `unicodedata` 15.1.0, idna
+3.19, IDNA Unicode table 17.0.0, BSD-3-Clause metadata, worktree-local editable
+installation, and `pip check`. Ruff format/lint passed 318 files; strict mypy
+passed 297 files. The new unit owner passed 133 tests; G17R preservation passed
+110; Runtime-3 unit preservation passed 62; and remaining focused preservation
+passed 1,527. Independent clean and exact-seven-variable-hostile full pytest
+each passed 4,486 tests with the same 19 existing warnings and no new project,
+IDNA, or transitional-processing warning.
+
+Clean and hostile canonical Offline CLI each passed seven paths, eight UTF-8/LF
+outputs, mock/fixture-only authority, active outbound guard, zero provider
+calls, and complete external-root cleanup. Nine Alembic/static owners passed
+60 tests and retained one `g16b0001` root, one `g16v0011` head, 11 linear
+revisions, bidirectional offline SQL, and unchanged migration/verifier bytes.
+Absent/unreachable FastAPI probes passed 2/2 at exact 30/30 with zero database
+or authentication-runtime composition.
+
+The canonical foundation verifier passed its complete task-owned PostgreSQL
+18.6 matrix at `server_version_num=180006`, mandatory skips 0, and cleanup. The
+independent G17P owner passed. The new G17S owner passed actual Runtime-3
+`httpx.MockTransport` handoff production, lifecycle R1/S1 routing, counts 0–10
+and over-capacity handling, stable-LRS eviction, collisions, activation-v1 and
+sign-in-v2 replay/divergence, races/concurrency, audit and digest-only privacy,
+transaction separation, zero added provider calls, mandatory skips 0, and
+cleanup. An initial outer canonical container with a non-task role was rejected
+at the ownership precondition, fully removed, and excluded; the unchanged
+verifier then passed on the exact task-owned cluster shape. All final task rows,
+roles, databases, Sessions, Engines, containers, volumes, listeners, and
+external roots were removed.
+
+Material commit `a67fb489ba646b183ec50fa8c28d80713f20a4f4`, title
+`feat: add OIDC authentication handoff service`, tree
+`dc9854e67fd40fce1a7661cb514711bf27876120`, and sole parent the starting
+authority changes exactly 19 paths with 4,828 insertions and 44 deletions. Four
+files are new: three Python owners and one Markdown authority; existing Python,
+dependency, storage, migration, configuration, API, frontend, and WebExtension
+modifications are zero. The first main-only push advanced
+`e71282f..a67fb48`; fresh native/direct/GitHub read-back agreed on its exact
+SHA/tree/parent, 19 paths, statistics, and ahead/behind `0/0`. The local feature
+branch remains fixed at material and remote-absent; associated PRs remain zero.
+
+The fixed annotated `v0.9-provider-neutral-game-research` tag remains object
+`3146118e5184a0ed50e0f26ab17e54443a47faa1`, peeled to
+`6f0f503a7367d5b3b5ccaf8d12fa8e583872c005`. GitHub Release 370723421 remains
+published, non-prerelease, latest, and has zero custom assets. No PR, remote
+feature branch, tag, or Release action belongs to G17S. This compact two-path
+status correction intentionally does not record its own future SHA.
+
+Frontend and WebExtension typecheck/tests/build; browser and real-Chrome/native-
+download acceptance; actual OIDC redirect; transaction/application-session
+Set-Cookie; CSRF browser flow; live discovery/JWKS/token/UserInfo/logout; Auth0
+tenant/application/connection/Action; verification-email/Resend; FastAPI BFF;
+React account/session UX; hosted deployment; managed-production PostgreSQL;
+backup/restore/PITR; and Gate 2 are **OMITTED — NOT PASSED**.
+
+The application remains filesystem-backed at exact 30/30. Database authority
+remains `g16v0011`: 11 revisions, six business tables, 69 columns, 31 indexes,
+25 policies, 13 functions, 27 ACL groups, 11 auth-runtime EXECUTEs, eight
+capability roles, five login classes, and four Engine/Session families. OIDC
+Runtime 4 is implemented through G17R Runtime-4A and G17S Runtime-4B but remains
+uncomposed and not user-facing.
+
+Managed OIDC/Auth0 provider-profile, adapter, tenant and hosted-composition
+exact-contract planning may become eligible for a separate review and approval.
+No successor phase number, Auth0 implementation, tenant configuration, FastAPI
+BFF, Cookie transport, React account UX, or hosted deployment is approved here.
+
+## Phase 6G-G17R — Provider-Neutral OIDC Runtime-4A Security Primitives Foundation
+
+Phase 6G-G17R is **Implemented**, **Accepted**, **Uncomposed**, and **Not
+user-facing**. Its authority is
+[phase_6g_g17r_oidc_runtime_4a_identity_normalization_and_auth_mutation_security_foundation.md](docs/phase_6g_g17r_oidc_runtime_4a_identity_normalization_and_auth_mutation_security_foundation.md).
+It implements only pure verified-email normalization, deterministic K1 epoch
+selection, canonical encoding, four advisory-lock builders, and activation-v1/
+sign-in-v2 replay builders. It creates no Runtime-4B service, database
+composition, credential intent, provider/network call, Cookie, route, Auth0
+adapter, BFF, or user-facing behavior.
+
+Starting pushed `main` was
+`c15a5e831cf8d89b3d8333eeba21cf95a0f71d8b`, title
+`docs: record Phase 6G-G17Q push status`, tree
+`41c56bf7dc2a6a0ebf43a77abbe7375c0fcfdd4e`, sole parent G17Q material
+`1d35fbc57f30c529da066226965917440cfc7820`. Native fetch, `FETCH_HEAD`,
+local `main`, `origin/main`, direct remote, and GitHub agreed with ahead/behind
+`0/0`; seven registered worktrees were clean and operation-free; the local/
+remote G17R branch, associated PR, and five intended new paths were absent; and
+every expected current blob matched. Independent G17Q closure was **Pass** with
+correction required **No**, hardening prerequisite **No**, hidden blocker
+**No**, and G17R readiness **Ready**. G17Q/G17P results remain historical only.
+
+The manifest now directly owns exactly `idna>=3.19,<3.20`. Tracked Environment
+Setup accepted Python 3.13.11, `unicodedata` 15.1.0, idna 3.19, IDNA Unicode
+table 17.0.0, BSD-3-Clause license metadata, unchanged Python
+`>=3.12,<3.14`, exact editable worktree resolution, and `pip check`. No backend
+Python lockfile exists.
+
+`gmi_verified_email_v1` requires exact built-in string, strict UTF-8 and
+safety/assignment checks, one ASCII `@`, local `casefold(NFC(raw_local))` with
+no second NFC, local 1–64 bytes, UTS-46 nontransitional mapping with STD3,
+strict IDNA2008 encode/decode/re-encode with `display=False`, canonical
+lowercase ASCII, trailing-dot rejection, labels at most 63 bytes, domain at
+most 253, and an effective final 254-byte limit. The accepted `ǰ` vector remains
+`j` plus COMBINING CARON and deliberately non-NFC. Errors and repr are
+value-free/redacted; email remains a contact/collision snapshot and never an
+identity/linking authority. A mixed normalizer fleet is forbidden.
+
+`AuthMutationHmacKeyring` owns one current and zero-to-two oldest-to-newest
+historical exact 32-byte epochs. IDs/keys are distinct; intervals are UTC,
+strict, contiguous, nonoverlapping, and selected once by observed time with no
+fallback or multi-key trial. K1 rotation is quiesced/coordinated with 25-hour
+operational history retention. The six exact domains are
+`gmi.auth.lock.identity.v1`, `gmi.auth.lock.normalized-email.v1`,
+`gmi.auth.lock.user-session-set.v1`, `gmi.auth.lock.session-digest.v1`,
+`gmi.auth.activation-replay.v1`, and
+`gmi.auth.sign-in-session-replay.v2`. Activation v1 frames only variable values
+with uint32 lengths and leaves fixed UUID/int/time fields raw. Sign-in v2 wraps
+every raw canonical field exactly once with uint32 length, never double-prefixes
+variable values, and hardcodes maximum ten plus `stable-lrs-eviction-v1`.
+
+The independent synthetic KAT proved lock integers
+`4475051264211662522`, `-2989041439966179187`, `-2627007469495234686`, and
+`8063535433953804528`; activation payload/digest 349 bytes /
+`917d743529a2b08ba14ffb777573475ade24eefe19beccc26f974d4f37a0dfbb`; and
+sign-in-v2 payload/digest 454 bytes /
+`c5a96274c9547133e0fc6fcedefbbe1369b109b33c5cc84cfc1a28341fa7e8bb`.
+No production key was used or recorded.
+
+The exact five dependency/Python owners are:
+
+```text
+backend/pyproject.toml
+backend/src/game_market_intel/authentication/identity_normalization.py
+backend/src/game_market_intel/authentication/auth_mutation_security.py
+backend/tests/unit/test_identity_normalization.py
+backend/tests/unit/test_auth_mutation_security.py
+```
+
+Material commit `5c3691120185d7771fffd4475ab93005351caacd`, title
+`feat: add OIDC handoff security primitives`, tree
+`57a4b03d62d05e8efd3c0708e31907532c29340d`, sole parent the starting
+authority, changes exactly 19 paths with `2251/18`. Five files are new: four
+Python owners and one Markdown authority; no existing Python file changes.
+
+```text
+18/0  AGENTS.md
+11/0  README.md
+26/0  backend/README.md
+1/0   backend/pyproject.toml
+463/0 backend/src/game_market_intel/authentication/auth_mutation_security.py
+201/0 backend/src/game_market_intel/authentication/identity_normalization.py
+776/0 backend/tests/unit/test_auth_mutation_security.py
+277/0 backend/tests/unit/test_identity_normalization.py
+11/11 docs/architecture.md
+21/0  docs/phase_6g_g15_v1_0_operating_model_authentication_postgresql_and_selected_source_portfolio_rebaseline.md
+13/0  docs/phase_6g_g16h_managed_oidc_provider_selection_verified_email_self_registration_opaque_session_cookie_csrf_and_account_lifecycle_architecture_freeze.md
+11/0  docs/phase_6g_g16l_verified_account_activation_initial_session_issuance_critical_path_decomposition_and_exact_first_migration_contract_freeze.md
+11/0  docs/phase_6g_g16m_verified_self_registration_activation_and_first_application_session_foundation.md
+10/0  docs/phase_6g_g16n_existing_binding_sign_in_repeat_application_session_issuance_critical_path_decomposition_and_exact_first_migration_contract_freeze.md
+10/0  docs/phase_6g_g16p_stable_least_recently_seen_session_eviction_critical_path_decomposition_and_exact_migration_contract_freeze.md
+11/0  docs/phase_6g_g16q_stable_least_recently_seen_session_eviction_runtime_foundation.md
+10/0  docs/phase_6g_g17j_oidc_core_first_runtime_contract_freeze.md
+23/7  docs/phase_6g_g17q_oidc_runtime_4_authentication_handoff_contract_freeze.md
+347/0 docs/phase_6g_g17r_oidc_runtime_4a_identity_normalization_and_auth_mutation_security_foundation.md
+```
+
+Final fresh acceptance passed Ruff format/lint for 315 Python files; strict mypy
+for 294 source/test files; normalization owner 57/57; security owner 53/53;
+focused preservation 732/732; independent clean and exact-seven-variable-hostile
+full pytest 4,353/4,353 each; clean/hostile canonical Offline CLI at seven
+paths, eight UTF-8/LF outputs, active outbound guard, fixture/mock-only, zero
+provider calls, and complete external-root cleanup; nine Alembic/static owners
+60/60; and absent/unreachable-database FastAPI 2/2 at exact 30/30. Both full
+runs retained exactly 19 accepted warnings—one existing Starlette/AnyIO and 18
+existing Alembic—with no new IDNA, transitional, or project warning.
+
+Real Runtime-4 PostgreSQL integration, new database/container, G17S,
+frontend/WebExtension, browser/real Chrome/native download, redirects/Cookies,
+live provider/Auth0, BFF, React account UX, hosted/managed PostgreSQL,
+backup/restore/PITR, and Gate 2 are **OMITTED — NOT PASSED**.
+
+The application remains filesystem-backed at 30/30. Database head/inventory
+remain `g16v0011`, 11 revisions, 6 tables, 69 columns, 31 indexes, 25 policies,
+13 functions, 27 ACL groups, 11 auth-runtime EXECUTEs, 8 capability roles, 5
+login classes, and 4 Engine/Session families. Authentication remains 28 ordered
+exports with five unchanged equality owners. Existing Python, storage,
+migrations, verifier, API, configuration, frontend, and WebExtension are
+byte-identical.
+
+The first main-only push advanced `c15a5e8..5c36911`. Fresh native/direct/
+GitHub read-back agreed on material SHA/tree/parent, 19 paths, `2251/18`, and
+ahead/behind `0/0`; the remote feature branch and associated PR remained absent.
+Fixed v0.9 stayed exact. This compact two-path status correction does not record
+its own future SHA. No PR, remote feature branch, tag, or Release action belongs
+to G17R.
+
+G17S may now become eligible for a separate implementation review and approval.
+G17S implementation, Auth0 adapter, FastAPI BFF, Cookie transport, React account
+UX, and hosted composition were not approved or started by G17R.
+
+## Phase 6G-G17Q — Provider-Neutral OIDC Runtime-4 Authentication Handoff Contract Freeze
+
+Phase 6G-G17Q is **Closed — docs-only/planning-only exact-contract authority**.
+Its authority is
+[phase_6g_g17q_oidc_runtime_4_authentication_handoff_contract_freeze.md](docs/phase_6g_g17q_oidc_runtime_4_authentication_handoff_contract_freeze.md).
+G17Q adds zero runtime and modifies zero dependency, Python, test, storage,
+migration, configuration, API, frontend, or WebExtension path.
+
+Starting pushed `main` was
+`125c17ba055318039dc749e5fe97c105fbf9b57a`, title
+`docs: record Phase 6G-G17P push status`, tree
+`63a8493867572d4c0c0ee6569d7e7b77b7e6cb5b`, sole parent G17P material
+`008976048d42953a76fbbe10fe692fe20813e018`. Native fetch, local/direct
+refs, and GitHub agreed at preflight with ahead/behind `0/0`; all seven
+registered worktrees were clean and operation-free, expected blobs matched,
+and the G17Q authority, local/remote branch, and associated PR were absent.
+Independent G17P closure was **Pass**, with correction/hardening/hidden blocker
+all absent. Its runtime gates remain historical G17P evidence and were not
+rerun or relabeled by G17Q.
+
+G17Q selects Outcome B. Reserved G17R owns verified-email normalization and
+auth-mutation security primitives; reserved G17S owns pre-auth routing, one
+AuthDB-2 activation or sign-in mutation, and request-local application-session
+credential handoff. Both remain unapproved, unimplemented, not started, and
+uncomposed.
+
+The normalization profile is `gmi_verified_email_v1`: exact built-in string,
+strict UTF-8/safety/assigned-code-point checks, exactly one ASCII `@`, local
+`casefold(NFC(raw_local))` with no second NFC, and direct
+`idna>=3.19,<3.20` using Unicode table 17.0.0, UTS-46 nontransitional mapping
+with STD3, strict IDNA2008 validation, canonical round trip, lowercase ASCII,
+and trailing-root-dot rejection. Raw/final email is at most 254 bytes, local at
+most 64, label at most 63, and ASCII domain at most 253; the existing 320-byte
+storage boundary does not expand the semantic limit. Mutation-capable fleets
+must be homogeneous across Python minor, `unicodedata`, `idna`, IDNA table, and
+profile identifier. Every upgrade requires isolated read-only re-normalization,
+byte equality, no-new-collision, and conformance proof before rollout.
+
+K1 selects one dedicated `AuthMutationHmacKeyring` epoch once by
+`observed_at`. Its four signed-64 lock and two full-digest domains are:
+
+```text
+gmi.auth.lock.identity.v1
+gmi.auth.lock.normalized-email.v1
+gmi.auth.lock.user-session-set.v1
+gmi.auth.lock.session-digest.v1
+gmi.auth.activation-replay.v1
+gmi.auth.sign-in-session-replay.v2
+```
+
+Key IDs are never persisted; no fallback or multi-key trial exists. Rotation is
+a quiesced, drained, homogeneous coordinated cutover with contiguous epochs and
+old-key retention for at least 25 hours after expiry. Emergency removal also
+quiesces and may forfeit old replay, but never falls back or permits mixed
+active generations. Replay is learned only after the one AuthDB-2 call:
+deterministic exact replay repeats clock/token/UUID/metadata/HMAC factories and
+is never a zero-factory branch, automatic retry, or secret recovery.
+
+R1 routes absent-binding sign-in through the sign-in function with fresh opaque
+expected IDs; S1 keeps existing-binding sign-up on activation; C1 publishes a
+new `ApplicationSessionCredentialIntent` only after exact success commit and
+successful close. Every ordinary failure is `RESTART_REQUIRED` with no
+credential or destination. Pre-auth is one closed read-only UoW before at most
+one mutation UoW. One token is issued before mutation for any route that calls
+AuthDB-2. Exact unavailable commits; malformed results roll back; commit/close
+ambiguity never retries, reads to resolve, or publishes credentials. Runtime 4
+creates no CSRF token and serializes no Cookie.
+
+Future G17R path ownership is exactly:

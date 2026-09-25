@@ -1,0 +1,216 @@
+# Authority And Approval — Complete Segment
+
+Normative contributor rules, relocated without removing conditions or exceptions. MUST READ when the root AGENTS task-domain table applies. Source: AGENTS.md lines 118–328 at `59c3ae5e5e6b532471ec951025f677d2f2bf13e7`.
+
+## Authority hierarchy
+
+Repository authority is resolved in this order:
+
+1. GitHub pushed `main` at an explicitly resolved commit SHA.
+2. This file for stable contributor and coding-agent rules.
+3. [PROJECT_HANDOFF.md](../../../PROJECT_HANDOFF.md) for current operational state.
+4. [docs/history/milestone_history.md](../../history/milestone_history.md) for
+   completed milestone and original planning history.
+5. Current public, architecture, planning, source, test, and runtime files for
+   their specific subjects.
+
+Historical statements do not grant current approval. Proposed architecture and
+planning documents do not become runtime capability unless a separately
+approved implementation slice ships.
+
+## Approval gate
+
+The MVP plan was approved on 2026-06-22. Implementation may proceed only one
+explicitly approved vertical slice at a time, and the application must remain
+runnable after every runtime slice.
+
+- Keep each slice small, coherent, verifiable, and literal to its stated
+  boundaries.
+- Treat `docs-only`, `planning-only`, `review-only`, `test-only`,
+  `frontend-only`, `backend-only`, `commit-only`, and `push-only` as hard scope
+  limits.
+- Do not infer approval for adjacent phases, endpoints, schemas, providers,
+  analyzers, persistence, collection, deployment, or tag/Release scope outside
+  an executable Release-qualified delivery contract.
+- Do not create external services or collect live data without separate,
+  explicit approval.
+- If a requested action would materially widen the approved slice, stop and
+  request direction.
+
+### Automatic delivery authorization for explicitly approved slices
+
+When the user explicitly approves a runtime implementation slice or a bounded
+non-runtime slice that allows repository changes, that approval automatically
+includes the complete Git delivery authorization envelope needed to finish the
+slice. Unless the user or implementation prompt narrows the authority, no second
+action-by-action authorization is required.
+
+For a non-runtime slice, the automatic envelope becomes active only when at
+least one of these conditions is explicit:
+
+- the user says that the non-runtime slice is approved;
+- the user asks to modify, implement, add, align, or deliver a repository
+  artifact; or
+- an implementation prompt lists repository changes inside the approved scope.
+
+Ordinary discussion, questions, file inspection, code review, product advice,
+or a request to suggest next steps does not authorize repository changes. The
+non-runtime envelope can cover docs-only, planning-only, governance, test-only,
+diagnostic-only, verification-contract maintenance, documentation alignment,
+checkpoint closure or reconciliation, and other bounded non-runtime work that
+explicitly permits repository changes. Review-only work qualifies only when its
+approved scope includes a repository review artifact, decision formalization, or
+authority alignment.
+
+The default delivery envelope can authorize:
+
+- creation of the approved local feature branch;
+- one or more material commits strictly scoped to the slice;
+- fast-forward merge of the verified material commit into `main`;
+- push of `main`;
+- the normal compact post-push status correction;
+- creation of the status-correction commit and a second push of `main`;
+- connector and native-Git read-back of the resulting authority state;
+- for a selected pull-request delivery path, push of the remote feature branch,
+  creation or update of the pull request, and the approved merge strategy; and
+- for a Release-qualified slice with the executable specification below, the
+  exactly specified annotated-tag and GitHub Release actions.
+
+This envelope grants authority; it does not require every possible delivery
+action. The approved slice's delivery contract decides which authorized actions
+are actually executed. Approval alone does not make a slice a pull-request, tag,
+or Release slice.
+
+Each material slice must use exactly one delivery path. If the prompt does not
+select pull-request delivery, use direct fast-forward delivery by default:
+
+```text
+direct fast-forward delivery:
+local feature branch
+-> material commit
+-> fast-forward merge into main
+-> push main
+-> compact status correction
+-> second push
+```
+
+or:
+
+```text
+pull-request delivery:
+feature branch
+-> material commit
+-> push feature branch
+-> create or update pull request
+-> approved merge strategy
+-> compact status correction when applicable
+```
+
+The paths are mutually exclusive for the same material change. Do not create a
+meaningless pull request after the material commit was directly merged and
+pushed to `main`, and do not describe both paths as executed. A prompt selecting
+direct fast-forward delivery forbids a pull request. A prompt selecting `PR-only`
+or pull-request delivery forbids bypassing that pull request by directly pushing
+the same material commit to `main`.
+
+Runtime and non-runtime approval can include tag and GitHub Release authority
+only as part of the authorization envelope. Tag or Release execution requires
+the approved slice to be explicitly Release-qualified and to supply an
+executable specification with at least:
+
+- the exact tag name;
+- the annotated-tag target rule;
+- the tag message or canonical body source;
+- the exact GitHub Release title;
+- the exact Release body or canonical body source;
+- draft or published state;
+- prerelease state;
+- latest state; and
+- required read-back and authority-sync behavior.
+
+When that specification is absent, do not guess a tag name, derive one from a
+phase number, choose a semantic version, or create a Release. Report exactly:
+`Delivery was authorized, but no executable tag or Release contract was part of
+this slice.` Missing executable Release details are not missing user
+authorization.
+
+#### Read-only and zero-repository-write overrides
+
+A narrower prompt always wins. Treat any of the following as prohibiting all
+repository writes for the task unless the user later explicitly replaces that
+instruction: `read-only`, `no repository writes`, `no branch`,
+`no commit`, `no merge`, `no push`, review-only without a
+repository artifact, a conversation-only product-direction review, a checkpoint
+that requests only a decision or
+recommendation, or a request to discuss first and approve implementation later.
+Do not create a document, branch, commit, merge, or push merely because a
+read-only review is non-runtime.
+
+```text
+explicitly approved docs-only implementation
+-> automatic Git delivery
+
+read-only product review
+-> zero repository writes
+```
+
+Other explicit narrowing such as `local implementation only`, `PR-only`,
+`direct-main-only`, `no tag`, `no Release`, `draft Release only`, `tag-only`,
+`Release-only`, or `no status correction` also wins and must be honored
+literally.
+
+#### Non-runtime class boundaries
+
+Docs-only, planning-only, and governance slices may use automatic commit, merge,
+and push only when the approved scope allows repository changes. Use
+proportional Markdown review under the general final-static-review rule below;
+do not make a redundant final static batch an automatic delivery prerequisite.
+Report omitted checks as omitted, never passed, do not present planning as
+runtime capability, and do not record a runtime milestone before it ships.
+
+Test-only slices may use automatic Git delivery but must not change production
+behavior under that label. Do not delete or skip tests, add retries, reduce
+assertions, or weaken worker or configuration contracts to obtain a pass.
+Local test-timeout adjustments must follow the cost-first, measured-budget
+exception under Bounded execution and evidence-preserving failure handling below.
+A failed required test gate remains a stop condition.
+
+Diagnostic-only Git delivery does not authorize credentials, `.env` access,
+provider-console access, live requests, external uploads, private artifacts,
+call budgets, or retention. Those permissions must be separately explicit in
+the prompt. A repository-external diagnostic that produces no approved
+repository artifact should create no commit, and diagnostic observations do not
+automatically become accepted product evidence.
+
+Review-only work is read-only by default. Use automatic delivery only when the
+user explicitly approves a repository review record, decision formalization, or
+authority alignment. A conversation-only decision creates no repository write.
+
+#### Stop conditions, Environment exception, and tool authority
+
+Automatic delivery authorization never removes stop conditions. Stop on moved
+GitHub `main`; authority mismatch; a dirty tree or unrelated user changes;
+branch or worktree conflict; failed required verification; an incomplete
+mandatory browser gate; an incomplete mandatory real-Chrome `200%` gate;
+non-fast-forward merge; rejected push; remote divergence; an existing tag whose
+target conflicts; conflicting Release metadata; login, MFA, or permission
+blockers; scope expansion; secret or private-data risk; missing explicit
+credential or live-provider scope; or user narrowing or revocation. Do not use
+delivery authority to bypass failed tests, authority reconciliation, approved
+scope, or a safety boundary.
+
+The execution-affecting `.codex/environments/environment.toml` validation rule
+remains independent. The automatic envelope does not authorize an additional
+config-only validation commit solely to validate an Environment change unless
+that Environment change is itself explicitly listed inside the approved slice.
+
+The tool and safety boundaries below remain unchanged. Coding agents never use
+`gh`; native Git owns fetches, refs, branches, commits, ancestry, fast-forward
+merges, pushes, annotated tags, trees, blobs, diffs, status, and worktrees. The
+GitHub connector is preferred for supported read-only platform state. Computer
+Use may act only on the approved repository and platform action and cannot
+bypass login, MFA, or permission requirements. Automatic authorization changes
+whether a second user authorization request is needed, not any tool safety
+boundary.
+
+<!-- End of retained source segment. -->

@@ -1,0 +1,110 @@
+{
+  "source_path": "docs/history/milestone_history.md",
+  "baseline_commit": "59c3ae5e5e6b532471ec951025f677d2f2bf13e7",
+  "git_blob": "6ae14dd2d18a11c64b13db86a83e8dfbec124367",
+  "bytes": 1115901,
+  "lines": 12484,
+  "sha256": "2141aeb17f255060c8ab0d1b42bd785df4d36e2686eea3da4c561d2bbae7d9af",
+  "reconstruction": "byte-identical",
+  "volumes": [
+    {
+      "path": "docs/archive/pre-reorganization-2026-09-25/milestones/part-001.txt",
+      "order": 1,
+      "line_start": 1,
+      "line_end": 1894,
+      "byte_start": 0,
+      "byte_end_exclusive": 130798,
+      "bytes": 130798,
+      "sha256": "53ac0e996920c8df21a8fea6c4bda83070fe9827471c56e99d2d345c99e45585",
+      "heading": "# Game Market Intelligence Agent - Milestone History"
+    },
+    {
+      "path": "docs/archive/pre-reorganization-2026-09-25/milestones/part-002.txt",
+      "order": 2,
+      "line_start": 1895,
+      "line_end": 3879,
+      "byte_start": 130798,
+      "byte_end_exclusive": 261600,
+      "bytes": 130802,
+      "sha256": "b29d1c753cc4d339d1c2f1314fcc1904c7c0f731e3662c47281c65324131b05b",
+      "heading": "## Phase 6G-G18L.3 - Backend-Only Frontend CI Scope Correction"
+    },
+    {
+      "path": "docs/archive/pre-reorganization-2026-09-25/milestones/part-003.txt",
+      "order": 3,
+      "line_start": 3880,
+      "line_end": 6007,
+      "byte_start": 261600,
+      "byte_end_exclusive": 392580,
+      "bytes": 130980,
+      "sha256": "92e5e1848c83d0993b53a97f0784f49f017f5c1110828e560efe8af723b60bb4",
+      "heading": "## Phase 6G-G17AB — C5 Secret-Response Variant Exact Contract Freeze"
+    },
+    {
+      "path": "docs/archive/pre-reorganization-2026-09-25/milestones/part-004.txt",
+      "order": 4,
+      "line_start": 6008,
+      "line_end": 8194,
+      "byte_start": 392580,
+      "byte_end_exclusive": 523237,
+      "bytes": 130657,
+      "sha256": "10319845deebf8c56ace24794328035185f3f68095f8256070ca2b6f700d13ff",
+      "heading": "## Phase 6G-G17F delivered"
+    },
+    {
+      "path": "docs/archive/pre-reorganization-2026-09-25/milestones/part-005.txt",
+      "order": 5,
+      "line_start": 8195,
+      "line_end": 10359,
+      "byte_start": 523237,
+      "byte_end_exclusive": 654263,
+      "bytes": 131026,
+      "sha256": "d2e2b25d6d2a47c0fad5306cf38d468d232d77dbca6ac01062066c73e8dd308b",
+      "heading": "## Phase 6G-G16L delivered"
+    },
+    {
+      "path": "docs/archive/pre-reorganization-2026-09-25/milestones/part-006.txt",
+      "order": 6,
+      "line_start": 10360,
+      "line_end": 12096,
+      "byte_start": 654263,
+      "byte_end_exclusive": 777183,
+      "bytes": 122920,
+      "sha256": "9354e032982d8ef39302b1e167d6b65c095fcdb7d6a1aaf3ce369d5ce046a968",
+      "heading": "## Phase 6G-G10B.1.6C delivered"
+    },
+    {
+      "path": "docs/archive/pre-reorganization-2026-09-25/milestones/part-007.txt",
+      "order": 7,
+      "line_start": 12097,
+      "line_end": 12241,
+      "byte_start": 777183,
+      "byte_end_exclusive": 885541,
+      "bytes": 108358,
+      "sha256": "c123b75f8bb4afc9f2b60bcb30e1aa01497c60715d16247538ada5af6a42e880",
+      "heading": "### Phase 5A"
+    },
+    {
+      "path": "docs/archive/pre-reorganization-2026-09-25/milestones/part-008.txt",
+      "order": 8,
+      "line_start": 12242,
+      "line_end": 12305,
+      "byte_start": 885541,
+      "byte_end_exclusive": 1015004,
+      "bytes": 129463,
+      "sha256": "a26bff2a675a92e17323f068c787b8e52d15d786debd74ea7e902e56e27753a0",
+      "heading": "### Phase 6E"
+    },
+    {
+      "path": "docs/archive/pre-reorganization-2026-09-25/milestones/part-009.txt",
+      "order": 9,
+      "line_start": 12306,
+      "line_end": 12484,
+      "byte_start": 1015004,
+      "byte_end_exclusive": 1115901,
+      "bytes": 100897,
+      "sha256": "bbc19cb95943d9e7df2d843fd83f8156655c504c774dfc442dc50f898594b038",
+      "heading": "### Cross-phase maintenance and repository governance"
+    }
+  ]
+}

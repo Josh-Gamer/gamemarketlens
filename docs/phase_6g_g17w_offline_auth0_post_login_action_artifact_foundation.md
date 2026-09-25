@@ -35,7 +35,7 @@ remains the product authority for **Bounded Hosted Research Workspace v1.0**
 under **Model H — Privately Hosted Individual-Account v1.0**.
 [G17T](phase_6g_g17t_auth0_provider_profile_and_hosted_authentication_composition_contract_freeze.md)
 governs P1/A1/C1/T1/I1/S1/L1/M5/D2 and hosted composition.
-[G17U](phase_6g_g17u_auth0_provider_profile_runtime_foundation.md)
+[G17U](contracts/identity/phase_6g_g17u_auth0_provider_profile_runtime_foundation.md)
 owns the existing profile and C1 policy.
 [G17V Sections 6–10](phase_6g_g17v_auth0_tenant_convergence_and_post_login_action_artifact_contract_freeze.md)
 supply the unchanged W1 contract. W2–W9 and all later resource/live/runtime work

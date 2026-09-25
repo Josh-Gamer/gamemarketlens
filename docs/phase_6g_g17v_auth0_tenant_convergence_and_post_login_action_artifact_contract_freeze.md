@@ -21,7 +21,7 @@ remains the product authority for **Bounded Hosted Research Workspace v1.0** und
 [G17T](phase_6g_g17t_auth0_provider_profile_and_hosted_authentication_composition_contract_freeze.md)
 remains the governing provider/composition authority, including original Sections
 1–28 and all corrections. P1/A1/C1/T1/I1/S1/L1/M5/D2 are unchanged.
-[G17U](phase_6g_g17u_auth0_provider_profile_runtime_foundation.md) remains the
+[G17U](contracts/identity/phase_6g_g17u_auth0_provider_profile_runtime_foundation.md) remains the
 accepted offline profile implementation authority. Runtime 1–4 remain accepted
 within existing bounds. G17V neither reselects Auth0 nor corrects G17T or G17U
 production behavior. Later relationships date earlier pending language; they do
@@ -594,7 +594,7 @@ separate implementation/acceptance work, not consequences of G17V.
 | Gate 5 | Exact pushed-main/tree, final scope/versions/support/evidence hashes, upgrade/migration/rollback/limitations and proposal review |
 | Gate 6 | Separate executable annotated-tag/GitHub Release contract; G17V is not Release-qualified |
 
-[Maintenance.10B](maintenance_10b_frontend_chunk_composition_and_feature_lazy_loading_hardening.md)
+[Maintenance.10B](history/records/maintenance/maintenance_10b_frontend_chunk_composition_and_feature_lazy_loading_hardening.md)
 retains its narrow Vite disposition: one eager primary/vendor chunk above the
 500 kB advisory may be accepted only with visible unsuppressed warning and zero
 secondary-workspace leakage proved by composition measurement. G17V makes no build

@@ -45,7 +45,7 @@ is rejected before capture; diagnostic code cannot post fixtures to the hosted a
 
 ## C17 optional joint-report flow
 
-[C17](../docs/phase_6g_c17_steam_candidates.md) keeps direct reports usable without
+[C17](../docs/contracts/sources/phase_6g_c17_steam_candidates.md) keeps direct reports usable without
 this extension. Explicitly find/confirm a Steam candidate in GMI, then choose
 Supplement Steam store page only when desired. Open that exact product page.
 Use Check page readiness or Send once: normal body is ready, a visible age form
@@ -65,7 +65,7 @@ fixture, while the production package accepts real Steam pages with a local
 paired GMI destination. GMI received means its tab acknowledged the capsule. Generate new report with
 supplement is a separate user action; only confirmed persistence means Saved.
 
-The [default-unactivated R5 V2 implementation](../docs/phase_6g_r5_session_usability_implementation.md)
+The [R5 V2 implementation (subsequently adopted in production)](../docs/contracts/identity/phase_6g_r5_session_usability_implementation.md)
 caps each pairing at the minimum of its original cap, session I at issuance and D.
 Later ordinary activity can renew I but never extends an existing pairing.
 A replaced/rotated/revoked/expired credential or changed scope needs explicit

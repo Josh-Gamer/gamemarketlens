@@ -1,0 +1,22 @@
+{
+  "source_path": "docs/project-positioning.md",
+  "baseline_commit": "59c3ae5e5e6b532471ec951025f677d2f2bf13e7",
+  "git_blob": "8657af1c0dbf8196a68e40405457a3f12f179739",
+  "bytes": 49522,
+  "lines": 719,
+  "sha256": "bc385bc564de5b541f8e2a59d03955ee184deed079af17675c445aca7e0aa060",
+  "reconstruction": "byte-identical",
+  "volumes": [
+    {
+      "path": "docs/archive/pre-reorganization-2026-09-25/positioning/part-001.txt",
+      "order": 1,
+      "line_start": 1,
+      "line_end": 719,
+      "byte_start": 0,
+      "byte_end_exclusive": 49522,
+      "bytes": 49522,
+      "sha256": "bc385bc564de5b541f8e2a59d03955ee184deed079af17675c445aca7e0aa060",
+      "heading": "# Interview Positioning"
+    }
+  ]
+}

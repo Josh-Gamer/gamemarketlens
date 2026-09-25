@@ -1,0 +1,1998 @@
+
+Current OpenAI Structured Outputs documentation lists `anyOf` in the supported
+JSON Schema subset, requires an object rather than `anyOf` at the root, requires
+all properties and `additionalProperties:false`, supports the retained array and
+string bounds for the configured non-fine-tuned path, and does not list `oneOf` or
+`discriminator` in the supported subset. An equivalent in-memory plain-union
+candidate kept the object root and every branch constraint while replacing only
+the nested composition with two-branch `anyOf`; schema-wide `oneOf` and
+`discriminator` counts became zero. That proof made the bounded compatibility
+correction eligible without changing timeout, retry, model, transport, or call
+budget. It does not prove that schema rejection was the unique cause of the prior
+manual 502: first-schema latency, 429, transient upstream 5xx, local connection
+failure, stale process, and SDK-side preflight failure remain untested alternative
+causes because this slice made no live request.
+
+Production removes only the Pydantic `Annotated` discriminator from
+`OpenAIReportSectionDraft`. Mutually exclusive status literals still select the
+available or unavailable model, and the provider-only result is still explicitly
+converted to the unchanged `ReportSynthesisContent`. The final schema has an
+object root with no root union, three total `anyOf` occurrences—two existing
+nullable fields plus the section union—two section branches, zero `oneOf`, zero
+`discriminator`, zero unsupported composition keywords, zero required/additional-
+properties violations, and the unchanged 12/12, summary, limitation, and claim
+bounds. The v3 prompt and metadata, v1/v2 prompts, fact extractor, safe error
+mapping, authoritative Python validators, and fail-closed publication are
+unchanged; no post-hoc status, summary, limitation, claim, or importance rewrite
+was added.
+
+Material-tree offline verification passed 64 owning tests and a broader 133-test
+focused contract suite; Ruff format/lint over 177 files; strict `mypy src tests`
+over 119 source files; clean and hostile-synthetic full pytest at 923/923 each
+with the one existing Starlette/httpx deprecation warning and seven-variable
+cleanup; scrubbed fixture-default CLI list/run with zero provider calls, twelve
+sections, complete audit, final LF, and no history; frontend typecheck; one
+default-parallel 38-file / 714-test Vitest run; and the 611-module frontend build
+with only the existing chunk-size advisory. The first sandboxed focused attempt
+was invalidated by Windows denying pytest cleanup access to its external
+`basetemp`; the approved widened run used a fresh verified child and passed. The
+first strict-mypy attempt found one new test annotation defect, which was corrected
+without changing runtime or weakening any gate before the clean zero-error rerun.
+
+Console-only schema inspection confirmed the exact before/candidate/after keyword
+counts without saving a raw schema artifact. Canonical public-schema hashes stayed
+`15f673370e29f7248dc5ed8a393ccd7037129b0e9fe791b6aeb4da5055f28671` for
+`AutomaticResearchReportExport` and
+`664221bd13a4d54ea8d89aa5c2dce9a07a08b58c097afb8017e90e59b24f3ecc` for
+`ReportSynthesisContent`; the exact sixteen-operation inventory and selected G4
+operation remained present. Prompt, fixture/sample, route, source, frontend,
+dependency/configuration, encoding/mode, secret/path, and complete-diff static
+gates passed. Browser, real Chrome 200%, native picker/download, and live-provider
+gates were omitted—not passed.
+
+Production remains `store=False` with one extraction, one synthesis, zero retry,
+zero fallback, no repair call, and no raw response retention. Public
+`automatic_research_report_v1`, `general_game_report_v1`, and current-analysis
+`3c.3` schemas; statuses, IDs, citations, top findings, fixtures/samples, API,
+CLI, G4 source lifecycle, frontend, persistence, privacy, and retention remain
+unchanged. No credential, `.env`, dashboard log, real diagnostic data, or live
+Twitch, IGDB, OpenAI, Wikidata, or other provider call was used. The manual
+observation is not provider acceptance. G4 remains experimental, D1 remains Valid
+Fail, C1 remains experimental/optional, A1 remains non-evidence, G4.2.2 remains
+Fail, G4.2.3.1 remains invalid and outside accepted authority, and G5 remains
+withdrawn and unexecuted.
+
+Material commit `ff0f08911e4e65b85046a94381f04f3147e7306a` (`fix: correct
+OpenAI section union schema`) has sole parent
+`69e1c90fcd621e19ee3c28bd4e06fa8d8d5b7697`, tree
+`1bd9ce6f47f75f4a37761a5ecc69129590e458a6`, and exact eight-file /
+504-insertion / 37-deletion scope. Every path is one of the approved production,
+test, or subject-document paths.
+
+Clean primary `main` fast-forwarded `69e1c90..ff0f089` without a merge commit.
+The exact merged tree again passed its worktree-local interpreter/editable-install
+preflight, 133 focused tests, Ruff over 177 files, strict mypy over 119 sources,
+clean 923/923 pytest, hostile-synthetic 923/923 pytest with seven-variable cleanup,
+exact schema/route/public-hash/prompt/fixture/sample/`store=False` gates, `git diff
+--check`, clean feature/main status, and exact merged-temp cleanup. The material-
+tree frontend typecheck, 38-file / 714-test Vitest, and 611-module build were reused
+only after proving commit/tree, frontend, dependency, configuration, and
+Environment identity.
+
+The first push advanced only `main`. Local `main`, fetched `origin/main`, direct
+remote `main`, and GitHub all resolved to the material commit. GitHub connector
+read-back confirmed the exact title, ahead-one/behind-zero comparison, eight files
+and per-file statistics, provider blob
+`5cec428142af76e7f6ce582436bf9b85ded8ab00`, and unchanged v3 prompt blob
+`cb763bb138b4f2c346638a9b7ae6bf169c644674`. The remote feature branch remains
+absent and the approved feature branch remains local-only and unpushed.
+
+This compact pushed-status correction changes only `PROJECT_HANDOFF.md` and
+`docs/history/milestone_history.md`; its own final pushed SHA is intentionally
+resolved after the second push rather than recorded recursively here. No pull
+request, tag, or GitHub Release was created or changed.
+
+### Phase 6G-G1.3 — Structurally Bounded Primary-Claim Selection Contract
+
+G1.3 is a backend-only runtime hardening of the shared optional OpenAI automatic-
+report synthesizer. The motivating manual observation was structural only: the v3
+contract could produce one primary claim in each of six available sections and
+therefore reach the unchanged authoritative Python validator with six primaries.
+That observation is not provider acceptance, a G4 pass, or a retained diagnostic
+artifact; no real game, provider ID, request, response, prose, source/fact/claim ID,
+credential, log, or dashboard artifact is used or stored.
+
+The current provider contract and prompt advance to
+`openai-research-report-synthesizer-v4`. Provider-only claims carry one bounded,
+patterned, current-call `claim_key` and no `importance`. A required top-level
+`primary_claim_keys` tuple has structural `minItems:1` / `maxItems:5` bounds. The
+provider still chooses the primary findings; Python validates report-wide claim-key
+uniqueness, selector uniqueness, and exact key resolution, then projects selector
+membership to the unchanged public `primary` / `supporting` field while traversing
+sections and claims in their original order. Temporary keys are discarded before
+public validation, trusted claim-ID generation, rendering, JSON, API, or export.
+Python does not rank, reorder, truncate, demote, backfill, auto-select, repair, or
+infer importance.
+
+The provider schema keeps an object root, exactly twelve sections, the G1.2.1 plain
+nested two-branch `anyOf`, all required properties, and
+`additionalProperties:false`. It contains zero `oneOf`, discriminator,
+`uniqueItems`, or unsupported composition keyword. Duplicate report claim keys,
+duplicate selectors, unknown selectors, zero selectors, and six selectors all fail
+closed through the sanitized `provider_execution` boundary; one and five selectors
+succeed. The unchanged public `ReportSynthesisContent` and generic 1–5 validator
+remain defensive authority for fixture and injected providers.
+
+Material-tree offline verification passed 120 owning tests and 148 broader G2/CLI/
+route/export compatibility tests; Ruff format/lint over 177 files; strict
+`mypy src tests` over 119 source files; clean and hostile-synthetic full pytest at
+956/956 each with the one existing Starlette/httpx deprecation warning and exact
+seven-variable cleanup; scrubbed fixture-default CLI list/run with twelve sections,
+twelve claims, four primaries, complete audit, zero provider calls, final LF, no
+temporary-key leakage, and no history. Schema, route, public-hash, prompt-hash,
+fixture/sample/source, `store=False`, call-budget, encoding/mode, secret/path,
+Markdown, complete-diff, and temporary-key leakage static gates passed.
+
+The first default-parallel frontend run exposed one unrelated existing cross-
+workspace race test at 15.6 seconds while 713 other tests passed. Its isolated
+execution passed in 4.29 seconds, proving full-suite scheduling contention rather
+than a product failure. With explicit weaker-machine authorization, only that test
+received the repository's existing 25-second per-test budget. No assertion, retry,
+worker, pool, file parallelism, isolation, global timeout, production file,
+dependency, or configuration changed. The exact test then passed in isolation and
+the original default-parallel command passed 38/38 files and 714/714 tests in
+698.35 seconds; frontend typecheck and the 611-module build also passed with only
+the existing chunk-size advisory.
+
+Production remains `store=False` with one extraction, one synthesis, zero retry,
+zero fallback, zero repair, and no raw response retention. Exactly sixteen API
+operations, public schemas/statuses/IDs/citations/top findings, section order,
+fixtures/samples, G4 source lifecycle, CLI/API/frontend behavior, persistence,
+privacy, and retention remain unchanged. Browser gates were omitted—not passed
+because no frontend/browser contract changed and offline backend/API regressions
+plus the unchanged frontend suite covered the affected boundary. Live-provider
+gates were omitted—not passed; zero live or credential calls occurred. G4 remains
+experimental, D1 remains Valid Fail, C1 remains experimental/optional, A1 remains
+non-evidence, G4.2.2 remains Fail, G4.2.3.1 remains invalid and outside accepted
+authority, and G5 remains withdrawn and unexecuted.
+
+Material commit `83804bdb803018238b3f760ad64947940aebe859` (`fix: bound
+automatic report primary selection`) has sole parent
+`6e23fc87af8047b2d3833898af04b5663d6946b7`, tree
+`64d89072eace478d38ecd1c381e1aeb107660539`, and exact ten-file /
+772-insertion / 61-deletion scope. Its only frontend path is the explicitly
+approved one-line test-local 25-second budget; frontend production, dependencies,
+configuration, and Environment remain unchanged.
+
+Clean primary `main` fast-forwarded `6e23fc8..83804bd` without a merge commit. The
+exact merged tree passed its own interpreter/editable-install preflight; 136 owning
+and public-contract focused tests; 214 CLI/G2/API/route compatibility tests; Ruff
+format/lint; strict mypy over 119 source files; clean 956/956 pytest with three
+dependency warnings; hostile-synthetic 956/956 pytest with the existing warning and
+seven-variable cleanup; scrubbed CLI; provider/public schema and hash, prompt,
+route, `store=False`, temporary-key leakage, parity, encoding/mode, secret/path,
+diff, clean-status, and exact external-temp cleanup gates. The material-tree
+frontend typecheck, 38-file / 714-test default-parallel Vitest, and 611-module build
+were reused only after proving exact commit/tree and frontend production,
+dependency, configuration, and Environment identity.
+
+The first push advanced only `main`. Local `main`, fetched `origin/main`, direct
+remote `main`, and GitHub resolved to the material commit. GitHub connector
+read-back confirmed the exact title, ahead-one/behind-zero comparison, ten files
+and per-file statistics, provider blob
+`ad2dc2642f5894ef93e709978f35bfe439b570cf`, and v4 prompt blob
+`e222d344c3082fbf16def5f09288269d17b5be4b`. The remote feature branch remains
+absent and the approved feature branch remains local-only and unpushed.
+
+This compact pushed-status correction changes only `PROJECT_HANDOFF.md` and
+`docs/history/milestone_history.md`; its own final pushed SHA is intentionally
+resolved after the second push rather than recorded recursively here. No pull
+request, tag, or GitHub Release was created or changed.
+
+### Phase 6G-G1.5 — Deterministic Claim-to-Fact and Grounded Section Narrative Runtime Hardening
+
+G1.5 is a bounded backend runtime and current-response presentation hardening of
+the shared G1 fixture/OpenAI automatic-report synthesis path. One private strict
+`ReportSynthesisPlan` covers the eleven ordinary sections with provider-only
+`claim_key` plus exactly one `fact_id` per planned claim and a bounded report-wide
+primary selector. Provider output contains no public claim statement, title,
+classification, importance, section summary, unavailable limitation, executive-
+summary duplication, source ID, or source prose.
+
+Registry-owned `ReportCoveragePlan` values distinguish the checked-in all-in-scope
+packet from the selected IGDB one-source profile. A fixed fact-type-to-section
+matrix, exact section order, uniqueness/relationship validation, and coverage
+validation fail closed before publication. Shared deterministic Python copies the
+exact validated fact statement and classification into every ordinary claim,
+assigns fixed ordinal titles, maps primary membership without ranking or rewriting,
+uses the first exact claim statement as an available-section summary, emits fixed
+unavailable limitations, and duplicates only validated ordinary primaries into the
+supporting executive summary. An `analysis_inference` remains supporting-only and
+requires at least two distinct resolved source IDs. Fixture and OpenAI use this one
+projector.
+
+The optional OpenAI synthesizer advances to
+`openai-research-report-synthesizer-v5`. Its synthesis call receives only the
+validated structured-fact planning projection plus fixed coverage and plan
+instructions; safe excerpts, source bodies, URLs, attribution/reuse prose, and
+provider-authored public narrative are excluded. Production remains exactly one
+extraction plus one synthesis call, `store=False`, and zero retry, repair, fallback,
+truncation, silent promotion/demotion, or raw response retention.
+
+The checked-in fixture migrates to
+`data/research_reports/examples/synthetic_foundation/fixture_report_plan.json`
+(SHA-256 `5a2cd3c8d0b0bed32b0b97afb51c519425d89e359c127a026ff00b8e43f60c40`).
+Its six `src-*` IDs and sixteen `fact-*` IDs remain exact; sixteen deterministic
+`claim-*` IDs, four Top-finding IDs, sixteen audit IDs, summaries, and Markdown/
+JSON bytes migrate together. The v5 prompt SHA-256 is
+`300a6ba2b34e4c96a92cdfec6cf04346e495384586b9f7ab7c11f7c8e3410d09`; the
+sample Markdown SHA-256 is
+`199e592a0651872fad0b801b1cef17fefbcb7447d71023a4f7d2de24ff535f7e`.
+The exact G1.4 planning authority is checked in at
+`docs/phase_6g_g1_4_claim_to_fact_section_summary_semantic_support_contract_planning.md`
+with SHA-256 `7dc4d9262f9eb467df53e321135dd3fe0888ad3a9d9268b96ce9e3b29666ee09`.
+Its nine Markdown hard-break pairs are retained byte-for-byte; all other cached and
+committed diff-check scope is clean.
+
+Material-tree verification passed 167 focused Python tests, Ruff format/lint over
+122 Python files, strict mypy over 121 sources, clean and hostile-synthetic full
+pytest at 966/966 with exact seven-variable cleanup, scrubbed zero-call CLI list/
+run parity, exact schema/route/query/field/prompt/hash/store/call-budget/leakage/
+static gates, frontend typecheck, 18 focused owning tests, one canonical default-
+parallel 38-file / 714-test Vitest run in 784.91 seconds, and the 611-module build.
+Post-merge exact-tree verification independently passed interpreter/import/editable
+preflight; 146 owning Python tests; Ruff; strict mypy; clean and hostile 966/966
+full pytest; scrubbed 12-section / 16-claim / 16-fact / 6-source / 16-audit /
+4-Top-finding zero-call CLI with exact 25,643-byte Markdown and 64,758-byte JSON;
+frontend typecheck and 18 owning tests; artifact/hash/static checks; and exact temp-
+root cleanup. Material full-frontend, build, responsive, focus/navigation, and
+browser results were reused only after proving exact HEAD/tree identity.
+
+The frontend download contract proves exact fixture and selected-IGDB filenames,
+MIME types, immediately revoked Blob URLs, and byte-for-byte current-response
+Markdown/JSON contents. Actual browser download completion was not independently verified because neither available browser surface emitted a completion event or exposed a downloaded file. Under explicit user authorization for this slice, the substitute acceptance consisted of unchanged production download mechanics, successful real-browser activation of both download actions on both report paths, and exact filename, MIME-type, and Blob-byte equality tests.
+
+The real-browser activation gate observed all four buttons enabled, unchanged URL,
+zero network/navigation/DOM-storage mutation events, unchanged backend request logs,
+and no console warning/error. Complete diff/source audit confirms that
+`downloadText`, Blob creation/revocation, anchor click handling, filename/MIME
+generation, and download-button lifecycle have zero production diff; the only
+production frontend change is bounded evidence-trust wording. Responsive
+320/390/640 and focus/navigation/inspector gates passed. Real Chrome 200% and
+native Save As were not independently verified and are not claimed.
+
+Public schema identities remain exact: automatic schema SHA-256
+`15f673370e29f7248dc5ed8a393ccd7037129b0e9fe791b6aeb4da5055f28671`, public
+synthesis schema `664221bd13a4d54ea8d89aa5c2dce9a07a08b58c097afb8017e90e59b24f3ecc`,
+and current analysis `3c.3`
+`94486b4aecef702b06b064e35e3b44171119c198c872dcb9a28fe587707bf1e5`.
+Exactly sixteen API operations remain. G4 IGDB field and query hashes remain
+`067045386a9b970d95a4edad6809573470bfebb6d291382e9d5267e5ef756af4` and
+`c32302f761cb8596d73973655ad2016ea1fe00a788f03b99e161e88292d9f93b`.
+Current analysis, G2/G4 current-response boundaries, persistence, privacy,
+retention, and D1/C1/A1/G4/G5 authority outcomes remain unchanged.
+
+Material commit `a2e2e6334356188b335dc6da9210aa1b71c0073e` (`fix:
+deterministically ground automatic report narrative`) has sole parent
+`61869abb23f56fdd13be055b1f533ade9f4e50d2`, tree
+`01548456b68ecbc3ec4f2f62de3e9fe1e38b1aff`, and exact 32-file / 2,864-insertion /
+1,056-deletion scope. Clean primary `main` fast-forwarded `61869ab..a2e2e63`
+without a merge commit, and the first push advanced only `main`. Local `main`,
+fetched `origin/main`, direct remote `main`, and GitHub latest-commit read-back
+aligned at the material SHA. GitHub compare confirmed ahead one / behind zero and
+all 32 per-file statistics. The approved feature branch remains local-only and
+unpushed, and the remote feature branch remains absent.
+
+This compact pushed-status correction changes only `PROJECT_HANDOFF.md` and
+`docs/history/milestone_history.md`; its own final pushed SHA is intentionally
+resolved after the second push rather than recorded recursively here. No pull
+request, tag, or GitHub Release was created or changed. G1.5 strengthens claim-to-
+fact semantic identity; it does not establish source truth, credibility, freshness,
+provider-wide acceptance, human validation, a second source, history, or refinement.
+
+### Phase 6G-G1.5.1 — Deterministic Section Allocation and Provider Fact-Selection Contract Correction
+
+G1.5.1 is the approved backend-only correction after a synthetic manual diagnostic
+showed that G1.5's second-stage provider could still omit ordinary facts, reuse a
+generic profile fact across semantic sections, and independently recompute section
+status. G1.5's exact fact-text projector and validators failed those invalid
+relationships closed correctly. No raw diagnostic request, response, game, source
+body, identifier, log, or retained live artifact enters the repository.
+
+The extractor remains the sole model-owned source-to-fact semantic classification
+boundary. Shared Python now builds the complete ordinary inventory before the
+second call: every bounded publishable fact appears exactly once in validated tuple
+order, validated `fact_type` maps through the fixed matrix to one lawful section,
+and structural status comes from publishable facts, conflict-blocked relevant
+facts, and registry/G4 coverage. The inventory must contain 1–43 ordinary facts and
+at least one primary candidate before selection. Conflict-blocked facts do not
+publish; two-source inference may publish only as supporting and is never a primary
+candidate. `available` means only that one lawful publishable claim exists—not
+completeness, adequacy, quality, credibility, freshness, representativeness, or
+usefulness. Python does not reclassify statement/source prose, and the selector
+cannot repair extractor omission or misclassification.
+
+Fixture and OpenAI now share one flat strict `ReportFactSelectionPlan` whose sole
+property is 1–5 `primary_fact_ids`. The second stage receives research object
+identity/title/revision plus eligible candidates containing only fact ID,
+deterministic section, subject, exact statement, observation/quotation-summary
+classification, distinct-source count, and optional limitation. Source IDs/records/
+bodies/excerpts/URLs, attribution/reuse prose, coverage, section contracts, public
+claims, and report structure are absent. Duplicate, unknown, malformed, or
+ineligible IDs fail closed; order is membership-only. Python publishes the full
+inventory with exact fact text/classification, fixed ordinal titles, first-claim
+summaries, fixed unavailable limitations, and supporting executive duplicates.
+Production remains one extraction plus one primary-selection call, `store=False`,
+zero retry/repair/fallback, and no third call.
+
+OpenAI advances to `report_synthesizer_v6.txt` /
+`openai-research-report-synthesizer-v6` (prompt SHA-256
+`8a6ddef0de208458016b4afa8c8b3d1c3c9ff97eca1bc21356dc84f2d9d375cf`);
+v1–v5 are byte-identical to pushed G1.5. Fixture metadata advances to
+`checked-in-primary-fact-selection-fixture-v3` /
+`fixture-primary-fact-selector-v3`, and the new fixture SHA-256 is
+`7a31e0881b9c7c8e301a29f82238a306517364af36d31a49b1ddcd0573e221ec`.
+The flat provider schema SHA-256 is
+`b1465a5c9ba02b187aaf68773429d946b98740904d9b8f024fda5646fa94e081`.
+The sample changes only those two metadata strings and has SHA-256
+`1d93c9f915a2cd4770eebc92309470c7a4e10b92d05912342105349254b12c58`;
+substantive content and all six source, sixteen fact, sixteen claim, four Top-
+finding, and sixteen audit IDs remain exact.
+
+Public schema hashes remain exact: automatic export
+`15f673370e29f7248dc5ed8a393ccd7037129b0e9fe791b6aeb4da5055f28671`, public
+synthesis `664221bd13a4d54ea8d89aa5c2dce9a07a08b58c097afb8017e90e59b24f3ecc`, and
+current-analysis `3c.3`
+`94486b4aecef702b06b064e35e3b44171119c198c872dcb9a28fe587707bf1e5`.
+Exactly sixteen API operations remain. G4 field/query hashes remain
+`067045386a9b970d95a4edad6809573470bfebb6d291382e9d5267e5ef756af4` and
+`c32302f761cb8596d73973655ad2016ea1fe00a788f03b99e161e88292d9f93b`.
+The G1.4 planning authority remains byte-identical at
+`7dc4d9262f9eb467df53e321135dd3fe0888ad3a9d9268b96ce9e3b29666ee09`.
+
+Material-tree verification passed 107 owning backend tests; Ruff format/lint over
+180 Python files; strict mypy over 121 sources; clean and exact seven-variable
+hostile full pytest at 966/966 with two/one dependency warnings; scrubbed zero-call
+CLI with 12 sections, 12 ordinary claims, 16 facts, 16 total claims, four Top
+findings, exact Markdown/JSON equality and final LF; schema/route/query/prompt/
+fixture/sample/leakage/static gates; frontend typecheck; canonical default-parallel
+38-file / 714-test Vitest; and the 611-module production build with only the existing
+chunk-size advisory. An earlier pre-final clean full attempt was terminated only by the outer
+120-second orchestration wait and produced no test failure; its fresh-basetemp rerun
+passed without changing test, worker, pool, retry, or project timeout settings.
+Browser functional/reflow/real-200%/actual-download/native-Save-As acceptance is
+omitted—not passed—because frontend production and interaction contracts have zero
+diff and the existing React suite passed. That material-tree verification used no
+credential or live provider.
+
+During post-merge verification, an initially unsanitized CLI smoke inherited an
+existing OpenAI research-report configuration from the primary-worktree process and
+completed exactly two provider calls. This violated the slice's no-live-call gate;
+work stopped before the first push. The generated current-response files and their
+entire slice-owned external temporary root were deleted exactly. No credential value
+was read, displayed, or retained, and no raw request, response, or live-derived
+artifact entered the repository. After the user explicitly authorized recording the
+event and continuing, a fresh external root removed all seven provider/credential
+variables and set only the supported checked-in-fixture value
+`GMI_RESEARCH_REPORT_PROVIDER=mock`. The rerun reported `provider=mock`,
+`mode=offline`, and `provider_call_count=0`; it restored the exact 12 sections, six
+sources, 16 facts, 12 ordinary and 16 total claims, four Top findings, 16 audits,
+expected IDs, Markdown/JSON equality, final LF, and zero internal-selection leakage.
+The fresh root was then deleted exactly.
+
+Material commit `f4edbd03e786b6b85ad2bfa06a410af657953f2a` (`fix:
+deterministically allocate automatic report facts`) has sole parent
+`c336d2e80fccbcc6d30783782387fcbdfe64c2c2`, tree
+`c9eb0f4b1506472cfca82623ff9505e4284838c6`, and exact 25-file / 1,269-insertion /
+1,381-deletion scope. Clean primary `main` fast-forwarded without a merge commit and
+the first push advanced only `main`. Local `main`, fetched `origin/main`, direct
+remote `main`, and GitHub read-back aligned at the material SHA; GitHub compare
+reported ahead one / behind zero with all 25 per-file statistics. Post-merge
+verification passed interpreter/editable-install preflight, 107 focused tests, Ruff
+format/lint, strict mypy over 121 sources, clean and seven-variable hostile full
+pytest at 966/966, and the corrected explicit offline CLI gate. The first sandboxed
+focused attempt completed the test body but ended on external-temp cleanup
+`WinError 5`; its unchanged fresh external rerun passed 107/107. No test, worker,
+pool, retry, timeout, dependency, configuration, or Environment setting changed.
+
+This compact pushed-status correction changes only `PROJECT_HANDOFF.md` and
+`docs/history/milestone_history.md`; its own final pushed SHA is intentionally
+resolved after the second push rather than recorded recursively here. The approved
+feature branch remains local-only and unpushed, and the remote feature branch remains
+absent. No pull request, tag, or GitHub Release was created or changed. G4 remains
+experimental; D1/C1/A1/G4/G5 authority, one-source/current-response limits,
+persistence, privacy, retention, history, and refinement remain unchanged.
+
+### Phase 6G-G1.5.1 Docs-only Stable Authority Alignment
+
+The G1.5.1 runtime was already shipped. This docs-only stable-governance correction
+removed only the remaining stale G1.5 report-plan wording from `AGENTS.md`'s durable
+G1 automatic-report boundary. The corrected rule records extraction as the sole
+model-owned source-to-fact semantic classification boundary, deterministic Python
+as owner of complete ordinary-fact publication, unique fact-type section allocation,
+structural status, and public projection, and the second stage as a 1–5
+`primary_fact_ids` selector only. Structural `available` remains existence-only, not
+adequacy, completeness, quality, credibility, freshness, representativeness, or
+usefulness.
+
+Material commit `00a3f46e6d1e063e8224989d997c66edb9ae520e` (`docs: align
+G1.5.1 stable authority`) has sole parent
+`27c513296978441d745c540df7862c2e3d5abeaa`, tree
+`42d4745c115beedc3f4766081ea13f8897732c29`, and exact one-file
+`AGENTS.md` scope with 15 insertions and 8 deletions. Exact-once replacement, stale-
+wording classification, heading/fence structure, unchanged links, bullets, UTF-8
+without BOM, LF and final LF, trailing whitespace, file mode, G1.4 planning hash,
+complete diff, and `git diff --check` gates passed. Ruff, mypy, pytest, CLI, FastAPI,
+frontend typecheck/Vitest/build, browser/responsive/real-Chrome-200%/download/native-
+Save-As, and provider/live-call gates were omitted—not passed—because this material
+changed one Markdown governance file only.
+
+Clean primary `main` fast-forwarded without a merge commit and the first push advanced
+only `main`. Local `main`, fetched `origin/main`, direct remote `main`, and GitHub
+read-back aligned at the material SHA; connector compare reported ahead one / behind
+zero with exactly `AGENTS.md`. The approved feature branch remains local-only and
+unpushed, and the remote feature branch remains absent. This compact correction
+changes only `PROJECT_HANDOFF.md` and `docs/history/milestone_history.md`; its own
+final pushed SHA is intentionally not self-recorded. No pull request, tag, or GitHub
+Release was created or changed. Runtime, public schema, API, provider, frontend, G4
+query/fields, exactly-sixteen-operation, D1/C1/A1/G4/G5, persistence, history, and
+refinement behavior remain unchanged.
+
+### Phase 6G-G2 — Checked-In Automatic Report Preview, Evidence Review, and Download MVP
+
+G2 adds exactly two registry-only local FastAPI operations:
+`GET /api/research-report-examples` and
+`POST /api/research-report-examples/{example_id}/run`. The catalogue returns only
+display-safe checked-in example metadata; an explicit run invokes the unchanged G1
+service exactly once and returns one validated current-response report envelope. The
+local wrapper now exposes exactly fifteen method/path operations. Query parameters,
+request bodies, unknown IDs, provider failures, invalid exports, citation failures,
+unexpected internal failures, and the one-MiB response ceiling all fail closed through
+the existing envelope shape and `Cache-Control: no-store`.
+
+At G2 delivery, React added `Automatic Report` as the second of the
+then-current five top-level destinations while leaving Research Workspace as the
+default. G7 later supersedes that shell presentation and moves the unchanged
+catalogue to the Advanced technical-demo leaf. At G2 delivery, first entry lazily
+loaded the checked-in catalogue without running a report. One explicit run owns a process-memory-only current
+response with strict independent TypeScript guards, Report / Evidence / Markdown /
+JSON views, all twelve fixed sections, ordered top findings, classifications and
+importance, claim → fact → source inspection, deterministic focus return, and exact
+browser-local Markdown/JSON downloads. The workspace writes no storage, history,
+Project Record, report archive, or accepted current-analysis evidence.
+
+Verification passed repository-wide Ruff format and lint, strict mypy across 113
+sources, 821/821 full pytest tests, 164 focused G1/current-analysis compatibility
+tests, 18 focused route-inventory tests, frontend typecheck, one canonical
+default-parallel 37-file / 687-test Vitest run in 580.85 seconds, and the 610-module
+production build with only the existing chunk-size advisory. The focused G2 frontend
+gate passed 51/51 tests. The offline CLI smoke used the fixture default with zero
+provider calls and produced 24,147-byte Markdown plus 60,386-byte JSON with a final LF.
+
+Real Chrome acceptance passed the health-only initial mount, exactly one lazy catalogue
+GET, exactly one explicit run POST, running-state duplicate prevention, safe catalogue
+retry, safe provider failure with prior-result preservation, successful recovery,
+four-view keyboard behavior, twelve-section rendering, ordered findings, observation
+and inference evidence inspection, focus return, top-mode roundtrip preservation, zero
+interaction requests, clean console, unchanged URL, and 320/390/640 CSS-pixel reflow
+without horizontal overflow. Chrome protocol events confirmed completed current-response
+downloads named `synthetic-foundation-automatic-report.md` and
+`synthetic-foundation-automatic-report.json` at the exact expected byte counts. After
+the user explicitly confirmed browser chrome at 200%, the app again showed all five
+top-level tabs, all four report views, all twelve sections, no horizontal overflow,
+a contained evidence inspector, correct focus return, clean console, and unchanged URL.
+
+G2 does not change the G1 automatic-report contracts, source packet, prompts, providers,
+IDs, fixed report sections, CLI, schema `3c.3`, current-analysis path, accepted
+evidence, analyzers, persistence, privacy, or retention boundaries. It adds no live
+source acquisition, identity reuse, game-name orchestration, report history, latest-five
+retention, regeneration, arbitrary upload, PDF, background job, auth, deployment, PR,
+tag, or GitHub Release.
+
+Material commit `a56673d5b174e0f9f0a249f839d864f407a5fc17`
+(`feat: add automatic report preview workspace`) has sole parent
+`9b3ad389a7d97799e02a7e47b6cda940e0d24f04`, tree
+`ac77df91fa290981985636f29f3790878feae1ec`, and exact 27-file /
+3,107-insertion / 242-deletion scope. Clean primary `main` fast-forwarded
+`9b3ad38..a56673d` without a merge commit and first-pushed only `main`. Native
+Git, direct remote, and GitHub commit read-back aligned at the material commit.
+The feature branch remains local-only and unpushed. This compact correction
+changes exactly `PROJECT_HANDOFF.md` and `docs/history/milestone_history.md`;
+its own pushed SHA is intentionally resolved after the second push rather than
+self-recorded.
+
+### Phase 6G-G2.1 — Automatic Report Navigation, Evidence-Inspector Focus, and Comprehension Hardening
+
+G2.1 is a frontend-only comprehension and navigation hardening slice over the
+unchanged G2 current response. The Report view now derives all five section-status
+counts, keeps zero-count states visible, and explicitly disclaims confidence,
+credibility, quality, or source-coverage scoring. One ordered index owns exactly
+the twelve exported sections and their visible statuses. Each index action scrolls
+and focuses its exact section heading, and each section returns focus to its exact
+index control without URL or history mutation.
+
+Every ordered Top finding can move to its authoritative section claim and return
+to the exact Top-finding action. The evidence inspector now renders immediately
+after the result tabs and before the visible panel, scrolls and focuses its heading,
+announces the opened claim, and returns to the exact connected opener on close.
+If that opener is unavailable, the result heading, section-index heading, and first
+enabled index control are deterministic connected fallbacks. Changing Report /
+Evidence / Markdown / JSON closes the inspector before changing the current panel;
+failed reruns preserve the prior current-response view and any still-valid local
+inspector state, while a new successful response resets to Report with no inspector.
+
+The isolated prerequisite commit
+`00888ba67ab95852a1d65a1ac41bb6455498ad9b` (`test: restore Streamlit smoke
+compatibility`) changes only the Streamlit smoke helper to read the current testing
+element's public string label without importing the removed concrete element type.
+It has sole parent and pushed G2 status baseline
+`8730bedaae1393c26ef7201dd47471a2475c6149` and changes one test file by three
+insertions and three deletions. It changes no runtime behavior.
+
+Verification passed Ruff format/check, strict mypy across 113 files, all 8
+Streamlit smoke tests, 821/821 full pytest tests, the 4-test FastAPI route gate with
+exactly fifteen operations, frontend typecheck, 15/15 focused Automatic Report
+tests, one canonical default-parallel 37-file / 693-test Vitest run, the production
+build, and `git diff --check`.
+
+Connected Chrome acceptance used mock/offline FastAPI on `127.0.0.1:8011` and
+strict-port Vite on `127.0.0.1:5173`. It proved the exact five status counts; all
+12/12 index → section → exact-index focus round trips; Top finding → authoritative
+claim → exact-Top-finding return; inspector scroll, heading focus, announcement,
+claim → fact → source rendering, close return, and safe result-tab closure; and
+320/390/640 CSS-pixel containment without horizontal overflow. CDP observed only
+the expected local catalogue GET and explicit run POST, both 200, with zero later
+interaction requests and unchanged URL, history, local-storage fingerprint, and
+session-storage fingerprint. The user then set and confirmed real Chrome at exactly
+200%; the observed outer width 1536 / CSS viewport 768 / device-pixel-ratio 2.5
+state passed the same five-state summary, all 12/12 section round trips, Top-finding
+round trip, contained inspector focus/announcement/return, tab-transition closure,
+clean warning/error console, zero new requests, no horizontal overflow, and
+unchanged URL/history/storage fingerprints. The prior managed-policy blocker was
+resolved through supported handoff of the same user-opened Chrome tab; no other
+browser, tunnel, local-file substitute, or security bypass was used.
+
+G2.1 changes no backend, operation count, G1/G2 service or response contract,
+source packet, report IDs or fixed sections, provider, prompt, analyzer, accepted
+evidence, current-analysis schema `3c.3`, automatic-report schema, download bytes,
+persistence, privacy, or retention behavior. It adds no live acquisition, game-
+name orchestration, report history, latest-five retention, arbitrary upload, PDF,
+background job, auth, deployment, PR, tag, or GitHub Release.
+
+Material commit `10fd1b97f381d51ab231bc898738ad0e3176b4db`
+(`feat: harden automatic report navigation`) has sole parent
+`00888ba67ab95852a1d65a1ac41bb6455498ad9b`, tree
+`bb92482d8501caaa24f488113f45b99dcd5dc8cd`, and exact 10-file /
+625-insertion / 46-deletion scope. Keeping the primary worktree on the feature
+branch, native Git atomically fast-forwarded local `main`
+`8730bed..10fd1b9` with expected-old-ref protection and first-pushed only `main`.
+Local `main`, fetched `origin/main`, direct remote, and GitHub commit read-back
+aligned at the material commit. The feature branch remains local-only and unpushed.
+This compact correction changes exactly `PROJECT_HANDOFF.md` and
+`docs/history/milestone_history.md`; its own pushed SHA is intentionally resolved
+after the second push rather than self-recorded.
+
+### Phase 6G-G3 — IGDB Existing-Response Candidate Disambiguation Presentation Hardening
+
+G3 is a frontend-only, partial Route 2B presentation slice over the unchanged
+current IGDB response. Each IGDB card now keeps source ID, type, status, a fail-
+closed UTC first-release year, and current version/parent context visible. One
+uniquely named native per-candidate disclosure presents the already returned
+alternative titles, localized titles, match reasons, and ambiguity notes in
+provider order, with explicit trust wording that this is IGDB/repository-projected
+identity context rather than independent verification, accepted evidence, or
+quality scoring.
+
+The new pure presentation helper accepts only the already validated
+`GameIdentityCandidate`, rejects unsafe or unavailable release timestamps to
+`Unknown`, and clones the four ordered response arrays without mutation. Cards
+retain provider-local order, existing generic `About IGDB` links, and unchanged
+explicit confirmation behavior. Missing relation/list context is stated without
+inference. No candidate-specific IGDB detail-link contract, deterministic non-game
+filter, cross-provider reconciliation, scoring, or automatic selection was added.
+
+Verification passed Ruff format/check across 167 files, Ruff lint, strict mypy
+across 113 source files, the 4-test exact-fifteen-operation route gate, and all
+821/821 pytest tests. Frontend typecheck, the 5-file / 49-test focused G3/identity
+gate, the 1-file / 87-test Manual Intake integration gate, one canonical default-
+parallel 38-file / 707-test Vitest run, the 611-module production build with only
+the existing chunk-size advisory, staged/cached diff review, encoding/EOL, and
+`git diff --check` passed. One earlier parallel orchestration wait ended without a
+Vitest final result; its exact three Node processes were cleaned, and the same
+unchanged gates then completed separately with exit code 0.
+
+Fake/offline acceptance used one synthetic FastAPI helper under `C:\tmp` and the
+current Vite workspace, with no `.env`, credential, IGDB/Twitch/Wikidata network,
+or repository temporary file. At 320/390/640 CSS pixels, the two same-title IGDB
+cards preserved visible 2018/2024 and relation context, disclosure and confirm
+controls stayed contained, and `scrollWidth == clientWidth`. CDP observed zero new
+requests for disclosure open/close. After the user set real Chrome exactly 200%,
+a 1280x1000 browser override measured a 640x500 CSS viewport, independently
+proving 2x page scaling. At that state, disclosure open/close and ID 222 confirmation
+again produced zero requests, no horizontal overflow, preserved all ordered title/
+reason/ambiguity content and the exact released-status note, and published only the
+existing volatile confirmed-title UI. The helper, logs, and four verified local
+processes were removed after acceptance.
+
+G3 changes no backend, IGDB request count, `IGDB_FIELDS`, query, transport,
+credentials, lifecycle, public response, `gameIdentity.ts`, `api.ts`, provider or
+candidate ordering, confirmation payload, cross-provider behavior, handoff,
+evidence, schema `3c.3`, analyzers, reports/exports, persistence, privacy, retention,
+D1 result, or exactly-fifteen-operation API surface. C1 remains experimental or
+optional; D1 remains **Valid Fail — quality thresholds failed**.
+
+Material commit `cb5ce9b96fe50748a82d56ca3e20348ff3f77dcc`
+(`feat: improve IGDB candidate disambiguation`) has sole parent
+`efb28a7a27d530e4c5acd0b10375281f3348d5d0`, tree
+`6d7b03cd6f61a7b037edcc4afe3e16f955a31254`, and exact 12-file /
+614-insertion / 51-deletion scope. Native Git atomically fast-forwarded local
+`main` `efb28a7..cb5ce9b` with expected-old-ref protection and first-pushed only
+`main`. Local `main`, fetched `origin/main`, direct remote, and GitHub connector
+read-back aligned at the material commit. The feature branch remains local-only
+and unpushed. This compact correction changes exactly `PROJECT_HANDOFF.md` and
+`docs/history/milestone_history.md`; its own pushed SHA is intentionally resolved
+after the second push rather than self-recorded. No PR, tag, or GitHub Release was
+created.
+
+### Phase 6G-G4 — Selected IGDB Game-Profile Source-to-Automatic-Report MVP
+
+G4 is the first separately approved selected-game live-source automatic-report
+slice and the sole sixteenth local API operation:
+`POST /api/research-reports/igdb-game-profile`. Explicit IGDB confirmation creates
+one volatile automatic-report-only `{ igdb_id, selected_title, revision }` object;
+opening Automatic Report makes no report request, and only a separate Generate
+action can start the selected report.
+
+The backend preflights configured automatic-report OpenAI before source work, then
+owns one token/validate/exact-ID Games/revoke lifecycle, strict allowlisted
+game-profile projection, an upstream `/games/...` canonical URL, cleanup-before-
+OpenAI, one direct provider-neutral Source Record, and the unchanged G1 extraction
+and synthesis core. The source guard/latch and full-run guard are independent.
+Exactly one extraction and one synthesis call are permitted; the successful
+response remains current-response-only.
+
+React preserves the volatile selected object across objective edits and ordinary
+mode switching, while manual/Wikidata confirmation and identity-invalidating edit,
+search, change, clear, reset, restore, or applied-handoff lifecycle clear it.
+Selected-run failures preserve the prior valid result and open inspector. A later
+success replaces the result and closes the inspector, while a response made stale
+by selection invalidation is rejected without replacing the visible result.
+
+The first full Python gate stopped at 835 passed / 2 failed because two
+pre-G4 exact integration assertions still listed the G3 health capabilities
+and route set. No commit, merge, or push occurred at that point.
+
+The two stale authority assertions were updated to the production-owned exact
+contract. Their 2-test gate passed, `tests/integration/test_backend_api.py` passed
+98 tests, the focused G4 Python gate passed 31 tests, Ruff format/check covered
+173 files, Ruff lint passed, strict mypy passed across 118 source files, the full
+pytest gate passed 837 tests with only the existing Starlette/httpx2 warning, and
+`git diff --check` passed. Read-back confirmed exactly fifteen health capabilities
+and sixteen method/path operations; the only additions are capability
+`research_report_igdb_game_profile_run` and the exact G4 POST route.
+
+The first canonical default-parallel frontend run stopped at 37/38 files and
+712/713 tests when one existing combined Automatic Report continuity test exceeded
+the unchanged 5,000 ms test budget at 5.387 seconds. The explicitly approved
+mandatory-gate follow-through split only that owning test into prior-JSON failure
+continuity and inspector failure/recovery cases, preserving every assertion and
+making no production, timeout, retry, worker, pool, or configuration change. The
+owning file then passed 18/18, the five-file focused gate passed 83 tests, and the
+final canonical default-parallel gate passed 38 files / 714 tests in 594.49
+seconds. Frontend typecheck and the 611-module production build also passed, with
+only the existing chunk-size advisory.
+
+Fake-only local FastAPI/Vite Chrome acceptance used no `.env`, credentials, or live
+Twitch/IGDB/OpenAI/Wikidata request. Initial reload requested health only; first
+Automatic Report entry made one lazy catalogue GET and no report run. Exact-ID
+IGDB confirmation and the separate Generate action produced exactly one selected
+G4 POST per intentional scenario. Report, Evidence, Markdown, and JSON views
+passed; the inspector proved claim → fact → source, IGDB ID 1942, source kind
+`identity_official_metadata`, provider `igdb_game_profile`, canonical IGDB URL,
+third-party attribution, safe excerpt, and `validated` status without a new
+request. The exact Markdown download was 4,359/4,359 bytes and the exact JSON
+download was 11,166/11,166 bytes.
+
+Failure/recovery preserved the prior result and inspector, then cleared the
+inspector on success. A separate 15-second delayed run completed with HTTP 200
+after Change game invalidated the selection, but its stale result was not
+published. Checked-in synthetic compatibility remained `mock / offline` with zero
+calls. At 320/390/640 CSS-pixel widths and independently measured real Chrome 200%
+(1280×1800 physical override → 640×900 CSS, DPR about 2), actions and evidence
+remained contained with zero horizontal overflow, zero inspector requests, and a
+clean warning/error console. URL and browser storage remained unchanged. Chrome
+was finalized, helper processes were stopped, and all exact temporary helper, log,
+and ledger files were removed.
+
+G4 adds no second source, representative market/player/competitor evidence,
+cross-provider orchestration, automatic fallback, source snapshot, Project Record,
+report history/latest-five, browser storage, public schema `3c.3` migration, D1
+reinterpretation, deployment, remote feature branch, PR, tag, or GitHub Release.
+No live credentialed provider gate was performed. Material commit
+`1d6fddbc04497406f7ff0688e95d2ab01853bfcb` (`feat: add IGDB game-profile
+automatic report`) has sole parent
+`66c9f08e5c42bd7c685166de1f4ac4297efb4fd2`, tree
+`c0cb1bd85b7344fa5ffe5fcb283adc4717817abe`, and exact 43-file /
+3,674-insertion / 361-deletion scope. Native Git atomically fast-forwarded local
+`main` `66c9f08..1d6fddb` with expected-old-ref protection and first-pushed only
+`main`. Local `main`, fetched `origin/main`, direct remote, GitHub latest-commit,
+and one-commit / 43-file compare read-back aligned at the material commit. The
+feature branch remains local-only and unpushed. This compact correction changes
+exactly `PROJECT_HANDOFF.md` and `docs/history/milestone_history.md`; its own
+pushed SHA is intentionally resolved after the second push rather than self-
+recorded. No PR, tag, or GitHub Release was created.
+
+### Phase 6G-G4.1.1 — Automatic-Report Offline Test Isolation and Checkpoint Temp-Root Readiness Hardening
+
+This completed test-only and verification-contract slice makes the whole Python
+suite deterministically offline before collection. Root `conftest.py` removes
+exactly the seven current-analysis, automatic-report, OpenAI, and IGDB environment
+variables from the pytest process without reading or recording their values, then
+restores process state at unconfigure. It blocks DNS resolution, direct outbound
+socket connections/datagrams, and real synchronous/asynchronous OpenAI client
+construction. Windows event loops retain only an authenticated private loopback
+socket pair so in-process FastAPI `TestClient` works; direct `connect`,
+`connect_ex`, and external-host paths remain blocked with no provider exception.
+
+Fixture report, checked-in report API, CLI rollback, current-analysis mock, and
+fake-OpenAI tests now explicitly own mock settings or injected fake clients.
+Collection-time and hostile-environment regressions prove the seven values are
+absent before production test-module imports, test-local synthetic values restore
+cleanly, the fixture output remains byte-equal to the checked-in sample, the fake
+OpenAI path makes exactly two injected calls with the exact model, prompt versions,
+`store=False`, and structured types, and real OpenAI/IGDB constructors remain at
+zero calls. The exact sixteen-operation route set and schema `3c.3` remain intact.
+
+The Windows verification contract now derives the candidate parent from
+`[IO.Path]::GetTempPath()`, proves it is absolute, local, and outside every Git
+worktree, creates a new GUID-scoped slice root, and requires UTF-8-without-BOM
+write/read/delete plus child create/delete cleanup probes. Focused, clean-full,
+hostile-full, and mypy use distinct fresh children. Fixed `C:\tmp` paths are no
+longer a normative assumption; ACLs and ownership are never changed, and only the
+exact slice-owned root may be removed after verification.
+
+The prior G4.1 pre-live attempt stopped before protocol freeze with 79 passed / 12 failed / 1 error. Ambient real-provider configuration entered fixture-oriented tests, potential OpenAI attempts were not auditable, and the requested basetemp failed with WinError 5. That attempt produced no accepted checkpoint evidence or product-quality conclusion.
+
+G4.1.1 verification passed the corrected 189-test focused gate; Ruff format and
+lint over 175 files; strict mypy over 119 source files; clean and hostile-synthetic
+full pytest at 849 tests each with only the existing Starlette/httpx2 warning; the
+hostile invocation's seven variables were cleared in `finally`; the exact
+slice-owned external temp root was successfully removed; frontend typecheck; the
+unchanged default-parallel 38-file / 714-test Vitest suite; and the
+611-module production build with only the existing chunk-size advisory. The first
+focused implementation run was intentionally rejected because the initial socket
+guard also intercepted Windows asyncio's internal socket pair; the corrected
+private helper retained no general loopback or external-host allowlist. Browser/GUI
+acceptance was omitted—not passed—because no frontend file changed and automated
+gates exposed no UI regression. Exact ten-path scope, production/frontend/
+dependency/Environment zero-diff, G4 source/query/prompt/schema blob parity, strict
+UTF-8 without BOM, LF/final-LF/trailing-whitespace, Markdown table/fence integrity,
+and `git diff --check` gates passed.
+
+No production `src/**`, frontend, dependency, lockfile, package configuration,
+`.codex`, API, schema, prompt, provider, IGDB query/fields, analyzer, evidence,
+report section/status, persistence, privacy, retention, D1, or C1 behavior changed.
+No `.env`, credential value, or real Twitch/IGDB/OpenAI/provider request was read or
+performed. G4.2 was not approved, created, or executed. Material commit
+`9635258493fa1324e7d11d95e3a7456203f1bd22` (`test: isolate offline provider
+verification`) has sole parent
+`849c396890724be09e3ceebbfb5fdd3ab6fbf878`, tree
+`7d2b35d9c85bbeb8fa4d5824e556973ea4a216fe`, and exact 10-file /
+584-insertion / 25-deletion scope. Clean primary `main` fast-forwarded without a
+merge commit and first-pushed only `main` as `849c396..9635258`. Local `main`,
+fetched `origin/main`, direct remote `main`, GitHub latest-commit, and one-commit /
+10-file compare read-back aligned at the material commit. The feature branch
+remains local-only and unpushed. This compact correction changes exactly
+`PROJECT_HANDOFF.md` and `docs/history/milestone_history.md`; its own pushed-status
+SHA is intentionally resolved after the second push rather than self-recorded. No
+PR, tag, or GitHub Release was created.
+
+### Phase 6G-G4.2.2 — B0 Import-Surface Probe Correction and Fresh Zero-Call Replacement Checkpoint
+
+This approved checkpoint-only slice closes **Fail** with exact trigger
+`stage_b_source_response_invalid`. Its canonical authorities are the byte-frozen
+[G4.2.2 protocol](docs/selected_igdb_automatic_report_real_provider_checkpoint_g4_2_2_protocol.md)
+and [safe result](docs/selected_igdb_automatic_report_real_provider_checkpoint_g4_2_2_result.md).
+The evidence label is single-operator real-provider product-proxy evidence,
+strictly limited to one case, one source, one run, non-human operation, and a
+non-representative result.
+
+The two historical zero-call predecessors remain non-milestone pre-run Holds.
+G4.2 lacked the required Windows bootstrap environment in Process B; G4.2.1
+requested nonexistent `OpenAIResearchReportProvider` before entering controlled
+B0. A later local Process A evidence attempt also ended zero-call Hold because its
+controller failed to retain nonzero collected/passed counts. All predecessor roots
+were removed and no script, artifact, hash, result, ID, or observation was reused.
+
+The fresh scrubbed Process A gate passed 57/57 focused and 849/849 full pytest,
+with zero warnings, network-guard triggers, or real-OpenAI-construction triggers;
+all seven provider variables were absent before collection, `.env` was absent, and
+the repository remained clean. Official IGDB/Twitch/OpenAI primary documentation
+was re-reviewed with no material contract change. The new external B0 script
+passed its sole compile-only gate and its inherited-environment execution with
+empty stderr, exactly one safe JSON object, zero network/client operations, all
+five setting-presence booleans true, provider `openai`, model
+`gpt-4.1-2025-04-14`, seven current modules, and these nine exact symbols:
+`AppSettings`, `create_app`, `IdentityResolverService`,
+`HttpxIgdbIdentityTransport`, `IgdbGameProfileSourceService`,
+`SelectedIgdbResearchReportService`,
+`create_openai_research_report_providers`, `OpenAIStructuredFactExtractor`, and
+`OpenAIResearchReportSynthesizer`. The frozen runner separately passed its sole
+compile-only gate.
+
+Run `phase6g-g4-2-2-20260803T050309349Z` pinned pushed `main`
+`54636488e16fd5b03c41d72ac8566f01fa3ec913` and tree
+`d3bc196270d25c00f71af608169e59276e4ba829`. Protocol, seed, runner, and pre-live
+authority SHA-256 values are respectively
+`c6003a52eb7b1d2dbdc346b8165954c2615179d200d0ac543f2e07016a45c303`,
+`fcf50e60b57f874e58c95fdd52598b873fb5600d9b6c38a6e4ddcf8de2080579`,
+`cbc3ce879627dcc555ddc1b576195814f410172d7228ae3417aacfb1c060b3b6`, and
+`67261fda65e8544040131ed2b5c9b0e7945e33f9e307eac5c745738abc27bdbe`.
+
+Stage A completed one token/validate/name-mode Games/revoke lifecycle, received
+HTTP 2xx at all four operations, confirmed revocation, found exactly one NFC-plus-
+casefold-equal public candidate, and received explicit operator confirmation
+without substitution. Stage B completed one token/validate/exact-ID Games/revoke
+lifecycle; its four operations also received HTTP 2xx and confirmed revocation.
+The current exact-ID response then failed the shipped strict G4 projection, so the
+route failed closed before Source Record publication and before OpenAI. Whole-run
+counts are token 2, validate 2, Games 2, revoke 2, extraction 0, and synthesis 0.
+No retry, pagination, redirect, fallback, second case/source, concurrency, or
+restart occurred.
+
+No report, Source Record, fact, claim, citation, section result, Markdown/JSON
+report, or usefulness score exists. Support-audit rows are zero because there was
+no publishable report, not because report quality passed. This checkpoint therefore
+establishes only the bounded single-case projection failure; it establishes no
+report-quality, provider-wide completeness, human-usability, market-research,
+production-reliability, or productivity conclusion.
+
+The ASGI/HTTP/OpenAI clients closed, both token lifecycles recorded successful
+revocation, `review-temp` and controller stdout/stderr were deleted, and the 14
+retained repository-external artifacts passed independent byte/hash read-back.
+No credential value, token, header, raw provider request/response, source content,
+report prose, environment dump, private machine path, Project Record, report
+history, browser state, or `.env` access was retained. Detailed artifacts remain
+repository-external; only the frozen protocol and safe aggregate closure enter Git.
+
+G4.2.2 changes no production runtime, test, API, schema, provider/model, prompt,
+IGDB query/field, analyzer, evidence, report, frontend, dependency, persistence,
+privacy, retention, D1, or C1 behavior. Exactly sixteen operations remain. D1
+remains **Valid Fail — quality thresholds failed** and C1 remains experimental or
+an optional bounded helper. Any diagnostic, compatibility investigation,
+remediation, field/query change, replacement attempt, rerun, or provider expansion
+requires separate product-direction approval. Post-documentation runtime and
+frontend gates are omitted—not passed.
+
+Material documentation commit `a857e80bc7cf1a56946627aa2bc30096fc31ae55`
+(`docs: record G4.2.2 real-provider checkpoint`) has sole parent
+`54636488e16fd5b03c41d72ac8566f01fa3ec913`, tree
+`29a2f7f72e6afaef68e79cd1844cffc8bd5f4af0`, and exact 5-file /
+372-insertion / 1-deletion scope. Clean primary `main` fast-forwarded without a
+merge commit and first-pushed only `main` as `5463648..a857e80`. Local `main`,
+fetched `origin/main`, direct remote `main`, GitHub commit, and the one-commit /
+five-file compare read-back aligned at the material commit. The feature branch
+remains local-only and unpushed. This compact correction changes exactly
+`PROJECT_HANDOFF.md` and `docs/history/milestone_history.md`; its own pushed-status
+SHA is intentionally resolved after the second push rather than self-recorded. No
+pull request, tag, or GitHub Release was created.
+
+### Phase 6G-G4.2.5 — Bounded IGDB Taxonomy Reference-ID Zero Compatibility Hardening
+
+This approved backend-only runtime compatibility hardening is implemented and
+verified on its local feature-branch material tree. Only the G4 source expanded
+`game_type.id` and `game_status.id` taxonomy references now accept strict non-
+negative Python integers, including zero, under the IGDB enum-to-table retained-
+value contract. Their required `type` / `status` text remains strict, neither
+reference ID is projected, and negative integers, booleans, floats, numeric
+strings, unknown keys, malformed objects, and malformed or out-of-bound text
+still fail the whole profile closed.
+
+Every other present top-level, named-reference, list-resource, involved-company,
+company, release-row, release-platform, release-region, and release-status ID
+remains strict positive-only. The generic `_nested_name()` path and
+`_positive_int()` contract remain unchanged; no generic nested-ID relaxation or
+shared helper was introduced. Focused regression coverage proves zero, positive,
+absent-ID, and null taxonomy acceptance; the complete invalid-ID and malformed-
+object/text matrix; ordinary zero-ID rejection across each approved family;
+deterministic compact key-sorted content; unchanged bounds; and exact query/field
+parity.
+
+The verified material tree passes Ruff format and lint over 177 files, strict
+mypy over 119 source files, the 477-test focused G4/C1/API/offline gate, and both
+the clean and hostile-synthetic 886-test full pytest gates. The existing one
+Starlette/httpx deprecation warning remains unchanged. The IGDB fields string
+SHA-256 remains
+`067045386a9b970d95a4edad6809573470bfebb6d291382e9d5267e5ef756af4`, the
+transport and exact query bytes remain unchanged, and the FastAPI inventory
+remains exactly sixteen method/path operations.
+
+This is synthetic/offline compatibility hardening only. API paths, bodies,
+envelopes and error categories; schema `3c.3`; automatic-report schemas; checked-
+in fixtures; Source Record, fact, claim, report, OpenAI, React, Streamlit, CLI,
+persistence, privacy, retention, D1, and C1 remain unchanged. No credential or
+`.env` value was read and no live Twitch, IGDB, or OpenAI request occurred.
+G4.2.3.1 remains outside accepted authority and supplies no live or provider-wide
+conclusion. Frontend typecheck, Vitest, frontend build, browser acceptance, real
+Chrome 200%, and live-provider gates were omitted—not passed because this slice
+changes no frontend/browser contract and requires offline verification.
+
+Material commit `337fb309e0e6e3c982555fcb9fc567a841ece391` (`fix: accept
+zero IGDB taxonomy reference IDs`) is a non-merge commit with sole parent
+`9e1dfaf2b86d91d58b87011b3fd584738262dc3a`, exact tree
+`a73278ff1d8f8fae73ff5a218196e016e559617a`, and exact five-file /
+234-insertion / 4-deletion scope: `PROJECT_HANDOFF.md` 46/0,
+`docs/history/milestone_history.md` 1/0,
+`docs/selected_igdb_game_profile_automatic_report_contract.md` 13/0,
+`src/game_market_intel/sources/igdb_game_profile.py` 21/2, and
+`tests/unit/test_igdb_game_profile_source.py` 153/2.
+
+Clean primary `main` fast-forwarded `9e1dfaf..337fb30` without a merge commit.
+The exact merged tree passed the worktree-local interpreter/editable-root
+preflight, 477/477 focused tests, Ruff format/lint, strict mypy over 119 source
+files, 886/886 clean full pytest, the exact sixteen-operation route assertion,
+the unchanged fields SHA-256, `git diff --check`, and clean status. The first push
+advanced only `main` as `9e1dfaf..337fb30`. Local `main`, fetched `origin/main`,
+direct remote `main`, GitHub latest commit, one-commit / five-file compare, source
+blob `51ef9f3ba137699ac96f9868401538423a1591ba`, and unchanged transport blob
+`e6049f07a311fc55aa7f03881a287af9857d0fc0` all aligned.
+
+The feature branch remains local-only, unpushed, and absent remotely. No pull
+request, tag, or GitHub Release action occurred. This compact pushed-status
+correction changes only `PROJECT_HANDOFF.md` and
+`docs/history/milestone_history.md`; its own final pushed SHA is intentionally
+resolved after the second push rather than recorded recursively here.
+
+### Phase 6G-G4.2.5.1 — G4 and Sixteen-Operation Public Authority Alignment
+
+This completed docs-only / public-authority correction / post-runtime closure
+aligns the two approved current-state public descriptions with the shipped G4
+runtime. Material commit ae14ed411a0c55a2d87cd62e71fc59a564c26323
+(docs: align G4 sixteen-operation authority) is a non-merge commit with sole
+parent c1f76e73642e5c39e427663236f271306b43f64e, tree
+b6bb9e888d6b34e9fb8dd9ac7ca626851d45b53e, and exact two-file /
+28-insertion / 13-deletion scope: docs/project-positioning.md 9/5 and
+docs/source_intake_planning_index.md 19/8. The correction records exactly sixteen
+operations, G2 as operations fourteen and fifteen, and the experimental G4
+selected exact-ID IGDB game-profile report as the sole sixteenth operation and
+sole live automatic-report source. Correct historical thirteen/fifteen-operation
+and G1/G2 no-live-source wording remains unchanged; D1 remains Valid Fail and C1
+remains experimental/optional.
+
+Markdown heading hierarchy, duplicate headings, balanced fences, table rows,
+relative links, UTF-8 without BOM, LF/final-LF, trailing whitespace, file mode,
+secret/private-path patterns, current-versus-historical wording, exact route and
+schema semantics, complete diff/scope, staged/cached diff, staged tree
+b6bb9e888d6b34e9fb8dd9ac7ca626851d45b53e, and git diff checks passed. Ruff,
+mypy, pytest, frontend typecheck, Vitest, frontend build, FastAPI runtime,
+Streamlit, React browser, real Chrome 200%, and live Twitch, IGDB, and OpenAI gates
+were omitted—not passed because only two Markdown files changed and no runtime,
+test, dependency, configuration, data, asset, command, API, schema, report, or
+frontend behavior changed.
+
+Clean primary main fast-forwarded c1f76e7..ae14ed4 without a merge commit, and the
+first push advanced only main. Local main, fetched origin/main, direct remote main,
+GitHub latest commit, the exact one-commit/two-file comparison, and resulting
+blobs 66bbf9480ec54f0ef6f1f9d0283050ec99efa41a and
+196042304f0a3e68587aa9a38c46ecfe092c977b all aligned. The feature branch remains
+local-only and unpushed; its remote branch is absent. No pull request, tag, or
+GitHub Release action occurred.
+
+This compact pushed-status correction changes only PROJECT_HANDOFF.md and
+docs/history/milestone_history.md. It does not record its own commit SHA or claim
+the second push before either occurs. Query, fields, API, schemas, provider,
+evidence, persistence, privacy, retention, G4, D1, and C1 runtime behavior remain
+unchanged.
+
+### Phase 6G-G7 — North-Star Primary Route and Advanced Tools Shell MVP
+
+Phase 6G-G7 is delivered on pushed `main`. Material commit
+`d2584870c1ed036634c0f2a25d20b6727ab72500`
+(`feat: make game research the primary route`) has sole parent
+`1dfa6e3d0f3a27126eff7d91f5454b6c8aa0e029`, tree
+`f96cb58e8df8ef89788d06db51b3e7f4cedd78bf`, and exact 29-file /
+2,417-insertion / 517-deletion scope. Its test-only slow-machine follow-up
+`bf2744dc9f79db1aa3b472f5cd88ed65f48d34eb`
+(`test: harden slow-machine frontend gates`) has sole parent `d2584870...`,
+tree `6da8119ea600a9216da4829bab1f2821614ed95e`, and exact two-test-file /
+34-insertion / 20-deletion scope. It reduces irrelevant hidden-DOM navigation
+scan cost while retaining all assertions, keeps default parallelism and zero
+retry, raises only two demonstrated 25-second Custom Analysis tests to 45
+seconds, and gives the ten-test Manual Intake selected-actions suite a local
+10-second budget instead of the global 5-second default. The user explicitly
+authorized this bounded slow-machine correction after valid full-suite timeout
+failures; production blobs are identical between the material and final trees.
+
+The default React destination is one continuous `Research a game` path:
+progressive identity search and explicit confirmation lead to a visible
+one-source IGDB profile scope, an explicit request-free `Continue to profile
+report` focus transition, an explicit `Generate profile report` action, and the
+selected current response. A secondary `Advanced tools` shell exposes exactly
+`Manual research`, `Custom analysis`, `Saved analysis records`, and `Examples
+and technical demos`. The copied G6 planning authority is
+`docs/phase_6g_g6_multi_source_report_coverage_and_north_star_information_architecture_planning.md`
+with exact SHA-256
+`40ECD5649435425598B0AFB0CB7CE18097DF5B83B8C0D3CA3E12E53E414CC603`.
+
+The same App owners preserve volatile identity, selected-game/report, Manual
+Intake, Custom Analysis, and Project Records state across shell navigation.
+Continue, opening Advanced tools, and ordinary back navigation make no request
+and mutate no URL, history, or browser storage. The analysis-example and
+automatic-report catalogues load only after their explicit leaves open, and
+Project Records remains unrequested until `Saved analysis records` opens.
+Manual research still feeds only Custom Analysis, saved analysis records are not
+automatic-report history, and checked-in synthetic automatic reports remain in
+the technical-demo leaf.
+
+Final exact-main verification passed interpreter/editable-install preflight,
+Ruff format over 122 files, Ruff lint, strict mypy over 121 sources, clean and
+hostile full pytest (966 passed each, with the existing single Starlette warning),
+frontend typecheck, the canonical 38-file / 718-test Vitest suite in one exit-0
+run (618.43 seconds), the two owning slow-machine files (65/65), and the
+606-module production build with only the existing greater-than-500-kB chunk
+warning. Exact compatibility checks proved zero backend/Python production diff,
+exactly sixteen routes, unchanged G4 hashes
+`7B5829ADE7465F696423090893A4D22937212D79C5CEEEFA1983429E1B094951`
+and `1F4EC19FDADF574D0FEF35F2B3EC4F41631D6D9BBEF06A45D9C3B4944D5ABECF`,
+no dependency/config/Environment/download-helper change, exact G6 bytes, and
+clean static/Markdown/file-mode/encoding/EOL checks. The exact imported G6
+artifact retains its source-authorized whitespace byte-for-byte; all other
+changed files pass `git diff --check`. Final residual Vitest, Vite, and fake-server
+process count was zero, all exact task temporary roots were deleted, and both
+worktrees were clean.
+
+In-app browser acceptance covered initial health-only loading, the continuous
+primary path, explicit independent provider search and IGDB confirmation,
+request-free Continue, the exact selected G4 request, report/evidence/Markdown/
+JSON, section/top-finding/evidence-inspector focus round trips, download action
+activation, all four Advanced tools, lazy Project/example catalogues, state
+round trips, and actual 320/390/640 CSS reflow without horizontal overflow. Real
+Chrome page zoom was set to 200% by the user and visibly confirmed in the browser
+UI. The coding agent then performed primary-path search/confirmation/generation,
+evidence and Advanced-tool interaction, focus, reflow, console, and network
+acceptance under that user-established zoom state; the CSS viewport was 760 px,
+there was no horizontal overflow, and console errors/warnings were zero. The
+final follow-up changes only test files, so this browser evidence applies through
+exact production-blob identity; Chrome zoom was not reset or changed. Automated
+tests verify exact download filenames, MIME types, and Blob bytes. Browser
+actions were activated, but completed downloaded files were not independently
+verified and native Save As was not covered.
+
+Clean primary `main` fast-forwarded twice without a merge commit and first-pushed
+only `main` from `1dfa6e3...` through `d258487...` to `bf2744d...`. Native
+`HEAD`, `origin/main`, direct remote ref, and GitHub connector read-back aligned
+at `bf2744dc9f79db1aa3b472f5cd88ed65f48d34eb`; connector compare reported ahead
+two / behind zero with 30 unique changed files. The feature branch remains
+local-only and unpushed, its remote branch is absent, and no PR, tag, or GitHub
+Release was created.
+
+G7 changes no backend operation, API route, schema, provider request, source
+family, report contract, persistence, history, browser-storage, analysis,
+evidence, download helper, dependency, or Environment contract. G4 remains the
+only selected-game automatic-report source, G5 remains withdrawn and unexecuted,
+and G6 remains planning authority. The compact correction changes exactly this
+file and `docs/history/milestone_history.md`; its own pushed SHA is intentionally
+not self-recorded.
+
+### Phase 6G-G8A — Deterministic Structured-Fact Projection and Text-Only Extraction Runtime Foundation
+
+Phase 6G-G8A is implemented, verified, fast-forward merged, and first-pushed on
+`main`. Material commit `a6c0761b45265e143325d4538fc8458e4ce47f30`
+(`feat: project structured report facts deterministically`) has sole parent
+`b43eed20abea89b5d8bb2028e45c492bd0b3ebe2`, tree
+`9dcc48279e626c1b1d86b92ca17f6b77d8597f3c`, and exact 24-file /
+4,311-insertion / 190-deletion scope.
+
+The selected IGDB path now builds one frozen process-local typed projection
+directly during source validation while preserving canonical `content_text`,
+UTF-8 bytes, content SHA-256, source ID, and safe excerpt. A private projected-
+material wrapper, registered JSON/text locator grammar, provider-neutral fixed-
+slot projector, typed projection-limit events, owner/locator/type/section/total
+budgets, and deterministic-first merge precede the existing trusted fact-ID and
+G1.5.1 publication core. Only bounded `summary` and `storyline` segments enter
+extractor v2. The extractor still executes exactly once, accepts zero drafts,
+and is followed by exactly one unchanged primary-fact selector. Both configured
+calls remain `store=False` with zero retry, fallback, repair, or third call.
+
+The checked-in G2 fixture remains exact at all six source IDs, sixteen fact IDs,
+sixteen claim IDs, four ordered top findings, audit relationships, provider
+metadata, 25,654-byte Markdown SHA-256
+`1d93c9f915a2cd4770eebc92309470c7a4e10b92d05912342105349254b12c58`,
+and 64,780-byte JSON SHA-256
+`eb3e2b817ba1716f10a6b703819d924e8cad52d84eaec9c87ee3c07593eb8e23`.
+The test-owned selected migration manifest is
+`tests/fixtures/research_reports/g8a_selected_igdb_migration_manifest.json`,
+SHA-256 `a89119b47517185e8785041e21497dc2ca152dabdcf5a70086567323e68fce7c`.
+It proves stable research object `game-3542e1c5ec8b`, source
+`src-651e401fc473`, canonical content SHA-256
+`7a0b961645ae54c9c0d3f2f499abbd6de95900453e5096cc3ff327e58cf0709a`,
+and safe-excerpt hash, while recording the complete deterministic fact, claim,
+top-finding, audit, section, Markdown, JSON, and provider-metadata migration. The
+new fixed output is 11,833-byte Markdown SHA-256
+`242b1775af0366d8e6c37291a6c8d514aa7dd50335780d0f62024a5ccf1fac2c`
+and 32,518-byte JSON SHA-256
+`0200ca2c2a2e39136685ee5cd7dd62f54fa195fc3c39f02a9610cc8c2eb07cc2`.
+
+Material-tree verification passed interpreter/editable-root preflight, 30 new
+G8A tests, the 106-test owning/adjacent suite, Ruff format and lint, strict mypy
+over 126 sources, final clean and hostile-synthetic full pytest at 996/996 each,
+the exact four-test sixteen-operation inventory, exact schema/source/fixture/
+manifest/provider/store/call-count/leakage/static gates, frontend typecheck,
+3-file / 54-test Automatic Report focus, one canonical default-parallel 38-file /
+718-test Vitest run in 507.21 seconds, and the 606-module build. Post-merge primary
+`main` independently passed editable-root preflight, Ruff, strict mypy, the same
+106 focused tests, and clean plus hostile-synthetic 996-test full pytest. The sole
+pytest warning is the existing Starlette/httpx2 deprecation warning; the build
+retains the existing greater-than-500-kB chunk advisory. Frontend production,
+dependency/lockfile, Environment, API/public-model, and checked-in extraction-
+fixture blobs are exact baseline-identical. Browser functional acceptance and
+real Chrome 200% were omitted—not passed because frontend production has zero
+diff.
+
+One initial baseline-capture command accidentally invoked the ordinary service
+without an injected fixture and inherited ambient OpenAI configuration. It
+entered provider execution and failed safely before producing a report, output,
+or repository artifact. No credential value was read, displayed, or retained,
+and no live-derived evidence was accepted, but this command is recorded as an
+**Invalid provider attempt** and the zero-live gate is not claimed for it. Work
+stopped on a clean branch. The user explicitly authorized this record and clean-
+baseline continuation. Every later provider-sensitive command explicitly removed
+all seven configured provider/credential variables without reading their values
+and used only injected fake, checked-in fixture, or hostile-synthetic guarded
+paths; all such verification passed and retained no task temp root or process.
+
+Clean primary `main` fast-forwarded `b43eed20...a6c0761` with no merge commit and
+the first push advanced only `main`. Native local/fetched/direct-remote and GitHub
+connector read-back aligned at the material SHA; connector comparison reported
+ahead one / behind zero with the exact 24 files. The feature branch remains local-
+only and unpushed, its remote branch is absent, and no PR, tag, or GitHub Release
+was created or changed.
+
+G8A adds no public field, API operation, source family, provider, frontend
+production behavior, dependency, lockfile, Environment change, persistence,
+history, refinement, or multi-source capability. Exactly sixteen operations and
+`automatic_research_report_v1`, `general_game_report_v1`, current-analysis `3c.3`,
+the G4 request/response shape, G4 one-source scope, the G7 shell, G5 withdrawn
+state, and G6 planning authority remain. At G8A delivery, G9 remained separately
+gated. This compact
+status correction changes exactly this file and
+`docs/history/milestone_history.md`; its own final pushed SHA is intentionally not
+self-recorded.
+
+### Phase 6G-G8A.1 — Statement-Component and Release-Row Bound Verification Closure
+
+Phase 6G-G8A.1 closes as **Pass**. Phase 6G-G8A closes as **Pass with
+historical invalid-attempt caveat**: the canonical repository artifacts and the
+G8A.1 correction pass current repository verification, while G8A's previously
+recorded Invalid provider attempt remains historical authority. It did not
+contribute an accepted artifact, but the complete G8A delivery session must not
+be described as zero-live.
+
+The verified G8A.1 behavior is exact:
+
+- every displayed canonical title, relationship name, list value, taxonomy
+  scalar, and release-text component is bounded to 80 Unicode scalars;
+- an over-bound component is represented by its first 79 scalars plus one
+  Unicode ellipsis;
+- limitations disclose exact represented/available value, field, or row counts,
+  exact shortened-component counts, the 80-scalar bound, and correct singular or
+  plural wording;
+- release context uses only canonical projected rows one and two, represents
+  both selected sparse rows within their budgets, excludes row three and later
+  from statements, and discloses `represented 2 of N` when more rows exist;
+- `FactDraft.statement` remains at most 800 characters, fact limitations remain
+  at most 500 characters, and no silent post-hoc fact truncation, new fact slot,
+  owner budget, or section-budget change was introduced.
+
+The verification continuation initially exposed three missing final LF markers,
+one Ruff-required tuple-return layout, and a strict-mypy dynamic-module export
+error in the compatibility wrapper. The user explicitly authorized bounded
+repair and continuation. Local commits
+`f49ac92ef9b0c9c2e6aadfabbb099a5e122f8a04`,
+`465760c01411948c21940dffccc3c75dd9d9051f`, and
+`ef4ac0e15d44fbad629bf68969a2aeaeea900016` restore final LF, apply only
+Ruff's displayed expression layout, and replace two dynamic projector attribute
+reads with one explicit typed import. They change no source acquisition,
+projection value, public output, API, schema, provider call, frontend production
+behavior, dependency, lockfile, Environment, persistence, history, or refinement
+contract.
+
+Canonical verification used Python 3.13.11 from the worktree editable root.
+Collection passed at exactly 997 tests in 1.01 seconds: the contradictory test was
+absent, both G8A.1 replacements appeared once, the 26-test owning wrapper remained
+collected, the legacy module was not independently collected, and ordinal
+case-sensitive duplicate IDs were zero. The final owning/adjacent focused gate
+passed 175 tests in 9.26 seconds; the four exact route inventories plus
+current-analysis export/schema regression passed 20 tests in 0.57 seconds. Ruff
+format check reported 188 formatted files, Ruff lint passed, and strict mypy
+reported zero issues across 127 source files. Clean full pytest passed 997 tests
+in 110.85 seconds and hostile-synthetic full pytest passed 997 tests in 114.25
+seconds. Each full run emitted only the existing Starlette/httpx2 deprecation
+warning.
+
+Exact compatibility verification preserved canonical IGDB content SHA-256
+`7a0b961645ae54c9c0d3f2f499abbd6de95900453e5096cc3ff327e58cf0709a`,
+source `src-651e401fc473`, research object `game-3542e1c5ec8b`, and safe
+excerpt SHA-256
+`31d6d184c46fa00e09a63ce7d5408a9f50bd8fa477935056f2efb694ef42cd95`.
+The G2 fixture remains six sources, sixteen facts, sixteen claims, four ordered
+top findings, complete audit relationships, and zero provider calls. Its
+25,654-byte Markdown remains SHA-256
+`1d93c9f915a2cd4770eebc92309470c7a4e10b92d05912342105349254b12c58`;
+its 64,780-byte JSON remains SHA-256
+`eb3e2b817ba1716f10a6b703819d924e8cad52d84eaec9c87ee3c07593eb8e23`.
+The unchanged migration manifest regenerated exactly and remains SHA-256
+`a89119b47517185e8785041e21497dc2ca152dabdcf5a70086567323e68fce7c`;
+the selected G4 output remains 11,833-byte Markdown at
+`242b1775af0366d8e6c37291a6c8d514aa7dd50335780d0f62024a5ccf1fac2c`
+and 32,518-byte JSON at
+`0200ca2c2a2e39136685ee5cd7dd62f54fa195fc3c39f02a9610cc8c2eb07cc2`.
+
+All four route inventories retain exactly sixteen method/path operations.
+`automatic_research_report_v1`, `general_game_report_v1`, and current-analysis
+`3c.3` remain unchanged, as do public model fields and the G4 request. G4 data
+still has exactly `operation`, `research_source`, `rendered_markdown`,
+`json_export`, and `run_metadata`; responses remain `Cache-Control: no-store`
+with one extraction, one primary selection, `provider_call_count=2`,
+`store=False`, and zero retry, fallback, repair, or third call.
+
+Frontend typecheck passed. The established Automatic Report focus passed three
+files and 54 tests in 12.22 seconds. The single canonical default-parallel full
+Vitest run passed 38 files and 718 tests in 612.14 seconds without retry or
+worker, pool, parallelism, timeout, or isolation changes. The production build
+transformed 606 modules and completed its Vite phase in 3.39 seconds with only
+the existing greater-than-500-kB chunk advisory. Frontend production and package
+files are baseline-identical. Browser functional acceptance and real Chrome
+200% are **omitted—not passed** because frontend production has zero diff.
+
+Before every provider-sensitive command, all seven ambient provider and
+credential variables were removed without reading their values. Ordinary
+verification explicitly selected mock providers; hostile verification injected
+only obvious fake markers after the scrub. No `.env`, credential value, provider
+dashboard, real OpenAI client, or live IGDB, Twitch, OpenAI, Wikidata, or Steam
+request was read or attempted. The G8A.1 verification and bounded-repair
+continuation itself therefore had zero live provider attempts. Its isolated temp
+root and four failed default-temp probe roots were deleted exactly, and final
+repository-associated Python, pytest, Node, Vitest, Vite, and fake-server process
+count was zero.
+
+G4 remains the one-source exact-ID IGDB game-profile report. G5 remains
+withdrawn and unexecuted, G6 remains planning authority, G7 remains unchanged,
+and G9 remained unapproved at G8A.1 closure. Exactly sixteen API operations and
+all public schemas remain unchanged. No automatic-report history, refinement,
+report persistence,
+multi-source orchestration, or adjacent product capability is added.
+
+### Phase 6G-G9A — First Official Product Source Method Selection
+
+Phase 6G-G9A is complete and first-pushed as a `planning-only / source-specific
+feasibility / compliance / runtime-contract selection` authority formalization.
+It records that the documented Steam Web API supplies a bounded structured
+player-count method but no reviewed per-AppID product-description method, while
+the official Steam Store AppID page has potential product-copy value but no
+formal Web API contract and unresolved automation/reuse authority. SteamDB
+remains third-party manual-reference or permission-only material with automated
+scraping excluded. Other sites require separate provider-specific review.
+
+G9A itself made zero provider requests and added no runtime. It is distinct from
+historical B2's held name-lookup HTML concept. Its sole approved follow-through
+was the fixed-Hades, AppID `1145360`, local diagnostic governed by G9A.1. G9B was
+not approved by the planning decision and remains separately gated.
+
+### Phase 6G-G9A.1 — Steam API and Store-HTML Bounded Acquisition Checkpoint
+
+Phase 6G-G9A.1 closes as **Partial** on its final recordable, user-authorized
+recovery execution. The API strict projection succeeded; the Store HTML response
+completed a bounded read but failed the frozen strict projection with
+`source_structure_changed`. G9B remains unapproved and is **not technically
+eligible on this evidence**.
+
+The execution chronology is preserved without aggregation:
+
+- the earlier conversation attempt remained environment-blocked before either
+  HTTP response and supplies no source conclusion;
+- initial execution
+  `phase_6g_g9a_1_environment_capable_replacement_v1-20260806T053127Z`
+  made exactly A then B once. Both received HTTP `200`, expected normalized MIME,
+  and no redirect, but both ended as `protocol_internal_failure` before body read;
+- the defect was local runner socket ownership. With `Connection: close`,
+  `HTTPSConnection.sock` may detach after `getresponse()` while `HTTPResponse`
+  owns the readable socket. The user explicitly approved repetition; the bounded
+  correction used that response-owned socket and retained the remaining deadline
+  without changing endpoint, header, timeout, cap, parser, projection, security,
+  or retention rules;
+- one corrected execution under supplement SHA-256
+  `71c7c99aa000b1e041c270416a96cdafa21a522ccb10228042555ade74c9a8ca`
+  ran, but its sanitized stdout was not retained by the orchestration layer and
+  supplies no provider observation; and
+- final execution
+  `phase_6g_g9a_1_user_authorized_result_recovery_v2-20260806T054125Z`,
+  under 1,258-byte supplement SHA-256
+  `3cf2ad3f19a1abf401c370bf46fc7d985763b39c26aae3d3a20b9fd2ee5e877c`,
+  made exactly A then B once. A returned HTTP `200`, `application/json`, 45 bytes,
+  body SHA-256
+  `ea3d40dd9413c21621560b68ddde09bf202be8e8d2507db7afd1bc8544e3692b`,
+  `player_count=2784`, and numeric `result=1` at
+  `2026-08-06T05:41:26.225Z`. B returned HTTP `200`, `text/html`, 172,331 bytes,
+  body SHA-256
+  `aef66f9d740982fdeed02a01db8f9ac3dc7e404b4748d0758192ba98b3f9aacc`
+  at `2026-08-06T05:41:27.715Z`, then failed atomically as
+  `source_structure_changed` with no product-text projection published.
+
+The initial, unreportable corrected, and final recovery executions made six task
+attempts total—three A and three B—only under the user's explicit repeat
+approval. They are corrective executions, not repeated sampling, reliability
+evidence, a success rate, or a trend. The API player count is a volatile
+time-point technical signal, not accepted evidence, a durable metric, official
+product description, or provider-quality conclusion. The HTML failure is a
+single-page frozen-contract result, not a provider-wide rejection or proof that
+product copy is absent. Terms and reuse authority remain unresolved.
+
+The frozen 12,440-byte protocol stayed exact at SHA-256
+`ff6416fe96034ed314eb2a64662dcbf1ba1a550dc5a5b7d8a9f7f5c3b94a898a`.
+No raw JSON, raw HTML, product text, complete canonical projection, response
+headers, cookie, IP address, TLS detail, credential, `.env`, provider dashboard,
+browser, temp body, cache, source snapshot, Project Record, automatic-report
+history, or repository source payload was retained.
+
+Material commit `18edb361b8c2ed7d14ce98fc8ee22aa8b9e2db37`
+(`docs: record Phase 6G-G9A Steam checkpoint`) has sole parent
+`67e0cdfc0a02fc7de7641c33db98f38e45f8102e`, tree
+`a3d872167686df23ce8a2f5e01dc27eeb585fa73`, and exact four-file / 721-insertion
+scope: three new G9A/G9A.1 Markdown authorities plus
+`docs/source_intake_planning_index.md`. Clean primary `main` fast-forwarded and
+first-pushed as `67e0cdf..18edb36  main -> main`; native Git, direct remote, and
+GitHub connector read-back aligned. Heading, fence, table, relative-link,
+UTF-8-without-BOM, LF/final-LF/trailing-whitespace, mode, private-path/secret,
+exact-scope, complete-diff, protocol-hash, staged-tree, and `git diff --check`
+gates passed. Ruff, mypy, pytest, frontend typecheck, Vitest, build, FastAPI,
+Streamlit, React, browser, and real Chrome `200%` gates were omitted—not passed
+because the repository changes are Markdown-only planning/diagnostic records.
+
+Exactly sixteen API operations, `automatic_research_report_v1`,
+`general_game_report_v1`, current-analysis `3c.3`, G4's singular
+`research_source` and one-source report, G7, G5's withdrawn state, G6 planning,
+providers, analyzers, accepted evidence, storage, privacy, retention, history,
+refinement, dependencies, and Environment remain unchanged. No remote feature
+branch, pull request, tag, or GitHub Release was created. This compact status
+correction changes exactly this file and `docs/history/milestone_history.md`; its
+own final pushed SHA is intentionally not self-recorded.
+
+### Phase 6G-G9A.2 — Steam Store HTML Structure-Contract Diagnosis and Parser Eligibility Decision
+
+Phase 6G-G9A.2 closes as a `diagnostic-only / single-operator / one-live-request
+/ docs-and-result-formalization / zero-runtime-integration` slice against baseline
+`348530e0d9c2641679d833e78fb845e40eb236cb`. The frozen
+[protocol](docs/phase_6g_g9a_2_steam_store_html_structure_contract_diagnosis_protocol.md)
+is 16,460 bytes at SHA-256
+`ecebbf90c8c32cbda5684c200bcd3da83af8e7ade37531557df766045392b9f8`.
+Its exact budget was one GET for fixed Hades / AppID `1145360`, with no retry,
+redirect follow, fallback, browser, proxy, credential, Web API, SteamDB, or
+other-site request.
+
+The same-process offline request/deadline/body-cap/MIME/UTF-8/parser-stage/
+ledger/atomic-sidecar self-check passed with zero provider calls. The sole live
+request was attempted once, received HTTP `200` / `text/html` at
+`2026-08-06T08:11:56.170Z`, and observed no redirect, but ended as
+`protocol_internal_failure` before a complete bounded byte count or body hash
+was recorded. The 18 count fields remained `0` and the 10 booleans remained
+`false` as not-evaluated defaults; failed HTML structure stage count was `0`
+and first failed stage was `protocol_internal_failure`.
+
+The final decision is **Outcome C — Diagnostic invalid or environment-blocked**
+with execution status **Invalid**, not Environment Blocked, because an HTTP
+response was received. It supplies no Steam-side structure conclusion. G9A.3
+parser-contract correction decision is not eligible on this evidence, and G9B
+remains unapproved. No runtime/API/schema/frontend, source adapter, accepted
+evidence, report, second automatic-report source, history, refinement,
+persistence, or terms/reuse conclusion is added.
+
+Final sanitized sidecar SHA-256
+`383ef3465ec12ce2c5f97694684dc22722f9245de39f0b0375c44f7202eca561`
+matched the [result](docs/phase_6g_g9a_2_steam_store_html_structure_contract_diagnosis_result.md).
+The repository-external sidecar and exact temp root were deleted after strict
+cross-check; no raw HTML/text/URL, header/cookie/IP/TLS detail, source payload,
+credential, `.env`, dashboard, diagnostic script, temp artifact, or process
+remains.
+
+Material commit `c54f450d4aad2d4616b60430a17a0396a9aee130`
+(`docs: record Phase 6G-G9A.2 Steam HTML diagnosis`) has sole parent
+`348530e0d9c2641679d833e78fb845e40eb236cb`, tree
+`16395425a038cb9f046064861fcbcbc5b5acebb7`, and exact three-file /
+641-insertion / 6-deletion scope: the protocol, sanitized result, and
+`docs/source_intake_planning_index.md`. Clean primary `main` fast-forwarded
+and first-pushed as `348530e..c54f450  main -> main`; connector, native ref,
+and direct-remote read-back aligned.
+
+Heading, fence, Markdown-table, relative-link, duplicate-heading,
+UTF-8-without-BOM, LF/final-LF/trailing-whitespace, mode, complete-diff,
+exact-scope, staged-tree, protocol-hash, sidecar/result, cleanup,
+secret/private-path, and `git diff --check` gates passed. Ruff, mypy, pytest,
+CLI, FastAPI, Streamlit, frontend typecheck, Vitest, frontend build, browser,
+responsive, real Chrome `200%`, download, and native Save As were omitted—not
+passed because the repository material is Markdown-only. Exactly sixteen
+operations, G4, all public schemas, and SteamDB status remain unchanged. No
+remote feature branch, pull request, tag, or GitHub Release was created. This
+compact correction changes exactly this file and
+`docs/history/milestone_history.md`; its own final pushed SHA is intentionally
+not self-recorded.
+
+### Phase 6G-G9A.2.1 — Steam Store Diagnostic Harness Integrity Correction and Replacement Eligibility Decision
+
+Phase 6G-G9A.2.1 closes as a `tooling-only / offline-only / zero-live-request /
+non-production diagnostic-harness integrity` correction against baseline
+`8151499735d6bddfe3bf1d4794900d75fec7f268`. It does not reinterpret Phase
+6G-G9A.2: that execution remains **Outcome C / Invalid**, with HTTP `200` but no
+complete bounded body/hash and no Steam structure conclusion.
+
+The accepted harness uses only public HTTPX/asyncio surfaces:
+`AsyncHTTPTransport(retries=0)`, `AsyncClient(trust_env=False,
+follow_redirects=False, cookies={})`, public raw-byte streaming and an overall
+`asyncio.timeout`. It fixes Hades / AppID `1145360`, one GET, no query/body,
+redirect, retry, proxy, cookie, credential, fallback, browser, private socket, or
+import-time side effect. The checked-in tooling is excluded from the Hatch wheel
+and has no production import edge.
+
+The exact material paths are
+`tools/__init__.py`, `tools/diagnostics/__init__.py`,
+`tools/diagnostics/steam_store_html_structure_harness.py`,
+`tests/unit/test_steam_store_html_structure_harness.py`,
+`docs/phase_6g_g9a_2_1_steam_store_diagnostic_harness_integrity_correction.md`,
+and `docs/source_intake_planning_index.md`. The strict sidecar lifecycle is
+`ready` -> `request_started` -> `complete`, with atomic create/flush/fsync/replace,
+strict read-back/schema/hash validation, exact owned cleanup, and no raw body,
+source text, headers, cookies, IP/TLS detail, credential, environment value, or
+machine-private path retention.
+
+Offline verification passed 115 focused harness tests; Ruff format over 197 files
+and Ruff lint; strict mypy over 131 source files; clean and hostile-synthetic full
+pytest at 1,112 passed each with the same one existing warning; and 11 exact
+route/schema cases with that same warning. The actual self-check CLI passed with
+one synthetic request, zero provider requests, zero real-transport constructions,
+and zero remaining artifacts. The offline network guard never triggered. All
+external temporary artifacts were deleted.
+
+The final decision is **Outcome 1 — Diagnostic harness integrity contract
+accepted**. Phase 6G-G9A.2.2 is eligible for separate approval only; it is not
+approved or executed here. Phase 6G-G9A.3 remains not eligible, and Phase 6G-G9B
+remains unapproved. No live request, parser correction, Steam source adapter,
+generic Steam runtime, runtime/API/schema/frontend, accepted evidence, report,
+history, refinement, persistence, or other-provider checkpoint is added.
+
+Material commit `fe3b29cd9bdae954ae9850621a64b52039f2f69f`
+(`test: harden Steam diagnostic harness`) has sole parent
+`8151499735d6bddfe3bf1d4794900d75fec7f268`, tree
+`ec63795357647a3751da7e12db06481a231478fe`, and exact six-file /
+3,569-insertion / 7-deletion scope. Clean primary `main` fast-forwarded and the
+first push advanced `8151499..fe3b29c  main -> main`; GitHub connector, native,
+and direct-remote read-back aligned. No remote feature branch, pull request, tag,
+or GitHub Release was created. This compact correction changes exactly this file
+and `docs/history/milestone_history.md`; its own final pushed SHA is intentionally
+not self-recorded.
+
+### Phase 6G-G9A.2.2.1 — Pre-Staged Protocol Static-Gate Correction and One-Time Steam Store Replay
+
+Phase 6G-G9A.2.2.1 closes as a `diagnostic-only / single-operator /
+one-live-request / checked-in-harness execution / pre-staged protocol correction /
+docs-result formalization / zero runtime integration / terminal replay` against
+baseline `2966a2694ca4e24700620fb057194b70738703cf`.
+
+The user's explicit one-time override authorized exactly one independent fixed
+Hades / AppID `1145360` Steam Store GET. It did not change the earlier uncommitted
+G9A.2.2 attempt: that worktree remains untouched, the attempt remains Invalid,
+and its sidecar signal remains invalid-attempt-only and was not reused,
+aggregated, sampled, or treated as parser eligibility.
+
+The 7,489-byte [protocol](docs/phase_6g_g9a_2_2_1_steam_store_html_pre_staged_protocol_correction_and_one_time_replay_protocol.md)
+passed its complete worktree and staged static gate at SHA-256
+`e2d57d08b7e34db07edc3d3f76d031209454bdf4293dd4f01321a213af4afe09`
+before the request. Protocol-freeze commit
+`53d1db9191079d11346759fbb33dad60b6af143c` has the baseline as sole parent,
+tree `c0180951a997acd35dfba3bc39c39b1307e2ee79`, and exact one-file `100644`
+scope. It remained byte-identical and unamended. The immutable harness blob
+remained `d6c39b83d15dcc5354bb986f6ed531b753c02274` from material commit
+`fe3b29cd9bdae954ae9850621a64b52039f2f69f`.
+
+The focused harness gate completed at 115 passed. Its initial sandboxed
+external-temp invocation was permission-blocked before completion and made zero
+provider requests; the same authorized command then completed. The standalone
+checked-in self-check was invoked once and passed with `offline=true`, one
+synthetic request, zero provider requests, zero real-transport constructions, and
+zero remaining artifacts. The immutable execute command's built-in offline
+preflight also passed. GitHub, native, direct-remote, interpreter/editable,
+harness/test-diff, empty-sidecar-owner, zero-process, and zero-request preflight
+gates passed before execution.
+
+The checked-in execute command was invoked exactly once with execution ID
+`phase_6g_g9a_2_2_1_one_time_replay_v1-20260806T141829Z-3dda5a09`. The sanitized
+ledger records attempted count `1`, response received, HTTP `200`, no redirect,
+normalized MIME `text/html`, retrieval UTC `2026-08-06T14:22:42.757Z`, 172,318
+bytes, body SHA-256
+`9a01a55ff2f3c17502ee18e7c01afaaefed2f7107f9acffa1826cef2ba3ffae0`, and
+failure category `visible_title_duplicate`.
+
+All 28 count/boolean observations were evaluated. HTML language and identity
+binding passed; canonical and OG counts were each one and their combined identity
+count was two; the short-description, About-container, and About-heading stages
+passed. The visible-title selector recorded two containers, two nonempty
+containers, and two exact fixed-title matches, so that sole stage failed. Failed
+stage count was `1`, first failed stage was `visible_title_duplicate`, and no raw
+language, title, description, About text, heading text, URL, or HTML snippet was
+retained.
+
+The final decision is **Outcome A — Single bounded structural mismatch
+identified**. Observation status is Complete; execution is neither Invalid nor
+Environment blocked. The Steam HTML source contract remains Hold. Phase
+6G-G9A.3 is separately eligible only and is not approved or implemented; G9B
+remains unapproved. Automation and reuse terms remain unresolved, and no
+permission, production-readiness, multi-game reliability, product-adequacy, or
+source-adapter conclusion follows. This replay is terminal and authorizes no
+further replacement or request.
+
+The 1,745-byte sidecar passed strict checked-in parsing/schema/result equality and
+forbidden-content gates at SHA-256
+`6901119a25f43fe779a9e26eb2299c1e9502638210a98eb8632786a2271c8491`.
+The checked-in cleanup helper deleted the exact sidecar, possible owned temp path,
+and empty owner; the focused/self-check/slice roots were then deleted. Absence and
+zero remaining Python process were verified before staging.
+
+Result material commit `24c905cb8c4d00268d47eeb1b9aa64d67ebffa52`
+(`docs: record Phase 6G-G9A.2.2.1 Steam replay`) has sole parent the protocol
+commit, tree `1b7df25f0b68c1e04d5827b70803b81be18bf613`, and exact two-file result/index
+scope. Clean primary `main` fast-forwarded through both material commits and the
+first push advanced `2966a26..24c905c  main -> main`. GitHub connector,
+native/tracking, and direct-remote read-back aligned; no remote feature branch,
+pull request, tag, or GitHub Release was created.
+
+Required protocol, focused, self-check, harness-blob, request-ledger,
+sidecar/result, Markdown, UTF-8/LF, path-scope, diff, secret/private-path,
+cleanup, and Git integrity gates passed. Ruff, mypy, full pytest, hostile pytest,
+FastAPI, Streamlit, product CLI, frontend typecheck, Vitest, build, browser,
+responsive, real Chrome `200%`, download, and native Save As were omitted—not
+passed because no code, test, API, schema, or frontend changed.
+
+Exactly sixteen FastAPI method/path operations, G4 as the sole selected-game
+automatic-report source, `automatic_research_report_v1`,
+`general_game_report_v1`, current-analysis `3c.3`, accepted evidence, report
+runtime, history, refinement, persistence, SteamDB's manual-reference /
+permission-only status, and all other-site authority remain unchanged. This
+compact correction changes exactly this file and
+`docs/history/milestone_history.md`. The status commit's own final pushed SHA is
+intentionally omitted.
+
+### Phase 6G-G9A.3 — Duplicate-Equivalent Visible-Title Contract Correction and Three-Observation Steam Store Acceptance
+
+Phase 6G-G9A.3 closes as a `non-production diagnostic parser correction /
+bounded live-source acceptance / fixed-Hades-only / zero runtime integration`
+slice against baseline `021791b4dd5fb1a4c313b233a2fb09c51eb68cda`.
+
+The prior visible-title rule required exactly one nonempty exact-Hades
+`apphub_AppName` container. The corrected rule accepts one or two containers only
+when every selected container is nonempty and every normalized value is exact
+case-sensitive `Hades`. Failure precedence remains fail-closed: zero containers
+maps to `visible_title_missing_or_empty`; more than two maps to
+`visible_title_duplicate`; an empty selected container maps to
+`visible_title_missing_or_empty`; and any nonexact or mixed value maps to
+`visible_title_mismatch_or_ambiguous`. Identity remains a separate earlier stage.
+
+Material correction commit `640483c2615807a83509f0e655ec00788455d428`
+(`test: accept duplicate-equivalent Steam titles`) has tree
+`be76174d987392e0131d474bcefd5563413ee29b`, sole parent the baseline, and exact
+three-file scope: the non-production harness, its owning unit tests, and the
+13,032-byte [frozen protocol](docs/phase_6g_g9a_3_duplicate_equivalent_visible_title_contract_and_three_observation_acceptance_protocol.md).
+The protocol SHA-256 is
+`0ba99b6a8ebe0915690e24525437cb04a17efedbd0d6dc0025d9980c44e96ef7`;
+the corrected harness blob is `77a1549b21d35de990c351b7ee12250c2e0858f4`.
+
+Pre-live and post-live offline verification passed. The owning suite recorded 124
+passed; Ruff format/lint passed; strict mypy checked 131 source files with zero
+errors; clean and hostile-synthetic full pytest each recorded 1,121 passed with
+only the existing Starlette/httpx warning; the exact 11-node route/schema/
+ownership selection recorded 12 passed; and standalone self-check returned
+`offline=true`, `passed=true`, one synthetic request, zero provider requests,
+zero real-transport constructions, and zero artifacts. The hostile process
+covered seven provider/credential and eight proxy names and restored its original
+process environment.
+
+The three frozen execution IDs were
+`phase_6g_g9a_3_observation_1_v1-20260806T151749Z-abdc9d52`,
+`phase_6g_g9a_3_observation_2_v1-20260806T151749Z-bef05c84`, and
+`phase_6g_g9a_3_observation_3_v1-20260806T151749Z-50f115fc`. Their authoritative
+sidecar starts were `2026-08-06T15:35:22.962Z`,
+`2026-08-06T15:37:17.324Z`, and `2026-08-06T15:38:18.427Z`, yielding adjacent
+start deltas of 114.362 and 61.103 seconds. Conservative monotonic post-validation
+to-next-invocation bounds were 67.436 and 57.450 seconds. All requests were
+sequential, with no background execution, retry, redirect follow, alternate
+endpoint/AppID, fallback, or fourth request.
+
+Each exact request ledger records one attempted request, one response, HTTP
+`200`, no redirect, normalized MIME `text/html`, and no failure: slot 1 retrieved
+172,345 bytes with body SHA-256
+`67bb8b7b4709ef2c240290500c5f31115a84221397491cc5329d8b3a89676dc0`;
+slot 2 retrieved 172,349 bytes with body SHA-256
+`58c57583fdc9d6a982f031937b57b1b65e6ce9fb6919fc430e410a1d1843f628`;
+and slot 3 retrieved 172,351 bytes with body SHA-256
+`2976148f8963d708dff158070d6e623ec472a803d6d3c43379f414f75e0fbe93`.
+Each sanitized observation independently recorded title containers/nonempty/
+exact-Hades as `2/2/2`, passed the logical-title and separate identity predicates,
+and had zero failed stages. The legacy unchanged sidecar classifier therefore
+recorded zero-failure `Outcome B` with false G9A.3 correction eligibility, while
+the frozen G9A.3 phase predicate independently succeeded.
+
+The final decision is **Pass — duplicate-equivalent visible-title contract
+accepted for the fixed Hades page under three bounded observations**. This is
+fixed-Hades-only technical parser evidence, not multi-game or provider-wide
+reliability, permission, production readiness, product adequacy, or source-
+adapter approval. G9B remains unapproved and automation/reuse terms remain
+unresolved.
+
+No raw HTML, decoded source text, URL value, header, cookie, credential, private
+path, exception, or stack trace was retained. The three sidecars passed strict
+schema/result/hash equality before the checked-in cleanup helper removed each
+sidecar, possible same-owner temporary file, and empty owner. All live and
+post-live temp roots, relevant Python/pytest/harness processes, and repository
+diagnostic JSON/HTML artifacts were then verified absent.
+
+Result material commit `f6d6481d49c7f68f2dbd31a068d9ba1c31150945`
+(`docs: record Phase 6G-G9A.3 Steam acceptance`) has tree
+`f6558573a4c3229c0d114272499d5f4135e195dd`, sole parent the material correction
+commit, and exact two-file result/index scope. Clean primary `main` fast-forwarded
+through both material commits and the first push advanced
+`021791b..f6d6481  main -> main`; GitHub connector, native/tracking, and direct-
+remote read-back aligned.
+
+Frontend typecheck, Vitest, build, browser, responsive, real Chrome `200%`,
+download, and native Save As gates were omitted—not passed because no frontend,
+dependency, configuration, API, schema, or product runtime changed. Exactly
+sixteen FastAPI operations, G4 as the sole selected-game automatic-report source,
+all public schemas, accepted evidence, report history, refinement, persistence,
+SteamDB's manual-reference / permission-only status, and every other-site
+authority remain unchanged. No remote feature branch, pull request, tag, or
+GitHub Release was created. This compact correction changes exactly this file and
+`docs/history/milestone_history.md`; its own final pushed SHA is intentionally not
+self-recorded.
+
+### Phase 6G-G9B — Explicit Steam AppID Binding and IGDB + Steam Store Two-Source Limited Research Report MVP
+
+This approved full-stack runtime slice adds the sole seventeenth local FastAPI
+method/path operation:
+`POST /api/research-reports/igdb-steam-store-profile`. Its strict request contains
+exactly `igdb_id`, `selected_title`, `steam_app_id`, `steam_expected_title`, and
+`research_object_revision`; its strict success data contains exactly `operation`,
+`research_sources`, `coverage`, `rendered_markdown`, `json_export`, and
+`run_metadata`. The operation value is
+`research_report_igdb_steam_store_profile_run`.
+
+The service preflights configured research-report OpenAI before acquisition,
+reuses the exact-ID IGDB token/validate/Games/revoke lifecycle and cleanup, then
+performs exactly one fixed bounded public
+`GET https://store.steampowered.com/app/{appid}/` with no query. Strict HTML
+projection requires the approved identity/title structure and exact case-sensitive
+expected-title parity. The generic report core receives exactly two validated
+Source Records in IGDB-then-Steam order, uses the selected two-source 18-draft
+budget, requires at least one publishable Steam Store fact, and invokes exactly
+one extraction plus one primary-fact-selection call. Failure at any stage is
+atomic; raw HTML, decoded page text, tokens, source snapshots, bindings, and report
+history are not retained.
+
+React keeps the existing one-source G4 action separate and byte-compatible. Within
+an explicitly confirmed IGDB selection, G9B adds only a zero-request Review and
+Confirm flow for a known Steam AppID/expected-title pair, an App-owned volatile
+binding and monotonic composite revision, and a separate Generate action. Binding
+or selection changes abort and invalidate stale composite work; same-object failure
+preserves the prior compatible result. The shared current-response presenter shows
+both source records, evidence, sections, Markdown/JSON, and local downloads without
+URL, history, browser-storage, Project Record, or report-history writes.
+
+This is an experimental explicit identity binding and a limited IGDB profile plus
+Steam storefront-metadata report. It is not Steam search, discovery, auto-match,
+fallback, representative market/player-review/competitor evidence, general multi-
+source orchestration, provider-wide acceptance, persistence, or history. The slice
+makes no live Twitch, IGDB, Steam Store, OpenAI, or other-site request and grants no
+reusable live-provider permission. Public current-analysis schema `3c.3`, G2 fixture
+bytes, G4 public request/result bytes, accepted evidence, dependencies, and
+execution configuration remain unchanged.
+
+Verification completed against the unchanged approved scope. Ruff format checked 214
+files; Ruff lint passed; strict mypy passed across 139 source files; the focused
+Python gate passed 285 tests; and both the clean and hostile seven-provider-variable
+full Python gates passed 1,238 tests with only the existing Starlette/httpx
+deprecation warning. Frontend typecheck passed, the focused four-file gate passed
+73 tests, the canonical single-pass default-parallel full suite passed 725 tests
+across 38 files, and the 606-module build passed with only the existing greater-
+than-500-kB chunk advisory.
+
+Fake-only browser acceptance used localhost Vite `127.0.0.1:5173` and FastAPI
+`127.0.0.1:8011`. Deterministic 320/390/640 CSS-pixel acceptance covered zero-
+request typing/review/confirmation, field-focused validation, contained dialog
+Cancel/Escape focus return, both separate report actions, the exact five-field G9B
+POST, atomic safe failure and recovery, both source records, keyboard tabs, both
+claim inspectors, focus return, Markdown/JSON views, and both download-button
+actions with no page-level horizontal overflow or warning/error console output.
+All observed application requests were localhost-only; no browser Store, IGDB, or
+Twitch request occurred, and the URL remained unchanged. Browser-storage state was
+not directly inspected under browser-control policy; automated history/storage
+mutation regressions passed. Download event completion, disk read-back, native Save
+As, and native Windows picker behavior are not independently claimed.
+
+Real Chrome page zoom was set to 200% by the user and visibly confirmed in the
+browser UI. The coding agent then performed the required in-page interaction,
+focus, reflow, console, and network acceptance under that user-established zoom
+state. The observed 768-pixel CSS viewport / DPR 2.5 state retained both generation
+actions, exact validation focus, contained confirmation dialog, Cancel/Escape focus
+return, both source records and inspectors, four keyboard-operated report tabs,
+both download actions, unchanged URL, no page-level horizontal overflow, and a
+clean warning/error console. The fake services were then terminated and both
+localhost ports were verified closed.
+
+Material commit `9d74a22b7e843fb69fe7fe2d77d2c8b33a9f611d` (`feat: add
+bounded Steam two-source report`) has sole parent
+`7e9d1d19a17d0de134dd4c39133169066825bd38`, tree
+`1c4e09095037896f981e4aa84b1816f4668fa1c0`, and exact 46-file / 6,821-
+insertion / 361-deletion scope. Clean primary `main` fast-forwarded and first-
+pushed only `main` as `7e9d1d1..9d74a22`; local `main`, `origin/main`, direct
+remote, and GitHub connector commit read-back aligned. The feature branch remains
+local-only, unpushed, and remote-absent. No pull request, tag, or GitHub Release was
+created. This compact correction changes exactly this file and
+`docs/history/milestone_history.md`; its own final pushed SHA is intentionally not
+self-recorded.
+
+### Phase 6G-G9B.1 — Steam Age-Gate Redirect Classification and Compatibility Decision
+
+Phase 6G-G9B.1 remains complete as the 2026-08-07 historical `docs-only /
+planning-only / product-and-architecture compatibility decision / human-in-the-
+loop source-continuation contract` slice. Its decision-time authority is
+[the G9B.1 decision](docs/phase_6g_g9b_1_steam_age_gate_redirect_classification_and_compatibility_decision.md).
+Its historical selected outcome was **Outcome 1 — User-assisted challenge
+completion with local HTML handoff is eligible; automated challenge bypass is
+not approved.** G9B.1.1 supersedes only its preferred handoff architecture, not
+its human-challenge, safety, privacy, provider-risk, or non-capability boundaries.
+
+The shipped seventeenth operation remains unchanged. Its direct Steam request
+still uses no redirect follow, Cookie, ambient proxy, authentication, or retry;
+every current `3xx` remains `source_redirect_rejected`, stops before OpenAI, and
+publishes no partial report. The user-supplied AppID `3768760` / `007 First Light`
+observation establishes only that this existing safe category occurred and that
+no OpenAI calls were observed after source acquisition stopped. It is not a
+formal live checkpoint, does not prove the redirect target was an age gate, and
+does not make that title supported.
+
+The future classifier may emit planned category `source_age_gate_required` only
+for one singleton `Location` whose explicitly approved redirect status, HTTPS or
+safe same-origin resolution, exact `store.steampowered.com` host, absent
+userinfo/port/query/fragment/percent-encoding/repeated slash, exact
+`/agecheck/app/{same_positive_uint32_app_id}/` path, and submitted-AppID equality
+all pass. It follows no redirect, parses no redirect body, and creates or accepts
+no Cookie. Suggested status is `409`; every other redirect remains
+`source_redirect_rejected`.
+
+At G9B.1 decision time, the sole recommended next runtime slice was **Phase
+6G-G9B.2 — User-Assisted Steam Product-Page HTML Import for Age-Gated Titles
+MVP**. G9B.1.1 supersedes that phase name and the manual-file-only primary
+contract. The historical planned separate eighteenth operation was
+`POST /api/research-reports/igdb-steam-store-profile/user-page`: the user manually
+completes provider access in an ordinary external browser, saves exactly one
+bounded HTML-only file, and explicitly uploads it to a zero-Steam-request import
+route. The route would reacquire exact-ID IGDB, reuse the production Steam parser
+and AppID/title/canonical/structure checks, retain the same two-source 18-draft
+and two-call report bounds, publish atomically with explicit user-supplied
+provenance, and delete raw HTML after request-scoped projection. That method is
+now only a separately approval-gated optional fallback, not the primary G9B.2
+method or a closure criterion.
+
+Age gate, CAPTCHA/anti-automation challenge, and regional/account/payment-linked
+age assurance remain distinct. The application will not solve or classify
+CAPTCHA images, submit a fabricated date of birth, automate provider forms or
+clicks, import or replay Cookies/session state, request Steam credentials or
+Steam Guard, operate an account or embedded/automated browser, process payment or
+one-time-code data, use a proxy/alternate region, or invoke an undocumented or
+third-party fallback. Authenticated/payment-linked age assurance remains planned
+`source_age_assurance_unsupported` with no continuation path.
+
+Current first-party Valve/Steam agreement, privacy, account-security, Store age-
+gate, and UK age-assurance materials informed these conservative boundaries.
+They establish neither provider permission nor a stable Store machine contract;
+automation and reuse risk remains unresolved. “小黑盒” is retained only as a
+user-supplied pause → human action → continue UX analogy. G9B.1 adds no runtime,
+route, error category, upload, browser action, API/schema/frontend behavior,
+source success, persistence, history, credential handling, or target-user/product
+acceptance.
+
+Material delivery is complete at commit
+`4794dc1e0c944f87b2febb7b0db5ca53e46bd893` (`docs: decide Steam age-gate
+compatibility path`). The non-merge commit has sole parent and verified pushed
+baseline `dc382b69ab366de5bdb3bac7329351a1f512cdc0`, tree
+`12860877e490298480fed6b338d790ac16b920cf`, and exact four-Markdown-file /
+527-insertion / 49-deletion scope. Heading hierarchy, code fences, tables,
+relative links, duplicate headings, UTF-8 without BOM, LF/final-LF, trailing
+whitespace, file mode, wording/scope inventories, complete staged diff, and
+`git diff --check` gates passed. Ruff, mypy, pytest, CLI, FastAPI, frontend,
+browser, real Chrome 200%, download, native Save As, and provider/live-source
+gates were omitted—not passed—because this slice changes no runtime.
+
+Clean primary `main` fast-forwarded and first-pushed only `main` from
+`dc382b69ab366de5bdb3bac7329351a1f512cdc0` to the material commit. Local
+`main`, `origin/main`, direct remote `main`, and GitHub connector read-back all
+aligned at the material commit after that push. The feature branch remains
+local-only and unpushed; no pull request, tag, or Release was created. This
+compact correction changes exactly this file and
+`docs/history/milestone_history.md`; its own final pushed SHA is intentionally
+not self-recorded.
+
+### Phase 6G-G9B.1.1 — Browser-Assisted Steam Page Handoff Authority Amendment
+
+Phase 6G-G9B.1.1 is an approved `docs-only / planning-authority correction /
+browser-extension contract formalization / zero runtime / zero operation / zero
+live request` slice. Its canonical authority is
+[the G9B.1.1 amendment](docs/phase_6g_g9b_1_1_browser_assisted_steam_page_handoff_authority_amendment.md).
+It preserves G9B.1 as historical authority for the user-completed challenge,
+no automatic age-form, no fabricated date of birth, no CAPTCHA/OCR/challenge
+solver, no Cookie/session/account/payment import, no automated browser, no proxy
+or region bypass, privacy, evidence, provider-risk, and provider-permission
+boundaries. It supersedes only the manual-file-only preferred handoff, former
+extension deferral, old G9B.2 phase name/manual-file contract, and manual upload
+as a primary or mandatory UX.
+
+The selected future architecture is a cross-browser WebExtension with Chrome and
+Edge first on Windows 11 localhost/single-user, one shared Chromium Manifest V3
+build, retained Firefox core portability for a separate port, and separately
+gated Safari packaging/distribution. Ordinary localhost or deployed React cannot
+read another-origin Steam tab's DOM; CORS and Vercel hosting do not grant that
+access. An explicit active-tab WebExtension is therefore the selected bridge.
+Manual HTML-only handoff is an optional product fallback whose runtime remains
+separately approval-gated; it is not primary, mandatory, or part of G9B.2 closure.
+
+The future eligible runtime is **Phase 6G-G9B.2 —
+Chrome/Edge WebExtension-Assisted User-Completed Steam Product-Page Handoff
+MVP**, classified as `full-stack bounded local runtime / Chrome-Edge-first
+cross-browser WebExtension
+architecture / explicit active-tab user action / React-mediated transfer / sole
+eighteenth operation / current-response-only / no challenge automation / no
+browser-session import`. G9B.1.1 makes that slice eligible for separate explicit
+approval only; it does not approve or implement it.
+
+The planned Chromium permissions are exactly `activeTab` and `scripting`, with
+optional `http://127.0.0.1:5173/*` permission for the exact paired GMI frontend,
+one explicit popup action, and a Manifest V3 module service worker. Planned
+protocols are `gmi_steam_page_handoff_v1` and
+`steam_store_browser_parser_capsule_v1`; planned extension version starts at
+`0.1.0`. There is no persistent Steam host permission, `tabs`, Cookie, history,
+storage, network-observation, Native Messaging, persistent content script,
+background capture, generic command API, or direct extension-to-backend request.
+
+The planned user journey requires the existing direct action, exact future
+`source_age_gate_required`, explicit **Prepare browser handoff**, explicit **Open
+Steam page for manual verification**, manual completion of every provider step,
+opening the extension popup, and then explicit **Send current Steam page to
+GMI**. Popup open alone does not capture. The extension validates the exact final
+Store URL/AppID before and after top-frame capture, constructs one bounded parser-
+preserving sanitized capsule, and relays it only to the exact paired GMI React
+tab. React adds its memory-only pairing secret and remains owner of the ordinary
+API request/report lifecycle.
+
+The planned sole eighteenth method/path remains
+`POST /api/research-reports/igdb-steam-store-profile/user-page`, but it is now a
+strict JSON `begin` / `submit` / `cancel` union rather than multipart. A five-
+minute process-memory eligibility grant precedes one ten-minute process-memory
+pairing with random `pairing_id`, `pairing_token`, and `bridge_nonce`; the backend
+stores only the token digest and enforces single use, expiry, composite/revision/
+protocol binding, and replay failure. Submit immediately releases the hostile raw
+capsule reference after authoritative Python-parser projection, reacquires IGDB,
+and reuses the existing ordered two-source, 18-draft, required-Steam-fact,
+exactly-one-extraction, exactly-one-primary-selection, atomic current-response
+core. Future success uses
+`research_report_igdb_steam_store_browser_page_run` with explicit browser-
+assisted provenance and no retained raw capture.
+
+Future redirect eligibility is frozen to `301`, `302`, `303`, `307`, and `308`
+only when singleton nonempty `Location`, 2,048-ASCII-byte/control-character,
+safe URL, exact Store host, absent userinfo/port/query/fragment/percent encoding/
+repeated slash, exact `/agecheck/app/{same_appid}/`, and AppID-equality checks all
+pass. Only then may planned `source_age_gate_required` with suggested `409` apply.
+No redirect or second redirect is followed, no redirect body is parsed, no Cookie
+is created or accepted, OpenAI does not start, and no partial report is published;
+every other `3xx` remains `source_redirect_rejected`.
+
+Current shipped runtime remains exactly unchanged at pushed-main baseline
+`ee61494cffb41fc4a3d6993b4eed87510f04ed49` (`docs: record Phase 6G-G9B.1 push
+status`), tree `47c6d93f4c88c3facbae9cf51d263b89b22cd8f7`, sole parent
+`4794dc1e0c944f87b2febb7b0db5ca53e46bd893`. There are exactly seventeen
+FastAPI method/path operations. Direct
+`POST /api/research-reports/igdb-steam-store-profile` retains its strict five-
+field request, `research_report_igdb_steam_store_profile_run`, one fixed no-query
+Steam Store GET, `follow_redirects=False`, `trust_env=False`, no authentication,
+no accepted Cookie, no retry, no proxy, and no fallback. Every current `3xx`
+remains `source_redirect_rejected` before OpenAI. IGDB-first/Steam-second source
+order, the 18-draft budget, one extraction plus one primary selection, and
+current-response-only behavior remain unchanged. There is zero HTML, binding,
+source-snapshot, Project-Record, or report-history retention.
+`automatic_research_report_v1`, `general_game_report_v1`, and schema
+`3c.3` also remain unchanged. No Steam search, discovery, auto-match, generic URL
+fetch, or provider-permission claim is added.
+
+No Steam/provider request, browser experiment, extension install/sideload,
+browser permission, challenge interaction, Cookie/session/profile read,
+credential read, or runtime gate occurred in G9B.1.1. The exact next action is:
+**G9B.2 runtime is now eligible for a separate explicit approval, but it has not
+been approved or started by G9B.1.1.**
+
+Material delivery is complete at
+`1360933ce112b5d95af0881273f2ee2993e49271` (`docs: amend Steam browser
+handoff authority`), with sole parent
+`ee61494cffb41fc4a3d6993b4eed87510f04ed49`, exact tree
+`589bf5c879f098fdc30dd7164d0312f06e2c1727`, and exact five-Markdown-file /
+935-insertion / 54-deletion scope. The new canonical document has blob
+`a73695ce297708a6eb54778994fa8fa087100ef5` and SHA-256
+`37bdd879ea3cb0c83ef6d91c0df69f13041e138ca9fae65e0ac75051bebfc0b8`.
+Changed-path allowlist, complete-diff review, required-authority wording,
+current/future capability, historical supersession, public stale-authority,
+heading hierarchy, duplicate-heading, balanced-fence, table integrity, relative-
+link, private-path/secret-like, strict UTF-8 without BOM, LF/final-LF, trailing-
+whitespace, mode, staged-tree, cached-diff, and `git diff --check` gates passed.
+Ruff, mypy, pytest, CLI, FastAPI, frontend, extension, browser, real Chrome/Edge,
+provider, and live-source gates were omitted—not passed because this was a pure
+Markdown authority slice.
+
+Clean primary `main` fast-forwarded without a merge commit and first-pushed only
+`main` as `ee61494..1360933`. Local feature, local `main`, primary `HEAD`, fetched
+`origin/main`, direct remote `main`, GitHub latest commit, and the exact one-
+commit/five-file connector comparison aligned at the material commit after that
+push. The feature branch remains local-only and unpushed; no pull request, tag,
+or GitHub Release was created. This compact correction changes exactly this file
+and `docs/history/milestone_history.md`; its own final pushed SHA is intentionally
+not self-recorded.
+
+### Phase 6G-G9B.2 — Chrome/Edge WebExtension-Assisted User-Completed Steam Product-Page Handoff MVP
+
+This approved `full-stack bounded local runtime / Chrome-Edge-first cross-browser
+WebExtension architecture / explicit active-tab user action / React-mediated
+transfer / sole eighteenth operation / current-response-only / no challenge
+automation / no browser-session import` slice implements the exact bounded runtime
+selected by G9B.1.1. Its current contract is
+[the G9B.2 runtime contract](docs/phase_6g_g9b_2_chrome_edge_webextension_assisted_user_completed_steam_product_page_handoff_contract.md).
+G9B.1.1 remains historical planning authority; its decision-time future wording
+does not override the shipped G9B.2 contract.
+
+Direct G9B remains the seventeenth operation and retains its ordinary success bytes
+and all non-eligible failure behavior. Only one singleton, bounded ASCII,
+same-AppID `/agecheck/app/{appid}/` redirect under status `301`, `302`, `303`,
+`307`, or `308` becomes `source_age_gate_required` / `409`. It is not followed,
+its body is not parsed, no Cookie is accepted, OpenAI does not start, and the outer
+service creates a five-minute exact-composite process-memory eligibility grant only
+after provider preflight, exact IGDB reacquisition/title parity, and token cleanup.
+
+One app-instance coordinator owns that grant, one ten-minute single-use pairing,
+and bounded consumed/cancelled tombstones until original expiry. It uses monotonic
+TTL authority, aware-UTC display expiry, cryptographically generated canonical
+pairing ID/token/bridge nonce, SHA-256 digest-only backend token storage, constant-
+time comparison, thread-safe atomic transitions, and no filesystem, database,
+browser storage, environment secret, or network edge. Direct and browser-assisted
+limited-report runs share one full-run guard.
+
+The sole eighteenth operation is
+`POST /api/research-reports/igdb-steam-store-profile/user-page`. It accepts only
+strict, size-bounded, duplicate-key-rejecting UTF-8 JSON for `begin`, `submit`, or
+`cancel`, and every response is `Cache-Control: no-store`. Begin consumes the exact
+grant with zero provider/source/parser call. Submit validates the unconsumed
+pairing, preflights the report provider before consumption, then consumes before
+final URL/capsule projection, reacquires and cleans up exact-ID IGDB, and invokes
+the unchanged two-source core exactly once. Cancel invalidates atomically with zero
+provider/source/parser/report call. Replay, expiry, stale composite, wrong page,
+unsupported age assurance, bounds, identity, structure, busy, provider, citation,
+and export failures remain safe and disclose no token, nonce, Location, capsule,
+DOM excerpt, Cookie, local path, or stack trace.
+
+`webextension/` ships `GMI Steam Page Handoff` version `0.1.0` as one Chromium
+Manifest V3 production build shared by unpacked Chrome and Edge. Its permissions
+are exactly `activeTab` and `scripting`, plus optional exact
+`http://127.0.0.1:5173/*` host access requested from the explicit **Send current
+Steam page to GMI** click. It has no `tabs` permission, Steam host permission,
+Cookie/history/storage/request-observation/native-messaging/download/clipboard
+permission, persistent content script, broad URL access, fetch/XHR, backend call,
+or background observation. Popup open alone does nothing. One stateless service-
+worker action validates the active final product URL before/during/after top-frame
+capture, builds one inert allowlisted `steam_store_browser_parser_capsule_v1`,
+requires exactly one paired React marker, and posts once to the exact GMI origin.
+The isolated `chromium-test` build substitutes only a fixed loopback fixture
+identity for fully fake/offline browser acceptance and cannot enter production
+entrypoints or the production bundle.

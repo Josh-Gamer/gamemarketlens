@@ -3,7 +3,7 @@
 ## Purpose and status
 
 - [Phase 6A-A0 — External Source Acquisition Direction and Official Steam News
-  Pilot Contract Planning](external_source_acquisition_steam_news_pilot_planning.md)
+  Pilot Contract Planning](contracts/sources/external_source_acquisition_steam_news_pilot_planning.md)
   is the completed `docs-only / planning-only / decision-only` source-intake
   decision that selected the pilot contract.
 - Phase 6A-A1 — Bounded Official Steam News Candidate Intake MVP is the completed
@@ -15,7 +15,7 @@
   moderate-high confidence, supported only by Codex-operated real-data product-
   proxy evidence. Retain A1 as-is; hold Steam News expansion pending human
   validation.
-- [Phase 6G-G0 — Game-Name-to-Automatic-Research-Report North-Star Rebaseline](game_name_to_automatic_research_report_north_star_rebaseline_planning.md)
+- [Phase 6G-G0 — Game-Name-to-Automatic-Research-Report North-Star Rebaseline](contracts/product/game_name_to_automatic_research_report_north_star_rebaseline_planning.md)
   is the current authority for the future product north star. It selects a
   bounded automatic evidence-backed report direction with controlled source
   families, `src-*` → `fact-*` → `claim-*` evidence, bounded LLM fact
@@ -23,7 +23,7 @@
   report history. G0 itself remains planning authority and approves no crawler,
   Reviews, Store, generic web research, live source adapter, or history runtime.
 - [Phase 6G-G1 — Generalized Evidence and LLM-Synthesized Automatic Report
-  Foundation MVP](generalized_evidence_llm_automatic_report_foundation_contract.md)
+  Foundation MVP](contracts/reports/generalized_evidence_llm_automatic_report_foundation_contract.md)
   now implements only the registry-owned checked-in-packet, fixed-report Python
   and CLI foundation. Its six source-family values classify synthetic fixture
   material; they add no live source family, connector, request, endpoint, source
@@ -31,7 +31,7 @@
   offline default; optional OpenAI is limited to one extraction and one synthesis
   call over the same checked-in packet.
 - [Phase 6G-G4 — Selected IGDB Game-Profile Source-to-Automatic-Report
-  MVP](selected_igdb_game_profile_automatic_report_contract.md) is the first bounded
+  MVP](contracts/sources/selected_igdb_game_profile_automatic_report_contract.md) is the first bounded
   live automatic-report source: after explicit IGDB confirmation and a separate
   Generate action, one exact-ID profile is strictly projected into one third-party
   Source Record and passed to the same G1 fact/claim/citation core through the
@@ -39,10 +39,10 @@
   source, player reviews, competitor/market/recent-announcement research, history,
   persistence, schema migration, or D1 reinterpretation.
 - [Phase 6G-G10A — Bounded Player-Feedback Evidence Dimension Source Method and
-  Trust Contract Planning](phase_6g_g10a_bounded_player_feedback_evidence_dimension_source_method_and_trust_contract_planning.md)
+  Trust Contract Planning](contracts/sources/phase_6g_g10a_bounded_player_feedback_evidence_dimension_source_method_and_trust_contract.md)
   selects **Outcome 1 — Valve's documented Steam User Reviews Get List method**
   as the historical base method authority. The later
-  [Phase 6G-G10A.1 bilingual amendment](phase_6g_g10a_1_bounded_english_and_simplified_chinese_steam_review_language_sampling_and_trust_contract_amendment.md)
+  [Phase 6G-G10A.1 bilingual amendment](contracts/sources/phase_6g_g10a_1_bounded_english_and_simplified_chinese_steam_review_language_sampling.md)
   remains the language/sampling planning authority read with G10A. It freezes
   four independently bounded `filter=recent` strata—`english` positive/negative
   and `schinese` positive/negative—with at most 20 received and four projected per
@@ -50,7 +50,7 @@
   atomicity, partial-language coverage, language-aware deterministic text gates,
   preset-specific multi-reference support, aggregate paraphrase-only publication,
   and no nationality/region/market inference. The implemented
-  [Phase 6G-G10B bounded bilingual player-feedback source MVP](phase_6g_g10b_steam_user_reviews_bounded_bilingual_player_feedback_source_mvp_contract.md)
+  [Phase 6G-G10B bounded bilingual player-feedback source MVP](contracts/sources/phase_6g_g10b_steam_user_reviews_bounded_bilingual_player_feedback_source_mvp_contract.md)
   realizes that exact frozen method through the sole nineteenth direct report
   operation and sole twentieth capability-isolated browser-continuation operation.
   It remains current-response-only, exposes aggregate English paraphrases and
@@ -60,17 +60,17 @@
   sampling, persistence, history, refinement, credentials, new browser permissions,
   tags, and Releases remain separately gated.
 - [Phase 6G-G9A — First Official Product Source Method
-  Selection](phase_6g_g9a_first_official_product_source_method_selection.md)
+  Selection](contracts/sources/phase_6g_g9a_first_official_product_source_method_selection.md)
   formalizes the planning-only method choice, and its separately approved
-  [G9A.1 frozen protocol](phase_6g_g9a_1_steam_api_and_store_html_bounded_acquisition_checkpoint_protocol.md)
-  plus [sanitized result](phase_6g_g9a_1_steam_api_and_store_html_bounded_acquisition_checkpoint_result.md)
+  [G9A.1 frozen protocol](contracts/sources/phase_6g_g9a_1_steam_api_and_store_html_bounded_acquisition_checkpoint_protocol.md)
+  plus [sanitized result](history/records/acceptance/phase_6g_g9a_1_steam_api_and_store_html_bounded_acquisition_checkpoint_result.md)
   close the fixed-Hades, fixed-AppID diagnostic as **Partial**. The final
   recordable execution strictly projected the one-time official API player-count
   response, while the bounded Store HTML body failed the frozen parser with
   `source_structure_changed`. This is not accepted evidence or provider-quality
   proof. The later one-request, structure-only [G9A.2 frozen
-  protocol](phase_6g_g9a_2_steam_store_html_structure_contract_diagnosis_protocol.md)
-  and [sanitized result](phase_6g_g9a_2_steam_store_html_structure_contract_diagnosis_result.md)
+  protocol](contracts/sources/phase_6g_g9a_2_steam_store_html_structure_contract_diagnosis_protocol.md)
+  and [sanitized result](history/records/acceptance/phase_6g_g9a_2_steam_store_html_structure_contract_diagnosis_result.md)
   close as **Outcome C — Diagnostic invalid or environment-blocked**, execution
   status **Invalid**: the sole request received HTTP `200` / `text/html` but
   ended as `protocol_internal_failure` before a complete bounded body read or
@@ -84,10 +84,10 @@
   unapproved. The earlier uncommitted G9A.2.2 attempt remains **Invalid** and is
   not repository authority; its sidecar signal was not reused. The user's
   explicit one-time override then authorized the independent [G9A.2.2.1 frozen
-  protocol](phase_6g_g9a_2_2_1_steam_store_html_pre_staged_protocol_correction_and_one_time_replay_protocol.md),
+  protocol](contracts/sources/phase_6g_g9a_2_2_1_steam_store_html_pre_staged_protocol_correction_and_one_time_replay.md),
   which passed its staged static gate and became an immutable protocol-only
   commit before the request, and the [sanitized
-  result](phase_6g_g9a_2_2_1_steam_store_html_pre_staged_protocol_correction_and_one_time_replay_result.md).
+  result](history/records/acceptance/phase_6g_g9a_2_2_1_steam_store_html_pre_staged_protocol_correction_and_one_time.md).
   Its exact one-request replay closes as **Outcome A — Single bounded structural
   mismatch identified** with first failure `visible_title_duplicate`. Phase
   6G-G9A.3 is separately eligible only, not approved; G9B remains unapproved.
@@ -100,11 +100,11 @@
   AppID one-request structure diagnosis, and G9A.2.1/G9A.2.2.1 add no generic
   Steam runtime, crawler, product parser, source adapter, persistence, or multi-
   site authority. The separately approved [G9A.3 frozen
-  protocol](phase_6g_g9a_3_duplicate_equivalent_visible_title_contract_and_three_observation_acceptance_protocol.md)
+  protocol](contracts/sources/phase_6g_g9a_3_duplicate_equivalent_visible_title_contract_and_three_observation_acceptance.md)
   corrects only the non-production visible-title contract so one or two nonempty
   exact-Hades containers represent one logical title, while zero, empty, mixed,
   nonexact, or more-than-two shapes still fail closed. Its [sanitized
-  result](phase_6g_g9a_3_duplicate_equivalent_visible_title_contract_and_three_observation_acceptance_result.md)
+  result](history/records/acceptance/phase_6g_g9a_3_duplicate_equivalent_visible_title_contract_and_three_observation.md)
   closes as **Pass — duplicate-equivalent visible-title contract accepted for the
   fixed Hades page under three bounded observations** after three pre-planned,
   independent, sequential requests whose adjacent sidecar starts were 114.362 and
@@ -114,7 +114,7 @@
   SteamDB remains manual-reference / permission-only; and every other site
   remains separately gated.
 - [Phase 6B-B0 — Game-Name-First Product North Star and Autonomous Research
-  Boundary Planning](game_name_first_product_north_star_autonomous_research_boundary_planning.md)
+  Boundary Planning](contracts/product/game_name_first_product_north_star_autonomous_research_boundary_planning.md)
   is retained as historical authority for the guided-autonomy decomposition,
   review checkpoints, original identity-first rationale, baseline, and time-
   scoped boundaries. Its identity-source feasibility stop gate was completed by
@@ -125,22 +125,22 @@
   setup and approved-only handoff beside fresh Files. E5 preserves its privacy,
   non-evidence, file-only fallback, and Preview-before-Run boundaries while
   separating confirmed identity from the current research objective.
-- [Phase 6E-E2/E3 — Wikidata Identity Fallback Authority and Runtime Contract](wikidata_identity_fallback_feasibility_and_runtime_contract.md)
+- [Phase 6E-E2/E3 — Wikidata Identity Fallback Authority and Runtime Contract](contracts/sources/wikidata_identity_fallback_feasibility_and_runtime_contract.md)
   remains the historical authority for E2's web-only input and E3's richer fake-
   only three-call contract. E5 supersedes that rich initial-discovery shape.
-- [Phase 6E-E5 — Provider-Neutral Progressive Multi-Source Identity Search MVP](provider_neutral_progressive_identity_search_contract.md)
+- [Phase 6E-E5 — Provider-Neutral Progressive Multi-Source Identity Search MVP](contracts/reports/provider_neutral_progressive_identity_search_contract.md)
   remains historical authority for its bounded provider-specific identity services
   and pre-cutover React fan-out. G11D now owns ordinary Search through one aggregate
   POST and one provider-neutral selection. The services still use the fixed IGDB
   and one-call `wbsearchentities` projections; identity remains volatile,
   non-evidence, and excluded from analysis, persistence, and schema.
 - [Phase 6G-G11A — Provider-Neutral Game Match Aggregation and Selected-Identity
-  Foundation](phase_6g_g11a_provider_neutral_game_match_aggregation_selected_identity_foundation_contract.md)
+  Foundation](contracts/reports/phase_6g_g11a_provider_neutral_game_match_aggregation_selected_identity_foundation_contract.md)
   owns deterministic record-preserving aggregation and volatile selection.
-  [G11D](phase_6g_g11d_provider_neutral_primary_route_cutover_and_steam_binding_continuity_contract.md)
+  [G11D](contracts/sources/phase_6g_g11d_provider_neutral_primary_route_cutover_and_steam_binding_continuity_contract.md)
   now uses that same owner on ordinary `Research a game`; it changes no provider
   request, collection method, evidence, agent/LLM call, persistence, or history.
-- [Phase 6B-B4 — IGDB Identity-Only Resolver Runtime Approval](igdb_identity_only_resolver_runtime_approval_planning.md)
+- [Phase 6B-B4 — IGDB Identity-Only Resolver Runtime Approval](contracts/sources/igdb_identity_only_resolver_runtime_approval_planning.md)
   remains the historical identity-source approval authority. It first records B3
   as a web-only external decision input and formalized **Outcome 1 — Approve a
   Bounded Future Implementation Slice** at moderate-high confidence. Phase 6C-C1
@@ -155,13 +155,13 @@
   not validate C1 as the primary happy path; it supports only an experimental or
   optional bounded-helper role.
 - [Phase 6D-D0 — Bounded IGDB Real-Data Product Checkpoint Protocol
-  Planning](igdb_real_data_product_checkpoint_protocol_planning.md) remains the
+  Planning](contracts/sources/igdb_real_data_product_checkpoint_protocol_planning.md) remains the
   canonical historical protocol. It selected **Outcome 1 — Approve a Separately
   Gated Future Checkpoint-Execution Slice** at moderate-high confidence and froze
   the 48-name plus 12-exact-ID design, preselected 12-case operator subset,
   external inventory/hash, exact call budget, credential governance, projected-
   metrics-only retention, and Pass / Mixed / Fail / Hold / Invalid taxonomy.
-  [Phase 6D-D1](igdb_real_data_product_checkpoint_result.md) was later separately
+  [Phase 6D-D1](history/records/acceptance/igdb_real_data_product_checkpoint_result.md) was later separately
   approved and completed as **Valid Fail — quality thresholds failed**. C1
   remains the shipped bounded identity resolver but only an experimental or
   optional helper, not the primary happy path. R1 and R2 then diagnosed two
@@ -172,7 +172,7 @@
   **Result A — Both compatibility corrections accepted**. The two-case gate is
   closed; D1 remains unchanged, and no full D1 rerun is approved.
 
-  [Phase 6D-D1.3](igdb_identity_taxonomy_contract_decision.md) later formalized
+  [Phase 6D-D1.3](contracts/sources/igdb_identity_taxonomy_contract_decision.md) later formalized
   **Alternative B+ — Conservative product-semantic unknown with explicit
   provider-conflict ambiguity notes** at moderate-high confidence. Provider-
   native `Main Game` or generic `Game` cannot silently establish product-facing
@@ -200,7 +200,7 @@
   bounded technical-contract closure, not real-quality, search-coverage,
   released-status-completeness, provider-completeness, or D1 acceptance.
 
-  The separate [Phase 6D-D1.6 released-status decision](igdb_identity_released_status_contract_decision.md)
+  The separate [Phase 6D-D1.6 released-status decision](contracts/sources/igdb_identity_released_status_contract_decision.md)
   selects explicit-current-status authority plus a conservative released-only
   fallback at medium confidence. Phase 6D-D1.7 subsequently implements only that
   bounded status contract: exact case-sensitive mapping, absent/null-only
@@ -214,13 +214,13 @@
   coverage, provider completeness, and adjacent tracks remain separately gated.
 
   The canonical [Phase 6D-D1.8 closure and historical Phase 6D-D1.9 v1
-  protocol/current closure](igdb_released_status_checkpoint_closure_and_real_provider_protocol.md)
+  protocol/current closure](contracts/sources/igdb_released_status_checkpoint_closure_and_real_provider_protocol.md)
   records D1.8 as **Pass — Released-status synthetic contract accepted** only for
   the bounded synthetic/fake technical contract. The later separately approved
   D1.9 v1 real-provider status attempt remains **Invalid — protocol or evidence
   integrity breach** and supplies no accepted real-provider status or provider-
   quality conclusion. Phase 6D-D1.9.3 through D1.9.8 established the separate
-  [fresh-attempt v2 protocol history](igdb_released_status_fresh_attempt_v2_protocol.md),
+  [fresh-attempt v2 protocol history](contracts/sources/igdb_released_status_fresh_attempt_v2_protocol.md),
   and the separately approved D1.9.9 attempt occurred. D1.9.10 rejected its self-
   reported Hold and closed it as **Invalid — protocol or evidence integrity
   breach** because historical product-family exclusion failed; D1.9.11 records
@@ -234,7 +234,7 @@
   D0, D1, R1/R2, C1.4, D1.2, D1.3, D1.4, D1.5.1, D1.6, D1.7, D1.8, and D1.9 add
   no new source family.
 - [Phase 6B-B2 — Steam Store HTML Name-Lookup Experimental Spike Contract
-  Planning](steam_store_html_name_lookup_experimental_spike_contract_planning.md)
+  Planning](contracts/sources/steam_store_html_name_lookup_experimental_spike_contract_planning.md)
   remains the historical held-Steam-route `docs-only / planning-only /
   experimental-contract-only` entry. It selects **Outcome 2 — Hold Steam HTML
   Runtime Experiment** at moderate-high confidence after official Steam/Valve
@@ -498,7 +498,7 @@ for its separately approved, bounded implementation only.
 
 ## Current A1 implementation and historical pre-approval path
 
-- [Phase 6A-A0](external_source_acquisition_steam_news_pilot_planning.md) records
+- [Phase 6A-A0](contracts/sources/external_source_acquisition_steam_news_pilot_planning.md) records
   the completed **Conditional Go** planning decision and A1 contract.
 - Phase 6A-A1 implements only that bounded contract: an explicit fixed public
   Steam News request, one eleventh operation, safe volatile Source Candidates,

@@ -1,0 +1,28 @@
+# Architecture overview
+
+Status: current structural guide at the documentation baseline. Adopted platform/schema/session facts live in [runtime baseline](../project/runtime-baseline.md); acceptance and grants remain separate from implementation.
+
+The Python modular monolith keeps domain/services independent of CLI, FastAPI, React and provider transports. There is one bounded report pipeline with typed source/evidence/projection/synthesis/publication owners; thin delivery surfaces do not introduce another analysis path.
+
+| Surface | Composition / authority |
+| --- | --- |
+| CLI | [cli.py](../../backend/src/game_market_intel/cli.py); explicit examples/current analysis/synthetic report commands; seven-path offline verifier owns credential-free acceptance |
+| Default local API | [api/app.py](../../backend/src/game_market_intel/api/app.py); filesystem report-only16/16, no implicit accounts/PG |
+| Explicit legacy API/UI | `api/legacy_app.py`, frontend `legacy.html`; local opt-in30/30; legacy contracts and held-data custody retained |
+| Protected application | [bff_application_config.py](../../backend/src/game_market_intel/api/bff_application_config.py) and owned resources/database composition; finite configuration, closed defaults, owner/session authorization |
+| Protected static delivery | [protected_web_app.py](../../backend/src/game_market_intel/api/protected_web_app.py), [web_bundle.py](../../backend/src/game_market_intel/api/web_bundle.py); build-bound finite public files on the same BFF |
+| Existing platform entry | [render_entry.py](../../backend/src/game_market_intel/api/render_entry.py); actual platform adoption belongs to dated records, not a guessed route count |
+| React | Explicit local/protected startup profile, same-origin protected transport, session epoch boundaries, current/saved state, report/Evidence/history |
+| WebExtension | Explicit active-tab Steam capsule and exact-origin permission/pairing; separate formal and offline packages |
+
+Read [reports and sources](reports-and-sources.md), [identity and data](identity-and-data.md), [local development](../guides/local-development.md) and [legacy](../guides/legacy/README.md) by subsystem. The [contract catalog](../contracts/README.md) retains detailed phase IDs and mixed implementation/evidence paragraphs without changing their authority.
+
+## Build and deployment boundaries
+
+Protected builds bind profile, finite public files, hashes and dependency graph; private descriptors/source maps/legacy entry points are not public static assets. No frontend credentials, runtime npm build or second static service is introduced. Public immutable JS/CSS cache policy and private/error no-store semantics have separate owners.
+
+Existing main CI classifies whole pushes. Only root AGENTS/HANDOFF/PHASE_CONTEXT/README and docs/** are documentation exclusions. Workspace README changes remain business inputs; no filter/classifier was changed to disguise them. CI success only accepts the selected gates. Normal existing automation may deploy an accepted business-classified push; this documentation task has no manual deploy/restart/Blueprint/config operation.
+
+## Supersession and preserved reference
+
+The earlier architecture mixed adopted structures, proposals and execution logs. Its exact source survives in [bounded original volumes](../archive/pre-reorganization-2026-09-25/architecture/README.md). Statements such as uncomposed PostgreSQL, future BFF and Free-host preparation describe their original checkpoints. The current structural owners above and dated runtime baseline supersede those current-status interpretations only; unique contract/security/data requirements remain in the detailed contracts and [responsibility register](../project/responsibilities.md).

@@ -4,20 +4,24 @@ This directory owns the Game Market Intelligence Agent Python modular monolith,
 its FastAPI wrapper, and its CLI. The repository-root README is the public
 product entrance.
 
-## Phase 6G — R5 research sessions (V2 default unactivated)
+## Phase 6G — R5 research sessions and adopted V2
 
-The [implementation and acceptance record](../docs/phase_6g_r5_session_usability_implementation.md)
+The [implementation and acceptance record](../docs/contracts/identity/phase_6g_r5_session_usability_implementation.md)
 owns post-lock idle/absolute admission, purpose-bound recent-auth intents and
-direct own-session revocation. Default configuration continues V1; production
-active300s/r4oc0019 and joint closed mode are unchanged. Additive r5su0021 follows
-r4jg0020; installation never transitions the global policy automatically.
+direct own-session revocation. Unconfigured defaults retain V1 compatibility;
+production has separately adopted V2/required and the schema chain through r5ae0025.
+See the [adopted runtime baseline](../docs/project/runtime-baseline.md) for exact
+observation dates,30m idle/4h absolute and continuing security limits. Joint
+research remains closed. Additive r5su0021 follows r4jg0020; installation never
+transitions the global policy automatically.
 The finite operator transition requires exact catalog/configuration, a closed and
 drained ledger, and a separate production authorization.
 
-The [independent revalidation continuation](../docs/phase_6g_r5_independent_revalidation.md)
+The [independent revalidation continuation](../docs/contracts/reports/phase_6g_r5_independent_revalidation.md)
 adds r5ir0022, the four optional `GMI_BFF_PASSWORD_REVALIDATION_*` inputs,
 an independently admitted function-only LOGIN and atomic V2/required-check adoption.
-Its default is disabled; no optional secret is read on the old production schema.
+Its unconfigured default is disabled; no optional secret is read on an incompatible
+old schema. The current adopted required service is not that unconfigured default.
 Run `python -m tools.verification.password_revalidation_postgresql --container
 <task-container> --output <new-absolute-external-directory>` against a fresh
 task-labelled loopback postgres:18.6 container. This verifier establishes canonical
@@ -32,7 +36,7 @@ evidence does not authorize live provider, source or model calls.
 
 ## Phase 6G — R4 joint game evidence (protected, default closed)
 
-The [joint implementation](../docs/phase_6g_r4_joint_report_implementation.md)
+The [joint implementation](../docs/contracts/reports/phase_6g_r4_joint_report_implementation.md)
 adds the separate fourteen-section `joint_game_evidence` family. Existing
 collectors feed one bounded merge and two model stages; ordinary source failures
 retain substantive remaining evidence. Dedicated PG18.6 verification is
@@ -47,7 +51,7 @@ no production migration, source activation or live report permission.
 
 ## Preserved R4 OpenCritic critic evidence (protected, default closed)
 
-[Read contract and acceptance](../docs/phase_6g_r4_opencritic_critic_evidence.md)
+[Read contract and acceptance](../docs/contracts/sources/phase_6g_r4_opencritic_critic_evidence.md)
 adds `igdb_opencritic_critic_evidence` through existing Generate/history/export.
 `GMI_BFF_RESEARCH_MODE=opencritic_selected` requires strict numeric-capable JSON
 `GMI_BFF_RESEARCH_OPENCRITIC` (<=4096 UTF-8 bytes), an exact finite author/game
@@ -65,9 +69,11 @@ record owns request bounds, two SDK MockTransport stages and the18 accepted gate
 
 ## Phase 6G — R5 password/session safety
 
-The [current live acceptance](../docs/phase_6g_r5_password_session_safety.md#2026-09-23-utc--private-production-wiring-and-bounded-live-acceptance)
-records active `r5-fresh-auth-300-v1`, its independent Action/receiver and current
-r1lm0018 production schema. Preserve that configuration. The original migration
+The [earlier live acceptance](../docs/contracts/identity/phase_6g_r5_password_session_safety.md#2026-09-23-utc--private-production-wiring-and-bounded-live-acceptance)
+recorded active `r5-fresh-auth-300-v1`, its independent Action/receiver and then-current
+r1lm0018 schema. Later V2/required, capacity and account-error adoption supersede
+that deployment snapshot only; see the [runtime baseline](../docs/project/runtime-baseline.md).
+Preserve applicable security and data constraints. The original migration
 initialized r5ps0017 inactive; a wholly unconfigured deployment can still default
 `GMI_BFF_PASSWORD_RECOVERY_MODE=disabled`, but this is not the current production
 state or a safe rollback. Startup never migrates or activates the policy.
@@ -88,7 +94,7 @@ and confer no Auth0/BFF/TLS acceptance.
 
 ## Phase 6G — R4 ITAD price snapshot (protected only)
 
-[Contract and bounded acceptance](../docs/phase_6g_r4_itad_price_snapshot.md)
+[Contract and bounded acceptance](../docs/contracts/sources/phase_6g_r4_itad_price_snapshot.md)
 adds `igdb_itad_price_snapshot` through the existing protected BFF/React path.
 Old seven local/CLI paths remain unchanged. New names in this slice:
 `GMI_BFF_RESEARCH_MODE=itad_price_selected`,
@@ -96,7 +102,7 @@ Old seven local/CLI paths remain unchanged. New names in this slice:
 `GMI_BFF_ITAD_API_KEY` (author server-side SecretStr, never VITE/query/log/export).
 The original offline acceptance used only a synthetic key. Personal permission
 is user-confirmed; actual account/quota and live results have separate bounded
-[evidence](../docs/phase_6g_r4_live_itad_price_snapshot.md). This guide grants no
+[evidence](../docs/contracts/sources/phase_6g_r4_live_itad_price_snapshot.md). This guide grants no
 production activation authority.
 
 The protected UI uses one Generate report action and POST
@@ -128,13 +134,13 @@ Synthetic profile structure (all identity and numeric selectors are strings):
 ```
 That R4 acceptance used `GMI_BFF_REPORT_MODEL=gpt-5.6-luna` historically.
 Future execution uses `gpt-6-luna` after the separately controlled
-[R1/R4 migration](../docs/phase_6g_gpt6_luna_migration.md); protected
+[R1/R4 migration](../docs/contracts/operations/phase_6g_gpt6_luna_migration.md); protected
 configuration/ledger requirements remain. Other source profiles cannot be mixed. Window <=one hour,
 single in-flight and two process-local attempts; this is not durable across boots.
 A future live run must not auto-resume across restart. Country/shops/base URL/
 bounds are not client options; no BYOK/user OAuth/background refresh.
 
-[R4 saved-parent admission](../docs/phase_6g_r4_saved_parent_child_admission.md)
+[R4 saved-parent admission](../docs/contracts/reports/phase_6g_r4_saved_parent_child_admission.md)
 adds one optional object to that same strict JSON profile:
 `"saved_parent": {"report_id": "report-0123456789ab", "scope_sha256": "<64 lowercase hex>", "json_sha256": "<64 lowercase hex>", "markdown_sha256": "<64 lowercase hex>"}`.
 These are synthetic placeholders, not runnable hashes or live configuration.
@@ -161,7 +167,7 @@ New `r4it0016` extends only operation/family and outer-contract CHECKs.
 Startup never migrates, seeds or grants. Unknown/partial catalogs fail closed.
 The task PG18.6 verifier exercised old/new closed, new enabled, original exports,
 owner isolation, fees/capacity and safe rollback. The separately approved
-[production migration](../docs/phase_6g_r4_itad_production_migration.md) subsequently
+[production migration](../docs/contracts/sources/phase_6g_r4_itad_production_migration.md) subsequently
 verified r4it0016 and finite data preservation. New exact owner-export/disablement readers accept
 r4it0016; older binary compatibility with new schema is NOT RUN.
 
@@ -187,7 +193,7 @@ private request and secure operator password entry from this worktree's backend:
 & .\.venv\Scripts\python.exe -m tools.account_disablement inspect --request C:\Private\GMI\disable.json
 ```
 
-The example path is synthetic. [Request format, outcomes and acceptance](../docs/phase_6g_r4_account_disablement.md)
+The example path is synthetic. [Request format, outcomes and acceptance](../docs/contracts/identity/phase_6g_r4_account_disablement.md)
 explain the exact operator role, finite window, 10,000-session bound, commit
 uncertainty and explicit read-only inspection. Production migration and real
 account operations are separate. This is not Auth0 logout, deletion or erasure of
@@ -206,7 +212,7 @@ It grants no production access, self-service Web route or deletion authority.
 See [R4 usage and bounded acceptance](../docs/r4_owner_data_export.md) for the exact
 request format, command, limits, exclusions and future real-run prerequisites.
 
-The [G18F candidate](../docs/phase_6g_g18f_react_protected_reports.md) supplies a
+The [G18F candidate](../docs/contracts/reports/phase_6g_g18f_react_protected_reports.md) supplies a
 bounded native-acceptance resource owner in
 `tools.verification.g18f_protected_workflow`; it is not a production launcher.
 `--tls-probe` creates a fresh one-day localhost/loopback-constrained public root
@@ -241,7 +247,7 @@ optional local configuration file would live at `.env` beside the tracked
 `.env.example` sample.
 
 The default module/factory registers exactly 16 automatic-report operations and
-16 health capabilities under [G17AK](../docs/phase_6g_g17ak_v1_report_only_cutover.md).
+16 health capabilities under [G17AK](../docs/contracts/reports/phase_6g_g17ak_v1_report_only_cutover.md).
 It reads no Project data, even when the existing Project root setting is present.
 The default application remains local and filesystem-backed, without accounts
 or PG composition. Start that default entry without a local environment file to
@@ -283,7 +289,7 @@ process owns it, use an available loopback port and set
 
 ## Configured protected BFF entry
 
-[G18G](../docs/phase_6g_g18g_configured_bff_entry.md) adds the separate formal
+[G18G](../docs/contracts/operations/phase_6g_g18g_configured_bff_entry.md) adds the separate formal
 factory `game_market_intel.api.protected_app:create_protected_app`. Missing mode
 or literal `GMI_BFF_MODE=disabled` registers zero routes and acquires no clients
 or pools. `GMI_BFF_MODE=auth0` requires every field in the phase record's finite
@@ -331,7 +337,7 @@ lost and fail closed.
 
 ## Same-origin protected Web entry
 
-[G18H](../docs/phase_6g_g18h_protected_web_delivery.md) adds
+[G18H](../docs/contracts/operations/phase_6g_g18h_protected_web_delivery.md) adds
 `game_market_intel.api.protected_web_app:create_protected_web_app`.
 Use that target with the same factory/lifespan/single-worker/logging options
 above and explicitly selected trusted HTTPS termination. For direct Uvicorn TLS,
@@ -371,15 +377,17 @@ handlers over production root/assets. The original native mode remains separate.
 Temporary TLS trust and user extension Send/Chrome menu 200% still need actual
 task qualification; a PG result alone is not browser or production acceptance.
 
-## Render Free portfolio preparation
+## Render portfolio entry and historical Free preparation
 
-[G18I](../docs/phase_6g_g18i_portfolio_free_deploy.md) adds the separate module
+[G18I](../docs/contracts/operations/phase_6g_g18i_portfolio_free_deploy.md) adds the separate module
 `python -m game_market_intel.api.render_entry` and repository-root `render.yaml`.
 It reuses this Web factory and original lifespan, binds `0.0.0.0:$PORT` with one
-worker, and defaults to disabled/zero routes. Its enabled topology uses Render
-Free HTTPS ingress and direct Neon connections with `verify-full` plus the Debian
-CA bundle. It never trusts Forwarded headers.
-[G18K](../docs/phase_6g_g18k_canonical_domain.md) adds the explicit
+worker, and defaults to disabled/zero routes. The original Free topology has been
+superseded by the adopted USD7/month single-instance service, Common cache, HTTP
+readiness and safe Blueprint. Direct Neon connections retain `verify-full` plus
+the Debian CA bundle. It never trusts Forwarded headers. Historical mode literals
+containing `free` remain code identifiers, not the current billing tier.
+[G18K](../docs/contracts/operations/phase_6g_g18k_canonical_domain.md) adds the explicit
 `GMI_RENDER_INGRESS=tls-only-free-custom-origin` choice for one confirmed custom
 host. The existing `tls-only-free` mode still requires the platform hostname.
 `RENDER_EXTERNAL_HOSTNAME` always remains Render's automatic service identity;
@@ -387,25 +395,27 @@ host. The existing `tls-only-free` mode still requires the platform hostname.
 ports, aliases or redirects. Its callback must be that origin plus
 `/api/v1/auth/callback`. The custom choice requires separate DNS/TLS/origin/Auth0
 callback and deployment confirmation. The original Blueprint's BFF mode remains
-disabled by default. The G18K record distinguishes prepared code from hosted
-cutover, which the author has explicitly deferred in favor of the existing URL.
+disabled by default. The G18K record preserves the earlier prepared-code/deferred-cutover checkpoint.
+Later [C17 domain acceptance](../docs/contracts/sources/phase_6g_c17_steam_candidates.md)
+and current runtime evidence govern the adopted canonical domain; the historical
+deferral is not a current deployment claim.
 Research defaults to closed in this launcher. The original R3 profile admits
 fixed Hades search and IGDB direct generation/regeneration. The separate R4
 metadata profiles below can admit exact IGDB/Wikidata/combined members for one
 owner and UTC window. A separate `steam_store_selected` profile admits only the
 exact Store direct/browser families described below; feedback stays closed.
-The separately authorized [G18J cloud acceptance](../docs/phase_6g_g18j_cloud_acceptance.md)
+The separately authorized [G18J cloud acceptance](../docs/contracts/operations/phase_6g_g18j_cloud_acceptance.md)
 records the original Render/Neon/Auth0 deployment, TLS/role admission, controlled
 identity bindings and bounded session/restart evidence. Its zero source/model
 count is historical. Current R3 provider/data acceptance belongs in
 [current status](../PROJECT_HANDOFF.md).
 The guide owns setup, shutdown, data handling and cost boundaries. Local default
 and legacy entries do not reproduce this protected hosted composition. Verify
-changes with the applicable local gates. [G18L](../docs/phase_6g_g18l_check_gated_deploy.md)
+changes with the applicable local gates. [G18L](../docs/contracts/operations/phase_6g_g18l_check_gated_deploy.md)
 adds GitHub offline checks and the native Render checksPass activation contract.
-[G18L.1](../docs/phase_6g_g18l_1_scoped_ci.md) assigns complete ordinary offline
+[G18L.1](../docs/contracts/operations/phase_6g_g18l_1_scoped_ci.md) assigns complete ordinary offline
 suites to CI and focused feedback to local verification.
-[G18L.3](../docs/phase_6g_g18l_3_backend_frontend_ci.md) skips all six frontend
+[G18L.3](../docs/contracts/operations/phase_6g_g18l_3_backend_frontend_ci.md) skips all six frontend
 steps for canonical backend paths, including BFF/API, session, services, exports,
 CLI/verifiers, dependencies and this package README. Full backend installation,
 Ruff, both typing targets, tests and canonical CLI remain required; this README
@@ -418,7 +428,7 @@ Explicit Windows/PG/browser acceptance stays separate.
 [current status](../PROJECT_HANDOFF.md) records the actual checked/deployed SHA
 and live switch. Keep Blueprint Auto Sync off: syncing the initial disabled BFF
 configuration would replace the separately accepted hosted configuration.
-[G18J.2](../docs/phase_6g_g18j_2_controlled_activation.md) adds controlled-account
+[G18J.2](../docs/contracts/operations/phase_6g_g18j_2_controlled_activation.md) adds controlled-account
 activation navigation selected by this Render entry. The original BFF sign_up
 intent opens Auth0 login with prompt=login, omitting screen_hint=signup while
 public provider registration remains disabled at that checkpoint. R5 now uses
@@ -434,7 +444,7 @@ For example explicit `false` requires Python `True`, while explicit `true`
 requires Python `False`. This flag governs navigation/UI discovery, not provider
 configuration or a new signup-endpoint authorization policy. Callback validation,
 C1, first binding, session and cost owners are unchanged. See the
-[R5 implementation and separate live-mail checklist](../docs/phase_6g_r5_public_signup_activation.md).
+[R5 implementation and separate live-mail checklist](../docs/contracts/identity/phase_6g_r5_public_signup_activation.md).
 
 ## G18M durable research cost admission and settlement
 
@@ -464,12 +474,12 @@ from this worktree backend and its own interpreter. This independent verifier us
 existing foundation primitives and no-socket fake providers; ordinary pytest keeps
 its network guards. It refuses nonempty previous cost operations. Never point it at
 Neon or a shared/user database. Earlier foundation inventories below describe their
-own checkpoints, not the new cost catalog. See [G18M](../docs/phase_6g_g18m_durable_research_cost.md)
+own checkpoints, not the new cost catalog. See [G18M](../docs/contracts/operations/phase_6g_g18m_durable_research_cost.md)
 for observed gates, manual restore reconciliation, retained synthetic resources and
 separate R2 migration/R3 activation requirements.
 
 [G18M.1](../docs/phase_6g_g18m_1_luna_cost.md) fixed the historical protected
-paid model to `gpt-5.6-luna`. The [R1/R4 migration](../docs/phase_6g_gpt6_luna_migration.md)
+paid model to `gpt-5.6-luna`. The [R1/R4 migration](../docs/contracts/operations/phase_6g_gpt6_luna_migration.md)
 selects `gpt-6-luna` for future execution; closed old-model configuration
 remains readable but cannot dispatch.
 Its versioned settlement schedule accepts reasoning and cache writes, selects
@@ -486,7 +496,7 @@ remain enabled. This is separate from Neon migration and real research activatio
 
 ## R4 controlled bilingual Reviews configuration
 
-[Reviews enablement and bounded acceptance](../docs/phase_6g_r4_bilingual_reviews_enablement.md)
+[Reviews enablement and bounded acceptance](../docs/contracts/reports/phase_6g_r4_bilingual_reviews_enablement.md)
 connects the existing feedback direct/browser services. Set
 `GMI_BFF_RESEARCH_MODE=steam_feedback_selected` only under separate live authority
 and provide exactly one `GMI_BFF_RESEARCH_STEAM_FEEDBACK` JSON object.
@@ -532,7 +542,7 @@ ongoing research remain unaccepted; see the [source matrix](../docs/v1_source_su
 
 ## R4 controlled Steam Store configuration
 
-The [Store implementation and acceptance](../docs/phase_6g_r4_steam_store_enablement.md)
+The [Store implementation and acceptance](../docs/contracts/sources/phase_6g_r4_steam_store_enablement.md)
 connects existing Store families without changing schemas, models, prices or PG
 objects. Production remains `closed`; do not apply this example to Render.
 A separate `GMI_BFF_RESEARCH_MODE=steam_store_selected` requires exactly one
@@ -578,7 +588,7 @@ flow, including after window expiry, and never starts research under closed mode
 
 Five confirmed root receipts, immutable originals, five capture outcomes and
 lineage remain. Protected history now follows the shared five-slot, explicit-delete
-[R4 capacity contract](../docs/phase_6g_r4_report_capacity_guard.md), including
+[R4 capacity contract](../docs/contracts/data/phase_6g_r4_report_capacity_guard.md), including
 children; ordinary publication never evicts an older report. Browser children
 need fresh capture; age-gated direct children do not switch family. Changed profile/session, restart,
 deleted/evicted parent or lost receipt fail closed. Startup never seeds, refunds,
@@ -599,7 +609,7 @@ access, permissions, custody and closing require separate authorization.
 
 ## R4 controlled metadata configuration
 
-[R4 metadata implementation and acceptance](../docs/phase_6g_r4_metadata_source_enablement.md)
+[R4 metadata implementation and acceptance](../docs/contracts/sources/phase_6g_r4_metadata_source_enablement.md)
 and the [seven-family matrix](../docs/v1_source_support_matrix.md) distinguish
 finite code availability from live permission. Production remains closed.
 There is no migration, new route, public DTO or source in this slice.
@@ -731,7 +741,16 @@ the parent/downloads for seven days under author custody, with exact deadlines i
 private receipts; do not schedule automatic deletion. Existing R2 custody remains
 separate and its recovery branch cannot overwrite later R3 data.
 
-## Existing PostgreSQL foundation and local configuration
+<a id="existing-postgresql-foundation-and-local-configuration"></a>
+## Retained PostgreSQL foundation and local configuration
+
+The phase-by-phase relationships below preserve their original component scope
+and introduction-time acceptance. Statements such as uncomposed, unactivated,
+current filesystem or future hosted apply to that named checkpoint, not today's
+adopted service. Later explicit composition/adoption supersedes only those facts;
+all independent constraints, local configuration and API contracts remain. Use
+[architecture](../docs/architecture/overview.md) and [runtime baseline](../docs/project/runtime-baseline.md)
+for the current composition. No command here grants a production operation.
 
 The default local runtime still requires no PostgreSQL. Its optional backend-only
 `GMI_DATABASE_URL` secret setting is not consumed by default local composition.
@@ -785,7 +804,7 @@ they do not authenticate a caller or accept invitation, session, or user
 lifecycle state. Authenticated, pre-auth, and operator Engines/pools remain
 distinct, caller-owned, and uncomposed. No operator function exists.
 
-[G16O](../docs/phase_6g_g16o_existing_binding_sign_in_repeat_application_session_hard_cap_foundation.md)
+[G16O](../docs/contracts/identity/phase_6g_g16o_existing_binding_sign_in_repeat_application_session_hard_cap_foundation.md)
 extends the implemented G16M AuthDB-2A foundation with G16N's exact hard-cap
 first sub-slice as linear Alembic head `g16n0007`: seven revisions, six business
 tables, 69 columns, 31 indexes, 25 FORCE-RLS policies, eight production
@@ -836,13 +855,13 @@ count 10, and fails closed above 10. Run the zero-skip verifier with
 `python tools/verification/postgresql_foundation.py`. This foundation is not
 composed into FastAPI.
 
-[G16R](../docs/phase_6g_g16r_current_session_touch_idle_expiry_refresh_and_current_session_revocation_critical_path_decomposition_and_exact_first_migration_contract_freeze.md)
+[G16R](../docs/contracts/identity/phase_6g_g16r_current_session_touch_idle_expiry_refresh_and_current_session_revocation.md)
 is Closed planning. It froze `g16r0009`, with parent `g16p0008`, for
 two hardened function-only auth operations: five-minute-coalesced current-
 session touch/12-hour idle refresh and local current-session revocation. It
 created no revision or Python/SQL runtime surface in that planning slice.
 
-[G16S](../docs/phase_6g_g16s_current_session_touch_idle_expiry_refresh_and_current_session_revocation_runtime_foundation.md)
+[G16S](../docs/contracts/identity/phase_6g_g16s_current_session_touch_idle_expiry_refresh_and_current_session_revocation.md)
 implements the corrected G16R/G16R.1 contract. Its head is `g16r0009`:
 9 revisions, 6 business tables, 69 columns, 31 indexes, 25 policies, 10
 functions, 26 auth-function-owner ACL groups, and 8 auth-runtime EXECUTE
@@ -854,11 +873,11 @@ revocation, conflict rollback, concurrency, catalog, grants, guarded downgrade,
 re-upgrade, and cleanup with zero mandatory skips. PostgreSQL remains
 disconnected from FastAPI.
 
-[G16T](../docs/phase_6g_g16t_application_session_rotation_critical_path_decomposition_and_exact_migration_contract_freeze.md)
+[G16T](../docs/contracts/identity/phase_6g_g16t_application_session_rotation_critical_path_decomposition_and_exact_migration.md)
 is Closed planning and freezes `g16t0010` over `g16r0009` for in-place
 same-row application-session rotation.
 
-[G16U](../docs/phase_6g_g16u_application_session_rotation_runtime_foundation.md)
+[G16U](../docs/contracts/identity/phase_6g_g16u_application_session_rotation_runtime_foundation.md)
 implements that exact contract. Its `g16t0010` checkpoint has 10 revisions, 6
 business tables, 69 columns, 31 indexes, 25 policies, 11 functions, 27 logical
 auth-function-owner ACL groups, and 9 auth-runtime EXECUTE signatures.
@@ -869,12 +888,12 @@ event collisions, counter ceiling, concurrency, guarded downgrade, re-upgrade,
 and cleanup with zero mandatory skips. PostgreSQL remains uncomposed from
 FastAPI and the application remains filesystem-backed 30/30.
 
-[G16V](../docs/phase_6g_g16v_own_session_inventory_revoke_one_other_and_revoke_all_critical_path_decomposition_and_exact_migration_contract_freeze.md)
+[G16V](../docs/contracts/identity/phase_6g_g16v_own_session_inventory_revoke_one_other_and_revoke_all_critical_path.md)
 is Closed planning and freezes `g16v0011` for an owner-safe active-session
 summary, authenticated facade and privilege narrowing, revoke-one-other, and
 revoke-all.
 
-[G16W](../docs/phase_6g_g16w_own_session_inventory_revoke_one_other_and_revoke_all_runtime_foundation.md)
+[G16W](../docs/contracts/identity/phase_6g_g16w_own_session_inventory_revoke_one_other_and_revoke_all_runtime_foundation.md)
 implements that exact contract. Current head is `g16v0011`: 11 revisions,
 6 business tables, 69 columns, 31 indexes, 25 policies, 13 functions, 27 logical
 auth-function-owner ACL groups, and 11 auth-runtime EXECUTE signatures. The
@@ -888,9 +907,9 @@ concurrency, guarded downgrade/re-upgrade, and cleanup with zero mandatory
 skips. PostgreSQL remains uncomposed from FastAPI; the current application stays
 filesystem-backed 30/30 and the current-marker service remains future.
 
-[G16X](../docs/phase_6g_g16x_provider_neutral_session_security_current_session_proof_session_bootstrap_and_csrf_critical_path_decomposition_and_exact_first_runtime_contract_freeze.md)
+[G16X](../docs/contracts/identity/phase_6g_g16x_provider_neutral_session_security_current_session_proof_session_bootstrap.md)
 then closes Outcome B planning for three bounded provider-neutral service
-slices. [G16Y](../docs/phase_6g_g16y_provider_neutral_opaque_application_session_token_keyring_current_session_proof_touch_and_safe_session_context_runtime_foundation.md)
+slices. [G16Y](../docs/contracts/identity/phase_6g_g16y_provider_neutral_opaque_application_session_token_keyring_current_session.md)
 implements only SessionSvc-1 in `game_market_intel.authentication`: strict
 opaque `s1` token/keyring/digest/advisory-key primitives and one current-session
 resolve/touch service over the existing pre-auth read-only and auth function-
@@ -900,7 +919,7 @@ expose authentication/session routes. The local product remains filesystem-
 backed at 30/30. SessionSvc-2 CSRF, SessionSvc-3 lifecycle orchestration, OIDC,
 Auth0 configuration, FastAPI BFF, and React account/session UX remain future.
 
-[G16Z](../docs/phase_6g_g16z_session_svc_2_contract_freeze.md)
+[G16Z](../docs/contracts/identity/phase_6g_g16z_session_svc_2_contract_freeze.md)
 later closes planning only for Outcome B's SessionSvc-2 split. The current
 authentication package still has exactly `__init__.py`, `session_security.py`,
 and `current_session.py`. Future SessionSvc-2A would add `csrf.py`, extend the
@@ -910,7 +929,7 @@ policy. Neither runtime is approved or present, and there is no current
 configuration, environment, API, Cookie, or BFF edge. The local application
 remains filesystem-backed and PostgreSQL-uncomposed at 30/30.
 
-[G17A](../docs/phase_6g_g17a_session_svc_2a_csrf_bootstrap_runtime_foundation.md)
+[G17A](../docs/contracts/identity/phase_6g_g17a_session_svc_2a_csrf_bootstrap_runtime_foundation.md)
 implements only the corrected SessionSvc-2A Python foundation. The package has
 ten ordered public exports and adds a private same-package proof handoff, a
 separate bounded CSRF HMAC keyring, a private strict `c1` codec, and a safe
@@ -921,7 +940,7 @@ remains filesystem-backed 30/30 with no authentication Cookie or complete
 browser CSRF enforcement. SessionSvc-2B, SessionSvc-3, OIDC/Auth0, FastAPI BFF,
 and React account/session UX remain future.
 
-[G17B](../docs/phase_6g_g17b_session_svc_2b_contract_freeze.md) later freezes
+[G17B](../docs/contracts/identity/phase_6g_g17b_session_svc_2b_contract_freeze.md) later freezes
 one exact future `authentication/mutation_guard.py` contract with four appended
 public names, one private trusted-origin record, strict same-origin JSON policy,
 metadata-first ordering, one private session resolution, and at most one guard
@@ -929,7 +948,7 @@ clock/c1 verification. The exhaustive future runtime/test scope is five paths;
 the current Python, tests, database, configuration, and API are unchanged.
 SessionSvc-2B remains unapproved, unimplemented, uncomposed, and not user-facing.
 
-[G17C](../docs/phase_6g_g17c_session_mutation_guard_runtime_foundation.md)
+[G17C](../docs/contracts/identity/phase_6g_g17c_session_mutation_guard_runtime_foundation.md)
 implements exactly that five-path SessionSvc-2B foundation. The authentication
 package now exposes fourteen ordered safe public names and adds one strict,
 provider-neutral guard over the existing private proof and c1 seams. Metadata
@@ -940,16 +959,16 @@ connection for it, and exposes no authentication/session route. The current
 application remains filesystem-backed 30/30; browser Cookie delivery, complete
 CSRF enforcement, SessionSvc-3, OIDC/Auth0, AuthDB-4, and BFF remain future.
 
-[G17D](../docs/phase_6g_g17d_session_svc_3_contract_freeze.md) later froze
+[G17D](../docs/contracts/identity/phase_6g_g17d_session_svc_3_contract_freeze.md) later froze
 SessionSvc-3 as three bounded application-service runtimes. 3A owns one
 public current-session resolution, one owner-bound `list_active_summaries` read,
 and exactly one service-derived current marker. Its exact six-path contract,
 corrected by
-[G17D.1](../docs/phase_6g_g17d_1_session_svc_3a_path_allowlist_correction.md),
+[G17D.1](../docs/contracts/identity/phase_6g_g17d_1_session_svc_3a_path_allowlist_correction.md),
 adds existing export-test owner
 `backend/tests/unit/test_session_mutation_guard.py` as the fourth modified file
 and is implemented and accepted by
-[G17E](../docs/phase_6g_g17e_session_svc_3a_inventory_runtime_foundation.md).
+[G17E](../docs/contracts/identity/phase_6g_g17e_session_svc_3a_inventory_runtime_foundation.md).
 3B separately owns fresh-
 secret rotation and replacement-Cookie/c1 intent. 3C separately owns logout,
 revoke-one-other, and revoke-all orchestration. A later same-package guard path
@@ -963,7 +982,7 @@ perform its existing touch. There is no database, migration, configuration,
 dependency, FastAPI, Cookie, frontend, or WebExtension delta; the current
 application remains filesystem-backed and PostgreSQL-uncomposed at 30/30.
 
-[G17F](../docs/phase_6g_g17f_session_rotation_contract_freeze.md) later
+[G17F](../docs/contracts/identity/phase_6g_g17f_session_rotation_contract_freeze.md) later
 exactizes only SessionSvc-3B. Future reserved G17G may add one private guard
 material path, one shared `SafeBrowserClientMetadata`, one fresh s1/new digest,
 one guard-owned replacement c1, one existing auth UoW/rotation call, and one
@@ -974,7 +993,7 @@ guard `invalid_session` clears. G17F changes no Python, persistence, migration,
 verifier, configuration, dependency, API, frontend, or WebExtension file, and
 G17G remains unapproved and unstarted.
 
-[G17G](../docs/phase_6g_g17g_session_svc_3b_rotation_runtime_foundation.md)
+[G17G](../docs/contracts/identity/phase_6g_g17g_session_svc_3b_rotation_runtime_foundation.md)
 later implements that exact nine-path/24-export contract. The uncomposed
 `CurrentSessionRotationService` validates one private guard material result and
 the complete temporal prerequisite, issues one fresh canonical `s1` plus one
@@ -987,7 +1006,7 @@ object, configuration, dependency, frontend, or WebExtension change. The
 current application remains filesystem-backed and PostgreSQL-uncomposed at
 30/30; SessionSvc-3C and transport composition remain future.
 
-[G17H](../docs/phase_6g_g17h_session_revocation_contract_freeze.md) later
+[G17H](../docs/contracts/identity/phase_6g_g17h_session_revocation_contract_freeze.md) later
 freezes SessionSvc-3C as one bounded future `OwnSessionRevocationService` with
 current, one-other, and all-session methods. The contract reuses one exact
 private guard-material execution, `CookieDisposition`, the deterministic user-
@@ -1036,7 +1055,7 @@ provider calls. `pyproject.toml`, configuration, storage, AuthDB, Alembic, API,
 and package-root exports remain unchanged; PyJWT and idna are not added. Runtime
 2A remains uncomposed and not user-facing, Runtime 2B is unimplemented, and
 FastAPI remains the filesystem-backed 30/30 application. See the
-[G17M runtime authority](../docs/phase_6g_g17m_oidc_protocol_metadata_runtime_foundation.md).
+[G17M runtime authority](../docs/contracts/identity/phase_6g_g17m_oidc_protocol_metadata_runtime_foundation.md).
 
 ## Phase 6G-G17N current relationship
 
@@ -1051,11 +1070,11 @@ new full-equality owner is added. Runtime 2B is uncomposed and accepted with
 MockTransport and ephemeral keys only; there is no live provider call, route,
 Cookie/header transport, callback, AuthDB handoff, migration, provider config,
 frontend, or change to the filesystem-backed 30/30 application. See the
-[G17N runtime authority](../docs/phase_6g_g17n_oidc_token_validation_runtime_foundation.md).
+[G17N runtime authority](../docs/contracts/identity/phase_6g_g17n_oidc_token_validation_runtime_foundation.md).
 
 ## Phase 6G-G17O callback-contract relationship
 
-[G17O](../docs/phase_6g_g17o_oidc_callback_orchestration_contract_freeze.md)
+[G17O](../docs/contracts/identity/phase_6g_g17o_oidc_callback_orchestration_contract_freeze.md)
 independently closes G17N.1 as Pass and freezes Runtime 3 as planning only.
 Runtime 1 and corrected Runtime 2 remain implemented/accepted but uncomposed;
 Runtime 3 remains unimplemented, unapproved for runtime, uncomposed, and not
@@ -1183,7 +1202,7 @@ filesystem-backed 30/30 application.
 
 ## Phase 6G-G17U implemented Auth0 profile boundary
 
-[G17U](../docs/phase_6g_g17u_auth0_provider_profile_runtime_foundation.md)
+[G17U](../docs/contracts/identity/phase_6g_g17u_auth0_provider_profile_runtime_foundation.md)
 implements G17T's pure, synchronous direct-module-only surface:
 
 ```python
@@ -1258,7 +1277,7 @@ authentication remain separately approved work; the filesystem product is 30/30.
 
 ## G17AI PostgreSQL automatic-report history foundation
 
-[Phase 6G-G17AI](../docs/phase_6g_g17ai_pg_report_history_foundation.md) adds
+[Phase 6G-G17AI](../docs/contracts/reports/phase_6g_g17ai_pg_report_history_foundation.md) adds
 adapter-private `AutomaticReportRow` and `AutomaticReportArtifactRow` mappings to
 the shared metadata and the linear `g17ai0012` child of `g16v0011`. That historical
 checkpoint has twelve revisions, eight business tables, 107 columns, 36 indexes,
@@ -1286,7 +1305,7 @@ storage-only checkpoint.
 
 ## G17AJ owner-bound report repository and atomic publication
 
-[Phase 6G-G17AJ](../docs/phase_6g_g17aj_pg_report_publication.md) adds the internal
+[Phase 6G-G17AJ](../docs/contracts/reports/phase_6g_g17aj_pg_report_publication.md) adds the internal
 `OwnedAutomaticReportHistoryService(uow_factory, clock=...)` with publish, list,
 read, delete, read_regeneration_context and explicit reconcile_publication.
 The trusted caller supplies a UUID owner; the existing authenticated UoW binds
@@ -1324,7 +1343,7 @@ migration/cutover and actual regeneration require subsequent approval.
 
 ## G18A explicit session-only HTTP component
 
-[Phase 6G-G18A](../docs/phase_6g_g18a_bff_session_http.md) composes accepted
+[Phase 6G-G18A](../docs/contracts/identity/phase_6g_g18a_bff_session_http.md) composes accepted
 session services through `api.bff_session_runtime.build_bff_session_runtime`,
 `api.bff_session_http.build_bff_session_router` and
 `api.bff_session_app.create_session_bff_app`. The default factory configuration
@@ -1360,7 +1379,7 @@ session router alongside anonymous report/history routes as secure hosting.
 
 ## G18B explicit authentication-only HTTP component
 
-[Phase 6G-G18B](../docs/phase_6g_g18b_oidc_http.md) provides the opt-in
+[Phase 6G-G18B](../docs/contracts/identity/phase_6g_g18b_oidc_http.md) provides the opt-in
 `api.bff_auth_app.create_authentication_bff_app` factory. Its default disabled
 configuration constructs no authentication resources and exposes zero routes.
 Enabled configuration requires an explicit async resource factory using
@@ -1391,7 +1410,7 @@ binding, limitations and all nine remaining owners.
 
 ## G18C explicit authenticated PostgreSQL report-history BFF
 
-[Phase 6G-G18C](../docs/phase_6g_g18c_authenticated_report_history_http.md) adds
+[Phase 6G-G18C](../docs/contracts/reports/phase_6g_g18c_authenticated_report_history_http.md) adds
 `api.bff_report_app.create_report_bff_app`. Its async resource factory must use
 `api.bff_report_history_runtime.build_report_history_bff_runtime` with the
 existing BffAuthenticationHttpConfig and all explicit auth dependencies. The
@@ -1436,7 +1455,7 @@ Advanced/Projects remain excluded; the full nine-owner register and gates remain
 
 ## G18D authenticated direct research and PostgreSQL capture
 
-[Phase 6G-G18D](../docs/phase_6g_g18d_authenticated_direct_research.md) adds the
+[Phase 6G-G18D](../docs/contracts/reports/phase_6g_g18d_authenticated_direct_research.md) adds the
 keyword-only research_runtime_factory to the same create_report_bff_app.
 The existing history factory creates auth/history; the research async resource
 context receives that actual BffReportHistoryRuntime and yields a
@@ -1487,7 +1506,7 @@ separate.
 
 ## G18E owner/session-bound continuation and exact-scope regeneration
 
-[Phase 6G-G18E](../docs/phase_6g_g18e_owned_browser_regeneration.md) adds the
+[Phase 6G-G18E](../docs/contracts/reports/phase_6g_g18e_owned_browser_regeneration.md) adds the
 keyword-only continuation_runtime_factory to the same create_report_bff_app.
 Its async context receives the actual BffDirectResearchRuntime and yields
 build_report_continuation_runtime(direct, monotonic_clock=..., utc_clock=...).

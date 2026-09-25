@@ -1,0 +1,22 @@
+{
+  "source_path": "docs/v1_source_support_matrix.md",
+  "baseline_commit": "59c3ae5e5e6b532471ec951025f677d2f2bf13e7",
+  "git_blob": "61a576640401343dff3e2d95f35a6adc4f8d329c",
+  "bytes": 39493,
+  "lines": 354,
+  "sha256": "ea6e5cc533524ac0eb355a70f537595b6b666032bc1f3fdee3ca23d158698c49",
+  "reconstruction": "byte-identical",
+  "volumes": [
+    {
+      "path": "docs/archive/pre-reorganization-2026-09-25/source-support/part-001.txt",
+      "order": 1,
+      "line_start": 1,
+      "line_end": 354,
+      "byte_start": 0,
+      "byte_end_exclusive": 39493,
+      "bytes": 39493,
+      "sha256": "ea6e5cc533524ac0eb355a70f537595b6b666032bc1f3fdee3ca23d158698c49",
+      "heading": "# Phase 6G — R4: Source Support Matrix"
+    }
+  ]
+}

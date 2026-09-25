@@ -1,0 +1,33 @@
+{
+  "source_path": "docs/architecture.md",
+  "baseline_commit": "59c3ae5e5e6b532471ec951025f677d2f2bf13e7",
+  "git_blob": "0efa729718e88e86cc35e69e758157a5b9f96fc0",
+  "bytes": 250072,
+  "lines": 3845,
+  "sha256": "e478d779ebfa8f4d2c41737944675a1eae12ec5a5883ad3208a1e0ec12c62d8e",
+  "reconstruction": "byte-identical",
+  "volumes": [
+    {
+      "path": "docs/archive/pre-reorganization-2026-09-25/architecture/part-001.txt",
+      "order": 1,
+      "line_start": 1,
+      "line_end": 1913,
+      "byte_start": 0,
+      "byte_end_exclusive": 128522,
+      "bytes": 128522,
+      "sha256": "ef0eb9543bfab597eff48942e0bdefbf3abb54cddff43f1bb044cb0328e7c71b",
+      "heading": "# Current Architecture"
+    },
+    {
+      "path": "docs/archive/pre-reorganization-2026-09-25/architecture/part-002.txt",
+      "order": 2,
+      "line_start": 1914,
+      "line_end": 3845,
+      "byte_start": 128522,
+      "byte_end_exclusive": 250072,
+      "bytes": 121550,
+      "sha256": "0f1bf781bc511dd7ce6679941172e8c37c19dc1eb9a45c058aa029ce943050c2",
+      "heading": "## Current execution sequence"
+    }
+  ]
+}

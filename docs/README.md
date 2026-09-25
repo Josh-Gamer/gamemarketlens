@@ -1,0 +1,31 @@
+# Documentation
+
+Start with the question you want to answer. **Current guides describe supported behavior; contracts constrain it; dated acceptance records show only what was actually checked.** A newer document date or a directory move does not override a contract.
+
+| Reader / question | Start here |
+| --- | --- |
+| What does GMI do, and what is available? | [Product overview](../README.md), [positioning](product/positioning.md), [sources and limitations](product/source-support.md) |
+| How do I generate, read, save and manage a report? | [Report workflow](guides/report-workflow.md), [extension](../webextension/README.md) |
+| How do I run or review it locally? | [Local development](guides/local-development.md), [backend](../backend/README.md), [frontend](../frontend/README.md), [legacy opt-in](guides/legacy/README.md) |
+| Which samples and images are current? | [Sample and screenshot classification](guides/samples-and-screenshots.md) |
+| How is the application composed? | [Architecture](architecture/overview.md), [reports/sources](architecture/reports-and-sources.md), [identity/data](architecture/identity-and-data.md) |
+| What must an agent or maintainer obey? | [Mandatory AGENTS entry](../AGENTS.md), [contracts by subject](contracts/README.md) |
+| What is actually adopted, and what remains open? | [Current handoff](../PROJECT_HANDOFF.md), [runtime baseline](project/runtime-baseline.md), [complete responsibilities](project/responsibilities.md) |
+| Which retained objects or recovery limits matter? | [Operations](operations/README.md), [custody](project/custody.md) |
+| What is needed before one real joint report? | [Joint static preparation](project/joint-live-readiness.md) |
+| What is proposed for the next frontend? | [Brand and design brief](project/frontend-brand-brief.md) |
+| Where is a past decision, failed gate or original log? | [Short history ledger](history/milestone_history.md), [bounded section indexes](history/records/README.md), [phase context](../PROJECT_PHASE_CONTEXT.md) |
+| Where did an old document move? | [Complete disposition manifest](project/documentation-inventory.csv), [migration and verification](project/documentation-reorganization.md) |
+
+## Authority and document roles
+
+- **Current guide/reference:** maintained human-facing description. Adopted runtime facts have one owner, the runtime baseline; source acceptance has one owner, source support.
+- **Normative contract:** applicable rules and exact constraints remain binding until explicitly superseded. G17AH remains the sole34-row/DA register. A–I/R1–R8 navigation is not a competing lifecycle register.
+- **Implementation/evidence:** a bounded checkpoint, often mixed with enduring constraints. A passed synthetic gate is not live/public approval; NOT RUN/PARTIAL/unknown remain unchanged.
+- **Historical decision / archive:** dated context. Original bytes are preserved; unique still-applicable duties are not waived. Raw `.txt` links resolve at their original baseline/path.
+- **Legacy / generated / fixture / third-party / asset:** use only within the listed local, synthetic, versioned or package boundary. A filename containing `current` is not fresh acceptance.
+- **Proposed:** no implementation, permission, runtime adoption or completed gate is implied.
+
+## Maintenance
+
+Read short AGENTS, handoff and this index first, then relevant mandatory modules and topic records. One slice has one primary record, one rolling handoff update and one short ledger entry. Do not append the same receipt narrative to all entry pages. Split oversized subjects naturally; never shorten by dropping unique constraints, original failures or custody. Unknown external old deep links cannot be guaranteed; stable root paths and explicitly dependent paths are preserved. These directories are public repository organization, not access controls.

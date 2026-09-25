@@ -41,7 +41,7 @@ report family, Source Record, fact, claim, persistence, or provider behavior.
 
 ## 2. Closed predecessor and Gate-1 state
 
-[Phase 6G-G14.2](phase_6g_g14_2_final_sanitized_gate_1_authority_alignment.md)
+[Phase 6G-G14.2](contracts/sources/phase_6g_g14_2_final_sanitized_gate_1_authority_alignment.md)
 remains the unmodified Gate-1 closure authority:
 
 ```text
@@ -77,7 +77,7 @@ custom uploaded assets: 0
 
 ## 3. G13 supersession and status vocabulary
 
-[Phase 6G-G13](phase_6g_g13_v1_0_product_scope_local_first_operating_model_and_post_v1_hosted_postgresql_direction_freeze.md)
+[Phase 6G-G13](contracts/product/phase_6g_g13_v1_0_product_scope_local_first_operating_model_and_post_v1_hosted_postgresql.md)
 is **Closed**, retained historical planning authority, and superseded for current
 v1.0 planning by G15. It is not rewritten or deleted. Its Model L statements
 remain accurate G13 decision-time history but no longer describe the selected
@@ -154,7 +154,7 @@ Review/analyst decisions, decision briefs and Project Records are not selected f
 hosted v1.0. Their local legacy code, fixtures, tests, formats and custody
 obligations remain. Project PG and exclusive cloud migration are unscheduled;
 reintroduction requires validated user need and separate approval, with no v1.1
-promise. [G17AK](phase_6g_g17ak_v1_report_only_cutover.md) owns this contraction.
+promise. [G17AK](contracts/reports/phase_6g_g17ak_v1_report_only_cutover.md) owns this contraction.
 G17AH retains restricted Auth0 acceptance and development/activation authority.
 The hosted promise above is a target; default runtime remains local filesystem
 16/16 and the explicit local legacy workbench preserves historical 30/30.
@@ -823,7 +823,7 @@ Delivery was authorized, but no executable tag or Release contract was part of t
 
 ## Later G16K implementation relationship
 
-[G16K](phase_6g_g16k_authentication_capability_oidc_attempt_and_minimal_security_audit_foundation.md)
+[G16K](contracts/identity/phase_6g_g16k_authentication_capability_oidc_attempt_and_minimal_security_audit_foundation.md)
 later implements only G16J's AuthDB-1 database/persistence foundation. This does
 not alter Model H, the selected source portfolio, the filesystem-backed 30/30
 application, or the decision-time facts in this document; it is not a login or
@@ -831,7 +831,7 @@ registration capability.
 
 ## Later G16L planning relationship
 
-[G16L](phase_6g_g16l_verified_account_activation_initial_session_issuance_critical_path_decomposition_and_exact_first_migration_contract_freeze.md)
+[G16L](contracts/identity/phase_6g_g16l_verified_account_activation_initial_session_issuance_critical_path.md)
 later splits AuthDB-2 and freezes only the future verified absent-binding
 activation plus first-session `g16l0006` contract. It neither implements that
 revision nor changes Model H, the selected source portfolio, Gate 2, or the
@@ -840,7 +840,7 @@ issuance remain a descriptive, separately approved remainder.
 
 ## Later G16M implementation relationship
 
-[G16M](phase_6g_g16m_verified_self_registration_activation_and_first_application_session_foundation.md)
+[G16M](contracts/identity/phase_6g_g16m_verified_self_registration_activation_and_first_application_session_foundation.md)
 later implements only G16L's AuthDB-2A first sub-slice at `g16l0006` as an
 uncomposed database/persistence foundation. It does not alter Model H, the
 selected source portfolio, Gate 2, or the current filesystem-backed 30/30
@@ -849,7 +849,7 @@ Auth0, Cookie/CSRF, deployment, and account-experience work remain future.
 
 ## Later G16N planning relationship
 
-[G16N](phase_6g_g16n_existing_binding_sign_in_repeat_application_session_issuance_critical_path_decomposition_and_exact_first_migration_contract_freeze.md)
+[G16N](contracts/identity/phase_6g_g16n_existing_binding_sign_in_repeat_application_session_issuance_critical_path.md)
 later splits AuthDB-2B and freezes only future `g16n0007` for existing-binding
 sign-in, repeat application-session issuance, and a hard maximum of ten active
 sessions without eviction. Eviction remains a separately approved descriptive
@@ -858,7 +858,7 @@ selected source portfolio, Gate 2, or the filesystem-backed 30/30 application.
 
 ## Later G16O implementation relationship
 
-[G16O](phase_6g_g16o_existing_binding_sign_in_repeat_application_session_hard_cap_foundation.md)
+[G16O](contracts/identity/phase_6g_g16o_existing_binding_sign_in_repeat_application_session_hard_cap_foundation.md)
 later implements exactly G16N's hard-cap, no-eviction first sub-slice at
 `g16n0007` as an uncomposed database/persistence foundation. This does not alter
 Model H, the conditional source portfolio, Gate 2, or the filesystem-backed
@@ -867,7 +867,7 @@ recently-seen eviction, Auth0, BFF, Cookie/CSRF, and deployment remain future.
 
 ## Later G16P planning relationship
 
-[G16P](phase_6g_g16p_stable_least_recently_seen_session_eviction_critical_path_decomposition_and_exact_migration_contract_freeze.md)
+[G16P](contracts/identity/phase_6g_g16p_stable_least_recently_seen_session_eviction_critical_path_decomposition.md)
 later closes the planning-only capacity-eviction decomposition and freezes future
 `g16p0008` as an in-place evolution of the existing sign-in signature. The exact
 contract adds one stable count-ten victim, revocation/audit semantics, neutral
@@ -877,14 +877,14 @@ does not alter Model H, the conditional source portfolio, Gate 2, current
 `g16n0007`, or the filesystem-backed 30/30 application. Eviction implementation,
 Auth0, BFF, Cookie/CSRF, and deployment remain future.
 
-[G16Q](phase_6g_g16q_stable_least_recently_seen_session_eviction_runtime_foundation.md)
+[G16Q](contracts/identity/phase_6g_g16q_stable_least_recently_seen_session_eviction_runtime_foundation.md)
 later implements that exact G16P contract at `g16p0008` as an uncomposed
 foundation. It does not alter Model H, the conditional source portfolio, Gate 2,
 or the filesystem-backed 30/30 application, and it is not hosted login.
 
 ## Later G16R AuthDB-3 planning relationship
 
-[G16R](phase_6g_g16r_current_session_touch_idle_expiry_refresh_and_current_session_revocation_critical_path_decomposition_and_exact_first_migration_contract_freeze.md)
+[G16R](contracts/identity/phase_6g_g16r_current_session_touch_idle_expiry_refresh_and_current_session_revocation.md)
 later closes the planning-only AuthDB-3 decomposition and freezes only future
 `g16r0009` for current-session touch/idle refresh and local current-session
 revocation. Rotation and own-session inventory/set revocation remain deferred.
@@ -895,7 +895,7 @@ filesystem-backed 30/30.
 
 ## Later G16S current-session lifecycle implementation relationship
 
-[G16S](phase_6g_g16s_current_session_touch_idle_expiry_refresh_and_current_session_revocation_runtime_foundation.md)
+[G16S](contracts/identity/phase_6g_g16s_current_session_touch_idle_expiry_refresh_and_current_session_revocation.md)
 later implements only the corrected AuthDB-3A database contract at `g16r0009`.
 Its function-only touch and local revocation remain uncomposed. This does not
 change G15's decision-time hosted-product, Auth0, BFF, Cookie/CSRF, source-
@@ -904,7 +904,7 @@ filesystem-backed 30/30.
 
 ## Later G16T application-session rotation planning relationship
 
-[G16T](phase_6g_g16t_application_session_rotation_critical_path_decomposition_and_exact_migration_contract_freeze.md)
+[G16T](contracts/identity/phase_6g_g16t_application_session_rotation_critical_path_decomposition_and_exact_migration.md)
 later closes only the exact AuthDB-3B planning contract. It freezes future
 `g16t0010` for one in-place same-row rotation function with unchanged session
 identity and active count, no grace, exact audit/locking/ACL/downgrade
@@ -915,7 +915,7 @@ Current database head remains `g16r0009`.
 
 ## Later G16U application-session rotation implementation relationship
 
-[G16U](phase_6g_g16u_application_session_rotation_runtime_foundation.md)
+[G16U](contracts/identity/phase_6g_g16u_application_session_rotation_runtime_foundation.md)
 later implements G16T's exact AuthDB-3B contract at current head `g16t0010` as
 one function-only, same-row rotation foundation. G15's Model H, hosted-product,
 Auth0/BFF/Cookie/CSRF, source-portfolio, deployment, and Gate-2 authority remain
@@ -924,7 +924,7 @@ and AuthDB-4 remain future.
 
 ## Later G16V own-session management planning relationship
 
-[G16V](phase_6g_g16v_own_session_inventory_revoke_one_other_and_revoke_all_critical_path_decomposition_and_exact_migration_contract_freeze.md)
+[G16V](contracts/identity/phase_6g_g16v_own_session_inventory_revoke_one_other_and_revoke_all_critical_path.md)
 later closes only the exact AuthDB-3C planning contract. It freezes future
 `g16v0011` for one owner-safe active-session summary, service-derived current
 marker, authenticated session-access narrowing, and two function-only own-
@@ -935,7 +935,7 @@ Current head remains `g16t0010`, the filesystem-backed application remains
 
 ## Later G16W own-session management implementation relationship
 
-[G16W](phase_6g_g16w_own_session_inventory_revoke_one_other_and_revoke_all_runtime_foundation.md)
+[G16W](contracts/identity/phase_6g_g16w_own_session_inventory_revoke_one_other_and_revoke_all_runtime_foundation.md)
 later implements the exact G16V AuthDB-3C persistence contract at linear head
 `g16v0011`: an owner-safe authenticated summary and two function-only own-
 session revocations with narrower direct session privileges. G15's Model H,
@@ -946,7 +946,7 @@ future.
 
 ## Later G16X provider-neutral session-service planning relationship
 
-[G16X](phase_6g_g16x_provider_neutral_session_security_current_session_proof_session_bootstrap_and_csrf_critical_path_decomposition_and_exact_first_runtime_contract_freeze.md)
+[G16X](contracts/identity/phase_6g_g16x_provider_neutral_session_security_current_session_proof_session_bootstrap.md)
 later closes planning only for Outcome B's provider-neutral service split after
 the AuthDB-3 persistence family closes at `g16v0011`. It freezes SessionSvc-1 as
 the exact first future runtime candidate for opaque token/keyring/digest/
@@ -960,7 +960,7 @@ implemented.
 
 ## Later G16Y SessionSvc-1 implementation relationship
 
-[G16Y](phase_6g_g16y_provider_neutral_opaque_application_session_token_keyring_current_session_proof_touch_and_safe_session_context_runtime_foundation.md)
+[G16Y](contracts/identity/phase_6g_g16y_provider_neutral_opaque_application_session_token_keyring_current_session.md)
 later implements only G16X SessionSvc-1 as an accepted but uncomposed
 provider-neutral Python foundation. This prospective roadmap advancement does
 not rewrite G15's Model H, hosted-product, selected source portfolio, deployment,
@@ -970,7 +970,7 @@ remain future; the shipped application stays filesystem-backed at exact 30/30.
 
 ## Later G16Z SessionSvc-2 planning relationship
 
-[G16Z](phase_6g_g16z_session_svc_2_contract_freeze.md)
+[G16Z](contracts/identity/phase_6g_g16z_session_svc_2_contract_freeze.md)
 later closes planning only for Outcome B's split of SessionSvc-2 into future 2A
 private proof handoff/session-bound CSRF bootstrap and future 2B same-origin JSON
 mutation guarding. Only 2A is frozen as the exact first future runtime candidate;
@@ -981,7 +981,7 @@ filesystem-backed and PostgreSQL-uncomposed at exact 30/30.
 
 ## Later G17A SessionSvc-2A implementation relationship
 
-[G17A](phase_6g_g17a_session_svc_2a_csrf_bootstrap_runtime_foundation.md)
+[G17A](contracts/identity/phase_6g_g17a_session_svc_2a_csrf_bootstrap_runtime_foundation.md)
 later implements only G16Z/G16Z.1 SessionSvc-2A as an accepted but uncomposed
 provider-neutral Python foundation. The private current-session proof handoff,
 separate CSRF HMAC keyring, private `c1` derivation, and safe bootstrap advance
@@ -993,7 +993,7 @@ application stays filesystem-backed at exact 30/30.
 
 ## Later G17B SessionSvc-2B contract-freeze relationship
 
-[G17B](phase_6g_g17b_session_svc_2b_contract_freeze.md) later selects and
+[G17B](contracts/identity/phase_6g_g17b_session_svc_2b_contract_freeze.md) later selects and
 freezes one bounded provider-neutral SessionSvc-2B guard contract. It resolves
 the remaining parser, API, ordering, call-count, result, privacy, path, and
 acceptance decisions without changing G15's Model H, source portfolio,
@@ -1003,7 +1003,7 @@ shipped application stays filesystem-backed at exact 30/30.
 
 ## Later G17C SessionSvc-2B implementation relationship
 
-[G17C](phase_6g_g17c_session_mutation_guard_runtime_foundation.md) later
+[G17C](contracts/identity/phase_6g_g17c_session_mutation_guard_runtime_foundation.md) later
 implements and accepts exactly G17B's provider-neutral mutation-guard contract.
 This bounded roadmap advancement does not rewrite G15's Model H, selected source
 portfolio, deployment direction, Gates, Auth0/OIDC/BFF sequence, or
@@ -1014,7 +1014,7 @@ filesystem-backed and PostgreSQL-uncomposed at exact 30/30.
 
 ## Later G17D SessionSvc-3 contract-freeze relationship
 
-[G17D](phase_6g_g17d_session_svc_3_contract_freeze.md) later selects three
+[G17D](contracts/identity/phase_6g_g17d_session_svc_3_contract_freeze.md) later selects three
 bounded future SessionSvc-3 runtimes and freezes only 3A as the exact first
 runtime contract, with Phase 6G-G17E reserved but not approved. It also records
 future private mutation-material and safe browser metadata ownership without
@@ -1026,7 +1026,7 @@ stays filesystem-backed and PostgreSQL-uncomposed at exact 30/30.
 
 ## Later G17E SessionSvc-3A implementation relationship
 
-[G17E](phase_6g_g17e_session_svc_3a_inventory_runtime_foundation.md) later
+[G17E](contracts/identity/phase_6g_g17e_session_svc_3a_inventory_runtime_foundation.md) later
 implements and accepts only G17D/G17D.1 SessionSvc-3A as an uncomposed provider-
 neutral backend foundation. It uses one public current-session resolution, one
 independent inventory observation, and one owner-bound summary read followed by
@@ -1038,7 +1038,7 @@ account/session UX, and every hosted composition edge remain future.
 
 ## Later G17F SessionSvc-3B contract-freeze relationship
 
-[G17F](phase_6g_g17f_session_rotation_contract_freeze.md) later selects one
+[G17F](contracts/identity/phase_6g_g17f_session_rotation_contract_freeze.md) later selects one
 bounded future SessionSvc-3B runtime and reserves G17G without approving it.
 It freezes private guard material, exact token-codec identity, guard-owned
 replacement c1, shared safe browser metadata, rotation-specific Cookie/result
@@ -1049,7 +1049,7 @@ remains filesystem-backed and PostgreSQL-uncomposed at exact 30/30.
 
 ## Later G17G SessionSvc-3B runtime relationship
 
-[G17G](phase_6g_g17g_session_svc_3b_rotation_runtime_foundation.md) later
+[G17G](contracts/identity/phase_6g_g17g_session_svc_3b_rotation_runtime_foundation.md) later
 implements G17F's bounded provider-neutral rotation service without changing
 G15's Model H, selected-source portfolio, hosted direction, Auth0/OIDC/BFF
 sequence, or Gates. One fresh `s1`/digest and replacement `c1` are prepared
@@ -1061,7 +1061,7 @@ transport, React, and hosted composition remain future.
 
 ## Later G17H SessionSvc-3C contract-freeze relationship
 
-[G17H](phase_6g_g17h_session_revocation_contract_freeze.md) later freezes one
+[G17H](contracts/identity/phase_6g_g17h_session_revocation_contract_freeze.md) later freezes one
 bounded future SessionSvc-3C service owning current, one-other, and all-session
 revocation. It reuses the existing guard material, lock, auth UoW/gateway, and
 database functions while preserving operation-specific Cookie, no-oracle,
@@ -1084,7 +1084,7 @@ remains filesystem-backed 30/30.
 
 ## Later G17K OIDC initiation relationship
 
-[G17K](phase_6g_g17k_oidc_authorization_initiation_runtime_foundation.md)
+[G17K](contracts/identity/phase_6g_g17k_oidc_authorization_initiation_runtime_foundation.md)
 later implements and accepts only the first provider-neutral OIDC Core runtime
 frozen by G17J. It composes short-lived K2/HMAC/PKCE material with the existing
 AuthDB-1 create operation but remains uncomposed and not user-facing. It does not
@@ -1096,7 +1096,7 @@ the shipped application remains filesystem-backed 30/30.
 
 ## Later G17M OIDC protocol-metadata relationship
 
-[G17M](phase_6g_g17m_oidc_protocol_metadata_runtime_foundation.md) later
+[G17M](contracts/identity/phase_6g_g17m_oidc_protocol_metadata_runtime_foundation.md) later
 implements and accepts G17L Runtime 2A: strict bounded JSON/HTTP, exact-origin
 discovery, discovery/JWKS caching, bounded RSA key selection, authorization
 adaptation, and a provider-neutral façade. It remains uncomposed, not user-
@@ -1109,7 +1109,7 @@ application remains filesystem-backed 30/30.
 
 ## Later G17N OIDC token-validation relationship
 
-[G17N](phase_6g_g17n_oidc_token_validation_runtime_foundation.md) later
+[G17N](contracts/identity/phase_6g_g17n_oidc_token_validation_runtime_foundation.md) later
 implements and accepts only G17L Runtime 2B: confidential code exchange, strict
 compact-JWS/JWK processing, fixed-RS256 PyJWT verification, bounded OIDC claim
 and token/code-hash validation, and a pure provider-claim policy seam. It reuses
@@ -1121,7 +1121,7 @@ the shipped product remains filesystem-backed at exactly 30/30.
 
 ## Later G17O OIDC callback-contract relationship
 
-[G17O](phase_6g_g17o_oidc_callback_orchestration_contract_freeze.md) later
+[G17O](contracts/identity/phase_6g_g17o_oidc_callback_orchestration_contract_freeze.md) later
 closes G17N.1 as Pass and freezes provider-neutral Runtime 3 as one future
 callback service over exact code/error request records. Attempt consumption
 commits and closes before one optional provider exchange; exact unavailable also
@@ -1138,7 +1138,7 @@ The shipped product remains filesystem-backed at 30/30.
 
 ## Later G17P OIDC callback-runtime relationship
 
-[G17P](phase_6g_g17p_oidc_callback_orchestration_runtime_foundation.md) later
+[G17P](contracts/identity/phase_6g_g17p_oidc_callback_orchestration_runtime_foundation.md) later
 closes G17O as Pass and implements/accepts provider-neutral Runtime 3. The
 service consumes through unchanged AuthDB-1, commits and closes before at most
 one injected Runtime-2 exchange, applies T1 and F1, performs same-K2 nonce
@@ -1162,7 +1162,7 @@ filesystem-backed at exact 30/30.
 
 ## Later G17Q Runtime-4 exact-contract relationship
 
-[G17Q](phase_6g_g17q_oidc_runtime_4_authentication_handoff_contract_freeze.md)
+[G17Q](contracts/identity/phase_6g_g17q_oidc_runtime_4_authentication_handoff_contract_freeze.md)
 later closes G17P as Pass and selects Outcome B for Runtime 4: one docs-only
 freeze, future G17R normalization/security primitives, then future G17S
 pre-auth/AuthDB-2/session-credential orchestration. G17Q changes no Model H
@@ -1190,7 +1190,7 @@ schedules; the shipped product remains filesystem-backed at exact 30/30.
 
 ## Later G17R Runtime-4A implementation relationship
 
-[G17R](phase_6g_g17r_oidc_runtime_4a_identity_normalization_and_auth_mutation_security_foundation.md)
+[G17R](contracts/identity/phase_6g_g17r_oidc_runtime_4a_identity_normalization_and_auth_mutation_security_foundation.md)
 later closes G17Q as Pass and implements only the pure, uncomposed Runtime-4A
 normalization and auth-mutation security prerequisite. It changes no Model H,
 selected-source portfolio, Gates 2–6, hosted/PostgreSQL direction, or current
@@ -1211,7 +1211,7 @@ Post-G17R non-schedule estimates are:
 
 ## Later G17S Runtime-4B implementation relationship
 
-[G17S](phase_6g_g17s_oidc_runtime_4b_authentication_handoff_foundation.md)
+[G17S](contracts/identity/phase_6g_g17s_oidc_runtime_4b_authentication_handoff_foundation.md)
 later closes G17R as Pass and implements the provider-neutral, uncomposed
 Runtime-4B handoff service. It changes no Model H decision, selected-source
 portfolio, Gates 2–6, PostgreSQL/filesystem-migration direction, or current

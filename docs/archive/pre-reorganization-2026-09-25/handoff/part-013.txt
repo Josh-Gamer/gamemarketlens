@@ -1,0 +1,2069 @@
+
+The implementation was fast-forward-only merged and first-pushed as
+`df3fc75..dcb83e3`; native Git and GitHub commit/compare/file read-back aligned.
+GitHub `main` returned identical to the implementation, with service blob
+`471fcf667caccbc49d232e9a7aa5d80d915e2cf0` and unchanged transport/API blobs.
+The feature branch remains local-only. No PR, tag, or Release action occurred,
+and fixed `v0.8-evidence-to-decision` remains unchanged. Automated verification
+made zero live Twitch/IGDB calls and used no live credentials or provider payload.
+At that delivery, D1 remained not rerun and on Hold; live acceptance had not
+been performed.
+
+This compact correction changes only `PROJECT_HANDOFF.md` and
+`docs/history/milestone_history.md`; its own final pushed SHA is resolved after
+the second push rather than recorded recursively here.
+
+### Phase 6C-C1.3 — Bounded IGDB Games Response Compatibility Hardening
+
+Phase 6C-C1.2 was a separately authorized diagnostic that ended at **Result A —
+Compatibility gap isolated**; it was not a D1 rerun, provider-quality result, live
+acceptance, commercial approval, or production-reliability claim. C1.3 is
+classified as **backend-only runtime compatibility hardening / regression
+closure** for that isolated gap.
+
+Material commit `d8e6ece4e491ab77999a19d8d6ae5f3670043ca7` (`fix: harden
+IGDB games response compatibility`) has sole parent
+`5f190fbd54bcbd89e36055bba8acb2de6e1c5a7b`, exact tree
+`9b7b7cf48ee4d12cb704ebd255a5e71cb638670a`, and exact three-file /
+390-insertion / 10-deletion scope: `src/game_market_intel/identity/igdb.py` plus
+focused unit and backend API regressions. Only the migrated taxonomy references
+`game_type.id` and `game_status.id` accept strict non-negative integers, including
+zero; booleans, floats, strings, and negative integers are rejected. Every other
+identifier remains positive-only, and no numeric taxonomy ID enters the public
+projection. `external_games` accepts at most 32 raw rows, validates all rows
+before returning any result, preserves provider order, performs stable case-
+insensitive first-occurrence deduplication, and projects at most 12 unique rows.
+A malformed row in positions 13–32 fails atomically, 33 rows fail closed, and the
+public candidate cap remains five.
+
+Feature-worktree and post-merge main-worktree interpreter/editable-install
+preflights, Ruff format and lint, mypy over 46 source files, 102 focused tests,
+and 580 full offline backend tests passed; the only pytest warning was the
+existing Starlette deprecation warning. Exact twelve-operation recount,
+encoding/EOL/mode, staged-tree, and Git static gates also passed. Frontend
+typecheck, Vitest, build, browser, real Chrome 200%, native picker/download, and
+live-provider acceptance were omitted—not passed because no frontend or shared
+TypeScript/API contract changed.
+
+The frozen `IGDB_FIELDS`, 20-result query limit, one-query cap, exact twelve
+method/path operations, and `POST /api/game-identities/resolve` as the sole
+twelfth operation are unchanged. The `token → validate → one games query →
+revoke` lifecycle, Model D cleanup-before-publish, timeouts, uncertainty latch,
+and no-retry, no-pagination, and no-fallback rules are unchanged. Schema `3c.3`,
+the deterministic mock default and optional OpenAI competitor-summary-only
+boundary, provider-independent analyzers, accepted-evidence limits, persistence,
+privacy, and retention are unchanged.
+
+Automated verification used only synthetic payloads and fake transports: zero
+live calls and no credential access. The implementation was fast-forward merged
+and first-pushed as `5f190fb..d8e6ece`; native Git, direct-remote, and GitHub
+connector read-back aligned. The feature branch remains local-only; fixed
+`v0.8-evidence-to-decision` is unchanged; no one-case live acceptance or D1
+rerun occurred, and no PR, tag, or Release action occurred. This compact
+correction changes only `PROJECT_HANDOFF.md` and
+`docs/history/milestone_history.md`; its own final pushed SHA is not recorded
+recursively.
+
+### Phase 6C-C1.4 — Bounded IGDB Nested-Collection Compatibility Hardening
+
+Phase 6C-C1.4 is a shipped diagnostic-evidence-bound backend-only compatibility
+hardening and regression closure. The material implementation changed only two
+independently diagnosed nested-response boundaries; it did not change query
+fields, search syntax, taxonomy, ranking, candidate limits, endpoints, the
+operation count, Model D, public models, or schema `3c.3`.
+
+The repository-external R1 artifact is
+`gmi_phase6d_d1_1_r1_projection_diagnostic_result.json`, 5,352 bytes, SHA-256
+`89c09cedda503a745aa57cc34a87fcda1a069cf22a173a7f7d4e586f3b014e23`, contract
+`igdb_projection_failure_path_diagnostic_v1`, attempt
+`phase6d-d1-1-r1-20260729T072720066Z`. Its overall result remains **Hold — No
+diagnostic conclusion** because its second case did not execute. Its valid
+case-level `exact-01` finding reproduced the intended candidate's first failure
+at `$[0].release_dates` as `array_cap_exceeded`, with 13 rows observed against
+the former 12-row receive bound and cleanup confirmed before publish.
+
+The repository-external R2 artifact is
+`gmi_phase6d_d1_1_r2_name_projection_diagnostic_result.json`, 4,511 bytes,
+SHA-256
+`17add19d2760f93d0b65227bf3e5e2a161de82712fe70dcbcc8a48353b2b55a8`, contract
+`igdb_name_projection_failure_path_diagnostic_v1`, attempt
+`phase6d-d1-1-r2-20260729T081752377Z`. It records **Result A — Non-target
+contamination confirmed**: `name-21` received 19 candidates and first failed on
+non-target candidate index 1 at `$[1].game_localizations[0]` with
+`missing_required_key`, one missing key, a distinct failure category from R1,
+and cleanup confirmed before publish.
+
+C1.4 separates `release_dates` receive validation from public projection. The
+adapter receives at most 32 rows, validates every received row in provider order,
+and publishes only the first 12 valid rows. Malformed rows 13–32 still fail the
+whole candidate set, and 33 or more rows fail closed. `game_localizations` retains
+the exact `id` / `name` / `region` allowlist while treating an absent `name` as
+optional expansion metadata. Every present field remains strictly validated; an
+empty row or a row without any validated safe member fails, and no candidate is
+skipped or partially published.
+
+The implementation and regression coverage are synthetic and fake-transport
+only. They access no credentials and make zero Twitch or IGDB calls. At C1.4
+delivery, D1 remained **Valid Fail — quality thresholds failed**; C1 remained an
+experimental or optional bounded helper rather than the primary happy path; and
+the two-case post-hardening live acceptance remained separately approval-gated.
+C1.4 did not claim to fix all 23 `identity_response_invalid` outcomes, Name
+Top-5, taxonomy, localized-title recall, or any remaining failure, and it did not
+approve a D1 rerun. The later D1.2 closure is recorded below.
+
+The material commit is `358cf9fbc8c91bd4831ba226d71383d01e80f926`
+(`fix: harden IGDB nested collection compatibility`), with sole parent
+`2740d1ef4aff48e721b57ae75d0223424af2ff36`, exact tree
+`49ece315022633741b443de5c1a1060e2d1cf7ba`, and exact ten-file /
+509-insertion / 37-deletion scope. Both repository-external artifacts passed
+exact-byte/hash, UTF-8/BOM/EOL, JSON-contract, authority, privacy, and safe-field
+reconciliation. Official IGDB/Twitch authority review found no change to the
+frozen query, endpoint, headers, token, validation, or revocation lifecycle.
+
+Ruff format/lint passed with 129 files formatted as expected; mypy passed over
+46 source files; 132 focused and 610 full offline backend tests passed, plus two
+explicit exact-twelve-operation contract tests. Frontend typecheck, Vitest,
+build, browser/reflow, real Chrome 200%, native picker/download, live-provider,
+and post-hardening live acceptance gates were omitted—not passed. The material
+commit was fast-forward merged and first-pushed as `2740d1e..358cf9f`; native
+Git, direct-remote, and GitHub connector read-back aligned. The feature branch
+`codex/phase-6c-c1-4-igdb-nested-collection-compatibility` remains local-only;
+fixed `v0.8-evidence-to-decision` is unchanged; no PR, tag, Release, credential,
+live call, or D1 rerun occurred. This compact correction changes only
+`PROJECT_HANDOFF.md` and `docs/history/milestone_history.md`; its own final
+pushed SHA is not recorded recursively.
+
+### Phase 6D-D1 — Bounded IGDB Real-Data Product Checkpoint Result
+
+Phase 6D-D1 is complete. The canonical
+[result and closure authority](docs/igdb_real_data_product_checkpoint_result.md)
+records **Fail**, classified as **Valid Fail — quality thresholds failed**, with
+**single-operator real-data product-proxy evidence**. This valid attempt is
+`phase6d-d1-20260729T041629346Z`; the prior D1 Hold and prior C1.5 Invalid remain
+separate historical attempts and are not combined with it.
+
+The attempt is bound to pushed-main baseline
+`7ec0f5c3c9926e6c922082d3ecc951cbd191aa45`, checkpoint contract
+`igdb_real_data_checkpoint_v1`, and inventory
+`gmi-phase-6d-d1-ground-truth-20260728-v2`. Its 78,364-byte artifact
+`gmi_phase6d_d1_ground_truth_inventory_v2.json` has SHA-256
+`8ae33c60c593a6d0b83dfa005d46b9a54b04ed3325711a9f5b50e25b3a0f3363`.
+The remaining repository-external artifact authority is:
+
+- checkpoint result: 77,672 bytes, SHA-256
+  `7c77e1b0f2c33a40a305267a51df2f6650416cd26a18478dec9c6864aae3dfe9`;
+- projected metrics: 75,771 bytes, SHA-256
+  `f4f82ce38dd087c7b86bd5fa19a4b89c44acf08245a6fcbefb2db15ec06710d6`;
+- operator worksheet: 3,913 bytes, SHA-256
+  `d95017d87e6bbb3679a028245d6db498761715dd9e12a4aa3ad1a22ee4d4b7e2`;
+  and
+- cleanup checklist: 430 bytes, SHA-256
+  `29539527bf7ade7a85594b4b9d1f5d4ca4d82d40bf1fa00d885d3c8bdf931ed3`.
+
+Exact-byte, contract, and cross-file validation confirmed one attempt ID, 60
+unique cases in frozen execution order, 48 name cases, 12 exact-ID cases, the
+preselected 12-case operator subset, all 37 aggregate fields, the operator
+worksheet, call ledger, privacy audit, and cleanup audit.
+
+Safe aggregate results are:
+
+- Name Top-1 22/48, Top-3 26/48, and Top-5 26/48;
+- exact-ID safe-terminal completion 12/12, correct publication 8/12, wrong
+  publication zero, and multi-result publication zero;
+- two-or-more disambiguating groups 26/48;
+- unexpected unknown 23/27 (85.2%) and silent unknown-to-base conversion 7;
+- operator final correctness 7/12, manual identity fallback 5/12, known Steam
+  AppID fallback 0/12, and safe no-match 2;
+- `identity_response_invalid` 23;
+- operational completion 60/60, median latency 7,014 ms, and nearest-rank P95
+  latency 8,509 ms; and
+- missing attribution, silent auto-confirm, cleanup unconfirmed, uncertainty
+  latch, and protocol deviations all zero.
+
+The call ledger is token 60, validate 60, Games 60, and revoke 60 for 240 total
+upstream calls, with retry, redirect, pagination, second query, fallback,
+concurrency, and protocol deviations all zero. The backend and frontend were
+stopped; temporary harness and stdout/stderr captures were deleted; the
+repository was clean. No credential or token value, raw provider data, browser
+identity storage, raw request/response, candidate object, or candidate title was
+retained in the artifacts.
+
+Aggregate failure decomposition shows 23/60 atomic projection safe errors: 19/48
+name and 4/12 exact-ID. Name operations further divide into 19 safe errors, two
+safe no-match outcomes, and 27 non-empty successfully projected responses. The
+intended identity was present in 26 of those 27; within those 26, Top-1 was 22/26
+and Top-3 and Top-5 were 26/26. Current aggregate evidence therefore does not
+support local candidate ranking as the primary root cause.
+
+Seven operator cases had usable candidates and were 7/7 correct. Five lacked a
+usable path: four safe projection errors and one safe no-match. The valid 7/12
+Fail metric reflects availability failures, not observed wrong selections from
+usable candidate cards, so operator-UX hardening is not justified by current
+evidence.
+
+Unexpected unknown is concentrated in release-status completeness or
+normalization: entity-status unknown accounts for 23/27 and entity-class unknown
+for 0/27. All seven successfully projected unknown-allowed cases became main/base
+game, exposing a provider-native versus product-semantic taxonomy conflict that
+is not safely repairable through a broad string map.
+
+Projection compatibility hardening is necessary but insufficient. Current Name
+Top-5 26/48 plus all 19 current name safe errors yields at most 45/48, below the
+46/48 Pass threshold; at least one search-coverage miss and the taxonomy Fail
+conditions would remain. The artifact's unexpected-unknown denominator is 27
+successfully projected expected-known intended candidates. D0 wording can also
+be read as every frozen expected-known case. That ambiguity requires prospective
+clarification but does not change this Fail under the executed artifact contract.
+
+The product decision is that C1 remains shipped and technically available but
+must not be treated as the primary game-name-first happy-path foundation. Current
+real-data evidence supports only an experimental or optional bounded-helper role.
+Exact IGDB ID, known Steam AppID, explicit manual selection, and Manual Intake
+remain user-controlled fallback and analyst-override paths.
+
+At the original D1 closure, the remediation decision was **Outcome 2 — Decompose
+before remediation**. P0 was atomic projection field-path isolation, name-mode
+non-target-candidate contamination isolation, and a taxonomy-contract decision
+for silent unknown-to-base conversion. P1 was released-status completeness or
+normalization and localized, alternative, and regional search coverage. Ranking
+and operator-UX changes, broad query-field expansion, second query, pagination,
+automatic fallback, provider replacement or aggregation, remediation
+implementation, and a full D1 rerun remained held.
+
+The later R1 and R2 diagnostics completed the two projection-isolation items,
+Phase 6C-C1.4 shipped only those two diagnosed compatibility corrections, and
+Phase 6D-D1.2 subsequently accepted only those two frozen corrections. D1.2 did
+not rerun D1, recalculate its metrics, or restore C1 as the primary happy path.
+At the D1.2 closure, the remaining unfinished P0 item was a taxonomy-contract
+decision for silent unknown-to-base conversion. Released-status completeness or
+normalization, localized, alternative, and regional search coverage, remaining-
+failure diagnostics, ranking or operator-UX changes, query-field expansion,
+second query, pagination, retry, automatic fallback, provider replacement or
+aggregation, a full D1 rerun, and C1 primary-role restoration remain separately
+gated.
+
+No runtime changed. Exactly twelve method/path operations, the sole twelfth
+identity route, schema `3c.3`, mock/OpenAI boundary, deterministic analyzers,
+current-run `cmp-*` / `fb-*` evidence, A1 source acquisition, Model D, no-store,
+privacy, retention, report/export, Project Records, and fixed v0.8 authority
+remain unchanged.
+
+#### Phase 6D-D1 material delivery and first-push status
+
+Material commit `c1ce688e87b0dd9fb6ac7a6a14e821dda424b445`
+(`docs: record Phase 6D-D1 fail result`) has sole parent
+`7ec0f5c3c9926e6c922082d3ecc951cbd191aa45`, exact tree
+`d6f42003b6eaf5162ce38d2240ca8a5b99004fb0`, and exact twelve-document /
+568-insertion / 73-deletion scope. Exact artifact reconciliation and static
+Markdown, scope, encoding, line-ending, link, authority, privacy, staged-tree,
+and `git diff --check` verification passed. Ruff, mypy, pytest, frontend,
+browser, and live-provider gates were omitted—not passed.
+
+The material commit was fast-forward merged into local `main` and first-pushed as
+`7ec0f5c..c1ce688`; native Git, direct-remote, and GitHub connector read-back
+aligned. The feature branch remains local-only. No PR, tag, or Release action
+occurred, and fixed `v0.8-evidence-to-decision` remains unchanged. This compact
+correction changes only `PROJECT_HANDOFF.md` and
+`docs/history/milestone_history.md`; its own final pushed SHA is not recorded
+recursively.
+
+### Phase 6D-D1.2 — Two-Case Post-Hardening Live Acceptance Result
+
+Phase 6D-D1.2 is closed as **Result A — Both compatibility corrections
+accepted**, with high confidence for the exact two frozen compatibility shapes
+only. It is a separate two-case post-hardening acceptance, not a D1 rerun or a
+recalculation of D1 metrics.
+
+The prior attempt `phase6d-d1-2-20260729T111213244Z` remains historical
+**Invalid — Protocol breach** because an absolute repository path was emitted to
+terminal stderr. Its artifact was exact-byte verified, but its results were not
+reused and its call ledger was not combined with the fresh attempt.
+
+The valid fresh attempt is
+`phase6d-d1-2-fresh-20260729T115503773Z`, the second independent protocol-clean
+D1.2 attempt. Its repository-external artifact is
+`gmi_phase6d_d1_2_fresh_protocol_clean_acceptance_result.json`, 8,786 bytes,
+SHA-256
+`f18266f3ec35281ff9c60969eaa099155beaf4003145697e1bf44c5e60360e9a`, contract
+`igdb_two_case_post_hardening_acceptance_v2`. It executed only `exact-01` and
+then `name-21`: two product operations started and completed, with exactly two
+token, two validate, two Games, and two revoke calls, eight upstream calls total,
+and zero retry, redirect, pagination, second query, fallback, concurrency, or
+additional-case activity.
+
+`exact-01` completed safely as `compatibility_accepted_intended_correct`: one
+intended correct candidate was published, the exact single-candidate condition
+held, all 12 public release rows were present within the public cap, cleanup
+completed before publication, and neither the uncertainty latch nor a protocol
+deviation occurred. This accepts the C1.4 `release_dates` receive/projection
+separation against the original live provider shape.
+
+`name-21` completed safely as `compatibility_accepted_intended_present`: five
+candidates were published with the intended identity present, cleanup completed
+before publication, and neither the uncertainty latch nor a protocol deviation
+occurred. This accepts the C1.4 optional `game_localizations.name` handling
+against the original live non-target-candidate shape.
+
+The zero-call probe recorded zero product operations and upstream calls, probe
+and live stdout were empty, live stderr stayed within the probe baseline, no
+terminal harness output or absolute repository path was visible, all four
+captures were deleted, and no warning or capture content was retained. Cleanup
+was confirmed for every acquired token. No raw provider data, private identity,
+credential, or token value was retained. The acceptance changed no repository
+file, `HEAD`, `origin/main`, index, or worktree inventory and performed no branch,
+commit, merge, push, PR, tag, or Release write.
+
+D1 remains **Valid Fail — quality thresholds failed**. C1 remains shipped and
+technically available only as an experimental or optional bounded helper; the
+primary game-name-first happy path is not restored. This result is not full C1
+product acceptance, general IGDB quality validation, human-user validation,
+production readiness, taxonomy or status-normalization acceptance, broad search-
+coverage acceptance, ranking acceptance, or operator-UX acceptance. No third
+D1.2 attempt is required or authorized.
+
+At the D1.2 closure, the remaining unfinished P0 item was a taxonomy-contract
+decision for silent unknown-to-base conversion. Released-status completeness or
+normalization, localized-title, alternative-title, and regional search coverage,
+remaining-failure diagnostics, ranking, operator UX, query-field expansion,
+second query, pagination, retry, automatic fallback, provider replacement or
+aggregation, a full D1 rerun, and C1 primary-role restoration remained separately
+gated.
+
+> At that historical D1.2 closure, a separately approved docs-only taxonomy-
+> contract decision for silent unknown-to-base conversion was next eligible;
+> D1.2 did not approve or implement that decision.
+
+#### Phase 6D-D1.2 material delivery and first-push status
+
+Material commit `7075ed216be2e46ed7a61eb7428398753f7a9abb` (`docs: close
+Phase 6D-D1.2 Result A`) is a non-merge commit with sole parent and frozen
+starting pushed `main` `c0433340ed461e64f940a5dafb00bef852df3e79`, exact tree
+`189a0995e0753f8f9275967e9e8d42ab97238f03`, and exact six-Markdown-file /
+259-insertion / 57-deletion scope: `PROJECT_HANDOFF.md`,
+`docs/igdb_real_data_product_checkpoint_result.md`,
+`docs/igdb_real_data_product_checkpoint_protocol_planning.md`,
+`docs/igdb_identity_only_resolver_runtime_approval_planning.md`,
+`docs/source_intake_planning_index.md`, and
+`docs/history/milestone_history.md`.
+
+The 8,786-byte repository-external v2 artifact passed exact-byte/hash, strict
+UTF-8/LF/final-LF, JSON contract, authority, attempt-isolation, exact case-order,
+2-operation / 8-call ledger, case-result, output-hygiene, cleanup, privacy, and
+repository audits. Complete scope and diff review, Markdown heading, duplicate,
+fence, table, relative-link, strict encoding/EOL/final-LF/trailing-whitespace,
+file-mode, secret, private-value, local-path, stable-boundary, and
+`git diff --check` checks passed. Ruff, mypy, pytest, frontend typecheck, Vitest,
+build, FastAPI, Streamlit, browser, real Chrome 200%, picker, download, Twitch,
+IGDB, and provider-call gates were omitted—not passed because this was a pure
+Markdown/result-authority slice.
+
+The material commit was fast-forward merged to `main` as `c043334..7075ed2` with
+an identical tree and first-pushed successfully. Native `origin/main`, direct
+remote `main`, GitHub commit/compare read-back, and all six GitHub default-branch
+file blobs aligned to the material commit. The feature branch remains local-only
+and absent remotely. No PR, tag, or GitHub Release action occurred; fixed
+`v0.8-evidence-to-decision` remains unchanged. No runtime or provider call
+occurred. D1 remains Valid Fail and C1 remains experimental or optional. At that
+D1.2 first push, the separately approved taxonomy-contract review was only
+eligible—not approved or started.
+
+### Phase 6D-D1.3 — Silent Unknown-to-Base Taxonomy Contract Decision
+
+Phase 6D-D1.3 is the completed `docs-only / taxonomy-contract decision /
+repository-authority formalization` of the [canonical D1.3 contract](docs/igdb_identity_taxonomy_contract_decision.md).
+It records **Alternative B+ — Conservative product-semantic unknown with
+explicit provider-conflict ambiguity notes** at **moderate-high** confidence.
+Provider-native `game_type` is an input signal, not final product-semantic
+authority. Under that contract and the C1 query, fields, model, and identity-only
+confirmation boundary, there is no valid automatic positive path to
+`main/base game`.
+
+The D1.3 contract requires `Main Game` and generic `Game` to remain `unknown`
+without an independent, explicit, separately approved product-semantic base-game
+assertion. Missing, null, unrecognized, unsupported, unverified-main, provider-
+conflict, and insufficient-metadata ambiguity must remain visible through
+distinct deterministic safe notes. Parent/version relations may veto base but
+may not automatically select a precise child class. Taxonomy ambiguity alone
+must preserve shape-valid candidate availability; human confirmation confirms
+provider-record identity only; and the same provider record must receive the
+same taxonomy projection and reason in name and exact-ID modes.
+
+D1.3 itself changed documentation authority only. At its publication,
+`_GAME_TYPE_MAP` still mapped provider `main game` and `game` to `main/base game`;
+runtime, tests, public candidate model, React presentation, safe envelope,
+ranking, and query remained unchanged. Its future-hardening gate required
+unrelated candidate ordering to remain frozen or receive a separate decision.
+D1.4 later implemented that gate as recorded in the current section above.
+
+D1 remains **Valid Fail — quality thresholds failed** with all frozen metrics,
+thresholds, denominators, worksheet, ledger, and seven silent conversions
+unchanged. D1.2 remains **Result A — Both compatibility corrections accepted**
+for only `exact-01` and `name-21`; it is not a D1 rerun and does not resolve
+taxonomy. C1 remains shipped only as an experimental or optional bounded helper,
+not the primary game-name-first happy path.
+
+Exactly twelve method/path operations, `POST /api/game-identities/resolve` as the
+sole twelfth operation, schema `3c.3`, deterministic mock default, optional
+OpenAI competitor-summary-only scope, deterministic provider-independent
+analyzers, current-run `cmp-*` / `fb-*` accepted evidence, Model D, provider,
+source, report/export, persistence, privacy, retention, and fixed v0.8 boundaries
+remain unchanged. D1.3 adds no endpoint, query field, provider, source
+acquisition, evidence, persistence, live call, or credential access. No case-
+level D1.3 artifact is required.
+
+> At D1.3 delivery, one separately approved bounded backend-only taxonomy
+> projection hardening candidate was the next eligible action. D1.3 itself did
+> not approve or implement it, and no D1 rerun was approved. D1.4 is the later
+> separately approved implementation follow-through recorded above.
+
+#### Phase 6D-D1.3 material delivery and first-push status
+
+Material commit `fdd26c79d7988157c59da5ebdd6dd4fe33079c31` (`docs: formalize
+IGDB taxonomy contract`) is a non-merge commit with sole parent and frozen
+starting pushed `main` `13501ed580ffe54ebad4c9256ab03a3e80be54ee`, exact tree
+`348c85b2499018572748a8793d1a93a7cfb6d7a9`, and exact seven-Markdown-file /
+712-insertion / 45-deletion scope: `PROJECT_HANDOFF.md`,
+`docs/igdb_identity_taxonomy_contract_decision.md`,
+`docs/igdb_real_data_product_checkpoint_result.md`,
+`docs/igdb_real_data_product_checkpoint_protocol_planning.md`,
+`docs/igdb_identity_only_resolver_runtime_approval_planning.md`,
+`docs/source_intake_planning_index.md`, and
+`docs/history/milestone_history.md`.
+
+Complete seven-file diff and scope review, staged/working blob equality, Markdown
+heading, duplicate, fence, table, relative-link, strict UTF-8 without BOM,
+LF/final-LF/trailing-whitespace, file-mode, secret, private-value, local-path,
+canonical-section, official-link, stable-boundary, public-authority, and
+`git diff --check` checks passed. The identical material tree and proportional
+checks were repeated after fast-forwarding `main`. Ruff, mypy, pytest, frontend
+typecheck, Vitest, build, FastAPI, Streamlit, browser, real Chrome 200%, picker,
+download, Twitch, IGDB, and provider-call gates were omitted—not passed because
+this was a pure Markdown decision-authority slice. No live provider call or
+credential access occurred.
+
+The material commit was fast-forward merged to `main` as `13501ed..fdd26c7` with
+an identical tree and first-pushed successfully. Local `main`, local
+`origin/main`, direct remote `main`, GitHub commit/compare read-back, and all seven
+GitHub default-branch file blobs aligned to the material commit. The feature
+branch remains local-only and absent remotely, and GitHub PR search returned no
+matching PR. No PR, tag, or GitHub Release action occurred. Fixed
+`v0.8-evidence-to-decision` remains unchanged as annotated-tag object
+`a31416ecc23af36a00400ca8157bc08d4630fc52`, peeled to
+`e9479b22df34756aa5e90702290fbe61b3efd5bb`.
+
+At D1.3 delivery, D1 remained Valid Fail, D1.2 remained the exact two-path Result
+A, C1 remained an experimental or optional bounded helper, and runtime and
+stable boundaries remained unchanged. The then-next eligible action was the
+separately gated taxonomy hardening later implemented by D1.4. D1.5.1 later
+closed the bounded taxonomy projection and React parity checkpoint; D1.6 then
+formalized the prospective released-status contract, and D1.7 later implemented
+that bounded runtime contract. Search coverage and adjacent tracks remain
+separately gated, and no D1 rerun is approved.
+
+### Phase 6D-D0 — Bounded IGDB Real-Data Product Checkpoint Protocol Planning
+
+Phase 6D-D0 is the historical `docs-only / planning-only / product-checkpoint-
+protocol-only / credential-governance-only / live-call-governance-only /
+evaluation-and-result-taxonomy-only / retention-and-cleanup-policy-only / no-
+runtime / no-live-call` authority. Its canonical subject is [the bounded IGDB
+real-data product checkpoint protocol](docs/igdb_real_data_product_checkpoint_protocol_planning.md),
+researched from current official IGDB and Twitch documentation on 2026-07-28.
+
+D0 selects **Outcome 1 — Approve a Separately Gated Future Checkpoint-Execution
+Slice** at **moderate-high** confidence. C1 remains the current shipped identity-
+only runtime, while synthetic fixtures remain contract proof rather than real-
+provider product evidence. D0 freezes a future 48-name plus 12-exact-ID design,
+a preselected 12-case operator subset, an external manifest/hash contract, a
+maximum 60-product-operation / 240-upstream-call budget, user-controlled backend-
+only credential governance, projected-metrics-only retention, and exact Pass /
+Mixed / Fail / Hold / Invalid rules.
+
+At D0 delivery, the proposed **Phase 6D-D1 — Bounded IGDB Real-Data Product
+Checkpoint Execution** remained future, separately approval-gated, and
+unexecuted. D0 created no application, credential, token, manifest, real-data
+case, live request, checkpoint result, runtime, endpoint, persistence, source,
+evidence, provider, analyzer, schema, report/export, or UX change. Model D's
+request-scoped token-session classification retained residual official-
+interpretation uncertainty; D0 did not claim Twitch expressly requires immediate
+validation of every newly issued request-scoped token. The later diagnostic and
+C1.1/C1.3 status above do not constitute a D1 rerun or checkpoint result.
+
+Current stable facts remain unchanged: exactly twelve local method/path
+operations; `POST /api/game-identities/resolve` as the sole twelfth; schema
+`3c.3`; mock default; optional OpenAI competitor-summary only; deterministic
+provider-independent analyzers; current-run `cmp-*` / `fb-*` accepted evidence;
+A1 as the sole source-acquisition request; C1 as the sole second fixed external
+path and identity-only; and no identity, raw-input, or full-report retention.
+The fixed `v0.8-evidence-to-decision` tag and Release are unchanged.
+
+The historical only eligible next action immediately after D0 delivery was:
+
+> Prepare a separately approved Phase 6D-D1 checkpoint-execution-only Codex
+> prompt against the frozen D0 protocol.
+
+That proposed action required separate user approval for credentials, application
+lifecycle, live calls, repository-external execution artifacts, and cleanup. At
+the later pre-D1 checkpoint, the post-C1.3 next action was the narrower
+validation-only acceptance described above.
+
+D0 material commit `bbea6347ff2bb3d19fdc44f78a072144e9114b97`
+(`docs: plan bounded IGDB real-data checkpoint`) has sole parent
+`8e7f37c4ff29c32955002cba42b30b61b01fe345`, exact tree
+`93eed6340b9ec8c7ce10797e8f58ff5050a717f4`, and exact seven-Markdown-file /
+803-insertion / 2-deletion scope. Official research date was 2026-07-28; zero
+applications, credentials, tokens, token/validate/revoke/IGDB Games calls,
+runtime, browser, or checkpoint execution occurred.
+
+Complete diff/scope, Markdown headings/duplicates/fences/tables/links, canonical
+sections, UTF-8/BOM/LF/final-LF/trailing-whitespace, mode, security/privacy,
+authority wording, staged-tree, cached-diff, and `git diff --check` verification
+passed. Ruff, mypy, pytest, frontend typecheck, Vitest, Vite build, FastAPI,
+React, Streamlit, browser acceptance, Chrome 200%, and all live-provider gates
+were omitted—not passed. The material commit was fast-forward-only merged and
+first-pushed as `8e7f37c..bbea634`; native Git, direct-remote, GitHub commit /
+compare, and canonical-file read-backs aligned.
+
+The feature branch remains local-only and absent from the remote. No PR, tag, or
+Release action occurred. Fixed `v0.8-evidence-to-decision` remains unchanged at
+annotated-tag object `a31416ecc23af36a00400ca8157bc08d4630fc52` and peeled
+target `e9479b22df34756aa5e90702290fbe61b3efd5bb`. The Phase 6D-D1 section above
+records the later execution follow-through; D0's historical next action is no
+longer current authority.
+
+### Historical Phase 6B-B4 — IGDB Identity-Only Resolver Runtime Approval Authority Formalization
+
+Phase 6B-B4 was the completed `docs-only / planning-authority-only / runtime-
+approval-record-only / authentication-and-secret-lifecycle-contract-only /
+repository-authority-formalization-only` decision. Its canonical historical
+subject is [the B4 IGDB identity-only resolver runtime-approval contract](docs/igdb_identity_only_resolver_runtime_approval_planning.md),
+researched from official IGDB and Twitch documentation on 2026-07-27.
+
+B4 formalized **Outcome 1 — Approve a Bounded Future Implementation Slice** at
+**moderate-high** confidence. At B4 completion, approval was future eligibility,
+not implementation: runtime still had eleven operations, and only a later
+separately approved implementation could add
+`POST /api/game-identities/resolve`. Phase 6C-C1 is that later implementation;
+this historical section records B4's state and does not override current C1 facts.
+
+The selected authentication contract is **Model D — Strict request-scoped
+acquire, validate, query, revoke**:
+
+```text
+explicit user action
+→ acquire one app access token
+→ immediately validate token
+→ execute exactly one IGDB games query
+→ successfully revoke token
+→ discard all token material
+→ atomically publish candidates
+```
+
+Immediate validation is the selected conservative contract, not a claim that
+Twitch explicitly requires immediate validation of every newly issued token.
+Official Twitch documentation does not expressly classify a token created, used,
+revoked, and discarded inside one request as or outside a maintained OAuth
+session; strict request scope is a mitigation, not Twitch support confirmation.
+
+Route B keeps product semantics provider-neutral while using one explicit IGDB
+adapter: Manual Intake owns a new conceptual `Game identity` section; FastAPI is
+a strict no-store transport boundary; shared Python owns normalization,
+deterministic reranking, one-query enforcement, cleanup-before-publish, and the
+process-memory uncertainty latch. React receives no credentials. The exact
+future environment names are `GMI_IGDB_CLIENT_ID` and
+`GMI_IGDB_CLIENT_SECRET`, both backend-only. The slice permits no identity
+persistence, raw-response retention, evidence, source acquisition, analysis,
+public schema, provider/analyzer, C1, Project Records, D1, report/export,
+catalogue/index/cache, generic framework, multi-provider, background, auth,
+deployment, or multi-user expansion.
+
+Phase 6B-B3 was a web-only, read-only review and external decision input. It had
+no repository file, branch/worktree, commit, merge, push, PR, tag, Release,
+runtime, credentials, token, or live request and is not a repository milestone.
+B4 records only a sanitized **user-provided transcription of a written IGDB
+response**. Original ticket metadata was not supplied for independent
+verification; no ticket number, dates, responder identity, or private
+correspondence is claimed or committed.
+
+B4 completes and formalizes the IGDB identity-source review that B0 required and
+that B2 selected as its external next step. B0's north star and confirmation
+invariant remain unchanged, and B2 remains **Outcome 2 — Hold Steam HTML Runtime
+Experiment**. No Steam HTML runtime is approved.
+
+#### Phase 6B-B4 material delivery and first-push status
+
+Material commit `61dd0fc62f3c55f9be93e47caa83fb5092fc9e24`
+(`docs: formalize IGDB identity resolver runtime approval`) has sole parent
+`a79db6e93d579732fd06e7f7d673bd668d7b985e`, tree
+`e87cb68706ff7cb45b106389f236e5cdb90fd919`, and exact seven-Markdown-file /
+1,226-insertion / 50-deletion scope. It is a non-merge, docs-only /
+planning-authority / runtime-approval formalization commit.
+
+Current official IGDB/Twitch documentation was reviewed on 2026-07-27. No token,
+validate, revoke, or IGDB data endpoint was called; no application, credential,
+token, live provider response, or private correspondence was created or retained.
+Complete-diff, Markdown heading/fence/table/relative-link, UTF-8/BOM/EOL/trailing-
+whitespace, file-mode, secret/private-path, terminology, API/schema/provider/
+evidence, stale-authority, approved-scope, staged-tree, cached-diff, and
+`git diff --check` verification passed. Runtime, frontend, browser, and provider
+request gates were omitted—not passed because this was pure Markdown authority
+formalization.
+
+The material commit was fast-forward merged into clean local `main` and first-
+pushed as `a79db6e..61dd0fc`. Local `main`, `origin/main`, direct-remote, GitHub
+commit/compare, and canonical-file read-back aligned. The feature branch remains
+local-only and absent from the remote. The fixed `v0.8-evidence-to-decision`
+annotated-tag object `a31416ecc23af36a00400ca8157bc08d4630fc52` and peeled
+commit `e9479b22df34756aa5e90702290fbe61b3efd5bb` remain unchanged; no pull
+request, tag, or Release action occurred.
+
+This delivery formalizes Outcome 1 at moderate-high confidence but implements no
+runtime. The surface remains exactly eleven operations; schema `3c.3`, mock/
+OpenAI boundary, deterministic analyzers, normalized `cmp-*` / `fb-*` accepted
+evidence, A1, persistence, privacy, retention, C1, Project Records, D1, report/
+export, tags, and Release remain unchanged. The compact correction changes only
+this Handoff and milestone history; its own final SHA is resolved after the
+second push rather than recursively written here.
+
+#### Phase 6B-B4 public-authority alignment and first-push status
+
+Starting authority was pushed `main`
+`c4970bda40270ffc819f8174869247618352c21e`
+(`docs: record Phase 6B-B4 push status`), with sole parent
+`61dd0fc62f3c55f9be93e47caa83fb5092fc9e24` and tree
+`0056251943fa9c0e3a9a71f8af6962e4e4ade495`.
+
+Public-authority material commit
+`121ff6a21bb0d59b2a34ba259dc22b6e6ffa016e`
+(`docs: align Phase 6B-B4 public authority`) has that starting baseline as its
+sole parent, tree `c6e6c1c3aacda8b9ea8c59e49b9f77ac92e2239b`, and exact
+`README.md`, `docs/project-positioning.md`, and `docs/demo_walkthrough.md` scope:
+83 insertions and 23 deletions. README no longer makes the identity-source review
+a mandatory future gate; project positioning no longer says the first runtime is
+pending that review; the walkthrough no longer calls that review the next gate.
+All three now state that B4 completed the bounded approval review while approving
+only one unimplemented future IGDB identity-only resolver slice in principle.
+
+B4 remains **Outcome 1 — Approve a Bounded Future Implementation Slice** at
+moderate-high confidence. B3 remains a web-only, read-only external decision
+input and not a repository milestone. B0's historical stop-gate role and B2
+**Outcome 2 — Hold Steam HTML Runtime Experiment** remain accurate. Runtime is
+unchanged: the API remains exactly eleven operations; public schema `3c.3`, mock
+default, OpenAI competitor-summary-only scope, provider-independent deterministic
+analyzers, normalized current-run `cmp-*` / `fb-*` accepted evidence, Steam News
+A1, persistence, privacy, and retention remain unchanged. No IGDB adapter,
+credential, token, live request, identity persistence, or evidence expansion was
+created.
+
+Complete diff and Markdown heading/fence/table/relative-link, UTF-8/BOM/LF/final-
+LF/trailing-whitespace, file-mode, secret/private-path/ticket-metadata, stale-
+authority, exact-scope, staged-tree, cached-diff, static eleven-route recount,
+and `git diff --check` verification passed. Ruff, mypy, pytest, frontend
+typecheck, Vitest, build, FastAPI runtime, Streamlit, browser, and live IGDB/
+Twitch request gates were omitted—not passed because this was a pure Markdown
+three-file correction.
+
+The material commit was verified as a one-commit fast-forward descendant and
+first-pushed as `c4970bd..121ff6a` directly to `main`; `origin/main`, direct-
+remote, GitHub commit/compare, and all three canonical-file read-backs aligned.
+The feature branch remains local-only and absent from the remote. The fixed v0.8
+tag is unchanged; no pull request, tag, or Release action occurred. This compact
+status correction changes only this Handoff and milestone history; its own final
+SHA is not recursively recorded.
+
+Exact next action — unexecuted:
+
+> Prepare a separately approved Codex implementation prompt for the exact bounded
+> IGDB identity-only resolver slice, without creating credentials or making live
+> IGDB/Twitch calls during automated verification.
+
+That action remains unexecuted.
+
+### Phase 6B-B2 — Steam Store HTML Name-Lookup Experimental Spike Contract Planning
+
+Phase 6B-B2 remains the completed historical `docs-only / planning-only /
+experimental-contract-only / compliance-and-architecture-boundary-only`
+authority for the held Steam HTML route. Its canonical subject document is [the B2 experimental contract](docs/steam_store_html_name_lookup_experimental_spike_contract_planning.md).
+Official Steam/Valve documentation, terms, `robots.txt`, and privacy authority
+were researched on 2026-07-27 without a live Steam Store candidate/search,
+product-page, Reviews, community, or candidate identity API request and without
+an account, cookie, API key, token, client secret, or other credential.
+
+B2 selects **Outcome 2 — Hold Steam HTML Runtime Experiment** at
+**moderate-high** confidence. The Subscriber Agreement contains broad automation
+restrictions, the exact accountless Store-page scope remains unresolved, the Web
+API Terms do not license Store HTML, and `robots.txt` is not permission. No
+explicit official public Store HTML automated-access license was found. The held
+conceptual route is bounded HTML scraping, not an official API or officially
+supported lookup, and commercial/public/multi-user/production use remains
+prohibited. No live spike or runtime is approved.
+
+Current runtime authority remains exactly eleven method/path operations, public
+schema `3c.3`, deterministic mock default, optional OpenAI competitor-summary
+only, deterministic provider-independent analyzers, and normalized current-run
+`cmp-*` / `fb-*` accepted evidence. A1 remains the sole implemented external
+source request and sole eleventh operation, retained as-is with expansion held
+pending human validation. Provider, evidence, persistence, C1, Project Records,
+D1, privacy, retention, and the fixed v0.8 Release authority remain unchanged.
+
+B2's then-next action was to hold Steam Store HTML identity lookup and return to
+a separately approved IGDB identity-source review while retaining manual AppID
+and Manual Intake fallback. That external review was later completed outside the
+repository and is first formalized by B4; B2's Outcome 2 remains unchanged.
+
+#### Phase 6B-B2 material delivery and first-push status
+
+The material documentation commit is
+`1c3b9d579c9c202593311c7878471c273c05c59d` (`docs: plan bounded Steam Store
+HTML name lookup spike`), with sole parent
+`7aa214c86316e834e9825100657b2a430d44df1a`, tree
+`cde9e97f8f5e879db2bc091030e51d29451f267c`, and exact six-Markdown-file /
+846-insertion / 9-deletion scope. The scope is docs-only, planning-only, and
+experimental-contract-only. It records Outcome 2 at moderate-high confidence and
+the 2026-07-27 official-source research; no live Steam search, app-page,
+Reviews, community, or candidate API request occurred, and no credential was
+used.
+
+Complete diff, Markdown heading hierarchy, duplicate-heading, code-fence, table,
+relative-link, official-link, UTF-8/BOM/LF/final-LF/trailing-whitespace, file-mode,
+secret/private-path, terminology, stable-boundary, approved/unapproved,
+no-live-request, no-runtime, no-auto-confirm, no-catalogue/index/cache/background,
+no-generic-framework, staged-tree, cached-diff, and `git diff --check` verification
+completed. Ruff, mypy, pytest, frontend typecheck, Vitest, build, FastAPI,
+Streamlit, browser, Steam live request, and provider request were omitted—not
+passed because this is a pure Markdown planning slice.
+
+The material commit was fast-forward-only merged into local `main` without a
+merge commit and first-pushed as `7aa214c..1c3b9d5`. Native Git and GitHub
+connector read-back aligned on SHA, title, ancestry, six changed files, stats,
+and canonical content. Current FastAPI remains exactly eleven operations; schema
+`3c.3`, mock default, OpenAI competitor-summary-only scope, deterministic
+analyzers, normalized current-run `cmp-*` / `fb-*` evidence, Steam News A1,
+persistence, C1, Project Records, D1, privacy, retention, and fixed v0.8 authority
+remain unchanged. The feature branch remains local-only and absent from the
+remote. No pull request, tag, or Release was created or changed.
+
+Historical B2 next action: hold Steam Store HTML identity lookup and return to a
+separately approved IGDB identity-source review while retaining manual AppID and
+Manual Intake fallback. The review was later performed as the web-only B3 input
+and is first recorded by B4; no B2 runtime decision changed.
+
+### Phase 6B-B0 — Game-Name-First Product North Star and Autonomous Research Boundary Planning
+
+Phase 6B-B0 is retained as approved historical `docs-only / planning-only /
+product-and-architecture decision formalization` authority for its guided-autonomy
+decomposition, review checkpoints, original identity-first rationale, baseline,
+and time-scoped boundaries. Its canonical subject document is
+[the B0 planning contract](docs/game_name_first_product_north_star_autonomous_research_boundary_planning.md).
+G0 supersedes B0 only for the current future product north star, default journey,
+bounded LLM roles, generalized evidence direction, and recent-report history
+planning. B0 formalized a game-name-first north star for the primary user, a game
+publishing / portfolio market analyst, with the Job to Be Done of confirming the
+intended game, preparing a bounded traceable source set, reviewing structured
+fact proposals, and converting only explicitly accepted material through the
+existing evidence and analysis path.
+
+The selected workflow is guided autonomy: identity confirmation, material plan
+confirmation, proposal review, evidence-path handoff, and final business
+interpretation remain mandatory human checkpoints. B0 selected **Game Name →
+Confirmed Canonical Game Identity MVP** as the future first-runtime candidate but
+did not itself approve runtime. Its separately approved bounded identity-source
+review was a mandatory stop gate; the later B3 external input and B4 formalization
+now close that review and approve future implementation eligibility. The
+At B0's frozen authority point, the resolver remained unimplemented, and B0
+selected no identity provider, source method, endpoint, crawler, index, cache, or
+persistence architecture.
+
+At B0's frozen authority point, runtime authority remained exactly eleven
+method/path operations, public schema `3c.3`, deterministic mock default, optional
+OpenAI limited to competitor-summary generation, deterministic provider-
+independent analyzers, and accepted evidence limited to normalized current-run
+`cmp-*` / `fb-*`. A1 remains one
+optional bounded official-source adapter, Steam News expansion remains held
+pending human validation, and Manual Intake remains fallback, correction,
+private-input, and analyst override. B0 changes no runtime, API, source,
+evidence, provider, analyzer, C1, Project Records, D1, privacy, retention,
+dependency, configuration, data, or asset boundary.
+
+B0's sole then-next required action was a separately approved bounded identity-
+source feasibility review before any runtime approval. The later web-only B3
+input and B4 repository formalization fulfill that review gate without changing
+B0's historical decision; implementation still requires separate authorization.
+
+#### Phase 6B-B0 material delivery and first-push status
+
+Material commit `7b575e12bfdac4e8d11a0f96d6b000931c6d08a9`
+(`docs: formalize game-name-first research boundaries`) has sole parent
+`a92d057d966856f1820c148298477e5397299b1b`, tree
+`477aa57b6fc4a00bc05a1f85aea9f75ae1dd2232`, and exact nine-Markdown-file /
+1,020-insertion / 41-deletion scope. It is a non-merge, docs-only/planning-only
+commit. Complete diff, Markdown structure, duplicate-heading, code-fence, table,
+relative-link, Mermaid, UTF-8/BOM/EOL/trailing-whitespace, file-mode,
+secret/private-path, terminology, API/schema/provider/evidence, stale-authority,
+approved-scope, staged-tree, cached-diff, and `git diff --check` verification
+passed. Runtime, frontend, browser, and source-call gates were omitted—not passed
+because this was a pure Markdown planning slice; no runtime, browser, provider, or
+live source call occurred.
+
+The material commit was fast-forward merged into local `main` and first-pushed as
+`a92d057..7b575e1`. Local `main`, local `origin/main`, direct-remote, GitHub
+commit/compare, and key-file read-back aligned to the material commit. The
+feature branch remains local-only and absent from the remote. The fixed
+`v0.8-evidence-to-decision` annotated-tag object
+`a31416ecc23af36a00400ca8157bc08d4630fc52` and peeled commit
+`e9479b22df34756aa5e90702290fbe61b3efd5bb` remain unchanged; no pull request,
+tag, or GitHub Release action occurred.
+
+This delivery changes no runtime, source, API, provider, analyzer, evidence,
+persistence, C1, Project Records, D1, privacy, or retention boundary. The current
+surface remains exactly eleven operations with schema `3c.3`, deterministic mock
+default, optional OpenAI competitor-summary only, deterministic analyzers, and
+normalized current-run `cmp-*` / `fb-*` accepted evidence. The identity-only
+future candidate remains unimplemented. At B0 delivery the feasibility stop gate
+remained mandatory; the later B3 input and B4 formalization completed that gate
+without implementing runtime.
+
+### Phase 6A-A1 — Product Checkpoint Result Closure and Authority Alignment
+
+Phase 6A-A1 remains implemented and technically stable after A1.2. Its current
+product checkpoint is **Result B — Mixed / Narrow Convenience Only**, supported
+by **Codex-operated real-data product-proxy evidence** at **moderate-high**
+confidence. Attempt 3 is the first valid completed six-game comparison and
+supersedes the current product-decision authority; it does not erase or combine
+the two earlier invalid attempts.
+
+- Attempt 1 remains historical **Result D — Invalid Checkpoint** because the
+  pre-A1.2 production response-validation compatibility blockers prevented a
+  valid comparison.
+- Attempt 2 remains historical **Result D — Invalid Checkpoint** because Codex
+  browser tab control failed after **Open source**. It is blocker-discovery
+  evidence only.
+- Attempt 3 completed the frozen comparison independently: A1 completed **2 of 3
+  tasks**; median search actions plus browser/app context switches fell from 10
+  to 7, an **exactly 30%** reduction on that frozen workflow metric; and **2 of 3
+  matched pairs favored A1** for candidate creation.
+
+The valid result supports a real but limited provenance convenience for bounded
+known-AppID tasks, especially source-metadata capture and metadata-only competitor
+Candidate creation. It does not earn Result A: source relevance and provenance
+strength were inconsistent, one A1 task did not complete, and no human user
+performed or scored the study. It therefore does not prove human analyst
+productivity, general research-time reduction, product-market fit, reliable
+source quality across games, or broad automated research.
+
+The product decision is to **retain the current Steam News implementation as-is**
+as one optional bounded official-source adapter and Manual Intake provenance
+helper, while **holding Steam News expansion pending human validation**. Human
+validation is required before increased News count, pagination, source ranking,
+source persistence, additional Steam News-specific workflow, automatic
+extraction, promotion to a primary workflow, stronger human-efficiency claims,
+or another Steam source family. That gate does not block broader product
+north-star planning and does not approve Reviews, Store HTML, a crawler,
+SteamKit, SteamDB, another connector, or a generic HTTP framework.
+
+The primary product direction is game-name-first:
+
+```text
+game name
+-> confirmed canonical game identity
+-> bounded automated source acquisition
+-> reviewable structured fact proposals
+-> accepted evidence
+-> analysis
+-> decision-ready output
+```
+
+A1 is only one optional bounded official-source adapter inside that direction.
+Manual Intake remains necessary as fallback, correction, private-input, and
+analyst-override capability; it is not the final primary happy path.
+
+This A1 closure selected **Phase 6B-B0 — Game-Name-First Product North Star and
+Autonomous Research Boundary Planning** as the next product-decision review. B0
+is now approved and formalized by the current planning authority above, without
+choosing an identity provider, Steam search method, endpoint, crawler, runtime
+extraction, persistence model, or schema change. The transition from historical
+A1 recommendation to current B0 planning does not alter A1's result or runtime.
+
+#### Material delivery and first-push status
+
+The non-merge material commit is
+`45cb9a70b925383acea7310cb2e50f4ab8e976d8` (`docs: record Phase 6A-A1
+product checkpoint result`), with sole parent
+`dac9e9232e1eaa8c15e0549bfc4cfaa09533fd25` and tree
+`8eee07b28ffa2eab68609a90ddc87707ebee3304`. Its exact approved scope is seven
+Markdown files, 198 insertions, and 37 deletions. Markdown structure, encoding,
+links, tables, authority wording, boundaries, privacy paths, staged scope, and
+`git diff --check` passed; runtime gates were omitted—not passed—because this is
+a pure Markdown closure. The commit was fast-forward merged into the primary
+local `main` and first-pushed as `dac9e923..45cb9a7`; local Git, direct-remote,
+and GitHub commit, compare, and file read-back aligned to that material.
+
+No runtime, API operation, schema, provider, analyzer, accepted-evidence,
+persistence, privacy, retention, dependency, configuration, data, or asset
+surface changed. Exactly eleven method/path operations and public schema `3c.3`
+remain current. The feature branch remains local-only and absent from the remote;
+the fixed `v0.8-evidence-to-decision` tag still resolves to annotated-tag object
+`a31416ecc23af36a00400ca8157bc08d4630fc52` and peeled commit
+`e9479b22df34756aa5e90702290fbe61b3efd5bb`. No pull request, tag, or GitHub
+Release action occurred. At that closure point, Phase 6B-B0 was unapproved and
+unstarted; the current B0 planning authority is recorded above.
+
+### Phase 6A-A1 — Bounded Official Steam News Candidate Intake MVP implementation status
+
+Phase 6A-A1 is the approved bounded `vertical runtime / experimental source
+intake` slice prepared from exact pushed `main` baseline and sole parent
+`92835faab1010475d818c7674b9a8fd5093f689f`. Its non-merge material commit is
+`9046e4c515cca1b0cb7653c8335c1121b4b7baba` (`feat: add bounded Steam news
+candidate intake`) with tree `46ec5e4e16c3662e6f9c7ad65c0c1e4016ace464`.
+Its exact material scope is 28 files, 3,718 insertions, and 133 deletions. It was
+fast-forward merged and first-pushed to `main`.
+
+- Backend: adds only `POST /api/source-candidates/steam-news/fetch`, the sole
+  eleventh method/path operation, and one dedicated source module over `httpx`.
+  Input is strict 1–5 unique uint32 AppIDs with no extra/query fields. Each AppID
+  uses only fixed public keyless
+  `GET https://api.steampowered.com/ISteamNews/GetNewsForApp/v2/` with ordered
+  `appid`, `count=5`, and `maxlength=1200` parameters.
+- Network safety: redirects, retries, auth, cookies, environment proxy trust,
+  pagination, discovery, candidate-URL following, and arbitrary hosts/paths are
+  absent. Per-AppID time, overall time, concurrency, response bytes, MIME,
+  UTF-8/JSON/schema, field sizes/types, Unicode, timestamps, tags, URLs, and
+  response AppID are bounded or validated fail-closed.
+- Data safety: raw response bodies, headers, author, feed type, and unexpected
+  fields are discarded. Output contains only fixed safe candidate fields, uses
+  one response-local timestamp and ordinal ID scheme, and returns safe
+  success/partial/empty/all-failed envelopes with `Cache-Control: no-store`.
+- React: Manual Intake owns an explicit AppID form, race/cancellation-safe fetch,
+  deterministic grouped Source Candidate cards, Candidate/Deferred/Excluded
+  review, plain-text untrusted-content rendering, explicit source open/copy, and
+  metadata-only unapproved competitor Candidate draft creation. Source content is
+  never copied into evidence-bearing fields or analyst notes.
+- Lifecycle: source results are process-memory-only; successful/partial/empty
+  responses replace atomically, while invalid/failed/cancelled/stale/all-failed
+  attempts preserve prior results. Successful draft Restore, Reset, and unmount
+  clear sources. Ordinary edits, draft Save/Clear, mode changes, Custom handoff,
+  and Custom run preserve mounted source state. C1 serialization excludes it.
+- Boundaries: accepted evidence remains normalized current-run `cmp-*` / `fb-*`.
+  Schema `3c.3`, reports/exports, mock default, optional OpenAI competitor-summary
+  scope, deterministic analyzers, C1, Project Records, D1, decision brief,
+  privacy, and retention do not expand.
+- Automated verification makes zero live Steam requests and uses injected fake
+  clients/transports. Official Steam authentication, ISteamNews, Web API Terms,
+  and Reviews documentation was re-checked on 2026-07-26. One bounded authorized
+  public-response reconnaissance confirmed the expected News envelope and fields;
+  its raw body was not retained, logged, or committed; the live request was not
+  repeated during browser acceptance.
+- Pre-merge branch verification passed Ruff format over 114 files, Ruff lint,
+  mypy over 41 source files, 185 focused backend tests, and the
+  445-test full Python suite with two known warnings. Frontend verification
+  passed typecheck, 50 focused tests across four files, the canonical
+  default-parallel 29-file / 548-test suite, and
+  the 600-module production build without a worker cap, retries, or configuration
+  changes. Post-merge clean `main` independently passed Ruff format/lint, mypy over
+  41 files, 445 pytest tests with one known warning, frontend typecheck, the same
+  default-parallel 29-file / 548-test suite, and the same 600-module build.
+- Connected Chrome acceptance used the injected fake upstream on backend port
+  `8011` and frontend port `4173`. It passed strict/partial/empty/all-failed and
+  cancellation flows; untrusted plain-text rendering; review, mapping, C1,
+  handoff, normalized run, report/JSON/brief, Project Records, and D1 boundaries;
+  exact 320/390/640 CSS-pixel reflow; clean console; and expected local network
+  behavior. Real Chrome page zoom was set to 200% by the user and visibly
+  confirmed in the browser UI; the coding agent then passed in-page reflow,
+  clipping, interaction, keyboard, focus-return, dialog, console, and network
+  acceptance under that user-established state. Chrome reported one completed
+  3,308-byte decision-brief download; the native Save As dialog and native file
+  picker were not exercised.
+- The product proxy required zero copy/paste and zero page switches from fetched
+  candidate to metadata-only competitor draft, but still required analyst entry
+  of five evidence-bearing competitor fields plus an independent feedback row
+  before the existing normalization/run path. Candidate facts still require an
+  explicit source open or URL copy for validation. The browser fixture was
+  synthetic and promotional by design, so this is continuation evidence rather
+  than real-user validation or proof of reduced research burden.
+
+This implementation review is not legal advice. Official documentation and terms must be re-checked again before any later connector expansion.
+
+A1 closes as an experiment at a product checkpoint. An HTTP 200 or attractive
+panel is not product success: the operator walkthrough must show fewer real
+provenance-gathering steps before any next slice is considered. Phase 6A-A2,
+Steam Reviews, crawlers, SteamKit, SteamDB, additional endpoints, source
+persistence, and every broader acquisition expansion remain unapproved. The
+feature branch remains local-only; no pull request, tag, or GitHub Release action
+is part of this slice.
+
+### Phase 6A-A1.2 — Bounded Steam News Response Validation Compatibility Hardening pushed status
+
+Phase 6A-A1.2 is complete at material implementation
+`e23a39931096f17a984faf973254c93baede7d6f` (`fix: harden Steam news response
+compatibility`). The non-merge commit has sole parent and exact starting pushed
+baseline `a9505cb50f65fdf839463464b4c309ec715fc6a7`, tree
+`2cb38d8cbf68a677b3f235f53ad91188f5c52624`, and exact 16-file scope with 716
+insertions and 96 deletions. It was fast-forward merged into clean primary
+`main` and first-pushed as `a9505cb..e23a399  main -> main`; native remote and
+GitHub commit/file read-back aligned to the implementation.
+
+This `runtime compatibility hardening / regression closure` changes no user
+story. The local API remains exactly eleven method/path operations, and the fixed
+upstream request remains `count=5` / `maxlength=1200` with the existing
+response-byte, transport, MIME, UTF-8, JSON, URL, timing, concurrency, no-retry,
+no-auth, no-cookie, no-proxy, and no-pagination boundaries.
+
+- Matching excerpts are normalized and fully safety-validated to an internal
+  receive ceiling of 2,048 Unicode scalars / 8,192 UTF-8 bytes before
+  deterministic projection to the longest exact prefix within the unchanged
+  public 1,200-scalar / 4,800-byte cap. Unsafe content beyond the projection
+  boundary still fails closed, and projection adds no ellipsis or other content.
+- Every item still requires an exact valid uint32 `appid`. A valid mismatched item
+  is omitted immediately without mapping or reading its other fields. Matching
+  candidates preserve original response ordinals; duplicate GID validation is
+  limited to returned matching candidates.
+- At least one valid matching candidate can return with one aggregate count-only
+  `source_partial` warning for mismatched omissions and excerpt projection.
+  Nonempty all-mismatch responses and every other invalid matching response remain
+  `source_response_invalid`; valid empty behavior remains `source_empty`.
+- React accepts strictly increasing candidate-ordinal gaps through its existing
+  warning, review, source action, and metadata-only draft workflow. No panel,
+  action, layout, or lifecycle was added.
+- Source Candidates remain process-memory-only non-evidence. Public schema `3c.3`,
+  reports/exports, normalized `cmp-*` / `fb-*` evidence, providers, analyzers, C1,
+  Project Records, D1, decision brief, persistence, privacy, and retention remain
+  unchanged.
+
+Focused verification passed 107 backend tests with one known warning and four
+frontend files / 54 tests. Full verification passed Ruff format over 114 files,
+Ruff lint, mypy over 41 source files, 467 pytest tests with one known warning,
+frontend typecheck, the canonical default-parallel 29-file / 552-test Vitest
+suite, the 600-module production build with the existing chunk-size advisory,
+and complete diff/EOL/BOM/static checks.
+
+Bounded production verification used exactly one product fetch for AppID 548430
+and one for AppID 1091500 through backend port `8011` and frontend port `5173`,
+with no retry. AppID 548430 returned HTTP 200, five candidates with ordinals 1–5,
+four projected excerpts, zero omissions, and one count-only `source_partial`
+warning. AppID 1091500 returned HTTP 200, three matching candidates with original
+ordinals 2/4/5, two omissions, zero projected excerpts, and one count-only
+`source_partial` warning. The UI rendered both warning/candidate results; the
+second flow passed review-state change and metadata-only draft creation with only
+source label/URL/type filled. The console was clean, exactly two distinct product
+responses were observed, no raw response or full source content was retained or
+reported, the test tab closed, ports were released, and temporary logs were
+removed.
+
+The fixed `v0.8-evidence-to-decision` tag object remains
+`a31416ecc23af36a00400ca8157bc08d4630fc52` with peeled target
+`e9479b22df34756aa5e90702290fbe61b3efd5bb`. The feature branch remains local-only;
+no pull request, tag, or GitHub Release action occurred.
+
+At A1.2 closure, historical Attempt 1 remained **Result D — Invalid
+Checkpoint** because the pre-A1.2 response-validation blockers had prevented a
+valid comparison. A1.2 addressed runtime readiness only and did not itself prove
+or disprove product value. Historical Attempt 2 later remained **Result D —
+Invalid Checkpoint** because browser tab control failed after **Open source**.
+Those blocker-discovery results remain separate; the valid Attempt 3 Result B
+above now supersedes current product-decision authority. The edge/low-yield
+failure remains a material product limitation. Steam Reviews, crawlers, SteamKit,
+SteamDB, pagination, additional endpoints, source persistence, and every adjacent
+acquisition implementation remain unapproved.
+
+This compact pushed-status correction changes only this handoff and
+`docs/history/milestone_history.md`. Its own final pushed `main` SHA is resolved
+from GitHub after the second push rather than recorded recursively here.
+
+### Historical Phase 6A-A0 — External Source Acquisition Direction and Official Steam News Pilot Contract Planning pushed material status
+
+Phase 6A-A0 is complete as the approved `docs-only / planning-only /
+decision-only` slice. Its exact starting pushed baseline and sole material parent
+is `d5b137aa3bb68772d1b98b75038f18ff4d96db4a` (`docs: record Phase 5F-F1 push
+status`). The non-merge material commit is
+`1ec0045a6482f692c9b7fa261dec44eded9ea8e1` (`docs: plan bounded official Steam
+news source pilot`) with tree `02ad00ec9bf4fc39489358ba24de12cc578d7943`.
+Its exact scope is four Markdown files, 884 insertions, and 23 deletions: the new
+planning contract, `docs/source_intake_planning_index.md`, this handoff, and
+`docs/history/milestone_history.md`.
+
+- Decision: **Conditional Go** for controlled external source acquisition.
+  Official public Steam News is selected only as the first future pilot candidate.
+- Phase 6A-A1 — Bounded Official Steam News Candidate Intake MVP remains proposed
+  only, unapproved, and unstarted. A0 approves no runtime or network call.
+- The official Steam authentication, ISteamNews, Web API Terms, and Reviews pages
+  were re-checked. The current public keyless method remains distinct from the
+  authenticated publisher-key method; Reviews remain behind a separate UGC gate.
+  This is not legal advice, and official sources must be re-checked before runtime
+  implementation.
+- Complete and staged diff/scope, headings, internal links, Markdown tables, code
+  fences, UTF-8 without BOM, LF/final LF, trailing whitespace, secret/private-path
+  patterns, targeted authority wording, file modes, and `git diff --check` were
+  verified. Staged, commit, and fast-forward merge trees all matched
+  `02ad00ec9bf4fc39489358ba24de12cc578d7943`.
+- Local `main` fast-forwarded without a merge commit; the first push advanced
+  remote `main` from the exact baseline to the material commit. Native Git direct
+  remote read-back and GitHub commit/file read-back agreed with that material.
+- Exactly ten API operations, public schema `3c.3`, mock-default and optional
+  OpenAI competitor-summary-only behavior, deterministic analyzers, normalized
+  current-run `cmp-*` / `fb-*` evidence, C1, Project Records, D1, reports/exports,
+  the decision brief, privacy, retention, dependencies, configuration, data, and
+  assets remain unchanged.
+- No connector, Steam request, Steam API client, eleventh operation, Reviews,
+  crawler, SteamKit, automatic mapping, evidence change, schema change, provider
+  change, persistence expansion, remote feature branch, pull request, tag, or
+  GitHub Release action was created. Fixed tag `v0.8-evidence-to-decision`
+  remains unchanged.
+- This compact correction is limited to this handoff and milestone history. Its
+  own pushed-status SHA is resolved after the second push rather than recursively
+  self-recorded.
+- The planning authority is
+  [docs/external_source_acquisition_steam_news_pilot_planning.md](docs/external_source_acquisition_steam_news_pilot_planning.md).
+
+Runtime verification omitted as not applicable to a pure Markdown planning slice.
+
+### Phase 5F-F1 — Current-Response Analyst Decision Brief Download MVP pushed status
+
+Phase 5F-F1 is complete at implementation
+`6194ce3399e34d6fb06b813bdc700fd4ee68aca9` (`feat: add analyst decision brief
+download`). The approved `frontend-only runtime` non-merge commit has sole parent
+and exact starting pushed baseline
+`9bc2bd425c0db92176d0f0d984c0ec3dbbb2ab29` (`docs: record Phase 5F-F0 push
+status`), tree `d7695a32ca7f82eb29fb187fe7a691314d28218b`, and exact primary scope of
+12 files with 1,713 insertions and 66 deletions. It was fast-forward merged into
+local `main` and first-pushed successfully on 2026-07-26. Local `main`, local
+`origin/main`, direct remote `main`, GitHub commit read-back, and GitHub `main`
+file read-back all resolved to the implementation commit and content.
+
+- The feature branch `codex/phase-5f-f1-analyst-decision-brief-download` remains
+  local-only and unpushed. No pull request, tag, GitHub Release, force push, or
+  merge commit was created; fixed annotated tag `v0.8-evidence-to-decision` and
+  its Release were unchanged.
+
+- `CompletedResultPanel` remains the sole owner of the mounted completed response,
+  live shortlist, decision triage, disclosure, response-identity binding, capture,
+  and fixed `analyst-decision-brief.md` download. The artifact contract is
+  `decision_brief_v1`, Markdown only, `text/markdown;charset=utf-8`, explicit
+  current-response action only, zero request, and zero application persistence.
+- New pure module `frontend/src/analystDecisionBrief.ts` validates all response,
+  metadata, canonical decision-key, note, and referenced-evidence invariants;
+  creates one deep immutable confirmation-time capture; and formats deterministic
+  UTF-8/LF Markdown with the fixed H1 and eight fixed H2 sections. Dynamic content
+  remains plain text rather than Markdown or HTML structure.
+- The disclosure is shown on every attempt and explains supplied/generated
+  content, normalized referenced evidence, external-file lifecycle, plaintext/no
+  TTL/no secure-erase limits, exclusions, and bounded-evidence trust limits.
+  Cancel, Escape, validation failure, and formatter/download failure create no
+  partial artifact and return or move focus safely.
+- Existing analysis Markdown, public JSON schema `3c.3`, six result tabs, D1
+  optional private continuity, metadata-only save, and read-only historical
+  Project Records remain independent and unchanged. Project Records provides no
+  decision-brief action or export.
+- Branch verification passed frontend typecheck; focused default-parallel 3-file /
+  88-test Vitest in 132.54 seconds; canonical default-parallel 26-file / 504-test
+  Vitest in 401.08 seconds; a 597-module production build; Ruff format and lint;
+  mypy over 39 source files; and 360 pytest tests with one known Starlette
+  deprecation warning.
+- Post-merge verification on the identical implementation tree passed Ruff format
+  and lint, mypy over 39 source files, 360 pytest tests in 111.29 seconds,
+  frontend typecheck, canonical default-parallel 26-file / 504-test Vitest in
+  388.42 seconds, and the 597-module production build in 4.60 seconds. Neither
+  verification used a worker cap, retries, skips, or configuration changes.
+- Static acceptance confirmed exactly ten FastAPI method/path operations, no
+  backend/API/schema/provider/analyzer/evidence/storage/dependency/config/data or
+  asset diff, no new storage key, no formatter network/DOM/storage/clock/random
+  path, fixed filename/MIME, UTF-8 without BOM, LF, final LF, and clean
+  `git diff --check`.
+- Connected Chrome acceptance used FastAPI `127.0.0.1:8011` and Vite
+  `127.0.0.1:5173` with checked-in competitor and feedback fixtures. It covered
+  fresh Custom upload/preview/mock run, three-family mixed triage, empty,
+  whitespace-only, multiline, Unicode/emoji and exact 500-unit note scenarios;
+  disclosure on every attempt; Cancel/Escape/focus return; controlled failure;
+  one Blob/click/revoke; deterministic artifact content; existing Markdown/JSON
+  isolation; zero brief network, storage, IndexedDB, URL, or history mutation;
+  metadata-only and D1 saves; Project Records/historical exclusion; failed and
+  successful reruns; reset; and confirmed Manual Intake and saved-context
+  handoffs. Native Save As and the native Windows file picker were not exercised.
+- Deterministic reflow passed at actual 320, 390, and 640 CSS-pixel widths with
+  equal document/body client and scroll widths, no page horizontal overflow,
+  clipped content, overlap, or function loss, including dialog, controls, error,
+  long-note, and source-URL checks.
+- Real Chrome page zoom was set to 200% by the user and visibly confirmed in the
+  browser UI. The coding agent then completed disclosure, focus trap/return,
+  Escape, controlled error, content wrapping, horizontal-overflow, successful
+  download, console, and network acceptance under that user-established zoom
+  state. The successful attempt produced exactly one
+  `analyst-decision-brief.md` browser event and one 6,846-byte Markdown Blob with
+  the exact MIME, fixed eight-section order, `decision_brief_v1`, Unicode note,
+  whitespace-only note, and completed download; console errors/warnings and brief
+  network requests were zero. The coding agent did not change or restore zoom.
+- This compact pushed-status correction changes only `PROJECT_HANDOFF.md` and
+  `docs/history/milestone_history.md`; its own pushed-status SHA is resolved from
+  GitHub after the second push and is not recorded recursively here.
+
+### Phase 5F-F0 — Current-Response Analyst Decision Brief Handoff Contract Planning pushed status
+
+Phase 5F-F0 planning is complete at material implementation
+`ba891458bce10d37e2ac26a47a618cacfcf04240` (`docs: plan analyst decision brief
+handoff`). The `docs-only / planning-only` non-merge commit has sole parent and
+exact starting pushed baseline
+`2d3bd3a61b30e2f64c0dbe2652a67ea188945e5d` (`docs: sync v0.8 Release
+authority`), tree `a6416319f92551875bf9aed6a5d6e2a405674e53`, and exact primary scope
+`PROJECT_HANDOFF.md` plus new
+`docs/analyst_decision_brief_handoff_planning.md` with 1,050 insertions and no
+deletions. It was fast-forward merged into local `main` and first-pushed
+successfully on 2026-07-26.
+
+- The planning contract selected the current-response-only Analyst Decision
+  Brief contract implemented by F1: `decision_brief_v1`, Markdown only, fixed
+  filename `analyst-decision-brief.md`, exact
+  `text/markdown;charset=utf-8`, explicit user action, zero request, and zero
+  application persistence.
+- `CompletedResultPanel` is the F1 action owner. Existing analysis Markdown/JSON,
+  D1 optional private continuity, and the read-only historical Project Records
+  view remain separate contracts.
+- The approved planning tree passed complete diff and scope review; Markdown
+  heading, fence, table, and relative-link checks; UTF-8 without BOM, LF, final-LF,
+  trailing-whitespace, mode, secret, machine-path, exact-identifier, and
+  `git diff --check` verification. Runtime gates were omitted — not passed because
+  the slice changed only Markdown planning authority.
+- At the F0 milestone, runtime and product behavior were unchanged. The API
+  remained exactly ten method/path operations; public schema `3c.3`, storage,
+  provider, analyzers, accepted evidence, privacy, retention, existing
+  reports/exports, dependencies, configuration, data, and assets were unchanged.
+- The later F1 runtime delivery is recorded above. F0 itself created no remote
+  feature-branch push, pull request, tag, or GitHub Release action.
+- This compact pushed-status correction changed only `PROJECT_HANDOFF.md` and
+  `docs/history/milestone_history.md`; its own pushed-status SHA is resolved from
+  GitHub after the second push and is not recorded recursively here.
+
+### v0.8 Evidence-to-Decision Release publication and authority sync
+
+Phase 5E-E4 remains complete at material implementation and fixed Release target
+`e9479b22df34756aa5e90702290fbe61b3efd5bb`
+(`docs: prepare v0.8 evidence-to-decision release`). The non-merge commit has
+sole parent `cf4c6b525c78855b1cbec43928d545834b53ecbe`, tree
+`935706eca496966b4a6493bab954499afa7806c3`, and exact primary scope
+`PROJECT_HANDOFF.md` plus new
+`docs/v0_8_evidence_to_decision_release_preparation.md` with 499 insertions and
+no deletions. The later E4 pushed-status commit is
+`4705ec6ee9429193581a3c01b43779a7b6805055` (`docs: record Phase 5E-E4 push
+status`).
+
+- Separately authorized Release follow-through created annotated tag
+  `v0.8-evidence-to-decision`, tag object
+  `a31416ecc23af36a00400ca8157bc08d4630fc52`, with peeled target exactly
+  `e9479b22df34756aa5e90702290fbe61b3efd5bb`. The tag remains on the material
+  commit while later documentation advances `main`.
+- The published GitHub Release is
+  [`v0.8 — Evidence-to-Decision Workflow`](https://github.com/Josh-Gamer/game-market-intelligence-agent/releases/tag/v0.8-evidence-to-decision),
+  Release ID `359781791`, latest, non-draft, and non-prerelease, published at
+  `2026-07-25T14:55:49Z`. Live edit-form read-back matched the canonical 5,460-
+  character body exactly and reported `draft=false`, `prerelease=false`, and
+  `make_latest=true`; the live Release page linked the tag and material commit.
+- E4 exact-target acceptance remains the Release-quality evidence: worktree
+  authority; Ruff format/lint, mypy, and 360/360 pytest tests; frontend
+  typecheck, default-parallel 25-file / 478-test Vitest, and 596-module build;
+  exact ten-operation/runtime boundaries; CLI, Streamlit, FastAPI/React service
+  smoke; the decision-continuity trust path; 320/390/640 CSS-pixel reflow;
+  reviewer-asset integrity/privacy; a 6:35 seven-beat dry run; and in-page
+  acceptance under user-set and visibly confirmed real Chrome 200% zoom.
+- The v0.7 annotated tag object
+  `3f3cd510e66b5e23a8dc4311a8b10eee55d319d9` and peeled target
+  `708caad3a40cf64ba0ba70d930e79aa153af55f2` remain fixed historical authority.
+- This compact post-Release authority sync starts from pushed `main`
+  `4705ec6ee9429193581a3c01b43779a7b6805055` and changes only current Markdown
+  authority. Its own authority-sync SHA and the resulting current pushed `main`
+  are intentionally resolved after commit and second push rather than recorded
+  recursively inside the commit; neither changes the fixed Release target.
+- No runtime, API, schema, provider, analyzer, evidence, storage, privacy,
+  retention, report/export, dependency, configuration, or asset behavior
+  changes. No pull request or remote feature branch is created. The feature
+  branch remains local-only and unpushed, and the exact named preservation stash
+  remains intentionally retained as a local recovery artifact.
+- The canonical preparation, published Release notes, exclusions, target rule,
+  acceptance record, and verified live Release facts are in
+  [docs/v0_8_evidence_to_decision_release_preparation.md](docs/v0_8_evidence_to_decision_release_preparation.md).
+
+### Maintenance — Browser Verification Current Authority Alignment pushed status
+
+Maintenance — Browser Verification Current Authority Alignment is complete at
+implementation `8a18297a054f6fe6e7f440a4ab861d4d866514a1` (`docs: align
+browser verification authority`). The `docs-only authority / contract correction`
+non-merge commit has sole parent and starting pushed baseline
+`e4916af2bf6beb97ffe8cfd495df5457aed3258b`, changes exactly
+`PROJECT_HANDOFF.md` with 6 insertions and 2 deletions, was fast-forward merged
+into local `main`, and was first-pushed successfully on 2026-07-25.
+
+- The current Handoff now matches the current AGENTS policy: real Chrome `200%`
+  is a conditional real-browser acceptance requirement. Agent-automated
+  verification is allowed only when automation can both set and authoritatively
+  observe exact `200%`; otherwise the coding agent must pause for the user to
+  set `200%` only on the approved test page, wait for explicit confirmation, and
+  only then continue in-page acceptance. The `640 px` proxy and
+  `devicePixelRatio` remain supporting evidence, not sole proof.
+- The earlier Browser Zoom Governance pushed-status wording remains accurate
+  historical evidence, and the Phase 5A-A4 result that real Chrome `200%` was not
+  independently verified remains unchanged.
+- No runtime, test, dependency, configuration, or product-behavior change
+  occurred. The API remains exactly ten operations, public schema `3c.3` remains
+  current, and provider, analyzers, evidence, storage, privacy, and retention
+  boundaries are unchanged. Runtime and browser gates were omitted — not passed.
+  `AGENTS.md` and `.codex/environments/environment.toml` are unchanged. The
+  separate Environment Automatic Setup correction remains unapproved,
+  unimplemented, and unstarted.
+- No `gh`, Computer Use, pull request, remote feature-branch push, tag, GitHub
+  Release action, Release-version selection, or adjacent-slice approval occurred.
+- This compact pushed-status correction changes only `PROJECT_HANDOFF.md` and
+  `docs/history/milestone_history.md`; its own pushed status SHA is resolved from
+  GitHub and is not recorded recursively here.
+
+### Maintenance — Codex Execution and User-Assisted Browser Verification Governance pushed status
+
+Maintenance — Codex Execution and User-Assisted Browser Verification Governance
+is complete at implementation
+`4ccfbe77dbebb80850d062ec6698127c73b22c77` (`docs: govern Codex execution
+and browser verification`). The `governance / docs-only` non-merge commit has sole
+parent and starting pushed baseline
+`917cd14dba2541c524dd0e164ae230f61e604d74`, changed exactly `AGENTS.md` with
+165 insertions and 28 deletions, was fast-forward merged into local `main`, and
+was first-pushed successfully on 2026-07-25.
+
+- Coding agents are prohibited from every `gh` command and must not ask the user
+  to refresh sandbox `gh` authentication. Native Git owns repository Git objects,
+  refs, ancestry, merge, push, and separately authorized annotated-tag authority;
+  the available GitHub connector is preferred for the read-only platform state
+  it supports. Computer Use is neither guaranteed nor authorized by default and
+  may operate GitHub only when a specific platform action is available and
+  explicitly authorized; unmet login, MFA, or permission requirements stop the
+  action. Git writes, pull requests, tags, and each Release read-back, create,
+  draft, edit, and publish action remain independent explicit authorization
+  boundaries.
+- Ordinary Codex Python execution must directly use the current-worktree
+  `.venv\Scripts\python.exe` from the repository root, after verifying the
+  interpreter, editable metadata and `direct_url.json`, package imports, and
+  import roots all belong to that worktree. Bare or system Python, another
+  worktree environment, manual virtual-environment creation, `pip install`, and
+  other manual recovery are prohibited. Automatic Setup is a separate
+  execution-affecting tracked-config surface.
+- A mandatory real Chrome `200%` gate first checks whether automation can both
+  set and authoritatively observe the exact value. If either capability is
+  unavailable, the agent must pause, ask the user to set and visibly confirm
+  `200%` only on the approved test page, and wait for the explicit reply before
+  in-page acceptance. User-set zoom and agent-performed in-page checks are
+  reported separately. `devicePixelRatio`, CSS viewport measurements, and the
+  `640 px` proxy are supporting evidence only. Existing windows, unrelated tabs,
+  private browser state, and the user-established zoom state remain protected.
+- The read-only Environment audit kept
+  `.codex/environments/environment.toml` byte-for-byte unchanged at Git blob
+  `f62e84a8293e2ef732c240c5c8be03d21fa1462d` and SHA-256
+  `ac0a9a2801d4b6ede79cc5f34f0ea5f212d282c1d4276e8752da87da85a5a378`.
+  Python quality, Streamlit, and FastAPI Actions already invoke the worktree-local
+  interpreter, while automatic Setup still contains a bare-Python bootstrap and
+  dependency installation. A separate execution-affecting Environment config
+  correction is recommended but was not approved, implemented, or started; it
+  did not block this `AGENTS.md`-only governance slice.
+- No runtime, test, dependency, configuration, or product-behavior change
+  occurred. The API remains exactly ten operations, public schema `3c.3` remains
+  current, and provider, analyzers, evidence, storage, privacy, and retention
+  boundaries are unchanged. Runtime and browser gates were omitted — not passed.
+  No Computer Use, `gh`, pull request, tag, GitHub Release action, Release-version
+  selection, or adjacent-slice approval occurred.
+- This compact pushed-status correction changes only `PROJECT_HANDOFF.md` and
+  `docs/history/milestone_history.md`; its own pushed status SHA is resolved from
+  GitHub and is not recorded recursively here.
+
+### Phase 5E-E1 — Current React Reviewer Story and Asset Refresh pushed status
+
+Phase 5E-E1 is complete at implementation
+`4da8ddd3daec273fbd166e264d2e3e771550f5f9` (`docs: refresh current React
+reviewer story and asset`). The `docs-and-assets-only / release-readiness`
+non-merge commit has sole parent and starting pushed baseline
+`f68fa859b73b78ef082e2e68fbbe2f2606c24a98`, changes exactly `README.md`,
+`docs/demo_walkthrough.md`, `docs/project-positioning.md`,
+`docs/decision_continuity_planning.md`, `docs/post_v0_7_product_checkpoint.md`,
+and `docs/assets/current/react-structured-review-decision-workflow.png`, was
+fast-forward merged into local `main`, and was first-pushed successfully on
+2026-07-25.
+
+- The one new current React asset is a direct 1920 × 1440 Chrome content
+  viewport capture at a natural scroll position, with SHA-256
+  `801d8213c3498f0c607333166a48dad2c5c625ae44e598accb198fe620998264`.
+  Its claim is limited to current Structured Review and analyst decision
+  workflow evidence; it is not a complete four-mode workspace view. The shell
+  and active Custom Analysis workflow were verified separately in browser
+  acceptance.
+- Existing `docs/assets/streamlit-demo.png`,
+  `docs/assets/react-workspace.png`, and
+  `docs/assets/releases/v0.7/react-manual-intake-workspace.png` are unchanged.
+  Streamlit remains the current credential-free reference, v0.6 is historical
+  comparison, and the fixed v0.7 asset is historical Release evidence.
+- The core walkthrough is compressed from 19 steps to seven beats across
+  bounded analyst intake, explicit human mapping, backend-owned normalization
+  and evidence, Structured Review, live shortlist and decision triage, opt-in
+  immutable continuity, and explicit read-only historical inspection. The
+  timed dry run completed in 5:14, and the product-first 60-second pitch is
+  approximately 166 English words. D0 is explicitly qualified as its
+  completion-time state, and E0's local/uncommitted statement is explicitly
+  limited to implementation-review time.
+- Browser acceptance passed the four-mode shell, active Custom workflow, fresh
+  Preview, deterministic mock Run, active Review, one exact normalized
+  evidence inspector, shortlist-to-source and matching Back focus, preserved
+  dispositions/note and URL/history, expected network, clean console,
+  keyboard/focus, and 320/390/640 reflow. The user set and visibly confirmed
+  real Chrome 200%; Codex completed the required in-page acceptance under that
+  user-established zoom state.
+- The exact implementation tree passed Ruff format over 107 files, Ruff lint,
+  mypy over 39 source files, 355 pytest tests, frontend typecheck, the canonical
+  25-file / 478-test Vitest suite, and the Vite build with only the existing
+  non-blocking chunk-size advisory. PNG integrity, privacy, links, Markdown,
+  UTF-8/LF, and Git checks passed. These results were inherited through Git
+  delivery because staged, committed, merged, and first-pushed trees remained
+  byte-for-byte identical.
+- Runtime, frontend behavior, API, public schema `3c.3`, storage, provider,
+  analyzers, evidence, privacy, retention, reports, exports, and downloads are
+  unchanged. No dependency, interpreter, test, CSS, runtime, or configuration
+  change occurred.
+- No `gh` command was used; only native Git and the available GitHub connector
+  established authority and delivery read-back. Python use remained limited to
+  the existing E1 worktree-local `.venv`, with editable metadata and imports
+  resolving to that worktree. No pull request, remote feature-branch push, tag,
+  GitHub Release, Release-version selection, or adjacent slice approval
+  occurred.
+- This compact pushed-status correction changes only `PROJECT_HANDOFF.md` and
+  `docs/history/milestone_history.md`. Its own final pushed `main` SHA must be
+  resolved from GitHub rather than recorded recursively here.
+
+### Phase 5E-E0 — Post-v0.7 Product Checkpoint and Next Release Decision pushed status
+
+Phase 5E-E0 is complete at implementation
+`e9be0657f779151354913e9888bc83c1a9d35f70` (`docs: add post-v0.7 product
+checkpoint`). The `docs-only / review-only / decision-only` non-merge commit has
+sole parent and verified pushed baseline
+`e2c28d30848bb791a65de04d90c7a00ef51a5b14`, changes exactly
+`PROJECT_HANDOFF.md` and `docs/post_v0_7_product_checkpoint.md` with 551
+insertions, was fast-forward merged into local `main`, and was first-pushed
+successfully on 2026-07-25.
+
+- The checkpoint compares fixed v0.7 peeled target
+  `708caad3a40cf64ba0ba70d930e79aa153af55f2` with the pre-E0 pushed `main`
+  baseline, a 92-commit post-v0.7 delta. E0 adds one docs-only decision commit
+  without moving the fixed tag or changing runtime behavior.
+- It selects **Complete one bounded release-readiness correction first**
+  (Outcome 2) and Candidate D only. The primary analyst job is complete within
+  the bounded product contract; no blocking Manual Intake, Structured Review,
+  or historical-context runtime friction was found.
+- Screenshot decision: **Screenshot refresh should be the next release-readiness
+  slice**. Existing Streamlit and v0.6 assets remain accurate for their stated
+  roles, while the fixed v0.7 image remains historical Release evidence.
+- Streamlit decision: **Retain unchanged through the next Release**.
+- The unique proposed next slice is **Phase 5E-E1 — Current React Reviewer Story
+  and Asset Refresh**, `docs-and-assets-only / release-readiness`. It remains a
+  proposal only and is not approved, implemented, or delivered by E0.
+- Runtime, frontend, backend, tests, dependencies, configuration, API, public
+  schema `3c.3`, private storage versions, provider, analyzers, evidence,
+  privacy, retention, reports, exports, and downloads are unchanged. Exactly ten
+  operations, metadata-only default save, one optional immutable private
+  decision projection, one explicit sensitive read, and one C1 browser draft
+  remain the stable boundary. E0 created or modified no screenshot or asset.
+- Proportional Markdown/static verification passed. Ruff, mypy, pytest, frontend
+  typecheck, Vitest, build, browser acceptance, real Chrome 200%, native picker,
+  downloads, and Save As were omitted—not passed.
+- Git and GitHub read-back confirmed the exact implementation SHA, title,
+  sole-parent ancestry, two-file scope, fast-forward merge, and first push. The
+  feature branch remains local-only and unpushed; no pull request, tag, or
+  GitHub Release action occurred, no Release version was selected, and no
+  adjacent implementation was approved or started.
+- This compact pushed-status correction changes only `PROJECT_HANDOFF.md` and
+  `docs/history/milestone_history.md`. Its own final pushed `main` SHA must be
+  resolved from GitHub rather than recorded recursively here.
+
+### Phase 5B-B7 — Structured Review Shortlist-to-Origin Focus Continuity pushed status
+
+Phase 5B-B7 is complete at implementation
+`a8f0a73b3b7a80a56a66d653269db1329dc1a167` (`feat: add Structured Review
+shortlist source navigation`). The non-merge commit has sole parent and verified
+pushed baseline `e96301a5f3fa69c64c1ffe37688848cfae0674f7`, changes exactly eight
+approved files with 692 insertions and 54 deletions, and was fast-forward merged
+into `main`, post-merge verified, and first-pushed on 2026-07-24.
+
+- Exact implementation scope is `PROJECT_HANDOFF.md`, `README.md`,
+  `docs/architecture.md`, `docs/demo_walkthrough.md`,
+  `docs/project-positioning.md`, `frontend/src/StructuredResultReview.test.tsx`,
+  `frontend/src/StructuredResultReview.tsx`, and
+  `frontend/src/styles/result-review.module.css`.
+- Each selected opportunity, risk, or recommendation now has a native **Review
+  source item** action and each selected source card derives one native **Back to
+  shortlist decision** action. Stable family/index identity, semantic headings,
+  fail-closed focus verification, and local polite status preserve mixed triage,
+  notes, evidence detail, raw views, downloads, and save/capture contracts.
+  `CompletedResultPanel` remains the authoritative live shortlist/triage owner;
+  `StructuredResultReview` owns only presentation and local focus navigation.
+- Post-merge gates passed typecheck; focused 1-file / 36-test and adjacent 2-file /
+  44-test Vitest; the default-parallel 25-file / 478-test suite in 332.51 seconds;
+  the 596-module build in 4.43 seconds with only the existing chunk-size advisory;
+  Ruff format over 70 files; Ruff lint; mypy over 39 source files; 355/355 pytest
+  in 72.74 seconds; and Git static/tree-identity checks. No worker cap, pool,
+  isolation, file parallelism, retry, or timeout contract changed.
+- Browser gates were not repeated after the exact-tree fast-forward; the previously
+  completed same-tree browser evidence remains the acceptance record. That record
+  covers opportunity/risk/recommendation Jump/Back, mixed dispositions and notes,
+  open evidence preservation, native Enter/Space, raw Markdown round trip, zero
+  added requests, unchanged storage/IndexedDB and URL/history, clean console, and
+  exact 320/390/640 CSS-pixel reflow. Real Chrome 200% zoom, the native Windows
+  picker, download completion, and Save As were not independently verified.
+- Stable boundaries remain exactly ten local API operations including D1's sole
+  run-scoped read, public schema `3c.3`, deterministic mock default, optional
+  OpenAI competitor-summary only, deterministic analyzers, normalized current-run
+  `cmp-*` / `fb-*` evidence, metadata-only default save, opt-in immutable private
+  decision continuity, one C1 local draft, no raw/full datasets, and no full
+  report snapshots. Project Records, Manual Intake, backend/API, storage,
+  provider, analyzer, evidence, export/download, privacy, and retention behavior
+  are unchanged; general history, edit/resave, comparison, replay, connectors,
+  and auth remain outside scope.
+- GitHub read-back confirmed the exact implementation SHA/title, sole-parent
+  ancestry, eight-file scope, and statistics. The feature branch remains
+  local-only and unpushed; no pull request, tag, or GitHub Release was created or
+  changed, and no adjacent slice was approved or started.
+- This compact pushed-status correction changes only `PROJECT_HANDOFF.md` and
+  `docs/history/milestone_history.md`. Its own final pushed `main` SHA must be
+  resolved from GitHub rather than recorded recursively here.
+
+### Phase 5A-A9 — Manual Intake Mapping Blocker-to-Field Navigation pushed status
+
+Phase 5A-A9 is complete at implementation
+`d22e36fc3838cb21e77aa11445651f5d2f1c4bb4` (`feat: add Manual Intake blocker
+field navigation`). The non-merge commit has sole parent and verified pushed
+baseline `c0003abea222cea88de9be561b88cc86a60446b4`, changes exactly 12 approved
+runtime, test, style, and authority/documentation files with 1,113 insertions
+and 22 deletions, and was fast-forward merged into `main`, post-merge verified,
+and first-pushed on 2026-07-24.
+
+- Aggregate approved-mapping blockers now re-resolve stable candidate identity,
+  current original-array number, Approved state, and the canonical first missing
+  field before minimally reconciling filter/find, expanding only the target, and
+  focusing its existing field control. Selected-review blockers remain plain
+  non-interactive text; stale or unavailable targets fail closed with rollback.
+- Post-merge gates passed typecheck; focused 1-file / 12-test and 2-file / 57-test
+  Vitest; the default-parallel 25-file / 464-test suite in 398.79 seconds; the
+  596-module build; Ruff format over 70 files; Ruff lint; mypy over 39 source
+  files; 355/355 pytest with one dependency deprecation warning; and Git static
+  checks. No worker cap, retry, timeout, Worker/RPC, or unhandled-error contract
+  changed.
+- Same-tree connected Chrome evidence remains authoritative for native Enter and
+  Space activation, exact 320/390/640 CSS-pixel reflow, focus and rollback,
+  unchanged storage/network/URL/history behavior, and a clean page console. Real
+  Chrome 200% zoom, the native Windows picker, and Save As were not independently
+  verified; browser gates were not repeated after the exact-tree fast-forward.
+- Candidate values, review state, sort state, authoritative order, draft/dirty
+  state, generated File order, Preview/Run, storage, network, URL/history,
+  backend/API, schema, provider, analyzer, evidence, report/export, privacy, and
+  retention contracts remain unchanged.
+- GitHub read-back confirmed the exact implementation SHA/title, one-commit
+  ancestry, and 12-file statistics. The feature branch remains local-only and
+  unpushed; no pull request, tag, or GitHub Release was created or changed.
+- This compact pushed-status correction changes only `PROJECT_HANDOFF.md` and
+  `docs/history/milestone_history.md`. Its own final pushed `main` SHA must be
+  resolved from GitHub rather than recorded recursively here.
+
+### Maintenance — Public Documentation Lifecycle Status Governance pushed status
+
+Maintenance — Public Documentation Lifecycle Status Governance is complete at
+implementation `35d50dca619733cc8ebc5a25b22f137a00473c48` (`docs: govern public
+documentation lifecycle status`). This governance-only / docs-only
+contributor-contract hardening has verified baseline and sole parent
+`86c8e70133251ece719d9dadede6961fb4a53036`, is a non-merge commit, changes
+exactly `AGENTS.md` in its primary implementation, and was fast-forward merged
+and first-pushed successfully.
+
+- Current public and reviewer documents now default to stable capability wording;
+  precise transient Git lifecycle state belongs in the handoff, and historical or
+  explicitly time-scoped state belongs in the milestone history or equivalent
+  record.
+- Historical facts remain preserved. Complete Git follow-through now ends with a
+  classified public-authority stale audit, and a current contradiction blocks
+  complete closure without silently expanding scope.
+- The normal compact correction remains exactly `PROJECT_HANDOFF.md` and
+  `docs/history/milestone_history.md`; the audit creates neither a blanket public
+  documentation update nor a routine Project Sources refresh requirement.
+- Proportional static verification covered the complete one-file diff, governance
+  contract checklist, heading hierarchy, 18 balanced code fences, four resolved
+  relative links, strict UTF-8 without BOM, LF/final-LF, trailing whitespace,
+  file mode, and `git diff --check`. Runtime gates were intentionally omitted—not
+  passed because this is a pure Markdown governance-only slice.
+- Runtime, tests, dependencies, configuration, API, schema, provider, analyzer,
+  evidence, storage, privacy, retention, and report/export behavior are unchanged.
+  The A8 material runtime implementation remains
+  `b481774eacf3d2456753adbc718b08c97b4e94e3`.
+- Phase 5B-B4 was neither approved nor started. No pull request, tag, or GitHub
+  Release action occurred.
+
+This compact status correction changes only `PROJECT_HANDOFF.md` and
+`docs/history/milestone_history.md`. Its own final pushed `main` SHA must be
+resolved from GitHub in the next session rather than recorded recursively here.
+
+### Phase 5A-A5 — Manual Intake Bounded Candidate Find pushed status
+
+Phase 5A-A5 is complete. Implementation commit
+`27b1dc635a981e83181678f5638a09a293bd94ad` (`feat: add Manual Intake bounded
+candidate find`) has sole parent `a316077d090d7fd019c1f088f685bb862407bf9a`,
+was fast-forward merged into `main`, and was first-pushed successfully.
+
+- The implementation changes 11 files with 986 insertions and 91 deletions.
+- React Manual Intake now provides a bounded local find over competitor
+  name/source label/source URL/source type and feedback source label/source
+  URL/source type/feedback text. Matching is trimmed, case-insensitive substring
+  search combined with the review-state filter by AND.
+- The visible derivation preserves original arrays, IDs, numbering, order,
+  full-array readiness and blockers, and approved-only handoff. Selection,
+  focus recovery, Add/batch visibility announcements, collapse continuity, and
+  Reset/Restore lifecycle behavior remain explicitly covered.
+- The query is process-memory-only, adds zero network requests, does not enter
+  the C1 browser draft, and leaves its contract, version, key, retention, and
+  dirty calculation unchanged.
+- Verification passed Ruff format/check, mypy over 37 source files, 318 pytest
+  tests, frontend typecheck, 45 helper tests, 60 existing workspace tests, 9
+  focused find tests, 187 compatibility tests, the canonical one-worker 16-file /
+  338-test suite, and the 586-module production build.
+- Browser acceptance passed against FastAPI `127.0.0.1:8011` and Vite
+  `127.0.0.1:5173` at 320, 390, and 640 CSS pixels with interaction, focus,
+  clean-console, and expected-network checks. Real Chrome 200% zoom was not
+  independently verified.
+- Public schema `3c.3`, exactly nine API operations, mock-default and optional
+  OpenAI competitor-summary-only provider behavior, normalized current-run
+  `cmp-*` / `fb-*` evidence, analyzers, reports/exports, persistence boundaries,
+  dependencies, and configuration remain unchanged. No PR, tag, or Release
+  action occurred.
+
+This compact status correction changes only `PROJECT_HANDOFF.md` and
+`docs/history/milestone_history.md`. Its own final pushed `main` SHA must be
+resolved from GitHub in the next session rather than recorded recursively here.
+
+### Phase 5A-A5.1 — Manual Intake Candidate Find Authority Alignment pushed status
+
+Phase 5A-A5.1 is complete, fast-forward merged, and first-pushed. It is a
+`docs-only authority / contract correction` and adds no runtime capability.
+
+- verified pushed baseline `94c6d188800dccfdeec1197d80807778d674c763`
+  advanced to implementation `6937290f2363f0c436ff1da95f3604143f55c81c`
+  (`docs: align Manual Intake find authority`), with the baseline as its sole
+  parent and no merge commit;
+- the primary correction changed exactly `AGENTS.md` and `PROJECT_HANDOFF.md`;
+- stable governance and current handoff now record A5 bounded local find as
+  implemented, keep candidate sorting and broader/persistent/cross-workspace
+  search deferred, include A5 in current Phase 5A status, and distinguish C1's
+  single-draft approval from A5's later independent find implementation;
+- complete two-file diff, stale-wording, Markdown heading/table/link/code-fence,
+  UTF-8 without BOM, LF/final-LF/trailing-whitespace, file-mode, and Git static
+  checks passed. Runtime gates were omitted—not passed because this is a pure
+  Markdown authority / contract correction;
+- runtime, tests, dependencies, configuration, API, schema, provider, analyzer,
+  evidence, storage, privacy, retention, report/export, PR, tag, and Release
+  behavior remain unchanged; and
+- this compact status correction changes only `PROJECT_HANDOFF.md` and
+  `docs/history/milestone_history.md`. Its own final pushed `main` SHA must be
+  resolved from GitHub in the next session rather than recorded recursively here.
+
+### Phase 5A-A6 — Manual Intake Candidate File Import Contract Planning pushed status
+
+Phase 5A-A6 is complete, fast-forward merged, and first-pushed. It is a
+`docs-only / planning-only` slice and adds no runtime capability.
+
+- verified pushed baseline `3fc6114057d5801154be3720dd12d38f085ea9d0`
+  advanced to implementation `f6383dd727a7cfe50e127c5654273630f6f38ce6`
+  (`docs: plan Manual Intake candidate file import`), with the baseline as its
+  sole parent and no merge commit;
+- the primary implementation changed exactly `PROJECT_HANDOFF.md`,
+  `docs/assisted_manual_source_intake_review_workbench_planning.md`,
+  `docs/history/milestone_history.md`, and
+  `docs/manual_intake_candidate_file_import_planning.md`;
+- the planning selects a dependency-free React-local TypeScript parser and a
+  future narrow Manual Intake-only explicit local File-reading exception, while
+  Custom continues not to read externally selected File contents;
+- the contract accepts only competitor `.csv` and feedback `.txt` / `.csv`, with
+  a 1 MiB limit, strict UTF-8 and one leading BOM, bounded CSV/TXT semantics,
+  atomic append, Candidate defaults, fresh IDs, and preserved order/duplicates;
+- import network remains zero. A future successful import may mark a loaded C1
+  workspace dirty but cannot Save or change its saved revision, and current
+  generated Manual Intake Files must support semantic round-trip;
+- `Phase 5A-A7 — Manual Intake Bounded Candidate File Import MVP` remains
+  proposed only — not approved and not implemented;
+- complete four-file diff review and Markdown heading, table, link, code-fence,
+  terminology, UTF-8 without BOM, LF/final-LF/trailing-whitespace, file-mode, and
+  Git checks passed. Runtime gates were intentionally omitted—not passed because
+  Phase 5A-A6 is a pure Markdown planning slice with no runtime, test, dependency,
+  configuration, data, asset, command, schema, report/export, or product behavior
+  change;
+- runtime, tests, dependencies, configuration, exactly nine API operations,
+  schema `3c.3`, provider, analyzer, evidence, storage, privacy and retention
+  runtime, report/export, PR, tag, and Release behavior remain unchanged; and
+- this compact status correction changes only `PROJECT_HANDOFF.md` and
+  `docs/history/milestone_history.md`. Its own final pushed `main` SHA must be
+  resolved from GitHub in the next session rather than recorded recursively here.
+
+### Test-only prerequisite — Manual Intake Candidate Find Test Decomposition pushed status
+
+The test-only prerequisite is complete, fast-forward merged into `main`, and
+first-pushed.
+
+- verified pushed baseline `ed5d5b5b439ff851ce1403f40f761277a47b541f`
+  advanced to implementation `182d6c27ca8d4a266e184828be9eb59f1b881e2a`
+  (`test: decompose Manual Intake candidate find coverage`), with the baseline
+  as its sole parent and no merge commit;
+- the implementation changed exactly
+  `frontend/src/ManualIntakeCandidateFind.test.tsx`, with 144 insertions and 37
+  deletions. It split the former 33–36-second combined scenario into four
+  independent All/collapse, complete-workspace badge-total, Candidate/approval,
+  and Deferred/Excluded coverage units; the slowest isolated run was 9.014
+  seconds;
+- on the exact branch tree, all four new tests passed independently three times,
+  the 12-test Candidate Find file passed three times, the four-file / 162-test
+  adjacent suite passed twice, and the 16-file / 341-test full frontend suite
+  passed twice. Frontend typecheck and the 586-module build, Ruff format/check,
+  mypy over 37 source files, 318 pytest tests, and static checks also passed;
+- after the fast-forward merge, the 12/12 Candidate Find file, four-file /
+  162-test adjacent suite, 16-file / 341-test full frontend suite, 586-module
+  build, Ruff format/check, mypy over 37 source files, 318/318 pytest tests, and
+  final static checks passed once without retry, timeout, RPC, `onTaskUpdate`, or
+  unhandled-error failure;
+- runtime and Candidate behavior, exactly nine API operations, schema `3c.3`,
+  storage/retention, mock-default and optional OpenAI competitor-summary-only
+  provider behavior, analyzers, accepted evidence, dependencies, and
+  configuration remain unchanged. The Vitest manifest, lockfile, and config are
+  unchanged;
+- the dirty `codex/phase-5a-a7-manual-intake-file-import` worktree remained
+  branch-local and uncommitted at `ed5d5b5b439ff851ce1403f40f761277a47b541f`.
+  Its six protected SHA-256 values remained unchanged:
+  - `frontend/src/CustomAnalysis.test.tsx`:
+    `e6d7af3e9a52a2aff136b08ce39a5f5b8846741b411e0afa560faa66afd54040`;
+  - `frontend/src/ManualIntakeWorkspace.test.tsx`:
+    `795dcb7b60abb14c87d5a6b42405ab58f9205ecf19aa746eac4742c94bac0818`;
+  - `frontend/src/ManualIntakeWorkspace.tsx`:
+    `3f3fcca21e65e434b5ca7e7970fe44a4aee745cf73c38bbed7d71290a0360d54`;
+  - `frontend/src/styles/manual-intake-workspace.module.css`:
+    `2b3190b0b28b8a1a6f5db418d9b6e90692f967903a93afe0289427145a11bd06`;
+  - `frontend/src/manualIntakeFileImport.test.ts`:
+    `db693e181ff3fc6c987b7bf0b7de565002142f9a85887fc3c300ebfd9ef5e97a`;
+  - `frontend/src/manualIntakeFileImport.ts`:
+    `62d7ab26a1d68f219ceca3170c36c7845fbcb2d9d494cc93a4bf758c1975725d`;
+- At this prerequisite's completion, Phase 5A-A7 remained explicitly approved,
+  branch-local, and uncommitted. Its next action at that time was to fast-forward
+  to the new pushed `main` and resume its own verification. This prerequisite did
+  not modify or test the A7 worktree; A7's later completion is recorded below; and
+- no pull request, tag, or GitHub Release action occurred.
+
+### Tooling Maintenance — Vitest 4.1.10 Migration and Default-Parallel Windows Test Execution pushed status
+
+The tooling-maintenance / test-infrastructure implementation is completed,
+fast-forward merged into `main`, post-merge verified, and first-pushed.
+
+- implementation commit `f746a11cadc5542d66ca13b4fc17e7b35e058817`
+  (`chore: migrate frontend tests to Vitest 4`) has sole parent
+  `427fb115f51741ffdd401dada519077cbe8d38ec`, so no merge commit was created;
+- GitHub commit read-back, local `HEAD`, `origin/main`, and `ls-remote`
+  all resolved first-pushed `main` to the implementation commit;
+- the exact implementation scope is `.codex/environments/environment.toml`,
+  `AGENTS.md`, `PROJECT_HANDOFF.md`, `README.md`,
+  `docs/history/milestone_history.md`, `frontend/package-lock.json`,
+  `frontend/package.json`, and `frontend/src/manualIntakeDraft.test.ts`;
+- post-merge verification passed a fresh 215-package install, dependency and
+  version resolution, forced and ordinary typechecks, the two-file / 57-test
+  adjacent suite in 73.43 seconds, the 16-file / 341-test default-parallel suite
+  in 218.68 seconds, the 586-module build in 4.75 seconds, Ruff format over 64
+  files, Ruff lint, mypy over 37 source files, and 318/318 pytest tests in 64.72
+  seconds. The existing `whatwg-encoding` deprecation and greater-than-500-kB
+  chunk advisory remain;
+- all post-merge test commands exited zero with no assertion failure, timeout,
+  Worker/RPC, `onTaskUpdate`, unhandled error, retry, or crash. Product runtime,
+  production source, test behavior/assertions, Vite configuration, exactly nine
+  API operations, schema `3c.3`, provider, analyzers, accepted evidence,
+  storage, privacy, retention, and report/export behavior remain unchanged;
+- the protected Phase 5A-A7 worktree remained at
+  `427fb115f51741ffdd401dada519077cbe8d38ec` with its expected dirty status
+  and all six protected SHA-256 values unchanged. Its next continuation must
+  preserve those uncommitted files, repeat the authority/hash audit, and safely
+  fast-forward its branch before further implementation;
+- `codex/tooling-vitest-4-default-parallel-restart` remains local at the
+  implementation commit and was not pushed; and
+- no pull request, tag, GitHub Release, branch deletion, or worktree deletion
+  occurred.
+
+Browser acceptance was not applicable because this tooling-maintenance slice
+changed no runtime or presentation behavior. The final status-correction SHA is
+intentionally resolved from GitHub after its own push rather than recorded
+recursively here.
+
+### Test-only prerequisite — Candidate Find All-view Test Cost Reduction pushed status
+
+The Candidate Find test-only prerequisite is complete, fast-forward merged into
+`main`, post-merge verified, and first-pushed.
+
+- baseline `4866d8755941be04d92013b0856f6c6deaf1ff94` advanced to implementation
+  `d929bb436a7ba051d2df508cfae011fbc8445ca5`
+  (`test: reduce Candidate Find All-view test cost`), with the baseline as its
+  sole parent and no merge commit;
+- the implementation changes only
+  `frontend/src/ManualIntakeCandidateFind.test.tsx`. It replaces an unrelated
+  five-competitor/two-feedback UI batch-entry setup with a deterministic saved
+  draft fixture restored through the real UI, and splits one multi-responsibility
+  All-view test into two tests, increasing that file from 12 to 13 tests without
+  changing assertions, timeout, worker, configuration, or product behavior;
+- on the exact A7 tree with Windows `availableParallelism = 8`, Candidate Find
+  passed 3/3 at 13/13, the six-file A7 focused suite passed 2/2 at 253/253, and
+  the 17-file / 383-test canonical default-parallel suite passed 3/3 with no
+  worker cap;
+- post-merge clean-main verification passed a fresh 215-package install,
+  Vitest 4.1.10 / Vite 7.3.6 / jsdom 26.1.0 resolution, forced and ordinary
+  typechecks, Candidate Find 3/3 at 13/13, the 16-file / 342-test canonical
+  default-parallel suite 3/3, a 586-module build, Ruff format/check, mypy over
+  37 source files, 318/318 pytest tests, and static checks. No assertion failure,
+  timeout, Worker/RPC, `onTaskUpdate`, unhandled error, retry, or crash occurred;
+- Vitest 4 default-parallel execution with no worker cap remains the current
+  canonical policy;
+- at this prerequisite's completion, the six Phase 5A-A7 implementation files
+  remained branch-local, unchanged, and uncommitted, while A7 browser acceptance
+  and runtime/current-authority documentation were still pending. A7's later
+  completion is recorded below;
+- no pull request, tag, or GitHub Release action occurred; and
+- this compact pushed-status correction changes only `PROJECT_HANDOFF.md` and
+  `docs/history/milestone_history.md`. Its own final pushed `main` SHA must be
+  resolved from GitHub in the next session rather than recorded recursively here.
+
+### Phase 5A-A7 — Manual Intake Bounded Candidate File Import MVP completed status
+
+Phase 5A-A7 is complete, fast-forward merged into local `main`, and first-pushed.
+Its implementation commit is
+`1ee3de4b5955a085e7612bd130a7d1c282266a02` (`feat: add bounded Manual Intake
+candidate file import`), with sole parent and exact pushed baseline
+`be2829ef2a7bb1f1917d203c09a291931f7c7ec5`.
+
+- The implementation changed exactly 17 approved files: six runtime/test/style
+  files and eleven current-authority/planning/public documentation files. The six
+  runtime/test/style files are `frontend/src/manualIntakeFileImport.ts`,
+  `frontend/src/manualIntakeFileImport.test.ts`,
+  `frontend/src/ManualIntakeWorkspace.tsx`,
+  `frontend/src/ManualIntakeWorkspace.test.tsx`,
+  `frontend/src/styles/manual-intake-workspace.module.css`, and
+  `frontend/src/CustomAnalysis.test.tsx`.
+- Two independent explicit import actions accept competitor CSV and feedback
+  TXT/CSV through the approved dependency-free strict UTF-8 parser. Selection
+  alone does not read, mutate candidates, write storage, or make requests. Import
+  is atomic, preserves order and duplicates, allocates fresh contiguous IDs only
+  at commit, and appends expanded, unselected, unapproved Candidate rows. Import
+  creates no evidence and retains no File, raw snapshot, full path, or history.
+- Post-merge automated gates on the exact clean implementation passed Node
+  `22.20.0`, npm `10.9.3`, forced and ordinary TypeScript, the exact six-file
+  253-test suite, the default-parallel 17-file / 383-test suite at Windows
+  `availableParallelism = 8`, the 587-module build, Ruff over 64 files, mypy over
+  37 source files, and 318/318 pytest tests. No retry, timeout, Worker/RPC,
+  `onTaskUpdate`, assertion, unhandled-error, or crash occurred.
+- Branch-level connected Chrome acceptance passed valid/invalid import matrices,
+  strict parsing, atomicity, filenames, order/duplicates/IDs/defaults, filter/find,
+  reset, C1 cancel, keyboard/focus, approved-only handoff, fresh Preview and
+  deterministic Run, expected network, clean console, and actual 320/390/640 CSS
+  px reflow without overflow, clipping, overlap, or functionality loss.
+- An initial post-merge temporary feedback fixture used unsupported
+  `responsive controls` wording and the unchanged deterministic analyzer returned
+  the expected `input_validation`. This was a fixture/analyzer mismatch, not a
+  product defect; no repository file changed. A repository-external replacement
+  used the analyzer's exact combat/weapons, narrative/dialogue, upgrade-clarity,
+  and repeated-room/repetition rules and passed service preflight.
+- The aligned post-merge connected Chrome critical smoke then passed on FastAPI
+  `127.0.0.1:8011` and Vite `127.0.0.1:5173`: explicit competitor and four-row
+  feedback imports, duplicate/order/default behavior, a safe atomic invalid-row
+  failure with zero ID consumption, approval and approved-only handoff, fresh
+  Preview, and deterministic mock Run. Import made zero API or storage writes;
+  only explicit existing Custom Preview/Run operations made requests, all 200.
+- The successful run produced the four supported feedback themes and normalized
+  current-run `cmp-*` / `fb-*` evidence only after backend normalization and
+  analysis. Review, evidence detail, Sources, Audit, and Trace stayed scoped to
+  that run; approval remained mapping permission rather than evidence acceptance.
+- Combined connected-Chrome behavior, request evidence, production search, and
+  existing tests confirmed the Custom boundary: file selection itself produced
+  no analysis or request, and explicit Preview/Run remained the only Custom file
+  operations. `File.arrayBuffer()` remains limited to explicit Manual Intake
+  Import; Custom production uses neither it, `File.text()`, nor `FileReader`.
+- The successful state passed an actual 390 CSS px check with page
+  `clientWidth = scrollWidth = 390`, no clipped/overlapping importer, card,
+  handoff, Custom, Review, or evidence controls, safe filename/error wrapping,
+  and a visible 2.8 px keyboard focus outline. This viewport check is not proof
+  of real browser zoom. Chrome `filechooser.setFiles(...)` exercised real browser
+  uploads; the native Windows picker and real Chrome 200% zoom were not
+  independently verified.
+- Exactly nine API operations, schema `3c.3`, deterministic mock default,
+  competitor-summary-only optional OpenAI scope, deterministic analyzers,
+  accepted-evidence, report/export, metadata-only Project Records, dependency,
+  configuration, storage, privacy, and retention boundaries remain unchanged.
+  No implementation amendment, pull request, tag, or GitHub Release occurred.
+  The next action is Phase 5A-A7 closure review and next product-slice decision.
+
+### Phase 5A-A7 Docs-only Authority Alignment pushed status
+
+Phase 5A-A7 Docs-only Authority Alignment is complete, fast-forward merged into
+`main`, and first-pushed at implementation
+`af44d38eb6f39c7d86ea80375db2a7fe4a1e35fa` (`docs: align Phase 5A-A7
+authority`), with sole parent and pushed baseline
+`f25b9250c0e16863397e8b4fb7f698bf301f0e04`.
+
+- The correction changed exactly `README.md`, `docs/demo_walkthrough.md`,
+  `docs/manual_intake_candidate_file_import_planning.md`,
+  `docs/assisted_manual_source_intake_review_workbench_planning.md`, and
+  `docs/source_intake_planning_index.md`.
+- Complete diff review, stale-wording classification, Markdown hierarchy, tables,
+  code fences, relative links, strict UTF-8 without BOM, LF/final-LF, trailing-
+  whitespace, file-mode, and Git static checks passed.
+- Runtime, frontend, typecheck, test, build, server, and browser gates were
+  omitted—not passed—because both commits are Markdown-only authority updates.
+- Runtime, API, schema `3c.3`, evidence, provider, analyzer, storage, privacy,
+  retention, Project Records, delivery-surface, and fixed v0.7 tag/Release
+  boundaries remain unchanged. No pull request, tag, or GitHub Release occurred.
+- This compact pushed-status correction changes only `PROJECT_HANDOFF.md` and
+  `docs/history/milestone_history.md`. Its own final pushed `main` SHA must be
+  resolved from GitHub in the next session rather than recorded recursively here.
+  The next action requires a separately approved Phase 5A-A8 decision/planning
+  prompt; Phase 5A-A8 is not started.
+
+### Fixed historical v0.7 Release authority
+
+The fixed historical v0.7 Release authority was established through direct
+GitHub and remote-ref verification:
+
+- annotated tag: `v0.7-intake-continuity`;
+- annotated tag object: `3f3cd510e66b5e23a8dc4311a8b10eee55d319d9`;
+- peeled Release target: `708caad3a40cf64ba0ba70d930e79aa153af55f2`;
+- GitHub Release: `v0.7 — Analyst Intake and Continuity` (ID `354836133`);
+- latest: yes; draft: false; prerelease: false;
+- created: `2026-07-16T02:30:16Z`;
+- published: `2026-07-16T02:41:14Z`.
+
+At D6 start, pushed `main` equaled the fixed v0.7 peeled target. The D6
+implementation commit and this docs/status-only correction follow that checkpoint
+without moving, deleting, or recreating the tag. Current pushed `main` remains
+the repository authority even though it is later than the fixed Release target.
+
+Canonical Phase 4C-C11C and Phase 4C-C12 milestone numbering is present on
+pushed `main`.
+
+The final status-maintenance commit is reported in the completion handoff and
+must be resolved from GitHub in the next session rather than self-recorded
+inside its own commit.
+
+Use [AGENTS.md](AGENTS.md) for stable contributor, approval, Windows editing,
+Windows verification, Git, documentation-review, and GitHub-first Project
+Sources policy. Completed milestones and original MVP planning history are in
+[docs/history/milestone_history.md](docs/history/milestone_history.md).
+
+### Phase 5C-C1 Docs-only Authority Correction first-push status
+
+Phase 5C-C1 Docs-only Authority Correction is complete, fast-forward merged, and
+first-pushed. It adds no runtime capability.
+
+- verified pushed baseline
+  `c0c6c33b91e81c435415c13bea9863c9bac5a81f` advanced to correction
+  `72cff99422844c24cd40e7679b9b8af8a1b1b496`
+  (`docs: align Manual Intake draft authority`), with the baseline as its sole
+  parent and no merge commit; local `main`, local `origin/main`, and the direct
+  remote ref all aligned to the correction after the first push;
+- the primary correction changed exactly `AGENTS.md`, `PROJECT_HANDOFF.md`,
+  `docs/manual_intake_draft_persistence_recovery_planning.md`, and
+  `docs/assisted_manual_source_intake_review_workbench_planning.md`, with 157
+  insertions and 102 deletions; no file was deleted, renamed, or moved;
+- the correction records the implemented single explicitly saved browser-local
+  Manual Intake draft and current-memory authority while preserving historical
+  C0/C0.1 planning, the implemented C1 contract, and future broader source-
+  candidate concepts as unapproved work;
+- complete four-file diff review, targeted stale-wording review, scope review,
+  `git diff --check`, UTF-8 without BOM, LF, final-LF, trailing-whitespace, and
+  code-fence checks passed. Runtime, frontend, typecheck, build, and browser gates
+  were omitted because this was a pure Markdown-only correction; they were not
+  passed;
+- README, architecture, positioning, walkthrough, runtime, tests, schemas, API,
+  frontend/backend behavior, persistence implementation, dependencies,
+  configuration, tags, and Releases were unchanged. No pull request was created;
+  the v0.7 tag object, peeled target, and GitHub Release ID remain unchanged, the
+  remote correction branch does not exist, and both primary and correction
+  worktrees were clean at the first-push checkpoint; and
+- this compact status correction changes only `PROJECT_HANDOFF.md` and
+  `docs/history/milestone_history.md`; its own final pushed `main` SHA must be
+  resolved from GitHub in the next session rather than recorded recursively here.
+
+### Phase 5C-C1 — Manual Intake Saved Browser Draft MVP pushed status
+
+Phase 5C-C1 is complete, fast-forward merged, and first-pushed.
+
+- verified pushed baseline
+  `b25c4b8d3da86952f348fcc9bb5597207d9414f9` advanced to implementation
+  `98a815a7aa07ee0136932ac3b5a75386c2960013`
+  (`feat: add Manual Intake saved browser draft`), with the baseline as its sole
+  parent and no merge commit; local `main`, local `origin/main`, the remote ref,
+  and GitHub read-back all aligned to the implementation after the first push;
+- the implementation changed exactly 13 approved files, including new
+  `frontend/src/manualIntakeDraft.ts` and
+  `frontend/src/manualIntakeDraft.test.ts`, with 3,013 insertions and 297
+  deletions; implementation tree
+  `308f05736f31fdd925c8031ace2694667c46c341` matched the fast-forwarded
+  `main` tree;
+- current memory in `ManualIntakeWorkspace` remains authoritative; one explicit
+  browser `localStorage` draft uses only `gmi.manual-intake-draft`, discriminator
+  `gmi.manual_intake_draft`, version `1`, and a complete serialized UTF-8 cap of
+  `524,288` bytes;
+- strict whole-document parsing/serialization retains only allowlisted candidate
+  fields, review states, analyst notes, order, sequences, and authority metadata
+  while rejecting missing, unknown, coerced, invalid, unsupported, or oversized
+  content without partial recovery;
+- Save, Restore, Replace, Clear, cleared-authority Save as new, page-session
+  privacy consent, storage-unavailable recovery, and best-effort exact-key
+  two-tab conflict handling are explicit; there is no autosave, automatic
+  restore, second key, draft network request, or Project Records reuse;
+- Reset and approved-only Handoff preserve the saved value and revision; draft
+  content remains planning material outside evidence and analysis input, and a
+  fresh Preview plus explicit Run remains required before unchanged backend
+  normalization can create accepted current-run `cmp-*` / `fb-*` evidence;
+- the exact implementation tree passed Ruff format over 64 files, Ruff lint,
+  mypy over 37 source files, 318/318 pytest tests, frontend typecheck, 105/105
+  C1-focused tests, 59/59 compatibility-focused tests, the canonical one-worker
+  15-file / 325-test suite, and the 586-module production build. The existing
+  non-blocking single-chunk >500 kB warning remained;
+- static review confirmed exactly nine FastAPI operations, Project Summary exact
+  fields, manifest/run versions `1`/`1`, public schema `3c.3`, mock default,
+  competitor-summary-only OpenAI, protected file hashes, one production storage
+  key, external-style boundaries, UTF-8 without BOM, LF, final LF, and clean
+  `git diff --check`;
+- real Chrome acceptance passed the explicit lifecycle, real two-tab events and
+  conflicts, malformed/unsupported/524,289-byte recovery, Reset, Handoff, fresh
+  Preview and deterministic mock Run, zero draft network requests, clean console,
+  keyboard/focus/dialog behavior, storage/process/port cleanup, and 320/390/640
+  CSS-pixel reflow without overflow, clipping, overlap, or control loss. Real
+  Chrome 200% page zoom was user-performed manual verification and passed; and
+- no dependency, backend, API, Project Records, manifest/run, public-schema,
+  provider, analyzer, accepted-evidence, report/export, PR, tag, or GitHub Release
+  change occurred. The `v0.7-intake-continuity` target remains unchanged.
+
+### Phase 5C-C0 — Manual Intake Draft Persistence and Recovery Planning pushed status
+
+Phase 5C-C0 is complete, fast-forward merged, and first-pushed.
+
+- verified pushed baseline `f4c59407fe3ff1fb0849d905304c85eeb5d6df26`
+  advanced to implementation `146b087e563903b1524876389e41f57074a8bebc`
+  (`docs: plan Manual Intake browser draft recovery`), with the baseline as its
+  sole parent; local `main`, local `origin/main`, the remote ref, and GitHub
+  read-back all resolved to the implementation after the first push;
+- the implementation changed exactly `PROJECT_HANDOFF.md`,
+  `docs/assisted_manual_source_intake_review_workbench_planning.md`,
+  `docs/history/milestone_history.md`, and
+  `docs/manual_intake_draft_persistence_recovery_planning.md`, with 636 insertions
+  and 24 deletions;
+- the docs-only decision selects for a separately approved future C1 one
+  versioned browser `localStorage` draft per origin/profile at
+  `gmi.manual-intake-draft`, explicit Save/Restore/Clear, no autosave or automatic
+  restore, no backend request, no Project Records reuse, a strict allowlist,
+  version `1`, a 524,288-byte serialized UTF-8 cap, and best-effort revision/
+  `storage`-event conflict detection;
+- Markdown hierarchy, code fences, tables, relative links, duplicate-heading,
+  required/stale wording, targeted repository search, UTF-8 without BOM, LF,
+  final-LF, trailing-whitespace, complete-diff, and Git static checks passed.
+  Ruff, mypy, pytest, frontend typecheck/tests/build, browser acceptance, and real
+  Chrome 200% were intentionally omitted—not passed for this Markdown-only slice;
+  and
+- no runtime, API, schema, provider, analyzer, evidence, Audit, Sources, storage,
+  retention, report/export, dependency, configuration, PR, tag, or Release action
+  occurred. At C0 completion, Manual Intake had no browser storage, exactly nine
+  API operations and schema `3c.3` remained unchanged, and Phase 5C-C1 — Manual
+  Intake Saved Browser Draft MVP remained unapproved runtime work.
+
+### Phase 5C-C0.1 — Manual Intake Draft Conflict and Consent Contract Correction pushed status
+
+Phase 5C-C0.1 is complete, fast-forward merged, and first-pushed.

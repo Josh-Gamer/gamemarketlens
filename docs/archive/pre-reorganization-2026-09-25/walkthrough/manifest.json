@@ -1,0 +1,22 @@
+{
+  "source_path": "docs/demo_walkthrough.md",
+  "baseline_commit": "59c3ae5e5e6b532471ec951025f677d2f2bf13e7",
+  "git_blob": "01a004669301e9e8e88df43407de60ec6be38c5c",
+  "bytes": 78091,
+  "lines": 1211,
+  "sha256": "38c93e51b3149421891013093739b9f5d3f982866e06376bc2013b211605e1c0",
+  "reconstruction": "byte-identical",
+  "volumes": [
+    {
+      "path": "docs/archive/pre-reorganization-2026-09-25/walkthrough/part-001.txt",
+      "order": 1,
+      "line_start": 1,
+      "line_end": 1211,
+      "byte_start": 0,
+      "byte_end_exclusive": 78091,
+      "bytes": 78091,
+      "sha256": "38c93e51b3149421891013093739b9f5d3f982866e06376bc2013b211605e1c0",
+      "heading": "# Portfolio Demo Walkthrough"
+    }
+  ]
+}

@@ -1,0 +1,1875 @@
+# Game Market Intelligence Agent - Project Handoff
+
+Last updated: 2026-09-25
+
+## Current Phase 6G — R5: Account Error Semantics and Safe Callback Failure Pages
+
+The [implementation record](docs/phase_6g_r5_account_error_semantics.md) owns the
+approved slice from84e1be9b912b5c334ef89c5f8ff19f3a1b96729f. Typed callback/handoff
+failure now reaches fixed401/503 HTML; successful303, post-commit session cookies,
+ordinary sessions and sensitive409 confirmation remain. React gives explicit
+Sign in/status Retry and clears private state on401 without replay. Shared cache
+policy covers all three no-store headers; static/readiness/performance owners stay.
+
+Material0fc6f545 and test corrections12e03dd1/4dd9435 reached main. Complete CI
+36137458412/job108078864693 on4dd9435 passed9,525 backend cases/two existing skips,
+549-file Linux/win32 typing,671-file Ruff, seven CLI paths,1,254 frontend cases,
+protected build/loader and extension129 cases/typecheck/build. Prior CI failures
+and corrections remain recorded. Local23-gate PG18.6 and actual HTML/React browser
+acceptance preserve transaction ordering, V2, private-state cleanup and navigation.
+All six synthetic PG containers and task servers are stopped.
+
+Render automatically deployed4dd9435 Live as dep-dar7b00ae00c73e6uld0; startup
+completed13:23:27Z, Live13:23:34Z and the old process exited13:24:33Z. Production
+r5ae0025 adoption committed13:26:54Z and fresh read-only verification passed at
+2026-09-25T13:27:19.458864Z. Only three function bodies changed; exact catalog,
+receiver4/checker5 and unchanged policy/usage passed. Required V2/application
+3000/24/8,600s freshness, B disabled, closed registration/research and the paid
+single instance remain. No provider calls or account changes occurred.
+
+Exactly one anonymous readiness GET returned204 and one empty callback GET
+returned401 with fixed HTML, visible no-store headers and CF DYNAMIC. These do
+not prove real OIDC, production503 injection or all-error CDN behavior. Fresh
+credential processes and four recovery-session browser tabs were closed. Public
+helper code and credential-free summaries remain; private artifacts were not read.
+
+Adoption documentation80d427ea55b94d8db691501830c8b1b16c788bff was delivered from
+codex/phase-6g-r5-account-error-semantics by direct FF/main-only push. Docs CI
+36141486951/job108092137144 passed its selected gates; runtime suites were correctly
+skipped. Native fetch/FETCH_HEAD/main/origin/main/direct remote and GitHub agreed,
+tree6efa52df01a1e8ca4235a7535440c0df11fc0225, parent4dd9435, clean and0/0.
+This compact two-file status correction follows; resolve its final SHA freshly.
+No unrelated MOVED MAIN, PR, remote feature branch, tag, Release or live identity
+operation occurred. Document-only heads are not reasons to redeploy.
+
+At13:31:52Z, the recorded September25 16:00Z Reviews/backup deadline and later
+R5/ITAD/mail/GPT-6/OpenCritic deadlines were still future; none was extended,
+inspected, copied or deleted. Full custody and remaining Auth0 rights/token,
+notification-loss, full-closure and joint-live limitations remain in the record.
+
+## Earlier Phase 6G — R5 / R5.1: Capacity and Paid-Instance Performance — production adopted
+
+The [capacity record](docs/phase_6g_r5_public_test_capacity.md) owns the approved
+100-DAU/two-hours slice from main 8ca73f4. Material154152e adds r5pc0023 and
+explicit operator adoption for all eligible application users, 3,000 GET /
+24 token daily, eight slots, one-second permits and durable70/90% warnings.
+required=true,600-second freshness and session/identity boundaries remain.
+Migration alone preserves two-owner320/24. Separately approved production adoption
+completed at2026-09-25T06:06:27.330529Z: r5pc0023,application coverage,3000/24,
+max_inflight8,required=true. Registration and research remain closed; B disabled.
+
+Local17-gate PG18.6 acceptance passed, with all synthetic containers stopped.
+Focused60/19 and66-case suites and5/14-file typing passed (overlapping groups,
+not summed). Historical failed PG/fixture runs remain recorded. Actual material
+CI36079234143/job107897210411 passed8,623 backend cases, two existing skips,
+complete543-file Linux/win32 typing,654-file Ruff and seven offline CLI paths.
+Full suites were NOT RERUN locally — CI-owned. Frontend/extension were out of scope.
+Native Render showed154152e Live in dep-daqscqavcj2c739pnvg0.
+
+Initial implementation delivery closed atd4b44ca, with material and documentation
+CI accepted. The authorized production continuation then delivered approvaleef39a9
+and acceptance documentation1c72414 through direct FF/main-only delivery from
+codex/phase-6g-r5-capacity-production. Docs CI36102037939/job107966395927 passed;
+runtime suites were correctly out of scope. Native fresh fetch/FETCH_HEAD/main/
+origin/main/direct remote and GitHub matched1c72414, tree57575c783ecce4f33953e1665d49f2eec8de2d30,
+parenteef39a9, clean and0/0. This two-file status correction follows. No PR,
+remote feature branch, tag or Release.
+
+Native Auth0 showed Free, ten trial days, database/custom SMTP included,
+Email Workflow Trial and configured Management lifetime86,400s. Newly issued
+expires_in and post-trial OTP/recovery rights remain unverified. The author
+independently upgraded Render to USD7/month,0.5CPU/512MB,one instance. Retain24
+ tokens/day for the single warm worker; the old96/day Free-idle option is no
+longer the current recommendation. No new provider load or plan purchase by agent.
+
+The independent [R5.1 performance slice](docs/phase_6g_r5_1_render_performance.md)
+completed approved production adoption on September25. Material
+aa206358d86e34c663e569b53457939f3d2c909f (tree
+d29c2d34968ea50ccd48575f58ad55ceefcf7f8c) was delivered through
+codex/phase-6g-r5-1-render-performance and direct FF/main-only. Full material
+CI36114075270/job108003916489 passed9434 backend cases (two existing skips),
+547-file Linux/win32 typing,665-file formatting,1245 frontend cases,129 extension
+cases,seven offline CLI paths and required builds. Historical local waiting
+failures and their bounded correction remain preserved in the phase record.
+
+Live source33eb893bf914ab0350d77dcfdd4b29bf50c47f64 matches
+dep-dar3pgm0tbcc738t9a5g after source deployment and one safe Blueprint sync.
+The exact r5pc0023→r5pt0024 transaction committed09:19:05.442815Z.
+One worker,existing five pools,application25s/platform30s drain,checksPass and
+five build exclusions remain. Blueprint declares0.5c-512mb/numInstances1,
+HTTP /health/ready and sync:false for existing mode/ingress; Auto Sync stays No.
+Health GET/HEAD204/no-store passed without per-probe DB/Auth0 work.
+Common static files was saved09:59UTC after complete bounded header coverage:
+public JS/CSS MISS→HIT with Age11,missing JS404 no-store/BYPASS,and private
+list/logout no-store/DYNAMIC after activation. No third deployment was triggered.
+Both users passed sign-in/list/ordinary-sign-out (A5 reports,test0); A's two
+approved downloads passed disk byte/hash checks and both task copies were deleted.
+
+Final10:02:09Z readback retained the complete PT catalog,checker5/receiver4,
+required V2/application3000/24/8,registrationfalse/version2,researchclosed/drained
+and B disabled. Day counters4 GET/2 tokens,in-flight0,all alertsfalse; window
+usage2/12 GET,1/2 token,2/2 logins and conservative59/60 application requests.
+There were2/3 normal deployments,no reset/mail/OTP/source/model/stress/rollback.
+Task credentials/clipboard cleared10:02:30Z and both processes exited.
+Additional costUSD0; existingUSD7/month. Production optimization is adopted;
+public registration is still closed and local tests do not guarantee capacity.
+Evidence expires September26 16:00UTC; both older backups retain September25
+16:00UTC custody deadlines. No automatic deletion or deadline extension.
+Production acceptance documentation b488a84279177a41227af166fe1c01871179692e
+(tree98e92e2a0c86b35b930c6c7d45c4b704e90249c8,parent33eb893) completed
+native direct FF/main-only delivery. Fresh fetch/FETCH_HEAD/main/origin/main,
+direct remote and GitHub matched b488a84,clean and0/0. Docs-only
+CI36122185173/job108029995485 passed classification and required-step audit;
+runtime suites were out of scope,not rerun or counted as new passes.
+This compact two-file status correction follows. No PR,remote feature branch,
+tag or Release. The runtime deployment remains33eb893.
+
+The author approved the complete capacity table for06:00-10:00 UTC September25.
+One no-compute backup br-quiet-morning-arz1h52x, one transactional migration and
+one operator adoption completed. Receipt76662436-23fa-4b50-bbb4-92cd4e49720e
+references predecessorcefdcb10-60f2-4682-90fc-1ea7b28fca48. Full catalog and
+checker5/receiver4 permissions passed; counters were preserved. A and the existing
+test user each passed sign-in/protected-list/ordinary-logout, seeing5 and0 reports.
+Final read-back06:13:13.110896Z retained all safety states,zero in-flight checks,
+and2 GET/1 token usage with alert flags false. Acceptance used2/12 GET,1/2 token,
+2/2 authorization flows,zero resets/mail/OTP/source/model calls or pressure tests.
+No Render Save/deploy/restart/suspension or additional fee; base remainsUSD7/month.
+The task input window/clipboard closed at06:13:57.172224Z and both processes exited.
+Backup custody ends September25 16:00UTC; deidentified acceptance evidence ends
+September26 16:00UTC. Earlier deadlines are not extended. No public launch.
+
+## Earlier Phase 6G — R5: Independent Password-Change Revalidation and Controlled Production V2 Adoption
+
+The [independent revalidation record](docs/phase_6g_r5_independent_revalidation.md)
+owns the approved continuation from main `35dccb571b8029e2ea64124bf4fd0285ebc5cee7`.
+It adds r5ir0022 after unchanged r5su0021, exact-user Management reads, 600-second
+observations and atomic V2/required-check adoption. The independently admitted
+principal has five functions; the existing notification receiver retains four.
+Default/old r4oc0019 active-V1 composition reads no new secret or Management API.
+
+Local acceptance passed 38 named PG 18.6 gates plus the migration chain, actual
+BFF state semantics, lawful source/cost settlement and C17 submit revalidation.
+Focused suites passed 222, 50 and 102 cases (overlapping, not summed); strict
+affected typing passed 37 files; Ruff format/lint passed. Failures and corrected
+Windows cancellation defects remain recorded. Full backend/platform typing/CLI
+acceptance belongs to actual material CI; frontend/runtime assets are unchanged.
+
+Material `232b7ec` and test-only compatibility correction `b1fb8e1` were
+delivered through the local feature and direct FF/main-only pushes. Native/direct/
+GitHub refs matched with main ahead/behind 0/0. Initial CI `36047192565` failed
+seven historical fixture cases (8592 passed, two skipped); it remains excluded.
+The correction passed 73 focused cases and six-file typing without production
+changes. Accepted CI `36048533436` / job `107797996044` passed 8599 backend
+cases (two existing skips), 540-file Linux/win32 typing, Ruff format/lint and all
+seven canonical offline CLI paths. Frontend/extension steps were out of scope.
+
+Normal checksPass deployment `dep-daqnn7rncjis73ars1ug` reached Live with source
+`b1fb8e1` at 19:38:04 UTC; startup19:37:57.819942Z reported research closed.
+Code delivery is an intermediate result. Targeted nonsecret Render/Neon metadata
+was read. The section7 provider operations were subsequently approved and the
+one dedicated M2M was created; the phase record owns its ID, the initial-secret
+exposure incident and the separately approved single rotation submission.
+Management user/token calls, production SQL and real authentication/reset remained
+unrun at20:49 UTC. Fresh masked credential input is now author-supplied in a new
+task-only process; no secret is read back by the agent.
+Author sign-in resolved the Auth0 blocker. Targeted 20:10-20:22 UTC reads show
+Team Free/USD0 plus ten trial days, M2M0/1000 (24-hour reporting lag), formal
+standard database/OTP, two existing apps with zero Management client grants,
+and no suitable M2M. The phase record now contains the one exact section7
+confirmation table, APPROVED by the author at approximately20:26 UTC: named
+M2M/LOGIN/backup, bounded live calls/reset, two config deploys, atomic transition
+and separate320-GET/24-token daily continuing budgets. The author's subsequent
+requests advanced the fixed external window to20:30-22:30 UTC and reset subwindow
+to20:30-21:40 UTC. The original table and the dated amendment remain separate;
+other limits and custody are unchanged. Approval alone is not acceptance.
+Earlier read-only live SQL confirmed r4oc0019/active V1, its complete catalog,
+closed/drained research, two active allowed bindings and B disabled. It also found
+DB registration_enabled=true/version1 despite closed provider/signup navigation.
+The author approved one conditional false/version2 update after the approved
+backup; it was unexecuted at that preflight checkpoint. The earlier wrong-credential transmission
+was disclosed and its process stopped. The author then personally rotated the
+production owner password; a fresh private input passed owner connection and
+exact catalog checks. A correct M2M secret obtained a token. Totals are2 token
+POSTs and8 GETs (five400, three200). The endpoint rejects last_password_reset
+in its inclusion list. The author approved the exact17-field exclusion amendment;
+its diagnostic returned the strict otherwise-missing-reset shape for A, and the
+test binding returned a valid timestamp. A then completed its conditionally
+approved reset: one email and one initiated auth flow, author-attested. A's
+subsequent exact read accepted the new supplier timestamp. The bounded selector
+correction preserves strict parsing; local focused42, three-file strict typing
+and Ruff passed. Selector material0832d10 has successful full CI36062704643:
+8604 tests, two existing skips, full Linux/win32 typing and seven offline CLI paths.
+Normal Auto-Deploy dep-daqpjo7avr4c73bs5q9g is Live on0832d10; startup21:47:11Z
+is research closed. Chrome integration has been verified for continuation.
+The author approved a continuation window22:30-00:00 UTC, reset22:30-23:45 UTC,
+with all counts carried forward and custody unchanged. Existing migration/operator
+identity and membership checks passed. Chrome created the one production backup
+br-fancy-frog-ar13u4m1 at22:33:52Z and removed only its automatically attached
+compute; no-compute read-back passed. Its custody ends Sep25T16Z. The approved
+registration closure committed at22:36:35Z, narrow role creation at22:37:15Z,
+and the complete chain to r5ir0022 at22:39:27Z. Exact catalog and the new LOGIN's
+five-function admission passed. Read-back confirms active V1, registration
+false/version2 and independent required=false with zero automatic API calls.
+A's existing Action receipt and unchanged V1 deadline remain separately recorded.
+
+Those paragraphs describe successive checkpoints through22:42 UTC.
+The subsequent compensated production adoption is complete: r5ir0022,
+active V2 and required=true with the exact two-owner scope and320GET/24token
+daily budgets. Atomic receipt cefdcb10 (full ID in the phase record) committed
+at22:57:05.572932Z. Candidate deployment dep-daqqjomgekts739dv6s0 and matching
+V2 deployment dep-daqqltmgekts739e68cg each reached Live on6580aa7; the latter
+startup is22:59:46.589625Z. Both authorized config Save/deploys are used.
+Runtime remains identical to accepted0832d10; docs CI36069826956 succeeded.
+No restore, Suspend, restart or custody extension occurred.
+
+Actual V2 issuance, passive I/D preservation, active I-only renewal, same-session
+ordinary access405 seconds after authentication, the sensitive409 UI branch,
+fresh return without automatic revocation and one explicit other/all revocation
+have been verified. The test reset completed at provider timestamp23:26:25.266Z;
+Action applied23:26:25.929968Z and the retained old session was denied. The
+independent runtime read confirmed the new signal at23:27:49.021005Z with its
+own provenance and600-second deadline. New-password V2 issuance and ordinary
+logout passed; logout committed23:28:20.409138Z. Final23:29:42Z read-only
+catalog/policy/budget/closure reconciliation passed. Live totals are GET14/24,
+token3/4, auth7/8, reset2/2, email2/2 and conservatively accounted OTP2/2.
+The masked-input processes exited23:30:23Z and task clipboard was cleared
+without reading it. Task credentials are no longer retained in process RAM;
+production service credentials/configuration and continuing budgets remain.
+This final status correction delivers the adoption/live evidence; runtime suites
+were NOT RERUN for documentation-only changes. The phase record preserves
+full four-hour real waiting and production notification-loss causality as NOT RUN,
+and the15-minute worst-case guarantee as NOT ESTABLISHED. Research/registration
+stay closed; B remains disabled. Account-error semantics and full closure remain
+separate. Synthetic PG containers are stopped; external synthetic artifacts and
+deidentified task receipts retain the recorded custody deadlines.
+
+The author separately approved public-test capacity implementation for about
+100DAU/two hours per user, all eligible application users,3000GET/day,
+24token/day initially, bounded cross-user concurrency and70/90% warnings.
+That successor must retain required=true and600-second freshness, use local
+simulation only, and obtain a new exact external confirmation before production
+adoption. It does not authorize public registration, real Auth0 pressure testing
+or plan purchases. Production remains on the two-owner320/24 policy above.
+
+## Earlier Phase 6G — R5: Research Session v2 and Purpose-Bound Revocation
+
+The [R5 implementation record](docs/phase_6g_r5_session_usability_implementation.md) owns ordinary30m idle/four-hour absolute
+sessions, explicit recent-auth confirmation for other/all own-session revocation,
+and versioned R4/C17 authorization. V1 remains the default; production active300s
+and r4oc0019 are unchanged. Additive r5su0021 follows r4jg0020, with no startup
+migration or automatic policy transition. Joint research remains unmigrated/closed.
+
+Bounded local acceptance includes68 dedicated PostgreSQL18.6 gates,215 migration/
+route compatibility tests, route/transaction-failure tests and actual React Chrome
+320/390/640 keyboard/focus/error checks. The record separates mock signed OIDC,
+injected browser transport and actual BFF/PG acceptance from live provider work.
+Independent compensation remains unimplemented;15 minutes is not guaranteed.
+The separate account-error/lifecycle contract remains open.
+
+Material19d56a0bfd3e0c4af1433967b145ac0629ab5999 and compatibility-test correction
+03ac7958ddc8bb94ee82c27e44c44b0c6b39db99 (tree0473b79f647133034119cb9e3681360a356bbaf7,
+sole parent19d56a0) were delivered from6756588 through the local feature
+codex/phase-6g-r5-session-usability, direct fast-forward and main-only pushes.
+Fresh native fetch/FETCH_HEAD/main/origin/main/direct remote and GitHub agree;
+both checkouts are clean and main ahead/behind0/0. No unexpected MOVED MAIN.
+
+Final [CI36026036653](https://github.com/Josh-Gamer/game-market-intelligence-agent/actions/runs/36026036653),
+job107722691718, passed every required step: backend8562/two skipped,
+Linux/win32 mypy533, Ruff/format632, seven offline CLI paths/eight mock outputs,
+frontend1245/77 files, protected build/loader and extension129/14 files/typecheck/build.
+Complete local suites were NOT RERUN — CI-owned. Local focused evidence remains
+in the implementation record, including the correction's430 backend/13 frontend,
+84-file typing and11-file Ruff/format passes. Production/SQL/PG owners were
+unchanged by that correction; the68 PG gates were not rerun.
+
+Initial CI36024382296/job107717057593 failed19 obsolete exact inventory and
+test-double cases, with8542 passes/two skipped; its downstream CLI/frontend/
+build/extension gates were skipped. Exact sets, field values, V1 defaults and
+no-resource assertions were retained. No retry, timeout or classifier change
+masked failure. One connector status-read transport error was excluded and
+recovered; it was not a test failure or a Git transport repair.
+
+Existing checks-pass Auto-Deploy dep-daql6hvlot8c73agb600 from03ac795 reached
+Live2026-09-24T16:45:55Z. Safe startup16:45:47.737277Z,
+bootb27001f8613e4a9d969e2d6ab51cda52, records research mode closed and null
+research policy/ends_at. This is compatibility-code deployment only: production
+r4oc0019/active V1 remains, joint is unmigrated/closed, and V2 is unadopted.
+No manual deployment, production SQL/configuration, actual login/reset/revocation
+or source/model request occurred.
+
+Task tabs, page server and dedicated PG containers are stopped; synthetic logs/
+containers remain. Authorized official-cache repair restored Chrome without
+changing trust controls or profile state. At fresh2026-09-24T16:46Z, existing
+custody deadlines remain future and unchanged; no old private artifact was read.
+AGENTS, positioning and immutable samples were reviewed without changes because
+their rules, controlled-production claims and sample outputs remain applicable.
+The final compact two-file status commit is resolved from fresh GitHub, not
+recursively recorded here. No PR, remote feature branch, tag or Release.
+
+## Earlier Phase 6G — C17: Steam Candidates and Optional Store Page Supplement
+
+The [C17 implementation record](docs/phase_6g_c17_steam_candidates.md) owns bounded
+explicit candidate discovery, reusable identity evidence/manual Steam URLs,
+actual-page readiness and optional Store input in a new immutable report scope.
+Direct reports remain extension-optional; Store and Reviews availability remain
+independent. No paid task waits on a user, no automatic verification/replay occurs,
+and R5 original session deadlines remain unchanged. The official website is the
+production default; existing-pair reuse is optional. At the author's request,
+local first-use permission setup is available under collapsed Advanced settings.
+The separately approved exact official-domain replacement uses gamemarketlens.com;
+no browser grant, live Send or new permission category is exercised here.
+
+Material04357ab, exact-domain correction9f6dc3e, advanced local setup6108115
+and validation-assertion correction64d85216e6d60db00f2ca2728e4febe933f29998
+(tree ce5d574fe10a94ab020d4c8d4733ea5fe0f1055a, parent6108115) were delivered
+from be7eaea2 via codex/phase-6g-c17-steam-candidates, direct fast-forward and
+main-only pushes. Fresh native fetch/FETCH_HEAD/main/origin/main, direct remote
+and GitHub agree; both checkouts are clean with main ahead/behind0/0.
+
+Final material CI35995566555/job107619786248 passed backend8520 (2 skipped),
+Linux/win32 mypy526, Ruff/format616, seven CLI paths, frontend1232/76 files,
+protected build/loader and extension129/14 files/typecheck/build. Local focused
+checks remain in the C17 record; final domain47, advanced-popup24 and workspace47
+corrections passed. Complete local suites were NOT RERUN — CI-owned.
+Exclusive synthetic PG18.6 attempt4 passed33 gates with zero real source/model
+calls or production SQL; later popup/domain/test-only corrections did not change
+PG owners and did not rerun that verifier.
+
+Initial CI35992536694 failed one obsolete validation-message expectation
+(frontend1231 passed); downstream build/extension gates skipped. The exact
+message was aligned with Steam URL input without weakening rejection/focus/
+zero-request assertions. Queued35993139044 was superseded automatically;
+running35994466540 was explicitly cancelled because its source still contained
+that diagnosed assertion, corrected in64d8521. Neither cancelled run is acceptance
+evidence.
+
+The author installed the offline extension and explicitly sent the ready
+localhost fixture. The exact receipt message and agent Chrome GMI read-back
+agree: received-ACK, no automatic generation/save. An earlier expired-pair
+attempt is not a Pass. Separate React fixtures passed320/390/640 reflow,
+keyboard/focus/conflict and explicit receipt-to-save behavior; a fresh final page
+has zero console warnings/errors and zero action-window network requests.
+Real Chrome200%, hosted Send and live Steam/model acceptance are not claimed.
+Existing checks-pass Auto-Deploy dep-daqh8n3l550s73blruc0 from64d8521 reached
+Live2026-09-24T12:17:44Z. Safe startup12:17:34.881782Z,
+boot6f26f51431114e60923129d454f23bf5, explicitly records mode closed and null
+policy/deadline. This deploys code only: production joint remains unmigrated/
+closed, R5 active300s and production configuration are unchanged.
+Task servers/PG stopped; synthetic artifacts and the installed test package
+remain. No PR, remote feature, tag, Release, manual deployment or live business
+request occurred. Existing private custody remains unchanged and its recorded
+deadlines are future at12:18Z Sep24; no private artifact was accessed.
+The final two-file status commit is resolved from fresh GitHub, not recursively
+recorded here.
+
+## Earlier Phase 6G — R4: Joint Game Evidence Report Implementation
+
+The [implementation record](docs/phase_6g_r4_joint_report_implementation.md)
+owns the approved fourteen-section joint family, partial-source continuation,
+durable source admission and synthetic save/reopen/original/export acceptance.
+Local acceptance passed: 359 focused backend tests, 522-file mypy, frontend
+typecheck/77 tests with canonical workers, Ruff/format610 and all30 dedicated
+PG18.6 gates. Actual React localhost and Chrome filesystem downloads passed the
+bounded synthetic checks in the implementation record. Original-D expiry, shared
+five-slot race, parent isolation, raw usage and catalog drift are covered.
+Material cb9b4e149c26142d51f27d784473224beecd34cd and compatibility correction
+ed09066ac8df4e6ad9e956c87f980cc2e6cbcdd2 (tree
+aafd557c41ead4467efddaac7290ccf271625024, sole parent cb9b4e1) were delivered
+from a38b1dfa by local feature `codex/phase-6g-r4-joint-report`, direct
+fast-forward and main-only pushes. Fresh native fetch/FETCH_HEAD/main/origin/main,
+direct remote and GitHub agree; both checkouts are clean, main ahead/behind0/0.
+No PR, remote feature branch, tag, Release or manual deployment was created.
+
+First CI35978006955 failed41 backend tests (8466 passed); downstream gates were
+skipped. The correction preserves optional-transport legacy call shape and
+updates additive migration/closed-union compatibility assertions. Local176
+affected backend and55 report-workflow tests passed, with typecheck/Ruff610.
+Corrected CI35980049627/job107569522831 passed every required step: backend8507
+(2 skipped), Linux/win32 mypy522, seven offline CLI paths, frontend1201/73 files,
+protected build/loader and extension107/13 files/typecheck/build. The30 PG gates
+remain attempt16 evidence; they were not rerun for this correction, whose SQL,
+catalog and PG owners are unchanged. Browser320/390/640 reflow and the exact
+download-request status regression passed; disk-verified JSON/Markdown remain.
+
+Existing checks-pass Auto-Deploy dep-daqeunmq1p3s73efs5dg ran corrected source
+ed09066, with closed startup2026-09-24T09:39:29.672037Z,
+boot f629319f927d406c82f97776cd616259, and Live log09:39:38Z.
+This is a production code deployment, not joint activation: production remains
+unmigrated/closed with actual R5 active300s. No live source/model request,
+production SQL, credential/configuration change or manual deployment occurred.
+All task-owned servers/browser tabs and PG containers are stopped; synthetic
+receipts and user downloads are retained. Existing private custody deadlines
+remain future at09:43Z Sep24 and unchanged; no private artifact was accessed.
+Resolve the subsequent compact two-file status commit from fresh GitHub rather
+than recursively recording its own SHA here.
+
+The separately approved Steam candidate and optional Store-page supplement
+follows this slice's acceptance and delivery. It must not change R5 or silently
+search during Generate. No successor implementation is recorded here yet.
+
+## Earlier Phase 6G — R4: Hollow Knight root accepted within limits; research closed
+
+Documentation material31aed6e52f787c5ad2d2f1fb990f0ce3f3562041,
+tree1be2b7baf2a90ba65417f9a1877a0c45b8926b25, sole parent80d7249,
+was delivered local-feature→direct FF→main-only push. Native fresh fetch,
+FETCH_HEAD/main/origin/main/direct and GitHub matched clean0/0. Required docs
+CI35954128616/job107488706976 passed; all19 runtime steps were skipped.
+Eleven Markdown files passed UTF-8/no-BOM/LF, exact-diff and45 added relative-link
+checks. One row-replacement postcondition rejected the proposed text before any
+write; the unchanged row was reread and corrected without weakening the check.
+No runtime tests were rerun for these docs, no new product Pass is implied.
+The public-authority audit found no current delivery contradiction; hits were
+rules, transaction terminology or retained historical/independent-review gates.
+AGENTS, positioning and existing synthetic samples were reviewed without changes.
+Resolve the following compact status commit from fresh GitHub rather than
+recursively naming it here. All existing deadlines remain future at04:06 UTC
+Sep24; no custody, source authority or production policy is renewed.
+
+At this continuation's start, native fetch/FETCH_HEAD/main/origin/main/direct and GitHub matched
+80d7249ba302e82bdc471cc658838b158f2a9092, tree
+e78a371c2002b3c9295cc3ad87af2938033f933e, sole parent194eafcf; assigned checkout
+clean0/0, no external MOVED MAIN or transport recovery. Runtime remainsaf61ff16
+with its complete CI35924161945/job107395099657 acceptance below.
+This continuation's approved repository changes are documentation only.
+
+[Sep24 live record](docs/phase_6g_r4_opencritic_critic_evidence.md#2026-09-24-utc--hollow-knight-root-saved-and-controlled-closure-verified):
+one Generate saved report-d84d671fee16 at03:34:13.867652 UTC, author A,
+igdb_opencritic_critic_evidence, initial root/generation0/no parent; exact
+IGDB14593/Steam367520/OpenCritic4002, revision1, author_confirmed_candidate.
+Top Critic89.459459/100, recommend97.222222%; denominator gaps remain.
+Two first review pages returned40 total, retained10; selected3 higher and3 lower
+excerpts plus a separately grounded short opinion. Mixed-platform coverage and
+excluded-link/missing-type limitations remain PARTIAL; no full articles fetched.
+
+Current Report/Evidence and history reopening passed bounded observation.
+JSON91027 bytes and Markdown22388 match canonical PG lengths/hashes and one
+private copy each. Current/reopened view parity passed; JSON view's terminal LF
+was restored before exact hash verification. Raw original response envelope,
+dedicated artifact GET, native Save As and real200% are NOT RUN. The saved outcome
+was observed by its exact UI label, not captured as raw history_capture JSON.
+History is now5/5. Old four metadata/eight original hash pairs are unchanged.
+
+Sep24 used one Generate, OC3/search0, IGDB3, Twitch token/validate/revoke3 each
+and two GPT-6 calls, including the explicitly approved extra search after session
+expiry. Whole-task totals:8 Generate attempts,16 OC calls,17 IGDB/each Twitch
+category,2 model calls. Seven earlier failures remain recorded.
+Cost1145725 usd_nano (USD0.001145725), extraction796800/synthesis348925;
+global/A spent each33600425, limit1032454700, held/active/unfinished/unknown0.
+The two scopes constrain the same spend. No unused budget becomes permission.
+
+PG close committed03:38:03.590898; final audit03:41:11 confirms global=false,
+Aeligible=false, r4oc0019, active R5 r5-fresh-auth-300-v1 and signupfalse.
+Render closing deploydep-daq9mhp42hec738sdh80, sourceaf61ff16, Live03:39:29;
+closed startup03:39:27.554232/boot475b8111e8c4473ca0009961b3b10e60.
+Key/profile remain by the author's later instruction. Receiver/Action/HMAC/DB/
+Resend remain. Both private helpers exited0, cleared credential mappings and
+left zero input/writer listeners. Log/plan/input/writer tabs closed; GMI/Render
+pages remain. No new backup/compute/migration or account operation.
+
+New report/originals/finite receipts have independent Sep30T16 custody.
+Existing backup br-autumn-pine-ar5wf5zm and Reviews/old backup remainSep25T16;
+R5 mailSep26, ITADSep27, registration mailSep28, GPT-6 receiptsSep30, all16:00Z.
+All are future at this closure; none renewed. Bdisabled is not full closure.
+
+The approved [joint-report contract](docs/phase_6g_r4_joint_report_contract.md)
+selects joint_game_evidence/selected_joint_game_evidence_v1, six evidence streams
+from five provider groups including Wikidata, fixed identity/scope, substantive
+minimum evidence and ordinary-source failure continuation. Professional critic
+evaluation and pricing/promotions become first-class sections in the new report.
+Existing combined remains IGDB+Wikidata; current originals are unchanged.
+The [account semantics contract](docs/phase_6g_r5_account_semantics_contract.md)
+reuses G16H's lifecycle register, preserves generic public denial and accurate
+401/403/503, and records callback infrastructure failures currently hidden by303.
+No runtime/account-state/closure implementation is claimed.
+
+The [R5 successor contract](docs/phase_6g_r5_session_usability_contract.md) remains
+idle30m/absolute4h, sensitive real-auth5m, committed-event next-operation denial,
+direct GMI revocation and unverified independent compensation. Actual Auth0
+tenant capability/headroom and the15-minute target remain open; continuous old
+sessions may survive the remaining4h under that future policy. Production is300s.
+These three public priorities proceed in parallel. One next implementation
+candidate: the joint-family synthetic Generate→save→reopen loop including both
+new sections. No new live activation, public Minimum/Release closure or
+3-nondeveloper/4-game credit follows this author acceptance.
+
+## Earlier Phase 6G — R4: corrected runtime accepted; live root was still open
+
+Documentation material 194eafcf777b6d4c9035cf33c53a9e2373069e10 (tree
+235798802fa30e892f8431e31ac63e63b9c11614, sole parent af61ff16) was delivered
+through local feature/direct fast-forward/main-only push. Native fresh fetch,
+FETCH_HEAD/main/origin/main/direct and GitHub matched, clean 0/0, no external
+MOVED MAIN or transport recovery. Docs CI35930315488/job107415047145 passed;
+runtime steps were skipped, not new product acceptance. Six approved Markdown
+files passed UTF-8/LF, exact-diff and added-link checks. Public authority wording
+was reviewed without a current contradiction. Resolve the later status-only
+main from GitHub; this paragraph does not recursively name its own commit.
+
+Material af61ff1656465dd26a7617e8a81b8382122aab9b (tree fea46e74, parent
+9ca31527) matched fresh native/direct/GitHub main, 0/0. CI 35924161945/job
+107395099657 passed 8422 backend/2 existing skips, both 493-file typing,
+seven CLI paths, full frontend 1182/71 files, extension 107/13 files and all
+build/loader gates. Local 163 focused backend/20 PG/22 React/typecheck/Ruff
+passed; initial failures remain recorded. Normal Auto-Deploy was Live.
+
+No new fresh author session was obtained before the fixed 22:34:32 UTC source
+deadline. Prepared task-attempt 8 was NOT RUN. Cumulative totals remain seven
+Generate attempts, 13 critic calls, 14 IGDB/each Twitch category and zero model
+POSTs. No new root, history_capture, original or content-quality acceptance.
+The latest failure remains task-attempt 7's review_external_url/string, with
+the actual URL unknown; its finite row-exclusion correction is now accepted.
+
+PG close committed 22:35:06 UTC. Final 22:36:08 audit confirms global=false,
+A eligible=false, spent 32454700/limit 1032454700 per scope, held/active/unknown0,
+operations32, old four/eight original hashes preserved, r4oc0019 and active R5.
+History remains4/5. One final configuration Save retained key/profile and changed
+only research mode to closed. Deployment dep-daq58fnlk1mc73br6vdg was Live;
+closed startup22:36:35.108859 UTC, boot1cc0d4da142f461e8fc7f57f2f3f9003.
+The private input process exited0 and cleared credentials; no task input listener
+remains. All existing custody deadlines remain future and unchanged.
+The [final dated record](docs/phase_6g_r4_opencritic_critic_evidence.md#2026-09-23-utc--corrected-runtime-accepted-and-fixed-round-closed)
+owns exact receipts, failure/NOT RUN boundaries and the one remaining root
+candidate under a newly explicit window, without renewing the original USD1.
+
+The separately approved [R5 usability and independent revocation contract](docs/phase_6g_r5_session_usability_contract.md)
+sets idle 30 minutes/absolute 4 hours and sensitive real authentication within
+5 minutes. Existing GMI code directly revokes one other session or all sessions
+including the current one, without waiting for a password notification; that
+lost-notification/new-password scenario has no new production acceptance.
+Independent compensation is a public priority. Official Auth0 APIs and public
+rate tables were reviewed; actual tenant entitlement/grant/headroom and the
+15-minute target remain unverified. Residual four-hour survival is explicit.
+No R5 runtime/production transition is approved. Multi-source single-report
+continuation and this security work progress in parallel; production stays 300s.
+
+## Earlier Phase 6G — R4: bounded review pages and fixed acceptance round
+
+Material7ae441ca, tree6a482713, parent1f5797ee matched fresh native/direct/GitHub
+main0/0. CI35915918895/job107367221453 passed8400 backend,2 existing skips,
+491-file typing per platform and seven CLI paths. Normal deployment wasLive.
+Task-attempt6 at20:38:52.778 returned503 before models: exact diagnostic
+review_page_size/array establishes a supplier page larger than documented10.
+Cumulative6 Generate,10 critic calls,12 IGDB/each Twitch category,0 model calls;
+no report. Cost read-back20:39:50 retains spent32454700/limits1032454700 per
+scope and zero held/active/unknown. Both research qualifications remainenabled
+between retries under the author's revised instruction; key/profile retained.
+R5active300s, old4/eight original hashes and productionr4oc0019 remain.
+
+The bounded correction preserves10 inspected per page/10 retained total,
+accepts only the existing128-row JSON ceiling, and discloses returned/excluded
+counts through256. Initial profiles permit one fixed2-hour round; stored scopes
+retain1 hour. Current round20:34:32–22:34:32, closure22:49:32 UTC, remaining2
+attempts/6 critic calls after its first failure, same original USD1. Deployed
+profile still ends21:04:32 until corrected CI/normal deploy and one profile update.
+No reboot resets task usage, no new source/migration/backup or R5 activation.
+Local150 tests,492-file typing,20 complete synthetic PG gates,21 React and
+frontend typecheck pass. Initial I001 and nonexistent-test-path invocation
+are retained; no test assertions weakened. Material CI/delivery remains pending.
+The [dated record](docs/phase_6g_r4_opencritic_critic_evidence.md#2026-09-23-utc--bounded-review-pages-and-one-fixed-acceptance-round)
+owns exact scope, evidence and the CSRF diagnostic-output incident.
+
+After OpenCritic works, the author approved a separate R5 successor contract for
+idle30 minutes/absolute4 hours and sensitive recent authentication; production
+remains on the accepted300s policy. Public joint reports using all adopted sources,
+including Wikidata, with partial-source continuation are now a high-priority
+product contract in the [source matrix](docs/v1_source_support_matrix.md#public-product-priority-unified-multi-source-reports).
+This adds no real provider calls to the current acceptance.
+
+## Earlier Phase 6G — R4: one-game live-root correction and acceptance
+
+The author approved one Hollow Knight root plus three specific runtime corrections.
+The [dated section](docs/phase_6g_r4_opencritic_critic_evidence.md#2026-09-23-utc--one-game-live-root-authorization-and-correction)
+records actual first-Generate revision binding, same-detail official/candidate
+resolution and IGDB-only Search solely in OpenCritic mode. Existing stored binding,
+family/descriptor/originals, two-stage GPT-6 cost policy and active R5 remain.
+The original initial scope permitted one attempt, max3 critic calls, no child.
+The subsequently approved bounded retry correction is recorded below.
+
+Fresh authority at12:32:36 UTC: native fetch/FETCH_HEAD/main/origin/main/direct
+and GitHub matched8cbdca804ce0265cde72dff2910f0dcc42357d1f, tree
+ad6ec169f7b7bdcc2c4b6c417695cc9e65be02b2, sole parent f48b2df, main0/0.
+No MOVED MAIN or transport recovery. Assigned checkout uses local feature
+codex/phase-6g-r4-opencritic-live-root. Only this slice's edits are present.
+Local acceptance passed203 affected backend tests, complete488-file src/tests
+typing,19 React tests and frontend typecheck, focused Ruff, and19 complete
+synthetic PG18.6 gates. Three earlier PG fixture/expectation failures, initial
+React15/2 and Ruff/exact-edit failures remain in the dated record. Assertions,
+policy, classifier and timeout limits remain intact. The new Search fixture is
+an actual synthetic BFF response, not a vendor observation.
+
+Material c72f4ceb13d179b89bfe92f85d210640a9584059 was delivered by direct
+fast-forward main-only push; treef0d689e5d5fbeeed18e48db14e7a2f832482f554,
+sole parent8cbdca8. Native/direct/GitHub read-back matchedclean0/0, with another
+native check at13:19:17 UTC. CI35861411300/job107182264353 passed all required
+steps at13:03:19 UTC: backend8323/2 existing skips, Linux/win32 typing488 each,
+seven-path CLI, full frontend1179/71 files, protected build/loader, extension107
+and build. Normal checksPass Auto-Deploy dep-dapss7ks728c73fce69g is Live on
+c72f4ce. Startup13:05:23.480069 UTC remainedclosed, SDK2.54.0. Directed Render
+read-back separately confirmed researchclosed, gpt-6-luna and signupfalse.
+
+The subsequent authorized live attempt used the author's independently upgraded
+ULTRA USD19/month subscription. Directed UI verified active ULTRA,2000 requests/day,
+4000 searches/day,20/s and10240MB/month with overage; bandwidth usage remainsN/A
+under the author's accepted limited observation. The agent incurred no subscription
+upgrade charge. ULTRA's negative Commercial Use icon keeps long-term public/
+commercial-plan acceptance open. The author entered the existing key directly in
+the one temporary Render field; no key was read or copied by the agent.
+
+Fresh qualified DB reads resolved A and capacity4/5, Bdisabled (not deleted),
+active R5, full r1lm0018 catalog and zero held/active/unknown. The new backup
+br-autumn-pine-ar5wf5zm, parentbr-square-heart-armkku0s, was created at13:48:09 UTC
+without TTL. Its automatically attached compute was fixed to0.25 CU before any
+backup query; full bounded baseline comparison passed13:52:12 UTC. After the
+author's exact confirmation, temporary endpointep-shiny-dust-arve9bdj was deleted;
+the branch remains untilSep25 16:00Z. No LSN value or complete disaster recovery
+claim is made. The exact two-CHECK r1lm0018->r4oc0019 migration committed at
+13:55:52.181240 UTC and full catalog/data/R5 preservation passed13:56:09.729787.
+New catalog710c3e1910a2f815e764c082ea87d6ec70b846fb16d32e3e30e1825462801107.
+
+Fixed total window13:47:41.609165-15:47:41.609165 UTC; first source window
+14:02:37.994524-14:32:37.994524 UTC. An accidental first Render Save and deploy
+submitted closed mode before the intended profile was ready. The author approved
+one additional save, total3. All three are now used: accidental closed
+dep-daptkmflk1mc73cse2jg, intended openingdep-daptotvavr4c73c1t2pg, final closure
+dep-dapts58473hc73c8ehcg. Each usedc72f4ce. Final Live startup14:12:32.979227 UTC
+reportsclosed; temporary OpenCritic profile/key were removed, expired ITAD profile
+was not restored. Existing source/receiver/Action/DB secrets and signupfalse remain.
+
+One author-operated fresh login, Search and explicit IGDB14593 selection produced
+aggregationagr-a3585589ee73/revision1. Generate was clicked once14:08:01.441 UTC,
+before D14:11:31Z. Actual response503/opencritic_response_invalid, datanull, no
+history_capture. Safe contiguous boot receipts1-10 show IGDB games2, Twitch
+token/validate/revoke2 each, OpenCritic detail1/reviews0/search0, OpenAI0.
+The exact rejection field is unknown because the original strict reader discarded
+the response and emitted only its public category; it is not evidence of a specific
+vendor schema defect. No new root/original/opinion was produced.
+
+One new ledger operation closed/released without model dispatch. Global/A spent
+remain32454700 each; held/active/unknown0. Both limits now1032454700 and both scopes
+closed, not refunded or deleted. Fresh14:11:59 UTC audit verified old four active
+report metadata and eight original lengths/hashes unchanged, R5active and Bdisabled.
+Normal authentication added one session/attempt/password-proof set; audit events
+rose311->315. No reset or password-change receipt was added.
+
+The author then approved repair and retry until a report succeeds. Current source
+diagnostics add finite stage/field/type labels to the existing safe observation
+owner, preserving strict validation, default closure,29 routes, two-stage model
+policy and schema. Local100 focused tests,489-file typing and Ruff pass; initial
+11 test failures came from the new fixture's wrong synthetic key, then corrected
+without weakening its header assertion. I001/E501 and pre-write exact-edit failures
+are retained. Diagnostic material e23de3794f204bf74d33811f1e6b8a720b6a7683,
+tree7e938d7d683b95028aae505fa454ca9a57374b85, parentc72f4ce, was delivered
+main-only and matched native/direct/GitHub clean0/0. CI35874194894,
+job107225747169 passed backend8341/2 existing skips,489-file Linux/win32 typing,
+lint and seven-path CLI; frontend/extension were classifier-skipped, not passed.
+A second same-head push run35874196141 was observed; its origin is unknown.
+
+The author approved a replacement fixed30-minute window within the original
+15:47:41.609165 UTC total end, two additional Render saves, at most3 additional
+Generate attempts, OpenCritic9/IGDB6/Twitch token-validate-revoke6 each/model6.
+All attempts share the original fixed1032454700 scope limits and USD1 increment.
+Unknown, identity conflict or first saved root stops further attempts. Initial
+configuration now accepts explicitly set1-3 attempts; successful root publication
+blocks remaining source attempts in the same boot. Default remainsclosed and
+original one-attempt profiles remainone. No automatic retry or new parent/child
+contract is introduced. Local focused retry acceptance and489-file typing pass;
+first typing invocation from repository root missed backend configuration (48
+import errors), corrected by the canonical backend working directory. An exact
+edit precondition and Ruff formatting check failed before correction. Material
+CI/delivery and the next actual live result remain separate. Retry material52ddb910
+(tree229fa1ad, parente23de379) and CI35875920118/job107231656057 passed8344
+backend/2 existing skips/1 Pydantic warning,489-file typing per platform, lint and
+seven CLI paths. Closed normal deploydep-dapud6navr4c73f3a2ag was read back.
+
+The approved new window is15:16:16.106906-15:46:16.106906 UTC; original total end
+15:47:41.609165 stays. Config openingdep-dapur1mk1f9s73cvnjfg becameLive on52ddb91,
+startup15:18:31.958300. Fresh baseline preservedr4oc0019/R5/4 reports/hash/cost.
+Author login2 D15:25:24; Generate attempt2 at15:22:29.352 again returned503,
+with safe sequence11 identifying detail JSON rejection before field projection.
+New calls: criticdetail1/IGDB2/Twitch each2/model0. PGclose15:23:36.342971 and
+15:23:45.723349 read-back confirm closed/zero-held/unknown and unchangedspent.
+The official SwaggerHub averageScore example78.07692307692308 exposes an offline
+precision-contract bug in the reused ITAD numeric decoder. OpenCritic gets a
+separate finite Decimal parser and JSON subreason diagnostics; ITAD defaults and
+all structural/source/identity/cost guards remain. Local129 tests/489-file typing/
+lint pass. Precision material990b75e0, treed5344bbf, parent52ddb910 was delivered
+main-only; CI35882379021/job107253820371 passed8351 backend/2 existing skips,
+489-file typing per platform and seven CLI paths. Normal deployment succeeded.
+No third Generate occurred before the15:46:16 window ended; PG and Render were
+closed, temporary source key/profile removed, old reports/R5/cost preserved.
+
+The author approved fixed16:00-16:30 source/16:45 closure and two more config
+saves, preserving the original USD1; a separate additional normal login makes
+totalmax4. Openingdep-dapvdpid0e5s73aif4bg isLive on990b75e. Login4 D16:04:53,
+fresh4/5, Search/14593/revision1 and PGenable were verified. Actual task-attempt3
+Generate16:01:48.450 returned409/opencritic_identity_mismatch before reviews/model.
+Its safe detail code isprojection, so the specific conflicting field is unknown.
+PGclose16:02:38.286911/read-back16:02:47.833724 retains spent32454700 each,
+held/active/unfinished/unknown0 and28 operations. Actual total detail3, IGDB6,
+Twitch each6, model0; no report. The author then approved more repairs/retries.
+Finite identity field diagnostics preserve all rejection predicates and add no
+supplier values to logs. Materiale1a291d8 passed CI35886924698/job107269322107:
+8358 backend/2 existing skips,489-file typing and seven CLI paths; normal deploy
+becameLive. Login5 and task-attempt4 returned409, now specifically type/null.
+The official optional type field is absent/null; no wrong ID/title is yet proven.
+PGclose16:25:37.402894/read-back16:25:47.921860 preserves spent32454700 each,
+held/active/unfinished/unknown0, operations29 and old4/8 originals. Renderclosed
+startup16:28:06.234927 and temporary key/profile removal were verified.
+Actual total Generate4/detail4/IGDB8/each Twitch8/model0; no report exists.
+
+The author explicitly approved the missing-type exception for confirmed14593/4002/
+367520 only, with typeunknown disclosure and all actual conflict rejections.
+Configuration defaultsfalse; the exception is initial-scope only. The same source,
+Generate service, canonical report/PG and frontend decoder carry the limitation.
+Local112 tests/490-file typing/20 React tests pass; the added synthetic PG case
+saved/reopened both originals and exposed two stale export fixture counts. Both
+exact expectations were corrected; the final complete synthetic PG18.6 run passed
+20 gates with byte/hash/isolation assertions retained. Material1f5797ee passed
+complete CI35890685652/job107282063827:8371 backend/2 existing skips,
+490-file typing, seven CLI paths, frontend1180/71, protected build/loader,
+extension107/13/build. Normal deployment becameLive and remainedclosed.
+The source/closure window was extended to17:30/17:45 but expired unused.
+
+A renewed one-attempt window20:01:32-20:31:32 used the same ULTRA key and USD1.
+Author login6 and explicit14593/revision1 preceded task-attempt5 at20:06:28.647.
+Detail identity passed and both review pages were requested, then projection
+returned503 with only a generic rejection code. Exact safe response was retained;
+no history_capture, report or model call. Totals: Generate5, critic detail5/reviews2,
+IGDB10, Twitch token/validate/revoke10 each, model0.
+PG closed20:07:13.434234; audit20:11:46.927559 preserved old4/eight hashes,
+r4oc0019/R5active, spent32454700 and limits1032454700 each, no held/active/unknown,
+operations30. Render closed startup20:10:53.893671 on dep-daq3485g1s2s73ds6p0g.
+
+Latest author direction retains the server key and inactive profile between
+attempts; PG eligibility may remain within a fixed authorized retry window.
+Expiry, first saved report or a stop condition still ends dispatch. It is currently
+closed. No R5 policy change follows the user's session-usability question.
+The bounded review diagnostic correction adds only fixed field/type labels to
+the source and existing safe observer. Local141 tests/491-file typing/Ruff pass;
+actual CI/deployment is required before another attempt. See the
+[dated review record](docs/phase_6g_r4_opencritic_critic_evidence.md#2026-09-23-utc--review-projection-diagnostics-and-retained-configuration).
+
+Fresh20:19:07 UTC leaves Sep25/26/27/28/30 16:00Z deadlines future; none renewed.
+Limited new safe receipts remain private untilSep30; no new report body exists.
+Backup retains its separateSep25 deadline. Synthetic containers are stopped;
+the latest foreground credential helper is closed to rearming after one attempt.
+No timer, TTL, reminder, PR or tag/Release.
+
+## Archived Phase 6G — R4: OpenCritic critic evidence, default closed
+
+The [actual read contract and implementation](docs/phase_6g_r4_opencritic_critic_evidence.md)
+adds a protected professional-critic annex to the single Generate report workflow.
+The author confirmed attributed original excerpts, Agent selection, separate short
+opinion and intended public/save/export use; no further personal-licence proof is
+required. Supplier-published API1.0.0 documents the fixed RapidAPI host and read
+schema. Default is closed: no key read, client or source request on disabled or
+r1lm0018 composition. No real OpenCritic/model call, subscription, production SQL
+or configuration change occurred.
+
+Local acceptance:51 source/report/boundary tests,17 actual React tests, focused
+typing/lint, SDK MockTransport,18 synthetic PostgreSQL18.6 gates, and Chrome
+320/390/640 CSS-pixel component checks passed after the retained corrections.
+One additive r4oc0019 follows r1lm0018 and changes exactly two report CHECKs.
+Old seven families and ITAD, five shared slots, original hashes/lineage, existing
+two GPT-6 stages and active R5 remain. Full configured inventory stays29 with the
+independent receiver (28 without it); no second BFF or model ledger.
+Material `a66e3f7e9fc919dd99c6604bd630de39752d8893` was pushed through direct
+fast-forward main-only delivery. Its CI35851128749/job107148804360 failed2
+(new prompt inventory; Starlette1.7.0 multipart error detail), with8307 backend
+passes/2 existing skips; downstream CLI/frontend/build/extension were skipped.
+That failed attempt did not authorize deployment and remains recorded.
+
+Correction `f48b2dfd6f663ccd36612b6692cd93a4136ff1f9` (tree
+`8a2a9d5104ff13b38f47b66f09307289fb51049f`, sole parent a66e3f7) preserves
+all assertions and the classifier. [Actual material CI35852319454](https://github.com/Josh-Gamer/game-market-intelligence-agent/actions/runs/35852319454),
+job107152650872, passed on2026-09-23 at11:26:54 UTC: backend8309/2 existing
+skips, complete Linux/win32 typing487 files each, seven-path offline CLI,
+frontend1177 across71 files, protected build/production loader, extension107
+and its build, then every required-step check. Local correction204 backend and17
+React tests passed; final Chrome320px language/quote/evidence reflow also passed.
+Native fresh fetch/FETCH_HEAD/main/origin/main/direct and GitHub matched the
+runtime commit/tree/parent, clean0/0 with no external MOVED MAIN. No PR, remote
+feature, tag or Release. This compact status correction does not record its own SHA.
+Normal checksPass Auto-Deploy `dep-daprf1h7lnhs7382a9p0` reached Live at
+11:29:04 UTC with source f48b2df. Chrome observed only this existing service's
+source/status and safe startup: boot41db93b295cb44f28201b7239a5b73e0,
+11:28:59.900239 UTC, mode=closed, SDK2.54.0, then application startup complete.
+No manual deploy/restart/configuration, production SQL/migration, account login,
+provider request or report probe. Archived r1lm0018 and active R5 stay in place;
+no new live policy/credential/database audit is claimed. The source remains closed.
+
+Fresh11:29:36 UTC custody check: all six Sep25/26/27/28/30 16:00Z deadlines
+are still future, without accessing, copying, extending or deleting old objects.
+Task-owned synthetic containers/artifacts are retained; all serving processes and
+smoke tabs were stopped/closed. No reminder, TTL or background proof. B remains
+disabled, not full closure; related account wording remains a later UX task.
+One next candidate is the exact-game finite live confirmation table in the record;
+this delivery does not accept real source quality, production migration or public Release.
+
+## Preserved Phase 6G — R5: private password-recovery wiring and live acceptance
+
+The [dated R5 continuation](docs/phase_6g_r5_password_session_safety.md#2026-09-23-utc--private-production-wiring-and-bounded-live-acceptance)
+supersedes the earlier candidate-only status below. Product runtime
+`cf8e4437529cf70047c5d7fa5b5ff64e72a4bb6a` (tree `759b714a`,
+parent `7c16a022`) is Live on Render deployment
+`dep-dapmnm17lnhs73fte1b0`, with 29 prepared routes. The independent
+`gmi_password_receiver_r5` login, HMAC/Action secrets and
+`gmi-r5-post-change-password` version 1 are in service; the Action is bound
+to Post Change Password. The compatible graph followed an approved pause/drain.
+One operator transition activated global `r5-fresh-auth-300-v1` permanently.
+Keep the matching receiver, Action and Render configuration; an inactive toggle
+is not a safe rollback.
+
+The fourth authorized real Auth0 reset supplied the decisive bounded proof:
+its notification receipt applied at 07:17:14.799863 UTC; cutoff 07:17:15
+preceded two old independent sessions'
+natural D of 07:19:25 and 07:19:41. Both old protected report requests returned
+HTTP 401 before D. The author used a distinct new password and fresh login;
+same-owner auth_time 07:20:39 was after cutoff, the UI showed 0/5 reports,
+and that session was normally signed out. Earlier first-reset password reuse,
+the original naturally expired sessions, and the third repeat's missing exact
+pre-D HTTP attribution remain historical limitations. Provider accepted/delivered
+mail status and live paid in-flight settlement remain unverified.
+
+Final read-only production state: password policy active; research/global and
+signup closed; spent 32454700 usd_nano unchanged, held0, active0, unsettled0,
+four owner receipts in the bounded live windows. No new source, model, report,
+research allowance, account or cost operation. New task-owned private reset/mail
+receipts have a distinct 2026-09-26T16:00:00Z custody deadline; long-lived
+service secrets and database cutoff/audit records are not subject to it. Existing
+Reviews/backup Sep25, ITAD Sep27, old registration mail Sep28 and GPT-6 Sep30
+16:00Z custody remain unchanged. The pre-migration backup is not an R5 rollback.
+Earlier candidate, CI and migration records below remain true at their dates.
+Material documentation commit `3d0493a35285ef5b49d245a113cd8eb9e9c65a12`
+(tree `88e434cbbe65d975cb11864ecde578d226b86eed`, sole parent
+`cf8e4437529cf70047c5d7fa5b5ff64e72a4bb6a`) used the direct
+fast-forward main-only path. [Documentation CI 35832422394](https://github.com/Josh-Gamer/game-market-intelligence-agent/actions/runs/35832422394),
+job 107087881395, passed exact checkout, docs classification and required-step
+verification at 07:34:40 UTC. Backend/frontend/extension runtime suites were
+scope-skipped, not passed. Native fresh fetch, FETCH_HEAD, main/origin/main,
+direct remote and GitHub read-back matched the material commit/tree/parent,
+clean0/0 and no external MOVED MAIN. This compact status correction is limited
+to handoff/history and does not record its own SHA. No PR, remote feature
+branch, tag or Release was created; no docs-driven deployment was requested.
+
+## Phase 6G — R1/R4: GPT-6 Luna execution and cost-policy migration
+
+The [bounded migration/acceptance record](docs/phase_6g_gpt6_luna_migration.md)
+selects `gpt-6-luna` for future execution, preserves historic 5.6 reports and
+ledger prices, and adds the closed operator-only `r1lm0018` policy transition
+after R5's inactive `r5ps0017`. Material `e8d6d3b4` (tree `c242412f`,
+parent `12127e3e`) and test correction `97487344` (tree `223c480c`,
+parent `e8d6d3b4`) used direct fast-forward main-only delivery.
+Initial [push CI 35794876276](https://github.com/Josh-Gamer/game-market-intelligence-agent/actions/runs/35794876276)
+failed full backend pytest on stale migration-head assertions; downstream skips
+were not passes. Corrected [push CI 35796846748](https://github.com/Josh-Gamer/game-market-intelligence-agent/actions/runs/35796846748),
+job `106978016528`, passed Ruff, complete mypy, full backend pytest, seven
+offline CLI paths and its required-step gate. Frontend/extension were skipped by
+the reviewed backend-only classifier, not passed in this run. Local full backend
+pytest, installed SDK MockTransport and exclusive synthetic PostgreSQL 18.6
+also passed. Native fresh fetch/FETCH_HEAD, main/origin/main/direct remote and
+GitHub matched `97487344`, clean and 0/0; no external MOVED MAIN. The
+earlier unobserved external state is superseded by the separately approved
+2026-09-23 UTC controlled cutover below; its initial browser failure remains
+historical. Starting main `eaf1a5b5` (tree `d28eede9`, sole parent `97487344`)
+and docs CI35797661032 were verified. Existing checksPass deployment
+`dep-dapgt2mgekts73dn7r6g` was observed Live on exact `97487344` before DDL.
+
+**Actual cutover:** one verified pre-migration backup, one complete
+`r4it0016 -> r5ps0017 -> r1lm0018` upgrade and one complete-JSON operator policy
+transition succeeded. Request `395e3b96-fa55-40a8-a85f-011a28862e8f` has exactly
+one durable receipt. Production now uses `r1r4-gpt6-luna-2026-09-23-v1` and
+`openai-direct-gpt6-luna-standard-2026-09-23-v1`. Final03:18:30 UTC inspection
+confirmed global disabled, limit1100635100/spent32454700 unchanged, held0,
+active0, max_active1, all25 old operations closed, preserved owner eligibility
+and identical original account/security/report/artifact digests. R5 schema is
+installed but `r5-fresh-auth-300-v1` remains inactive; no Action/receiver LOGIN/
+secret/reset/public-five-minute activation. The R5 section below records its
+original slice; its then-unmigrated production statement is historical.
+
+Render `srv-daj0dkm7bikc73aac6g0` now has model=gpt-6-luna, research=closed,
+signup=false. Exactly one configuration Save and deploy,
+`dep-dapk4q8473hc73c0kjvg`, succeeded Live on runtime `97487344`; startup closed,
+policy/window null, SDK2.54.0. No profile refresh, manual deploy/restart or
+Auto-Deploy change. The author updated Windows User research model to gpt-6-luna;
+read-back and a credential-free effective-config child passed. Both approved
+.env files were absent. Existing processes can retain inherited old values and
+must be reopened; ordinary provider remains mock, OPENAI_MODEL unset.
+
+The existing OpenAI project/key ownership, Global/Standard and rate/credit
+conditions were verified; one exact-model metadata GET succeeded. Exactly two
+real serial Responses calls passed the existing strict extraction/synthesis
+contracts: input1423/648, output314/121, cache-write1420/0, reasoning49/73.
+Separate task ledger cost **460100 usd_nano = USD0.0004601**, held0/unknown0;
+production spent unchanged, source requests0, hosted reports0. This is bounded
+synthetic-input live compatibility, not multi-game quality or hosted E2E.
+
+End homepage200 matched original bytes. The single end capabilities observation
+returned403 because the caller omitted required same-origin headers; that
+attempt remains NOT PASSED. After separate author retry approval, exactly one
+additional anonymous GET at03:29:28 UTC returned200 with the required headers,
+valid schema, signup=false, warnings0/errors0 and the original67-byte digest.
+The end capabilities read-back is now complete. No login/cookie, config write,
+deployment or model call was added; the original fixed window/custody remain.
+This bounded three-document follow-up receives one main-only commit, with actual
+CI/read-back reported separately and no recursive status correction.
+Backup `br-plain-forest-arv6r305` remains until2026-09-25T16:00:00Z; its verified
+temporary compute was deleted. Parent LSN was not observed. Credentials were
+cleared, input process exited0, connections/live client released. Safe task
+receipts are retained until2026-09-30T16:00:00Z; no TTL/reminders or automatic
+cleanup. Existing custody, PARTIAL and NOT RUN limitations remain in the record.
+The fixed operation window02:47:09–04:47:09 UTC was not extended.
+
+Acceptance material `ec3de8d57428b7bae4f453cf9b74e75058e15896` (tree
+`65c08d86ee46fb67f75c353be299d202d059cef9`, sole parent `eaf1a5b5`) changed
+exactly four documents: this handoff, milestone history, migration record and
+the necessary architecture status sentence. Direct fast-forward main-only push
+and native/direct/GitHub read-back passed, clean0/0, no external MOVED MAIN.
+[Documentation CI35814225605](https://github.com/Josh-Gamer/game-market-intelligence-agent/actions/runs/35814225605),
+job107032189265, succeeded at03:25:05 UTC: exact checkout, docs scope and required
+step verification passed; runtime suites were intentionally skipped, not passed.
+Runtime remains `97487344`; no docs-driven deployment was requested. This single
+compact status correction changes only handoff/history and does not record its
+own SHA. No PR, remote feature branch, tag or Release was created.
+AGENTS, README, sample report, positioning and walkthrough were reviewed without
+changes because stable commands/product boundaries remain accurate. The targeted
+public-authority audit preserved historical/procedural wording and separate
+unaccepted gates. UTF-8/LF, literal edit read-back and complete file diffs passed;
+no runtime/SQL/test/CI classifier changes or unrelated full-suite reruns.
+R5 private activation, then OpenCritic and remaining Release work are separate
+next slices; none starts automatically.
+
+## Phase 6G — R5: Password-Change Notification and Bounded GMI Session Safety
+
+[Candidate implementation and bounded acceptance](docs/phase_6g_r5_password_session_safety.md)
+adds an independent HMAC notification producer/receiver, durable receipt/cutoff,
+trusted auth_time issuance and transaction-bound session/credential proofs.
+The additive r5ps0017 migration follows r4it0016 and initializes inactive.
+Recovery defaults disabled; no production migration, policy activation,
+Action deployment, reset/mail, source/model or real report work was performed.
+Existing r4it0016/disabled remains 28 BFF routes; complete candidate has29;
+BFF disabled remains0. Five-minute D is a tested candidate affecting every adopted
+session, not an approved public default. Future activation requires product
+acceptance, real provider/entitlement evidence, custody, migration/window and drain.
+
+Local acceptance: affected Ruff75, win32 typing65, focused109, migration-head63;
+earlier focused223/95/51 overlap; account/transport/F.1/F.2 frontend99 and actual
+synthetic account UI passed. Exclusive PG18.6 attempt14 passed34 named test gates,
+separate from G17AH's34 release rows. The bounded CI correction passed747 tests,
+Ruff16 and win32 typing249; PG/UI were NOT RERUN because SQL/migration/catalog and
+frontend product bytes were unchanged. All failures and fixes remain in the
+phase record. Task containers and fixture server are stopped; synthetic artifacts
+and stopped containers are retained. Real Auth0/reset/native200%/export full
+closure are NOT RUN; complete suites below were CI-owned, NOT RERUN locally.
+
+Initial material CI [35780781282](https://github.com/Josh-Gamer/game-market-intelligence-agent/actions/runs/35780781282)
+failed39/8204 passed/2 skipped; its skipped downstream gates are not passes.
+Corrected push CI [35782681332](https://github.com/Josh-Gamer/game-market-intelligence-agent/actions/runs/35782681332)
+passed8244/2 skipped; frontend/extension were skipped by its backend-only scope.
+Full workflow-dispatch CI [35782731273](https://github.com/Josh-Gamer/game-market-intelligence-agent/actions/runs/35782731273)
+passed on exact a6add1a, attempt1, completing2026-09-22T21:12:05Z:
+Ruff536; Linux/win32 mypy469 each; backend8244 passed/2 existing Windows-only
+skips; seven CLI paths/eight outputs/zero provider calls with outbound guard;
+frontend70 files/1160 tests; protected build/production loader; extension13
+files/107 tests, typecheck/build; final required-step gate. No skip, timeout,
+retry, workflow or classifier contract was changed to obtain this pass.
+
+Incoming main3fdd7315897b67071225634849971ce0592a931a/tree
+f6e3effe5bbabb40ce7aeab21440bd0f6d00fa5f/parent
+af3b2664648b4233e2e12591986699d120c38139 matched native fetch/FETCH_HEAD,
+main/origin/main/direct and GitHub; no external MOVED MAIN at pre-delivery.
+Local branch codex/phase-6g-r5-password-session-safety delivered by direct
+fast-forward and main-only pushes: material ade8229d56c08f163f7a03afaf4ad4d0e241beb5
+(tree4535714cff7a55246c99e8b63dbe65d6020c66af, sole parent3fdd731), then correction
+a6add1a7e60c22533963b8f2097cb358a873e978
+(tree94bdcd3c0a2b14f281401a2df29af6463445fecc, sole parentade8229).
+Fresh native fetch/FETCH_HEAD/main/origin/main/direct and GitHub commit/tree/parent
+read-back matched a6add1a, with clean worktrees and0/0 ahead/behind.
+No external MOVED MAIN; no PR, remote feature branch, tag or Release.
+This compact handoff/history correction is documentation, not another runtime SHA.
+
+Existing Render checksPass Auto-Deploy dep-dapeu9vavr4c73duj7l0 started
+2026-09-22T21:12:07Z for exact a6add1a; the supported service UI showed
+Deploy succeeded|Live, duration1m48s. Minimal startup lines showed application
+startup complete, Uvicorn running and service live. This replaces the previously
+observed fdd24a8 runtime. Observation was source/status/minimal startup only:
+no environment/secret reads, manual deployment, restart, login/home/history
+probe, production migration/SQL/grant or policy activation. The unmodified
+r4it0016/disabled compatibility is accepted synthetically; no production DB
+inspection or actual recovery/fresh-auth acceptance is inferred from Live.
+
+Combined material manifest: production41, additive migration1, backend tests38,
+tools10, frontend smoke fixtures3 and docs7. AGENTS, positioning, sample report
+and demo walkthrough were reviewed unchanged because their default workflows,
+report output and authority rules were unchanged. HTTPS native Git used the
+supported approved execution path after an excluded ordinary443 transport
+failure; allowlisted proxy state/config showed no proxy cause. No proxy override
+or persistent Windows/Git/Environment change was made; native/direct/GitHub
+reconciliation was repeated. No provider/source permission follows.
+
+Fresh2026-09-22T21:14:49Z precedes the unchanged Reviews Sep25, ITAD Sep27 and
+registration-mail Sep28 deadlines (all16:00Z). No old private evidence access,
+extension, cleanup or reminder. Registration overallPARTIAL, reports4/5,
+childPARTIAL, four Neon UNABLE TO VERIFY, unavailable old recovery copies and
+user-deleted D1-D4 remain; no other R1-R8/DA workstream is closed.
+
+Delivery was authorized, but no executable tag or Release contract was part of this slice.
+
+## Historical Phase 6G — R5: Bounded Registration, Email Verification and First Activation on the Game Market Lens Origin
+
+The [dated execution record](docs/phase_6g_r5_native_resend_registration.md#2026-09-21--bounded-registration-email-verification-and-first-activation-on-the-game-market-lens-origin)
+owns this continuation. **The formal new-user authentication loop passed;
+the overall slice remains PARTIAL** for the failed first navigation closure,
+missed closing deadline and unobserved formal Resend accepted/delivered status.
+The prior native provider test is separate.
+
+The author approved a real same-tenant Attributes development test, then a
+bounded repair adding one dev-only SPA and a second dev authorization. One dev
+OTP was received/submitted by the author, Auth0 marked it Verified, and C1 denied
+the dev client/connection as expected. Dev is not a successful GMI login and has
+zero production GMI bindings. Dev signup is saved closed and its app unbound.
+Original Attributes/Email OTP were activated only after that actual test.
+Identifier First, required email and password remain; C1/source/callback unchanged.
+
+At https://gamemarketlens.com, R5-registration-test-user completed normal Create
+account, one actual email OTP, author-entered password and the original callback.
+Signup started 12:57:10.882297Z and completed 12:59:52.623138Z on 2026-09-21.
+Before OTP, a fresh normal page showed Signed out. Live UI and read-only PG show
+one exact issuer+subject binding, one distinct ordinary user/active owner,
+history0/5, no cost row and zero cost operations. First logout, one normal Sign in
+completed13:04:55.629015Z to the same owner, then final normal logout succeeded.
+Both sessions have user_logout revocation; this is not provider-global logout
+or a forced fresh-password/MFA check. A/B metadata and the four existing active
+reports remain unchanged; global false, A ineligible, B disabled, no new spend.
+
+Auth0 original and dev signups are closed. **Render registration navigation is
+also closed**, verified on a new normal page: Signed out, only Sign in,
+"Self-service registration is not available." Final deployment
+dep-daoja82d0e5s738gsrqg began 13:46:08Z and succeeded in 2m09s, unchanged
+fdd24a883629752e732b5b71f9d772dde3c818fe/tree
+d97649b4b0daa6dd078e7076dbcec29eb8396661. Its 13:48:09.888141Z startup is
+research closed; final UI evidence was obtained before 13:52:05Z.
+Auto-Deploy was temporarily Off as a specific-commit deployment side effect,
+then restored/read back to After CI Checks Pass. Existing doc ignore filters
+remain. No port/start command/cache/product-code change.
+
+Opening dep-daoi9t6gekts73cd2uj0 began 12:37:08Z before the announced
+12:44:44–13:14:44Z window; deadline was tightened to 13:06Z. First closing
+dep-daoincrbc2fs73e6b1q0 at 13:05:55Z retained Create account. The separately
+approved replacement-field deployment dep-daoitt0ae00c73cn1u2g at 13:19:48Z
+failed after 15 minutes: platform port-scan timeout despite Uvicorn logging
+0.0.0.0:10000. The author approved diagnosis and repeated closure retries;
+the exact-runtime manual retry above succeeded. Root cause is not proven.
+Keep both failures/timing as PARTIAL, even though final closure is complete.
+No new authorization or mail was triggered during recovery.
+
+Counts: dev 2 + GMI 2 authorizations; dev 1 + formal 1 OTP triggers; zero resend,
+provider test or reset. Safe mail-status reads dev 1 (Delivered), formal 0
+(automatic approval rejected unfiltered listing); author confirmed both receipts.
+Internal provider counts unknown. Four deployments: three configuration, one
+explicitly authorized manual retry; restart/cache clearing 0. Seven bounded
+production read-only transactions; final 13:47Z A/B/new-owner/cost/session state
+unchanged. No SQL write/report-body access. USD 0 new paid spend, source/model/
+research/report work 0, no new entitlement. Current Free/trial functionality is
+not long-term Free Email Workflow/OTP acceptance.
+
+Both test identities remain controlled and retained. Test mail/limited private
+receipts are due2026-09-28T16:00:00Z; identity/session/audit disposition is separate,
+without automatic deletion. Reviews Sep25 and ITAD Sep27 16:00Z deadlines remain
+unchanged and future at the fresh Sep21 checks. Keep active4/5, child PARTIAL,
+missing old Neon recovery copies/UNABLE TO VERIFY, condition C closed, D1-D4
+user-deleted and baseline/final-files unknown independent deadlines.
+
+Incoming main321f4b4d83141b4054ada80b4643de16e66feb47/tree69ad4b1a15b7027a2ea5d8fa279cd74ae0d08e20/
+parentf2dee11d9fbefef9e4f08f6f4b7df4f4cba894ad matched native/direct/GitHub,
+clean 0/0 before edits and no external MOVED MAIN. Four-file docs material
+af3b2664648b4233e2e12591986699d120c38139, tree
+fc56fd410ca2433c1cdb36da1d8b378a601f527e, sole parent 321f4b4, reached main
+through local branch codex/phase-6g-r5-bounded-registration-activation and direct
+fast-forward/main-only push. Normal
+[docs CI35608880620](https://github.com/Josh-Gamer/game-market-intelligence-agent/actions/runs/35608880620),
+job106362719521, push attempt1, passed exact checkout, complete-push
+classification and required-step validation. Product steps skipped, not new
+product passes. Post-push native FETCH_HEAD/main/origin/main/direct remote and
+GitHub commit/tree/parent agree, assigned checkout clean 0/0; no external moved
+main. This compact handoff/history correction omits recursive self-SHA.
+Fresh 2026-09-21T13:57:56Z is before the separate Sep25/Sep27/Sep28 custody
+deadlines; no extension, cleanup or identity/audit TTL is inferred.
+No product/test/schema/migration/Action change or full product/PG/native/200%
+rerun, PR, remote feature, tag or Release. Source matrix distinguishes the new
+live loop from historical NOT RUN. No runtime deploy follows documentation.
+
+At this registration checkpoint, the next candidate was the minimum
+password-recovery/GMI opaque-session safety assessment, with trusted event/reconciliation,
+issuer+subject mapping, replay/order/loss handling, revocation transaction and
+in-flight cost settlement. It is not permanent public opening or another mail/
+domain test. Support/inbound Reply-To, abuse, long-term quotas and R4 work stay
+open; R6–R8 and G17AH/DA boundaries below remain. Existing old-origin extension,
+download and Chrome200% acceptance does not automatically transfer.
+
+Delivery was authorized, but no executable tag or Release contract was part of this slice.
+
+## Historical Phase 6G — R5: Game Market Lens Cutover and Native Mail Configuration
+
+The [execution record](docs/phase_6g_r5_domain_mail_configuration.md) owns this
+approved continuation. The author allowed one additional configuration deployment
+and selected the newly author-created GMI key. The live application is now
+[Game Market Lens](https://gamemarketlens.com); www redirects to the apex.
+Deployment dep-daocgpp42hec739aj140 is Live on unchanged runtime
+fdd24a883629752e732b5b71f9d772dde3c818fe. The three canonical-origin values
+were read before submission and Auth0's sole new callback was reload-confirmed.
+HTTPS, one existing-author SSO login, capacity 4/5 and confirmed logout were
+observed before 06:07:47Z, inside the original 05:38–06:08Z cutover window.
+
+Native Resend/From are saved. The author reports saving GMI; its metadata was
+narrowed and reopened to confirm Sending access/mail.gamemarketlens.com.
+No secret was read; Onboarding is unused and retained. The sending domain and
+six DNS records remain verified. No receiving mailbox or Reply-To is claimed.
+The author then authorized the console-mailbox recipient. One native test was
+sent around 10:00Z on 2026-09-21; Resend showed Delivered on the first status
+read and the author confirmed receipt. GMI metadata showed activity; no key
+value or raw email was inspected. Mail 1, resend 0, message-status reads 1,
+signup/reset 0, additional paid spend 0. Public registration remains unavailable.
+The bounded domain/native-mail result is complete with the validation limits
+below; no additional authorization or deployment was needed for this follow-up.
+
+Fresh mail-follow-up baseline 3a169a922a1fe623a18ef12dd04b432ffbc657fb, tree
+b926bb5e63b80a402d2feca016fb0ea30ecc3083, parent 7009813, agreed across
+native/direct/GitHub with clean 0/0 worktrees. Seven-file material
+f2dee11d9fbefef9e4f08f6f4b7df4f4cba894ad, tree
+1838fdc161337a273516d2007c58e0a73ec262fb, sole parent 3a169a9, reached main
+through the same local branch and direct fast-forward/main-only push.
+Normal [docs CI35586738788](https://github.com/Josh-Gamer/game-market-intelligence-agent/actions/runs/35586738788),
+job106291721076, push attempt1, passed exact checkout, whole-push classification
+and required-step validation. Product steps skipped; runtime/PG/native/200%
+suites NOT RERUN; no runtime/schema/CI change. Post-push native/direct/GitHub
+commit/tree/parent agree, both worktrees clean 0/0, no moved main. This two-file
+handoff/history status correction has no recursive self-SHA. At
+2026-09-21T10:04:40Z both existing custody deadlines remain future.
+
+Direct capability and old-host navigation were blocked by the browser client;
+their HTTP/header acceptance remains unverified. Automatic approval review
+rejected Render Show secret readback; post-save plaintext fields were not read
+or retried. New-origin operation is evidenced by actual login/logout and live
+deployment, without claiming unconditional G18K or full R5 acceptance.
+
+Continuation baseline 9aaadafe3fe3b7a58ad82a151903acd2a28bf796, tree
+1df05f8bfe5025a19a73f946348e1f82eda2f8ef, parent 6c5e8d10, agreed across
+native/direct/GitHub with both worktrees clean 0/0 at 06:00:59Z.
+Seven-file documentation material 700981389596a632bf2c09328ff8ffa02d21f164,
+tree cd5fb936ba377f8822499989dcae6804c80202d0, sole parent 9aaadafe,
+delivered through codex/phase-6g-r5-domain-mail-configuration, fast-forward and
+main-only push. Normal [docs CI35567766083](https://github.com/Josh-Gamer/game-market-intelligence-agent/actions/runs/35567766083),
+job106232896005, push attempt1, passed exact checkout, whole-push classification
+and required-step validation; product steps skipped. Runtime/PG/native/200%
+suites are NOT RERUN; source/runtime/schema/Blueprint/CI remain unchanged.
+Post-push native FETCH_HEAD/main/origin/main/direct remote and GitHub
+commit/tree/parent agree; both worktrees clean 0/0, no moved main. This compact
+handoff/history correction records delivery without a recursive self-SHA.
+At 2026-09-21T06:16:59Z both custody deadlines remain future.
+No PR, remote feature branch, tag or Release. Reviewed unchanged: AGENTS,
+project positioning and sample report, whose rules/scope/schema remain valid.
+
+Research remains closed; no source/model/report/production-SQL call. Existing
+Sep25/Sep27 custody deadlines, four unknown Neon operations, unavailable
+recoveries, user-deleted D1–D4, archive 4/5 and child PARTIAL remain unchanged.
+Broader registration/OTP, recovery/session reconciliation and public v1.0 are
+not accepted by this configuration result.
+
+## Historical Phase 6G — R5: Game Market Lens Domain and Mail Preparation
+
+The [domain/mail execution record](docs/phase_6g_r5_domain_mail_configuration.md)
+owns the separately approved gamemarketlens.com configuration. Cloudflare
+registrant verification is resolved/Active; the six exact DNS records were saved
+and read back. Render apex/www bindings both have issued certificates and www
+redirects to apex. Resend mail.gamemarketlens.com is Verified; the existing
+author-held Sending access key is now restricted to that domain.
+
+Website cutover is not yet accepted. Initial Save and deploy
+dep-daoc5p142hec73998c90 completed on unchanged fdd24a8/runtime configuration;
+hidden-field edits had not persisted. Auth0's sole callback was restored and
+reload-confirmed at the old onrender origin. Three corrected visible fields are
+prepared but not submitted; an additional deployment awaits an explicit budget
+extension. The original cutover window is05:38–06:08Z on2026-09-21.
+Native Resend/From are prepared; the author must enter/save the key.
+No mail send, existing-author login or public registration acceptance yet.
+
+Incoming main c39c70c1e6bcb6da74e9400efd5d946a96f585a4, tree
+4011db92aff878093d8d58734dc709443da96fb6, parent8c05c48, agreed across
+native/direct/GitHub with clean0/0 worktrees. Seven-file docs material
+6c5e8d10bb0f14e35341db2288928e7291d79e03, tree
+d88f50bc9151a0d9c334670ca0adec2e51660964, sole parentc39c70c,
+delivered through the local branch, fast-forward and main-only push.
+Normal [docs CI35566014727](https://github.com/Josh-Gamer/game-market-intelligence-agent/actions/runs/35566014727),
+job106227867708, attempt1, passed exact checkout, whole-push classification and
+required-step validation; all product steps skipped. Runtime/PG/native/200%
+suites NOT RERUN. Post-push native FETCH_HEAD/main/origin/main/direct remote and
+GitHub commit/tree/parent agree; both worktrees clean0/0, no moved main.
+This compact handoff/history status correction records delivery without its own
+recursive SHA. No PR, remote feature branch, tag or Release.
+
+At2026-09-21T05:50:11Z both custody deadlines remain future. Research stays
+closed; no runtime/Blueprint/CI/schema/SQL/source/model/report change.
+Existing Sep25/Sep27 custody dates, operation unknowns, unavailable recoveries,
+archive4/5 and child PARTIAL remain unchanged. Auth0 and corrected Render form
+are retained for author handoff; configuration/test acceptance remains pending
+as stated above. No email or author login occurred in this checkpoint.
+
+## Historical Phase 6G — R5: Native Mail Inspection and Source-Matrix Consistency Checkpoint
+
+The [native-mail execution record](docs/phase_6g_r5_native_resend_registration.md)
+owns this approved documentation correction and bounded non-secret inspection.
+Fresh incoming native/direct/GitHub main was87d149dfc03b42c6bd70e84efb68bafeb39d39c8;
+both assigned/main worktrees were clean0/0 without active operations or external
+MOVED MAIN. Accepted runtime stays fdd24a883629752e732b5b71f9d772dde3c818fe;
+Render live dep-daoa71jtqb8s73b67pv0 matches it. No runtime, schema, CI, provider
+or production configuration change; docs divergence alone requires no redeploy.
+
+Nine Markdown files correct ITAD root/child/key/quota/billing/public distinctions,
+protected shared five-slot capacity, stale live-child wording and current versus
+historical next steps. The new record, source matrix, original R5 link, README,
+architecture, positioning, demo walkthrough, this handoff and history are the
+complete manifest. AGENTS and sample reports were reviewed without edits.
+Document encoding/whitespace/privacy checks passed; changed relative links resolve.
+Material8c05c481c47dd3ba275dc4aa3e4f6c8a652c8213, tree
+ac9dff6e7ba2121c66328f7fece597f3390c1f94, sole parent87d149d, delivered
+through the approved local branch, fast-forward and main-only push. Normal
+[docs CI35563681545](https://github.com/Josh-Gamer/game-market-intelligence-agent/actions/runs/35563681545),
+job106221206370, attempt1, passed exact checkout/whole-push classification and
+required-step validation. Product steps skipped; runtime/PG/browser/200% suites
+are NOT RERUN. Fresh post-push/pre-status native FETCH_HEAD/main/origin/main,
+direct remote and GitHub commit/tree/parent agreed; both worktrees clean0/0,
+no external MOVED MAIN. Render post-push readback still shows fdd24a8/
+dep-daoa71jtqb8s73b67pv0; no manual deployment. Final custody checkpoint
+2026-09-21T05:13:01Z precedes both existing deadlines. This compact handoff/history
+correction records material delivery, resolving its own SHA from Git.
+No PR, remote feature branch, tag, Release or Project Sources upload.
+
+Fresh UI confirms the intended Auth0 tenant/client/connection, Disable Sign Ups
+on and research closed. Native Resend is not configured. The author's selected
+Resend team is Free with no sending domain; the author-created Onboarding key
+is Sending access/All domains, has no activity and remains in author custody.
+No secret value was read. The controlled recipient is held only in conversation.
+A user-opened paid new-team flow was exited without checkout.
+
+Live configuration, mail, delivery, human receipt, OTP, callback, owner/session,
+empty history, same-owner reentry and research/ledger acceptance are NOT RUN.
+Agent auth/registration/mail/resend/status-read/reset/config-save/deploy/key-create/
+source/model/report/production-SQL counts are0. One public capability navigation
+showed Render loading, not business JSON; actual flag is UNVERIFIED, agent
+reloads0, platform refresh/request totals unknown. No new GMI identity/session
+was created. Provider internal mail/onboarding counts and whole-account costs
+were not audited. No payment or paid resource was initiated.
+
+Live work awaits an owned sending domain/DNS, exact From/Reply-To/support,
+domain-bound key disposition and the requested consolidated A-J execution
+confirmation including budget/window/exposure/custody/closure. Also unresolved:
+OTP prerequisites/Free entitlement, login-initiation compatibility and C1 exact
+deployed version/binding after the UI version-history fetch failed.
+The record's proposed minimal2 authorizations/1 mail/0 resends/2 status reads/
+USD0 incremental spend/30 minutes is not an approved budget or active window.
+
+Old archive4/5, Reviews Sep25T16:00Z and ITAD Sep27T16:00Z custody obligations
+remain; fresh start04:44:50Z and checkpoint04:54:29Z on Sep21 precede both.
+Final fresh UTC comparison accompanies delivery status. No old evidence was
+accessed or disposed. Four Neon operations remain UNABLE TO VERIFY/condition C
+closed; old recoveries unavailable, D1-D4 user-deleted, independent receipt
+deadlines unknown and child PARTIAL. A-I, seven workstreams, R1-R8 and sole
+G17AH34-row/DA authority continue. Subsequent R5 recovery requires trusted
+event/reconciliation, issuer+subject mapping, session revocation/UoW/cost
+settlement and acceptance; it is not started. No public v1.0 or full R5 closure.
+
+## Historical Phase 6G — R5: Public Sign-up Navigation, Verified-Email First Activation and Bounded Offline/PostgreSQL Acceptance
+
+The [R5 record](docs/phase_6g_r5_public_signup_activation.md) owns this approved
+code/synthetic slice and the finite later mail checklist. Render defaults to
+controlled navigation; exact public flag true alone enables signup discovery.
+One no-store public capability path brings full enabled inventory to28/disabled0.
+Actual AccountSession/BffTransport/strict decoding exposes Create account only
+for operable anonymous state. Existing OIDC/C1/password, PG binding/session,
+five-report history, research-cost and F.1/F.2 owners remain.
+
+Local gates passed: backend495 plus final affected139, React141 across nine files,
+frontend typecheck, affected Ruff/format18 and focused mypy14. Dedicated real
+PG18.6/r4it0016 passed10 groups with synthetic RSA provider, including independent
+owners, global-enabled/new-owner cost refusal, commit failures, concurrency,
+expired/fresh flows and disabled/deleted identity refusal. Browser layout and
+keyboard/focus acceptance at320/390/640 passed; its transport was synthetic,
+separate from PG/BFF proof. Real Chrome200% and local full suites were NOT RUN.
+First failures, diagnostics and exact corrections remain in the record.
+
+Fresh baseline ff2e6dc62e0528a3a83cc975861ffd0d674d80ed matched native/direct/GitHub.
+Material faedaa4d77845682fd5337d4e7d64cd842714a28 (tree
+e5df6a4ac6f36d474d9abe324d973221083918c7, parent ff2e6dc), followed by bounded
+test correction fdd24a883629752e732b5b71f9d772dde3c818fe (tree
+d97649b4b0daa6dd078e7076dbcec29eb8396661, parent faedaa4), reached main through
+local codex/phase-6g-r5-public-signup-activation, fast-forward and main-only pushes.
+The combined manifest is35 files:12 production,14 test/verification and9 docs.
+Fresh post-push and pre-status native/FETCH_HEAD/main/origin/main/direct/GitHub
+read-back agreed, both worktrees clean and0/0, without external MOVED MAIN.
+
+First CI35555087322 failed the stale continuation route inventory:8133 passed,
+one failed/two skipped; later product steps skipped. The exact correction
+retains14/22/28 counts and all original assertions; local continuation38 and
+AccountUx9 passed. Normal [material CI35555837240](https://github.com/Josh-Gamer/game-market-intelligence-agent/actions/runs/35555837240),
+job106199187266, passed on exact fdd24a8: business/frontend all/extension true;
+Ruff, complete Linux/win32 mypy452 each, backend8134 passed/two skipped/one existing
+Pydantic warning, seven offline CLI paths, frontend1160/70 files, extension107/13
+files, typechecks, protected build/production bundle loader and extension build.
+Every required step succeeded; no required product step skipped, no rerun/dispatch.
+Build output retained its chunk-size and two moderate dependency-audit notices.
+
+Render service srv-daj0dkm7bikc73aac6g0 automatically deployed exact fdd24a8:
+dep-daoa71jtqb8s73b67pv0, Auto-Deploy, Deploy succeeded. Safe startup receipt
+at2026-09-21T03:26:58.601732Z: boot70bd3d5e2cdc40cd871db9042531f857, sequence1,
+research closed/policy null/ends_at null; application startup completed.
+This is actual production code deployment, not signup/mail acceptance. Code
+defaults public signup false and configuration was not changed. The receipt
+does not expose that flag; no live capability/login/history probe was performed.
+No production switch, SQL, mail/OTP, private provider console, credential or
+source/model request. Task PG containers/server stopped; synthetic temp evidence
+retained outside worktrees. Native Git used owner context; restricted HTTPS
+read failure was excluded, without proxy/environment/config mutation.
+This compact handoff/history correction records completed material delivery;
+its own SHA is resolved from Git, not recursively recorded. No PR, remote
+feature branch, tag or Release; no manual deploy or visibility change.
+
+Fresh start2026-09-20T21:48:42Z and later2026-09-21T03:27:16Z precede Reviews/
+necessary receipts Sep25T16:00Z and ITAD parent/child/necessary receipts
+Sep27T16:00Z. R5 extends none. Four old Neon operations remain UNABLE TO VERIFY;
+condition-C review remains closed. Four recovery copies remain unavailable,
+no replacement backup/PITR; D1–D4 stay user-deleted, baseline.json/final-files.json
+deadlines remain independently unknown, active archive4/5 and child PARTIAL
+remain. No old artifact access/disposition or reminders occurred.
+
+Only next candidate after review: separately approve actual tenant/sending
+identity checks and Auth0 native Resend necessary-mail configuration with bounded
+signup/verification acceptance. Automatic password-reset-to-GMI-session revocation
+has no event/mapping/settlement implementation and stays explicit R5 work.
+R4 remaining controls/recovery, R5 live recovery/abuse/support, R6–R8 and sole
+G17AH34-row/DA obligations remain; no next slice starts automatically.
+
+## Historical Phase 6G — R4: Bounded Neon operation verification — unable to verify, record closed
+
+The [later custody observation](docs/phase_6g_r4_custody_disposition.md#later-r4-bounded-read-only-operation-verification-and-custody-record-closure)
+records the authorized finite read-only check. At 2026-09-20T21:22:33.018Z,
+all four exact delete_timeline operations remain UNABLE TO VERIFY: current
+tools exposed no Neon operation API, and the inspected exact-project Console
+overview/navigation offered no operation detail. No credential extraction or
+API-navigation workaround was used. Detail GETs 0, list-operation pages 0,
+new DELETEs 0; the task tab closed. No fresh 401/403/404 or operation status
+was obtained. Original HTTP 200/running and later object absence remain history,
+not evidence of current running or finished. Platform retry counts are unknown.
+
+Fresh native/direct/GitHub baseline was 9a05f384bbf394de38723bc68546e40fd0c2d95e;
+its expected tree/sole parent/title matched. Both worktrees were clean, 0/0,
+without active Git operations or external MOVED MAIN before the scoped edit.
+Docs material `1fd026ab292a8ca3ffe9296a147f17711b25cae6`, tree
+`bf9ac316e8fd3d4fdb3abac18acb7b522b6ca9c1`, sole parent9a05f38,
+changed exactly the existing custody record, this handoff and history.
+Local `codex/phase-6g-r4-neon-operation-verification` delivered through direct
+fast-forward and main-only push. Post-push native/FETCH_HEAD/main/origin/main,
+direct remote and GitHub commit/tree/parent matched; both worktrees were clean,
+0/0, without external MOVED MAIN. Normal
+[docs CI35538820462](https://github.com/Josh-Gamer/game-market-intelligence-agent/actions/runs/35538820462),
+job106152617302, passed exact checkout, complete-push scope and required-step
+validation. Product steps were skipped; local runtime/PG/Auth0/frontend/extension
+suites were NOT RUN. This compact handoff/history correction records material
+delivery without its own recursive SHA. No PR, remote feature branch, tag or
+Release. Fresh21:29:21Z still preceded all known dated custody obligations;
+unknown operation status and the two independent receipt deadlines stay unknown.
+
+Fresh start 21:19:38Z and access-end 21:22:33.018Z preceded the original Sep22
+branch deadlines. Reviews/necessary receipts still expire Sep25T16:00Z and ITAD
+parent/child/necessary receipts Sep27T16:00Z; disposition is the author's manual
+duty. Existing baseline.json/final-files.json were not read or changed and have
+no newly assigned deadline. C/D decisions and archived active4/5 remain; reports,
+production, Render, keys/grants, schema r4it0016 and runtime692f80f were not changed.
+Old recovery points are unavailable as current copies; backup/PITR duties stay
+open. Child PARTIAL and all earlier independent passes/unknowns remain intact.
+
+The bounded check ends under condition C. Missing access evidence does not make
+another identical check a universal prerequisite. The sole next product candidate
+is a separately approved bounded R5 public-identity/necessary-mail outcome;
+nothing starts automatically. Broader R4/R5–R8, seven mainlines/A–I,
+sole G17AH34-row/DA and existing v0.9 tag/Release boundaries remain unchanged.
+
+## Historical Phase 6G — R4: Bounded custody disposition — object absence verified, operation completion limited
+
+[Custody record](docs/phase_6g_r4_custody_disposition.md) owns the exact inventory,
+user decisions, original deadlines and separate execution/evidence statuses.
+On 2026-09-20 UTC, the user approved early deletion of four exact Neon custody
+branches and combined Hades report-5535f7c1f7df. Each branch received one normal
+Console DELETE/200 and disappeared from the correct project's successful list.
+Only production br-square-heart-armkku0s and its ep-restless-night-arv3aoeu remained.
+Returned delete_timeline operations initially said running; the one exact
+operation-state navigation was browser-blocked. Terminal operation completion
+is NOT VERIFIED, and no destructive request was retried.
+
+C returned normal owner Delete200/completed. At17:12:11.600Z owner history was
+4/5, three roots/one child; all four retained summaries and ITAD parent-child
+fields matched the pre-delete set exactly. Server-original removal follows the
+committed product contract; no separate SQL artifact/ledger audit or secure erase
+is claimed. Research/cost/key/saved_parent stayed untouched. Ordinary product
+entry woke Free hosting and a normal session check restored the existing session.
+
+D1–D4 were independently absent at their receipt-confirmed historical paths.
+The user confirms accidental deletion and declines recovery/recreation; these
+are not this slice's planned deletion results. Time/method, Recycle Bin, sync
+versions and other copies remain unknown. Historical download evidence/hashes
+stay valid as history, but those local files cannot now be reread.
+Existing baseline.json/final-files.json receipts remain unchanged with no new
+deadline or report-deadline inheritance. No new private receipt was created.
+
+At17:14:02Z all known dated custody deadlines were still future. Retained Reviews
+and necessary receipts remain due2026-09-25T16:00:00Z; ITAD parent/child and
+necessary receipts remain due2026-09-27T16:00:00Z, with author manual disposition
+and no TTL/reminder/background execution. The removed old recovery points are
+not replaced by an accepted equivalent backup or newly accepted PITR guarantee.
+The live child's overall PARTIAL boundary and prior independent passes remain.
+
+Docs-only material `2a34b7f3d32aca569593285b728c38e6b535655e`, tree
+`e15501c38d0d4155de7a701e0569b55a102a30c6`, sole parent0535475,
+was committed on local `codex/phase-6g-r4-custody-disposition`, fast-forwarded
+and pushed main-only. Fresh native/FETCH_HEAD/main/origin/main/direct/GitHub
+commit/tree/parent agreed; both worktrees were clean,0/0, no external MOVED MAIN.
+Normal [docs CI35525542564](https://github.com/Josh-Gamer/game-market-intelligence-agent/actions/runs/35525542564),
+job106116932881, passed checkout/scope/required-step gates; product steps skipped.
+Local runtime/PG/Auth0/frontend/extension full suites were intentionally NOT RUN.
+This compact two-file correction records material delivery without its own SHA.
+No PR, remote feature branch, tag or Release. Fresh17:20:42Z still precedes all
+known dated obligations above; unknown operation completion and receipt deadlines
+remain unknown, not converted into completion or extensions.
+Only next candidate: a bounded supported read-only check of the four recorded
+Neon operation terminal states; no DELETE retry, recovery or new research.
+Broader R4, R5–R8, seven mainlines/A–I and sole G17AH34-row/DA remain open.
+
+## Historical Phase 6G — R4: One live same-scope ITAD child — bounded result, partial receipt evidence
+
+[Live child record](docs/phase_6g_r4_live_itad_child.md): one normal A UI intent/run
+produced active report-a7ae427ed54f from report-3a20a9528f03, generation1,
+rerun_same_scope, exact descriptor/scope/revision1, metadata2/lineage2 and null note.
+Both protected originals were verified in memory and against database bytes;
+parent metadata/originals were unchanged. The sole authorized product deletion
+removed report-5dee1e54b2fb after account/pricing/key/closure preflight; final5/5
+means four retained roots plus one child. No root, second child, retry or product fix.
+
+Fixed window15:06:25Z–15:51:25Z on2026-09-20; new budget USD1.07;
+each fresh spent30635100 +1070000000 gave cap1100635100. Execution used exact
+692f80f in dep-danve7ugekts73ab24ag, bootba61ec994fc04c17b00d734b37709c87.
+Seven source/auth requests included3 ITAD; two Luna calls settled USD0.0018196.
+Both dated14.99 USD quotes were complete, with July9 timestamps/age warnings.
+OpenAI project Global/Standard matched policy; ITAD existing allowance supported
+three calls, but no zero-fee billing audit is claimed.
+
+Evidence acceptance is PARTIAL: the generation response body/capture enum and
+its generated UI capture label were not directly recorded. Exact durable
+read-back, child lineage, original integrity and cost closure passed independently;
+no generated-response byte parity or complete early session-request count is claimed.
+
+Independent audit: global/A closed, spent32454700/cap1100635100 each,
+held/active/unknown0, new operation both settled/closed/slot released, A active/B
+disabled. Closing dep-danvnk6gekts73ac4s70 is exact692f80f, Live; startup
+2026-09-20T15:30:16.607052Z boot78d5199a68014fea917f7c5f9a846b82 is
+closed/null/null, SDK2.54.0. New key absent; original expired profile restored
+without saved_parent. Helper/listener and in-memory report references ended;
+task browser tabs closed. Child/receipts retain2026-09-27T16:00:00Z; all old
+custody deadlines stay unchanged, with no new backup/TTL/reminder/cleanup.
+
+Docs-only material `db9cf9af078f74888a1e5235e1c7b00d38c583a6`, tree
+`f71f8225aababe461946b0f1f8d670a152fc47ad`, sole parent
+`b8fe31ec8a25e2d768450fd9f640c55a989ceb01`, was committed on local
+`codex/phase-6g-r4-live-itad-child`, fast-forwarded and pushed main-only. Fresh
+native/FETCH_HEAD/main/origin/main/direct/GitHub commit/tree/parent agreed; assigned
+and main worktrees were clean, 0/0, with no external MOVED MAIN. Normal push
+[docs CI35520867709](https://github.com/Josh-Gamer/game-market-intelligence-agent/actions/runs/35520867709),
+job106104596787, passed; product steps were skipped, not new runtime passes.
+This compact two-file correction records those completed facts without its own
+recursive SHA. No PR, remote feature branch, tag or Release was created.
+Only next candidate: a separately scoped custody/disposition check before the
+earliest2026-09-22 deadline. Broader R4/public, R5–R8, seven mainlines/A–I and
+sole G17AH34-row/DA authority remain open as specified in the record.
+
+## Historical Phase 6G — R4: Explicit saved-parent reauthorization — bounded synthetic acceptance
+
+[Implementation and evidence](docs/phase_6g_r4_saved_parent_child_admission.md):
+an optional four-field saved_parent in the existing finite ITAD server profile
+admits one exact prior-window initial root through fresh owner/session/intent
+checks. A resource-graph lock consumes one attempt across intents/sessions;
+no old receipt is reconstructed and no durable cross-boot grant is claimed.
+Strict ITAD child family, original bytes/scope, paid settlement and five shared
+slots are preserved. Default/no-grant behavior and 27/zero BFF inventory remain.
+
+Local Ruff/format and focused 11-file mypy passed; 444 backend cases passed.
+Five real task-PG18.6 gates passed with synthetic providers and r4it0016.
+Initial UI selection had80 passes/one timeout; query cost was reduced without
+changing timeout/worker/assertion policy, and all8 affected ITAD cases passed.
+Frontend typecheck passed. Fixture, cancellation and PG first failures are
+preserved in the record. All three task containers were stopped/auto-removed;
+synthetic test/log artifacts remain locally. Full suites were not repeated locally.
+Material692f80fa4044b3d61ced11cc83c6fc20daa2a90f (tree
+8d9bd2980fb567229ddb0fd446e2587236321d5b, parentd9a7be2) was committed on
+codex/phase-6g-r4-saved-parent-child, fast-forwarded to main and pushed main-only.
+Fresh native FETCH_HEAD/main/origin/main/direct remote and GitHub matched; clean
+worktrees,0/0 and no external MOVED MAIN. Actual push CI35508181063/job106071397313
+PASSED:8103 backend/2 skipped, both451-file mypy targets, Ruff, seven CLI paths,
+frontend1149/69 files (1180.40s), extension107/13, protected build/loader and all
+required gates. No manual workflow dispatch or rerun; this is material acceptance.
+Render's existing checksPass auto-deploy dep-danslunf3r2c73ea25v0 succeeded with
+exact692f80f. Its safe startup receipt at2026-09-20T12:02:59.744413Z identifies
+bootfb49c978dda049978844a81acbe960c6, closed/null/null, SDK2.54.0; application
+startup completed. Read-only observation used only the specified service/deploy,
+without opening the runtime site or secret configuration. No fresh production
+cost/key/report audit is claimed. Task-created browser tabs were closed.
+This compact correction changes only handoff/history and records no self-SHA;
+its later docs CI cannot substitute for the passed material CI above.
+
+No real reports, keys, provider calls, production PG, configuration or manual
+deployment/restart/wakeup were touched. Archived personal runtime1b5bdb2 and its
+five active reports, closed cost/key-removal observations and custody deadlines
+remain historical evidence, not new live checks. Real child acceptance is NOT RUN.
+The sole next candidate is a separately approved same-scope child of
+report-3a20a9528f03 after this slice's review, with fresh exact grant/window/budget,
+one legal free slot/data disposition and key/custody/closure instructions.
+
+## Phase 6G — R4: Personal ITAD live acceptance and unified report entry — accepted
+
+The fourth authorized Hollow Knight attempt succeeded on runtime1b5bdb2
+(tree de20008b4580366ccd013911b3a6956c628e2421, parent d95f6f3).
+One Generate report action selects the existing permitted sources. Optional ITAD
+availability failure produces one partial IGDB report with a persistent
+limitation; integrity/auth/cost/capacity/window denials still block.
+ITAD's former seven-day hard rejection is now an explicit dated-quote warning.
+No new provider, schema, migration or expanded public entitlement.
+
+CI35492210678/job106028981395 passed8009 backend tests (2 skipped), both447-file
+typing targets, Ruff, seven CLI paths and required gates. Backend-only CI
+skipped frontend/extension steps; unchanged frontend subtree b85a57621818e68d950a77c6a81342c401e27d86
+retains d95f6f3's passed1149 frontend/107 extension and protected build acceptance.
+The first three live failures and earlier failed material CI remain below.
+
+One root report-3a20a9528f03 was generated, saved, settled, reopened and its
+protected JSON/Markdown originals verified in memory. Both Steam61/GOG35 quotes
+are14.99 USD, dated July9 with visible age warnings; retrieval05:58:34.264165Z.
+Two model calls cost USD0.00158955. Cumulative33 source/auth requests include9
+ITAD calls; there was no fourth search, extra root or child. Final count5/5.
+
+Final06:06:17.037352Z independent audit: both cost gates false, A active/B disabled,
+spent30635100/cap1099045550 usd_nano each; held/active/unknown/unreleased0.
+Render dep-danne4142hec73f31260 is exact1b5bdb2; bootce329c15f3df48a9ba858873b05130b5
+at06:03:47.083277Z is closed/null/null. This task's new ITAD key was removed and
+absence verified. Credential helper/listener/input and in-memory report buffers
+were closed/cleared; the prior ACL-blocked offline test directory remains.
+
+[Full live evidence](docs/phase_6g_r4_live_itad_price_snapshot.md) records exact
+binding, tokens, hashes, closure, diagnostic response-cache limitations and
+unchanged old/new custody deadlines. No native download or account export,
+public use, child, broad R4 closure, tag or Release acceptance is claimed.
+New root/receipts retain2026-09-27T16:00:00Z; old deadlines stay unchanged.
+Evidence material9c67f3621042222da42c5ce0f92c499ec3379e04 (tree
+6349f6673b65fd08f179de8dbd1675526f02aae1, parent1b5bdb2) was committed on
+codex/phase-6g-r4-itad-live-correction, fast-forwarded to main and pushed main-only.
+Native FETCH_HEAD/local main/origin/main/direct remote and GitHub matched,0/0,
+clean worktrees and no external MOVED MAIN. Docs CI35493719825/job106032916095
+PASSED: mode docs, checkout/scope required gates; runtime suites intentionally
+SKIPPED, not newly passed. Six docs paths include the four evidence records plus
+README/positioning alignment. This compact status record changes only handoff
+and milestone history; it does not redeploy or change the accepted1b5bdb2 runtime.
+Only next candidate: bounded R4 child refinement of the accepted report;
+not executed and requiring its own exact scope.
+
+## Historical Phase 6G — R4B implementation and correction checkpoints
+
+The author explicitly approved fixing ITAD first and replacing the three report
+actions with one Generate report entry. The protected action now dispatches the
+existing permitted family on the server. Optional ITAD absence, no usable quotes,
+timeout, rate limit or upstream failure retain the one acquired IGDB profile and
+publish one report with a persistent limitation. Identity, authentication, cost,
+capacity and configured-window denials still stop. Existing combined metadata
+partial-source behavior remains. Exact enabled BFF inventory is now27 operations;
+there is no schema, migration, new provider or broader live entitlement.
+
+Ruff and focused seven-file typing passed;22 new backend regressions and the
+four affected existing BFF/configuration test files passed. Seven selected UI
+regressions passed (62 outside the selection); frontend typecheck passed.
+In-app-browser synthetic reflow at320/390/640 CSS pixels, keyboard generation,
+result focus, evidence focus/return, selection clearing, clean console and one
+same-origin200 report request passed. Real Chrome200% was not independently
+verified and is not mandatory for this leaf interaction change. Material CI,
+protected hosted acceptance and live retry remain pending.
+The delivered material is0f7a3ea (tree7b0c631, parent26d43c3); direct FF/main-only
+native/direct/GitHub read-back matched. Its CI35487620025/job106016782376 FAILED
+on one omitted available-operation fixture in the full446-file typecheck; later
+suites/build were skipped. The correction adds that request's13 injected-scope
+rejections and combined-selection ID/revision guards for complete/partial replies.
+No runtime, assertion, workflow or retry policy changed. A new corrected-material
+CI must pass before deployment. The03:52:18Z independent audit still found both
+cost gates closed, four reports,23 operations, held/active/unknown/unreleased0
+and unchanged spent29045550/caps1099045550. No additional source/model work occurred.
+Correctionbc854c9 (tree8c6e9c1, parent0f7a3ea) was delivered and reconciled.
+Its CI35488196283/job106018314687 passed full typing but failed four tests in two
+remaining route-inventory assertions (7993 passed,2 skipped); later gates were
+skipped. Exact13/21/27 inventories and POST-only unified-route presence are now
+checked, with disabled/factory denial assertions retained. Combined reply guards
+also reject a different IGDB member title. README/demo button instructions align
+with the unified product flow. Subsequent CI results are recorded below.
+Correctiondfcf2b9 (tree636bafa, parentbc854c9) was delivered and reconciled.
+CI35488704766/job106019692825 passed7997 backend tests (2 skipped), both446-file
+typing targets and seven CLI paths. Frontend1148 passed/1 failed in1215.83s:
+duplicate delayed result focus stole focus from the open difference inspector.
+Build/extension acceptance was skipped. The result now has one synchronous
+layout-effect focus owner; the regression also asserts exactly one heading focus.
+Five focused UI cases and typecheck passed (42 outside selection). The new focus
+assertion initially selected a body subheading and was corrected, not suppressed.
+A native in-app synthetic combined report passed keyboard generation, result
+focus, difference-inspector focus retention and close-return with no console
+warnings/errors. Its first fake identity omitted matching provenance IDs and was
+rejected; the corrected offline fixture passed. Both fixture servers were stopped.
+Architecture/backend/ITAD docs now distinguish current behavior from historical
+three-button, route-count and timestamp rules. Full corrected CI remains required.
+An offline test-temp cleanup hit an ACL denial before deletion; that directory
+remains without an ACL or persistent-settings change.
+Materiald95f6f3 (tree8150283, parentdfcf2b9) was pushed and reconciled.
+CI35490482192/job106024448195 PASSED:7997 backend/2 skipped, both446-file typing
+targets, seven CLI paths, frontend1149/69 files (794.91s), extension107/13,
+protected build/loader and required gates. Auto-deploy dep-danmonajnfac7390nf8g
+boot424033e155da4748b1ea97c864a1d221 at05:19:00.883002Z was closed/null/null.
+The third live attempt used the same Hollow Knight revision1/US/61+35 scope in
+05:21–06:06Z. Single unified POST at05:27:43.459Z returned503: Render ingress
+omitted the new route and rejected before business admission. Zero new operation,
+ITAD/model calls, report or spend; the fresh search made six source/auth calls.
+Cost closed05:29:06Z; independent05:29:14.726297Z audit retained four reports,
+23 operations, original spent/caps and held/active/unknown/unreleased0.
+Closure dep-danmvabtqb8s73cf1c00 boot14131a8bcff3469fab681ba4353a84c2 at
+05:32:16.575291Z is closed/null/null, SDK2.54.0, startup complete.
+R4B.1 corrects only exact hosted unified-route admission for the three existing
+IGDB/metadata/ITAD generation modes. Search-only/closed/Store/Reviews modes and
+method/raw-path/query/root-path restrictions remain denied. Ruff, focused typing
+and183 owning regressions passed, including12 new mode cases. Full backend CI
+owns the new gate; accepted frontend bytes remain unchanged. README's remaining
+old ITAD-action guidance is aligned. No fourth attempt has run yet.
+
+R4.1 age correction26d43c3 was already delivered. Exact CI35485183206/
+job106010122374 passed:7962 backend,2 skipped; both442-file typing targets; seven
+CLI paths; frontend1147/69 files; extension107/13 files; protected build/loader.
+Render auto-deployment dep-danl1re8bjmc73alkkug serves26d43c3; boot
+ae1b562ca1d64fdd9ea892d00c0fd093 at03:22:14.485176Z is closed/null/null, SDK2.54.0,
+startup complete/live. Both earlier live failures remain failures, with zero
+model calls/new roots/incremental cost. Original Hollow Knight scope, one-root
+limit and total USD1.07 budget remain. New key removal and helper cleanup await
+final closure. See the [live record](docs/phase_6g_r4_live_itad_price_snapshot.md).
+
+## Earlier R4 checkpoint — first failure and diagnostics delivery
+
+[Live record](docs/phase_6g_r4_live_itad_price_snapshot.md): the first Hollow Knight
+(IGDB14593/Steam367520, actual revision1) hosted attempt failed with
+itad_unavailable after three successful bounded ITAD responses. No model call,
+report or charge; exact quote omission reason was not observable. One approved
+normal UI deletion removed report-b168612ef89f; four other active reports remain.
+Global/A closed, spent29045550 and caps1099045550 each, held/active/unknown0.
+Render source8368612, dep-danjmep42hec73enp1u0, boot6b928d69238a425a973db826d9746e84
+at01:48:23.375169Z is closed/null/null. The new masked ITAD key remains temporarily
+configured for the author's subsequently approved repair/retry, then must be removed.
+
+The author explicitly approved repair and retry until success while the exact
+Hollow Knight/US/61+35/filter scope, one new root and USD1.07 total budget remain.
+The correction adds only finite quote-count/omission receipts before unavailable;
+source requests, price filters, schema/model/publication/UI are unchanged.
+Local format/lint, focused typing and98 regressions passed. Material ec89c17
+(tree7f8ffe1587c72cb2e12e3358d5b90f7e49b80541, parentcafd729) was delivered by
+direct fast-forward/main-only push; native/direct/GitHub matched, clean0/0,
+no external MOVED MAIN. [CI35483259207](https://github.com/Josh-Gamer/game-market-intelligence-agent/actions/runs/35483259207)
+/job106004780384 passed:7958 backend tests,2 skipped; both441-file typing targets,
+seven CLI paths and required gates. Ten frontend/extension steps skipped, not passed.
+Auto-deploy dep-dank34ijnfac738v8ol0 serves exactec89c17; boot
+a03b9cb341c24e089b772368404a6b67 at02:16:42.026334Z is closed/null/null, SDK2.54.0,
+startup complete/live. No new source/model work. Fresh masked audit/operator input
+is needed after the one-shot helper exited; retry has not run and no live success
+is claimed. Final key removal and temporary-resource cleanup await continuation.
+
+New-root/receipt custody ends2026-09-27T16:00:00Z; existing deadlines are unchanged,
+future at this checkpoint, with disposition unverified. No second deletion, child,
+second game, local original files, backup/restore, public permission or R5 work.
+
+## Authority and repository baseline
+
+Repository: [Josh-Gamer/game-market-intelligence-agent](https://github.com/Josh-Gamer/game-market-intelligence-agent)
+
+Authoritative repository state must be resolved directly from GitHub pushed
+`main` at session start. Fetch the remote and use repository files at that exact
+pushed SHA as the source of truth.
+
+## Phase 6G — R4: ITAD Production Constraint Migration — committed and closed
+
+2026-09-19 17:42 UTC. [Verified production operations](docs/phase_6g_r4_itad_production_migration.md):
+**COMMITTED_VERIFIED** for r4ad0015 → r4it0016, with preserved finite data and a new
+same-material closed startup. One upgrade/one commit, acknowledged17:34:24.340494Z,
+16.637s transaction; independent DB/principal acceptance17:36:15.986312Z and final
+post-startup preservation17:42:09.049129Z. No migration retry/rollback/downgrade.
+
+The reproduced connection failure was libpq's inability to load the existing CA
+at the non-ASCII worktree path. An identical public CA bundle at a temporary ASCII
+path restored verify-full/channel-binding connectivity; no TLS/security/permission
+or system configuration changed. Audit metadata checks were adapted to its lawful
+SELECT permission without granting EXECUTE. Six local synthetic ownership/failure
+checks passed; the full product/13-gate PG/Auth0/capacity suites were not rerun.
+
+Fresh baseline26a4852bdf1c8b92602b858a3e05e4d61932e43e/treec3d463501ee8580f5c2b6134d7012d102c5ed546,
+sole parentefa5de50c3d93df5f4dddae7868b5cc194592e6b. Native/direct/GitHub agreed,
+clean0/0; no external MOVED MAIN before recovery, migration or documentation.
+The existing local docs branch was fast-forwarded to that baseline.
+
+Recovery **br-odd-union-arko08d4**, name r4itad-pre-migration-20260919t1725z,
+parent br-square-heart-armkku0s, created17:30:03Z at displayed second precision.
+Current data+schema; automatic new endpoint ep-withered-hat-ar0vii28 was deleted
+once, leaving **no compute**. No copy connection/restore drill. Manual custody ends
+**2026-09-22T16:29:28.551199Z**. Auto-review's initial Never-selection rejection was
+resolved only after the author's explicit approval of that creation-form choice;
+no automatic TTL/reminder or extension of the manual deadline was introduced.
+
+Old/new complete CHECK fingerprints matched source constants; both new checks
+are validated. Full cost/disablement catalogs and other selected structure/ACL/
+RLS/FORCE RLS/membership/effective privileges were equal. The actual migration
+login remained restricted, and all three actual application logins passed the
+shipped read-only admission before/after. All12 finite stable data summaries
+matched. Reports:5 active and3 user-deleted tombstones; the third, older
+report-5e0ac2c0bf74, is explained by the existing recovery record. Artifacts10,
+564057 total bytes, mismatch0. Global disabled/A ineligible/A active/B disabled;
+global/A spent each29045550, cap each2150006630, max_active1, held/active/unknown0.
+ITAD rows0. No report, identity, ledger or business operation was written.
+
+One Render Restart service event at17:37 UTC retained accepted product
+83686126752a573907865f5138fef27068813e49 and dep-dan54d0jo6nc739762h0.
+New boot125df49f9ca54409b85ee80f4d1ea151 / instance k5h8j at17:40:39.684216Z
+was closed/null/null, SDK2.54.0, followed by Application startup complete.
+The sole cookieless root GET timed out at its30s async budget; measured30.322s
+included context preparation/cleanup. No HTTP200 or retry. Live tail was rejected
+by auto-review and not started; finite static startup queries provided the evidence.
+
+Credential process exited17:42:54.436264Z; task scripts/public CA copy were removed.
+No credential file/private receipt was retained; agreed conversation/tool-call
+retention is not erased. Old reports/copies/downloads and deadlines remain untouched;
+disposition is unverified. New-copy custody is a separate author responsibility.
+ITAD live NOT RUN. Its seven execution inputs remain listed in the operations record;
+that separately bounded personal live is the only next candidate, not automatic work.
+No children, third game, deletion or R5 continuation.
+
+Delivery read-back at 2026-09-19 17:57 UTC: material
+`675709a5b1a1d9dfe25fb3273a1100422456348f`, tree
+`ee0af1d02adc97bac88cbb0303027472a8b5a7f0`, sole parent
+`26a4852bdf1c8b92602b858a3e05e4d61932e43e`, title
+`docs: record verified R4 ITAD production migration`, was committed on the local
+slice branch, fast-forwarded and pushed only to main. Native fresh fetch,
+FETCH_HEAD/main/origin/direct and GitHub matched, clean 0/0; no external MOVED MAIN.
+[Automatic docs CI 35459612927](https://github.com/Josh-Gamer/game-market-intelligence-agent/actions/runs/35459612927)
+/ job 105940988000 succeeded at that exact head. Checkout, complete-push
+classification and required-step verification passed; 19 product steps were
+skipped, not passed. The seven-file manifest, UTF-8/no-BOM/LF, added relative
+links, credential-pattern and whitespace checks passed. No product test rerun.
+All three task console tabs closed; no temporary credential process/file remains.
+The old and new custody deadlines were still future at this UTC observation;
+disposition remains unverified and no deadline was extended. This compact status
+correction changes only this handoff and the milestone ledger, without recursive
+self-SHA or another production operation. Final status head/CI is resolved after
+its push. Product material remains 8368612; a docs successor is no redeploy reason.
+Delivery was authorized, but no executable tag or Release contract was part of
+this slice.
+
+## Phase 6G — R4: ITAD Production Constraint Migration — earlier resumed connection attempt
+
+2026-09-19 16:51 UTC. [Updated operations record](docs/phase_6g_r4_itad_production_migration.md):
+**NOT_STARTED**. The author changed the input restriction and supplied six actual
+database credentials through the conversation, accepting chat/tool-call retention.
+The task used non-echoing stdin; no credential file, environment setting, command
+argument, report or Git copy was created. The first audit engine.connect attempt
+returned OperationalError with no SQLSTATE at16:50:18.880182Z. Raw error detail
+was not retained, so its underlying cause is unknown. No admitted connection or
+task SQL snapshot resulted; the other five principals were not attempted.
+There was no automatic retry or TLS weakening. Process exit16:51:19.474042Z
+released its credential state. No memory-only or transcript-erasure claim.
+
+Fresh baseline `4688f31ff46d8674d389b5d7339898b2f02d2a6f`, tree
+`06e55534f7665f43dd241f41a594e3908c27b6b9`, sole parent
+`db5cf83d4b3af44cc01b9168ffda3295c60ca2f0`, title
+`docs: record R4 migration blocker delivery and docs CI`.
+Native fetch/FETCH_HEAD/main/origin/direct and GitHub matched, clean0/0.
+No external MOVED MAIN through documentation preparation; the original local
+docs branch was fast-forwarded to this own previously delivered baseline.
+
+Exact Neon resources/direct host were reverified; Free4/10 branches,
+5.22/100 CU-hours,0.03/0.5GB storage,0.08/5GB transfer (lagging metrics).
+Render material remains8368612/dep-dan54d0jo6nc739762h0; latest observed
+09:15:21.544070Z boot is closed/null/null and startup complete, followed by
+09:30 shutdown. This is pre-migration evidence only.
+Recovery branch/upgrade/commit/migration rollback/restart/root GET counts remain
+zero. Revision/catalog/data preservation/fee closure/A-B state/actual principal
+admissions remain NOT RUN. Archived five active reports and fees were untouched
+by this task but not freshly verified. ITAD live NOT RUN.
+
+Only the same five approved Markdown status paths change. No runtime, migration,
+tests, permissions, Environment, password or supplier configuration changes.
+Worktree Python/declared dependencies and synthetic no-echo input passed; no
+full product/PG/Auth0/capacity rerun. Fresh16:51:24Z preceded all original custody
+deadlines; disposition remains unverified, no new copy or deadline extension.
+
+Unique next candidate: a separately bounded diagnostic of this exact direct
+connection, then resume the same R4 scope after fresh preconditions pass.
+Do not retry automatically or proceed to ITAD live, deletion, children or R5.
+The sections below preserve the initial attempt and earlier verified CI/deployment observations.
+
+Documentation material `efa5de50c3d93df5f4dddae7868b5cc194592e6b`, tree
+`b45560ff46027a0d28e8ff80ed8d35222266c094`, sole parent the resumed baseline,
+`docs: record R4 ITAD audit connection stop`, was committed on the existing local
+docs branch, fast-forwarded to main and pushed main-only. Native fresh
+fetch/FETCH_HEAD/main/origin/direct and GitHub SHA/tree/parent/title agreed,
+clean0/0; no external MOVED MAIN.
+[Exact docs CI35456538845](https://github.com/Josh-Gamer/game-market-intelligence-agent/actions/runs/35456538845),
+job105932713105, succeeded on this exact head: checkout/classification/final gate
+passed, all19 product steps skipped, not passed. No dispatch/manual rerun.
+The input process exited; the task script was removed and all four task-created
+Chrome resource pages plus the mistaken in-app page were closed. No retained
+private receipt, credential file or new custody branch. Fresh16:57:23Z precedes
+the unchanged deadlines; disposition is unverified. This compact correction
+changes only handoff/history, with no recursive self-SHA. Its exact CI is read
+at final closure. Public status audit found no new delivered-as-pending
+contradiction; older dated milestones and independent reviews remain intact.
+
+## Phase 6G — R4: ITAD Production Constraint Migration — initial input checkpoint
+
+2026-09-19 UTC. [Production-operations record](docs/phase_6g_r4_itad_production_migration.md):
+**NOT_STARTED**. Necessary migration/audit/authenticated/pre_auth/auth credentials
+were not submitted through the task's masked local input before the record was
+prepared. No production DB connection, current-data recovery branch, upgrade,
+commit, rollback, Render restart or public-root GET occurred (all counts zero).
+Actual predecessor/catalog/controls/data preservation and the three real login
+admissions remain NOT RUN. Archived five-active/two-deleted counts and fees were
+not freshly queried. This is a required-input blocker, not a migration failure
+or a rollback/data-preservation pass. ITAD live remains NOT RUN.
+
+Fresh start `d49f80dc76fb808744d196ab2be0d8e80bf608e1`, tree
+`fbe0c939722dbcfdaeb34dbecb5fd6d03f4a1e78`, sole parent
+`83686126752a573907865f5138fef27068813e49`,
+`docs: record R4 ITAD bounded delivery and CI status`. Native fresh fetch,
+FETCH_HEAD/main/origin/direct and GitHub agreed, clean 0/0, no in-progress Git
+operation. The assigned primary checkout owns local docs branch
+`codex/phase-6g-r4-itad-production-migration`; other worktrees remain untouched.
+MOVED MAIN checks through documentation preparation still matched the start.
+Documentation material `db5cf83d4b3af44cc01b9168ffda3295c60ca2f0`, tree
+`9554d69394f18bb1a53accbecbcaf0e5f17f73f1`, sole parent the starting main,
+`docs: record R4 ITAD migration input blocker and fresh evidence`, was committed
+on the local docs branch, fast-forwarded to main and pushed main-only. Post-push
+native fetch/FETCH_HEAD/main/origin/direct and GitHub SHA/tree/parent/title
+matched, clean0/0; no external MOVED MAIN. Own docs progression is authorized.
+[Exact docs CI35436977719](https://github.com/Josh-Gamer/game-market-intelligence-agent/actions/runs/35436977719),
+job105881201354, succeeded on that exact material: checkout/scope/final required
+gate passed; all backend/CLI/frontend/extension product steps skipped, not passed.
+No dispatch/manual rerun or new product acceptance. This compact two-file status
+correction does not recursively embed its own SHA; its CI is read at final closure.
+
+The input process exited at the10:14:52Z check without receiving credentials;
+its task listener is independently absent, all three task-created Chrome pages
+are closed, and input/orchestration scripts plus generated bytecode were removed.
+No private receipt/new copy remains. The10:17:35Z post-push custody check precedes
+all unchanged deadlines; earliest2026-09-22T00:13:59.317150Z. Disposition remains
+unverified and no deletion/extension is claimed. Initial sandbox FETCH_HEAD
+permission denial was excluded; the supported widened native-Git path succeeded
+without any proxy/network/Environment change.

@@ -10,7 +10,7 @@ remains required.
 
 This remains the sole restricted Auth0 provisioning, 34-row disposition,
 DA1–DA6 and related development/activation authority. On 2026-09-10,
-[G17AK](phase_6g_g17ak_v1_report_only_cutover.md) contracts only the product scope,
+[G17AK](contracts/reports/phase_6g_g17ak_v1_report_only_cutover.md) contracts only the product scope,
 default/legacy entries and Project work dependencies; it changes no proof-row
 meaning, custody control or actual-provider acceptance.
 [G15](phase_6g_g15_v1_0_operating_model_authentication_postgresql_and_selected_source_portfolio_rebaseline.md)

@@ -16,7 +16,7 @@ accounts and automatic-report workflows. Project logical schemas, repositories,
 continuity and Project-only migration below are retained legacy/future reference,
 not Minimum, scheduled implementation or predecessors of BFF, report migration
 or release. The original Project G17AK proposal was withdrawn before implementation.
-[G17AK](phase_6g_g17ak_v1_report_only_cutover.md) retains all applicable canonical
+[G17AK](contracts/reports/phase_6g_g17ak_v1_report_only_cutover.md) retains all applicable canonical
 report, ownership, transaction, export/delete and recovery controls. Actual held
 legacy data still needs a custody disposition; no inventory or cutover runs here.
 
@@ -348,7 +348,7 @@ Database roles are separated:
 Operator/admin actions use explicit purpose-limited service methods and safe audit
 events. The ordinary runtime role never receives blanket `BYPASSRLS`.
 
-[Phase 6G-G16E](phase_6g_g16e_transaction_scoped_ownership_context_database_role_grant_pre_auth_resolution_and_row_level_security_architecture_freeze.md)
+[Phase 6G-G16E](contracts/identity/phase_6g_g16e_transaction_scoped_ownership_context_database_role_grant_pre_auth_resolution.md)
 is now the exact subordinate authority for role topology, transaction-local
 context, pre-auth functions, per-table RLS, Alembic versus deployment/IaC
 ownership, managed-PostgreSQL portability, and the real-database security test
@@ -356,7 +356,7 @@ matrix. G16A's broad selection of explicit owner predicates plus RLS, a
 `NOBYPASSRLS` runtime, separate migration and backup roles, and short transactions
 remains unchanged. G16E is planning only and implements none of those controls.
 
-[Phase 6G-G16G](phase_6g_g16g_four_table_row_level_security_pre_auth_projection_functions_and_cross_user_security_acceptance.md)
+[Phase 6G-G16G](contracts/identity/phase_6g_g16g_four_table_row_level_security_pre_auth_projection_functions_and_cross_user.md)
 is the later implemented runtime-slice-2 authority under G16E. Together with
 G16F/G16F.1 runtime slice 1, it implements the account-table role/context/pool,
 ownership/grant, four-table ENABLE/FORCE RLS, nine-policy, three-pre-auth-function,
@@ -365,7 +365,7 @@ foundations. It does not implement authentication, FastAPI composition, report o
 Project Records PostgreSQL persistence, filesystem migration, recovery, or
 deployment, so G16A's remaining contracts are unchanged.
 
-[Phase 6G-G16F.1](phase_6g_g16f_1_migration_executor_function_owner_role_transition_and_schema_privilege_feasibility_correction.md)
+[Phase 6G-G16F.1](contracts/identity/phase_6g_g16f_1_migration_executor_function_owner_role_transition_and_schema_privilege.md)
 prospectively corrects the migration-feasibility detail without changing this
 document's canonical-artifact, filesystem-migration, backup, or recovery
 contracts. Deployment/IaC must grant environment-database `CREATE` without grant
@@ -601,7 +601,7 @@ migration, authentication, three providers, and deployment.
 
 ### Prospective current-state cross-reference: G16I
 
-[G16I](phase_6g_g16i_dormant_invitation_table_persistence_and_pre_auth_surface_removal.md)
+[G16I](contracts/data/phase_6g_g16i_dormant_invitation_table_persistence_and_pre_auth_surface_removal.md)
 later removes the empty dormant invitation surface from current head through
 `g16i0004`. G16A's canonical persistence, migration, ownership, artifact,
 filesystem transition, backup, recovery, and cutover principles remain unchanged.
@@ -666,14 +666,14 @@ Delivery was authorized, but no executable tag or Release contract was part of t
 
 ## Later G16K implementation relationship
 
-[G16K](phase_6g_g16k_authentication_capability_oidc_attempt_and_minimal_security_audit_foundation.md)
+[G16K](contracts/identity/phase_6g_g16k_authentication_capability_oidc_attempt_and_minimal_security_audit_foundation.md)
 later implements the separately approved AuthDB-1 boundary at `g16j0005`. It
 remains uncomposed and does not change G16A's canonical-artifact or filesystem-
 migration decisions, nor does it provide user-facing authentication.
 
 ## Later G16L subordinate migration-contract relationship
 
-[G16L](phase_6g_g16l_verified_account_activation_initial_session_issuance_critical_path_decomposition_and_exact_first_migration_contract_freeze.md)
+[G16L](contracts/identity/phase_6g_g16l_verified_account_activation_initial_session_issuance_critical_path.md)
 is the subordinate planning-only authority for a possible linear `g16l0006`
 child of current `g16j0005`. It freezes only the AuthDB-2A activation/first-
 session boundary and leaves existing-binding/repeat issuance descriptive. No
@@ -682,7 +682,7 @@ migration, cutover, backup, and recovery authority is unchanged.
 
 ## Later G16M subordinate implementation relationship
 
-[G16M](phase_6g_g16m_verified_self_registration_activation_and_first_application_session_foundation.md)
+[G16M](contracts/identity/phase_6g_g16m_verified_self_registration_activation_and_first_application_session_foundation.md)
 later implements only the G16L AuthDB-2A `g16l0006` database/persistence
 foundation. It leaves G16A's report/project canonical artifacts, filesystem
 migration, cutover, backup/restore/PITR, and deployment contracts unchanged.
@@ -691,7 +691,7 @@ unapproved and unimplemented.
 
 ## Later G16N subordinate migration-contract relationship
 
-[G16N](phase_6g_g16n_existing_binding_sign_in_repeat_application_session_issuance_critical_path_decomposition_and_exact_first_migration_contract_freeze.md)
+[G16N](contracts/identity/phase_6g_g16n_existing_binding_sign_in_repeat_application_session_issuance_critical_path.md)
 is the subordinate planning-only authority for a possible linear `g16n0007`
 child of current `g16l0006`. It freezes existing-binding sign-in, repeat
 application-session issuance, and the hard ten-active-session maximum without
@@ -702,7 +702,7 @@ unchanged. The current application remains filesystem-backed 30/30.
 
 ## Later G16O subordinate implementation relationship
 
-[G16O](phase_6g_g16o_existing_binding_sign_in_repeat_application_session_hard_cap_foundation.md)
+[G16O](contracts/identity/phase_6g_g16o_existing_binding_sign_in_repeat_application_session_hard_cap_foundation.md)
 later implements the exact G16N `g16n0007` hard-cap, no-eviction child as an
 uncomposed database/persistence foundation. It leaves G16A's report/project
 canonical artifacts, filesystem migration, cutover, backup/restore/PITR, and
@@ -711,7 +711,7 @@ backed 30/30; stable least-recently-seen eviction remains unapproved.
 
 ## Later G16P subordinate migration-contract relationship
 
-[G16P](phase_6g_g16p_stable_least_recently_seen_session_eviction_critical_path_decomposition_and_exact_migration_contract_freeze.md)
+[G16P](contracts/identity/phase_6g_g16p_stable_least_recently_seen_session_eviction_critical_path_decomposition.md)
 is the subordinate planning-only authority for future linear child `g16p0008`
 over implemented `g16n0007`. It freezes in-place stable least-recently-seen
 count-ten eviction, exact revocation/audit/replay/ACL semantics, preserve-
@@ -721,7 +721,7 @@ artifacts, filesystem migration, cutover, backup/restore/PITR, and deployment
 contracts unchanged; current head remains `g16n0007` and the current application
 remains filesystem-backed 30/30.
 
-[G16Q](phase_6g_g16q_stable_least_recently_seen_session_eviction_runtime_foundation.md)
+[G16Q](contracts/identity/phase_6g_g16q_stable_least_recently_seen_session_eviction_runtime_foundation.md)
 later implements `g16p0008` without changing G16A's canonical-artifact,
 filesystem-migration, cutover, recovery, or deployment decisions. The
 implementation remains uncomposed and the application remains filesystem-backed
@@ -729,7 +729,7 @@ implementation remains uncomposed and the application remains filesystem-backed
 
 ## Later G16R subordinate migration-contract relationship
 
-[G16R](phase_6g_g16r_current_session_touch_idle_expiry_refresh_and_current_session_revocation_critical_path_decomposition_and_exact_first_migration_contract_freeze.md)
+[G16R](contracts/identity/phase_6g_g16r_current_session_touch_idle_expiry_refresh_and_current_session_revocation.md)
 is the subordinate planning-only authority for future linear child
 `g16r0009` over implemented `g16p0008`. It freezes a zero-structural-
 expansion AuthDB-3A contract with two function-only auth mutations, exact
@@ -740,7 +740,7 @@ runtime is created; the application remains filesystem-backed 30/30.
 
 ## Later G16S current-session lifecycle implementation relationship
 
-[G16S](phase_6g_g16s_current_session_touch_idle_expiry_refresh_and_current_session_revocation_runtime_foundation.md)
+[G16S](contracts/identity/phase_6g_g16s_current_session_touch_idle_expiry_refresh_and_current_session_revocation.md)
 later advances the implemented database-security foundation to `g16r0009` with
 two function-only current-session mutations. It does not compose application
 persistence, migrate filesystem artifacts, change canonical-artifact authority,
@@ -748,7 +748,7 @@ or alter G16A's cutover, backup, recovery, and deployment gates.
 
 ## Later G16T subordinate rotation-contract relationship
 
-[G16T](phase_6g_g16t_application_session_rotation_critical_path_decomposition_and_exact_migration_contract_freeze.md)
+[G16T](contracts/identity/phase_6g_g16t_application_session_rotation_critical_path_decomposition_and_exact_migration.md)
 later freezes only future linear child `g16t0010` over implemented
 `g16r0009`: in-place same-row session rotation, exact old/new digest and lock
 contract, one audit/ACL/EXECUTE delta, no grace, and guarded downgrade. It
@@ -758,7 +758,7 @@ unchanged. The application remains filesystem-backed 30/30.
 
 ## Later G16U subordinate rotation implementation relationship
 
-[G16U](phase_6g_g16u_application_session_rotation_runtime_foundation.md)
+[G16U](contracts/identity/phase_6g_g16u_application_session_rotation_runtime_foundation.md)
 later implements that exact contract at linear head `g16t0010`. It adds one
 uncomposed function-only same-row rotation operation and changes no canonical-
 artifact, filesystem-migration, cutover, backup/restore/PITR, deployment, or
@@ -766,7 +766,7 @@ FastAPI composition authority. The application remains filesystem-backed 30/30.
 
 ## Later G16V subordinate owner-session contract relationship
 
-[G16V](phase_6g_g16v_own_session_inventory_revoke_one_other_and_revoke_all_critical_path_decomposition_and_exact_migration_contract_freeze.md)
+[G16V](contracts/identity/phase_6g_g16v_own_session_inventory_revoke_one_other_and_revoke_all_critical_path.md)
 later freezes future linear child `g16v0011` as the exact AuthDB-3C owner-
 session management contract: a safe authenticated read projection, narrower
 authenticated session grants, and two function-only revocation mutations. It
@@ -777,7 +777,7 @@ filesystem-backed 30/30.
 
 ## Later G16W subordinate owner-session implementation relationship
 
-[G16W](phase_6g_g16w_own_session_inventory_revoke_one_other_and_revoke_all_runtime_foundation.md)
+[G16W](contracts/identity/phase_6g_g16w_own_session_inventory_revoke_one_other_and_revoke_all_runtime_foundation.md)
 later implements the G16V contract at linear head `g16v0011`. Its safe summary,
 authenticated privilege narrowing, and two function-only revocations remain an
 uncomposed PostgreSQL foundation. G16A's canonical-artifact, filesystem-

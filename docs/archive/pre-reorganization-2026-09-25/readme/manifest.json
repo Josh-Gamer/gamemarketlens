@@ -1,0 +1,22 @@
+{
+  "source_path": "README.md",
+  "baseline_commit": "59c3ae5e5e6b532471ec951025f677d2f2bf13e7",
+  "git_blob": "279c3f67a3f7e69726112978e6cd8971de70331f",
+  "bytes": 78997,
+  "lines": 1273,
+  "sha256": "706422fc51879ce232f1644b9ce039e74da7df6c8e5d4bd94cb696007bb48ef4",
+  "reconstruction": "byte-identical",
+  "volumes": [
+    {
+      "path": "docs/archive/pre-reorganization-2026-09-25/readme/part-001.txt",
+      "order": 1,
+      "line_start": 1,
+      "line_end": 1273,
+      "byte_start": 0,
+      "byte_end_exclusive": 78997,
+      "bytes": 78997,
+      "sha256": "706422fc51879ce232f1644b9ce039e74da7df6c8e5d4bd94cb696007bb48ef4",
+      "heading": "# Game Market Intelligence Agent"
+    }
+  ]
+}

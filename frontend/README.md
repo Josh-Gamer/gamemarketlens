@@ -1,10 +1,12 @@
 # React workspace
 
 The ordinary application keeps the same **Research a game** and **Recent
-reports** destinations. The G18F candidate adds an explicit protected profile
-around that shared application. Bounded native acceptance passed, including
+reports** destinations. The implemented protected profile wraps that shared
+application and has later bounded hosted adoption. Current deployment and open
+acceptance limits are owned by the [runtime baseline](../docs/project/runtime-baseline.md)
+and [source support](../docs/product/source-support.md). G18F bounded native acceptance passed, including
 user-operated extension Send, exact protected disk downloads and real Chrome
-200% interaction. See the [G18F record](../docs/phase_6g_g18f_react_protected_reports.md)
+200% interaction. See the [G18F record](../docs/contracts/reports/phase_6g_g18f_react_protected_reports.md)
 for evidence boundaries and the handoff for delivery; production activation and
 independent closure/readiness remain separate.
 
@@ -42,7 +44,7 @@ production launcher, accepted hosted origin, or default-entry cutover.
 
 ### Build-bound same-origin Web delivery
 
-[G18H](../docs/phase_6g_g18h_protected_web_delivery.md) adds the build-only
+[G18H](../docs/contracts/operations/phase_6g_g18h_protected_web_delivery.md) adds the build-only
 `src/build/webBundle.ts` plugin. Each ordinary local/protected Vite build emits
 `.vite/manifest.json` and a private `gmi-web-bundle.json`. The descriptor binds
 the resolved profile, root base, sorted public files, eager/lazy dependencies,
@@ -64,12 +66,14 @@ startup. These hashes establish build consistency, not a supply-chain signature.
 
 ### Portfolio deployment build
 
-[G18I](../docs/phase_6g_g18i_portfolio_free_deploy.md) uses one repository-root
+[G18I](../docs/contracts/operations/phase_6g_g18i_portfolio_free_deploy.md) uses one repository-root
 Render build: install backend production dependencies, run frontend `npm ci`,
 then build with `VITE_GMI_APP_PROFILE=protected` and empty `VITE_GMI_API_BASE`.
 The backend serves the complete validated output on the same HTTPS origin.
 No frontend credential, second static service or runtime npm build is added.
-Render research defaults to closed. R3 permits one configured author to search
+Render research remains closed at the last recorded observation. The historical
+R3 profile below is a retained finite configuration contract, not today's complete
+source catalog or current opening permission. R3 permits one configured author to search
 Hades in English and explicitly choose **Generate IGDB-only report** within a
 fixed UTC window. The action projects a unique, valid IGDB member from the
 current match, preserving its original classification and other source members.
@@ -79,14 +83,17 @@ explanation. Existing local/offline/legacy report actions remain available.
 Server configuration and persistent costs govern hosted execution; no private
 owner, window, provider credential or allowance belongs in `VITE_*` values.
 
-## Explicit Steam Store action
+## Current Generate entry and retained Steam workflows
 
-After confirming an exact IGDB/Steam binding, **Generate Steam Store report**
-uses the existing Store workflow and `steam_store_profile` handoff capability.
-It includes IGDB + Store, excluding player reviews, sales estimates and full price
-analysis. **Generate report** retains the original player-feedback operation.
-Both use existing result/evidence, save notices and history navigation.
-No search, binding or capability change automatically generates a report.
+The current product uses one **Generate report** entry. The server selects an
+existing family from the admitted profile, scope and available evidence;
+[joint14](../docs/project/joint-live-readiness.md) is separately implemented and
+awaits real acceptance. Older explicit Store/player-feedback actions remain
+bounded workflow history, not a second current public Generate entry.
+After an exact IGDB/Steam binding, Store-only scope uses `steam_store_profile`,
+includes IGDB + Store and excludes player reviews/full price analysis. The
+player-feedback capability retains its own scope. Both reuse result/evidence,
+save notices and history; search, binding or capability changes never generate.
 
 A classified age gate requires explicit **Prepare browser handoff**, manual
 provider handling and separate extension Send. Pairing secrets remain in memory;
@@ -100,14 +107,14 @@ Server configuration remains the final gate.
 ## Account and report behavior
 
 The existing session owner still distinguishes checking, anonymous, authenticated and
-unavailable states. [R4 account UX](../docs/r4_account_ux_session_revalidation.md)
+unavailable states. [R4 account UX](../docs/contracts/identity/r4_account_ux_session_revalidation.md)
 keeps the public brand and navigation mounted across them. Confirmed sessions
 show **Signed in**, **Account & security**, and **Sign out**. Security controls
 start collapsed; inventory loads only on request. Session ID/times, manual
 check and rotation are further folded under **Session details / Advanced**.
 Anonymous users see **Sign in**; unavailable checks offer **Retry session check**,
 disabled while pending. Initial and soft checks offer no authorization action.
-[R5 public signup](../docs/phase_6g_r5_public_signup_activation.md) adds **Create
+[R5 public signup](../docs/contracts/identity/phase_6g_r5_public_signup_activation.md) adds **Create
 account** only after a strict, same-origin capability read explicitly enables it.
 Default Render configuration keeps that action hidden. One bounded read per
 transport includes cached failure; unavailable registration never disables Sign in.
@@ -118,7 +125,7 @@ provider password recovery and separate research eligibility.
 Private work is discarded on session invalidation,
 rotation, relevant page lifecycle events and a minimal peer-tab invalidation
 signal. An uncertain account mutation requires an explicit new check. The
-[G18F.1 correction](../docs/phase_6g_g18f_1_foreground_continuity.md) separates
+[G18F.1 correction](../docs/contracts/reports/phase_6g_g18f_1_foreground_continuity.md) separates
 ordinary foreground and explicit session checks from those hard boundaries.
 While checking, one in-memory workspace candidate stays mounted but hidden and
 inert; portals, bridge submission and new private requests are gated. Only a
@@ -139,7 +146,7 @@ retry, new intent, refreshed pairing or capture replay. Saved files already on
 disk cannot be revoked by the app. Bounded native acceptance covers these
 continuity and isolation paths; actual hosted/provider acceptance remains separate.
 
-The bounded [G18F.2 correction](../docs/phase_6g_g18f_2_handoff_settlement.md)
+The bounded [G18F.2 correction](../docs/contracts/reports/phase_6g_g18f_2_handoff_settlement.md)
 separates pairing admission from request settlement. Capture admission closes
 replay synchronously and clears the marker through the workspace state update;
 even an already queued expiry callback cannot cancel the original submit.
@@ -162,8 +169,8 @@ History uses the actual public BFF summary, detail and lineage. Metadata-v1
 reports remain readable without gaining invented regeneration metadata.
 Metadata-v2 regeneration obtains a fresh server intent for the immutable
 parent's exact scope and uses the existing direct or Steam browser workflow.
-The normal Steam action remains player feedback; no duplicate initial
-store-only action is added.
+The saved scope determines its existing Steam capability; current Generate
+does not introduce a duplicate initial store-only action.
 
 ## Verification and support boundary
 

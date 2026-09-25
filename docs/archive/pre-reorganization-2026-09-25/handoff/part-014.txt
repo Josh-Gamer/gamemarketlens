@@ -1,0 +1,2067 @@
+
+- verified pushed baseline `54cb016644c0dd3bc760074bd276247443d39ff6`
+  advanced to implementation `5d70f8bb21b4d8081c66273f3145e52f10362e87`
+  (`docs: correct Manual Intake draft conflict contract`), with the baseline as
+  its sole parent; local `main`, local `origin/main`, the remote ref, and GitHub
+  read-back all resolved to the implementation after the first push;
+- the implementation changed exactly `PROJECT_HANDOFF.md`,
+  `docs/assisted_manual_source_intake_review_workbench_planning.md`,
+  `docs/history/milestone_history.md`, and
+  `docs/manual_intake_draft_persistence_recovery_planning.md`, with 566 insertions
+  and 158 deletions;
+- the docs-only/planning-only correction resolves the conflict/Replace metadata
+  algorithm, page-session consent, and saved-versus-unsaved lifecycle while
+  preserving the C0 browser-`localStorage` owner, one-draft cardinality, explicit
+  Save/Restore/Clear, no autosave/automatic restore, no backend/Project Records
+  reuse, and the `524,288`-byte complete serialized UTF-8 cap;
+- Markdown hierarchy, code fences, tables, relative links, duplicate headings,
+  required/stale wording, targeted searches, UTF-8 without BOM, LF, final-LF,
+  trailing-whitespace, complete-diff, and Git static checks passed. Ruff, mypy,
+  pytest, frontend typecheck/tests/build, browser acceptance, and real Chrome 200%
+  were intentionally omitted—not passed for this Markdown-only slice; and
+- no runtime, API, schema, provider, analyzer, evidence, Audit, Sources,
+  storage-runtime, retention, report/export, dependency, configuration, PR, tag,
+  or Release change occurred. At C0.1 completion, FastAPI still had exactly nine
+  operations, schema `3c.3` and current-run `cmp-*` / `fb-*` accepted evidence
+  were unchanged, Manual Intake had no browser-draft runtime, the peeled
+  `v0.7-intake-continuity` target remained
+  `708caad3a40cf64ba0ba70d930e79aa153af55f2`, and Phase 5C-C1 remained
+  unapproved runtime work.
+
+### Phase 5B-B3 — Structured Review Local Navigation and Focus Continuity pushed status
+
+Phase 5B-B3 is complete, fast-forward merged, and first-pushed.
+
+- verified pushed baseline `57af742493a1e61d2b86386e918b538505fbe269` advanced to
+  implementation `319bb7e9488d8c8a0c739c6e197f762b12720c3b`
+  (`feat: add structured review local navigation`), with the baseline as its sole
+  parent; GitHub read-back confirmed exactly `README.md`, `docs/architecture.md`,
+  `docs/demo_walkthrough.md`, `frontend/src/StructuredResultReview.test.tsx`,
+  `frontend/src/StructuredResultReview.tsx`, and
+  `frontend/src/styles/result-review.module.css`, with 304 insertions and 22
+  deletions;
+- the structured Review now has a non-sticky semantic six-control section index,
+  deterministic heading focus and `auto`/`start` scrolling, and matching Back
+  focus continuity. Static component-local ownership adds no current-section,
+  scroll, URL, history, storage, or saved navigation state;
+- Jump and Back preserve the single inline inspector in its evidence origin,
+  including IDs and selection; Close still returns to the originating evidence
+  trigger. Empty sections remain navigable, while strict-parser fallback excludes
+  the index and Back controls;
+- inherited unchanged-tree verification passed 17/17 focused, 80/80 four-file
+  regression, the canonical one-worker 14-file / 268-test frontend suite,
+  typecheck, 585-module production build, Ruff format/lint, mypy over 37 source
+  files, 318 pytest tests, UTF-8/LF/static/diff checks, and Hades, Trails, and real
+  Custom browser acceptance with keyboard/focus/inspector behavior, clean console,
+  zero navigation requests, and mandatory 320/390/640 CSS-pixel reflow;
+- all three real results contained only resolved evidence IDs, so the unresolved
+  detail browser path was not independently exercised; focused regression passed.
+  Markdown and JSON download buttons were triggered, but completion events were
+  not captured and disk readback, native Save As, the native Windows picker, and
+  real Chrome 200% zoom were not independently verified; and
+- schema `3c.3`, exactly nine local API operations, deterministic mock default,
+  competitor-summary-only OpenAI scope, normalized current-run `cmp-*` / `fb-*`
+  accepted evidence, citation-coverage Audit, supplied-metadata Sources,
+  metadata-only persistence, no generated snapshot retention, package/lockfile,
+  global CSS/breakpoints/typography, Streamlit parity, PR, tag, and Release remain
+  unchanged. No B3.1, B4, or next product slice is approved.
+
+### Phase 5B-B2.1 — Evidence Detail Local Fail-Closed Contract Hardening pushed status
+
+Phase 5B-B2.1 is complete, fast-forward merged, and first-pushed.
+
+- verified pushed baseline `e439110314744c7d7ba55dc7d3ad111d06162039`
+  advanced to implementation `f87dff92a1ec761b2817cae94e4c89568fe3d8f9`
+  (`fix: harden evidence detail local fail-closed behavior`), with the baseline as
+  its sole parent. The active one-worker Windows Vitest contract and prerequisite
+  React Custom 320px maintenance at `d8d185b2a2f70b8e11c1d382025994c2e3525334`
+  were integrated before verification;
+- GitHub read-back confirmed exactly `frontend/src/resultReview.ts`,
+  `frontend/src/resultReview.test.ts`, `frontend/src/StructuredResultReview.tsx`,
+  and `frontend/src/StructuredResultReview.test.tsx`, with 260 insertions and 55
+  deletions;
+- strict whole-Review validation still requires schema `3c.3`, normalized core
+  fields and arrays, and non-empty string evidence references. A shape-valid
+  non-empty reference may now remain an interactive control even when it cannot
+  resolve locally. The detail index admits only one unambiguous usable normalized
+  `cmp-*` or `fb-*` row; missing, malformed, wrong-kind, and duplicate detail
+  fail closed for that reference only while the remaining Review and raw tabs stay
+  available. Raw counts continue to reflect the original response arrays;
+- resolved detail retains the current-run normalized accepted-evidence statement.
+  Unresolved detail does not assert evidence acceptance and explicitly keeps raw
+  JSON, citation-coverage Audit, and supplied-metadata Sources separate; neither
+  Audit nor Sources is presented as detail authority, validation, credibility,
+  ranking, or freshness;
+- the single inline inspector retains Enter/Space activation, canonical-reference
+  switching, Close and focus return, zero interaction requests, and the existing
+  completed-result lifecycle. No second evidence interpretation path was added;
+- Ruff format/lint, mypy over 37 source files, all 318 pytest tests, frontend
+  typecheck, 61 focused parser/renderer tests, and 124 five-file integration tests
+  passed. Two consecutive canonical one-worker suites passed 14/14 files and
+  264/264 tests in 172.37 and 166.55 seconds with exit 0 and no Worker/RPC,
+  `onTaskUpdate`, unhandled, assertion, or timeout error. The production build and
+  UTF-8/LF/mode/static/diff checks passed; the existing greater-than-500-kB build
+  advisory remains informational;
+- combined-tree browser acceptance used FastAPI on `127.0.0.1:8011` and Vite on
+  `127.0.0.1:5173`. Hades, Trails, and real uploaded Custom results retained the
+  six Review/Markdown/JSON/Trace/Audit/Sources views; competitor and feedback
+  detail, canonical-reference switching, keyboard activation, focus return, new
+  successful run, Start New, and the expected metadata-save 503 fail-closed path
+  worked with one inspector and a clean console. Evidence and tab interaction
+  added zero network requests;
+- at 320/390/640 CSS pixels, document/body, Custom form, inspector, result tabs,
+  download controls, and evidence controls stayed within their containers with no
+  page horizontal overflow, clipping, overlap, or functionality loss. Chrome
+  file-chooser upload was exercised, but the native Windows picker was not.
+  Chrome completion events reported `custom-analysis-report.md` (15,359 bytes)
+  and `custom-analysis-export.json` (35,112 bytes); disk-file readback and native
+  Save As were not independently verified;
+- Real Chrome 200% zoom was not independently verified. The mandatory 320/390/640
+  CSS-pixel reflow and interaction gates were completed on the combined
+  maintenance-plus-B2.1 tree; and
+- public schema `3c.3`, exactly nine local API operations, Markdown/JSON report
+  and export contracts, provider/analyzer behavior, normalized current-run
+  accepted-evidence semantics, persistence/storage/retention, package/lockfile,
+  Vite/Vitest configuration, dependency set, PR, tag, and Release remain
+  unchanged. Phase 5B-B3 is unapproved and was not started.
+
+### Maintenance — React Custom Form 320px Reflow Hardening pushed status
+
+This frontend maintenance implementation is complete, fast-forward merged, and
+first-pushed.
+
+- verified pushed baseline `48fb38898c3b86c1faec6f84497ca3b79f6d027c`
+  advanced to implementation `d8d185b2a2f70b8e11c1d382025994c2e3525334`
+  (`fix: harden React Custom form 320px reflow`), with the baseline as its sole
+  parent. GitHub read-back confirmed exactly `frontend/src/CustomAnalysis.test.tsx`
+  and `frontend/src/styles.css`;
+- the root cause was intrinsic grid sizing: at the 320 CSS-pixel acceptance
+  viewport, `.form-grid` had about 239 CSS pixels available while its auto track
+  expanded to about 286 CSS pixels. The scoped CSS now uses a shrinkable
+  `minmax(0, 1fr)` track, explicit `min-width: 0`, bounded full-width native file
+  inputs and textareas, and wrapping long file-summary names. It does not hide
+  overflow;
+- the regression test enforces that stable stylesheet contract and does not
+  claim that jsdom proves browser scroll geometry;
+- Ruff format and lint passed; mypy passed over 37 source files; all 318 Python
+  tests passed; frontend typecheck passed; 58 focused App/Custom tests passed;
+  the canonical one-worker suite passed 14/14 files and 247/247 tests in 188.37
+  seconds with exit 0 and no worker/RPC, `onTaskUpdate`, unhandled, assertion, or
+  timeout error; and the production build plus UTF-8/LF/mode/diff checks passed.
+  The existing greater-than-500-kB build advisory remains informational;
+- localhost browser acceptance used FastAPI on `127.0.0.1:8011` and Vite on
+  `127.0.0.1:5173`. At 320 CSS pixels, document/body widths were 305/305 and the
+  form grid and file inputs were 239/239; at 390 they were 375/375 and 310/310;
+  at 640 they were 625/625 and 559/559. All three widths had no page horizontal
+  overflow, clipped information, out-of-bounds controls, or overlaps;
+- the Custom flow covered long-filename upload, remove/re-upload, preview, run,
+  all six result views, keyboard tab navigation, one evidence inspector with
+  focus return, reset, and local validation. Markdown and JSON browser download
+  completion was observed through Chrome events as `custom-analysis-report.md`
+  (15,487 bytes) and `custom-analysis-export.json` (35,388 bytes). The native
+  Windows picker, disk-file readback, and native Save As dialog were not
+  independently verified;
+- adjacent Manual Intake, Project Records, and Hades example navigation remained
+  usable at 320 CSS pixels. Project Records correctly failed closed with HTTP
+  503 because no explicit `GMI_PROJECT_STORAGE_ROOT` was supplied. Browser
+  console warnings/errors were empty, and network behavior was limited to the
+  expected preview, Custom run, example run, and safe Project Records requests;
+- Real Chrome 200% zoom was not independently verified. The mandatory
+  320/390/640 CSS-pixel reflow and interaction gates were completed; and
+- package/lockfile and Vite/Vitest configuration were unchanged. No hidden
+  overflow, backend/API, schema/report/export, persistence/storage/retention,
+  provider/analyzer, accepted-evidence, dependency, PR, tag, or Release change
+  occurred. At that maintenance checkpoint, the separate Phase 5B-B2.1 dirty
+  worktree was preserved byte-for-byte and remained unclosed; it was later
+  independently integrated, verified, completed, and pushed as recorded above.
+
+### Maintenance — Windows Canonical Vitest Worker Cap Recalibration pushed status
+
+This verification-governance maintenance implementation is complete,
+fast-forward merged, and first-pushed.
+
+- verified baseline `808ee887e096075943e5ca39ff019899311281ac` advanced to
+  implementation `54d0534479bd31ea27e51a6837e0e006d90bfb3b`
+  (`chore: recalibrate Windows Vitest worker cap to one`), with the baseline as
+  its sole parent. GitHub read-back confirmed exactly `AGENTS.md`,
+  `.codex/environments/environment.toml`, and `README.md`;
+- the preceding Worker/RPC investigation was Partially conclusive. The React
+  Custom maintenance exact tree completed 14/14 files and 247/247 assertions in
+  two direct canonical two-worker runs but exited 1 both times with the identical
+  `onTaskUpdate` RPC timeout. The B2.1 263-test exact tree passed two-worker 2/2,
+  so the local trigger remains intermittent and timing-sensitive rather than a
+  simple suite-size threshold. No repository-local lifecycle defect was
+  confirmed;
+- one-worker evidence passed the maintenance exact tree 3/3, the B2.1 exact tree
+  2/2, and this clean implementation tree 2/2. The clean tree passed 14/14 files
+  and 246/246 tests with exit 0 in 168.97 and 163.19 seconds and produced no
+  worker/RPC, `onTaskUpdate`, unhandled, assertion, or timeout error;
+- TOML parsing and exact Frontend quality Action validation, frontend typecheck,
+  both canonical one-worker suites, production build, UTF-8/LF/mode, and static
+  diff checks passed. Lockfile-fixed `npm ci` populated only ignored dependencies
+  and left package/lock blobs unchanged. Ruff, mypy, pytest, and browser
+  acceptance were intentionally omitted—not passed;
+- the active Windows canonical full-suite cap changed from two to one while the
+  default forks pool, file-parallelism configuration, isolation, assertions,
+  retry, timeout, focused-test behavior, and test semantics remain unchanged.
+  This is not product runtime behavior or cross-platform Vitest configuration;
+  and
+- at that worker-contract checkpoint, both original dirty feature worktrees and
+  all six dirty-file hashes were preserved, and React Custom 320px maintenance
+  plus Phase 5B-B2.1 remained unclosed. Both were later independently completed
+  and pushed. No test, Vite config, dependency, product runtime, backend/API,
+  schema, provider, analyzer, accepted-evidence, storage, retention, PR, tag, or
+  GitHub Release change occurred in the worker-contract slice.
+
+### Phase 5B-B2 — Structured Review Evidence Trace Navigation pushed status
+
+Phase 5B-B2 is complete, fast-forward merged, and first-pushed.
+
+- implementation `bf3a012efbae265b2a2c7e6143b56183cdcdc248`
+  (`feat: add structured review evidence trace navigation`) has sole parent
+  `f8fc0e2b33464a633b9f5ee61fd26616291c2621`. GitHub read-back confirmed exactly
+  the 14 approved frontend, test, style, and supporting documentation files;
+- semantic evidence-ID buttons resolve one inline inspector only from normalized
+  current-response competitors and player feedback. Enter, Space, reference
+  switching, Close, and focus return are supported. Missing, duplicate, or
+  malformed detail fails closed only for that ID; the other Review sections, raw
+  tabs, and current-response downloads remain available;
+- evidence interaction adds no request, navigation, persistence, scoring, source
+  validation, or analysis. Pending/failed reruns and metadata save preserve the
+  prior inspector; a new completed response, reset, or confirmed context handoff
+  clears it;
+- Ruff format/lint, mypy over 37 files, 318 pytest tests, frontend typecheck, 106
+  focused tests, the canonical two-worker 14-file / 246-test suite, and production
+  build passed. The existing >500 kB bundle advisory remains non-blocking;
+- browser acceptance covered Hades, Trails, Custom Analysis, Project Records,
+  Manual Intake handoff, malformed/unresolved fail-closed behavior, keyboard and
+  focus behavior, clean console, zero evidence-interaction network requests, and
+  deterministic 320/390/640 CSS px reflow. Real Chrome 200% zoom was not
+  independently verified because the available automation surface could not
+  observe browser chrome. Deterministic reflow, keyboard, focus, interaction,
+  console, and network acceptance were completed instead. Chrome file chooser API
+  upload was exercised, but the native Windows picker was not. Download buttons
+  were triggered, but the browser download event, native download, and Save As
+  were not verified; Blob contents, fixed names, and object URL revocation are
+  covered by unit tests;
+- README now records the canonical Windows two-worker command without making it a
+  product or cross-platform Vitest contract, and the B1.1 ledger wording now
+  records B1's later independent verification, commit, merge, and push without
+  rewriting B1.1 history; and
+- schema `3c.3`, deterministic mock default, optional OpenAI competitor-summary-
+  only scope, deterministic analyzers, accepted-evidence semantics,
+  `evidence_audit`, `source_register`, exactly nine local API operations,
+  metadata-only persistence, and no-raw-input/generated-snapshot/browser-storage
+  boundaries remain unchanged. No dependency, backend/API, report/export,
+  provider, analyzer, storage, retention, Streamlit, PR, tag, or GitHub Release
+  change occurred.
+
+### Phase 5B-B1 — Structured Result Review Core pushed status
+
+Phase 5B-B1 is complete, fast-forward merged, and first-pushed.
+
+- implementation `ee79f886dc6a6876ec7c4305f883bf3d77d6e6a8`
+  (`feat: add structured result review core`) has sole parent
+  `d627635e89ef553c58bea9ade7390b17d410ddce`. GitHub read-back confirmed one
+  commit and exactly the 17 approved docs, App/Completed Result/Custom/Manual
+  test/component/style, and new Structured Review parser/component/test/style
+  files;
+- Hades, Trails, and successful Custom results default to Review before the five
+  unchanged raw tabs. The pure non-mutating parser strictly consumes the required
+  schema `3c.3` subset, permits unconsumed top-level fields, and fails closed.
+  Raw tabs, current-response downloads, pending/failed reruns, and metadata-save
+  behavior remain available and unchanged;
+- the initial full suite failed 233/234 on one stale Markdown-default Manual
+  Intake test assumption; focused diagnosis reproduced it. The test now selects
+  Markdown before the unchanged sentinel, with no production defect or Manual
+  Intake runtime change. Two later four-worker runs passed all 234 assertions
+  but exited 1 only on the Vitest `onTaskUpdate` RPC timeout; after B1.1, the
+  canonical two-worker run passed 14/14 files and 234/234 assertions with exit 0;
+- the initial 320 CSS px raw JSON overflow came from existing raw `<pre>`
+  containment, not Review parsing/runtime. Minimal `min-width: 0` containment on
+  `.result-panel`, `.split-content`, and its section children fixed it. Review
+  and all raw tabs passed at 320/390/640 CSS px, including long text and malformed
+  safe fallback, without page overflow, clipping, overlap, or control loss;
+- Ruff format/lint, mypy over 37 files, 318 pytest tests, typecheck, the full
+  frontend suite, build, static audit, Hades/Trails/real Custom upload and run,
+  metadata save, Project Records, Manual Intake handoff, fallback/download,
+  keyboard/focus, clean console, and expected/zero-extra network checks passed.
+  Real Chrome 200% was not independently verified and was non-blocking; and
+- no dependency, backend/API/schema/report/export/persistence/provider/analyzer/
+  evidence/storage/retention/PR/tag/Release change occurred. Exactly nine local
+  API operations, schema `3c.3`, deterministic mock default, OpenAI competitor-
+  summary-only scope, and current-run `cmp-*` / `fb-*` accepted evidence remain.
+
+### Phase 5B-B1.1 — Windows Vitest Worker Contract Recalibration pushed status
+
+Phase 5B-B1.1 is complete, fast-forward merged, and first-pushed.
+
+- baseline: `ce9cb41c9e20b9cab6177047aa667d69150b3939`;
+- implementation: `a757d8e742e2afb8bcf43cd6b246eec0d6df84c9`
+  (`chore: recalibrate Windows Vitest worker cap`), with the baseline as its
+  sole parent. GitHub read-back confirmed that `main` advanced by exactly this
+  commit and changed only `.codex/environments/environment.toml` and
+  `AGENTS.md`;
+- on the expanded B1 14-file / 234-test suite, four workers produced the same
+  `[vitest-worker]: Timeout calling "onTaskUpdate"` twice after all assertions
+  passed, and three workers reproduced that exact result once. Two workers then
+  completed twice with 14/14 files, 234/234 assertions, exit 0, and no
+  worker/RPC or unhandled error, making two the highest stable tested cap;
+- the clean-main hardening worktree passed frontend typecheck, the canonical
+  two-worker baseline suite at 12 files / 198 tests with exit 0 in 95.39
+  seconds, the production build, TOML/UTF-8/LF checks, and static diff checks.
+  Lockfile-fixed `npm ci` populated only ignored dependencies and left the
+  package-lock Git blob unchanged;
+- the Windows full-suite verification contract now uses `--maxWorkers=2` while
+  retaining the default pool, file parallelism, assertions, retry, timeout, and
+  test semantics. Focused suites remain slice-specific; this is not product
+  runtime behavior or cross-platform Vitest configuration;
+- Ruff, mypy, pytest, and browser acceptance were intentionally omitted—not
+  passed—because this implementation changes only contributor/environment
+  verification governance; and
+- B1 product work was deliberately left uncommitted during this hardening slice,
+  then restored onto its pushed status baseline with all seven production-file
+  hashes unchanged before separate canonical two-worker verification and the B1
+  commit. B1.1 itself changed no test, dependency declaration, Vitest config,
+  production behavior, API, schema, export, persistence, tag, or GitHub Release.
+  Its compact correction changed only `PROJECT_HANDOFF.md` and
+  `docs/history/milestone_history.md`; its own final pushed SHA was resolved from
+  GitHub rather than recorded recursively here.
+
+### Maintenance — Browser Zoom, Reflow, and Responsive Acceptance Governance pushed status
+
+This docs-only governance slice is complete, fast-forward merged, and
+first-pushed.
+
+- starting baseline: `01636ee486f4a6f20fb36149bcc17f100aa9b973`
+  (`docs: record Phase 5A-A4 push status`);
+- implementation: `449f717e4493f37f80fde6f4e95c0f435eb1acfe`
+  (`docs: govern browser zoom and reflow acceptance`), with the starting baseline
+  as its sole parent;
+- primary `main` fast-forwarded without a merge commit and the first push
+  completed as `01636ee..449f717  main -> main`; local `main`, local
+  `origin/main`, live remote `main`, and GitHub `main` then all resolved to the
+  implementation commit;
+- the stable policy makes deterministic `320` / `390` / `640 px` reflow and
+  interaction acceptance mandatory, makes real browser `200%` a conditional
+  manual gate, and prohibits proxy or emulation evidence from being claimed as
+  real zoom proof;
+- the implementation changed only `AGENTS.md` and `PROJECT_HANDOFF.md`. Complete
+  Markdown diff, heading hierarchy, relative-link, zoom-wording, A4-history,
+  UTF-8 without BOM, LF/final-LF, trailing-whitespace, and Git static checks
+  passed. Ruff, mypy, pytest, frontend typecheck/tests/build, browser acceptance,
+  A4 `320` / `390` / `640 px`, and real Chrome `200%` gates were intentionally
+  omitted—not passed;
+- schema `3c.3`, deterministic mock default, optional OpenAI competitor-summary-
+  only scope, exactly nine local API operations, normalized current-run `cmp-*`
+  / `fb-*` accepted evidence, and metadata-only persistence remain unchanged.
+  No raw-input or generated-snapshot retention was added; and
+- no product, runtime, test, config, API, schema, provider, analyzer, evidence,
+  storage, privacy, tag, or GitHub Release change occurred. No pull request was
+  created, and Phase 5B remains unapproved.
+
+### Browser zoom, reflow, and responsive acceptance governance
+
+The one-time Phase 5A-A4 browser criterion is now a stable contributor and
+browser-acceptance policy. The authoritative full rule for future UI slices is
+in [AGENTS.md](AGENTS.md): deterministic `320` / `390` / `640 px` reflow and
+interaction acceptance is mandatory, while real Chrome `200%` page zoom is a
+conditional real-browser acceptance requirement. When that gate is mandatory,
+agent-automated verification is allowed only when automation can both set and
+authoritatively observe exact `200%`; otherwise the coding agent must pause for
+user-assisted manual setting and explicit confirmation before continuing
+in-page acceptance. The `640 px` desktop zoom-pressure proxy is not proof of
+real browser zoom. Phase 5A-A4's historical result remains unchanged: real
+Chrome `200%` was not independently verified. This docs-only governance slice
+changes no product, runtime, API, schema, provider, analyzer, evidence, storage,
+privacy, or retention behavior.
+
+### Phase 5A-A4 — Manual Intake Selected Review Actions pushed status
+
+Phase 5A-A4 — Manual Intake Selected Review Actions is complete,
+fast-forward merged, and first-pushed.
+
+- baseline: `1d6ee8b43936f2eff61e289a5098eba414d23d11`
+  (`docs: record Windows Vitest worker contract push status`);
+- test-only prerequisite: `fbb04010ceb7562cb2fc39b25b995da968ba001c`
+  (`test: stabilize frontend full-suite timing`). It changed only
+  `frontend/src/App.test.tsx` and `frontend/src/CustomAnalysis.test.tsx`, split
+  composite tests while retaining assertions, and set one suite-scoped
+  15-second budget on each suite. It changed no global or per-test timeout,
+  retry, skip, worker, pool, file-parallelism, or production behavior;
+- implementation: `bfb423b16fd7c9b0899b2cb97095804a4465c514`
+  (`feat: add Manual Intake selected review actions`);
+- `main` fast-forwarded linearly as `1d6ee8b -> fbb0401 -> bfb423b`; the first
+  push completed as `1d6ee8b..bfb423b  main -> main`, after which local
+  `HEAD`, local `main`, local `origin/main`, and live remote `main` all resolved
+  to the implementation commit. No merge commit was created;
+- controlled ID-keyed visible-card selection now exposes checkboxes in both
+  expanded and collapsed cards, Select all visible, Clear selection, and cleanup
+  on filter change, removal, or a selected card leaving the active filter;
+- one confirmed atomic action can target Candidate, Approved for mapping,
+  Deferred, or Excluded. Bulk Approved fails closed for the whole selection and
+  lists every blocker by candidate type, original card number, and exact missing
+  fields; cancel and success restore focus without partial mutation;
+- the 25-competitor plus 50-feedback boundary passed. Candidate arrays, fields,
+  notes, IDs, order, density, readiness, serialization, and handoff remain
+  authoritative; selection, target, confirmation, blockers, and action status
+  remain React process-memory-only;
+- post-merge frontend verification passed: typecheck; A4 focused 4 files / 108
+  tests in 133.78 seconds, including selected-actions 10/10; App/Custom focused
+  2 files / 55 tests in 50.38 seconds; and the one canonical four-worker full
+  suite at 12 files / 198 tests in 139.21 seconds. There were no assertion
+  failures, test timeouts, worker/RPC or `onTaskUpdate` errors, or unhandled
+  errors;
+- production build passed with 582 modules in 8.42 seconds: CSS 23.04 kB raw /
+  4.91 kB gzip and JS 541.50 kB raw / 165.50 kB gzip. The existing single-
+  chunk >500 kB warning was recorded and remained non-blocking;
+- Ruff format checked 64 files and Ruff lint passed; mypy passed over 37 source
+  files; pytest passed 318 tests in 84.08 seconds with only the existing
+  Starlette/httpx warning. Static diff checks passed, the primary worktree
+  remained clean, and package/lockfile hashes remained unchanged;
+- same-hash browser evidence was reused rather than rerun: earlier closure had
+  three consecutive canonical four-worker 198/198 suites; actual root usable
+  widths 320/390/640 passed reflow and selected-review interactions; the 25/50/75
+  boundary, Deferred, Excluded, Approved fail-closed zero-partial-mutation path,
+  keyboard/focus, handoff -> Preview -> deterministic mock Run, and console/
+  network checks passed;
+- Real Chrome 200% page zoom was not independently verified because the
+  available automation surface could not observe browser chrome. This was a
+  user-approved A4-specific non-blocking criterion: 640 px is the project-defined
+  layout-pressure proxy, not real zoom proof. The 390 px modal-body 1 px
+  subpixel/CSSOM rounding produced no root overflow, clipping, horizontal
+  scrolling, or functional loss;
+- exactly nine local API operations, schema `3c.3`, deterministic mock default,
+  OpenAI competitor-summary-only scope, deterministic analyzers, and normalized
+  current-run `cmp-*` / `fb-*` accepted evidence remain unchanged. Persistence
+  stays metadata-only with no raw-upload or generated-snapshot retention, no
+  browser storage, and no connector, URL fetching, live research, or automatic
+  approval. Package/lockfile and Vitest config are unchanged; the Windows
+  canonical command remains `npm test -- --run --maxWorkers=4`;
+- this compact status correction changes only `PROJECT_HANDOFF.md` and
+  `docs/history/milestone_history.md`. No pull request, tag, or GitHub Release
+  action occurred. The correction commit and its second push are reported in
+  the completion handoff rather than self-recorded before they exist.
+
+### Phase 4C-D0 pushed status
+
+Phase 4C-D0 Authority Truth Extraction and GitHub-First Sources Policy is
+complete. Implementation commit
+`2b6191a2f21418e3b0233ce62a092825e6c3122c` was fast-forward merged into
+`main` and the first push to `origin/main` succeeded. Immediately after that
+push, local `main`, local `origin/main`, and remote `main` all resolved to the
+implementation commit.
+
+The authority hierarchy and historical ledger are now the pushed design.
+GitHub-first repository authority and the Project Sources fallback policy are
+active. Runtime behavior, schema `3c.3`, mock-default, optional OpenAI
+competitor-summary-only behavior, provider/analyzer/evidence/storage contracts,
+and tag state did not change. Ruff, mypy, pytest, frontend typecheck, frontend
+tests, and frontend build were intentionally omitted because this slice changed
+only Markdown authority/history documentation and no runtime, tests,
+dependencies, commands, report/export behavior, data, assets, or configuration.
+
+The final status-maintenance commit SHA is reported in the completion response
+and must be resolved from GitHub in the next session rather than self-recorded
+inside this commit.
+
+### Phase 4C-D1 pushed status
+
+Phase 4C-D1 Current Public and Reviewer Documentation Consolidation is complete.
+Implementation commit `199714d75c752bf548962a095ab98b8714b72139`
+consolidated `README.md`, `docs/architecture.md`, `docs/demo_walkthrough.md`, and
+`docs/project-positioning.md`, was fast-forward merged into `main`, and was
+pushed to `origin/main`. After the first push, local `main`, local
+`origin/main`, and remote `main` all resolved to the implementation commit.
+
+The slice changed only those four Markdown files. Link, heading/anchor, Mermaid,
+terminology, stale-phrase, encoding, EOL, compression, complete-diff, and
+`git diff --check` reviews passed. Ruff, mypy, pytest, frontend typecheck/tests,
+and frontend build were intentionally omitted because runtime, tests,
+dependencies, command contracts, report/export behavior, data, assets, and
+configuration did not change. Public schema `3c.3`, mock-default, optional
+OpenAI competitor-summary-only behavior, provider/analyzer/evidence/storage
+contracts, and tag state remain unchanged.
+
+### Phase 4C-D2 pushed status
+
+Phase 4C-D2 Reviewer Asset and v0.6 Release Readiness is complete.
+Implementation commit `30117e96e9293464c4462b6766569bda84519013` added
+a real-browser React workspace capture, aligned the Streamlit-first README, and
+linked the asset from the demo walkthrough. It was fast-forward merged into
+`main` and pushed to `origin/main`; after that first push, local `main`, local
+`origin/main`, and remote `main` all resolved to the implementation commit.
+
+The implementation changed only `README.md`, `docs/assets/react-workspace.png`,
+and `docs/demo_walkthrough.md`. Real-browser Custom preview/run in deterministic
+mock mode, screenshot privacy/visual review, Ruff format/lint, mypy, 271 Python
+tests, frontend typecheck, 63 frontend tests, production build, and diff checks
+passed. Runtime behavior, public schema `3c.3`, mock-default and optional OpenAI
+competitor-summary-only behavior, provider/analyzer/evidence/storage contracts,
+and the historical `v0.5-portfolio-demo` target remained unchanged. The D2
+implementation itself created no tag or GitHub Release. A later, separately
+authorized release action created the annotated `v0.6-local-workspace` tag and
+GitHub Release `v0.6 — Local Analysis Workspace`, both anchored at
+`c2b5c7c3293324b69b8ee983b43271b87d8f45b7` (`docs: record Phase 4C-D2
+delivery`). The final status-maintenance commit SHA is reported in the completion
+response rather than self-recorded here.
+
+### Phase 4C-D3 pushed status
+
+Phase 4C-D3 — Repository Line-Ending and Codex Worktree Governance is
+complete. Implementation commit `0ce953ce82e63d127c5a8288f2b77dc4150e513e`
+established repository LF normalization and Windows Codex exact-edit and
+worktree governance, was fast-forward merged into `main`, and was pushed to
+`origin/main`.
+
+`git add --renormalize .` was a no-op because index blobs were already LF; it
+created no second implementation commit. The remaining 140 status-only `.M`
+entries came from stale file-size/stat metadata after the approved CRLF-to-LF
+working-tree conversion: all 140 filtered and raw tracked hashes matched the
+index. A guarded alternate-index `git add -u -- .` and the single authorized
+real-index `git add -u -- .` preserved the exact tree, blob OIDs, paths, modes,
+stage map, binary hashes, and empty semantic diff while revalidating tracked
+files and stat metadata and clearing status.
+
+Ruff format/lint, mypy over 37 source files, 318 Python tests, frontend
+typecheck, 119 frontend tests across nine files, production build, EOL
+classification, full-diff review, and diff checks passed. Browser smoke was
+intentionally omitted because this governance slice changed no runtime
+behavior. Public schema `3c.3`, mock-default and optional OpenAI
+competitor-summary-only behavior, provider/analyzer/evidence/storage
+contracts, and the historical `v0.5-portfolio-demo` target remain unchanged.
+No tag or GitHub Release was created.
+
+### Phase 4C-D4 — Release History and Anchor Reconciliation pushed status
+
+Phase 4C-D4 is complete, fast-forward merged, and first-pushed.
+
+- implementation commit:
+  `12f05536b0daa0b8c19fc2e72df0b283b89531e4`;
+- sole implementation parent:
+  `aa19b6b01d3a229a5656d9fcc6aef44ae5fbc2c6`;
+- `main` fast-forwarded as `aa19b6b..12f0553`; the first push completed as
+  `aa19b6b..12f0553  main -> main`; afterward local `main`, local
+  `origin/main`, `git ls-remote origin refs/heads/main`, and GitHub pushed
+  `main` all resolved to the implementation commit;
+- direct GitHub and remote-ref verification confirmed Release
+  `v0.6 — Local Analysis Workspace`, annotated tag `v0.6-local-workspace`, tag
+  object `bcb75b91980df63ec89f3ee7c669626cd379ad5f`, and peeled target
+  `c2b5c7c3293324b69b8ee983b43271b87d8f45b7` (`docs: record Phase 4C-D2
+  delivery`); the first-pushed implementation commit is 18 commits beyond that
+  target;
+- the implementation changed only `PROJECT_HANDOFF.md`, `README.md`, and
+  `docs/history/milestone_history.md`; Release/tag, repository-wide wording,
+  Markdown structure, relative links, tables, SHA, encoding, EOL, complete-diff,
+  and Git checks passed;
+- Ruff, mypy, pytest, frontend typecheck/tests/build, and browser acceptance were
+  intentionally omitted because this was a pure Markdown governance slice with
+  no runtime, tests, dependencies, configuration, data, assets, command, report,
+  or export change;
+- no tag or GitHub Release was created, edited, deleted, moved, overwritten, or
+  rebuilt by Phase 4C-D4; at that time `v0.5-portfolio-demo` remained at
+  `cadd587c563d4c0af7eabece190b13a1dcdec899`, `v0.6-local-workspace` remained at
+  `c2b5c7c3293324b69b8ee983b43271b87d8f45b7`, and no v0.7 or new Release had
+  been approved. A later separately authorized release action created the current
+  v0.7 tag and GitHub Release described above;
+- public schema `3c.3`, mock-default behavior, optional OpenAI
+  competitor-summary-only scope, exactly nine API operations, accepted
+  backend-normalized current-run `cmp-*` / `fb-*` evidence, and all runtime,
+  provider, analyzer, storage, and retention/privacy boundaries remain unchanged;
+- this compact correction is docs/status-only; its own final pushed `main` SHA
+  must be resolved from GitHub rather than recursively recorded here.
+
+### Phase 4C-D5 — v0.7 Release Preparation pushed status
+
+Phase 4C-D5 is complete, fast-forward merged, and first-pushed.
+
+- implementation commit
+  `49bd123b2d952b0e3ea1d5f966edec1720560f31`, with sole parent
+  `189256b2756f8c128af3fdcd3f4d285a6231af30`;
+- `main` fast-forwarded and the first push completed as
+  `189256b..49bd123  main -> main`; afterward local `main`, local
+  `origin/main`, `git ls-remote origin refs/heads/main`, GitHub API, and the
+  GitHub connector all resolved to the implementation commit;
+- the implementation changed only `README.md`,
+  `docs/assets/releases/v0.7/react-manual-intake-workspace.png`,
+  `docs/demo_walkthrough.md`, and `docs/project-positioning.md`;
+- the public story now leads with the current Manual Intake-to-Custom workflow
+  and metadata-only continuity, while preserving Streamlit as the shortest
+  credential-free evidence proof and the earlier React image as a historical
+  v0.6-era checkpoint;
+- at the time of Phase 4C-D5, the v0.7 tag and GitHub Release had not yet been
+  created; D5 prepared the preferred identity but did not create or approve a
+  tag, Release, or pull request. A later separately authorized release action
+  created annotated tag `v0.7-intake-continuity` and GitHub Release
+  `v0.7 — Analyst Intake and Continuity`;
+- Ruff format/lint, mypy over 37 source files, 318 Python tests, frontend
+  typecheck, a focused rerun of one transient timeout plus a clean 124-test full
+  frontend rerun, production build, Connected Chrome acceptance on 8011/5173,
+  console review, PNG/hash/dimensions, Markdown link/heading, UTF-8 without BOM,
+  LF-only, complete-diff, and Git checks passed;
+- browser acceptance covered a checked-in Example, Manual Intake batch/review/
+  blocker/filter/density/handoff behavior, deterministic Custom preview/run,
+  metadata-only save, Project Records detail/delete, cancel/confirm saved-context
+  replacement, and fresh local-file upload plus new Preview/Run. Chrome
+  `filechooser.setFiles(...)` proved real browser upload, not native Windows
+  picker interaction; no native Save As dialog was exercised;
+- runtime behavior, public schema `3c.3`, mock-default behavior, optional OpenAI
+  competitor-summary-only scope, exactly nine API operations, backend-owned
+  normalized `cmp-*` / `fb-*` evidence, and all provider, analyzer, storage,
+  retention, and privacy boundaries remain unchanged;
+- the final status-maintenance commit is docs/status-only and its own pushed
+  `main` SHA must be resolved from GitHub rather than recorded recursively here.
+
+### Phase 4C-D6 — Release Authority and Phase 4 Closure pushed status
+
+The Phase 4C-D6 implementation is complete, fast-forward merged, and
+first-pushed.
+
+- implementation commit
+  `50cf3f0bd3bbf77737919af53450c43895edcaea`, with sole parent
+  `708caad3a40cf64ba0ba70d930e79aa153af55f2`;
+- `main` fast-forwarded and the first push completed as
+  `708caad..50cf3f0  main -> main`; afterward local `main`, local `origin/main`,
+  and `git ls-remote origin refs/heads/main` all resolved to the implementation
+  commit;
+- the implementation changed only `AGENTS.md`, `PROJECT_HANDOFF.md`, `README.md`,
+  `docs/demo_walkthrough.md`, `docs/history/milestone_history.md`, and
+  `docs/project-positioning.md`;
+- the documentation now records live v0.7 Release authority, Phase 4 closure,
+  four-category capability status, the proposed but unapproved Phase 5 direction,
+  and the React/Streamlit/CLI/FastAPI delivery-surface strategy;
+- public schema `3c.3`, deterministic mock default, optional OpenAI
+  competitor-summary-only scope, deterministic analyzers, exactly nine local API
+  operations, normalized current-run `cmp-*` / `fb-*` evidence, metadata-only
+  project records, and no raw-input or generated-snapshot retention remain
+  unchanged;
+- repository-wide stale-phrase review, relative-link, heading hierarchy, table
+  structure, Release metadata, UTF-8 without BOM, LF-only, complete-diff,
+  attribute, and Git checks passed;
+- Ruff, mypy, pytest, frontend typecheck/tests/build, and browser acceptance were
+  intentionally omitted because this was a pure Markdown governance slice with
+  no runtime, tests, dependencies, configuration, data, assets, command, report,
+  or export change;
+- No tag or GitHub Release was created, edited, moved, deleted, recreated, or
+  republished. No pull request was created;
+- this compact status correction changes only `PROJECT_HANDOFF.md` and
+  `docs/history/milestone_history.md`; its own final pushed `main` SHA must be
+  resolved from GitHub rather than recorded recursively here.
+
+### Phase 5A-A1 — React Design System Foundation pushed status
+
+Phase 5A-A1 is complete, fast-forward merged, and first-pushed.
+
+- clean-baseline `npm test -- --run` twice produced 123 passes and one Manual
+  Intake timeout while the focused test passed in 2.77 seconds; diagnosis found
+  three independent full user flows synchronously combined in one test, with no
+  missing await, race, leak, retry, skip, or production defect;
+- test-only prerequisite `cf20688d3398bd3e86ad449f76a52e14a8f4f298` split
+  those flows into single-contract tests without weakening assertions or changing
+  production behavior; the focused file passed 20/20, the split regressions passed
+  ten consecutive repetitions, and the original full command passed 126/126 three
+  consecutive times before MUI installation;
+- implementation `98c8f2c588a7d7289629e8ae05b11e0b97aaa154`, with sole
+  parent `cf20688d3398bd3e86ad449f76a52e14a8f4f298`, added MUI 9.2.0
+  plus required Emotion peers, a typed theme/CSS-variable foundation, external
+  CSS/CSS Modules, shared status/card/button/alert primitives, an accessible MUI
+  overwrite dialog, and the representative Custom Title field;
+- `main` fast-forwarded and the first push completed as
+  `6dfd155..98c8f2c  main -> main`;
+- final gates passed: Ruff format/lint, mypy over 37 source files, 318 Python
+  tests, frontend typecheck, 128 frontend tests across ten files, production
+  build, dependency/static-style/EOL/diff review, and localhost browser acceptance
+  on backend 8011/frontend 5173;
+- browser acceptance covered four workspaces, keyboard tabs/focus, example run,
+  Manual Intake filters/density/readiness/approved-only handoff, deterministic
+  Custom preview/run, overwrite cancel/confirm, metadata-only Project Records,
+  responsive layouts, 200% page scale without horizontal overflow, and real
+  Chrome `filechooser.setFiles(...)` upload of the checked-in Trails 2-competitor/
+  4-feedback fixtures; both browser consoles were warning/error-free, and the
+  native Windows picker dialog was not exercised;
+- the final bundle is 505.74 kB JavaScript (155.90 kB gzip) and 17.22 kB CSS
+  (4.07 kB gzip); JavaScript gzip increased 76.63 kB from the pre-MUI baseline,
+  below the approximately 150 kB review threshold;
+- public schema `3c.3`, deterministic mock default, optional OpenAI
+  competitor-summary-only scope, deterministic analyzers, exactly nine local API
+  operations, normalized current-run `cmp-*` / `fb-*` evidence, metadata-only
+  storage, no raw-input/generated-snapshot retention, and the v0.7 tag/Release
+  remain unchanged. No pull request, tag, or Release was created;
+- this compact status correction changes only `PROJECT_HANDOFF.md` and
+  `docs/history/milestone_history.md`; its own final pushed `main` SHA must be
+  resolved from GitHub rather than recorded recursively here.
+
+### Phase 5A-A2 — Bounded Competitor Batch Entry pushed status
+
+Phase 5A-A2 — Bounded Competitor Batch Entry is complete. Implementation commit
+`b6261adcf89773ee5968198a01173f8671372442`, whose sole parent is the verified
+`7914fe81b5904ce538cc48a3d27a481047c4bc74` baseline, was fast-forward merged
+into `main`. The first push to `origin/main` succeeded from `7914fe8` to
+`b6261ad`; local `main`, local `origin/main`, `ls-remote`, the GitHub REST API,
+and the GitHub connector all then resolved the implementation commit.
+
+- React Manual Intake now accepts atomic batches of at most 25 non-empty
+  competitor rows with strict 7/8-tab-column parsing, canonical-header rejection,
+  positional aggregate errors, semicolon-only multi-value handling, stable
+  Candidate numbering/focus/filter/reset behavior, and no automatic approval,
+  Preview, or Run;
+- the existing feedback batch flow retains its parser and behavior while sharing
+  the accessible MUI panel/input/button/alert presentation and external CSS
+  Modules foundation;
+- Ruff format/lint, mypy over 37 source files, 318 Python tests, frontend
+  typecheck, 58 focused and 145 full frontend tests across ten files, production
+  build, dependency/static-style/link/EOL/encoding/complete-diff checks, and
+  `git diff --check` passed;
+- localhost browser acceptance used backend `127.0.0.1:8011` and frontend
+  `127.0.0.1:5173`; it covered valid 7/8-column input, arbitrary non-URL source
+  text, duplicates/order, atomic validation and repair, header/25/26 boundaries,
+  feedback regression, hidden-filter focus, reset, approved-only Custom handoff,
+  390 px and 640 px constrained responsive layouts, unique IDs/ARIA, and a clean
+  console. Actual browser 200% zoom and the native Windows picker were not
+  exercised;
+- the production bundle is 511.13 kB JavaScript (157.36 kB gzip) and 17.50 kB
+  CSS (4.12 kB gzip), an increase of 5.39 kB JavaScript (1.46 kB gzip) and
+  0.28 kB CSS (0.05 kB gzip) from the Phase 5A-A1 baseline;
+- public schema `3c.3`, deterministic mock default, optional OpenAI
+  competitor-summary-only scope, deterministic analyzers, exactly nine local API
+  operations, normalized current-run `cmp-*` / `fb-*` evidence, metadata-only
+  storage, no raw-input/generated-snapshot retention, and the v0.7 tag/Release
+  remain unchanged. No pull request, tag, or Release was created;
+- this compact status correction changes only `PROJECT_HANDOFF.md` and
+  `docs/history/milestone_history.md`; its own final pushed `main` SHA must be
+  resolved from GitHub rather than recorded recursively here.
+
+### Phase 5A-A3A — Manual Intake Candidate Card and Field Migration pushed status
+
+Phase 5A-A3A — Manual Intake Candidate Card and Field Migration is complete,
+fast-forward merged, and first-pushed.
+
+- implementation commit
+  `6892199ca611afc050ab027a463ab543c9b5edc4`, with sole parent
+  `ef236cc275742260cb2e46b85789b6b0b4f9528f`;
+- `main` fast-forwarded as `ef236cc..6892199`; the first push completed as
+  `ef236cc..6892199  main -> main`; afterward local `main`, local
+  `origin/main`, `git ls-remote origin refs/heads/main`, GitHub REST, and the
+  GitHub connector all resolved to the implementation commit;
+- competitor and feedback candidate cards, their fields, real MUI Select review
+  controls, analyst-only notes, readiness guidance, collapse/summary/remove
+  actions, and Add actions now use the A1 MUI/shared-primitives and external
+  CSS Modules foundation;
+- `ManualIntakeWorkspace` continues to own candidate and density state, review
+  and filter behavior, focus recovery, batch parsing, full-array blockers and
+  handoff, overwrite confirmation, Preview-before-Run, reset, and all workflow
+  orchestration; the extracted candidate cards remain controlled presentation
+  components;
+- test decomposition directly protects the component migration while retaining
+  default Vitest file parallelism and the default timeout, with no retry, skip,
+  timeout, pool, sequence, or concurrency override. Coverage is 7 candidate-card
+  tests, 49 workspace tests, and 33 pure-helper tests; the 89-test focused gate
+  passed, the 176-test full frontend suite passed three consecutive times, and
+  five critical regression groups passed ten consecutive focused repetitions;
+- frontend typecheck and production build passed. Ruff format/lint, mypy over
+  37 source files, and 318 Python tests passed. Browser acceptance and real
+  200% browser zoom passed; the native Windows picker was not exercised;
+- the production bundle is 520.55 kB JavaScript (160.46 kB gzip) and 18.11 kB
+  CSS (4.25 kB gzip);
+- exactly nine local API operations, public schema `3c.3`, deterministic mock
+  default, optional OpenAI competitor-summary-only scope, deterministic
+  analyzers, normalized current-run `cmp-*` / `fb-*` evidence, metadata-only
+  storage, and all evidence/storage/retention/privacy contracts remain
+  unchanged;
+- annotated tag `v0.7-intake-continuity` remains fixed at peeled target
+  `708caad3a40cf64ba0ba70d930e79aa153af55f2`, and its GitHub Release remains
+  unchanged. No pull request, tag, or Release action occurred;
+- this compact status correction changes only `PROJECT_HANDOFF.md` and
+  `docs/history/milestone_history.md`. Runtime gates are intentionally omitted
+  for this Markdown-only correction; the A3A implementation gates recorded
+  above were completed on the implementation tree. The correction's own final
+  pushed `main` SHA must be resolved from GitHub rather than recorded
+  recursively here.
+
+### Phase 5A-A3B — Manual Intake Workspace Chrome and Review Controls Migration pushed status
+
+Phase 5A-A3B — Manual Intake Workspace Chrome and Review Controls Migration is
+complete, fast-forward merged, and first-pushed.
+
+- implementation commit
+  `ded0d7e0d08d78d9f8f62ef50ddfe39a9f32502e`, with sole parent
+  `b47e464b83f3605d89c3a8709e364ec6c47ace3e`;
+- `main` fast-forwarded as `b47e464..ded0d7e`; the first push completed as
+  `b47e464..ded0d7e  main -> main`; afterward local `main`, local
+  `origin/main`, `git ls-remote origin refs/heads/main`, and GitHub REST all
+  resolved to the implementation commit;
+- the implementation changed exactly nine files: four current public/reviewer
+  docs (`README.md`, `docs/architecture.md`, `docs/demo_walkthrough.md`, and
+  `docs/project-positioning.md`), `frontend/src/ManualIntakeWorkspace.tsx`,
+  `frontend/src/ManualIntakeWorkspace.test.tsx`,
+  `frontend/src/CustomAnalysis.test.tsx`, `frontend/src/styles.css`, and the new
+  `frontend/src/styles/manual-intake-workspace.module.css`;
+- Manual Intake intro/boundary chrome, Memory-only status, pressed-button
+  filters and counts, filter summary, section headings and counts, density
+  controls, filtered empty states, readiness/blockers, handoff/reset actions,
+  and workflow status now use MUI/shared primitives and an external CSS Module.
+  Filters remain `aria-pressed` buttons rather than tabs or radios;
+- `ManualIntakeWorkspace` continues to own state, focus recovery, readiness,
+  serialization, handoff, reset, and workflow orchestration. Backend analysis
+  ownership and every API, evidence, storage, and export boundary are unchanged;
+- verification completed on the exact implementation tree: Custom Analysis
+  45/45, Manual Intake Workspace 47/47, Candidate Cards 7/7, three consecutive
+  exact-default-parallel frontend suites at 175/175, TypeScript typecheck, Vite
+  production build, Ruff format/lint, mypy over 37 source files, 318/318 Python
+  tests, and static/style/UTF-8/LF/final-LF/diff checks;
+- actual Chrome page zoom 200% acceptance passed through user-performed manual
+  review. Connected Chrome automation could not reliably set or read
+  browser-level zoom, and the built-in browser surface was unavailable; this is
+  not recorded as a Codex automated 200% pass;
+- exactly nine local API operations, public schema `3c.3`, deterministic mock
+  default, optional OpenAI competitor-summary-only scope, deterministic
+  analyzers, normalized current-run `cmp-*` / `fb-*` accepted evidence,
+  metadata-only persistence, and no raw-input or generated Markdown/JSON
+  snapshot retention remain unchanged;
+- `.codex/environments/environment.toml` did not change. The user-triggered
+  Environment Action root-resolution issue remains a separate future slice
+  requiring explicit approval;
+- annotated tag `v0.7-intake-continuity` and its GitHub Release remain
+  unchanged. No pull request, tag, or Release action occurred;
+- this compact status correction changes only `PROJECT_HANDOFF.md` and
+  `docs/history/milestone_history.md`. Runtime gates are intentionally omitted
+  for the Markdown-only correction because no runtime, test, dependency,
+  configuration, data, asset, command, schema, report/export, or product
+  behavior changed. The correction's own final pushed `main` SHA must be
+  resolved from GitHub rather than recorded recursively here.
+
+### Maintenance — Manual Intake Suite Timing Stabilization pushed status
+
+Maintenance — Manual Intake Suite Timing Stabilization is complete,
+fast-forward merged, and first-pushed.
+
+- implementation commit
+  `f0107111299816335ce82bde8dc8ece567707ffe`, with sole parent
+  `0cf99c5e28388943c66147be8ce2452ceda3f46c`; `main` fast-forwarded and
+  the first push completed as `0cf99c5..f010711  main -> main`; afterward
+  local `main`, local `origin/main`, and
+  `git ls-remote origin refs/heads/main` all resolved to the implementation
+  commit;
+- the test-only implementation changed only
+  `frontend/src/ManualIntakeWorkspace.test.tsx`: one combined filter-focus
+  scenario was split into two independent tests, and the 48-test suite has
+  one explicit `30_000` ms timeout with no per-test timeout, retry, or
+  command-line timeout override;
+- verification passed with `48/48 × 5` consecutive exact file runs,
+  `176/176 × 3` consecutive default-parallel full frontend suites, frontend
+  typecheck and production build, Ruff format and lint checks, mypy over 37
+  source files, 318/318 Python tests, and static UTF-8/LF/final-LF/diff
+  checks;
+- no runtime, API, schema, provider, analyzer, evidence, storage,
+  report/export, or Environment behavior changed. The public schema remains
+  `3c.3`; the deterministic mock remains the default; optional OpenAI remains
+  limited to competitor-summary generation; all nine API operations remain
+  unchanged. No pull request, tag, or Release action occurred;
+- this compact status correction changes only `PROJECT_HANDOFF.md` and
+  `docs/history/milestone_history.md`. Runtime gates are intentionally omitted
+  for the Markdown-only correction because it changes no runtime, test,
+  dependency, configuration, data, asset, command, schema, report/export, or
+  product behavior. The correction's own final pushed `main` SHA must be
+  resolved from GitHub rather than recorded recursively here.
+
+### Maintenance — Windows Vitest Four-Worker Verification Contract pushed status
+
+Maintenance — Windows Vitest Four-Worker Verification Contract is complete,
+fast-forward merged, and first-pushed.
+
+- validation commit `9ba4b91fdf05656d42fa6dd1c30ad6156a203c00`, with sole
+  parent/baseline `58577e73e9200030e72cbde586e03d0b17fa9006`; the first push
+  completed as `58577e7..9ba4b91  main -> main`, after which local `HEAD`,
+  local `main`, local `origin/main`, and live remote `main` all resolved to the
+  validation commit;
+- the Windows full-suite contributor contract is
+  `npm test -- --run --maxWorkers=4`; the Frontend quality Action uses
+  `npm.cmd test -- --run --maxWorkers=4`. The default pool, file parallelism,
+  assertions, retry, and timeout behavior remain unchanged;
+- validation before the primary-main closure passed three current-worktree
+  `176/176` full suites in 87.61, 96.64, and 94.66 seconds, the exact Frontend
+  quality Action body at `176/176` in 91.43 seconds, and an equivalent
+  four-worker diagnostic sample at `5/5`;
+- the first post-merge primary-main typecheck failed because local
+  `node_modules` lacked lockfile-declared `@mui/material`. The existing
+  lockfile was rehydrated with `npm ci --no-audit --no-fund`, adding 223
+  packages without changing `package.json` or `package-lock.json`; the
+  dependency remained `@mui/material@9.2.0`, and typecheck then passed;
+- the first post-merge four-worker suite passed `175/176`: the sole failure was
+  `CustomAnalysis.test.tsx:791`, which ran for 5.608 seconds and exceeded the
+  existing default 5000 ms test timeout. It had no assertion, worker/RPC, or
+  `onTaskUpdate` failure. The one authorized unchanged retry then passed all
+  11 files and `176/176` tests in 95.17 seconds with exit code 0 and no
+  assertion failure, test timeout, worker/RPC error, `onTaskUpdate`, or other
+  unhandled error;
+- after the retry, production build passed with 573 modules in 3.48 seconds;
+  output was 0.42 kB HTML, 20.79 kB CSS (4.57 kB gzip), and 524.34 kB
+  JavaScript (161.07 kB gzip), with only the existing over-500 kB chunk
+  warning. Ruff format checked 64 files, Ruff lint passed, mypy passed over 37
+  source files, and all 318 Python tests passed in 146.48 seconds with the
+  existing Starlette/httpx deprecation warning. Git diff/static, dependency-
+  tree, manifest-hash, process-hygiene, and worktree-isolation checks passed;
+- the following five lifecycle surfaces were covered by the one-time governance
+  exception and were not reported as passed: Fresh-worktree automatic Setup,
+  Actual Action UI invocation, Action UI variable injection, UI-terminal
+  Ctrl+C, and Task-end automatic Cleanup.
+  Not independently verified due to Codex local-unpushed-commit worktree and
+  Environment lifecycle limitations.
+- package and lockfile contents and dependency versions did not change. Vitest
+  config, pool, file parallelism, timeout, retry, skip, non-Windows behavior,
+  product runtime, API, public schema `3c.3`, provider, analyzer, evidence,
+  storage/privacy, and report/export contracts remain unchanged. A4 remains
+  uncommitted and unmerged in its isolated worktree. No pull request, tag, or
+  GitHub Release action occurred;
+- this compact status correction changes only `PROJECT_HANDOFF.md` and
+  `docs/history/milestone_history.md`. Runtime gates were not rerun solely for
+  this Markdown-only correction; the implementation-tree results are recorded
+  above. The correction's own final pushed `main` SHA must be resolved from
+  GitHub rather than recorded recursively here.
+
+### Maintenance — Codex Environment Manual Action Root Resolution Hardening pushed status
+
+Maintenance — Codex Environment Manual Action Root Resolution Hardening is
+complete, fast-forward merged, and first-pushed.
+
+- implementation commit
+  `ef998b8f7028c575cccc64392e7efdcee8f6b817`, with sole parent
+  `8b4f7cf617dd16c2514586ff507d97ce862f8ce9`; `main` fast-forwarded from
+  `8b4f7cf` to `ef998b8`, and the first push succeeded. Afterward local `main`,
+  local `origin/main`, `git ls-remote origin refs/heads/main`, and GitHub all
+  resolved to the implementation commit;
+- the config-only implementation changed only
+  `.codex/environments/environment.toml`. `Python quality checks`, `Frontend
+  quality checks`, `Run Streamlit`, `Run FastAPI — Acceptance (No Reload)`,
+  and `Run React` now use one fail-closed repository-root resolution contract:
+  a nonblank `CODEX_WORKTREE_PATH` is authoritative; a blank or whitespace
+  value falls back to the current PowerShell working directory; the selected
+  path is resolved and checked as a filesystem directory with `.git`,
+  `pyproject.toml`, and Action-specific markers;
+- Setup, Cleanup, Action ordering, ports, and `Check local services` are
+  unchanged. FastAPI remains no-reload on `127.0.0.1:8011`; React remains
+  strict-port on `127.0.0.1:5173` with a process-local backend origin;
+- complete diff, TOML parsing, UTF-8 without BOM, LF/final-LF, trailing-
+  whitespace, secret/machine-path, and root-resolution matrix checks passed.
+  Exact tracked Python and Frontend bodies passed Ruff format/lint, mypy over
+  37 source files, 318/318 Python tests, frontend typecheck, 176/176 frontend
+  tests, and production build. Exact FastAPI, React, Streamlit, local-services,
+  service-health, proxy-health, and Cleanup bodies passed, and ports 8011,
+  5173, and 8501 could be rebound after cleanup;
+- the user explicitly approved a one-time validation exception. Automatic
+  fresh-task Setup, actual Codex Action UI execution, real Action-terminal
+  Ctrl+C graceful shutdown, and automatic task-end Cleanup were not
+  independently verified. Codex App probes routed model workspace, terminal
+  workspace, selected branch, and Environment lifecycle inconsistently;
+  programmatic Windows `CTRL_C_EVENT` did not terminate the three process
+  groups and is not equivalent to real Action-terminal Ctrl+C. These are
+  client/lifecycle evidence blockers, not tracked command-body failures;
+- public product behavior, exactly nine API operations, schema `3c.3`,
+  deterministic mock default, optional OpenAI competitor-summary-only scope,
+  providers, analyzers, evidence, storage/privacy, and report/export contracts
+  remain unchanged. No pull request, tag, or GitHub Release action occurred;
+- this compact status correction changes only `PROJECT_HANDOFF.md` and
+  `docs/history/milestone_history.md`. Ruff, mypy, pytest, frontend
+  typecheck/tests/build, and browser acceptance are intentionally omitted—not
+  passed—for this Markdown-only correction. Its own final pushed `main` SHA
+  must be resolved from GitHub rather than recorded recursively here.
+
+### Codex Windows Environment Hardening pushed status
+
+Codex Windows Environment Hardening is complete, fast-forward merged, and
+first-pushed.
+
+- implementation commit
+  `5a85baa468b6451cee5ec3ff7269873ae55c77b3`, with sole parent
+  `9015a4112215aac7e6a9ad710dd0adc7cdf19856`; `main` fast-forwarded as
+  `9015a41..5a85baa` and the first push completed as
+  `9015a41..5a85baa  main -> main`; local `main`, `origin/main`,
+  `git ls-remote`, GitHub REST, and the GitHub connector all resolved to the
+  implementation commit;
+- the config-only implementation changed only
+  `.codex/environments/environment.toml`. Setup now uses a worktree-local
+  `.venv`, editable `.[dev]` installation, import smoke, and frontend
+  `npm ci`;
+- the Python quality Action uses the worktree `.venv` and unique `C:\tmp`
+  mypy/pytest paths. FastAPI acceptance uses port `8011`, `--app-dir`, and
+  no reload; React uses backend `8011`, port `5173`, and `--strictPort`.
+  The Environment also provides a local-services check and generated-artifact
+  Cleanup;
+- clean-worktree validation proved pre-existing automatic Setup artifacts,
+  editable distribution metadata, and imports from the current worktree.
+  Ruff format/lint, mypy over 37 source files, 318 Python tests, frontend
+  typecheck, 176 frontend tests, production build, FastAPI/React plus
+  backend/frontend/proxy health, and Cleanup exact-body validation passed;
+- runtime validation used exact Action command bodies with process-local
+  `CODEX_WORKTREE_PATH` injection. Action UI clicking, Action UI variable
+  injection, UI-terminal Ctrl+C behavior, and task-end automatic Cleanup were
+  not independently validated;
+- public product behavior, API, schema, providers, analyzers, evidence,
+  storage/privacy, and Release state did not change. Public schema remains
+  `3c.3`, deterministic mock remains default, and optional OpenAI remains
+  competitor-summary only. No pull request, tag, or Release action occurred;
+- this compact status correction changes only `PROJECT_HANDOFF.md` and
+  `docs/history/milestone_history.md`. Its own final pushed `main` SHA must
+  be resolved from GitHub rather than recorded recursively here.
+
+### Codex Environment Repository Workflow Governance pushed status
+
+Codex Environment Repository Workflow Governance is complete, fast-forward
+merged, and first-pushed.
+
+- implementation commit
+  `48e4e6bb005467b6f9f0ba51b1d68d672522ad79`, with sole parent
+  `0194709c5cad3d2e1313490741bb3c923c7d14e8`; `main` fast-forwarded and the
+  first push completed as `0194709..48e4e6b  main -> main`; local `main`,
+  `origin/main`, `git ls-remote`, and GitHub all resolved to the implementation
+  commit;
+- the governance-only implementation changed only `AGENTS.md`, adding the
+  tracked Codex Environment repository workflow for generated configuration,
+  repository-shared versus personal-only settings, proportional verification,
+  explicitly authorized config-only validation commits, fresh-worktree
+  acceptance, detached validation worktrees, `CODEX_WORKTREE_PATH` evidence
+  distinctions, and ordinary Git authorization and follow-through;
+- complete diff, UTF-8 without BOM, LF/final-LF/trailing-whitespace, TOML
+  parse, secret/machine-specific-path, and Git checks passed. Ruff, mypy,
+  pytest, frontend typecheck/tests/build were intentionally omitted—not passed
+  because the implementation was Markdown-only governance;
+- public product behavior and current stable boundaries did not change:
+  exactly nine API operations, schema `3c.3`, deterministic mock default,
+  optional OpenAI competitor-summary-only scope, deterministic analyzers,
+  normalized current-run `cmp-*` / `fb-*` accepted evidence, metadata-only
+  storage/privacy, and no raw-input or generated-snapshot retention.
+  `v0.7-intake-continuity` tag and GitHub Release state remain unchanged. No
+  pull request, tag, or Release action occurred; A3B remains unapproved;
+- this compact status correction changes only `PROJECT_HANDOFF.md` and
+  `docs/history/milestone_history.md`. Its own final pushed `main` SHA must be
+  resolved from GitHub rather than recorded recursively here.
+
+### Phase 4C-C12 — React Ephemeral Manual Mapping Workbench pushed status
+
+Phase 4C-C12 — React Ephemeral Manual Mapping Workbench is complete. It was
+previously recorded without a C-number as React Ephemeral Manual Mapping
+Workbench. Implementation commit
+`d7e71d2780f39169322dbd558503c44bfad6ba90` was fast-forward merged into
+`main` and pushed to `origin/main`. After the first push, local `main`, local
+`origin/main`, and GitHub pushed `main` all resolved to the implementation
+commit.
+
+The frontend-only runtime slice adds volatile competitor and feedback mapping
+candidates, explicit human review states, approved-only deterministic in-memory
+CSV File handoff into Custom Analysis, and a required fresh backend preview
+before run. It adds no backend/API, persistence, browser storage, connector, URL
+fetching or validation, scoring, automatic approval, schema, provider, analyzer,
+evidence, report/export, tag, or GitHub Release behavior.
+
+Ruff format/lint, mypy over 37 source files, 98 focused and 318 full Python
+tests, frontend typecheck, 96 frontend tests, production build, complete diff
+review, and diff checks passed. Connected Chrome core smoke and upload automation
+passed; the user-performed real Chrome downloads passed. Connected-Chrome
+automated download event/disk detection remained blocked, and no automated
+download-to-disk or native Save As coverage is claimed.
+
+### Phase 4C-C13 pushed status
+
+Phase 4C-C13 — Manual Intake Feedback Batch Entry is complete. Implementation
+commit `406f64aad38b319cd66edb510b4212fc4522dca0` was fast-forward merged into
+`main` as `716bacd..406f64a`. The first push succeeded as
+`716bacd..406f64a  main -> main`. After that push, local `main`, local
+`origin/main`, remote `main`, and GitHub pushed `main` all resolved to the
+implementation commit.
+
+The frontend-only runtime slice adds atomic tab-separated feedback batch entry
+to React Manual Intake. Each non-empty line maps to one feedback Candidate. The
+parser splits on the first tab; trims label and feedback boundaries; preserves
+subsequent tabs, input order, and duplicates; ignores blank lines; and accepts
+at most 50 non-empty records. Malformed input returns all applicable
+line-numbered errors with zero partial append. Successful rows append as
+unapproved Candidate rows, with no automatic approval, Preview, or Run.
+
+Batch entry makes no standalone backend request and adds no candidate
+persistence, browser storage, filesystem storage, or API operation. The API
+remains exactly nine operations, public schema remains `3c.3`, and storage
+manifest/run versions remain `1`. Provider, analyzer, evidence, report, and
+storage-version contracts are unchanged. Accepted evidence remains
+backend-normalized current-run `cmp-*` / `fb-*`; Candidate, Approved for mapping,
+Deferred, Excluded, and analyst notes remain non-evidence.
+
+Ruff, mypy, 22 focused frontend tests, 107 full frontend tests, 318 Python
+tests, frontend typecheck, production build, diff checks, and Connected Chrome
+acceptance passed. Browser acceptance used backend `127.0.0.1:8011`. Download
+controls were observed, but no download was triggered and no disk-download or
+native Save As verification is claimed. No tag or GitHub Release action
+occurred.
+
+## Current product state
+
+The approved future product direction is an automatic, evidence-backed market
+research report from a selected game: **Select game → Generate report → Inspect
+evidence → Download/reopen → optionally refine**. G1 ships the bounded offline
+foundation for checked-in synthetic packets, deterministic
+`src-*` → `fact-*` → `claim-*` traceability, and optional bounded LLM extraction
+and primary selection. G4 ships one selected exact-ID IGDB current-response profile
+report; G9B adds one separately invoked limited report over that reacquired profile
+plus an explicitly reviewed fixed Steam Store product page. G9B.2 adds the exact
+local Chrome/Edge user-completed age-gate continuation through a paired React
+capsule without challenge automation or browser-session import. G9B.3.1 makes the
+shared direct/capsule parser accept one exact first-nonempty About marker followed
+by ordered content headings while retaining fail-closed structural rejection.
+G11A adds an isolated provider-neutral identity-match technical preview, and G11B
+adds its separately explicit exact-QID Wikidata-only current-response report for a
+selected Wikidata-only match. G0 remains planning authority for broader controlled
+live-source coverage, end-to-end multi-source orchestration, refinement, reopening,
+and latest-five public report history; those broader capabilities are not current
+runtime.
+
+The shipped product is a portfolio-grade, productizable, evidence-backed game-
+market intelligence assistant for bounded manually supplied inputs. It remains
+an offline-default modular monolith, not a live research agent or production
+platform. Manual Intake is the current preparation workflow and is planned to
+become correction, refinement, private-input, and analyst override rather than
+the future primary journey.
+
+Current positioning:
+
+- the G1 CLI turns one checked-in synthetic source packet into a separately
+  validated, citation-complete automatic Markdown/JSON report foundation;
+- the React primary route can generate the unchanged selected IGDB profile report
+  or, after an explicit zero-request Steam binding, a separate limited two-source
+  current response with no persistence or representative-market claim; an exact
+  eligible age-gate outcome may continue only through the explicit paired local
+  Chrome/Edge handoff and distinct browser-assisted result;
+- a separate explicit G10B action can add bounded recent English and Simplified-
+  Chinese player-feedback samples to that exact profile/store object; it publishes
+  aggregate English paraphrases and count-only coverage, not representative-market
+  evidence, and retains no raw review or report history;
+- an isolated Advanced technical preview can aggregate current IGDB/Wikidata
+  identity candidates, hold one volatile provider-neutral selection, explicitly
+  generate a one-source Wikidata-only report when the match is Wikidata-only, or
+  generate a conflict-aware combined/partial report from a combined match;
+- small, traceable competitor and player-feedback inputs become a
+  decision-ready brief;
+- normalized evidence and citation validation make claims inspectable;
+- deterministic analysis plus a narrow provider boundary keeps the workflow
+  reproducible;
+- Streamlit, CLI, FastAPI, and React are delivery layers over shared Python
+  services rather than separate analysis implementations;
+- current product usability is preferred over extra portfolio polish unless a
+  slice explicitly selects reviewer/interview work.
+
+## Current runtime surfaces
+
+### Shared analysis paths
+
+The checked-in Hades and Trails example packs and bounded custom inputs use the
+same ingestion, normalization, analysis, citation-validation, report, and export
+boundaries.
+
+The workflow accepts:
+
+- competitor CSV, including optional `source_type` metadata;
+- player-feedback TXT or CSV, including optional supplied source metadata;
+- title and optional target market, platforms, genre, audience, and business
+  question;
+- checked-in Hades and Trails example packs.
+
+The shared pipeline:
+
+1. validates and normalizes inputs into stable `cmp-*` and `fb-*` evidence;
+2. derives the competitor comparison matrix;
+3. invokes the selected competitor-summary provider;
+4. derives deterministic player themes, opportunities/risks, recommendation
+   candidates, and executive snapshot;
+5. validates citations;
+6. derives `evidence_audit` and `source_register`;
+7. renders Markdown and serializes public JSON schema `3c.3`.
+
+### Streamlit
+
+Streamlit supports:
+
+- Hades and Trails example-pack selection;
+- bounded Custom upload analysis;
+- display-safe Custom input preview/review;
+- starter template downloads;
+- current-result Markdown/JSON downloads;
+- optional explicit-root metadata-only local project records for completed
+  Custom runs;
+- save, list, view, and delete of storage-owned records;
+- display-safe C5 input review metadata when available;
+- Streamlit-only C6 saved context restoration before required fresh re-link /
+  re-upload and rerun through `run_custom_analysis()`.
+
+Streamlit does not run analysis automatically from saved metadata and does not
+retain raw uploads or generated snapshots.
+
+### CLI
+
+The CLI supports:
+
+- `examples list`;
+- `examples run hades`;
+- `examples run trails-first-chapter`;
+- backward-compatible `sample` and `custom`;
+- `custom-preview` for display-safe factual review without analysis;
+- optional explicit-root persistence for completed `custom` runs through
+  `--save-project --project-storage-root <path>`;
+- `projects list`, `projects show`, and `projects delete`.
+
+The CLI does not provide project load/rerun or full project management.
+
+### Local FastAPI wrapper
+
+The local-only FastAPI wrapper exposes exactly twenty-three current method/path
+operations:
+
+- `GET /api/health`;
+- `GET /api/examples`;
+- `POST /api/examples/{example_id}/run`;
+- `GET /api/research-report-examples`;
+- `POST /api/research-report-examples/{example_id}/run`;
+- `POST /api/research-reports/igdb-game-profile`;
+- `POST /api/research-reports/igdb-steam-store-profile`;
+- `POST /api/research-reports/igdb-steam-store-profile/user-page`;
+- `POST /api/research-reports/igdb-steam-store-player-feedback`;
+- `POST /api/research-reports/igdb-steam-store-player-feedback/user-page`;
+- `POST /api/research-reports/wikidata-game-profile`;
+- `POST /api/research-reports/igdb-wikidata-game-profile`;
+- `POST /api/custom/preview`;
+- `POST /api/custom/run`;
+- `POST /api/source-candidates/steam-news/fetch`;
+- `POST /api/game-identities/resolve`;
+- `POST /api/game-identities/wikidata/resolve`;
+- `POST /api/game-identities/matches/resolve`;
+- `POST /api/projects`;
+- `GET /api/projects`;
+- `GET /api/projects/{project_id}`;
+- `GET /api/projects/{project_id}/runs/{run_id}/decision-context`;
+- `DELETE /api/projects/{project_id}`.
+
+The original health, Examples, and Custom operations retain their existing
+analysis contracts. G2 owns only the no-store checked-in research-report example
+catalogue and explicit run operations; the run calls the existing G1 service and
+returns one validated current response under the 1 MiB successful-envelope cap.
+G4 owns only the no-store selected exact-ID IGDB game-profile report operation. It
+preflights configured automatic-report OpenAI, reacquires and strictly projects one
+bounded IGDB source through a token/validate/Games/revoke lifecycle, completes
+cleanup before the shared G1 publication core and selected-profile extractor,
+and returns one validated current response without source-snapshot, report-history,
+or Project Record persistence. G9B owns only the no-store selected IGDB +
+explicitly bound Steam Store limited-report operation. It completes the same IGDB
+lifecycle and
+cleanup first, then one fixed bounded Steam Store GET and strict title projection,
+and invokes the generic core once over exactly two ordered Source Records under an
+18-draft cap and required-Steam-fact rule. Failure is atomic and no HTML, source
+snapshot, binding, Project Record, or report history is retained. G9B.2 owns only
+the strict no-store user-page begin/submit/cancel operation, one app-instance grant/
+pairing coordinator, and the local Chrome/Edge explicit active-tab bridge. Its
+submit reuses the production Steam parser and the same generic core after request-
+scoped capsule projection and exact-ID IGDB cleanup; it adds no source family,
+schema, persistence, history, or provider-call budget.
+G10B owns the separate no-store direct bilingual player-feedback operation and its
+capability-isolated user-page continuation. The source makes four fixed recent
+English/Simplified-Chinese positive/negative requests with pair-level atomicity;
+valid responses contain two, four, or six ordered Source Records. Deterministic
+projection and a private 32-draft multi-reference trust boundary publish only
+aggregate English paraphrases and count-only coverage. G9B/G9B.2 and the production
+WebExtension are unchanged; raw bodies, raw reviews, pairings, and reports remain
+volatile, and there is no history, persistence, representative-market meaning, or
+live-provider acceptance.
+G11A owns only the strict provider-neutral identity-match aggregate operation and
+Advanced technical preview with one volatile selection. G11B owns only the
+separate no-store exact-QID Wikidata game-profile report operation for a selected
+Wikidata-only match. G11C owns only the separate no-store combined IGDB +
+Wikidata game-profile report operation for a selected combined match. It freshly
+revalidates both exact source-local identities, permits truthful one-source
+partial publication after an ordinary source failure, and publishes bounded
+release-date, platform, and game-mode comparisons only when the associated
+source-local facts completely represent the compared values. Neither operation
+retains raw responses, source snapshots, report history, or Project Records.
+The sole current-analysis Source Candidate acquisition operation is the fixed,
+public, bounded, no-store A1
+Steam News candidate fetch. The separate no-store C1 identity operation uses
+strict request/response models, one explicit IGDB adapter, Model D cleanup-before-
+publish, and a process guard/latch. E3 adds a separately explicit no-store
+credential-free Wikidata identity operation with its own strict contract and
+process guard; neither identity helper creates evidence or persists content. The
+five project-related operations require an explicit backend startup
+`GMI_PROJECT_STORAGE_ROOT` and
+reuse `ProjectPersistenceService`. Create remains metadata-only when
+`decision_continuity_capture` is absent. When it is present, completed Custom
+context is canonicalized once before both manifest construction and private
+projection; a legitimately omitted value uses the existing Custom-upload fallback.
+The manifest, run, snapshot, and decision are validated as one complete bundle in
+staging before atomic publication. A rejected new create leaves no published
+record; the narrow post-publication response-mapping safeguard removes only the
+exact newly created manifest/run bundle and never an idempotent replay.
+
+Create remains one operation and is idempotent by one client-generated capture
+UUID. Ordinary list/show remains display-safe, and its non-sensitive availability
+flag is true only when the complete private bundle passes the same version,
+identity, relationship, and semantic validation as the explicit read. The
+explicit decision-context read is the sole sensitive read and sets
+`Cache-Control: no-store`. There is no separate decision write operation,
+history-list endpoint, snapshot URL, replay API, or comparison API. Project
+responses retain the same `data` / `warnings` / `errors` envelope. Blank/unset
+returns `persistence_root`; controlled record failures return `project_record`.
+
+### React workspace
+
+The Vite React + TypeScript workspace under `frontend/` now contains one
+default continuous `Research a game` path and one secondary `Advanced
+tools` area. Initial mount requests health only:
+
+- the primary route keeps the sole E5/C1 identity owner, exact existing identity
+  requests, explicit confirmation, the automatic-report-only volatile selected
+  IGDB object, a zero-request reviewed Steam binding and monotonic composite
+  revision, zero-request Continue focus, separate one-source/composite Generate
+  actions, and only compatible selected current reports;
+- Advanced opens with exactly Manual research, Custom analysis, Saved analysis
+  records, and Examples and technical demos. Opening the overview or ordinary back
+  navigation makes no request and writes no URL/history/browser-storage state;
+- Manual research keeps the existing candidate, review, objective, draft, Steam
+  News, mapping, and handoff owners. Draft discovery begins only on its first
+  explicit entry, and its material feeds Custom Analysis rather than refining the
+  automatic profile report;
+- Custom Analysis preserves fresh-file preview/run, staleness, downloads, reset,
+  completed-run save, and the existing metadata-default / explicit D1 continuity
+  path across primary/Advanced round trips;
+- Saved analysis records lazily mounts Project Records on first explicit entry and
+  remains existing Custom Analysis metadata plus separately opened read-only D1
+  decision context—not automatic-report history;
+- Examples and technical demos exposes three explicit leaves. Analysis examples
+  alone lazily loads Hades/Trails; Automatic report technical demo alone lazily
+  loads the checked-in synthetic catalogue; Game match technical preview alone
+  resolves provider-neutral matches and owns volatile selection. None auto-runs,
+  selection alone sends no report request, and only an explicit eligible
+  Wikidata-only Generate action invokes G11B;
+- selected one-source, selected composite, selected Wikidata-only, and checked-in
+  automatic-report results retain strict discriminated compatibility, while each
+  surface displays only its applicable result. Same-object failure preserves the
+  prior result; changed selection/composite revision aborts and clears stale work.
+  Report/Evidence/Markdown/JSON, section/Top-finding/inspector focus, and current-
+  response-only download contracts remain shared and storage-free;
+- `CompletedResultPanel` remains the authoritative current-analysis live
+  shortlist/triage owner, with its narrow current-state capture available only for
+  an explicit save;
+- Project Records retains refresh/list/show/delete for display-safe local metadata,
+  a non-sensitive per-run decision-continuity availability flag, and explicit
+  `Open saved decision` with no prefetch followed by a historical read-only
+  renderer with no rerun, edit, resave, download, compare, or live-triage injection;
+- safe context, reference labels/metadata, completed-run metadata, and C5 review
+  metadata with an older metadata-only record fallback;
+- explicit saved-context and Manual Intake handoffs that confirm overwrite of
+  non-empty Custom state, clear prior files/preview/results, and require a new
+  current preview before run;
+- one frozen save mode, capture UUID, and payload per save attempt, duplicate-
+  submit protection, and retry with the same frozen attempt after safe failure;
+- save-pending edit/reset/handoff guards while completed results and current
+  response downloads remain available;
+- explicit deletion confirmation, post-delete refresh/selection cleanup, strict
+  response guards, and project/run-switch plus create/list/show/decision-read/
+  delete/handoff abort, late-response, and race protection.
+
+Manual Intake keeps current candidates, review states, and analyst-only notes
+authoritative in React process memory. C1 optionally retains one explicit,
+strictly validated saved browser draft after page-session privacy consent without
+autosave or automatic Restore. Phase 5A-A2 adds a pure 7/8-column tab-separated competitor
+parser with a fixed field order, no-header guard, semicolon-only Platforms and
+Differentiators splitting, aggregate atomic errors, and a 25-non-empty-record
+maximum. Arbitrary non-empty Source URL text is copied without fetch or
+validation. Phase 4C-C13 feedback parsing retains its first-tab
+`<source label><TAB><feedback>` contract, order/duplicate preservation, atomic
+validation, and 50-record maximum. Both paths append only unapproved Candidate
+rows. Phase 5A-A7 adds independent explicit competitor CSV and feedback TXT/CSV
+imports through a dependency-free strict UTF-8 parser. Selection alone does not
+read. Import is atomic, preserves order and duplicates, allocates fresh IDs only
+at commit, makes zero requests, and appends expanded, unselected Candidate rows
+without retaining the File or import history. Phase 5A-A3A renders both candidate
+types through controlled MUI cards,
+fields, Select review controls, notes, readiness, summaries, and actions with
+external CSS Modules while `ManualIntakeWorkspace` retains state, focus, and
+workflow ownership. Phase 5A-A4 adds controlled visible-card selection and
+confirmed atomic Candidate/Approved for mapping/Deferred/Excluded actions. Its
+Approved planner fails closed with all exact missing-field blockers, and all
+selection/action state remains process-memory-only. Phase 4C-C15 adds one shared
+All/Candidate/Approved for
+mapping/Approved with
+blockers/Deferred/Excluded presentation filter across both candidate arrays.
+Counts are combined; original candidate numbers remain stable; Approved with
+blockers is derived only from incomplete Approved for mapping rows and is not a
+fifth review state. Filtered rendering and hidden-new-row announcements do not
+mutate candidate values, review decisions, readiness, blockers, or handoff input.
+Draft actions perform zero backend requests and never Preview or Run. Only
+complete rows later approved for mapping enter deterministic `competitors.csv`
+and `player_feedback.csv` Files; notes and other review states are excluded, and
+the handoff still requires a fresh successful Preview before Run. Manual Intake
+performs no URL validation, scoring, or automatic approval. Its one browser-local
+saved draft is explicit, isolated from Project Records, and remains planning
+material rather than evidence or analysis input. Only existing backend ingestion
+can create `cmp-*` or `fb-*` evidence.
+
+React generally does not read externally selected File contents. The sole
+exception is an explicit, bounded, Manual Intake-only local candidate import
+action used to create non-evidence Candidate rows. Custom Analysis continues not
+to read File contents and keeps request-scoped File references for backend
+preview/run. The browser does not receive the configured root, full paths,
+internal references, raw inputs, or generated outputs; backend ingestion and
+analysis remain authoritative.
+
+Metadata-only completed-run save sends only title/context, display-safe upload
+labels, C5 review facts, and safe run metadata. With explicit D1 opt-in, save-time
+capture additionally sends the validated public export and frozen current triage
+so the backend can derive one private immutable shortlisted/reference-evidence
+projection; it does not retain a full report snapshot. Neither handoff is project
+load, saved-file recovery, automatic preview/run, rerun, or live snapshot restore.
+Current files, preview, live result, and downloads are not restored through the
+context handoff. React still cannot edit arbitrary records, retain Custom/result
+browser snapshots, or recover/download saved outputs; the single Manual Intake
+draft does not widen those boundaries.
+
+## Current architecture boundaries
+
+The Python application remains a modular monolith. Delivery layers call shared
+service and ingestion boundaries:
+
+```text
+Streamlit / CLI / FastAPI
+        -> example registry or custom preview/ingestion
+        -> shared analysis service
+        -> deterministic analyzers + narrow provider boundary
+        -> citation validation
+        -> Markdown renderer + JSON 3c.3 export
+
+CLI / G2 FastAPI example run
+        -> checked-in research-report registry
+        -> shared G1 automatic-report service
+        -> automatic_research_report_v1 Markdown/JSON current response
+
+React
+        -> current-memory Manual Intake + one explicit browser-local saved draft
+        -> twenty-three current local FastAPI operations only
+        -> G2 current-response report/evidence/download view with no storage edge
+        -> G4 selected exact-ID IGDB one-source report with no storage edge
+        -> G9B volatile Steam binding + limited two-source report with no storage edge
+        -> G9B.2 explicit Chrome/Edge capsule -> React -> eighteenth route; no persistence edge
+        -> G10B direct bilingual sample -> nineteenth route; no persistence edge
+        -> G10B capability-matched browser continuation -> twentieth route; no persistence edge
+        -> G11A provider-neutral match preview -> operation 21; no persistence edge
+        -> G11B exact-QID Wikidata report -> operation 22; no persistence edge
+        -> G11C IGDB + Wikidata combined/partial report -> operation 23; no persistence edge
+        -> analysis paths or metadata-default project create + optional continuity
+        -> display-safe list/show/delete + one explicit sensitive decision read
+        -> no duplicated analysis, evidence interpretation, or backend storage path
+```
+
+Persistence ownership remains `ProjectPersistenceService -> LocalJsonStorage`.
+CLI/Streamlit may write explicit-root metadata only. FastAPI/React project create
+is metadata-only by default and may explicitly publish one private project/run/
+snapshot/decision bundle; ordinary list/show/delete remains display-safe, and the
+run-scoped decision-context operation is the sole sensitive read. D1 adds no
+second analysis path and does not change public Markdown or JSON `3c.3` exports.
+These boundaries are not raw input storage, general generated snapshot storage,
+full report archival, or a project load engine.
+
+See [docs/architecture.md](docs/architecture.md) for the current module and
+execution flow.
+
+## Evidence and output contracts
+
+- Accepted evidence is limited to normalized `cmp-*` and `fb-*` records.
+- Provider claims and all deterministic analysis outputs are citation-validated
+  before render or export.
+- User-supplied project context is scoping information, not observed evidence.
+- Preview and saved-record review metadata is display-only and not analysis
+  input.
+- `analysis_trace` is safe reproducibility metadata, not evidence.
+- `executive_snapshot` is derived from already validated analysis outputs.
+- `evidence_audit` is citation coverage, not scoring or readiness assessment.
+- `source_register` is supplied source-metadata grouping, not evidence,
+  credibility scoring, ranking, or validation.
+- Markdown labels player themes, opportunities/risks, recommendation candidates,
+  and executive snapshot items as analysis/inference.
+- Public JSON schema remains `3c.3` and includes normalized inputs, safe provider
+  metadata, `analysis_trace`, `executive_snapshot`, `evidence_audit`,
+  `source_register`, and rendered Markdown.
+- Public contracts contain no credential, token, or secret fields.
+
+## Persistence and privacy boundary
+
+Implemented explicit-root project-record persistence is metadata-only by default:
+
+- CLI save/list/show/delete and Streamlit Custom save/list/view/delete remain
+  metadata-only;
+- backend-configured create remains metadata-only when continuity is absent;
+- React completed-run save defaults to metadata-only, with Project Records review
+  and confirmed deletion;
+- optional compact display-safe input review metadata remains display-only; and
+- Streamlit saved context restoration still requires mandatory fresh re-upload.
+
+An explicit React opt-in may instead publish one private immutable decision-context
+projection with the initial project capture. Its sidecars contain only shortlisted
+generated items, analyst decision data, safe scope/trace, and referenced normalized
+`cmp-*` / `fb-*` evidence. They are plaintext JSON with no application-layer
+encryption, automatic TTL, or secure-erase guarantee. Retention lasts until
+explicit project or internal run deletion; backups and cloud-synced folders remain
+outside application control. Ordinary list/show remains display-safe, and private
+content is returned only through the explicit run-scoped decision-context read.
+
+Separately, Manual Intake supports exactly one optional, explicitly user-saved
+browser-local draft for limited recovery and continuity. The current in-memory
+workspace remains authoritative; the draft is not Project Records storage,
+evidence, or analysis input.
+
+Project Records and D1 sidecars do not retain:
+
+- raw uploaded bytes or copied input files;
+- full local file paths;
+- complete normalized datasets;
+- complete public JSON or rendered Markdown;
+- full report exports or unshortlisted items; or
+- secrets or raw provider responses.
+
+Saved review metadata remains display-only and cannot become analysis evidence.
+
+## Provider behavior
+
+1. Mock mode is the default and requires no credential or network call.
+2. OpenAI mode must be explicitly selected and configured.
+3. Missing configuration or provider failure produces an actionable error; the
+   application does not silently fall back to mock.
+4. OpenAI is limited to competitor-summary generation over bounded normalized
+   competitor records.
+5. Player themes, opportunities/risks, recommendation candidates, and executive
+   snapshot remain deterministic and provider-independent.
+6. Tests use fake clients and remain offline.
+
+## Current verification state
+
+Phase 6G-G11B.1 — Bounded Wikidata Linked-Item Label Resolution and Readability
+Hardening is the current verified material runtime implementation; its automated
+and Chrome/Edge results plus its material first-push read-back are recorded above.
+The compact pushed-status correction completes final delivery reconciliation.
+
+Phase 6C-C1 — Bounded IGDB Identity-Only Resolver MVP was the verified identity
+runtime at its delivery from pushed baseline
+`7510e5467656f11d30ba0588bfef59f68acf669a`:
+
+- focused fake-transport and API verification passed 57 Python tests; the full
+  offline backend suite passed 524 tests with two known dependency warnings;
+- frontend typecheck and build passed; the unchanged Vitest 4 default-parallel
+  contract passed all 29 files and 577 tests after identity-aware test isolation;
+- Connected Chrome passed name and exact-ID lookup, one/five/zero-result states,
+  invalid-input zero request, busy/cancel/stale behavior, hint reranking, explicit
+  confirmation/correction, plain-text hostile content, Reset, draft Restore,
+  Steam News regression, Manual Intake mapping, and Custom handoff exclusion;
+- 320/390/640 CSS-pixel reflow had no page overflow, clipping, control overlap, or
+  lost keyboard/focus behavior; the user established and visibly confirmed real
+  Chrome 200%, then the coding agent completed in-page acceptance under that state;
+- all browser application requests were localhost-only through Vite on
+  `127.0.0.1:5174` and the fake-upstream FastAPI app on `127.0.0.1:8011`; a fresh
+  exact-current-code page produced no application warning/error or runtime
+  exception;
+- exactly twelve local method/path operations were the stable API boundary at C1
+  delivery, with C1 identity resolution as the sole twelfth and
+  `release_dates.status.name` as the corrected sole frozen release-status field;
+  and
+- public schema `3c.3`, accepted evidence, providers/analyzers, reports/exports,
+  persistence, privacy, and retention remain unchanged; and
+- implementation commit `c18f5573685ff0c05b463790a672e3976f41f26e` was
+  fast-forward merged and first-pushed to `main` as `7510e54..c18f557`; all
+  native Git, direct-remote, GitHub commit/compare, and key-file read-backs passed.
+
+Phase 5D-D1 remains the decision-continuity baseline; its implementation and
+subsequent authority-alignment details remain recorded below.
+
+### Phase 4C-C14 — Manual Intake Mapping Readiness Guidance pushed status
+
+Phase 4C-C14 is complete and pushed.
+Implementation commit `873ae5d59bc63a0b7014f117d0152d57a104a321`
+(`feat: add manual intake mapping readiness guidance`) has sole parent
+`a49e02a89bae4636aefdc75a25e8fb01b519a4fc`. It was fast-forward merged into
+`main` as `a49e02a..873ae5d`; the first push completed as
+`a49e02a..873ae5d  main -> main`. Immediately afterward, local `main`, local
+`origin/main`, `git ls-remote`, and GitHub `main` all resolved to the
+implementation commit.
+
+- adds shared typed missing-field helpers reused by completeness checks and exact
+  Candidate, Approved-ready, Approved-missing, Deferred, and Excluded guidance;
+- adds aggregate blockers only for incomplete Approved rows, preserves the
+  required/optional field wording and rules, states that competitor Source URL
+  is not fetched or validated, and keeps analyst notes excluded from generated
+  Files;
+- changes no field requirement, C13 parser behavior, CSV headers, filenames,
+  serialization, overwrite flow, Custom reset, fresh Preview-before-Run, or
+  metadata-save contract;
+- inherited verification covers 27 focused Manual Intake tests, 8 mandatory
+  component tests, 112 frontend tests, 318 Python tests, Ruff format/lint, mypy
+  over 37 files, TypeScript typecheck, production build, and diff checks;
+- passed Connected Chrome acceptance with FastAPI on `127.0.0.1:8011` and Vite
+  on `127.0.0.1:5173`; download and metadata-save controls were observed, but no
+  download, Save As, or persistence action was performed;
+- keeps exactly nine API operations, storage manifest/run versions `1` / `1`,
+  public schema `3c.3`, mock-default behavior, and optional OpenAI
+  competitor-summary-only behavior;
+- accepted evidence remains backend-normalized current-run `cmp-*` / `fb-*`;
+  candidates, notes, readiness guidance, and Preview facts remain volatile
+  non-evidence and not analysis input;
+- adds no runtime behavior beyond the approved frontend-only readiness guidance
+  and changes no backend/API, storage, schema, provider, analyzer, evidence,
+  report/export, deployment, tag, or Release behavior;
+- no tag or GitHub Release action occurred.
+
+### Phase 4C-C15 — Manual Intake Review-State Filtering pushed status
+
+Phase 4C-C15 is the latest pushed material implementation and is complete.
+Implementation commit `be2f2fa127396f3f066c7fc20cb70ccc4b30b232`
+(`feat: add manual intake review-state filtering`) has sole parent
+`77633b73d14004b5cfaa4b1ddc2897d8343a3fc2`. It was fast-forward merged into
+`main` as `77633b7..be2f2fa`; the first push completed as
+`77633b7..be2f2fa  main -> main`. Immediately afterward, local `main`, local
+`origin/main`, `git ls-remote`, and GitHub `main` all resolved to the
+implementation commit.
+
+- adds one shared Manual Intake review-state filter over competitor and feedback
+  cards: All, Candidate, Approved for mapping, Approved with blockers, Deferred,
+  and Excluded;
+- keeps Approved with blockers as a derived presentation view rather than a
+  fifth review state, with combined counts, visible-of-total section counts,
+  stable original candidate numbering, filtered empty states, and hidden-new-
+  Candidate guidance;
+- moves focus to the stable filter summary when a card leaves the active filter
+  and keeps readiness, blockers, and approved-only CSV handoff on the complete
+  underlying arrays regardless of current visibility;
+- inherited C15 implementation verification covers 34 focused frontend tests,
+  119 full frontend tests, frontend typecheck, production build, Ruff format/
+  lint, mypy over 37 source files, 318 Python tests, diff checks, and Connected
+  Chrome acceptance with FastAPI on `127.0.0.1:8011` and Vite on
+  `127.0.0.1:5173`; these runtime gates were not rerun solely for this
+  pointer-only follow-through;
+- keeps exactly nine API operations, storage manifest/run versions `1` / `1`,
+  public schema `3c.3`, mock-default behavior, optional OpenAI
+  competitor-summary-only behavior, and unchanged provider/analyzer/report/
+  export/storage boundaries;
+- accepted evidence remains backend-normalized current-run `cmp-*` / `fb-*`;
+  filters, candidates, notes, readiness guidance, and Preview facts remain
+  volatile non-evidence and not analysis input;
+- adds no browser/candidate persistence, raw-input or generated-snapshot
+  retention, endpoint, storage, provider, analyzer, evidence, report/export,
+  schema, tag, or Release change;
+- no tag or GitHub Release action occurred;
+- this compact correction is docs/status-only; its own final pushed `main` SHA
+  must be resolved from GitHub rather than recursively recorded here.
+
+### Phase 4C-C16 — Manual Intake Card Density Controls pushed status
+
+Phase 4C-C16 is complete, fast-forward merged, and first-pushed.
+
+- implementation commit:
+  `86ba9fd858d4c56a6af6e7f1082ec575d20cdf2d`;
+- sole implementation parent:
+  `0f713292d8c2f493ba6fa73fe08bc0f98781d5fe`;
+- `main` fast-forwarded as `0f71329..86ba9fd`; the first push completed as
+  `0f71329..86ba9fd  main -> main`; afterward local `main`, local `origin/main`,
+  `git ls-remote origin refs/heads/main`, and GitHub pushed `main` all resolved
+  to the implementation commit;
+- adds accessible per-card Collapse/Expand buttons and compact summaries with the
+  original card number, candidate type, identifying label, review state, and
+  unchanged C14 mapping readiness;
+- adds separate competitor and feedback Collapse/Expand visible-card controls
+  that affect only rows shown by the active C15 filter;
+- owns collapse state as an ID-keyed, process-memory-only `Set<string>` in Manual
+  Intake; add and batch rows start expanded, remove clears the matching entry,
+  and reset clears all density state;
+- preserves candidate values, analyst notes, review decisions, original numbering,
+  C13 batch semantics, C14 readiness, C15 filter counts/focus recovery, CSV
+  order, and full-array readiness and approved-only handoff;
+- runtime verification was inherited from the identical verified pre-commit tree;
+  Git-only operations did not alter the implementation tree. Passed gates were
+  18 focused Manual Intake tests, 124 full frontend tests across nine files,
+  frontend typecheck/build, Ruff format/lint, mypy over 37 source files, 318
+  Python tests, `git diff --check`, and UTF-8 without BOM plus LF-only checks;
+- Connected Chrome acceptance passed on FastAPI `127.0.0.1:8011` plus Vite
+  `127.0.0.1:5173`, including mixed review states, per-card and visible-only
+  controls, filtered/deferred rows, C15 focus recovery, hidden add/batch rows,
+  full-array 2+2 handoff, successful Preview, and deterministic mock Run; no
+  browser console warnings or errors were observed, and no persistence,
+  metadata save, download, Save As, or native file-picker action was performed;
+- keeps exactly nine API operations, public schema `3c.3`, deterministic mock
+  default, optional OpenAI competitor-summary-only behavior, and accepted
+  backend-normalized current-run `cmp-*` / `fb-*` evidence;
+- adds no backend/API, storage, persistence, browser storage, automatic approval,
+  mapping-semantics, schema, provider, analyzer, evidence, report/export,
+  dependency, tag, or GitHub Release change;
+- this compact correction is docs/status-only; its own final pushed `main` SHA
+  must be resolved from GitHub rather than recursively recorded here.
+
+Known tag anchors:
+
+| Tag | Peeled target |
+| --- | --- |
+| `v0.1-mvp` | `dd349a2e718183c3444bbf7da50c491f7b80620b` |
+| `v0.2-feedback-json` | `644946b81b75435f23bd5ebece150ba606c91220` |
+| `v0.3-openai-provider` | `da027aa66e76ddd9d92c2784ca259ff6ab821b96` |
+| `v0.4-opportunities-risks` | `886fa413717bf91669f968a94a0e4e5fc0edee5d` |
+| `v0.5-portfolio-demo` | `cadd587c563d4c0af7eabece190b13a1dcdec899` |
+| `v0.6-local-workspace` | `c2b5c7c3293324b69b8ee983b43271b87d8f45b7` |
+| `v0.7-intake-continuity` | `708caad3a40cf64ba0ba70d930e79aa153af55f2` |
+| `v0.8-evidence-to-decision` | `e9479b22df34756aa5e90702290fbe61b3efd5bb` |
+| `v0.9-provider-neutral-game-research` | `6f0f503a7367d5b3b5ccaf8d12fa8e583872c005` |
+
+`v0.5-portfolio-demo` is the historical Phase 2 portfolio release and does not
+contain Phase 4C or C10B. `v0.6-local-workspace` is the Local Analysis Workspace
+Release checkpoint. Its target includes the D2-era Streamlit, CLI, local
+FastAPI, React Examples and Custom Analysis, and metadata-only Project Records
+workspace under schema `3c.3` and mock-default behavior, without raw-input or
+generated-snapshot retention.
+
+`v0.7-intake-continuity` remains the fixed historical Analyst Intake and
+Continuity Release checkpoint at peeled target
+`708caad3a40cf64ba0ba70d930e79aa153af55f2`. The v0.8 checkpoint remains fixed
+historical Release evidence at peeled target
+`e9479b22df34756aa5e90702290fbe61b3efd5bb`. The current/latest Release checkpoint
+is `v0.9-provider-neutral-game-research`, fixed at Maintenance.7 material target
+`6f0f503a7367d5b3b5ccaf8d12fa8e583872c005`; the later status and post-Release
+authority-sync commits do not move that tag. Current pushed `main` remains the
+authority for present repository state and is later than every fixed Release
+anchor.
+
+Verification must follow the mandatory Windows widened-execution policy in
+[AGENTS.md](AGENTS.md).
+
+## Capability status
+
+Current planning and approval language uses four categories. G1 implements the
+checked-in-packet `src-*` → `fact-*` → `claim-*` foundation and bounded optional
+LLM roles. G0 remains future-product planning authority for live source
+acquisition, game-name integration, refinement, and latest-five report history:
+
+- **Current stable boundary:** implemented contracts that need an explicit
+  contract slice to change, including schema `3c.3`, mock-default behavior,
+  optional OpenAI competitor-summary-only scope, deterministic analyzers,
+  exactly twenty local method/path operations, bounded Manual Intake identity,
+  candidate find/import/sorting, the fixed A1 Steam News panel, normalized
+  current-run `cmp-*` / `fb-*` evidence, no raw-input retention, G1's checked-in-
+  packet automatic-report foundation with its separate schema and CLI, G2's
+  example-only current-response API/React delivery, G4's selected one-source
+  report, and G9B's explicitly bound limited two-source report. D1's read is the
+  sole tenth, A1 Steam News fetch is the sole eleventh, C1 IGDB identity resolution
+  is the sole twelfth, E3 Wikidata identity resolution is the sole thirteenth, G2's
+  catalogue/run pair is the sole fourteenth/fifteenth, G4 is the sole sixteenth,
+  direct G9B is the sole seventeenth, G9B.2 is the sole eighteenth, direct G10B is
+  the sole nineteenth, and its capability-isolated browser continuation is the
+  sole twentieth.
+  `CompletedResultPanel`
+  remains the live current-analysis shortlist/triage owner; both identity helpers
+  remain volatile and outside every evidence, analysis, persistence, and export
+  path; D1 remains one optional immutable snapshot-scoped private capture plus
+  read-only historical inspection. G2, G4, G9B, G9B.2, and G10B add no storage or
+  history edge.
+- **Deferred but eligible:** unimplemented capabilities that may become bounded
+  future work after a concrete user problem, required planning, and explicit
+  approval, including broader, persistent, or cross-workspace sorting/search,
+  candidate persistence, project editing, durable general run history, general
+  generated or full report snapshots, decision logs, report comparison, replay,
+  PDF, and visualization.
+- **Deep-water / planning-required:** connectors, live search, crawling/scraping,
+  source acquisition and extraction beyond the exact G4/G9B/G10B contracts, production
+  API, auth/deployment, multi-user behavior, provider/analyzer/evidence expansion,
+  and migration of an existing public schema. These
+  are not prohibited, but require dedicated planning and explicit approval.
+- **Rejected or permanent constraint:** reserved for an explicit user rejection
+  or a conflict with the product's fundamental position. No current deferred
+  capability receives this status merely by appearing in a non-goal list.
+
+Current non-goals are outside the present baseline or approved slice; they are
+not permanent rejections unless explicitly labeled that way.
+
+## Current non-goals
+
+The repository does not currently implement or approve runtime for:
+
+- live research, scraping, source connectors/adapters or URL fetching beyond A1's
+  fixed public Steam News method, G4/G9B/G10B exact-ID IGDB profile acquisition,
+  G9B/G10B's fixed explicitly bound Steam Store product-page GET, and G10B's four
+  fixed bounded Steam User Reviews requests, plus G11B.1's unchanged primary
+  exact-QID Wikidata game-profile request and at most one same-source labels-only
+  linked-item batch for the first 32 stable unique QIDs; Steam search,
+  discovery, auto-match, fallback, crawlers, candidate-URL following/validation,
+  freshness, or source scoring/ranking;
+- React arbitrary project editing, append-to-existing-project behavior, saved-file
+  recovery, automatic analysis from saved metadata, CLI load/rerun, full project
+  management, multi-run append/browse or durable general history, decision edit/
+  resave/revision/history, current-vs-historical comparison, cross-run identity or
+  semantic matching, replay, or generated clients;
+- broader browser persistence beyond the implemented single Manual Intake draft,
+  multiple or named drafts, autosave, draft history or migration, IndexedDB,
+  backend-owned draft persistence, Project Records draft reuse, or cross-device
+  sync;
+- copied raw input or raw source snapshot retention, full local path retention/
+  display, Custom input/result, general generated snapshot or full report archive/
+  export snapshot retention, or server persistence beyond the narrow D1 sidecars;
+- backend/API behavior beyond the twenty-three current local operations;
+- auth, Docker, deployment, queues, schedules, notifications, multi-user behavior,
+  or stronger collaborative/distributed concurrency;
+- provider, analyzer, accepted-evidence, or schema changes outside G1's isolated
+  automatic-report contracts; changes to the existing schema `3c.3` Markdown or
+  JSON remain outside the current boundary;
+- input-quality, upload-diagnostic, validation, acceptance, source, or dataset
+  readiness scoring;
+- arbitrary packet upload or path input; G1 parses only registry-owned checked-in
+  packets;
+- GTM strategy, localization advice, market sizing, revenue forecasting, launch
+  guidance, or statistically representative claims;
+- automatic candidate approval, persistent or cross-workspace sorting, or
+  candidate persistence;
+- tag actions.
+
+## Development and Git workflow
+
+Before work:
+
+1. read [AGENTS.md](AGENTS.md);
+2. fetch and resolve the exact pushed `main` SHA;
+3. verify the expected baseline and tag state when supplied;
+4. inspect branch, worktree, and dirty-tree state;
+5. state files to modify/create, design, risks, and verification;
+6. preserve user-authored work and stop on overlap or authority mismatch.
+
+Windows repository edits must follow the mandatory exact-edit protocol in
+[AGENTS.md](AGENTS.md).
+
+Verification must follow the mandatory Windows widened-execution policy in
+[AGENTS.md](AGENTS.md).
+
+An explicitly approved runtime implementation slice carries the automatic
+delivery authorization envelope defined in [AGENTS.md](AGENTS.md), unless its
+prompt narrows that authority. Every other task class remains limited to its
+explicit prompt scope. Use exactly one direct-fast-forward or pull-request path,
+never force push, and execute tag or Release work only for a Release-qualified
+contract with the required exact specification. The canonical follow-through,
+stop conditions, factual status, and Environment config-only exception are in
+`AGENTS.md`.
+
+The GitHub-first repository authority and Project Sources fallback policy is
+also canonical in [AGENTS.md](AGENTS.md). Routine re-upload of repository
+documents after every push is not required.
+
+## Documentation map
+
+Current public/runtime documentation:
+
+- [README.md](README.md): public overview, setup, usage, and limitations.
+- [docs/architecture.md](docs/architecture.md): current runtime architecture.
+- [docs/sample_report.md](docs/sample_report.md): canonical mock report.
+- [docs/demo_walkthrough.md](docs/demo_walkthrough.md): reviewer demo path.
+- [docs/project-positioning.md](docs/project-positioning.md): interview framing.
+- [docs/backend_api_boundary_planning.md](docs/backend_api_boundary_planning.md):
+  backend wrapper boundary and narrow implemented subset.
+- [docs/backend_api_react_contract_boundary_planning.md](docs/backend_api_react_contract_boundary_planning.md):
+  React/backend boundary and C8-C11B evolution.
+- [docs/phase_6g_g9b_3_1_steam_store_about_structural_marker_and_content_heading_parser_compatibility_correction.md](docs/phase_6g_g9b_3_1_steam_store_about_structural_marker_and_content_heading_parser_compatibility_correction.md):
+  shared direct/capsule Steam About structural-marker and content-heading parser
+  correction.
+
+Planning indexes and deep dives remain authority for their exact subjects, not
+claims that unimplemented runtime already exists:
+
+- [docs/igdb_identity_only_resolver_runtime_approval_planning.md](docs/igdb_identity_only_resolver_runtime_approval_planning.md):
+  canonical historical B4 approval authority plus the time-scoped Phase 6C-C1
+  implementation follow-through and corrected frozen field;
+- [docs/game_name_to_automatic_research_report_north_star_rebaseline_planning.md](docs/game_name_to_automatic_research_report_north_star_rebaseline_planning.md):
+  current Phase 6G-G0 future-product north star, bounded LLM/evidence direction,
+  report-history planning, and G1 eligibility boundary;
+- [docs/game_name_first_product_north_star_autonomous_research_boundary_planning.md](docs/game_name_first_product_north_star_autonomous_research_boundary_planning.md):
+  historical Phase 6B-B0 guided-autonomy decomposition, review checkpoints,
+  original identity-first rationale, baseline, and time-scoped boundaries;
+- [docs/structured_review_decision_workflow_planning.md](docs/structured_review_decision_workflow_planning.md);
+- [docs/source_intake_planning_index.md](docs/source_intake_planning_index.md);
+- [docs/source_candidate_lifecycle_evidence_review_planning.md](docs/source_candidate_lifecycle_evidence_review_planning.md);
+- [docs/assisted_manual_source_intake_review_workbench_planning.md](docs/assisted_manual_source_intake_review_workbench_planning.md);
+- [docs/manual_intake_candidate_file_import_planning.md](docs/manual_intake_candidate_file_import_planning.md);
+- [docs/manual_intake_draft_persistence_recovery_planning.md](docs/manual_intake_draft_persistence_recovery_planning.md);
+- [docs/post_c3_persistence_productization_decision.md](docs/post_c3_persistence_productization_decision.md);
+- other source-family, persistence, packet, acceptance, and productionization
+  planning documents under `docs/`.
+
+## Current approval state and next decision
+
+Phase 5A, Phase 5B, Phase 5C, and Phase 5D are parallel capability tracks. Their
+letters indicate product-area ownership rather than a strict project-wide
+completion order. Phase 5A owns Manual Intake input/review ergonomics, Phase 5B
+owns Structured Review, Phase 5C owns Manual Intake persistence and recovery, and
+Phase 5D owns decision continuity. Returning to an earlier letter after a completed
+slice is not phase regression.
+
+Phase 6G-G0 remains the approved future-product planning authority. Phase 6G-G1
+is the delivered checked-in-packet offline foundation with deterministic
+generalized evidence, fixed-section Markdown/JSON, fixture mock providers,
+optional bounded OpenAI extraction/synthesis, and CLI list/run. G2 adds only the
+checked-in example API/React current-response preview, evidence review, and
+download. Neither G1 nor G2 implements G0's live game-name journey, source
+acquisition, recent-report history, or Routes 2–5; those and every adjacent
+runtime slice remain separately approval-gated.
+
+Phase 5D-D1, Phase 5D-D1.3, Phase 5D-D2, Phase 6A-A1, Phase 6C-C1 and its
+bounded hardenings, Phase 6E-E1, and Phase 6E-E3 are implemented, verified,
+fast-forward merged, and pushed. A1 remains the sole eleventh operation, C1 the
+sole twelfth, and E3 the sole thirteenth; E1 added no operation.
+
+Phase 6C-C1 — Bounded IGDB Identity-Only Resolver MVP remains shipped at
+`c18f5573685ff0c05b463790a672e3976f41f26e`, but it is experimental or optional
+and is not the primary game-name-first path. Phase 6C-C1.1 is the earlier token-
+validation compatibility hardening at
+`dcb83e3057fd707ff6acf082e4b69cdb36149fab`; Phase 6C-C1.3 is the later runtime
+compatibility hardening at `d8e6ece4e491ab77999a19d8d6ae5f3670043ca7`.
+E3 is the separate explicit credential-free Wikidata alternative at
+`8d6865e97c34dcf497fd9314af748d26a3fba5b0`; it has no accepted live-provider
+quality conclusion and does not restore any helper as the primary path.
+
+Phase 6A-A0/A1 remain the bounded Steam News contract and implementation. B0
+historically formalized the game-name-first guided-autonomy direction; G0 now owns
+the future automatic-report north star. B3/B4 completed the IGDB identity-source
+review, and B4 recorded Outcome 1 at moderate-high confidence. C1 implements that
+bounded IGDB path. E2 was a web-only external Conditional Go input, and E3 is its
+separately approved bounded Wikidata follow-through. Both identity helpers return
+volatile non-evidence and require mandatory local confirmation. Neither adds
+accepted evidence, analysis, schema, persistence, analyzer, Project Records, D1,
+report/export, tag, or Release behavior. G2 separately owns only the checked-in
+example operations fourteen and fifteen. G4 separately owns only the selected
+exact-ID IGDB game-profile report operation sixteen and its volatile current
+response. G9B separately owns the explicitly bound IGDB + Steam Store limited-
+report operation seventeen and its volatile current response. Historical G9B.1
+and G9B.1.1 add no operation; G9B.2 now owns the sole eighteenth strict user-page
+route and exact local Chrome/Edge WebExtension-assisted handoff. Manual HTML remains
+an unimplemented separately gated optional fallback. G9B.3 was conversation-only;
+G9B.3.1 changes only the shared parser and adds no operation, request, permission,
+provider call, schema, or retention authority. G10B separately owns the direct
+bilingual player-feedback operation nineteen and the capability-isolated user-page
+operation twenty. Its four fixed recent English/Simplified-Chinese strata, pair-
+atomic projection, aggregate English paraphrases, and count-only coverage add no
+raw-review/report retention, persistence, history, representative-market claim, or
+live-provider acceptance. G11A owns the isolated provider-neutral identity-match
+operation twenty-one and volatile Advanced preview; G11B owns only the exact-QID
+Wikidata-only report operation twenty-two for an explicitly selected Wikidata-only
+match. G11C owns only the conflict-aware combined/partial IGDB + Wikidata report
+operation twenty-three for an explicitly selected combined match. Primary-route
+cutover and history remain unimplemented. A2, broader Reviews ingestion, crawlers,
+SteamKit,
+identity persistence, additional source families, broader provider/API behavior,
+and every operation beyond the current twenty-three remain unapproved. No live
+Wikidata/IGDB/Twitch provider verification is accepted from E3 or C1 delivery,
+and no live credentialed G4, G9B, G10B, G11B, or G11C provider verification was
+performed.
+
+D1.5.1 remains closed only as the synthetic/fake-only bounded taxonomy technical
+contract Pass. D1.6 remains the canonical decision authority for explicit current
+status plus a conservative released-only fallback, and D1.7 implements that
+bounded runtime contract with a frozen service-owned UTC instant and no status-
+derived ordering signal. D1.8 remains only the released-status synthetic-contract
+Pass. The D1.9 v1 attempt remains **Invalid — protocol or evidence integrity
+breach** and supplies no accepted provider-quality conclusion.
+
+D1.9.3 through D1.9.7 formalized and corrected the separate v2 authority; D1.9.8
+completed its read-only readiness review; and the separately approved D1.9.9 one-
+final attempt occurred. D1.9.10 selected **Outcome 3 — Frozen v2 artifacts
+reconciled; self-reported Hold rejected and attempt closed as Invalid because
+historical product-family exclusion failed. Diagnostic eligibility not
+established.** D1.9.11 records **Outcome 1 — Fresh-attempt v2 Invalid closure
+formalized and repository authority aligned; self-reported Hold rejected;
+diagnostic eligibility remains not established.** V2 is **Invalid — protocol or
+evidence integrity breach**, primary trigger `historical_overlap_detected`; its
+inventory, result, ledger, and observations are immutable invalid-attempt-only
+authority. The attempt is consumed and supplies no accepted provider-quality or
+completeness conclusion.
+
+D1 remains Valid Fail with `23/27` and all original facts unchanged. C1 remains
+experimental or optional and not primary. Search coverage, provider completeness,
+real quality, diagnostic, remediation, and every adjacent track remain separately
+gated; diagnostic eligibility is not established, and no continuation, replacement
+attempt, rerun, or further provider work is authorized.
+
+> **Stop. No diagnostic, remediation, continuation, replacement attempt, rerun, or further provider work is eligible without a separately approved read-only post-Invalid product-direction review.**
+
+### Phase 5D-D1.3 — Decision Continuity Rejected-Save Atomicity and Optional-Context Read-Back Hardening pushed status
+
+Phase 5D-D1.3 is a completed `vertical runtime / contract hardening` slice:
+
+- implementation commit
+  `b68ef60ab8b26e0ce694182c12c90869f3164df1`
+  (`fix: harden decision continuity save atomicity`) is non-merge with sole
+  parent and starting pushed `main`
+  `bd2fdc08567f7e78bac29f15eb67d11e1917f075`;
+- the exact implementation scope is 12 files / 530 insertions / 100 deletions:
+  runtime `src/game_market_intel/api/app.py`,
+  `src/game_market_intel/api/project_records.py`,
+  `src/game_market_intel/services/projects.py`, and
+  `src/game_market_intel/storage/local_json.py`; tests
+  `tests/integration/test_backend_decision_continuity_api.py`,
+  `tests/integration/test_backend_project_records_api.py`,
+  `tests/unit/test_decision_continuity_storage.py`,
+  `frontend/src/CustomAnalysis.test.tsx`, and
+  `frontend/src/ProjectRecordsWorkspace.test.tsx`; and documentation
+  `PROJECT_HANDOFF.md`, `docs/architecture.md`, and
+  `docs/decision_continuity_planning.md`;
+- the E4-discovered omitted-context regression began when the manifest used the
+  generic persistence fallback while the private continuity projection used the
+  established Custom-upload fallback. Local storage published the four-object
+  directory before deterministic read/semantic validation, so the later context
+  mismatch returned `422` after a durable record existed. Availability also
+  treated sidecar filename presence as sufficient. Existing tests exercised
+  normal context and read failures separately, not this post-publication mismatch
+  and its required non-success/zero-state invariant;
+- completed Custom context is now canonicalized once before both manifest and
+  private projection construction. The complete staged JSON bundle is read back,
+  compared, and semantically validated before publication; incomplete
+  post-publication failures can remove only the exact newly created bundle,
+  while exact replay remains successful and conflicts are never rolled back;
+- a valid create with omitted optional context now succeeds and its explicit
+  `no-store` read returns the same canonical context. A rejected create leaves no
+  published record, sidecar, staging directory, or deletion tombstone.
+  `decision_context_available` now fails closed through the same complete-bundle
+  validation as the explicit read, rather than reflecting filenames;
+- verification passed Ruff format over 107 files, Ruff lint, mypy over 39 source
+  files, focused 105/105 pytest, full 360/360 pytest, frontend typecheck, focused
+  3-file / 73-test Vitest, canonical default-parallel 25-file / 478-test Vitest,
+  596-module production build, exact ten-operation regression, static integrity,
+  documentation, scope, encoding, newline, and diff checks;
+- Connected Chrome used FastAPI on `127.0.0.1:8011` and Vite on
+  `127.0.0.1:5173`. It passed the real omitted-context save/read flow, one
+  explicit `200` decision-context read with `Cache-Control: no-store`, controlled
+  rejected `422` and retry `409` flows with identical frozen payload and no
+  phantom Project Record, metadata-only save, fail-closed corrupt-sidecar
+  availability, keyboard/focus behavior, clean console and expected network, and
+  exact 320/390/640 CSS-pixel reflow without page overflow or clipped controls.
+  Real Chrome 200% zoom was not independently verified because browser chrome
+  was not observable; the Chrome file chooser used only checked-in localhost
+  fixtures, while the native Windows picker and Save As dialog were not exercised;
+- the implementation was fast-forward merged and first-pushed as
+  `bd2fdc0..b68ef60  main -> main`. Exactly ten API operations, public schema
+  `3c.3`, mock default, optional OpenAI competitor-summary-only behavior,
+  deterministic analyzers, normalized current-run `cmp-*` / `fb-*` evidence,
+  metadata-only default, bounded opt-in private projection, sole explicit
+  run-scoped sensitive read, and the existing plaintext privacy/retention limits
+  remain unchanged. No raw uploads or full report snapshots are retained, and no
+  broader history, edit, rerun, or comparison capability was added; and
+- E4 was not resumed. Its protected local branch
+  `codex/phase-5e-e4-v08-release-preparation` still contains only its uncommitted
+  `PROJECT_HANDOFF.md` draft (SHA-256
+  `0907FE7B45597930382F92D8A8A431BCC9E716BDCDAF9D1AA5DB88F3969BF39A`) and
+  untracked `docs/v0_8_evidence_to_decision_release_preparation.md` draft
+  (SHA-256
+  `FE7286CB3C56877C139E9C63C41FDDB8675EC42B881EF306210C4A7D0051173E`), unchanged
+  before and after D1.3. E4 remains blocked pending a fresh exact-tree acceptance
+  rerun. No remote feature branch, pull request, tag, or GitHub Release was
+  created or changed.
+
+The next action, only under a new prompt and separate continuation approval or
+that prompt's explicit E4 authority, is to safely update the protected E4 branch
+to the new pushed `main` and rerun its complete exact-tree acceptance from the
+beginning. This compact post-push status correction changes only
+`PROJECT_HANDOFF.md` and `docs/history/milestone_history.md`; its exact final
+pushed `main` SHA must be resolved non-recursively from GitHub rather than
+recorded here.
+
+### Phase 5D-D2 — Historical Decision Context Scanability MVP pushed status
+
+Phase 5D-D2 is a completed `frontend-only runtime` slice:

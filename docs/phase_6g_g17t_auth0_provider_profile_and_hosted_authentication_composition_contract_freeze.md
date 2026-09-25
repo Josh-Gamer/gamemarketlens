@@ -973,7 +973,7 @@ authentication exports and five equality owners; fixed `v0.9` is unchanged.
 
 The target remains **Bounded Hosted Research Workspace v1.0** under **Model H —
 Privately Hosted Individual-Account v1.0**. The 2026-09-10
-[G17AK](phase_6g_g17ak_v1_report_only_cutover.md) contraction selects only the
+[G17AK](contracts/reports/phase_6g_g17ak_v1_report_only_cutover.md) contraction selects only the
 automatic-report/account loop. It removes Project PG and Project-only migration
 from the launch path; it changes no OIDC/C1, secret/session, transaction or actual-
 provider contract. Default local API is 16/16; explicit local legacy is 30/30.
@@ -1211,7 +1211,7 @@ account UX and hosted deployment remain unapproved and not started.
 
 ## Later G17U implementation relationship
 
-[Phase 6G-G17U](phase_6g_g17u_auth0_provider_profile_runtime_foundation.md)
+[Phase 6G-G17U](contracts/identity/phase_6g_g17u_auth0_provider_profile_runtime_foundation.md)
 separately implements only the offline profile portion frozen in Sections 7–12
 and 23: the exact four-field `Auth0ProviderProfileConfiguration`, synchronous
 `adapt_auth0_authorization_request`, and `build_auth0_provider_claim_policy`,
