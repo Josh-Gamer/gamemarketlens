@@ -11,25 +11,41 @@ ordinary sessions and sensitive409 confirmation remain. React gives explicit
 Sign in/status Retry and clears private state on401 without replay. Shared cache
 policy covers all three no-store headers; static/readiness/performance owners stay.
 
-Local focused acceptance passed1,310 backend cases plus13 outage cases,549-file
-Windows typing,41-file Ruff,frontend typecheck and affected component/wire groups.
-Task PG18.6 passed23 gates including both actual transaction lock orders. Actual
-localhost HTML/React browser checks passed the bounded navigation, confirmation,
-private-state and320/390/640 cases. Failures and fixture limitations remain recorded.
-Full applicable backend/platform/CLI/frontend/build/extension gates are CI-owned.
-Task browsers/processes and all six synthetic PG containers are stopped.
+Material0fc6f545 and test corrections12e03dd1/4dd9435 reached main. Complete CI
+36137458412/job108078864693 on4dd9435 passed9,525 backend cases/two existing skips,
+549-file Linux/win32 typing,671-file Ruff, seven CLI paths,1,254 frontend cases,
+protected build/loader and extension129 cases/typecheck/build. Prior CI failures
+and corrections remain recorded. Local23-gate PG18.6 and actual HTML/React browser
+acceptance preserve transaction ordering, V2, private-state cleanup and navigation.
+All six synthetic PG containers and task servers are stopped.
 
-The separately approved additive r5ae0025 changes only three revalidation function
-bodies to preserve definite owner denial via GM401, with unchanged catalog/ACL
-boundaries and accepted r5pt0024 compatibility. Production migration is NOT RUN;
-production stays the archived r5pt0024, whose ambiguous concurrent owner-denial
-case remains conservative503. Required V2/application3000/24/8 and600s freshness,
-B disabled, closed registration/research and the paid single instance remain.
+Render automatically deployed4dd9435 Live as dep-dar7b00ae00c73e6uld0; startup
+completed13:23:27Z, Live13:23:34Z and the old process exited13:24:33Z. Production
+r5ae0025 adoption committed13:26:54Z and fresh read-only verification passed at
+2026-09-25T13:27:19.458864Z. Only three function bodies changed; exact catalog,
+receiver4/checker5 and unchanged policy/usage passed. Required V2/application
+3000/24/8,600s freshness, B disabled, closed registration/research and the paid
+single instance remain. No provider calls or account changes occurred.
 
-At this pre-delivery checkpoint, the material is on the assigned local feature
-codex/phase-6g-r5-account-error-semantics. Main push, actual CI, permitted deployment
-observation and compact status correction have not yet occurred. No PR, remote
-feature branch, tag, Release, production SQL or live identity operation.
+Exactly one anonymous readiness GET returned204 and one empty callback GET
+returned401 with fixed HTML, visible no-store headers and CF DYNAMIC. These do
+not prove real OIDC, production503 injection or all-error CDN behavior. Fresh
+credential processes and four recovery-session browser tabs were closed. Public
+helper code and credential-free summaries remain; private artifacts were not read.
+
+Adoption documentation80d427ea55b94d8db691501830c8b1b16c788bff was delivered from
+codex/phase-6g-r5-account-error-semantics by direct FF/main-only push. Docs CI
+36141486951/job108092137144 passed its selected gates; runtime suites were correctly
+skipped. Native fetch/FETCH_HEAD/main/origin/main/direct remote and GitHub agreed,
+tree6efa52df01a1e8ca4235a7535440c0df11fc0225, parent4dd9435, clean and0/0.
+This compact two-file status correction follows; resolve its final SHA freshly.
+No unrelated MOVED MAIN, PR, remote feature branch, tag, Release or live identity
+operation occurred. Document-only heads are not reasons to redeploy.
+
+At13:31:52Z, the recorded September25 16:00Z Reviews/backup deadline and later
+R5/ITAD/mail/GPT-6/OpenCritic deadlines were still future; none was extended,
+inspected, copied or deleted. Full custody and remaining Auth0 rights/token,
+notification-loss, full-closure and joint-live limitations remain in the record.
 
 ## Earlier Phase 6G — R5 / R5.1: Capacity and Paid-Instance Performance — production adopted
 

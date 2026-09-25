@@ -31,19 +31,23 @@ This file is historical, not current runtime authority.
 
 ## Phase 6G — R5: Account Error Semantics and Safe Callback Failure Pages
 
-September25 implementation checkpoint: the approved
-[bounded error slice](../phase_6g_r5_account_error_semantics.md) adds typed denial
-versus unavailability, safe401/503 callback HTML, accurate React recovery and
-shared no-store coverage while retaining successful303 and sensitive409. The
-incrementally approved r5ae0025 changes three existing SQL function bodies only;
-production SQL/migration is NOT RUN and r5pt0024 compatibility is retained.
+September25 completed [bounded error delivery and production adoption](../phase_6g_r5_account_error_semantics.md):
+material0fc6f545, test corrections12e03dd1/4dd9435 and adoption record80d427e reached
+main through codex/phase-6g-r5-account-error-semantics direct FF/main-only delivery.
+Typed denial/unavailability reaches fixed401/503 HTML and explicit React recovery,
+with successful303, sensitive409 and shared no-store preserved. Full CI36137458412/
+job108078864693 passed9,525 backend cases/two skips,549-file dual-platform typing,
+671-file Ruff, seven CLI paths,1,254 frontend cases/build/loader and129 extension
+cases/typecheck/build. Local23-gate PG18.6 and bounded HTML/React acceptance passed;
+all initial failures and corrections remain recorded. Docs CI36141486951 passed.
 
-Local acceptance:1,310 focused backend cases,13 outage cases,549-file Windows
-mypy,41-file Ruff,frontend typecheck and affected React/wire groups;23 task-PG
-18.6 gates and bounded actual HTML/React browser checks. Historical failures and
-limits are retained. At this checkpoint material Git/CI delivery is not complete;
-the final handoff and compact post-push correction own that evidence. No live
-OIDC, production503 injection, paid report, PR, remote feature branch or Release.
+Render Auto-Deploy dep-dar7b00ae00c73e6uld0 made4dd9435 Live; the old process exited
+before r5ae0025 committed at13:26:54Z. Fresh readback at13:27:19Z verified the exact
+catalog, only three function-body changes and unchanged permissions/policy/usage.
+Two anonymous GETs observed readiness204 and fixed callback401 with no-store/CF
+DYNAMIC. Fresh credential processes closed. This compact status correction follows
+verified80d427e clean/0/0 authority. No real OIDC, production503 injection, paid
+report, account change, new backup, PR, remote feature branch, tag or Release.
 
 ## Earlier Phase 6G — R5.1: Render Paid-Instance Performance — production adopted
 
