@@ -83,7 +83,7 @@ describe("G18F.1 foreground continuity through the real App and BFF transport", 
     expect(account.snapshot().epoch).toBe(epoch);
     expect(fetcher).toHaveBeenCalledTimes(3);
   });
-  it("coalesces foreground bursts and preserves binding across normal touch and explicit Check session", async () => {
+  it("coalesces foreground bursts and preserves binding across normal touch and explicit Check session", { timeout: 10_000 }, async () => {
     const { account, fresh, fetcher, input } = await selectedWorkspace();
     const cleanup = vi.fn(); account.cleanupOnInvalidation(cleanup);
     const broadcast = vi.fn(); account.setBroadcast(broadcast);

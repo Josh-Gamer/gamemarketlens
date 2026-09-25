@@ -39,7 +39,7 @@ const identity: JointIdentity = {
   fresh_source_requests: 0, report_generated: false
 };
 
-it("generates once, exposes fourteen sections, keyboard navigation and exact original views", async () => {
+it("generates once, exposes fourteen sections, keyboard navigation and exact original views", { timeout: 10_000 }, async () => {
   const paths: string[] = [], active = session();
   vi.stubGlobal("fetch", vi.fn((input: RequestInfo | URL) => {
     const path = String(input); paths.push(path);

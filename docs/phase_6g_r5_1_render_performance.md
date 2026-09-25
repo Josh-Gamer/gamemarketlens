@@ -355,5 +355,106 @@ demo actions are unchanged,so those two files require no modification.
 
 Synthetic task PG containers were stopped after measured runs; artifacts retain
 only synthetic metrics/catalogs,not live provider responses,cookies or credentials.
-Production settings,code and database remain unchanged by this local work.
+At the local checkpoint, production settings, code and database remain unchanged.
 No performance guarantee or public launch is asserted.
+
+### Blueprint correction after the author's review
+
+The author identified that leaving the initialization recipe in place did not
+finish deployment-configuration maintenance. The earlier decision to preserve
+its hardcoded disabled mode is superseded by this bounded correction:
+render.yaml now declares healthCheckPath=/health/ready and the existing
+maxShutdownDelaySeconds=30, and uses sync:false for both GMI_BFF_MODE and
+GMI_RENDER_INGRESS. The paid plan and one instance remain explicit. The
+[Render specification](https://render.com/docs/blueprint-spec#prompting-for-secret-values)
+says existing-service updates ignore sync:false variables. Thus the live enabled
+mode and custom-origin ingress remain dashboard-owned instead of being reset to
+bootstrap values. Other existing environment variables omitted from the file
+are preserved; no credentials are put into the Blueprint.
+
+Fresh creation still requires explicit configuration: the missing/default mode
+is disabled with zero BFF routes, and cannot satisfy the production readiness
+probe. This operational recipe is not a promise that an unconfigured new
+service is ready. Auto Sync remains No. One manually reviewed Blueprint sync,
+after code/CI/initial probe acceptance, replaces the earlier standalone health
+Save proposal. Its preview must match the exact allowed changes below; an
+unexpected environment,build,region,domain,scaling or resource difference stops it.
+
+The correction changes render.yaml and its two existing contract tests only;
+backend production and migration bytes remain those of739e54d. Related451 tests
+passed in3.86s, two-file Ruff passed, and complete547-file strict typing passed.
+Because shared deployment configuration changed after the prior full run,
+a new canonical full frontend run started with zero residual processes. It
+completed with exit1 in1120.10s:1242 passed and three waiting timeouts across77
+files. Foreground burst coalescing took5118ms, the fourteen-section joint report
+case5159ms, and the ITAD partial product action5316ms against5000ms budgets.
+There were no assertion,worker/RPC or unhandled errors; every other case passed.
+The prior seven corrected cases passed in this new complete run.
+
+Cost review retained scoped form/navigation queries and mounted controls.
+Remaining global queries verify current focus,visibility,cardinality or absence
+across transitions; no redundant polling or repeated fixture setup was introduced.
+Only these three cases' local waiting budgets changed5000→10000ms; ITAD's
+unavailable row remains5000 and its previously corrected success row10000.
+TypeScript AST comparison verified all16 test declarations' titles and callbacks
+byte-identical against739e54d. Fixtures,interactions,assertions,production,shared
+helpers and runner settings did not change after this full run. A fresh
+zero-residual preflight preceded all three owning files:36/36 passed in14.47s.
+Frontend typecheck also passed. Additional full frontend run:
+**NOT RERUN - local-wait-budget exception**. This resolves those local waiting
+failures only; neither failed full run is recorded as a pass or proof of broader
+timing stability. Actual complete material CI remains mandatory before deployment.
+
+The first append attempt was rejected before execution by automatic approval
+review with only "blocked by policy". The author explicitly requested a retry.
+No production action or repository mutation resulted from that rejected attempt.
+
+## 7. 完整生产采用确认表 — 待最终确认
+
+本表替代上一条尚未获批、未包含 Blueprint 同步的确认请求。
+当前仅代码、配置、验证和本地 Git 工作已获授权；本表尚未批准。
+目标为本切片最终本地提交，固定 SHA 与回归结果须在下节填齐后才发出确认。
+拟部署的应用源码与739e54d中的 backend/src 及迁移一致，分别固定为
+7d81c47b303da564746a40995da626df5395c0b2、
+2cce671e0f648d044172916d419c2eb54aa0778e；
+修正后的 render.yaml blob 为 cf9c121b8da693c0fdc885f7afff1e27034d8d89。
+其后只允许文档提交随行；改变运行内容必须重新界定确认对象。
+
+| 项目 | 精确对象、动作及限制 |
+| --- | --- |
+| 执行窗口 | 2026-09-25 08:00–12:00 UTC，北京时间16:00–20:00。不自动延期；确认或准备晚于窗口则不启动。 |
+| Git 与部署 | direct FF/main-only 推送最终固定提交及仅文档后续提交，完成适用完整 CI、正常 checksPass 自动部署及状态收尾。CI 失败不绕过，不开 PR、远程 feature、tag 或 Release。 |
+| 现有 Render | 仅 srv-daj0dkm7bikc73aac6g0／gamemarketlens.com，Oregon。现有0.5c-512mb、USD7/月、0.5CPU、512MB、单实例、1 worker。先前已接受 Live 源码154152ef062c9a8e11644fa948f6060208486c4d，部署dep-daqscqavcj2c739pnvg0。 |
+| Blueprint 同步 | 仅 exs-dairu8p5efls73en668g，Auto Sync 保持 No。新代码 Live 且 /health/ready 的 GET/HEAD 为204、三个缓存头均 no-store 后，最多一次 Manual Sync。仅允许付费计划和单实例声明与现状一致、健康路径空/TCP→/health/ready、平台关停默认30→显式30、两个已有模式改为 sync:false 管理方式。GMI_BFF_MODE、GMI_RENDER_INGRESS 及其他已有运行值必须保留。预览出现其他实际变更、新资源、凭据重设、费用或无法确认保留值就停止同步。不得同步旧初始化版本。 |
+| 其余配置 | 保留 workers1、pool_size5、max_overflow5、pool_timeout30、应用 drain25秒、checksPass、现有五条文档构建过滤、build/start 命令及已有运行版本。不开 Auto Sync，不改研究/注册开关，不加 pre-deploy 迁移钩子，不另行修改环境变量。 |
+| 正常部署总额 | 一次源码部署，加一次 Blueprint 同步和一次缓存 Save 可能关联的部署，合计最多3次。平台未触发则不手动补发；不任意 restart 或清构建缓存。 |
+| 数据库对象 | Neon spring-water-72485860／br-square-heart-armkku0s／ep-restless-night-arv3aoeu／gmi_portfolio。先核实 r5pc0023 完整 catalog、回执76662436-23fa-4b50-bbb4-92cd4e49720e、required V2、全部合格应用用户、3000/24、八槽、注册false/version2、研究关闭且无在途、B disabled；不符即停止。 |
+| SQL 迁移 | 新代码 Live 且旧实例停止后，由既有 gmi_portfolio_migration 执行一次事务 r5pc0023→r5pt0024。仅改 token 许可间隔10→1秒及两个对应版本检查，精确源码见 backend/alembic/versions/r5pt0024_token_pacing.py。核验完整 catalog、checker5/receiver4、策略和已用计数。一次提交；不确定仅只读核对。不重置预算、不重新采用策略、不新建角色、不扩大 scope。 |
+| 恢复安排 | 新备份、新计算节点、新备份数据副本均0。使用已验证、保留当前策略/计数/观察/会话的精确逆迁移。既有 br-fancy-frog-ar13u4m1 与 br-quiet-morning-arz1h52x 的9月25日16:00UTC期限不变；不复制、延期或恢复陈旧备份。 |
+| 缓存采用 | 部署和初始响应头验收期间保持 None。核实公开哈希文件、私有会话/报告/下载、重定向和错误，包含 Cache-Control、CDN-Cache-Control、Cloudflare-CDN-Cache-Control。覆盖通过后最多一次 Save：None→Common static files；随后读回公开缓存状态和私有 no-store。不能完整确认就保持或恢复 None。 |
+| 现有 Auth0 | 同一 issuer https://dev-te4jlf78n2vyb8mg.us.auth0.com/，audience 为 issuer+api/v2/；标准连接con_pjymA3fa09Wp0T18／Username-Password-Authentication。复用 M2M gmi-r5-password-revalidation／ckkMTzufy1zIpC3z3NnOLWjAWAESQIKf，仅 read:users。应用按精确身份限制目标；不新增 app/grant/secret/登录方式。 |
+| Live 供应商预算 | 最多12次 Management GET、2次 M2M token POST、2次正常登录：A 与既有 R5-registration-test-user 各一次。服务内、诊断、失败和不确定调用均计入，并计入持续日上限。改密、邮件、OTP、重发、provider test、压力测试、来源/模型调用、报告生成均0；正常登录意外要求邮件/OTP则停止该流程。 |
+| 应用验收预算 | 最多60次定向应用 GET/HEAD/普通退出，含公开文件、就绪检查、未知文件错误及 canonical 重定向。两用户登录/列表/普通退出验证现有隔离。不删除或再生成报告、不撤销其他会话、不开放注册、不在生产故意注入500或运行负载发生器。 |
+| 私有下载范围 | 仅 A 已有个人 Hollow Knight OpenCritic 根报告，按 owner、标题、family、根 lineage 唯一匹配，不唯一即停止；最多各下载一次已存 Markdown 和 JSON，不联系来源。先解析 Windows Downloads Known Folder，只关联新任务文件并核验大小/hash。正文、Cookie值、请求头不进入工具输出；只保留允许的响应状态、缓存/类型/长度及 Set-Cookie 是否存在等元数据。临时副本验完即清理，最迟12:00UTC；原件及9月30日期限不变。 |
+| 持续运行 | 全部符合既有注册、身份验证及账号状态要求的本应用用户，仍限原正式连接。required=true、600秒、V2三十分钟idle/四小时absolute、敏感操作五分钟认证不变。每UTC日3000 GET／24 token、最多八个核查在途、GET和token许可均间隔一秒、核查总期限十秒，无自动上游重试。70/90%告警继续，过期/耗尽/不确定均拒绝放行；窗口结束不关闭安全服务。 |
+| 凭据和证据 | 通过新的任务掩码窗口输入既有 migration/operator 直接连接串；operator仅只读核验，不改策略。不需要 owner密码或Auth0 secret。凭据不进入聊天、argv、仓库或日志；最迟12:00UTC清除任务内存和任务剪贴板。新去身份验收/响应头证据截止9月26日16:00UTC；旧期限不延长，不设自动清理或提醒。 |
+| 费用和未决项 | 现有Render USD7/月，额外USD0；不购买实例、磁盘、套餐或其他服务，不接受overage。出现额外付费要求即停止。Auth0 Free试用结束后的现有邮件/OTP/恢复权益，以及新签发token实际expires_in仍未确认；维持24/day与已有条件化测算，不视作公开上线验收。 |
+| 有界回退 | 必要时最多两次反向设置Save：Common→None、健康路径→空/TCP，各最多产生一次关联部署。先执行一次精确 r5pt0024→r5pc0023 逆事务并核对catalog/策略/计数，不确定只读；再最多一次Render回退至已接受源码154152e。回退相关部署最多3次。Blueprint Auto Sync仍No，记录临时健康配置差异，禁止再次同步将其覆盖。保留付费计划、全部用户3000/24、required V2和600秒；不恢复陈旧备份或删除凭据。 |
+| 严重安全停止 | 仅在实际隐私/安全故障时，最多 Suspend 上述服务一次。保留持久会计和状态；表外恢复/前向修复、未知变更、费用、身份、catalog或权限扩大需具体增量确认。 |
+
+执行顺序：fresh authority/state → 代码推送及成功CI → 新代码在旧r5pc0023上Live
+→ 初查响应头与就绪接口 → 旧实例停止 → 一次迁移及完整核验
+→ 一次受控Blueprint同步与健康读回 → 两账号与私有下载验收（缓存仍None）
+→ 覆盖成立才启用Common static files → 缓存/私有no-store复核 → 退出、清理和Git状态收尾。
+
+新代码兼容旧schema；必须等旧实例停止再迁移，因为旧代码不能对新catalog启动。
+回退顺序与之相反。不得因追求性能降低安全要求，或因核查受阻擅自扩大操作范围。
+完成仅表示现有受控服务的生产性能采用，不表示开放公众注册或保证生产吞吐。
+
+## 8. 最终本地交付与确认状态
+
+Blueprint 修正的最终本地提交及新完整回归尚在收尾，未发出本表的最终确认。
+先前739e54d保留为已验证的实现检查点；当前生产仍为154152e/r5pc0023/Cache None。
+本表的写入与本地Git提交不授权外部执行。
+
+Delivery was authorized, but no executable tag or Release contract was part of this slice.

@@ -278,7 +278,7 @@ def test_start_options_and_safe_failure(monkeypatch: pytest.MonkeyPatch) -> None
     runner.assert_not_called()
 
 
-def test_blueprint_is_one_paid_disabled_service_without_side_effect_hooks() -> None:
+def test_blueprint_is_one_paid_service_preserving_runtime_environment() -> None:
     # JSON is a YAML subset: inspect the actual Blueprint without new dependencies.
     root = Path(__file__).resolve().parents[3]
     blueprint = json.loads((root / "render.yaml").read_text(encoding="utf-8"))
@@ -291,6 +291,8 @@ def test_blueprint_is_one_paid_disabled_service_without_side_effect_hooks() -> N
         "runtime",
         "plan",
         "numInstances",
+        "healthCheckPath",
+        "maxShutdownDelaySeconds",
         "branch",
         "autoDeployTrigger",
         "buildFilter",
@@ -315,12 +317,14 @@ def test_blueprint_is_one_paid_disabled_service_without_side_effect_hooks() -> N
             "docs/**",
         ]
     }
-    # Keep the established 30-second platform / 25-second application budget.
-    # Updating this paused bootstrap recipe must not imply a live Blueprint sync.
-    assert "maxShutdownDelaySeconds" not in service
-    env = {item["key"]: item["value"] for item in service["envVars"]}
-    assert env["GMI_BFF_MODE"] == "disabled"
-    assert env["PGSSLROOTCERT"] == CA_BUNDLE
+    # Paid-instance declarative state matches the adopted readiness/drain contract.
+    # Sync false preserves existing mode/origin wiring; fresh setup remains explicit.
+    assert service["healthCheckPath"] == "/health/ready"
+    assert service["maxShutdownDelaySeconds"] == 30
+    env = {item["key"]: item for item in service["envVars"]}
+    for key in ("GMI_BFF_MODE", "GMI_RENDER_INGRESS"):
+        assert env[key] == {"key": key, "sync": False}
+    assert env["PGSSLROOTCERT"]["value"] == CA_BUNDLE
     assert set(env) == {
         "PYTHON_VERSION",
         "NODE_VERSION",

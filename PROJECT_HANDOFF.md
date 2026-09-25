@@ -46,12 +46,20 @@ HTTP readiness has no DB/Auth0 traffic. Additive r5pt0024 fixes the measured
 dual-cold-worker token-spacing collision without changing24/day or600s freshness.
 Four capped process trials and exact PG migration rollback passed;800 cache cases,
 547-file strict typing,665-file Ruff,protected build and actual Chrome resource
-reuse passed. Full frontend had1238 passes/seven5s waiting timeouts; only those
-budgets changed to10s and65 owning-file cases passed. Further full local run is
-NOT RERUN - local-wait-budget exception; original failure remains recorded.
-Complete product CI and production adoption remain pending. Main push is held
-because checksPass would deploy. The final section7 table will cover exact code,
-migration,health/cache settings,live budget,cost and rollback together.
+reuse passed. The first full frontend run's seven waiting failures were locally
+corrected and65 owning-file cases passed. The author-reviewed Blueprint correction
+preserves existing mode/ingress with sync:false and declares HTTP readiness and
+the existing30s drain;451 related tests and547-file typing passed. Its new full
+frontend run completed1242 passes/three5s waiting timeouts in1120.10s,without
+assertion,worker/RPC or unhandled errors. Only those three local budgets changed
+to10s;16 test titles/callbacks remained byte-identical,36 owning-file cases and
+typecheck passed. Additional full: NOT RERUN - local-wait-budget exception.
+Both original failed results remain recorded,not full passes. Actual complete CI
+and production adoption are pending; main push is held because checksPass would
+deploy. Material739e54d remains the earlier local implementation checkpoint.
+The complete section7 table is now written and unapproved,including one bounded
+manual Blueprint sync in place of the earlier standalone health Save. It covers
+exact code,migration,health/cache settings,live budget,cost and rollback together.
 Common static files was saved under earlier setting authority, then restored to
 None and read back05:33 UTC under the author's explicit incomplete-coverage
 fallback. Production assets remain no-store; no optimization is claimed active.

@@ -470,9 +470,11 @@ def test_workflow_and_render_have_one_matching_gate_contract() -> None:
     assert service["buildFilter"] == {"ignoredPaths": list(DOCUMENT_PATHS)}
     assert service["plan"] == "0.5c-512mb" and service["branch"] == "main"
     assert service["numInstances"] == 1
-    assert {v["key"]: v["value"] for v in service["envVars"]}[
-        "GMI_BFF_MODE"
-    ] == "disabled"
+    assert service["healthCheckPath"] == "/health/ready"
+    assert service["maxShutdownDelaySeconds"] == 30
+    env = {v["key"]: v for v in service["envVars"]}
+    for key in ("GMI_BFF_MODE", "GMI_RENDER_INGRESS"):
+        assert env[key] == {"key": key, "sync": False}
 
 
 def test_shared_rename_and_deletion_survive_later_document_commit(

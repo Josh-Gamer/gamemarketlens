@@ -206,5 +206,5 @@ describe("independent protected ITAD family", () => {
     expect(screen.getByRole("region", { name: "ITAD price evidence" })).toBeVisible();
     expect(paths.filter((p) => p.includes("available-sources"))).toHaveLength(1);
     expect(paths.every((p) => p.startsWith("/api/v1/"))).toBe(true);
-  }, outcome === "success" ? 10_000 : 5_000);
+  }, outcome === "unavailable" ? 5_000 : 10_000);
 });
