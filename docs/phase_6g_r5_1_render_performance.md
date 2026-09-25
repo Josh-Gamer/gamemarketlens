@@ -409,10 +409,10 @@ The first append attempt was rejected before execution by automatic approval
 review with only "blocked by policy". The author explicitly requested a retry.
 No production action or repository mutation resulted from that rejected attempt.
 
-## 7. 完整生产采用确认表 — 待最终确认
+## 7. 完整生产采用确认表 — 已批准
 
-本表替代上一条尚未获批、未包含 Blueprint 同步的确认请求。
-当前仅代码、配置、验证和本地 Git 工作已获授权；本表尚未批准。
+本表替代上一条未包含 Blueprint 同步的旧确认请求。
+作者于2026-09-25 UTC回复“批准”，授权按本表执行；窗口、对象、预算及回退范围不变。
 采用对象、固定 SHA 与完整回归/定向复验结果已记录在下节，供本次最终确认。
 拟部署的应用源码与739e54d中的 backend/src 及迁移一致，分别固定为
 7d81c47b303da564746a40995da626df5395c0b2、
@@ -461,11 +461,27 @@ tree **d29c2d34968ea50ccd48575f58ad55ceefcf7f8c**，父提交739e54d。
 本地验收与全部原始失败见前文：451项Blueprint相关检查、完整547文件严格类型检查，
 最新全量前端1242通过/3项等待超时后的36项定向复验，以及前端类型检查均已记录。
 额外全量运行采用AGENTS的local-wait-budget例外，不能表述为全量零失败。
-实际完整CI、main推送及生产性能采用仍待本表批准后执行。
+作者已批准本表；实际完整CI、main推送及生产性能采用进入本窗口执行，尚未完成。
 
 提交前native fresh fetch、FETCH_HEAD、main、origin/main、direct remote与GitHub
 均为d558135d191c844b8ea3f348f90654c680bf95e7，main与origin/main为0/0，
 主worktree干净；本地材料提交后本worktree也干净。没有远程feature、PR、tag或Release。
-当前生产仍为154152e/r5pc0023/Cache None；本表和本地提交不授权外部执行。
+采用前状态为154152e/r5pc0023/Cache None；外部执行权限以已批准的本表为限。
+
+## 9. 已批准窗口的生产执行记录
+
+2026-09-25T08:37:30.953208Z，只读预检通过：r5pc0023完整catalog为
+be048630a780d5da09682ed4732fcaad0c493c199b79fb5fd24027b25f778299；
+既有容量回执及前驱相符，required/application/3000/24/8、V2、
+注册false/version2、研究关闭且排空、B disabled均保持，checker5/receiver4
+权限成立。在途0，当日GET2/token1，四个告警false，本窗口供应商调用增量0/0。
+
+前两次任务连接在5秒上限失败；仅任务工具改为20秒后连接成立。
+第一次成功连接被错误的后端pg_stat_ssl判断阻断；改用客户端实际TLS状态，
+继续强制verify-full及channel_binding=require。角色预检也纠正了将既有
+owner ADMIN-only成员误算为运行LOGIN的假设，仍严格核对唯一窄LOGIN、
+无额外角色/宽权限及五/四函数。所有失败均为只读、无生产变更。
+Neon当时显示ACTIVE且约三分钟前启动，冷启动仅为可能因素，
+不把一次成功归因成确定原因，也未改应用生产超时。
 
 Delivery was authorized, but no executable tag or Release contract was part of this slice.

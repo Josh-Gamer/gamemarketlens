@@ -54,18 +54,19 @@ frontend run completed1242 passes/three5s waiting timeouts in1120.10s,without
 assertion,worker/RPC or unhandled errors. Only those three local budgets changed
 to10s;16 test titles/callbacks remained byte-identical,36 owning-file cases and
 typecheck passed. Additional full: NOT RERUN - local-wait-budget exception.
-Both original failed results remain recorded,not full passes. Actual complete CI
-and production adoption are pending; main push is held because checksPass would
-deploy. Final local materialaa206358d86e34c663e569b53457939f3d2c909f follows739e54d;
+Both original failed results remain recorded,not full passes. The author approved
+the complete section7 production table on2026-09-25 for08:00-12:00UTC.
+Actual complete CI,main delivery and production adoption are being executed
+within that window. Fixed materialaa206358d86e34c663e569b53457939f3d2c909f follows739e54d;
 its tree isd29c2d34968ea50ccd48575f58ad55ceefcf7f8c. The main authority remains
 d558135,native/direct/GitHub matched and0/0; no performance push occurred.
-The complete section7 table fixes that material and remains unapproved,with one bounded
-manual Blueprint sync in place of the earlier standalone health Save. It covers
+The approved complete section7 table fixes that material,with one bounded manual
+Blueprint sync in place of the earlier standalone health Save. It covers
 exact code,migration,health/cache settings,live budget,cost and rollback together.
 Common static files was saved under earlier setting authority, then restored to
 None and read back05:33 UTC under the author's explicit incomplete-coverage
 fallback. Production assets remain no-store; no optimization is claimed active.
-Further performance production changes await exact final section7 approval.
+Performance production changes are limited to the approved section7 table.
 
 The author approved the complete capacity table for06:00-10:00 UTC September25.
 One no-compute backup br-quiet-morning-arz1h52x, one transactional migration and
