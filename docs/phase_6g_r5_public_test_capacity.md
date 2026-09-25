@@ -144,8 +144,10 @@ second, and exposes only numeric lifetime metadata.
 excludes internal Auth0 audiences from custom-audience M2M token quota. The
 application's 24/day safety cap is separate from the dashboard's 1,000 figure.
 
-The checked-in Render configuration selects Free, and render_entry.py explicitly
-runs one worker with reload disabled.
+At the original capacity baseline, the checked-in Render recipe selected Free;
+render_entry.py explicitly runs one worker with reload disabled. The author's
+subsequent paid-instance upgrade is recorded below and supersedes idle-spin-down
+assumptions for the current service.
 [Render Free](https://render.com/docs/free) permits one instance, spins down after
 15 idle minutes, and may restart at any time. A new client loses the memory token
 but reuses any durable fresh user observation; token acquisition is needed only
@@ -182,24 +184,57 @@ list Management 2 requests/second. One GET/second leaves nominal headroom for
 token calls, but reserves nothing against other tenant consumers. Handle 429
 without retry and keep committed usage.
 
+## September 25 paid-instance amendment and accepted implementation
+
+Material 154152ef062c9a8e11644fa948f6060208486c4d passed actual CI36079234143
+(job107897210411): 8,623 backend cases passed, two existing skips, complete
+543-file Linux/win32 typing, Ruff and seven canonical offline CLI paths.
+Frontend/extension steps were correctly outside that material's scope.
+Native Render read-back at approximately05:20 UTC showed matching Live deploy
+ dep-daqscqavcj2c739pnvg0. This is compatible code delivery, not DB adoption.
+
+The author independently upgraded the existing service to USD7/month. Native
+Compute confirmed 0.5c-512mb,0.5CPU,512MB and one manually scaled instance.
+Paid instances remove Free idle spin-down; restart/deployment/cache loss still
+exist. With one warm worker and actual86,400-second tokens, retain24/day: roughly
+1-2 routine acquisitions leaves22-23 for restarts/expiry/failures. The96/day
+Free-idle model above is historical sizing, not the current recommendation.
+Neon Free wake-up latency and actual supplier expires_in remain separate limits.
+
+At05:29 UTC, before the author required a separate performance slice and final
+production confirmation, the prior explicit setting-change authorization was
+used to save Common static files edge caching. Production assets still sent
+no-store, so no static-cache improvement is claimed. The six-file performance
+checkpoint is isolated on a different local branch and excluded from this
+capacity delivery. The author then required full response-header coverage or
+restoration to None. Because authenticated download/redirect coverage was not
+complete, None was saved and read back at05:33 UTC under that explicit fallback
+authorization. No cache effectiveness or full live coverage is claimed. Further
+performance production changes await final section7 confirmation. The independent
+performance slice owns baseline,
+measurements, cache compatibility, paid ingress and final configuration review.
+
 ## 7. Exact external adoption proposal — NOT APPROVED
 
 This table is the final-confirmation boundary required by the author's original
-section 7 and the capacity request. Implementation/Git delivery do not approve it.
+section7 and the capacity request. Implementation/Git delivery do not approve it.
+The original03:00-05:00 UTC proposal expired without approval or execution.
+The replacement below includes the author's existing paid-instance baseline;
+it grants no performance-slice adoption or additional purchase.
 
 | Item | Exact proposed authority |
 | --- | --- |
-| Window | September 25, 2026, 03:00–05:00 UTC (Beijing 11:00–13:00). Do not start if approval or readiness arrives after this window; no automatic extension. |
-| Existing application | Render srv-daj0dkm7bikc73aac6g0, origin https://gamemarketlens.com, existing Free single instance/one worker. Require successful material CI and normal checksPass deployment before SQL. No configuration Save/deploy, manual restart or new service. |
+| Window | September 25, 2026, 08:00–12:00 UTC (Beijing 16:00–20:00). Do not start if approval or readiness arrives after this window; no automatic extension. |
+| Existing application | Render srv-daj0dkm7bikc73aac6g0, origin https://gamemarketlens.com, existing USD7/month 0.5c-512mb single instance/one worker. Require successful material CI and normal checksPass deployment before SQL. No configuration Save/deploy, manual restart or new service. |
 | Existing provider | Issuer https://dev-te4jlf78n2vyb8mg.us.auth0.com/; Management audience is that issuer plus api/v2/. Standard connection con_pjymA3fa09Wp0T18 / Username-Password-Authentication. Reuse M2M gmi-r5-password-revalidation / ckkMTzufy1zIpC3z3NnOLWjAWAESQIKf with read:users only. No new app, grant, role, secret rotation or login method. This scope can read tenant users; application code restricts exact targets. |
 | Database | Neon spring-water-72485860 / br-square-heart-armkku0s / ep-restless-night-arv3aoeu / gmi_portfolio. Fresh preflight must confirm r5ir0022, required V2, existing receipt cefdcb10-60f2-4682-90fc-1ea7b28fca48, two owners, 320/24, registration false/version 2, B disabled and closed/drained research. Any mismatch stops mutation. |
-| Recovery copy | At most one branch r5-public-test-precutover-20260925T030000Z from the exact production branch; remove only its automatically created compute after branch creation and verify no compute. Extra fee USD 0 required. Copy custody ends September 25 16:00 UTC; no extension of older objects, restoration, automatic deletion or retention automation. Stop if any included object's custody is expired or unresolved. Record returned branch ID. |
+| Recovery copy | At most one branch r5-public-test-precutover-20260925T080000Z from the exact production branch; remove only its automatically created compute after branch creation and verify no compute. Extra fee USD 0 required. Copy custody ends September 25 16:00 UTC; no extension of older objects, restoration, automatic deletion or retention automation. Stop if any included object's custody is expired or unresolved. Record returned branch ID. |
 | SQL migration | Existing migration principal applies only r5ir0022 → r5pc0023, once transactionally. Verify complete catalog/hash and existing receiver four/checker five functions. No new LOGIN or direct runtime DML. Migration preserves two-owner 320/24 until the following operator transaction. |
 | Policy mutation | Existing operator invokes expand_password_revalidation with the fixed request/expected IDs below. At most one commit attempt; on uncertainty read the same receipt, never use a new ID. Target required=true, application coverage, 3,000 GET / 24 token per UTC day, eight slots, one GET permit/second and 600-second observations. Preserve already-spent daily usage, registration, identity/account state, research allowances and V2 security. |
 | Live acceptance | Maximum 12 Management user GETs, 2 M2M token POSTs and 2 normal authorization flows, inclusive of service, manual and failed/unknown calls attributable to this acceptance. Reuse A and R5-registration-test-user only; B remains disabled. Zero reset, recovery/verification mail, OTP, resend, provider test, pressure test, source/model call or report generation. Session creation and ordinary logout are the only intended user mutations. Stop if the normal login unexpectedly requires an email/OTP step. |
 | Continuing authority | All existing eligible application users on the same formal connection; no public registration opening. Separate continuing hard caps of 3,000 GET / 24 token per UTC day, including live acceptance usage; eight in-flight, global one-second GET permit spacing, finite ten-second check budget, no automatic HTTP retry. At 70/90%, durable flags plus sanitized service warnings; stale/exhausted/unknown fails closed. Do not reset daily counters at adoption. |
-| Costs and unresolved rights | Additional USD 0. No upgrade, overage consent or purchase. Free email workflow entitlement remains unresolved and blocks any claim of public launch readiness. A higher 96-token option is outside this proposal. Check current free capacity before creating the copy; stop if fee-free execution cannot be established. |
-| Credentials and custody | Author supplies existing migration/operator credentials through a task-only masked memory window, never chat/tool output/files. Agent sees only validation outcomes. Retain at most through 05:00 UTC, then close task processes and clear task clipboard without reading it. Existing Render service secrets remain with the author/provider. New deidentified acceptance receipts and task security evidence expire September 26 16:00 UTC; prior deadlines remain unchanged. |
+| Costs and unresolved rights | Existing author-selected Render base USD7/month; additional USD0. No further upgrade, overage consent or purchase. Free email workflow entitlement remains unresolved and blocks any claim of public launch readiness. A higher 96-token option is outside this proposal. Check current free capacity before creating the copy; stop if fee-free execution cannot be established. |
+| Credentials and custody | Author supplies existing migration/operator credentials through a task-only masked memory window, never chat/tool output/files. Agent sees only validation outcomes. Retain at most through 12:00 UTC, then close task processes and clear task clipboard without reading it. Existing Render service secrets remain with the author/provider. New deidentified acceptance receipts and task security evidence expire September 26 16:00 UTC; prior deadlines remain unchanged. |
 | Stop/recovery | Before adoption, leave the existing two-owner required policy in place. After adoption, never downgrade, restore a stale backup, weaken required/freshness, or drop credentials to recover availability. On material safety failure, this proposal includes at most one Render Suspend on the named service; preserve accounting and obtain a separately specified forward repair before resumption. Unexpected mutation, fee, identity, catalog or permission requires a narrow new confirmation. |
 
 The exact operator call is prepared for the approved transaction, not executed:
