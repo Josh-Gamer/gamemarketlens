@@ -4,7 +4,7 @@ Status: short historical entry and compatibility navigation. Current adopted fac
 
 ## Documentation reorganization and joint preparation
 
-Phase 6G — Documentation Reorganization and Joint Readiness is in progress on the approved local feature. [Primary record](../project/documentation-reorganization.md) owns scope/manifest/validation; [handoff](../../PROJECT_HANDOFF.md) owns material and final delivery state. No new runtime implementation or Release is claimed.
+Phase 6G — Documentation Reorganization and Joint Readiness: material `5981b5b22dea234193fa46f5da843004eef46c73`, tree `66c317469c1dce03d98c79f00f2667ed128fd8de`, delivered by direct fast-forward/main push; [CI36159157170](https://github.com/Josh-Gamer/game-market-intelligence-agent/actions/runs/36159157170)/job108151102074 passed the complete selected business/backend/frontend-all/extension gates.331 baseline items disposed;236 moved;7 original blobs byte-reconstructed;28 rule segments retained;347 Markdown/2780 local references valid; focused document-dependency tests passed. The user additionally authorized [all five A report deletions](../project/report-disposition-2026-09-25.md), with refreshed0/5; independent custody unchanged. [Primary record](../project/documentation-reorganization.md) owns evidence and exceptions; [handoff](../../PROJECT_HANDOFF.md) owns fresh refs/custody and this single compact status correction. Joint content, frontend redesign, cloud adoption and Release were not newly accepted.
 
 ## Recent accepted checkpoints
 

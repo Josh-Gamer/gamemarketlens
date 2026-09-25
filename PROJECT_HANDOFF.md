@@ -14,7 +14,7 @@ The last accepted deployed material is `4dd9435a44390714bec763f5daf7f363eb0b607c
 
 ## Current slice and delivery
 
-Phase 6G — Documentation Reorganization and Joint Readiness is in progress on `codex/phase-6g-docs-reorganization`. The approved delivery path is direct fast-forward/main-only, with one compact status correction. Material commit, merge/push and current CI are not yet complete. No PR, remote feature branch, tag or Release is selected.
+Phase 6G — Documentation Reorganization and Joint Readiness material `5981b5b22dea234193fa46f5da843004eef46c73` (tree `66c317469c1dce03d98c79f00f2667ed128fd8de`, sole parent `59c3ae5e5e6b532471ec951025f677d2f2bf13e7`) was fast-forward merged and pushed to main. [Material CI36159157170](https://github.com/Josh-Gamer/game-market-intelligence-agent/actions/runs/36159157170), job108151102074, passed every required business/backend/frontend-all/extension step, 9,525 backend cases with2 skips,549-file Linux/win32 typing,1,254 frontend cases,129 extension cases, seven offline CLI paths and protected build/loader. Native fresh fetch/FETCH_HEAD/main/origin/main/direct remote and GitHub commit/tree/parent agreed; clean trees and0/0, no MOVED MAIN or transport recovery. This is its single compact two-file status correction; resolve the resulting final head/CI freshly rather than adding a self-SHA commit. No PR, remote feature, tag or Release. Automatic deployment is unobserved; no manual cloud action occurred.
 
 [Primary record](docs/project/documentation-reorganization.md) owns the manifest, mappings and verification. [Disposition manifest](docs/project/documentation-inventory.csv) covers the complete baseline document/asset set. [Rule migration](docs/project/rule-migration.csv) preserves the full AGENTS/context rules. Raw handoff/history volumes are byte-reconstructable; [section navigation](docs/history/records/README.md) preserves readable bounded access.
 
@@ -46,7 +46,7 @@ The next candidate after this delivery is the bounded one-game/one-root joint ac
 
 ## Custody and high-risk reminders
 
-Fresh task-start UTC was2026-09-25T15:22:45Z; the September25 16:00Z deadlines were then future. Delivery-time UTC classification remains to be recorded. A's previous archived occupancy was5/5; the later user-authorized disposition is separately recorded as complete with refreshed0/5 UI evidence. [Custody](docs/project/custody.md) owns exact report/backup/receipt IDs and original deadlines:
+Fresh task-start UTC was2026-09-25T15:22:45Z; the September25 16:00Z deadlines were then future. Fresh delivery-time UTC is **2026-09-25T16:35:50Z**: Reviews independent receipts and the four named backups have reached their original deadline; disposition requires confirmation. The five active A reports were separately deleted under explicit user authority. Later September26/27/28/30 deadlines remain future at this observation. No independent receipt/copy/backup deletion or extension is implied. A's previous archived occupancy was5/5; the later user-authorized disposition is separately recorded as complete with refreshed0/5 UI evidence. [Custody](docs/project/custody.md) owns exact report/backup/receipt IDs and original deadlines:
 
 | Original scope | Deadline UTC |
 | --- | --- |
