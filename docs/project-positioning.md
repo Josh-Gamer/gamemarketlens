@@ -13,11 +13,13 @@ for engineering compatibility, outside hosted v1.0 and its launch prerequisites.
 
 **Current launch goal:** a noncommercial personal portfolio demo for the author
 and a few controlled reviewers, under
-[G18I](phase_6g_g18i_portfolio_free_deploy.md). Render Free + Neon Free preparation
-reuses React, FastAPI, owner-isolated PostgreSQL and the existing Auth0/BFF
-identity boundary. Controlled pre-created accounts replace public self-registration
-as the selected initial access policy. Research defaults to closed. The approved
-R3 slice adds one existing author's fixed-window Hades/en and IGDB-only path,
+[G18I](phase_6g_g18i_portfolio_free_deploy.md). The original Render Free + Neon Free
+preparation reuses React, FastAPI, owner-isolated PostgreSQL and the existing
+Auth0/BFF identity boundary. The author has since selected one USD7/month Render
+instance; [R5.1 measurements](phase_6g_r5_1_render_performance.md) assess its
+0.5-CPU/512-MB limits separately from production acceptance. Controlled pre-created
+accounts replace public self-registration as the selected initial access policy.
+Research defaults to closed. The approved R3 slice adds one existing author's fixed-window Hades/en and IGDB-only path,
 with persistent USD 5 global/owner controls on the same spend and explicit
 activation followed by closing. See [current execution status](../PROJECT_HANDOFF.md);
 implementation and synthetic checks alone do not establish live acceptance.
@@ -44,8 +46,9 @@ session rotation/logout/isolation and persistence through a deliberate restart.
 [Controlled activation](phase_6g_g18j_2_controlled_activation.md) uses the existing
 BFF first-binding intent with login navigation for pre-created accounts.
 Hosted reviewers have no standing research entitlement. Generation memory, full graceful
-shutdown and report backup/restore/deletion remain unaccepted. Sleep, cold starts,
-low concurrency and lost in-memory intents are disclosed limits.
+shutdown and report backup/restore/deletion remain unaccepted. Process cold starts,
+bounded concurrency and lost in-memory intents remain disclosed limits; the old
+Free-instance idle-sleep assumption does not describe the paid instance.
 The demonstrated default above remains local; repository visibility remains a
 separate decision. [C17](phase_6g_c17_steam_candidates.md) reduces repeated Steam
 identity entry with explicit existing-record candidate discovery and an optional

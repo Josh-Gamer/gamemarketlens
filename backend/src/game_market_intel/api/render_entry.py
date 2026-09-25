@@ -5,12 +5,12 @@ from __future__ import annotations
 import os
 import re
 import sys
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 
 import uvicorn
 from fastapi import FastAPI
 from pydantic import SecretStr
-from starlette.responses import JSONResponse
+from starlette.responses import JSONResponse, Response
 from starlette.types import ASGIApp, Receive, Scope, Send
 
 from game_market_intel.api.bff_application_config import BFF_CONFIGURATION_KEYS
@@ -18,6 +18,7 @@ from game_market_intel.api.bff_application_resources import BffApplicationFactor
 from game_market_intel.api.bff_session_runtime import canonical_origin
 from game_market_intel.api.protected_web_app import create_protected_web_app
 from game_market_intel.api.web_bundle import WEB_BUNDLE_ROOT
+from game_market_intel.api.web_cache import PRIVATE_CACHE_HEADERS
 from game_market_intel.storage.postgresql.configuration import parse_postgresql_url
 
 CA_BUNDLE = "/etc/ssl/certs/ca-certificates.crt"
@@ -60,6 +61,7 @@ class RenderFreeIngress:
         host: str,
         research_mode: str = "closed",
         research_families: tuple[str, ...] = (),
+        ready: Callable[[], bool] | None = None,
     ) -> None:
         if (
             research_mode
@@ -117,6 +119,7 @@ class RenderFreeIngress:
             raise RenderPreparationError()
         self.app = app
         self.host = host.encode("ascii")
+        self.ready = ready
         self.research_mode = research_mode
         self.research_families = research_families
 
@@ -182,12 +185,28 @@ class RenderFreeIngress:
 
     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
         if scope["type"] == "http":
+            # Public constant readiness only: Render may choose any verified Host.
+            # Never delegate this exception to business routes or inspect cookies.
+            if (
+                self.ready is not None
+                and scope["scheme"] == "http"
+                and scope["method"] in {"GET", "HEAD"}
+                and scope["path"] == "/health/ready"
+                and scope.get("raw_path") == b"/health/ready"
+                and not scope.get("query_string", b"")
+                and not scope.get("root_path", "")
+            ):
+                await Response(
+                    status_code=204 if self.ready() is True else 503,
+                    headers=PRIVATE_CACHE_HEADERS,
+                )(scope, receive, send)
+                return
             hosts = [v for k, v in scope["headers"] if k.lower() == b"host"]
             if hosts != [self.host] or scope["scheme"] != "http":
                 await JSONResponse(
                     {"detail": "Not found."},
                     status_code=404,
-                    headers={"Cache-Control": "no-store"},
+                    headers=PRIVATE_CACHE_HEADERS,
                 )(scope, receive, send)
                 return
             scope = {**scope, "scheme": "https"}
@@ -212,7 +231,7 @@ class RenderFreeIngress:
                 await JSONResponse(
                     {"detail": "Research is disabled for deployment verification."},
                     status_code=503,
-                    headers={"Cache-Control": "no-store"},
+                    headers=PRIVATE_CACHE_HEADERS,
                 )(scope, receive, send)
                 return
         await self.app(scope, receive, send)
@@ -301,6 +320,7 @@ def prepare_render_app(
         host=host,
         research_mode=controlled.mode,
         research_families=controlled.families,
+        ready=lambda: app.state.gmi_web_ready is True,
     )
     return app
 
@@ -322,7 +342,7 @@ def main() -> None:
         proxy_headers=False,
         forwarded_allow_ips="",
         access_log=False,
-        # Free has a 30-second platform stop window; reserve time for cleanup.
+        # Render defaults to a 30-second stop window; reserve time for cleanup.
         # This request-drain budget does not bound the application's lifespan.
         timeout_graceful_shutdown=25,
     )

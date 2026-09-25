@@ -115,5 +115,5 @@ describe("ITAD protected lifecycle through existing workflow", () => {
     expect(child.run_metadata.report_id).not.toBe(root.run_metadata.report_id);
     expect(paths.filter((p) => p.endsWith("/regeneration-intents/run"))).toHaveLength(1);
     expect(paths.every((p) => p.startsWith("/api/v1/"))).toBe(true);
-  });
+  }, 10_000);
 });

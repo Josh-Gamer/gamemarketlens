@@ -18,6 +18,10 @@ from game_market_intel.api.web_bundle import (
     bundle_root,
     load_protected_bundle,
 )
+from game_market_intel.api.web_cache import (
+    ProtectedWebCachePolicy,
+    private_server_error,
+)
 
 
 def create_protected_web_app(
@@ -45,6 +49,7 @@ def create_protected_web_app(
     root = bundle_root(root_value)
     static = WebBundleResources(snapshot["GMI_BFF_EXPECTED_ORIGIN"])
     original_lifespan = app.router.lifespan_context
+    app.state.gmi_web_ready = False
 
     @asynccontextmanager
     async def lifespan(application: FastAPI) -> AsyncIterator[Any]:
@@ -52,10 +57,16 @@ def create_protected_web_app(
         try:
             async with original_lifespan(application) as state:
                 static.files = admitted
-                yield state
+                application.state.gmi_web_ready = True
+                try:
+                    yield state
+                finally:
+                    application.state.gmi_web_ready = False
         finally:
             static.files = None
 
     app.router.lifespan_context = lifespan
     static.attach(app)
+    app.add_middleware(ProtectedWebCachePolicy)
+    app.add_exception_handler(Exception, private_server_error)
     return app

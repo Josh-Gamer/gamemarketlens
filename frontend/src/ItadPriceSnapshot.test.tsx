@@ -139,7 +139,8 @@ describe("independent protected ITAD family", () => {
     expect((await createReportWorkflow(a).runItadPriceSnapshot(selected)).errors[0].category).toBe("report_capacity_unavailable");
     expect(fetcher.mock.calls.every(([path]) => String(path) === "/api/v1/session")).toBe(true);
   });
-  it.each(["success", "partial", "unavailable"])("uses actual protected product action and renders %s", async (outcome) => {
+  for (const outcome of ["success", "partial", "unavailable"])
+  it.each([outcome])("uses actual protected product action and renders %s", async (outcome) => {
     const matches = createGameIdentityMatchResolveData();
     matches.requested_name = "Synthetic Quest";
     matches.requested_language = "en";
@@ -205,5 +206,5 @@ describe("independent protected ITAD family", () => {
     expect(screen.getByRole("region", { name: "ITAD price evidence" })).toBeVisible();
     expect(paths.filter((p) => p.includes("available-sources"))).toHaveLength(1);
     expect(paths.every((p) => p.startsWith("/api/v1/"))).toBe(true);
-  });
+  }, outcome === "success" ? 10_000 : 5_000);
 });

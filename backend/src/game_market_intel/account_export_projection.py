@@ -305,6 +305,7 @@ TABLE_PROFILES = {
     "r5su0021": ALL_TABLE_FIELDS | JOINT_TABLE_FIELDS | USABILITY_TABLE_FIELDS,
     "r5ir0022": KNOWN_TABLE_FIELDS,
     "r5pc0023": KNOWN_TABLE_FIELDS,
+    "r5pt0024": KNOWN_TABLE_FIELDS,
 }
 EXCLUSIONS = {
     "external_auth0": "External accounts, passwords, supplier logs/configuration.",

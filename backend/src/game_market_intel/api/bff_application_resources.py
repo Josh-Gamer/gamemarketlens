@@ -346,6 +346,7 @@ class BffApplicationResources:
                         "r5su0021",
                         "r5ir0022",
                         "r5pc0023",
+                        "r5pt0024",
                     }
                     self._opencritic_schema = admitted_revision in {
                         "r4oc0019",
@@ -353,12 +354,14 @@ class BffApplicationResources:
                         "r5su0021",
                         "r5ir0022",
                         "r5pc0023",
+                        "r5pt0024",
                     }
                     self._joint_schema = admitted_revision in {
                         "r4jg0020",
                         "r5su0021",
                         "r5ir0022",
                         "r5pc0023",
+                        "r5pt0024",
                     }
                 if admitted_revision in {
                     "r5ps0017",
@@ -368,6 +371,7 @@ class BffApplicationResources:
                     "r5su0021",
                     "r5ir0022",
                     "r5pc0023",
+                    "r5pt0024",
                 }:
                     password_active = await await_worker(
                         lambda: require_policy_configuration(
@@ -383,7 +387,7 @@ class BffApplicationResources:
                     or config.http.research_session_policy != "r5-fresh-auth-300-v1"
                 ):
                     raise RuntimeError("Password security schema is unavailable.")
-                if admitted_revision in {"r5ir0022", "r5pc0023"}:
+                if admitted_revision in {"r5ir0022", "r5pc0023", "r5pt0024"}:
                     await await_worker(
                         lambda: require_revalidation_configuration(
                             engine,

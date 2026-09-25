@@ -126,6 +126,17 @@ remain. Separate approved operator adoption activated this capacity policy in
 production on2026-09-25 at06:06:27 UTC. Registration remains closed; token
 cold-start sizing and Free mail entitlement retain their explicit limits.
 
+The [R5.1 paid-instance performance extension](phase_6g_r5_1_render_performance.md)
+keeps one worker on the existing 0.5-CPU/512-MB instance. Only admitted public
+content-hashed assets receive immutable caching; private content, downloads,
+redirects and errors explicitly prohibit browser and CDN caching. An exact
+/health/ready probe reports startup admission without provider or database I/O.
+Additive r5pt0024 shortens token permit spacing from ten seconds to one while
+preserving the 24/day cap and every session/freshness boundary. Finite catalog
+admission supports both r5pc0023 and r5pt0024 for code-first deployment. The phase
+record distinguishes local measurements from separately confirmed production
+adoption; it makes no public-launch or production performance guarantee.
+
 ## Preserved ITAD extension
 
 [R4 ITAD](phase_6g_r4_itad_price_snapshot.md) adds one protected-only family.

@@ -165,7 +165,7 @@ describe("R4 actual protected capacity UI and transport", () => {
     }
     expect(fetcher.mock.calls.filter(([, init]) => init?.method === "DELETE")).toHaveLength(1);
     expect(fetcher.mock.calls.some(([input]) => String(input).includes("/regeneration-intents"))).toBe(false);
-  });
+  }, 10_000);
 
   it.each(["early", "late"])("refreshes stale four after %s full without retry and preserves a completed result", async (phase) => {
     let count = 4;

@@ -37,10 +37,21 @@ independently upgraded Render to USD7/month,0.5CPU/512MB,one instance. Retain24
  tokens/day for the single warm worker; the old96/day Free-idle option is no
 longer the current recommendation. No new provider load or plan purchase by agent.
 
-The author's performance slice is separate. Its six-file cache/plan checkpoint
-5440eb3 was reapplied as86ace65 on codex/phase-6g-r5-1-render-performance;
-73d38f3 preserves its baseline. Both remain local, undeployed and unaccepted as
-a complete performance slice.
+The separate [R5.1 performance slice](docs/phase_6g_r5_1_render_performance.md)
+is implemented and locally verified on codex/phase-6g-r5-1-render-performance.
+Its earlier checkpoints were rebased as bff3d6e/a4d442d onto current main d558135.
+The measured decision keeps one worker,existing pools and25s/30s shutdown values.
+New cache headers cover all55 Common extensions and every private response;
+HTTP readiness has no DB/Auth0 traffic. Additive r5pt0024 fixes the measured
+dual-cold-worker token-spacing collision without changing24/day or600s freshness.
+Four capped process trials and exact PG migration rollback passed;800 cache cases,
+547-file strict typing,665-file Ruff,protected build and actual Chrome resource
+reuse passed. Full frontend had1238 passes/seven5s waiting timeouts; only those
+budgets changed to10s and65 owning-file cases passed. Further full local run is
+NOT RERUN - local-wait-budget exception; original failure remains recorded.
+Complete product CI and production adoption remain pending. Main push is held
+because checksPass would deploy. The final section7 table will cover exact code,
+migration,health/cache settings,live budget,cost and rollback together.
 Common static files was saved under earlier setting authority, then restored to
 None and read back05:33 UTC under the author's explicit incomplete-coverage
 fallback. Production assets remain no-store; no optimization is claimed active.

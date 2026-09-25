@@ -155,6 +155,7 @@ def admit_cost_catalog(connection: Connection) -> None:
         "r5su0021",
         "r5ir0022",
         "r5pc0023",
+        "r5pt0024",
     }:
         from game_market_intel.storage.postgresql.password_recovery_catalog import (
             admit_password_catalog,

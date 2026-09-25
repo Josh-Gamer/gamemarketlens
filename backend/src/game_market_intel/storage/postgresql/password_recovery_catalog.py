@@ -165,7 +165,7 @@ def password_catalog_snapshot(
         sql, tables, functions = _JOINT_SQL, JOINT_TABLES, JOINT_FUNCTIONS
     elif revision == "r5su0021":
         sql, tables, functions = _USABILITY_SQL, USABILITY_TABLES, USABILITY_FUNCTIONS
-    elif revision in {"r5ir0022", "r5pc0023"}:
+    elif revision in {"r5ir0022", "r5pc0023", "r5pt0024"}:
         from game_market_intel.storage.postgresql.password_revalidation_catalog import (
             CAPACITY_SQL,
             REVALIDATION_FUNCTIONS,
@@ -173,7 +173,7 @@ def password_catalog_snapshot(
             REVALIDATION_TABLES,
         )
 
-        sql = CAPACITY_SQL if revision == "r5pc0023" else REVALIDATION_SQL
+        sql = CAPACITY_SQL if revision in {"r5pc0023", "r5pt0024"} else REVALIDATION_SQL
         tables = USABILITY_TABLES | REVALIDATION_TABLES
         functions = USABILITY_FUNCTIONS | REVALIDATION_FUNCTIONS
     else:
@@ -203,9 +203,11 @@ def admit_password_catalog(
     from game_market_intel.storage.postgresql.password_revalidation_catalog import (
         CAPACITY_CATALOG_SHA256,
         REVALIDATION_CATALOG_SHA256,
+        TOKEN_PACING_CATALOG_SHA256,
     )
 
     expected = {
+        "r5pt0024": TOKEN_PACING_CATALOG_SHA256,
         "r5pc0023": CAPACITY_CATALOG_SHA256,
         "r5ir0022": REVALIDATION_CATALOG_SHA256,
         "r5ps0017": PASSWORD_CATALOG_SHA256,
@@ -381,5 +383,9 @@ def admit_password_receiver(engine: Engine) -> None:
             )
         ).scalar_one()
         if capacity_present:
-            revision = "r5pc0023"
+            from game_market_intel.storage.postgresql import (
+                password_revalidation_catalog as revalidation,
+            )
+
+            revision = revalidation.capacity_catalog_revision(connection)
         admit_password_catalog(connection, revision=revision)

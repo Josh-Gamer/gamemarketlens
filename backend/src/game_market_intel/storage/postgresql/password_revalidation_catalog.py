@@ -1,7 +1,7 @@
 """Metadata-only admission for the independent, function-only security principal."""
 
 from sqlalchemy import text
-from sqlalchemy.engine import Engine
+from sqlalchemy.engine import Connection, Engine
 
 from game_market_intel.authentication.password_revalidation import (
     ManagementConfiguration,
@@ -28,6 +28,10 @@ CAPACITY_CATALOG_SHA256 = (
 CAPACITY_SQL = _CATALOG_TEMPLATE.format(
     **CatalogLimits(30, 293, 498, 75, 92, 56)._asdict()
 )
+# PG18.6: only token pacing and the two adoption revision guards differ.
+TOKEN_PACING_CATALOG_SHA256 = (
+    "0fad2debbd347ed506d18d40f199132bdb9243833df254ed4cde6dd12d386f85"
+)
 
 REVALIDATION_TABLES = frozenset(
     {
@@ -53,10 +57,24 @@ REVALIDATION_FUNCTIONS = frozenset(
 )
 
 
+def capacity_catalog_revision(connection: Connection) -> str:
+    """Metadata discrimination; full frozen catalog validation still follows."""
+    paced = connection.execute(
+        text(
+            "SELECT position('token_interval_r5pt0024' IN pg_get_functiondef("
+            "'gmi.permit_password_revalidation(uuid,text)'::regprocedure)) > 0"
+        )
+    ).scalar_one()
+    if type(paced) is not bool:
+        raise ValueError("Password verification metadata unavailable.")
+    return "r5pt0024" if paced else "r5pc0023"
+
+
 def require_revalidation_configuration(
     engine: Engine,
     configuration: ManagementConfiguration | None,
 ) -> None:
+    """Require the approved Management identity when compensation is enabled."""
     with engine.connect() as connection:
         connection.execute(text("SET TRANSACTION READ ONLY"))
         connection.execute(text("SET LOCAL statement_timeout = '5s'"))
@@ -164,5 +182,6 @@ def admit_revalidation_principal(engine: Engine) -> None:
             )
         ).scalar_one()
         admit_password_catalog(
-            connection, revision="r5pc0023" if capacity else "r5ir0022"
+            connection,
+            revision=capacity_catalog_revision(connection) if capacity else "r5ir0022",
         )

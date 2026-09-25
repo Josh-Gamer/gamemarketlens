@@ -20,6 +20,7 @@ from fastapi import FastAPI, Request
 from starlette.responses import Response
 
 from game_market_intel.api.bff_report_history_http import safe_report_error
+from game_market_intel.api.web_cache import PUBLIC_ASSET_CACHE, PUBLIC_ASSET_MARKER
 
 WEB_BUNDLE_ROOT = "GMI_WEB_BUNDLE_ROOT"
 WEB_DESCRIPTOR = "gmi-web-bundle.json"
@@ -358,6 +359,8 @@ class WebBundleResources:
         selected = self.files.get(name) if self.files is not None else None
         if selected is None:
             return safe_report_error(404, "not_found")
+        public = _ASSET.fullmatch(name) is not None
+        request.scope[PUBLIC_ASSET_MARKER] = public
         return Response(
             b"" if request.method == "HEAD" else selected.content,
             media_type=selected.media_type,
@@ -365,11 +368,7 @@ class WebBundleResources:
                 "Content-Length": str(len(selected.content)),
                 # Only admitted content-hashed public assets survive reloads.
                 # The shell and stable-name mark must follow the current build.
-                "Cache-Control": (
-                    "public, max-age=31536000, immutable"
-                    if _ASSET.fullmatch(name) is not None
-                    else "no-store"
-                ),
+                "Cache-Control": PUBLIC_ASSET_CACHE if public else "no-store",
                 "X-Content-Type-Options": "nosniff",
                 "Referrer-Policy": "same-origin",
             },

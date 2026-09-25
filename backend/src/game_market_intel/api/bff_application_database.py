@@ -281,6 +281,7 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                         "r5su0021",
                         "r5ir0022",
                         "r5pc0023",
+                        "r5pt0024",
                     }
                 ) != disablement:
                     raise BffDatabaseAdmissionError()
@@ -294,14 +295,18 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                         "r5su0021",
                         "r5ir0022",
                         "r5pc0023",
+                        "r5pt0024",
                     }
                 ) or joint != (
-                    revision in {"r4jg0020", "r5su0021", "r5ir0022", "r5pc0023"}
+                    revision
+                    in {"r4jg0020", "r5su0021", "r5ir0022", "r5pc0023", "r5pt0024"}
                 ):
                     raise BffDatabaseAdmissionError()
-                if independent != (revision in {"r5ir0022", "r5pc0023"}):
+                if independent != (revision in {"r5ir0022", "r5pc0023", "r5pt0024"}):
                     raise BffDatabaseAdmissionError()
-                if usability != (revision in {"r5su0021", "r5ir0022", "r5pc0023"}):
+                if usability != (
+                    revision in {"r5su0021", "r5ir0022", "r5pc0023", "r5pt0024"}
+                ):
                     raise BffDatabaseAdmissionError()
                 if (
                     revision in {"r1lm0018", "r4oc0019"}
@@ -325,6 +330,7 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                 "r5su0021",
                 "r5ir0022",
                 "r5pc0023",
+                "r5pt0024",
             }:
                 expected_names = expected_names | {"research_cost_policy_transitions"}
             if independent:
@@ -407,6 +413,7 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                         "r5su0021",
                         "r5ir0022",
                         "r5pc0023",
+                        "r5pt0024",
                     }
                     else set()
                 )

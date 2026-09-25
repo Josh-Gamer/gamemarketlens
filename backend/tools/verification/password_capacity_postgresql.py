@@ -44,7 +44,7 @@ from tools.verification.password_revalidation_cases import CONFIG, ISSUER, MANAG
 BACKEND = Path(__file__).resolve().parents[2]
 
 
-def verify(container: str, output: Path, discover: bool) -> None:
+def verify(container: str, output: Path, discover: bool, *, exercise=None) -> None:
     raw = subprocess.check_output(
         [
             "docker",
@@ -243,6 +243,8 @@ def verify(container: str, output: Path, discover: bool) -> None:
         from tools.verification.password_capacity_cases import verify as cases
 
         cases(admin, runtime, extras[0], extras[1], owners, predecessor, passed, output)
+        if exercise is not None:
+            exercise(admin, runtime, url, roles, extras[0], extras[1], owners, output)
     finally:
         (output / "gates.json").write_text(
             json.dumps(gates, indent=2) + "\n", encoding="utf-8"

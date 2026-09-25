@@ -58,8 +58,8 @@ def transition_research_session_policy(
     revision = connection.execute(
         text("SELECT gmi.research_cost_revision()")
     ).scalar_one()
-    if revision not in {"r5su0021", "r5ir0022", "r5pc0023"} or (
-        (revision in {"r5ir0022", "r5pc0023"})
+    if revision not in {"r5su0021", "r5ir0022", "r5pc0023", "r5pt0024"} or (
+        (revision in {"r5ir0022", "r5pc0023", "r5pt0024"})
         != (type(revalidation) is PasswordRevalidationAdoption)
     ):
         raise ValueError("Coordinated password policy adoption required.")

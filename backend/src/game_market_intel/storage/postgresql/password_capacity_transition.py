@@ -25,7 +25,7 @@ def expand_password_revalidation(
     revision = connection.execute(
         text("SELECT gmi.research_cost_revision()")
     ).scalar_one()
-    if revision != "r5pc0023":
+    if revision not in {"r5pc0023", "r5pt0024"}:
         raise ValueError("Public-test capacity migration is required.")
     admit_password_catalog(connection, revision=revision)
     result = connection.execute(

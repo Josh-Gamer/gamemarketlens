@@ -234,6 +234,10 @@ evidence, then reopen, download, delete or regenerate the exact saved scope.
   concurrency and usage alerts while retaining required 600-second checks.
   The separately approved production adoption completed on2026-09-25; public
   registration remains closed. Its bounded live acceptance is recorded separately.
+  [R5.1 performance](docs/phase_6g_r5_1_render_performance.md) adds private-by-default
+  CDN headers, immutable public assets, lightweight readiness and bounded cold-start
+  token pacing for the existing USD7/month instance. Local measurements and
+  production adoption remain separate; no public performance guarantee is made.
   Truthful [account/closure semantics](docs/phase_6g_r5_account_semantics_contract.md)
   remain a separate open priority.
   Gamalytic implementation remains future work, with personal permission

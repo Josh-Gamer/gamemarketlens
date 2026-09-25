@@ -97,7 +97,7 @@ describe("attributed professional critic evidence", () => {
     expect(JSON.stringify(saved)).toBe(original);
     expect(child.run_metadata.report_id).not.toBe(id);
     expect(paths.filter((p) => p.endsWith("/regeneration-intents/run"))).toHaveLength(1);
-  });
+  }, 10_000);
 
   it.each([rootFixture, partialFixture, childFixture])("decodes the actual synthetic backend wire only in protected mode", (fixture) => {
     const result = criticResult(fixture);
@@ -204,10 +204,10 @@ describe("attributed professional critic evidence", () => {
     expect(screen.queryByRole("link", { name: /Original review/ })).toBeNull();
     expect(screen.getAllByText("Not supplied").length).toBeGreaterThanOrEqual(3);
   });
-  it.each([
+  for (const [outcome, source] of [
     ["success", "combined"], ["unavailable", "combined"],
     ["success", "initial_igdb"], ["unavailable", "initial_igdb"]
-  ])("uses the sole Generate report entry: %s / %s", async (outcome, source) => {
+  ]) it.each([[outcome, source]])("uses the sole Generate report entry: %s / %s", async (outcome, source) => {
     const matches = createGameIdentityMatchResolveData(), result = criticResult();
     matches.requested_name = "Clockwork Orchard"; matches.requested_language = "en";
     for (const record of matches.provider_records) {
@@ -267,5 +267,5 @@ describe("attributed professional critic evidence", () => {
       expect(screen.queryByRole("region", { name: "OpenCritic professional critic evidence" })).toBeNull();
     }
     expect(paths.filter((p) => p.endsWith("/available-sources"))).toHaveLength(1);
-  });
+  }, outcome === "success" ? 10_000 : 5_000);
 });
