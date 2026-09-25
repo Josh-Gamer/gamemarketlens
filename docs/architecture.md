@@ -122,8 +122,9 @@ share work; durable global permits are spaced one second apart. Observed results
 release slots, while unknown outcomes retain bounded crash leases. Durable
 70/90% flags and sanitized service warnings survive restarts. Required checks,
 600-second freshness, existing identity/session rules and fail-closed behavior
-remain. This implementation does not open registration or adopt capacity in
-production; token cold-start sizing and Free mail entitlement have explicit limits.
+remain. Separate approved operator adoption activated this capacity policy in
+production on2026-09-25 at06:06:27 UTC. Registration remains closed; token
+cold-start sizing and Free mail entitlement retain their explicit limits.
 
 ## Preserved ITAD extension
 

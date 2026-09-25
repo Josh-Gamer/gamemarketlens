@@ -238,7 +238,8 @@ it grants no performance-slice adoption or additional purchase.
 | Credentials and custody | Author supplies existing migration/operator credentials through a task-only masked memory window, never chat/tool output/files. Agent sees only validation outcomes. Retain at most through 10:00 UTC, then close task processes and clear task clipboard without reading it. Existing Render service secrets remain with the author/provider. New deidentified acceptance receipts and task security evidence expire September 26 16:00 UTC; prior deadlines remain unchanged. |
 | Stop/recovery | Before adoption, leave the existing two-owner required policy in place. After adoption, never downgrade, restore a stale backup, weaken required/freshness, or drop credentials to recover availability. On material safety failure, this proposal includes at most one Render Suspend on the named service; preserve accounting and obtain a separately specified forward repair before resumption. Unexpected mutation, fee, identity, catalog or permission requires a narrow new confirmation. |
 
-The exact operator call is prepared for the approved transaction, not executed:
+The exact operator call below was prepared before execution; section8 records
+its single successful adoption:
 
 ```sql
 SELECT gmi.expand_password_revalidation(
@@ -253,9 +254,9 @@ the admitted operator/checker surfaces. One successful native login/protected
 read per approved identity plus logout is sufficient; local simulation owns
 load, expiry, exhaustion and outage behavior. No repeat of historical resets.
 
-Production capacity adoption and public launch have not occurred. The handoff
-records current implementation, Git/CI delivery and compatibility deployment;
-those facts never grant the above external authority.
+The exact table above was subsequently approved and capacity was adopted as
+recorded below. Public registration remains closed; this is not a public launch.
+Implementation/Git delivery alone did not grant that production authority.
 
 Documentation review updated this phase, handoff/history, README, architecture,
 positioning and walkthrough. The latter two also correct inherited current
@@ -264,5 +265,87 @@ AGENTS.md and the sample report were reviewed without changes: contributor rules
 and report schema are unaffected. New production acceptance remains separate.
 Synthetic task artifacts are retained; no private provider response or credential
 was added to repository evidence.
+
+## 8. 2026-09-25 UTC — authorized production capacity adoption
+
+Fresh native fetch/FETCH_HEAD/main/origin/main/direct remote and GitHub agreed on
+d4b44cabfacacea1fa6f40ceb04de3e1e200da28, tree
+3ca326f253f7ca479d777663fd326e342003f076, parent82c4659, main0/0. Performance
+checkpoints86ace65/73d38f3 are isolated on their own local branch. This production
+continuation uses codex/phase-6g-r5-capacity-production with unchanged accepted
+backend bytes. Exact approval was recorded locally in eef39a9.
+
+Native Render still showed accepted material154152e Live at
+dep-daqscqavcj2c739pnvg0, existing0.5c-512mb plan, and Cache Profile None.
+Neon showed Free/USD0,10 branches/100 compute hours/0.5GB included, four existing
+branches and10.54 CU-hours before the copy. Auth0 retained the named M2M and one
+Management client permission; its existing accepted scope remains read:users.
+No provider permission, secret, plan or Render configuration was changed.
+
+New task-only masked input accepted only existing migration/operator direct URLs
+for the exact endpoint/database/role with TLS. No owner or Auth0 secret was
+requested. No credential was printed, stored in a file or placed in argv.
+The helper emits fixed validation outcomes and deidentified state; it neither
+makes Auth0 calls nor reads old private helpers/receipts.
+
+At06:00:33.507411Z, SQL preflight passed: r5ir0022/full exact catalog, required V2,
+two-owner320/24, expected receipt, zero UTC-day usage and zero pending checks.
+Registration was false/version2, the existing disabled target remained disabled,
+both validation owners were active, research was closed/drained, and
+checker5/receiver4 function surfaces matched.
+
+Exactly one backup was created at06:02:07Z:
+r5-public-test-precutover-20260925T060000Z,
+br-quiet-morning-arz1h52x, parentbr-square-heart-armkku0s.
+Its automatically created ep-quiet-base-ar6f1qmd compute was removed; the native
+Computes page showed only Add a compute at06:03Z. The branch/data remain.
+Custody ends September25 16:00UTC; Auto-delete is Never because automated deletion
+was not authorized. Existing deadlines are not extended. Additional feeUSD0.
+
+One transactional r5ir0022→r5pc0023 migration succeeded. Read-back timestamp
+06:04:25.347771Z accepted complete catalog
+be048630a780d5da09682ed4732fcaad0c493c199b79fb5fd24027b25f778299
+and preserved allowlist/two-owner320/24 before operator adoption.
+
+One operator commit adopted application coverage at06:06:27.330529Z with
+request76662436-23fa-4b50-bbb4-92cd4e49720e and the exact expected predecessor.
+Read-back at06:06:44.047966Z proved required=true,application,3000/24,max_inflight8,
+unchanged zero usage,zero pending checks,registration false/version2,B disabled,
+closed/drained research and unchanged checker5/receiver4 capabilities.
+The retained two-element historical owner array does not restrict application
+coverage after this explicit switch. No counter reset, downgrade or Render
+Save/deploy/restart/suspension occurred.
+
+Bounded native acceptance passed for A and the existing registration-test user:
+one normal sign-in, successful Recent reports view and explicitly confirmed
+ordinary logout each. A saw5/5 existing reports; the test user saw0/5 and the
+successful empty-list state. Each returned to Signed out with registration
+unavailable; no reports were generated, deleted or downloaded.
+
+Final SQL read-back at06:13:13.110896Z retained the exact catalog, adopted policy,
+security/closure states and zero pending checks. UTC-day usage was2 GET /1 token,
+with all70/90% flags false. Compared with preflight0/0, this acceptance used
+2/12 GET,1/2 token and2/2 normal authorization flows; reset,mail,OTP,resend,
+provider test,pressure test,source/model calls and new reports were all0.
+One token served both successful identities on the existing worker; this does
+not establish its new expires_in or production capacity under concurrent load.
+
+At06:13:57.172224Z the masked-input window cleared its task clipboard without
+reading it and closed. Both task Python processes exited successfully. The three
+capacity-created Chrome tabs closed; unrelated tabs were preserved. No secret
+was retained in the task files; only source and deidentified receipts remain
+outside the repository until the approved September26 16:00UTC evidence deadline.
+Service credentials remain at the provider, and the adopted compensation continues
+under3000/24 daily authority after this operation window.
+
+Local simulations and accepted material CI remain the load/fault evidence; no
+production pressure test or new password reset was performed. Additional costUSD0
+on the author's existing USD7/month Render plan. Public registration and research
+remain closed, and post-trial OTP/recovery entitlement is still unconfirmed.
+README,architecture,positioning and this phase record were updated; walkthrough,
+sample reports and AGENTS were reviewed without changes. Only documentation
+delivery remains at this checkpoint. Runtime suites are not rerun for that
+documentation-only closure; its CI and final Git authority are recorded in the
+compact handoff/history correction.
 
 Delivery was authorized, but no executable tag or Release contract was part of this slice.

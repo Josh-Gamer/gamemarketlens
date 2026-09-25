@@ -232,7 +232,8 @@ evidence, then reopen, download, delete or regenerate the exact saved scope.
   [Public-test capacity](docs/phase_6g_r5_public_test_capacity.md) adds explicit
   adoption for eligible application users, 3,000 GETs per UTC day, bounded
   concurrency and usage alerts while retaining required 600-second checks.
-  Code delivery does not open public registration or adopt that production policy.
+  The separately approved production adoption completed on2026-09-25; public
+  registration remains closed. Its bounded live acceptance is recorded separately.
   Truthful [account/closure semantics](docs/phase_6g_r5_account_semantics_contract.md)
   remain a separate open priority.
   Gamalytic implementation remains future work, with personal permission

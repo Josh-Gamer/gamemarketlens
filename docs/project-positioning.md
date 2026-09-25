@@ -82,8 +82,8 @@ R5 work before public v1.0. Private password recovery now has bounded real
 acceptance. Controlled production now uses V2 sessions with required independent
 password revalidation; public registration and research remain closed. The
 [capacity extension](phase_6g_r5_public_test_capacity.md) supplies bounded
-application-user coverage and a 3,000-GET daily policy for separate adoption.
-Its code availability is not public launch or post-trial email entitlement.
+application-user coverage and a 3,000-GET daily policy, separately adopted in
+production on2026-09-25. This is not public launch or post-trial email entitlement.
 Advanced recovery/HA and original commercial Release gates require reassessment.
 [G17AK](phase_6g_g17ak_v1_report_only_cutover.md) retains report-only workflow
 scope; adopted G17AH security and existing data/custody responsibilities remain.
