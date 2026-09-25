@@ -11,6 +11,7 @@ from game_market_intel.research_reports.fact_budgets import OwnedFactDraft
 from game_market_intel.research_reports.igdb_fact_projector import (
     IgdbStructuredFactProjector,
 )
+from game_market_intel.research_reports.joint_configuration import ONE_ROOT_APPROVAL
 from game_market_intel.research_reports.joint_contract import (
     FACT_CAPS,
     JointFact,
@@ -366,9 +367,34 @@ def project_joint_source(
         )
     if stream == "opencritic" and isinstance(value, OpenCriticSnapshot):
         binding = value.binding
+        bindings = {row.stream: row for row in scope.bindings}
+        critic_binding = bindings[stream]
+        steam = bindings.get("steam_store") or bindings.get("steam_reviews")
+        expected_method = (
+            "author_confirmed_candidate"
+            if critic_binding.method == "author_confirmed_candidate"
+            else "official_steam_cross_id"
+        )
+        missing_type = "opencritic_game_type_not_supplied" in (value.limitation or "")
         if (
             str(binding.igdb_id) != selected.canonical_source_id
             or binding.selection_revision != selected.revision
+            or binding.steam_app_id != (int(steam.provider_id) if steam else None)
+            or binding.selection_method != expected_method
+            or value.title.casefold() != selected.title.casefold()
+            or (
+                missing_type
+                and (
+                    selected.canonical_source_id != "14593"
+                    or selected.title != "Hollow Knight"
+                    or binding.steam_app_id != 367520
+                    or binding.opencritic_game_id != 4002
+                    or critic_binding.game_type != "unknown"
+                    or ONE_ROOT_APPROVAL not in critic_binding.evidence_references
+                    or use.version != ONE_ROOT_APPROVAL + ":opencritic"
+                    or value.coverage != "partial"
+                )
+            )
         ):
             raise JointStop("identity_conflict")
         source = _source(

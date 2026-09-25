@@ -2,6 +2,13 @@
 
 ## Decision, authority and limits
 
+Later bounded applicability: the approved [joint one-root increment](../../project/joint-live-acceptance.md)
+reuses `resolve_from_detail` solely for its exact HK manifest/scope/grant/operation,
+with a preflight-fixed method checked before reviews. Absent/null type remains
+unknown/partial. It does not renew the historical standalone window, change its
+default identity rules, or authorize another root/child. The evidence below
+retains its original observation dates and limitations.
+
 2026-09-23 UTC. The author approved implementation and subsequently confirmed
 permission for attributed original short excerpts, Agent selection and a separate
 brief subjective opinion, including the intended public report use. That author

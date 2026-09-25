@@ -115,6 +115,15 @@ class BffJointResearch:
         )
         if registry.manifest.scope != config.scope:
             raise JointStop("identity_admission")
+        if config.one_root is not None:
+            config.one_root.require_run(
+                registry.manifest.scope,
+                registry.manifest.manifest_id,
+                operation.operation_id,
+                registry.grants.get("opencritic"),
+            )
+            if supplement is not None:
+                raise JointStop("identity_admission")
         run = JointRun(
             operation.owner,
             operation.operation_id,

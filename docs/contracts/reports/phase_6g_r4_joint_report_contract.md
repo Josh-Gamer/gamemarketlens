@@ -74,6 +74,14 @@ source cannot overturn a conflict by reporting partial coverage. Nullable unknow
 type is distinct from a known wrong type; the Hollow Knight exception does not
 silently become permission to accept every game's unknown type.
 
+The separately approved [one-root acceptance](../../project/joint-live-acceptance.md)
+adds only the explicit `r4-joint-hk-20260926-one-root-v1` configuration: exact
+IGDB14593/Steam367520/OC4002, manifest/scope/grant and fixed durable operation.
+Absent/null OC type remains unknown and partial; the actual detail must retain
+the preflight-fixed official/candidate method. Conflicts stop before reviews.
+This supersedes baseline missing-type refusal only for that authorized execution;
+ordinary joint/standalone defaults, future roots and child authority are unchanged.
+
 For a root, establish the selected identity and binding evidence before Generate.
 A bounded stored identity manifest is valid for at most24h within its exact
 selection revision, subject to revocation; this is a project policy, not a vendor

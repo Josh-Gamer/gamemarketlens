@@ -140,6 +140,17 @@ class ResearchCostAdmission:
                     raise ResearchCostUnavailable()
                 if self._controlled is not None:
                     self._controlled.check(self._context, owner, policy)
+                    joint = self._controlled.config.joint
+                    if joint is not None and joint.one_root is not None:
+                        joint.one_root.require_run(
+                            joint.scope,
+                            joint.manifest_id,
+                            joint.one_root.operation_id,
+                            joint.one_root.opencritic_grant_id,
+                        )
+                        # The existing durable operation PK rejects reuse even
+                        # after close, process restart, deployment or sign-in.
+                        operation = joint.one_root.operation_id
                 result = uow.research_cost.command(operation, "reserve", policy=policy)
                 if result != {
                     "outcome": "reserved",

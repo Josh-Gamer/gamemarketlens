@@ -18,6 +18,9 @@ from game_market_intel.authentication.business_session import (
 )
 from game_market_intel.identity.service import IdentityCredentials
 from game_market_intel.identity.transport import HttpxIgdbIdentityTransport
+from game_market_intel.research_reports.joint_configuration import (
+    JointOneRootAuthorization,
+)
 from game_market_intel.research_reports.joint_contract import (
     ACQUISITION_SECONDS,
     EXECUTION_SECONDS,
@@ -104,8 +107,12 @@ class JointCollectorResources:
         scope: JointScope,
         stream: Stream,
         transport: JointSourceTransport,
+        *,
+        one_root: JointOneRootAuthorization | None = None,
     ) -> Projection:
         """Create credentials/clients only after this stream passed admission."""
+        if one_root is not None:
+            one_root.require_scope(scope)
         bindings = {binding.stream: binding for binding in scope.bindings}
         selected = scope.research_object
         identity = bindings[stream].provider_id
@@ -140,7 +147,17 @@ class JointCollectorResources:
                 revision=selected.revision,
                 expected_id=int(identity),
                 selection_method=(
-                    "author_confirmed_candidate"
+                    "resolve_from_detail"
+                    if one_root is not None
+                    else "author_confirmed_candidate"
+                    if method == "author_confirmed_candidate"
+                    else "official_steam_cross_id"
+                ),
+                allow_missing_game_type=one_root is not None,
+                expected_selection_method=(
+                    None
+                    if one_root is None
+                    else "author_confirmed_candidate"
                     if method == "author_confirmed_candidate"
                     else "official_steam_cross_id"
                 ),
@@ -273,8 +290,10 @@ class JointGameEvidenceService:
         *,
         clock: Callable[[], datetime] = lambda: datetime.now(UTC),
         executor: ResearchReportSyncExecutor | None = None,
+        one_root: JointOneRootAuthorization | None = None,
     ) -> None:
         self._executor = executor
+        self._one_root = one_root
         self._admission, self._resources, self._clock = admission, resources, clock
 
     def require_session_budget(self, owner: UUID) -> datetime:
@@ -298,7 +317,14 @@ class JointGameEvidenceService:
         supplement: PreparedSteamSupplement | None = None,
     ) -> JointReportExport | JointInsufficientResult:
         now = self.require_session_budget(run.owner)
-        if supplement is not None:
+        if self._one_root is not None:
+            self._one_root.require_run(
+                manifest.scope, run.manifest_id, run.run_id, grants.get("opencritic")
+            )
+            manifest.require_current(now)
+            if supplement is not None:
+                raise JointStop("identity_admission")
+        elif supplement is not None:
             manifest.require_current(now)
         if manifest.revoked or manifest.verified_at > now:
             raise JointStop("identity_admission")
@@ -435,6 +461,10 @@ class JointGameEvidenceService:
                         value = (
                             supplement.projection
                             if stream == "steam_store" and supplement is not None
+                            else await self._resources.collect(
+                                scope, stream, transport, one_root=self._one_root
+                            )
+                            if self._one_root is not None
                             else await self._resources.collect(scope, stream, transport)
                         )
                         collected = project_joint_source(

@@ -173,6 +173,7 @@ class BffReportContinuationRuntime:
                     if (
                         config.mode != "joint_selected"
                         or config.joint is None
+                        or config.joint.one_root is not None
                         or descriptor.scope != config.joint.scope
                         or context.lineage_version != 2
                         or type(now) is not datetime
@@ -290,6 +291,7 @@ class BffReportContinuationRuntime:
             descriptor = binding.regeneration_descriptor
             if (
                 gate.config.joint is None
+                or gate.config.joint.one_root is not None
                 or not isinstance(descriptor, JointDescriptor)
                 or descriptor.steam_supplement is not None
                 or descriptor.scope != gate.config.joint.scope

@@ -65,8 +65,11 @@ def build_joint_direct_runtime(
             resources,
             clock=utc_clock,
             executor=executor,
+            one_root=config.joint.one_root,
         ),
-        JointSteamSupplementRegistry(utc_clock, monotonic_clock),
+        None
+        if config.joint.one_root is not None
+        else JointSteamSupplementRegistry(utc_clock, monotonic_clock),
     )
     # Legacy source slots are inactive; the closed joint mode rejects those
     # families before any collector call. No placeholder transport performs IO.

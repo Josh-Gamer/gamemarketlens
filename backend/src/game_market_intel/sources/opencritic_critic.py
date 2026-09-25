@@ -885,7 +885,14 @@ class OpenCriticCriticSource:
         expected_id: int | None = None,
         selection_method: OpenCriticRequestedMethod = "official_steam_cross_id",
         allow_missing_game_type: bool = False,
+        expected_selection_method: OpenCriticSelectionMethod | None = None,
     ) -> OpenCriticSnapshot:
+        if expected_selection_method is not None and (
+            selection_method != "resolve_from_detail"
+            or expected_selection_method
+            not in {"official_steam_cross_id", "author_confirmed_candidate"}
+        ):
+            raise _identity("selection_method", "string")
         _int(igdb_id, positive=True)
         if steam_app_id is not None:
             _int(steam_app_id, positive=True)
@@ -975,7 +982,12 @@ class OpenCriticCriticSource:
                         )
                     else:
                         resolved_method = selection_method
-                    # Revalidate before every review request or partial result.
+                    if (
+                        expected_selection_method is not None
+                        and resolved_method != expected_selection_method
+                    ):
+                        raise _identity("selection_method", "string")
+                    # Revalidate the fixed binding before reviews or partial output.
                     project_opencritic(
                         detail,
                         [],

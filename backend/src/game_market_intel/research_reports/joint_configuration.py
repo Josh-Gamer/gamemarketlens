@@ -3,13 +3,19 @@
 from __future__ import annotations
 
 from datetime import UTC, datetime, timedelta
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Literal, Self
 from uuid import UUID
 
-from pydantic import Field
+from pydantic import Field, model_validator
 
 from game_market_intel.research_reports.cost_policy import ResearchCostUnavailable
-from game_market_intel.research_reports.joint_contract import JointScope, Stream
+from game_market_intel.research_reports.joint_contract import (
+    STREAMS,
+    Digest,
+    JointScope,
+    JointStop,
+    Stream,
+)
 from game_market_intel.sources.itad_projection import Closed
 
 if TYPE_CHECKING:
@@ -18,12 +24,103 @@ if TYPE_CHECKING:
     )
 
 FAMILY = "joint_game_evidence"
+ONE_ROOT_APPROVAL = "r4-joint-hk-20260926-one-root-v1"
+ONE_ROOT_OPERATION = UUID("910c6980-f1ea-4e7f-9ad0-ef1a65bbdc79")
+ONE_ROOT_MANIFEST = UUID("f8b1b19f-890b-4855-8915-bfe85b3f3b79")
+ONE_ROOT_CRITIC_GRANT = UUID("94ea8a4a-b2a4-490b-94b9-7ac33ed11d3a")
+
+
+class JointOneRootAuthorization(Closed):
+    """The approved HK run only; absence never changes ordinary joint identity."""
+
+    approval_reference: Literal["r4-joint-hk-20260926-one-root-v1"]
+    operation_id: UUID
+    scope_sha256: Digest
+    opencritic_grant_id: UUID
+    author_confirmed: Literal[True]
+    allow_missing_game_type: Literal[True]
+
+    @model_validator(mode="after")
+    def exact_operation(self) -> Self:
+        if (
+            self.operation_id != ONE_ROOT_OPERATION
+            or self.opencritic_grant_id != ONE_ROOT_CRITIC_GRANT
+        ):
+            raise ValueError("The one-root authorization is operation-specific.")
+        return self
+
+    def require_scope(self, scope: JointScope) -> None:
+        bindings = {binding.stream: binding for binding in scope.bindings}
+        uses = {use.stream: use for use in scope.use_versions}
+        critic, use = bindings.get("opencritic"), uses.get("opencritic")
+        expected_ids: tuple[tuple[Stream, str], ...] = (
+            ("igdb", "14593"),
+            ("steam_store", "367520"),
+            ("steam_reviews", "367520"),
+            ("opencritic", "4002"),
+        )
+        if (
+            scope.sha256 != self.scope_sha256
+            or scope.research_object.canonical_source_id != "14593"
+            or scope.research_object.title != "Hollow Knight"
+            or scope.locale != "en"
+            or scope.requested_streams != STREAMS
+            or tuple(bindings) != STREAMS
+            or tuple(uses) != STREAMS
+            or any(
+                bindings[stream].provider_id != identity
+                for stream, identity in expected_ids
+            )
+            or bindings["igdb"].game_type != "base_game"
+            or critic is None
+            or critic.game_type != "unknown"
+            or self.approval_reference not in critic.evidence_references
+            or use is None
+            or use.version != self.approval_reference + ":opencritic"
+            or not all(
+                (
+                    use.storage,
+                    use.model_text,
+                    use.model_metrics,
+                    use.display,
+                    use.export,
+                )
+            )
+        ):
+            raise JointStop("identity_admission")
+
+    def require_run(
+        self,
+        scope: JointScope,
+        manifest: UUID,
+        operation: UUID,
+        critic_grant: UUID | None,
+    ) -> None:
+        self.require_scope(scope)
+        if (
+            manifest != ONE_ROOT_MANIFEST
+            or operation != self.operation_id
+            or critic_grant != self.opencritic_grant_id
+        ):
+            raise JointStop("identity_admission")
 
 
 class JointConfiguration(Closed):
     manifest_id: UUID
     scope: JointScope
     configured_streams: tuple[Stream, ...] = Field(max_length=6)
+    one_root: JointOneRootAuthorization | None = None
+
+    @model_validator(mode="after")
+    def exact_one_root(self) -> Self:
+        if self.one_root is not None:
+            self.one_root.require_scope(self.scope)
+            if (
+                self.manifest_id != ONE_ROOT_MANIFEST
+                or self.configured_streams != STREAMS
+            ):
+                raise ValueError("One-root manifest and all six streams are required.")
+        return self
 
 
 def validate_joint_configuration(config: ControlledResearchConfiguration) -> None:
