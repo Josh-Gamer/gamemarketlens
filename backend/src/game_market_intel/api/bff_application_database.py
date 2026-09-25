@@ -280,6 +280,7 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                         "r4jg0020",
                         "r5su0021",
                         "r5ir0022",
+                        "r5pc0023",
                     }
                 ) != disablement:
                     raise BffDatabaseAdmissionError()
@@ -292,12 +293,15 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                         "r4jg0020",
                         "r5su0021",
                         "r5ir0022",
+                        "r5pc0023",
                     }
-                ) or joint != (revision in {"r4jg0020", "r5su0021", "r5ir0022"}):
+                ) or joint != (
+                    revision in {"r4jg0020", "r5su0021", "r5ir0022", "r5pc0023"}
+                ):
                     raise BffDatabaseAdmissionError()
-                if independent != (revision == "r5ir0022"):
+                if independent != (revision in {"r5ir0022", "r5pc0023"}):
                     raise BffDatabaseAdmissionError()
-                if usability != (revision in {"r5su0021", "r5ir0022"}):
+                if usability != (revision in {"r5su0021", "r5ir0022", "r5pc0023"}):
                     raise BffDatabaseAdmissionError()
                 if (
                     revision in {"r1lm0018", "r4oc0019"}
@@ -314,7 +318,14 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                 expected_names = expected_names | DISABLEMENT_TABLES
             if recovery:
                 expected_names = expected_names | PASSWORD_TABLES
-            if revision in {"r1lm0018", "r4oc0019", "r4jg0020", "r5su0021", "r5ir0022"}:
+            if revision in {
+                "r1lm0018",
+                "r4oc0019",
+                "r4jg0020",
+                "r5su0021",
+                "r5ir0022",
+                "r5pc0023",
+            }:
                 expected_names = expected_names | {"research_cost_policy_transitions"}
             if independent:
                 expected_names = expected_names | REVALIDATION_TABLES
@@ -365,7 +376,7 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                     "LEFT JOIN pg_catalog.pg_collation coll "
                     "ON coll.oid=a.attcollation "
                     "WHERE n.nspname='gmi' AND c.relkind='r' AND a.attnum>0 "
-                    "AND NOT a.attisdropped ORDER BY c.relname,a.attnum LIMIT 285"
+                    "AND NOT a.attisdropped ORDER BY c.relname,a.attnum LIMIT 293"
                 )
             ).all()
             required_columns = {
@@ -389,7 +400,14 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                 | (
                     {"research_cost_policy_transitions"}
                     if revision
-                    in {"r1lm0018", "r4oc0019", "r4jg0020", "r5su0021", "r5ir0022"}
+                    in {
+                        "r1lm0018",
+                        "r4oc0019",
+                        "r4jg0020",
+                        "r5su0021",
+                        "r5ir0022",
+                        "r5pc0023",
+                    }
                     else set()
                 )
                 | (JOINT_SOURCE_TABLES if joint else set())
@@ -412,7 +430,7 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                     "FROM pg_catalog.pg_proc p JOIN pg_catalog.pg_namespace n "
                     "ON n.oid=p.pronamespace "
                     "WHERE n.nspname='gmi' "
-                    "ORDER BY p.proname, p.oid LIMIT 55"
+                    "ORDER BY p.proname, p.oid LIMIT 56"
                 ),
                 {"role": expected.target},
             ).all()
@@ -431,6 +449,10 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                     if revision in {"r1lm0018", "r4oc0019"}
                     else ALL_FUNCTIONS
                 )
+            if revision == "r5ir0022":
+                expected_functions = expected_functions - {
+                    "expand_password_revalidation"
+                }
             if (
                 len(functions) != len(expected_functions)
                 or {row[0] for row in functions} != expected_functions

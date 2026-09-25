@@ -1,0 +1,36 @@
+"""Explicit operator-only capacity adoption; never invoked by startup or HTTP."""
+
+from uuid import UUID
+
+from sqlalchemy import text
+from sqlalchemy.orm import Session
+
+from game_market_intel.storage.postgresql.password_recovery_catalog import (
+    admit_password_catalog,
+)
+
+
+def expand_password_revalidation(
+    session: Session, *, request_id: UUID, expected_request_id: UUID
+) -> None:
+    """Caller commits once; unknown completion is reconciled by the same receipt."""
+    if (
+        type(request_id) is not UUID
+        or type(expected_request_id) is not UUID
+        or request_id == expected_request_id
+    ):
+        raise ValueError("Invalid public-test capacity adoption.")
+    connection = session.connection()
+    connection.execute(text("SELECT pg_advisory_xact_lock(18417,1)"))
+    revision = connection.execute(
+        text("SELECT gmi.research_cost_revision()")
+    ).scalar_one()
+    if revision != "r5pc0023":
+        raise ValueError("Public-test capacity migration is required.")
+    admit_password_catalog(connection, revision=revision)
+    result = connection.execute(
+        text("SELECT gmi.expand_password_revalidation(:request,:expected)"),
+        {"request": request_id, "expected": expected_request_id},
+    ).scalar_one()
+    if result != {"outcome": "expanded", "request_id": str(request_id)}:
+        raise ValueError("Public-test capacity adoption was not confirmed.")

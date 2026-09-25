@@ -29,9 +29,18 @@ This file is historical, not current runtime authority.
 4. Read [PROJECT_HANDOFF.md](../../PROJECT_HANDOFF.md) for current state.
 5. Use this ledger only for historical milestones and original planning context.
 
+## Phase 6G — R5: Public Test Capacity — implementation checkpoint
+
+September 25: approved all-eligible-user compensation, r5pc0023, 3,000 GET /
+24 token daily, eight slots, one-second permits and durable 70/90% warnings.
+Seventeen task-PG gates and focused code/catalog tests passed. Material Git/CI
+delivery is not yet complete; [the phase record](../phase_6g_r5_public_test_capacity.md)
+owns exact evidence and the unapproved production table. No public registration,
+live Auth0 load, production migration/adoption or plan purchase occurred.
+
 ## Phase 6G — R5: Independent Password-Change Revalidation — compensated production V2 adopted
 
-Final2026-09-24T23:30Z continuation: after the checkpoints preserved below,
+At the final 2026-09-24T23:30Z continuation, after the checkpoints below,
 production reached r5ir0022 and atomically adopted V2 with required compensation
 at22:57:05.572932Z. Both approved configuration deployments completed; matching
 dep-daqqltmgekts739e68cg reached Live on6580aa7, startup22:59:46.589625Z,

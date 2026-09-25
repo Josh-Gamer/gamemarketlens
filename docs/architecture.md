@@ -111,6 +111,17 @@ Disabled composition retains old r4oc0019/V1 startup with zero Management client
 Installation and checks-pass code deployment do not adopt the production policy;
 credentials, live evidence and continuing call budgets are separate controls.
 
+The [public-test capacity extension](phase_6g_r5_public_test_capacity.md) adds
+r5pc0023 without changing earlier migration bytes. Migration preserves the
+two-owner policy; a separate operator CAS adopts all eligible application users,
+3,000 GETs / 24 tokens per UTC day and eight in-flight checks. Same-user requests
+share work; durable global permits are spaced one second apart. Observed results
+release slots, while unknown outcomes retain bounded crash leases. Durable
+70/90% flags and sanitized service warnings survive restarts. Required checks,
+600-second freshness, existing identity/session rules and fail-closed behavior
+remain. This implementation does not open registration or adopt capacity in
+production; token cold-start sizing and Free mail entitlement have explicit limits.
+
 ## Preserved ITAD extension
 
 [R4 ITAD](phase_6g_r4_itad_price_snapshot.md) adds one protected-only family.

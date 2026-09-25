@@ -66,6 +66,8 @@ def test_receiver_selects_catalog_profile_without_revision_execute(
             result.scalar_one.return_value = False
         elif "to_regclass('gmi.password_revalidation_policy')" in sql:
             result.scalar_one.return_value = False
+        elif "to_regprocedure('gmi.expand_password_revalidation(uuid,uuid)')" in sql:
+            result.scalar_one.return_value = False
         elif sql not in {
             "SET TRANSACTION READ ONLY",
             "SET LOCAL statement_timeout = '5s'",

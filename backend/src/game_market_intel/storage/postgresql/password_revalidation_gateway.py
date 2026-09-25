@@ -17,6 +17,7 @@ from game_market_intel.authentication.password_revalidation import (
     ManagementPasswordClient,
     PasswordRevalidationUnavailable,
 )
+from game_market_intel.authentication.password_revalidation_capacity import permit_delay
 from game_market_intel.storage.postgresql.configuration import parse_postgresql_url
 
 
@@ -95,6 +96,40 @@ class PasswordRevalidationGateway:
                 work.cancel()
             await asyncio.gather(work, return_exceptions=True)
 
+    async def _claim(self, values: tuple[object, ...], deadline: float) -> object:
+        joined: str | None = None
+        while True:
+            if monotonic() >= deadline:
+                raise PasswordRevalidationUnavailable()
+            result = await self._command(
+                "SELECT gmi.claim_password_revalidation(%s,%s,%s,%s,%s)", values
+            )
+            if monotonic() >= deadline:
+                raise PasswordRevalidationUnavailable()
+            if type(result) is not dict or result.get("outcome") != "pending":
+                # A waiter never takes over an uncertain request or starts new I/O.
+                if (
+                    joined is not None
+                    and type(result) is dict
+                    and result.get("outcome") == "claimed"
+                ):
+                    raise PasswordRevalidationUnavailable()
+                return result
+            if result.keys() != {"outcome", "request_id", "deadline"}:
+                raise PasswordRevalidationUnavailable()
+            UUID(result["request_id"])
+            if joined is not None and joined != result["request_id"]:
+                raise PasswordRevalidationUnavailable()
+            joined = result["request_id"]
+            remaining = (
+                datetime.fromisoformat(result["deadline"]) - datetime.now(UTC)
+            ).total_seconds()
+            deadline = min(deadline, monotonic() + remaining)
+            if deadline <= monotonic():
+                raise PasswordRevalidationUnavailable()
+            # Every poll rechecks this waiter's own session and current identity.
+            await asyncio.sleep(min(0.25, deadline - monotonic()))
+
     async def ensure_async(self, owner: UUID) -> None:
         if type(owner) is not UUID or self._closed:
             raise PasswordRevalidationUnavailable()
@@ -116,8 +151,7 @@ class PasswordRevalidationGateway:
             raise PasswordRevalidationUnavailable()
         try:
             async with asyncio.timeout(remaining):
-                claim = await self._command(
-                    "SELECT gmi.claim_password_revalidation(%s,%s,%s,%s,%s)",
+                claim = await self._claim(
                     (
                         owner,
                         request,
@@ -125,6 +159,7 @@ class PasswordRevalidationGateway:
                         proof[1] if proof else None,
                         proof[2] if proof else None,
                     ),
+                    deadline,
                 )
                 if claim == {"outcome": "invalid_session"}:
                     raise SessionAuthorizationRequired()
@@ -164,12 +199,22 @@ class PasswordRevalidationGateway:
                 deadline = min(deadline, monotonic() + remaining)
 
                 async def permit(kind: Literal["token", "user"]) -> None:
-                    result = await self._command(
-                        "SELECT gmi.permit_password_revalidation(%s,%s)",
-                        (request, kind),
-                    )
-                    if result is not True or monotonic() >= deadline:
-                        raise PasswordRevalidationUnavailable()
+                    while monotonic() < deadline:
+                        result = await self._command(
+                            "SELECT gmi.permit_password_revalidation(%s,%s)",
+                            (request, kind),
+                        )
+                        delay = permit_delay(result, kind)
+                        if monotonic() >= deadline:
+                            raise PasswordRevalidationUnavailable()
+                        if delay is None:
+                            return
+                        if delay >= deadline - monotonic():
+                            raise PasswordRevalidationUnavailable()
+                        # Only an explicit no-charge wait can be repeated.
+                        # Unknown commits, exhaustion and HTTP failures never retry.
+                        await asyncio.sleep(delay)
+                    raise PasswordRevalidationUnavailable()
 
                 observed = await self._client.observe(
                     claim["subject"], deadline=deadline, permit=permit

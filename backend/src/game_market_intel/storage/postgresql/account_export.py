@@ -478,6 +478,7 @@ class PostgresqlAccountExportReader:
             "r4jg0020",
             "r5su0021",
             "r5ir0022",
+            "r5pc0023",
         }:
             password_roles = self._query(
                 connection,
@@ -496,7 +497,7 @@ class PostgresqlAccountExportReader:
                 for row in password_roles
             ):
                 raise ExportError("denied")
-        if revision == "r5ir0022":
+        if revision in {"r5ir0022", "r5pc0023"}:
             independent_roles = self._query(
                 connection,
                 """

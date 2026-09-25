@@ -165,14 +165,15 @@ def password_catalog_snapshot(
         sql, tables, functions = _JOINT_SQL, JOINT_TABLES, JOINT_FUNCTIONS
     elif revision == "r5su0021":
         sql, tables, functions = _USABILITY_SQL, USABILITY_TABLES, USABILITY_FUNCTIONS
-    elif revision == "r5ir0022":
+    elif revision in {"r5ir0022", "r5pc0023"}:
         from game_market_intel.storage.postgresql.password_revalidation_catalog import (
+            CAPACITY_SQL,
             REVALIDATION_FUNCTIONS,
             REVALIDATION_SQL,
             REVALIDATION_TABLES,
         )
 
-        sql = REVALIDATION_SQL
+        sql = CAPACITY_SQL if revision == "r5pc0023" else REVALIDATION_SQL
         tables = USABILITY_TABLES | REVALIDATION_TABLES
         functions = USABILITY_FUNCTIONS | REVALIDATION_FUNCTIONS
     else:
@@ -200,10 +201,12 @@ def admit_password_catalog(
             text("SELECT gmi.research_cost_revision()")
         ).scalar_one()
     from game_market_intel.storage.postgresql.password_revalidation_catalog import (
+        CAPACITY_CATALOG_SHA256,
         REVALIDATION_CATALOG_SHA256,
     )
 
     expected = {
+        "r5pc0023": CAPACITY_CATALOG_SHA256,
         "r5ir0022": REVALIDATION_CATALOG_SHA256,
         "r5ps0017": PASSWORD_CATALOG_SHA256,
         "r1lm0018": TRANSITION_CATALOG_SHA256,
@@ -371,4 +374,12 @@ def admit_password_receiver(engine: Engine) -> None:
         ).scalar_one()
         if independent_present:
             revision = "r5ir0022"
+        capacity_present = connection.execute(
+            text(
+                "SELECT to_regprocedure("
+                "'gmi.expand_password_revalidation(uuid,uuid)') IS NOT NULL"
+            )
+        ).scalar_one()
+        if capacity_present:
+            revision = "r5pc0023"
         admit_password_catalog(connection, revision=revision)

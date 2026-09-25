@@ -33,7 +33,7 @@ class PasswordRevalidationAdoption:
             or any(type(owner) is not UUID for owner in self.owners)
             or len(set(self.owners)) != len(self.owners)
             or type(self.daily_users) is not int
-            or not 1 <= self.daily_users <= 1000
+            or not 1 <= self.daily_users <= 3000
             or type(self.daily_tokens) is not int
             or not 1 <= self.daily_tokens <= 24
         ):
@@ -58,8 +58,9 @@ def transition_research_session_policy(
     revision = connection.execute(
         text("SELECT gmi.research_cost_revision()")
     ).scalar_one()
-    if revision not in {"r5su0021", "r5ir0022"} or (
-        (revision == "r5ir0022") != (type(revalidation) is PasswordRevalidationAdoption)
+    if revision not in {"r5su0021", "r5ir0022", "r5pc0023"} or (
+        (revision in {"r5ir0022", "r5pc0023"})
+        != (type(revalidation) is PasswordRevalidationAdoption)
     ):
         raise ValueError("Coordinated password policy adoption required.")
     admit_password_catalog(connection, revision=revision)

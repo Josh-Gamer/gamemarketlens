@@ -1,8 +1,41 @@
 # Game Market Intelligence Agent - Project Handoff
 
-Last updated: 2026-09-24
+Last updated: 2026-09-25
 
-## Current Phase 6G — R5: Independent Password-Change Revalidation and Controlled Production V2 Adoption
+## Current Phase 6G — R5: Public Test Capacity for Independent Password Revalidation
+
+The [capacity record](docs/phase_6g_r5_public_test_capacity.md) owns the approved
+100-DAU/two-hours slice from main 8ca73f4. r5pc0023 adds an explicit operator
+adoption for all eligible application users, 3,000 GET / 24 token per UTC day,
+eight concurrent checks, one-second global permits and durable 70/90% warnings.
+Required compensation, 600-second freshness and existing session/identity rules
+remain. Migration alone preserves the existing two-owner production policy.
+Public registration, Auth0 pressure tests and plan purchases are not authorized.
+
+Local acceptance: 17 task-PG 18.6 gates passed. Client/gateway regressions passed
+60 cases, then the expanded capacity file passed 19 (overlapping, not summed).
+The separate 183-case regression run had six obsolete query-fixture failures;
+after correction the affected 66 passed. Focused strict typing passed five and
+14 files (overlapping); Ruff format/lint passed for all 654 files. Historical
+failures are retained. Full backend/Linux+win32 typing/offline CLI acceptance is
+NOT RERUN locally — actual material CI owns it. No frontend owner changed.
+
+Chrome integration recovered using the current runtime setup contract.
+Read-only native Auth0 confirms Free, ten trial days, database/custom SMTP
+included, Email Workflow Trial and Management API configured lifetime 86,400s.
+Actual newly issued expires_in and post-trial OTP/recovery entitlement remain
+unverified. The 25-cold-start simulation exhausts 24 tokens; a conditional 96/day
+option is documented but unimplemented. All task PG containers and Auth0 research
+tabs are closed; synthetic failed/accepted receipts remain in task temp storage.
+
+Implementation is locally accepted on codex/phase-6g-r5-public-test-capacity;
+material commit, direct FF/main push and actual CI are not yet complete.
+The exact section 7 production proposal remains unapproved. Production's last
+authorized SQL facts remain r5ir0022, required V2, two-owner 320/24,
+registration false/version 2, research closed and B disabled. Public launch
+has not occurred. Original backup/evidence custody deadlines remain unchanged.
+
+## Earlier Phase 6G — R5: Independent Password-Change Revalidation and Controlled Production V2 Adoption
 
 The [independent revalidation record](docs/phase_6g_r5_independent_revalidation.md)
 owns the approved continuation from main `35dccb571b8029e2ea64124bf4fd0285ebc5cee7`.

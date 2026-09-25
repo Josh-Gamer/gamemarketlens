@@ -10,6 +10,7 @@ from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from decimal import Decimal
+from threading import Lock
 from time import monotonic
 from typing import Any, Literal
 from urllib.parse import quote, urlsplit
@@ -176,13 +177,20 @@ class ManagementPasswordClient:
         self._transport = transport
         self._token: SecretStr | None = None
         self._token_until = 0.0
+        # Synchronous business owners use separate event loops and threads.
+        # Never bind this coordination primitive to one asyncio loop.
+        self._token_lock = Lock()
+        self._closed = False
+        self.token_lifetime_seconds: int | None = None
 
     def __repr__(self) -> str:
         return "ManagementPasswordClient()"
 
     def close(self) -> None:
+        self._closed = True
         self._token = None
         self._token_until = 0.0
+        self.token_lifetime_seconds = None
 
     async def _read(
         self, client: httpx.AsyncClient, method: str, url: str, **kwargs: Any
@@ -199,6 +207,57 @@ class ManagementPasswordClient:
                 if len(body) > 8192:
                     raise PasswordRevalidationUnavailable()
             return bytes(body)
+
+    async def _access_token(
+        self,
+        client: httpx.AsyncClient,
+        permit: Callable[[Literal["token", "user"]], Awaitable[None]],
+    ) -> SecretStr:
+        while not self._token_lock.acquire(blocking=False):
+            if self._closed:
+                raise PasswordRevalidationUnavailable()
+            await asyncio.sleep(0.01)
+        try:
+            if self._closed:
+                raise PasswordRevalidationUnavailable()
+            if self._token is None or self._token_until <= monotonic():
+                await permit("token")
+                cfg = self._configuration
+                started = monotonic()
+                raw = await self._read(
+                    client,
+                    "POST",
+                    cfg.issuer + "oauth/token",
+                    json={
+                        "grant_type": "client_credentials",
+                        "client_id": cfg.client_id,
+                        "client_secret": cfg.client_secret.get_secret_value(),
+                        "audience": cfg.audience,
+                        "scope": "read:users",
+                    },
+                )
+                token = _json(raw)
+                if (
+                    token.keys()
+                    != {"access_token", "expires_in", "scope", "token_type"}
+                    or token["scope"] != "read:users"
+                    or token["token_type"] != "Bearer"
+                    or type(token["expires_in"]) is not int
+                    or not 1 <= token["expires_in"] <= 86400
+                    or type(token["access_token"]) is not str
+                    or re.fullmatch(r"[A-Za-z0-9_.-]{16,7000}", token["access_token"])
+                    is None
+                    or self._closed
+                ):
+                    raise PasswordRevalidationUnavailable()
+                self._token = SecretStr(token["access_token"])
+                self._token_until = started + token["expires_in"] - 1
+                self.token_lifetime_seconds = token["expires_in"]
+            if self._token_until <= monotonic() or self._token is None:
+                raise PasswordRevalidationUnavailable()
+            return self._token
+        finally:
+            self._token_lock.release()
 
     async def observe(
         self,
@@ -231,41 +290,10 @@ class ManagementPasswordClient:
                         "Accept-Encoding": "identity",
                     },
                 ) as client:
-                    if self._token is None or self._token_until <= monotonic():
-                        await permit("token")
-                        started = monotonic()
-                        raw = await self._read(
-                            client,
-                            "POST",
-                            cfg.issuer + "oauth/token",
-                            json={
-                                "grant_type": "client_credentials",
-                                "client_id": cfg.client_id,
-                                "client_secret": cfg.client_secret.get_secret_value(),
-                                "audience": cfg.audience,
-                                "scope": "read:users",
-                            },
-                        )
-                        token = _json(raw)
-                        if (
-                            token.keys()
-                            != {"access_token", "expires_in", "scope", "token_type"}
-                            or token["scope"] != "read:users"
-                            or token["token_type"] != "Bearer"
-                            or type(token["expires_in"]) is not int
-                            or not 1 <= token["expires_in"] <= 86400
-                            or type(token["access_token"]) is not str
-                            or re.fullmatch(
-                                r"[A-Za-z0-9_.-]{16,7000}", token["access_token"]
-                            )
-                            is None
-                        ):
-                            raise PasswordRevalidationUnavailable()
-                        self._token = SecretStr(token["access_token"])
-                        self._token_until = started + token["expires_in"] - 1
-                    if self._token_until <= monotonic():
-                        raise PasswordRevalidationUnavailable()
+                    access_token = await self._access_token(client, permit)
                     await permit("user")
+                    if self._closed or self._token_until <= monotonic():
+                        raise PasswordRevalidationUnavailable()
                     # Never transmit a cookie set by the token endpoint.
                     client.cookies.clear()
                     raw = await self._read(
@@ -277,7 +305,7 @@ class ManagementPasswordClient:
                             "include_fields": "false",
                         },
                         headers={
-                            "Authorization": "Bearer " + self._token.get_secret_value()
+                            "Authorization": "Bearer " + access_token.get_secret_value()
                         },
                     )
                     return parse_observation(

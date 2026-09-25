@@ -226,6 +226,10 @@ evidence, then reopen, download, delete or regenerate the exact saved scope.
   [independent revalidation extension](docs/phase_6g_r5_independent_revalidation.md)
   adds exact-user password checks, 600-second freshness and persistent fail-closed
   V2 adoption; its live permissions and evidence remain separately gated.
+  [Public-test capacity](docs/phase_6g_r5_public_test_capacity.md) adds explicit
+  adoption for eligible application users, 3,000 GETs per UTC day, bounded
+  concurrency and usage alerts while retaining required 600-second checks.
+  Code delivery does not open public registration or adopt that production policy.
   Truthful [account/closure semantics](docs/phase_6g_r5_account_semantics_contract.md)
   remain a separate open priority.
   Gamalytic implementation remains future work, with personal permission

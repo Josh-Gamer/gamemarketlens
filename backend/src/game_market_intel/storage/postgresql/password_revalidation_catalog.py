@@ -21,6 +21,13 @@ REVALIDATION_CATALOG_SHA256 = (
 REVALIDATION_SQL = _CATALOG_TEMPLATE.format(
     **CatalogLimits(30, 285, 489, 74, 92, 55)._asdict()
 )
+# Reviewed additive PG 18.6 projection; no direct runtime table privileges.
+CAPACITY_CATALOG_SHA256 = (
+    "be048630a780d5da09682ed4732fcaad0c493c199b79fb5fd24027b25f778299"
+)
+CAPACITY_SQL = _CATALOG_TEMPLATE.format(
+    **CatalogLimits(30, 293, 498, 75, 92, 56)._asdict()
+)
 
 REVALIDATION_TABLES = frozenset(
     {
@@ -41,6 +48,7 @@ REVALIDATION_FUNCTIONS = frozenset(
         "confirm_password_revalidation",
         "password_logout_state",
         "adopt_password_revalidation",
+        "expand_password_revalidation",
     }
 )
 
@@ -149,4 +157,12 @@ def admit_revalidation_principal(engine: Engine) -> None:
         }
         if len(functions) != len(expected) or set(functions) != expected:
             raise ValueError("Password verification executable surface invalid.")
-        admit_password_catalog(connection, revision="r5ir0022")
+        capacity = connection.execute(
+            text(
+                "SELECT to_regprocedure("
+                "'gmi.expand_password_revalidation(uuid,uuid)') IS NOT NULL"
+            )
+        ).scalar_one()
+        admit_password_catalog(
+            connection, revision="r5pc0023" if capacity else "r5ir0022"
+        )

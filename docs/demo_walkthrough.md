@@ -176,13 +176,14 @@ reset alone is not revocation evidence. The active
 [R5 notification path](phase_6g_r5_password_session_safety.md#2026-09-23-utc--private-production-wiring-and-bounded-live-acceptance)
 persists a cutoff when the signed event is accepted; bounded live acceptance
 observed two old protected sessions return HTTP401 before their natural
-deadlines. If an event is lost or unorderable, the five-minute D remains the
-fallback, so the UI should not promise instant revocation for every reset.
+deadlines. That historical five-minute V1 fallback is superseded for newly issued
+V2 sessions by required independent observations described below. The UI should
+not promise instant revocation for every reset.
 
-The [R5 V2 implementation](phase_6g_r5_session_usability_implementation.md) remains
-unactivated in production. In an explicitly adopted V2 environment, research uses
-30-minute idle/four-hour absolute deadlines. Other-session and all-session
-revocation first show a purpose/target confirmation. If recent authentication is
+The [R5 V2 implementation](phase_6g_r5_session_usability_implementation.md) has
+controlled production adoption with required independent revalidation. It uses
+30-minute idle/four-hour absolute deadlines; research remains closed.
+Other-session and all-session revocation first show a purpose/target confirmation. If recent authentication is
 needed, explicitly sign in, return to that same confirmation, then confirm the
 revocation; return from sign-in never performs it automatically. Cancel leaves
 sessions intact. An environment that has adopted
