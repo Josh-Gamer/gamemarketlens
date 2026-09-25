@@ -127,7 +127,8 @@ it("keeps insufficient evidence separate, reports 503, and removes private state
   fireEvent.click(generate);
   expect(await screen.findByText("The research service is unavailable.")).toBeVisible();
   fireEvent.click(generate);
-  expect(await screen.findByText("Session unavailable")).toBeVisible();
+  expect(await screen.findByRole("button", { name: "Sign in" })).toBeEnabled();
+  expect(screen.getByRole("status")).toHaveTextContent("Sign in again");
   expect(screen.queryByRole("region", { name: "Joint game research" })).not.toBeInTheDocument();
   expect(attempt).toBe(3);
 });

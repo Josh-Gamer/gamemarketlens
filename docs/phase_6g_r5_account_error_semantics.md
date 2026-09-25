@@ -15,10 +15,12 @@ and docs/history/milestone_history.md after the material push.
 This implements the remaining bounded error portion of the
 [account semantics contract](phase_6g_r5_account_semantics_contract.md). The author
 separately approved the identified minimal migration after the actual SQL owner
-was found to collapse definite owner denial and dependency failure. Production
-SQL/migration remains prohibited and NOT RUN. No route, flag, secret, provider
-configuration, account lifecycle transition, public registration or support
-service is added. No PR, remote feature branch, tag or Release is selected.
+was found to collapse definite owner denial and dependency failure. The initial
+scope excluded production SQL; the separately approved September25 continuation
+below authorizes only the exact forward adoption and necessary verification.
+No route, flag, secret, provider configuration, account lifecycle transition,
+public registration or support service is added. No PR, remote feature branch,
+tag or Release is selected.
 
 ## September25 continuation — production migration approved
 
@@ -39,7 +41,50 @@ failed24 stale303 expectations in controlled-activation/public-signup tests;
 extension were skipped, not passed. The correction changes three assertion sites
 to401 HTML/no Location and preserves no-binding/no-session/token-count checks.
 Affected two-file local acceptance passed66 cases. No production runtime change
-or retry/skip/timeout relaxation is involved. Corrected full CI remains required.
+or retry/skip/timeout relaxation is involved. Correction12e03dd1ec0ae4967447febe12732c0af6f8eef9
+reached main with the same production bytes. Push CI36134383765/job108068832602
+passed9,525 backend cases/two existing skips,549-file Linux/win32 typing and all
+seven offline CLI paths/eight outputs with zero provider calls. Its unchanged
+backend-only classifier skipped frontend/extension. Existing workflow_dispatch
+36134476283 was therefore started on the same exact SHA for the complete required
+baseline; no classifier, test retry or deployment setting was changed.
+
+That complete run passed backend/typing/CLI, but frontend finished with1,251
+passes and three stale401 expectations in reportWorkflow.test.tsx and
+JointReportWorkspace.test.tsx (76 passing files/two failing files,856.68s).
+Protected builds/loader/extension were skipped, not passed. The correction keeps
+current401 anonymous with explicit Sign in, null session/intent, private workspace
+removal and no saved-artifact delivery; late old401 isolation remains unchanged.
+The affected58-case local run passed. Typecheck then rejected a Testing Library
+option borrowed from a different API; removing that unsupported option preserves
+exact string matching. The changed owning file and typecheck are reverified.
+Production bytes remain unchanged. The existing classifier selects full frontend
+and extension for this two-test-file correction, so its next actual push CI owns
+the complete gate without another dispatch or classifier change.
+
+### Production preflight checkpoint
+
+The existing Neon project/production branch/endpoint/database match the approved
+performance record. Console read-only SQL confirmed PostgreSQL18.6/r5pt0024; the
+console owner had no SET access to migration/schema/function owners, so that
+surface performed no migration. A new task-local masked input window accepted
+fresh author-supplied migration/operator direct URLs without reading old helpers,
+credentials or .env. The initial host allowlist incorrectly omitted Neon c-4:
+two input submissions were rejected locally before connection. After the author
+provided the hostname alone, the exact endpoint was pinned. One subsequent
+read-only attempt returned only OperationalError; its specific cause was not
+retained and is not asserted. A fresh window with an explicit trusted CA bundle
+and bounded error categories then passed at2026-09-25T12:46:02.518108Z.
+
+That preflight verified the complete r5pt0024 fingerprint
+0fad2debbd347ed506d18d40f199132bdb9243833df254ed4cde6dd12d386f85,
+strict verify-full/channel-binding TLS, exact database/login identities,
+receiver4/checker5 function-only permissions, required V2/application3000/24/8
+and no independent checks in flight. Inputs are cleared from the UI; only this
+fresh task process holds its connection state until completion or its bounded
+expiry. No production migration has run at this preflight checkpoint. Compatible
+Live code and complete CI are still prerequisites; no provider calls or account
+changes are included in this operation.
 
 ## Material manifest and verification owners
 

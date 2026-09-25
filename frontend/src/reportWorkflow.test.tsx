@@ -202,7 +202,8 @@ describe("shared report workflow using the actual bounded BFF transport", () => 
     const currentRejected = expect(current).rejects.toHaveProperty("name", "AbortError");
     pending.resolve(new Response("untrusted", { status: 401 }));
     await currentRejected;
-    expect(account.snapshot().status).toBe("unavailable");
+    expect(account.snapshot()).toMatchObject({ status: "anonymous", session: null, revocationIntent: null });
+    expect(account.snapshot().note).toContain("Sign in");
     await expect(workflow.listReports()).rejects.toHaveProperty("name", "AbortError");
   });
 });
@@ -297,7 +298,8 @@ describe("saved download ownership", () => {
       : new Response(change === "wrong hash" ? new Uint8Array(task.bytes.length) : task.bytes, { headers: { "Content-Type": "application/json" } })); });
     expect(task.urls).not.toHaveBeenCalled(); expect(task.click).not.toHaveBeenCalled();
     if (change === "401") {
-      expect(task.account.snapshot().status).toBe("unavailable");
+      expect(task.account.snapshot()).toMatchObject({ status: "anonymous", session: null, revocationIntent: null });
+      expect(task.account.snapshot().note).toContain("Sign in");
     }
   });
 });
