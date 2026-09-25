@@ -363,7 +363,13 @@ class WebBundleResources:
             media_type=selected.media_type,
             headers={
                 "Content-Length": str(len(selected.content)),
-                "Cache-Control": "no-store",
+                # Only admitted content-hashed public assets survive reloads.
+                # The shell and stable-name mark must follow the current build.
+                "Cache-Control": (
+                    "public, max-age=31536000, immutable"
+                    if _ASSET.fullmatch(name) is not None
+                    else "no-store"
+                ),
                 "X-Content-Type-Options": "nosniff",
                 "Referrer-Policy": "same-origin",
             },

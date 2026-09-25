@@ -43,13 +43,14 @@ def render_port(value: str = "10000") -> int:
 
 
 class RenderFreeIngress:
-    """TLS-only isolated Render ingress, NOT a general trusted-header proxy.
+    """Exact-origin Render ingress; the class/config names retain compatibility.
 
-    Free services cannot receive private traffic and the bound port is not
-    public. Render redirects public HTTP before forwarding HTTPS as HTTP.
-    Deployment admission must verify that topology; environment labels alone
-    do not establish it. Host, raw_path, client and forwarding headers are
-    never rewritten or trusted. The original ASGI lifespan passes through.
+    Render redirects public HTTP before forwarding HTTPS as HTTP. Free blocks
+    private ingress; paid instances also trust the workspace's private peers.
+    Host validation rejects ordinary internal-address requests but is not proof
+    of a proxy source against a peer that forges the application Host. Paid
+    deployment review must keep that workspace boundary explicit. No request
+    forwarding header is trusted. The original ASGI lifespan passes through.
     """
 
     def __init__(

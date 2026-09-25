@@ -4,7 +4,8 @@
       "type": "web",
       "name": "gmi-portfolio",
       "runtime": "python",
-      "plan": "free",
+      "plan": "0.5c-512mb",
+      "numInstances": 1,
       "branch": "main",
       "autoDeployTrigger": "checksPass",
       "buildFilter": {

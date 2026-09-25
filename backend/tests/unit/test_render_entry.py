@@ -278,7 +278,7 @@ def test_start_options_and_safe_failure(monkeypatch: pytest.MonkeyPatch) -> None
     runner.assert_not_called()
 
 
-def test_blueprint_is_one_free_disabled_service_without_side_effect_hooks() -> None:
+def test_blueprint_is_one_paid_disabled_service_without_side_effect_hooks() -> None:
     # JSON is a YAML subset: inspect the actual Blueprint without new dependencies.
     root = Path(__file__).resolve().parents[3]
     blueprint = json.loads((root / "render.yaml").read_text(encoding="utf-8"))
@@ -290,6 +290,7 @@ def test_blueprint_is_one_free_disabled_service_without_side_effect_hooks() -> N
         "name",
         "runtime",
         "plan",
+        "numInstances",
         "branch",
         "autoDeployTrigger",
         "buildFilter",
@@ -300,8 +301,9 @@ def test_blueprint_is_one_free_disabled_service_without_side_effect_hooks() -> N
     assert (service["type"], service["runtime"], service["plan"]) == (
         "web",
         "python",
-        "free",
+        "0.5c-512mb",
     )
+    assert service["numInstances"] == 1
     # G18L bootstraps Off, then permits only native check-gated activation.
     assert service["autoDeployTrigger"] in {"off", "checksPass"}
     assert service["buildFilter"] == {
@@ -313,7 +315,8 @@ def test_blueprint_is_one_free_disabled_service_without_side_effect_hooks() -> N
             "docs/**",
         ]
     }
-    # The live Free Blueprint validator rejects this field, even in a Free recipe.
+    # Keep the established 30-second platform / 25-second application budget.
+    # Updating this paused bootstrap recipe must not imply a live Blueprint sync.
     assert "maxShutdownDelaySeconds" not in service
     env = {item["key"]: item["value"] for item in service["envVars"]}
     assert env["GMI_BFF_MODE"] == "disabled"

@@ -75,7 +75,11 @@ def test_public_shell_resources_and_unchanged_25_operations(
                 assert response.status_code == 200
                 assert response.headers["content-type"].split(";")[0] == mime
                 assert response.headers["content-length"] == str(len(expected))
-                assert response.headers["cache-control"] == "no-store"
+                assert response.headers["cache-control"] == (
+                    "public, max-age=31536000, immutable"
+                    if path.startswith("/assets/")
+                    else "no-store"
+                )
                 assert response.headers["x-content-type-options"] == "nosniff"
                 assert "set-cookie" not in response.headers
                 assert response.content == (expected if method == "GET" else b"")
@@ -120,9 +124,39 @@ def test_public_shell_resources_and_unchanged_25_operations(
             raise AssertionError("Changed bytes must fail startup before this body.")
 
 
+def test_cached_assets_are_public_but_session_and_failures_are_not_cacheable(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    write_bundle(tmp_path)
+    probe = ResourceProbe(monkeypatch)
+    app = create_protected_web_app(inputs(tmp_path), factories=probe.factories())
+    with TestClient(app, base_url=ORIGIN) as client:
+        public = client.get("/" + PRIMARY)
+        with_cookie = client.get(
+            "/" + PRIMARY, headers={"Cookie": "session=untrusted-synthetic-value"}
+        )
+        assert public.status_code == with_cookie.status_code == 200
+        assert public.content == with_cookie.content
+        assert "set-cookie" not in with_cookie.headers
+        assert public.headers["cache-control"] == with_cookie.headers["cache-control"]
+        for path, headers in [
+            ("/assets/missing-abcdefgh.js", {}),
+            ("/" + PRIMARY, {"Host": "gmi-portfolio:10000"}),
+            ("/api/v1/session", {}),
+            ("/api/v1/reports", {}),
+            ("/api/v1/reports/missing.csv", {}),
+        ]:
+            response = client.get(path, headers=headers)
+            assert response.status_code >= 400
+            assert response.headers["cache-control"] == "no-store"
+        assert client.get("/").headers["cache-control"] == "no-store"
+        assert client.get("/gmi-mark.svg").headers["cache-control"] == "no-store"
+
+
 @pytest.mark.parametrize(
     "path",
     [
+        # Non-manifest paths must keep the original protected response contract.
         "/index.html",
         "/unknown",
         "/assets/",
