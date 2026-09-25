@@ -2,7 +2,7 @@
 
 Last updated: 2026-09-25
 
-## Current Phase 6G — R5: Public Test Capacity — production adopted
+## Current Phase 6G — R5 / R5.1: Capacity and Paid-Instance Performance — production adopted
 
 The [capacity record](docs/phase_6g_r5_public_test_capacity.md) owns the approved
 100-DAU/two-hours slice from main 8ca73f4. Material154152e adds r5pc0023 and
@@ -37,36 +37,41 @@ independently upgraded Render to USD7/month,0.5CPU/512MB,one instance. Retain24
  tokens/day for the single warm worker; the old96/day Free-idle option is no
 longer the current recommendation. No new provider load or plan purchase by agent.
 
-The separate [R5.1 performance slice](docs/phase_6g_r5_1_render_performance.md)
-is implemented and locally verified on codex/phase-6g-r5-1-render-performance.
-Its earlier checkpoints were rebased as bff3d6e/a4d442d onto current main d558135.
-The measured decision keeps one worker,existing pools and25s/30s shutdown values.
-New cache headers cover all55 Common extensions and every private response;
-HTTP readiness has no DB/Auth0 traffic. Additive r5pt0024 fixes the measured
-dual-cold-worker token-spacing collision without changing24/day or600s freshness.
-Four capped process trials and exact PG migration rollback passed;800 cache cases,
-547-file strict typing,665-file Ruff,protected build and actual Chrome resource
-reuse passed. The first full frontend run's seven waiting failures were locally
-corrected and65 owning-file cases passed. The author-reviewed Blueprint correction
-preserves existing mode/ingress with sync:false and declares HTTP readiness and
-the existing30s drain;451 related tests and547-file typing passed. Its new full
-frontend run completed1242 passes/three5s waiting timeouts in1120.10s,without
-assertion,worker/RPC or unhandled errors. Only those three local budgets changed
-to10s;16 test titles/callbacks remained byte-identical,36 owning-file cases and
-typecheck passed. Additional full: NOT RERUN - local-wait-budget exception.
-Both original failed results remain recorded,not full passes. The author approved
-the complete section7 production table on2026-09-25 for08:00-12:00UTC.
-Actual complete CI,main delivery and production adoption are being executed
-within that window. Fixed materialaa206358d86e34c663e569b53457939f3d2c909f follows739e54d;
-its tree isd29c2d34968ea50ccd48575f58ad55ceefcf7f8c. The main authority remains
-d558135,native/direct/GitHub matched and0/0; no performance push occurred.
-The approved complete section7 table fixes that material,with one bounded manual
-Blueprint sync in place of the earlier standalone health Save. It covers
-exact code,migration,health/cache settings,live budget,cost and rollback together.
-Common static files was saved under earlier setting authority, then restored to
-None and read back05:33 UTC under the author's explicit incomplete-coverage
-fallback. Production assets remain no-store; no optimization is claimed active.
-Performance production changes are limited to the approved section7 table.
+The independent [R5.1 performance slice](docs/phase_6g_r5_1_render_performance.md)
+completed approved production adoption on September25. Material
+aa206358d86e34c663e569b53457939f3d2c909f (tree
+d29c2d34968ea50ccd48575f58ad55ceefcf7f8c) was delivered through
+codex/phase-6g-r5-1-render-performance and direct FF/main-only. Full material
+CI36114075270/job108003916489 passed9434 backend cases (two existing skips),
+547-file Linux/win32 typing,665-file formatting,1245 frontend cases,129 extension
+cases,seven offline CLI paths and required builds. Historical local waiting
+failures and their bounded correction remain preserved in the phase record.
+
+Live source33eb893bf914ab0350d77dcfdd4b29bf50c47f64 matches
+dep-dar3pgm0tbcc738t9a5g after source deployment and one safe Blueprint sync.
+The exact r5pc0023→r5pt0024 transaction committed09:19:05.442815Z.
+One worker,existing five pools,application25s/platform30s drain,checksPass and
+five build exclusions remain. Blueprint declares0.5c-512mb/numInstances1,
+HTTP /health/ready and sync:false for existing mode/ingress; Auto Sync stays No.
+Health GET/HEAD204/no-store passed without per-probe DB/Auth0 work.
+Common static files was saved09:59UTC after complete bounded header coverage:
+public JS/CSS MISS→HIT with Age11,missing JS404 no-store/BYPASS,and private
+list/logout no-store/DYNAMIC after activation. No third deployment was triggered.
+Both users passed sign-in/list/ordinary-sign-out (A5 reports,test0); A's two
+approved downloads passed disk byte/hash checks and both task copies were deleted.
+
+Final10:02:09Z readback retained the complete PT catalog,checker5/receiver4,
+required V2/application3000/24/8,registrationfalse/version2,researchclosed/drained
+and B disabled. Day counters4 GET/2 tokens,in-flight0,all alertsfalse; window
+usage2/12 GET,1/2 token,2/2 logins and conservative59/60 application requests.
+There were2/3 normal deployments,no reset/mail/OTP/source/model/stress/rollback.
+Task credentials/clipboard cleared10:02:30Z and both processes exited.
+Additional costUSD0; existingUSD7/month. Production optimization is adopted;
+public registration is still closed and local tests do not guarantee capacity.
+Evidence expires September26 16:00UTC; both older backups retain September25
+16:00UTC custody deadlines. No automatic deletion or deadline extension.
+The production acceptance documentation is ready for final Git delivery;
+no PR,remote feature branch,tag or Release is part of this path.
 
 The author approved the complete capacity table for06:00-10:00 UTC September25.
 One no-compute backup br-quiet-morning-arz1h52x, one transactional migration and

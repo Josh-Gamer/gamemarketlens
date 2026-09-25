@@ -27,7 +27,44 @@ This file is historical, not current runtime authority.
 2. Resolve the exact pushed `main` SHA.
 3. Read [AGENTS.md](../../AGENTS.md) for contributor rules.
 4. Read [PROJECT_HANDOFF.md](../../PROJECT_HANDOFF.md) for current state.
-5. Use this ledger only for historical milestones and original planning context.
+5. Use this ledger for completed milestones and preserved planning history only.
+
+## Phase 6G — R5.1: Render Paid-Instance Performance — production adopted
+
+September25: material aa206358d86e34c663e569b53457939f3d2c909f retains one
+worker after four matched0.5CPU/512MiB Windows trials. One/two-worker means were
+10.76/10.24 requests/s and peak committed memory146.52/288.23MiB; production
+performance is not guaranteed by this synthetic environment. Existing pools
+and25s/30s drains remain. The exact PG migration/inverse,800 cache cases and
+Chrome repeat-resource reuse passed. Historical local failures remain recorded.
+Complete CI36114075270/job108003916489 passed9434 backend cases,two existing
+skips,1245 frontend and129 extension cases,547-file platform typing,665-file
+formatting,seven offline CLI paths and required builds.
+
+The author-approved section7 window and section10 source trigger were executed.
+Source33eb893 went Live09:15:40; old instance stopped09:16:39; one exact
+r5pc0023→r5pt0024 transaction committed09:19:05.442815Z. Only three function
+bodies changed,including token pacing10→1s; all policy/budget/security remained.
+Blueprint sync exe-dar3pcflot8c73ebhb20 preserved mode/ingress via sync:false,
+declared the existing paid single instance and30s drain,and selected/health/ready.
+Associated Live deployment dep-dar3pgm0tbcc738t9a5g uses33eb893.
+GET/HEAD readiness204/no-store passed. checksPass,five filters and Auto Sync No
+remain. Common static files was saved09:59 after bounded public/private coverage;
+JS/CSS showed MISS→HIT/Age11,404 no-store/BYPASS,and private list/logout
+no-store/DYNAMIC. Two deployments total; the cache Save triggered none.
+
+A and test users completed sign-in/list/sign-out with5/0 reports. A's one
+Markdown and one JSON download passed exact disk size/hash validation and task
+copies were deleted. Final10:02:09Z catalog/ACL/readback retained required
+V2/application3000/24/8,closed registration/research,B disabled and zero in-flight.
+Window usage2 GET/1 token/2 logins,conservative59/60 application requests;
+reset/mail/OTP/source/model/stress0,additionalUSD0,currentUSD7/month.
+Task credentials/clipboard cleared10:02:30Z and input processes exited.
+Backup/evidence deadlines remain unchanged; no automatic cleanup was installed.
+Public signup was not opened. Post-trial email/OTP/recovery rights and actual
+new-token expires_in remain unresolved. The [performance record](../phase_6g_r5_1_render_performance.md)
+owns evidence,rollback and limits. Production acceptance documentation proceeds
+through direct FF/main-only delivery; no PR,remote feature,tag or Release.
 
 ## Phase 6G — R5: Public Test Capacity — production adopted
 

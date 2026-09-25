@@ -1,5 +1,16 @@
 # Phase 6G — R5.1: Render Paid-Instance Performance Optimization
 
+## Final production state — September 25, 2026
+
+The approved performance adoption completed on the existing USD7/month single
+instance: source33eb893, schema r5pt0024, HTTP /health/ready, synchronized safe
+Blueprint and Common static files. Public JS/CSS produced edge HIT; private
+responses remained no-store. One worker and existing pool limits remain.
+Sections before section7 preserve dated preparation and local checkpoints;
+their then-pending adoption statements are historical. Sections7–13 own the
+approved production actions, final evidence, budgets, custody and limitations.
+Public registration and research remain closed; this is not a public launch.
+
 ## Authority and baseline
 
 The author approved this independent slice after the R5 public-test capacity
@@ -481,7 +492,158 @@ be048630a780d5da09682ed4732fcaad0c493c199b79fb5fd24027b25f778299；
 继续强制verify-full及channel_binding=require。角色预检也纠正了将既有
 owner ADMIN-only成员误算为运行LOGIN的假设，仍严格核对唯一窄LOGIN、
 无额外角色/宽权限及五/四函数。所有失败均为只读、无生产变更。
-Neon当时显示ACTIVE且约三分钟前启动，冷启动仅为可能因素，
-不把一次成功归因成确定原因，也未改应用生产超时。
+该次Neon界面显示ACTIVE且约三分钟前启动；冷启动仅为可能因素，
+不能将一次成功认定为单一原因，应用生产超时保持原值。
+
+材料及文档后续提交已direct FF/main-only推送至
+33eb893bf914ab0350d77dcfdd4b29bf50c47f64，
+tree c3d5995f4e1391737fea23e42a3d98985c421d3c，父883f3b2。
+native fresh fetch/FETCH_HEAD/main/origin/main/direct remote及GitHub一致，
+两worktree干净，main与origin/main为0/0。没有PR、远程feature、tag或Release。
+
+实际完整CI36114075270/job108003916489成功，09:00:58Z完成必需步骤核验：
+9434后端通过、2项既有skip，547文件Linux/win32严格类型检查、665文件格式检查、
+七条CLI/八个输出且mock-only/零provider调用。前端test:all为77文件/1245项全通过，
+942.46秒；扩展14文件/129项通过，生产构建和受保护bundle校验成功。
+这些是实际材料CI结果，前述两次本地原始失败仍保留，不改写为通过。
+
+09:02–09:05UTC的Render Deploys/Events核验未见本次新部署，Live为154152e。
+实际Auto-Deploy仍After CI Checks Pass、五条文档过滤完整、Blueprint Sync paused。
+末端33eb893仅改PROJECT_HANDOFF及本记录，匹配忽略路径，故过滤是可能原因；
+事件页未提供明确跳过原因，不把推断当作已确认。尚无性能迁移/配置Save/
+Blueprint同步/应用验收/供应商调用，Cache仍None。
+
+## 10. 源码部署触发方式的增量确认 — 已批准
+
+作者于本次续行回复“确认”，批准以下一次触发方式替代；执行窗口及其他上限不变。
+
+仅将第7节中的一次源码自动部署替换为至多一次Render原生
+Manual Deploy → Deploy latest commit；执行前main必须仍精确为
+33eb893bf914ab0350d77dcfdd4b29bf50c47f64，且上述完整CI成功。
+这份源码/迁移/render.yaml与原批准固定材料的对应树完全相同。
+如果迟到的自动部署已开始，则沿用它，不再手动触发。
+
+仍只操作srv-daj0dkm7bikc73aac6g0；保留checksPass、构建过滤和全部环境值，
+不使用Deploy specific commit（它会改变自动部署设置），不清构建缓存或restart。
+仍占原正常部署总额中的源码1次，合计最多3次，不额外增加部署次数。
+窗口仍为2026-09-25 08:00–12:00UTC，原live12 GET/2 token/2次登录及应用60次、
+持续3000/24、额外USD0、当前USD7/月、单实例、注册关闭、回退与保管均不变。
+新代码Live和旧实例停止后，继续原表迁移/同步/缓存验收顺序。
+
+需要此增量确认的直接依据是第7节“平台未触发则不手动补发”。
+此项仅替换触发方式，其余已批准权限保持原范围。
+
+## 11. 源码部署后的生产读回
+
+09:14UTC触发一次已批准的latest-commit部署dep-dar3mr3tqb8s73fdlokg，
+源码33eb893，构建成功，09:15:36启动完成、09:15:40 Live。
+旧实例blqlh于09:16:39记录Application shutdown complete；
+新实例48ntq已接流量。随后native direct main与GitHub仍为33eb893。
+
+初始12次公开请求完成：ready GET/HEAD204，HTML200，哈希JS/CSS200，
+固定图标200，未知JS404，匿名session/reports403及不支持的HEAD405。
+除两项哈希资源返回public,max-age=31536000,immutable外，应用响应的
+Cache-Control及CDN-Cache-Control均为no-store；均DYNAMIC、无Age或Set-Cookie。
+平台HTTP/www根重定向301仅指向公开canonical根，DYNAMIC、无Cookie/缓存头，
+没有私有内容。所有响应实际值均记录，不把平台重定向说成应用no-store。
+
+第三个源站头Cloudflare-CDN-Cache-Control在客户端不可见；
+[Cloudflare官方合同](https://developers.cloudflare.com/cache/concepts/cdn-cache-control/)
+明确它只供Cloudflare消费且不会向下游转发。固定部署源码及本地完整矩阵证明
+源站三个缓存头同策略；生产边缘直接观察到前两个，第三个按该平台规则不可见。
+这是分层记录，不能声称在公网直接读到了三个头。Cache Profile此时仍None，
+目前的DYNAMIC尚不能证明启用Common后的命中或私有排除；该部分另行验收。
+
+09:19:05.442815Z，单次r5pc0023→r5pt0024迁移commit_confirmed。
+完整catalog为0fad2debbd347ed506d18d40f199132bdb9243833df254ed4cde6dd12d386f85；
+仅三函数体改变，策略/安全/注册/预算/ACL前后完全一致；checker5/receiver4、
+V2、application3000/24/8、注册false/version2、B disabled和研究closed/drained保持。
+09:22:29.013314Z独立只读复核同一catalog通过，当日GET2/token1、增量0/0。
+
+Blueprint Manual Sync exe-dar3pcflot8c73ebhb20预览只有两项实际变更：
+maxShutdownDelaySeconds30、healthCheckPath=/health/ready。付费计划/单实例
+已经与实际一致，未预览任何环境变量或费用变更。09:20UTC批准应用该预览；
+关联部署dep-dar3pgm0tbcc738t9a5g在09:21:23启动完成、09:21:30 Live，
+源码仍33eb893。云端健康路径已读回，后续GET/HEAD204且no-store/DYNAMIC。
+Auto Sync=No、Auto-Deploy=After CI Checks Pass、Cache=None均读回。
+正常部署在该检查点为2/3；Common及私有验收按以下记录继续。
+
+## 12. 有界私有响应与下载验收
+
+A于09:40UTC前完成本次唯一正常登录。已确认会话200、本人报告列表200且5份，
+唯一匹配Hollow Knight/igdb_opencritic_critic_evidence/initial根谱系。
+详情及Markdown、JSON原始下载均200，Cache-Control/CDN-Cache-Control均no-store、
+CF-Cache-Status=DYNAMIC、无Age、无磁盘/Service Worker缓存。
+普通退出200后应用显示Signed out；注册仍不可用。没有删除、生成或撤销其他会话。
+
+详情的调试响应体不可取得，Network记录ERR_ABORTED；已核对传输实现finally主动
+abort/cancel清理。没有重读详情或重复下载。改用正常页面显示的原始Markdown，
+以及JSON视图加源码规定的结尾换行，在内存计算预期字节数/SHA-256。
+Windows Downloads Known Folder解析后先快照，只关联本次新文件及合法碰撞后缀；
+前端自身原始artifact完整性检查也报告Original verified。磁盘读回为：
+
+| 原始文件 | 字节数 | SHA-256 | 结果 |
+| --- | ---: | --- | --- |
+| Markdown | 22388 | aa55f0197fc4fcc70a717a9916b87d873257dd65db5a22cc124a666c4fa6b1c1 | 大小与预期摘要一致，本次副本立即删除 |
+| JSON | 91027 | 046b1e7950681965167b1a468ec0754f9d4b0f367ce6b0e07fb65fb0b75062a4 | 大小与预期摘要一致，本次副本立即删除 |
+
+各下载恰好一次；无正文、Cookie值或请求头进入证据输出，不代表原生Save As对话框验收。
+09:47:26.009075Z的A后只读核验为GET3/token2、本窗口增量1/1。
+测试账号随后完成第二且最后一次正常登录，会话200、列表200且0份；
+与A的5份报告隔离。09:54:14Z复核为当日GET4/token2、窗口增量2/1，
+完整catalog、策略、ACL、关闭状态及四个false告警均保持，在途0。
+
+## 13. Common采用、最终预算与收尾
+
+09:59UTC在既有服务保存一次None→Common static files，原生设置页读回成功。
+该操作没有触发第三次部署；10:01UTC Deploys仍以Blueprint部署
+ dep-dar3pgm0tbcc738t9a5g为Live，源码33eb893。正常部署总数2/3，
+没有额外restart、purge、回退或Suspend。
+
+随后的四次无Cookie公开GET实测结果：
+
+| 响应 | Cache-Control / CDN-Cache-Control | CF-Cache-Status | Age |
+| --- | --- | --- | --- |
+| 哈希CSS首次 / 第二次，均200 | public, max-age=31536000, immutable | MISS / HIT | 无 / 11 |
+| 哈希JS首次 / 第二次，均200 | public, max-age=31536000, immutable | MISS / HIT | 无 / 11 |
+| 未知哈希JS，404 | no-store | BYPASS | 无 |
+| 测试账号报告列表，200，0份 | no-store | DYNAMIC | 无 |
+| 测试账号普通退出及匿名capabilities，200 | no-store | DYNAMIC | 无 |
+
+公开文件和404无Set-Cookie。浏览器私有响应证据中的Cookie字段仅表示
+Network.responseReceived可见响应头是否含该字段，不能证明实际响应不存在
+Set-Cookie；从未读取或保存其值。Cloudflare专用CDN头的消费规则见第11节。
+测试账号已正常退出，页面显示Signed out及注册不可用；任务应用标签已关闭。
+公开HIT证明边缘缓存生效；少量远程请求含本机传输成本，不据此宣称延迟SLA。
+无生产故意500或跨用户私有下载；完整错误/扩展名矩阵属于本地模拟证据。
+
+10:02:09.443499Z最终只读核验仍为r5pt0024及固定完整catalog：
+required/application3000/24/8、V2、注册false/version2、研究closed/drained、
+B disabled、checker5/receiver4、零在途，GET4/token2，四个告警false。
+本性能窗口实际2/12 Management GET、1/2 token、2/2正常授权；
+定向应用请求采用保守59/60记账，包含每次未观测原生认证往返预留10次，
+不把两次浏览器本地磁盘命中算成外部请求。公开post批次4次和404一次均只执行一次。
+没有改密、邮件、OTP、重发、真实压力测试、来源/模型调用或报告生成。
+
+10:02:30.046985Z任务输入窗口报告cleared、clipboard_cleared=true；
+输入及启动器两个任务PID均已退出。两个原始下载任务副本已逐一删除，
+网络记录已停止，私有正文/标识映射已释放。仅保留去身份响应头、计数及
+大小/摘要证据至9月26日16:00UTC；本地工具及模拟产物按原记录保留，
+没有创建自动清理、提醒或后台工作。既有两个备份仍按9月25日16:00UTC
+到期，不声称已删除，也没有延期；其他既有证据期限不变。
+
+本次生产优化采用完成，额外USD0、现有USD7/月、单实例。源码部署、
+精确迁移、Blueprint同步、HTTP健康路径和Common缓存均已实际执行，
+不存在本片内尚待采用的性能设置。保留一进程、原连接池及25/30秒关停；
+回退仍按第7节精确逆迁移及允许的旧代码/缓存/健康设置顺序，未实际触发。
+剩余限制是100用户同时过期不能都在十秒内通过1 GET/秒的全局上限，
+Auth0试用后邮件/OTP/恢复权益和新token实际expires_in尚未确认，
+以及Windows合成负载不能保证Linux生产性能。公众注册和研究均未开放。
+
+本次收尾只更新本记录、PROJECT_HANDOFF及历史台账，不修改已部署运行树。
+AGENTS、README、architecture、sample_report、project-positioning和
+ demo_walkthrough已按受影响范围复核；现有稳定能力说明不需再次修改。
+生产后文档的Git提交/状态校正由handoff记录，材料完整CI证据见第9节；
+文档收尾不重复运行重型运行测试，不将省略项目算作通过。
 
 Delivery was authorized, but no executable tag or Release contract was part of this slice.
