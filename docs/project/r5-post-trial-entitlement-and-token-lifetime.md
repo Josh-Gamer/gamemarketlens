@@ -80,7 +80,7 @@ Paths are within the exact tenant unless stated otherwise. Source keys resolve b
 | 6. Native Resend, sender and templates | Branding → Email Provider: Use my own email provider checked, **Resend** selected. Only provider controls were inspected; no API key read. [September21 sender/domain record](../contracts/identity/phase_6g_r5_domain_mail_configuration.md) owns the adopted sending identity and restricted domain key. Required Code templates above enabled. | Custom Email Provider **Included**. [E] documents native Resend; its URL under `smtp-email-providers` does not make this a custom SMTP deployment. Provider inclusion is distinct from template/workflow rights. | **Account included / post-trial documented** for external provider. **Supplier clarification** only for retaining required templates and current configuration after trial. Sender/domain/Resend quota/deliverability were not freshly tested or re-priced. |
 | 7. Exact Email Workflow label | Team Subscription feature row says **Trial**. Fresh tooltip covers standard welcome, reset and account-verification email workflows, plus custom templates with the chosen provider. | Public pricing excludes Email Workflow from Free and includes it in Essentials [P]. Email docs [W] describe these flows but do not resolve base-email versus customization carve-outs for this tenant. | **Paid tier for the named bundle; supplier clarification** on the exact base-versus-customization boundary affecting rows3–6. Essentials is the lowest displayed candidate for this label, not an accepted guarantee for every adopted flow. |
 | 8. Post Login C1 and Post Change Password Actions | Actions → Triggers: Post Login flow contains `gmi-portfolio-c1`; Post Change Password contains `gmi-r5-post-change-password`; each shows all changes live. No editor, Secrets or Apply used; immutable versions were not reverified. | Actions library **Included**, active-count discrepancy30 versus5 retained. [A], [L], [C] define authentication-time and asynchronous post-change triggers; password-reset-post-challenge is a different trigger. | **Account included / post-trial documented** for these basic Actions; two required bindings fit both published counts. Supplier should confirm the account's long-term active-count cap, without making unused capacity a blocker. |
-| 9. Existing read-only Management M2M | System Auth0 Management API, per-app client authorization; known `gmi-r5-password-revalidation` client `ckkMTzufy1zIpC3z3NnOLWjAWAESQIKf`,1/273 client permissions. Historical exact `read:users` grant and strict code unchanged; selected individual permission was not independently exposed by fresh UI. Audience matches issuer + `api/v2/`. | Current1,000 general M2M allocation; [M] specifically excludes internal Auth0 audiences from that quota. User-delegated All permissions is a different column and was not treated as this client grant. | **Post-trial documented** internal Management access, subject to actual grant and rate limits. No supplier M2M purchase needed solely for this internal audience. Fresh actual token scope/lifetime remains a separate observation gap below. |
+| 9. Existing read-only Management M2M | System Auth0 Management API, per-app client authorization; known `gmi-r5-password-revalidation` client `ckkMTzufy1zIpC3z3NnOLWjAWAESQIKf`,1/273 client permissions. Historical exact `read:users` grant and strict code unchanged; selected individual permission was not independently exposed by fresh UI. Audience matches issuer + `api/v2/`. | Current1,000 general M2M allocation; [M] specifically excludes internal Auth0 audiences from that quota. User-delegated All permissions is a different column and was not treated as this client grant. | **Post-trial documented** internal Management access, subject to actual grant and rate limits. No supplier M2M purchase needed solely for this internal audience. The separately approved observation below confirms one actual read:users/Bearer issuance with expires_in=86,400; it does not independently re-expose the individual console grant. |
 | 10. Necessary attack protection and rate limits | Security → Attack Protection: Suspicious IP Throttling and Brute-force Protection Enabled; connection Improved brute force protection checked. Bot Detection, Breached Password Detection and Supplemental Signals Disabled. | The two basic protections are **Included** [P]. Free API limits [Q] apply independently of feature entitlement. Paid MFA/breached-password/advanced protections seen as Trial are not adopted here. | **Account included / post-trial documented** for adopted basics. No added gate for unused paid protection; actual throttling behavior/headroom was not probed. |
 
 Verification OTP establishes an email identifier; passwordless OTP authenticates
@@ -94,8 +94,8 @@ the specific interpretation above, not a synonym for Resend or all OTPs.
 | Layer | Result | Evidence / limit |
 | --- | --- | --- |
 | A — API configured lifetime | **86,400 seconds** | Actual Management API Settings → Maximum Access Token Lifetime, API ID `6aa6339e6acaa0730936c601`. This was read, not inferred from the documentation default. Implicit/Hybrid7,200 disabled field is not M2M. No setting changed. |
-| B — actual issuance `expires_in` | **NOT OBSERVED** | Prior live token counts did not retain validated lifetime. The existing field was only in client memory; no safe issuance log existed. No historical raw response, heap, browser token, API Explorer or old helper was consulted. |
-| C — effective application reuse | **Conditional on B**, not measured | `_token_until = monotonic_request_start + expires_in - 1`. After response/validation, remaining reuse is at most `L - 1 - elapsed_since_start`, further shortened by process/resource closure. This is not original `expires_in`. |
+| B — actual issuance `expires_in` | **86,400 seconds, observed** | The separately approved continuation produced one strict-success metadata event: request2026-09-26T23:17:59.585070Z, response23:17:59.787695Z, scope `read:users`, type `Bearer`, purpose `independent-password-check`. This closes the original issuance-value gap; earlier live counts still did not capture it. No token/raw response/hash/JWT payload was read or saved. |
+| C — effective application reuse | **86,399s from monotonic request start**, subject to process lifetime | The accepted B value is86,400. `_token_until = monotonic_request_start + expires_in - 1`; response/validation time reduces remaining reuse. Observed UTC response interval0.202625s gives an approximation86,398.797375s before parsing/scheduling; wall-clock difference is not a direct monotonic measurement. Full-day reuse was NOT RUN, and resource closure/restart can end reuse earlier. |
 
 The original `ManagementPasswordClient` strictly accepts HTTP200, bounded JSON and
 exact response keys/type/scope/lifetime; `expires_in` is integer1..86,400, never a
@@ -110,7 +110,7 @@ request → complete → independent confirm. Token and exact-user GET each need
 own durable permit before HTTP. Unknown/failed I/O does not refund a committed
 permit. Current global UTC-day counters,8 in-flight, separate1s pacing and10s total
 deadline remain unchanged. Adjacent-day pacing carries forward; midnight does not
-clear a valid process token. No production database read is authorized in this slice.
+clear a valid process token. No manual or independent production database read is authorized in this slice.
 
 ### Minimal metadata observation
 
@@ -143,7 +143,7 @@ This hook does not log every permit or reveal current daily used counters.
   independent of subscription M2M quota and rate limits. Neither internal-audience
   exclusion nor a successful dashboard read grants unlimited service calls.
 
-### Conditional capacity arithmetic (one worker)
+### Capacity arithmetic with observed lifetime (one worker)
 
 For uninterrupted successful dense demand, mint request starts are separated by
 at least `L-1` seconds. Response latency reduces the usable interval *after receipt*;
@@ -152,8 +152,8 @@ means average consumption is not a hard daily maximum.
 
 | Assumption | Ideal dense-demand token rate / worst aligned day | Consequence for24/day |
 | --- | --- | --- |
-| If actual L=86,400s | About1.000012/day average; up to2 in one UTC day because safety margin leaves86,399s between starts | Ample ordinary headroom, conditional on actual issuance, restarts, failures and shared-day use |
-| If actual L=3,600s | About24.006669/day average; up to25 in one aligned UTC day (`ceil(86,400/3,599)` including an initial mint) |24 is not a guaranteed continuous-demand allowance; no automatic change to28 or other limit |
+| Observed L=86,400s, retained across issuances | About1.000012/day average; up to2 in one UTC day because safety margin leaves86,399s between starts | Ample ordinary headroom, conditional on restarts, failures and shared-day use; full-day demand was not run |
+| Counterfactual L=3,600s, not this issuance | About24.006669/day average; up to25 in one aligned UTC day (`ceil(86,400/3,599)` including an initial mint) | Explains the prior one-hour concern; it is not the measured premise for this decision |
 | Intermittent2h active period, L=86,400s | Usually1 with an empty cache,0 when a still-valid cache exists; an aligned expiry can add1 | User count does not multiply tokens while one cache survives |
 |100 distinct daily users,2h each,600s observation |12 checks/user for an end-exclusive interval,13 allowing both boundary observations:1,200–1,300 GET/day before failures/other uses | Below3,000 nominally, but not a burst guarantee; remaining capacity depends on actual consumed counters |
 
@@ -164,8 +164,12 @@ where R is extra cold-cache minting, F failed/unknown token permits, O other
 same-budget consumption; count every permit once. For a remaining-day plan compare
 future needs with `24 - already_used`, whose actual value was not queried here.
 Even1s latency is not a new fixed subtraction from the *original* issuance value.
-At short lifetimes or heavy restarts the24 limit may fail closed; first confirm L
-and restart/failure counts, then propose only the smallest justified separate change.
+
+The observed86,400s rules out the one-hour premise for this issuance. Retain
+**24 token /3,000 GET per UTC day**; no increase to28 or other policy change is
+justified by this result. Heavy restarts/failures may still exhaust24, so a future
+change needs measured restart/failure/shared-day consumption. This is capacity
+arithmetic using one actual issuance, not a24-hour endurance or public-load pass.
 
 100 simultaneously stale users cannot all pass1GET/s within10s, even though daily
 GET demand fits;8 in-flight and each request's remaining deadline also constrain
@@ -173,12 +177,21 @@ admission. V2/600s/no-stale/no-retry semantics stay intact. Extending credential
 lifetime is not an approved cost optimization. Rotating a client secret does not
 by itself revoke already-issued access tokens.
 
-## Bounded live observation: proposed, not authorized by this record
+## Bounded live observation: explicitly approved continuation
 
-The existing app path is preferable to a new helper. The optional operation still
-requires the user's one explicit section6 confirmation after code/CI/deployment and
-the filtered log surface are ready. Ordinary repository delivery does not authorize
-provider calls. No cache clearing, restart for minting, client switch or new endpoint.
+The author replied "批准执行表" before the2026-09-26T23:12:22Z continuation
+preflight. Native/direct/GitHub authority remained59ae548, tree
+`d60012b3daecb5a7a12612e4d0c339759cf1ae0c`, sole parent e396fab; both delivery
+worktrees were clean and main/origin0/0. Render still showed the original f56d5ce
+Auto-Deploy Live. The exact metadata-marker query returned no usable existing
+record; neither historical raw responses nor secret controls were read.
+
+After safety preparation, the fixed window was announced as
+**2026-09-26T23:15:02Z–23:45:02Z** (September27 07:15:02–07:45:02 Asia/Shanghai).
+Only the existing app path and table below are approved. This is a separate live
+authorization, not inherited from repository delivery. No cache clearing, restart
+for minting, client switch or new endpoint. The author handles the existing-A
+normal login; another identity, mail/OTP/reset challenge or error stops the attempt.
 
 | Item | Exact proposal / stop boundary |
 | --- | --- |
@@ -191,10 +204,50 @@ provider calls. No cache clearing, restart for minting, client switch or new end
 | Window / other activity | Fixed maximum30 minutes from safety-ready approval; concrete UTC start/end announced before action. Signup/OTP/mail/reset/source/model/report0; incremental spendUSD0. Stop on first failure/unknown or scope pressure; no retry or background polling. |
 | Cleanup | Normal logout; close the task's app/log tabs. Do not stop/restart the production service or claim logout clears its shared cache. No new private file or secret retention; metadata belongs here. Process cleanup is not token revocation/history erasure. |
 
-Current execution counts: new token POST0, Management user GET0, GMI authorization0,
-mail/OTP/reset/signup/source/model/new report0, new spendingUSD0. Console reads are
-not these business operations. Actual issuance remains **NOT RUN — awaiting the
-specific optional execution decision**, not a failure or a guessed86,400 result.
+### Actual bounded result and closure
+
+The author completed one normal sign-in as the original account A, explicitly
+clarified against the recently registered zero-credit account. The app showed
+Signed in / Current session confirmed and Saved reports1/5. The original strict
+parser emitted exactly one matching event in the announced window:
+
+```text
+purpose=independent-password-check
+expires_in=86400
+scope=read:users
+token_type=Bearer
+requested_at=2026-09-26T23:17:59.585070+00:00
+received_at=2026-09-26T23:17:59.787695+00:00
+```
+
+The agent used ordinary Sign out → Confirm session action. Read-back showed
+Signed out / Current application session signed out, enabled Sign in, and
+Self-service registration is not available. Both task-created app/log tabs were
+closed by **2026-09-26T23:19:51Z**; the live operation ended then, with no use of
+the remaining window and no scheduled polling. This ordinary logout does not
+terminate the provider's session, clear the production M2M cache or revoke the
+issued token. No task helper/process or new private evidence file was created.
+
+| Operation | Count and evidence |
+| --- | --- |
+| Ordinary GMI authorization |1, author completion plus confirmed signed-in app/A1/5, then ordinary logout |
+| M2M token POST |1, one strict-success issuance marker via the original client and committed permit path; no retry, second login, cache reset or restart |
+| Exact account-A Management user GET |1, derived from the successful original callback/complete/confirm path following this mint and the unchanged no-retry client; no separate upstream trace or production-counter SQL was collected |
+| OTP/mail/reset/signup/source/model/new report |0 in this bounded operation |
+| New spending |USD0 |
+
+The exact marker was read only through the named Render service's filtered UI;
+only its six allowed values were extracted. Existing durable token/user permits
+charge before I/O. Current cumulative UTC-day usage remains **not independently
+read back**; successful issuance/session confirmation is not a forged SQL receipt.
+No secret input, raw token/hash/JWT/profile, browser storage or old helper was read.
+
+A preflight time-range locator initially used the wrong role and performed no
+selection; fresh DOM supplied the actual option. One read-only app status check
+while the author was signing in timed out at Page.getFrameTree. This was a browser
+observation timeout, not an observed provider response failure. The same documented
+browser surface subsequently read the confirmed session; no authorization/token/GET
+was retried to repair the observation. No API failure or second issuance was observed.
 
 ## Decision and supplier exit
 
@@ -257,6 +310,13 @@ Actions 数量差异与实际试用结束时区。Management 内部 audience 的
 
 ## Verification, failures and omissions
 
+The approved live continuation changes only this evidence record and its current
+status pointers. The six-field issuance/session/logout observations above are its
+new acceptance evidence. No code, schema, provider boundary or policy changed;
+runtime suites are NOT RERUN for these documentation edits. Original material CI
+below remains the code-validation evidence; actual docs CI is recorded in the
+compact handoff/ledger after delivery.
+
 Local changed owners: original token client plus one synthetic logging acceptance
 module. Worktree Setup marker, exact editable-install interpreter and sibling
 frontend/extension dependencies were verified before Python execution. No install
@@ -294,7 +354,7 @@ probes passed; pytest/mypy used separate children, no production credentials.
 
 ## Custody and unchanged responsibility
 
-At2026-09-26T18:47:36Z: September25 Reviews/old-backup and September26 16:00Z old R5
+At2026-09-26T23:24:23Z: September25 Reviews/old-backup and September26 16:00Z old R5
 finite-evidence deadlines had passed; unresolved disposition remains unresolved.
 ITAD expires September27 16:00Z; old registration September28 16:00Z;
 GPT-6/old OpenCritic copies and the new typed-absence mail/receipts September30
