@@ -4,7 +4,7 @@ Game Market Intelligence Agent helps a reviewer research an explicitly selected 
 
 The current launch scope is a noncommercial personal portfolio demo for its author and a few controlled reviewers. Hosted public registration and research remain closed at the last recorded observation. The engineering repository, local report-only app and optional legacy workbench are distinct delivery surfaces.
 
-The single Generate workflow supports typed source-family/report contracts. Joint14 sections make professional criticism and pricing first-class; implementation and synthetic acceptance exist, while a real joint report remains unaccepted. Earlier bounded personal source results remain useful but partial. [Source support](source-support.md) is the authoritative capability/evidence comparison.
+The single Generate workflow supports typed source-family/report contracts. Joint14 sections make professional criticism and pricing first-class; implementation, synthetic acceptance and one controlled Hollow Knight live root exist. That root has partial coverage and incomplete original-response evidence, so wider quality and public use remain unaccepted. Earlier bounded personal source results remain useful but partial. [Source support](source-support.md) is the authoritative capability/evidence comparison.
 
 Useful engineering discussion includes provenance, immutable originals/lineage, five shared protected slots, owner isolation, explicit source/model budgets, lawful failure settlement and session continuity. These are bounded mechanisms, not proof of full lifecycle/recovery/public reliability or all-source quality. [Responsibilities](../project/responsibilities.md) retains those open exits.
 

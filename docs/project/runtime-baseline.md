@@ -1,22 +1,23 @@
 # Adopted runtime baseline
 
-Status: current repository interpretation at baseline `59c3ae5e5e6b532471ec951025f677d2f2bf13e7`, prepared 2026-09-25. This page owns adopted operational facts; source-specific acceptance belongs to [source support](../product/source-support.md). Documentation preparation is not a fresh production observation. Resolve current pushed main before acting.
+Status: current adopted-fact index, updated with the bounded September26,2026 joint observations. This page owns operational facts; [joint acceptance](joint-live-acceptance.md) owns the detailed new receipts and limits, and [source support](../product/source-support.md) owns source-specific evidence. Resolve current pushed main before acting; documentation dates do not refresh production observations.
 
 ## Code, deployment and observation are separate
 
 | Evidence | Recorded authority |
 | --- | --- |
-| Last accepted deployed material | `4dd9435a44390714bec763f5daf7f363eb0b607c`; tree `622d85ad20ac2501c6b2693ab6fd889adfb89d37` |
-| Material CI | run `36137458412`, job `108078864693`; 9,525 backend cases / two existing skips, 549-file Linux and win32 typing, 671-file Ruff, seven CLI paths, 1,254 frontend cases, 129 extension cases, protected build/loader |
-| Baseline docs CI | run `36141800541`, job `108093186657`; selected documentation gates only |
-| Last archived production schema observation | `r5ae0025`, 2026-09-25T13:27:19.458864Z |
-| Production schema adoption | transaction committed 2026-09-25T13:26:54Z; only three function bodies changed |
+| Last accepted deployed material | `5aaf9de56b25ba50ed1804854547af51dc1421c6`; tree `f1f6cf0bdc0027f21b3407cce2b53c43c0594e8d`; normal auto-deploy Live2026-09-26T10:36:07Z, closed startup10:36:00.280709Z |
+| Material CI | run `36234773049`, job `108384443423`;9,576 backend cases/two existing skips,553-file Linux and win32 typing,679-file Ruff,seven CLI paths,1,268 frontend cases,129 extension cases,protected build/loader |
+| Prior repair material | `e67cf05e2c2c638fa352a16ad800017310bebcf8`, CI36232138481; forward schema/empty-intent semantics and finite joint-stop diagnostics |
+| Production schema | `r5ri0026`, verified September26 after commit at09:43:45.822535Z; catalog SHA6589611f27b594a36ba1b7290d6c83c989d4f0b7df58b0d1b68405d1e77fef92 |
+| Forward adoption | `r5ae0025`→`r5ri0026` changes only the authorized revocation-intent function body; grants/tables/triggers unchanged |
+| Controlled joint closure | September26 closed startup09:58:51.276967Z; previous joint worker exited10:00:00Z; SQL global/A false, manifest/five grants revoked, held/active/unfinished/unknown0 |
 
-[Account error acceptance](../contracts/identity/phase_6g_r5_account_error_semantics.md) owns the exact receipts, prior failures, observed deployment and boundaries. Source delivery, production adoption and current Git documentation head must never be conflated. This reorganization makes no new cloud observation.
+[Account error acceptance](../contracts/identity/phase_6g_r5_account_error_semantics.md) retains the earlier r5ae0025 receipts and failures; [joint acceptance](joint-live-acceptance.md) owns the later forward repair and live run. Source delivery, production adoption and current Git documentation head remain distinct.
 
 ## Access, sessions and security service
 
-Public registration and research were closed at the last observation. Registration is false/version2; global research admission is closed/drained. Account B is disabled with `disable_preserve_data`; no deletion or restoration is implied. Account A's earlier archived history was **5/5 active slots**. The later, separately user-authorized [report disposition](report-disposition-2026-09-25.md) removed all five through the product UI and refreshed to **0/5** on2026-09-25. That scoped observation does not refresh schema/configuration evidence; future capacity still needs a fresh read. Expired custody alone does not create capacity.
+Public registration and research were closed at the last observation. Registration is false/version2; global research admission is closed/drained. Account B is disabled with `disable_preserve_data`; no deletion or restoration is implied. Account A's earlier archived history was **5/5 active slots**. The later, separately user-authorized [report disposition](report-disposition-2026-09-25.md) removed all five through the product UI and refreshed to **0/5** on2026-09-25. The later authorized September26 joint saved root `report-39872cccfe7c` and read back **1/5**. Neither observation creates future execution authority. Expired custody alone does not create capacity.
 
 Adopted V2 is **30-minute idle / four-hour absolute**, with five-minute purpose-bound sensitive authentication. Independent password-change revalidation is required, uses 600-second observations and application-wide eligibility. The continuing security allowance is **3,000 Management GETs / 24 token requests per UTC day, eight in flight, one-second GET and token permits**. These are security-service limits, not research/source/model credits.
 
@@ -28,7 +29,7 @@ Synthetic PostgreSQL notification-loss acceptance passed within its recorded sco
 
 Typed callback failures reach fixed 401/503 HTML; success remains 303 with post-commit cookies. Sensitive 409 confirmation preserves ordinary sessions. `GM401` classification uses SQLSTATE. React explicitly offers Sign in/status Retry and clears private state on 401 without replay. The three no-store headers remain shared policy.
 
-Production acceptance observed one anonymous readiness 204 and one empty callback 401. It did not establish real OIDC success, production 503 injection or every error's CDN behavior. Current `r5ae0025` has no supported direct downgrade; use only separately approved forward repair/recovery. The preceding performance record's bounded rollback must not be inherited as a new schema downgrade permission.
+Earlier production acceptance observed readiness204 and empty callback401. The September26 ordinary A login separately succeeded; its automatic authorized revocation-intent read returned200/empty under `r5ri0026`. No pending or same-binding expired intent now means empty after existing checks; CSRF, invalid identity/session and binding conflicts still refuse, with no automatic revocation. This does not uniquely prove the cause of the earlier production403. Production503 injection and every error's CDN behavior remain unproved. Current schema has no supported direct downgrade; only separately approved forward repair/recovery applies.
 
 ## Hosting and cost
 
@@ -40,9 +41,9 @@ The adopted platform is one **USD7/month Render instance**, one worker, with the
 
 The protected system shares five active slots across all applicable families; roots and children consume the same capacity and there is no automatic eviction. Local filesystem report-only 16/16 and explicit local legacy 30/30 are separate composition counts, not protected route counts or hosted support guarantees. Seven canonical offline CLI paths remain a separate verification contract.
 
-Joint's fourteen-section family, six streams/five provider groups, durable source grants/permits and C17 are implemented. The schema chain is installed through the archived current revision. **Real joint content, fresh game manifest/source grants and public source-use acceptance remain unaccepted**, with research closed. Old `combined` remains IGDB + Wikidata only; ten families are not ten suppliers. Old twelve-section reports and price/critic annexes are not retroactively joint reports.
+Joint's fourteen-section family, six streams/five provider groups, durable source grants/permits and C17 are implemented. One controlled Hollow Knight root was saved under a fresh manifest and five grants, with six acquired streams,46 facts/36 claims and PARTIAL coverage. Nine sections have substantive content; five are insufficient. Original Generate body/enum remain unavailable; full evidence, wider quality and public source-use acceptance remain open. Research is closed again. Old `combined` remains IGDB + Wikidata only; ten families are not ten suppliers. Old twelve-section reports and price/critic annexes are not retroactively joint reports.
 
-Single-source process-local restrictions are not durable joint grants; joint implementation does not retrofit persistence to every old source path. [Joint readiness](joint-live-readiness.md) prepares a future bounded run without executing it.
+Single-source process-local restrictions are not durable joint grants; joint implementation does not retrofit persistence to every old source path. [Joint readiness](joint-live-readiness.md) retains the original preparation; [joint acceptance](joint-live-acceptance.md) records the separately authorized bounded execution.
 
 ## Custody and unclosed work
 

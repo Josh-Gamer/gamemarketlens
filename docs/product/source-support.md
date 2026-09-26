@@ -1,6 +1,6 @@
 # Source support and evidence limits
 
-Status: current capability/evidence interpretation of baseline `59c3ae5`, 2026-09-25. No fresh provider access was performed. [Runtime baseline](../project/runtime-baseline.md) owns current adopted access/schema/session/platform facts; all hosted research was closed at its last observation.
+Status: current capability/evidence interpretation, including the bounded September26,2026 Hollow Knight joint observation. [Joint acceptance](../project/joint-live-acceptance.md) owns that run's exact authority and failures. [Runtime baseline](../project/runtime-baseline.md) owns adopted access/schema/session/platform facts; hosted research was closed again after the run.
 
 ## Families, suppliers and acquisition
 
@@ -17,7 +17,7 @@ Ten protected family types are defined by [published_results.py](../../backend/s
 | `igdb_steam_player_feedback_browser` | One Witcher hosted bilingual Reviews root with fresh Store capsule | Browser Store transport is separate from independent Reviews requests; wider support remains unaccepted |
 | `igdb_itad_price_snapshot` | Schema/code/task-PG; personal Hollow Knight root and same-scope child, original/lineage/cost closure accepted | Child overall receipt evidence PARTIAL; full billing/overage audit, other regions/shops/games and public/long-term use remain open |
 | `igdb_opencritic_critic_evidence` | Supplier schema/implementation/task-PG, actual ULTRA and one personal Hollow Knight root accepted | Coverage PARTIAL: mixed platforms, missing type, excluded links; public/commercial/long-term terms and wider quality remain distinct |
-| `joint_game_evidence` | Joint14 sections, six streams/five provider groups, persistent grant/permit and C17 implemented; schema installed through current chain; synthetic root/partial child/originals accepted | Real joint content, actual fresh source grants/manifest and public use are NOT accepted; [preparation](../project/joint-live-readiness.md) is non-executing |
+| `joint_game_evidence` | Joint14/six streams/five provider groups, durable grants/permits and C17 implemented; one real personal Hollow Knight root saved under a fresh exact manifest and five grants | Coverage PARTIAL:46 facts/36 claims,9 substantive sections and5 insufficient; original Generate body/enum unavailable. [Bounded acceptance](../project/joint-live-acceptance.md) is not full evidence, wider quality or public-use approval |
 
 The legacy single-source restrictions are process-local where their contracts say so. They must not be called durable joint grants. Conversely, durable joint admission does not retroactively upgrade all legacy quota owners.
 
@@ -27,13 +27,13 @@ The legacy single-source restrictions are process-local where their contracts sa
 - [Steam Store](../contracts/sources/phase_6g_r4_live_steam_store.md) and [bilingual Reviews](../contracts/reports/phase_6g_r4_live_bilingual_reviews.md) retain exact game, acquisition, original-artifact and sampling evidence, including the original failed publication.
 - [ITAD root](../contracts/sources/phase_6g_r4_live_itad_price_snapshot.md) and [ITAD child](../contracts/sources/phase_6g_r4_live_itad_child.md) retain bounded personal permission, historical quota observations, early failures and partial child capture evidence. The historical 1000 requests/five minutes observation is not a fresh account entitlement or a zero-overage audit.
 - [OpenCritic](../contracts/sources/phase_6g_r4_opencritic_critic_evidence.md) retains report `report-d84d671fee16`, IGDB14593/Steam367520/OC4002,10 retained media entries,3 higher/3 lower excerpts and a separately labelled Agent opinion. Score order is not sentiment or representativeness. Two model calls settled USD0.001145725 in that bounded round.
-- [Joint](../contracts/reports/phase_6g_r4_joint_report_implementation.md) retains offline, synthetic PostgreSQL and component/browser evidence. Those results are not a real hosted six-stream report.
+- [Joint implementation](../contracts/reports/phase_6g_r4_joint_report_implementation.md) retains offline, synthetic PostgreSQL and component/browser evidence. [The separately authorized live run](../project/joint-live-acceptance.md) saved one real six-stream Hollow Knight root; it preserves the earlier503, later frontend rejection and incomplete original generation capture.
 
 The OC original generation envelope/enum was not captured. The later [performance acceptance](../contracts/operations/phase_6g_r5_1_render_performance.md) performed canonical original GET/disk byte/hash verification and removed its task copies. That supplements **download evidence only**; it does not reconstruct the original generation capture or prove native Save As. Native200% and every original-scope limitation retain their own record.
 
 ## Permissions, provenance and truthful outputs
 
-Previously confirmed personal permissions for OpenCritic, ITAD and Gamalytic remain; no general personal permission must be reapplied for this documentation task. Gamalytic remains unimplemented and outside joint v1. Adoption of the actual OC ULTRA plan and the author's intended attributed excerpt/display/save/export use do not independently establish public/commercial/long-term vendor rights.
+Previously confirmed personal permissions for OpenCritic, ITAD and Gamalytic remain; the September26 joint used separately approved exact actions and source-use versions, without reapplying for general personal permission. Gamalytic remains unimplemented and outside joint v1. Adoption of the actual OC ULTRA plan and the author's intended attributed excerpt/display/save/export use do not independently establish public/commercial/long-term vendor rights.
 
 Each future joint source-use version must address storage, model text/metrics, display, export and retention separately, with actual shared quota/overage evidence. Official plan descriptions do not establish this account's rights. IGDB partnership/attribution, Wikidata structured-data versus linked-media licensing, Steam Store content and player-text reuse, ITAD affiliate/region/offer integrity and OpenCritic credited excerpts each retain their own conditions in the [joint contract](../contracts/reports/phase_6g_r4_joint_report_contract.md). No full articles, generalized crawling, silent substitution or BYOK is selected.
 

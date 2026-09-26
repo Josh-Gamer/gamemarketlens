@@ -27,7 +27,7 @@ Protected roots and children share **five active slots across applicable familie
 
 The code defines ten report families; that does not mean ten suppliers. Earlier `combined` is IGDB + Wikidata only. Browser variants change acquisition, not supplier identity.
 
-Joint reports have fourteen sections, six evidence streams and five provider groups, including first-class professional-critic and pricing sections. Joint, persistent source grants/permits and C17 are implemented with offline/synthetic acceptance. A real joint report and its fresh source grants/public-use acceptance remain unaccepted.
+Joint reports have fourteen sections, six evidence streams and five provider groups, including first-class professional-critic and pricing sections. Joint, persistent source grants/permits and C17 are implemented. One controlled Hollow Knight joint root was saved with all six streams and partial coverage; its original generation response was not completely captured. [Bounded live evidence](docs/project/joint-live-acceptance.md) does not establish public source-use approval.
 
 Bounded personal IGDB, Wikidata/combined, Steam Store/Reviews, ITAD and OpenCritic results exist with game-specific and evidence-specific limits. OpenCritic is implemented and has one accepted personal Hollow Knight root with partial coverage. This is not unrestricted public/commercial or long-term source-use approval.
 
@@ -98,7 +98,7 @@ The formal extension, offline test package, old Render-origin hosted acceptance 
 
 ## Current limits and next work
 
-Real joint content, fresh source-use/quota/manifest acceptance, sustainable research policy, real complete owner export, full account closure, current recovery, broader browser/native/accessibility support and real human/release acceptance remain open. Partial personal evidence is not a public product promise.
+Wider joint quality and complete generation-response evidence, sustainable research policy, public source use, real complete owner export, full account closure, current recovery, broader browser/native/accessibility support and real human/release acceptance remain open. The one-game personal result is partial and does not grant future operations.
 
 [Joint readiness](docs/project/joint-live-readiness.md) is a non-executing preparation package. [Responsibilities](docs/project/responsibilities.md) retains the full A–I, seven-workstream and R1–R8 obligations; [custody](docs/project/custody.md) preserves exact object deadlines.
 

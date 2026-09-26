@@ -2,7 +2,7 @@
 
 The protected surface composes existing AuthDB/SessionSvc/BFF/React owners. OIDC validation and callback orchestration precede committed application-session issuance; opaque cookies and server-owned authorization are not frontend configuration. React uses typed same-origin transport and epoch isolation. Soft checks retain same-epoch subtree/layout while hiding/inerting private content; hard invalidation clears it.
 
-[Runtime baseline](../project/runtime-baseline.md) owns adopted V2/required-check/application limits and r5ae0025 error semantics. Historical V1/default-off compatibility remains tested; it is not today's observed policy. A sensitive confirmation does not automatically invalidate the ordinary session. Expiry/revocation prevents new source/model/publication work while lawful settlement of already incurred usage remains bounded.
+[Runtime baseline](../project/runtime-baseline.md) owns adopted V2/required-check/application limits and current error semantics, including the r5ri0026 authorized empty revocation-intent read. Historical V1/default-off compatibility remains tested; it is not today's observed policy. A sensitive confirmation does not automatically invalidate the ordinary session. Expiry/revocation prevents new source/model/publication work while lawful settlement of already incurred usage remains bounded.
 
 PostgreSQL capability roles, function-only principals, transaction-local ownership and forced RLS separate pre-authentication, authenticated owner data and operator activities. Exact catalog/fingerprint acceptance belongs to each material record. No startup DDL, secret reading, schema downgrade or provider administration is implied by this guide.
 

@@ -5,9 +5,11 @@ record for the author's C01–C26 approval, not a new general source permission.
 Compatibility material bf6ca9f28b7e85365bf9f7bedeaa74e9affd601f was delivered
 and passed material CI36172677574/job108195768653. The first real Generate on
 2026-09-26 returned503 before model dispatch; no report was created. Its window
-was safely closed. The same task now includes the author's approved empty
-revocation-read repair and further evidenced joint attempts. Real joint
-acceptance remains incomplete.
+was safely closed. The approved recovery saved one Hollow Knight root and,
+after the supplier-time validation repair, passed normal reopen and canonical
+JSON/Markdown download/disk checks. Technical recovery is accepted within this
+one-root scope; coverage is PARTIAL, content value LIMITED and original-response
+evidence INCOMPLETE. Full joint/public acceptance remains open.
 
 ## Approval and fresh starting authority
 
@@ -308,8 +310,17 @@ The task helper was finalized with additional SELECT160 and preflight16 requests
 Maximum cumulative budget therefore99 requests/31259648 occupied bytes. These
 are recorded increments under the author's default-budget approval, not resets.
 All47 offline helper checks passed; the actual new preflight needed10 requests,
-609243 observed body bytes and zero retries. Its six-stream binding was verified
-09:45:59.500472Z. The concrete window was09:47:59.505421–10:45Z, close11:15Z.
+609243 observed body bytes and no retries. Earlier ITAD lookup failures remain
+source_transport_timeout with no confirmed HTTP response; they are not refunded.
+The instrumented successful07:42Z recovery showed TCP10ms, TLS from11→5489ms,
+headers complete5840ms and body complete5851ms; info then completed350ms.
+This supports the approved4→15s lookup wait: the observed TLS phase alone
+exceeded4s. It does not prove the phase or remote/network cause of each earlier
+untraced timeout. No certificate, redirect or security check was disabled.
+The author additionally confirmed relaxation of TLS waiting after seeing this
+trace; the task's existing approved15s wait already covered it, so no further
+provider request, process restart or production timeout change was needed.
+The new recovery's six-stream binding was verified09:45:59.500472Z. The concrete window was09:47:59.505421–10:45Z, close11:15Z.
 
 Opening Save1 deployed dep-darpa00jo6nc738t5teg, Live09:50:13Z, startup
 09:50:10.622802Z/boot5e22c84d902d465ea25fbc9fe12896f9/single worker60.
@@ -318,7 +329,7 @@ Registration remained false. Preflight showed2 own OC calls; before Generate,
 still unknown under the approved evidence rule. OpenAI balance was$9.91; no
 billing setting changed. Global/A limits each became prior spent+$3, not two
 budgets. Normal A login's automatic revocation read returned200 with original
-65-byte body `{"data":{"outcome":"empty","intent":null},"warnings":[],"errors":[]}`,
+68-byte body `{"data":{"outcome":"empty","intent":null},"warnings":[],"errors":[]}`,
 SHAe1f5ce07a463f501f467721bbd5c9682e75b349ac9eb1abf2eddb8c9f0eb735d.
 No automatic revocation occurred; the original production403 cause remains
 unproven even though this independently reproduced code defect is corrected.
@@ -378,7 +389,116 @@ Markdown32466 bytes/SHA
 69a3f6bbb9b38761c6f8b019ba7b3608413a3b73675aeb5d3df292f18ab7494e; both final-LF.
 Actual normal reopen/download/disk proof, final logout and capture-tool repair
 are separate subsequent acceptance, not claimed by these database observations.
-No second root or child was generated after the confirmed save. New root,
+No second root or child was generated after the confirmed save. The new root,
 originals and necessary task evidence keep2026-10-02T16:00Z custody; old object
 custody/dispositions remain unchanged. Public availability and full evidence
 completeness are not established by a saved root alone.
+
+## Content and capture inspection
+
+The successful manifest is25e30ef5-a225-46e2-95fb-b9604c8d3442, scope SHA
+86cb6105f445c64c8d0615eb3be955d0d3247b50076e2db31b25f2314ea2ebe0.
+Fresh bindings are IGDB14593, WikidataQ29300592, Steam367520 for both streams,
+OpenCritic4002 and ITAD018d937f-1ae9-734c-ba47-bd357cf07edd. OC remains
+author_confirmed_candidate/type unknown; US/USD/Windows/shops61+35 and all
+six approved storage/model/display/export/retention versions remain exact.
+The five recovery grants are766e887b-6c14-4a3f-9b93-a9516a400bdf,
+2a375a5f-b2bd-4c83-ac3d-fa04dc34ccba,0deff75b-2254-4183-96c7-2e26592037ae,
+9684db35-ec06-4b28-99f0-a267d4e39aa7 and180216b4-d041-4776-abbc-a016f66a3047,
+in IGDB/Wikidata/Steam/OC/ITAD order. Final SQL observed every one revoked.
+
+The saved report has6 source records,46 facts and36 cited claims. Nine sections
+have substantive facts/claims: executive summary, profile, positioning, core
+experience, strengths, weaknesses, player feedback, professional criticism and
+pricing. Competitors, recent developments, opportunities/risks, Agent next checks
+and evidence/limitations are explicitly insufficient_evidence. This is LIMITED
+content value for a bounded source review, not a full market decision report.
+IGDB/Store/ITAD outcomes are complete within their finite contracts; Wikidata,
+Reviews and OC are partial. Reviews retained15/excluded65; OC retained11
+facts/excluded30, with absent type and excluded links preserved. Supplier offer
+timestamps are July9 with +02:00 offsets, not current purchase guarantees.
+Source citations do not establish causal, sales or population-wide conclusions.
+
+At10:16Z the account console showed6 attributable OC calls/requests0.3%/
+bandwidth0.00%: original2, new preflight1, generation3. Exact remaining shared
+quota is still unknown under the approved evidence rule; no new source charge,
+subscription or billing change occurred.
+
+The task-local capture observer now starts before an action, uses a persistent
+mutable cursor and continuous25ms drains, and streams allowlisted response
+bodies at response headers. It retains no query/header/post-data credentials,
+caps body/error/aggregate bytes, and never reissues a request to repair capture.
+Five offline tests passed for exact bytes/cursor, cancellation, overflow,
+unavailable streaming and durable truncation. A local Chrome same-origin
+redirect/96-asset burst recorded98 requests/489 events with zero new gaps.
+A1048680-byte synthetic response was completely captured with SHA
+100ee381bc91081b9f412285a6cd46d67188eb4b955561e6f424f748eeec35ec.
+Cross-origin127.0.0.1→localhost still reported one truncated interval despite
+continuous draining. That isolates a reproducible cross-origin observation
+limit, not its internal implementation cause. Cross-origin completeness is
+NOT FIXED; old Generate body/enum and login totals remain unavailable.
+The synthetic fixture made zero external calls and its exact task processes
+were stopped without changing browser/security settings or product instrumentation.
+
+## Final reopen, originals and safe closure
+
+Supplier-time material5aaf9de56b25ba50ed1804854547af51dc1421c6, tree
+f1f6cf0bdc0027f21b3407cce2b53c43c0594e8d, passed actual CI36234773049/
+job108384443423:9576 backend/two existing skips,553-file Linux/win32 typing,
+679-file Ruff,seven offline CLI paths,1268 frontend/79 files,129 extension/14
+files and both protected build/loader gates. Complete local suites were NOT
+RERUN — CI-owned. A running-job log request returned unavailable404; completed
+job logs and every required successful step were subsequently verified.
+Normal Auto-Deploy dep-darpvim7bikc739iceog went Live10:36:07Z, startup
+10:36:00.280709Z/boot09ec114111b74597a059a2c55cdaa7be/worker60/mode closed,
+policy/end null. No extra Environment Save or research reopening occurred.
+
+Normal Chrome reload retained A's valid session and automatically read the
+revocation intent again:200, no error. Recent reports→Open displayed the same
+root/generation0/1-of-5, all six source outcomes and14 sections. Evidence view
+exposed retained Source→Fact→Claim links; no browser error/warning was observed.
+The history body hash matched the earlier184448-byte original. Both normal
+product download buttons made exactly one canonical GET, each200. JSON165526
+and Markdown32466 bytes matched their database canonical hashes above and final
+LF. Windows Downloads Known Folder was resolved before acquisition; before had
+zero candidate filenames, then exactly the new report-ID.json and report-ID.md
+files appeared at10:37:38Z/10:38:20Z and were verified at10:38:55Z. The JSON tool
+waitForEvent(download) timed out despite the actual completed file; no duplicate
+GET was made. This is normal Chrome download/disk proof, not native Save As.
+
+Streaming preserved the exact history/JSON/Markdown bytes and matching hashes,
+while CDP emitted canceled terminals even on the successful UI/download paths.
+The observer conservatively retained complete=false for those terminals;
+independent canonical/disk equality supplies the byte-integrity evidence.
+This does not restore the earlier Generate body or its history_capture enum.
+Two native PNGs were signature/IHDR/dimension/chunk/hash checked; report overview
+1920×799/SHAe6843a30b18997095d251c4b3e28998b5af57bf52ce0e3e99483370e214e6384
+shows the exact root and1/5. They are private task evidence, not new public assets.
+No layout or typography changed; no generic reflow/native200% acceptance was
+added or represented as passed.
+
+Recovery application observations total45 unique request IDs, including app
+POST6 (login1, automatic intent reads2, selection1, Generate1, logout1), dynamic
+GET14, documentGET2 and assetGET16. POST12/GET64/assets80 were the approved
+additional bounds. These are observed lower bounds because the two earlier
+cross-origin capture gaps remain; post-repair same-origin observation had0 new
+gaps. The second automatic read is explicitly counted, not omitted again.
+Manual SQL cumulative totals are20 connections/21 read transactions/159 SELECT/
+7 writes and7 commit acknowledgments. Security3 user reads/2 tokens/inflight0
+is the09:58:04Z SQL snapshot; later normal UI security activity is not falsely
+included in that snapshot. Continuing3000/24/eight policy remains active.
+
+Normal Sign out and its confirmation returned POST200 and visible Signed out;
+private report state cleared. Clear RAM and close helper returned closed=true,
+process exited0 and port18743 had no listener by10:41Z. This is task credential
+lifecycle completion, not physical secure erase or deletion of provider/tool
+history. Temporary Render ITAD/config keys had already been removed and read
+back absent; global/A closed, exact grants revoked and settled counters remain
+as recorded. No extra source/model/Generate followed the saved root.
+
+Verdicts: technical recovery PASS within the one-root scope; coverage PARTIAL;
+content value LIMITED; original-response evidence INCOMPLETE. Preserve the first
+503, recovery's initial frontend rejection, early timeouts, capture gaps and
+all prior failures/counts. Public use, broad quality, lifecycle/recovery/human
+and exact Release gates remain open. New custody stays2026-10-02T16:00Z; older
+objects retain their distinct deadlines and no new disposition action.

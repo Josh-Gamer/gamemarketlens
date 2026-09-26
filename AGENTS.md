@@ -56,7 +56,7 @@ Directories named project/operations/history/archive are organization, not acces
 
 [Runtime baseline](docs/project/runtime-baseline.md) owns adopted schema/session/platform facts. [Source support](docs/product/source-support.md) owns per-family implementation and live limits. [Responsibilities](docs/project/responsibilities.md) owns complete A–I/seven-workstream/R1–R8 navigation; it does not replace G17AH's sole34-row/DA authority.
 
-G15/G17AK, G16A, G16H and later approved BFF/React/security/source contracts remain. G18I narrows commercial prerequisites for the controlled portfolio demo without passing them. Public registration/research remain closed at the archived observation; joint/C17/V2 are implemented but real joint is not accepted. No rebuild of completed foundations is implied.
+G15/G17AK, G16A, G16H and later approved BFF/React/security/source contracts remain. G18I narrows commercial prerequisites for the controlled portfolio demo without passing them. Public registration/research remain closed at the archived observation; joint/C17/V2 are implemented. One controlled Hollow Knight joint root is saved with partial coverage and incomplete original-response evidence; full joint/public acceptance remains open. No rebuild of completed foundations is implied.
 
 G17AG amended-byte final regression remains **OMITTED BY USER — NOT PASSED**; generic proof scheduled=0; no sixth generic native proof. DA/6a/6b/W8, applicable human/data/source/recovery/Release gates are not wholly closed.
 
