@@ -128,12 +128,12 @@ export interface PendingSessionRevocation {
   recent_authentication: boolean;
 }
 export interface SessionRevocationData {
-  outcome: "pending" | "cancelled";
+  outcome: "pending" | "empty" | "cancelled";
   intent: PendingSessionRevocation | null;
 }
 export const isSessionRevocationData: Guard<SessionRevocationData> = (value): value is SessionRevocationData => {
   if (!keys(value, ["outcome", "intent"])) return false;
-  if (value.outcome === "cancelled") return value.intent === null;
+  if (value.outcome === "cancelled" || value.outcome === "empty") return value.intent === null;
   const item = value.intent;
   return value.outcome === "pending" &&
     keys(item, ["intent_id", "purpose", "target_session_id", "expires_at", "recent_authentication"]) &&

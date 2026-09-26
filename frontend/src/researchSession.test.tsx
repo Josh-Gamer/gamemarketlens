@@ -32,6 +32,30 @@ async function setup(fetcher: ReturnType<typeof vi.fn>) {
 afterEach(() => { act(() => accounts.forEach((account) => account.dispose())); accounts.length = 0; });
 
 describe("R5 purpose-bound recent authentication", () => {
+  it("queries once after ordinary login and renders an empty intent without error", async () => {
+    const fetcher = vi.fn().mockResolvedValueOnce(json(active))
+      .mockResolvedValueOnce(json({ outcome: "empty", intent: null }));
+    const account = await setup(fetcher);
+    render(<SessionRevocationDialog account={account} restoreFocus={vi.fn()} />);
+    await waitFor(() => expect(fetcher).toHaveBeenCalledTimes(2));
+    await waitFor(() => expect(account.snapshot().note).toBe(""));
+    expect(account.snapshot().status).toBe("authenticated");
+    expect(account.snapshot().revocationIntent).toBeNull();
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(fetcher.mock.calls.map(([url]) => url)).toEqual([
+      "/api/v1/session", "/api/v1/sessions/revocation-intent"
+    ]);
+    expect(JSON.parse(fetcher.mock.calls[1][1].body)).toEqual({ action: "read" });
+  });
+  it("keeps a rejected automatic read visible without revocation or retry", async () => {
+    const fetcher = vi.fn().mockResolvedValueOnce(json(active))
+      .mockResolvedValueOnce(failure(403, "forbidden"));
+    const account = await setup(fetcher);
+    render(<SessionRevocationDialog account={account} restoreFocus={vi.fn()} />);
+    await waitFor(() => expect(account.snapshot().note).toBe("This action is not available."));
+    expect(account.snapshot().revocationIntent).toBeNull();
+    expect(fetcher).toHaveBeenCalledTimes(2);
+  });
   it.each([
     [409, "reauthentication_required"], [403, "forbidden"], [503, "service_unavailable"]
   ])("retains ordinary private state on sensitive %i without retry", async (status, code) => {

@@ -33,6 +33,7 @@ from game_market_intel.research_reports.joint_contract import (
     JointStop,
     OutcomeReason,
     SourceOutcome,
+    StopReason,
     Stream,
 )
 from game_market_intel.research_reports.joint_projection import (
@@ -291,7 +292,9 @@ class JointGameEvidenceService:
         clock: Callable[[], datetime] = lambda: datetime.now(UTC),
         executor: ResearchReportSyncExecutor | None = None,
         one_root: JointOneRootAuthorization | None = None,
+        source_stop: Callable[[Stream, str, StopReason], None] | None = None,
     ) -> None:
+        self._source_stop = source_stop
         self._executor = executor
         self._one_root = one_root
         self._admission, self._resources, self._clock = admission, resources, clock
@@ -383,6 +386,7 @@ class JointGameEvidenceService:
         bindings = {binding.stream: binding for binding in scope.bindings}
         uses = {use.stream: use for use in scope.use_versions}
         verified: set[Stream] = set()
+        phases = dict.fromkeys(STREAMS, "admission")
         streams = asyncio.Semaphore(2)
         provider_locks = {
             name: asyncio.Lock()
@@ -457,6 +461,7 @@ class JointGameEvidenceService:
                 )
                 collected = None
                 try:
+                    phases[stream] = "collection"
                     async with asyncio.timeout(STREAM_SECONDS[stream]):
                         value = (
                             supplement.projection
@@ -467,6 +472,7 @@ class JointGameEvidenceService:
                             if self._one_root is not None
                             else await self._resources.collect(scope, stream, transport)
                         )
+                        phases[stream] = "projection"
                         collected = project_joint_source(
                             scope,
                             stream,
@@ -530,6 +536,11 @@ class JointGameEvidenceService:
         ) -> tuple[SourceOutcome, JointCollected | None]:
             try:
                 return await collect(stream)
+            except JointStop as error:
+                execution.stop()
+                if self._source_stop is not None:
+                    self._source_stop(stream, phases[stream], error.reason)
+                raise
             except BaseException:
                 execution.stop()
                 raise

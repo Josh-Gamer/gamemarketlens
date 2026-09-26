@@ -192,7 +192,8 @@ export class AccountSession {
       const reply = await this.transport.request("sessionRevocationIntent", envelopeGuard(isSessionRevocationData, SESSION_ERRORS), permit, { body });
       requireCurrent(permit);
       if (reply.ok) this.#publish({ revocationIntent: reply.data.intent,
-        note: reply.data.intent ? "Review the exact session action before confirming." : "Session action cancelled." });
+        note: reply.data.intent ? "Review the exact session action before confirming."
+          : reply.data.outcome === "empty" ? "" : "Session action cancelled." });
       else if (reply.failure.status === 401) this.#denyAccess(401);
       else this.#publish({ revocationIntent: null,
         note: reply.failure.status === 403 ? "This action is not available."

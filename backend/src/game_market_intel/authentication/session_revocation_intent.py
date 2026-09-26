@@ -25,6 +25,7 @@ type RevocationPurpose = Literal["revoke_other", "revoke_all"]
 type IntentAction = Literal["create", "read", "cancel", "link", "consume"]
 type IntentOutcome = Literal[
     "pending",
+    "empty",
     "cancelled",
     "consumed",
     "forbidden",
@@ -135,6 +136,7 @@ class RevocationIntentResult:
             self.outcome
             not in {
                 "pending",
+                "empty",
                 "cancelled",
                 "consumed",
                 "forbidden",

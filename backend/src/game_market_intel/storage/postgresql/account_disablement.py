@@ -89,7 +89,7 @@ def _catalog(
 
 
 def _password_catalog(connection: Connection, revision: str) -> None:
-    if revision in {"r5ir0022", "r5pc0023", "r5pt0024", "r5ae0025"}:
+    if revision in {"r5ir0022", "r5pc0023", "r5pt0024", "r5ae0025", "r5ri0026"}:
         from game_market_intel.storage.postgresql.password_revalidation_catalog import (
             ACCOUNT_ERRORS_CATALOG_SHA256,
             CAPACITY_CATALOG_SHA256,
@@ -98,6 +98,7 @@ def _password_catalog(connection: Connection, revision: str) -> None:
             REVALIDATION_FUNCTIONS,
             REVALIDATION_SQL,
             REVALIDATION_TABLES,
+            REVOCATION_READ_CATALOG_SHA256,
             TOKEN_PACING_CATALOG_SHA256,
         )
 
@@ -110,6 +111,7 @@ def _password_catalog(connection: Connection, revision: str) -> None:
                 "r5pc0023": CAPACITY_CATALOG_SHA256,
                 "r5pt0024": TOKEN_PACING_CATALOG_SHA256,
                 "r5ae0025": ACCOUNT_ERRORS_CATALOG_SHA256,
+                "r5ri0026": REVOCATION_READ_CATALOG_SHA256,
             }[revision],
         )
     elif revision == "r5su0021":
@@ -254,6 +256,7 @@ def admit_operator(connection: Connection, request: DisablementRequest) -> None:
         "r5pc0023",
         "r5pt0024",
         "r5ae0025",
+        "r5ri0026",
     }:
         _password_catalog(connection, revision)
     elif revision in {REVISION, "r4it0016"}:

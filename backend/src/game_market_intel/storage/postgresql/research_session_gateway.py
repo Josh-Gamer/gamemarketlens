@@ -67,6 +67,10 @@ def revocation_intent_command(
             value["recent_authentication"],
         )
         return RevocationIntentResult("pending", pending)
+    if value == {"outcome": "empty"}:
+        if command.action != "read":
+            raise PersistenceValidationError()
+        return RevocationIntentResult("empty")
     if set(value) != {"outcome"} or value["outcome"] not in {
         "cancelled",
         "consumed",

@@ -28,6 +28,31 @@ ONE_ROOT_APPROVAL = "r4-joint-hk-20260926-one-root-v1"
 ONE_ROOT_OPERATION = UUID("910c6980-f1ea-4e7f-9ad0-ef1a65bbdc79")
 ONE_ROOT_MANIFEST = UUID("f8b1b19f-890b-4855-8915-bfe85b3f3b79")
 ONE_ROOT_CRITIC_GRANT = UUID("94ea8a4a-b2a4-490b-94b9-7ac33ed11d3a")
+# Explicit September 26 recovery authorization; old operations stay immutable.
+ONE_ROOT_RECOVERY_RUNS = (
+    (
+        UUID("39f426ef-b3ca-427e-a191-8abb46d5e692"),
+        UUID("25e30ef5-a225-46e2-95fb-b9604c8d3442"),
+        UUID("9684db35-ec06-4b28-99f0-a267d4e39aa7"),
+    ),
+    (
+        UUID("0fe1984c-b302-4a3d-a8d4-f04f7d63f9fa"),
+        UUID("0afaa71b-41cf-4f6e-8b72-5586e1a3376f"),
+        UUID("50712187-52f4-4568-b56b-fe98ed318226"),
+    ),
+    (
+        UUID("a665d247-6f9c-457e-a75c-3d4073b613f8"),
+        UUID("558fc2bd-b6c3-4738-ad61-ee05f2bb31a8"),
+        UUID("aea3cc67-d757-4dd1-9f15-0ff4ddd3bb26"),
+    ),
+)
+_ONE_ROOT_RUNS = {
+    operation: (manifest, grant)
+    for operation, manifest, grant in (
+        (ONE_ROOT_OPERATION, ONE_ROOT_MANIFEST, ONE_ROOT_CRITIC_GRANT),
+        *ONE_ROOT_RECOVERY_RUNS,
+    )
+}
 
 
 class JointOneRootAuthorization(Closed):
@@ -42,12 +67,14 @@ class JointOneRootAuthorization(Closed):
 
     @model_validator(mode="after")
     def exact_operation(self) -> Self:
-        if (
-            self.operation_id != ONE_ROOT_OPERATION
-            or self.opencritic_grant_id != ONE_ROOT_CRITIC_GRANT
-        ):
+        allowed = _ONE_ROOT_RUNS.get(self.operation_id)
+        if allowed is None or self.opencritic_grant_id != allowed[1]:
             raise ValueError("The one-root authorization is operation-specific.")
         return self
+
+    @property
+    def manifest_id(self) -> UUID:
+        return _ONE_ROOT_RUNS[self.operation_id][0]
 
     def require_scope(self, scope: JointScope) -> None:
         bindings = {binding.stream: binding for binding in scope.bindings}
@@ -98,7 +125,7 @@ class JointOneRootAuthorization(Closed):
     ) -> None:
         self.require_scope(scope)
         if (
-            manifest != ONE_ROOT_MANIFEST
+            manifest != self.manifest_id
             or operation != self.operation_id
             or critic_grant != self.opencritic_grant_id
         ):
@@ -116,7 +143,7 @@ class JointConfiguration(Closed):
         if self.one_root is not None:
             self.one_root.require_scope(self.scope)
             if (
-                self.manifest_id != ONE_ROOT_MANIFEST
+                self.manifest_id != self.one_root.manifest_id
                 or self.configured_streams != STREAMS
             ):
                 raise ValueError("One-root manifest and all six streams are required.")

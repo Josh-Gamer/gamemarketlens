@@ -7,12 +7,17 @@ import sys
 from collections.abc import Callable
 from datetime import UTC, datetime
 from threading import Lock
-from typing import Any
+from typing import Any, get_args
 from uuid import uuid4
 
 import httpx
 
 from game_market_intel.research_reports.cost_policy import CostStage
+from game_market_intel.research_reports.joint_contract import (
+    STREAMS,
+    StopReason,
+    Stream,
+)
 from game_market_intel.sources.itad_projection import ItadOmission
 from game_market_intel.sources.steam_user_reviews import (
     SteamReviewLanguage,
@@ -91,8 +96,19 @@ class BffResearchObservation:
             },
         )
 
+    def joint_source_stop(self, stream: Stream, phase: str, reason: StopReason) -> None:
+        if (
+            stream not in STREAMS
+            or phase not in {"admission", "collection", "projection"}
+            or reason not in get_args(StopReason)
+        ):
+            raise ValueError("Invalid joint stop receipt.")
+        self._emit(
+            "joint_source_stop", {"stream": stream, "phase": phase, "reason": reason}
+        )
+
     async def source_request(self, request: httpx.Request) -> None:
-        # Only finite categories are recorded, never URL/query/header values.
+        # Only finite categories are recorded; no URL/query/header values.
         category = {
             ("id.twitch.tv", "/oauth2/token"): "twitch.token",
             ("id.twitch.tv", "/oauth2/validate"): "twitch.validate",

@@ -131,7 +131,7 @@ class BffPendingRevocationIntent(_ClosedModel):
 
 
 class BffRevocationIntentData(_ClosedModel):
-    outcome: Literal["pending", "cancelled"]
+    outcome: Literal["pending", "empty", "cancelled"]
     intent: BffPendingRevocationIntent | None
 
 

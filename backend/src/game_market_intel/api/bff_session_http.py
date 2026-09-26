@@ -351,10 +351,10 @@ def _project(
 
 def _intent_response(result: RevocationIntentResult) -> Response:
     item = result.pending
-    if result.outcome in {"pending", "cancelled"}:
+    if result.outcome in {"pending", "empty", "cancelled"}:
         return _response(
             BffRevocationIntentData(
-                outcome=cast(Literal["pending", "cancelled"], result.outcome),
+                outcome=cast(Literal["pending", "empty", "cancelled"], result.outcome),
                 intent=None
                 if item is None
                 else BffPendingRevocationIntent(

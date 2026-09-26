@@ -13,19 +13,29 @@ from game_market_intel.storage.postgresql import (
 
 
 @pytest.mark.parametrize(
-    "paced,account_errors,revision",
-    [(False, False, "r5pc0023"), (True, False, "r5pt0024"), (True, True, "r5ae0025")],
+    "paced,account_errors,empty_read,revision",
+    [
+        (False, False, False, "r5pc0023"),
+        (True, False, False, "r5pt0024"),
+        (True, True, False, "r5ae0025"),
+        (True, True, True, "r5ri0026"),
+    ],
 )
 def test_metadata_discriminator_still_requires_complete_catalog(
-    paced: bool, account_errors: bool, revision: str
+    paced: bool, account_errors: bool, empty_read: bool, revision: str
 ) -> None:
     connection = MagicMock()
-    connection.execute.return_value.scalar_one.side_effect = [paced, account_errors]
+    connection.execute.return_value.scalar_one.side_effect = [
+        paced,
+        account_errors,
+        empty_read,
+    ]
     assert catalog.capacity_catalog_revision(connection) == revision
     expected = {
         "r5pc0023": catalog.CAPACITY_CATALOG_SHA256,
         "r5pt0024": catalog.TOKEN_PACING_CATALOG_SHA256,
         "r5ae0025": catalog.ACCOUNT_ERRORS_CATALOG_SHA256,
+        "r5ri0026": catalog.REVOCATION_READ_CATALOG_SHA256,
     }[revision]
     with (
         patch.object(

@@ -2,10 +2,12 @@
 
 Role: approved bounded implementation and execution record. This is the sole
 record for the author's C01–C26 approval, not a new general source permission.
-At this checkpoint the compatibility increment and local synthetic gates pass;
-material delivery/CI, private-input readiness and all real acceptance remain
-pending. No live collection, model, login, production SQL, console change or
-download has occurred in this task.
+Compatibility material bf6ca9f28b7e85365bf9f7bedeaa74e9affd601f was delivered
+and passed material CI36172677574/job108195768653. The first real Generate on
+2026-09-26 returned503 before model dispatch; no report was created. Its window
+was safely closed. The same task now includes the author's approved empty
+revocation-read repair and further evidenced joint attempts. Real joint
+acceptance remains incomplete.
 
 ## Approval and fresh starting authority
 
@@ -67,8 +69,11 @@ bff_report_continuation_runtime and research_cost. Existing bff_joint_config and
 bff_direct_research_runtime already route the closed configuration and required
 gates; they need no edit.
 
-## Settled execution scope and independent ceilings
+## Original execution scope and independent ceilings
 
+The table below is the original approval snapshot. Later explicitly approved
+amendments and the recovery section below supersede its time, retry, count and
+migration restrictions only as stated; identity/use/security rules remain.
 These are approved maxima, not actual observations or supplier entitlements.
 Missing prerequisites stop the run; they do not silently narrow six requested
 streams, permit retries, or move the window.
@@ -172,10 +177,15 @@ Failures are retained, not reclassified as passes:
 
 ## Real evidence and closure status
 
-NOT RUN at this checkpoint: fresh consoles/entitlements/owner/capacity/catalog,
-real source bindings/grants, deployment read-back, A login, Generate, real
-generation envelope, content value, canonical downloads and operational closure.
-Local PG and code inspection do not establish these facts.
+Observed September26: fresh baseline/catalog and0/5, six bound sources, exact
+registry/cost opening, normal A login and cached selection200. The original
+Generate returned503 with data=null, error=service_unavailable and no
+history_capture. Its118-byte original response SHA256 is
+f4c1559caa5882aff10f3ff16c61c089c73de74a24868e24890db49493f0855d.
+The original was captured from its actual completed network request in RAM,
+not reconstructed from history. No root, model dispatch or canonical download
+occurred. Production403 cause remains unproven; code/SQL reproduction below
+establishes a defect without claiming it uniquely caused that observation.
 
 The approved live original envelope is private RAM only, at most16MiB (error16KiB).
 Capture its actual HTTP status/enum/length/hash before any later history read;
@@ -190,12 +200,96 @@ unsupported-evidence limits.
 Close global/A and revoke these six registry objects on success/failure/expiry,
 set research closed and remove this joint configuration in the second allowed
 Save, preserve unknown holds, and reconcile only within remaining SQL budgets.
-Dispose connections, clear RAM and exit task helpers by03:30Z. Any unresolved
-closure object must be reported explicitly; no unapproved infrastructure recovery.
+The original window was subsequently extended by explicit approvals to08:45Z,
+with closure09:15Z. It closed early: deployment dep-daro52d9fdbs73ad5mpg was Live,
+startup08:31:21.585263Z, research closed, joint config and newly added ITAD key
+removed. Global/A admission are false, the manifest and five grants revoked;
+held/active/unknown/unfinished/other-eligible are0, A capacity0. Normal logout200;
+task credential helper cleared RAM and exited0. No unresolved original control
+is being carried as open into the recovery. This is no physical secure-erase claim.
 
 All old backup/receipt actions remain0. The four expired September25 backups and
 Reviews independent receipts are not accessed, copied, restored, deleted or
 renewed. R5/ITAD/mail/GPT6-OC exact earlier deadlines remain in [custody](custody.md).
 G17AH is sole34-row/DA; G17AG remains OMITTED BY USER — NOT PASSED.
-Generic proof remains0; DA/6a/6b/W8/human/data/recovery/Release obligations
+Generic proof remains0. DA/6a/6b/W8/human/data/recovery/Release obligations
 are not wholly closed.
+
+## September26 failure, repair and authorized recovery
+
+The first run consumed30 source attempts: preparation23 and generation7. The
+seven generation permits were four IGDB/Twitch, two Wikidata and one Store;
+known generation body bytes199969, maximum occupied2114560. Store completion
+has response_observed=false/received=null: cancellation is possible, not proven.
+No generation OC, ITAD or Reviews permit exists. Extraction/synthesis reservations
+were released without spend. Existing spent33600425 usd_nano is unchanged and
+is not a new-run cost. Combined prior source occupation9300992 bytes, known
+body bytes1415753, with six unknown-response attempts preserved. Manual totals:
+connections10, read transactions12, SELECT73, writes3/commit acknowledgments3.
+Auth0 day counters observed2 user/1 token, inflight0; these are not source calls.
+
+C15 originally omitted the automatic revocationIntent(read) POST. The author
+accepted the explicit repartition: login1, automatic read1, selection1, Generate1,
+logout1 = POST5; no second login occurred. Initial-load and manual-login capture
+gaps remain. A tool primitive-cursor persistence defect also caused duplicated
+metadata reads; sequence deduplication and actual original-response capture do
+not prove a complete application request count. Recovery uses one mutable
+capture-state object and independently tests cross-call persistence.
+
+The r5ae0025 function returns forbidden for a valid authorized read with no
+pending row. Forward migration r5ri0026 changes only that function body: after
+existing authorization, no row or same-binding expired/nonpending row yields
+empty; binding conflicts and malformed read arguments still refuse. Runtime
+projects only explicit empty to200/intent=null; frontend shows no error or
+cancelled message. It does not swallow403, change CSRF/identity/session policy,
+or automatically revoke a session. Complete old catalog hashes remain frozen;
+new PG18.6 hash6589611f27b594a36ba1b7290d6c83c989d4f0b7df58b0d1e77fef92
+admits only the reviewed new body with unchanged grants/tables/triggers.
+
+Offline evidence:128 affected backend cases, then61 recovery/joint cases passed;
+64 frontend cases and typecheck passed. Dedicated PostgreSQL18.6 reproduced old
+forbidden and checked absent/pending/expired/cancelled/binding-conflict/session
+refusal, zero revocation, only one changed function, all five application and
+security principals, and report CHECK admission. Its final corrected run exited0.
+Preserved preparation failures: wrong migration function owner corrected from
+password owner to actual auth owner; expiry fixture violated created_at ordering
+and was corrected; one synthetic login failed before observation with cause
+unknown, instrumented and final runs passed; new HTTP fixture initially targeted
+a nonexistent gateway class and was corrected to its actual UoW gateway. An
+accidental full local mypy found two new-test typing issues; corrected focused
+seven-file typing passed. These failures are not erased. Complete final material
+CI remains required; no older green commit substitutes for it.
+
+For503, the unchanged code collapses JointStop into generic service_unavailable.
+The diagnostic increment records only finite source/phase/reason categories in
+existing process receipts. It preserves stop, cleanup and zero-fallback behavior;
+canary tests exclude private response/header/exception content. A separate
+bounded public Wikidata diagnostic at08:59:38–08:59:40Z used2 requests, each200;
+exact IGDB/Steam bindings and six-fact partial joint projection passed. Encoded
+response bytes32632; decoded body counts were not retained. This is not proof of
+the cause of the first run. The first diagnostic launcher failed JSON-mode scope
+validation before any dispatch; its receipt remains. Aggregate source attempts
+are therefore32 before the next preflight. No model/SQL was used for diagnosis.
+
+The author then explicitly approved repeated evidence collection, necessary
+repairs and retries until real joint completion, and stated “超出上限的预算默认批准，
+做就好”. Required increments below are an execution budget, not another permission
+question. This batch stops at the first accepted root; a later batch, if needed,
+keeps cumulative accounting and receives a fresh concrete record. No unlimited
+open window, silent identity relaxation, reset or old-report action is implied.
+
+| Recovery boundary | Concrete next batch |
+| --- | --- |
+| Targets | Same existing A, Neon/Render/Auth0/source accounts and Hollow Knight six bindings; OC unknown/partial and candidate method remain exact. No new account, subscription or key. |
+| Code and migration | Normal Git/CI delivery; closed code deployment1. Existing gmi_portfolio_migration applies r5ae0025→r5ri0026 in one transaction after old instance stops; metadata/readback only for unknown commit, no replay. |
+| UTC | Prepare until2026-09-26T10:00Z; business09:45–10:45Z, closure through11:15Z. Earlier opening is already authorized once all gates pass; maximum business duration60m and record exact timestamps before Save. |
+| Attempts | Up to3 new operation triples in joint_configuration.ONE_ROOT_RECOVERY_RUNS; immutable old operation remains closed. No C17/child/continuation. Inspect failed run settlement before advancing; stop at first successful root. |
+| Sources | Additional preflight10/3621888 bytes plus at most3×17/5456896 bytes; diagnostic2/786432 counted separately. Maximum cumulative93 requests and30080000 occupied bytes from actual original9300992; source new spend$0. Per-generation provider caps remain4/2/5/3/3 with original byte partitions. |
+| Model | Additional total cap$3 across all attempts, two stages per attempt, same policy/model/prices/max_active1. Global and A are the same spend; no prior spent/unknown hold reset. |
+| Auth0 | Additional exact-A user reads≤24/token≤3/normal login≤2/code exchange/discovery/JWKS≤2 each; continuous security service remains3000/24 and is not task authority. |
+| Application | Additional dynamic GET64/HEAD2/POST12/assets80. POST partition login2 + automatic read2 + selection3 + Generate3 + logout2. All failures/automatic requests count; body capture loss is reported, never repaired by an extra Generate. |
+| Database | Additional connections20/read transactions15/SELECT100. Writes≤6: migration1, registries3, cost opening1, close1. Connect15s/read statement5s/read transaction15s; no unknown-commit retry. Prior10/12/73/3 remain separate cumulative baselines. |
+| Render | Additional normal code deployment1 and Environment Saves≤4: opening1, attempt changes≤2, closing1. Keep public registration closed and continuous security service active. Temporary existing ITAD key entered manually and removed on close. |
+| Console evidence | Additional directed reads Render12/Neon3/Auth0 tenant-app-usage3/RapidAPI8/ITAD3/OpenAI3. Fresh≤5-minute preflight and Generate quota snapshots; task-attributable OC growth only, bandwidth0.00%, no overage exposure/source spend. |
+| Evidence and custody | Original Generate body RAM≤16MiB/error≤16KiB; safe status/enum/length/hash before history. Successful root/gen0, reopen and canonical JSON/MD downloads compared independently. New artifacts retain original2026-10-02T16:00Z deadline; no extension of old objects. |
+| Close | Global/A false; revoke each newly registered manifest and five grants; research closed and temporary config/key removed; reconcile, normal logout and clear RAM/exit. No resetting failures/permits/spend. |

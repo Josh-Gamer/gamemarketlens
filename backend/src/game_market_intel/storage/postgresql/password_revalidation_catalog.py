@@ -36,6 +36,10 @@ TOKEN_PACING_CATALOG_SHA256 = (
 ACCOUNT_ERRORS_CATALOG_SHA256 = (
     "dbf73b9dc5f80c17478b437f6f2a2a9b8fd88a8597671cc51b870c13eb9c12cd"
 )
+# PG18.6: only the authorized empty revocation-read function body differs.
+REVOCATION_READ_CATALOG_SHA256 = (
+    "6589611f27b594a36ba1b7290d6c83c989d4f0b7df58b0d1b68405d1e77fef92"
+)
 
 REVALIDATION_TABLES = frozenset(
     {
@@ -75,8 +79,17 @@ def capacity_catalog_revision(connection: Connection) -> str:
             "'gmi.confirm_password_revalidation(uuid)'::regprocedure)) > 0"
         )
     ).scalar_one()
-    if type(paced) is not bool or type(account_errors) is not bool:
+    empty_read = connection.execute(
+        text(
+            "SELECT position('revocation_read_empty_r5ri0026' IN pg_get_functiondef("
+            "'gmi.session_revocation_intent(text,uuid,uuid,bytea,uuid,text,uuid,uuid,bigint)'"
+            "::regprocedure)) > 0"
+        )
+    ).scalar_one()
+    if any(type(value) is not bool for value in (paced, account_errors, empty_read)):
         raise ValueError("Password verification metadata unavailable.")
+    if empty_read:
+        return "r5ri0026"
     if account_errors:
         return "r5ae0025"
     return "r5pt0024" if paced else "r5pc0023"

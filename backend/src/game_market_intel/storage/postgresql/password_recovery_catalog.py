@@ -165,7 +165,7 @@ def password_catalog_snapshot(
         sql, tables, functions = _JOINT_SQL, JOINT_TABLES, JOINT_FUNCTIONS
     elif revision == "r5su0021":
         sql, tables, functions = _USABILITY_SQL, USABILITY_TABLES, USABILITY_FUNCTIONS
-    elif revision in {"r5ir0022", "r5pc0023", "r5pt0024", "r5ae0025"}:
+    elif revision in {"r5ir0022", "r5pc0023", "r5pt0024", "r5ae0025", "r5ri0026"}:
         from game_market_intel.storage.postgresql.password_revalidation_catalog import (
             CAPACITY_SQL,
             REVALIDATION_FUNCTIONS,
@@ -204,10 +204,12 @@ def admit_password_catalog(
         ACCOUNT_ERRORS_CATALOG_SHA256,
         CAPACITY_CATALOG_SHA256,
         REVALIDATION_CATALOG_SHA256,
+        REVOCATION_READ_CATALOG_SHA256,
         TOKEN_PACING_CATALOG_SHA256,
     )
 
     expected = {
+        "r5ri0026": REVOCATION_READ_CATALOG_SHA256,
         "r5ae0025": ACCOUNT_ERRORS_CATALOG_SHA256,
         "r5pt0024": TOKEN_PACING_CATALOG_SHA256,
         "r5pc0023": CAPACITY_CATALOG_SHA256,

@@ -66,6 +66,7 @@ def build_joint_direct_runtime(
             clock=utc_clock,
             executor=executor,
             one_root=config.joint.one_root,
+            source_stop=observation.joint_source_stop if observation else None,
         ),
         None
         if config.joint.one_root is not None

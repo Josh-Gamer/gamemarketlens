@@ -40,6 +40,7 @@ def admit_disablement_catalog(connection: Connection) -> None:
         "r5pc0023",
         "r5pt0024",
         "r5ae0025",
+        "r5ri0026",
     }:
         from game_market_intel.storage.postgresql.password_recovery_catalog import (
             admit_password_catalog,
