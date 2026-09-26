@@ -88,7 +88,9 @@ The four earlier Neon deletion operations have closed condition C and **unknown 
 
 ## Credential incidents
 
-[Independent revalidation](../contracts/reports/phase_6g_r5_independent_revalidation.md) retains both the exposed initial M2M secret and the wrong-credential transmission incident, their separately authorized rotation evidence and remaining unknown copies. The author rotated the owner password; bounded new-input connection and M2M use were recorded separately. This task did not read old helpers/secrets, retest old passwords, rotate anything or claim tool/OS/provider history was erased.
+[Independent revalidation](../contracts/reports/phase_6g_r5_independent_revalidation.md) retains the earlier exposed M2M secret and wrong-credential transmission incidents, separately authorized rotations and unknown residual copies. The later [typed-absence record](r5-new-account-password-observation.md#retained-live-diagnostics-and-credential-incident) separately records a migration password unexpectedly exposed by the normal Neon Connect UI snapshot, the author's reported rotation and successful fresh-input principal checks. No old password was retested and no tool/OS/provider-history erasure is claimed.
+
+The September26 typed-absence acceptance created one author-controlled, zero-allowance test identity through normal registration. Its separately approved custody deadline is2026-10-03T16:00:00Z; new minimal mail/receipts expire2026-09-30T16:00:00Z. Later disposition requires explicit scope; there is no automatic deletion or renewal. The private email/subject/owner mapping is not retained here. Durable security observations keep their security-record contract, and none of these dates extends an older object's custody.
 
 ## Future disposition boundary
 

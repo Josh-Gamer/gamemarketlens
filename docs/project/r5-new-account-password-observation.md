@@ -1,9 +1,10 @@
 # R5 — New-account password observation
 
 Status: approved contract increment and implementation/acceptance record,
-2026-09-26 UTC. This is the slice's single primary record. It does not record
-production adoption or a successful real first entry. Exact Git delivery, actual
-material CI and the permitted normal deployment observation belong to
+2026-09-26 UTC. This is the slice's single primary record. Code/synthetic gates,
+production installation, explicit adoption and one real no-reset first entry
+passed within the distinct scopes below. Sustainable public onboarding remains
+open. Exact Git delivery and actual material CI belong to
 [handoff](../../PROJECT_HANDOFF.md).
 
 ## Scope and authority
@@ -32,14 +33,17 @@ no new searchable-field claim is derived from it.
 
 | Topic | Official fact | Archived repository observation | This design / still unverified |
 | --- | --- | --- | --- |
-| Profile field | Database-account reset date is absent at creation; exact-user API exposes date-time | Earlier numeric responses and failed inclusion filtering are retained | A qualified omission becomes B only with trusted local binding; actual never-reset shape remains unobserved |
+| Profile field | Database-account reset date is absent at creation; exact-user API exposes date-time | Earlier numeric responses/failed inclusion filtering remain; this bounded live first entry durably confirmed absent | B requires trusted local binding and the strict parser; one real omission is not a universal never-reset guarantee |
 | Identity | Profile and Action events are distinct inputs | Adopted native auth0 database connection and exact-user exclusion request | Sole matching non-social identity only; imported/custom/linked and uncertain history remain refused |
 | Provider guarantees | No end-to-end reset-visibility bound is established here | Prior controlled reset and required-check evidence is bounded | No claim that omission proves never-reset, or that all users are protected within fifteen minutes |
 
 The existing exclusion-based field request remains exact; earlier live rejection
 of inclusion-based `last_password_reset` selection is preserved.
-No new real GET/token response, token lifetime, post-trial email/OTP/recovery
-entitlement or end-to-end fifteen-minute guarantee was observed.
+The bounded live acceptance below observed one normal exact-user check producing
+an absent observation, durable confirmation and same-owner V2 issuance. It did
+not expose or retain the raw profile. A necessary token permit was consumed, but
+its numeric expires_in was not captured; post-trial email/OTP/recovery entitlement
+and an end-to-end fifteen-minute guarantee remain unestablished.
 
 The following is a normative increment to
 [independent revalidation](../contracts/reports/phase_6g_r5_independent_revalidation.md):
@@ -143,8 +147,9 @@ Adoption requires the exact successor, active V2, required/application coverage,
 3000/24 limits and eight in flight, the constrained operator principal, closed
 global research, drained global/owner work and zero in-flight checks. It changes only its own
 request/time pair, is idempotent only for the same request and cannot silently
-switch V2, budgets, registration or research. Production remains the archived
-`r5ri0026` until a new approved observation proves otherwise.
+switch V2, budgets, registration or research. The approved September26 window
+installed r5na0027 and explicitly adopted it, with independent read-back as
+recorded below; this supersedes only the earlier uninstalled/unadopted status.
 
 Owner exports select revision-specific columns. Old profiles remain exact;
 new exports include minimal first-binding provenance and observation kind.
@@ -222,25 +227,173 @@ Retained failed attempts and scoped corrections:
   native diff were verified; the first bounded identical retry succeeded. Cause
   remains unknown, not asserted to be a sharing violation.
 
-## Production approval and open acceptance
+## Approved production window and bounded adoption
 
-Section8 approval must separately fix the existing tenant/connection/login client/
-M2M and exact private identity, plan entitlements, request/mail bounds, a fixed
-UTC window, migration/operator inputs, recovery limitations and final closure.
+The author approved the section8 table, selected one exact private email and
+allowed repeated scoped diagnosis. The original September26 16:30-17:30 UTC
+window was explicitly extended to18:30 UTC. Existing origin gamemarketlens.com,
+Render srv-daj0dkm7bikc73aac6g0, Neon spring-water-72485860 /
+br-square-heart-armkku0s / ep-restless-night-arv3aoeu / gmi_portfolio,
+the adopted Auth0 tenant/native connection/login client and existing read:users
+M2M remain fixed. Only the existing gmi_portfolio_migration and
+gmi_portfolio_operator logins perform migration and adoption respectively.
 No subject/email/owner private mapping or secret is retained in this repository.
 
-Proposed business ceiling is four ordinary authorizations, six exact-user GETs
-and two token POSTs, including failures and automatic checks. Reset, resend,
-provider-test, game-source/model calls, new reports, positive research allowance
-and incremental spending remain0. Reusing cached tokens is valid; no restart is
-allowed merely to obtain an expires_in observation.
+The approved business ceiling is four ordinary authorizations, six exact-user
+GETs and two token POSTs, including failures and automatic checks. One initial
+verification mail is allowed; reset, resend, provider-test, source/model calls,
+new reports, positive research allowance and incremental spending remain0.
+Cached tokens are valid; no restart may manufacture an expires_in observation.
+New minimal receipts/mail have a September30 16:00 UTC deadline. A newly created
+author-controlled zero-allowance identity, if created, has October3 16:00 UTC
+custody with later explicit disposition, not automatic deletion. Old deadlines,
+backup exclusions and the absence of accepted current recovery remain unchanged.
 
-The approved production layer must distinguish compatible code deployment,
-schema installation, explicit adoption, real no-reset first entry, and sustainable
-post-trial support. None follows automatically from synthetic success.
-Unknown migration/commit, mismatched object, insufficient budget, unsafe credential
-tooling or contradictory response stops that layer. No new credential is read
-from an old helper, receipt, browser storage or .env.
+Fresh native fetch/FETCH_HEAD/HEAD/main/origin/main/direct remote and GitHub
+agreed on ca9ec38cdb4c61a938168fcd488cee1f78c7ce8b immediately before migration;
+both delivery worktrees were clean, main/origin0/0, with no unrelated MOVED MAIN.
+The normal Render deployment dep-daruqn0ae00c73aknveg was independently observed
+Live at16:07:12Z, source c5034b5538258c637fa6da23c1a4324f9b0a052b,
+research-closed startup16:07:10.164905Z and SDK2.54.0. This supersedes only the
+prior unavailable-browser/NOT OBSERVED deployment checkpoint.
+
+| Production step | September26 UTC evidence |
+| --- | --- |
+| Complete read-only preflight |17:25:46.606035Z; exact r5ri0026 catalog6589611f27b594a36ba1b7290d6c83c989d4f0b7df58b0d1b68405d1e77fef92; migration/operator principal checks, five exact runtime LOGIN memberships and receiver4/checker5 surfaces passed |
+| Closed/drained baseline |required/application3000/24, max_inflight8/current0, active V2; global false, spent_units35581400, held/active0, all owner/operation work drained; registration false/version2 |
+| Daily service counters |GET5/token4 before this live acceptance; these pre-existing daily totals are not requests generated by this slice |
+| Single canonical migration |r5ri0026 to r5na0027 in one transaction; complete catalog checked before commit and through an independent connection; read-back17:28:18.313059Z, successor SHAe421f1de0dd076c73b0c6497cb0e23b220d323fbbb4cb62bf084e4f696cfc66c |
+| Explicit adoption |one operator call, request3a17677a-9d41-4590-b1fd-31bb4d0207ce, committed17:28:40.443267Z; independent migration-reader confirmation completed17:28:52.410236Z |
+
+Runtime membership metadata is not five new runtime LOGIN connection tests.
+The canonical migration file remained SHAcee7994497227e7afeb7288030c0bd94177e571ea33c8e2370527cdaaa9abb82.
+No role grants were changed for diagnosis; the approved migration retains the
+receiver/checker boundaries. V2,600s,3000/24, required status, research allowance
+and existing security history remain unchanged. No backup/copy/restore was created.
+
+### Retained live diagnostics and credential incident
+
+Two earlier connection attempts timed out before successful SQL preflight.
+Credential-free probes found the local Neon hostname resolving through198.18.*;
+traditional PostgreSQL SSLRequest timed out, while direct TLS passed certificate
+verification/TLS1.3/postgresql ALPN. Task connections used verify-full with the
+existing CA bundle, channel_binding=require and sslnegotiation=direct, supported
+by [Neon](https://neon.com/blog/postgres-17) and
+[libpq](https://www.postgresql.org/docs/current/libpq-connect.html).
+No OS/proxy/DNS/Git setting or dependency was changed.
+
+The first connected helper incorrectly required only five total memberships and
+also counted the database owner's five administrative memberships. A bounded
+catalog query showed the five actual runtime logins individually satisfy the
+existing contract. The fixed helper selects those exact names and preserves all
+membership/flag/function checks; no production role was altered. An owner-console
+SET ROLE probe separately failed42501 and its read-only transaction was explicitly
+rolled back. The owner's existing direct registration-column read/update rights
+were then verified; no role impersonation or grant was used for that control.
+
+A proposed helper with dynamic diagnostic-code loading was rejected before launch
+with opaque blocked-by-policy output. It was not retried through another wrapper.
+A fixed-code, narrower helper was separately accepted. Browser navigation/CDP
+waits and one blocked status-tab load were retained; already submitted mutations
+were reconciled from their resulting page rather than clicked twice.
+
+During earlier console inspection the author had opened Neon Connect, and an
+accessibility snapshot unexpectedly exposed the migration password. The value
+was not repeated, reused or written to this repository. The author reported
+rotating it and privately supplied fresh URLs. Successful current-principal
+connections prove those inputs work, not that old copies were erased or the old
+password independently retested. Temporary inputs stayed in their task processes;
+the fixed process retained them across diagnosis/preflight/migration/adoption.
+Both input listeners had exited after their original17:30 process deadline when
+checked after adoption. No old helper, .env or browser storage was read.
+
+### Real first-entry checkpoint
+
+The exact designated email had zero GMI identity bindings before acceptance.
+An owner-console CAS opened registration at17:31:29.286422Z, false/version2 to
+true/version3, preserving the existing administrative changed_by marker. That
+marker is not asserted to identify an active application operator. No owner,
+identity, session or security observation was inserted manually.
+
+The production React page still reported self-service registration unavailable:
+the independent Render navigation flag GMI_BFF_PUBLIC_SIGNUP_ENABLED was false.
+An unsaved Auth0 toggle was discarded by reload; the later explicit Save and
+closure Save were observed separately. GMI was closed again at17:34:17.310984Z,
+false/version4, after2m48.024562s. A fresh Auth0 settings reload confirmed Disable
+Sign Ups checked. Normal authorization, exact-user GET/token, mail and new-account
+counts for this checkpoint are0; provider administration/read-only SQL traffic
+is nonzero. Research/source/model/report and new expenditure remain0.
+
+The author separately approved exactly the false-to-true Render flag save/build/
+deploy and its false restoration/save/build/deploy. Both used source
+ca9ec38cdb4c61a938168fcd488cee1f78c7ce8b. Opening deployment
+dep-das085ou01pc73e5f2b0 reached Live, with research-closed startup
+17:44:07.976600Z. The formal page then exposed Create account. The second
+database opening committed17:45:41.882730Z, true/version5. Auth0 Disable Sign Ups
+was unchecked, explicitly saved and independently reloaded before normal entry.
+No private or manufactured signup request was used.
+
+The author completed password creation and normal email verification directly
+in Chrome, confirmed a new Auth0 account and exactly one verification mail, and
+reported successful GMI entry. No password, OTP, token, cookie or raw profile was
+read or retained. The normal UI independently showed Signed in and Saved reports:
+0/5. Minimal owner-console read-back established:
+
+| First-entry fact | September26 UTC evidence |
+| --- | --- |
+| Trusted binding |17:51:41.676742Z, after explicit adoption; exactly one designated identity, verified email, exact issuer, ordinary active user |
+| Required check |started17:51:41.771718Z, durable outcome observed/kind absent/reset_value null; independently confirmed17:51:42.308399Z |
+| Existing bounds |request deadline=start+10s and observation expiry=start+600s; no invented reset time, owner cutoff or password receipt |
+| Ordinary issuance |17:51:42.340054Z, same owner and V2; zero reports and zero research-cost-owner rows |
+| Logout/relogin/logout |first user_logout17:55:33.665080Z; same owner's second V2 session17:59:45.629276Z; final user_logout18:00:01.533990Z; UI signed out with registration unavailable |
+
+The absent type is derived from the deployed strict client's accepted response
+and persisted request/confirmation, not an independently retained raw supplier
+body. It proves this bounded missing-field path; it does not prove that arbitrary
+missing fields are safe. No reset, fabricated receipt, field PATCH, manual
+identity insert, cutoff deletion or old-account backfill was used.
+
+An initial diagnostic compared absolute expiry with created_at+4h alone and
+returned false. Source review confirmed the unchanged V2 rule is
+min(created_at+4h, verified auth_time+4h). A corrected read-only projection passed
+for both sessions, alongside bounded30m idle and same-owner evidence. No runtime
+deadline, assertion or policy was changed to make that observation pass.
+
+Registration closure committed17:52:02.966664Z, false/version6. The announced
+17:52:00Z close target was missed by2.966664s; this is a retained timing deviation,
+not an on-time pass. The second interval was6m21.083934s, below the separately
+approved seven-minute bound. Aggregate database-open time was9m9.108496s, below
+ten minutes. The first Auth0 closure click did not persist through reload; the
+checkbox was checked again, the settled Save control used, and a fresh reload
+confirmed Disable Sign Ups checked. Database registration was already closed
+during that correction.
+
+Restoration deployment dep-das0d4gu01pc73e60lng reached Live, with research-closed
+startup17:54:37.583519Z/SDK2.54.0. Independent environment read-back showed
+GMI_BFF_PUBLIC_SIGNUP_ENABLED=false; the final product page showed self-service
+registration unavailable. No other environment value changed. Existing B
+disable/preserve-data state was not modified; no old report was read or changed.
+
+Final bounded read-back completed by18:00:16Z: two ordinary authorizations, one
+exact-user GET and one necessary token POST/permit; daily counters moved from5/4
+to6/5. The second login reused the still-valid durable observation. One initial
+verification mail is author-confirmed; reset/resend/provider-test0. Research
+remained false, spent_units35581400 unchanged, held/active0; source/model/new
+reports/positive allowance/new spending0. Admin/console/SQL traffic is nonzero.
+No further business request or background polling is scheduled.
+
+Real no-reset first binding, same-owner normal relogin, empty space, no default
+research allowance and ordinary logout passed within this single-identity scope.
+B-to-A resets/races remain the recorded synthetic acceptance; no live reset was
+added. Native picker/download, real200% and broader browser/accessibility checks
+were not performed by this first-entry exercise. The repository continuation
+changes acceptance/status Markdown only; the already passed material CI owns
+the complete code gates, with no duplicate full local suite.
+
+The Auth0 trial banner showed nine days earlier and eight days after the later
+settings reload. Neither banner proves sustainable post-trial email/OTP/recovery
+rights. No newly issued M2M expires_in or fifteen-minute end-to-end guarantee was
+established by this production installation/adoption.
 
 No backup, receipt or synthetic directory cleanup is part of this slice.
 Existing expiry dates and unresolved disposition remain independent; no TTL is
