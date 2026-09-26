@@ -1,6 +1,10 @@
 # Milestone history
 
-Status: short historical entry and compatibility navigation. Current adopted facts belong to [handoff](../../PROJECT_HANDOFF.md), not an append-only production log. This ledger records bounded results; an old approval/window cannot be inherited.
+Status: concise historical entries and compatibility navigation. Current adopted facts belong to [handoff](../../PROJECT_HANDOFF.md), not an append-only production log. This ledger records bounded results; an old approval/window cannot be inherited.
+
+## September26 — Bounded Hollow Knight joint
+
+[R4 primary record](../project/joint-live-acceptance.md): compatibility bf6ca9f, empty-intent/forward r5ri0026 recovery e67cf05 and supplier-time repair5aaf9de delivered by direct FF/main. Actual material CI36234773049/job108384443423 passed9,576 backend/two skips,1,268 frontend,129 extension and other required gates; facts71787f4 passed documentation CI36236898463. Root `report-39872cccfe7c` saved/reopened with canonical JSON/Markdown disk equality, A1/5; technical PASS within scope, coverage PARTIAL, content LIMITED, original-response evidence INCOMPLETE. First503, timeout and capture failures/counts preserved; cross-origin observation remains NOT FIXED. Sources59 requests, models2/$0.001980975; research/global/A closed, five grants revoked, settled costs, logout and RAM/helper exit complete. New custody2026-10-02T16:00Z; old objects untouched. This is the slice's single compact handoff/ledger correction; no public/human/Release closure.
 
 ## Documentation reorganization and joint preparation
 
