@@ -64,5 +64,10 @@ describe("R5 absent-history first-use presentation", () => {
     expect(document.body).not.toHaveTextContent(/wrong password|never.*reset|last_password_reset|account exists/i);
     await act(async () => { await Promise.resolve(); });
     expect(fetcher).toHaveBeenCalledTimes(1);
+    fireEvent.click(screen.getByRole("button", { name: "Retry session check" }));
+    await waitFor(() => expect(fetcher).toHaveBeenCalledTimes(2));
+    await screen.findByRole("button", { name: "Retry session check" });
+    expect(account.snapshot().status).toBe("unavailable");
+    expect(screen.queryByLabelText("Game name")).not.toBeInTheDocument();
   });
 });

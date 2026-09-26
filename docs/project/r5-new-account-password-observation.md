@@ -184,7 +184,17 @@ run: production frontend/layout bytes did not change; actual App/transport
 components and the signed ASGI/PostgreSQL chain were tested separately, not
 claimed as one native browser or live first-entry acceptance.
 
-Retained failed attempts:
+Retained failed attempts and scoped corrections:
+- Material fbc4c4b / CI36251752969 / job108430968334 failed three catalog
+  metadata tests still asserting predecessor query sentinels30/293/56.
+  Exact successor sentinels32/306/58 now retain finite overflow detection.
+  Both complete typing targets passed; later CLI/frontend/build/extension steps
+  were skipped after pytest failure, not passed. The corrected material must
+  receive its own complete CI. The first-use component also now asserts one
+  explicit status retry remains unavailable without replay or private UI. The
+  corrected metadata suite passed59 cases and the first-use component passed2;
+  Ruff passed for the affected Python test. Production/migration bytes remain
+  identical to the41-gate accepted material.
 - Initial exact-edit verification selected an insufficient context after adding
   the eight-line type. Complete byte/diff verification and explicit author approval
   allowed continuation; no automatic restoration was performed.
