@@ -40,6 +40,15 @@ ACCOUNT_ERRORS_CATALOG_SHA256 = (
 REVOCATION_READ_CATALOG_SHA256 = (
     "6589611f27b594a36ba1b7290d6c83c989d4f0b7df58b0d1b68405d1e77fef92"
 )
+# PG18.6 exact successor; the migration leaves adoption disabled.
+ABSENCE_CATALOG_SHA256 = (
+    "e421f1de0dd076c73b0c6497cb0e23b220d323fbbb4cb62bf084e4f696cfc66c"
+)
+ABSENCE_SQL = _CATALOG_TEMPLATE.format(
+    **CatalogLimits(32, 306, 522, 81, 96, 58)._asdict()
+)
+ABSENCE_TABLES = frozenset({"password_first_bindings", "password_change_signals"})
+ABSENCE_FUNCTIONS = frozenset({"password_absence_eligible", "adopt_password_absence"})
 
 REVALIDATION_TABLES = frozenset(
     {
@@ -86,8 +95,19 @@ def capacity_catalog_revision(connection: Connection) -> str:
             "::regprocedure)) > 0"
         )
     ).scalar_one()
-    if any(type(value) is not bool for value in (paced, account_errors, empty_read)):
+    typed_absence = connection.execute(
+        text(
+            "SELECT position('typed_absence_r5na0027' IN pg_get_functiondef("
+            "'gmi.confirm_password_revalidation(uuid)'::regprocedure)) > 0"
+        )
+    ).scalar_one()
+    if any(
+        type(value) is not bool
+        for value in (paced, account_errors, empty_read, typed_absence)
+    ):
         raise ValueError("Password verification metadata unavailable.")
+    if typed_absence:
+        return "r5na0027"
     if empty_read:
         return "r5ri0026"
     if account_errors:

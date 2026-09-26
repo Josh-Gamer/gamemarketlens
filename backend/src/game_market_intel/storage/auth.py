@@ -22,7 +22,9 @@ type OidcAuthorizationFailureCategory = Literal[
 ]
 type OidcAuthorizationConsumeOutcome = Literal["consumed", "unavailable"]
 type OidcAuthorizationFailureOutcome = Literal["failed", "unavailable"]
-type VerifiedSelfRegistrationActivationOutcome = Literal["activated", "unavailable"]
+type VerifiedSelfRegistrationActivationOutcome = Literal[
+    "activated", "binding_ready", "unavailable"
+]
 type ExistingBindingSignInSessionOutcome = Literal["issued", "unavailable"]
 type CurrentApplicationSessionTouchOutcome = Literal["available", "unavailable"]
 type CurrentApplicationSessionRevocationOutcome = Literal["revoked", "unavailable"]
@@ -271,6 +273,20 @@ class VerifiedSelfRegistrationActivationResult:
                 "absolute_expires_at",
             ):
                 object.__setattr__(self, name, _utc(getattr(self, name)))
+        elif self.outcome == "binding_ready":
+            for value in identifiers[:3]:
+                if value is None:
+                    raise ValueError("First binding identity must be complete.")
+                _uuid(value)
+            if (
+                self.activated_at is None
+                or self.session_id is not None
+                or any(value is not None for value in timestamps[1:])
+                or self.replayed
+                or self.password_policy_applied
+            ):
+                raise ValueError("First binding cannot publish a session.")
+            object.__setattr__(self, "activated_at", _utc(self.activated_at))
         elif self.outcome == "unavailable":
             if any(value is not None for value in identifiers + timestamps):
                 raise ValueError("Unavailable activation result must be empty.")

@@ -25,6 +25,7 @@ REPORT_CHECK_PROFILES = {
     "r5pt0024": "113b91f87878f1edc7ce505b8d952543d164525cb5a723db1e8e8c5fa413f11d",
     "r5ae0025": "113b91f87878f1edc7ce505b8d952543d164525cb5a723db1e8e8c5fa413f11d",
     "r5ri0026": "113b91f87878f1edc7ce505b8d952543d164525cb5a723db1e8e8c5fa413f11d",
+    "r5na0027": "113b91f87878f1edc7ce505b8d952543d164525cb5a723db1e8e8c5fa413f11d",
 }
 REPORT_CHECK_SQL = """
 SELECT conname,pg_catalog.pg_get_constraintdef(c.oid),convalidated

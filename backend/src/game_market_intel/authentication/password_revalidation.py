@@ -76,6 +76,14 @@ class PasswordObservation:
     digest: bytes = field(repr=False)
 
 
+@dataclass(frozen=True, slots=True, repr=False)
+class AbsentPasswordObservation:
+    """This exact response omitted the field; it asserts no historical fact."""
+
+    received_at: datetime
+    digest: bytes = field(repr=False)
+
+
 def _unique(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
     result: dict[str, Any] = {}
     for key, value in pairs:
@@ -113,15 +121,19 @@ def _json(raw: bytes) -> dict[str, Any]:
 
 def parse_observation(
     raw: bytes, *, subject: str, connection: str, received_at: datetime
-) -> PasswordObservation:
-    """Missing is deliberately unavailable, including a never-reset new account."""
+) -> PasswordObservation | AbsentPasswordObservation:
+    """Validate a closed response; absence still needs committed local admission."""
     try:
         if len(raw) > 8192 or received_at.tzinfo is None:
             raise PasswordRevalidationUnavailable()
         value = _json(raw)
         identities = value.get("identities")
         if (
-            set(value) != {"user_id", "last_password_reset", "identities"}
+            set(value)
+            not in (
+                {"user_id", "last_password_reset", "identities"},
+                {"user_id", "identities"},
+            )
             or value["user_id"] != subject
             or type(identities) is not list
             or len(identities) != 1
@@ -137,6 +149,10 @@ def parse_observation(
             or not subject.startswith("auth0|")
         ):
             raise PasswordRevalidationUnavailable()
+        if "last_password_reset" not in value:
+            return AbsentPasswordObservation(
+                received_at.astimezone(UTC), hashlib.sha256(raw).digest()
+            )
         reset = value["last_password_reset"]
         if (
             type(reset) is not str
@@ -196,9 +212,26 @@ class ManagementPasswordClient:
         self, client: httpx.AsyncClient, method: str, url: str, **kwargs: Any
     ) -> bytes:
         async with client.stream(method, url, **kwargs) as response:
+            headers = response.headers
+            length = headers.get("content-length")
+            transfer = headers.get("transfer-encoding")
             if (
                 response.status_code != 200
-                or response.headers.get("content-encoding", "identity") != "identity"
+                or headers.get("content-encoding", "identity") != "identity"
+                or headers.get("content-type", "").lower()
+                not in {"application/json", "application/json; charset=utf-8"}
+                or len(headers.get_list("content-length")) > 1
+                or (
+                    length is not None
+                    and (
+                        re.fullmatch(r"[0-9]{1,4}", length) is None
+                        or int(length) > 8192
+                    )
+                )
+                or (
+                    transfer is not None
+                    and (transfer != "chunked" or length is not None)
+                )
             ):
                 raise PasswordRevalidationUnavailable()
             body = bytearray()
@@ -206,6 +239,8 @@ class ManagementPasswordClient:
                 body.extend(chunk)
                 if len(body) > 8192:
                     raise PasswordRevalidationUnavailable()
+            if length is not None and len(body) != int(length):
+                raise PasswordRevalidationUnavailable()
             return bytes(body)
 
     async def _access_token(
@@ -265,7 +300,7 @@ class ManagementPasswordClient:
         *,
         deadline: float,
         permit: Callable[[Literal["token", "user"]], Awaitable[None]],
-    ) -> PasswordObservation:
+    ) -> PasswordObservation | AbsentPasswordObservation:
         cfg = self._configuration
         if (
             type(subject) is not str

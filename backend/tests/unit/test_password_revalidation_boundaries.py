@@ -78,7 +78,9 @@ def test_independent_config_binding_and_secret_redaction() -> None:
 def test_independent_export_is_owned_exact_and_excludes_secrets(tmp_path: Path) -> None:
     request = request_for(tmp_path)
     rows = snapshot_for(request).rows
-    rows.update({name: [] for name in fields.KNOWN_TABLE_FIELDS if name not in rows})
+    rows.update(
+        {name: [] for name in fields.TABLE_PROFILES["r5ir0022"] if name not in rows}
+    )
     identity = uuid4()
     rows["external_identities"] = [
         dict(

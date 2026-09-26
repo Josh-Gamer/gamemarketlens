@@ -309,6 +309,21 @@ TABLE_PROFILES = {
     "r5ae0025": KNOWN_TABLE_FIELDS,
     "r5ri0026": KNOWN_TABLE_FIELDS,
 }
+ABSENCE_TABLE_FIELDS = {
+    "password_first_bindings": (
+        "owner_user_id",
+        "external_identity_id",
+        "authorization_attempt_id",
+        "bound_at",
+    ),
+    "password_revalidation_requests": (
+        *REVALIDATION_TABLE_FIELDS["password_revalidation_requests"],
+        "observation_kind",
+    ),
+}
+# Existing profiles keep their exact prior columns; only the successor adds types.
+KNOWN_TABLE_FIELDS = KNOWN_TABLE_FIELDS | ABSENCE_TABLE_FIELDS
+TABLE_PROFILES["r5na0027"] = KNOWN_TABLE_FIELDS
 EXCLUSIONS = {
     "external_auth0": "External accounts, passwords, supplier logs/configuration.",
     "supplier_copies": "Render/Neon control planes and supplier-retained copies.",

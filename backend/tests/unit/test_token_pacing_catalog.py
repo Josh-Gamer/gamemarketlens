@@ -13,22 +13,28 @@ from game_market_intel.storage.postgresql import (
 
 
 @pytest.mark.parametrize(
-    "paced,account_errors,empty_read,revision",
+    "paced,account_errors,empty_read,typed_absence,revision",
     [
-        (False, False, False, "r5pc0023"),
-        (True, False, False, "r5pt0024"),
-        (True, True, False, "r5ae0025"),
-        (True, True, True, "r5ri0026"),
+        (False, False, False, False, "r5pc0023"),
+        (True, False, False, False, "r5pt0024"),
+        (True, True, False, False, "r5ae0025"),
+        (True, True, True, False, "r5ri0026"),
+        (True, True, True, True, "r5na0027"),
     ],
 )
 def test_metadata_discriminator_still_requires_complete_catalog(
-    paced: bool, account_errors: bool, empty_read: bool, revision: str
+    paced: bool,
+    account_errors: bool,
+    empty_read: bool,
+    typed_absence: bool,
+    revision: str,
 ) -> None:
     connection = MagicMock()
     connection.execute.return_value.scalar_one.side_effect = [
         paced,
         account_errors,
         empty_read,
+        typed_absence,
     ]
     assert catalog.capacity_catalog_revision(connection) == revision
     expected = {
@@ -36,6 +42,7 @@ def test_metadata_discriminator_still_requires_complete_catalog(
         "r5pt0024": catalog.TOKEN_PACING_CATALOG_SHA256,
         "r5ae0025": catalog.ACCOUNT_ERRORS_CATALOG_SHA256,
         "r5ri0026": catalog.REVOCATION_READ_CATALOG_SHA256,
+        "r5na0027": catalog.ABSENCE_CATALOG_SHA256,
     }[revision]
     with (
         patch.object(

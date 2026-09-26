@@ -320,6 +320,7 @@ def build_bundle(request: ExportRequest, snapshot: ExportSnapshot) -> ExportBund
             *fields.JOINT_TABLE_FIELDS,
             *fields.USABILITY_TABLE_FIELDS,
             *fields.REVALIDATION_TABLE_FIELDS,
+            "password_first_bindings",
         ):
             if any(
                 row["owner_user_id"] != request.owner for row in rows.get(table, [])
@@ -331,7 +332,8 @@ def build_bundle(request: ExportRequest, snapshot: ExportSnapshot) -> ExportBund
         }
         if any(
             row["external_identity_id"] not in identity_ids
-            for row in rows.get("password_revalidation_requests", [])
+            for table in ("password_revalidation_requests", "password_first_bindings")
+            for row in rows.get(table, [])
         ):
             raise ExportError("integrity")
         operation_ids = {
@@ -432,6 +434,7 @@ def build_bundle(request: ExportRequest, snapshot: ExportSnapshot) -> ExportBund
             *fields.JOINT_TABLE_FIELDS,
             *fields.USABILITY_TABLE_FIELDS,
             *fields.REVALIDATION_TABLE_FIELDS,
+            "password_first_bindings",
         ):
             if table in projections:
                 documents[table + ".json"] = projections[table]

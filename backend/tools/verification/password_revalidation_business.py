@@ -37,7 +37,21 @@ from tools.verification.opencritic_pg_flow import configure
 from tools.verification.password_session_scenarios import rejected
 
 
-def verify(admin, runtime, gateway, owner, issue_new, expire, mode, calls, passed):
+def verify(
+    admin,
+    runtime,
+    gateway,
+    owner,
+    issue_new,
+    expire,
+    mode,
+    calls,
+    passed,
+    *,
+    source_errors=(JointStop,),
+    unbound_errors=None,
+    account_reference="synthetic-independent-account",
+):
     request, session = issue_new()
     proof = BusinessSessionAuthorization(
         owner,
@@ -61,7 +75,7 @@ def verify(admin, runtime, gateway, owner, issue_new, expire, mode, calls, passe
         grant_id=uuid4(),
         owner_user_id=owner,
         provider="opencritic",
-        account_reference="synthetic-independent-account",
+        account_reference=account_reference,
         window_reference=uuid4(),
         starts_at=now - timedelta(seconds=1),
         ends_at=now + timedelta(hours=1),
@@ -113,12 +127,12 @@ def verify(admin, runtime, gateway, owner, issue_new, expire, mode, calls, passe
         rejected(lambda: costs.authorize_source(owner), (ResearchCostUnavailable,))
         assert len(calls) == before + 1
         for action in ("renew", "model", "publish"):
-            rejected(lambda: sources.command(run, action), (JointStop,))
+            rejected(lambda: sources.command(run, action), source_errors)
         rejected(
             lambda: sources.permit(
                 run, grant.grant_id, "opencritic", "reviews:0", 262144
             ),
-            (JointStop,),
+            source_errors,
         )
         rejected(
             lambda: costs.dispatch(operation, "synthesis"),
@@ -133,7 +147,10 @@ def verify(admin, runtime, gateway, owner, issue_new, expire, mode, calls, passe
         ) as unit:
             from sqlalchemy.exc import SQLAlchemyError
 
-            rejected(unit.research_cost.authorize_source, (SQLAlchemyError,))
+            rejected(
+                unit.research_cost.authorize_source,
+                unbound_errors or (SQLAlchemyError,),
+            )
         passed("old_resource_graph_cannot_bypass_persisted_freshness_gate")
 
         # Settling a real prior dispatch does not need an observation or supplier.

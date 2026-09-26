@@ -2,7 +2,11 @@
 
 Status: concise historical entries and compatibility navigation. Current adopted facts belong to [handoff](../../PROJECT_HANDOFF.md), not an append-only production log. This ledger records bounded results; an old approval/window cannot be inherited.
 
-## September26 — Joint evidence utility and bounded expired custody
+## September26 — Typed absent password-reset observations
+
+[R5 primary record](../project/r5-new-account-password-observation.md) records qualified absence, trusted first binding and original monotonic cutoff/Action refusal; one additive r5na0027 and old-schema numeric compatibility. Focused and dedicated synthetic acceptance preserve 3000/24, eight in flight, ten-second checks and 600-second observations. Direct main-only material delivery/actual CI are tracked in handoff. Production migration/adoption, real no-reset first entry, actual token lifetime and post-trial entitlement remain open. No live business request, report, backup/receipt cleanup or Release is authorized here.
+
+## September26 — Prior joint evidence utility and bounded expired custody
 
 [R4 correction record](../project/r4-joint-evidence-utility.md): material9f57162 delivered by local feature/direct FF/main; CI36242663002/job108405986259 passed9,647 backend/two existing skips,1,271 frontend,129 extension,full typing/seven CLI paths/build/loader. Normal Auto-Deploy dep-dars50vf3r2c73ac604g from9f57162 was Live13:04:24Z, startup research closed. Fourteen-section diagnosis and deterministic saved limits/checks preserve old originals and honest insufficient status; local30 PG gates/focused/browser acceptance also passed. [Custody](../project/custody.md): four exact expired backups each DELETE200/list absence, operation ends unknown; Reviews receipt paths unresolved/no local deletion; later deadlines unchanged. No real source/model call, hosted report, new business expenditure or Release. One synthetic-temp cleanup was policy-blocked/NOT PASSED; artifacts retained without retry. This is the single compact handoff/ledger correction.
 

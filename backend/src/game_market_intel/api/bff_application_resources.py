@@ -349,6 +349,7 @@ class BffApplicationResources:
                         "r5pt0024",
                         "r5ae0025",
                         "r5ri0026",
+                        "r5na0027",
                     }
                     self._opencritic_schema = admitted_revision in {
                         "r4oc0019",
@@ -359,6 +360,7 @@ class BffApplicationResources:
                         "r5pt0024",
                         "r5ae0025",
                         "r5ri0026",
+                        "r5na0027",
                     }
                     self._joint_schema = admitted_revision in {
                         "r4jg0020",
@@ -368,6 +370,7 @@ class BffApplicationResources:
                         "r5pt0024",
                         "r5ae0025",
                         "r5ri0026",
+                        "r5na0027",
                     }
                 if admitted_revision in {
                     "r5ps0017",
@@ -380,6 +383,7 @@ class BffApplicationResources:
                     "r5pt0024",
                     "r5ae0025",
                     "r5ri0026",
+                    "r5na0027",
                 }:
                     password_active = await await_worker(
                         lambda: require_policy_configuration(
@@ -401,6 +405,7 @@ class BffApplicationResources:
                     "r5pt0024",
                     "r5ae0025",
                     "r5ri0026",
+                    "r5na0027",
                 }:
                     await await_worker(
                         lambda: require_revalidation_configuration(

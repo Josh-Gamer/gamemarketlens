@@ -165,8 +165,18 @@ def password_catalog_snapshot(
         sql, tables, functions = _JOINT_SQL, JOINT_TABLES, JOINT_FUNCTIONS
     elif revision == "r5su0021":
         sql, tables, functions = _USABILITY_SQL, USABILITY_TABLES, USABILITY_FUNCTIONS
-    elif revision in {"r5ir0022", "r5pc0023", "r5pt0024", "r5ae0025", "r5ri0026"}:
+    elif revision in {
+        "r5ir0022",
+        "r5pc0023",
+        "r5pt0024",
+        "r5ae0025",
+        "r5ri0026",
+        "r5na0027",
+    }:
         from game_market_intel.storage.postgresql.password_revalidation_catalog import (
+            ABSENCE_FUNCTIONS,
+            ABSENCE_SQL,
+            ABSENCE_TABLES,
             CAPACITY_SQL,
             REVALIDATION_FUNCTIONS,
             REVALIDATION_SQL,
@@ -176,6 +186,10 @@ def password_catalog_snapshot(
         sql = REVALIDATION_SQL if revision == "r5ir0022" else CAPACITY_SQL
         tables = USABILITY_TABLES | REVALIDATION_TABLES
         functions = USABILITY_FUNCTIONS | REVALIDATION_FUNCTIONS
+        if revision == "r5na0027":
+            sql = ABSENCE_SQL
+            tables = tables | ABSENCE_TABLES
+            functions = functions | ABSENCE_FUNCTIONS
     else:
         raise ValueError("Password security revision is incompatible.")
     catalog = connection.execute(
@@ -201,6 +215,7 @@ def admit_password_catalog(
             text("SELECT gmi.research_cost_revision()")
         ).scalar_one()
     from game_market_intel.storage.postgresql.password_revalidation_catalog import (
+        ABSENCE_CATALOG_SHA256,
         ACCOUNT_ERRORS_CATALOG_SHA256,
         CAPACITY_CATALOG_SHA256,
         REVALIDATION_CATALOG_SHA256,
@@ -209,6 +224,7 @@ def admit_password_catalog(
     )
 
     expected = {
+        "r5na0027": ABSENCE_CATALOG_SHA256,
         "r5ri0026": REVOCATION_READ_CATALOG_SHA256,
         "r5ae0025": ACCOUNT_ERRORS_CATALOG_SHA256,
         "r5pt0024": TOKEN_PACING_CATALOG_SHA256,

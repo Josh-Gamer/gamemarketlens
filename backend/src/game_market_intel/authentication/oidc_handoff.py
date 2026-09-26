@@ -237,7 +237,7 @@ class _SignInPrepared:
 
 @_dataclass(frozen=True, slots=True, repr=False)
 class _MutationValidation:
-    outcome: _Literal["success", "unavailable", "malformed"]
+    outcome: _Literal["success", "binding_ready", "unavailable", "malformed"]
     absolute_expires_at: _datetime | None
 
 
@@ -583,6 +583,22 @@ def _validate_activation_result(
             "unavailable" if all(item is None for item in empty) else "malformed",
             None,
         )
+    if value.outcome == "binding_ready":
+        valid_binding = (
+            value.authorization_attempt_id == authorization_attempt_id
+            and value.user_id == prepared.expected_user_id
+            and value.external_identity_id == prepared.expected_external_identity_id
+            and _result_time(value.activated_at) == observed_at
+            and value.session_id is None
+            and value.session_created_at is None
+            and value.idle_expires_at is None
+            and value.absolute_expires_at is None
+            and not value.replayed
+            and not value.password_policy_applied
+        )
+        return _MutationValidation(
+            "binding_ready" if valid_binding else "malformed", None
+        )
     if value.outcome != "activated":
         return _MutationValidation("malformed", None)
     session_issued_at = observed_at
@@ -845,6 +861,37 @@ class OidcAuthenticationHandoffService:
             return _restart_result()
         except Exception:
             return _restart_result(unavailable=True)
+
+        if validation is not None and validation.outcome == "binding_ready":
+            if type(prepared) is not _ActivationPrepared:
+                return _restart_result(unavailable=True)
+            from game_market_intel.authentication.password_revalidation_scope import (
+                completing_first_binding,
+            )
+
+            try:
+                with (
+                    completing_first_binding(prepared.expected_user_id),
+                    self._auth_uow_factory() as completion_uow,
+                ):
+                    gateway = completion_uow.gateway
+                    completed = gateway.activate_verified_self_registered_account(
+                        prepared.request
+                    )
+                    validation = _validate_activation_result(
+                        completed,
+                        prepared,
+                        authorization_attempt_id=handoff.authorization_attempt_id,
+                        observed_at=observed_at,
+                    )
+                    if validation.outcome in {"malformed", "binding_ready"}:
+                        completion_uow.rollback()
+                        return _restart_result(unavailable=True)
+                    completion_uow.commit()
+            except SessionAuthorizationRequired:
+                return _restart_result()
+            except Exception:
+                return _restart_result(unavailable=True)
 
         if validation is not None and validation.outcome == "unavailable":
             return _restart_result()

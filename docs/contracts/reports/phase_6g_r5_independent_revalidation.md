@@ -1,6 +1,10 @@
 # Phase 6G — R5: Independent Password-Change Revalidation and Controlled Production V2 Adoption
 
-## 2026-09-24 UTC — approved continuation, implementation in progress
+## Subsequent bounded contract increment
+
+The [September26 typed-observation record](../../project/r5-new-account-password-observation.md) supersedes only the unconditional rejection of a missing top-level reset field, after exact r5na0027 installation and explicit adoption. It defines qualified absence, trusted first binding and monotonic refusal; null/malformed/contradicted inputs and all other security, privacy, budget and original failed/unrun gates remain. The dated observations below are preserved, not refreshed by this pointer.
+
+## 2026-09-24 UTC — historical approved continuation checkpoint
 
 The author approved independent on-demand password-state revalidation and, after
 one exact external-parameters confirmation, production V2 adoption in this task.

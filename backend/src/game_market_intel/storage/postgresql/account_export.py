@@ -123,7 +123,7 @@ def _expected_types(table: str) -> dict[str, str]:
         }
     )
     groups["jsonb"].update({"scope", "permission_snapshot"})
-    uuid_fields.add("policy_request_id")
+    uuid_fields.update({"policy_request_id", "request_id"})
     groups["boolean"].update({"token_permitted", "user_permitted"})
     groups["numeric"] = {"reset_value"}
     groups["timestamp with time zone"] = {"valid_until"}
@@ -192,9 +192,11 @@ def remote_connection(target: ExportTarget, password: str) -> Connection:
         raise ExportError("unavailable") from None
 
 
-def _columns(table: str, alias: str) -> sql.Composed:
+def _columns(
+    table: str, alias: str, columns: tuple[str, ...] | None = None
+) -> sql.Composed:
     parts: list[sql.Composable] = []
-    for name in fields.KNOWN_TABLE_FIELDS[table]:
+    for name in fields.KNOWN_TABLE_FIELDS[table] if columns is None else columns:
         expression: sql.Composable
         if name == "reset_value":
             expression = sql.SQL("{}::text AS {}").format(
@@ -310,7 +312,13 @@ class PostgresqlAccountExportReader:
             observed, revision = self._admit(connection, request.target, budget)
             rows: dict[str, list[dict[str, Any]]] = {}
             for table in fields.TABLE_PROFILES[revision]:
-                rows[table] = self._read_table(connection, table, request.owner, budget)
+                rows[table] = self._read_table(
+                    connection,
+                    table,
+                    request.owner,
+                    budget,
+                    columns=fields.TABLE_PROFILES[revision][table],
+                )
                 if table == "users" and not rows[table]:
                     raise ExportError("owner_not_found")
             budget.milliseconds_left()
@@ -482,6 +490,7 @@ class PostgresqlAccountExportReader:
             "r5pt0024",
             "r5ae0025",
             "r5ri0026",
+            "r5na0027",
         }:
             password_roles = self._query(
                 connection,
@@ -500,7 +509,14 @@ class PostgresqlAccountExportReader:
                 for row in password_roles
             ):
                 raise ExportError("denied")
-        if revision in {"r5ir0022", "r5pc0023", "r5pt0024", "r5ae0025", "r5ri0026"}:
+        if revision in {
+            "r5ir0022",
+            "r5pc0023",
+            "r5pt0024",
+            "r5ae0025",
+            "r5ri0026",
+            "r5na0027",
+        }:
             independent_roles = self._query(
                 connection,
                 """
@@ -555,7 +571,7 @@ class PostgresqlAccountExportReader:
             self._query(
                 connection,
                 sql.SQL("SELECT {} FROM gmi.{} t LIMIT 0").format(
-                    _columns(table, "t"),
+                    _columns(table, "t", columns),
                     sql.Identifier(table),
                 ),
                 (),
@@ -570,7 +586,11 @@ class PostgresqlAccountExportReader:
         table: str,
         owner: UUID,
         budget: ReadBudget,
+        *,
+        columns: tuple[str, ...] | None = None,
     ) -> list[dict[str, Any]]:
+        if columns is None:
+            columns = fields.KNOWN_TABLE_FIELDS[table]
         extra: list[sql.Composable] = []
         joins: sql.Composable = sql.SQL("")
         conditions: list[sql.Composable] = []
@@ -647,7 +667,7 @@ class PostgresqlAccountExportReader:
                     sql.Identifier("t", owner_key),
                 )
             )
-        selected: sql.Composable = _columns(table, "t")
+        selected: sql.Composable = _columns(table, "t", columns)
         if extra:
             selected = selected + sql.SQL(", ") + sql.SQL(", ").join(extra)
         statement = sql.SQL(
@@ -682,9 +702,7 @@ class PostgresqlAccountExportReader:
                         validate_links(
                             row, owner, audit=table == "security_audit_events"
                         )
-                    projected = {
-                        key: row[key] for key in fields.KNOWN_TABLE_FIELDS[table]
-                    }
+                    projected = {key: row[key] for key in columns}
                     budget.include(projected)
                     result.append(projected)
         return result

@@ -12,8 +12,10 @@ import pytest
 from pydantic import SecretStr
 
 from game_market_intel.authentication.password_revalidation import (
+    AbsentPasswordObservation,
     ManagementConfiguration,
     ManagementPasswordClient,
+    PasswordObservation,
     PasswordRevalidationUnavailable,
     parse_observation,
 )
@@ -80,14 +82,21 @@ def test_exact_fractional_precision_and_conservative_same_second_cutoff() -> Non
         "2026-02-30T00:00:00Z",
     ],
 )
-def test_missing_null_malformed_and_future_are_unavailable(value: object) -> None:
+def test_null_malformed_and_future_are_unavailable(value: object) -> None:
     payload = profile()
     payload["last_password_reset"] = value
     with pytest.raises(PasswordRevalidationUnavailable):
         parse(payload)
+
+
+def test_missing_field_is_typed_without_invented_reset_or_history() -> None:
+    payload = profile()
     del payload["last_password_reset"]
-    with pytest.raises(PasswordRevalidationUnavailable):
-        parse(payload)
+    observed = parse(payload)
+    assert type(observed) is AbsentPasswordObservation
+    assert observed.received_at == NOW and len(observed.digest) == 32
+    assert not hasattr(observed, "reset_value")
+    assert not hasattr(observed, "cutoff_second")
 
 
 @pytest.mark.parametrize(
@@ -206,7 +215,8 @@ def test_client_exact_request_token_reuse_and_cookie_isolation() -> None:
             result = await client.observe(
                 SUBJECT, deadline=monotonic() + 10, permit=permit
             )
-            assert result.reset_value % 1 == Decimal("0.123456789")
+            assert isinstance(result, PasswordObservation)
+            assert Decimal("0.123456789") == result.reset_value % 1
         assert "secret" not in repr(client)
 
     asyncio.run(run())

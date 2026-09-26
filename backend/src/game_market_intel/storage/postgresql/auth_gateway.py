@@ -738,7 +738,7 @@ def _project_cleanup(row: RowMapping) -> OidcAuthorizationAttemptCleanupResult:
 
 def _project_activation(row: RowMapping) -> VerifiedSelfRegistrationActivationResult:
     raw_outcome = row["outcome"]
-    if raw_outcome not in ("activated", "unavailable"):
+    if raw_outcome not in ("activated", "binding_ready", "unavailable"):
         raise PersistenceValidationError()
     return VerifiedSelfRegistrationActivationResult(
         outcome=cast(VerifiedSelfRegistrationActivationOutcome, raw_outcome),
@@ -993,6 +993,11 @@ class PostgresqlAuthPersistenceGateway:
                     ),
                 ):
                     raise PersistenceValidationError()
+                if (
+                    isinstance(result, VerifiedSelfRegistrationActivationResult)
+                    and result.outcome == "binding_ready"
+                ):
+                    return result
                 if result.outcome != "unavailable":
                     if self._research_session_policy != "r5-fresh-auth-300-v1":
                         return cast(
@@ -1232,6 +1237,16 @@ class PostgresqlAuthPersistenceGateway:
         self._active_guard()
         if type(request) is not VerifiedSelfRegistrationActivationRequest:
             raise PersistenceValidationError()
+        from game_market_intel.authentication.password_revalidation_scope import (
+            first_binding_owner,
+        )
+
+        binding_owner = first_binding_owner()
+        if binding_owner is not None:
+            if binding_owner != request.user_id or self._revalidate is None:
+                raise PersistenceValidationError()
+            # The handoff committed the lawful binding; no AuthDB lock spans I/O.
+            self._revalidate(request.user_id)
         return self._one(
             _ACTIVATION_STATEMENT,
             {

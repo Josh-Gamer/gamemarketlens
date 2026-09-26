@@ -9,10 +9,27 @@ from uuid import UUID
 _SESSION: ContextVar[tuple[UUID, UUID, bytes] | None] = ContextVar(
     "gmi_password_check_session", default=None
 )
+_FIRST_BINDING: ContextVar[UUID | None] = ContextVar(
+    "gmi_password_first_binding", default=None
+)
 
 
 def checking_session() -> tuple[UUID, UUID, bytes] | None:
     return _SESSION.get()
+
+
+def first_binding_owner() -> UUID | None:
+    return _FIRST_BINDING.get()
+
+
+@contextmanager
+def completing_first_binding(owner: UUID) -> Iterator[None]:
+    """Only the committed trusted handoff installs this process-local context."""
+    token = _FIRST_BINDING.set(owner)
+    try:
+        yield
+    finally:
+        _FIRST_BINDING.reset(token)
 
 
 @contextmanager

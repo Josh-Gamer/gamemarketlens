@@ -13,6 +13,7 @@ from pydantic import SecretStr
 
 from game_market_intel.authentication.password_revalidation import (
     CHECK_SECONDS,
+    AbsentPasswordObservation,
     ManagementConfiguration,
     ManagementPasswordClient,
     PasswordRevalidationUnavailable,
@@ -187,16 +188,20 @@ class PasswordRevalidationGateway:
                     if confirmed is True:
                         return
                     raise PasswordRevalidationUnavailable()
+                absence_enabled = claim.get("absence_enabled", False)
+                keys = {
+                    "outcome",
+                    "subject",
+                    "issuer",
+                    "started_at",
+                    "deadline",
+                    "valid_until",
+                }
+                if "absence_enabled" in claim:
+                    keys.add("absence_enabled")
                 if (
-                    claim.keys()
-                    != {
-                        "outcome",
-                        "subject",
-                        "issuer",
-                        "started_at",
-                        "deadline",
-                        "valid_until",
-                    }
+                    type(absence_enabled) is not bool
+                    or claim.keys() != keys
                     or claim["outcome"] != "claimed"
                     or claim["issuer"] != self._configuration.issuer
                     or type(claim["subject"]) is not str
@@ -228,13 +233,22 @@ class PasswordRevalidationGateway:
                 observed = await self._client.observe(
                     claim["subject"], deadline=deadline, permit=permit
                 )
+                if isinstance(observed, AbsentPasswordObservation):
+                    if not absence_enabled:
+                        # Predecessors receive only their original numeric wire.
+                        raise PasswordRevalidationUnavailable()
+                    reset, value, cutoff = None, None, None
+                else:
+                    reset = observed.reset_text
+                    value = observed.reset_value
+                    cutoff = observed.cutoff_second
                 accepted = await self._command(
                     "SELECT gmi.complete_password_revalidation(%s,%s,%s,%s,%s,%s)",
                     (
                         request,
-                        observed.reset_text,
-                        observed.reset_value,
-                        observed.cutoff_second,
+                        reset,
+                        value,
+                        cutoff,
                         observed.received_at,
                         observed.digest,
                     ),
