@@ -1,6 +1,10 @@
 # Milestone history
 
-Status: concise historical entries and compatibility navigation. Current adopted facts belong to [handoff](../../PROJECT_HANDOFF.md), not an append-only production log. This ledger records bounded results; an old approval/window cannot be inherited.
+Status: compact historical entries and compatibility navigation. Current adopted facts belong to [handoff](../../PROJECT_HANDOFF.md), not an append-only production log. This ledger records bounded results; an old approval/window cannot be inherited.
+
+## September26 — Post-trial identity entitlements and token metadata
+
+[R5 primary record](../project/r5-post-trial-entitlement-and-token-lifetime.md): material f56d5ce and evidence e396fab delivered by local feature/direct FF/main-only pushes. Actual Free/8-day trial banner, ten adopted features and configured86,400s verified; actual issued expires_in still NOT RUN pending the single explicit live decision. Exact Attributes/verification-OTP/recovery/templates await the drafted, unsent supplier clarification; EssentialsUSD35/month is only the minimum displayed bundle candidate. Minimal strict-success metadata hook adds no request/schema/policy. CI36264347916/job108466036957 passed9,690 backend/two skips, both558-file typing targets,694-file Ruff and seven CLI paths; frontend/extension skipped. Local98 focused tests passed. Normal Auto-Deploy dep-das1enavcj2c73af6c90 Live, research-closed startup19:06:32.055667Z; evidence docs CI36265097533/job108468158134 passed. New token/user/auth/mail/reset/signup/source/model/report/spend0. Original24/3000 budgets, closed admission, custody failures/deadlines and Release responsibilities retained. This is the single compact handoff/ledger correction; no public opening, purchase, support send or Release.
 
 ## September26 — Typed absent password-reset observations
 
