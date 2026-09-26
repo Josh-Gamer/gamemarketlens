@@ -243,7 +243,7 @@ empty; binding conflicts and malformed read arguments still refuse. Runtime
 projects only explicit empty to200/intent=null; frontend shows no error or
 cancelled message. It does not swallow403, change CSRF/identity/session policy,
 or automatically revoke a session. Complete old catalog hashes remain frozen;
-new PG18.6 hash6589611f27b594a36ba1b7290d6c83c989d4f0b7df58b0d1e77fef92
+new PG18.6 hash6589611f27b594a36ba1b7290d6c83c989d4f0b7df58b0d1b68405d1e77fef92
 admits only the reviewed new body with unchanged grants/tables/triggers.
 
 Offline evidence:128 affected backend cases, then61 recovery/joint cases passed;
@@ -293,3 +293,92 @@ open window, silent identity relaxation, reset or old-report action is implied.
 | Console evidence | Additional directed reads Render12/Neon3/Auth0 tenant-app-usage3/RapidAPI8/ITAD3/OpenAI3. Fresh≤5-minute preflight and Generate quota snapshots; task-attributable OC growth only, bandwidth0.00%, no overage exposure/source spend. |
 | Evidence and custody | Original Generate body RAM≤16MiB/error≤16KiB; safe status/enum/length/hash before history. Successful root/gen0, reopen and canonical JSON/MD downloads compared independently. New artifacts retain original2026-10-02T16:00Z deadline; no extension of old objects. |
 | Close | Global/A false; revoke each newly registered manifest and five grants; research closed and temporary config/key removed; reconcile, normal logout and clear RAM/exit. No resetting failures/permits/spend. |
+
+## Recovery root and supplier-time compatibility (observed September26)
+
+Material e67cf05e2c2c638fa352a16ad800017310bebcf8 passed CI36232138481,
+job108377157373:9576 backend/2 existing skips,553 files on each typing target,
+1256 frontend and129 extension tests, all seven CLI paths and protected builds.
+Native refs/direct remote and connector agreed. The closed code deployment was
+Live09:37:35Z; its predecessor exited09:38:35Z. The exact forward migration
+committed09:43:45.822535Z; new revision/catalog and closed baseline passed.
+
+The task helper was finalized with additional SELECT160 and preflight16 requests/
+4801536 occupied bytes, accommodating only checkpointed ITAD transport recovery.
+Maximum cumulative budget therefore99 requests/31259648 occupied bytes. These
+are recorded increments under the author's default-budget approval, not resets.
+All47 offline helper checks passed; the actual new preflight needed10 requests,
+609243 observed body bytes and zero retries. Its six-stream binding was verified
+09:45:59.500472Z. The concrete window was09:47:59.505421–10:45Z, close11:15Z.
+
+Opening Save1 deployed dep-darpa00jo6nc738t5teg, Live09:50:13Z, startup
+09:50:10.622802Z/boot5e22c84d902d465ea25fbc9fe12896f9/single worker60.
+Registration remained false. Preflight showed2 own OC calls; before Generate,
+3 own calls/requests0.15%/bandwidth0.00%, with exact remaining quota
+still unknown under the approved evidence rule. OpenAI balance was$9.91; no
+billing setting changed. Global/A limits each became prior spent+$3, not two
+budgets. Normal A login's automatic revocation read returned200 with original
+65-byte body `{"data":{"outcome":"empty","intent":null},"warnings":[],"errors":[]}`,
+SHAe1f5ce07a463f501f467721bbd5c9682e75b349ac9eb1abf2eddb8c9f0eb735d.
+No automatic revocation occurred; the original production403 cause remains
+unproven even though this independently reproduced code defect is corrected.
+
+Operation39f426ef-b3ca-427e-a191-8abb46d5e692 admitted09:53:16.220866Z and
+saved root report-39872cccfe7c at09:53:35.328286Z, generation0, no parent,
+capacity1/5. All six streams were acquired with PARTIAL aggregate coverage:
+IGDB4, Wikidata2, Store1, Reviews4, OpenCritic3 and ITAD3 permits, every response
+observed. Generation body bytes497551/occupied5456896. Extraction settled
+1490550 usd_nano (8221 input/0 cached/8218 cache-write/926 output/485 reasoning),
+synthesis490425 (2632/0/2629/323/255): total$0.001980975. Old spend is immutable;
+final global/A each35581400 usd_nano represents the same spend. Run/cost closed,
+slot released, held/active/unfinished/unknown/other-eligible all0.
+
+The browser received HTTP200 but rejected this response and reported
+response_unavailable. CDP observed182226 decoded bytes then ERR_ABORTED; the
+Generate original body and history_capture enum could not be recovered. They
+remain UNAVAILABLE, never backfilled by history or another Generate. Two login
+buffer truncations remain despite the corrected mutable cursor; complete login
+request totals are not proven. The author requested capture repair after joint;
+that repair cannot retroactively close these gaps.
+
+A separate normal history GET is complete:184448 bytes, SHA
+515e9396a16c87e40c9f864bc3a9b28bfcb3e9e7192f81258a05101c306dc0a4. Offline
+inspection reproduced jointSchema=false, isJointReport=false and detail=false,
+while independent critic and price validators passed. The only schema failures
+were the two ITAD offer timestamps with supplier timezone offsets. Backend
+ItadOffer and the established price validator permit these aware timestamps;
+jointSchema incorrectly applied its UTC-only rule to every date-time field.
+The minimal correction reuses that price validator only for ItadOffer.timestamp
+and expiry, retaining UTC enforcement for report/source/authority times and all
+other semantic, identity, permission, age and fact-binding checks. The same
+unmodified history response then passed all three guards. No report bytes,
+identity rule, database schema, budget or source/model call is changed by this
+frontend repair. Synthetic tests cover positive/negative/zero offsets, expiry,
+invalid/naive/future times, conflicting retained facts and UTC-only fields.
+Canonical focused28 cases and typecheck passed. An earlier focused28 run used
+unnecessary worker flags; the unchanged canonical default run supersedes it.
+The initial SSR diagnostic produced shutdown dependency-scan noise; isolated
+no-discovery diagnostics then completed cleanly. Material CI/live acceptance
+of this final correction is recorded in the final handoff, not assumed here.
+
+Closing Save2 deployed dep-darpe63bc2fs7381331g, Live09:59:00Z, startup
+09:58:51.276967Z/bootc9c2f88fcff74aba895596c6aa11f384/closed. The prior joint
+worker60 exited10:00:00Z. The temporary ITAD key and joint configuration were
+marked for removal in that Save. Final SQL confirms global/A false and the
+exact manifest plus five grants revoked. Additional manual counts are
+connections10/read transactions9/SELECT86/writes4/acknowledgments4. Day Auth0
+counters moved2→3 user reads and1→2 tokens, inflight0; continuous-service limits
+are unchanged. Aggregate source attempts59 (original30, diagnostic2, preflight10,
+generation17); known body bytes2522547 exclude the diagnostic's encoded32632
+and the original six unknown-response attempts. Occupied upper bytes19166208.
+
+Database canonical originals: JSON165526 bytes/SHA
+6ce89de67ab933bd1105fe5ce16363a4b75aace4dc96db1aa14061a409e0a07f;
+Markdown32466 bytes/SHA
+69a3f6bbb9b38761c6f8b019ba7b3608413a3b73675aeb5d3df292f18ab7494e; both final-LF.
+Actual normal reopen/download/disk proof, final logout and capture-tool repair
+are separate subsequent acceptance, not claimed by these database observations.
+No second root or child was generated after the confirmed save. New root,
+originals and necessary task evidence keep2026-10-02T16:00Z custody; old object
+custody/dispositions remain unchanged. Public availability and full evidence
+completeness are not established by a saved root alone.

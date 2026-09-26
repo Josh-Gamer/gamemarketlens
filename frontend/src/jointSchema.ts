@@ -1,6 +1,6 @@
 /** Finite validator for the generated JointReportExport schema, never remote refs. */
 import contract from "./jointReport.schema.json";
-import { isPriceUrl } from "./itadPriceSnapshot";
+import { isPriceUrl, timestamp as priceTimestamp } from "./itadPriceSnapshot";
 
 type Schema = {
   $ref?: string; type?: string; const?: unknown; enum?: unknown[];
@@ -28,6 +28,11 @@ export function same(a: unknown, b: unknown): boolean {
     Object.keys(a).every((key) => Object.hasOwn(b, key) && same(a[key], b[key]));
 }
 const definitions = contract.$defs as Record<string, Schema>;
+// Supplier quote times retain their offsets; all other joint times remain UTC.
+const supplierTimes = new Set([
+  definitions.ItadOffer.properties?.timestamp,
+  ...(definitions.ItadOffer.properties?.expiry.anyOf ?? [])
+]);
 function validate(value: unknown, schema: Schema, depth: number): boolean {
   if (depth > 48) return false;
   if (schema.$ref) {
@@ -55,7 +60,7 @@ function validate(value: unknown, schema: Schema, depth: number): boolean {
           (schema.maxLength !== undefined && length > schema.maxLength) ||
           (schema.pattern && !new RegExp(schema.pattern).test(value))) return false;
       if (!schema.format) return true;
-      if (schema.format === "date-time") return stamp(value);
+      if (schema.format === "date-time") return supplierTimes.has(schema) ? priceTimestamp(value) : stamp(value);
       if (schema.format === "uri") return isPriceUrl(value);
       if (schema.format === "uuid") return /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/.test(value);
       if (schema.format === "date") return /^\d{4}-\d\d-\d\d$/.test(value) &&
