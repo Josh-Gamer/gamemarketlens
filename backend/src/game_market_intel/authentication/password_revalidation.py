@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 import hashlib
 import json
+import logging
 import re
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, field
@@ -20,6 +21,7 @@ from pydantic import SecretStr
 
 OBSERVATION_SECONDS = 600
 CHECK_SECONDS = 10
+_LOG = logging.getLogger(__name__)
 # The exact-user endpoint rejects last_password_reset in its inclusion list.
 # Exclude unrelated fields; parse_observation still rejects every extra field.
 EXCLUDED_FIELDS = (
@@ -259,6 +261,7 @@ class ManagementPasswordClient:
                 await permit("token")
                 cfg = self._configuration
                 started = monotonic()
+                requested_at = datetime.now(UTC)
                 raw = await self._read(
                     client,
                     "POST",
@@ -271,6 +274,7 @@ class ManagementPasswordClient:
                         "scope": "read:users",
                     },
                 )
+                received_at = datetime.now(UTC)
                 token = _json(raw)
                 if (
                     token.keys()
@@ -288,6 +292,18 @@ class ManagementPasswordClient:
                 self._token = SecretStr(token["access_token"])
                 self._token_until = started + token["expires_in"] - 1
                 self.token_lifetime_seconds = token["expires_in"]
+                if self._token_until > monotonic():
+                    # Bounded audit metadata uses the service's existing warning
+                    # sink. No raw object, credential, identity or token digest.
+                    _LOG.warning(
+                        "password_revalidation_token_metadata "
+                        "purpose=independent-password-check expires_in=%s "
+                        "scope=read:users token_type=Bearer "
+                        "requested_at=%s received_at=%s",
+                        self.token_lifetime_seconds,
+                        requested_at.isoformat(),
+                        received_at.isoformat(),
+                    )
             if self._token_until <= monotonic() or self._token is None:
                 raise PasswordRevalidationUnavailable()
             return self._token

@@ -14,7 +14,8 @@ Start with the question you want to answer. **Current guides describe supported 
 | Which retained objects or recovery limits matter? | [Operations](operations/README.md), [custody](project/custody.md) |
 | What did the controlled joint run establish? | [Bounded joint acceptance](project/joint-live-acceptance.md) and [retained preparation](project/joint-live-readiness.md) |
 | How are joint evidence limits and pending checks explained? | [Fourteen-section diagnosis and bounded correction](project/r4-joint-evidence-utility.md) |
-| Which new accounts can use an absent password-reset field? | [Typed observation, synthetic acceptance and bounded adoption](project/r5-new-account-password-observation.md) |
+| Which new accounts can use an absent password-reset field? | [Typed observation and accepted bounded adoption](project/r5-new-account-password-observation.md) |
+| Which identity features remain usable after trial, and what token lifetime is known? | [Ten-feature entitlement map, token layers and exact supplier questions](project/r5-post-trial-entitlement-and-token-lifetime.md) |
 | What remains proposed for the frontend? | [Brand and design brief](project/frontend-brand-brief.md) |
 | Where is a past decision, failed gate or original log? | [Short history ledger](history/milestone_history.md), [bounded section indexes](history/records/README.md), [phase context](../PROJECT_PHASE_CONTEXT.md) |
 | Where did an old document move? | [Complete disposition manifest](project/documentation-inventory.csv), [migration and verification](project/documentation-reorganization.md) |
