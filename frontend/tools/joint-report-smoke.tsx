@@ -11,6 +11,7 @@ import type { BffEnvelope, BffReportDetail, Guard } from "../src/bffWire";
 import { jointDetail, jointFixture, jointRun } from "../src/test/jointFixture";
 import { JOINT_OPERATION } from "../src/jointReport";
 import rootRaw from "../src/test/joint-root.json?raw";
+import guidanceRaw from "../src/test/joint-guidance.json?raw";
 import childRaw from "../src/test/joint-child.json?raw";
 import completeRaw from "../src/test/joint-complete.json?raw";
 import limitedRaw from "../src/test/joint-limited.json?raw";
@@ -21,7 +22,7 @@ import "../src/styles/global.css";
 import "../src/styles.css";
 
 const raw = { root: rootRaw, partial: childRaw, child: childRaw, complete: completeRaw, limited: limitedRaw,
-  c17: c17RootRaw, supplement: c17SupplementRaw };
+  c17: c17RootRaw, supplement: c17SupplementRaw, guidance: guidanceRaw };
 const originals = new Map<string, Record<"json" | "markdown", Uint8Array>>();
 const details = new Map<string, BffReportDetail>();
 const saved = new Map<string, BffReportDetail>();
@@ -37,7 +38,7 @@ window.addEventListener("message", event => {
 const sha = async (bytes: Uint8Array) => Array.from(new Uint8Array(
   await crypto.subtle.digest("SHA-256", Uint8Array.from(bytes).buffer)
 ), (b) => b.toString(16).padStart(2, "0")).join("");
-let scenario: "root" | "partial" | "complete" | "limited" | "insufficient" | "c17" | "bridge" = "root";
+let scenario: "root" | "partial" | "complete" | "limited" | "insufficient" | "c17" | "bridge" | "guidance" = "root";
 let failure: 401 | 503 | null = null;
 let issued = Date.now();
 let intentParent: BffReportDetail | undefined;
@@ -136,6 +137,7 @@ function Controls() {
     <label>Next generated report <select value={scenario} onChange={(event) => {
       scenario = event.target.value as typeof scenario; notify();
     }}><option value="root">Complete, six acquired streams</option><option value="partial">Partial, Wikidata unavailable</option>
+      <option value="guidance">Saved evidence guidance, six streams</option>
       <option value="complete">Complete, IGDB and offers</option>
       <option value="limited">Limited, offers only</option><option value="insufficient">Insufficient evidence</option>
       <option value="c17">C17 original and supplemented report</option>

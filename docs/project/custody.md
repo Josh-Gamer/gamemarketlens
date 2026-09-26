@@ -15,6 +15,71 @@ Fresh UTC at task start: **2026-09-25T15:22:45Z**. All six deadlines below were 
 
 A's earlier archived occupancy was5/5. The author later explicitly authorized deleting all A historical reports in this task. [The disposition record](report-disposition-2026-09-25.md) confirms all five named reports removed and a refreshed0/5 UI observation. The table retains their original custody dates for provenance; report deletion does not imply independent receipt/copy/backup deletion. The September26 controlled joint saved new root `report-39872cccfe7c` and read back1/5; this does not reverse any old deletion. That root, its two canonical Downloads copies and necessary bounded task evidence have the separately approved deadline **2026-10-02T16:00:00Z**, under A/local-author/task custody respectively; see [joint acceptance](joint-live-acceptance.md). No old object's deadline was extended. B remains disabled/preserve-data and was not touched.
 
+## September26 R4 approved expired-object disposition
+
+The author explicitly authorized deleting the four expired pre-migration backups
+and uniquely located expired receipt exports. That decision supersedes the
+earlier “requires confirmation” action status only for these exact targets;
+it creates no automatic deletion or extension for other objects. The approved
+tradeoff loses these backups' recovery ability and creates no replacement.
+
+The authenticated normal Neon Console preflight read each exact target's minimal
+metadata and empty endpoint list. All belonged to project
+`spring-water-72485860`, parent production `br-square-heart-armkku0s`,
+non-root/non-default/unprotected, with no child branches in the complete five-row
+project list and no associated compute. Backup names matched their recorded
+GPT-6/OC/R5 pre-cutover purposes. No data/SQL/credentials or backup contents were
+read; no new key, branch, compute, restore, default/protection or endpoint change.
+
+Fixed maximum window:2026-09-26T11:58:24Z–12:58:24Z. Actions ended and the
+Console tab closed at12:14:02.635Z; no background polling remains.
+
+| Exact branch | Original deadline | Single DELETE request UTC | HTTP / returned operation ID | Observable result |
+| --- | --- | --- | --- | --- |
+| br-quiet-morning-arz1h52x |2026-09-25T16:00:00Z|2026-09-26T11:58:48.010Z|200 / 583ee0e7-e451-466e-ab2f-70e94f1f2c95|Submitted; list absence; terminal unknown|
+| br-plain-forest-arv6r305 |2026-09-25T16:00:00Z|2026-09-26T12:12:27.385Z|200 / 81e0eba1-f421-4dea-8cd6-fd101f28b2e1|Submitted; list absence; terminal unknown|
+| br-autumn-pine-ar5wf5zm |2026-09-25T16:00:00Z|2026-09-26T12:13:05.955Z|200 / e0f92247-fea3-4dd2-90c4-fd9a858ac242|Submitted; list absence; terminal unknown|
+| br-fancy-frog-ar13u4m1 |2026-09-25T16:00:00Z|2026-09-26T12:13:30.969Z|200 / 9a00a85c-a7cf-4b3f-9b03-aef51293f8cf|Submitted; list absence; terminal unknown|
+
+Exactly four ordinary DELETEs, one per target. Each response had
+`pending_state=storage_deleted` and one `delete_timeline` operation at
+`running`; operation creation times were11:58:48Z,12:12:33Z,12:13:06Z and
+12:13:31Z respectively. This is not a confirmed storage terminal or secure erase.
+The final previously issued list response was read at12:13:55.399Z: one
+production branch, no continuation cursor, none of the four targets.
+No DELETE was retried; no purge/endpoint removal or operation-terminal polling
+was performed. The protected production branch/endpoint/database/project and
+long-lived security service were not changed by these actions.
+
+Console automatic list refresh had already produced at least nine GETs after
+the initial four preflights/first deletion. Remaining mutations stopped.
+The author then explicitly allowed **only Console automatic refresh counting**
+to be relaxed; the same window, four exact IDs, one DELETE each and no active
+polling remained. Initial navigation/table-locator timeouts did not repeat a
+mutation. Management-plane traffic is nonzero; source/model traffic is zero.
+The four older closed-condition-C operations were not queried or deleted.
+
+| Receipt group / object | Deadline UTC | This slice's result and reason |
+| --- | --- | --- |
+| Two independent Reviews receipt exports |2026-09-25T16:00:00Z|Expired; **not executed / identity-location unresolved**. Custody and the original task did not provide two exact local file paths; the original task said temporary controls were removed. The author replied “好像没有本地文件了”. This is uncertain absence, not fresh filesystem proof or a deletion by this slice. No broad scan/content reread/inbox action.|
+| R5 finite recovery/revalidation/capacity/performance private evidence |2026-09-26T16:00:00Z|Not due at12:14Z; retain original deadline. No early deletion, reminder or waiting for expiry. Final handoff checks time again.|
+| ITAD independent receipts |2026-09-27T16:00:00Z|Not due; untouched|
+| Registration mail/bounded receipts |2026-09-28T16:00:00Z|Not due; untouched|
+| GPT-6 and old OC approved copies/receipts |2026-09-30T16:00:00Z|Not due; untouched|
+| New joint original pair/necessary bounded evidence |2026-10-02T16:00:00Z|Explicitly retained for read-only review; original byte/hash invariants preserved|
+| baseline.json / final-files.json |Independent deadline unknown|Excluded; unresolved custody responsibility retained, not declared indefinitely compliant|
+
+No local receipt file was deleted: no uniquely identified expired local target
+was established. No email, recycle bin, browser history, vendor logs or sync
+versions were cleared. D1–D4 were not restored; source/helper code and long-term
+M2M/receiver/checker/DB security/audit/ledger objects remain outside receipt scope.
+
+There is still no accepted backup/PITR/restore evidence covering the current
+schema, cutoffs and costs. Deleted historical copies cannot provide that
+guarantee, and no new backup was created. Current accessible absence does not
+prove erasure from SSD/WAL/tool history/provider replicas. Minimum disposition
+metadata above is public; private receipt bodies/paths/identities are not.
+
 ## Exclusions and unknowns
 
 D1–D4 were user-deleted and must not be restored. `baseline.json` and `final-files.json` have independent unknown deadlines; do not assign them a new shared TTL. Long-term service credentials and security database records do not inherit short receipt deadlines. New account-error helpers and synthetic artifacts retain their original exact contract; no universal helper TTL is invented.

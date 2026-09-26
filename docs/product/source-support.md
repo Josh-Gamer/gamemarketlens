@@ -39,6 +39,8 @@ Each future joint source-use version must address storage, model text/metrics, d
 
 Source → Fact → Claim provenance remains inspectable. Coverage and citation indicators do not score source truth. Price is not sales/revenue; third-party estimates are not official performance; critic scores, player samples and store descriptions are distinct evidence types. Unknown counts remain unknown. Source-local platform, edition, country, currency and observation time survive synthesis.
 
+Joint generation stores deterministic evidence limits and pending checks in its existing section notes. Final-section insufficiency still means no supported game/market conclusion; saved provenance can nevertheless explain sampling, exclusions, unknown denominators and dated offers. No new facts, inference category, coverage upgrade or live call is introduced. [Evidence utility correction](../project/r4-joint-evidence-utility.md) records the fourteen-section diagnosis and offline acceptance; historical originals retain their exact interpretation.
+
 ## Versions and user-visible support
 
 Old twelve-section reports and their appended price/critic material keep their original schemas and bytes. Joint's fourteen-section schema makes professional criticism and pricing first-class sections. Same-scope children preserve the original scope/bindings and link their immutable root/parent; changed inputs create a new root. All applicable protected roots and children share five active slots with explicit deletion and no automatic eviction.

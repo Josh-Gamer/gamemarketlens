@@ -1,0 +1,1826 @@
+{
+  "schema_version": "selected_joint_game_evidence_v1",
+  "family": "joint_game_evidence",
+  "descriptor": {
+    "descriptor_version": 1,
+    "operation": "research_report_joint_game_evidence_run",
+    "report_family": "joint_game_evidence",
+    "outer_schema": "selected_joint_game_evidence_v1",
+    "scope": {
+      "research_object": {
+        "title": "Clockwork Orchard",
+        "canonical_source": "IGDB",
+        "canonical_source_id": "1950",
+        "canonical_url": "https://www.igdb.com/games/synthetic",
+        "revision": 1,
+        "research_object_id": "game-ac95b3c25595"
+      },
+      "requested_streams": [
+        "igdb",
+        "wikidata",
+        "steam_store",
+        "steam_reviews",
+        "opencritic",
+        "itad"
+      ],
+      "bindings": [
+        {
+          "stream": "igdb",
+          "provider_id": "1950",
+          "method": "canonical_igdb",
+          "evidence_references": [
+            "synthetic:binding"
+          ],
+          "game_type": "base_game",
+          "edition": "base_game",
+          "platform": "Windows",
+          "region": "US"
+        },
+        {
+          "stream": "wikidata",
+          "provider_id": "Q42",
+          "method": "official_cross_id",
+          "evidence_references": [
+            "synthetic:binding"
+          ],
+          "game_type": "base_game",
+          "edition": "base_game",
+          "platform": "Windows",
+          "region": "US"
+        },
+        {
+          "stream": "steam_store",
+          "provider_id": "123456",
+          "method": "official_cross_id",
+          "evidence_references": [
+            "synthetic:binding"
+          ],
+          "game_type": "base_game",
+          "edition": "base_game",
+          "platform": "Windows",
+          "region": "US"
+        },
+        {
+          "stream": "steam_reviews",
+          "provider_id": "123456",
+          "method": "official_cross_id",
+          "evidence_references": [
+            "synthetic:binding"
+          ],
+          "game_type": "base_game",
+          "edition": "base_game",
+          "platform": "Windows",
+          "region": "US"
+        },
+        {
+          "stream": "opencritic",
+          "provider_id": "42",
+          "method": "official_cross_id",
+          "evidence_references": [
+            "synthetic:binding"
+          ],
+          "game_type": "base_game",
+          "edition": "base_game",
+          "platform": "Windows",
+          "region": "US"
+        },
+        {
+          "stream": "itad",
+          "provider_id": "00000000-0000-4000-8000-000000000061",
+          "method": "official_cross_id",
+          "evidence_references": [
+            "synthetic:binding"
+          ],
+          "game_type": "base_game",
+          "edition": "base_game",
+          "platform": "Windows",
+          "region": "US"
+        }
+      ],
+      "use_versions": [
+        {
+          "stream": "igdb",
+          "version": "synthetic:use-v1",
+          "storage": true,
+          "model_text": true,
+          "model_metrics": true,
+          "display": true,
+          "export": true,
+          "retention_until": "2026-09-29T06:00:00Z"
+        },
+        {
+          "stream": "wikidata",
+          "version": "synthetic:use-v1",
+          "storage": true,
+          "model_text": true,
+          "model_metrics": true,
+          "display": true,
+          "export": true,
+          "retention_until": "2026-09-29T06:00:00Z"
+        },
+        {
+          "stream": "steam_store",
+          "version": "synthetic:use-v1",
+          "storage": true,
+          "model_text": true,
+          "model_metrics": true,
+          "display": true,
+          "export": true,
+          "retention_until": "2026-09-29T06:00:00Z"
+        },
+        {
+          "stream": "steam_reviews",
+          "version": "synthetic:use-v1",
+          "storage": true,
+          "model_text": true,
+          "model_metrics": true,
+          "display": true,
+          "export": true,
+          "retention_until": "2026-09-29T06:00:00Z"
+        },
+        {
+          "stream": "opencritic",
+          "version": "synthetic:use-v1",
+          "storage": true,
+          "model_text": true,
+          "model_metrics": true,
+          "display": true,
+          "export": true,
+          "retention_until": "2026-09-29T06:00:00Z"
+        },
+        {
+          "stream": "itad",
+          "version": "synthetic:use-v1",
+          "storage": true,
+          "model_text": true,
+          "model_metrics": true,
+          "display": true,
+          "export": true,
+          "retention_until": "2026-09-29T06:00:00Z"
+        }
+      ],
+      "locale": "en",
+      "country": "US",
+      "currency": "USD",
+      "price_platform": "Windows",
+      "shops": [
+        61,
+        35
+      ],
+      "review_strata": "english_schinese_positive_negative_first20_keep4_v1",
+      "critic_policy": "score_desc_asc_first10_keep5_unique_outlet_v1",
+      "limits_version": "joint_14_evidence_3_twitch_120_240_v1"
+    }
+  },
+  "report": {
+    "schema_version": "automatic_joint_game_report_v1",
+    "report_contract_version": "joint_game_report_v1",
+    "report_id": "report-ecfbac4a9f7e",
+    "research_object": {
+      "title": "Clockwork Orchard",
+      "canonical_source": "IGDB",
+      "canonical_source_id": "1950",
+      "canonical_url": "https://www.igdb.com/games/synthetic",
+      "revision": 1,
+      "research_object_id": "game-ac95b3c25595"
+    },
+    "source_records": [
+      {
+        "source_id": "src-458b6239bc99",
+        "stream": "igdb",
+        "provider_source_id": "1950",
+        "canonical_url": "https://www.igdb.com/games/synthetic-quest",
+        "attribution": "IGDB — third-party metadata",
+        "retrieved_at": "2026-09-26T12:19:50.758304Z",
+        "language": null,
+        "platform": "Windows",
+        "region": "US",
+        "content_sha256": "bf222843a8ffd760976fbe963948f1803364a37699bf4f48c168a3051df68673",
+        "synthetic": true
+      },
+      {
+        "source_id": "src-20f3fc7f3246",
+        "stream": "wikidata",
+        "provider_source_id": "Q42",
+        "canonical_url": "https://www.wikidata.org/wiki/Q42",
+        "attribution": "Wikidata — community structured data (CC0)",
+        "retrieved_at": "2026-09-26T12:19:50.768861Z",
+        "language": null,
+        "platform": "Windows",
+        "region": "US",
+        "content_sha256": "0d9b65b6ee6488d0d695e81fb10ed38ff123dcf97f288bfd2b406834a853ede3",
+        "synthetic": true
+      },
+      {
+        "source_id": "src-12392348ebf0",
+        "stream": "steam_store",
+        "provider_source_id": "123456",
+        "canonical_url": "https://store.steampowered.com/app/123456/synthetic/",
+        "attribution": "Steam Store — first-party product description",
+        "retrieved_at": "2026-09-26T12:19:50.796579Z",
+        "language": null,
+        "platform": "Windows",
+        "region": "US",
+        "content_sha256": "cc762cf659436136a001f3a3a29e7d458fa52152315bd76a1f592b600f0cf2b1",
+        "synthetic": true
+      },
+      {
+        "source_id": "src-3db6190a3830",
+        "stream": "steam_reviews",
+        "provider_source_id": "123456",
+        "canonical_url": "https://store.steampowered.com/appreviews/123456",
+        "attribution": "Steam Reviews — bounded language and polarity sample",
+        "retrieved_at": "2026-09-26T12:19:50.868480Z",
+        "language": null,
+        "platform": "Windows",
+        "region": "US",
+        "content_sha256": "10d3d1a24604d631c6a92fe63e11c663a19dd70ded39c49778724a71d03e3d0b",
+        "synthetic": true
+      },
+      {
+        "source_id": "src-56286d1929c8",
+        "stream": "opencritic",
+        "provider_source_id": "42",
+        "canonical_url": "https://opencritic.com/game/42/synthetic",
+        "attribution": "OpenCritic — professional critic aggregator",
+        "retrieved_at": "2026-09-26T12:19:50.860237Z",
+        "language": null,
+        "platform": "Windows",
+        "region": "US",
+        "content_sha256": "0664a6991ae85ac575e65e604f363419802ef6735c1103ad3a0026274a64240b",
+        "synthetic": true
+      },
+      {
+        "source_id": "src-7f8ed26db63b",
+        "stream": "itad",
+        "provider_source_id": "00000000-0000-4000-8000-000000000061",
+        "canonical_url": "https://isthereanydeal.com/game/ITAD_ONLY_R4_SENTINEL/info/",
+        "attribution": "IsThereAnyDeal — dated US/Windows offers",
+        "retrieved_at": "2026-09-26T12:19:50.914514Z",
+        "language": null,
+        "platform": "Windows",
+        "region": "US",
+        "content_sha256": "41dd5e17200168c03e29395df8fca55d54d18aeb7f023a9c074ea39ee5b186b8",
+        "synthetic": true
+      }
+    ],
+    "structured_facts": [
+      {
+        "fact_id": "fact-fde317d2d611",
+        "source_id": "src-458b6239bc99",
+        "stream": "igdb",
+        "kind": "metadata",
+        "section_id": "game_profile",
+        "locator": "json:igdb_game_profile_source_v1#/first_release_date",
+        "statement": "IGDB reports the first release date as 2023-11-14 UTC.",
+        "language": null,
+        "polarity": null,
+        "model_eligible": true
+      },
+      {
+        "fact_id": "fact-b7d0713620ef",
+        "source_id": "src-458b6239bc99",
+        "stream": "igdb",
+        "kind": "metadata",
+        "section_id": "game_profile",
+        "locator": "json:igdb_game_profile_source_v1#/platforms",
+        "statement": "IGDB lists platforms: PC (Microsoft Windows).",
+        "language": null,
+        "polarity": null,
+        "model_eligible": true
+      },
+      {
+        "fact_id": "fact-1463b9523c82",
+        "source_id": "src-458b6239bc99",
+        "stream": "igdb",
+        "kind": "metadata",
+        "section_id": "game_profile",
+        "locator": "json:igdb_game_profile_source_v1#/genres",
+        "statement": "IGDB lists genres: Adventure. IGDB reports game_type: Main Game. IGDB reports game_status: Released.",
+        "language": null,
+        "polarity": null,
+        "model_eligible": true
+      },
+      {
+        "fact_id": "fact-f44cac52cdbe",
+        "source_id": "src-458b6239bc99",
+        "stream": "igdb",
+        "kind": "metadata",
+        "section_id": "core_experience_and_differentiation",
+        "locator": "json:igdb_game_profile_source_v1#/game_modes",
+        "statement": "IGDB lists game_modes: Single player.",
+        "language": null,
+        "polarity": null,
+        "model_eligible": true
+      },
+      {
+        "fact_id": "fact-c7f45ffc4f68",
+        "source_id": "src-458b6239bc99",
+        "stream": "igdb",
+        "kind": "metadata",
+        "section_id": "core_experience_and_differentiation",
+        "locator": "json:igdb_game_profile_source_v1#/themes",
+        "statement": "IGDB lists themes: Fantasy.",
+        "language": null,
+        "polarity": null,
+        "model_eligible": true
+      },
+      {
+        "fact_id": "fact-8e3279346485",
+        "source_id": "src-458b6239bc99",
+        "stream": "igdb",
+        "kind": "metadata",
+        "section_id": "core_experience_and_differentiation",
+        "locator": "json:igdb_game_profile_source_v1#/player_perspectives",
+        "statement": "IGDB lists player_perspectives: Third person.",
+        "language": null,
+        "polarity": null,
+        "model_eligible": true
+      },
+      {
+        "fact_id": "fact-d74f6bada591",
+        "source_id": "src-458b6239bc99",
+        "stream": "igdb",
+        "kind": "metadata_text",
+        "section_id": "product_positioning",
+        "locator": "/summary",
+        "statement": "A bounded synthetic profile.",
+        "language": null,
+        "polarity": null,
+        "model_eligible": true
+      },
+      {
+        "fact_id": "fact-5d20212d82cd",
+        "source_id": "src-458b6239bc99",
+        "stream": "igdb",
+        "kind": "metadata_text",
+        "section_id": "core_experience_and_differentiation",
+        "locator": "/storyline",
+        "statement": "A synthetic journey.",
+        "language": null,
+        "polarity": null,
+        "model_eligible": true
+      },
+      {
+        "fact_id": "fact-9aac8d2764d2",
+        "source_id": "src-20f3fc7f3246",
+        "stream": "wikidata",
+        "kind": "metadata_text",
+        "section_id": "product_positioning",
+        "locator": "/description",
+        "statement": "synthetic video game",
+        "language": "en",
+        "polarity": null,
+        "model_eligible": true
+      },
+      {
+        "fact_id": "fact-ff1f3d0b7422",
+        "source_id": "src-12392348ebf0",
+        "stream": "steam_store",
+        "kind": "store_text",
+        "section_id": "product_positioning",
+        "locator": "/short_description",
+        "statement": "A synthetic tactical adventure.",
+        "language": null,
+        "polarity": null,
+        "model_eligible": true
+      },
+      {
+        "fact_id": "fact-ce06ed466b53",
+        "source_id": "src-12392348ebf0",
+        "stream": "steam_store",
+        "kind": "store_text",
+        "section_id": "core_experience_and_differentiation",
+        "locator": "/about_text",
+        "statement": "Explore a bounded synthetic world with tactical choices.",
+        "language": null,
+        "polarity": null,
+        "model_eligible": true
+      },
+      {
+        "fact_id": "fact-84b6fa1a40ea",
+        "source_id": "src-3db6190a3830",
+        "stream": "steam_reviews",
+        "kind": "player_text",
+        "section_id": "player_feedback_themes",
+        "locator": "/english/positive/reviews[english:positive:01]",
+        "statement": "Synthetic sample describes clear tactical choices and progression 0",
+        "language": "english",
+        "polarity": "positive",
+        "model_eligible": true
+      },
+      {
+        "fact_id": "fact-4ec1dda8bcc1",
+        "source_id": "src-3db6190a3830",
+        "stream": "steam_reviews",
+        "kind": "player_text",
+        "section_id": "player_feedback_themes",
+        "locator": "/english/positive/reviews[english:positive:02]",
+        "statement": "Synthetic sample describes clear tactical choices and progression 1",
+        "language": "english",
+        "polarity": "positive",
+        "model_eligible": true
+      },
+      {
+        "fact_id": "fact-7fedfde260c8",
+        "source_id": "src-3db6190a3830",
+        "stream": "steam_reviews",
+        "kind": "player_text",
+        "section_id": "player_feedback_themes",
+        "locator": "/english/positive/reviews[english:positive:03]",
+        "statement": "Synthetic sample describes clear tactical choices and progression 2",
+        "language": "english",
+        "polarity": "positive",
+        "model_eligible": true
+      },
+      {
+        "fact_id": "fact-a1a095586cdd",
+        "source_id": "src-3db6190a3830",
+        "stream": "steam_reviews",
+        "kind": "player_text",
+        "section_id": "player_feedback_themes",
+        "locator": "/english/positive/reviews[english:positive:04]",
+        "statement": "Synthetic sample describes clear tactical choices and progression 3",
+        "language": "english",
+        "polarity": "positive",
+        "model_eligible": true
+      },
+      {
+        "fact_id": "fact-193f214e7395",
+        "source_id": "src-3db6190a3830",
+        "stream": "steam_reviews",
+        "kind": "player_text",
+        "section_id": "player_feedback_themes",
+        "locator": "/english/negative/reviews[english:negative:01]",
+        "statement": "Synthetic sample describes clear tactical choices and progression 0",
+        "language": "english",
+        "polarity": "negative",
+        "model_eligible": true
+      },
+      {
+        "fact_id": "fact-3303e762f483",
+        "source_id": "src-3db6190a3830",
+        "stream": "steam_reviews",
+        "kind": "player_text",
+        "section_id": "player_feedback_themes",
+        "locator": "/english/negative/reviews[english:negative:02]",
+        "statement": "Synthetic sample describes clear tactical choices and progression 1",
+        "language": "english",
+        "polarity": "negative",
+        "model_eligible": true
+      },
+      {
+        "fact_id": "fact-99b40b711880",
+        "source_id": "src-3db6190a3830",
+        "stream": "steam_reviews",
+        "kind": "player_text",
+        "section_id": "player_feedback_themes",
+        "locator": "/english/negative/reviews[english:negative:03]",
+        "statement": "Synthetic sample describes clear tactical choices and progression 2",
+        "language": "english",
+        "polarity": "negative",
+        "model_eligible": true
+      },
+      {
+        "fact_id": "fact-96c4f35e3a2e",
+        "source_id": "src-3db6190a3830",
+        "stream": "steam_reviews",
+        "kind": "player_text",
+        "section_id": "player_feedback_themes",
+        "locator": "/english/negative/reviews[english:negative:04]",
+        "statement": "Synthetic sample describes clear tactical choices and progression 3",
+        "language": "english",
+        "polarity": "negative",
+        "model_eligible": true
+      },
+      {
+        "fact_id": "fact-bebc844a84a8",
+        "source_id": "src-3db6190a3830",
+        "stream": "steam_reviews",
+        "kind": "player_text",
+        "section_id": "player_feedback_themes",
+        "locator": "/schinese/positive/reviews[schinese:positive:01]",
+        "statement": "合成样本描述清晰的战术选择与成长过程，仅供离线验证 0",
+        "language": "schinese",
+        "polarity": "positive",
+        "model_eligible": true
+      },
+      {
+        "fact_id": "fact-bcfe20ddc2cd",
+        "source_id": "src-3db6190a3830",
+        "stream": "steam_reviews",
+        "kind": "player_text",
+        "section_id": "player_feedback_themes",
+        "locator": "/schinese/positive/reviews[schinese:positive:02]",
+        "statement": "合成样本描述清晰的战术选择与成长过程，仅供离线验证 1",
+        "language": "schinese",
+        "polarity": "positive",
+        "model_eligible": true
+      },
+      {
+        "fact_id": "fact-a801f72fcc43",
+        "source_id": "src-3db6190a3830",
+        "stream": "steam_reviews",
+        "kind": "player_text",
+        "section_id": "player_feedback_themes",
+        "locator": "/schinese/positive/reviews[schinese:positive:03]",
+        "statement": "合成样本描述清晰的战术选择与成长过程，仅供离线验证 2",
+        "language": "schinese",
+        "polarity": "positive",
+        "model_eligible": true
+      },
+      {
+        "fact_id": "fact-69e8293c4bf5",
+        "source_id": "src-3db6190a3830",
+        "stream": "steam_reviews",
+        "kind": "player_text",
+        "section_id": "player_feedback_themes",
+        "locator": "/schinese/positive/reviews[schinese:positive:04]",
+        "statement": "合成样本描述清晰的战术选择与成长过程，仅供离线验证 3",
+        "language": "schinese",
+        "polarity": "positive",
+        "model_eligible": true
+      },
+      {
+        "fact_id": "fact-aac52be74622",
+        "source_id": "src-3db6190a3830",
+        "stream": "steam_reviews",
+        "kind": "player_text",
+        "section_id": "player_feedback_themes",
+        "locator": "/schinese/negative/reviews[schinese:negative:01]",
+        "statement": "合成样本描述清晰的战术选择与成长过程，仅供离线验证 0",
+        "language": "schinese",
+        "polarity": "negative",
+        "model_eligible": true
+      },
+      {
+        "fact_id": "fact-6d532b1474c6",
+        "source_id": "src-3db6190a3830",
+        "stream": "steam_reviews",
+        "kind": "player_text",
+        "section_id": "player_feedback_themes",
+        "locator": "/schinese/negative/reviews[schinese:negative:02]",
+        "statement": "合成样本描述清晰的战术选择与成长过程，仅供离线验证 1",
+        "language": "schinese",
+        "polarity": "negative",
+        "model_eligible": true
+      },
+      {
+        "fact_id": "fact-be4fc33d9964",
+        "source_id": "src-3db6190a3830",
+        "stream": "steam_reviews",
+        "kind": "player_text",
+        "section_id": "player_feedback_themes",
+        "locator": "/schinese/negative/reviews[schinese:negative:03]",
+        "statement": "合成样本描述清晰的战术选择与成长过程，仅供离线验证 2",
+        "language": "schinese",
+        "polarity": "negative",
+        "model_eligible": true
+      },
+      {
+        "fact_id": "fact-3041cbc14b27",
+        "source_id": "src-3db6190a3830",
+        "stream": "steam_reviews",
+        "kind": "player_text",
+        "section_id": "player_feedback_themes",
+        "locator": "/schinese/negative/reviews[schinese:negative:04]",
+        "statement": "合成样本描述清晰的战术选择与成长过程，仅供离线验证 3",
+        "language": "schinese",
+        "polarity": "negative",
+        "model_eligible": true
+      },
+      {
+        "fact_id": "fact-22bfda768327",
+        "source_id": "src-56286d1929c8",
+        "stream": "opencritic",
+        "kind": "critic_metric",
+        "section_id": "professional_critic_evaluation",
+        "locator": "/top_critic_average",
+        "statement": "OpenCritic Top Critic Average / 100: 84.25; denominator unknown; mixed-platform aggregate.",
+        "language": null,
+        "polarity": null,
+        "model_eligible": true
+      },
+      {
+        "fact_id": "fact-5148a1a77266",
+        "source_id": "src-56286d1929c8",
+        "stream": "opencritic",
+        "kind": "critic_metric",
+        "section_id": "professional_critic_evaluation",
+        "locator": "/all_numeric_review_average",
+        "statement": "OpenCritic All numeric review average / 100: 80; denominator unknown; mixed-platform aggregate.",
+        "language": null,
+        "polarity": null,
+        "model_eligible": true
+      },
+      {
+        "fact_id": "fact-ce75d0841007",
+        "source_id": "src-56286d1929c8",
+        "stream": "opencritic",
+        "kind": "critic_metric",
+        "section_id": "professional_critic_evaluation",
+        "locator": "/critics_recommend_percent",
+        "statement": "OpenCritic Critics recommend percent: 77.75; denominator unknown; mixed-platform aggregate.",
+        "language": null,
+        "polarity": null,
+        "model_eligible": true
+      },
+      {
+        "fact_id": "fact-b51cd1f156ce",
+        "source_id": "src-56286d1929c8",
+        "stream": "opencritic",
+        "kind": "critic_entry",
+        "section_id": "professional_critic_evaluation",
+        "locator": "/reviews/0",
+        "statement": "{\"outlet_id\":1,\"outlet_name\":\"Synthetic Press 1\",\"external_url\":\"https://reviews.example.org/42/1\",\"published_date\":\"2026-09-20\",\"platforms\":[\"PC\"],\"normalized_score\":\"95\",\"score_format_name\":\"Ten-point\",\"score_format_short_name\":\"x / 10\",\"original_numeric_score\":\"9.5\",\"score_base\":\"10\",\"score_decimals\":1,\"recommendation_signal\":\"100\",\"snippet\":\"The clockwork routes reward careful planning.\",\"language\":\"en\",\"numeric\":true,\"band\":\"high\"}",
+        "language": null,
+        "polarity": null,
+        "model_eligible": true
+      },
+      {
+        "fact_id": "fact-bacd64792d22",
+        "source_id": "src-56286d1929c8",
+        "stream": "opencritic",
+        "kind": "critic_entry",
+        "section_id": "professional_critic_evaluation",
+        "locator": "/reviews/1",
+        "statement": "{\"outlet_id\":2,\"outlet_name\":\"Synthetic Press 2\",\"external_url\":\"https://reviews.example.org/42/2\",\"published_date\":\"2026-09-20\",\"platforms\":[\"Synthetic Console\"],\"normalized_score\":\"90\",\"score_format_name\":\"Ten-point\",\"score_format_short_name\":\"x / 10\",\"original_numeric_score\":\"9\",\"score_base\":\"10\",\"score_decimals\":1,\"recommendation_signal\":\"100\",\"snippet\":\"The bright orchards make exploration inviting.\",\"language\":\"en\",\"numeric\":true,\"band\":\"high\"}",
+        "language": null,
+        "polarity": null,
+        "model_eligible": true
+      },
+      {
+        "fact_id": "fact-e1178e0a4d06",
+        "source_id": "src-56286d1929c8",
+        "stream": "opencritic",
+        "kind": "critic_entry",
+        "section_id": "professional_critic_evaluation",
+        "locator": "/reviews/2",
+        "statement": "{\"outlet_id\":3,\"outlet_name\":\"Synthetic Press 3\",\"external_url\":\"https://reviews.example.org/42/3\",\"published_date\":\"2026-09-20\",\"platforms\":[\"PC\"],\"normalized_score\":\"35\",\"score_format_name\":\"Ten-point\",\"score_format_short_name\":\"x / 10\",\"original_numeric_score\":\"3.5\",\"score_base\":\"10\",\"score_decimals\":1,\"recommendation_signal\":\"0\",\"snippet\":\"Repeated harvesting makes the final hours drag.\",\"language\":\"en\",\"numeric\":true,\"band\":\"low\"}",
+        "language": null,
+        "polarity": null,
+        "model_eligible": true
+      },
+      {
+        "fact_id": "fact-1a9e59f61315",
+        "source_id": "src-56286d1929c8",
+        "stream": "opencritic",
+        "kind": "critic_entry",
+        "section_id": "professional_critic_evaluation",
+        "locator": "/reviews/3",
+        "statement": "{\"outlet_id\":4,\"outlet_name\":\"Synthetic Press 4\",\"external_url\":\"https://reviews.example.org/42/4\",\"published_date\":\"2026-09-20\",\"platforms\":[\"Synthetic Console\"],\"normalized_score\":\"45\",\"score_format_name\":\"Ten-point\",\"score_format_short_name\":\"x / 10\",\"original_numeric_score\":\"4.5\",\"score_base\":\"10\",\"score_decimals\":1,\"recommendation_signal\":\"0\",\"snippet\":\"The navigation obscures otherwise interesting choices.\",\"language\":\"en\",\"numeric\":true,\"band\":\"low\"}",
+        "language": null,
+        "polarity": null,
+        "model_eligible": true
+      },
+      {
+        "fact_id": "fact-5e0575d275a7",
+        "source_id": "src-7f8ed26db63b",
+        "stream": "itad",
+        "kind": "offer",
+        "section_id": "pricing_and_promotions",
+        "locator": "/offers/0",
+        "statement": "{\"country\":\"US\",\"shop\":{\"id\":61,\"name\":\"Steam\"},\"price\":{\"amount\":\"89.123456789012\",\"amountInt\":7,\"currency\":\"USD\"},\"regular\":{\"amount\":\"100\",\"amountInt\":3,\"currency\":\"USD\"},\"cut\":13,\"voucher\":null,\"platforms\":[{\"id\":1,\"name\":\"Windows\"}],\"drm\":[],\"timestamp\":\"2026-09-19T05:51:23Z\",\"expiry\":null,\"url\":\"https://offers.example.invalid/ITAD_ONLY_R4_SENTINEL/61?affiliate=kept&x=%7C\"}",
+        "language": null,
+        "polarity": null,
+        "model_eligible": true
+      },
+      {
+        "fact_id": "fact-70f71c82a0f6",
+        "source_id": "src-7f8ed26db63b",
+        "stream": "itad",
+        "kind": "offer",
+        "section_id": "pricing_and_promotions",
+        "locator": "/offers/1",
+        "statement": "{\"country\":\"US\",\"shop\":{\"id\":35,\"name\":\"GOG\"},\"price\":{\"amount\":\"89.123456789012\",\"amountInt\":7,\"currency\":\"USD\"},\"regular\":{\"amount\":\"100\",\"amountInt\":3,\"currency\":\"USD\"},\"cut\":13,\"voucher\":null,\"platforms\":[{\"id\":1,\"name\":\"Windows\"}],\"drm\":[],\"timestamp\":\"2026-09-19T05:51:23Z\",\"expiry\":null,\"url\":\"https://offers.example.invalid/ITAD_ONLY_R4_SENTINEL/35?affiliate=kept&x=%7C\"}",
+        "language": null,
+        "polarity": null,
+        "model_eligible": true
+      }
+    ],
+    "report_claims": [
+      {
+        "claim_id": "claim-47482f658b81",
+        "section_id": "professional_critic_evaluation",
+        "statement": "OpenCritic Top Critic Average / 100: 84.25; denominator unknown; mixed-platform aggregate.",
+        "fact_ids": [
+          "fact-22bfda768327"
+        ],
+        "classification": "observation"
+      },
+      {
+        "claim_id": "claim-e528863c47e2",
+        "section_id": "professional_critic_evaluation",
+        "statement": "OpenCritic All numeric review average / 100: 80; denominator unknown; mixed-platform aggregate.",
+        "fact_ids": [
+          "fact-5148a1a77266"
+        ],
+        "classification": "observation"
+      },
+      {
+        "claim_id": "claim-38e3dfc051ea",
+        "section_id": "professional_critic_evaluation",
+        "statement": "OpenCritic Critics recommend percent: 77.75; denominator unknown; mixed-platform aggregate.",
+        "fact_ids": [
+          "fact-ce75d0841007"
+        ],
+        "classification": "observation"
+      },
+      {
+        "claim_id": "claim-b66202dd388e",
+        "section_id": "pricing_and_promotions",
+        "statement": "{\"country\":\"US\",\"shop\":{\"id\":61,\"name\":\"Steam\"},\"price\":{\"amount\":\"89.123456789012\",\"amountInt\":7,\"currency\":\"USD\"},\"regular\":{\"amount\":\"100\",\"amountInt\":3,\"currency\":\"USD\"},\"cut\":13,\"voucher\":null,\"platforms\":[{\"id\":1,\"name\":\"Windows\"}],\"drm\":[],\"timestamp\":\"2026-09-19T05:51:23Z\",\"expiry\":null,\"url\":\"https://offers.example.invalid/ITAD_ONLY_R4_SENTINEL/61?affiliate=kept&x=%7C\"}",
+        "fact_ids": [
+          "fact-5e0575d275a7"
+        ],
+        "classification": "observation"
+      },
+      {
+        "claim_id": "claim-97f059db10c0",
+        "section_id": "pricing_and_promotions",
+        "statement": "{\"country\":\"US\",\"shop\":{\"id\":35,\"name\":\"GOG\"},\"price\":{\"amount\":\"89.123456789012\",\"amountInt\":7,\"currency\":\"USD\"},\"regular\":{\"amount\":\"100\",\"amountInt\":3,\"currency\":\"USD\"},\"cut\":13,\"voucher\":null,\"platforms\":[{\"id\":1,\"name\":\"Windows\"}],\"drm\":[],\"timestamp\":\"2026-09-19T05:51:23Z\",\"expiry\":null,\"url\":\"https://offers.example.invalid/ITAD_ONLY_R4_SENTINEL/35?affiliate=kept&x=%7C\"}",
+        "fact_ids": [
+          "fact-70f71c82a0f6"
+        ],
+        "classification": "observation"
+      },
+      {
+        "claim_id": "claim-b159215764a6",
+        "section_id": "professional_critic_evaluation",
+        "statement": "{\"outlet_id\":1,\"outlet_name\":\"Synthetic Press 1\",\"external_url\":\"https://reviews.example.org/42/1\",\"published_date\":\"2026-09-20\",\"platforms\":[\"PC\"],\"normalized_score\":\"95\",\"score_format_name\":\"Ten-point\",\"score_format_short_name\":\"x / 10\",\"original_numeric_score\":\"9.5\",\"score_base\":\"10\",\"score_decimals\":1,\"recommendation_signal\":\"100\",\"snippet\":\"The clockwork routes reward careful planning.\",\"language\":\"en\",\"numeric\":true,\"band\":\"high\"}",
+        "fact_ids": [
+          "fact-b51cd1f156ce"
+        ],
+        "classification": "observation"
+      },
+      {
+        "claim_id": "claim-77e56a82e4dc",
+        "section_id": "professional_critic_evaluation",
+        "statement": "{\"outlet_id\":2,\"outlet_name\":\"Synthetic Press 2\",\"external_url\":\"https://reviews.example.org/42/2\",\"published_date\":\"2026-09-20\",\"platforms\":[\"Synthetic Console\"],\"normalized_score\":\"90\",\"score_format_name\":\"Ten-point\",\"score_format_short_name\":\"x / 10\",\"original_numeric_score\":\"9\",\"score_base\":\"10\",\"score_decimals\":1,\"recommendation_signal\":\"100\",\"snippet\":\"The bright orchards make exploration inviting.\",\"language\":\"en\",\"numeric\":true,\"band\":\"high\"}",
+        "fact_ids": [
+          "fact-bacd64792d22"
+        ],
+        "classification": "observation"
+      },
+      {
+        "claim_id": "claim-7d925857ef88",
+        "section_id": "professional_critic_evaluation",
+        "statement": "{\"outlet_id\":3,\"outlet_name\":\"Synthetic Press 3\",\"external_url\":\"https://reviews.example.org/42/3\",\"published_date\":\"2026-09-20\",\"platforms\":[\"PC\"],\"normalized_score\":\"35\",\"score_format_name\":\"Ten-point\",\"score_format_short_name\":\"x / 10\",\"original_numeric_score\":\"3.5\",\"score_base\":\"10\",\"score_decimals\":1,\"recommendation_signal\":\"0\",\"snippet\":\"Repeated harvesting makes the final hours drag.\",\"language\":\"en\",\"numeric\":true,\"band\":\"low\"}",
+        "fact_ids": [
+          "fact-e1178e0a4d06"
+        ],
+        "classification": "observation"
+      },
+      {
+        "claim_id": "claim-e423bace13ce",
+        "section_id": "professional_critic_evaluation",
+        "statement": "{\"outlet_id\":4,\"outlet_name\":\"Synthetic Press 4\",\"external_url\":\"https://reviews.example.org/42/4\",\"published_date\":\"2026-09-20\",\"platforms\":[\"Synthetic Console\"],\"normalized_score\":\"45\",\"score_format_name\":\"Ten-point\",\"score_format_short_name\":\"x / 10\",\"original_numeric_score\":\"4.5\",\"score_base\":\"10\",\"score_decimals\":1,\"recommendation_signal\":\"0\",\"snippet\":\"The navigation obscures otherwise interesting choices.\",\"language\":\"en\",\"numeric\":true,\"band\":\"low\"}",
+        "fact_ids": [
+          "fact-1a9e59f61315"
+        ],
+        "classification": "observation"
+      },
+      {
+        "claim_id": "claim-97a2a66f523f",
+        "section_id": "game_profile",
+        "statement": "IGDB reports the first release date as 2023-11-14 UTC.",
+        "fact_ids": [
+          "fact-fde317d2d611"
+        ],
+        "classification": "observation"
+      },
+      {
+        "claim_id": "claim-21583ec77f41",
+        "section_id": "game_profile",
+        "statement": "IGDB lists platforms: PC (Microsoft Windows).",
+        "fact_ids": [
+          "fact-b7d0713620ef"
+        ],
+        "classification": "observation"
+      },
+      {
+        "claim_id": "claim-6c117afa2614",
+        "section_id": "game_profile",
+        "statement": "IGDB lists genres: Adventure. IGDB reports game_type: Main Game. IGDB reports game_status: Released.",
+        "fact_ids": [
+          "fact-1463b9523c82"
+        ],
+        "classification": "observation"
+      },
+      {
+        "claim_id": "claim-14a801a0b76c",
+        "section_id": "core_experience_and_differentiation",
+        "statement": "IGDB lists game_modes: Single player.",
+        "fact_ids": [
+          "fact-f44cac52cdbe"
+        ],
+        "classification": "observation"
+      },
+      {
+        "claim_id": "claim-227ee09f2521",
+        "section_id": "core_experience_and_differentiation",
+        "statement": "IGDB lists themes: Fantasy.",
+        "fact_ids": [
+          "fact-c7f45ffc4f68"
+        ],
+        "classification": "observation"
+      },
+      {
+        "claim_id": "claim-90d4575818f1",
+        "section_id": "core_experience_and_differentiation",
+        "statement": "IGDB lists player_perspectives: Third person.",
+        "fact_ids": [
+          "fact-8e3279346485"
+        ],
+        "classification": "observation"
+      },
+      {
+        "claim_id": "claim-665ea02acd3f",
+        "section_id": "product_positioning",
+        "statement": "A bounded synthetic profile.",
+        "fact_ids": [
+          "fact-d74f6bada591"
+        ],
+        "classification": "observation"
+      },
+      {
+        "claim_id": "claim-c95e3049686f",
+        "section_id": "core_experience_and_differentiation",
+        "statement": "A synthetic journey.",
+        "fact_ids": [
+          "fact-5d20212d82cd"
+        ],
+        "classification": "observation"
+      },
+      {
+        "claim_id": "claim-b0ddd48d56e6",
+        "section_id": "product_positioning",
+        "statement": "synthetic video game",
+        "fact_ids": [
+          "fact-9aac8d2764d2"
+        ],
+        "classification": "observation"
+      },
+      {
+        "claim_id": "claim-bf41566ca363",
+        "section_id": "product_positioning",
+        "statement": "A synthetic tactical adventure.",
+        "fact_ids": [
+          "fact-ff1f3d0b7422"
+        ],
+        "classification": "observation"
+      },
+      {
+        "claim_id": "claim-6ec29487341d",
+        "section_id": "core_experience_and_differentiation",
+        "statement": "Explore a bounded synthetic world with tactical choices.",
+        "fact_ids": [
+          "fact-ce06ed466b53"
+        ],
+        "classification": "observation"
+      },
+      {
+        "claim_id": "claim-415b7c9366d0",
+        "section_id": "strengths",
+        "statement": "Synthetic sample describes clear tactical choices and progression 0",
+        "fact_ids": [
+          "fact-84b6fa1a40ea"
+        ],
+        "classification": "quotation"
+      },
+      {
+        "claim_id": "claim-2de881f955b8",
+        "section_id": "strengths",
+        "statement": "Synthetic sample describes clear tactical choices and progression 1",
+        "fact_ids": [
+          "fact-4ec1dda8bcc1"
+        ],
+        "classification": "quotation"
+      },
+      {
+        "claim_id": "claim-03ccfb9218db",
+        "section_id": "strengths",
+        "statement": "Synthetic sample describes clear tactical choices and progression 2",
+        "fact_ids": [
+          "fact-7fedfde260c8"
+        ],
+        "classification": "quotation"
+      },
+      {
+        "claim_id": "claim-1d52f8d186e4",
+        "section_id": "strengths",
+        "statement": "Synthetic sample describes clear tactical choices and progression 3",
+        "fact_ids": [
+          "fact-a1a095586cdd"
+        ],
+        "classification": "quotation"
+      },
+      {
+        "claim_id": "claim-454ea2aad1c4",
+        "section_id": "weaknesses_and_player_pain_points",
+        "statement": "Synthetic sample describes clear tactical choices and progression 0",
+        "fact_ids": [
+          "fact-193f214e7395"
+        ],
+        "classification": "quotation"
+      },
+      {
+        "claim_id": "claim-f6b6bd415a95",
+        "section_id": "weaknesses_and_player_pain_points",
+        "statement": "Synthetic sample describes clear tactical choices and progression 1",
+        "fact_ids": [
+          "fact-3303e762f483"
+        ],
+        "classification": "quotation"
+      },
+      {
+        "claim_id": "claim-48e1149817e1",
+        "section_id": "weaknesses_and_player_pain_points",
+        "statement": "Synthetic sample describes clear tactical choices and progression 2",
+        "fact_ids": [
+          "fact-99b40b711880"
+        ],
+        "classification": "quotation"
+      },
+      {
+        "claim_id": "claim-551131932ade",
+        "section_id": "weaknesses_and_player_pain_points",
+        "statement": "Synthetic sample describes clear tactical choices and progression 3",
+        "fact_ids": [
+          "fact-96c4f35e3a2e"
+        ],
+        "classification": "quotation"
+      },
+      {
+        "claim_id": "claim-61e42a39ae65",
+        "section_id": "strengths",
+        "statement": "合成样本描述清晰的战术选择与成长过程，仅供离线验证 0",
+        "fact_ids": [
+          "fact-bebc844a84a8"
+        ],
+        "classification": "quotation"
+      },
+      {
+        "claim_id": "claim-ee6927fb7b31",
+        "section_id": "strengths",
+        "statement": "合成样本描述清晰的战术选择与成长过程，仅供离线验证 1",
+        "fact_ids": [
+          "fact-bcfe20ddc2cd"
+        ],
+        "classification": "quotation"
+      },
+      {
+        "claim_id": "claim-40f13e699f1c",
+        "section_id": "strengths",
+        "statement": "合成样本描述清晰的战术选择与成长过程，仅供离线验证 2",
+        "fact_ids": [
+          "fact-a801f72fcc43"
+        ],
+        "classification": "quotation"
+      },
+      {
+        "claim_id": "claim-12c00f66ea4a",
+        "section_id": "strengths",
+        "statement": "合成样本描述清晰的战术选择与成长过程，仅供离线验证 3",
+        "fact_ids": [
+          "fact-69e8293c4bf5"
+        ],
+        "classification": "quotation"
+      },
+      {
+        "claim_id": "claim-2c1d0c5ed501",
+        "section_id": "weaknesses_and_player_pain_points",
+        "statement": "合成样本描述清晰的战术选择与成长过程，仅供离线验证 0",
+        "fact_ids": [
+          "fact-aac52be74622"
+        ],
+        "classification": "quotation"
+      },
+      {
+        "claim_id": "claim-cba16c2bf466",
+        "section_id": "weaknesses_and_player_pain_points",
+        "statement": "合成样本描述清晰的战术选择与成长过程，仅供离线验证 1",
+        "fact_ids": [
+          "fact-6d532b1474c6"
+        ],
+        "classification": "quotation"
+      },
+      {
+        "claim_id": "claim-85432a7fff2a",
+        "section_id": "weaknesses_and_player_pain_points",
+        "statement": "合成样本描述清晰的战术选择与成长过程，仅供离线验证 2",
+        "fact_ids": [
+          "fact-be4fc33d9964"
+        ],
+        "classification": "quotation"
+      },
+      {
+        "claim_id": "claim-d19f5ad5c50b",
+        "section_id": "weaknesses_and_player_pain_points",
+        "statement": "合成样本描述清晰的战术选择与成长过程，仅供离线验证 3",
+        "fact_ids": [
+          "fact-3041cbc14b27"
+        ],
+        "classification": "quotation"
+      },
+      {
+        "claim_id": "claim-17e166826b64",
+        "section_id": "executive_summary",
+        "statement": "OpenCritic Top Critic Average / 100: 84.25; denominator unknown; mixed-platform aggregate.",
+        "fact_ids": [
+          "fact-22bfda768327"
+        ],
+        "classification": "observation"
+      },
+      {
+        "claim_id": "claim-986ade71ff99",
+        "section_id": "executive_summary",
+        "statement": "OpenCritic All numeric review average / 100: 80; denominator unknown; mixed-platform aggregate.",
+        "fact_ids": [
+          "fact-5148a1a77266"
+        ],
+        "classification": "observation"
+      },
+      {
+        "claim_id": "claim-b44bdfb34a38",
+        "section_id": "executive_summary",
+        "statement": "OpenCritic Critics recommend percent: 77.75; denominator unknown; mixed-platform aggregate.",
+        "fact_ids": [
+          "fact-ce75d0841007"
+        ],
+        "classification": "observation"
+      },
+      {
+        "claim_id": "claim-86dbf1482963",
+        "section_id": "executive_summary",
+        "statement": "{\"country\":\"US\",\"shop\":{\"id\":61,\"name\":\"Steam\"},\"price\":{\"amount\":\"89.123456789012\",\"amountInt\":7,\"currency\":\"USD\"},\"regular\":{\"amount\":\"100\",\"amountInt\":3,\"currency\":\"USD\"},\"cut\":13,\"voucher\":null,\"platforms\":[{\"id\":1,\"name\":\"Windows\"}],\"drm\":[],\"timestamp\":\"2026-09-19T05:51:23Z\",\"expiry\":null,\"url\":\"https://offers.example.invalid/ITAD_ONLY_R4_SENTINEL/61?affiliate=kept&x=%7C\"}",
+        "fact_ids": [
+          "fact-5e0575d275a7"
+        ],
+        "classification": "observation"
+      },
+      {
+        "claim_id": "claim-e5c995348ed1",
+        "section_id": "executive_summary",
+        "statement": "{\"country\":\"US\",\"shop\":{\"id\":35,\"name\":\"GOG\"},\"price\":{\"amount\":\"89.123456789012\",\"amountInt\":7,\"currency\":\"USD\"},\"regular\":{\"amount\":\"100\",\"amountInt\":3,\"currency\":\"USD\"},\"cut\":13,\"voucher\":null,\"platforms\":[{\"id\":1,\"name\":\"Windows\"}],\"drm\":[],\"timestamp\":\"2026-09-19T05:51:23Z\",\"expiry\":null,\"url\":\"https://offers.example.invalid/ITAD_ONLY_R4_SENTINEL/35?affiliate=kept&x=%7C\"}",
+        "fact_ids": [
+          "fact-70f71c82a0f6"
+        ],
+        "classification": "observation"
+      },
+      {
+        "claim_id": "claim-19536d268327",
+        "section_id": "player_feedback_themes",
+        "statement": "Synthetic sample describes clear tactical choices and progression 0",
+        "fact_ids": [
+          "fact-84b6fa1a40ea"
+        ],
+        "classification": "quotation"
+      },
+      {
+        "claim_id": "claim-0ac5599d4f62",
+        "section_id": "player_feedback_themes",
+        "statement": "Synthetic sample describes clear tactical choices and progression 0",
+        "fact_ids": [
+          "fact-193f214e7395"
+        ],
+        "classification": "quotation"
+      },
+      {
+        "claim_id": "claim-6b953f863114",
+        "section_id": "player_feedback_themes",
+        "statement": "合成样本描述清晰的战术选择与成长过程，仅供离线验证 0",
+        "fact_ids": [
+          "fact-bebc844a84a8"
+        ],
+        "classification": "quotation"
+      },
+      {
+        "claim_id": "claim-a73751551496",
+        "section_id": "player_feedback_themes",
+        "statement": "合成样本描述清晰的战术选择与成长过程，仅供离线验证 0",
+        "fact_ids": [
+          "fact-aac52be74622"
+        ],
+        "classification": "quotation"
+      },
+      {
+        "claim_id": "claim-cc2385303bfc",
+        "section_id": "professional_critic_evaluation",
+        "statement": "Agent opinion based only on the selected excerpts: The selected critics suggest appealing exploration with pacing concerns.",
+        "fact_ids": [
+          "fact-b51cd1f156ce",
+          "fact-bacd64792d22",
+          "fact-e1178e0a4d06",
+          "fact-1a9e59f61315"
+        ],
+        "classification": "analysis_inference"
+      }
+    ],
+    "sections": [
+      {
+        "section_id": "executive_summary",
+        "title": "Executive summary",
+        "status": "available",
+        "summary": "OpenCritic Top Critic Average / 100: 84.25; denominator unknown; mixed-platform aggregate.",
+        "limitation": null,
+        "claim_ids": [
+          "claim-17e166826b64",
+          "claim-986ade71ff99",
+          "claim-b44bdfb34a38",
+          "claim-86dbf1482963",
+          "claim-e5c995348ed1"
+        ],
+        "fact_ids": [
+          "fact-22bfda768327",
+          "fact-5148a1a77266",
+          "fact-ce75d0841007",
+          "fact-5e0575d275a7",
+          "fact-70f71c82a0f6"
+        ],
+        "source_ids": [
+          "src-56286d1929c8",
+          "src-7f8ed26db63b"
+        ]
+      },
+      {
+        "section_id": "game_profile",
+        "title": "Game profile",
+        "status": "available",
+        "summary": "IGDB reports the first release date as 2023-11-14 UTC.",
+        "limitation": "igdb: platform Windows, region US; retrieved 2026-09-26T12:19:50.758304+00:00. wikidata: platform Windows, region US; retrieved 2026-09-26T12:19:50.768861+00:00. Base-game bindings do not make platform/version observations equivalent. Metadata is descriptive, not comparative performance evidence. IGDB saves 1 projection limitations in igdb_projection; the exact-ID scope is source-local.",
+        "claim_ids": [
+          "claim-97a2a66f523f",
+          "claim-21583ec77f41",
+          "claim-6c117afa2614"
+        ],
+        "fact_ids": [
+          "fact-fde317d2d611",
+          "fact-b7d0713620ef",
+          "fact-1463b9523c82"
+        ],
+        "source_ids": [
+          "src-458b6239bc99"
+        ]
+      },
+      {
+        "section_id": "product_positioning",
+        "title": "Product positioning",
+        "status": "available",
+        "summary": "A bounded synthetic profile.",
+        "limitation": "steam_store: platform Windows, region US; retrieved 2026-09-26T12:19:50.796579+00:00. 2 Store text facts retained; 2 cited. First-party descriptions are marketing, not player testimony or independent differentiation. Each projected text is bounded to 4000 characters; longer originals are not reconstructed. Complete means this bounded projection, not the whole website.",
+        "claim_ids": [
+          "claim-665ea02acd3f",
+          "claim-b0ddd48d56e6",
+          "claim-bf41566ca363"
+        ],
+        "fact_ids": [
+          "fact-d74f6bada591",
+          "fact-9aac8d2764d2",
+          "fact-ff1f3d0b7422"
+        ],
+        "source_ids": [
+          "src-458b6239bc99",
+          "src-20f3fc7f3246",
+          "src-12392348ebf0"
+        ]
+      },
+      {
+        "section_id": "core_experience_and_differentiation",
+        "title": "Core experience and differentiation",
+        "status": "available",
+        "summary": "IGDB lists game_modes: Single player.",
+        "limitation": null,
+        "claim_ids": [
+          "claim-14a801a0b76c",
+          "claim-227ee09f2521",
+          "claim-90d4575818f1",
+          "claim-c95e3049686f",
+          "claim-6ec29487341d"
+        ],
+        "fact_ids": [
+          "fact-f44cac52cdbe",
+          "fact-c7f45ffc4f68",
+          "fact-8e3279346485",
+          "fact-5d20212d82cd",
+          "fact-ce06ed466b53"
+        ],
+        "source_ids": [
+          "src-458b6239bc99",
+          "src-12392348ebf0"
+        ]
+      },
+      {
+        "section_id": "strengths",
+        "title": "Strengths",
+        "status": "available",
+        "summary": "Synthetic sample describes clear tactical choices and progression 0",
+        "limitation": null,
+        "claim_ids": [
+          "claim-415b7c9366d0",
+          "claim-2de881f955b8",
+          "claim-03ccfb9218db",
+          "claim-1d52f8d186e4",
+          "claim-61e42a39ae65",
+          "claim-ee6927fb7b31",
+          "claim-40f13e699f1c",
+          "claim-12c00f66ea4a"
+        ],
+        "fact_ids": [
+          "fact-84b6fa1a40ea",
+          "fact-4ec1dda8bcc1",
+          "fact-7fedfde260c8",
+          "fact-a1a095586cdd",
+          "fact-bebc844a84a8",
+          "fact-bcfe20ddc2cd",
+          "fact-a801f72fcc43",
+          "fact-69e8293c4bf5"
+        ],
+        "source_ids": [
+          "src-3db6190a3830"
+        ]
+      },
+      {
+        "section_id": "weaknesses_and_player_pain_points",
+        "title": "Weaknesses and player pain points",
+        "status": "available",
+        "summary": "Synthetic sample describes clear tactical choices and progression 0",
+        "limitation": null,
+        "claim_ids": [
+          "claim-454ea2aad1c4",
+          "claim-f6b6bd415a95",
+          "claim-48e1149817e1",
+          "claim-551131932ade",
+          "claim-2c1d0c5ed501",
+          "claim-cba16c2bf466",
+          "claim-85432a7fff2a",
+          "claim-d19f5ad5c50b"
+        ],
+        "fact_ids": [
+          "fact-193f214e7395",
+          "fact-3303e762f483",
+          "fact-99b40b711880",
+          "fact-96c4f35e3a2e",
+          "fact-aac52be74622",
+          "fact-6d532b1474c6",
+          "fact-be4fc33d9964",
+          "fact-3041cbc14b27"
+        ],
+        "source_ids": [
+          "src-3db6190a3830"
+        ]
+      },
+      {
+        "section_id": "player_feedback_themes",
+        "title": "Player feedback themes",
+        "status": "available",
+        "summary": "Synthetic sample describes clear tactical choices and progression 0",
+        "limitation": "steam_reviews: platform Windows, region US; retrieved 2026-09-26T12:19:50.868480+00:00. Retained/cited review facts by stratum: english/positive 4/4; english/negative 4/4; schinese/positive 4/4; schinese/negative 4/4. First pages only: at most 20 received and 4 retained per stratum. An absent stratum is not zero population feedback. Selection may omit retained languages or views. Neither this sample, its polarity split nor excluded rows establish population sentiment or nationality.",
+        "claim_ids": [
+          "claim-19536d268327",
+          "claim-0ac5599d4f62",
+          "claim-6b953f863114",
+          "claim-a73751551496"
+        ],
+        "fact_ids": [
+          "fact-84b6fa1a40ea",
+          "fact-193f214e7395",
+          "fact-bebc844a84a8",
+          "fact-aac52be74622"
+        ],
+        "source_ids": [
+          "src-3db6190a3830"
+        ]
+      },
+      {
+        "section_id": "professional_critic_evaluation",
+        "title": "Professional critic evaluation",
+        "status": "available",
+        "summary": "OpenCritic Top Critic Average / 100: 84.25; denominator unknown; mixed-platform aggregate.",
+        "limitation": "opencritic: platform Windows, region US; retrieved 2026-09-26T12:19:50.860237+00:00. Received 4 review rows; excluded 0; retained 4 entries, 7 total metric/excerpt facts. Only the first 10 rows of each score-ordered page are inspected, at most 5 per band/10 outlets retained and up to 3+3 excerpts selected. High/low is score order, not sentiment. Top Critic Average and all numeric review average use /100; critics recommend uses percent. Their denominators are unknown; numReviews is not a substitute. Mixed-platform media is not player or sales evidence. Supplier update: 2026-09-22.",
+        "claim_ids": [
+          "claim-47482f658b81",
+          "claim-e528863c47e2",
+          "claim-38e3dfc051ea",
+          "claim-b159215764a6",
+          "claim-77e56a82e4dc",
+          "claim-7d925857ef88",
+          "claim-e423bace13ce",
+          "claim-cc2385303bfc"
+        ],
+        "fact_ids": [
+          "fact-22bfda768327",
+          "fact-5148a1a77266",
+          "fact-ce75d0841007",
+          "fact-b51cd1f156ce",
+          "fact-bacd64792d22",
+          "fact-e1178e0a4d06",
+          "fact-1a9e59f61315"
+        ],
+        "source_ids": [
+          "src-56286d1929c8"
+        ]
+      },
+      {
+        "section_id": "pricing_and_promotions",
+        "title": "Pricing and promotions",
+        "status": "available",
+        "summary": "{\"country\":\"US\",\"shop\":{\"id\":61,\"name\":\"Steam\"},\"price\":{\"amount\":\"89.123456789012\",\"amountInt\":7,\"currency\":\"USD\"},\"regular\":{\"amount\":\"100\",\"amountInt\":3,\"currency\":\"USD\"},\"cut\":13,\"voucher\":null,\"platforms\":[{\"id\":1,\"name\":\"Windows\"}],\"drm\":[],\"timestamp\":\"2026-09-19T05:51:23Z\",\"expiry\":null,\"url\":\"https://offers.example.invalid/ITAD_ONLY_R4_SENTINEL/61?affiliate=kept&x=%7C\"}",
+        "limitation": "itad: platform Windows, region US; retrieved 2026-09-26T12:19:50.914514+00:00. US/USD/Windows base-game catalog mapping; shops 61/35 only. shop 61: observed 2026-09-19T05:51:23+00:00, 7 full days before retrieval, expiry unknown; shop 35: observed 2026-09-19T05:51:23+00:00, 7 full days before retrieval, expiry unknown. Ages are fixed at saved retrieval, not reopening. Unknown expiry does not mean expired. Supplier observations are not current checkout guarantees or proof of equivalent shop editions. amountInt scale is unspecified; no currency conversion or sales inference.",
+        "claim_ids": [
+          "claim-b66202dd388e",
+          "claim-97f059db10c0"
+        ],
+        "fact_ids": [
+          "fact-5e0575d275a7",
+          "fact-70f71c82a0f6"
+        ],
+        "source_ids": [
+          "src-7f8ed26db63b"
+        ]
+      },
+      {
+        "section_id": "competitor_comparison",
+        "title": "Competitor comparison",
+        "status": "insufficient_evidence",
+        "summary": null,
+        "limitation": "No qualifying evidence supports this section. No outside facts or cross-source substitution were used.",
+        "claim_ids": [],
+        "fact_ids": [],
+        "source_ids": []
+      },
+      {
+        "section_id": "recent_developments",
+        "title": "Recent developments",
+        "status": "insufficient_evidence",
+        "summary": null,
+        "limitation": "No qualifying evidence supports this section. No outside facts or cross-source substitution were used.",
+        "claim_ids": [],
+        "fact_ids": [],
+        "source_ids": []
+      },
+      {
+        "section_id": "opportunities_and_risks",
+        "title": "Opportunities and risks",
+        "status": "insufficient_evidence",
+        "summary": null,
+        "limitation": "No qualifying evidence supports this section. No outside facts or cross-source substitution were used.",
+        "claim_ids": [],
+        "fact_ids": [],
+        "source_ids": []
+      },
+      {
+        "section_id": "agent_summary_and_next_checks",
+        "title": "Agent summary and next checks",
+        "status": "insufficient_evidence",
+        "summary": null,
+        "limitation": "Pending checks, not findings; further collection requires separate admission. OpenCritic: can unknown metric denominators and any saved exclusions be verified before comparing scores? ITAD: verify current same-shop/edition quotes before a purchase decision; saved quotes exceed seven days at retrieval. Comparison: which same-platform/genre candidates and comparable measures are needed? No rivals evidenced. Recent developments: which dated updates need independent evidence?",
+        "claim_ids": [],
+        "fact_ids": [],
+        "source_ids": []
+      },
+      {
+        "section_id": "evidence_and_limitations",
+        "title": "Evidence and limitations",
+        "status": "insufficient_evidence",
+        "summary": null,
+        "limitation": "Evidence limits, not game/market conclusions. Streams: received rows / excluded rows / retained facts (different units): igdb acquired/complete unknown/unknown/8; wikidata acquired/complete unknown/unknown/1; steam_store acquired/complete unknown/unknown/2; steam_reviews acquired/complete 16/0/16; opencritic acquired/complete 4/0/7; itad acquired/complete 2/0/2. 36 facts retained; 36 cited in claims. Unselected facts remain in Evidence. Counts do not measure sentiment or source truth. Source-specific scope, sampling and time limits are in Game profile, Product positioning, Player feedback, Criticism and Pricing below their saved claims. No sales, revenue, population or causal market conclusion follows. Supplier outcome times are separate from retrieval; see typed critic update and offer observation times. Outcome supplier observation/update times are unknown.",
+        "claim_ids": [],
+        "fact_ids": [],
+        "source_ids": []
+      }
+    ],
+    "top_finding_claim_ids": [
+      "claim-17e166826b64",
+      "claim-986ade71ff99",
+      "claim-b44bdfb34a38",
+      "claim-86dbf1482963",
+      "claim-e5c995348ed1"
+    ],
+    "provider_metadata": {
+      "provider": "mock",
+      "mode": "offline",
+      "extractor_model": "gpt-6-luna",
+      "extractor_prompt_version": "joint-game-evidence-extraction-v1",
+      "synthesizer_model": "gpt-6-luna",
+      "synthesizer_prompt_version": "joint-game-evidence-synthesis-v1",
+      "provider_call_count": 2
+    },
+    "generated_at": "2026-09-26T12:19:50.915783Z",
+    "markdown": "# Clockwork Orchard\n\nJoint game evidence report — complete\n\nFive provider groups / six independent evidence streams.\n\n## Contents\n\n- [Executive summary](#executive-summary)\n- [Game profile](#game-profile)\n- [Product positioning](#product-positioning)\n- [Core experience and differentiation](#core-experience-and-differentiation)\n- [Strengths](#strengths)\n- [Weaknesses and player pain points](#weaknesses-and-player-pain-points)\n- [Player feedback themes](#player-feedback-themes)\n- [Professional critic evaluation](#professional-critic-evaluation)\n- [Pricing and promotions](#pricing-and-promotions)\n- [Competitor comparison](#competitor-comparison)\n- [Recent developments](#recent-developments)\n- [Opportunities and risks](#opportunities-and-risks)\n- [Agent summary and next checks](#agent-summary-and-next-checks)\n- [Evidence and limitations](#evidence-and-limitations)\n\n## Source coverage\n\n| Stream | Requested | Disposition | Coverage | Reason |\n| --- | --- | --- | --- | --- |\n| igdb | true | acquired | complete | substantive_evidence |\n| wikidata | true | acquired | complete | substantive_evidence |\n| steam_store | true | acquired | complete | substantive_evidence |\n| steam_reviews | true | acquired | complete | substantive_evidence |\n| opencritic | true | acquired | complete | substantive_evidence |\n| itad | true | acquired | complete | substantive_evidence |\n\n## Executive summary\n\nSection: executive_summary; status: available\n\n- OpenCritic Top Critic Average / 100: 84.25; denominator unknown; mixed-platform aggregate. [claim-17e166826b64; facts: fact-22bfda768327]\n- OpenCritic All numeric review average / 100: 80; denominator unknown; mixed-platform aggregate. [claim-986ade71ff99; facts: fact-5148a1a77266]\n- OpenCritic Critics recommend percent: 77.75; denominator unknown; mixed-platform aggregate. [claim-b44bdfb34a38; facts: fact-ce75d0841007]\n- Steam: 89.123456789012 USD; observed 2026-09-19T05:51:23Z. [claim-86dbf1482963; facts: fact-5e0575d275a7]\n- GOG: 89.123456789012 USD; observed 2026-09-19T05:51:23Z. [claim-e5c995348ed1; facts: fact-70f71c82a0f6]\n\n## Game profile\n\nSection: game_profile; status: available\n\n- IGDB reports the first release date as 2023-11-14 UTC. [claim-97a2a66f523f; facts: fact-fde317d2d611]\n- IGDB lists platforms: PC &#40;Microsoft Windows&#41;. [claim-21583ec77f41; facts: fact-b7d0713620ef]\n- IGDB lists genres: Adventure. IGDB reports game&#95;type: Main Game. IGDB reports game&#95;status: Released. [claim-6c117afa2614; facts: fact-1463b9523c82]\n\nLimitation: igdb: platform Windows, region US; retrieved 2026-09-26T12:19:50.758304+00:00. wikidata: platform Windows, region US; retrieved 2026-09-26T12:19:50.768861+00:00. Base-game bindings do not make platform/version observations equivalent. Metadata is descriptive, not comparative performance evidence. IGDB saves 1 projection limitations in igdb&#95;projection; the exact-ID scope is source-local.\n\n## Product positioning\n\nSection: product_positioning; status: available\n\n- A bounded synthetic profile. [claim-665ea02acd3f; facts: fact-d74f6bada591]\n- synthetic video game [claim-b0ddd48d56e6; facts: fact-9aac8d2764d2]\n- A synthetic tactical adventure. [claim-bf41566ca363; facts: fact-ff1f3d0b7422]\n\nLimitation: steam&#95;store: platform Windows, region US; retrieved 2026-09-26T12:19:50.796579+00:00. 2 Store text facts retained; 2 cited. First-party descriptions are marketing, not player testimony or independent differentiation. Each projected text is bounded to 4000 characters; longer originals are not reconstructed. Complete means this bounded projection, not the whole website.\n\n## Core experience and differentiation\n\nSection: core_experience_and_differentiation; status: available\n\n- IGDB lists game&#95;modes: Single player. [claim-14a801a0b76c; facts: fact-f44cac52cdbe]\n- IGDB lists themes: Fantasy. [claim-227ee09f2521; facts: fact-c7f45ffc4f68]\n- IGDB lists player&#95;perspectives: Third person. [claim-90d4575818f1; facts: fact-8e3279346485]\n- A synthetic journey. [claim-c95e3049686f; facts: fact-5d20212d82cd]\n- Explore a bounded synthetic world with tactical choices. [claim-6ec29487341d; facts: fact-ce06ed466b53]\n\n## Strengths\n\nSection: strengths; status: available\n\n- Synthetic sample describes clear tactical choices and progression 0 [claim-415b7c9366d0; facts: fact-84b6fa1a40ea]\n- Synthetic sample describes clear tactical choices and progression 1 [claim-2de881f955b8; facts: fact-4ec1dda8bcc1]\n- Synthetic sample describes clear tactical choices and progression 2 [claim-03ccfb9218db; facts: fact-7fedfde260c8]\n- Synthetic sample describes clear tactical choices and progression 3 [claim-1d52f8d186e4; facts: fact-a1a095586cdd]\n- 合成样本描述清晰的战术选择与成长过程，仅供离线验证 0 [claim-61e42a39ae65; facts: fact-bebc844a84a8]\n- 合成样本描述清晰的战术选择与成长过程，仅供离线验证 1 [claim-ee6927fb7b31; facts: fact-bcfe20ddc2cd]\n- 合成样本描述清晰的战术选择与成长过程，仅供离线验证 2 [claim-40f13e699f1c; facts: fact-a801f72fcc43]\n- 合成样本描述清晰的战术选择与成长过程，仅供离线验证 3 [claim-12c00f66ea4a; facts: fact-69e8293c4bf5]\n\n## Weaknesses and player pain points\n\nSection: weaknesses_and_player_pain_points; status: available\n\n- Synthetic sample describes clear tactical choices and progression 0 [claim-454ea2aad1c4; facts: fact-193f214e7395]\n- Synthetic sample describes clear tactical choices and progression 1 [claim-f6b6bd415a95; facts: fact-3303e762f483]\n- Synthetic sample describes clear tactical choices and progression 2 [claim-48e1149817e1; facts: fact-99b40b711880]\n- Synthetic sample describes clear tactical choices and progression 3 [claim-551131932ade; facts: fact-96c4f35e3a2e]\n- 合成样本描述清晰的战术选择与成长过程，仅供离线验证 0 [claim-2c1d0c5ed501; facts: fact-aac52be74622]\n- 合成样本描述清晰的战术选择与成长过程，仅供离线验证 1 [claim-cba16c2bf466; facts: fact-6d532b1474c6]\n- 合成样本描述清晰的战术选择与成长过程，仅供离线验证 2 [claim-85432a7fff2a; facts: fact-be4fc33d9964]\n- 合成样本描述清晰的战术选择与成长过程，仅供离线验证 3 [claim-d19f5ad5c50b; facts: fact-3041cbc14b27]\n\n## Player feedback themes\n\nSection: player_feedback_themes; status: available\n\n- Synthetic sample describes clear tactical choices and progression 0 [claim-19536d268327; facts: fact-84b6fa1a40ea]\n- Synthetic sample describes clear tactical choices and progression 0 [claim-0ac5599d4f62; facts: fact-193f214e7395]\n- 合成样本描述清晰的战术选择与成长过程，仅供离线验证 0 [claim-6b953f863114; facts: fact-bebc844a84a8]\n- 合成样本描述清晰的战术选择与成长过程，仅供离线验证 0 [claim-a73751551496; facts: fact-aac52be74622]\n\nLimitation: steam&#95;reviews: platform Windows, region US; retrieved 2026-09-26T12:19:50.868480+00:00. Retained/cited review facts by stratum: english/positive 4/4; english/negative 4/4; schinese/positive 4/4; schinese/negative 4/4. First pages only: at most 20 received and 4 retained per stratum. An absent stratum is not zero population feedback. Selection may omit retained languages or views. Neither this sample, its polarity split nor excluded rows establish population sentiment or nationality.\n\n## Professional critic evaluation\n\nSection: professional_critic_evaluation; status: available\n\n- OpenCritic Top Critic Average / 100: 84.25; denominator unknown; mixed-platform aggregate. [claim-47482f658b81; facts: fact-22bfda768327]\n- OpenCritic All numeric review average / 100: 80; denominator unknown; mixed-platform aggregate. [claim-e528863c47e2; facts: fact-5148a1a77266]\n- OpenCritic Critics recommend percent: 77.75; denominator unknown; mixed-platform aggregate. [claim-38e3dfc051ea; facts: fact-ce75d0841007]\n- Synthetic Press 1: “The clockwork routes reward careful planning.” [claim-b159215764a6; facts: fact-b51cd1f156ce]\n- Synthetic Press 2: “The bright orchards make exploration inviting.” [claim-77e56a82e4dc; facts: fact-bacd64792d22]\n- Synthetic Press 3: “Repeated harvesting makes the final hours drag.” [claim-7d925857ef88; facts: fact-e1178e0a4d06]\n- Synthetic Press 4: “The navigation obscures otherwise interesting choices.” [claim-e423bace13ce; facts: fact-1a9e59f61315]\n- Agent opinion based only on the selected excerpts: The selected critics suggest appealing exploration with pacing concerns. [claim-cc2385303bfc; facts: fact-b51cd1f156ce, fact-bacd64792d22, fact-e1178e0a4d06, fact-1a9e59f61315]\n\nLimitation: opencritic: platform Windows, region US; retrieved 2026-09-26T12:19:50.860237+00:00. Received 4 review rows; excluded 0; retained 4 entries, 7 total metric/excerpt facts. Only the first 10 rows of each score-ordered page are inspected, at most 5 per band/10 outlets retained and up to 3+3 excerpts selected. High/low is score order, not sentiment. Top Critic Average and all numeric review average use /100; critics recommend uses percent. Their denominators are unknown; numReviews is not a substitute. Mixed-platform media is not player or sales evidence. Supplier update: 2026-09-22.\n\nHigh/low are score order, not sentiment. These are professional critics, not Steam players. Metrics are mixed-platform aggregates.\nTop Critic Average / 100: 84.25; all numeric review average / 100: 80; critics recommend percent: 77.75.\nAll / Top Critic reviews: 25 / 12. Numeric-score and recommendation denominators are unknown.\nRetrieved: 2026-09-26T12:19:50.860237+00:00; supplier update: 2026-09-22.\nReturned / retained / excluded entries: 4 / 4 / 0. First score-descending and score-ascending pages only; one per outlet. This is not a representative sample and no full article was read.\nLimitation: None supplied\n\n### High score excerpts\n\n**Synthetic Press 1**\n\n> The clockwork routes reward careful planning.\n\nNormalized score: 95 / 100; original numeric verdict: 9.5 x / 10.\nDate: 2026-09-20; platforms: PC\nSource fact: fact-b51cd1f156ce; [original review](<https://reviews.example.org/42/1>)\n\n**Synthetic Press 2**\n\n> The bright orchards make exploration inviting.\n\nNormalized score: 90 / 100; original numeric verdict: 9 x / 10.\nDate: 2026-09-20; platforms: Synthetic Console\nSource fact: fact-bacd64792d22; [original review](<https://reviews.example.org/42/2>)\n\n### Low score excerpts\n\n**Synthetic Press 3**\n\n> Repeated harvesting makes the final hours drag.\n\nNormalized score: 35 / 100; original numeric verdict: 3.5 x / 10.\nDate: 2026-09-20; platforms: PC\nSource fact: fact-e1178e0a4d06; [original review](<https://reviews.example.org/42/3>)\n\n**Synthetic Press 4**\n\n> The navigation obscures otherwise interesting choices.\n\nNormalized score: 45 / 100; original numeric verdict: 4.5 x / 10.\nDate: 2026-09-20; platforms: Synthetic Console\nSource fact: fact-1a9e59f61315; [original review](<https://reviews.example.org/42/4>)\n\nAgent opinion based only on the selected excerpts: The selected critics suggest appealing exploration with pacing concerns.\nSupporting facts: fact-b51cd1f156ce, fact-bacd64792d22, fact-e1178e0a4d06, fact-1a9e59f61315\n\n## Pricing and promotions\n\nSection: pricing_and_promotions; status: available\n\n- Steam: 89.123456789012 USD; observed 2026-09-19T05:51:23Z. [claim-b66202dd388e; facts: fact-5e0575d275a7]\n- GOG: 89.123456789012 USD; observed 2026-09-19T05:51:23Z. [claim-97f059db10c0; facts: fact-70f71c82a0f6]\n\nLimitation: itad: platform Windows, region US; retrieved 2026-09-26T12:19:50.914514+00:00. US/USD/Windows base-game catalog mapping; shops 61/35 only. shop 61: observed 2026-09-19T05:51:23+00:00, 7 full days before retrieval, expiry unknown; shop 35: observed 2026-09-19T05:51:23+00:00, 7 full days before retrieval, expiry unknown. Ages are fixed at saved retrieval, not reopening. Unknown expiry does not mean expired. Supplier observations are not current checkout guarantees or proof of equivalent shop editions. amountInt scale is unspecified; no currency conversion or sales inference.\n\nITAD catalog mapping; US / USD / Windows base game; Steam 61 and GOG 35.\nCatalog mapping does not independently verify equivalent shop SKUs or editions. Supplier precision and affiliate URLs are preserved.\nNo currency conversion, price ranking or checkout guarantee. Reopening does not refresh prices.\nRetrieved: 2026-09-26T12:19:50.914514+00:00.\n\n### Steam\n\n- Current price: 89.123456789012 USD.\n- Regular price: 100 USD.\n- Supplier discount: 13%.\n- amountInt / regular amountInt: 7 / 3; supplier scale is unspecified.\n- DRM: Unspecified\n- Platforms: Windows\n- Supplier timestamp: 2026-09-19T05:51:23+00:00\n- Expiry: Unknown\n- [Original offer](<https://offers.example.invalid/ITAD_ONLY_R4_SENTINEL/61?affiliate=kept&x=%7C>)\n- Quote is more than seven days older than retrieval; freshness is not independently verified.\n\n### GOG\n\n- Current price: 89.123456789012 USD.\n- Regular price: 100 USD.\n- Supplier discount: 13%.\n- amountInt / regular amountInt: 7 / 3; supplier scale is unspecified.\n- DRM: Unspecified\n- Platforms: Windows\n- Supplier timestamp: 2026-09-19T05:51:23+00:00\n- Expiry: Unknown\n- [Original offer](<https://offers.example.invalid/ITAD_ONLY_R4_SENTINEL/35?affiliate=kept&x=%7C>)\n- Quote is more than seven days older than retrieval; freshness is not independently verified.\n\n## Competitor comparison\n\nSection: competitor_comparison; status: insufficient_evidence\n\n\nLimitation: No qualifying evidence supports this section. No outside facts or cross-source substitution were used.\n\n## Recent developments\n\nSection: recent_developments; status: insufficient_evidence\n\n\nLimitation: No qualifying evidence supports this section. No outside facts or cross-source substitution were used.\n\n## Opportunities and risks\n\nSection: opportunities_and_risks; status: insufficient_evidence\n\n\nLimitation: No qualifying evidence supports this section. No outside facts or cross-source substitution were used.\n\n## Agent summary and next checks\n\nSection: agent_summary_and_next_checks; status: insufficient_evidence\n\n\nLimitation: Pending checks, not findings; further collection requires separate admission. OpenCritic: can unknown metric denominators and any saved exclusions be verified before comparing scores? ITAD: verify current same-shop/edition quotes before a purchase decision; saved quotes exceed seven days at retrieval. Comparison: which same-platform/genre candidates and comparable measures are needed? No rivals evidenced. Recent developments: which dated updates need independent evidence?\n\n## Evidence and limitations\n\nSection: evidence_and_limitations; status: insufficient_evidence\n\n\nLimitation: Evidence limits, not game/market conclusions. Streams: received rows / excluded rows / retained facts &#40;different units&#41;: igdb acquired/complete unknown/unknown/8; wikidata acquired/complete unknown/unknown/1; steam&#95;store acquired/complete unknown/unknown/2; steam&#95;reviews acquired/complete 16/0/16; opencritic acquired/complete 4/0/7; itad acquired/complete 2/0/2. 36 facts retained; 36 cited in claims. Unselected facts remain in Evidence. Counts do not measure sentiment or source truth. Source-specific scope, sampling and time limits are in Game profile, Product positioning, Player feedback, Criticism and Pricing below their saved claims. No sales, revenue, population or causal market conclusion follows. Supplier outcome times are separate from retrieval; see typed critic update and offer observation times. Outcome supplier observation/update times are unknown.\n- fact-fde317d2d611 / src-458b6239bc99 / json:igdb&#95;game&#95;profile&#95;source&#95;v1#/first&#95;release&#95;date: IGDB reports the first release date as 2023-11-14 UTC.\n- fact-b7d0713620ef / src-458b6239bc99 / json:igdb&#95;game&#95;profile&#95;source&#95;v1#/platforms: IGDB lists platforms: PC &#40;Microsoft Windows&#41;.\n- fact-1463b9523c82 / src-458b6239bc99 / json:igdb&#95;game&#95;profile&#95;source&#95;v1#/genres: IGDB lists genres: Adventure. IGDB reports game&#95;type: Main Game. IGDB reports game&#95;status: Released.\n- fact-f44cac52cdbe / src-458b6239bc99 / json:igdb&#95;game&#95;profile&#95;source&#95;v1#/game&#95;modes: IGDB lists game&#95;modes: Single player.\n- fact-c7f45ffc4f68 / src-458b6239bc99 / json:igdb&#95;game&#95;profile&#95;source&#95;v1#/themes: IGDB lists themes: Fantasy.\n- fact-8e3279346485 / src-458b6239bc99 / json:igdb&#95;game&#95;profile&#95;source&#95;v1#/player&#95;perspectives: IGDB lists player&#95;perspectives: Third person.\n- fact-d74f6bada591 / src-458b6239bc99 / /summary: A bounded synthetic profile.\n- fact-5d20212d82cd / src-458b6239bc99 / /storyline: A synthetic journey.\n- fact-9aac8d2764d2 / src-20f3fc7f3246 / /description: synthetic video game\n- fact-ff1f3d0b7422 / src-12392348ebf0 / /short&#95;description: A synthetic tactical adventure.\n- fact-ce06ed466b53 / src-12392348ebf0 / /about&#95;text: Explore a bounded synthetic world with tactical choices.\n- fact-84b6fa1a40ea / src-3db6190a3830 / /english/positive/reviews&#91;english:positive:01&#93;: Synthetic sample describes clear tactical choices and progression 0\n- fact-4ec1dda8bcc1 / src-3db6190a3830 / /english/positive/reviews&#91;english:positive:02&#93;: Synthetic sample describes clear tactical choices and progression 1\n- fact-7fedfde260c8 / src-3db6190a3830 / /english/positive/reviews&#91;english:positive:03&#93;: Synthetic sample describes clear tactical choices and progression 2\n- fact-a1a095586cdd / src-3db6190a3830 / /english/positive/reviews&#91;english:positive:04&#93;: Synthetic sample describes clear tactical choices and progression 3\n- fact-193f214e7395 / src-3db6190a3830 / /english/negative/reviews&#91;english:negative:01&#93;: Synthetic sample describes clear tactical choices and progression 0\n- fact-3303e762f483 / src-3db6190a3830 / /english/negative/reviews&#91;english:negative:02&#93;: Synthetic sample describes clear tactical choices and progression 1\n- fact-99b40b711880 / src-3db6190a3830 / /english/negative/reviews&#91;english:negative:03&#93;: Synthetic sample describes clear tactical choices and progression 2\n- fact-96c4f35e3a2e / src-3db6190a3830 / /english/negative/reviews&#91;english:negative:04&#93;: Synthetic sample describes clear tactical choices and progression 3\n- fact-bebc844a84a8 / src-3db6190a3830 / /schinese/positive/reviews&#91;schinese:positive:01&#93;: 合成样本描述清晰的战术选择与成长过程，仅供离线验证 0\n- fact-bcfe20ddc2cd / src-3db6190a3830 / /schinese/positive/reviews&#91;schinese:positive:02&#93;: 合成样本描述清晰的战术选择与成长过程，仅供离线验证 1\n- fact-a801f72fcc43 / src-3db6190a3830 / /schinese/positive/reviews&#91;schinese:positive:03&#93;: 合成样本描述清晰的战术选择与成长过程，仅供离线验证 2\n- fact-69e8293c4bf5 / src-3db6190a3830 / /schinese/positive/reviews&#91;schinese:positive:04&#93;: 合成样本描述清晰的战术选择与成长过程，仅供离线验证 3\n- fact-aac52be74622 / src-3db6190a3830 / /schinese/negative/reviews&#91;schinese:negative:01&#93;: 合成样本描述清晰的战术选择与成长过程，仅供离线验证 0\n- fact-6d532b1474c6 / src-3db6190a3830 / /schinese/negative/reviews&#91;schinese:negative:02&#93;: 合成样本描述清晰的战术选择与成长过程，仅供离线验证 1\n- fact-be4fc33d9964 / src-3db6190a3830 / /schinese/negative/reviews&#91;schinese:negative:03&#93;: 合成样本描述清晰的战术选择与成长过程，仅供离线验证 2\n- fact-3041cbc14b27 / src-3db6190a3830 / /schinese/negative/reviews&#91;schinese:negative:04&#93;: 合成样本描述清晰的战术选择与成长过程，仅供离线验证 3\n- fact-22bfda768327 / src-56286d1929c8 / /top&#95;critic&#95;average: OpenCritic Top Critic Average / 100: 84.25; denominator unknown; mixed-platform aggregate.\n- fact-5148a1a77266 / src-56286d1929c8 / /all&#95;numeric&#95;review&#95;average: OpenCritic All numeric review average / 100: 80; denominator unknown; mixed-platform aggregate.\n- fact-ce75d0841007 / src-56286d1929c8 / /critics&#95;recommend&#95;percent: OpenCritic Critics recommend percent: 77.75; denominator unknown; mixed-platform aggregate.\n- fact-b51cd1f156ce / src-56286d1929c8 / /reviews/0: Synthetic Press 1: “The clockwork routes reward careful planning.”\n- fact-bacd64792d22 / src-56286d1929c8 / /reviews/1: Synthetic Press 2: “The bright orchards make exploration inviting.”\n- fact-e1178e0a4d06 / src-56286d1929c8 / /reviews/2: Synthetic Press 3: “Repeated harvesting makes the final hours drag.”\n- fact-1a9e59f61315 / src-56286d1929c8 / /reviews/3: Synthetic Press 4: “The navigation obscures otherwise interesting choices.”\n- fact-5e0575d275a7 / src-7f8ed26db63b / /offers/0: Steam: 89.123456789012 USD; observed 2026-09-19T05:51:23Z.\n- fact-70f71c82a0f6 / src-7f8ed26db63b / /offers/1: GOG: 89.123456789012 USD; observed 2026-09-19T05:51:23Z.\n- src-458b6239bc99: [IGDB — third-party metadata](<https://www.igdb.com/games/synthetic-quest>), retrieved 2026-09-26T12:19:50.758304+00:00; synthetic=true\n- src-20f3fc7f3246: [Wikidata — community structured data &#40;CC0&#41;](<https://www.wikidata.org/wiki/Q42>), retrieved 2026-09-26T12:19:50.768861+00:00; synthetic=true\n- src-12392348ebf0: [Steam Store — first-party product description](<https://store.steampowered.com/app/123456/synthetic/>), retrieved 2026-09-26T12:19:50.796579+00:00; synthetic=true\n- src-3db6190a3830: [Steam Reviews — bounded language and polarity sample](<https://store.steampowered.com/appreviews/123456>), retrieved 2026-09-26T12:19:50.868480+00:00; synthetic=true\n- src-56286d1929c8: [OpenCritic — professional critic aggregator](<https://opencritic.com/game/42/synthetic>), retrieved 2026-09-26T12:19:50.860237+00:00; synthetic=true\n- src-7f8ed26db63b: [IsThereAnyDeal — dated US/Windows offers](<https://isthereanydeal.com/game/ITAD_ONLY_R4_SENTINEL/info/>), retrieved 2026-09-26T12:19:50.914514+00:00; synthetic=true\n"
+  },
+  "outcomes": [
+    {
+      "stream": "igdb",
+      "requested": true,
+      "disposition": "acquired",
+      "coverage": "complete",
+      "reason": "substantive_evidence",
+      "attempt_at": "2026-09-26T12:19:50.706255Z",
+      "started_at": "2026-09-26T12:19:50.706255Z",
+      "ended_at": "2026-09-26T12:19:50.777560Z",
+      "supplier_observed_at": null,
+      "supplier_updated_at": null,
+      "attempt_count": 4,
+      "authorized_dispatch_count": 4,
+      "observed_response_count": 4,
+      "supplier_internal_count": null,
+      "received_count": null,
+      "excluded_count": null,
+      "retained_count": 8,
+      "binding_reference": "f05b9254-85bb-413c-ba8b-512ce2ea16e3",
+      "use_grant_reference": "2b46873e-c2bc-4940-a924-5e3a106c9f07",
+      "limitations": [
+        "\"One exact-ID IGDB game-profile source was collected; no second source or provider fallback was used.\""
+      ]
+    },
+    {
+      "stream": "wikidata",
+      "requested": true,
+      "disposition": "acquired",
+      "coverage": "complete",
+      "reason": "substantive_evidence",
+      "attempt_at": "2026-09-26T12:19:50.744860Z",
+      "started_at": "2026-09-26T12:19:50.744860Z",
+      "ended_at": "2026-09-26T12:19:50.769890Z",
+      "supplier_observed_at": null,
+      "supplier_updated_at": null,
+      "attempt_count": 1,
+      "authorized_dispatch_count": 1,
+      "observed_response_count": 1,
+      "supplier_internal_count": null,
+      "received_count": null,
+      "excluded_count": null,
+      "retained_count": 1,
+      "binding_reference": "f05b9254-85bb-413c-ba8b-512ce2ea16e3",
+      "use_grant_reference": "862e91b8-564b-4a36-b17d-610083c10896",
+      "limitations": [
+        "QIDs retained; qualifiers/references are not interpreted or retained; missing labels are not guessed."
+      ]
+    },
+    {
+      "stream": "steam_store",
+      "requested": true,
+      "disposition": "acquired",
+      "coverage": "complete",
+      "reason": "substantive_evidence",
+      "attempt_at": "2026-09-26T12:19:50.779419Z",
+      "started_at": "2026-09-26T12:19:50.779419Z",
+      "ended_at": "2026-09-26T12:19:50.797342Z",
+      "supplier_observed_at": null,
+      "supplier_updated_at": null,
+      "attempt_count": 1,
+      "authorized_dispatch_count": 1,
+      "observed_response_count": 1,
+      "supplier_internal_count": null,
+      "received_count": null,
+      "excluded_count": null,
+      "retained_count": 2,
+      "binding_reference": "f05b9254-85bb-413c-ba8b-512ce2ea16e3",
+      "use_grant_reference": "55a6c3d5-445c-4aa6-827c-25eb9df80db0",
+      "limitations": [
+        "Store descriptions are marketing statements, not player testimony."
+      ]
+    },
+    {
+      "stream": "steam_reviews",
+      "requested": true,
+      "disposition": "acquired",
+      "coverage": "complete",
+      "reason": "substantive_evidence",
+      "attempt_at": "2026-09-26T12:19:50.785978Z",
+      "started_at": "2026-09-26T12:19:50.785978Z",
+      "ended_at": "2026-09-26T12:19:50.869958Z",
+      "supplier_observed_at": null,
+      "supplier_updated_at": null,
+      "attempt_count": 4,
+      "authorized_dispatch_count": 4,
+      "observed_response_count": 4,
+      "supplier_internal_count": null,
+      "received_count": 16,
+      "excluded_count": 0,
+      "retained_count": 16,
+      "binding_reference": "f05b9254-85bb-413c-ba8b-512ce2ea16e3",
+      "use_grant_reference": "55a6c3d5-445c-4aa6-827c-25eb9df80db0",
+      "limitations": [
+        "Four first-page strata; not a representative player population."
+      ]
+    },
+    {
+      "stream": "opencritic",
+      "requested": true,
+      "disposition": "acquired",
+      "coverage": "complete",
+      "reason": "substantive_evidence",
+      "attempt_at": "2026-09-26T12:19:50.806984Z",
+      "started_at": "2026-09-26T12:19:50.806984Z",
+      "ended_at": "2026-09-26T12:19:50.861845Z",
+      "supplier_observed_at": null,
+      "supplier_updated_at": null,
+      "attempt_count": 3,
+      "authorized_dispatch_count": 3,
+      "observed_response_count": 3,
+      "supplier_internal_count": null,
+      "received_count": 4,
+      "excluded_count": 0,
+      "retained_count": 7,
+      "binding_reference": "f05b9254-85bb-413c-ba8b-512ce2ea16e3",
+      "use_grant_reference": "8e129300-fa51-46a8-82a9-b6562384c3e2",
+      "limitations": [
+        "High/low are score order, not sentiment; not player evidence."
+      ]
+    },
+    {
+      "stream": "itad",
+      "requested": true,
+      "disposition": "acquired",
+      "coverage": "complete",
+      "reason": "substantive_evidence",
+      "attempt_at": "2026-09-26T12:19:50.870454Z",
+      "started_at": "2026-09-26T12:19:50.870454Z",
+      "ended_at": "2026-09-26T12:19:50.915468Z",
+      "supplier_observed_at": null,
+      "supplier_updated_at": null,
+      "attempt_count": 3,
+      "authorized_dispatch_count": 3,
+      "observed_response_count": 3,
+      "supplier_internal_count": null,
+      "received_count": 2,
+      "excluded_count": 0,
+      "retained_count": 2,
+      "binding_reference": "f05b9254-85bb-413c-ba8b-512ce2ea16e3",
+      "use_grant_reference": "4b3c3a93-a15e-4e36-900a-9866152efbdd",
+      "limitations": [
+        "Dated US/USD/Windows offers; affiliate URLs preserved."
+      ]
+    }
+  ],
+  "coverage": "complete",
+  "critic_evidence": {
+    "projection": {
+      "binding": {
+        "igdb_id": 1950,
+        "steam_app_id": 123456,
+        "opencritic_game_id": 42,
+        "selection_revision": 1,
+        "contract": "opencritic_rapidapi_swaggerhub_1_0_0",
+        "selection_method": "official_steam_cross_id"
+      },
+      "title": "Clockwork Orchard",
+      "canonical_url": "https://opencritic.com/game/42/synthetic",
+      "retrieved_at": "2026-09-26T12:19:50.860237Z",
+      "provider_updated_at": "2026-09-22",
+      "game_platforms": [
+        "PC",
+        "Synthetic Console"
+      ],
+      "top_critic_average": "84.25",
+      "all_numeric_review_average": "80",
+      "critics_recommend_percent": "77.75",
+      "all_review_count": 25,
+      "top_critic_review_count": 12,
+      "reviews": [
+        {
+          "outlet_id": 1,
+          "outlet_name": "Synthetic Press 1",
+          "external_url": "https://reviews.example.org/42/1",
+          "published_date": "2026-09-20",
+          "platforms": [
+            "PC"
+          ],
+          "normalized_score": "95",
+          "score_format_name": "Ten-point",
+          "score_format_short_name": "x / 10",
+          "original_numeric_score": "9.5",
+          "score_base": "10",
+          "score_decimals": 1,
+          "recommendation_signal": "100",
+          "snippet": "The clockwork routes reward careful planning.",
+          "language": "en",
+          "numeric": true,
+          "band": "high"
+        },
+        {
+          "outlet_id": 2,
+          "outlet_name": "Synthetic Press 2",
+          "external_url": "https://reviews.example.org/42/2",
+          "published_date": "2026-09-20",
+          "platforms": [
+            "Synthetic Console"
+          ],
+          "normalized_score": "90",
+          "score_format_name": "Ten-point",
+          "score_format_short_name": "x / 10",
+          "original_numeric_score": "9",
+          "score_base": "10",
+          "score_decimals": 1,
+          "recommendation_signal": "100",
+          "snippet": "The bright orchards make exploration inviting.",
+          "language": "en",
+          "numeric": true,
+          "band": "high"
+        },
+        {
+          "outlet_id": 3,
+          "outlet_name": "Synthetic Press 3",
+          "external_url": "https://reviews.example.org/42/3",
+          "published_date": "2026-09-20",
+          "platforms": [
+            "PC"
+          ],
+          "normalized_score": "35",
+          "score_format_name": "Ten-point",
+          "score_format_short_name": "x / 10",
+          "original_numeric_score": "3.5",
+          "score_base": "10",
+          "score_decimals": 1,
+          "recommendation_signal": "0",
+          "snippet": "Repeated harvesting makes the final hours drag.",
+          "language": "en",
+          "numeric": true,
+          "band": "low"
+        },
+        {
+          "outlet_id": 4,
+          "outlet_name": "Synthetic Press 4",
+          "external_url": "https://reviews.example.org/42/4",
+          "published_date": "2026-09-20",
+          "platforms": [
+            "Synthetic Console"
+          ],
+          "normalized_score": "45",
+          "score_format_name": "Ten-point",
+          "score_format_short_name": "x / 10",
+          "original_numeric_score": "4.5",
+          "score_base": "10",
+          "score_decimals": 1,
+          "recommendation_signal": "0",
+          "snippet": "The navigation obscures otherwise interesting choices.",
+          "language": "en",
+          "numeric": true,
+          "band": "low"
+        }
+      ],
+      "returned_review_count": 4,
+      "excluded_review_count": 0,
+      "review_sort": "score_desc_asc_first_pages",
+      "coverage": "available",
+      "limitation": null
+    },
+    "selection": {
+      "high": [
+        "fact-b51cd1f156ce",
+        "fact-bacd64792d22"
+      ],
+      "low": [
+        "fact-e1178e0a4d06",
+        "fact-1a9e59f61315"
+      ],
+      "opinion": "The selected critics suggest appealing exploration with pacing concerns.",
+      "opinion_fact_ids": [
+        "fact-b51cd1f156ce",
+        "fact-bacd64792d22",
+        "fact-e1178e0a4d06",
+        "fact-1a9e59f61315"
+      ]
+    }
+  },
+  "pricing": {
+    "binding": {
+      "igdb_id": 1950,
+      "steam_app_id": 123456,
+      "itad_id": "00000000-0000-4000-8000-000000000061",
+      "selection_revision": 1,
+      "country": "US",
+      "shops": [
+        61,
+        35
+      ],
+      "platform": "Windows",
+      "vouchers": false,
+      "contract": "selected_igdb_itad_price_snapshot_v1"
+    },
+    "title": "Clockwork Orchard",
+    "canonical_url": "https://isthereanydeal.com/game/ITAD_ONLY_R4_SENTINEL/info/",
+    "retrieved_at": "2026-09-26T12:19:50.914514Z",
+    "offers": [
+      {
+        "shop": {
+          "id": 61,
+          "name": "Steam"
+        },
+        "price": {
+          "amount": "89.123456789012",
+          "amountInt": 7,
+          "currency": "USD"
+        },
+        "regular": {
+          "amount": "100",
+          "amountInt": 3,
+          "currency": "USD"
+        },
+        "cut": 13,
+        "voucher": null,
+        "platforms": [
+          {
+            "id": 1,
+            "name": "Windows"
+          }
+        ],
+        "drm": [],
+        "timestamp": "2026-09-19T05:51:23Z",
+        "expiry": null,
+        "url": "https://offers.example.invalid/ITAD_ONLY_R4_SENTINEL/61?affiliate=kept&x=%7C"
+      },
+      {
+        "shop": {
+          "id": 35,
+          "name": "GOG"
+        },
+        "price": {
+          "amount": "89.123456789012",
+          "amountInt": 7,
+          "currency": "USD"
+        },
+        "regular": {
+          "amount": "100",
+          "amountInt": 3,
+          "currency": "USD"
+        },
+        "cut": 13,
+        "voucher": null,
+        "platforms": [
+          {
+            "id": 1,
+            "name": "Windows"
+          }
+        ],
+        "drm": [],
+        "timestamp": "2026-09-19T05:51:23Z",
+        "expiry": null,
+        "url": "https://offers.example.invalid/ITAD_ONLY_R4_SENTINEL/35?affiliate=kept&x=%7C"
+      }
+    ],
+    "omissions": [],
+    "coverage": "complete"
+  },
+  "igdb_projection": {
+    "canonical_title": "Clockwork Orchard",
+    "canonical_url": "https://www.igdb.com/games/synthetic-quest",
+    "developers": [],
+    "first_release_date": 1700000000,
+    "game_modes": [
+      "Single player"
+    ],
+    "game_status": "Released",
+    "game_type": "Main Game",
+    "genres": [
+      "Adventure"
+    ],
+    "parent_game": null,
+    "platforms": [
+      "PC (Microsoft Windows)"
+    ],
+    "player_perspectives": [
+      "Third person"
+    ],
+    "projection_limitations": [
+      "One exact-ID IGDB game-profile source was collected; no second source or provider fallback was used."
+    ],
+    "publishers": [],
+    "release_dates": [],
+    "schema_version": "igdb_game_profile_source_v1",
+    "source_game_id": 1950,
+    "storyline": "A synthetic journey.",
+    "summary": "A bounded synthetic profile.",
+    "themes": [
+      "Fantasy"
+    ],
+    "version_parent": null,
+    "version_title": null
+  },
+  "wikidata_projection": {
+    "schema_version": "wikidata_game_profile_source_v1",
+    "qid": "Q42",
+    "canonical_title": "Clockwork Orchard",
+    "canonical_title_language": "en",
+    "canonical_url": "https://www.wikidata.org/wiki/Q42",
+    "description": "synthetic video game",
+    "description_language": "en",
+    "aliases": [],
+    "instance_of": [],
+    "publication_dates": [],
+    "developers": [],
+    "publishers": [],
+    "platforms": [],
+    "genres": [],
+    "series": [],
+    "game_modes": [],
+    "official_websites": [],
+    "titles": [],
+    "steam_application_ids": [],
+    "igdb_game_ids": [],
+    "projection_limitations": []
+  },
+  "markdown": "# Clockwork Orchard\n\nJoint game evidence report — complete\n\nFive provider groups / six independent evidence streams.\n\n## Contents\n\n- [Executive summary](#executive-summary)\n- [Game profile](#game-profile)\n- [Product positioning](#product-positioning)\n- [Core experience and differentiation](#core-experience-and-differentiation)\n- [Strengths](#strengths)\n- [Weaknesses and player pain points](#weaknesses-and-player-pain-points)\n- [Player feedback themes](#player-feedback-themes)\n- [Professional critic evaluation](#professional-critic-evaluation)\n- [Pricing and promotions](#pricing-and-promotions)\n- [Competitor comparison](#competitor-comparison)\n- [Recent developments](#recent-developments)\n- [Opportunities and risks](#opportunities-and-risks)\n- [Agent summary and next checks](#agent-summary-and-next-checks)\n- [Evidence and limitations](#evidence-and-limitations)\n\n## Source coverage\n\n| Stream | Requested | Disposition | Coverage | Reason |\n| --- | --- | --- | --- | --- |\n| igdb | true | acquired | complete | substantive_evidence |\n| wikidata | true | acquired | complete | substantive_evidence |\n| steam_store | true | acquired | complete | substantive_evidence |\n| steam_reviews | true | acquired | complete | substantive_evidence |\n| opencritic | true | acquired | complete | substantive_evidence |\n| itad | true | acquired | complete | substantive_evidence |\n\n## Executive summary\n\nSection: executive_summary; status: available\n\n- OpenCritic Top Critic Average / 100: 84.25; denominator unknown; mixed-platform aggregate. [claim-17e166826b64; facts: fact-22bfda768327]\n- OpenCritic All numeric review average / 100: 80; denominator unknown; mixed-platform aggregate. [claim-986ade71ff99; facts: fact-5148a1a77266]\n- OpenCritic Critics recommend percent: 77.75; denominator unknown; mixed-platform aggregate. [claim-b44bdfb34a38; facts: fact-ce75d0841007]\n- Steam: 89.123456789012 USD; observed 2026-09-19T05:51:23Z. [claim-86dbf1482963; facts: fact-5e0575d275a7]\n- GOG: 89.123456789012 USD; observed 2026-09-19T05:51:23Z. [claim-e5c995348ed1; facts: fact-70f71c82a0f6]\n\n## Game profile\n\nSection: game_profile; status: available\n\n- IGDB reports the first release date as 2023-11-14 UTC. [claim-97a2a66f523f; facts: fact-fde317d2d611]\n- IGDB lists platforms: PC &#40;Microsoft Windows&#41;. [claim-21583ec77f41; facts: fact-b7d0713620ef]\n- IGDB lists genres: Adventure. IGDB reports game&#95;type: Main Game. IGDB reports game&#95;status: Released. [claim-6c117afa2614; facts: fact-1463b9523c82]\n\nLimitation: igdb: platform Windows, region US; retrieved 2026-09-26T12:19:50.758304+00:00. wikidata: platform Windows, region US; retrieved 2026-09-26T12:19:50.768861+00:00. Base-game bindings do not make platform/version observations equivalent. Metadata is descriptive, not comparative performance evidence. IGDB saves 1 projection limitations in igdb&#95;projection; the exact-ID scope is source-local.\n\n## Product positioning\n\nSection: product_positioning; status: available\n\n- A bounded synthetic profile. [claim-665ea02acd3f; facts: fact-d74f6bada591]\n- synthetic video game [claim-b0ddd48d56e6; facts: fact-9aac8d2764d2]\n- A synthetic tactical adventure. [claim-bf41566ca363; facts: fact-ff1f3d0b7422]\n\nLimitation: steam&#95;store: platform Windows, region US; retrieved 2026-09-26T12:19:50.796579+00:00. 2 Store text facts retained; 2 cited. First-party descriptions are marketing, not player testimony or independent differentiation. Each projected text is bounded to 4000 characters; longer originals are not reconstructed. Complete means this bounded projection, not the whole website.\n\n## Core experience and differentiation\n\nSection: core_experience_and_differentiation; status: available\n\n- IGDB lists game&#95;modes: Single player. [claim-14a801a0b76c; facts: fact-f44cac52cdbe]\n- IGDB lists themes: Fantasy. [claim-227ee09f2521; facts: fact-c7f45ffc4f68]\n- IGDB lists player&#95;perspectives: Third person. [claim-90d4575818f1; facts: fact-8e3279346485]\n- A synthetic journey. [claim-c95e3049686f; facts: fact-5d20212d82cd]\n- Explore a bounded synthetic world with tactical choices. [claim-6ec29487341d; facts: fact-ce06ed466b53]\n\n## Strengths\n\nSection: strengths; status: available\n\n- Synthetic sample describes clear tactical choices and progression 0 [claim-415b7c9366d0; facts: fact-84b6fa1a40ea]\n- Synthetic sample describes clear tactical choices and progression 1 [claim-2de881f955b8; facts: fact-4ec1dda8bcc1]\n- Synthetic sample describes clear tactical choices and progression 2 [claim-03ccfb9218db; facts: fact-7fedfde260c8]\n- Synthetic sample describes clear tactical choices and progression 3 [claim-1d52f8d186e4; facts: fact-a1a095586cdd]\n- 合成样本描述清晰的战术选择与成长过程，仅供离线验证 0 [claim-61e42a39ae65; facts: fact-bebc844a84a8]\n- 合成样本描述清晰的战术选择与成长过程，仅供离线验证 1 [claim-ee6927fb7b31; facts: fact-bcfe20ddc2cd]\n- 合成样本描述清晰的战术选择与成长过程，仅供离线验证 2 [claim-40f13e699f1c; facts: fact-a801f72fcc43]\n- 合成样本描述清晰的战术选择与成长过程，仅供离线验证 3 [claim-12c00f66ea4a; facts: fact-69e8293c4bf5]\n\n## Weaknesses and player pain points\n\nSection: weaknesses_and_player_pain_points; status: available\n\n- Synthetic sample describes clear tactical choices and progression 0 [claim-454ea2aad1c4; facts: fact-193f214e7395]\n- Synthetic sample describes clear tactical choices and progression 1 [claim-f6b6bd415a95; facts: fact-3303e762f483]\n- Synthetic sample describes clear tactical choices and progression 2 [claim-48e1149817e1; facts: fact-99b40b711880]\n- Synthetic sample describes clear tactical choices and progression 3 [claim-551131932ade; facts: fact-96c4f35e3a2e]\n- 合成样本描述清晰的战术选择与成长过程，仅供离线验证 0 [claim-2c1d0c5ed501; facts: fact-aac52be74622]\n- 合成样本描述清晰的战术选择与成长过程，仅供离线验证 1 [claim-cba16c2bf466; facts: fact-6d532b1474c6]\n- 合成样本描述清晰的战术选择与成长过程，仅供离线验证 2 [claim-85432a7fff2a; facts: fact-be4fc33d9964]\n- 合成样本描述清晰的战术选择与成长过程，仅供离线验证 3 [claim-d19f5ad5c50b; facts: fact-3041cbc14b27]\n\n## Player feedback themes\n\nSection: player_feedback_themes; status: available\n\n- Synthetic sample describes clear tactical choices and progression 0 [claim-19536d268327; facts: fact-84b6fa1a40ea]\n- Synthetic sample describes clear tactical choices and progression 0 [claim-0ac5599d4f62; facts: fact-193f214e7395]\n- 合成样本描述清晰的战术选择与成长过程，仅供离线验证 0 [claim-6b953f863114; facts: fact-bebc844a84a8]\n- 合成样本描述清晰的战术选择与成长过程，仅供离线验证 0 [claim-a73751551496; facts: fact-aac52be74622]\n\nLimitation: steam&#95;reviews: platform Windows, region US; retrieved 2026-09-26T12:19:50.868480+00:00. Retained/cited review facts by stratum: english/positive 4/4; english/negative 4/4; schinese/positive 4/4; schinese/negative 4/4. First pages only: at most 20 received and 4 retained per stratum. An absent stratum is not zero population feedback. Selection may omit retained languages or views. Neither this sample, its polarity split nor excluded rows establish population sentiment or nationality.\n\n## Professional critic evaluation\n\nSection: professional_critic_evaluation; status: available\n\n- OpenCritic Top Critic Average / 100: 84.25; denominator unknown; mixed-platform aggregate. [claim-47482f658b81; facts: fact-22bfda768327]\n- OpenCritic All numeric review average / 100: 80; denominator unknown; mixed-platform aggregate. [claim-e528863c47e2; facts: fact-5148a1a77266]\n- OpenCritic Critics recommend percent: 77.75; denominator unknown; mixed-platform aggregate. [claim-38e3dfc051ea; facts: fact-ce75d0841007]\n- Synthetic Press 1: “The clockwork routes reward careful planning.” [claim-b159215764a6; facts: fact-b51cd1f156ce]\n- Synthetic Press 2: “The bright orchards make exploration inviting.” [claim-77e56a82e4dc; facts: fact-bacd64792d22]\n- Synthetic Press 3: “Repeated harvesting makes the final hours drag.” [claim-7d925857ef88; facts: fact-e1178e0a4d06]\n- Synthetic Press 4: “The navigation obscures otherwise interesting choices.” [claim-e423bace13ce; facts: fact-1a9e59f61315]\n- Agent opinion based only on the selected excerpts: The selected critics suggest appealing exploration with pacing concerns. [claim-cc2385303bfc; facts: fact-b51cd1f156ce, fact-bacd64792d22, fact-e1178e0a4d06, fact-1a9e59f61315]\n\nLimitation: opencritic: platform Windows, region US; retrieved 2026-09-26T12:19:50.860237+00:00. Received 4 review rows; excluded 0; retained 4 entries, 7 total metric/excerpt facts. Only the first 10 rows of each score-ordered page are inspected, at most 5 per band/10 outlets retained and up to 3+3 excerpts selected. High/low is score order, not sentiment. Top Critic Average and all numeric review average use /100; critics recommend uses percent. Their denominators are unknown; numReviews is not a substitute. Mixed-platform media is not player or sales evidence. Supplier update: 2026-09-22.\n\nHigh/low are score order, not sentiment. These are professional critics, not Steam players. Metrics are mixed-platform aggregates.\nTop Critic Average / 100: 84.25; all numeric review average / 100: 80; critics recommend percent: 77.75.\nAll / Top Critic reviews: 25 / 12. Numeric-score and recommendation denominators are unknown.\nRetrieved: 2026-09-26T12:19:50.860237+00:00; supplier update: 2026-09-22.\nReturned / retained / excluded entries: 4 / 4 / 0. First score-descending and score-ascending pages only; one per outlet. This is not a representative sample and no full article was read.\nLimitation: None supplied\n\n### High score excerpts\n\n**Synthetic Press 1**\n\n> The clockwork routes reward careful planning.\n\nNormalized score: 95 / 100; original numeric verdict: 9.5 x / 10.\nDate: 2026-09-20; platforms: PC\nSource fact: fact-b51cd1f156ce; [original review](<https://reviews.example.org/42/1>)\n\n**Synthetic Press 2**\n\n> The bright orchards make exploration inviting.\n\nNormalized score: 90 / 100; original numeric verdict: 9 x / 10.\nDate: 2026-09-20; platforms: Synthetic Console\nSource fact: fact-bacd64792d22; [original review](<https://reviews.example.org/42/2>)\n\n### Low score excerpts\n\n**Synthetic Press 3**\n\n> Repeated harvesting makes the final hours drag.\n\nNormalized score: 35 / 100; original numeric verdict: 3.5 x / 10.\nDate: 2026-09-20; platforms: PC\nSource fact: fact-e1178e0a4d06; [original review](<https://reviews.example.org/42/3>)\n\n**Synthetic Press 4**\n\n> The navigation obscures otherwise interesting choices.\n\nNormalized score: 45 / 100; original numeric verdict: 4.5 x / 10.\nDate: 2026-09-20; platforms: Synthetic Console\nSource fact: fact-1a9e59f61315; [original review](<https://reviews.example.org/42/4>)\n\nAgent opinion based only on the selected excerpts: The selected critics suggest appealing exploration with pacing concerns.\nSupporting facts: fact-b51cd1f156ce, fact-bacd64792d22, fact-e1178e0a4d06, fact-1a9e59f61315\n\n## Pricing and promotions\n\nSection: pricing_and_promotions; status: available\n\n- Steam: 89.123456789012 USD; observed 2026-09-19T05:51:23Z. [claim-b66202dd388e; facts: fact-5e0575d275a7]\n- GOG: 89.123456789012 USD; observed 2026-09-19T05:51:23Z. [claim-97f059db10c0; facts: fact-70f71c82a0f6]\n\nLimitation: itad: platform Windows, region US; retrieved 2026-09-26T12:19:50.914514+00:00. US/USD/Windows base-game catalog mapping; shops 61/35 only. shop 61: observed 2026-09-19T05:51:23+00:00, 7 full days before retrieval, expiry unknown; shop 35: observed 2026-09-19T05:51:23+00:00, 7 full days before retrieval, expiry unknown. Ages are fixed at saved retrieval, not reopening. Unknown expiry does not mean expired. Supplier observations are not current checkout guarantees or proof of equivalent shop editions. amountInt scale is unspecified; no currency conversion or sales inference.\n\nITAD catalog mapping; US / USD / Windows base game; Steam 61 and GOG 35.\nCatalog mapping does not independently verify equivalent shop SKUs or editions. Supplier precision and affiliate URLs are preserved.\nNo currency conversion, price ranking or checkout guarantee. Reopening does not refresh prices.\nRetrieved: 2026-09-26T12:19:50.914514+00:00.\n\n### Steam\n\n- Current price: 89.123456789012 USD.\n- Regular price: 100 USD.\n- Supplier discount: 13%.\n- amountInt / regular amountInt: 7 / 3; supplier scale is unspecified.\n- DRM: Unspecified\n- Platforms: Windows\n- Supplier timestamp: 2026-09-19T05:51:23+00:00\n- Expiry: Unknown\n- [Original offer](<https://offers.example.invalid/ITAD_ONLY_R4_SENTINEL/61?affiliate=kept&x=%7C>)\n- Quote is more than seven days older than retrieval; freshness is not independently verified.\n\n### GOG\n\n- Current price: 89.123456789012 USD.\n- Regular price: 100 USD.\n- Supplier discount: 13%.\n- amountInt / regular amountInt: 7 / 3; supplier scale is unspecified.\n- DRM: Unspecified\n- Platforms: Windows\n- Supplier timestamp: 2026-09-19T05:51:23+00:00\n- Expiry: Unknown\n- [Original offer](<https://offers.example.invalid/ITAD_ONLY_R4_SENTINEL/35?affiliate=kept&x=%7C>)\n- Quote is more than seven days older than retrieval; freshness is not independently verified.\n\n## Competitor comparison\n\nSection: competitor_comparison; status: insufficient_evidence\n\n\nLimitation: No qualifying evidence supports this section. No outside facts or cross-source substitution were used.\n\n## Recent developments\n\nSection: recent_developments; status: insufficient_evidence\n\n\nLimitation: No qualifying evidence supports this section. No outside facts or cross-source substitution were used.\n\n## Opportunities and risks\n\nSection: opportunities_and_risks; status: insufficient_evidence\n\n\nLimitation: No qualifying evidence supports this section. No outside facts or cross-source substitution were used.\n\n## Agent summary and next checks\n\nSection: agent_summary_and_next_checks; status: insufficient_evidence\n\n\nLimitation: Pending checks, not findings; further collection requires separate admission. OpenCritic: can unknown metric denominators and any saved exclusions be verified before comparing scores? ITAD: verify current same-shop/edition quotes before a purchase decision; saved quotes exceed seven days at retrieval. Comparison: which same-platform/genre candidates and comparable measures are needed? No rivals evidenced. Recent developments: which dated updates need independent evidence?\n\n## Evidence and limitations\n\nSection: evidence_and_limitations; status: insufficient_evidence\n\n\nLimitation: Evidence limits, not game/market conclusions. Streams: received rows / excluded rows / retained facts &#40;different units&#41;: igdb acquired/complete unknown/unknown/8; wikidata acquired/complete unknown/unknown/1; steam&#95;store acquired/complete unknown/unknown/2; steam&#95;reviews acquired/complete 16/0/16; opencritic acquired/complete 4/0/7; itad acquired/complete 2/0/2. 36 facts retained; 36 cited in claims. Unselected facts remain in Evidence. Counts do not measure sentiment or source truth. Source-specific scope, sampling and time limits are in Game profile, Product positioning, Player feedback, Criticism and Pricing below their saved claims. No sales, revenue, population or causal market conclusion follows. Supplier outcome times are separate from retrieval; see typed critic update and offer observation times. Outcome supplier observation/update times are unknown.\n- fact-fde317d2d611 / src-458b6239bc99 / json:igdb&#95;game&#95;profile&#95;source&#95;v1#/first&#95;release&#95;date: IGDB reports the first release date as 2023-11-14 UTC.\n- fact-b7d0713620ef / src-458b6239bc99 / json:igdb&#95;game&#95;profile&#95;source&#95;v1#/platforms: IGDB lists platforms: PC &#40;Microsoft Windows&#41;.\n- fact-1463b9523c82 / src-458b6239bc99 / json:igdb&#95;game&#95;profile&#95;source&#95;v1#/genres: IGDB lists genres: Adventure. IGDB reports game&#95;type: Main Game. IGDB reports game&#95;status: Released.\n- fact-f44cac52cdbe / src-458b6239bc99 / json:igdb&#95;game&#95;profile&#95;source&#95;v1#/game&#95;modes: IGDB lists game&#95;modes: Single player.\n- fact-c7f45ffc4f68 / src-458b6239bc99 / json:igdb&#95;game&#95;profile&#95;source&#95;v1#/themes: IGDB lists themes: Fantasy.\n- fact-8e3279346485 / src-458b6239bc99 / json:igdb&#95;game&#95;profile&#95;source&#95;v1#/player&#95;perspectives: IGDB lists player&#95;perspectives: Third person.\n- fact-d74f6bada591 / src-458b6239bc99 / /summary: A bounded synthetic profile.\n- fact-5d20212d82cd / src-458b6239bc99 / /storyline: A synthetic journey.\n- fact-9aac8d2764d2 / src-20f3fc7f3246 / /description: synthetic video game\n- fact-ff1f3d0b7422 / src-12392348ebf0 / /short&#95;description: A synthetic tactical adventure.\n- fact-ce06ed466b53 / src-12392348ebf0 / /about&#95;text: Explore a bounded synthetic world with tactical choices.\n- fact-84b6fa1a40ea / src-3db6190a3830 / /english/positive/reviews&#91;english:positive:01&#93;: Synthetic sample describes clear tactical choices and progression 0\n- fact-4ec1dda8bcc1 / src-3db6190a3830 / /english/positive/reviews&#91;english:positive:02&#93;: Synthetic sample describes clear tactical choices and progression 1\n- fact-7fedfde260c8 / src-3db6190a3830 / /english/positive/reviews&#91;english:positive:03&#93;: Synthetic sample describes clear tactical choices and progression 2\n- fact-a1a095586cdd / src-3db6190a3830 / /english/positive/reviews&#91;english:positive:04&#93;: Synthetic sample describes clear tactical choices and progression 3\n- fact-193f214e7395 / src-3db6190a3830 / /english/negative/reviews&#91;english:negative:01&#93;: Synthetic sample describes clear tactical choices and progression 0\n- fact-3303e762f483 / src-3db6190a3830 / /english/negative/reviews&#91;english:negative:02&#93;: Synthetic sample describes clear tactical choices and progression 1\n- fact-99b40b711880 / src-3db6190a3830 / /english/negative/reviews&#91;english:negative:03&#93;: Synthetic sample describes clear tactical choices and progression 2\n- fact-96c4f35e3a2e / src-3db6190a3830 / /english/negative/reviews&#91;english:negative:04&#93;: Synthetic sample describes clear tactical choices and progression 3\n- fact-bebc844a84a8 / src-3db6190a3830 / /schinese/positive/reviews&#91;schinese:positive:01&#93;: 合成样本描述清晰的战术选择与成长过程，仅供离线验证 0\n- fact-bcfe20ddc2cd / src-3db6190a3830 / /schinese/positive/reviews&#91;schinese:positive:02&#93;: 合成样本描述清晰的战术选择与成长过程，仅供离线验证 1\n- fact-a801f72fcc43 / src-3db6190a3830 / /schinese/positive/reviews&#91;schinese:positive:03&#93;: 合成样本描述清晰的战术选择与成长过程，仅供离线验证 2\n- fact-69e8293c4bf5 / src-3db6190a3830 / /schinese/positive/reviews&#91;schinese:positive:04&#93;: 合成样本描述清晰的战术选择与成长过程，仅供离线验证 3\n- fact-aac52be74622 / src-3db6190a3830 / /schinese/negative/reviews&#91;schinese:negative:01&#93;: 合成样本描述清晰的战术选择与成长过程，仅供离线验证 0\n- fact-6d532b1474c6 / src-3db6190a3830 / /schinese/negative/reviews&#91;schinese:negative:02&#93;: 合成样本描述清晰的战术选择与成长过程，仅供离线验证 1\n- fact-be4fc33d9964 / src-3db6190a3830 / /schinese/negative/reviews&#91;schinese:negative:03&#93;: 合成样本描述清晰的战术选择与成长过程，仅供离线验证 2\n- fact-3041cbc14b27 / src-3db6190a3830 / /schinese/negative/reviews&#91;schinese:negative:04&#93;: 合成样本描述清晰的战术选择与成长过程，仅供离线验证 3\n- fact-22bfda768327 / src-56286d1929c8 / /top&#95;critic&#95;average: OpenCritic Top Critic Average / 100: 84.25; denominator unknown; mixed-platform aggregate.\n- fact-5148a1a77266 / src-56286d1929c8 / /all&#95;numeric&#95;review&#95;average: OpenCritic All numeric review average / 100: 80; denominator unknown; mixed-platform aggregate.\n- fact-ce75d0841007 / src-56286d1929c8 / /critics&#95;recommend&#95;percent: OpenCritic Critics recommend percent: 77.75; denominator unknown; mixed-platform aggregate.\n- fact-b51cd1f156ce / src-56286d1929c8 / /reviews/0: Synthetic Press 1: “The clockwork routes reward careful planning.”\n- fact-bacd64792d22 / src-56286d1929c8 / /reviews/1: Synthetic Press 2: “The bright orchards make exploration inviting.”\n- fact-e1178e0a4d06 / src-56286d1929c8 / /reviews/2: Synthetic Press 3: “Repeated harvesting makes the final hours drag.”\n- fact-1a9e59f61315 / src-56286d1929c8 / /reviews/3: Synthetic Press 4: “The navigation obscures otherwise interesting choices.”\n- fact-5e0575d275a7 / src-7f8ed26db63b / /offers/0: Steam: 89.123456789012 USD; observed 2026-09-19T05:51:23Z.\n- fact-70f71c82a0f6 / src-7f8ed26db63b / /offers/1: GOG: 89.123456789012 USD; observed 2026-09-19T05:51:23Z.\n- src-458b6239bc99: [IGDB — third-party metadata](<https://www.igdb.com/games/synthetic-quest>), retrieved 2026-09-26T12:19:50.758304+00:00; synthetic=true\n- src-20f3fc7f3246: [Wikidata — community structured data &#40;CC0&#41;](<https://www.wikidata.org/wiki/Q42>), retrieved 2026-09-26T12:19:50.768861+00:00; synthetic=true\n- src-12392348ebf0: [Steam Store — first-party product description](<https://store.steampowered.com/app/123456/synthetic/>), retrieved 2026-09-26T12:19:50.796579+00:00; synthetic=true\n- src-3db6190a3830: [Steam Reviews — bounded language and polarity sample](<https://store.steampowered.com/appreviews/123456>), retrieved 2026-09-26T12:19:50.868480+00:00; synthetic=true\n- src-56286d1929c8: [OpenCritic — professional critic aggregator](<https://opencritic.com/game/42/synthetic>), retrieved 2026-09-26T12:19:50.860237+00:00; synthetic=true\n- src-7f8ed26db63b: [IsThereAnyDeal — dated US/Windows offers](<https://isthereanydeal.com/game/ITAD_ONLY_R4_SENTINEL/info/>), retrieved 2026-09-26T12:19:50.914514+00:00; synthetic=true\n"
+}

@@ -13,6 +13,7 @@ Start with the question you want to answer. **Current guides describe supported 
 | What is actually adopted, and what remains open? | [Current handoff](../PROJECT_HANDOFF.md), [runtime baseline](project/runtime-baseline.md), [complete responsibilities](project/responsibilities.md) |
 | Which retained objects or recovery limits matter? | [Operations](operations/README.md), [custody](project/custody.md) |
 | What did the controlled joint run establish? | [Bounded joint acceptance](project/joint-live-acceptance.md) and [retained preparation](project/joint-live-readiness.md) |
+| How are joint evidence limits and pending checks explained? | [Fourteen-section diagnosis and bounded correction](project/r4-joint-evidence-utility.md) |
 | What is proposed for the next frontend? | [Brand and design brief](project/frontend-brand-brief.md) |
 | Where is a past decision, failed gate or original log? | [Short history ledger](history/milestone_history.md), [bounded section indexes](history/records/README.md), [phase context](../PROJECT_PHASE_CONTEXT.md) |
 | Where did an old document move? | [Complete disposition manifest](project/documentation-inventory.csv), [migration and verification](project/documentation-reorganization.md) |

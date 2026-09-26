@@ -281,7 +281,10 @@ def project_joint_source(
             source,
             facts,
             bool(wd.projection_limitations),
-            ("QIDs and qualifiers retained; missing labels are not guessed.",),
+            (
+                "QIDs retained; qualifiers/references are not interpreted or retained; "
+                "missing labels are not guessed.",
+            ),
             wikidata=wd,
         )
     if stream == "steam_store" and isinstance(value, SteamStoreProductPageProjectionV1):

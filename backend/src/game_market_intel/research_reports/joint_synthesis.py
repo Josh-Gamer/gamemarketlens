@@ -22,6 +22,7 @@ from game_market_intel.research_reports.joint_contract import (
     digest,
 )
 from game_market_intel.research_reports.joint_critic import JointCriticEvidence
+from game_market_intel.research_reports.joint_guidance import build_joint_guidance
 from game_market_intel.research_reports.joint_projection import JointCollected
 from game_market_intel.research_reports.joint_report import (
     JointReport,
@@ -95,6 +96,7 @@ def _section(
     claims: tuple[JointClaim, ...],
     facts: dict[str, JointFact],
     outcomes: tuple[SourceOutcome, ...],
+    guidance: dict[JointSectionId, str],
 ) -> JointSection:
     owned = tuple(c for c in claims if c.section_id == section)
     fact_ids = tuple(dict.fromkeys(f for claim in owned for f in claim.fact_ids))
@@ -132,7 +134,7 @@ def _section(
         title=section.replace("_", " ").capitalize(),
         status=status,
         summary=owned[0].statement if owned else None,
-        limitation=limitation,
+        limitation=guidance.get(section, limitation),
         claim_ids=tuple(c.claim_id for c in owned),
         fact_ids=fact_ids,
         source_ids=sources,
@@ -268,6 +270,7 @@ def synthesize_joint(
             )
         )
     claim_tuple = tuple(claims)
+    guidance = build_joint_guidance(collected, outcomes, claim_tuple)
     report = JointReport(
         report_id="report-" + digest(str(run_id))[:12],
         research_object=descriptor.scope.research_object,
@@ -275,7 +278,7 @@ def synthesize_joint(
         structured_facts=all_facts,
         report_claims=claim_tuple,
         sections=tuple(
-            _section(s, claim_tuple, facts, outcomes) for s in JOINT_SECTIONS
+            _section(s, claim_tuple, facts, outcomes, guidance) for s in JOINT_SECTIONS
         ),
         top_finding_claim_ids=tuple(
             _claim("executive_summary", facts[key]).claim_id

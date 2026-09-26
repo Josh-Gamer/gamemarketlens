@@ -3,10 +3,17 @@ import Button from "@mui/material/Button";
 import Card from "@mui/material/Card";
 import { useReportDownload, useReportWorkflow, type ReportCapture } from "./reportWorkflow";
 import type { BffReportDetail } from "./bffWire";
-import type { JointReportExport } from "./jointReport";
+import type { JointReportExport, JointSection } from "./jointReport";
 import { same } from "./jointSchema";
 import { JointCoverage, JointCritic, JointPrices, jointFactText } from "./JointEvidence";
 import styles from "./JointReportResult.module.css";
+
+function sectionStatus(section: JointSection): string {
+  return section.status === "insufficient_evidence" &&
+    ["agent_summary_and_next_checks", "evidence_and_limitations"].includes(section.section_id)
+    ? "Insufficient evidence for game/market conclusions · See saved note"
+    : section.status.replaceAll("_", " ");
+}
 
 export function JointReportResult({ value, saved, capture, enabled = true, idPrefix = "joint", before }: {
   value: JointReportExport; saved?: BffReportDetail; capture?: ReportCapture;
@@ -87,12 +94,12 @@ export function JointReportResult({ value, saved, capture, enabled = true, idPre
           <ol className={styles.contents}>{r.sections.map((s) => <li key={s.section_id}>
             <a href={"#" + idPrefix + "-" + s.section_id} onClick={(event) => {
               event.preventDefault(); jump(idPrefix + "-" + s.section_id);
-            }}>{s.title}</a> <span>{s.status.replaceAll("_", " ")}</span>
+            }}>{s.title}</a> <span>{sectionStatus(s)}</span>
           </li>)}</ol>
         </nav>
         {r.sections.map((s) => <section key={s.section_id} className={styles.section}
           id={idPrefix + "-" + s.section_id} tabIndex={-1} aria-label={s.title}>
-          <h3>{s.title}</h3><p>{s.status.replaceAll("_", " ")}</p>
+          <h3>{s.title}</h3><p>{sectionStatus(s)}</p>
           {s.limitation && <p>{s.limitation}</p>}
           {s.section_id === "professional_critic_evaluation" ? <JointCritic value={value} /> :
             s.section_id === "pricing_and_promotions" ? <JointPrices value={value} /> :
@@ -109,6 +116,12 @@ export function JointReportResult({ value, saved, capture, enabled = true, idPre
         </section>)}
       </>}
       {tab === "evidence" && <>
+        <h3>Saved limitations and next checks</h3>
+        <p>These notes are part of the saved report. They do not add game facts or change coverage.</p>
+        {r.sections.filter((s) => s.limitation).map((s) => <section key={s.section_id}
+          className={styles.section} aria-label={"Saved note: " + s.title}>
+          <h4>{s.title}</h4><p>{sectionStatus(s)}</p><p>{s.limitation}</p>
+        </section>)}
         <h3>Source → Fact → Claim</h3>
         {r.source_records.map((s) => <section className={styles.section} key={s.source_id}><h4>{s.attribution}</h4>
           <p><a href={s.canonical_url} target="_blank" rel="noopener noreferrer">{s.canonical_url}</a></p>

@@ -2,6 +2,10 @@
 
 Status: concise historical entries and compatibility navigation. Current adopted facts belong to [handoff](../../PROJECT_HANDOFF.md), not an append-only production log. This ledger records bounded results; an old approval/window cannot be inherited.
 
+## September26 — Joint evidence utility and bounded expired custody
+
+[R4 correction record](../project/r4-joint-evidence-utility.md): read-only original invariants and fourteen-section diagnosis; deterministic saved limits/checks, honest insufficient status and old-original compatibility. Local focused260 backend/44 frontend,30 synthetic PG gates, typing and bounded browser workflow passed; complete applicable material CI/delivery remain to be observed. [Custody](../project/custody.md): four exact expired backups each received one DELETE200 and list absence; operation ends unknown. Reviews receipt paths unresolved, no local deletion; later deadlines unchanged. No real source/model call, hosted report, new business expenditure or Release.
+
 ## September26 — Bounded Hollow Knight joint
 
 [R4 primary record](../project/joint-live-acceptance.md): compatibility bf6ca9f, empty-intent/forward r5ri0026 recovery e67cf05 and supplier-time repair5aaf9de delivered by direct FF/main. Actual material CI36234773049/job108384443423 passed9,576 backend/two skips,1,268 frontend,129 extension and other required gates; facts71787f4 passed documentation CI36236898463. Root `report-39872cccfe7c` saved/reopened with canonical JSON/Markdown disk equality, A1/5; technical PASS within scope, coverage PARTIAL, content LIMITED, original-response evidence INCOMPLETE. First503, timeout and capture failures/counts preserved; cross-origin observation remains NOT FIXED. Sources59 requests, models2/$0.001980975; research/global/A closed, five grants revoked, settled costs, logout and RAM/helper exit complete. New custody2026-10-02T16:00Z; old objects untouched. This is the slice's single compact handoff/ledger correction; no public/human/Release closure.

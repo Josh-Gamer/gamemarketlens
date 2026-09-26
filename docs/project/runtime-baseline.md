@@ -6,14 +6,16 @@ Status: current adopted-fact index, updated with the bounded September26,2026 jo
 
 | Evidence | Recorded authority |
 | --- | --- |
-| Last accepted deployed material | `5aaf9de56b25ba50ed1804854547af51dc1421c6`; tree `f1f6cf0bdc0027f21b3407cce2b53c43c0594e8d`; normal auto-deploy Live2026-09-26T10:36:07Z, closed startup10:36:00.280709Z |
-| Material CI | run `36234773049`, job `108384443423`;9,576 backend cases/two existing skips,553-file Linux and win32 typing,679-file Ruff,seven CLI paths,1,268 frontend cases,129 extension cases,protected build/loader |
+| Prior joint-live deployed material (September26) | `5aaf9de56b25ba50ed1804854547af51dc1421c6`; tree `f1f6cf0bdc0027f21b3407cce2b53c43c0594e8d`; normal auto-deploy Live2026-09-26T10:36:07Z, closed startup10:36:00.280709Z |
+| Joint-live material CI | run `36234773049`, job `108384443423`;9,576 backend cases/two existing skips,553-file Linux and win32 typing,679-file Ruff,seven CLI paths,1,268 frontend cases,129 extension cases,protected build/loader |
 | Prior repair material | `e67cf05e2c2c638fa352a16ad800017310bebcf8`, CI36232138481; forward schema/empty-intent semantics and finite joint-stop diagnostics |
 | Production schema | `r5ri0026`, verified September26 after commit at09:43:45.822535Z; catalog SHA6589611f27b594a36ba1b7290d6c83c989d4f0b7df58b0d1b68405d1e77fef92 |
 | Forward adoption | `r5ae0025`→`r5ri0026` changes only the authorized revocation-intent function body; grants/tables/triggers unchanged |
 | Controlled joint closure | September26 closed startup09:58:51.276967Z; previous joint worker exited10:00:00Z; SQL global/A false, manifest/five grants revoked, held/active/unfinished/unknown0 |
 
 [Account error acceptance](../contracts/identity/phase_6g_r5_account_error_semantics.md) retains the earlier r5ae0025 receipts and failures; [joint acceptance](joint-live-acceptance.md) owns the later forward repair and live run. Source delivery, production adoption and current Git documentation head remain distinct.
+
+The later [evidence utility correction](r4-joint-evidence-utility.md) changes saved generation notes and presentation without changing schema or runtime policy. [Current handoff](../../PROJECT_HANDOFF.md) owns its exact material CI and permitted normal deployment observation; the joint-live rows above remain dated evidence.
 
 ## Access, sessions and security service
 
