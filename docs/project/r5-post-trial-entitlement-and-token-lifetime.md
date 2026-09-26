@@ -5,7 +5,11 @@ identity contract or permission to operate production. Observations: September26
 2026 UTC (September27 in Asia/Shanghai). The [runtime baseline](runtime-baseline.md)
 continues to own adopted policy. This record narrows only the previous unknown
 plan/configuration facts; historical trial successes and failed/unrun gates retain
-their original dates. New runtime metadata is code-first until deployment is observed.
+their original dates. Normal Auto-Deploy `dep-das1enavcj2c73af6c90` for material
+`f56d5ce163179f67a2d46b6fb590545086e9bda8` was observed Live by
+2026-09-26T19:07:43Z (console September27 03:06 Asia/Shanghai). The original safe
+startup event independently showed `mode=closed` at2026-09-26T19:06:32.055667Z.
+No manual deployment, restart, cache clear or configuration save was performed.
 
 ## Authority, scope and evidence levels
 
@@ -41,10 +45,11 @@ Evidence labels used below are deliberately separate:
 
 ## Actual subscription and tenant
 
-At the September26 console observation the exact Development tenant
-`dev-te4jlf78n2vyb8mg` displayed **8 days left in your trial**. No exact end date,
-time or timezone was exposed. Do not calculate a termination UTC from that rounded
-banner or the public default trial duration.
+The exact Development tenant `dev-te4jlf78n2vyb8mg` displayed
+**8 days left in your trial**, including the later bounded browser-observation
+interval2026-09-26T18:44:23Z–18:57:51Z. This is an observation interval, not the
+trial end. No exact end date, time or timezone was exposed. Do not calculate a
+termination UTC from the rounded banner or public default trial duration.
 
 Tenant Settings → Subscription delegates billing to team `team-rogk6ld`.
 The actual team subscription is **Free, USD0**, showing25,000 users,1,000 M2M
@@ -267,7 +272,14 @@ probes passed; pytest/mypy used separate children, no production credentials.
   exception/timeout, failed user GET and failed permit, with no retry.
 - Focused strict mypy passed2 files. Complete backend, both full typing targets
   and canonical offline CLI are **NOT RERUN locally — actual material CI-owned**.
-  Applicable CI result belongs in the final compact delivery status, not predicted here.
+  Material `f56d5ce163179f67a2d46b6fb590545086e9bda8`, tree
+  `c34bd8f0df3a072da12fe3b155a8c7cbd03c701a`, sole parent1a0ae7b,
+  was directly fast-forwarded/pushed to main. Actual [CI36264347916](https://github.com/Josh-Gamer/game-market-intelligence-agent/actions/runs/36264347916),
+  job108466036957, passed9,690 backend/two existing skips in333.13s,
+  both full558-file typing targets,694-file Ruff and seven CLI paths with
+  zero provider calls/outbound guard. Required-step validation passed;
+  frontend/extension installation, tests and builds were SKIPPED under the
+  unchanged backend-only classifier. These are not new browser compatibility passes.
 - No schema/SQL/policy/UI change: task-PG, frontend/extension runtime acceptance,
   native picker/download, reflow and real200% are **NOT RUN for this slice**.
   Backend-only CI selection must retain its existing classifier, with skipped
@@ -276,7 +288,7 @@ probes passed; pytest/mypy used separate children, no production credentials.
   article bodies. No alternate-shell fetching or search-snippet substitution.
 - Initial dashboard navigation timed out but subsequent visible state loaded;
   several UI locators did not match (subscription button casing, hidden navigation,
-  template label, log-search rerender). Corrected only from fresh visible DOM;
+  template label, log-search rerender); Render Events briefly showed Build not found before its event list loaded. Corrected only from fresh visible DOM;
   no business request, configuration save or secret access resulted. Read-only
   Windows wildcard-path searches failed and were replaced by file inventory/rg globs.
 
