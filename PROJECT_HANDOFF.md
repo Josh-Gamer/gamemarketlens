@@ -6,17 +6,17 @@ This is a rolling snapshot, not an append-only history. Start with [AGENTS](AGEN
 
 ## Fresh authority and baseline
 
-The full GameMarketLens R6 redesign started from verified native/GitHub main
-`963ecfab07e8ceda7fad16452d485caa2ccceb63` in the assigned e4d2 worktree.
-Local feature `codex/gamemarketlens-r6-redesign` delivered material21f3b9f and
-its corrections by direct FF/main-only pushes. Final material is
-`1113dd5e543efdc1503f20232ba247b2a1f6d376`, tree
-`48e716b478b926827818d8b32a6df6984bd25f4b`, sole parent
-`fadaf619625d21f12c7b279d6e0c9f1b773cdcae`. At20:34Z September27 fresh native
-fetch/FETCH_HEAD/HEAD/main/origin/main/direct remote and GitHub agreed; both
-delivery worktrees were clean and main/origin0/0. Only this authorized lineage
-moved main. This compact two-file status correction records completed facts;
-resolve its eventual SHA from Git, without a self-referential commit.
+The R6 public-brand-copy follow-up started from verified7bca87e and reused the
+assigned e4d2 worktree/feature `codex/gamemarketlens-r6-redesign`. Material
+`e04418dad36c4e4fc1d7d8e00efe18721aaa044b`, tree
+`2fbb4a3fad3674bbf993adda0aa2075dccc7aaab`, sole parent7bca87e, was delivered
+by direct FF/main push. September27 native fetch/FETCH_HEAD/HEAD/main/
+origin/main/direct remote and GitHub agreed. Only this authorized lineage moved
+main. The author's subsequent interface-language request has separate local
+preparation; it is not shipped or accepted by the copy-only material. This
+two-file correction records completed facts; resolve its eventual SHA from Git.
+The preceding full R6 redesign started from963ecfa and delivered corrections
+through1113dd5 (tree48e716b, parentfadaf61), followed by status7bca87e.
 The [R6 primary record](docs/project/gamemarketlens-website-redesign.md) owns the
 implementation, visual evidence, samples, first failures and NOT RUN. The earlier
 [PDF record](docs/project/gamemarketlens-research-pdf.md) retains its independent
@@ -30,7 +30,23 @@ The prior joint-live deployed material is `5aaf9de56b25ba50ed1804854547af51dc142
 
 ## Current slice and delivery
 
-Phase 6G — R6 full GameMarketLens website and brand implementation is delivered.
+The author-approved residual-brand-copy correction is delivered as e04418d.
+Its [single addendum](docs/project/gamemarketlens-website-redesign.md#r6-follow-up--public-brand-copy-september-28-2026)
+owns scope, focused40+60 tests and retained preparation failures. Actual material
+CI36357580642/job108728254901 passed9777 backend/two skips, both580-file typing
+targets,729-file Ruff, seven offline CLI paths,1305 frontend/85 files and129
+extension/14 files, typechecks/builds and production-loader acceptance.
+Normal Auto-Deploy dep-dasqh9avcj2c73b565hg from e04418d is Live1m29s.
+Read-back shows closed startup2026-09-27T23:38:34.183191Z; readiness returned
+204/zero/no-store at23:42:21Z. Anonymous production Account help opens by keyboard
+and uses GameMarketLens throughout;320/390/640/1440 DOM reflow has no horizontal
+overflow. A normal JPEG viewport was checked; CDP PNG and stitched full-page
+captures had rendering artifacts and are not accepted visual evidence. No new
+real200%, native extension Send or private report flow is claimed for this
+copy-only scope. Render still uses Node24.14.1 via its external setting.
+The separately requested bilingual interface is in preparation, not yet delivered.
+
+The preceding full R6 website and brand implementation remains delivered.
 React/TypeScript/Vite now use Tailwind, shadcn/Base UI compositions and custom
 components throughout the protected main site. Home, research/preparation, current
 report families/joint14, Evidence, Library, Account, Methodology and C17 retain

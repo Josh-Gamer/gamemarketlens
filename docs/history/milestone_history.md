@@ -2,9 +2,24 @@
 
 Status: compact historical entries and compatibility navigation. Current adopted facts belong to [handoff](../../PROJECT_HANDOFF.md), not an append-only production log. This ledger records bounded results; an old approval/window cannot be inherited.
 
+## September28 — GameMarketLens residual interface brand copy
+
+[R6 follow-up addendum](../project/gamemarketlens-website-redesign.md#r6-follow-up--public-brand-copy-september-28-2026):
+e04418d from7bca87e delivered by direct FF/main push; Account, research/report/
+Steam-handoff and extension display copy now use GameMarketLens. Protocol and
+immutable-original identifiers remain. Focused40 frontend/60 extension passed;
+CI36357580642/job108728254901 passed9777 backend/two skips,1305 frontend,
+129 extension, full typing/Ruff/seven CLI/builds/loader. Normal Auto-Deploy
+dep-dasqh9avcj2c73b565hg is Live1m29s; closed startup23:38:34Z September27,
+readiness204/zero/no-store23:42:21Z and anonymous Account help were read back.
+320/390/640/1440 DOM reflow passed; normal JPEG was inspected, artifacted CDP PNG/
+stitched images rejected. No new real200% or native extension/private-flow pass.
+Render Node24.14.1 remains unsynchronized. The separately requested bilingual
+interface is not part of this delivered copy-only material; other limits remain.
+
 ## September28 — GameMarketLens R6 website and brand delivery
 
-[R6 primary record](../project/gamemarketlens-website-redesign.md): material21f3b9f
+[R6 implementation and acceptance](../project/gamemarketlens-website-redesign.md): material21f3b9f
 and corrections through1113dd5 (tree48e716b) delivered by local feature/direct
 FF/main-only pushes. Protected main uses Tailwind/Base UI/custom components;
 all named site flows, original brand assets, game motifs/ribbon and PDF v4 are
