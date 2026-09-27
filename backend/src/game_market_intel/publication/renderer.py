@@ -8,6 +8,7 @@ import json
 from pathlib import Path
 from typing import Any
 
+from PIL import Image
 from reportlab.lib.colors import HexColor  # type: ignore[import-untyped]
 from reportlab.lib.utils import ImageReader  # type: ignore[import-untyped]
 from reportlab.pdfbase import pdfmetrics  # type: ignore[import-untyped]
@@ -18,6 +19,7 @@ from game_market_intel.publication.assets import AssetBundle, SafeImage
 from game_market_intel.publication.model import (
     MAX_PAGES,
     MAX_PDF_BYTES,
+    Metric,
     Publication,
     PublicationLimit,
     TextBlock,
@@ -171,12 +173,12 @@ class _Layout:
         self.rect(0, 0, W, H, "#FFFFFF")
         self.y = TOP
         if not cover:
+            self.rect(0, H - 4, W, 4, "#10202F")
+            self.rect(M, H - 4, 62, 4, self.accent)
             self.line("GameMarketLens", M, H - 31, 11, "#10202F", True)
-            self.line(
-                "RESEARCH / " + self.p.coverage.upper(), W - 190, H - 31, 9, "#536A79"
-            )
+            self.line("JOINT RESEARCH", W - 137, H - 31, 8.5, "#536A79")
             self.rect(M, H - 44, WIDTH, 0.6, "#CFDEE4")
-        self.rect(M, 43, WIDTH, 0.6, "#CFDEE4")
+        self.rect(M, 43, WIDTH - 43, 0.6, "#CFDEE4")
         footer = (
             "Synthetic demonstration"
             if self.p.synthetic
@@ -191,7 +193,8 @@ class _Layout:
             "#536A79",
             url="https://gamemarketlens.com",
         )
-        self.line(f"{self.page:02d}", W - M - 16, 27, 9, "#172D3D", True)
+        self.rect(W - M - 30, 20, 30, 25, "#10202F")
+        self.line(f"{self.page:02d}", W - M - 23, 28, 10, "#FFFFFF", True)
 
     def ensure(self, height: float) -> None:
         if self.y - height < BOTTOM:
@@ -226,16 +229,56 @@ class _Layout:
     def heading(
         self, title: str, *, key: str, number: str = "", level: int = 0
     ) -> None:
-        rows = _lines(title, WIDTH - 48, 20, True)
-        height = len(rows) * 26 + 19
+        inset = 82 if number else 19
+        rows = _lines(title, WIDTH - inset - 18, 19, True)
+        height = len(rows) * 26 + 30
         self.ensure(height + 218)
         self.anchor(key, title, level)
-        self.rect(M, self.y - height, 3, height - 8, self.accent)
+        self.rect(M, self.y - height, WIDTH, height, "#10202F")
+        self.rect(M, self.y - height, 4, height, self.accent)
         if number:
-            self.line(number, M + 13, self.y - 21, 11, self.accent, True)
+            self.line(number, M + 16, self.y - 42, 33, "#74D4E4", True)
+            self.rect(M + 65, self.y - height + 13, 0.6, height - 26, "#395461")
         for i, row in enumerate(rows):
-            self.line(row, M + 48, self.y - 21 - i * 26, 20, "#10202F", True)
-        self.y -= height
+            self.line(row, M + inset, self.y - 31 - i * 26, 19, "#FFFFFF", True)
+        self.y -= height + 17
+
+    def metric_strip(self, metrics: tuple[Metric, ...], *, dark: bool = False) -> None:
+        if not metrics:
+            return
+        cell = WIDTH / len(metrics)
+        cards = []
+        for metric in metrics:
+            size = 29 if len(_lines(metric.value, cell - 28, 29, True)) == 1 else 17
+            labels = _lines(metric.label, cell - 28, 8.5)
+            values = _lines(metric.value, cell - 28, size, True)
+            notes = _lines(metric.qualification, cell - 28, 8.5)
+            cards.append((size, labels, values, notes))
+        height = max(
+            len(labels) * 11 + len(values) * (size + 3) + len(notes) * 11 + 40
+            for size, labels, values, notes in cards
+        )
+        self.ensure(height + 10)
+        for i, (size, labels, values, notes) in enumerate(cards):
+            x = M + i * cell
+            self.rect(
+                x, self.y - height, cell - 8, height, "#10202F" if dark else "#EFF5F7"
+            )
+            self.rect(x, self.y - height, cell - 8, 2, self.accent)
+            y = self.y - 15
+            for row in labels:
+                self.line(row, x + 13, y, 8.5, "#B9D4DE" if dark else "#536A79")
+                y -= 11
+            y -= size + 1
+            for row in values:
+                self.line(
+                    row, x + 13, y, size, "#74D4E4" if dark else self.accent, True
+                )
+                y -= size + 3
+            for row in notes:
+                self.line(row, x + 13, y, 8.5, "#B9D4DE" if dark else "#536A79")
+                y -= 11
+        self.y -= height + 12
 
     def block(self, block: TextBlock, *, anchor: bool = False) -> None:
         tail = (25 if block.references else 0) + (24 if block.url else 0)
@@ -298,7 +341,8 @@ class _Layout:
     def cover(self) -> None:
         self.new_page(cover=True)
         self.anchor("executive-brief", "Executive brief")
-        self.rect(0, H - 295, W, 295, "#10202F")
+        hero_bottom = H - 350
+        self.rect(0, hero_bottom, W, 350, "#10202F")
         hero = next(
             (a for a in self.assets.images if a.provenance.kind == "artwork"), None
         )
@@ -306,101 +350,138 @@ class _Layout:
             (a for a in self.assets.images if a.provenance.kind == "cover"), None
         )
         if hero:
-            self.picture(hero, 0, H - 295, W, 295)
-            self.canvas.saveState()
-            self.color("#10202F")
-            self.canvas.setFillAlpha(0.66)
-            self.canvas.rect(0, H - 295, W, 295, fill=1, stroke=0)
-            self.canvas.restoreState()
-        elif cover:
-            self.picture(cover, W - 165, H - 264, 121, 174)
+            self.picture(hero, 0, hero_bottom, W, 296)
+            # Preserve the image focus on the right; protect only the text zone.
+            # One bounded alpha image avoids seams between transparent vector strips.
+            veil = Image.new("RGBA", (256, 128))
+            veil.putdata(
+                [
+                    (
+                        16,
+                        32,
+                        47,
+                        int(
+                            255
+                            * (
+                                1
+                                - (1 - 0.95 * (1 - x / 255) ** 1.4)
+                                * (1 - 0.92 * max(0, (y - 69) / 58) ** 1.4)
+                            )
+                        ),
+                    )
+                    for y in range(128)
+                    for x in range(256)
+                ]
+            )
+            self.canvas.drawImage(
+                ImageReader(veil), 0, hero_bottom, W, 296, mask="auto"
+            )
         else:
-            # Original vector brand geometry; no fabricated official game art.
-            for i in range(7):
-                self.rect(
-                    W - 175 + i * 20, H - 275 + i * 17, 7, 150 - i * 13, "#163546"
-                )
-        self.line("GameMarketLens", M, H - 47, 21, "#FFFFFF", True)
-        self.line("Evidence-backed game market intelligence", M, H - 68, 9, "#B9D4DE")
-        title_width = WIDTH - 145 if cover and not hero else WIDTH
-        title_size = 29
+            self.canvas.saveState()
+            clip = self.canvas.beginPath()
+            clip.rect(0, hero_bottom, W, 296)
+            self.canvas.clipPath(clip, stroke=0, fill=0)
+            self.canvas.setStrokeColor(HexColor("#254C5D"))
+            self.canvas.setLineWidth(0.7)
+            for radius in (80, 108, 136, 164, 192):
+                self.canvas.circle(W - 95, H - 192, radius, stroke=1, fill=0)
+            self.canvas.restoreState()
+            if cover:
+                self.rect(W - 191, hero_bottom + 34, 158, 234, "#284453")
+                self.picture(cover, W - 186, hero_bottom + 39, 148, 224)
+        self.rect(0, H - 54, W, 54, "#10202F")
+        self.rect(M, H - 36, 3, 19, "#74D4E4")
+        self.line("GameMarketLens", M + 13, H - 33, 18, "#FFFFFF", True)
+        self.line("RESEARCH EDITION", W - 140, H - 31, 8.5, "#B9D4DE")
+        self.line("GAME / MARKET / EVIDENCE", M, H - 95, 9, "#74D4E4")
+        title_width = WIDTH - 210
+        title_size = 37 if hero else 33
         title_rows = _lines(self.p.title, title_width, title_size, True)
-        if len(title_rows) > 4:
-            title_size = 22
+        if len(title_rows) > 3:
+            title_size = 25
             title_rows = _lines(self.p.title, title_width, title_size, True)
-        # A complete unusually long title flows to the brief below rather than clipping.
-        full_title_below = len(title_rows) > 4
-        title_rows = (
-            _lines("Saved game research", title_width, 29, True)
-            if full_title_below
-            else title_rows
-        )
+        full_title_below = len(title_rows) > 3
+        if full_title_below:
+            title_rows = _lines("Saved game research", title_width, title_size, True)
+        title_top = H - 160 if len(title_rows) < 3 else H - 134
         for i, row in enumerate(title_rows):
             self.line(
-                row, M, H - 115 - i * (title_size * 1.2), title_size, "#FFFFFF", True
+                row, M, title_top - i * title_size * 1.2, title_size, "#FFFFFF", True
             )
+        self.rect(M, hero_bottom + 61, 48, 3, "#74D4E4")
         self.line(
             "Joint game evidence / " + self.p.coverage + " coverage",
             M,
-            H - 255,
+            hero_bottom + 38,
             10,
-            "#74D4E4",
+            "#FFFFFF",
         )
-        self.line("Original research: " + self.p.generated_at, M, H - 274, 9, "#FFFFFF")
-        self.y = H - 310
+        self.line(
+            "Original research: " + self.p.generated_at,
+            M,
+            hero_bottom + 19,
+            8.5,
+            "#B9D4DE",
+        )
+        self.rect(0, hero_bottom - 3, W, 3, self.accent)
+        self.y = hero_bottom - 14
         if self.p.synthetic:
             self.paragraph(
                 "SYNTHETIC DEMONSTRATION / invented research and test visuals",
-                size=9,
+                size=8.5,
                 color="#865519",
                 display=True,
                 after=8,
             )
         if full_title_below:
             self.paragraph(self.p.title, size=14, display=True)
-        # Only whole metadata values that fit a bounded horizontal band are selected.
         metadata = [
             (k, v) for k, v in self.p.metadata if len(_lines(v, WIDTH / 3 - 18, 9)) <= 3
         ][:3]
         if metadata:
-            height = 66
+            height = 57
             self.rect(M, self.y - height, WIDTH, height, "#EFF5F7")
             for i, (label, value) in enumerate(metadata):
-                x = M + 10 + i * WIDTH / len(metadata)
-                cell = WIDTH / len(metadata) - 20
-                self.line(label, x, self.y - 15, 8.5, "#536A79", True)
+                x = M + 12 + i * WIDTH / len(metadata)
+                cell = WIDTH / len(metadata) - 24
+                if i:
+                    self.rect(x - 12, self.y - height + 10, 0.6, height - 20, "#CFDEE4")
+                self.line(label, x, self.y - 14, 8.5, "#536A79")
                 for j, row in enumerate(_lines(value, cell, 9)):
-                    self.line(row, x, self.y - 32 - j * 12, 9)
-            self.y -= height + 15
-        self.paragraph("In a nutshell", size=22, display=True, after=3)
+                    self.line(row, x, self.y - 29 - j * 11, 9, "#172D3D", True)
+            self.y -= height + 17
+        self.line("01", M, self.y - 23, 24, self.accent, True)
+        self.line("In a nutshell", M + 44, self.y - 23, 24, "#10202F", True)
+        self.y -= 36
         self.paragraph(
-            "Selected highlights from the saved executive summary. Complete "
-            "findings and qualifications follow in the fourteen chapters.",
-            size=9,
+            "Selected highlights. Complete findings and qualifications in chapter 01.",
+            size=8.5,
             color="#536A79",
-            after=10,
+            after=9,
         )
         brief_metrics = [
             metric
             for metric in self.p.metrics
-            if len(_lines(metric.label, WIDTH / 2 - 28, 8.5)) <= 2
+            if len(_lines(metric.label, WIDTH / 2 - 28, 8.5)) <= 1
             and len(_lines(metric.value, WIDTH / 2 - 28, 17, True)) == 1
             and len(_lines(metric.qualification, WIDTH / 2 - 28, 8.5)) <= 3
         ][:2]
-        remaining = self.y - (295 if brief_metrics else 185)
+        if self.y < 315:
+            brief_metrics = []
+        remaining = self.y - (264 if brief_metrics else 174)
         selected = 0
-        for block in self.p.highlights:
-            rows = _lines(block.text, WIDTH - 18, 11)
+        for finding in self.p.highlights:
+            rows = _lines(finding.text, WIDTH - 16, 11)
             needed = len(rows) * 16.06 + 26
             if needed > remaining:
                 continue
             self.rect(M, self.y - needed + 5, 2, needed - 5, self.accent)
-            self.paragraph(block.text, indent=12, after=4)
+            self.paragraph(finding.text, indent=12, after=4)
             self.paragraph(
                 "Read complete finding",
                 size=8.5,
                 color=self.accent,
-                destination=block.references[0],
+                destination=finding.references[0],
                 indent=12,
                 after=9,
             )
@@ -408,34 +489,24 @@ class _Layout:
             selected += 1
         if not selected:
             self.paragraph(
-                "The saved findings require more space to retain their "
-                "qualifications. Read the complete Executive summary in chapter 01.",
-                size=11,
+                "Read the complete Executive summary in chapter 01 for "
+                "findings with their full qualifications.",
+                size=10,
                 after=8,
             )
         if brief_metrics:
-            self.y = min(self.y, 286)
-            cell = WIDTH / len(brief_metrics)
-            for i, metric in enumerate(brief_metrics):
-                x = M + i * cell
-                self.rect(x, self.y - 100, cell - 8, 100, "#EFF5F7")
-                for j, row in enumerate(_lines(metric.label, cell - 28, 8.5)):
-                    self.line(row, x + 10, self.y - 14 - j * 11, 8.5, "#536A79")
-                self.line(metric.value, x + 10, self.y - 47, 17, self.accent, True)
-                for j, row in enumerate(_lines(metric.qualification, cell - 28, 8.5)):
-                    self.line(row, x + 10, self.y - 66 - j * 11, 8.5, "#536A79")
-            self.y -= 110
-        self.y = min(172, self.y)
-        self.paragraph("Scope & limitations", size=10, display=True, after=3)
-        self.paragraph(self.p.scope, size=8.5, color="#536A79", after=4)
+            self.y = min(self.y, 282)
+            self.metric_strip(tuple(brief_metrics), dark=True)
+        self.y = min(155, self.y)
+        self.paragraph("Scope & limitations", size=9, display=True, after=3)
+        self.paragraph(self.p.scope, size=8.5, color="#536A79", after=3)
         self.paragraph(
-            "Coverage is "
-            + self.p.coverage
-            + ". Source availability does not establish complete market knowledge. "
-            "PDF export adds no research and does not refresh facts.",
+            "Coverage is " + self.p.coverage + ". Source availability does not "
+            "establish complete market knowledge. Export adds no research "
+            "and does not refresh facts.",
             size=8.5,
             color="#536A79",
-            after=4,
+            after=3,
         )
         self.paragraph(self.assets.status, size=8.5, color="#536A79", after=0)
         if self.page != 1:
@@ -443,42 +514,67 @@ class _Layout:
 
     def contents(self) -> None:
         self.new_page()
-        self.heading("The research at a glance", key="contents")
-        for number, section in enumerate(self.p.sections, 1):
-            self.ensure(32)
+        self.anchor("contents", "The research at a glance")
+        self.line("THE RESEARCH AT A GLANCE", M, self.y - 10, 9, self.accent, True)
+        self.line("Inside the report", M, self.y - 54, 34, "#10202F", True)
+        self.line(
+            "14 chapters / saved evidence / explicit limitations",
+            M,
+            self.y - 79,
+            10,
+            "#536A79",
+        )
+        self.y -= 110
+        start = self.y
+        cell = (WIDTH - 26) / 2
+        for index, section in enumerate(self.p.sections):
+            column, row_number = divmod(index, 7)
+            x = M + column * (cell + 26)
+            top = start - row_number * 73
+            self.rect(x, top, cell, 0.6, "#CFDEE4")
             self.line(
-                f"{number:02d}",
-                M,
-                self.y - 13,
-                10,
+                f"{index + 1:02d}",
+                x,
+                top - 27,
+                21,
                 self.accent,
                 True,
                 destination=section.key,
             )
-            rows = _lines(section.title, WIDTH - 130, 10.5)
-            for i, row in enumerate(rows):
+            rows = _lines(section.title, cell - 42, 10.5, True)
+            for row_index, row in enumerate(rows):
                 self.line(
-                    row, M + 30, self.y - 13 - i * 14, 10.5, destination=section.key
+                    row,
+                    x + 40,
+                    top - 17 - row_index * 14,
+                    10.5,
+                    "#172D3D",
+                    True,
+                    destination=section.key,
                 )
+            status_y = top - 22 - len(rows) * 14
             self.line(
                 "Available" if section.status == "available" else "See limitations",
-                W - M - 94,
-                self.y - 13,
+                x + 40,
+                status_y,
                 8.5,
                 "#536A79",
+                destination=section.key,
             )
-            self.y -= max(32, len(rows) * 14 + 10)
+        self.y = start - 7 * 73 - 5
         self.paragraph(
             "Sources & evidence appendix",
             size=11,
             color=self.accent,
             destination="sources",
+            after=7,
         )
         self.paragraph(
             "Publication details & visual provenance",
             size=11,
             color=self.accent,
             destination="publication",
+            after=7,
         )
 
     def body(self) -> None:
@@ -491,6 +587,17 @@ class _Layout:
                 color="#536A79",
                 after=9,
             )
+            if section.key in {
+                "professional_critic_evaluation",
+                "pricing_and_promotions",
+            }:
+                matching = tuple(
+                    metric
+                    for metric in self.p.metrics
+                    if (metric.label == "Top Critic Average")
+                    == (section.key == "professional_critic_evaluation")
+                )
+                self.metric_strip(matching)
             if section.key == "game_profile":
                 for label, value in self.p.metadata:
                     self.paragraph(label + ": " + value, size=10)

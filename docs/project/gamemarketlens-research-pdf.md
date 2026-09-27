@@ -202,7 +202,8 @@ python -m tools.verification.publication_limits --output <new absolute task dire
 The commands use the same actual isolated renderer as the BFF. On Windows use
 only this worktree's exact approved interpreter, as required by AGENTS. Generated
 PDFs/previews remain outside Git; artifact links are in the task delivery.
-Final-v5 comprises 56 pages (20/16/20). Every page was Poppler-rendered, PNG
+The earlier v1 Final-v5 set comprises 56 pages (20/16/20), superseded visually
+by the v2 samples below. Every v1 page was Poppler-rendered, PNG
 byte/chunk-verified and visually inspected, including media/price, last chapters
 and all source pages. No clipping, overlapping, missing CJK or orphan source
 labels remained visible. Final renderer/limit focused rerun passed31 cases.
@@ -305,19 +306,91 @@ method/path; exact-set, disabled-factory and machine-route delta assertions
 remain. The full dispatch36307080070 was queued before this failure became
 known; it is retained as evidence, not represented as a corrected-code run.
 
-## Author visual feedback and blocked revision
+## Author-directed v2 editorial revision
 
-After reviewing the rendered sample, the author found the design too plain and
-selected a larger hero with stronger game atmosphere and cover impact. The
-proposed renderer/template revision was rejected before process start with only
-`blocked by policy`. Read-only checks confirmed a clean tree, unchanged four
-renderer method digests and no created helper. The two identical resubmissions
-after the required2/5-second waits were also rejected before start. No alternate
-interpreter, split, tool or write route was used. Template v1 and the three v5
-samples therefore remain unchanged; the requested aesthetic revision is NOT
-IMPLEMENTED and this slice is not fully accepted. The existing brief retains
-the selected direction. The sole subsequent implementation outcome remains the
-full-site redesign after this PDF work, not owner ZIP or repeated Auth0 inquiry.
+The author found v1 too plain and selected larger key art and stronger cover
+impact. The original write and two permitted identical resubmissions after2/5s
+were rejected before process start with only `blocked by policy`. Read-only
+checks confirmed unchanged renderer digests and an absent helper. One further
+explicit author-requested identical attempt was also rejected. These failures
+remain history; no alternate interpreter, encoding or split bypassed them.
+
+After the author changed the managed permission context and requested another
+attempt, the default runner failed before launch with `setup refresh had errors`.
+The tool's formal `require_escalated` approval path then approved both the narrow
+read-only check and original scoped edit command. Actual renderer/model edits
+succeeded. This supersedes the earlier current NOT IMPLEMENTED disposition;
+it does not remove those failed attempts or assert author aesthetic approval.
+
+Template `gamemarketlens-joint-a4-v2` now has a350pt navy hero, proportionate
+artwork/portrait placement, a bounded image mask protecting the title zone,
+large game title, compact metadata, selected complete findings and measured
+metric cards. Full-width numbered chapter bars, two-column contents and light
+body metric panels extend the hierarchy through the report. All research text
+remains vector/selectable. Only the small gradient mask and supplied images
+are raster assets. Fonts, source semantics, safety budgets and originals are
+unchanged; no new artwork provider or image-generation call was used.
+
+Initial v2 cover preparation failed closed when scope text reached a second
+page. Measured card/summary spacing fixed it. Actual page inspection then found
+vertical mask seams and metric-caption overlap; one bounded alpha image and
+measured card heights removed both. A stopped exact-edit precondition left one
+intermediate sample iteration unchanged; it is not a final acceptance result.
+The subsequent inspection moved the title away from the image focus and clipped
+decorative circles to the hero. Media and pricing cards now repeat the exact
+stored metric/amount and qualifications in their respective chapters.
+
+The final `editorial-v2-final` samples total57 pages. All57 were rendered with
+Poppler, PNG signature/IHDR/chunk CRC/hash verified and visually inspected,
+including media/pricing, last chapters and source/provenance pages. No visible
+clipping, overlap, missing CJK, unexpected blank page or isolated heading was
+found. Source continuation pages may contain less text; facts are not cut to
+fill space. The second independent PDF reader remains NOT RUN.
+
+| Current v2 synthetic sample | Pages | PDF bytes | Render seconds | Child-tree peak RSS |
+| --- | ---: | ---: | ---: | ---: |
+| Rich evidence + landscape artwork |20|169486|1.8081|130281472|
+| Partial evidence + portrait cover |17|114581|1.6709|119390208|
+| English / Simplified Chinese + no image |20|101729|1.6188|113684480|
+| Strict maximum canonical + three maximum-pixel images |88|2262962|2.7500|151326720|
+
+The v2 maximum has1048576 canonical bytes,300000 publication characters and
+three2100000-pixel images (818725/817860/818315 safe bytes). Parent peak180547584,
+render increment10203136 bytes. Its PDF SHA-256 is
+`e19cf1e1bc819adf473a22c7762ecf0d40bfdfd5da8181c1d9d2dea41e4b36bf`.
+These are Windows local10ms process-tree RSS observations, not Linux production
+capacity/SLA evidence. Earlier actual concurrent session/read/409 acceptance
+remains applicable to the unchanged process lease and BFF implementation.
+
+Final v2 focused verification passed36 cases:26 PDF/content/image/process,
+5 limits and5 protected HTTP/resource cases. Ruff format/check and focused
+Linux-target typing passed. Separate271-character English and171-character
+Chinese title probes retained the entire title on page1. No frontend, transport,
+authentication, storage, worker limit or asset-adapter byte changed in v2.
+
+Actual full CI36307817850/job108588822998 on a5725fd passed9740 backend tests
+(two existing skips), both572-file typing targets, seven offline CLI paths,
+1284 frontend tests, frontend build/production loader,129 extension tests and
+extension typing/build. Push CI36307610827 also passed its applicable backend
+selection. The full dispatch36307080070 retained the same ten stale route
+failures as36307034106; it was not a corrected run. V2 actual material CI is
+separately recorded in the compact handoff after its own delivery.
+
+A v2 Chrome repeat could not start: the integration first exited with
+`setup refresh had errors`; after its documented reset, the trusted Node process
+exited twice (one tool-requested retry). No local server was started for this
+repeat, no browser state was read, and no alternate automation route was used.
+V2 browser-to-disk repetition is NOT RUN; the earlier v1 actual disk, keyboard,
+user-confirmed200% and320/390/640 acceptance remains evidence for the unchanged
+UI/download transport, not a new v2 disk hash. Actual v2 protected HTTP rendering
+passed above. Native Save As retains its independent NOT RUN disposition.
+Normal deployment observation is limited by the same unavailable browser tool;
+public readiness alone cannot identify an exact deployed commit.
+
+The sole subsequent implementation outcome remains the full GameMarketLens
+site redesign in the existing brief. It is not owner ZIP or repeated Auth0
+inquiry. Three actual v2 PDFs and key-page previews are delivered for the author
+to judge the revised art direction; test success does not imply that approval.
 
 ## Custody and retained responsibilities
 
