@@ -49,8 +49,20 @@ Joint's fourteen-section family, six streams/five provider groups, durable sourc
 
 Single-source process-local restrictions are not durable joint grants; joint implementation does not retrofit persistence to every old source path. [Joint readiness](joint-live-readiness.md) retains the original preparation; [joint acceptance](joint-live-acceptance.md) records the separately authorized bounded execution.
 
+## Derived research publication
+
+The September27 [GameMarketLens PDF slice](gamemarketlens-research-pdf.md) adds
+protected POST export for saved joint reports, with a deterministic publication
+model, embedded licensed fonts and a killable single render worker. It preserves
+canonical JSON/Markdown, slots, model usage, fees and schema. IGDB presentation
+assets have an actual bounded adapter and mocked end-to-end acceptance; the
+production default has no image admission and performs no key/client/provider
+lookup. Actual live images and production PDF download remain NOT RUN. Local
+resource measurements are not a Linux production SLA. Current handoff records
+material CI/deployment separately from these implementation facts.
+
 ## Custody and unclosed work
 
-[Custody](custody.md) owns exact retained objects/deadlines; [the complete responsibility register](responsibilities.md) owns A–I, seven workstreams and R1–R8 navigation. Real owner export, full account closure, current recovery, continuing research/source public use, dependencies/browser/native support, three nondevelopers/four games and exact Release acceptance remain open within their applicable scope.
+The [custody register](custody.md) owns exact retained objects/deadlines; [the complete responsibility register](responsibilities.md) owns A–I, seven workstreams and R1–R8 navigation. Real owner export, full account closure, current recovery, continuing research/source public use, dependencies/browser/native support, three nondevelopers/four games and exact Release acceptance remain open within their applicable scope.
 
 G17AH remains the sole 34-row/DA authority. DA/6a/6b/W8 are not wholly closed. G17AG amended-byte final regression remains **OMITTED BY USER — NOT PASSED**. Generic proof scheduled=0; no sixth generic native proof is scheduled. G18I changes demo applicability, not historical outcomes.

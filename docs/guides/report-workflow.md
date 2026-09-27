@@ -6,7 +6,7 @@ Status: current workflow guide. Hosted access is controlled; public registration
 2. Use the single **Generate report** entry when an authorized profile is available. Requested sources are intent; acquired/missing/excluded describe actual collection.
 3. Read the Report with Evidence and limitations. Facts, cited analysis and recommendations are different. A limited or partial result should make absent coverage visible.
 4. Distinguish the current response from a confirmed saved record. Only confirmed persistence supports the Saved claim. Recent reports can reopen the owner's immutable original.
-5. Download the canonical JSON/Markdown originals. A download request/acknowledgement is not independent proof that the file reached disk.
+5. For a saved joint report, choose **Download PDF** for its GameMarketLens research edition. **Advanced downloads · Canonical originals** retains exact JSON/Markdown. Other report families retain their original downloads; PDF is currently joint-only. A download request/acknowledgement is not independent proof that the file reached disk.
 6. Regenerate only the exact saved scope through explicit reauthorization. A child has a new generation and immutable parent/root linkage; changed inputs require a new root.
 7. Protected roots and children share five active slots across supported families. A full account requires an explicit named deletion; there is no automatic eviction. Deletion semantics retain tombstone/cost/audit duties and do not promise secure erase or full account closure.
 
@@ -16,9 +16,29 @@ The last two joint chapters can remain **Insufficient evidence for game/market c
 
 Pending checks are questions tied to saved gaps, not completed research or automatic new requests. Reopening an older report shows its original notes and canonical JSON/Markdown; it does not generate new analysis. [The bounded correction record](../project/r4-joint-evidence-utility.md) explains the preserved limits.
 
+## GameMarketLens PDF
+
+Reopen a confirmed saved joint report before exporting. PDF includes an executive
+brief, fourteen chapters, complete saved limitations and linked source/fact/claim
+references. It is a derived publication, not a refreshed research result. Export
+creates no new model research, report slot, generation or fee operation. Original
+research time, PDF export time and template/font versions remain distinct.
+
+The server checks current ownership/session before rendering and again before
+returning the file. The private response uses no-store. Wait while preparation is
+in progress; a busy/limit failure requires an explicit later attempt. Logging out
+cancels pending work and clears undelivered browser objects. Files already saved
+to your device remain there. The UI says download requested; check the browser's
+download list for the actual saved file.
+
+Images require separate active presentation permission. Without it, the branded
+no-image edition is available without looking up keys or contacting IGDB. Image
+failure does not refresh facts, change coverage or bypass report authorization.
+See the [implementation and bounded acceptance](../project/gamemarketlens-research-pdf.md).
+
 ## Optional Steam page supplement
 
-C17 permits explicit Steam candidate confirmation and an optional Store-page supplement. Direct reports do not require the extension. Check readiness/Send is explicit; complete an age form manually. Login, verification, errors and wrong-game pages are separate outcomes. Never supply cookies, account/payment state or credentials.
+The existing C17 flow permits explicit Steam candidate confirmation and an optional Store-page supplement. Direct reports do not require the extension. Check readiness/Send is explicit; complete an age form manually. Login, verification, errors and wrong-game pages are separate outcomes. Never supply cookies, account/payment state or credentials.
 
 For a first local extension target, use **Advanced: local development**, enable local targets and select the exact address before Check/Send. The formal package and the offline acceptance package have separate permissions and content boundaries. See the [extension workspace](../../webextension/README.md). GMI received means acknowledgement; Generate with supplement and confirmed Save are separate actions.
 

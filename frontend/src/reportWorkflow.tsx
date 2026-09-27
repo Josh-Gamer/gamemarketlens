@@ -445,9 +445,12 @@ export function useReportDownload(identity: object, enabled = true) {
       cleanups.current.clear(); pending.current = false;
     };
   }, [identity, enabled, account]);
-  async function start(kind: "markdown" | "json", filename: string, contents: string, saved?: BffReportDetail) {
+  async function start(kind: "markdown" | "json" | "pdf", filename: string, contents: string, saved?: BffReportDetail) {
     if (!enabled || !mounted.current || pending.current || (account && account.snapshot().status !== "authenticated")) return;
-    const mime = kind === "json" ? "application/json;charset=utf-8" : "text/markdown;charset=utf-8";
+    const mime = kind === "pdf" ? "application/pdf" : kind === "json" ? "application/json;charset=utf-8" : "text/markdown;charset=utf-8";
+    if (kind === "pdf" && (!account || !saved)) {
+      setNote("Open a confirmed saved joint report to download its PDF."); return;
+    }
     if (!account) { downloadText(filename, contents, mime); return; }
     const lease = account.lease();
     const controller = new AbortController();
@@ -468,11 +471,27 @@ export function useReportDownload(identity: object, enabled = true) {
     };
     unregister = account.cleanupOnInvalidation(cleanup);
     cleanups.current.add(cleanup);
-    pending.current = true; setBusy(true); setNote("");
+    pending.current = true; setBusy(true);
+    setNote(kind === "pdf" ? "Preparing GameMarketLens PDF…" : "Verifying saved original…");
     try {
       requireCurrent(permit, controller.signal);
       let blob: Blob;
-      if (saved) {
+      if (kind === "pdf") {
+        if (!saved) return;
+        const reply = await account.transport.pdf(saved.summary.report_id, permit, controller.signal);
+        requireCurrent(permit, controller.signal);
+        account.observeFailure(reply, permit);
+        requireCurrent(permit, controller.signal);
+        if (!reply.ok) {
+          const notes: Record<string, string> = {
+            pdf_busy: "Another PDF is being prepared. Try again after it finishes.",
+            pdf_limit: "This report exceeds the complete PDF export limit. Its original downloads remain available.",
+            pdf_unsupported: "PDF export currently supports saved joint reports. Use the original downloads for this report."
+          };
+          setNote(notes[reply.failure.code] ?? "PDF preparation failed. No PDF download was started. You can explicitly try again."); return;
+        }
+        blob = new Blob([Uint8Array.from(reply.data).buffer], { type: mime });
+      } else if (saved) {
         const artifact = saved.artifacts[kind];
         const reply = await account.transport.artifact({
           reportId: saved.summary.report_id, kind, downloadPath: artifact.download_path,
@@ -490,7 +509,7 @@ export function useReportDownload(identity: object, enabled = true) {
       document.body.append(link);
       requireCurrent(permit, controller.signal);
       link.click(); link.remove(); link = null;
-      setNote(saved ? "Original verified. Download requested; check your browser's download list to confirm it was saved." : "Download requested; check your browser's download list to confirm it was saved.");
+      setNote(kind === "pdf" ? "PDF download requested; check your browser's download list to confirm it was saved." : saved ? "Original verified. Download requested; check your browser's download list to confirm it was saved." : "Download requested; check your browser's download list to confirm it was saved.");
       timer = setTimeout(cleanup, 1000);
     } catch {
       if (permit.current()) setNote("The download could not be completed. You can explicitly try again.");

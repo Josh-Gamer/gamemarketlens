@@ -39,7 +39,7 @@ export function JointReportResult({ value, saved, capture, enabled = true, idPre
     const target = document.getElementById(id);
     target?.focus(); target?.scrollIntoView({ block: "start" });
   };
-  async function original(kind: "json" | "markdown") {
+  async function original(kind: "json" | "markdown" | "pdf") {
     if (!enabled || pendingRead.current || download.busy || !workflow.current()) return;
     const controller = new AbortController();
     pendingRead.current = controller; setReadingOriginal(true); setNote("");
@@ -53,7 +53,8 @@ export function JointReportResult({ value, saved, capture, enabled = true, idPre
       }
       if (!current()) return;
       if (!detail) { setNote("Saved originals are unavailable. Open the saved report and try again."); return; }
-      await download.start(kind, r.report_id + (kind === "json" ? ".json" : ".md"), "", detail);
+      const filename = kind === "pdf" ? `GameMarketLens-${r.report_id}.pdf` : r.report_id + (kind === "json" ? ".json" : ".md");
+      await download.start(kind, filename, "", detail);
     } catch { if (current()) setNote("The original could not be confirmed. No download started."); }
     finally {
       if (pendingRead.current === controller) { pendingRead.current = null; setReadingOriginal(false); }
@@ -73,10 +74,17 @@ export function JointReportResult({ value, saved, capture, enabled = true, idPre
       {" "}This is not a same-scope regeneration.
     </p>}
     <JointCoverage outcomes={value.outcomes} />
+    <p>GameMarketLens PDF · A complete, branded edition of your saved research with sources and limitations.
+      Exporting adds no model research and does not refresh facts. A downloaded file remains on your device after logout.</p>
     <div className={styles.actions}>
+      <Button variant="contained" disabled={!enabled || !download.protectedMode || readingOriginal || download.busy}
+        onClick={() => void original("pdf")}>Download PDF</Button>
+    </div>
+    {!download.protectedMode && <p>PDF export is available when you reopen a confirmed saved joint report in your account.</p>}
+    <details><summary>Advanced downloads · Canonical originals</summary><div className={styles.actions}>
       <Button disabled={!enabled || readingOriginal || download.busy} onClick={() => void original("markdown")}>Download original Markdown</Button>
       <Button disabled={!enabled || readingOriginal || download.busy} onClick={() => void original("json")}>Download original JSON</Button>
-    </div>
+    </div></details>
     <p role="status">{note || download.note}</p>
     <div role="tablist" aria-label="Joint report views" className={styles.actions}>
       {["report", "evidence", "markdown", "json"].map((name, i, all) => <button key={name}

@@ -15,17 +15,22 @@ Adopted capability/security/data duties apply to the exposed demo. Public regist
 | R1 — Research-cost ledger | Durable admission/settlement and GPT-6 migration | Continuing eligibility/quota/window/price-change/abuse policy; unknown usage/holds; global/A same-spend accounting, no default credit |
 | R2 — Schema and platform | Recorded Neon migrations through r5na0027; exact production catalog and explicit typed-absence adoption on September26 | Fresh future-state verification, forward repair, actual current recovery and data preservation; no automatic downgrade or old backup reuse |
 | R3 — Historical real reports | Bounded Hades and subsequent exact originals/receipts | Preserve immutable bytes, missing original captures and limited request evidence; no retrospective fabrication |
-| R4 — Reports, sources and data | Single entry; bounded metadata/Store/Reviews/ITAD/OC; five-slot guard; joint/C17 code; one controlled six-stream HK joint root with partial coverage; operator export/disablement code | Complete joint generation-response evidence and wider content quality; future source-use/quota/admission; ongoing research; real owner export, full closure, current restore; public-source rights/quality, broader identities/partial/child/browser support |
+| R4 — Reports, sources and data | Single entry; bounded metadata/Store/Reviews/ITAD/OC; five-slot guard; joint/C17 code; one controlled six-stream HK joint root with partial coverage; operator export/disablement code; [GameMarketLens saved-joint PDF and bounded synthetic acceptance](gamemarketlens-research-pdf.md) | Complete joint generation-response evidence and wider content quality; future source-use/quota/admission; ongoing research; real owner export, full closure, current restore; public-source rights/quality, broader identities/partial/child/browser support |
 | R5 — Identity, entitlement and safety | Bounded registration/recovery; V2/required revalidation/application capacity; paid performance/callback semantics; [typed absence, r5na0027 adoption and one real no-reset first entry](r5-new-account-password-observation.md); [actual Free/base-feature map, configured and actually issued token lifetime86,400s](r5-post-trial-entitlement-and-token-lifetime.md), approved original-A sign-in/logout completed | Exact post-trial Attributes/verification-OTP/recovery/template composition awaits supplier clarification. Full-day token reuse/current cumulative usage remain untested or unread;24/3000 policy retained. Sustainable public onboarding, production notification-loss isolation/no15-minute guarantee, abuse/support/full closure remain open; other offline R4/R6 preparation need not wait |
-| R6 — Candidate and real people | Earlier bounded technical/formative evidence retained | Join seven workstreams into a useful candidate; at least three nondevelopers and four games total for applicable Gate2; developer/AI proxies do not count |
+| R6 — Candidate and real people | Earlier bounded technical/formative evidence retained; branded PDF product capability, synthetic samples and adopted GameMarketLens direction | Next implementation outcome is the [complete whole-site redesign](frontend-brand-brief.md), preserving security/cost/persistence contracts. Join seven workstreams into a useful candidate; at least three nondevelopers and four games total for applicable Gate2; developer/AI proxies do not count |
 | R7 — Exact Release | Fixed v0.9 remains historical release | Independent executable exact scope/main/tree/versions/build/deployment/evidence IDs+hashes/upgrade/migration/rollback/limitations/tag/Release authorization; repository visibility is separate |
 | R8 — Bounded maintenance | Existing scoped maintenance records | Finite operation/security/recovery/data-request/support ownership after an accepted release; no perpetual unbounded task |
 
 This table navigates the existing [latest retained obligations](../contracts/identity/phase_6g_r5_account_error_semantics.md#custody-and-remaining-obligations); it neither reschedules completed joint/V2/error implementation nor closes whole groups.
 
+The author paused repeated post-trial entitlement/vendor investigation and the real
+A owner ZIP task during the PDF/design sequence. The accepted 86400-second token
+observation and implemented security remain; owner export/full closure/recovery
+and applicable Release obligations are retained, not waived by PDF delivery.
+
 ## Seven continuing workstreams
 
-| Workstream | Current progress | Still required |
+| Continuing workstream | Current progress | Still required |
 | --- | --- | --- |
 | Sources and reports | Ten families in code; bounded personal roots; joint/C17 implemented | Actual joint/source-use acceptance, missing profile/child receipts, multi-game quality and broader browser support |
 | Continuing research/cost | Existing durable ledger and finite historical windows | Fresh policy/eligibility, source quotas/abuse, unknown handling and price changes; no public ongoing allowance |

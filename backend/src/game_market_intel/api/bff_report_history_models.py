@@ -162,6 +162,10 @@ type BffReportErrorCode = Literal[
     "report_not_found",
     "report_delete_uncertain",
     "report_delete_response_unavailable",
+    "pdf_busy",
+    "pdf_limit",
+    "pdf_unsupported",
+    "pdf_unavailable",
     "not_found",
     "method_not_allowed",
 ]

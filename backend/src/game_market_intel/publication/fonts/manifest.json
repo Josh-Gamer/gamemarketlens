@@ -1,0 +1,22 @@
+{
+  "font_version": "gml-noto-sc-2.004-v1",
+  "source_commit": "f8d157532fbfaeda587e826d4cd5b21a49186f7c",
+  "source_sha256": "d68bafcb48a2707749396aa12bbbd833cb70401f3a9a689fd2902c7e0d295964",
+  "license": "SIL Open Font License 1.1",
+  "fonts": [
+    {
+      "file": "GMLText-Regular.ttf",
+      "sha256": "ae0fcd4f77088a9ef42b681fd6730bbf165ab28ec38a4cbd08139425ff957239",
+      "bytes": 10596180,
+      "weight": 400,
+      "latin_subset": false
+    },
+    {
+      "file": "GMLDisplay-Semibold.ttf",
+      "sha256": "eb5cb8bacd18ba182fe17a405812ec89071cca2c22dc0b999d732a3a597e5351",
+      "bytes": 43896,
+      "weight": 600,
+      "latin_subset": true
+    }
+  ]
+}

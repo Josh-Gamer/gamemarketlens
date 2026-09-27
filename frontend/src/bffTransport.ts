@@ -222,7 +222,41 @@ export class BffTransport {
     }
   }
 
-  async artifact(binding: ArtifactBinding, permit: RequestPermit, signal?: AbortSignal): Promise<BffReply<Uint8Array>> {
+  async pdf(id: string, permit: RequestPermit, signal?: AbortSignal): Promise<BffReply<Uint8Array>> {
+    requireCurrent(permit, signal);
+    this.#verifyOrigin();
+    if (!reportId(id) || !csrfToken(permit.csrf)) throw new Error("A saved report and current session are required.");
+    try {
+      return await exchange(`/api/v1/reports/${id}/pdf`, {
+        method: "POST", body: "{}", signal, credentials: "same-origin", redirect: "error", cache: "no-store",
+        headers: { Accept: "application/pdf", "Content-Type": "application/json", "X-GMI-CSRF": permit.csrf }
+      }, permit, REPORT, 60_000, (response, bytes): BffReply<Uint8Array> => {
+        if (response.status >= 400) {
+          if (bytes.byteLength > SMALL || !/^application\/json(?:;\s*charset=utf-8)?$/i.test(response.headers.get("Content-Type") ?? "")) throw new Error("Invalid PDF error.");
+          const value = decodeProjection(bytes);
+          const errorOnly = envelopeGuard((item: unknown): item is never => { void item; return false; }, HISTORY_ERRORS);
+          if (!errorOnly(value)) throw new Error("Invalid PDF error projection.");
+          return { ok: false, failure: { code: value.errors[0].code, status: response.status, outcomeUncertain: false } };
+        }
+        if (response.status !== 200 || response.headers.get("Content-Type") !== "application/pdf" ||
+            response.headers.get("Content-Length") !== String(bytes.byteLength) ||
+            response.headers.get("Content-Disposition") !== `attachment; filename="GameMarketLens-${id}.pdf"` ||
+            new TextDecoder().decode(bytes.slice(0, 5)) !== "%PDF-" ||
+            ["Cache-Control", "CDN-Cache-Control", "Cloudflare-CDN-Cache-Control"].some((name) => response.headers.get(name) !== "no-store")) {
+          throw new Error("Invalid private PDF response.");
+        }
+        return { ok: true, data: bytes, warnings: [] };
+      });
+    } catch (error) {
+      requireCurrent(permit, signal);
+      const status = error instanceof ResponseBoundaryFailure ? error.status : null;
+      return { ok: false, failure: { code: "pdf_unavailable", status, outcomeUncertain: false } };
+    }
+  }
+
+  async artifact(
+    binding: ArtifactBinding, permit: RequestPermit, signal?: AbortSignal
+  ): Promise<BffReply<Uint8Array>> {
     requireCurrent(permit, signal);
     this.#verifyOrigin();
     const path = `/api/v1/reports/${binding.reportId}/artifacts/${binding.kind}`;

@@ -8,4 +8,4 @@ The single Generate workflow supports typed source-family/report contracts. Join
 
 Useful engineering discussion includes provenance, immutable originals/lineage, five shared protected slots, owner isolation, explicit source/model budgets, lawful failure settlement and session continuity. These are bounded mechanisms, not proof of full lifecycle/recovery/public reliability or all-source quality. [Responsibilities](../project/responsibilities.md) retains those open exits.
 
-Future gaming-oriented branding/motion/glass design is recorded in a [pending brief](../project/frontend-brand-brief.md); no canonical-name or frontend change is adopted here.
+GameMarketLens is the adopted public brand, with evidence-backed game market intelligence as its descriptive subtitle. Protected saved joint PDF export presents complete research, evidence and limits without a new model call. The [existing brief](../project/frontend-brand-brief.md) defines the complete next site redesign across all product flows, drawing on Steam Store and SteamDB; that redesign is not yet implemented. Engineering identifiers and canonical originals remain unchanged.

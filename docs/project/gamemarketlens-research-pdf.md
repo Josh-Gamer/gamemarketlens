@@ -1,0 +1,301 @@
+# GameMarketLens branded research PDF — Phase 6G / R4–R6
+
+Role: current implementation and acceptance record for the author-approved
+2026-09-27 slice, recorded at material preparation. Final delivery/CI state is
+owned by the current handoff and compact ledger entry. This record does not assert
+author visual approval, live IGDB adoption or production PDF acceptance.
+
+## Authority and scope
+
+Initial native fetch/FETCH_HEAD/local main/origin/main/direct remote and GitHub
+agreed on `69fd984c88587665dc7a8f711f565689dacb9069`, tree
+`1effec9739850c32913568d9044463d3189a4019`, sole parent
+`72c2523973226afdeb1a94058281b44c6dbd1ed7`. Assigned clean detached worktree
+created the sole local `codex/gamemarketlens-research-pdf` branch. An intermediate
+fresh native fetch and direct remote still agreed. Delivery/end checks remain.
+Prior accepted material `f56d5ce163179f67a2d46b6fb590545086e9bda8`, material CI
+36264347916 and status CI 36279695446 are historical acceptance, not this slice.
+
+GameMarketLens and https://gamemarketlens.com are adopted for public publication.
+Engineering identifiers, canonical schemas, report families and security
+configuration retain their names. The [existing brand brief](frontend-brand-brief.md)
+now owns the complete whole-site redesign as the single next outcome. It is not
+a recoloring exercise and is not implemented in this PDF slice.
+
+## Reference learning and design
+
+The three author-supplied private PDFs were rendered and their actual first/only
+pages inspected: Atomic Heart (540 × 1332 pt), Hogwarts Legacy (540 × 2324 pt),
+and Goose Goose Duck (540 × 1218 pt). Borrowed ideas: strong hero image and title,
+compact metadata band, independent nutshell, clear section hierarchy, evidence
+blocks and breathing space. A4 pagination replaces the references’ long canvas.
+No reference screenshots, internal findings, email addresses, Ubisoft/CMK/BPM
+marks, internal-use labels, extracted artwork or fonts enter this repository.
+
+The controlled `publication/brand-tokens.json` defines navy, cyan, paper, neutral
+body, restrained warning and three game accents. The first template uses a
+wordmark, a masked artwork hero or proportionate portrait cover, an executive
+brief, contents, fourteen ordered chapters and sources/evidence appendix.
+Body is selectable vector text with 11 pt reading text and 8.5–9 pt captions.
+No market score, invented chart or additional LLM summary is introduced.
+
+| Private reference / inspected page | Applied information-design idea |
+| --- | --- |
+| Atomic Heart / 1 | Hero/title contrast and compact game-information band |
+| Hogwarts Legacy / 1 | Distinct nutshell and strong section hierarchy |
+| Goose Goose Duck / 1 | Short evidence blocks and deliberate whitespace |
+
+The independent A4 template uses licensed fonts and original synthetic test art.
+It copies none of the reference assets, internal data or organizational marks.
+
+## Implementation boundaries
+
+One ReportLab 5.0.1 / Pillow 12.3.0 engine consumes a closed deterministic
+publication projection of strict saved joint canonical bytes. JSON/Markdown
+renderers and historical schemas are unchanged. Other families retain original
+downloads; their PDF response is explicitly unsupported. Full claims and saved
+limitations remain. Highlights are selected complete saved findings with links;
+no clipped half-claim is substituted for a qualification. Source/fact/claim
+markers link to the appendix, including facts not selected into claims.
+
+Embedded fonts are renamed GMLText and GMLDisplay derivatives of official
+Noto Sans SC 2.004 under OFL-1.1. The checked-in license/manifest records source
+commit, source digest, derived digests and font version. FontTools 4.66.0 built
+the static regular CJK and Latin semibold instances. Fonts load from controlled
+package resources and are integrity checked; no per-export font network call.
+
+The new operation is POST `/api/v1/reports/{report_id}/pdf`, empty JSON body,
+existing same-origin/CSRF and session controls. The owner’s canonical bytes are
+reread server-side, rendered outside DB transactions, then session/account/
+credential/policy and owned original bytes are rechecked before release. A
+removed report or lost authorization never becomes a no-image success. Response
+is `application/pdf`, exact Content-Length, safe GameMarketLens filename and all
+three existing no-store cache headers. No public share/cache URL is introduced.
+
+One immediate process-wide render lease; no queue. A separate killable worker
+has a 12-second render deadline, 192 MiB process memory cap (Windows Job Object;
+Linux RLIMIT_AS), Linux CPU cap, 1 MiB canonical input, 300000 publication
+characters, 240 pages and 16 MiB PDF output. These are enforced ceilings, not a
+promise that every combination succeeds on Render. The measured final Windows
+maximum is recorded below; it is not a Linux production SLA.
+Cancellation/timeout kills and reaps the child. No model usage, report slot or
+cost operation is added; CPU and optional image traffic still consume resources.
+
+The frontend uses existing account epoch/download ownership. PDF is the primary
+saved-joint action; JSON/Markdown remain in advanced downloads. Pending, failed
+and download-requested states are distinct from verified filesystem saving.
+Logout/invalidation/unmount cancels work and revokes temporary Blob URLs. A
+legally saved local file cannot be revoked remotely.
+
+## Presentation image adapter
+
+Default is no admission, no credential lookup, no client construction, no probe.
+An explicit one-use capability binds owner, exact canonical hash, exact game ID,
+UTC window (at most one hour) and separately confirmed display/embedding/
+distribution basis. It never inherits research grants or changes coverage.
+
+Actual MockTransport wiring uses one exact-game metadata request, at most 32
+candidates and three selected images. Artwork / portrait cover / screenshot
+roles request official 1080p / cover_big / 720p variants. Byte limits: 3 MiB per
+image, 8 MiB aggregate; decoded limits: 4096 per dimension, 2.1 million pixels.
+The initial six-million-pixel ceiling was tightened after the combined maximum
+failed in the bounded worker; no extra memory or service tier was authorized.
+Actual decoded format, dimensions/aspect and pixels are checked. JPEG/PNG only;
+animation, SVG, HTML, decompression bombs, arbitrary URLs and redirects fail.
+Re-encoding removes EXIF. CDN clients receive neither API credentials nor cookies.
+Twitch token, validate and revoke are counted separately from metadata/CDN.
+There are no retries, alternate suppliers, remote templates or image-to-model use.
+
+Asset provenance records game/type/id/image_id, requested size, actual dimensions,
+fetch time, received and safe-byte digests, public source URL and use basis.
+IGDB is not asserted to own all image copyright. Bytes are temporary; later
+exports may differ. Reproduction depends on canonical hash, template/font version,
+export metadata and retained exact asset bytes, not a promise of future retrieval.
+Real IGDB permissions, embedding/distribution rights and live acquisition remain
+unconfirmed/not executed in this slice so far. Public supplier documentation is
+https://api-docs.igdb.com/#images (and artwork/cover/screenshot sections).
+
+## Acceptance log and first failures
+
+- Exact managed Windows Setup ran after dependency declarations; own editable
+  installation and schema-2 success marker passed. No manual pip repair or sibling
+  venv was used. No Python lock existed in this repository.
+- Initial three renderer samples: rich artwork, partial portrait cover and
+  bilingual no-image. Every page of all 53 initial pages was rasterized with
+  Poppler and visually inspected. PNG signatures/IHDR/chunks were verified.
+  Found and corrected opaque hero mask, isolated headings/source links and
+  overlong metric-card layout. Later inspection removed repeated contents-page
+  metrics, moved source outcomes into the evidence appendix and kept fact/source
+  links together. Final sample page inspection is recorded below.
+- First content test failed because extracted page furniture interrupted a
+  complete limitation across pages. Coordinate-filtered body extraction retains
+  the exact full-limitation assertion; the revised 26 PDF tests passed.
+- First HTTP fixture failed before endpoint execution because its run/manifest
+  IDs and prepared-candidate type were inconsistent. A repeated attempt after an
+  edit precondition stopped also failed. Corrected fixture: four protected HTTP
+  cases passed, including post-render revocation, deletion and credential change.
+- First frontend focused run: 82 passed / 4 failed. Three old owner files passed;
+  new failures were cross-realm byte comparison and a fixture routing session
+  revalidation to its PDF response. Corrected byte comparison and path routing.
+  Next run: 10 passed / 1 failed because the busy fixture used fields forbidden by
+  the closed error envelope. Corrected it to the actual `{code}` shape; all 11
+  new frontend tests passed. No assertion, retry or timeout was weakened.
+- Frontend TypeScript build check passed. Focused Python typing found untyped
+  psutil (explicit import-untyped annotation added) and a subset test-module
+  discovery collision; complete actual CI typing remains required.
+- Docker preparation initially found the local daemon stopped. Starting the
+  existing Docker Desktop succeeded; existing postgres:18.6 image was found.
+  The dedicated task-PG verifier then passed all 42 gates, including actual
+  BFF PDF export, required independent re-observation after rendering, unchanged
+  originals/cost state and all retained R5/C17 gates. No production SQL ran.
+- Exact private JSON/Markdown inputs matched author digests and lengths before
+  reading (165526 / 32466 bytes). Strict canonical decoding passed. The first
+  publication projection found a retained critic record without an eligible
+  fact (KeyError for ordinal 8). The adapter now preserves the retained outlet,
+  score and link without fabricating a fact/excerpt. The regression and strict
+  private projection passed, with both exact original hashes/lengths unchanged.
+  No private PDF was created; a private derivative location was not confirmed.
+
+Additional first failures and corrections:
+
+- Windows venv Python is a launcher with a worker descendant. Initial timeout
+  cleanup left the descendant; the implementation now kills only its owned PID
+  tree, reaps it and verifies no remaining child. Timeout and cancellation passed.
+- Initial resource observation sampled only the launcher and reported about
+  4 MiB; that result is invalid and retained. The corrected observer samples the
+  complete child process tree at 10 ms intervals.
+- The three-image HTTP test initially used an IGDB14593 fixture against a saved
+  synthetic IGDB1950 report. The exact-ID refusal was correct; aligning the
+  synthetic fixture made actual metadata/three-CDN/BFF PDF acceptance pass.
+- The loopback browser bridge first omitted the mutation Content-Type (403),
+  then sent it on GET (400). Restricting it to JSON POST fixed the fixture.
+  Neither attempt contacted production or weakened the real transport checks.
+- Maximum-input fixture construction first violated claim-ID and limitation
+  bounds; strict validation rejected both. High-entropy 6 MP images also exceeded
+  safe re-encoded bytes. After correcting the synthetic input, the 6 MP x3/full
+  report combination still failed closed in the 192 MiB worker. The adopted
+  2.1 MP x3 ceiling completed; no CPU/memory budget was increased.
+- A new text-limit test exposed Pydantic wrapping the limit exception. Giving
+  the explicit publication-limit exception its own runtime-error path preserves
+  `pdf_limit`/422 rather than an ambiguous general failure. The focused limit
+  and HTTP rerun passed all nine cases; the preceding run had 49 passes/one fail.
+- Ruff initially reported new-file line/import formatting; exact edits resolved
+  it. A production typing pass found a nullable critic snippet concatenation;
+  explicit fallback fixed it. Both failed checks remain history, not ignored.
+- Native Windows Computer Use ended because it could not confidently determine
+  the current browser URL. Native Save As is NOT RUN/policy-stopped. The resumed
+  task used the connected Chrome integration for the explicitly identified local
+  URL. The author first set production zoom; that did not count. The author then
+  explicitly set and confirmed 200% on the local synthetic acceptance page.
+
+## Measured acceptance and artifact index
+
+Synthetic sources and original geometric test images are invented; the test
+images are dedicated CC0-1.0. Nothing from the private references is distributed.
+Run from the managed backend environment:
+
+```text
+python -m tools.verification.publication_samples --output <new absolute task directory>
+python -m tools.verification.publication_limits --output <new absolute task directory>
+```
+
+The commands use the same actual isolated renderer as the BFF. On Windows use
+only this worktree's exact approved interpreter, as required by AGENTS. Generated
+PDFs/previews remain outside Git; artifact links are in the task delivery.
+Final-v5 comprises 56 pages (20/16/20). Every page was Poppler-rendered, PNG
+byte/chunk-verified and visually inspected, including media/price, last chapters
+and all source pages. No clipping, overlapping, missing CJK or orphan source
+labels remained visible. Final renderer/limit focused rerun passed31 cases.
+A second PDF viewer was not used; visual satisfaction remains the author’s.
+
+| Final synthetic sample | Pages | PDF bytes | Render seconds | Child-tree peak RSS |
+| --- | ---: | ---: | ---: | ---: |
+| Rich evidence + landscape artwork | 20 | 159441 | 2.0244 | 126681088 |
+| Partial evidence + portrait cover | 16 | 108245 | 2.0282 | 119640064 |
+| English / Simplified Chinese + no image | 20 | 96700 | 1.7620 | 114171904 |
+| Strict maximum canonical + three maximum-pixel images | 88 | 2250077 | 3.0543 | 164216832 |
+
+The maximum case strictly validates a synthetic canonical with 64 claims and
+300000 presentation characters. Insignificant JSON whitespace exercises the
+independent exact 1048576-byte input ceiling. Three images are each2100000
+pixels, safe bytes818725/817860/818315; this is not saturation of the independent
+8 MiB compressed-byte ceiling. Output/page/byte/pixel overflow rejects complete
+publication instead of returning a truncated success. Parent peak180408320 bytes,
+render increment11448320 bytes. Measurements are Windows local, sampled RSS,
+not Linux virtual-memory equivalence, 0.5-CPU timing or a Render512MiB SLA.
+
+Actual protected HTTP acceptance covers saved reopen, current owner isolation,
+post-render revocation/deletion/credential change, original bytes, three no-store
+headers and default no-network. Actual MockTransport covers three selected image
+roles, bounded requests, failures and refusals. Duplicate render immediately
+returns409; session reading remains available while the render lease is held,
+and no DB transaction is held for rendering. Actual task-PG separately exercises
+required independent observation, original hashes, cost/source/model state and
+settle/close compatibility. Limits, timeout and cancellation include real child
+process exit rather than cancellation of an await alone.
+
+Frontend acceptance: 75 existing owner/workspace cases and all11 new PDF cases
+passed, with strict response/magic/size/header guards, duplicate click, invalidation,
+Blob cleanup, delayed replies and explicit failures. TypeScript passed. Full
+applicable suites/build/loading belong to actual material CI, not duplicate local
+full runs. No classifier, retry, worker setting or assertion was weakened.
+
+Chrome performed actual BFF -> saved canonical -> PDF -> Blob download -> Windows
+Known Folder disk readback. The browser state correctly says download requested.
+At08:29:29Z the final disk file was96709 bytes/20 pages and exactly matched the
+BFF response, SHA-256 `f24a2f7b824e08db6a654a227d2e3fed69ac1738c6e865c46f3c9b3e0bfcefc4`.
+Both private original lengths/digests and strict14-section projection were
+rechecked unchanged at the same checkpoint. Native Save As is separate and unrun.
+The first final evidence read used the artifact root instead of the actual
+external task root and failed with file-not-found; the corrected exact-path
+readback succeeded. One final Chrome PNG capture exceeded the default3-second
+CDP timeout; a bounded10-second capture succeeded without changing the page.
+The local bridge is synthetic HTTP with actual React/BFF and mocked account/storage;
+it is not production TLS/cookie/live-auth acceptance. The author set and visibly
+confirmed real Chrome200%; the agent checked in-page keyboard/focus, focus return,
+layout, critical download, dialog cancel and console/network under that state.
+320/390/640 CSS-pixel checks used a separate in-app browser and restored its
+viewport override. These CSS checks do not substitute for real200%; Chrome
+zoom was left unchanged. Initial narrow PNG captures cropped the device-scaled
+surface despite correct CSS bounds. Explicit CSS viewport clips at the observed
+1.25 device ratio produced complete native PNGs (400/488/800 pixels for
+320/390/640 CSS widths); signatures, IHDR/chunk CRCs and hashes passed. Every
+complete view was inspected. An attempted non-surface capture returned app chrome
+and is excluded. Normal synthetic logout completed; the exact owned loopback
+server and dedicated PG container were stopped, with PG inspected as exited.
+No files were cleaned. A document exact-edit precondition correctly stopped an
+insertion retaining the entire old span; a revised literal span succeeded.
+
+Production PDF/login, live IGDB acquisition, real source/model Generate, private
+PDF preview and manual deploy are NOT RUN. No current approval window, key access
+or expanded image rights is inferred. The production default remains no-image;
+real-image adoption cannot be claimed from synthetic transport. Author visual
+satisfaction remains separate from visual inspection and code-test success.
+At material preparation, actual CI and normal deployment readback had not run.
+The current handoff and single ledger entry own their subsequent exact results.
+Full local backend/typing/CLI/frontend/extension suites were NOT RERUN — CI-owned.
+Ruff format/check passed715 files. Existing compatibility entry documents and
+the relocated legacy sample were reviewed without change; their scope is intact.
+README and current positioning were aligned with the adopted brand/PDF/next-site
+direction. No repository-wide rename or historical-evidence rewrite occurred.
+
+## Custody and unchanged responsibilities
+
+Reference renderings stay only in the task’s private external temporary root.
+Synthetic PDFs and previews may be delivered from its artifact directory; no
+reference content or private report is a public fixture. Private derived files
+require the author-confirmed location and expire no later than
+2026-10-02T16:00:00Z. The original account identity’s 2026-10-03 deadline is not
+permission to revoke it. No existing custody expiry is extended or cleaned up.
+Reviews receipt location remains unknown; blocked directories are not bypassed;
+D1–D4 are not restored. Long-lived security records keep their own custody.
+
+Production schema r5na0027, V2, required600 seconds, 3000 GET/24 token, sensitive
+callback/account outcomes, single Render worker/cache/readiness, GPT-6/two-stage
+fees and closed research/global/signup configuration are preserved. PDF does not
+close post-trial entitlements, public source-use, cost/abuse, real owner export/
+full closure, backup/PITR/restore or human acceptance. G17AH remains sole34-row/DA;
+G17AG amended-byte regression remains **OMITTED BY USER — NOT PASSED**;
+DA/6a/6b/W8 are not wholly closed, generic proof scheduled=0, v0.9 unchanged.
+
+Delivery was authorized, but no executable tag or Release contract was part of this slice.

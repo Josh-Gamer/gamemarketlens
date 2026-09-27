@@ -2,9 +2,21 @@
 
 Status: compact historical entries and compatibility navigation. Current adopted facts belong to [handoff](../../PROJECT_HANDOFF.md), not an append-only production log. This ledger records bounded results; an old approval/window cannot be inherited.
 
+## September27 — GameMarketLens branded research PDF
+
+[Primary record](../project/gamemarketlens-research-pdf.md): protected saved-joint
+PDF, deterministic fourteen-chapter/evidence presentation, embedded CJK fonts,
+bounded IGDB adapter with actual MockTransport and no-admission default, three
+rendered synthetic samples and actual task-PG/browser/disk/resource acceptance.
+The full site redesign is the sole next implementation outcome in the existing
+brief. Canonical originals, safety/schema/cost/slots and open duties remain;
+live IGDB/private PDF/production download and author aesthetic approval are not
+claimed. Material delivery/CI are pending; failures and NOT RUN stay in the
+primary record. No tag or Release contract.
+
 ## September26 — Post-trial identity entitlements and token metadata
 
-[R5 primary record](../project/r5-post-trial-entitlement-and-token-lifetime.md): material f56d5ce, initial evidence e396fab and separately approved live evidence72c2523 delivered by local feature/direct FF/main-only pushes. Actual Free/8-day trial banner and ten adopted features mapped; configured and actually issued lifetime both86,400s. The original-A sign-in produced one read:users/Bearer strict-success event23:17:59.787695Z, A1/5, then ordinary logout/task-tab closure by23:19:51Z within the23:15:02Z–23:45:02Z window. Counts:1 authorization/1 token POST/1 exact-A GET derived from the confirmed no-retry path; cumulative counters were not independently read. Mail/OTP/reset/signup/source/model/report/spend0. Exact post-trial Attributes/verification-OTP/recovery/templates still await the unsent supplier inquiry; EssentialsUSD35/month is only a bundle candidate. Retain24/3000; no full-day reuse/load pass. Material CI36264347916/job108466036957 passed9,690 backend/two skips, typing/Ruff/seven CLI; local98 tests passed. Normal Auto-Deploy dep-das1enavcj2c73af6c90 Live/closed startup19:06:32.055667Z remains the runtime evidence. Continuation docs CI36279535544/job108508610763 passed classification/required-step validation; runtime gates skipped. Closed admission, custody failures/deadlines and Release duties retained. This updates the same compact handoff/ledger entry; no public opening, purchase, support send or Release.
+[Prior R5 primary record](../project/r5-post-trial-entitlement-and-token-lifetime.md): material f56d5ce, initial evidence e396fab and separately approved live evidence72c2523 delivered by local feature/direct FF/main-only pushes. Actual Free/8-day trial banner and ten adopted features mapped; configured and actually issued lifetime both86,400s. The original-A sign-in produced one read:users/Bearer strict-success event23:17:59.787695Z, A1/5, then ordinary logout/task-tab closure by23:19:51Z within the23:15:02Z–23:45:02Z window. Counts:1 authorization/1 token POST/1 exact-A GET derived from the confirmed no-retry path; cumulative counters were not independently read. Mail/OTP/reset/signup/source/model/report/spend0. Exact post-trial Attributes/verification-OTP/recovery/templates still await the unsent supplier inquiry; EssentialsUSD35/month is only a bundle candidate. Retain24/3000; no full-day reuse/load pass. Material CI36264347916/job108466036957 passed9,690 backend/two skips, typing/Ruff/seven CLI; local98 tests passed. Normal Auto-Deploy dep-das1enavcj2c73af6c90 Live/closed startup19:06:32.055667Z remains the runtime evidence. Continuation docs CI36279535544/job108508610763 passed classification/required-step validation; runtime gates skipped. Closed admission, custody failures/deadlines and Release duties retained. This updates the same compact handoff/ledger entry; no public opening, purchase, support send or Release.
 
 ## September26 — Typed absent password-reset observations
 

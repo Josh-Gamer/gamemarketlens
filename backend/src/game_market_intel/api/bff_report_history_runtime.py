@@ -28,7 +28,11 @@ from game_market_intel.authentication.oidc_transaction import (
 from game_market_intel.authentication.session_security import (
     ApplicationSessionTokenCodec,
 )
-from game_market_intel.research_reports.report_history_validation import require_utc
+from game_market_intel.publication.assets import IgdbPresentationAssets
+from game_market_intel.publication.engine import PdfEngine
+from game_market_intel.research_reports.report_history_validation import (
+    require_utc,
+)
 from game_market_intel.services.owned_report_history import (
     OwnedAutomaticReportHistoryService,
 )
@@ -46,6 +50,8 @@ class BffReportHistoryRuntime:
     config: BffAuthenticationHttpConfig
     authentication: BffAuthenticationRuntime
     reports: OwnedAutomaticReportHistoryService
+    pdf: PdfEngine
+    pdf_clock: Callable[[], datetime]
     _loop: asyncio.AbstractEventLoop
     _closed: bool
 
@@ -71,6 +77,7 @@ class BffReportHistoryRuntime:
             return
         self.require_available()
         object.__setattr__(self, "_closed", True)
+        self.pdf.close()
         await self.authentication.aclose()
 
 
@@ -92,6 +99,7 @@ async def build_report_history_bff_runtime(
     endpoint_origin_policy: OidcEndpointOriginPolicy,
     token_client_credential: OidcTokenClientCredential,
     transport: httpx.AsyncBaseTransport | None = None,
+    presentation_assets: IgdbPresentationAssets | None = None,
 ) -> BffReportHistoryRuntime:
     if type(config) is not BffAuthenticationHttpConfig or not all(
         callable(value) for value in (authenticated_uow_factory, clock)
@@ -132,6 +140,8 @@ async def build_report_history_bff_runtime(
                     authenticated_uow_factory, clock=clock
                 ),
             ),
+            ("pdf", PdfEngine(presentation_assets)),
+            ("pdf_clock", clock),
             ("_loop", asyncio.get_running_loop()),
             ("_closed", False),
         ):

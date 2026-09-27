@@ -1,0 +1,99 @@
+/** @vitest-environment-options {"url":"https://127.0.0.1:8443/"} */
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { afterEach, expect, it, vi } from "vitest";
+import { AccountSession } from "./accountSession";
+import { AccountSessionBoundary } from "./AccountSessionBoundary";
+import { BffTransport } from "./bffTransport";
+import { JointReportResult } from "./JointReportResult";
+import { jointDetail, jointFixture } from "./test/jointFixture";
+
+const value = jointFixture(), saved = jointDetail(value), id = saved.summary.report_id;
+const bytes = new TextEncoder().encode("%PDF-1.7 synthetic boundary fixture");
+const headers = { "Content-Type": "application/pdf", "Content-Length": String(bytes.length),
+  "Content-Disposition": `attachment; filename="GameMarketLens-${id}.pdf"`,
+  "Cache-Control": "no-store", "CDN-Cache-Control": "no-store", "Cloudflare-CDN-Cache-Control": "no-store" };
+const permit = () => ({ current: () => true, csrf: "c1.test." + "a".repeat(43) });
+const transport = () => new BffTransport({ kind: "protected", origin: window.location.origin });
+const accounts: AccountSession[] = [];
+afterEach(() => { act(() => accounts.forEach((a) => a.dispose())); accounts.length = 0; vi.restoreAllMocks(); });
+
+it("requests only the fixed CSRF-protected PDF operation and preserves exact bytes", async () => {
+  const fetcher = vi.fn().mockResolvedValue(new Response(bytes, { headers })); vi.stubGlobal("fetch", fetcher);
+  const result = await transport().pdf(id, permit());
+  expect(result.ok && Array.from(result.data)).toEqual(Array.from(bytes));
+  expect(fetcher).toHaveBeenCalledTimes(1);
+  expect(fetcher.mock.calls[0]).toMatchObject([`/api/v1/reports/${id}/pdf`, {
+    method: "POST", body: "{}", credentials: "same-origin", cache: "no-store", redirect: "error",
+    headers: { "X-GMI-CSRF": permit().csrf, Accept: "application/pdf" }
+  }]);
+});
+
+it.each(Object.keys(headers))("rejects a PDF with invalid %s", async (name) => {
+  vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(bytes, { headers: { ...headers, [name]: "invalid" } })));
+  expect(await transport().pdf(id, permit())).toMatchObject({ ok: false });
+});
+
+it("discards a late PDF after the account epoch changes without replay", async () => {
+  let done!: (r: Response) => void; let current = true;
+  const fetcher = vi.fn(() => new Promise<Response>((r) => { done = r; })); vi.stubGlobal("fetch", fetcher);
+  const result = transport().pdf(id, { ...permit(), current: () => current });
+  current = false; done(new Response(bytes, { headers }));
+  await expect(result).rejects.toHaveProperty("name", "AbortError"); expect(fetcher).toHaveBeenCalledTimes(1);
+});
+
+async function mountPdf(next: () => Promise<Response>) {
+  const now = Date.now();
+  const data = { authenticated: true, csrf_token: permit().csrf, session: {
+    session_id: "00000000-0000-0000-0000-000000000001", created_at: new Date(now - 1000).toISOString(),
+    last_seen_at: new Date(now).toISOString(), idle_expires_at: new Date(now + 299000).toISOString(),
+    absolute_expires_at: new Date(now + 299000).toISOString()
+  } };
+  const fetcher = vi.fn((input: RequestInfo | URL, init?: RequestInit) => {
+    void init;
+    if (String(input) === "/api/v1/session") return Promise.resolve(new Response(
+      JSON.stringify({ data, warnings: [], errors: [] }), { headers: { "Content-Type": "application/json" } }));
+    expect(String(input)).toBe(`/api/v1/reports/${id}/pdf`);
+    return next();
+  });
+  vi.stubGlobal("fetch", fetcher);
+  const account = new AccountSession(transport()); accounts.push(account); await account.check();
+  render(<AccountSessionBoundary account={account}><JointReportResult value={value} saved={saved} /></AccountSessionBoundary>);
+  return { account, fetcher, button: await screen.findByRole("button", { name: "Download PDF" }) };
+}
+
+it("debounces actual report clicks, keeps originals, and revokes a delivered Blob on invalidation", async () => {
+  let done!: (r: Response) => void;
+  const create = vi.fn(() => "blob:synthetic-pdf"), revoke = vi.fn(), click = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => undefined);
+  Object.defineProperty(URL, "createObjectURL", { configurable: true, value: create });
+  Object.defineProperty(URL, "revokeObjectURL", { configurable: true, value: revoke });
+  const { account, fetcher, button } = await mountPdf(() => new Promise<Response>((r) => { done = r; }));
+  fireEvent.click(button); fireEvent.click(button);
+  expect(button).toBeDisabled(); expect(screen.getByText("Preparing GameMarketLens PDF…")).toBeVisible();
+  await act(async () => { done(new Response(bytes, { headers })); });
+  expect(fetcher.mock.calls.filter(([path]) => String(path).endsWith("/pdf"))).toHaveLength(1);
+  expect(click).toHaveBeenCalledTimes(1); expect(create).toHaveBeenCalledTimes(1);
+  expect(within(screen.getByRole("region", { name: value.report.research_object.title })).getByRole("status")).toHaveTextContent("download requested");
+  fireEvent.click(screen.getByText("Advanced downloads · Canonical originals"));
+  expect(screen.getByRole("button", { name: "Download original JSON" })).toBeVisible();
+  expect(screen.getByRole("button", { name: "Download original Markdown" })).toBeVisible();
+  act(() => account.dispose()); expect(revoke).toHaveBeenCalledWith("blob:synthetic-pdf");
+});
+
+it("aborts pending PDF on invalidation and never creates a Blob from the old response", async () => {
+  let done!: (r: Response) => void;
+  const create = vi.fn(); Object.defineProperty(URL, "createObjectURL", { configurable: true, value: create });
+  const { account, fetcher, button } = await mountPdf(() => new Promise<Response>((r) => { done = r; }));
+  fireEvent.click(button); act(() => account.dispose());
+  expect(fetcher.mock.calls.find(([path]) => String(path).endsWith("/pdf"))![1]!.signal!.aborted).toBe(true);
+  await act(async () => { done(new Response(bytes, { headers })); });
+  expect(create).not.toHaveBeenCalled();
+});
+
+it("shows a bounded busy failure without automatic retries", async () => {
+  const { fetcher, button } = await mountPdf(async () => new Response(JSON.stringify({ data: null, warnings: [],
+    errors: [{ code: "pdf_busy" }] }),
+    { status: 409, headers: { "Content-Type": "application/json" } }));
+  fireEvent.click(button);
+  await waitFor(() => expect(within(screen.getByRole("region", { name: value.report.research_object.title })).getByRole("status")).toHaveTextContent("Another PDF"));
+  expect(fetcher.mock.calls.filter(([path]) => String(path).endsWith("/pdf"))).toHaveLength(1);
+});

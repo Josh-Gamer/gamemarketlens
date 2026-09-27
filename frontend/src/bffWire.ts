@@ -152,7 +152,8 @@ export const SESSION_ERRORS = [
 ] as const;
 export const AUTH_ERRORS = ["invalid_request", "forbidden", "rate_limited", "service_unavailable", "not_found", "method_not_allowed"] as const;
 export const HISTORY_ERRORS = ["invalid_request", "forbidden", "authentication_required", "service_unavailable",
-  "report_not_found", "report_delete_uncertain", "report_delete_response_unavailable", "not_found", "method_not_allowed"] as const;
+  "report_not_found", "report_delete_uncertain", "report_delete_response_unavailable",
+  "pdf_busy", "pdf_limit", "pdf_unsupported", "pdf_unavailable", "not_found", "method_not_allowed"] as const;
 export interface BffError { code: string; message?: string }
 export interface BffWarning { code: string; message: string }
 

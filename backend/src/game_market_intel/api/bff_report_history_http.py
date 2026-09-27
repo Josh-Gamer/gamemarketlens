@@ -56,6 +56,7 @@ REPORT_HISTORY_OPERATIONS = (
     ("GET", "/api/v1/reports/{report_id}"),
     ("GET", "/api/v1/reports/{report_id}/artifacts/{artifact_kind}"),
     ("DELETE", "/api/v1/reports/{report_id}"),
+    ("POST", "/api/v1/reports/{report_id}/pdf"),
 )
 _REJECTED_HEADERS = (
     b"range",
@@ -65,7 +66,7 @@ _REJECTED_HEADERS = (
     b"if-modified-since",
     b"if-unmodified-since",
 )
-type Operation = Literal["list", "read", "artifact", "delete"]
+type Operation = Literal["list", "read", "artifact", "delete", "pdf"]
 type BorrowRuntime = Callable[[], AbstractAsyncContextManager[BffReportHistoryRuntime]]
 
 
@@ -125,6 +126,8 @@ def _metadata(
             raise common.RejectedRequest()
         kind = "markdown" if supplied == "markdown" else "json"
         expected_path += "/artifacts/" + kind
+    if operation == "pdf":
+        expected_path += "/pdf"
     if path != expected_path:
         raise common.RejectedRequest()
     length = common.content_length(headers)
@@ -142,7 +145,7 @@ def _metadata(
         expected_origin, origin=origin, referer=referer, sec_fetch_site=site
     ):
         raise common.RejectedRequest(403)
-    if operation != "delete" and (
+    if operation not in ("delete", "pdf") and (
         b"content-type" in headers or length not in (None, 0)
     ):
         raise common.RejectedRequest()
@@ -157,8 +160,8 @@ def _metadata(
         session_cookie=cookies.get(common.SESSION_COOKIE_NAME),
         correlation_id=session.correlation_id(),
     )
-    if operation == "delete" and not session.mutation_guard.preflight_metadata(
-        metadata
+    if operation in ("delete", "pdf") and not (
+        session.mutation_guard.preflight_metadata(metadata)
     ):
         raise common.RejectedRequest(403)
     return _Input(metadata, length, report_id, kind, capacity_check)
@@ -331,8 +334,20 @@ def build_report_history_router(
                     runtime.require_available()
                     value = _metadata(request, runtime, operation)
                     await common.bounded_body(
-                        request, value.content_length, mutation=operation == "delete"
+                        request,
+                        value.content_length,
+                        mutation=operation in ("delete", "pdf"),
                     )
+                    if operation == "pdf":
+                        from game_market_intel.api.bff_report_pdf import download_pdf
+
+                        assert value.report_id is not None
+                        return await download_pdf(
+                            request,
+                            runtime,
+                            value.metadata,
+                            value.report_id,
+                        )
                     return await common.await_worker(
                         partial(_operation, runtime, value, operation)
                     )
@@ -348,7 +363,7 @@ def build_report_history_router(
 
         return handle
 
-    names: tuple[Operation, ...] = ("list", "read", "artifact", "delete")
+    names: tuple[Operation, ...] = ("list", "read", "artifact", "delete", "pdf")
     for (method, path), operation in zip(REPORT_HISTORY_OPERATIONS, names, strict=True):
         router.add_api_route(
             path,

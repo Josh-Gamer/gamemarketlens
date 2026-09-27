@@ -1,0 +1,226 @@
+"""Derived PDF content, bytes, image transport and process resource boundaries."""
+
+from __future__ import annotations
+
+import hashlib
+import io
+import threading
+from datetime import timedelta
+from typing import Any
+
+import httpx
+import psutil  # type: ignore[import-untyped]
+import pytest
+from pypdf import PdfReader
+
+from game_market_intel.publication.assets import (
+    AssetUnavailable,
+    IgdbPresentationAssets,
+    image_url,
+    safe_image,
+    select_candidates,
+)
+from game_market_intel.publication.engine import (
+    PdfBusy,
+    PdfCancelled,
+    PdfEngine,
+    PdfUnavailable,
+    isolated_render,
+)
+from game_market_intel.publication.model import from_joint, public_link
+from game_market_intel.publication.renderer import render_pdf
+from game_market_intel.research_reports.joint_contract import JOINT_SECTIONS
+from game_market_intel.research_reports.joint_report import JointReportExport
+from tools.verification.publication_fixtures import BASIS, NOW, canonical, prepared
+
+
+@pytest.mark.parametrize(
+    "case",
+    [
+        "rich-artwork",
+        "partial-cover",
+        "bilingual-no-image",
+    ],
+)
+def test_complete_selectable_embedded_linked_and_repeatable(case: str) -> None:
+    publication, assets = prepared(case)
+    first = render_pdf(publication, assets)
+    assert render_pdf(publication, assets) == first
+    reader = PdfReader(io.BytesIO(first))
+    text = "\n".join(page.extract_text() for page in reader.pages)
+    body_parts: list[str] = []
+
+    def body_text(
+        fragment: str,
+        cm: list[float],
+        tm: list[float],
+        font: Any,
+        size: float,
+    ) -> None:
+        # Page furniture is independently asserted above/below; it is not
+        # intervening research text when a saved statement spans two pages.
+        if 45 < tm[5] < 798:
+            body_parts.append(fragment)
+
+    for page in reader.pages:
+        page.extract_text(visitor_text=body_text)
+    body = " ".join("".join(body_parts).split())
+    assert "GameMarketLens" in text and "Synthetic demonstration" in text
+    assert "\u5408\u6210\u6837\u672c" in text
+    assert tuple(s.key for s in publication.sections) == JOINT_SECTIONS
+    for section in publication.sections:
+        assert section.title in text
+        if section.limitation:
+            assert " ".join(section.limitation.split()) in body
+    for fact in publication.facts:
+        assert fact.key in text and fact.source in text
+    assert publication.canonical_sha256 in text
+    assert publication.generated_at in text and publication.exported_at in text
+    assert len(reader.outline) >= 18
+    assert any(page.get("/Annots") for page in reader.pages)
+    fonts = {
+        str(font.get_object().get("/BaseFont")): font.get_object()
+        for page in reader.pages
+        for font in page["/Resources"]["/Font"].values()
+    }
+    embedded = [font for name, font in fonts.items() if "GML" in name]
+    assert embedded
+    assert all("/FontFile2" in font["/FontDescriptor"] for font in embedded)
+    assert all("/ToUnicode" in font for font in embedded)
+    assert all(len(page.extract_text()) > 40 for page in reader.pages)
+    assert all("\ufffd" not in page.extract_text() for page in reader.pages)
+
+
+def test_canonical_and_limitations_are_never_updated() -> None:
+    data = canonical("partial-cover")
+    original = JointReportExport.model_validate_json(data)
+    digest = hashlib.sha256(data).hexdigest()
+    publication = from_joint(data, exported_at=NOW + timedelta(days=1))
+    assert publication.coverage == original.coverage == "partial"
+    assert [s.limitation for s in publication.sections] == [
+        s.limitation for s in original.report.sections
+    ]
+    assert publication.generated_at == original.report.generated_at.isoformat()
+    assert hashlib.sha256(data).hexdigest() == digest
+    assert JointReportExport.model_validate_json(data) == original
+
+
+def test_no_admission_does_not_read_keys_or_build_client() -> None:
+    def forbidden() -> tuple[str, str]:
+        raise AssertionError("Ambient key access is forbidden.")
+
+    def network(request: httpx.Request) -> httpx.Response:
+        raise AssertionError("Unadmitted provider probe is forbidden.")
+
+    provider = IgdbPresentationAssets(None, forbidden, httpx.MockTransport(network))
+    assert not provider.prepare(14593, "0" * 64, threading.Event()).images
+
+
+@pytest.mark.parametrize(
+    "identifier",
+    [
+        "../file",
+        "file:///x",
+        "data:image/png,x",
+        "x?token=y",
+        "x/y",
+        "",
+    ],
+)
+def test_asset_path_cannot_be_a_url_or_traversal(identifier: str) -> None:
+    with pytest.raises(AssetUnavailable):
+        image_url(identifier, "1080p")
+
+
+@pytest.mark.parametrize(
+    "data",
+    [
+        b"<html>not an image</html>",
+        b'<svg xmlns="http://www.w3.org/2000/svg"/>',
+        b"GIF89a" + b"\0" * 100,
+        b"\x89PNG\r\n\x1a\n",
+    ],
+)
+def test_bad_images_are_rejected_by_actual_decode(data: bytes) -> None:
+    with pytest.raises(AssetUnavailable):
+        safe_image(
+            data,
+            game_id=1,
+            kind="artwork",
+            asset_id=1,
+            image_id="test",
+            size="1080p",
+            fetched_at=NOW,
+            use_basis=BASIS,
+        )
+
+
+@pytest.mark.parametrize(
+    "payload",
+    [
+        [{"id": 2}],
+        [{"id": True}],
+        [],
+        [{"id": 1, "url": "http://127.0.0.1"}],
+        [{"id": 1, "artworks": [{"id": 2, "image_id": "../x"}]}],
+    ],
+)
+def test_exact_metadata_boundary(payload: object) -> None:
+    with pytest.raises(AssetUnavailable):
+        select_candidates(payload, 1)
+
+
+@pytest.mark.parametrize(
+    "url",
+    [
+        "http://127.0.0.1/a",
+        "https://localhost/a",
+        "https://example.com/?token=x",
+    ],
+)
+def test_private_links_do_not_enter_publication(url: str) -> None:
+    with pytest.raises(ValueError):
+        public_link(url)
+
+
+def test_single_immediate_lease_is_shared_across_runtime_instances() -> None:
+    first, second = PdfEngine(), PdfEngine()
+    cancellation = threading.Event()
+    with first.lease(cancellation):
+        with pytest.raises(PdfBusy):
+            with second.lease(threading.Event()):
+                raise AssertionError("A second render must not be queued.")
+        first.close()
+        assert cancellation.is_set()
+    with pytest.raises(PdfCancelled):
+        with first.lease(threading.Event()):
+            raise AssertionError("Closed renderer must reject work.")
+    with second.lease(threading.Event()):
+        pass
+
+
+def test_real_worker_finishes_and_timeout_kills_process() -> None:
+    publication, assets = prepared("rich-artwork")
+    parent = psutil.Process()
+    before = {p.pid for p in parent.children(recursive=True)}
+    result = isolated_render(publication, assets, threading.Event())
+    assert len(PdfReader(io.BytesIO(result)).pages) > 10
+    with pytest.raises(PdfUnavailable):
+        isolated_render(publication, assets, threading.Event(), timeout=0.001)
+    assert {p.pid for p in parent.children(recursive=True)} == before
+
+
+def test_running_worker_cancelled_without_private_result_or_child() -> None:
+    publication, assets = prepared("bilingual-no-image")
+    parent = psutil.Process()
+    before = {p.pid for p in parent.children(recursive=True)}
+    event = threading.Event()
+    timer = threading.Timer(0.02, event.set)
+    timer.start()
+    try:
+        with pytest.raises(PdfCancelled):
+            isolated_render(publication, assets, event)
+    finally:
+        timer.cancel()
+        timer.join()
+    assert {p.pid for p in parent.children(recursive=True)} == before

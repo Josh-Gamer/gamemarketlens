@@ -1,0 +1,20 @@
+{
+  "version": "gamemarketlens-brand-v1",
+  "brand": "GameMarketLens",
+  "domain": "https://gamemarketlens.com",
+  "subtitle": "Evidence-backed game market intelligence",
+  "navy": "#10202F",
+  "ink": "#172D3D",
+  "muted": "#536A79",
+  "accent": "#007F99",
+  "accent_light": "#74D4E4",
+  "paper": "#FFFFFF",
+  "panel": "#EFF5F7",
+  "rule": "#CFDEE4",
+  "warning": "#865519",
+  "body_pt": 11,
+  "leading_pt": 16,
+  "caption_pt": 9,
+  "margin_pt": 42,
+  "themes": {"ocean": "#007F99", "violet": "#655292", "forest": "#38756B"}
+}

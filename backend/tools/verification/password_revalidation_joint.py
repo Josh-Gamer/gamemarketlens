@@ -241,6 +241,22 @@ def verify(
                     )
                     assert download.status_code == 200
                     originals["root:" + kind] = download.content
+                from tools.verification.publication_pg_flow import verify as pdf
+
+                await pdf(
+                    client,
+                    headers,
+                    admin,
+                    owner,
+                    expire,
+                    calls,
+                    detail.json()["data"],
+                    originals,
+                    fixture,
+                    model,
+                    output,
+                    passed,
+                )
                 await supplement(
                     admin,
                     client,

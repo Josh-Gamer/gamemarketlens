@@ -102,6 +102,6 @@ Wider joint quality and complete generation-response evidence, sustainable resea
 
 [Joint readiness](docs/project/joint-live-readiness.md) is a non-executing preparation package. [Responsibilities](docs/project/responsibilities.md) retains the full A–I, seven-workstream and R1–R8 obligations; [custody](docs/project/custody.md) preserves exact object deadlines.
 
-A future gaming-oriented frontend and branding direction is [proposed](docs/project/frontend-brand-brief.md). This update changes neither canonical name nor visual design. Historical screenshots remain in their original versioned locations; official new imagery follows real UI acceptance.
+GameMarketLens is the adopted public brand. Saved joint reports support a protected branded PDF with complete chapters, sources and limitations; canonical JSON/Markdown remain unchanged. The [adopted brief](docs/project/frontend-brand-brief.md) makes a complete Steam Store/SteamDB-inspired site redesign the next implementation outcome. That redesign has not begun; engineering identifiers and historical screenshots retain their existing names and scope.
 
 The fixed v0.9 release remains [v0.9-provider-neutral-game-research](https://github.com/Josh-Gamer/game-market-intelligence-agent/releases/tag/v0.9-provider-neutral-game-research). Its evidence belongs to that version. This documentation slice creates no tag or Release.
