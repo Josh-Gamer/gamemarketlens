@@ -528,11 +528,11 @@ describe("App", { timeout: 15_000 }, () => {
     const indexHtml = readFileSync(resolve(process.cwd(), "index.html"), "utf8");
     const markSvg = readFileSync(resolve(process.cwd(), "public/gmi-mark.svg"), "utf8");
 
-    expect(indexHtml).toContain("<title>Game Market Intelligence Agent</title>");
+    expect(indexHtml).toContain("<title>GameMarketLens — Evidence-backed game research</title>");
     expect(indexHtml).toContain(
       '<link rel="icon" type="image/svg+xml" href="/gmi-mark.svg" />'
     );
-    expect(markSvg).toContain('viewBox="0 0 64 64"');
+    expect(markSvg).toContain('viewBox="0 0 48 48"');
     expect(markSvg).not.toMatch(/<script\b/i);
     expect(markSvg).not.toMatch(/<foreignObject\b/i);
     expect(markSvg).not.toMatch(/\b(?:href|xlink:href)\s*=/i);

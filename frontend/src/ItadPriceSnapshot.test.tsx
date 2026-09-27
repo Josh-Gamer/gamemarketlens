@@ -172,6 +172,7 @@ describe("independent protected ITAD family", () => {
       { status: 200, headers: { "Content-Type": "application/json" } }));
     });
     render(<AccountSessionBoundary account={account(fetcher)}><App /></AccountSessionBoundary>);
+    fireEvent.click(await screen.findByRole("link", { name: "Research" }));
     const input = await screen.findByRole<HTMLInputElement>("textbox", { name: "Game name" });
     fireEvent.change(input, { target: { value: "Synthetic Quest" } });
     fireEvent.click(within(input.form!).getByRole("button", { name: "Search games" }));

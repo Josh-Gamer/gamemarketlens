@@ -173,7 +173,11 @@ export function RecentReportsWorkspace({ active = true, requestedReportId, onOpe
     const previouslyActive = wasActive.current;
     wasActive.current = active;
     if (active) {
-      if (!previouslyActive) void refreshReports("reentry");
+      if (!previouslyActive) {
+        // The route and activation effects share this transition's one refresh.
+        if (requestedReportId === null) clearSelected();
+        void refreshReports("reentry");
+      }
       return;
     }
     listSequence.current += 1;

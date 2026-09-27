@@ -363,7 +363,7 @@ describe("Automatic report Steam browser handoff lifecycle", () => {
     expect(scrollIntoViewMock.mock.instances).not.toContain(result);
   }, 10_000);
 
-  it("preserves the prior evidence inspector when browser submit fails", async () => {
+  it("preserves the prior report evidence for reopening when browser submit fails", async () => {
     playerDirectMock
       .mockResolvedValueOnce(envelope(
         createSelectedIgdbSteamPlayerFeedbackResearchReportRunData()
@@ -383,7 +383,10 @@ describe("Automatic report Steam browser handoff lifecycle", () => {
       name: /^Inspect evidence for /
     })[0];
     fireEvent.click(evidenceOpener);
-    const inspector = within(result).getByRole("region", { name: /^Evidence for / });
+    const inspector = await screen.findByRole("region", { name: /^Evidence for / });
+    const evidenceText = inspector.textContent;
+    fireEvent.click(within(inspector).getByRole("button", { name: "Close evidence" }));
+    await waitFor(() => expect(evidenceOpener).toHaveFocus());
 
     fireEvent.click(generate);
     await expectHandoffHeadingFocused();
@@ -392,7 +395,12 @@ describe("Automatic report Steam browser handoff lifecycle", () => {
 
     expect(await screen.findByText("The browser-assisted retry failed safely."))
       .toBeInTheDocument();
-    expect(inspector).toBeInTheDocument();
+    expect(result).toBeInTheDocument();
+    expect(evidenceOpener).toBeVisible();
+    fireEvent.click(evidenceOpener);
+    const reopened = await screen.findByRole("region", { name: /^Evidence for / });
+    expect(reopened).toBeVisible();
+    expect(reopened.textContent).toBe(evidenceText);
     expect(screen.queryByText(ageGate.errors[0].message)).not.toBeInTheDocument();
   }, 10_000);
 

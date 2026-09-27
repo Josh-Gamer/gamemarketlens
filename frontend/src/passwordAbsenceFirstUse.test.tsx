@@ -40,10 +40,10 @@ describe("R5 absent-history first-use presentation", () => {
       throw new Error("Unexpected request " + url);
     });
     const account = mount(fetcher);
-    await screen.findByLabelText("Game name");
+    expect(screen.getByRole("link", { name: "Library" })).toBeVisible();
     await waitFor(() => expect(account.snapshot().status).toBe("authenticated"));
     expect(document.body).not.toHaveTextContent(/reset.*password|wrong password|last_password_reset/i);
-    fireEvent.click(screen.getByRole("button", { name: "Recent reports" }));
+    fireEvent.click(screen.getByRole("link", { name: "Library" }));
     await act(async () => { await vi.dynamicImportSettled(); });
     await screen.findByRole("heading", { name: "Recent reports" });
     expect(fetcher.mock.calls.every(([url]) =>

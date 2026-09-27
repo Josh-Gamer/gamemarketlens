@@ -198,8 +198,9 @@ describe("R4 actual protected capacity UI and transport", () => {
       String(input) === "/api/v1/session" ? active : String(input) === "/api/v1/reports" ? listing(5) : matches)));
     const account = setup(fetcher);
     render(<AccountSessionBoundary account={account}><App /></AccountSessionBoundary>);
+    fireEvent.click(await screen.findByRole("link", { name: "Research" }));
     await screen.findByText(fullMessage);
-    const input = screen.getByLabelText<HTMLInputElement>("Game name");
+    const input = await screen.findByRole<HTMLInputElement>("textbox", { name: "Game name" });
     fireEvent.change(input, { target: { value: "Synthetic Lantern" } });
     fireEvent.click(within(input.form!).getByRole("button", { name: "Search games" }));
     fireEvent.click(await screen.findByText("Select Synthetic Lantern", { selector: "button" }));

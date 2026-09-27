@@ -545,6 +545,33 @@ local cases in13.22s plus Ruff format/check. Queued full dispatch36342372766 was
 cancelled after this deterministic failure became known, not counted as a pass.
 No runtime policy, test worker, assertion scope or classifier was weakened.
 
+Correction fadaf61 backend-only CI36342954811/job108686476828 passed9777
+backend/two existing skips, both580-file typing targets,729-file Ruff and all
+seven offline CLI paths. Its frontend/extension steps were SKIPPED. Full dispatch
+CI36343031166/job108687942268 then passed those backend gates but failed23 of
+1305 frontend tests (76 files passed, nine failed). Build/loader/extension did
+not run after this failure. Twenty-two cases retained replaced brand copy,
+homepage-as-research assumptions, removed navigation buttons or inline-evidence
+structure. One real regression issued two history refreshes when returning from
+a saved reader through Research to Library. Clearing the old reader identity
+in the activation effect now leaves exactly one reentry refresh; the existing
+request-count assertion remains two total list calls, not relaxed to three.
+
+Tests now navigate through the actual Research/Library/Account links. Evidence
+checks use the portaled drawer, verify focus return and identical evidence after
+an assisted-generation failure, and require immediate private-drawer removal on
+session checking with explicit reopening after confirmation. All original hard
+invalidation, no replay, request-count and source limits remain. The first local
+nine-file run passed101 and failed eight because three boundary-wrapped fixtures
+queried navigation before asynchronous authentication mounted App. Waiting for
+the actual accessible link corrected those fixtures. The other six files passed
+52 cases unchanged; the corrected three plus Library and URL-navigation owners
+passed70 cases (five files,18.67s). Per-worktree process preflights found zero
+Vitest invocations before each launch. Workers/isolation/retries/budgets and the
+classifier are unchanged. Protected production typecheck/build passed; its main
+bundle remains735265 bytes and the lazy Library chunk is39878 bytes. Existing
+Vite >500kB advisory remains. Complete corrected material CI is still required.
+
 Cleanup on September27 19:03Z: all13 exact task-labeled R6 PostgreSQL containers
 stopped with exit0; synthetic volumes/evidence remain. Final HTTPS server exited0,
 task tab closed, metrics/network overrides cleared, and task TLS private key was

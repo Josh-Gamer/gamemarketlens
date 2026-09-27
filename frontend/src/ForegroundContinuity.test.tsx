@@ -35,7 +35,8 @@ async function selectedWorkspace(bindSteam = true) {
   const account = new AccountSession(new BffTransport({ kind: "protected", origin: window.location.origin }));
   accounts.push(account);
   render(<StrictMode><AccountSessionProvider account={account}><App /></AccountSessionProvider></StrictMode>);
-  const input = await screen.findByLabelText<HTMLInputElement>("Game name");
+  fireEvent.click(screen.getByRole("link", { name: "Research" }));
+  const input = await screen.findByRole<HTMLInputElement>("textbox", { name: "Game name" });
   fireEvent.change(input, { target: { value: "Synthetic Lantern" } });
   const search = within(input.form!).getByRole("button", { name: "Search games" });
   await act(async () => { fireEvent.click(search); });
@@ -98,11 +99,12 @@ describe("G18F.1 foreground continuity through the real App and BFF transport", 
     expect(account.snapshot().session).toEqual(touched.session);
     expect(lease.current()).toBe(true); expect(cleanup).not.toHaveBeenCalled();
     fetcher.mockResolvedValueOnce(json(touched));
-    fireEvent.click(screen.getByRole("button", { name: "Account & security" }));
+    fireEvent.click(screen.getByRole("link", { name: "Account" }));
     fireEvent.click(screen.getByText("Session details / Advanced"));
     fireEvent.click(screen.getByRole("button", { name: "Check session again" }));
     await act(async () => { await account.check(); });
     expect(account.snapshot().epoch).toBe(epoch);
+    fireEvent.click(screen.getByRole("link", { name: "Research" }));
     expect(screen.getByText("Steam binding confirmed")).toBeVisible();
     expect(screen.getByLabelText("Game name")).toBe(input);
     expect(fetcher).toHaveBeenCalledTimes(4); expect(broadcast).not.toHaveBeenCalled();
@@ -126,7 +128,7 @@ describe("G18F.1 foreground continuity through the real App and BFF transport", 
     expect(screen.getByLabelText("Game name")).toHaveValue("");
     expect(screen.queryByText("Steam binding confirmed")).not.toBeInTheDocument();
   });
-  it("retains a current report and its evidence inspector without repeating generation", async () => {
+  it("retains report evidence after closing its private drawer during a check without repeating generation", async () => {
     const { account, fresh, fetcher, input } = await selectedWorkspace(false);
     const { history_capture: omitted, ...result } = createSelectedIgdbWikidataResearchReportRunData();
     expect(omitted).toBe("not_configured");
@@ -141,13 +143,19 @@ describe("G18F.1 foreground continuity through the real App and BFF transport", 
     const inspect = document.querySelector<HTMLButtonElement>('button[aria-label^="Inspect evidence for "]')!;
     expect(inspect).toHaveRole("button"); expect(inspect).toHaveAccessibleName(/^Inspect evidence for /); expect(inspect).toBeVisible();
     fireEvent.click(inspect);
-    const inspector = document.querySelector<HTMLElement>('section[aria-label^="Evidence for "]')!;
-    expect(inspector).toHaveRole("region"); expect(inspector).toHaveAccessibleName(/^Evidence for /); expect(inspector).toBeVisible();
+    const inspector = await screen.findByRole("region", { name: /^Evidence for / });
+    const evidenceText = inspector.textContent;
+    expect(inspector).toBeVisible();
     foreground();
-    expect(heading).not.toBeVisible(); expect(inspector).not.toBeVisible();
+    expect(heading).not.toBeVisible(); expect(inspector).not.toBeInTheDocument();
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     await act(async () => { fresh.resolve(json(active)); await account.check(); });
     expect(screen.getByLabelText("Game name")).toBe(input);
-    expect(heading).toBeVisible(); expect(inspector).toBeVisible();
+    expect(heading).toBeVisible();
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    fireEvent.click(inspect);
+    const reopened = await screen.findByRole("region", { name: /^Evidence for / });
+    expect(reopened).toBeVisible(); expect(reopened.textContent).toBe(evidenceText);
     expect(fetcher).toHaveBeenCalledTimes(4);
     expect(fetcher.mock.calls.filter(([url]) => String(url).includes("available-sources"))).toHaveLength(1);
   }, 7500);

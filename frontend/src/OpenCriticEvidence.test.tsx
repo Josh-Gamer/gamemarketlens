@@ -249,6 +249,7 @@ describe("attributed professional critic evidence", () => {
     const account = new AccountSession(new BffTransport({ kind: "protected", origin: window.location.origin }));
     accounts.push(account);
     render(<AccountSessionBoundary account={account}><App /></AccountSessionBoundary>);
+    fireEvent.click(await screen.findByRole("link", { name: "Research" }));
     const input = await screen.findByRole<HTMLInputElement>("textbox", { name: "Game name" });
     fireEvent.change(input, { target: { value: "Clockwork Orchard" } });
     fireEvent.click(within(input.form!).getByRole("button", { name: "Search games" }));

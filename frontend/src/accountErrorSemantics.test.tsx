@@ -34,7 +34,7 @@ describe("R5 account error controls through actual transport", () => {
     [401, "anonymous", "Your session is no longer available.", "Sign in"],
     [403, "unavailable", "This action is not available.", "Retry session check"],
     [429, "unavailable", "Too many requests.", "Retry session check"],
-    [503, "unavailable", "Your session could not be confirmed.", "Retry session check"],
+    [503, "unavailable", "We couldn't confirm your session. This doesn't mean it has expired.", "Retry session check"],
   ])("renders bootstrap %i with an explicit next step and no replay", async (status, expected, note, action) => {
     const fetcher = vi.fn(async (url: string) => url === "/api/v1/auth/capabilities"
       ? json({ public_sign_up_enabled: false })
