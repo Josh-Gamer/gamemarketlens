@@ -69,7 +69,7 @@ it("separates receipt from explicit generation and confirmed saving", async () =
   const view = mount(); await prepare();
   const post = vi.spyOn(window, "postMessage").mockImplementation(() => undefined);
   const message = receive();
-  expect(screen.getByText(/GMI received the page in this tab/)).toBeVisible();
+  expect(screen.getByText(/GameMarketLens received the page in this tab/)).toBeVisible();
   expect(mocks.workflow.runJointSteamSupplement).not.toHaveBeenCalled();
   expect(document.querySelector("#gmi-steam-page-handoff-marker")).toBeNull();
   expect(post).toHaveBeenCalledTimes(1);
@@ -107,7 +107,7 @@ it("clears a waiting pair on hard invalidation without replaying it", async () =
   expect(document.querySelector("#gmi-steam-page-handoff-marker")).not.toBeNull();
   act(() => invalidate());
   expect(document.querySelector("#gmi-steam-page-handoff-marker")).toBeNull();
-  receive(); expect(screen.queryByText(/GMI received the page/)).not.toBeInTheDocument();
+  receive(); expect(screen.queryByText(/GameMarketLens received the page/)).not.toBeInTheDocument();
   expect(mocks.workflow.runJointSteamSupplement).not.toHaveBeenCalled();
 });
 it("cancels despite full report capacity and prevents changing identity while waiting", async () => {
@@ -135,7 +135,7 @@ it.each([false, true])("expires the original pair without renewal, received=%s",
   expect(document.querySelector("#gmi-steam-page-handoff-marker")).not.toBeNull();
   if (received) receive();
   act(() => vi.advanceTimersByTime(60001));
-  expect(screen.getByText(received ? /GMI received the page, but pairing expired/ : /Pairing expired. Explicitly prepare/)).toBeVisible();
+  expect(screen.getByText(received ? /GameMarketLens received the page, but pairing expired/ : /Pairing expired. Explicitly prepare/)).toBeVisible();
   expect(document.querySelector("#gmi-steam-page-handoff-marker")).toBeNull();
   receive();
   expect(mocks.workflow.beginJointSteamSupplement).toHaveBeenCalledTimes(1);
@@ -149,6 +149,6 @@ it("rejects a wrong page identity and leaves the pair ready for explicit recover
   expect(post).not.toHaveBeenCalled();
   expect(document.querySelector("#gmi-steam-page-handoff-marker")).not.toBeNull();
   receive();
-  expect(screen.getByText(/GMI received the page/)).toBeVisible();
+  expect(screen.getByText(/GameMarketLens received the page/)).toBeVisible();
   post.mockRestore();
 });

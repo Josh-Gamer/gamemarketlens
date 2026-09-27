@@ -19,7 +19,7 @@ export function postCaptureToGmi(message: BridgeMessage, expectedOrigin = window
     "https://gamemarketlens.com"].includes(expectedOrigin) ||
       origin !== expectedOrigin || url.origin !== expectedOrigin ||
       url.username || url.password) {
-    throw new Error("GMI target origin changed.");
+    throw new Error("GameMarketLens target origin changed.");
   }
   const marker = document.getElementById("gmi-steam-page-handoff-marker");
   if (!marker || message.type !== "gmi.steam-page-handoff.capture.v1" ||
@@ -32,7 +32,7 @@ export function postCaptureToGmi(message: BridgeMessage, expectedOrigin = window
       Number(marker.getAttribute("data-steam-app-id")) !== message.steam_app_id ||
       Number(marker.getAttribute("data-research-object-revision")) !== message.research_object_revision ||
       !(Date.parse(marker.getAttribute("data-expires-at") ?? "") > Date.now())) {
-    throw new Error("GMI pairing changed.");
+    throw new Error("GameMarketLens pairing changed.");
   }
   // One bounded receipt wait, registered before dispatch. Never retry a send.
   return new Promise<boolean>((resolve) => {

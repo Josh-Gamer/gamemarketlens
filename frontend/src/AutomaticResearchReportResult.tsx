@@ -545,7 +545,7 @@ function ReportView({
             Not collected: player feedback, competitor context, recent official developments, or commercial market context.
           </Typography>
           <Typography component="p">
-            You manually completed provider access outside GMI and explicitly sent the current product page. GMI did not fetch the accepted page, automate the challenge, or import Cookie, session, account, or payment state.
+            You manually completed provider access outside GameMarketLens and explicitly sent the current product page. GameMarketLens did not fetch the accepted page, automate the challenge, or import Cookie, session, account, or payment state.
           </Typography>
           <Typography component="p">
             The raw capsule was not retained.
@@ -989,7 +989,7 @@ export function AutomaticResearchReportResult({
           variant="h3"
         >Browser-assisted source handoff</Typography>
         <Typography component="p">
-          You manually completed provider access outside GMI and explicitly sent the current Steam page through the WebExtension. The backend did not fetch the accepted page, observe or automate the challenge, or import Cookie, session, account, or payment state.
+          You manually completed provider access outside GameMarketLens and explicitly sent the current Steam page through the WebExtension. The backend did not fetch the accepted page, observe or automate the challenge, or import Cookie, session, account, or payment state.
         </Typography>
         <dl className={styles.metadataGrid}>
           <div><dt>Method</dt><dd>{data.source_handoff.method}</dd></div>

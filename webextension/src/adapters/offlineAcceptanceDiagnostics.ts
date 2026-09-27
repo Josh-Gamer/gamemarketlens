@@ -50,5 +50,5 @@ export async function collectOfflineAcceptanceDiagnostics(): Promise<string> {
       // Count-only offline diagnostics intentionally disclose no tab or marker data.
     }
   }
-  return `Offline diagnostics v2 — exact GMI permission: ${permissionGranted ? "granted" : "missing"}; exact-query tab IDs: ${tabIds.length}; marker reads: ${markerReadCount}; valid markers: ${validMarkerCount}; state reads: ${stateReadCount}; exact origins: ${originMatchCount}; marker elements: ${markerElementCount}; visible targets: ${visibleTargetCount}.`;
+  return `Offline diagnostics v2 — exact GameMarketLens permission: ${permissionGranted ? "granted" : "missing"}; exact-query tab IDs: ${tabIds.length}; marker reads: ${markerReadCount}; valid markers: ${validMarkerCount}; state reads: ${stateReadCount}; exact origins: ${originMatchCount}; marker elements: ${markerElementCount}; visible targets: ${visibleTargetCount}.`;
 }

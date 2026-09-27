@@ -485,7 +485,7 @@ export function AutomaticReportRegenerationWorkspace({
           hidden
           id="gmi-steam-page-handoff-marker"
         />
-        <p>Complete any provider access manually in Steam, then use the existing GMI WebExtension action to send the current page.</p>
+        <p>Complete any provider access manually in Steam, then use the existing GameMarketLens WebExtension action to send the current page.</p>
         <dl className={styles.scopeGrid}>
           <div><dt>Steam AppID</dt><dd>{pairingMarker.selected.steamAppId}</dd></div>
           <div><dt>Research revision</dt><dd>{pairingMarker.selected.researchObjectRevision}</dd></div>

@@ -44,7 +44,7 @@ See the [implementation and bounded acceptance](../project/gamemarketlens-resear
 
 The existing C17 flow permits explicit Steam candidate confirmation and an optional Store-page supplement. Direct reports do not require the extension. Check readiness/Send is explicit; complete an age form manually. Login, verification, errors and wrong-game pages are separate outcomes. Never supply cookies, account/payment state or credentials.
 
-For a first local extension target, use **Advanced: local development**, enable local targets and select the exact address before Check/Send. The formal package and the offline acceptance package have separate permissions and content boundaries. See the [extension workspace](../../webextension/README.md). GMI received means acknowledgement; Generate with supplement and confirmed Save are separate actions.
+For a first local extension target, use **Advanced: local development**, enable local targets and select the exact address before Check/Send. The formal package and the offline acceptance package have separate permissions and content boundaries. See the [extension workspace](../../webextension/README.md). GameMarketLens received means acknowledgement; Generate with supplement and confirmed Save are separate actions.
 
 ## Sessions and errors
 

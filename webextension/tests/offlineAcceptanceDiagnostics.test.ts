@@ -50,7 +50,7 @@ describe("offline acceptance count-only diagnostics", () => {
       .mockResolvedValueOnce([{ frameId: 0, result: { pairing_id: "malformed-private-value" } }])
       .mockResolvedValueOnce([{ frameId: 0, result: { exactOrigin: true, markerPresent: true, visible: false } }]);
     await expect(collectOfflineAcceptanceDiagnostics()).resolves.toBe(
-      "Offline diagnostics v2 — exact GMI permission: granted; exact-query tab IDs: 1; marker reads: 1; valid markers: 0; state reads: 1; exact origins: 1; marker elements: 1; visible targets: 0."
+      "Offline diagnostics v2 — exact GameMarketLens permission: granted; exact-query tab IDs: 1; marker reads: 1; valid markers: 0; state reads: 1; exact origins: 1; marker elements: 1; visible targets: 0."
     );
   });
 
@@ -61,7 +61,7 @@ describe("offline acceptance count-only diagnostics", () => {
       .mockResolvedValueOnce([{ frameId: 0, result: null }])
       .mockRejectedValueOnce(new Error("state injection denied"));
     await expect(collectOfflineAcceptanceDiagnostics()).resolves.toBe(
-      "Offline diagnostics v2 — exact GMI permission: granted; exact-query tab IDs: 1; marker reads: 1; valid markers: 0; state reads: 0; exact origins: 0; marker elements: 0; visible targets: 0."
+      "Offline diagnostics v2 — exact GameMarketLens permission: granted; exact-query tab IDs: 1; marker reads: 1; valid markers: 0; state reads: 0; exact origins: 0; marker elements: 0; visible targets: 0."
     );
   });
 
@@ -69,7 +69,7 @@ describe("offline acceptance count-only diagnostics", () => {
     permissionContains.mockResolvedValue(false);
     tabsQuery.mockResolvedValue([]);
     await expect(collectOfflineAcceptanceDiagnostics()).resolves.toBe(
-      "Offline diagnostics v2 — exact GMI permission: missing; exact-query tab IDs: 0; marker reads: 0; valid markers: 0; state reads: 0; exact origins: 0; marker elements: 0; visible targets: 0."
+      "Offline diagnostics v2 — exact GameMarketLens permission: missing; exact-query tab IDs: 0; marker reads: 0; valid markers: 0; state reads: 0; exact origins: 0; marker elements: 0; visible targets: 0."
     );
     const origins = ["http://127.0.0.1:5173/*", "https://g18f.localhost:8443/*"];
     expect(tabsQuery).toHaveBeenCalledWith({ url: origins });
@@ -94,7 +94,7 @@ describe("offline acceptance count-only diagnostics", () => {
       .mockResolvedValueOnce([{ frameId: 0, result: null }])
       .mockResolvedValueOnce([{ frameId: 0, result: { exactOrigin: true, markerPresent: false, visible: true } }]);
     await expect(collectOfflineAcceptanceDiagnostics()).resolves.toBe(
-      "Offline diagnostics v2 — exact GMI permission: granted; exact-query tab IDs: 2; marker reads: 2; valid markers: 1; state reads: 2; exact origins: 2; marker elements: 1; visible targets: 1."
+      "Offline diagnostics v2 — exact GameMarketLens permission: granted; exact-query tab IDs: 2; marker reads: 2; valid markers: 1; state reads: 2; exact origins: 2; marker elements: 1; visible targets: 1."
     );
     expect(executeScript).toHaveBeenCalledTimes(4);
     expect(executeScript.mock.calls[1][0]).toEqual({ target: { tabId: 7 }, func: readOfflineTargetState });
@@ -106,7 +106,7 @@ describe("offline acceptance count-only diagnostics", () => {
     tabsQuery.mockResolvedValue([{ id: 7 }]);
     executeScript.mockRejectedValue(new Error("injection denied"));
     await expect(collectOfflineAcceptanceDiagnostics()).resolves.toBe(
-      "Offline diagnostics v2 — exact GMI permission: granted; exact-query tab IDs: 1; marker reads: 0; valid markers: 0; state reads: 0; exact origins: 0; marker elements: 0; visible targets: 0."
+      "Offline diagnostics v2 — exact GameMarketLens permission: granted; exact-query tab IDs: 1; marker reads: 0; valid markers: 0; state reads: 0; exact origins: 0; marker elements: 0; visible targets: 0."
     );
   });
 });

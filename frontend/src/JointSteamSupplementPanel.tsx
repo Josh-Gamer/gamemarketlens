@@ -62,7 +62,7 @@ export function JointSteamSupplementPanel({ identity, active, locked, previousRe
       }
       capture.current = event.data;
       setMarker(null); setStage("received");
-      setNote("GMI received the page in this tab. No report has been generated or saved.");
+      setNote("GameMarketLens received the page in this tab. No report has been generated or saved.");
       window.postMessage({ type: "gmi.steam-page-handoff.received.v1",
         pairing_id: marker.pairing_id, bridge_nonce: marker.bridge_nonce,
         steam_app_id: marker.research_object.steam_app_id,
@@ -77,7 +77,7 @@ export function JointSteamSupplementPanel({ identity, active, locked, previousRe
     const timer = window.setTimeout(() => {
       const received = capture.current !== null;
       clear(); setNote(received
-        ? "GMI received the page, but pairing expired before generation. The page was discarded; no report started. Explicitly prepare a new supplement."
+        ? "GameMarketLens received the page, but pairing expired before generation. The page was discarded; no report started. Explicitly prepare a new supplement."
         : "Pairing expired. Explicitly prepare a new supplement in the current valid session. Nothing was replayed.");
     }, Math.max(0, Date.parse(pairing.expires_at) - Date.now()));
     return () => window.clearTimeout(timer);

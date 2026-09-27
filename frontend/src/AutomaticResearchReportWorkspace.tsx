@@ -1046,7 +1046,7 @@ export function AutomaticResearchReportWorkspace({
       </div>
       <p aria-atomic="true" aria-live="polite" role="status">
         {handoffStatus === "source_age_gate_required"
-          ? "Steam requires manual age verification in a normal browser. GMI followed no redirect and automated no challenge."
+          ? "Steam requires manual age verification in a normal browser. GameMarketLens followed no redirect and automated no challenge."
           : handoffStatus === "pairing_beginning"
             ? "Preparing a single-use local browser handoff."
             : handoffStatus === "extension_status_unknown" || handoffStatus === "waiting_for_capture"
@@ -1097,9 +1097,9 @@ export function AutomaticResearchReportWorkspace({
           Extension not yet confirmed — it may be unavailable, not installed, or not yet activated.
         </Typography>
         <ul className={styles.boundaryList}>
-          <li>Complete every displayed Steam step manually; GMI does not fill or submit challenges.</li>
+          <li>Complete every displayed Steam step manually; GameMarketLens does not fill or submit challenges.</li>
           <li>Only the existing English product-page structure is accepted.</li>
-          <li>Do not supply credentials or Cookies to GMI; account/payment-linked assurance is unsupported.</li>
+          <li>Do not supply credentials or Cookies to GameMarketLens; account/payment-linked assurance is unsupported.</li>
           <li>The extension sends one sanitized parser capsule through this React tab, never directly to the backend.</li>
         </ul>
         <div className={styles.bindingActions}>

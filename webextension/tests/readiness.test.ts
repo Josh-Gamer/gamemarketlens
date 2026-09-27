@@ -86,6 +86,6 @@ describe("reuse existing permission and pairing", () => {
     expect(executeScript.mock.calls[0][0].args).toEqual(["http://127.0.0.1:5173"]);
     expect(request).not.toHaveBeenCalled();
     query.mockResolvedValue(Array.from({ length: 13 }, (_, id) => ({ id })));
-    await expect(port!.gmiTabs()).rejects.toThrow("Too many GMI tabs");
+    await expect(port!.gmiTabs()).rejects.toThrow("Too many GameMarketLens tabs");
   });
 });

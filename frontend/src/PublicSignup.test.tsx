@@ -43,6 +43,8 @@ describe("R5 capability and explicit signup", () => {
     await act(async () => {});
     expect(screen.queryByRole("button", { name: "Create account" })).not.toBeInTheDocument();
     expect(screen.queryByText("Private space")).not.toBeInTheDocument();
+    expect(screen.getByText(/GameMarketLens does not receive your password/)).toBeInTheDocument();
+    expect(document.querySelector("details")?.textContent).not.toMatch(/\bGMI\b/);
     expect(fetcher.mock.calls.filter(([path]) => path.includes("sign-up"))).toHaveLength(0);
   });
   it("keeps sign-in usable after unavailable capability, with no retry on remount or session checks", async () => {
@@ -62,7 +64,8 @@ describe("R5 capability and explicit signup", () => {
     const started = deferred<Response>();
     const { account, fetcher } = setup(() => Promise.resolve(json({ public_sign_up_enabled: true })), () => started.promise);
     const button = await screen.findByRole("button", { name: "Create account" });
-    expect(screen.getByText(/GMI does not receive your password/)).toBeInTheDocument();
+    expect(screen.getByText(/GameMarketLens does not receive your password/)).toBeInTheDocument();
+    expect(document.querySelector("details")?.textContent).not.toMatch(/\bGMI\b/);
     expect(screen.getByText(/does not grant research access/)).toBeInTheDocument();
     const navigate = vi.fn();
     const original = account.startAuthorization.bind(account);

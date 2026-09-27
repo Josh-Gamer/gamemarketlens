@@ -26,13 +26,13 @@ function gmiTabReference(
 export function createChromiumHandoffPort(targetId: GmiTarget["id"]): HandoffPort {
   const target = gmiTarget(targetId);
   if (!target || (__GMI_OFFLINE_ACCEPTANCE__ && target.id === "hosted")) {
-    throw new Error("Unsupported GMI target.");
+    throw new Error("Unsupported GameMarketLens target.");
   }
   const origin = target.origin;
   const origins = [`${origin}/*`];
   async function permission(): Promise<void> {
     if (!await chrome.permissions.contains({ origins })) {
-      throw new Error("Selected GMI permission unavailable.");
+      throw new Error("Selected GameMarketLens permission unavailable.");
     }
   }
   return {

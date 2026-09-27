@@ -71,7 +71,7 @@ describe("one-time React bridge", () => {
       const read = vi.spyOn(document, "getElementById");
       expect(readGmiPairingMarker()).toBeNull();
       expect(read).not.toHaveBeenCalled();
-      expect(() => postCaptureToGmi(capture)).toThrow("GMI target origin changed.");
+      expect(() => postCaptureToGmi(capture)).toThrow("GameMarketLens target origin changed.");
       expect(postMessage).not.toHaveBeenCalled();
     }
   );

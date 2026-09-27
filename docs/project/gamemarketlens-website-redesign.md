@@ -595,4 +595,57 @@ ten families, combined IGDB+Wikidata, joint14, C17, five slots/no eviction, and
 closed research/signup remain their existing adopted contracts. No custody is
 extended or disposed. A–I/seven workstreams/R1–R8 remain; G17AH is sole34-row/DA;
 G17AG amended-byte regression is OMITTED BY USER — NOT PASSED; generic proof
-scheduled=0. No tag or Release contract is supplied.
+scheduled=0; this slice has no executable tag or Release specification.
+
+## R6 follow-up — public brand copy, September 28, 2026
+
+Role: bounded implementation/acceptance addendum. The author explicitly approved
+cleaning residual GMI interface wording after the mobile Account screenshot.
+Fresh native fetch/FETCH_HEAD/HEAD/main/origin/main/direct remote and GitHub
+agreed on7bca87e2e69a2dacf885e1aca3481a8cff2efd4a, tree
+5b85a36d765c33ebb7b763af6da3f6abaf2afb6d, parent1113dd5. The existing clean
+codex/gamemarketlens-r6-redesign worktree/branch is reused.
+
+Account help had retained old copy, and PublicSignup still asserted that copy.
+Five frontend owners now use GameMarketLens for account/verification/activation/
+recovery help, Steam handoff instructions, report disclosures and joint receipt/
+expiry messages. Four extension owners align target/permission/pairing errors
+and offline diagnostic display wording. The report-workflow guide names the
+actual receipt label. Only display strings change. Account regression assertions
+cover both open and closed signup help and reject the standalone old brand.
+Bridge protocol names, origin allowlists, CSRF headers, environment/package names,
+canonical reuse-note validation and fixtures, immutable saved originals, local
+Legacy identity and historical records remain unchanged. No blanket substitution
+was applied to report data or engineering identifiers.
+
+Local verification owners: PublicSignup, JointSteamSupplementPanel,
+SteamBrowserHandoffWorkspace, AutomaticReportRegenerationWorkspace and
+steamBrowserHandoffResult passed40 tests/five files in16.10s. Extension bridge,
+readiness, offline diagnostics, chromium adapter and hosted-target tests passed60
+cases/five files in2.47s. Process preflights found zero worktree Vitest processes;
+canonical worker/isolation/retry settings remain unchanged. Protected frontend
+and extension typechecks/builds passed. Main JS is735415 bytes and lazy Library
+JS39889 bytes; CSS remains69622/4802 bytes. The >500kB advisory remains. Complete applicable
+suites are NOT RERUN locally — CI-owned. Fresh material CI and normal deployment
+readback are pending at this pre-commit snapshot; their completed outcomes belong
+to the compact current handoff.
+
+Preparation evidence: the first authority probe used an incorrect distribution
+name and failed without changing the environment. After reading pyproject,
+interpreter/editable/import/site checks passed. An extra all-six-digest assertion
+then detected the Setup marker's older backend README digest; native diff showed
+only the already-delivered R6 prose update. All five dependency manifests match,
+the schema-2 marker and both dependency trees exist, and no install/repair or
+marker rewrite occurred. One edit-helper new-fragment uniqueness check matched
+the same assertion in two intended test branches after writing. Immediate full
+diff and unique surrounding-context checks confirmed the exact intended bytes;
+no repeated write or product-test retry was used.
+
+This copy-only addendum changes no CSS, typography, layout, breakpoint, navigation,
+interaction or dialog. It does not trigger a new mandatory real200% gate under
+browser-and-temp-verification; the earlier user-established R6 zoom evidence is
+historical, not a new pass. Native extension reload/Send and private report flows
+are NOT RERUN. No production login, source/model call, registration/research
+opening, schema migration, Node/configuration change or retained-object disposal
+is authorized by these wording changes. The prior R6 human/visual/production
+limits, including Render Node-version synchronization, remain open.

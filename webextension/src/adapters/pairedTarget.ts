@@ -18,7 +18,7 @@ export async function existingPairedTargetPort(): Promise<HandoffPort | null> {
     async gmiTabs() {
       byTab.clear();
       for (const port of ports) for (const tab of await port.gmiTabs()) {
-        if (byTab.size >= 12) throw new Error("Too many GMI tabs; choose an exact target.");
+        if (byTab.size >= 12) throw new Error("Too many GameMarketLens tabs; choose an exact target.");
         byTab.set(tab.id, port);
       }
       return [...byTab.keys()].map(id => ({ id }));

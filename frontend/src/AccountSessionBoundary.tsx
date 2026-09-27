@@ -163,13 +163,13 @@ function AccountPanel({ account, expanded = false, statusOnly = false, onOpen }:
             : "Checking registration availability."}</p>
       <details className={styles.advanced}>
         <summary>Registration, verification &amp; account help</summary>
-        <p>GMI does not receive your password or email verification code. Complete these steps on the identity page.</p>
-        <p>If a verification email has not arrived, check your spam folder and use the options offered on that identity page. GMI cannot confirm that an email was sent.</p>
+        <p>GameMarketLens does not receive your password or email verification code. Complete these steps on the identity page.</p>
+        <p>If a verification email has not arrived, check your spam folder and use the options offered on that identity page. GameMarketLens cannot confirm that an email was sent.</p>
         <p>If you return here without access, the flow may be incomplete or expired. Start a new flow; an old verification link or callback cannot sign you in here.</p>
         <p>{publicSignup === "enabled"
-          ? "For first activation, choose Create account again, then use your existing identity account on the secure page if you already registered. Switching from Sign in to registration on that page does not activate your GMI account."
-          : "If your identity account was prepared for you but has never opened GMI, ask the author for the controlled activation path. Ordinary Sign in cannot create your first GMI binding."}</p>
-        <p>For password recovery, choose Sign in and use the password recovery option on the identity page. After resetting, return here and begin a new sign-in. Resetting the provider password does not guarantee that existing GMI sessions are revoked.</p>
+          ? "For first activation, choose Create account again, then use your existing identity account on the secure page if you already registered. Switching from Sign in to registration on that page does not activate your GameMarketLens account."
+          : "If your identity account was prepared for you but has never opened GameMarketLens, ask the author for the controlled activation path. Ordinary Sign in cannot create your first GameMarketLens binding."}</p>
+        <p>For password recovery, choose Sign in and use the password recovery option on the identity page. After resetting, return here and begin a new sign-in. Resetting the provider password does not guarantee that existing GameMarketLens sessions are revoked.</p>
         <p>Account activation starts an empty personal report space, with up to five saved reports. It does not grant research access, model credit or source permissions. Research availability is controlled separately.</p>
       </details>
     </> : null}
