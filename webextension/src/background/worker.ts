@@ -28,10 +28,10 @@ chrome.runtime.onMessage.addListener((message: unknown, _sender, sendResponse) =
     const port = message.target === "paired" ? await existingPairedTargetPort() :
       createChromiumHandoffPort(message.target);
     return port ? performExplicitSend(port, pageIdentityAdapter, Date.now, message.action === CHECK_ACTION) :
-      { ok: false, code: "no_paired_gmi_tab", message: "No previously permitted GMI target is available. Select your exact GMI destination, then check explicitly." };
+      { ok: false, code: "no_paired_gmi_tab", message: "No previously permitted GameMarketLens target is available. Select your exact GameMarketLens destination, then check explicitly." };
   })().then(sendResponse, () => sendResponse({
     ok: false, code: "worker_interrupted",
-    message: "The action was interrupted. Check GMI before sending again; no automatic retry occurred."
+    message: "The action was interrupted. Check GameMarketLens before sending again; no automatic retry occurred."
   })).finally(() => { sending = false; });
   return true;
 });

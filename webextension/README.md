@@ -1,11 +1,11 @@
-# GMI — Steam Page Handoff WebExtension
+# GameMarketLens — Steam Page Handoff WebExtension
 
-`GMI — Steam Page Handoff` 0.1.0 is an unpacked Chromium Manifest V3 extension
+`GameMarketLens — Steam Page Handoff` 0.1.0 is an unpacked Chromium Manifest V3 extension
 candidate for Chrome and Edge. It transfers one sanitized, request-scoped capsule
 from the active user-completed Steam page to exactly one paired GMI React tab.
 The production popup offers reuse of an existing pairing or the official
 `https://gamemarketlens.com` destination by default. Production local targets
-are hidden until the user enables Show local GMI targets under the collapsed
+are hidden until the user enables Show local GameMarketLens targets under the collapsed
 Advanced: local development section. The offline harness remains local only.
 The author separately approved replacing
 the historical Render-origin permission with this exact current domain. Old
@@ -13,7 +13,11 @@ Render-origin grants do not authorize the new domain. No wildcard or permission
 category is added. It never calls the backend directly.
 C17 has real Chrome localhost receipt acceptance; hosted Send remains unaccepted.
 
-**Game Market Intelligence Agent** is the canonical public product name, and **GMI** is its approved short form. Both unpacked packages include repository-owned raster icons derived from the canonical [`frontend/public/gmi-mark.svg`](../frontend/public/gmi-mark.svg) vector source; the mark is decorative and visible text remains the product-name authority.
+**GameMarketLens** is the public brand. **Game Market Intelligence Agent / GMI**
+remains the engineering and wire-protocol name. Both packages use the original
+cut-aperture G raster exports from the [brand master](../frontend/brand/README.md).
+R6 changes presentation and display names without expanding permissions or C17
+capture, pairing, delivery and persistence authority.
 
 ## Build
 
@@ -34,13 +38,13 @@ Generated and untracked directories:
 
 ## Load unpacked
 
-In Chrome, open `chrome://extensions`; in Edge, open `edge://extensions`. Enable Developer mode, choose **Load unpacked**, and select the absolute `webextension/dist/chromium` directory. The production extension must display name `GMI — Steam Page Handoff`, version
+In Chrome, open `chrome://extensions`; in Edge, open `edge://extensions`. Enable Developer mode, choose **Load unpacked**, and select the absolute `webextension/dist/chromium` directory. The production extension must display name `GameMarketLens — Steam Page Handoff`, version
 `0.1.0`, permissions `activeTab` and `scripting`, plus the three exact optional
 patterns listed below. R4 does not authorize installation, reload, hosted permission
 grants or real Send; a later live contract must authorize those actions.
 
 The offline harness is loaded separately from `webextension/dist/chromium-test` only for local fake acceptance. It retains only the two local GMI permissions and must display
-`GMI — Steam Page Handoff — Offline Acceptance Harness`. Hosted target selection
+`GameMarketLens — Steam Page Handoff — Offline Acceptance Harness`. Hosted target selection
 is rejected before capture; diagnostic code cannot post fixtures to the hosted app. It accepts only `http://127.0.0.1:4179/offline-steam-product/1145360` and maps that fixture identity to a synthetic Steam final-page URL. The test adapter and fixture are absent from the production bundle.
 
 ## C17 optional joint-report flow
@@ -55,7 +59,7 @@ The production default is the official hosted GMI target. An explicit action
 reuses its existing exact-origin permission and valid pairing; only a missing
 grant requests that existing permission. Reuse an existing GMI pairing remains
 a recovery option. For first local use, open Advanced: local development, enable
-Show local GMI targets, select the exact local address, and explicitly Check or
+Show local GameMarketLens targets, select the exact local address, and explicitly Check or
 Send. Only that address is requested when its grant is absent. Opening the
 advanced section or enabling targets performs no permission check/request,
 capture or send. Disabling local targets restores the official target if needed;
@@ -84,7 +88,7 @@ when browser policy prevents extension-management access.
 2. If the exact same-AppID age-check redirect is classified, press **Prepare browser handoff**.
 3. Press **Open Steam page for manual verification** and manually complete every provider step.
 4. On the final English Steam product page, open the extension popup. Popup open alone performs no capture.
-5. Keep **GMI official website** selected, use pairing recovery, or explicitly enable local targets under **Advanced: local development**, then press **Send current Steam page to GMI**. Grant only the selected origin if prompted. Opening the popup or changing the selection does not request permission or capture.
+5. Keep **GameMarketLens official website** selected, use pairing recovery, or explicitly enable local targets under **Advanced: local development**, then press **Send current Steam page to GameMarketLens**. Grant only the selected origin if prompted. Opening the popup or changing the selection does not request permission or capture.
 6. The extension validates the active final-page URL before, during, and after one top-frame capture; builds an inert allowlisted capsule; finds exactly one matching non-secret GMI marker; and posts one token-free message to the exact GMI origin.
 
 ## Fixed security and privacy boundary

@@ -12,7 +12,7 @@ function fixture() {
       isDynamicEntry: true, css: ["assets/RecentReportsEntry-abcdefgh.css"] }
   };
   const files = new Map<string, Uint8Array>([
-    ["index.html", Buffer.from('<script type="module" src="/assets/index-abcdefgh.js"></script>')],
+    ["index.html", Buffer.from('<link rel="icon" href="/gmi-mark.svg"><link rel="stylesheet" href="/assets/index-abcdefgh.css"><script type="module" src="/assets/index-abcdefgh.js"></script>')],
     ["gmi-mark.svg", Buffer.from("<svg/>")],
     ["assets/index-abcdefgh.js", Buffer.from('import("./RecentReportsEntry-abcdefgh.js")')],
     ["assets/index-abcdefgh.css", Buffer.from("body{margin:0}")],

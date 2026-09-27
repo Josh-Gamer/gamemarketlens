@@ -17,7 +17,7 @@ Start with the question you want to answer. **Current guides describe supported 
 | Which new accounts can use an absent password-reset field? | [Typed observation and accepted bounded adoption](project/r5-new-account-password-observation.md) |
 | Which identity features remain usable after trial, and what token lifetime is known? | [Ten-feature entitlement map, token layers and exact supplier questions](project/r5-post-trial-entitlement-and-token-lifetime.md) |
 | How does protected GameMarketLens PDF export work? | [PDF implementation and acceptance](project/gamemarketlens-research-pdf.md) |
-| What is the adopted brand and next whole-site design direction? | [Brand and design brief](project/frontend-brand-brief.md) |
+| What is the adopted brand, and how is R6 verified? | [Brand and design brief](project/frontend-brand-brief.md), [whole-site implementation and acceptance](project/gamemarketlens-website-redesign.md) |
 | Where is a past decision, failed gate or original log? | [Short history ledger](history/milestone_history.md), [bounded section indexes](history/records/README.md), [phase context](../PROJECT_PHASE_CONTEXT.md) |
 | Where did an old document move? | [Complete disposition manifest](project/documentation-inventory.csv), [migration and verification](project/documentation-reorganization.md) |
 

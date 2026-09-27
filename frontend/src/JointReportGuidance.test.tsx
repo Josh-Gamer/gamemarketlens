@@ -26,6 +26,8 @@ it("presents saved guidance consistently in contents, body, Evidence and origina
   expect(body).toHaveFocus();
   fireEvent.keyDown(screen.getByRole("tab", { name: "Report" }), { key: "ArrowRight" });
   expect(screen.getByRole("tab", { name: "Evidence" })).toHaveFocus();
+  expect(screen.getByRole("region", { name: "Retained evidence explorer" })).toBeVisible();
+  fireEvent.click(screen.getByText("Saved limitations and next checks", { selector: "summary" }));
   const evidence = screen.getByRole("region", { name: "Saved note: " + section.title });
   expect(within(evidence).getByText(section.limitation!)).toBeVisible();
   fireEvent.click(screen.getByRole("tab", { name: "Markdown" }));
@@ -55,6 +57,7 @@ it("renders hostile saved notes as inert text without links or automatic request
   expect(body.querySelector("script")).toBeNull();
   expect(body.querySelector('a[href*="evil.example.invalid"]')).toBeNull();
   fireEvent.click(screen.getByRole("tab", { name: "Evidence" }));
+  fireEvent.click(screen.getByText("Saved limitations and next checks", { selector: "summary" }));
   expect(screen.getByText(hostile)).toBeVisible();
   expect(network).not.toHaveBeenCalled();
 });

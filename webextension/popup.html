@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>GMI — Steam Page Handoff</title>
+    <title>GameMarketLens — Steam Page Handoff</title>
   </head>
   <body>
     <main>
@@ -18,20 +18,20 @@
           tabindex="-1"
           width="48"
         >
-        <p class="brand-label" data-gmi-brand-label>Game Market Intelligence Agent</p>
+        <p class="brand-label" data-gmi-brand-label>GameMarketLens</p>
       </div>
       <h1>Steam Page Handoff</h1>
-      <p>Send one user-completed Steam product page to the selected exact paired GMI target.</p>
-      <label for="gmi-target">GMI destination</label>
+      <p>Send one user-completed Steam product page to the selected exact paired GameMarketLens target.</p>
+      <label for="gmi-target">GameMarketLens destination</label>
       <select id="gmi-target" aria-describedby="target-permission"></select>
       <p id="target-permission">The official website is the default. Reuse finds a unique pairing using existing permissions. Receipt, report generation and saving are separate.</p>
       <details id="local-setup">
         <summary>Advanced: local development</summary>
-        <label><input id="enable-local-targets" type="checkbox"> Show local GMI targets</label>
+        <label><input id="enable-local-targets" type="checkbox"> Show local GameMarketLens targets</label>
         <p>Select a local target above, then explicitly Check or Send to grant only that address if needed. Enabling this list grants no permission and sends nothing.</p>
       </details>
       <button id="check-page" type="button">Check page readiness</button>
-      <button id="send-page" type="button">Send current Steam page to GMI</button>
+      <button id="send-page" type="button">Send current Steam page to GameMarketLens</button>
       <p aria-live="polite" id="status" role="status">No capture has occurred. A ready product page can be sent once. Only complete an age check if Steam actually displays one.</p>
     </main>
     <script type="module" src="/src/popup/main.ts"></script>

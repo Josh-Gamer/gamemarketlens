@@ -1,9 +1,6 @@
 import { useEffect, useRef, useSyncExternalStore } from "react";
-import Button from "@mui/material/Button";
-import Dialog from "@mui/material/Dialog";
-import DialogActions from "@mui/material/DialogActions";
-import DialogContent from "@mui/material/DialogContent";
-import DialogTitle from "@mui/material/DialogTitle";
+import Button from "./components/ui/button";
+import { Dialog, DialogActions, DialogContent, DialogTitle } from "./components/ui/dialog";
 import type { AccountSession } from "./accountSession";
 import styles from "./AccountSessionBoundary.module.css";
 
@@ -23,7 +20,8 @@ export function SessionRevocationDialog({ account, restoreFocus }: {
   const item = state.status === "authenticated" ? state.revocationIntent : null;
   const cancel = () => { if (!account.snapshot().busy) void account.revocationIntent("cancel"); };
   return <>
-    {state.revocationEnabled ? <p role="status" aria-live="polite">{state.note}</p> : null}
+    {state.revocationEnabled && state.status === "authenticated" && state.note &&
+      state.note !== "Current session confirmed." ? <p role="status" aria-live="polite">{state.note}</p> : null}
     <Dialog open={Boolean(item)} onClose={cancel} disableRestoreFocus
       slotProps={{ transition: { onExited: restoreFocus } }}
       aria-labelledby="revocation-confirmation-title">

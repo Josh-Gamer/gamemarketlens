@@ -1,0 +1,213 @@
+{
+  "role": "R6 visual evidence, not live research or author aesthetic approval",
+  "captured_utc_date": "2026-09-27",
+  "files": [
+    {
+      "file": "home-desktop.jpg",
+      "bytes": 72978,
+      "sha256": "6c674ab5eefc1e84c49a289a58c3aaba008624e1a168df3308878908a4a069b8",
+      "format": "JPEG",
+      "width": 1521,
+      "height": 633,
+      "source": "actual protected React/BFF/task-PG synthetic browser workflow"
+    },
+    {
+      "file": "home-mobile.jpg",
+      "bytes": 189152,
+      "sha256": "55a202df044d0609c6c643e35dcda5c456d3811f3af0d97f13f68ece36817887",
+      "format": "JPEG",
+      "width": 375,
+      "height": 4050,
+      "source": "actual protected React/BFF/task-PG synthetic browser workflow"
+    },
+    {
+      "file": "search.jpg",
+      "bytes": 52551,
+      "sha256": "d60ed1503ef3247e7b9f53bb0a5b068ae1e732b737f555cccb3069a09a023bd3",
+      "format": "JPEG",
+      "width": 1521,
+      "height": 633,
+      "source": "actual protected React/BFF/task-PG synthetic browser workflow"
+    },
+    {
+      "file": "preparation.jpg",
+      "bytes": 59680,
+      "sha256": "0439e55f8b108e0cf961441f3524d5ca9e96b231bf50724ca8817825f54f5370",
+      "format": "JPEG",
+      "width": 1521,
+      "height": 633,
+      "source": "actual protected React/BFF/task-PG synthetic browser workflow"
+    },
+    {
+      "file": "research-running.jpg",
+      "bytes": 52527,
+      "sha256": "ff8d5eb19d224f4fd349224cb4a76b9f99d33708c227d47b346be8edb20a1beb",
+      "format": "JPEG",
+      "width": 1521,
+      "height": 633,
+      "source": "actual protected React/BFF/task-PG synthetic browser workflow"
+    },
+    {
+      "file": "steam-confirmation.jpg",
+      "bytes": 56553,
+      "sha256": "b989ccba77e5969ebd0ad1309de4b919ffb17472ca9c7ca31d4eee99b9ff7b9f",
+      "format": "JPEG",
+      "width": 1521,
+      "height": 633,
+      "source": "actual protected React/BFF/task-PG synthetic browser workflow"
+    },
+    {
+      "file": "c17-waiting.jpg",
+      "bytes": 52413,
+      "sha256": "8470e88e02ee7427d606b2ebf80ab60f346ef044dc58b5437f1ee19dda8eaf78",
+      "format": "JPEG",
+      "width": 1521,
+      "height": 633,
+      "source": "actual protected React/BFF/task-PG synthetic browser workflow"
+    },
+    {
+      "file": "report-hero-clip.png",
+      "bytes": 297072,
+      "sha256": "07ae2fdb240398ff24e9cfe70ae70c844a0f0494906a4028517edf6daf4f660f",
+      "format": "PNG",
+      "width": 1920,
+      "height": 799,
+      "source": "actual protected React/BFF/task-PG synthetic browser workflow"
+    },
+    {
+      "file": "critic-metrics.jpg",
+      "bytes": 90606,
+      "sha256": "f58ff0c6d218885e785c7ef84a3d143d69bcecb080759cd0fbae38009ddf31ec",
+      "format": "JPEG",
+      "width": 1521,
+      "height": 633,
+      "source": "actual protected React/BFF/task-PG synthetic browser workflow"
+    },
+    {
+      "file": "pricing-missing.jpg",
+      "bytes": 58321,
+      "sha256": "51e4eb7034817a9e57cbac362261d274bef6c65777de6da2e5bb9dabe75b836f",
+      "format": "JPEG",
+      "width": 1521,
+      "height": 633,
+      "source": "actual protected React/BFF/task-PG synthetic browser workflow"
+    },
+    {
+      "file": "last-chapters.jpg",
+      "bytes": 100116,
+      "sha256": "36cedc855e10b5894c0355e9fe7d83f54879c2098910750d8be69447926bf41c",
+      "format": "JPEG",
+      "width": 1536,
+      "height": 639,
+      "source": "actual protected React/BFF/task-PG synthetic browser workflow"
+    },
+    {
+      "file": "evidence-filters.jpg",
+      "bytes": 49617,
+      "sha256": "a39d451018022ede5762b98e394a5ee193d66a68b2e78cca05e5da29923b3e81",
+      "format": "JPEG",
+      "width": 1521,
+      "height": 633,
+      "source": "actual protected React/BFF/task-PG synthetic browser workflow"
+    },
+    {
+      "file": "evidence-drawer.jpg",
+      "bytes": 44441,
+      "sha256": "aae18ee74debbd27e5f3f272f28ba851591c0b65d373f88bb8641e83d5bfbd4e",
+      "format": "JPEG",
+      "width": 1536,
+      "height": 639,
+      "source": "actual protected React/BFF/task-PG synthetic browser workflow"
+    },
+    {
+      "file": "evidence-drawer-320.jpg",
+      "bytes": 31196,
+      "sha256": "2f72f4229058af36ec049c253564cf61753d5ee3ffc9d77d7673d08fb05f48e8",
+      "format": "JPEG",
+      "width": 320,
+      "height": 844,
+      "source": "actual protected React/BFF/task-PG synthetic browser workflow"
+    },
+    {
+      "file": "library-empty.jpg",
+      "bytes": 53287,
+      "sha256": "76121f5abb1c5700bc294061d652a2b1b01731b89791aaeab322c6efa6dda8ed",
+      "format": "JPEG",
+      "width": 1521,
+      "height": 633,
+      "source": "actual protected React/BFF/task-PG synthetic browser workflow"
+    },
+    {
+      "file": "library-full-page.jpg",
+      "bytes": 265929,
+      "sha256": "16324806f88c312a850f9faba764bbae3a2b4d2b896ecec84f2aefd7d00aba7e",
+      "format": "JPEG",
+      "width": 1520,
+      "height": 2570,
+      "source": "actual protected React/BFF/task-PG synthetic browser workflow"
+    },
+    {
+      "file": "account-desktop.jpg",
+      "bytes": 51473,
+      "sha256": "1cbebb48f5416625e8b807d9f598a75dd5f5e22c1b79732f6967e1af4c66238d",
+      "format": "JPEG",
+      "width": 1521,
+      "height": 633,
+      "source": "actual protected React/BFF/task-PG synthetic browser workflow"
+    },
+    {
+      "file": "sensitive-fresh-required.jpg",
+      "bytes": 60584,
+      "sha256": "959421f0bd8f94f60b1535a758e402975c1cd0dc87d723d35e20ed88970ae7f6",
+      "format": "JPEG",
+      "width": 1536,
+      "height": 639,
+      "source": "actual protected React/BFF/task-PG synthetic browser workflow"
+    },
+    {
+      "file": "sensitive-return-confirm.jpg",
+      "bytes": 65043,
+      "sha256": "b5f3918a6c1835b42a72bb9680ece8b706662f7843a5e6067812eebf5453f4d4",
+      "format": "JPEG",
+      "width": 1536,
+      "height": 639,
+      "source": "actual protected React/BFF/task-PG synthetic browser workflow"
+    },
+    {
+      "file": "registration-closed.jpg",
+      "bytes": 49439,
+      "sha256": "261a384ef40faaf34177449739f8c7287cccc4559af832d94bc8cbeddc578228",
+      "format": "JPEG",
+      "width": 1521,
+      "height": 633,
+      "source": "actual protected React/BFF/task-PG synthetic browser workflow"
+    },
+    {
+      "file": "signed-out.jpg",
+      "bytes": 46816,
+      "sha256": "fec5dfe492c7658b535ff4d02c7127505cb28710647a5f85fa7e3ef4fd3a0af0",
+      "format": "JPEG",
+      "width": 1520,
+      "height": 639,
+      "source": "actual protected React/BFF/task-PG synthetic browser workflow"
+    },
+    {
+      "file": "other-owner.jpg",
+      "bytes": 53179,
+      "sha256": "f1a285247197ac16c6c7e7b8de3bf57330ac48af546010492582ec8794b9f9fa",
+      "format": "JPEG",
+      "width": 1521,
+      "height": 633,
+      "source": "actual protected React/BFF/task-PG synthetic browser workflow"
+    },
+    {
+      "file": "earlier-r6-research-author.png",
+      "bytes": 100113,
+      "sha256": "c51bac9968a32ef99f8e8762f00af83ff822e289b0ddb11db8b89efd48d4daed",
+      "format": "PNG",
+      "width": 1400,
+      "height": 804,
+      "source": "author-provided earlier R6 iteration"
+    }
+  ]
+}

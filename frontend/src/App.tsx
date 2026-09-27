@@ -1,9 +1,10 @@
 import { lazy, useEffect, useRef, useState } from "react";
 
-import Button from "@mui/material/Button";
-import Card from "@mui/material/Card";
-import Container from "@mui/material/Container";
-import Typography from "@mui/material/Typography";
+import { BrowserRouter, useInRouterContext, useLocation, useNavigate } from "react-router";
+import Button from "./components/ui/button";
+import { PrivateAccessNotice } from "./components/PrivateAccessNotice";
+import { SiteFrame } from "./components/SiteFrame";
+import { AccountPageIntro, MethodologyPage, NotFoundPage, OverviewPage } from "./pages/PublicPages";
 
 import { getHealth } from "./api";
 import { AccountControls, PrivateWorkspace, useAccountSession } from "./AccountSessionBoundary";
@@ -20,11 +21,18 @@ import {
 import { StatusChip } from "./components/StatusChip";
 import shellStyles from "./styles/app-shell.module.css";
 import buttonStyles from "./styles/shared/button.module.css";
-import cardStyles from "./styles/shared/card.module.css";
 import type { ApiEnvelope, HealthData } from "./types";
 
 type BackendHealthStatus = "checking" | "available" | "unavailable";
-type AppDestination = "research" | "recent-reports";
+type AppDestination = "overview" | "research" | "recent-reports" | "account" | "methodology" | "not-found";
+function destinationFor(path: string): AppDestination {
+  if (path === "/") return "overview";
+  if (path === "/research") return "research";
+  if (path === "/library" || /^\/reports\/report-[0-9a-f]{12}$/.test(path)) return "recent-reports";
+  if (path === "/account") return "account";
+  if (path === "/methodology") return "methodology";
+  return "not-found";
+}
 
 const RecentReportsEntry = lazy(() => import("./lazy/RecentReportsEntry"));
 
@@ -55,6 +63,10 @@ function BackendHealthSummary({
 }
 
 export default function App() {
+  const routed = useInRouterContext();
+  return routed ? <RoutedApplication /> : <BrowserRouter><RoutedApplication /></BrowserRouter>;
+}
+function RoutedApplication() {
   const account = useAccountSession();
   return account ? <ProtectedApp account={account} /> : <ApplicationContent />;
 }
@@ -64,23 +76,54 @@ function ProtectedApp({ account }: { account: AccountSession }) {
 }
 function ApplicationContent({ ready = true, epoch = 0 }: { ready?: boolean; epoch?: number }) {
   const account = useAccountSession();
-  const [destination, setDestination] = useState<AppDestination>("research");
-  const [recentReportsVisited, setRecentReportsVisited] = useState(false);
+  const location = useLocation();
+  const navigate = useNavigate();
+  const priorEpoch = useRef(epoch);
+  const hadPrivateSession = useRef(ready);
+  const requestedDestination = destinationFor(location.pathname);
+  const hardNavigationReset = priorEpoch.current !== epoch && hadPrivateSession.current &&
+    (requestedDestination === "recent-reports" || requestedDestination === "account");
+  const destination = hardNavigationReset ? "research" : requestedDestination;
+  const [recentReportsVisited, setRecentReportsVisited] = useState(destination === "recent-reports");
+  if (destination === "recent-reports" && !recentReportsVisited) setRecentReportsVisited(true);
+  useEffect(() => {
+    const changed = priorEpoch.current !== epoch;
+    priorEpoch.current = epoch;
+    // Initial session admission preserves a deep link. A later hard boundary
+    // clears the prior owner's report URL and private navigation together.
+    if (changed && hadPrivateSession.current &&
+        (location.pathname.startsWith("/reports/") || location.pathname === "/library" ||
+         location.pathname === "/account")) {
+      void navigate("/research", { replace: true });
+    }
+    if (ready) hadPrivateSession.current = true;
+  }, [epoch, ready, location.pathname, navigate]);
   const [navigationAnnouncement, setNavigationAnnouncement] = useState("Research a game is open.");
+  const currentAnnouncement = destination === "research"
+    ? navigationAnnouncement.startsWith("Research") ? navigationAnnouncement : "Research a game is open."
+    : destination === "recent-reports"
+      ? location.pathname === "/library" ? "Report library opened." : "Saved report opened."
+      : "";
   const [destinationFocusRequest, setDestinationFocusRequest] =
     useState<NavigationFocusRequest | null>(null);
   const [backendHealthStatus, setBackendHealthStatus] = useState<BackendHealthStatus>("checking");
   const [healthEnvelope, setHealthEnvelope] = useState<ApiEnvelope<HealthData> | null>(null);
   const nextDestinationFocusRevision = useRef(0);
-  const recentReportsOpener = useRef<HTMLButtonElement>(null);
 
   useNavigationFocusRequest(ready && destination === "research", destinationFocusRequest);
+  useEffect(() => {
+    if (destination === "recent-reports" && location.pathname === "/library") {
+      setDestinationFocusRequest({
+        fallbackId: "recent-reports-heading", revision: ++nextDestinationFocusRevision.current
+      });
+    }
+  }, [location.key, location.pathname, destination]);
 
   const [renderedEpoch, setRenderedEpoch] = useState(epoch);
   if (renderedEpoch !== epoch) {
     // Reset navigation before committing a new private subtree or its initialization effects.
     setRenderedEpoch(epoch);
-    setDestination("research"); setRecentReportsVisited(false);
+    setRecentReportsVisited(destination === "recent-reports");
     setNavigationAnnouncement("Research a game is open."); setDestinationFocusRequest(null);
   }
 
@@ -99,76 +142,40 @@ function ApplicationContent({ ready = true, epoch = 0 }: { ready?: boolean; epoc
 
   function openRecentReports(): void {
     setRecentReportsVisited(true);
-    setDestination("recent-reports");
-    setNavigationAnnouncement("Recent reports opened.");
+    void navigate("/library");
+    setNavigationAnnouncement("Report library opened.");
     setDestinationFocusRequest({
       fallbackId: "recent-reports-heading",
       revision: ++nextDestinationFocusRevision.current
     });
   }
 
-  function openResearch(preferredElement?: HTMLElement | null): void {
-    setDestination("research");
+  function openResearch(): void {
+    void navigate("/research");
     setNavigationAnnouncement("Research a game is open. Current workspace state was preserved.");
     setDestinationFocusRequest({
       fallbackId: "research-heading",
-      preferredElement,
       revision: ++nextDestinationFocusRevision.current
     });
   }
 
-  return <Container className={shellStyles.appShell} component="main" maxWidth={false}>
-    <header className={shellStyles.header}>
-      <div className={shellStyles.headerLead}>
-        <div className={shellStyles.brandTitle}>
-          <img
-            alt=""
-            aria-hidden="true"
-            className={shellStyles.brandMark}
-            draggable="false"
-            height="48"
-            src="/gmi-mark.svg"
-            tabIndex={-1}
-            width="48"
-          />
-          <Typography className={shellStyles.title} component="h1" variant="h1">Game Market Intelligence Agent</Typography>
-        </div>
-        <Typography className={shellStyles.slogan} component="p">Research one game through a traceable, current-response path.</Typography>
-        <Typography className={shellStyles.trustLine} component="p">Find one game and generate a report from the evidence available to this service. Saved reports retain their sources, limitations and original downloads.</Typography>
-      </div>
-      <div className={shellStyles.headerActions}>
-        <nav aria-label="Product destinations" className={shellStyles.headerNavigation}>
-          <Button
-            aria-current={destination === "research" ? "page" : undefined}
-            className={[buttonStyles.button, buttonStyles.secondary].join(" ")}
-            disabled={!ready}
-            onClick={() => { if (!account || account.snapshot().status === "authenticated") openResearch(); }}
-            type="button"
-          >Research a game</Button>
-          <Button
-            aria-current={destination === "recent-reports" ? "page" : undefined}
-            className={[buttonStyles.button, buttonStyles.secondary].join(" ")}
-            disabled={!ready}
-            id="recent-reports-button"
-            onClick={() => { if (!account || account.snapshot().status === "authenticated") openRecentReports(); }}
-            ref={recentReportsOpener}
-            type="button"
-          >Recent reports</Button>
-        </nav>
-        {account ? null : <BackendHealthSummary healthEnvelope={healthEnvelope} status={backendHealthStatus} />}
-      </div>
-    </header>
-    <AccountControls />
+  return <SiteFrame
+    account={<AccountControls expanded={destination === "account"} statusOnly={destination !== "account"} />}
+    accountIntro={destination === "account" ? <AccountPageIntro /> : undefined}
+  >
+    {destination === "overview" && <OverviewPage />}
+    {destination === "methodology" && <MethodologyPage />}
+    {destination === "not-found" && <NotFoundPage />}
+    <div className="gml-private-pages" hidden={destination !== "research" && destination !== "recent-reports"}>
+    {account ? <PrivateAccessNotice /> : <BackendHealthSummary healthEnvelope={healthEnvelope} status={backendHealthStatus} />}
     <PrivateWorkspace>
     <SavedReportCapacity onManage={openRecentReports} />
     <section aria-labelledby="research-heading" className={shellStyles.primaryRoute} hidden={destination !== "research"}>
-      <Card className={[cardStyles.panel, shellStyles.primaryLead].join(" ")} component="section">
-        <Typography className={shellStyles.eyebrow} component="p">Primary research</Typography>
-        <Typography component="h2" id="research-heading" tabIndex={-1} variant="h2">Research a game</Typography>
-        <Typography component="p">
-          Search for a game, review its identity and available research scope, then choose whether to generate a report.
-        </Typography>
-      </Card>
+      <header className="gml-research-intro">
+        <p className="gml-kicker">The research workspace</p>
+        <h1 id="research-heading" tabIndex={-1}>Start with the right game.</h1>
+        <p>Find its identity. Review the available evidence. Build a report you can inspect.</p>
+      </header>
     </section>
 
     <GameResearchWorkspace active={destination === "research"} />
@@ -180,7 +187,7 @@ function ApplicationContent({ ready = true, epoch = 0 }: { ready?: boolean; epoc
     >
       <Button
         className={[buttonStyles.button, buttonStyles.secondary].join(" ")}
-        onClick={() => openResearch(recentReportsOpener.current)}
+        onClick={openResearch}
         type="button"
       >Back to research</Button>
     </nav>
@@ -190,18 +197,24 @@ function ApplicationContent({ ready = true, epoch = 0 }: { ready?: boolean; epoc
       boundaryId="recent-reports"
       focusRequest={destinationFocusRequest}
       label="Recent reports"
-      onReturn={() => openResearch(recentReportsOpener.current)}
+      onReturn={openResearch}
       returnLabel="Back to research"
     >
-      <RecentReportsEntry active={destination === "recent-reports"} />
+      <RecentReportsEntry
+        active={destination === "recent-reports"}
+        requestedReportId={/^\/reports\/report-[0-9a-f]{12}$/.test(location.pathname) ? location.pathname.slice(9) : null}
+        onOpenReport={reportId => { void navigate(`/reports/${reportId}`); }}
+        onReturnLibrary={() => { void navigate("/library"); }}
+      />
     </LazyWorkspaceBoundary> : null}
 
     <p
       aria-live="polite"
       className={shellStyles.navigationStatus}
-      data-state={navigationAnnouncement ? "populated" : "empty"}
+      data-state={currentAnnouncement ? "populated" : "empty"}
       role="status"
-    >{navigationAnnouncement}</p>
+    >{currentAnnouncement}</p>
     </PrivateWorkspace>
-  </Container>;
+    </div>
+  </SiteFrame>;
 }

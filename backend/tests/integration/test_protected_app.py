@@ -64,7 +64,8 @@ def test_exact_existing_operations_and_disabled_factory() -> None:
         + DIRECT_RESEARCH_OPERATIONS
         + CONTINUATION_OPERATIONS
     )
-    assert len(expected) == 30
+    assert len(expected) == 31
+    assert ("GET", "/api/v1/reports/{report_id}/presentation") in expected
     assert ("POST", "/api/v1/reports/{report_id}/pdf") in expected
     assert ("GET", "/api/v1/auth/capabilities") in expected
     assert ("POST", "/api/v1/sessions/revocation-intent") in expected
@@ -72,14 +73,14 @@ def test_exact_existing_operations_and_disabled_factory() -> None:
     session_config = BffSessionHttpConfig("auth0", config.http.expected_origin)
     assert len(operations(create_session_bff_app(session_config))) == 7
     assert len(operations(create_authentication_bff_app(config.http))) == 11
-    assert len(operations(create_report_bff_app(config.http))) == 16
+    assert len(operations(create_report_bff_app(config.http))) == 17
     assert (
         len(
             operations(
                 create_report_bff_app(config.http, research_runtime_factory=unused)
             )
         )
-        == 24
+        == 25
     )
     assert (
         len(
@@ -91,7 +92,7 @@ def test_exact_existing_operations_and_disabled_factory() -> None:
                 )
             )
         )
-        == 30
+        == 31
     )
     for factory in (
         create_session_bff_app,

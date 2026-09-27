@@ -54,8 +54,8 @@ describe("Chromium manifest contract", () => {
   );
 
   it("labels the test-only package without changing production identity", () => {
-    expect(production.name).toBe("GMI — Steam Page Handoff");
-    expect(acceptance.name).toBe("GMI — Steam Page Handoff — Offline Acceptance Harness");
+    expect(production.name).toBe("GameMarketLens — Steam Page Handoff");
+    expect(acceptance.name).toBe("GameMarketLens — Steam Page Handoff — Offline Acceptance Harness");
   });
 
   it.each([16, 32, 48, 128])(

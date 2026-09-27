@@ -222,7 +222,47 @@ export class BffTransport {
     }
   }
 
-  async pdf(id: string, permit: RequestPermit, signal?: AbortSignal): Promise<BffReply<Uint8Array>> {
+  async presentation(id: string, permit: RequestPermit, signal?: AbortSignal): Promise<BffReply<{
+    bytes: Uint8Array; kind: "artwork" | "cover" | "screenshot"; synthetic: boolean;
+  }>> {
+    requireCurrent(permit, signal);
+    this.#verifyOrigin();
+    if (!reportId(id)) throw new Error("A saved report is required.");
+    try {
+      return await exchange(`/api/v1/reports/${id}/presentation`, {
+        method: "GET", signal, credentials: "same-origin", redirect: "error", cache: "no-store",
+        headers: { Accept: "image/jpeg" }
+      }, permit, 3 * 1024 * 1024, 30_000, (response, bytes) => {
+        if (response.status >= 400) {
+          if (!/^application\/json(?:;\s*charset=utf-8)?$/i.test(response.headers.get("Content-Type") ?? "")) throw new Error("Invalid image error.");
+          const value = decodeProjection(bytes);
+          const errorOnly = envelopeGuard((item: unknown): item is never => { void item; return false; }, HISTORY_ERRORS);
+          if (!errorOnly(value) || value.errors.length !== 1) throw new Error("Invalid image error projection.");
+          return { ok: false as const, failure: { code: value.errors[0].code, status: response.status, outcomeUncertain: false } };
+        }
+        const kind = response.headers.get("X-GML-Image-Kind");
+        const synthetic = response.headers.get("X-GML-Image-Synthetic");
+        if (response.status !== 200 || response.headers.get("Content-Type") !== "image/jpeg" ||
+            response.headers.get("Content-Length") !== String(bytes.byteLength) ||
+            response.headers.get("X-Content-Type-Options") !== "nosniff" ||
+            (kind !== "artwork" && kind !== "cover" && kind !== "screenshot") ||
+            (synthetic !== "true" && synthetic !== "false") || bytes.length < 4 ||
+            bytes[0] !== 0xff || bytes[1] !== 0xd8 || bytes.at(-2) !== 0xff || bytes.at(-1) !== 0xd9 ||
+            ["Cache-Control", "CDN-Cache-Control", "Cloudflare-CDN-Cache-Control"].some(name => response.headers.get(name) !== "no-store")) {
+          throw new Error("Invalid private image response.");
+        }
+        return { ok: true as const, data: { bytes, kind, synthetic: synthetic === "true" }, warnings: [] };
+      });
+    } catch (error) {
+      requireCurrent(permit, signal);
+      const status = error instanceof ResponseBoundaryFailure ? error.status : null;
+      return { ok: false, failure: { code: "image_unavailable", status, outcomeUncertain: false } };
+    }
+  }
+
+  async pdf(
+    id: string, permit: RequestPermit, signal?: AbortSignal
+  ): Promise<BffReply<Uint8Array>> {
     requireCurrent(permit, signal);
     this.#verifyOrigin();
     if (!reportId(id) || !csrfToken(permit.csrf)) throw new Error("A saved report and current session are required.");

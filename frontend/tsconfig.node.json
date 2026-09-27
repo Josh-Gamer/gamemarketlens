@@ -14,6 +14,7 @@
   },
   "include": [
     "vite.config.ts",
-    "src/build/webBundle.ts"
+    "src/build/webBundle.ts",
+    "src/build/webReferences.ts"
   ]
 }

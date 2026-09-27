@@ -8,9 +8,13 @@ import {
   type RefObject
 } from "react";
 
-import Button from "@mui/material/Button";
-import Card from "@mui/material/Card";
-import Typography from "@mui/material/Typography";
+import Button from "./components/ui/button";
+import { Card, Typography } from "./components/ui/surface";
+import { Dialog, DialogContent, DialogTitle } from "./components/ui/dialog";
+import { SessionConfirmation } from "./SessionConfirmation";
+import { ProfileReportHeader } from "./components/ProfileReportHeader";
+import { ProfileEvidenceExplorer } from "./components/ProfileEvidenceExplorer";
+import "./styles/profile-reader.css";
 
 import {
   resolveAutomaticReportEvidence,
@@ -232,7 +236,7 @@ function ClaimCard({
   onBackToTopFinding?: (claimId: string) => void;
 }) {
   const sectionPresentation = presentation === "section";
-  return <Card className={[cardStyles.panel, cardStyles.compact, styles.claimCard].join(" ")} component="article">
+  return <Card className={[styles.claimCard, "gml-profile-claim"].join(" ")} component="article">
     <div className={styles.claimHeading}>
       <Typography
         className={sectionPresentation ? styles.navigationTarget : undefined}
@@ -287,7 +291,9 @@ function EvidenceInspector({
 }) {
   const evidence = resolveAutomaticReportEvidence(report, claimId);
   if (!evidence) return null;
-  return <Card aria-label={`Evidence for ${evidence.claim.title}`} className={[cardStyles.panel, styles.inspector].join(" ")} component="section">
+  return <SessionConfirmation open onInvalidate={onClose}><Dialog open onClose={onClose} drawer disableRestoreFocus initialFocusId={`${idPrefix}-inspector-heading`} aria-labelledby={`${idPrefix}-inspector-heading`}>
+    <DialogTitle className="sr-only">Claim evidence</DialogTitle>
+    <DialogContent><Card aria-label={`Evidence for ${evidence.claim.title}`} className={styles.inspector} component="section">
     <div className={styles.sectionHeading}>
       <div>
         <Typography className={styles.eyebrow} component="p">Claim evidence inspector</Typography>
@@ -357,7 +363,8 @@ function EvidenceInspector({
         </dl>
       </article>)}</div>
     </section>
-  </Card>;
+    </Card></DialogContent>
+  </Dialog></SessionConfirmation>;
 }
 
 function G11cCoveragePanel({
@@ -649,7 +656,7 @@ function ReportView({
         These counts describe section availability in this report. They are not a confidence, credibility, quality, or source-coverage score.
       </Typography>
     </section>
-    <section aria-labelledby={`${idPrefix}-top-findings`}>
+    <section aria-labelledby={`${idPrefix}-top-findings`} className="gml-profile-summary">
       <Typography component="h3" id={`${idPrefix}-top-findings`} variant="h2">Automatic top findings</Typography>
       <div className={styles.claimList}>{report.top_finding_claim_ids.map((claimId) => {
         const claim = claims.get(claimId);
@@ -664,7 +671,8 @@ function ReportView({
         /> : null;
       })}</div>
     </section>
-    <nav aria-labelledby={`${idPrefix}-section-index-heading`} className={styles.sectionIndex}>
+    <div className="gml-report-reading">
+    <nav aria-labelledby={`${idPrefix}-section-index-heading`} className={[styles.sectionIndex, "gml-profile-contents"].join(" ")}>
       <Typography
         className={styles.navigationTarget}
         component="h3"
@@ -683,17 +691,17 @@ function ReportView({
           )}
           type="button"
         >
-          <span className={styles.sectionIndexNumber}>Section {index + 1}</span>
+          <span className={styles.sectionIndexNumber}>{String(index + 1).padStart(2, "0")}</span>
           <strong>{section.title}</strong>
           <span>{statusLabels[section.status]}</span>
         </button>
       </li>)}</ol>
     </nav>
-    <section aria-labelledby={`${idPrefix}-sections`}>
+    <section aria-labelledby={`${idPrefix}-sections`} className="gml-profile-chapters">
       <Typography component="h3" id={`${idPrefix}-sections`} variant="h2">All twelve report sections</Typography>
       <div className={styles.sectionList}>{report.sections.map((section, index) => <Card
         aria-labelledby={sectionTargetId(idPrefix, section.section_id)}
-        className={[cardStyles.panel, styles.reportSection].join(" ")}
+        className={[styles.reportSection, "gml-profile-chapter"].join(" ")}
         component="article"
         key={section.section_id}
       >
@@ -735,6 +743,7 @@ function ReportView({
         >Back to report sections</Button>
       </Card>)}</div>
     </section>
+    </div>
   </div>;
 }
 
@@ -746,6 +755,8 @@ function EvidenceView({
   report: AutomaticResearchReportExport;
 }) {
   return <div className={styles.resultStack}>
+    <ProfileEvidenceExplorer report={report} idPrefix={idPrefix} />
+    <details className="gml-profile-registers"><summary>Complete evidence registers and validation limits</summary>
     <Card className={[cardStyles.panel, styles.evidencePrimer].join(" ")} component="section">
       <Typography component="h3" variant="h2">Evidence contract</Typography>
       <ul>
@@ -781,6 +792,7 @@ function EvidenceView({
         <p>{source.safe_excerpt}</p>
       </Card>)}</div>
     </section>
+    </details>
   </div>;
 }
 
@@ -835,13 +847,7 @@ export function AutomaticResearchReportPresenter({
   const downloads = useReportDownload(savedArtifactDetail ?? publishedJson, downloadsEnabled);
   const inspectorHeadingRef = useRef<HTMLHeadingElement>(null);
 
-  useEffect(() => {
-    if (!inspectedClaimId) return;
-    const heading = inspectorHeadingRef.current;
-    if (!heading?.isConnected || heading.closest("[hidden]")) return;
-    heading.scrollIntoView({ behavior: "auto", block: "start" });
-    heading.focus({ preventScroll: true });
-  }, [inspectedClaimId]);
+  // The modal owns initial focus. Opening evidence preserves the report's scroll position.
 
   function handleTabKeyDown(event: KeyboardEvent<HTMLButtonElement>) {
     const current = RESULT_TABS.findIndex((tab) => tab.id === activeTab);
@@ -857,21 +863,13 @@ export function AutomaticResearchReportPresenter({
   }
   return <section
     aria-label={`${label} result`}
-    className={[styles.resultStack, styles.resultSurface].join(" ")}
+    className={[styles.resultStack, styles.resultSurface, "gml-profile-reader"].join(" ")}
     id={`${idPrefix}-result-surface`}
   >
-    <div className={styles.resultHeader}>
-      <div>
-        <Typography className={styles.eyebrow} component="p">{eyebrow}</Typography>
-        <Typography
-          className={styles.navigationTarget}
-          component="h2"
-          id={`${idPrefix}-result-heading`}
-          tabIndex={-1}
-          variant="h2"
-        >{label}</Typography>
-      </div>
-      <div className={styles.downloadActions}>
+    <ProfileReportHeader report={report} eyebrow={eyebrow} label={label} headingId={`${idPrefix}-result-heading`}>
+      <details className="gml-profile-originals" open>
+        <summary>Original report downloads</summary>
+        <div className={styles.downloadActions}>
         <Button
           className={[buttonStyles.button, buttonStyles.secondary].join(" ")}
           disabled={!downloadsEnabled || downloads.busy}
@@ -886,15 +884,15 @@ export function AutomaticResearchReportPresenter({
           type="button"
           variant="outlined"
         >{downloads.protectedMode ? savedArtifactDetail ? "Download saved JSON artifact" : "Download current response JSON" : "Download automatic report JSON"}</Button>
-      </div>
-    </div>
+        </div>
+      </details>
+    </ProfileReportHeader>
     {downloads.note ? <p role="status" aria-live="polite">{downloads.note}</p> : null}
     {preTabsContent}
-    <div aria-label="Automatic report views" className={styles.tabList} role="tablist">
+    <div aria-label="Automatic report views" className="gml-report-tabs" role="tablist">
       {RESULT_TABS.map((tab) => <button
         aria-controls={`${idPrefix}-panel-${tab.id}`}
         aria-selected={activeTab === tab.id}
-        className={activeTab === tab.id ? styles.activeTab : styles.tab}
         id={`${idPrefix}-tab-${tab.id}`}
         key={tab.id}
         onClick={() => onTabChange(tab.id)}
@@ -904,7 +902,7 @@ export function AutomaticResearchReportPresenter({
         type="button"
       >{tab.label}</button>)}
     </div>
-    {inspectedClaimId ? <EvidenceInspector
+    {inspectedClaimId && downloadsEnabled ? <EvidenceInspector
       claimId={inspectedClaimId}
       headingRef={inspectorHeadingRef}
       idPrefix={idPrefix}
@@ -928,7 +926,7 @@ export function AutomaticResearchReportPresenter({
         scopeContent={scopeContent}
         supplementaryReportContent={supplementaryReportContent}
       /> : null}
-      {tab.id === "evidence" ? <EvidenceView idPrefix={idPrefix} report={report} /> : null}
+      {tab.id === "evidence" && activeTab === "evidence" && downloadsEnabled ? <EvidenceView idPrefix={idPrefix} report={report} /> : null}
       {(tab.id === "report" || tab.id === "evidence") && publishedJson.schema_version === "selected_igdb_itad_price_snapshot_v1"
         ? <ItadPriceEvidence evidence={publishedJson.price_evidence} /> : null}
       {(tab.id === "report" || tab.id === "evidence") && publishedJson.schema_version === "selected_igdb_opencritic_critic_evidence_v1"

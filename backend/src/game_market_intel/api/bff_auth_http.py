@@ -46,6 +46,8 @@ from game_market_intel.api.bff_http_common import (
 )
 from game_market_intel.api.bff_session_http import _intent_response, _intent_uuid
 from game_market_intel.api.bff_session_runtime import canonical_origin
+from game_market_intel.api.callback_brand import CSP as CALLBACK_CSP
+from game_market_intel.api.callback_brand import callback_document
 from game_market_intel.authentication.auth0_profile import (
     adapt_auth0_authorization_request,
 )
@@ -171,28 +173,22 @@ def callback_failure(status: Literal[401, 503]) -> Response:
     title, message = (
         (
             "Sign-in could not be completed",
-            "Sign-in could not be completed. Return to GMI and try signing in again.",
+            "Sign-in could not be completed. "
+            "Return to GameMarketLens and try signing in again.",
         )
         if status == 401
         else (
             "Service temporarily unavailable",
             "The service is temporarily unavailable. "
-            "Return to GMI and try again later.",
+            "Return to GameMarketLens and try again later.",
         )
     )
     headers = dict(SECURITY_HEADERS)
     headers["Vary"] = "Cookie, Origin, Sec-Fetch-Site, Sec-Fetch-Mode, Sec-Fetch-Dest"
     headers["Set-Cookie"] = clear_cookie(TRANSACTION_COOKIE_NAME)
-    headers["Content-Security-Policy"] = (
-        "default-src 'none'; base-uri 'none'; "
-        "frame-ancestors 'none'; form-action 'none'"
-    )
+    headers["Content-Security-Policy"] = CALLBACK_CSP
     return Response(
-        '<!doctype html><html lang="en"><head><meta charset="utf-8">'
-        '<meta name="viewport" content="width=device-width, initial-scale=1">'
-        f"<title>{title} | GMI</title></head><body><main>"
-        f"<h1>{title}</h1><p>{message}</p>"
-        '<p><a href="/">Return to GMI</a></p></main></body></html>',
+        callback_document(title, message),
         status_code=status,
         media_type="text/html",
         headers=headers,

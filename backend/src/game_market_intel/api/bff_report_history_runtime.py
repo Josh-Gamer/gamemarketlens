@@ -30,6 +30,7 @@ from game_market_intel.authentication.session_security import (
 )
 from game_market_intel.publication.assets import IgdbPresentationAssets
 from game_market_intel.publication.engine import PdfEngine
+from game_market_intel.publication.web_images import WebPresentation
 from game_market_intel.research_reports.report_history_validation import (
     require_utc,
 )
@@ -51,6 +52,7 @@ class BffReportHistoryRuntime:
     authentication: BffAuthenticationRuntime
     reports: OwnedAutomaticReportHistoryService
     pdf: PdfEngine
+    web_presentation: WebPresentation | None
     pdf_clock: Callable[[], datetime]
     _loop: asyncio.AbstractEventLoop
     _closed: bool
@@ -67,6 +69,10 @@ class BffReportHistoryRuntime:
             or asyncio.get_running_loop() is not self._loop
             or type(self.authentication) is not BffAuthenticationRuntime
             or type(self.reports) is not OwnedAutomaticReportHistoryService
+            or (
+                self.web_presentation is not None
+                and type(self.web_presentation) is not WebPresentation
+            )
             or self.authentication.config != self.config
         ):
             raise RuntimeError(_ERROR)
@@ -78,6 +84,8 @@ class BffReportHistoryRuntime:
         self.require_available()
         object.__setattr__(self, "_closed", True)
         self.pdf.close()
+        if self.web_presentation is not None:
+            self.web_presentation.close()
         await self.authentication.aclose()
 
 
@@ -100,9 +108,15 @@ async def build_report_history_bff_runtime(
     token_client_credential: OidcTokenClientCredential,
     transport: httpx.AsyncBaseTransport | None = None,
     presentation_assets: IgdbPresentationAssets | None = None,
+    web_presentation: WebPresentation | None = None,
 ) -> BffReportHistoryRuntime:
-    if type(config) is not BffAuthenticationHttpConfig or not all(
-        callable(value) for value in (authenticated_uow_factory, clock)
+    if (
+        type(config) is not BffAuthenticationHttpConfig
+        or not all(callable(value) for value in (authenticated_uow_factory, clock))
+        or (
+            web_presentation is not None
+            and type(web_presentation) is not WebPresentation
+        )
     ):
         raise ValueError(_ERROR)
     selected = replace(config)
@@ -141,6 +155,7 @@ async def build_report_history_bff_runtime(
                 ),
             ),
             ("pdf", PdfEngine(presentation_assets)),
+            ("web_presentation", web_presentation),
             ("pdf_clock", clock),
             ("_loop", asyncio.get_running_loop()),
             ("_closed", False),

@@ -14,7 +14,7 @@ from game_market_intel.research_reports.joint_rendering import fact_text
 from game_market_intel.research_reports.joint_report import JointReportExport
 from game_market_intel.sources.itad_projection import Closed, safe_url
 
-TEMPLATE_VERSION = "gamemarketlens-joint-a4-v2"
+TEMPLATE_VERSION = "gamemarketlens-joint-a4-v4"
 MAX_CANONICAL_BYTES = 1_048_576
 MAX_PUBLICATION_CHARACTERS = 300_000
 MAX_PAGES = 240
@@ -86,8 +86,8 @@ class Metric(Closed):
 
 
 class Publication(Closed):
-    template_version: Literal["gamemarketlens-joint-a4-v2"] = (
-        "gamemarketlens-joint-a4-v2"
+    template_version: Literal["gamemarketlens-joint-a4-v4"] = (
+        "gamemarketlens-joint-a4-v4"
     )
     title: str
     report_id: str
@@ -286,11 +286,9 @@ def from_joint(canonical: bytes, *, exported_at: datetime) -> Publication:
     claims = {c.claim_id: c for c in r.report_claims}
     blocks: dict[str, TextBlock] = {}
     for claim in r.report_claims:
-        text = (
-            fact_text(facts[claim.fact_ids[0]])
-            if len(claim.fact_ids) == 1 and claim.classification != "analysis_inference"
-            else claim.statement
-        )
+        # Saved conclusions and their qualifications are immutable publication text.
+        # Readable fact formatting belongs in the separate evidence appendix.
+        text = claim.statement
         qualifiers = tuple(
             dict.fromkeys(
                 f"{facts[key].language} / {facts[key].polarity}"
@@ -306,8 +304,8 @@ def from_joint(canonical: bytes, *, exported_at: datetime) -> Publication:
     sections = []
     for section in r.sections:
         # Strict JointReport validates summary == the first owned claim.
-        # Render that claim once through its typed fact display; do not print
-        # the underlying metric/offer JSON again as a second "summary".
+        # Render the complete saved claim once, including its qualifications.
+        # Typed fact formatting in the appendix never replaces a claim.
         content = [blocks[key] for key in section.claim_ids]
         if section.section_id == "professional_critic_evaluation":
             content.extend(_critic_blocks(value))

@@ -1,4 +1,4 @@
-import Alert from "@mui/material/Alert";
+import Alert from "./components/ui/alert";
 
 import type { ApiError, ApiWarning } from "./types";
 import alertStyles from "./styles/shared/alert.module.css";

@@ -1,13 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 
-import Button from "@mui/material/Button";
-import Card from "@mui/material/Card";
-import Dialog from "@mui/material/Dialog";
-import DialogActions from "@mui/material/DialogActions";
-import DialogContent from "@mui/material/DialogContent";
-import DialogContentText from "@mui/material/DialogContentText";
-import DialogTitle from "@mui/material/DialogTitle";
-import Typography from "@mui/material/Typography";
+import Button from "./components/ui/button";
+import { Card, Typography } from "./components/ui/surface";
+import { Dialog, DialogActions, DialogContent, DialogContentText, DialogTitle } from "./components/ui/dialog";
 
 import { isAbortError } from "./api";
 import { SessionConfirmation } from "./SessionConfirmation";
@@ -23,7 +18,7 @@ import {
 import type { AutomaticReportResultTab } from "./AutomaticResearchReportResult";
 import { EnvelopeMessages } from "./EnvelopeMessages";
 import { JointReportWorkspace } from "./JointReportWorkspace";
-import { StatusChip } from "./components/StatusChip";
+import { LibraryReportRow } from "./components/LibraryReportRow";
 import styles from "./RecentReportsWorkspace.module.css";
 // History state below is a rendering model; transport-specific detail stays tagged.
 import buttonStyles from "./styles/shared/button.module.css";
@@ -66,40 +61,14 @@ function SafeEnvelopeMessages({
   />;
 }
 
-function RecentReportCard({
-  disabled, onOpen, registerOpener, report, selected
-}: {
-  disabled: boolean;
-  onOpen: (report: ReportSummaryPresentation, opener: HTMLButtonElement) => void;
-  registerOpener: (element: HTMLButtonElement | null) => void;
-  report: ReportSummaryPresentation;
-  selected: boolean;
-}) {
-  return <Card className={[cardStyles.panel, cardStyles.compact, styles.reportCard].join(" ")} component="article">
-    <div className={styles.reportCardHeading}>
-      <Typography component="h3" variant="h3">{report.title}</Typography>
-      {selected ? <StatusChip label="Opened" tone="success" /> : null}
-    </div>
-    <dl className={styles.reportSummary}>
-      <div><dt>Family</dt><dd>{report.family === "joint_game_evidence" ? "Joint game evidence" : AUTOMATIC_REPORT_FAMILY_LABELS[report.family]}</dd></div>
-      <div><dt>Saved</dt><dd><time dateTime={report.savedAt}>{utcText(report.savedAt)}</time></dd></div>
-      <div><dt>Generated</dt><dd><time dateTime={report.generatedAt}>{utcText(report.generatedAt)}</time></dd></div>
-      <div><dt>Report ID</dt><dd>{report.id}</dd></div>
-      <div><dt>Generation</dt><dd>{report.generation}</dd></div>
-    </dl>
-    <Button
-      aria-current={selected ? "true" : undefined}
-      aria-label={`Open saved report: ${report.title}`}
-      disabled={disabled}
-      onClick={(event) => onOpen(report, event.currentTarget)}
-      ref={registerOpener}
-      type="button"
-      variant="outlined"
-    >Open saved report</Button>
-  </Card>;
-}
+type RecentReportsProps = {
+  active?: boolean;
+  requestedReportId?: string | null;
+  onOpenReport?: (reportId: string) => void;
+  onReturnLibrary?: () => void;
+};
 
-export function RecentReportsWorkspace({ active = true }: { active?: boolean }) {
+export function RecentReportsWorkspace({ active = true, requestedReportId, onOpenReport, onReturnLibrary }: RecentReportsProps) {
   const { kind, onInvalidation, current: workflowCurrent, listReports: listAutomaticReportHistory, readReport: readAutomaticReportHistory,
     deleteReport: deleteAutomaticReportHistory } = useReportWorkflow();
   const [listEnvelope, setListEnvelope] = useState<WorkflowReply<ReportHistoryList> | null>(null);
@@ -113,6 +82,7 @@ export function RecentReportsWorkspace({ active = true }: { active?: boolean }) 
   const [activeTab, setActiveTab] = useState<AutomaticReportResultTab>("report");
   const [inspectedClaimId, setInspectedClaimId] = useState<string | null>(null);
   const [announcement, setAnnouncement] = useState("");
+  const [filter, setFilter] = useState("");
   const mounted = useRef(true);
   const activeWorkspace = useRef(active);
   const wasActive = useRef(active);
@@ -143,6 +113,7 @@ export function RecentReportsWorkspace({ active = true }: { active?: boolean }) 
     activeReportIdentity.current = null;
     setSelectedReportId(null);
     setDetailEnvelope(null);
+    setLoadingDetail(false);
     setConfirmDelete(null);
     resetPresentation();
     if (message) setAnnouncement(message);
@@ -227,7 +198,7 @@ export function RecentReportsWorkspace({ active = true }: { active?: boolean }) 
     if (heading?.isConnected && !heading.closest("[hidden]")) heading.focus();
   }, [active, detailEnvelope, selectedReportId]);
 
-  async function openReport(report: ReportSummaryPresentation, opener: HTMLButtonElement) {
+  async function openReport(report: ReportSummaryPresentation, opener?: HTMLButtonElement) {
     if (!mounted.current || !activeWorkspace.current || !workflowCurrent() || deleteInFlight.current) return;
     pendingDeleteFocus.current = null;
     const reportId = report.id;
@@ -236,7 +207,7 @@ export function RecentReportsWorkspace({ active = true }: { active?: boolean }) 
     const controller = new AbortController();
     detailController.current = controller;
     activeReportIdentity.current = reportId;
-    reportOpeners.current.set(reportId, opener);
+    if (opener) reportOpeners.current.set(reportId, opener);
     setSelectedReportId(reportId);
     setDetailEnvelope(null);
     setDeleteEnvelope(null);
@@ -258,6 +229,21 @@ export function RecentReportsWorkspace({ active = true }: { active?: boolean }) 
     }
   }
 
+  useEffect(() => {
+    if (!active || !workflowCurrent() || requestedReportId === undefined) return;
+    if (requestedReportId === null) {
+      if (activeReportIdentity.current) {
+        clearSelected();
+        void refreshReports("reentry");
+      }
+      return;
+    }
+    if (!listEnvelope?.data || loadingList || activeReportIdentity.current === requestedReportId) return;
+    const owned = listEnvelope.data.reports.find(report => report.id === requestedReportId);
+    if (owned) void openReport(owned);
+    else if (activeReportIdentity.current) clearSelected();
+  }, [active, requestedReportId, listEnvelope, loadingList]);
+
   function inspectEvidence(claimId: string, opener: HTMLButtonElement): void {
     evidenceOpener.current = opener;
     setInspectedClaimId(claimId);
@@ -275,9 +261,16 @@ export function RecentReportsWorkspace({ active = true }: { active?: boolean }) 
   }
 
   function backToList(): void {
-    const opener = selectedReportId ? reportOpeners.current.get(selectedReportId) : null;
-    if (opener?.isConnected) opener.focus();
-    else listHeading.current?.focus();
+    const reportId = selectedReportId;
+    clearSelected();
+    onReturnLibrary?.();
+    void refreshReports("reentry");
+    globalThis.setTimeout(() => {
+      if (!mounted.current || !activeWorkspace.current || !workflowCurrent()) return;
+      const opener = reportId ? reportOpeners.current.get(reportId) : null;
+      if (opener?.isConnected && !opener.closest("[hidden]")) opener.focus();
+      else listHeading.current?.focus();
+    }, 0);
   }
 
   function openDeleteDialog(summary: ReportSummaryPresentation, opener: HTMLButtonElement) {
@@ -330,6 +323,7 @@ export function RecentReportsWorkspace({ active = true }: { active?: boolean }) 
       } : current);
       pendingDeleteFocus.current = "list";
       clearSelected();
+      onReturnLibrary?.();
       setConfirmDelete(null);
       setAnnouncement(`${target.title} was deleted from active automatic-report history.`);
       void refreshReports("delete");
@@ -345,8 +339,12 @@ export function RecentReportsWorkspace({ active = true }: { active?: boolean }) 
   }
 
   const reports = listEnvelope?.data?.reports ?? [];
-  const selectedSummary = reports.find((report) => report.id === selectedReportId) ?? null;
-  const detail = detailEnvelope?.data ?? null;
+  const filteredReports = reports.filter(report => `${report.title} ${report.family === "joint_game_evidence" ? "Joint game evidence" : AUTOMATIC_REPORT_FAMILY_LABELS[report.family]}`.toLocaleLowerCase().includes(filter.trim().toLocaleLowerCase()));
+  const routeMatches = requestedReportId === undefined || requestedReportId === selectedReportId;
+  const selectedSummary = routeMatches ? reports.find(report => report.id === selectedReportId) ?? null : null;
+  const detail = routeMatches ? detailEnvelope?.data ?? null : null;
+  const readerOpen = Boolean(selectedReportId && routeMatches);
+  const unavailableRoute = Boolean(requestedReportId && listEnvelope?.data && !loadingList && !reports.some(report => report.id === requestedReportId));
   const cleanupPending = Boolean(listEnvelope?.data?.cleanupPending ||
     (detail?.kind === "local" && detail.value.cleanup_pending) || deleteEnvelope?.data?.cleanupPending);
 
@@ -397,31 +395,42 @@ export function RecentReportsWorkspace({ active = true }: { active?: boolean }) 
       </Typography>
     </Card> : null}
 
+    {unavailableRoute && <section className={styles.errorState} role="status">
+      <h3>This report is not available in your library.</h3>
+      <p>It may have been removed, or this address may belong to another account.</p>
+      <Button onClick={backToList}>Return to report library</Button>
+    </section>}
+
     {listEnvelope?.data && reports.length > 0 ? <div className={styles.layout}>
-      <section aria-labelledby="recent-report-list-heading" className={styles.listPane}>
-        <Typography component="h3" id="recent-report-list-heading" variant="h3">{kind === "protected" ? "Active saved reports" : "Active latest five"}</Typography>
-        <div className={styles.reportList}>{reports.map((report) => <RecentReportCard
+      <section aria-labelledby="recent-report-list-heading" className={styles.listPane} hidden={readerOpen && requestedReportId !== undefined}>
+        <h3 id="recent-report-list-heading">{kind === "protected" ? "Active saved reports" : "Active latest five"}</h3>
+        <div className="gml-library-filter">
+          <label>Find in your library<input type="search" value={filter} maxLength={120} onChange={event => setFilter(event.target.value)} placeholder="Game title or report type" /></label>
+          <p role="status">{filteredReports.length} {filteredReports.length === 1 ? "report" : "reports"}</p>
+        </div>
+        <div className={styles.reportList}>{filteredReports.map(report => <LibraryReportRow
           disabled={deleting}
           key={report.id}
-          onOpen={(summary, opener) => void openReport(summary, opener)}
-          registerOpener={(element) => {
+          onOpen={(summary, opener) => { onOpenReport?.(summary.id); void openReport(summary, opener); }}
+          registerOpener={element => {
             if (element) reportOpeners.current.set(report.id, element);
             else reportOpeners.current.delete(report.id);
           }}
           report={report}
           selected={report.id === selectedReportId}
         />)}</div>
+        {!filteredReports.length && <p>No saved reports match this filter. Try a different game title.</p>}
       </section>
 
-      <section aria-label="Saved report detail" className={styles.detailPane}>
+      <section aria-label="Saved report detail" className={styles.detailPane} hidden={!readerOpen}>
+        <nav aria-label="Recent report detail navigation" className={styles.detailNavigation}>
+          <Button onClick={backToList} type="button" variant="outlined">Back to recent reports</Button>
+        </nav>
         {selectedReportId && loadingDetail ? <Card className={cardStyles.panel} component="section">
           <Typography component="p">Opening saved report…</Typography>
         </Card> : null}
         <SafeEnvelopeMessages envelope={detailEnvelope} label="Saved report detail messages" />
         {detail && selectedSummary ? <>
-          <nav aria-label="Recent report detail navigation" className={styles.detailNavigation}>
-            <Button onClick={backToList} type="button" variant="outlined">Back to recent reports</Button>
-          </nav>
           <HistoricalAutomaticResearchReportResult
             activeTab={activeTab}
             data={detail}
@@ -489,7 +498,6 @@ export function RecentReportsWorkspace({ active = true }: { active?: boolean }) 
         if (!deleting) cancelDelete();
       }}
       open={confirmDelete !== null && workflowCurrent()}
-      style={workflowCurrent() ? undefined : { display: "none" }}
       slotProps={{ transition: { onExited: finishDeleteDialogExit } }}
     >
       <DialogTitle id="delete-saved-report-title">Delete saved report?</DialogTitle>

@@ -2,6 +2,7 @@
   "name": "gmi-steam-page-handoff-webextension",
   "version": "0.1.0",
   "private": true,
+  "engines": { "node": "24.21.0" },
   "type": "module",
   "scripts": {
     "typecheck": "tsc -b",

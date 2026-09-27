@@ -1,6 +1,6 @@
 import { useState } from "react";
-import Button from "@mui/material/Button";
-import Card from "@mui/material/Card";
+import Button from "./components/ui/button";
+import { Card } from "./components/ui/surface";
 import type { GameIdentityMatch, ProviderIdentityRecord } from "./gameIdentityMatches";
 import { discoverSteamCandidates, type SteamDiscovery } from "./steamCandidates";
 import styles from "./SteamCandidates.module.css";

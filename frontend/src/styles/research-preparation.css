@@ -1,0 +1,21 @@
+.gml-preparation { margin-bottom: 1rem; }
+.gml-preparation-header { display: grid; grid-template-columns: minmax(10rem, .65fr) minmax(0, 1.5fr); gap: 2rem; align-items: start; }
+.gml-preparation-header h3 { font-size: clamp(1.8rem, 3vw, 2.5rem); margin: .4rem 0 .8rem; }
+.gml-preparation-verified { display: flex; align-items: center; gap: .5rem; color: var(--gml-cyan-deep); font-size: .85rem; }
+.gml-preparation-header details { font-size: .82rem; }
+.gml-preparation-scope { display: grid; grid-template-columns: .9fr 1.1fr; gap: 2rem; padding-block: 2rem; margin-top: 1.5rem; border-block: 1px solid var(--gml-line); }
+.gml-preparation-scope h4 { margin: 0; font-size: 1.1rem; }
+.gml-preparation-scope p { font-size: .88rem; color: var(--gml-muted); }
+.gml-preparation-scope ul { padding: 0; margin: 0; list-style: none; }
+.gml-preparation-scope li { display: flex; justify-content: space-between; gap: .8rem; padding-block: .6rem; border-bottom: 1px solid var(--gml-line); font-size: .85rem; }
+.gml-preparation-scope li:last-child { border: 0; }
+.gml-preparation-scope li > span:last-child { display: inline-flex; align-items: center; gap: .4rem; color: var(--gml-cyan-deep); }
+.gml-preparation-run { display: flex; align-items: center; justify-content: space-between; gap: 2rem; padding-block: 1.5rem; }
+.gml-preparation-run p { font-size: .85rem; max-width: 65ch; }
+.gml-preparation-output { display: flex; align-items: center; gap: .5rem; font-weight: 650; }
+.gml-preparation-expiry { color: var(--gml-muted); }
+.gml-preparation-action { flex-shrink: 0; }
+.gml-research-progress { display: flex; gap: 1rem; padding: 1.2rem; background: var(--gml-paper-muted); border-left: 3px solid var(--gml-cyan-deep); }
+.gml-research-progress > span { width: .65rem; height: .65rem; flex-shrink: 0; border-radius: 50%; background: var(--gml-cyan-deep); margin-top: .5rem; }
+.gml-research-progress p { margin-bottom: 0; font-size: .85rem; }
+@media (max-width: 640px) { .gml-preparation-header, .gml-preparation-scope { grid-template-columns: 1fr; gap: 1rem; } .gml-preparation-run { align-items: stretch; flex-direction: column; gap: .5rem; } .gml-preparation-action > button { width: 100%; } }

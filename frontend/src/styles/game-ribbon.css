@@ -1,0 +1,11 @@
+.gml-game-ribbon { position: relative; height: 64px; overflow: hidden; background: #142736; border-block: 1px solid #31535e; }
+.gml-game-ribbon-track { width: calc(100% + 1200px); height: 100%; background: url("../assets/illustrations/game-ribbon.svg") repeat-x left center / 1200px 64px; animation: gml-ribbon-drift 80s linear infinite; }
+.gml-game-ribbon[data-paused="true"] .gml-game-ribbon-track,
+.gml-game-ribbon:hover .gml-game-ribbon-track { animation-play-state: paused; }
+.gml-game-ribbon::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, #142736, transparent 6%, transparent 90%, #142736); }
+.gml-game-ribbon-control { position: absolute; z-index: 1; inset-block-start: 10px; inset-inline-end: clamp(.8rem, 3vw, 2.5rem); display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 1px solid #466b76; border-radius: 50%; background: #142736ed; color: #cce6df; cursor: pointer; }
+.gml-game-ribbon-control:hover { background: #244553; color: #fff; }
+.gml-game-ribbon-control[aria-pressed="true"] { border-color: #96d9d4; }
+@keyframes gml-ribbon-drift { to { transform: translateX(-1200px); } }
+@media (prefers-reduced-motion: reduce) { .gml-game-ribbon-track { animation: none !important; transform: none; } .gml-game-ribbon-control { display: none; } }
+@media print, (forced-colors: active) { .gml-game-ribbon { display: none; } }

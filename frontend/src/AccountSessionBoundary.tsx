@@ -1,11 +1,8 @@
 import { createContext, useContext, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
-import Button from "@mui/material/Button";
-import Card from "@mui/material/Card";
-import Dialog from "@mui/material/Dialog";
-import DialogActions from "@mui/material/DialogActions";
-import DialogContent from "@mui/material/DialogContent";
-import DialogTitle from "@mui/material/DialogTitle";
-import Typography from "@mui/material/Typography";
+import Button from "./components/ui/button";
+import { Card, Typography } from "./components/ui/surface";
+import { Dialog, DialogActions, DialogContent, DialogTitle } from "./components/ui/dialog";
+import { PortalSessionContext } from "./components/ui/privacy";
 import { AccountSession, type AccountOperation } from "./accountSession";
 import { readPublicSignupCapability, type PublicSignupCapability } from "./accountCapabilities";
 import type { InventoryData } from "./bffWire";
@@ -25,7 +22,9 @@ function ConfirmedWorkspace({ account, label, children }: { account: AccountSess
 const AccountContext = createContext<AccountSession | null>(null);
 export const useAccountSession = () => useContext(AccountContext);
 
-function AccountPanel({ account }: { account: AccountSession }) {
+type AccountControlsProps = { expanded?: boolean; statusOnly?: boolean; onOpen?: () => void };
+
+function AccountPanel({ account, expanded = false, statusOnly = false, onOpen }: AccountControlsProps & { account: AccountSession }) {
   const state = useSyncExternalStore(account.subscribe, account.snapshot);
   const [inventory, setInventory] = useState<{ epoch: number; data: InventoryData } | null>(null);
   const [inventoryBusy, setInventoryBusy] = useState(false);
@@ -112,17 +111,35 @@ function AccountPanel({ account }: { account: AccountSession }) {
     : state.status === "checking" ? (state.busy || state.epoch > 1 ? "hard-transition" : "initial-check") : state.status;
   const statusText = authenticated ? "Signed in" : state.status === "checking" ? "Checking session…"
     : state.status === "anonymous" ? "Signed out" : "Session unavailable";
-  return <section aria-label="Account" className={styles.panel} data-session-display={display}>
-    <div className={styles.toolbar}>
-      <p id="account-session-status" role="status" aria-live="polite" tabIndex={-1}>{statusText}
-        {(state.status === "anonymous" || state.status === "unavailable") && state.note
-          ? <span><br />{state.note}</span> : null}
+  const ordinaryConfirmation = !state.note || state.note === "Current session confirmed." || Boolean(state.revocationIntent);
+  const unavailableNotice = state.status === "unavailable" || retrying;
+  const genericUnavailableNote = !state.note || [
+    "Your session could not be confirmed. Check again when ready.",
+    "Your session could not be confirmed.",
+    "Access could not be confirmed. Check your session before continuing.",
+  ].includes(state.note);
+  const unavailableDetail = genericUnavailableNote || retrying
+    ? "We couldn't confirm your session. This doesn't mean it has expired."
+    : `${state.note} This doesn't mean your session has expired.`;
+  const quiet = statusOnly && ((state.status === "checking" && !retrying) ||
+    (authenticated && ordinaryConfirmation) || (state.status === "anonymous" &&
+      (!state.note || state.note === "Sign in to continue.")));
+  return <section aria-label="Account" className={styles.panel} data-session-display={display} data-session-quiet={quiet}>
+    <div className={`${styles.toolbar}${unavailableNotice ? ` ${styles.unavailableToolbar}` : ""}`}>
+      <p id="account-session-status" role="status" aria-live="polite" tabIndex={-1}>
+        <span className={unavailableNotice ? styles.statusTitle : undefined}>{statusText}</span>
+        {unavailableNotice ? <span className={styles.statusDetail}>{unavailableDetail}</span>
+          : state.status === "anonymous" && state.note ? <span><br />{state.note}</span> : null}
       </p>
-      {summary ? <div className={styles.actions}>
-        <Button type="button" disabled={!authenticated || state.busy} aria-expanded={securityOpen} aria-controls="account-security"
-          onClick={() => { if (account.snapshot().status === "authenticated") setSecurityOpen((open) => !open); }}>Account &amp; security</Button>
+      {!statusOnly && summary ? <div className={styles.actions}>
+        {!expanded && <Button type="button" disabled={!authenticated || state.busy} aria-expanded={onOpen ? undefined : securityOpen} aria-controls={onOpen ? undefined : "account-security"}
+          onClick={() => {
+            if (account.snapshot().status !== "authenticated") return;
+            if (onOpen) onOpen();
+            else setSecurityOpen(open => !open);
+          }}>Account &amp; security</Button>}
         <Button type="button" disabled={!authenticated || state.busy} onClick={(event) => openConfirmation("logout", event.currentTarget)}>Sign out</Button>
-      </div> : state.status === "anonymous" ? <div className={styles.actions}>
+      </div> : !statusOnly && state.status === "anonymous" ? <div className={styles.actions}>
         <Button type="button" variant="contained" disabled={state.busy}
           onClick={() => { if (account.snapshot().status === "anonymous") void account.startAuthorization("signIn", (url) => window.location.assign(url)); }}>Sign in</Button>
         {publicSignup === "enabled" ? <Button type="button" disabled={state.busy}
@@ -138,7 +155,7 @@ function AccountPanel({ account }: { account: AccountSession }) {
             void account.check().finally(() => { if (mounted.current) setRetrying(false); });
           }}>Retry session check</Button> : null}
     </div>
-    {state.status === "anonymous" ? <>
+    {!statusOnly && state.status === "anonymous" ? <>
       <p>{publicSignup === "enabled"
         ? "Create account opens the secure identity page for password setup and email verification."
         : publicSignup === "disabled" ? "Self-service registration is not available."
@@ -156,9 +173,8 @@ function AccountPanel({ account }: { account: AccountSession }) {
         <p>Account activation starts an empty personal report space, with up to five saved reports. It does not grant research access, model credit or source permissions. Research availability is controlled separately.</p>
       </details>
     </> : null}
-    {state.status === "unavailable" ? <p>We could not confirm access. Retry when ready; this does not mean your session expired.</p> : null}
-    <div id="account-security" hidden={!securityOpen}>
-      {securityOpen && summary ? <PrivateWorkspace label="Account security details"><Card className={styles.security}>
+    <div id="account-security" hidden={!expanded && !securityOpen}>
+      {(expanded || securityOpen) && summary ? <PrivateWorkspace label="Account security details"><Card className={styles.security}>
       <Typography component="h2" variant="h2">Account &amp; security</Typography>
       <p>Manage application sessions. These actions do not sign out your identity provider or delete downloaded files.</p>
       <p>{state.sessionPolicy === "r5-research-idle1800-absolute14400-v2"
@@ -254,12 +270,14 @@ export function AccountSessionProvider({ account, children }: { account: Account
       queueMicrotask(() => { if (connection.current === revision) account.invalidate("Session view unmounted."); });
     };
   }, [account]);
-  return <AccountContext.Provider value={account}>{children}</AccountContext.Provider>;
+  return <AccountContext.Provider value={account}>
+    <PortalSessionContext.Provider value={account}>{children}</PortalSessionContext.Provider>
+  </AccountContext.Provider>;
 }
 
-export function AccountControls() {
+export function AccountControls(props: AccountControlsProps = {}) {
   const account = useAccountSession();
-  return account ? <AccountPanel account={account} /> : null;
+  return account ? <AccountPanel account={account} {...props} /> : null;
 }
 
 // Retained for isolated workflow consumers; the product entry composes its public shell separately.

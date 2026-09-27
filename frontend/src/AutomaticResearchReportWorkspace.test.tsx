@@ -449,7 +449,7 @@ describe("AutomaticResearchReportWorkspace", () => {
     const items = within(index).getAllByRole("button");
     expect(items).toHaveLength(12);
     expect(items.map((item) => item.textContent)).toEqual(run.json_export.sections.map((section, sectionIndex) =>
-      `Section ${sectionIndex + 1}${section.title}${section.status === "available" ? "Available" : section.status === "insufficient_evidence" ? "Insufficient evidence" : section.status === "not_collected" ? "Not collected" : section.status === "source_unavailable" ? "Source unavailable" : "Conflicting sources"}`
+      `${String(sectionIndex + 1).padStart(2, "0")}${section.title}${section.status === "available" ? "Available" : section.status === "insufficient_evidence" ? "Insufficient evidence" : section.status === "not_collected" ? "Not collected" : section.status === "source_unavailable" ? "Source unavailable" : "Conflicting sources"}`
     ));
     run.json_export.sections.forEach((section, sectionIndex) => {
       const label = section.status === "available" ? "Available" : section.status === "insufficient_evidence" ? "Insufficient evidence" : section.status === "not_collected" ? "Not collected" : section.status === "source_unavailable" ? "Source unavailable" : "Conflicting sources";
@@ -526,22 +526,24 @@ describe("AutomaticResearchReportWorkspace", () => {
     expect(opener).toHaveRole("button"); expect(opener).toHaveAccessibleName(openerName); expect(opener).toBeVisible();
     const tabList = within(result).getByLabelText("Automatic report views");
     expect(tabList).toHaveRole("tablist"); expect(tabList).toBeVisible();
+    scrollIntoViewMock.mockClear();
     fireEvent.click(opener);
     const inspectorName = "Evidence for Cooperative discovery may be a positioning opportunity";
-    const inspector = within(result).getByLabelText(inspectorName);
+    const drawer = await screen.findByRole("dialog", { name: "Cooperative discovery may be a positioning opportunity" });
+    const inspector = within(drawer).getByLabelText(inspectorName);
     expect(inspector).toHaveRole("region"); expect(inspector).toHaveAccessibleName(inspectorName); expect(inspector).toBeVisible();
     const inspectorHeading = within(inspector).getByRole("heading", {
       name: "Cooperative discovery may be a positioning opportunity",
       level: 3
     });
     await waitFor(() => expect(inspectorHeading).toHaveFocus());
-    expect(scrollIntoViewMock).toHaveBeenLastCalledWith({ behavior: "auto", block: "start" });
+    expect(scrollIntoViewMock).not.toHaveBeenCalled();
     expect(within(inspector).getByRole("status")).toHaveTextContent(
       "Evidence opened for Cooperative discovery may be a positioning opportunity."
     );
-    expect(within(result).getAllByLabelText(/^Evidence for/)).toHaveLength(1);
-    expect(tabList.compareDocumentPosition(inspector) & Node.DOCUMENT_POSITION_FOLLOWING).not.toBe(0);
-    expect(inspector.compareDocumentPosition(within(result).getByRole("tabpanel")) & Node.DOCUMENT_POSITION_FOLLOWING).not.toBe(0);
+    expect(screen.getAllByRole("dialog")).toHaveLength(1);
+    expect(result.contains(drawer)).toBe(false);
+    expect(screen.queryByRole("tablist", { name: "Automatic report views" })).not.toBeInTheDocument();
     expect(within(inspector).getByText("claim-999999999999")).toBeInTheDocument();
     expect(within(inspector).getByText("fact-888888888888")).toBeInTheDocument();
     expect(within(inspector).getAllByText("src-333333333333")).toHaveLength(2);
@@ -553,8 +555,9 @@ describe("AutomaticResearchReportWorkspace", () => {
 
     fireEvent.click(within(inspector).getByRole("button", { name: "Close evidence" }));
     await waitFor(() => expect(opener).toHaveFocus());
-    expect(within(result).queryByLabelText(/^Evidence for/)).not.toBeInTheDocument();
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     fireEvent.click(within(tabList).getByRole("tab", { name: "Evidence" }));
+    fireEvent.click(within(result).getByText("Complete evidence registers and validation limits", { selector: "summary" }));
     for (const name of ["Claim evidence audit", "Structured fact register", "Safe Source Record register"]) {
       const heading = within(result).getByText(name, { selector: "h3" });
       expect(heading).toHaveRole("heading"); expect(heading).toHaveAccessibleName(name);
@@ -578,7 +581,7 @@ describe("AutomaticResearchReportWorkspace", () => {
       name: "Inspect evidence for Cooperative discovery may be a positioning opportunity"
     });
     fireEvent.click(sectionOpener);
-    let inspector = within(result).getByRole("region", {
+    let inspector = await screen.findByRole("region", {
       name: "Evidence for Cooperative discovery may be a positioning opportunity"
     });
     fireEvent.click(within(inspector).getByRole("button", { name: "Close evidence" }));
@@ -588,7 +591,7 @@ describe("AutomaticResearchReportWorkspace", () => {
       name: "Inspect evidence for Cooperative discovery may be a positioning opportunity"
     })[0];
     fireEvent.click(topOpener);
-    inspector = within(result).getByRole("region", {
+    inspector = await screen.findByRole("region", {
       name: "Evidence for Cooperative discovery may be a positioning opportunity"
     });
     topOpener.remove();
@@ -607,7 +610,10 @@ describe("AutomaticResearchReportWorkspace", () => {
       name: "Inspect evidence for Cooperative discovery may be a positioning opportunity"
     })[0];
     fireEvent.click(opener);
-    expect(within(result).getByRole("region", { name: /Evidence for/ })).toBeInTheDocument();
+    const drawer = await screen.findByRole("dialog", { name: "Cooperative discovery may be a positioning opportunity" });
+    expect(within(drawer).getByRole("region", { name: /Evidence for/ })).toBeInTheDocument();
+    fireEvent.keyDown(drawer, { key: "Escape" });
+    await waitFor(() => expect(opener).toHaveFocus());
     const reportTab = within(result).getByRole("tab", { name: "Report" });
     reportTab.focus();
     fireEvent.keyDown(reportTab, { key: "End" });
@@ -676,15 +682,19 @@ describe("AutomaticResearchReportWorkspace", () => {
     const opener = within(result).getAllByRole("button", {
       name: "Inspect evidence for Cooperative discovery may be a positioning opportunity"
     })[0];
+    // Retain controls before the modal opens: simulate an external completion,
+    // rather than exposing background controls through a modal accessibility tree.
+    const rerun = screen.getByRole("button", { name: "Run automatic report" });
+    const reportTab = within(result).getByRole("tab", { name: "Report" });
     fireEvent.click(opener);
-    fireEvent.click(screen.getByRole("button", { name: "Run automatic report" }));
+    fireEvent.click(rerun);
     expect(await screen.findByText("The second bounded fixture run failed safely.")).toBeInTheDocument();
-    expect(within(result).getByRole("tab", { name: "Report" })).toHaveAttribute("aria-selected", "true");
-    expect(within(result).getByRole("region", {
+    expect(reportTab).toHaveAttribute("aria-selected", "true");
+    expect(screen.getByRole("region", {
       name: "Evidence for Cooperative discovery may be a positioning opportunity"
     })).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole("button", { name: "Run automatic report" }));
+    fireEvent.click(rerun);
     await waitFor(() => expect(screen.getByText("Replacement synthetic title")).toBeInTheDocument());
     const replacement = screen.getByRole("region", { name: "Synthetic automatic-report foundation result" });
     expect(within(replacement).getByRole("tab", { name: "Report" })).toHaveAttribute("aria-selected", "true");

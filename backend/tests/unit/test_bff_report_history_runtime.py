@@ -79,7 +79,8 @@ def test_disabled_factory_is_never_evaluated_and_surfaces_are_separate() -> None
     assert operations == set(
         AUTHENTICATION_OPERATIONS + SESSION_OPERATIONS + REPORT_HISTORY_OPERATIONS
     )
-    assert len(operations) == 16
+    assert len(operations) == 17
+    assert ("GET", BASE + "/{report_id}/presentation") in operations
     assert ("POST", BASE + "/{report_id}/pdf") in operations
     assert (
         sum(
@@ -99,7 +100,12 @@ def test_disabled_factory_is_never_evaluated_and_surfaces_are_separate() -> None
 
 @pytest.mark.parametrize(
     "changes",
-    [{"authenticated_uow_factory": None}, {"clock": None}, {"clock": lambda: None}],
+    [
+        {"authenticated_uow_factory": None},
+        {"clock": None},
+        {"clock": lambda: None},
+        {"web_presentation": object()},
+    ],
 )
 def test_invalid_dependency_fails_before_database_or_provider(
     key: rsa.RSAPrivateKey, changes: dict[str, Any]

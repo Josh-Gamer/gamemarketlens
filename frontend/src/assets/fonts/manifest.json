@@ -1,0 +1,21 @@
+{
+  "license": "SIL Open Font License 1.1",
+  "repertoire": "U+0020–U+024E, U+2000–U+206F intersected with source glyphs",
+  "source": "backend/src/game_market_intel/publication/fonts/manifest.json",
+  "fonts": [
+    {
+      "file": "GMLText-Regular.woff",
+      "weight": 400,
+      "bytes": 19320,
+      "sha256": "b07664dabd27c7482bdd1871b3815c7da1fd13c9aee4666ef75cf6a860943d5d",
+      "source_sha256": "ae0fcd4f77088a9ef42b681fd6730bbf165ab28ec38a4cbd08139425ff957239"
+    },
+    {
+      "file": "GMLDisplay-Semibold.woff",
+      "weight": 600,
+      "bytes": 19480,
+      "sha256": "0f955bd9f50be6011d33f1fb9303b5ab753e93106aced39e4a9ff68435e124ad",
+      "source_sha256": "eb5cb8bacd18ba182fe17a405812ec89071cca2c22dc0b999d732a3a597e5351"
+    }
+  ]
+}

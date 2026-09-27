@@ -16,25 +16,27 @@ const json = (data: unknown) => new Response(JSON.stringify({ data, warnings: []
   { headers: { "Content-Type": "application/json" } });
 function deferred<T>() { let resolve!: (value: T) => void; const promise = new Promise<T>((yes) => { resolve = yes; }); return { promise, resolve }; }
 const accounts: AccountSession[] = [];
-afterEach(() => { act(() => accounts.forEach((account) => account.dispose())); accounts.length = 0; });
+afterEach(() => { act(() => accounts.forEach((account) => account.dispose())); accounts.length = 0;
+  window.history.replaceState(null, "", "/"); });
 function setup(fetcher: ReturnType<typeof vi.fn>, realHistory = false) {
+  window.history.replaceState(null, "", "/research");
   vi.stubGlobal("fetch", realHistory ? fetcher : withEmptyCapacity(fetcher as typeof fetch));
   const account = new AccountSession(new BffTransport({ kind: "protected", origin: window.location.origin }));
   accounts.push(account);
   const view = render(<StrictMode><AccountSessionProvider account={account}><App /></AccountSessionProvider></StrictMode>);
   return { account, ...view };
 }
-const brand = () => screen.getByRole("heading", { name: "Game Market Intelligence Agent" });
+const brand = () => screen.getByRole("link", { name: "GameMarketLens home" });
 const noAuthorization = () => {
   expect(screen.queryByRole("button", { name: "Sign in" })).not.toBeInTheDocument();
   expect(screen.queryByRole("button", { name: "Sign up" })).not.toBeInTheDocument();
   expect(screen.queryByRole("button", { name: "Create account" })).not.toBeInTheDocument();
 };
-function openSecurity(advanced = false) {
-  const toggle = screen.getByRole("button", { name: "Account & security" });
-  fireEvent.click(toggle);
-  expect(toggle).toHaveAttribute("aria-expanded", "true");
-  expect(toggle).toHaveAttribute("aria-controls", "account-security");
+async function openSecurity(advanced = false) {
+  fireEvent.click(screen.getByRole("link", { name: "Account" }));
+  expect(await screen.findByRole("region", { name: "Account security details" })).toBeVisible();
+  expect(window.location.pathname).toBe("/account");
+  expect(screen.getByRole("link", { name: "Account" })).toHaveAttribute("aria-current", "page");
   if (advanced) fireEvent.click(screen.getByText("Session details / Advanced"));
 }
 
@@ -43,14 +45,19 @@ describe("R4 account UX through actual AccountSession, BffTransport and App", ()
     const pending = deferred<Response>(), fetcher = vi.fn().mockReturnValue(pending.promise);
     setup(fetcher);
     const heading = brand(); expect(heading).toBeVisible(); noAuthorization();
+    expect(screen.getByRole("link", { name: "Account" })).toHaveAccessibleDescription("Checking…");
     const navigation = screen.getByRole("navigation", { name: "Product destinations" });
-    for (const button of within(navigation).getAllByRole("button")) {
-      expect(button).toBeDisabled(); fireEvent.click(button);
-    }
+    expect(within(navigation).getAllByRole("link")).toHaveLength(4);
+    fireEvent.click(within(navigation).getByRole("link", { name: "Methodology" }));
+    expect(window.location.pathname).toBe("/methodology");
     expect(screen.queryByLabelText("Game name")).not.toBeInTheDocument();
     expect(fetcher).toHaveBeenCalledTimes(1);
     await act(async () => { pending.resolve(json(anonymous)); });
     expect(brand()).toBe(heading); expect(heading).toBeVisible();
+    expect(screen.getByRole("link", { name: "Account" })).toHaveAccessibleDescription("Signed out");
+    expect(screen.getByRole("region", { name: "Account" })).toHaveAttribute("data-session-quiet", "true");
+    noAuthorization();
+    fireEvent.click(screen.getByRole("link", { name: "Account" }));
     const signIn = screen.getByRole("button", { name: "Sign in" });
     expect(signIn).toBeEnabled();
     expect(screen.queryByRole("button", { name: "Sign up" })).not.toBeInTheDocument();
@@ -62,9 +69,13 @@ describe("R4 account UX through actual AccountSession, BffTransport and App", ()
     const pending = deferred<Response>(), fetcher = vi.fn().mockRejectedValueOnce(new TypeError("offline")).mockReturnValue(pending.promise);
     const { account } = setup(fetcher);
     const retry = await screen.findByRole("button", { name: "Retry session check" });
+    expect(screen.getByRole("link", { name: "Account" })).toHaveAccessibleDescription("Unavailable");
     expect(brand()).toBeVisible(); noAuthorization();
+    expect(screen.getAllByText("We couldn't confirm your session. This doesn't mean it has expired.")).toHaveLength(1);
+    expect(screen.queryByText("Your session could not be confirmed. Check again when ready.")).not.toBeInTheDocument();
     expect(screen.queryByLabelText("Game name")).not.toBeInTheDocument();
     fireEvent.click(retry); fireEvent.click(retry);
+    expect(screen.getByRole("region", { name: "Account" })).toHaveAttribute("data-session-quiet", "false");
     expect(retry).toBeInTheDocument(); expect(retry).toBeDisabled();
     noAuthorization(); expect(fetcher).toHaveBeenCalledTimes(2);
     await act(async () => { pending.resolve(json(active)); await account.check(); });
@@ -77,10 +88,13 @@ describe("R4 account UX through actual AccountSession, BffTransport and App", ()
       { ...active.session, session_id: "00000000-0000-0000-0000-000000000002", is_current: false, browser_family: "firefox", operating_system_family: "linux" }
     ] }));
     setup(fetcher); await screen.findByLabelText("Game name"); noAuthorization();
+    expect(screen.getByRole("link", { name: "Account" })).toHaveAccessibleDescription("Signed in");
     expect(screen.queryByText(active.session.session_id)).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Check session again" })).not.toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Account & security" })).toHaveAttribute("aria-expanded", "false");
-    openSecurity(); expect(fetcher).toHaveBeenCalledTimes(1);
+    expect(screen.queryByRole("button", { name: "Account & security" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Sign out" })).not.toBeInTheDocument();
+    expect(screen.getByRole("region", { name: "Account" })).toHaveAttribute("data-session-quiet", "true");
+    await openSecurity(); expect(fetcher).toHaveBeenCalledTimes(1);
     expect(screen.getByText(active.session.session_id)).not.toBeVisible();
     expect(screen.getByRole("button", { name: "Rotate current session" })).not.toBeVisible();
     fireEvent.click(screen.getByRole("button", { name: "Show or refresh my sessions" }));
@@ -107,14 +121,14 @@ describe("R4 account UX through actual AccountSession, BffTransport and App", ()
       } })));
     const { account } = setup(fetcher, true); await screen.findByLabelText("Game name");
     const heading = brand();
-    fireEvent.click(screen.getByRole("button", { name: "Recent reports" }));
+    fireEvent.click(screen.getByRole("link", { name: "Library" }));
     // One shared entry capacity read and one explicit history navigation read.
     await waitFor(() => expect(fetcher).toHaveBeenCalledTimes(3));
     let checking!: Promise<void>; act(() => { checking = account.check(); });
     await act(async () => { fresh.resolve(json({ ...active, csrf_token: "c1.changed." + "b".repeat(43) })); await checking; });
     expect(brand()).toBe(heading);
     expect(await screen.findByLabelText("Game name")).toBeVisible();
-    expect(screen.getByRole("button", { name: "Research a game" })).toHaveAttribute("aria-current", "page");
+    expect(screen.getByRole("link", { name: "Research" })).toHaveAttribute("aria-current", "page");
     expect(fetcher.mock.calls.map(([url]) => url)).toEqual([
       "/api/v1/session", "/api/v1/reports", "/api/v1/reports", "/api/v1/session", "/api/v1/reports"
     ]);
@@ -134,6 +148,8 @@ describe("R4 account UX through actual AccountSession, BffTransport and App", ()
     expect(input).not.toBeVisible(); expect(workspace).toHaveAttribute("hidden"); expect(workspace).toHaveAttribute("inert");
     expect(frame.querySelector("svg")).toHaveAttribute("height", "2400");
     expect(frame.querySelector("svg")).not.toHaveTextContent("Retained draft");
+    expect(screen.getByRole("region", { name: "Account" })).toHaveAttribute("data-session-quiet", "true");
+    expect(screen.getByRole("link", { name: "Account" })).toHaveAccessibleDescription("Checking…");
     expect(frame).not.toHaveAttribute("style"); expect(workspace).not.toHaveAttribute("style");
     expect(document.getElementById("account-session-status")).toHaveFocus();
     expect(() => account.lease()).toThrow();
@@ -149,7 +165,7 @@ describe("R4 account UX through actual AccountSession, BffTransport and App", ()
   it("hides account details and expires the session portal through a soft check", async () => {
     const fresh = deferred<Response>(), fetcher = vi.fn().mockResolvedValueOnce(json(active)).mockReturnValue(fresh.promise);
     const { account } = setup(fetcher); await screen.findByLabelText("Game name");
-    openSecurity(true);
+    await openSecurity(true);
     const details = screen.getByRole("region", { name: "Account security details" });
     fireEvent.click(screen.getByRole("button", { name: "Sign out" }));
     const confirm = within(screen.getByRole("dialog")).getByRole("button", { name: "Confirm session action" });
@@ -165,13 +181,19 @@ describe("R4 account UX through actual AccountSession, BffTransport and App", ()
     const fresh = deferred<Response>(), fetcher = vi.fn().mockResolvedValueOnce(json(active)).mockReturnValue(fresh.promise);
     const { account } = setup(fetcher); const input = await screen.findByLabelText<HTMLInputElement>("Game name");
     fireEvent.change(input, { target: { value: "Previous private draft" } });
-    openSecurity(true); const oldFrame = input.closest("[data-session-layout]")!;
+    await openSecurity(true); const oldFrame = input.closest("[data-session-layout]")!;
     let checking!: Promise<void>; act(() => { checking = account.check(); });
     await act(async () => { fresh.resolve(json(next)); await checking; });
     expect(brand()).toBeVisible(); expect(input).not.toBeInTheDocument(); expect(oldFrame).not.toBeInTheDocument();
     expect(document.querySelector("[data-session-layout='pending']")).toBeNull();
     expect(screen.queryByRole("region", { name: "Account security details" })).not.toBeInTheDocument();
-    if (next === anonymous) expect(screen.getByRole("button", { name: "Sign in" })).toBeEnabled();
-    else { expect(screen.getByLabelText("Game name")).toHaveValue(""); expect(screen.getByRole("button", { name: "Account & security" })).toHaveAttribute("aria-expanded", "false"); }
+    if (next === anonymous) {
+      fireEvent.click(screen.getByRole("link", { name: "Account" }));
+      expect(screen.getByRole("button", { name: "Sign in" })).toBeEnabled();
+    } else {
+      expect(screen.getByLabelText("Game name")).toHaveValue("");
+      expect(screen.queryByRole("button", { name: "Sign out" })).not.toBeInTheDocument();
+      expect(screen.getByRole("link", { name: "Account" })).not.toHaveAttribute("aria-current");
+    }
   });
 });

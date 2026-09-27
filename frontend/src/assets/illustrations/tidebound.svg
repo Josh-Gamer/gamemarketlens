@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600" role="img" aria-labelledby="title"><title id="title">Tidebound — original fictional coastal adventure illustration</title>
+<defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#142e49"/><stop offset="1" stop-color="#537d8b"/></linearGradient><linearGradient id="sea" x2="0" y2="1"><stop stop-color="#234f66"/><stop offset="1" stop-color="#0a1d32"/></linearGradient></defs>
+<path fill="url(#sky)" d="M0 0H960V600H0Z"/><path fill="#eddbab" d="M651 53a77 77 0 1 0 0 154 77 77 0 0 0 0-154"/>
+<path fill="#203d56" d="m0 317 134-106 81 29 58-101 89 45 69 117 115 48 111-82 61 52 146-15 96 44v252H0Z"/>
+<path fill="#385970" d="m0 348 100-90 67 16 58 51 116-53 155 40 83 48 83-53 125 16 111-43 62 47v273H0Z"/>
+<path fill="url(#sea)" d="M0 353Q219 327 451 365T960 350V600H0Z"/>
+<path fill="#82afbb" opacity=".44" d="M419 391h266l-77 5H449Zm40 27h235l-120 6H472Zm-5 30h246l-109 7H423Zm-229 71h310l-78 6H178Zm304-42h277l-49 5H581Z"/>
+<path fill="#182b3b" d="m0 600 180-58 78-79 45-114 51-89 54-9 45 65-4 78 42 99 109 107Z"/>
+<path fill="#345566" d="m234 600 34-118 45-81 21-100 56-37-7 91 18 78-32 57-35 110Z"/>
+<path fill="#bda184" d="m333 306 42-143h38l37 144-25 24h-67Z"/>
+<path fill="#e5cc9e" d="m354 306 30-143h19l25 143Z"/>
+<path fill="#263a46" d="M367 133h51v34h-51Zm-10-8 36-27 37 27Z"/>
+<path fill="#f3c878" d="M374 137h12v22h-12Zm20 0h15v22h-15Z"/>
+<path fill="#efdc9b" opacity=".15" d="m394 138 429-88-34 205-395-102Z"/>
+<path fill="#172c3e" d="M385 260h13v39h-13Zm-42 62 36-15 61 8-1 12-61-7-33 13Z"/>
+<path stroke="#b2bfb0" stroke-width="2" fill="none" d="m337 365 44-16 27 15m-70 21 41-16 31 11m-85 39 52-23 46 24m-113 37 64-36 57 45"/>
+<path fill="#091b2b" d="m705 404 14-44 6 42 25 12-45-1Zm10-46 11-52 38 64-41-13Z"/>
+<path stroke="#142c43" stroke-width="3" fill="none" d="m103 100 14-7 15 7m13 15 12-6 14 5m52-43 12-5 12 5m432 225 12-6 11 7"/>
+<path fill="#102238" d="M0 553q47-49 97-21l44 68H0Zm837 47q30-72 72-65l51-27v92Z"/>
+</svg>

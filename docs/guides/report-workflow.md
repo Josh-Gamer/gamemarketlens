@@ -2,10 +2,10 @@
 
 Status: current workflow guide. Hosted access is controlled; public registration and research remain closed at the last recorded observation. A visible implementation is not permission to start a live run. [Source support](../product/source-support.md) describes each family's actual evidence.
 
-1. Search a game and explicitly select the intended identity. Check edition/platform and any required source binding rather than accepting a similar title.
+1. Open **Research**, search a game and explicitly select the intended identity. Check edition/platform and any required source binding rather than accepting a similar title. The preparation view separates requested sources, saved-report space and the single Generate action.
 2. Use the single **Generate report** entry when an authorized profile is available. Requested sources are intent; acquired/missing/excluded describe actual collection.
 3. Read the Report with Evidence and limitations. Facts, cited analysis and recommendations are different. A limited or partial result should make absent coverage visible.
-4. Distinguish the current response from a confirmed saved record. Only confirmed persistence supports the Saved claim. Recent reports can reopen the owner's immutable original.
+4. Distinguish the current response from a confirmed saved record. Only confirmed persistence supports the Saved claim. **Library** lists the owner's recent reports and reopens immutable originals. Local library filtering and Evidence filters make no new research request; citation controls open an evidence drawer and return focus when closed.
 5. For a saved joint report, choose **Download PDF** for its GameMarketLens research edition. **Advanced downloads · Canonical originals** retains exact JSON/Markdown. Other report families retain their original downloads; PDF is currently joint-only. A download request/acknowledgement is not independent proof that the file reached disk.
 6. Regenerate only the exact saved scope through explicit reauthorization. A child has a new generation and immutable parent/root linkage; changed inputs require a new root.
 7. Protected roots and children share five active slots across supported families. A full account requires an explicit named deletion; there is no automatic eviction. Deletion semantics retain tombstone/cost/audit duties and do not promise secure erase or full account closure.
@@ -18,9 +18,11 @@ Pending checks are questions tied to saved gaps, not completed research or autom
 
 ## GameMarketLens PDF
 
-Reopen a confirmed saved joint report before exporting. PDF includes an executive
-brief, fourteen chapters, complete saved limitations and linked source/fact/claim
-references. It is a derived publication, not a refreshed research result. Export
+Reopen a confirmed saved current joint report before exporting. Full and partial
+coverage both support PDF. Missing sources, insufficient evidence and absent game
+images do not disable export. The complete no-image edition retains every chapter.
+PDF includes an executive brief, fourteen chapters, complete saved limitations and
+linked source/fact/claim references. It is a derived publication, not a refreshed research result. Export
 creates no new model research, report slot, generation or fee operation. Original
 research time, PDF export time and template/font versions remain distinct.
 
@@ -31,8 +33,10 @@ cancels pending work and clears undelivered browser objects. Files already saved
 to your device remain there. The UI says download requested; check the browser's
 download list for the actual saved file.
 
-Images require separate active presentation permission. Without it, the branded
-no-image edition is available without looking up keys or contacting IGDB. Image
+IGDB image embedding in PDF is an author-approved purpose. Actual acquisition
+still requires the exact admitted game, owner, original and active presentation
+scope. Without active admission, the branded no-image edition is available without
+looking up keys or contacting IGDB. Image
 failure does not refresh facts, change coverage or bypass report authorization.
 See the [implementation and bounded acceptance](../project/gamemarketlens-research-pdf.md).
 

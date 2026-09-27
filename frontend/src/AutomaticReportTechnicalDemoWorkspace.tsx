@@ -1,8 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
-import Button from "@mui/material/Button";
-import Card from "@mui/material/Card";
-import Typography from "@mui/material/Typography";
+import Button from "./components/ui/button";
+import { Card, Typography } from "./components/ui/surface";
 
 import { isAbortError, listResearchReportExamples, runResearchReportExample } from "./api";
 import type {

@@ -234,6 +234,22 @@ beforeEach(() => {
 });
 
 describe("GameMatchTechnicalPreviewWorkspace", { timeout: 15_000 }, () => {
+  it("keeps IME confirmation Enter local until an explicit completed search", async () => {
+    resolveGameIdentityMatchesMock.mockResolvedValue(envelope(createGameIdentityMatchResolveData()));
+    render(<GameMatchTechnicalPreviewWorkspace active />);
+    const input = screen.getByRole("textbox", { name: "Game name" });
+    fireEvent.change(input, { target: { value: "合成灯笼" } });
+    fireEvent.compositionStart(input);
+    expect(fireEvent.keyDown(input, { key: "Enter", isComposing: true })).toBe(false);
+    expect(fireEvent.keyDown(input, { key: "Enter", keyCode: 229 })).toBe(false);
+    expect(resolveGameIdentityMatchesMock).not.toHaveBeenCalled();
+    fireEvent.compositionEnd(input);
+    expect(fireEvent.keyDown(input, { key: "Enter", isComposing: false, keyCode: 13 })).toBe(true);
+    fireEvent.submit(screen.getByRole("form", { name: "Search provider-neutral game matches" }));
+    await waitFor(() => expect(resolveGameIdentityMatchesMock).toHaveBeenCalledTimes(1));
+    expect(runIgdbGameProfileResearchReportMock).not.toHaveBeenCalled();
+  });
+
   it("generates the selected IGDB profile through the single report action", async () => {
     const data = igdbOnlyData();
     data.requested_name = "Hades";
@@ -306,9 +322,9 @@ describe("GameMatchTechnicalPreviewWorkspace", { timeout: 15_000 }, () => {
     expect(screen.getByRole("heading", {
       name: "Find and select one game"
     })).toBeInTheDocument();
-    expect(screen.getByText("Search and selection make no agent, LLM, or report call."))
+    expect(screen.getByText(/Search and selection do not generate a report or call the model/))
       .toBeInTheDocument();
-    expect(screen.getByText(/Report capture status is returned after generation/))
+    expect(screen.getByText(/Your selection stays in this tab until you explicitly generate/))
       .toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /generate|continue/i }))
       .not.toBeInTheDocument();
@@ -1068,17 +1084,18 @@ describe("GameMatchTechnicalPreviewWorkspace", { timeout: 15_000 }, () => {
     expect(await screen.findByRole("region", {
       name: /^Evidence for /
     })).toBeInTheDocument();
+    expect(screen.queryByRole("tab", { name: "Report" })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Close dialog" }));
 
     fireEvent.click(generate);
     expect(await screen.findByText(
       "The Wikidata-only report failed safely. A prior compatible report remains reviewable."
     )).toBeInTheDocument();
     expect(resultHeading).toBeInTheDocument();
-    expect(screen.getByRole("region", {
-      name: /^Evidence for /
-    })).toBeInTheDocument();
     expect(screen.getByRole("tab", { name: "Report" }))
       .toHaveAttribute("aria-selected", "true");
+    fireEvent.click(screen.getAllByRole("button", { name: /^Inspect evidence for / })[0]!);
+    expect(await screen.findByRole("region", { name: /^Evidence for / })).toBeInTheDocument();
   });
 
   it("invalidates a Wikidata-only selection after a fresh identity mismatch", async () => {

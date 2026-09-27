@@ -357,14 +357,19 @@ original BFF lifespan. Missing/local/mixed/tampered/unknown/reparse-linked
 outputs fail with a fixed error. No nearby-output search, build/download,
 runtime HTML rewriting or anonymous fallback occurs.
 
-Enabled HTTP adds public GET/HEAD `/`, `/gmi-mark.svg` and only admitted
-`/assets/{asset_name:path}` members. There is no index alias, SPA fallback,
-directory listing or public descriptor. These three static patterns are
-additional to the unchanged 25 business operations. Public immutable bytes
-carry fixed MIME/length, no-store, nosniff and same-origin referrer policy;
-they contain no personalized data or Set-Cookie. API auth/cache/error handling
-remains under the existing BFF owner. Disk changes take effect only after a
-new successful startup; stopping still drains and closes the original owners.
+R6 admits public GET/HEAD shells for `/`, `/research`, `/library`, `/account`,
+`/methodology` and the strict `/reports/report-[0-9a-f]{12}` shape. The shell
+contains no private report. Eight fixed brand/manifest aliases and the closed
+hashed asset graph include verified PNG/ICO/SVG and self-hosted WOFF resources.
+There is no arbitrary SPA fallback, directory listing or public descriptor.
+Only admitted content-hashed assets receive the existing public cache policy;
+shells and stable aliases remain no-store, with fixed MIME/length, nosniff and
+same-origin referrer policy. No personalized bytes or Set-Cookie are added.
+The separate report presentation operation requires existing session/CSRF/owner
+checks, exact game/original-hash/time admission and validated image bytes. Its
+three no-store headers and release-time session/original rechecks preserve the
+private boundary. Default image admission is absent. Disk changes take effect
+only after new successful startup; shutdown drains the original owners.
 
 Canonical task-PG accepts `--web-bundle-root <absolute-task-build>` to run a
 separate Web stage through the existing seven-family/continuation matrix.

@@ -1,5 +1,13 @@
-.panel { padding: 1rem; margin-block: 1rem; overflow-wrap: anywhere; }
-.candidate { border-block-start: 1px solid var(--mui-palette-divider); padding-block: 0.75rem; }
+.panel { display: grid; gap: 1.25rem; align-items: start; padding: clamp(1.25rem, 3vw, 2rem); margin-block: 2rem; overflow-wrap: anywhere; background: var(--gml-paper-muted); border-block: 1px solid var(--gml-line); }
+.panel > h3, .panel > h4, .panel > p, .supplement > h4, .supplement > p { margin: 0; }
+.panel > button, .supplement > button { justify-self: start; }
+.manual { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: .75rem; max-width: 52rem; padding-block: .5rem; }
+.supplement { display: grid; gap: 1rem; border-top: 1px solid var(--gml-line); padding-top: 1.75rem; margin-top: .5rem; }
+.supplement > p:empty { display: none; }
+@media (max-width: 640px) { .manual { grid-template-columns: 1fr; gap: .8rem; } .manual > button { justify-self: start; } .panel { margin-block: 1.5rem; } }
+.candidate { display: grid; gap: .8rem; border-block-start: 1px solid var(--gml-line); padding-block: 1.25rem; }
+.candidate > p, .candidate > h4, .candidate > h5 { margin: 0; }
+.candidate > button { justify-self: start; }
 .candidate dl { display: grid; gap: 0.5rem; margin-block: 0.5rem; }
 .candidate dt { font-weight: 600; }
 .candidate dd { margin: 0; }

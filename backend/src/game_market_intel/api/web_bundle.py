@@ -21,6 +21,14 @@ from starlette.responses import Response
 
 from game_market_intel.api.bff_report_history_http import safe_report_error
 from game_market_intel.api.web_cache import PUBLIC_ASSET_CACHE, PUBLIC_ASSET_MARKER
+from game_market_intel.api.web_presentation import (
+    PUBLIC_PAGES,
+    REPORT_PAGE,
+    STABLE_WEB_FILES,
+    css_references,
+    manifest_references,
+    validate_presentation_file,
+)
 
 WEB_BUNDLE_ROOT = "GMI_WEB_BUNDLE_ROOT"
 WEB_DESCRIPTOR = "gmi-web-bundle.json"
@@ -28,12 +36,16 @@ MAX_FILES = 64
 MAX_FILE_BYTES = 2 * 1024 * 1024
 MAX_TOTAL_BYTES = 8 * 1024 * 1024
 MAX_DESCRIPTOR_BYTES = 64 * 1024
-_ASSET = re.compile(r"assets/[A-Za-z0-9_-]+-[A-Za-z0-9_-]{8,64}\.(js|css|svg)")
+_ASSET = re.compile(r"assets/[A-Za-z0-9_-]+-[A-Za-z0-9_-]{8,64}\.(js|css|svg|png|woff)")
 _MIME = {
     ".html": "text/html",
     ".js": "text/javascript",
     ".css": "text/css",
     ".svg": "image/svg+xml",
+    ".png": "image/png",
+    ".ico": "image/x-icon",
+    ".woff": "font/woff",
+    ".webmanifest": "application/manifest+json",
 }
 
 
@@ -71,7 +83,8 @@ def _public_path(value: object) -> bool:
         type(value) is str
         and len(value) <= 180
         and (
-            value in {"index.html", "gmi-mark.svg"}
+            value == "index.html"
+            or value in STABLE_WEB_FILES
             or _ASSET.fullmatch(value) is not None
         )
     )
@@ -233,7 +246,11 @@ class _HtmlReferences(HTMLParser):
         if tag == "meta" and values.get("name") == "gmi-build-profile":
             self.profiles.append(values.get("content"))
         for name, value in attrs:
-            if name in {"src", "href"}:
+            if name in {"src", "href"} or (
+                tag == "meta"
+                and values.get("property") == "og:image"
+                and name == "content"
+            ):
                 if (
                     not value
                     or not value.startswith("/")
@@ -321,6 +338,18 @@ def load_protected_bundle(root: Path) -> Mapping[str, WebFile]:
             digest = hashlib.sha256(content).hexdigest()
             if len(content) != record["bytes"] or digest != record["sha256"]:
                 raise _invalid()
+            validate_presentation_file(name, content)
+            expected_refs = (
+                css_references(content)
+                if name.endswith(".css")
+                else manifest_references(_json(content))
+                if name == "site.webmanifest"
+                else None
+            )
+            if expected_refs is not None and (
+                expected_refs != set(record["imports"]) or record["dynamic_imports"]
+            ):
+                raise _invalid()
             loaded[name] = WebFile(content, _MIME[Path(name).suffix], digest)
         html = _HtmlReferences()
         html.feed(loaded["index.html"].content.decode("utf-8", "strict"))
@@ -355,7 +384,8 @@ class WebBundleResources:
             or raw != path.encode("ascii", "replace")
         ):
             return safe_report_error(404, "not_found")
-        name = "index.html" if path == "/" else path.removeprefix("/")
+        shell = path in PUBLIC_PAGES or REPORT_PAGE.fullmatch(path) is not None
+        name = "index.html" if shell else path.removeprefix("/")
         selected = self.files.get(name) if self.files is not None else None
         if selected is None:
             return safe_report_error(404, "not_found")
@@ -375,8 +405,14 @@ class WebBundleResources:
         )
 
     def attach(self, app: FastAPI) -> None:
-        # Public GET/HEAD delivery patterns are additional to the 25 business APIs.
-        for path in ("/", "/gmi-mark.svg", "/assets/{asset_name:path}"):
+        # Only named product pages and a strict report-id shape receive the shell.
+        paths = (
+            *sorted(PUBLIC_PAGES),
+            "/reports/{report_id}",
+            *("/" + name for name in sorted(STABLE_WEB_FILES)),
+            "/assets/{asset_name:path}",
+        )
+        for path in paths:
             app.add_route(
                 path, self.respond, methods=["GET", "HEAD"], include_in_schema=False
             )

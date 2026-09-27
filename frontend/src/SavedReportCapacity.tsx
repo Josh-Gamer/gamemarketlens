@@ -1,4 +1,4 @@
-import Button from "@mui/material/Button";
+import Button from "./components/ui/button";
 import { useReportWorkflow } from "./reportWorkflow";
 
 export function SavedReportCapacity({ onManage }: { onManage: () => void }) {
@@ -12,11 +12,11 @@ export function SavedReportCapacity({ onManage }: { onManage: () => void }) {
       ? "Checking saved report capacity…"
       : "Saved report capacity could not be confirmed. Refresh before creating a report.";
   return (
-    <section aria-label="Saved report capacity">
+    <section aria-label="Saved report capacity" className="gml-capacity-strip">
       <p role="status" aria-live="polite">{message}</p>
-      <Button type="button" disabled={!workflow.current() || capacity.status === "loading"}
+      <div className="gml-action-row"><Button type="button" disabled={!workflow.current() || capacity.status === "loading"}
         onClick={() => workflow.refreshCapacity()}>Refresh saved reports</Button>
-      <Button type="button" disabled={!workflow.current()} onClick={onManage}>Manage saved reports</Button>
+      <Button type="button" disabled={!workflow.current()} onClick={onManage}>Manage saved reports</Button></div>
     </section>
   );
 }

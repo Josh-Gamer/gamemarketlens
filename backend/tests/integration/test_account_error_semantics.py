@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import asyncio
+import base64
+import hashlib
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from dataclasses import replace
@@ -73,6 +75,14 @@ def safe_page(response: httpx.Response, status: int) -> None:
     assert "default-src 'none'" in response.headers["content-security-policy"]
     assert b'href="/"' in response.content
     assert b"<script" not in response.content
+    assert b"GameMarketLens" in response.content
+    assert response.content.count(b"<style>") == 1
+    css = response.content.split(b"<style>")[1].split(b"</style>")[0]
+    digest = base64.b64encode(hashlib.sha256(css).digest()).decode("ascii")
+    csp = response.headers["content-security-policy"]
+    assert f"style-src 'sha256-{digest}'" in csp
+    assert "unsafe-inline" not in csp and "https:" not in csp
+    assert b"src=" not in response.content and b"style=" not in response.content
     assert b"refresh" not in response.content
     assert len(response.headers.get_list("set-cookie")) == 1
     assert response.headers["set-cookie"].startswith(TX + "=")

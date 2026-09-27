@@ -10,15 +10,15 @@
 .tableScroll th, .tableScroll td { padding: .7rem; border-bottom: 1px solid currentColor; vertical-align: top; }
 .contents { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 23rem), 1fr)); gap: .8rem 2rem; padding-left: 1.5rem; }
 .contents span { display: block; font-size: .8rem; margin-top: .2rem; }
-.section { padding-block: 1.2rem; margin-top: 1.5rem; border-top: 1px solid currentColor; scroll-margin-top: 1rem; }
+.section { padding-block: 1.8rem; margin-top: 1.5rem; border-top: 1px solid var(--gml-line); scroll-margin-top: 1rem; }
 .section article { border-left: 3px solid currentColor; padding-left: 1rem; margin-block: 1rem; }
 .metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: 1rem; }
-.metrics dd { margin: .4rem 0 1rem; font-variant-numeric: tabular-nums; }
-.offer { min-width: 0; border: 1px solid currentColor; border-radius: .5rem; padding: 1rem; }
+.metrics dd { margin: .4rem 0 1rem; font-variant-numeric: tabular-nums; font-size: 1.25rem; font-weight: 600; }
+.offer { min-width: 0; border-top: 3px solid var(--gml-cyan-deep); background: var(--gml-paper-muted); padding: 1.3rem; }
+.offer dd { font-size: .85rem; font-weight: 400; }
 .price { font-size: 1.8rem; font-variant-numeric: tabular-nums; }
 .actions { display: flex; flex-wrap: wrap; gap: .6rem; margin-block: 1rem; }
-.actions button { padding: .65rem 1rem; border: 1px solid currentColor; border-radius: .4rem; background: transparent; color: inherit; font: inherit; cursor: pointer; }
-.actions button[aria-selected="true"] { font-weight: 700; border-bottom-width: 4px; }
+.actions { align-items: center; }
 .result blockquote { border-left: 3px solid currentColor; margin: 1rem 0; padding-left: 1rem; }
 .result :focus-visible { outline: 3px solid currentColor; outline-offset: 4px; }
 .result summary { cursor: pointer; padding-block: .5rem; }

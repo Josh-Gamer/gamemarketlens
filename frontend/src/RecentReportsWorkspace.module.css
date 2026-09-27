@@ -61,10 +61,9 @@
 }
 
 .layout {
-  align-items: start;
   display: grid;
   gap: 24px;
-  grid-template-columns: minmax(260px, 0.75fr) minmax(0, 1.75fr);
+  grid-template-columns: minmax(0, 1fr);
   min-width: 0;
 }
 

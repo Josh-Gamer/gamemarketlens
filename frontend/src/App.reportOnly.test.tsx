@@ -1,5 +1,5 @@
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import App from "./App";
 import { createSelectedIgdbWikidataResearchReportRunData } from "./test/automaticResearchReportFixture";
@@ -39,7 +39,9 @@ function installFetch() {
   return { fetchMock, saved };
 }
 
+beforeEach(() => { window.history.replaceState(null, "", "/research"); });
 afterEach(() => {
+  window.history.replaceState(null, "", "/");
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
 });
@@ -56,8 +58,8 @@ describe("automatic-report default App", () => {
     await screen.findByText("Backend available");
     expect(fetchMock.mock.calls.map(([url]) => String(url))).toEqual(["/api/health"]);
     const destinations = screen.getByRole("navigation", { name: "Product destinations" });
-    expect(within(destinations).getAllByRole("button").map((button) => button.textContent))
-      .toEqual(["Research a game", "Recent reports"]);
+    expect(within(destinations).getAllByRole("link").map((link) => link.textContent))
+      .toEqual(["Research", "Library", "Methodology", "Account"]);
     expect(screen.queryByRole("button", {
       name: /Advanced tools|Manual research|Custom Analysis|shortlist|legacy|examples/i
     })).not.toBeInTheDocument();
@@ -75,7 +77,7 @@ describe("automatic-report default App", () => {
     await screen.findByText("Backend available");
     const gameName = screen.getByLabelText("Game name");
     const destinations = within(screen.getByRole("navigation", { name: "Product destinations" }));
-    const recentReports = destinations.getByRole("button", { name: "Recent reports" });
+    const recentReports = destinations.getByRole("link", { name: "Library" });
     fireEvent.change(gameName, { target: { value: "Synthetic Lantern" } });
     fireEvent.click(screen.getByRole("button", { name: "Search games" }));
     fireEvent.click(await screen.findByRole("button", { name: "Select Synthetic Lantern" }));
@@ -100,7 +102,7 @@ describe("automatic-report default App", () => {
     );
     await waitFor(() => expect(savedHeading).toHaveFocus());
     fireEvent.click(screen.getByText("Back to research", { selector: "button" }));
-    await waitFor(() => expect(recentReports).toHaveFocus());
+    await waitFor(() => expect(screen.getByRole("heading", { name: "Start with the right game." })).toHaveFocus());
     expect(reportHeading).toBeVisible();
     expect(gameName).toHaveValue("Synthetic Lantern");
     expect(screen.getByText("Selected game identity", { selector: "h3" })).toBeInTheDocument();
@@ -109,10 +111,13 @@ describe("automatic-report default App", () => {
     expect(fetchMock.mock.calls.filter(([url]) => String(url) === "/api/research-reports/history"))
       .toHaveLength(1);
     fireEvent.click(recentReports);
-    expect(savedHeading).toBeVisible();
-    // The existing history leaf refreshes once on explicit reentry.
-    expect(fetchMock.mock.calls.filter(([url]) => String(url) === "/api/research-reports/history"))
-      .toHaveLength(2);
+    await waitFor(() => expect(historyHeading).toBeVisible());
+    expect(window.location.pathname).toBe("/library");
+    expect(savedHeading).not.toBeInTheDocument();
+    // Library navigation returns to its list; the research draft remains mounted.
+    expect(reportHeading).toBeInTheDocument();
+    await waitFor(() => expect(fetchMock.mock.calls.filter(([url]) => String(url) === "/api/research-reports/history"))
+      .toHaveLength(2));
     expect(fetchMock.mock.calls.filter(([url]) => String(url).endsWith("igdb-wikidata-game-profile")))
       .toHaveLength(1);
   });

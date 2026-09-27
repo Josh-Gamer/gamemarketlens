@@ -56,7 +56,23 @@ def test_public_shell_resources_and_exact_bff_operations(
     static = [route for route in app.routes if type(route) is Route]
     assert {(route.path, frozenset(route.methods or ())) for route in static} == {
         (path, frozenset({"GET", "HEAD"}))
-        for path in ("/", "/gmi-mark.svg", "/assets/{asset_name:path}")
+        for path in (
+            "/",
+            "/research",
+            "/library",
+            "/account",
+            "/methodology",
+            "/reports/{report_id}",
+            "/gmi-mark.svg",
+            "/favicon.ico",
+            "/apple-touch-icon.png",
+            "/icon-192.png",
+            "/icon-512.png",
+            "/icon-maskable-512.png",
+            "/opengraph.png",
+            "/site.webmanifest",
+            "/assets/{asset_name:path}",
+        )
     }
     assert not probe.events
     with TestClient(app, base_url=ORIGIN) as client:

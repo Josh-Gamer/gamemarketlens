@@ -1,0 +1,51 @@
+import { useEffect, useRef, useState } from "react";
+import { useAccountSession } from "../AccountSessionBoundary";
+import { requireCurrent } from "../bffTransport";
+import { GameVisual } from "./GameVisual";
+import Button from "./ui/button";
+
+type ImageResource = { url: string; kind: "artwork" | "cover" | "screenshot"; synthetic: boolean };
+/** Bytes enter only through the bounded authenticated transport; never an arbitrary URL. */
+export function PrivateGameVisual({ title, reportId, enabled }: { title: string; reportId?: string; enabled: boolean }) {
+  const account = useAccountSession();
+  const [resource, setResource] = useState<ImageResource | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [note, setNote] = useState("");
+  const pending = useRef<AbortController | null>(null);
+  const objectUrl = useRef<string | null>(null);
+  useEffect(() => {
+    const clear = () => {
+      pending.current?.abort(); pending.current = null;
+      if (objectUrl.current) URL.revokeObjectURL(objectUrl.current);
+      objectUrl.current = null; setResource(null); setBusy(false); setNote("");
+    };
+    const unregister = account?.cleanupOnInvalidation(clear);
+    if (!enabled) clear();
+    return () => { clear(); unregister?.(); };
+  }, [account, reportId, enabled]);
+  async function load() {
+    if (!account || !reportId || !enabled || pending.current || resource) return;
+    const controller = new AbortController();
+    pending.current = controller; setBusy(true); setNote("");
+    try {
+      const permit = account.lease();
+      const result = await account.transport.presentation(reportId, permit, controller.signal);
+      requireCurrent(permit, controller.signal);
+      if (pending.current !== controller) return;
+      if (!result.ok) { setNote("No permitted artwork is available. The complete report remains readable."); return; }
+      const { bytes, kind, synthetic } = result.data;
+      const url = URL.createObjectURL(new Blob([Uint8Array.from(bytes).buffer], { type: "image/jpeg" }));
+      objectUrl.current = url;
+      setResource({ url, kind, synthetic });
+    } catch {
+      if (!controller.signal.aborted && pending.current === controller) setNote("Artwork could not be loaded. No research was repeated.");
+    } finally {
+      if (pending.current === controller) { pending.current = null; setBusy(false); }
+    }
+  }
+  return <div className="gml-private-visual">
+    <GameVisual title={title} src={enabled ? resource?.url : undefined} kind={resource?.kind} synthetic={resource?.synthetic} credit="IGDB presentation image · research coverage unchanged" />
+    {account && reportId && !resource && <Button variant="ghost" size="small" disabled={!enabled || busy} onClick={() => void load()}>{busy ? "Loading permitted artwork…" : "Load permitted artwork"}</Button>}
+    {note && <p role="status">{note}</p>}
+  </div>;
+}

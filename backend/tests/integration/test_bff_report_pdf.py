@@ -99,10 +99,14 @@ def saved_joint(owner: UUID, value: JointReportExport) -> OwnedAutomaticReportDe
     return validate_active_report(row, artifacts, owner)
 
 
+@pytest.mark.parametrize("case", ["rich-artwork", "partial-cover"])
 def test_http_pdf_and_original_bytes_remain_owned_and_uncached(
     key: rsa.RSAPrivateKey,
-    joint_original: JointReportExport,
+    case: str,
 ) -> None:
+    # Default runtime has no image capability. Both coverage states must export.
+    joint_original = JointReportExport.model_validate_json(canonical(case))
+
     async def run() -> None:
         memory = ReportMemory()
         provider = ProtocolTransport(key, memory)
@@ -130,7 +134,21 @@ def test_http_pdf_and_original_bytes_remain_owned_and_uncached(
                 "cloudflare-cdn-cache-control",
             ):
                 assert response.headers[name] == "no-store"
-            assert len(PdfReader(io.BytesIO(response.content)).pages) > 10
+            pdf = PdfReader(io.BytesIO(response.content))
+            assert len(pdf.pages) > 10
+            assert all(len(page.images) == 0 for page in pdf.pages)
+            text = "".join("".join(page.extract_text().split()) for page in pdf.pages)
+            for section in joint_original.report.sections:
+                assert "".join(section.title.split()) in text
+                if section.limitation:
+                    assert "".join(section.limitation.split()) in text
+            for outcome in joint_original.outcomes:
+                assert outcome.stream in text
+                for limitation in outcome.limitations:
+                    assert "".join(limitation.split()) in text
+            if case == "partial-cover":
+                assert joint_original.coverage == "partial"
+                assert "partialcoverage" in text
             assert memory.saved[(owner, report_id)] == original
             for kind, expected in (
                 ("json", original.report_json_bytes),

@@ -1,0 +1,32 @@
+/** Display projections only. Canonical decimals, prices and cost ledgers are never mutated. */
+export function decimalLabel(value: string | null | undefined, places = 1): string {
+  if (value == null || value.length > 128 || !Number.isInteger(places) || places < 0 || places > 4) return "Unknown";
+  const parts = /^(-?)(\d+)(?:\.(\d+))?$/.exec(value);
+  if (!parts) return "Unknown";
+  const fraction = parts[3] ?? "";
+  const digits = fraction.padEnd(places + 1, "0");
+  let scaled = BigInt(parts[2] + digits.slice(0, places));
+  if (digits[places] >= "5") scaled += 1n;
+  const all = scaled.toString().padStart(places + 1, "0");
+  const sign = parts[1] && scaled !== 0n ? "-" : "";
+  return sign + (places ? all.slice(0, -places) + "." + all.slice(-places) : all);
+}
+export function scoreLabel(value: string | null | undefined): string {
+  return value == null ? "Unknown" : decimalLabel(value, 1) === "Unknown" ? "Unknown" : decimalLabel(value, 1) + " / 100";
+}
+export function percentLabel(value: string | number | null | undefined): string {
+  if (value == null) return "Unknown";
+  const label = decimalLabel(String(value), 1);
+  return label === "Unknown" ? label : label + "%";
+}
+export function moneyLabel(amount: string | null | undefined, currency: string | null | undefined): string {
+  if (!currency || !/^[A-Z]{3}$/.test(currency)) return "Unknown";
+  const label = decimalLabel(amount, 2);
+  return label === "Unknown" ? label : currency + " " + label;
+}
+export function dateLabel(value: string | null | undefined): string {
+  if (!value) return "Unknown";
+  const date = new Date(value);
+  if (!Number.isFinite(date.getTime())) return "Unknown";
+  return new Intl.DateTimeFormat("en", { dateStyle: "medium", timeZone: "UTC" }).format(date) + " UTC";
+}

@@ -61,6 +61,16 @@ lookup. Actual live images and production PDF download remain NOT RUN. Local
 resource measurements are not a Linux production SLA. Current handoff records
 material CI/deployment separately from these implementation facts.
 
+## R6 presentation implementation
+
+The active [whole-site R6 slice](gamemarketlens-website-redesign.md) adds the
+GameMarketLens React/Tailwind/Base UI presentation, original brand assets,
+finite public route/static validation and an independently admitted private
+image bridge. Current joint PDF v4 supports saved complete/partial/no-image
+editions with fixed vector page decoration. These are implementation facts and
+bounded synthetic acceptance, not new production observations or public access.
+The dated operational evidence above remains unchanged.
+
 ## Custody and unclosed work
 
 The [custody register](custody.md) owns exact retained objects/deadlines; [the complete responsibility register](responsibilities.md) owns A–I, seven workstreams and R1–R8 navigation. Real owner export, full account closure, current recovery, continuing research/source public use, dependencies/browser/native support, three nondevelopers/four games and exact Release acceptance remain open within their applicable scope.

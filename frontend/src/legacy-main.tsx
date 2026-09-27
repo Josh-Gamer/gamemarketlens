@@ -5,6 +5,8 @@ import { AppThemeProvider } from "./theme/AppThemeProvider";
 import "./styles/tokens.css";
 import "./styles/global.css";
 import "./styles.css";
+// Shared primitives are scoped; this stylesheet deliberately omits Preflight.
+import "./styles/game-market-lens.css";
 
 if (!import.meta.env.DEV) {
   throw new Error("Legacy workbench is available only in local development.");

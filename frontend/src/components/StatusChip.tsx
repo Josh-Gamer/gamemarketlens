@@ -1,5 +1,3 @@
-import Chip from "@mui/material/Chip";
-
 import styles from "../styles/shared/chip.module.css";
 
 export type StatusChipTone = "success" | "warning" | "error" | "info" | "neutral";
@@ -12,6 +10,6 @@ export function StatusChip({
   tone?: StatusChipTone;
 }) {
   return (
-    <Chip className={[styles.chip, styles[tone]].join(" ")} label={label} />
+    <span className={["gml-status-chip", styles.chip, styles[tone]].join(" ")}>{label}</span>
   );
 }

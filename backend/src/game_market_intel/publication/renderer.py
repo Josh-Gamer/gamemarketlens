@@ -24,6 +24,7 @@ from game_market_intel.publication.model import (
     PublicationLimit,
     TextBlock,
 )
+from game_market_intel.publication.world_pattern import page_margins, world_map
 
 ROOT = Path(__file__).parent
 TOKENS = json.loads((ROOT / "brand-tokens.json").read_text(encoding="utf-8"))
@@ -131,6 +132,39 @@ class _Layout:
     def color(self, value: str) -> None:
         self.canvas.setFillColor(HexColor(value))
 
+    def brand_mark(self, x: float, y: float, size: float, color: str) -> None:
+        # Exact 48-unit cut-aperture master, translated from SVG's downward Y axis.
+        points = (
+            (14, 3),
+            (34, 3),
+            (45, 14),
+            (45, 18),
+            (36, 18),
+            (31, 12),
+            (17, 12),
+            (12, 17),
+            (12, 31),
+            (17, 36),
+            (31, 36),
+            (36, 31),
+            (36, 29),
+            (24, 29),
+            (24, 21),
+            (45, 21),
+            (45, 34),
+            (34, 45),
+            (14, 45),
+            (3, 34),
+            (3, 14),
+        )
+        path = self.canvas.beginPath()
+        for i, (px, py) in enumerate(points):
+            method = path.moveTo if i == 0 else path.lineTo
+            method(x + px * size / 48, y + (48 - py) * size / 48)
+        path.close()
+        self.color(color)
+        self.canvas.drawPath(path, fill=1, stroke=0)
+
     def rect(self, x: float, y: float, w: float, h: float, color: str) -> None:
         self.color(color)
         self.canvas.rect(x, y, w, h, fill=1, stroke=0)
@@ -171,11 +205,13 @@ class _Layout:
         if self.page > MAX_PAGES:
             raise PublicationLimit()
         self.rect(0, 0, W, H, "#FFFFFF")
+        page_margins(self.canvas, W, H, M)
         self.y = TOP
         if not cover:
             self.rect(0, H - 4, W, 4, "#10202F")
             self.rect(M, H - 4, 62, 4, self.accent)
-            self.line("GameMarketLens", M, H - 31, 11, "#10202F", True)
+            self.brand_mark(M, H - 35, 20, TOKENS["accent"])
+            self.line("GameMarketLens", M + 27, H - 31, 11, "#10202F", True)
             self.line("JOINT RESEARCH", W - 137, H - 31, 8.5, "#536A79")
             self.rect(M, H - 44, WIDTH, 0.6, "#CFDEE4")
         self.rect(M, 43, WIDTH - 43, 0.6, "#CFDEE4")
@@ -381,17 +417,14 @@ class _Layout:
             clip = self.canvas.beginPath()
             clip.rect(0, hero_bottom, W, 296)
             self.canvas.clipPath(clip, stroke=0, fill=0)
-            self.canvas.setStrokeColor(HexColor("#254C5D"))
-            self.canvas.setLineWidth(0.7)
-            for radius in (80, 108, 136, 164, 192):
-                self.canvas.circle(W - 95, H - 192, radius, stroke=1, fill=0)
+            world_map(self.canvas, 0, H - 52, W / 800, ink="#31515B", accent="#806A53")
             self.canvas.restoreState()
             if cover:
                 self.rect(W - 191, hero_bottom + 34, 158, 234, "#284453")
                 self.picture(cover, W - 186, hero_bottom + 39, 148, 224)
         self.rect(0, H - 54, W, 54, "#10202F")
-        self.rect(M, H - 36, 3, 19, "#74D4E4")
-        self.line("GameMarketLens", M + 13, H - 33, 18, "#FFFFFF", True)
+        self.brand_mark(M, H - 43, 32, TOKENS["accent_light"])
+        self.line("GameMarketLens", M + 42, H - 33, 18, "#FFFFFF", True)
         self.line("RESEARCH EDITION", W - 140, H - 31, 8.5, "#B9D4DE")
         self.line("GAME / MARKET / EVIDENCE", M, H - 95, 9, "#74D4E4")
         title_width = WIDTH - 210
@@ -710,6 +743,7 @@ class _Layout:
             ("Original research", self.p.generated_at),
             ("PDF exported", self.p.exported_at),
             ("Template", self.p.template_version),
+            ("Brand", TOKENS["version"] + " / cut-aperture G"),
             ("Fonts", self.font_version),
             ("Canonical JSON SHA-256", self.p.canonical_sha256),
         ):

@@ -7,9 +7,8 @@ import {
   useRef
 } from "react";
 
-import Button from "@mui/material/Button";
-import Card from "@mui/material/Card";
-import Typography from "@mui/material/Typography";
+import Button from "./components/ui/button";
+import { Card, Typography } from "./components/ui/surface";
 
 import shellStyles from "./styles/app-shell.module.css";
 import buttonStyles from "./styles/shared/button.module.css";

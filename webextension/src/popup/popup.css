@@ -1,10 +1,10 @@
 :root {
-  --gmi-canvas: #edf1ef;
-  --gmi-surface: #fffdf8;
-  --gmi-ink: #172026;
+  --gmi-canvas: #f8f8f3;
+  --gmi-surface: #ffffff;
+  --gmi-ink: #152534;
   --gmi-ink-muted: #526168;
   --gmi-border: #cbd5d3;
-  --gmi-primary: #24535d;
+  --gmi-primary: #086a71;
   --gmi-primary-dark: #173e47;
   --gmi-accent: #b9844f;
   background: var(--gmi-canvas);
@@ -49,10 +49,10 @@ main {
 }
 
 .brand-label {
-  color: var(--gmi-primary-dark);
-  font-size: 0.8rem;
-  font-weight: 800;
-  letter-spacing: 0.04em;
+  color: var(--gmi-ink);
+  font-size: 1.1rem;
+  font-weight: 700;
+  letter-spacing: -0.025em;
   line-height: 1.25;
   overflow-wrap: anywhere;
 }

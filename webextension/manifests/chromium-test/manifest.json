@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
-  "name": "GMI — Steam Page Handoff — Offline Acceptance Harness",
+  "name": "GameMarketLens — Steam Page Handoff — Offline Acceptance Harness",
   "version": "0.1.0",
-  "description": "Offline-only harness for the explicit user-completed Steam product-page handoff to a paired local GMI tab.",
+  "description": "Offline-only harness for the explicit user-completed Steam product-page handoff to a paired local GameMarketLens tab.",
   "permissions": ["activeTab", "scripting"],
   "optional_host_permissions": ["http://127.0.0.1:5173/*", "https://g18f.localhost:8443/*"],
   "icons": {

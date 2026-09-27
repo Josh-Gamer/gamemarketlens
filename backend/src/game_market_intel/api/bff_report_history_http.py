@@ -1,4 +1,4 @@
-"""Four authenticated report operations, with one owned worker per request."""
+"""Authenticated report operations, with one owned worker per request."""
 
 from __future__ import annotations
 
@@ -41,6 +41,7 @@ from game_market_intel.authentication.mutation_guard import (
     SessionMutationRequestMetadata,
     http_origin_matches,
 )
+from game_market_intel.research_reports.joint_report import JointReportExport
 from game_market_intel.research_reports.report_history_validation import (
     require_report_id,
 )
@@ -57,6 +58,7 @@ REPORT_HISTORY_OPERATIONS = (
     ("GET", "/api/v1/reports/{report_id}/artifacts/{artifact_kind}"),
     ("DELETE", "/api/v1/reports/{report_id}"),
     ("POST", "/api/v1/reports/{report_id}/pdf"),
+    ("GET", "/api/v1/reports/{report_id}/presentation"),
 )
 _REJECTED_HEADERS = (
     b"range",
@@ -66,7 +68,7 @@ _REJECTED_HEADERS = (
     b"if-modified-since",
     b"if-unmodified-since",
 )
-type Operation = Literal["list", "read", "artifact", "delete", "pdf"]
+type Operation = Literal["list", "read", "artifact", "delete", "pdf", "presentation"]
 type BorrowRuntime = Callable[[], AbstractAsyncContextManager[BffReportHistoryRuntime]]
 
 
@@ -128,6 +130,8 @@ def _metadata(
         expected_path += "/artifacts/" + kind
     if operation == "pdf":
         expected_path += "/pdf"
+    if operation == "presentation":
+        expected_path += "/presentation"
     if path != expected_path:
         raise common.RejectedRequest()
     length = common.content_length(headers)
@@ -276,6 +280,16 @@ def _operation(
         projected = report_detail(detail, owner, value.report_id)
         if operation == "read":
             return _response(projected, limit=MAX_DETAIL_RESPONSE_BYTES)
+        if operation == "presentation":
+            from game_market_intel.api.bff_report_presentation import (
+                private_presentation,
+            )
+
+            if type(projected.json_export) is not JointReportExport:
+                return safe_report_error(404, "report_not_found")
+            return private_presentation(
+                runtime, metadata, context, detail, projected.json_export
+            )
         assert value.artifact_kind is not None
         markdown = value.artifact_kind == "markdown"
         content = detail.report_markdown_bytes if markdown else detail.report_json_bytes
@@ -363,7 +377,14 @@ def build_report_history_router(
 
         return handle
 
-    names: tuple[Operation, ...] = ("list", "read", "artifact", "delete", "pdf")
+    names: tuple[Operation, ...] = (
+        "list",
+        "read",
+        "artifact",
+        "delete",
+        "pdf",
+        "presentation",
+    )
     for (method, path), operation in zip(REPORT_HISTORY_OPERATIONS, names, strict=True):
         router.add_api_route(
             path,

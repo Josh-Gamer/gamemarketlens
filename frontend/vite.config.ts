@@ -1,6 +1,7 @@
 import react from "@vitejs/plugin-react";
-import { loadEnv } from "vite";
+import tailwindcss from "@tailwindcss/vite";
 import { configDefaults, defineConfig } from "vitest/config";
+import { loadEnv } from "vite";
 import { webBundlePlugin } from "./src/build/webBundle";
 
 // Only reviewed legacy suites leave the reports/compatibility group. New suites
@@ -47,8 +48,8 @@ export default defineConfig(({ mode }) => {
 
   return {
     envDir: isolated ? false : undefined,
-    plugins: [react(), webBundlePlugin()],
-    build: { manifest: true },
+    plugins: [react(), tailwindcss(), webBundlePlugin()],
+    build: { manifest: true, assetsInlineLimit: 0 },
     server: {
       host: "127.0.0.1",
       port: 5173,

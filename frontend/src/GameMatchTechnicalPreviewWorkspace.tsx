@@ -7,9 +7,8 @@ import {
   useState
 } from "react";
 
-import Button from "@mui/material/Button";
-import Card from "@mui/material/Card";
-import Typography from "@mui/material/Typography";
+import Button from "./components/ui/button";
+import { Card, Typography } from "./components/ui/surface";
 
 import { isAbortError } from "./api";
 import { isJointIdentity, type JointIdentity } from "./jointReport";
@@ -288,6 +287,7 @@ export function GameResearchWorkspace({
   const [inputErrors, setInputErrors] = useState<GameIdentityMatchInputErrors>({});
   const [state, setState] = useState<SearchState>("idle");
   const [jointIdentity, setJointIdentity] = useState<JointIdentity | null>(null);
+  const [jointReportAvailable, setJointReportAvailable] = useState(false);
   const [result, setResult] = useState<GameIdentityMatchResolveData | null>(null);
   const [envelope, setEnvelope] = useState<WorkflowReply<GameIdentityMatchResolveData> | null>(null);
   const [selected, setSelected] = useState<SelectedGameIdentity | null>(null);
@@ -390,6 +390,7 @@ export function GameResearchWorkspace({
     inspectorOpener.current = null;
     if (clearCompleted) {
       setJointIdentity(null);
+      setJointReportAvailable(false);
       setReportResult(null);
       setReportCapture(undefined);
       setReportTargetKey(null);
@@ -972,24 +973,23 @@ export function GameResearchWorkspace({
     className={styles.workspace}
     hidden={!active}
   >
-    <Card className={[cardStyles.panel, styles.introduction].join(" ")} component="section">
-      <Typography className={styles.eyebrow} component="p">Provider-neutral current research</Typography>
-      <Typography component="h2" id="game-research-workspace-heading" tabIndex={-1} variant="h2">
-        Find and select one game
-      </Typography>
-      <Typography component="p">
-        Find a game through the configured identity service, review the returned identity and evidence scope, then explicitly generate its report.
-      </Typography>
-      <ul className={styles.boundaries}>
-        <li>Search and selection make no agent, LLM, or report call.</li>
-        <li>Identity records scope research; they are not report evidence.</li>
-        <li>Report capture status is returned after generation; identity selection and Steam binding remain volatile browser state.</li>
-      </ul>
-    </Card>
+    <header className="gml-research-stages">
+      <h2 id="game-research-workspace-heading" tabIndex={-1} className="gml-sr-only">Find and select one game</h2>
+      <ol aria-label="Research steps">
+        <li aria-current={!selected && !jointIdentity ? "step" : undefined}><span>01</span> Find the game</li>
+        <li aria-current={(selected || jointIdentity) && !visibleReport && !jointReportAvailable ? "step" : undefined}><span>02</span> Review the scope</li>
+        <li aria-current={visibleReport || jointReportAvailable ? "step" : undefined}><span>03</span> Read the evidence</li>
+      </ol>
+      <p>Search and selection do not generate a report or call the model. Your selection stays in this tab until you explicitly generate.</p>
+    </header>
 
     <Card className={[cardStyles.panel, styles.formCard].join(" ")} component="section">
       <Typography component="h3" variant="h3">Search games</Typography>
-      <form aria-label="Search provider-neutral game matches" className={styles.form} onSubmit={(event) => void submit(event)}>
+      <form aria-label="Search provider-neutral game matches" className={styles.form}
+        onKeyDown={event => {
+          if (event.key === "Enter" && (event.nativeEvent.isComposing || event.keyCode === 229)) event.preventDefault();
+        }}
+        onSubmit={event => void submit(event)}>
         <div className={styles.primarySearchFields}>
           <div className={styles.searchField}>
             <label htmlFor="game-match-name">Game name</label>
@@ -1100,7 +1100,7 @@ export function GameResearchWorkspace({
     </section> : null}
 
     {jointIdentity && <JointReportWorkspace key={jointIdentity.verified_at}
-      identity={jointIdentity} active={active} />}
+      identity={jointIdentity} active={active} onReportAvailableChange={setJointReportAvailable} />}
     {selected ? <SelectedSummary
       headingRef={selectedHeading}
       onChange={changeGame}

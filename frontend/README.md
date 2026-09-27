@@ -1,8 +1,16 @@
-# React workspace
+# GameMarketLens React workspace
 
-The ordinary application keeps the same **Research a game** and **Recent
-reports** destinations. The implemented protected profile wraps that shared
-application and has later bounded hosted adoption. Current deployment and open
+The R6 main application retains React, TypeScript and Vite, with Tailwind CSS,
+Base UI interaction primitives, shadcn-style source components and original
+GameMarketLens presentation. The homepage links to Research, Library, Methodology
+and Account; report URLs reopen saved originals through the existing owner guards.
+Node 24.21.0 is pinned for the frontend build. The explicit local Legacy entry
+keeps its separate MUI/Emotion presentation and reset; the protected bundle rejects
+MUI/Emotion dependencies. R6 acceptance/delivery is tracked in the
+[whole-site record](../docs/project/gamemarketlens-website-redesign.md).
+
+The implemented protected profile wraps the same research/report business owners
+and has later bounded hosted adoption. Current deployment and open
 acceptance limits are owned by the [runtime baseline](../docs/project/runtime-baseline.md)
 and [source support](../docs/product/source-support.md). G18F bounded native acceptance passed, including
 user-operated extension Send, exact protected disk downloads and real Chrome
@@ -52,9 +60,11 @@ byte counts and SHA256 values. A same-build HTML profile marker is also hashed.
 Do not copy or relabel a descriptor onto a pre-existing build.
 
 Budgets are 64 public files, 2 MiB per file, 8 MiB total and 64 KiB descriptor.
-The current root HTML, JS/CSS chunks and `gmi-mark.svg` are supported. Legacy
-HTML entries, source maps and arbitrary public files are outside this Web
-contract. Recent reports stays lazy and the existing bundle-size warning remains.
+The root HTML, hashed JS/CSS/SVG/font assets, exact brand PNG/ICO aliases and
+closed webmanifest are supported. CSS font/image and HTML/manifest/OG references
+must all belong to the validated dependency graph. Public icon aliases remain
+updateable; only admitted hashed resources receive immutable caching. Legacy
+HTML entries, source maps and arbitrary public files are outside this contract. Recent reports stays lazy and the existing bundle-size warning remains.
 Generated outputs stay ignored and are not Release assets.
 
 Use a fresh task-owned output when separate builds are required:
@@ -109,8 +119,11 @@ Server configuration remains the final gate.
 The existing session owner still distinguishes checking, anonymous, authenticated and
 unavailable states. [R4 account UX](../docs/contracts/identity/r4_account_ux_session_revalidation.md)
 keeps the public brand and navigation mounted across them. Confirmed sessions
-show **Signed in**, **Account & security**, and **Sign out**. Security controls
-start collapsed; inventory loads only on request. Session ID/times, manual
+show **Signed in** beside the independent Account navigation link. The Account
+page contains sign-out and security controls; session inventory loads only on
+request. Ordinary foreground checks keep the public header stable while the
+existing private-content gate hides/inerts the workspace. A failed check presents
+one explanation and an explicit retry without claiming the session expired. Session ID/times, manual
 check and rotation are further folded under **Session details / Advanced**.
 Anonymous users see **Sign in**; unavailable checks offer **Retry session check**,
 disabled while pending. Initial and soft checks offer no authorization action.

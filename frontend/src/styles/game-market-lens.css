@@ -1,0 +1,129 @@
+/* GameMarketLens R6. Tailwind utilities without global Preflight: Legacy is isolated. */
+@layer theme, base, components, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities);
+@source "../";
+
+@font-face { font-family: "GML Web"; src: url("../assets/fonts/GMLText-Regular.woff") format("woff"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "GML Web"; src: url("../assets/fonts/GMLDisplay-Semibold.woff") format("woff"); font-weight: 600; font-style: normal; font-display: swap; }
+
+:root {
+  --gml-night: #101a27;
+  --gml-night-raised: #192635;
+  --gml-night-border: #304052;
+  --gml-paper: #f8f8f3;
+  --gml-paper-raised: #ffffff;
+  --gml-paper-muted: #eef1ed;
+  --gml-ink: #152534;
+  --gml-muted: #526571;
+  --gml-line: #ced6d8;
+  --gml-cyan: #9be3df;
+  --gml-cyan-deep: #086a71;
+  --gml-orange: #ecaa79;
+  --gml-red: #a62f36;
+  --gml-green: #22634b;
+  --gml-focus: #1b8997;
+  --gml-radius: .55rem;
+  --gml-font: "GML Web", "Segoe UI", "Microsoft YaHei", "PingFang SC", ui-sans-serif, system-ui, sans-serif;
+}
+.gml-root, .gml-dialog {
+  box-sizing: border-box;
+  color: var(--gml-ink);
+  font-family: var(--gml-font);
+  font-size: 1rem;
+  line-height: 1.6;
+  --gmi-color-canvas: var(--gml-paper);
+  --gmi-color-surface: var(--gml-paper-raised);
+  --gmi-color-surface-muted: var(--gml-paper-muted);
+  --gmi-color-ink: var(--gml-ink);
+  --gmi-color-ink-muted: var(--gml-muted);
+  --gmi-color-border: var(--gml-line);
+  --gmi-color-border-strong: #91a6af;
+  --gmi-color-primary: var(--gml-cyan-deep);
+  --gmi-color-primary-dark: #07515a;
+  --gmi-color-accent: #805034;
+  --gmi-color-success: var(--gml-green);
+  --gmi-color-success-soft: #e2f0e9;
+  --gmi-color-success-dark: #174d3a;
+  --gmi-color-warning: #976214;
+  --gmi-color-warning-soft: #fff2d9;
+  --gmi-color-warning-dark: #6b4511;
+  --gmi-color-error: var(--gml-red);
+  --gmi-color-error-soft: #fae7e7;
+  --gmi-color-error-dark: #7a2228;
+  --gmi-color-info: var(--gml-cyan-deep);
+  --gmi-color-info-soft: #e3f3f2;
+  --gmi-color-info-dark: #165158;
+  --gmi-focus-ring-color: var(--gml-focus);
+  --gmi-radius-sm: .35rem;
+  --gmi-radius-md: var(--gml-radius);
+  --gmi-radius-lg: .75rem;
+  --gmi-shadow-dialog: 0 32px 96px #02081066;
+}
+.gml-root {
+  min-height: 100vh;
+  background-color: var(--gml-paper);
+  background-image: linear-gradient(90deg, transparent, var(--gml-paper) max(15%, calc((100% - 1180px)/2)), var(--gml-paper) min(85%, calc((100% + 1180px)/2)), transparent), url("../assets/illustrations/world-map-pattern.svg"), url("../assets/illustrations/world-map-pattern.svg");
+  background-size: 100% 100%, 400px 880px, 400px 880px;
+  background-position: center, left -150px top 180px, right -110px top 360px;
+  background-repeat: no-repeat, repeat-y, repeat-y;
+}
+@media (max-width: 760px) {
+  .gml-root {
+    background-image: linear-gradient(90deg, #f8f8f380, var(--gml-paper) 16%, var(--gml-paper) 84%, #f8f8f380), url("../assets/illustrations/world-map-pattern.svg");
+    background-size: 100% 100%, 300px 660px;
+    background-position: center, right -160px top 200px;
+    background-repeat: no-repeat, repeat-y;
+  }
+}
+@media print, (forced-colors: active) { .gml-root { background-image: none; } }
+.gml-root *, .gml-dialog * { box-sizing: border-box; }
+.gml-root h1, .gml-root h2, .gml-root h3, .gml-root h4, .gml-dialog-title { line-height: 1.18; letter-spacing: -.025em; text-wrap: balance; }
+.gml-root h1 { font-size: clamp(2.4rem, 5vw, 4.8rem); font-weight: 650; }
+.gml-root h2 { font-size: clamp(1.65rem, 3vw, 2.5rem); font-weight: 650; }
+.gml-root h3 { font-size: 1.25rem; font-weight: 650; }
+.gml-root p { max-width: 78ch; }
+.gml-root a { color: var(--gml-cyan-deep); text-underline-offset: .25em; }
+.gml-root :where(button,input,select,textarea,a,summary):focus-visible, .gml-dialog :focus-visible { outline: 3px solid var(--gml-focus); outline-offset: 4px; }
+.gml-root :where(input,select,textarea), .gml-dialog :where(input,select,textarea) { font: inherit; color: inherit; background: #fff; border: 1px solid #90a0a8; border-radius: .35rem; padding: .7rem .9rem; max-width: 100%; }
+.gml-root :where(input,textarea) { width: 100%; }
+.gml-root :where(button,input,select,textarea):disabled, .gml-dialog :disabled { cursor: not-allowed; }
+.gml-root :where(details) > summary { cursor: pointer; padding-block: .7rem; }
+.gml-root :where(pre, code) { overflow-wrap: anywhere; white-space: pre-wrap; }
+.gml-root :where(table) { border-collapse: collapse; }
+.gml-root :where(th,td) { text-align: left; vertical-align: top; }
+.gml-root :where(dt) { font-size: .82rem; color: var(--gml-muted); }
+.gml-root :where(dd) { margin-inline-start: 0; }
+.gml-text { margin-block: 0 1rem; }
+.gml-surface { min-width: 0; color: var(--gml-ink); background: var(--gml-paper-raised); box-shadow: none; }
+.gml-surface-content { padding: 1.3rem; }
+.gml-button { min-height: 2.75rem; padding: .65rem 1.05rem; border: 1px solid transparent; border-radius: .35rem; font: 600 .875rem/1.3 var(--gml-font); text-decoration: none; cursor: pointer; white-space: normal; text-align: center; transition: background-color 120ms, border-color 120ms; }
+.gml-button svg { flex-shrink: 0; width: 1.1rem; height: 1.1rem; }
+.gml-button:disabled { opacity: .48; cursor: not-allowed; }
+.gml-button-primary { background: var(--gml-cyan-deep); color: #fff; border-color: var(--gml-cyan-deep); }
+.gml-button-primary:hover:not(:disabled) { background: #07515a; }
+.gml-button-outline { border-color: #9baeb5; color: var(--gml-ink); background: transparent; }
+.gml-button-outline:hover:not(:disabled), .gml-button-ghost:hover:not(:disabled) { background: #e7eeec; }
+.gml-button-secondary { background: #e0edea; color: #164b46; }
+.gml-button-ghost { background: transparent; color: inherit; }
+.gml-button-destructive { background: var(--gml-red); color: white; }
+.gml-button-link { padding-inline: 0; color: var(--gml-cyan-deep); background: none; text-decoration: underline; }
+.gml-button-small { min-height: 2.4rem; padding: .5rem .8rem; }
+.gml-button-large { min-height: 3.2rem; padding-inline: 1.4rem; }
+.gml-button-icon { width: 2.75rem; padding: .5rem; }
+.gml-field { display: grid; gap: .4rem; min-width: 0; }
+.gml-field label { font-size: .85rem; font-weight: 600; }
+.gml-field-help { color: var(--gml-muted); font-size: .8rem; margin: 0; }
+.gml-dialog-backdrop { position: fixed; inset: 0; z-index: 80; background: #08131fc4; }
+.gml-dialog { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 81; width: min(34rem, calc(100% - 2rem)); max-height: calc(100dvh - 2rem); overflow-y: auto; background: var(--gml-paper); border: 1px solid var(--gml-line); border-radius: .65rem; box-shadow: var(--gmi-shadow-dialog); padding: 1.6rem; }
+.gml-dialog-title { margin: 0; padding-right: 2rem; font-size: 1.5rem; font-weight: 650; }
+.gml-dialog-content { margin-block: 1rem 1.5rem; overflow-wrap: anywhere; }
+.gml-dialog-description { color: var(--gml-muted); }
+.gml-dialog-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .7rem; border-top: 1px solid var(--gml-line); padding-top: 1.2rem; }
+.gml-dialog-close { position: absolute; top: .7rem; right: .7rem; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; background: transparent; color: var(--gml-muted); border: none; border-radius: .3rem; cursor: pointer; }
+.gml-drawer { top: 0; bottom: 0; right: 0; left: auto; transform: none; width: min(39rem, 100%); max-height: 100dvh; border-radius: 0; padding: clamp(1.1rem, 3vw, 2rem); }
+/* Base UI focus guards need the external equivalent when inline style elements are disabled. */
+[data-base-ui-focus-guard] { position: fixed; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+[hidden] { display: none !important; }
+@media (prefers-reduced-motion: reduce) { .gml-root *, .gml-dialog * { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; } }
+@media (max-width: 390px) { .gml-dialog { padding: 1rem; } .gml-dialog-actions { flex-direction: column; } .gml-dialog-actions .gml-button { width: 100%; } }

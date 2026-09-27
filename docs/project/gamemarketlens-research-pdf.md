@@ -111,8 +111,7 @@ fetch time, received and safe-byte digests, public source URL and use basis.
 IGDB is not asserted to own all image copyright. Bytes are temporary; later
 exports may differ. Reproduction depends on canonical hash, template/font version,
 export metadata and retained exact asset bytes, not a promise of future retrieval.
-Real IGDB permissions, embedding/distribution rights and live acquisition remain
-unconfirmed/not executed in this slice so far. Public supplier documentation is
+At this historical checkpoint, image-purpose permission and live acquisition had not been confirmed/executed. The later R6 author clarification explicitly confirms IGDB embedding in PDF as an approved purpose; see the [current brand brief](frontend-brand-brief.md). Actual live acquisition retains its separate exact scope, request, cost and safety constraints; it is not implied by that purpose approval. Public supplier documentation is
 https://api-docs.igdb.com/#images (and artwork/cover/screenshot sections).
 
 ## Acceptance log and first failures

@@ -46,7 +46,7 @@ describe("popup explicit action", () => {
     const brandMarks = popup.querySelectorAll("img[data-gmi-brand-mark]");
 
     expect(popup.querySelector("[data-gmi-brand-label]")?.textContent)
-      .toBe("Game Market Intelligence Agent");
+      .toBe("GameMarketLens");
     expect(popup.querySelector("h1")?.textContent).toBe("Steam Page Handoff");
     expect(brandMarks).toHaveLength(1);
     expect(brandMarks[0]?.getAttribute("src")).toBe("icons/gmi-mark-48.png");
@@ -100,7 +100,7 @@ describe("popup explicit action", () => {
       origins: ["https://gamemarketlens.com/*"]
     });
     expect(sendMessage).not.toHaveBeenCalled();
-    expect(status.textContent).toBe("GMI permission denied. Nothing was captured or sent.");
+    expect(status.textContent).toBe("GameMarketLens permission denied. Nothing was captured or sent.");
   });
 
   it("reuses the official target's existing permission for exactly one Send", async () => {

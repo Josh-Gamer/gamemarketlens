@@ -6,10 +6,8 @@ import { resolveApplicationProfile } from "./applicationProfile";
 import { BffTransport } from "./bffTransport";
 import { AccountSession } from "./accountSession";
 import { AccountSessionProvider } from "./AccountSessionBoundary";
-import { AppThemeProvider } from "./theme/AppThemeProvider";
-import "./styles/tokens.css";
-import "./styles/global.css";
-import "./styles.css";
+import "./styles/game-market-lens.css";
+import "./styles/workspaces.css";
 
 const root = document.getElementById("root");
 
@@ -33,7 +31,5 @@ function startupContent() {
 
 const content = startupContent();
 createRoot(root).render(
-  <StrictMode>
-    <AppThemeProvider>{content}</AppThemeProvider>
-  </StrictMode>
+  <StrictMode>{content}</StrictMode>
 );

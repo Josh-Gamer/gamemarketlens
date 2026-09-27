@@ -60,6 +60,7 @@ from game_market_intel.identity.wikidata_transport import (
     WikidataIdentityClient,
 )
 from game_market_intel.publication.assets import IgdbPresentationAssets
+from game_market_intel.publication.web_images import WebPresentation
 from game_market_intel.research_reports.controlled_research import (
     ControlledResearchAdmission,
 )
@@ -200,6 +201,7 @@ class BffApplicationFactories:
     joint_transport: Callable[[Stream], httpx.AsyncBaseTransport] | None = None
     joint_synthetic: bool = False
     presentation_assets: IgdbPresentationAssets | None = None
+    web_presentation: WebPresentation | None = None
     utc_clock: Callable[[], datetime] = _utc_now
     monotonic_clock: Callable[[], float] = monotonic
 
@@ -523,6 +525,7 @@ class BffApplicationResources:
                 endpoint_origin_policy=config.endpoint_policy,
                 token_client_credential=config.login_credential,
                 presentation_assets=self._factories.presentation_assets,
+                web_presentation=self._factories.web_presentation,
                 transport=transport,
             )
             owned.own(runtime.aclose)

@@ -1,14 +1,9 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
-import Button from "@mui/material/Button";
-import Card from "@mui/material/Card";
-import Dialog from "@mui/material/Dialog";
+import Button from "./components/ui/button";
+import { Card, Typography } from "./components/ui/surface";
+import { Dialog, DialogActions, DialogContent, DialogContentText, DialogTitle } from "./components/ui/dialog";
 import { SessionConfirmation } from "./SessionConfirmation";
-import DialogActions from "@mui/material/DialogActions";
-import DialogContent from "@mui/material/DialogContent";
-import DialogContentText from "@mui/material/DialogContentText";
-import DialogTitle from "@mui/material/DialogTitle";
-import Typography from "@mui/material/Typography";
 
 import { isAbortError } from "./api";
 import type { AutomaticReportHistoryReadData } from "./automaticReportHistory";

@@ -11,23 +11,23 @@ import {
 import { parsePairingMarker } from "./marker";
 
 const messages: Record<SendCode, string> = {
-  sent: "GMI received the Steam page. Report generation and saving are separate; check GMI for their status.",
+  sent: "GameMarketLens received the Steam page. Report generation and saving are separate; check GameMarketLens for their status.",
   ready: "Page ready. No age confirmation is needed on this page. Send once when you are ready.",
-  delivery_unconfirmed: "Receipt was not confirmed. Check GMI before creating another pairing; nothing was automatically replayed.",
+  delivery_unconfirmed: "Receipt was not confirmed. Check GameMarketLens before creating another pairing; nothing was automatically replayed.",
   login_required: "Steam is showing a login page. Complete it yourself, then explicitly check the page again.",
   verification_required: "Steam requires additional verification. Complete it yourself; the extension cannot handle verification.",
   access_failed: "Steam is showing an access or error page. No store content was sent.",
   unsupported_page: "This is not a supported final Steam product page.",
   age_check_incomplete: "The Steam age-check page is not complete. Finish it manually, then send the final product page.",
-  wrong_app_id: "The current Steam page does not match the AppID waiting in GMI.",
-  no_paired_gmi_tab: "No paired GMI tab is waiting for this Steam page.",
-  multiple_paired_gmi_tabs: "Multiple paired GMI tabs match. Cancel all but one pairing and try again.",
-  pairing_expired: "The matching GMI pairing expired. Return to GMI and explicitly prepare a new supplement pairing.",
+  wrong_app_id: "The current Steam page does not match the AppID waiting in GameMarketLens.",
+  no_paired_gmi_tab: "No paired GameMarketLens tab is waiting for this Steam page.",
+  multiple_paired_gmi_tabs: "Multiple paired GameMarketLens tabs match. Cancel all but one pairing and try again.",
+  pairing_expired: "The matching GameMarketLens pairing expired. Return to GameMarketLens and explicitly prepare a new supplement pairing.",
   capture_too_large: "The sanitized page capsule is too large and was not sent.",
   capture_structure_unavailable: "The required Steam product-page structure is unavailable.",
   page_not_english: "This Steam product page is not in English. Use Steam's visible language control to select English, then explicitly press Send again.",
   page_navigated: "The page navigated during capture. Verify the final product page and explicitly try again.",
-  worker_interrupted: "The extension action was interrupted. Check GMI for receipt before preparing a fresh pairing; nothing was automatically replayed."
+  worker_interrupted: "The extension action was interrupted. Check GameMarketLens for receipt before preparing a fresh pairing; nothing was automatically replayed."
 };
 
 function result(code: SendCode): SendResult {

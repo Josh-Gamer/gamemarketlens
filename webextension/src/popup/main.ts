@@ -25,7 +25,7 @@ function renderTargets(): void {
     selection.append(option);
   }
   const paired = document.createElement("option");
-  paired.value = "paired"; paired.textContent = "Reuse an existing GMI pairing";
+  paired.value = "paired"; paired.textContent = "Reuse an existing GameMarketLens pairing";
   selection.prepend(paired);
   selection.value = Array.from(selection.options).some(option => option.value === previous)
     ? previous : __GMI_OFFLINE_ACCEPTANCE__ ? "paired" : "hosted";
@@ -49,7 +49,7 @@ for (const actionButton of [button, checkButton]) {
     selection.disabled = true;
     if (localToggle instanceof HTMLInputElement) localToggle.disabled = true;
     const checkOnly = actionButton === checkButton;
-    setStatus(checkOnly ? "Checking current page and pairing…" : "Sending… Waiting for GMI receipt.");
+    setStatus(checkOnly ? "Checking current page and pairing…" : "Sending… Waiting for GameMarketLens receipt.");
     void (async () => {
       try {
         const origins = target ? [`${target.origin}/*`] : [];
@@ -57,7 +57,7 @@ for (const actionButton of [button, checkButton]) {
           (await chrome.permissions.contains({ origins }) ||
             await chrome.permissions.request({ origins })));
         if (!granted) {
-          setStatus("GMI permission denied. Nothing was captured or sent.");
+          setStatus("GameMarketLens permission denied. Nothing was captured or sent.");
           return;
         }
         const response = await chrome.runtime.sendMessage({
@@ -65,7 +65,7 @@ for (const actionButton of [button, checkButton]) {
           target: paired ? "paired" : target!.id
         }) as SendResult;
         if (!response || typeof response.message !== "string") {
-          setStatus("The extension action was interrupted. Check GMI for receipt before preparing a fresh pairing.");
+          setStatus("The extension action was interrupted. Check GameMarketLens for receipt before preparing a fresh pairing.");
           return;
         }
         if (__GMI_OFFLINE_ACCEPTANCE__ && response.code === "no_paired_gmi_tab") {
@@ -78,7 +78,7 @@ for (const actionButton of [button, checkButton]) {
         }
         setStatus(response.message);
       } catch {
-        setStatus("The extension action was interrupted. Check GMI for receipt before preparing a fresh pairing.");
+        setStatus("The extension action was interrupted. Check GameMarketLens for receipt before preparing a fresh pairing.");
       } finally {
         button.disabled = false;
         if (checkButton instanceof HTMLButtonElement) checkButton.disabled = false;

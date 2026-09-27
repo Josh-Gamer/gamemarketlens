@@ -1,5 +1,4 @@
-import Card from "@mui/material/Card";
-import Typography from "@mui/material/Typography";
+import { Card, Typography } from "./components/ui/surface";
 
 import {
   AutomaticResearchReportPresenter,
@@ -51,8 +50,8 @@ function OperationMetadata({
 function HistoryMetadata({ data }: { data: ReportHistoryDetail }) {
   const summary = data.summary;
   const lineage = data.kind === "local" ? data.value.metadata.lineage : data.value;
-  return <Card className={[cardStyles.panel, styles.disclosure].join(" ")} component="section">
-    <Typography component="h3" variant="h3">Read-only history metadata</Typography>
+  return <details className={[cardStyles.panel, styles.disclosure].join(" ")}>
+    <summary>Read-only history metadata</summary>
     <dl className={styles.metadataGrid}>
       <div><dt>Saved</dt><dd>{summary.savedAt}</dd></div>
       <div><dt>Generated</dt><dd>{summary.generatedAt}</dd></div>
@@ -74,7 +73,7 @@ function HistoryMetadata({ data }: { data: ReportHistoryDetail }) {
     {data.kind === "protected" && data.value.parent_snapshot ? <p>
       Saved parent snapshot: {data.value.parent_snapshot.research_object_title}, report {data.value.parent_snapshot.report_id}.
     </p> : null}
-  </Card>;
+  </details>;
 }
 
 function CombinedHistoryMetadata({ data }: { data: Pick<AutomaticReportHistoryReadData, "json_export"> }) {

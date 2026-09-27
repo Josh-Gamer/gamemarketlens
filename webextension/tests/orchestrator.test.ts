@@ -62,7 +62,7 @@ describe("one-action handoff orchestration", () => {
     post.mockRejectedValue(new Error("interrupted"));
     const failed = await performExplicitSend(port, productionPageIdentityAdapter);
     expect(failed.code).toBe("worker_interrupted");
-    expect(failed.message).toContain("Check GMI"); expect(post).toHaveBeenCalledTimes(2);
+    expect(failed.message).toContain("Check GameMarketLens"); expect(post).toHaveBeenCalledTimes(2);
   });
   it("posts one exact token-free bridge message to one matching GMI tab", async () => {
     const port = new FakePort();

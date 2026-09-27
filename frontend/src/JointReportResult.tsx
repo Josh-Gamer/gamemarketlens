@@ -1,11 +1,14 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import Button from "@mui/material/Button";
-import Card from "@mui/material/Card";
+import Button from "./components/ui/button";
+import { Card } from "./components/ui/surface";
 import { useReportDownload, useReportWorkflow, type ReportCapture } from "./reportWorkflow";
 import type { BffReportDetail } from "./bffWire";
 import type { JointReportExport, JointSection } from "./jointReport";
 import { same } from "./jointSchema";
 import { JointCoverage, JointCritic, JointPrices, jointFactText } from "./JointEvidence";
+import { EvidenceExplorer, EvidenceDrawer, FactCitations } from "./components/EvidenceExplorer";
+import { ReportHeader } from "./components/ReportHeader";
+import { Download } from "lucide-react";
 import styles from "./JointReportResult.module.css";
 
 function sectionStatus(section: JointSection): string {
@@ -20,6 +23,7 @@ export function JointReportResult({ value, saved, capture, enabled = true, idPre
   enabled?: boolean; idPrefix?: string; before?: ReactNode;
 }) {
   const [tab, setTab] = useState("report");
+  const [factId, setFactId] = useState<string | null>(null);
   const [note, setNote] = useState("");
   const workflow = useReportWorkflow();
   const download = useReportDownload(value, enabled);
@@ -28,7 +32,7 @@ export function JointReportResult({ value, saved, capture, enabled = true, idPre
   useEffect(() => {
     const cancel = () => {
       pendingRead.current?.abort(); pendingRead.current = null;
-      setReadingOriginal(false); setNote("");
+      setReadingOriginal(false); setFactId(null); setNote("");
     };
     const unregister = workflow.onInvalidation(cancel);
     if (!enabled) cancel();
@@ -61,10 +65,14 @@ export function JointReportResult({ value, saved, capture, enabled = true, idPre
     }
   }
   return <Card component="section" className={styles.result} aria-labelledby={idPrefix + "-heading"}>
-    <p>{saved ? "Saved joint report · Read-only" : "Joint report"} · {value.coverage} coverage</p>
-    <h2 id={idPrefix + "-heading"} tabIndex={-1}>{r.research_object.title}</h2>
-    <p>{r.provider_metadata.provider === "mock" ? "Synthetic demonstration — invented sources and model response." : "Evidence-backed report from the admitted sources."}</p>
-    <p>Generated: {r.generated_at}. {capture?.kind === "protected" && capture.value.status === "saved" ? "Saved to your history." : ""}</p>
+    <ReportHeader value={value} saved={!!saved} headingId={idPrefix + "-heading"} enabled={enabled}
+      reportId={saved?.summary.report_id ?? (capture?.kind === "protected" && capture.value.status === "saved" ? capture.value.report_id : undefined)}>
+      <div className={styles.actions}><Button variant="contained" disabled={!enabled || !download.protectedMode || readingOriginal || download.busy}
+        onClick={() => void original("pdf")}><Download aria-hidden="true" /> Download PDF</Button></div>
+      <p className="gml-report-download-note">A complete branded edition with sources and limitations. Exporting adds no model research and does not refresh facts. A downloaded file remains on your device after logout.</p>
+      {capture?.kind === "protected" && capture.value.status === "saved" && <p>Saved to your history.</p>}
+      {!download.protectedMode && <p>PDF export is available when you reopen a confirmed saved joint report in your account.</p>}
+    </ReportHeader>
     {before}
     {value.descriptor.steam_supplement && <p>
       Browser supplement received: {value.descriptor.steam_supplement.received_at}.
@@ -74,19 +82,12 @@ export function JointReportResult({ value, saved, capture, enabled = true, idPre
       {" "}This is not a same-scope regeneration.
     </p>}
     <JointCoverage outcomes={value.outcomes} />
-    <p>GameMarketLens PDF · A complete, branded edition of your saved research with sources and limitations.
-      Exporting adds no model research and does not refresh facts. A downloaded file remains on your device after logout.</p>
-    <div className={styles.actions}>
-      <Button variant="contained" disabled={!enabled || !download.protectedMode || readingOriginal || download.busy}
-        onClick={() => void original("pdf")}>Download PDF</Button>
-    </div>
-    {!download.protectedMode && <p>PDF export is available when you reopen a confirmed saved joint report in your account.</p>}
-    <details><summary>Advanced downloads · Canonical originals</summary><div className={styles.actions}>
+    <details className="gml-report-originals"><summary>Advanced downloads · Canonical originals</summary><div className={styles.actions}>
       <Button disabled={!enabled || readingOriginal || download.busy} onClick={() => void original("markdown")}>Download original Markdown</Button>
       <Button disabled={!enabled || readingOriginal || download.busy} onClick={() => void original("json")}>Download original JSON</Button>
     </div></details>
     <p role="status">{note || download.note}</p>
-    <div role="tablist" aria-label="Joint report views" className={styles.actions}>
+    <div role="tablist" aria-label="Joint report views" className="gml-report-tabs">
       {["report", "evidence", "markdown", "json"].map((name, i, all) => <button key={name}
         type="button" role="tab" id={idPrefix + "-tab-" + name} aria-selected={tab === name}
         aria-controls={idPrefix + "-panel"} tabIndex={tab === name ? 0 : -1}
@@ -97,51 +98,47 @@ export function JointReportResult({ value, saved, capture, enabled = true, idPre
         }}>{name[0].toUpperCase() + name.slice(1)}</button>)}
     </div>
     <div role="tabpanel" id={idPrefix + "-panel"} aria-labelledby={idPrefix + "-tab-" + tab}>
-      {tab === "report" && <>
-        <nav aria-label="Joint report contents"><h3>Contents · 14 sections</h3>
-          <ol className={styles.contents}>{r.sections.map((s) => <li key={s.section_id}>
+      {tab === "report" && <div className="gml-report-reading">
+        <nav aria-label="Joint report contents" className="gml-report-toc"><h3>Contents · 14 sections</h3>
+          <ol>{r.sections.map((s) => <li key={s.section_id}>
             <a href={"#" + idPrefix + "-" + s.section_id} onClick={(event) => {
               event.preventDefault(); jump(idPrefix + "-" + s.section_id);
             }}>{s.title}</a> <span>{sectionStatus(s)}</span>
           </li>)}</ol>
         </nav>
-        {r.sections.map((s) => <section key={s.section_id} className={styles.section}
+        <div className="gml-report-body">{r.sections.map((s, index) => <section key={s.section_id} className={styles.section}
           id={idPrefix + "-" + s.section_id} tabIndex={-1} aria-label={s.title}>
-          <h3>{s.title}</h3><p>{sectionStatus(s)}</p>
-          {s.limitation && <p>{s.limitation}</p>}
+          <div className="gml-report-section-heading"><span aria-hidden="true">{String(index + 1).padStart(2, "0")}</span><h3>{s.title}</h3></div><p className="gml-report-status">{sectionStatus(s)}</p>
+          {s.limitation && <p className="gml-report-limitation">{s.limitation}</p>}
           {s.section_id === "professional_critic_evaluation" ? <JointCritic value={value} /> :
             s.section_id === "pricing_and_promotions" ? <JointPrices value={value} /> :
             s.claim_ids.map((id) => { const claim = r.report_claims.find((c) => c.claim_id === id)!;
-              return <p key={id}>{claim.fact_ids.length === 1 ? jointFactText(facts.get(claim.fact_ids[0])!) : claim.statement}</p>; })}
+              return <div className="gml-report-claim" key={id}><p>{claim.classification.replaceAll("_", " ")}</p><p>{claim.statement}{" "}<FactCitations facts={claim.fact_ids.map(fid => facts.get(fid)!)} onInspect={setFactId} /></p></div>; })}
           {s.section_id === "evidence_and_limitations" && <p>Review the Evidence view for every retained fact, source and claim.
             Store text is marketing; player samples are bounded and not representative; critics and prices cannot establish sales or market success.</p>}
           {!!s.claim_ids.length && <details><summary>Section evidence</summary>
             {s.claim_ids.map((id) => { const claim = r.report_claims.find((c) => c.claim_id === id)!;
               return <article key={id}><h4>{id} · {claim.classification}</h4>
-                {claim.fact_ids.map((fid) => <p key={fid}>{facts.get(fid)!.source_id} → {fid} → {id}: {jointFactText(facts.get(fid)!)}</p>)}
+                {claim.fact_ids.map((fid) => <p key={fid}>{jointFactText(facts.get(fid)!)} <FactCitations facts={[facts.get(fid)!]} onInspect={setFactId} /></p>)}
               </article>; })}
           </details>}
-        </section>)}
-      </>}
+        </section>)}</div>
+      </div>}
       {tab === "evidence" && <>
-        <h3>Saved limitations and next checks</h3>
+        <details className="gml-report-originals">
+        <summary>Saved limitations and next checks</summary>
         <p>These notes are part of the saved report. They do not add game facts or change coverage.</p>
         {r.sections.filter((s) => s.limitation).map((s) => <section key={s.section_id}
           className={styles.section} aria-label={"Saved note: " + s.title}>
           <h4>{s.title}</h4><p>{sectionStatus(s)}</p><p>{s.limitation}</p>
         </section>)}
+        </details>
         <h3>Source → Fact → Claim</h3>
-        {r.source_records.map((s) => <section className={styles.section} key={s.source_id}><h4>{s.attribution}</h4>
-          <p><a href={s.canonical_url} target="_blank" rel="noopener noreferrer">{s.canonical_url}</a></p>
-          <p>{s.source_id} · Retrieved {s.retrieved_at} · {s.platform ?? "Platform unknown"} · {s.region ?? "Region unknown"}</p>
-          {r.structured_facts.filter((f) => f.source_id === s.source_id).map((f) => <article key={f.fact_id}>
-            <h5>{f.fact_id} · {f.kind}</h5><p>{jointFactText(f)}</p><p>Locator: {f.locator}</p>
-            <p>Claims: {r.report_claims.filter((c) => c.fact_ids.includes(f.fact_id)).map((c) => c.claim_id).join(", ") || "Retained evidence; not selected as a claim"}</p>
-          </article>)}
-        </section>)}
+        <EvidenceExplorer value={value} onInspect={setFactId} />
       </>}
       {tab === "markdown" && <pre>{value.markdown}</pre>}
       {tab === "json" && <pre>{JSON.stringify(value, null, 2)}</pre>}
     </div>
+    <EvidenceDrawer value={value} factId={factId} onClose={() => setFactId(null)} enabled={enabled} idPrefix={idPrefix} />
   </Card>;
 }

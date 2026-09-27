@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import Button from "@mui/material/Button";
-import TextField from "@mui/material/TextField";
+import Button from "./components/ui/button";
+import TextField from "./components/ui/input";
 import type { JointIdentity, JointInsufficient, JointRunData } from "./jointReport";
 import type { JointSupplementPairing } from "./jointSteamSupplement";
 import { useReportWorkflow, type WorkflowReply } from "./reportWorkflow";
@@ -136,13 +136,16 @@ export function JointSteamSupplementPanel({ identity, active, locked, previousRe
         Platform: {candidate.binding.platform}. Region: {candidate.binding.region}. Release information: unknown.</p>
       <Button disabled={!available || confirmed} onClick={() => setConfirmed(true)}>{confirmed ? "Steam game confirmed" : "Confirm Steam game"}</Button>
     </article> : <p>No reliable Steam candidate is admitted for this selection. Unknown AppIDs are not invented.</p>)}
-    <TextField label="Steam AppID or store link" value={manual} disabled={!choosing}
-      onChange={event => setManual(event.target.value)} fullWidth />
+    <div className={styles.manual}>
+      <TextField label="Steam AppID or store link" value={manual} disabled={!choosing}
+        onChange={event => setManual(event.target.value)} fullWidth />
     <Button disabled={!choosing || !manual} onClick={() => {
       if (candidate && steamAppIdFromInput(manual) === Number(candidate.binding.provider_id)) {
         setConfirmed(true); setDiscovered(true); setNote("The manual input matches the admitted Steam identity.");
       } else { setConfirmed(false); setNote("This AppID is not the admitted identity. Resolve the identity conflict before using it."); }
     }}>Confirm manual Steam input</Button>
+    </div>
+    <section className={styles.supplement} aria-label="Optional Steam store page supplement">
     <h4>Optional Steam store page supplement</h4>
     <p>You can generate a report without installing an extension. Missing Store content does not exclude Steam Reviews or other qualified evidence.</p>
     <Button ref={actionButton} disabled={!available || !confirmed || stage === "waiting" || stage === "received"}
@@ -156,6 +159,7 @@ export function JointSteamSupplementPanel({ identity, active, locked, previousRe
     </>}
     {stage === "received" && <Button variant="contained" disabled={!available} onClick={() => void act("generate")}>Generate new report with supplement</Button>}
     <p role="status">{stage === "preparing" ? "Preparing supplement…" : stage === "generating" ? "Report generating… Saving is not yet confirmed." : note}</p>
+    </section>
     {marker && active && !locked && <div id="gmi-steam-page-handoff-marker" hidden
       data-handoff-protocol="gmi_steam_page_handoff_v1" data-capture-protocol={marker.capture_protocol}
       data-pairing-id={marker.pairing_id} data-bridge-nonce={marker.bridge_nonce}

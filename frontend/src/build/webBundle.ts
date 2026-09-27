@@ -3,6 +3,7 @@ import { createHash } from "node:crypto";
 import { readFile, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import type { Manifest, Plugin, ResolvedConfig } from "vite";
+import { STABLE_WEB_FILES, publicWebPath, htmlReferences, cssReferences, manifestReferences } from "./webReferences";
 
 export const WEB_DESCRIPTOR = "gmi-web-bundle.json";
 export const WEB_LIMITS = Object.freeze({ files: 64, fileBytes: 2 * 1024 * 1024,
@@ -28,8 +29,7 @@ const invalid = () => new Error("Web build descriptor is invalid.");
 const sorted = (values: Iterable<string>) => [...new Set(values)].sort();
 
 export function isWebFile(path: string): boolean {
-  return path === "index.html" || path === "gmi-mark.svg" ||
-    /^assets\/[A-Za-z0-9_-]+-[A-Za-z0-9_-]{8,64}\.(?:js|css|svg)$/.test(path);
+  return publicWebPath(path);
 }
 
 export function describeWebBundle(
@@ -73,7 +73,13 @@ export function describeWebBundle(
       throw invalid();
     }
   }
-  records.get("index.html")!.imports = sorted([primary.file, "gmi-mark.svg", ...(primary.css ?? [])]);
+  const entryReferences = htmlReferences(Buffer.from(files.get("index.html")!).toString("utf8"));
+  if (![primary.file, "gmi-mark.svg", ...(primary.css ?? [])].every(path => entryReferences.includes(path))) throw invalid();
+  records.get("index.html")!.imports = entryReferences;
+  for (const [name, record] of records) {
+    if (name.endsWith(".css")) record.imports = cssReferences(Buffer.from(files.get(name)!).toString("utf8"));
+    if (name === "site.webmanifest") record.imports = manifestReferences(Buffer.from(files.get(name)!).toString("utf8"));
+  }
   const seen = new Set<string>();
   const visit = (name: string) => {
     if (seen.has(name)) return;
@@ -113,6 +119,10 @@ export function webBundlePlugin(): Plugin {
       // Bind the bytes already emitted by this build.
       order: "post",
       async handler(_options, bundle) {
+        if (profile === "protected" && [...this.getModuleIds()].some(id =>
+          /node_modules[\/](?:@mui|@emotion)[\/]/.test(id))) {
+          throw new Error("Protected presentation must not import MUI or Emotion.");
+        }
         const output = resolve(config.root, config.build.outDir);
         const manifestAsset = bundle[".vite/manifest.json"];
         if (!manifestAsset || manifestAsset.type !== "asset") throw invalid();
@@ -126,8 +136,8 @@ export function webBundlePlugin(): Plugin {
           if (!bytes.equals(expected)) throw invalid();
           files.set(name, bytes);
         }
-        // Vite copies this public resource; it is part of the same output binding.
-        files.set("gmi-mark.svg", await readFile(resolve(output, "gmi-mark.svg")));
+        // These exact public members are copied by Vite; no directory-wide admission.
+        for (const name of STABLE_WEB_FILES) files.set(name, await readFile(resolve(output, name)));
         const descriptor = describeWebBundle(profile, manifest, files);
         await writeFile(resolve(output, WEB_DESCRIPTOR), JSON.stringify(descriptor) + "\n", { flag: "wx" });
       }
