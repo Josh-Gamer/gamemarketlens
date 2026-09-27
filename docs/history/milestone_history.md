@@ -2,6 +2,26 @@
 
 Status: compact historical entries and compatibility navigation. Current adopted facts belong to [handoff](../../PROJECT_HANDOFF.md), not an append-only production log. This ledger records bounded results; an old approval/window cannot be inherited.
 
+## September28 — GameMarketLens R6 website and brand delivery
+
+[R6 primary record](../project/gamemarketlens-website-redesign.md): material21f3b9f
+and corrections through1113dd5 (tree48e716b) delivered by local feature/direct
+FF/main-only pushes. Protected main uses Tailwind/Base UI/custom components;
+all named site flows, original brand assets, game motifs/ribbon and PDF v4 are
+implemented. Three synthetic verticals,60 inspected PDF pages,23 screenshots,
+final reflow/user-established200%, native PDF disk/hash and favicon confirmation
+are recorded. CI36346419261/job108696349276 passed9777 backend/two existing skips,
+1305 frontend,129 extension, full typing/Ruff/seven CLI/builds/production loader.
+First failures and corrections remain; no assertion/worker/classifier relaxation.
+Normal Auto-Deploy dep-dasnq2btqb8s73a01l1g from1113dd5 is Live1m29s; closed startup
+20:32:31Z September27 and readiness204/zero/no-store20:33:25Z were read back.
+System/frontend CI Node24.21.0; actual Render24.14.1 remains an unsynchronized
+external setting, not modified under production read-only scope.13 task PGs and
+HTTPS servers stopped; temporary root/private key removed. Original-main browser
+baseline, native foreground proof and author/wider human acceptance remain open;
+Native Save As/live IGDB/production PDF/native extension/Auth0 adoption are not
+claimed. Security/cost/custody/Release responsibilities remain; no tag or Release.
+
 ## September27 — GameMarketLens branded research PDF
 
 [Primary record](../project/gamemarketlens-research-pdf.md): initial material
