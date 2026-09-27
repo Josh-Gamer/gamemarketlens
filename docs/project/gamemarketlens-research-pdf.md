@@ -380,17 +380,79 @@ A v2 Chrome repeat could not start: the integration first exited with
 `setup refresh had errors`; after its documented reset, the trusted Node process
 exited twice (one tool-requested retry). No local server was started for this
 repeat, no browser state was read, and no alternate automation route was used.
-V2 browser-to-disk repetition is NOT RUN; the earlier v1 actual disk, keyboard,
-user-confirmed200% and320/390/640 acceptance remains evidence for the unchanged
-UI/download transport, not a new v2 disk hash. Actual v2 protected HTTP rendering
-passed above. Native Save As retains its independent NOT RUN disposition.
-Normal deployment observation is limited by the same unavailable browser tool;
-public readiness alone cannot identify an exact deployed commit.
+At that interrupted checkpoint, v2 browser-to-disk repetition was NOT RUN;
+the earlier v1 disk/keyboard/user-confirmed200%/320/390/640 acceptance covered
+the unchanged UI/download transport. Exact deployment was also unverified;
+public readiness alone cannot identify deployed code. The resumed observations
+below supersede only those two unfinished dispositions. Native Save As retains
+its independent NOT RUN disposition.
 
 The sole subsequent implementation outcome remains the full GameMarketLens
 site redesign in the existing brief. It is not owner ZIP or repeated Auth0
 inquiry. Three actual v2 PDFs and key-page previews are delivered for the author
 to judge the revised art direction; test success does not imply that approval.
+
+## Resumed v2 disk and deployment acceptance — September27
+
+The author authorized completing the two interrupted checks and restarted the
+app. Fresh native fetch/FETCH_HEAD/HEAD/main/origin/main/direct remote and GitHub
+agreed on f2318d3, tree5f13429, sole parent93fdd0d; both delivery worktrees were
+clean, ahead/behind0/0. No unrelated main movement occurred. The same assigned
+worktree, managed editable environment and unchanged React bundle were used.
+
+The restart ended the first resume bridge before any PDF POST. A fresh task
+output and preflighted127.0.0.1:39281 bridge then served the actual protected BFF
+and saved synthetic canonical. The original Chrome tab retained the author's
+explicitly established200% setting; the agent did not alter it. In-page viewport
+768/scroll width760 is supporting reflow evidence, not independent zoom proof.
+Saved detail opened, one PDF POST returned200, and UI progressed through disabled
+Preparing to download-requested. Windows Downloads Known Folder was resolved;
+a before/after comparison identified exactly one new matching file at11:24:58Z.
+Its101733 bytes and SHA-256
+`e0f9dcb3c221d6dca7d42f9eb691a81133f06e5bb083f6e6662efd34e7c494e3`
+exactly match the actual BFF response. The file has20 pages,18 bookmarks and
+25783 extracted text characters, including v2 template identity and the last
+two chapters. Its Poppler-rendered cover passed PNG signature/IHDR/chunk-CRC/
+hash and visual inspection. No image admission was active, so this actual HTTP
+path correctly used the branded no-image edition. The separate three57-page
+samples retain their actual mocked image-path and full-page visual acceptance.
+
+The synthetic session then signed out through the confirmation dialog; logout
+POST200 and Signed out were observed. The exact owned listener28172/launcher
+14824 were stopped, port39281 absence verified. No production login, report
+read/download, IGDB/Twitch/Auth0 credential request, model or Generate occurred.
+Task outputs were retained; no cleanup or retention extension was performed.
+
+The existing authenticated Render session showed material
+`93fdd0d217d3c71cf83335634ca2b1e7193e5215` as Live, deployment
+`dep-dasedsbl550s7396mpj0`, trigger Auto-Deploy, duration1m24s,0.5 CPU/512 MB.
+No manual deploy/restart/configuration action was performed. At
+2026-09-27T11:27:50.3739237Z, the source-confirmed `/health/ready` GET returned
+204/zero bytes/Cache-Control:no-store. The dashboard proves exact deployed
+material; readiness proves only that narrow endpoint. Closed-admission/schema
+facts remain their separately dated authority; no production SQL was reread.
+
+Preserved continuation failures: before restart, CUA initialization and a
+separate native-tool initialization both failed during sandbox setup, before
+UI actions. An incorrect distribution-name preflight was corrected from
+pyproject; the actual editable-install checks passed without dependency repair.
+A null environment setter left variable names present; its guard stopped launch,
+then explicit process-local removal verified all seven provider names absent.
+After restart, two same-URL tabs required exact-ID selection; the old Render tab
+was gone, so its exact service URL was reopened. CDP PNG capture timed out at3s
+and once at15s; no browser screenshot is claimed. One Render accessibility-name
+selector timed out; visible DOM link hrefs supplied the full commit/deploy IDs.
+A mistaken `/readyz` probe returned404; the source-confirmed route above passed.
+These are retained failed probes, not erased test history or extra retries to
+obtain green tests. Native Save As and a second independent PDF reader remain
+NOT RUN. Author aesthetic approval remains unconfirmed.
+
+This continuation changes only Markdown evidence. Runtime suites were NOT
+RERUN; final v2 material CI and unchanged frontend/extension full CI above retain
+their exact scopes. Actual docs-only CI and compact status follow-through are
+recorded in the handoff/ledger. Real image use/private derivation/production PDF
+still require their specific execution authority; the whole-site redesign
+remains the sole next implementation outcome in the existing brief.
 
 ## Custody and retained responsibilities
 
