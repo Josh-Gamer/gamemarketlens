@@ -10,9 +10,16 @@ The GameMarketLens PDF slice started from fresh native/GitHub main
 `69fd984c88587665dc7a8f711f565689dacb9069`, tree
 `1effec9739850c32913568d9044463d3189a4019`, sole parent
 `72c2523973226afdeb1a94058281b44c6dbd1ed7`, clean assigned 1b34 worktree.
-Local feature `codex/gamemarketlens-research-pdf` contains the implementation;
-material delivery and actual CI are pending. The [single record](docs/project/gamemarketlens-research-pdf.md)
-owns tests, sample revisions, browser/resource evidence, failures and NOT RUN.
+Local feature `codex/gamemarketlens-research-pdf` delivered the initial material
+and corrections by direct FF/main-only pushes. Final editorial v2 material is
+`93fdd0d217d3c71cf83335634ca2b1e7193e5215`, tree
+`eeca202a76e578154561f1f0f3a4bb0b1addc910`, sole parent
+`1c70bb47dff4b6b3cfc82b81bc1e69151d10161b`. At09:51Z fresh native fetch,
+FETCH_HEAD/HEAD/main/origin/main/direct remote and GitHub agreed; both delivery
+worktrees were clean. Only this slice's lineage moved main. This compact two-file
+status correction records completed facts; resolve its eventual SHA from Git.
+The [single record](docs/project/gamemarketlens-research-pdf.md) owns samples,
+tests, resource/browser evidence, first failures and NOT RUN.
 
 Historical authority checkpoint: the post-trial entitlement/token slice started from verified `1a0ae7bba94aeb14ba951e9b41524e0f4b94230d`, tree `ad9976a74be7ef7945f1b7a1a87659268706d404`, sole parent f24d5e2, clean detached e2b7 worktree/main-origin0/0. Local feature `codex/r5-post-trial-entitlement` delivered material `f56d5ce163179f67a2d46b6fb590545086e9bda8`, tree `c34bd8f0df3a072da12fe3b155a8c7cbd03c701a`, followed by evidence e396fab/status59ae548. The separately approved live continuation started from verified59ae548 and delivered evidence `72c2523973226afdeb1a94058281b44c6dbd1ed7`, tree `3f7fba67d6bf09a920ea434e3426989c2a2293b2`, sole parent59ae548. Fresh native fetch/FETCH_HEAD/HEAD/main/origin/main/direct remote and GitHub agreed; both delivery worktrees were clean and main/origin0/0. Only this authorized lineage moved main. This compact two-file status correction records completed facts; resolve its eventual SHA from fresh Git without a self-referential commit.
 
@@ -25,11 +32,31 @@ The prior joint-live deployed material is `5aaf9de56b25ba50ed1804854547af51dc142
 Phase 6G — R4/R6 GameMarketLens branded research PDF. Saved joint reports have
 an explicit protected PDF operation, complete fourteen-section/evidence layout,
 licensed embedded CJK fonts, bounded IGDB presentation adapter and no-image
-default. Three synthetic PDFs are actually rendered; focused tests, actual task
-PG and Chrome disk download/user-confirmed 200% plus 320/390/640 acceptance are
-recorded in the single record. Author visual satisfaction and live IGDB/private
-PDF/production download remain separate and unaccepted. JSON/Markdown and
-r5na0027/V2/required600/3000GET24token/closed research/signup are preserved.
+default. The author's stronger-game-atmosphere revision is implemented in v2;
+all57 pages of three new samples (20/17/20) were inspected. Final local36 PDF/
+limits/HTTP/resource cases passed. The maximum input rendered88 pages/2262962
+bytes in2.75s, child peak151326720 bytes; Windows local, not a Render SLA.
+Earlier42 task-PG gates and actual Chrome disk/user-confirmed200%/320/390/640
+acceptance remain for unchanged UI/transport. V2 disk repetition could not start
+because Chrome integration's sandbox/trusted Node process exited; NOT RUN.
+Native Save As retains its separate NOT RUN. Original JSON/Markdown hashes
+were rechecked unchanged. Author aesthetic approval, live IGDB/private PDF and
+production PDF remain unaccepted. r5na0027/V2/required600/3000GET24token and closed
+research/signup are preserved.
+
+V2 CI36310200036/job108594534964 passed9740 backend/two existing skips, both572-
+file typing targets,715-file Ruff and seven offline CLI paths. Frontend/extension
+were SKIPPED by the backend-only classification; their unchanged bytes retain
+full CI36307817850/job108588822998 on a5725fd:1284 frontend,129 extension,
+typecheck/build/production loader and all backend gates passed. Initial typing
+and stale-route CI failures remain in the primary record. No retries, assertion
+weakening or classifier changes were used.
+
+At2026-09-27T09:51:41.829Z the sole public `/health/ready` GET returned204/zero
+bytes/no-store. Exact Render v2 deployment readback is UNVERIFIED: Chrome was
+unavailable, GitHub had no commit statuses and its deployment endpoint was not
+supported by the connector. Public readiness cannot identify deployed code.
+No manual deploy/restart, config change, production PDF or login occurred.
 
 The sole next implementation outcome is the full GameMarketLens site redesign
 in the [existing brief](docs/project/frontend-brand-brief.md), covering all named
@@ -78,7 +105,7 @@ The remaining capture issue is reproducible across origins despite continuous dr
 
 ## Custody and high-risk reminders
 
-Fresh custody comparison at **2026-09-27T08:14:45Z**: September25 Reviews/backup and September26 old R5 finite-evidence deadlines are reached; unresolved disposition still requires confirmation. ITAD September27, registration September28, GPT-6/old OpenCritic September30 and joint October2 16:00Z remain future. [Custody](docs/project/custody.md) retains the four submitted DELETE200/list-absence/unknown-terminal outcomes and unresolved Reviews paths; none was queried, deleted or extended here. New typed-absence minimal mail/receipts have separate September30 16:00Z custody; the one new zero-allowance author-controlled identity has October3 16:00Z custody, requiring later explicit disposition. The immutable joint root/pair remain A1/5 through October2 16:00Z. Current backup/PITR/restore is unaccepted. The preceding typed-absence record archived13 stopped task PG containers and two stopped input listeners; the PDF slice uses one separately identified task-only PG container and loopback browser bridge, with final stop status in its single record; old processes were not re-audited. Synthetic/helper directories and failed attempts remain, with no cleanup or erasure claim.
+Fresh custody comparison at **2026-09-27T09:51:58Z**: September25 Reviews/backup and September26 old R5 finite-evidence deadlines are reached; unresolved disposition still requires confirmation. ITAD September27, registration September28, GPT-6/old OpenCritic September30 and joint October2 16:00Z remain future. [Custody](docs/project/custody.md) retains the four submitted DELETE200/list-absence/unknown-terminal outcomes and unresolved Reviews paths; none was queried, deleted or extended here. New typed-absence minimal mail/receipts have separate September30 16:00Z custody; the one new zero-allowance author-controlled identity has October3 16:00Z custody, requiring later explicit disposition. The immutable joint root/pair remain A1/5 through October2 16:00Z. Current backup/PITR/restore is unaccepted. The preceding typed-absence record archived13 stopped task PG containers and two stopped input listeners; the PDF slice uses one separately identified task-only PG container and loopback browser bridge, with final stop status in its single record; old processes were not re-audited. Synthetic/helper directories and failed attempts remain, with no cleanup or erasure claim.
 
 | Original scope | Deadline UTC |
 | --- | --- |

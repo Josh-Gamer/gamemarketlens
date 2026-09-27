@@ -4,15 +4,21 @@ Status: compact historical entries and compatibility navigation. Current adopted
 
 ## September27 — GameMarketLens branded research PDF
 
-[Primary record](../project/gamemarketlens-research-pdf.md): protected saved-joint
-PDF, deterministic fourteen-chapter/evidence presentation, embedded CJK fonts,
-bounded IGDB adapter with actual MockTransport and no-admission default, three
-rendered synthetic samples and actual task-PG/browser/disk/resource acceptance.
-The full site redesign is the sole next implementation outcome in the existing
-brief. Canonical originals, safety/schema/cost/slots and open duties remain;
-live IGDB/private PDF/production download and author aesthetic approval are not
-claimed. Material delivery/CI are pending; failures and NOT RUN stay in the
-primary record. No tag or Release contract.
+[Primary record](../project/gamemarketlens-research-pdf.md): initial material
+and corrections delivered by local feature/direct FF/main-only pushes; final
+editorial v2 material93fdd0d (tree eeca202) includes larger hero, chapter hierarchy
+and metric panels. All57 pages/three samples inspected;36 final focused cases,
+42 earlier task-PG gates and earlier Chrome disk/200%/reflow acceptance passed.
+V2 maximum88 pages/2262962 bytes/2.75s/151326720 child RSS is Windows local.
+Actual v2 CI36310200036 passed9740 backend/two skips, full typing/Ruff/seven CLI;
+unchanged frontend/extension retain full CI36307817850 on a5725fd (1284/129,
+build/loader/typecheck passed). First failures remain. V2 browser disk repeat
+could not start; native Save As, live IGDB/private/production PDF and aesthetic
+approval remain NOT RUN/unaccepted. Public readiness204 at09:51:41Z does not
+verify the exact Render deployment. Originals/safety/schema/cost/slots and open
+duties remain. Full-site redesign is the sole next implementation outcome in
+the existing brief. This is the compact two-file status correction; no tag or
+Release contract, production mutation, custody cleanup or retention extension.
 
 ## September26 — Post-trial identity entitlements and token metadata
 
