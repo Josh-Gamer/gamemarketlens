@@ -12,12 +12,17 @@ and metric panels. All57 pages/three samples inspected;36 final focused cases,
 V2 maximum88 pages/2262962 bytes/2.75s/151326720 child RSS is Windows local.
 Actual v2 CI36310200036 passed9740 backend/two skips, full typing/Ruff/seven CLI;
 unchanged frontend/extension retain full CI36307817850 on a5725fd (1284/129,
-build/loader/typecheck passed). First failures remain. V2 browser disk repeat
-could not start; native Save As, live IGDB/private/production PDF and aesthetic
-approval remain NOT RUN/unaccepted. Public readiness204 at09:51:41Z does not
-verify the exact Render deployment. Originals/safety/schema/cost/slots and open
-duties remain. Full-site redesign is the sole next implementation outcome in
-the existing brief. This is the compact two-file status correction; no tag or
+build/loader/typecheck passed). First failures remain. Resumed evidence882e66d
+and docs CI36316019945/job108610757994 completed after the author's restart:
+actual v2 Chrome/BFF PDF20 pages/101733 bytes matched the newly downloaded disk
+file exactly; synthetic logout/server stop verified. The original user-confirmed
+200% tab was retained; new CDP PNG capture timed out. Render explicitly showed
+93fdd0d Live/dep-dasedsbl550s7396mpj0/Auto-Deploy1m24s; readiness204/zero/no-store
+at11:27:50Z. Native Save As, live IGDB/private/production PDF and aesthetic
+approval remain NOT RUN/unaccepted. Docs CI skipped19 runtime steps; no new
+runtime-suite pass is claimed. Originals/safety/schema/cost/slots and open duties
+remain. Full-site redesign is the sole next implementation outcome in the
+existing brief. This updates the same compact two-file status entry; no tag or
 Release contract, production mutation, custody cleanup or retention extension.
 
 ## September26 — Post-trial identity entitlements and token metadata

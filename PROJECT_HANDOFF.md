@@ -14,10 +14,13 @@ Local feature `codex/gamemarketlens-research-pdf` delivered the initial material
 and corrections by direct FF/main-only pushes. Final editorial v2 material is
 `93fdd0d217d3c71cf83335634ca2b1e7193e5215`, tree
 `eeca202a76e578154561f1f0f3a4bb0b1addc910`, sole parent
-`1c70bb47dff4b6b3cfc82b81bc1e69151d10161b`. At09:51Z fresh native fetch,
-FETCH_HEAD/HEAD/main/origin/main/direct remote and GitHub agreed; both delivery
-worktrees were clean. Only this slice's lineage moved main. This compact two-file
-status correction records completed facts; resolve its eventual SHA from Git.
+`1c70bb47dff4b6b3cfc82b81bc1e69151d10161b`. Resumed disk/deployment evidence
+`882e66dc4c78d4700789ec62e888cb47b51a5cec`, tree
+`5b9a61ec15a3261c03b24c490be869b92fc9966e`, sole parentf2318d3, was delivered
+by the same direct FF/main-only path. At11:33Z fresh native fetch/FETCH_HEAD/
+HEAD/main/origin/main/direct remote and GitHub agreed; both delivery worktrees
+were clean and ahead/behind0/0. Only this slice's lineage moved main. This compact
+two-file status correction records completed facts; resolve its SHA from Git.
 The [single record](docs/project/gamemarketlens-research-pdf.md) owns samples,
 tests, resource/browser evidence, first failures and NOT RUN.
 
@@ -36,11 +39,13 @@ default. The author's stronger-game-atmosphere revision is implemented in v2;
 all57 pages of three new samples (20/17/20) were inspected. Final local36 PDF/
 limits/HTTP/resource cases passed. The maximum input rendered88 pages/2262962
 bytes in2.75s, child peak151326720 bytes; Windows local, not a Render SLA.
-Earlier42 task-PG gates and actual Chrome disk/user-confirmed200%/320/390/640
-acceptance remain for unchanged UI/transport. V2 disk repetition could not start
-because Chrome integration's sandbox/trusted Node process exited; NOT RUN.
-Native Save As retains its separate NOT RUN. Original JSON/Markdown hashes
-were rechecked unchanged. Author aesthetic approval, live IGDB/private PDF and
+Earlier42 task-PG gates and user-confirmed200%/320/390/640 acceptance remain.
+After the author restarted the app, actual Chrome saved-detail/BFF v2 download
+completed:20 pages/101733 bytes, exact response-to-disk SHA match at11:24:58Z.
+The same user-established200% tab was retained; synthetic logout200 and owned
+server stop were verified. Earlier tool failures remain; fresh CDP PNG timed out.
+Native Save As retains its separate NOT RUN. Original JSON/Markdown length/hash
+were rechecked unchanged during the resumed acceptance. Author aesthetic approval, live IGDB/private PDF and
 production PDF remain unaccepted. r5na0027/V2/required600/3000GET24token and closed
 research/signup are preserved.
 
@@ -52,10 +57,13 @@ typecheck/build/production loader and all backend gates passed. Initial typing
 and stale-route CI failures remain in the primary record. No retries, assertion
 weakening or classifier changes were used.
 
-At2026-09-27T09:51:41.829Z the sole public `/health/ready` GET returned204/zero
-bytes/no-store. Exact Render v2 deployment readback is UNVERIFIED: Chrome was
-unavailable, GitHub had no commit statuses and its deployment endpoint was not
-supported by the connector. Public readiness cannot identify deployed code.
+Resumed evidence CI36316019945/job108610757994 passed documentation
+classification/required-step validation;19 runtime steps were SKIPPED, not new
+runtime passes. Render now explicitly shows93fdd0d Live, deployment
+`dep-dasedsbl550s7396mpj0`, Auto-Deploy1m24s,0.5 CPU/512 MB. At
+2026-09-27T11:27:50.3739237Z `/health/ready` returned204/zero bytes/no-store.
+Earlier unavailable-tool/unsupported-connector readbacks remain historical
+failures; the exact dashboard commit/deploy links close only that readback gap.
 No manual deploy/restart, config change, production PDF or login occurred.
 
 The sole next implementation outcome is the full GameMarketLens site redesign
@@ -105,7 +113,7 @@ The remaining capture issue is reproducible across origins despite continuous dr
 
 ## Custody and high-risk reminders
 
-Fresh custody comparison at **2026-09-27T09:51:58Z**: September25 Reviews/backup and September26 old R5 finite-evidence deadlines are reached; unresolved disposition still requires confirmation. ITAD September27, registration September28, GPT-6/old OpenCritic September30 and joint October2 16:00Z remain future. [Custody](docs/project/custody.md) retains the four submitted DELETE200/list-absence/unknown-terminal outcomes and unresolved Reviews paths; none was queried, deleted or extended here. New typed-absence minimal mail/receipts have separate September30 16:00Z custody; the one new zero-allowance author-controlled identity has October3 16:00Z custody, requiring later explicit disposition. The immutable joint root/pair remain A1/5 through October2 16:00Z. Current backup/PITR/restore is unaccepted. The preceding typed-absence record archived13 stopped task PG containers and two stopped input listeners; the PDF slice uses one separately identified task-only PG container and loopback browser bridge, with final stop status in its single record; old processes were not re-audited. Synthetic/helper directories and failed attempts remain, with no cleanup or erasure claim.
+Fresh custody comparison at **2026-09-27T11:33:23Z**: September25 Reviews/backup and September26 old R5 finite-evidence deadlines are reached; unresolved disposition still requires confirmation. ITAD September27, registration September28, GPT-6/old OpenCritic September30 and joint October2 16:00Z remain future. [Custody](docs/project/custody.md) retains the four submitted DELETE200/list-absence/unknown-terminal outcomes and unresolved Reviews paths; none was queried, deleted or extended here. New typed-absence minimal mail/receipts have separate September30 16:00Z custody; the one new zero-allowance author-controlled identity has October3 16:00Z custody, requiring later explicit disposition. The immutable joint root/pair remain A1/5 through October2 16:00Z. Current backup/PITR/restore is unaccepted. The preceding typed-absence record archived13 stopped task PG containers and two stopped input listeners; the PDF slice uses one separately identified task-only PG container and loopback browser bridge, with final stop status in its single record; old processes were not re-audited. Synthetic/helper directories and failed attempts remain, with no cleanup or erasure claim.
 
 | Original scope | Deadline UTC |
 | --- | --- |
