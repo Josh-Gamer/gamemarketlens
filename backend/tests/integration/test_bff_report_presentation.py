@@ -177,17 +177,17 @@ def test_invalid_admission_or_image_never_releases_bytes(
     owner = UUID(int=4)
     detail = saved_joint(owner, joint_original)
     _, grant, image = admitted(memory, owner, detail, joint_original)
-    changes: dict[str, dict[str, object]] = {
-        "owner": {"owner_user_id": UUID(int=5)},
-        "hash": {"canonical_sha256": "0" * 64},
-        "game": {"game_id": grant.game_id + 1},
-        "expired": {"ends_at": memory.now},
-        "window": {"ends_at": memory.now + timedelta(hours=2)},
-        "display": {"display": False},
-        "embedding": {"pdf_embedding": False},
-        "distribution": {"distribution": False},
+    invalid_grants: dict[str, VisualAdmission] = {
+        "owner": replace(grant, owner_user_id=UUID(int=5)),
+        "hash": replace(grant, canonical_sha256="0" * 64),
+        "game": replace(grant, game_id=grant.game_id + 1),
+        "expired": replace(grant, ends_at=memory.now),
+        "window": replace(grant, ends_at=memory.now + timedelta(hours=2)),
+        "display": replace(grant, display=False),
+        "embedding": replace(grant, pdf_embedding=False),
+        "distribution": replace(grant, distribution=False),
     }
-    selected = replace(grant, **changes.get(invalid, {}))
+    selected = invalid_grants.get(invalid, grant)
     if invalid in ("bytes", "low_resolution"):
         output = io.BytesIO()
         Image.new("RGB", (20, 20)).save(output, format="JPEG")

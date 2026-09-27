@@ -522,6 +522,19 @@ copied, disposed or retained under a new period for this redesign.
 
 ## Material delivery gates
 
+Initial material21f3b9f was pushed by direct FF on September27 18:44Z. Actual
+CI36341770202/job108683130044 failed at complete mypy: five typed-dataclass
+argument errors in test_bff_report_presentation.py:190. The test's generic
+object-valued keyword dictionary lost VisualAdmission field types. Correction
+uses explicitly typed invalid VisualAdmission instances and retains every
+parameter, owner/hash/window/permission/image assertion and production byte.
+The first focused mypy command selected only the integration file, omitting the
+repository src/test discovery roots; it produced142 import/Any errors and did
+not constitute a source regression or an environment repair. Correct canonical
+local win32 mypy src tests passed all580 files; Ruff check/format and the same17
+HTTP/admission tests passed (1.97s). Full corrected material CI remains required,
+including frontend-all and extension; skipped steps are never passes.
+
 Local implementation, three vertical samples, final screenshot inventory, native
 PDF v4 and real-200% acceptance are recorded above with their exact limitations.
 At this snapshot material CI, native/connector final delivery reconciliation and
