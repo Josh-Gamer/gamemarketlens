@@ -57,7 +57,9 @@ def test_actual_bff_three_images_and_immediate_busy_with_session_read_available(
             owner, csrf = await signed_in(client, auth)
             detail = memory.add(owner, saved_joint(owner, joint_original))
             scenario = VisualScenario(game_id=1950)
-            memory.report_runtime.pdf.assets = scenario.provider(
+            runtime = memory.report_runtime
+            assert runtime is not None
+            runtime.pdf.assets = scenario.provider(
                 hashlib.sha256(detail.report_json_bytes).hexdigest(), owner
             )
             original = PdfEngine.render

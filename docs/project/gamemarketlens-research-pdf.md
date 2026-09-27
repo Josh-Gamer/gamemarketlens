@@ -279,9 +279,28 @@ the relocated legacy sample were reviewed without change; their scope is intact.
 README and current positioning were aligned with the adopted brand/PDF/next-site
 direction. No repository-wide rename or historical-evidence rewrite occurred.
 
+## Material CI correction and concurrent maximum check
+
+Initial material ae49215 was delivered by direct FF/main push. Actual CI
+36306689815/job108584618014 failed complete Linux typing with seven errors:
+Windows-only constant narrowing, synthetic artwork variable types, pypdf object
+narrowing and an optional test runtime. Dependency install and Ruff passed;
+backend/CLI/frontend/build/extension were SKIPPED, not accepted. The scoped
+correction preserves runtime behavior and adds explicit test-object assertions.
+Full remaining acceptance belongs to the corrected material CI; no unchanged
+failed-job retry, classifier edit or relaxed assertion is used.
+
+A separate maximum-render concurrency observation completed88 pages/2250081
+bytes in2.6229s, child RSS166735872 bytes. While the actual maximum isolated
+renderer was running, synthetic ASGI BFF session GET and owned-report GET
+returned200 in0.0018/0.0109s; another PDF POST returned409 in0.0284s. This is
+Windows local BFF/resource evidence, not a production SLA or production download.
+Its first fixture setup failed by nesting asyncio.run; moving setup before the
+outer event loop corrected the helper without changing production code.
+
 ## Custody and unchanged responsibilities
 
-Reference renderings stay only in the task’s private external temporary root.
+Private reference renderings stay only in the task’s private external temporary root.
 Synthetic PDFs and previews may be delivered from its artifact directory; no
 reference content or private report is a public fixture. Private derived files
 require the author-confirmed location and expire no later than

@@ -12,6 +12,7 @@ import httpx
 import psutil  # type: ignore[import-untyped]
 import pytest
 from pypdf import PdfReader
+from pypdf.generic import DictionaryObject
 
 from game_market_intel.publication.assets import (
     AssetUnavailable,
@@ -78,14 +79,22 @@ def test_complete_selectable_embedded_linked_and_repeatable(case: str) -> None:
     assert publication.generated_at in text and publication.exported_at in text
     assert len(reader.outline) >= 18
     assert any(page.get("/Annots") for page in reader.pages)
-    fonts = {
-        str(font.get_object().get("/BaseFont")): font.get_object()
-        for page in reader.pages
-        for font in page["/Resources"]["/Font"].values()
-    }
+    fonts: dict[str, DictionaryObject] = {}
+    for page in reader.pages:
+        resources = page["/Resources"]
+        assert isinstance(resources, DictionaryObject)
+        font_map = resources["/Font"]
+        assert isinstance(font_map, DictionaryObject)
+        for reference in font_map.values():
+            font = reference.get_object()
+            assert isinstance(font, DictionaryObject)
+            fonts[str(font.get("/BaseFont"))] = font
     embedded = [font for name, font in fonts.items() if "GML" in name]
     assert embedded
-    assert all("/FontFile2" in font["/FontDescriptor"] for font in embedded)
+    for embedded_font in embedded:
+        descriptor = embedded_font["/FontDescriptor"]
+        assert isinstance(descriptor, DictionaryObject)
+        assert "/FontFile2" in descriptor
     assert all("/ToUnicode" in font for font in embedded)
     assert all(len(page.extract_text()) > 40 for page in reader.pages)
     assert all("\ufffd" not in page.extract_text() for page in reader.pages)

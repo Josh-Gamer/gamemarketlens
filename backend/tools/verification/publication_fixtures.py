@@ -34,20 +34,20 @@ def visual(*, portrait: bool = False, light: bool = False) -> bytes:
     width, height = (528, 748) if portrait else (1600, 900)
     image = Image.new("RGB", (width, height), "#102534")
     draw = ImageDraw.Draw(image)
-    for y in range(height):
-        f = y / height
+    for scanline in range(height):
+        f = scanline / height
         color = (int(25 + 28 * f), int(64 + 39 * f), int(79 + 43 * f))
         if light:
             color = (int(210 - 40 * f), int(232 - 30 * f), int(228 - 30 * f))
-        draw.line((0, y, width, y), fill=color)
+        draw.line((0, scanline, width, scanline), fill=color)
     x, y, radius = width * 0.72, height * 0.24, width * 0.085
     draw.ellipse((x - radius, y - radius, x + radius, y + radius), fill="#B7D9C9")
-    for depth, color in ((0.52, "#265967"), (0.7, "#183C49"), (0.85, "#102A37")):
-        points = [(0, height), (0, height * depth)]
+    for depth, mountain in ((0.52, "#265967"), (0.7, "#183C49"), (0.85, "#102A37")):
+        points: list[tuple[float, float]] = [(0, height), (0, height * depth)]
         for i in range(11):
             points.append((width * i / 10, height * (depth - (i % 3) * 0.045)))
         points.extend(((width, height), (0, height)))
-        draw.polygon(points, fill=color)
+        draw.polygon(points, fill=mountain)
     for i in range(9):
         x = width * (0.34 + i * 0.055)
         y = height * (0.55 + (i % 3) * 0.05)

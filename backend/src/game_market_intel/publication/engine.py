@@ -114,6 +114,9 @@ def isolated_render(
         for key in ("SYSTEMROOT", "WINDIR", "TEMP", "TMP")
         if key in os.environ
     }
+    creation_flags = 0
+    if sys.platform == "win32":
+        creation_flags = subprocess.CREATE_NO_WINDOW
     process = subprocess.Popen(
         [sys.executable, "-I", "-m", "game_market_intel.publication.worker"],
         stdin=subprocess.PIPE,
@@ -121,7 +124,7 @@ def isolated_render(
         stderr=subprocess.DEVNULL,
         env=environment,
         close_fds=True,
-        creationflags=subprocess.CREATE_NO_WINDOW if sys.platform == "win32" else 0,
+        creationflags=creation_flags,
     )
     deadline = time.monotonic() + timeout
     sent = False
