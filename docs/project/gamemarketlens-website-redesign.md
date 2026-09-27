@@ -535,6 +535,25 @@ local win32 mypy src tests passed all580 files; Ruff check/format and the same17
 HTTP/admission tests passed (1.97s). Full corrected material CI remains required,
 including frontend-all and extension; skipped steps are never passes.
 
+Correction f823aa2 CI36342319968/job108684680548 passed typing but failed nine
+backend cases: six older inventory tests still expected counts before the one
+GET /api/v1/reports/{report_id}/presentation operation. The full result was9768
+passed, nine failed, two existing skips in281.51s. Corrections retain exact counts,
+assert the added GET explicitly and preserve factory-zero-evaluation, optional
+route differences and disabled-mode checks. The six affected files passed312
+local cases in13.22s plus Ruff format/check. Queued full dispatch36342372766 was
+cancelled after this deterministic failure became known, not counted as a pass.
+No runtime policy, test worker, assertion scope or classifier was weakened.
+
+Cleanup on September27 19:03Z: all13 exact task-labeled R6 PostgreSQL containers
+stopped with exit0; synthetic volumes/evidence remain. Final HTTPS server exited0,
+task tab closed, metrics/network overrides cleared, and task TLS private key was
+removed without reading it. PowerShell root-certificate removal could not display
+the Windows root-store confirmation; certutil opened that confirmation. Following
+the author's acknowledgement, certutil exited0 and CurrentUser Root absence was
+verified for48151943D318FE8AF3245AC6747CA4B4909027A9. Public certificate receipts
+remain; no private production object or unrelated container was cleaned.
+
 Local implementation, three vertical samples, final screenshot inventory, native
 PDF v4 and real-200% acceptance are recorded above with their exact limitations.
 At this snapshot material CI, native/connector final delivery reconciliation and
