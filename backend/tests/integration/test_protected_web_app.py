@@ -43,7 +43,7 @@ def inputs(root: Path) -> dict[str, str]:
     return {**synthetic_configuration(), WEB_BUNDLE_ROOT: str(root)}
 
 
-def test_public_shell_resources_and_unchanged_25_operations(
+def test_public_shell_resources_and_exact_bff_operations(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     write_bundle(tmp_path)
@@ -51,7 +51,8 @@ def test_public_shell_resources_and_unchanged_25_operations(
     app = create_protected_web_app(inputs(tmp_path), factories=probe.factories())
     api = create_protected_app(synthetic_configuration())
     assert app.openapi()["paths"] == api.openapi()["paths"]
-    assert sum(len(methods) for methods in app.openapi()["paths"].values()) == 29
+    assert sum(len(methods) for methods in app.openapi()["paths"].values()) == 30
+    assert set(app.openapi()["paths"]["/api/v1/reports/{report_id}/pdf"]) == {"post"}
     static = [route for route in app.routes if type(route) is Route]
     assert {(route.path, frozenset(route.methods or ())) for route in static} == {
         (path, frozenset({"GET", "HEAD"}))

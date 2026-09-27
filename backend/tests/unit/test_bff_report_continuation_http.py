@@ -125,9 +125,9 @@ def test_disabled_ignores_factories_and_dependency_mode_fails_early() -> None:
             config(), runtime_factory=forbidden, continuation_runtime_factory=forbidden
         )
     for research, continuation, count in (
-        (False, False, 15),
-        (True, False, 23),
-        (True, True, 29),
+        (False, False, 16),
+        (True, False, 24),
+        (True, True, 30),
     ):
         app = create_report_bff_app(
             config(),
@@ -136,6 +136,7 @@ def test_disabled_ignores_factories_and_dependency_mode_fails_early() -> None:
             continuation_runtime_factory=forbidden if continuation else None,
         )
         paths = app.openapi()["paths"]
+        assert set(paths["/api/v1/reports/{report_id}/pdf"]) == {"post"}
         assert sum(len(methods) for methods in paths.values()) == count
         available = paths.get("/api/v1/research-reports/available-sources")
         assert (set(available) if available is not None else None) == (

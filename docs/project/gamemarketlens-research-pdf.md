@@ -298,7 +298,14 @@ Windows local BFF/resource evidence, not a production SLA or production download
 Its first fixture setup failed by nesting asyncio.run; moving setup before the
 outer event loop corrected the helper without changing production code.
 
-## Custody and unchanged responsibilities
+Corrected-material CI36307034106 passed complete typing, then found ten stale
+route-inventory assertions (9730 passed,2 skipped). Their expected operation
+counts now include the single authorized PDF POST and explicitly verify its
+method/path; exact-set, disabled-factory and machine-route delta assertions
+remain. The full dispatch36307080070 was queued before this failure became
+known; it is retained as evidence, not represented as a corrected-code run.
+
+## Custody and continuing responsibilities
 
 Private reference renderings stay only in the task’s private external temporary root.
 Synthetic PDFs and previews may be delivered from its artifact directory; no
