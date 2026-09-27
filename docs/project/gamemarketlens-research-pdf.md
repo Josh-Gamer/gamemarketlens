@@ -305,7 +305,21 @@ method/path; exact-set, disabled-factory and machine-route delta assertions
 remain. The full dispatch36307080070 was queued before this failure became
 known; it is retained as evidence, not represented as a corrected-code run.
 
-## Custody and continuing responsibilities
+## Author visual feedback and blocked revision
+
+After reviewing the rendered sample, the author found the design too plain and
+selected a larger hero with stronger game atmosphere and cover impact. The
+proposed renderer/template revision was rejected before process start with only
+`blocked by policy`. Read-only checks confirmed a clean tree, unchanged four
+renderer method digests and no created helper. The two identical resubmissions
+after the required2/5-second waits were also rejected before start. No alternate
+interpreter, split, tool or write route was used. Template v1 and the three v5
+samples therefore remain unchanged; the requested aesthetic revision is NOT
+IMPLEMENTED and this slice is not fully accepted. The existing brief retains
+the selected direction. The sole subsequent implementation outcome remains the
+full-site redesign after this PDF work, not owner ZIP or repeated Auth0 inquiry.
+
+## Custody and retained responsibilities
 
 Private reference renderings stay only in the task’s private external temporary root.
 Synthetic PDFs and previews may be delivered from its artifact directory; no
