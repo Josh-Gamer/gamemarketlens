@@ -9,8 +9,19 @@ separates physical Alembic progress from the frozen security contract; automatic
 Web authorization, bounded approved-cache reuse and manual retry retain durable
 budgets and private release checks. Focused tests, real task-PG migration/rollback,
 standard-entry mocked-HTTP acceptance and actual IAB320/390/640 interactions passed.
-The slice began atd0a7928; complete material CI/delivery readback remains to be
-recorded. Production migration/new image window NOT RUN; prior admissions closed.
+Fromd0a7928, local feature codex/security-contract-visual-automation delivered
+be20f54 →7f4c632 →9394738aa1e9055d903a0a080469d0c1c17a17b5 by native FF/main-only
+push; final material treeb129b10eafc7c481f958115d44673f3dff1aa75f, parent7f4c632.
+Fresh native refs/direct remote/GitHub agreed, clean/main-origin0/0.
+Corrected full CI36447946388/job109014988799 passed9853 backend/two skips,
+1343 frontend,129 extension, both598-file typing targets, Ruff/CLI/builds/loader.
+Initial migration-assertion and subsequent full-run PDF-test failures are preserved;
+the intervening backend-only pass did not establish frontend acceptance.
+Normal Auto-Deploy dep-dat97v0473hc738knlb0 from9394738 was Live16:22:44Z,
+research-closed startup2026-09-28T16:22:39.455485Z, unchanged Node24.21.0.
+Production migration/new image window NOT RUN; exact consolidated confirmation
+remains necessary, prior admissions closed. Later continuous presentation/private
+durable cache is authorized after this adoption, not delivered by process memory.
 No new research, provider calls, credentials, paid service or Release authority.
 
 ## September28 — Saved-report visual production wiring

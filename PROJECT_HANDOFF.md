@@ -8,12 +8,19 @@ This is a rolling snapshot, not an append-only history. Start with [AGENTS](AGEN
 
 The security-contract/automatic-visual follow-up started from verified pushed
 main d0a7928411b1b59e806c6eaa65682925a51752d9, tree
-152aec4493fa996bb3d5cf150ea25e639f4a16a8, parent9271528; native and GitHub agreed,
-clean/main-origin0/0. Local feature: codex/security-contract-visual-automation.
+152aec4493fa996bb3d5cf150ea25e639f4a16a8, parent9271528. Local feature
+codex/security-contract-visual-automation delivered material be20f54, the retained
+migration-test correction7f4c632 and the scoped PDF-test correction
+9394738aa1e9055d903a0a080469d0c1c17a17b5, tree
+b129b10eafc7c481f958115d44673f3dff1aa75f, sole parent7f4c632, through native
+direct FF/main-only push. Fresh HEAD/FETCH_HEAD/main/origin/main/direct remote
+and GitHub agreed at9394738; assigned and primary worktrees clean, main/origin0/0.
+Only this authorized lineage moved main. This compact two-file correction
+records completed facts; resolve its eventual SHA from fresh Git.
 The [single follow-up record](docs/project/security-contract-visual-automation.md)
-owns the migration, automatic permission/cache/manual retry behavior, focused
-checks, task-PG/browser evidence and unadopted production boundary. Material CI
-and delivery readback will be recorded by the compact status correction.
+owns the implementation, focused/task-PG/browser evidence and retained failures.
+Production adoption was requested; its exact migration and new finite image
+window still need the original consolidated execution-table confirmation.
 
 The preceding saved-report visual slice began at b37903f09c7631873b786f039c063728e5cfb12d.
 Local feature `codex/saved-report-visual-delivery` delivered corrected runtime
@@ -45,10 +52,25 @@ interaction acceptance. New r6sc0028 creates the frozen gml-security-v1 contract
 compatible business-head progress no longer changes security identity. Web
 requests authorization after session confirmation, reuses finite admitted safe
 bytes, and offers manual retry after denial/failure without refilling claims.
-Local final frontend18, backend85/86/107 groups (overlapping), focused typing,
-two dedicated PG contracts and320/390/640 interaction checks passed. Complete
-applicable suites belong to material CI. Production migration/new visual-window
-adoption have NOT RUN; no new live account/provider calls or credentials.
+Local frontend18 plus the final PDF/image30-case regression, backend85/86/107
+groups (overlapping), focused typing, two dedicated PG contracts and320/390/640
+interaction checks passed. Complete CI36447946388/job109014988799 at9394738
+passed9853 backend/two skips/one warning,1343 frontend/88 files,129 extension,
+both598-file typing targets, Ruff/seven offline CLI paths/builds/production loader
+and required-step validation. Initial36439499440's one migration assertion failure
+and full36444135890's three PDF-test status-selector failures remain preserved;
+backend-only36440832117 passed but had not run frontend/extension.
+Normal Auto-Deploy dep-dat97v0473hc738knlb0 from9394738 reached Live16:22:44Z,
+research-closed startup2026-09-28T16:22:39.455485Z; Node24.21.0 unchanged.
+CI bundle:58 files/3,113,152 bytes; main JS974,135 bytes. This is a new build,
+not a rewrite of the prior58/3,110,867/local971,869 or CI971,865 observations.
+The Vite advisory and original-main performance comparison remain open.
+Production migration/new visual-window adoption have NOT RUN; no new live
+account/provider calls or credentials were acquired. Compatible deployed code
+still supports the adopted r5na0027; code deployment is not r6sc0028 adoption.
+The subsequently authorized continuous presentation/private durable-cache goal
+follows this slice's production acceptance. Current cache is process memory,
+not durable storage; old closed visual permissions/custody are not extended.
 
 Preceding live visual delivery remains closed and accepted:
 Standard closed configuration/lazy resources and independent durable Web/PDF
@@ -145,12 +167,15 @@ page/workflow owners, Tailwind/Base UI/custom presentation, original brand asset
 game motifs/ribbon, partial/no-image joint PDFs and session/spacing corrections.
 Its CI36346419261 and13-container/root cleanup remain historical exact-tree proof.
 
-Original-main browser/performance baseline, native foreground-switch observation,
-author/wider3-nondeveloper/4-game acceptance, native Save As, hosted extension Send,
-external Auth0 branding and live IGDB/private-production PDF remain unaccepted
-or NOT RUN. Vite's size advisory remains. Public research/registration remain
-closed at the adopted observation; schema r5na0027 and independent duties remain.
-Paused identity/vendor/real-owner-ZIP work is not resumed. No tag/Release.
+At that earlier interface checkpoint, author visual acceptance and live IGDB/
+private-production PDF were still unaccepted or NOT RUN; the later bounded
+saved-report slice above completed those specific gates. Original-main browser/
+performance comparison, native foreground-switch observation, wider3-nondeveloper/
+4-game acceptance, native Save As, hosted extension Send and external Auth0
+branding remain separate unaccepted or NOT RUN items. Vite's size advisory remains.
+Public research/registration remain closed at the adopted observation; schema
+r5na0027 and independent duties remain. Paused identity/vendor/real-owner-ZIP work
+is not resumed. No tag/Release.
 
 ## Previous accepted identity slice
 
@@ -192,7 +217,7 @@ The remaining capture issue is reproducible across origins despite continuous dr
 
 ## Custody and high-risk reminders
 
-Fresh custody deadline comparison at **2026-09-28T13:14:06Z**: September25 Reviews/backup, September26 old R5 finite-evidence and September27 ITAD deadlines are reached; unresolved disposition still requires confirmation. Registration September28, GPT-6/old OpenCritic September30 and joint October2 16:00Z remain future. [Custody](docs/project/custody.md) retains the four submitted DELETE200/list-absence/unknown-terminal outcomes and unresolved Reviews paths; none was queried, deleted or extended here. New typed-absence minimal mail/receipts have separate September30 16:00Z custody; the one new zero-allowance author-controlled identity has October3 16:00Z custody, requiring later explicit disposition. The immutable joint root/pair remain A1/5 through October2 16:00Z. Current backup/PITR/restore is unaccepted. Earlier typed-absence/PDF process records remain historical, without a new audit of their old containers. R6's13 exact task-labeled PG containers and HTTPS servers stopped; temporary Windows root trust and its TLS private key were removed. Synthetic volumes, helper evidence and failed attempts remain. This cleanup is limited to R6 task resources and makes no private-data erasure claim.
+Fresh custody deadline comparison at **2026-09-28T16:21:40Z**: September25 Reviews/backup, September26 old R5 finite-evidence, September27 ITAD and September28 registration deadlines are reached; unresolved disposition still requires confirmation. GPT-6/old OpenCritic September30 and joint October2 16:00Z remain future. No deadline was extended and no expired object was inspected or deleted in this follow-up. [Custody](docs/project/custody.md) retains the four submitted DELETE200/list-absence/unknown-terminal outcomes and unresolved Reviews paths; none was queried, deleted or extended here. New typed-absence minimal mail/receipts have separate September30 16:00Z custody; the one new zero-allowance author-controlled identity has October3 16:00Z custody, requiring later explicit disposition. The immutable joint root/pair remain A1/5 through October2 16:00Z. Current backup/PITR/restore is unaccepted. Earlier typed-absence/PDF process records remain historical, without a new audit of their old containers. R6's13 exact task-labeled PG containers and HTTPS servers stopped; temporary Windows root trust and its TLS private key were removed. Synthetic volumes, helper evidence and failed attempts remain. This cleanup is limited to R6 task resources and makes no private-data erasure claim.
 
 | Original scope | Deadline UTC |
 | --- | --- |
