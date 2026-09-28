@@ -2,6 +2,18 @@
 
 Status: compact historical entries and compatibility navigation. Current adopted facts belong to [handoff](../../PROJECT_HANDOFF.md), not an append-only production log. This ledger records bounded results; an old approval/window cannot be inherited.
 
+## September28 — Production Node alignment
+
+[Bounded record](../project/render-node-alignment.md): explicit user approval
+changed only Render NODE_VERSION24.14.1→24.21.0. Deploy dep-dasujsvpn0mc73a54oa0
+from efd270b Live1m39s; build Node24.21.0, closed startup04:17:16.975721Z,
+readiness204/zero/no-store04:17:55.7203875Z. System/project/CI/Render aligned;
+Auth0 Action Node22 and all security/source/cost/public limits remain independent.
+Record/index a491f02 delivered by native direct FF/main push; docs CI36377423206/
+job108786010053 passed classification/required-step validation,19 runtime steps
+SKIPPED. Unchanged material retains full CI36374028010; no new private/live-data
+acceptance, tag or Release. Earlier Node-mismatch observations remain historical.
+
 ## September28 — GameMarketLens interface preferences and typography
 
 [Primary acceptance record](../project/gamemarketlens-interface-preferences.md):

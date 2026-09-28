@@ -6,20 +6,21 @@ This is a rolling snapshot, not an append-only history. Start with [AGENTS](AGEN
 
 ## Fresh authority and baseline
 
-The approved interface/appearance follow-up delivered material
-`c27ca7c31295085f55c1937656bb02dc7b0f4cb9`, tree
-`e554118785ac17ba7e3e8be795c2166149dba071`, from base
-`e5a92f26a70d22a29f5ec4cdd31583982f851bb6` using the assigned e4d2 feature
-`codex/gamemarketlens-r6-redesign` and native direct FF/main-only pushes.
-Runtime presentation was introduced by2296513; e9947fc aligns the adopted brief,
-and c27ca7c corrects one obsolete English-only test assertion without changing
-production bytes. Fresh native fetch/FETCH_HEAD/HEAD/main/origin/main/direct
-remote and GitHub agreed on c27ca7c before this compact two-file status correction.
-Resolve the correction's eventual SHA from Git; no self-referential commit.
-The [interface primary record](docs/project/gamemarketlens-interface-preferences.md)
-owns changes, final screenshots, PDF samples and preserved failures. Prior R6
-through1113dd5/status7bca87e and brand-copy e04418d/statuse5a92f2 remain historical
-delivered authority in the [R6 record](docs/project/gamemarketlens-website-redesign.md).
+The explicitly approved production Node follow-up delivered record/index material
+`a491f021d38376ada77a066c641cfad01524bdfb`, tree
+`ef37afee5336414c81b7313d465fe552e2367a95`, from verified
+`efd270b4be05e71e4b63bc50955add894a1fa448` through the assigned e4d2 feature
+`codex/gamemarketlens-r6-redesign` and native direct FF/main-only push. Fresh native
+fetch/FETCH_HEAD/HEAD/main/origin/main/direct remote and GitHub agreed on a491f02
+before this compact two-file status correction; resolve its eventual SHA from Git.
+The [Node primary record](docs/project/render-node-alignment.md) owns the exact
+approved configuration change and observed deployment. Executable presentation
+remains c27ca7c (introduced by2296513, brief correction e9947fc); prior interface
+status efd270b and its docs CI36376714972 passed. The
+[interface record](docs/project/gamemarketlens-interface-preferences.md) owns its
+bounded UI/PDF evidence. Earlier R6 through1113dd5/status7bca87e and brand-copy
+e04418d/statuse5a92f2 remain historical delivered authority in the
+[R6 record](docs/project/gamemarketlens-website-redesign.md).
 
 Historical authority checkpoint: the post-trial entitlement/token slice started from verified `1a0ae7bba94aeb14ba951e9b41524e0f4b94230d`, tree `ad9976a74be7ef7945f1b7a1a87659268706d404`, sole parent f24d5e2, clean detached e2b7 worktree/main-origin0/0. Local feature `codex/r5-post-trial-entitlement` delivered material `f56d5ce163179f67a2d46b6fb590545086e9bda8`, tree `c34bd8f0df3a072da12fe3b155a8c7cbd03c701a`, followed by evidence e396fab/status59ae548. The separately approved live continuation started from verified59ae548 and delivered evidence `72c2523973226afdeb1a94058281b44c6dbd1ed7`, tree `3f7fba67d6bf09a920ea434e3426989c2a2293b2`, sole parent59ae548. Fresh native fetch/FETCH_HEAD/HEAD/main/origin/main/direct remote and GitHub agreed; both delivery worktrees were clean and main/origin0/0. Only this authorized lineage moved main. This compact two-file status correction records completed facts; resolve its eventual SHA from fresh Git without a self-referential commit.
 
@@ -57,12 +58,17 @@ this full run. Workers, retries, safety assertions and CI classification were
 not weakened. Material CI main JS971,865 bytes; the local build count above is
 its separately recorded artifact, not an assertion of byte-identical builds.
 
-Normal Render Auto-Deploy dep-dasuec8473hc7388dgk0 from c27ca7c is Live1m37s.
-Safe startup was research-closed2026-09-28T04:05:34.687670Z; readiness returned
-204/zero bytes/no-store at04:10:08.9526345Z. No manual deploy/configuration or
-private-report access occurred. Build logs still use Node24.14.1 via existing
-Render override; system/project/CI use24.21.0 and npm11.19.0, while Auth0 Action
-Node22 remains independent. Production Node synchronization is not completed.
+The preceding normal Auto-Deploy dep-dasuec8473hc7388dgk0 from c27ca7c was
+Live1m37s with closed startup04:05:34Z/readiness204/no-store04:10:08Z September28.
+After explicit production approval, only NODE_VERSION changed24.14.1→24.21.0.
+Render configuration deploy dep-dasujsvpn0mc73a54oa0 from efd270b is Live1m39s;
+logs selected24.21.0, built successfully and reported research-closed startup
+2026-09-28T04:17:16.975721Z. Readiness204/zero/no-store followed04:17:55.7203875Z.
+System/project/CI/Render now agree on Node24.21.0; Auth0 Action Node22 remains
+independent. No credentials, schema, admission/cost/source policy or private
+reports were changed/read. Node-record material CI36377423206/job108786010053
+passed classification/required-step validation;19 runtime steps were SKIPPED,
+not repeated passes. Prior full material CI and UI acceptance remain as above.
 
 Prior brand-copy e04418d CI36357580642 passed9777 backend/two skips,1305 frontend,
 129 extension, full typing/Ruff/seven CLI/builds/loader; Auto-Deploy
@@ -114,7 +120,7 @@ The authorized one-root execution has ended; [joint readiness](docs/project/join
 
 The remaining capture issue is reproducible across origins despite continuous draining; internal tool cause and historic missing events remain unknown. Same-origin capture improvements are task-local and do not constitute a general proof framework. Wider report usefulness and the retained lifecycle/public/human gates remain separate work; no duplicate joint/V2/account-error foundation is scheduled.
 
-[Adopted frontend/brand brief](docs/project/frontend-brand-brief.md) now governs the delivered R6 implementation. Remaining author/human acceptance, missing original-main visual baseline, native tool gaps and production Node-version synchronization are distinguished above; broader real joint acceptance is not closed by the redesign.
+[Adopted frontend/brand brief](docs/project/frontend-brand-brief.md) now governs the delivered R6 implementation. Remaining author/human acceptance, missing original-main visual baseline and native tool gaps are distinguished above; production Node-version synchronization is now completed; broader real joint acceptance is not closed by the redesign.
 
 ## Custody and high-risk reminders
 
