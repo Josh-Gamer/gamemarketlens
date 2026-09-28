@@ -7,17 +7,22 @@ Status: compact historical entries and compatibility navigation. Current adopted
 [Single record](../project/saved-report-visual-live-acceptance.md): standard
 closed configuration/lazy resources, independent durable Web/PDF claims and
 private receipts preserve r5na0027, canonical originals and zero new research.
-Normal protected entry plus task PG/MockTransport passed both orders, restart,
-concurrency and bounded failures. Actual local Chrome PDF359466 bytes/hash matched
-Known Folder; all21 pages viewed. IAB download/native/reader gaps and earlier
-failed attempts remain. Five task containers and local HTTPS stopped; temporary
-trust/key removed; primary workspace Setup refreshed. Direct FF/main-only delivery
-of d8d05ba then9085744 completed. First CI36395846010 failed23 backend cases;
-corrected CI36397157217/job108846163160 passed all28 steps,9810 backend/two skips,
-1325 frontend,129 extension, full typing/Ruff/seven CLI/builds/loader. Render
-Auto-Deploy dep-dat2n2qvcj2c73bc37b0 from9085744 succeeded1m42s, Node24.21.0,
-closed startup08:57:17.723493Z. Production schema/adoption, real imagery and author
-aesthetic acceptance remain unexecuted. No PR, remote feature, tag or Release.
+Normal protected-entry/task-PG/MockTransport and actual synthetic browser/PDF
+acceptance passed within their scope; primary workspace Setup refreshed without
+another Node upgrade. Two approved live attempts retained failures and old claims.
+The corrected retry downloaded718302 bytes/28 pages with real Hollow Knight artwork
+and screenshot; every page was viewed. Web display, response/disk equality, PDF
+cleanup receipt and author aesthetics remain incomplete/unknown. Both admissions
+closed/consumed; selector absent/shared keys retained, Signed out and zero document
+Blob images independently read back. Author restoration dep-dat5i80473hc73er75j0
+from13aab01 was Live, closed startup12:11:47.302747Z. Fresh-input process and task
+tabs ended; finite copies retain October2 16:00Z, earlier limits prevail.
+Direct FF/main-only delivery includes runtime13aab01, evidence de78c5c/3505b31.
+Runtime CI36414461804/job108902138905 passed9836 backend/two skips/full typing/CLI;
+a4f0103's earlier all28-step CI owns unchanged frontend/extension acceptance.
+Docs CI36421084634/job108923690889 and36421807920/job108926080735 passed; runtime
+gates SKIPPED. Initial CI/deployment failures remain in the primary record.
+No PR, remote feature, tag or Release; full R4/R5/R6/public acceptance remains open.
 
 ## September28 — Production Node alignment
 

@@ -7,16 +7,17 @@ This is a rolling snapshot, not an append-only history. Start with [AGENTS](AGEN
 ## Fresh authority and baseline
 
 The saved-report visual slice began at b37903f09c7631873b786f039c063728e5cfb12d.
-Local feature `codex/saved-report-visual-delivery` delivered d8d05ba and corrected
-material `9085744cb17b5e38816bb58eea51d812840bf373`, tree
-`1d5a02ccaf3eee5036dd57eb250ccd360b651752`, sole parent
-`d8d05ba36dfededbbdc371e6f78651642008d9a2`, by native direct FF/main-only push.
-Fresh native fetch/FETCH_HEAD/HEAD/main/origin/main/direct remote and GitHub agreed
-at9085744; both workspaces were clean, main/origin0/0. Only this slice's own lineage
-moved main. This compact two-file correction records completed delivery; resolve
-its eventual SHA from fresh Git without a self-referential commit.
+Local feature `codex/saved-report-visual-delivery` delivered corrected runtime
+`13aab019bdac0a9de3f7291b72c38e80b45620d8`, tree
+`b74570c0aceebff4db217d50ee1f75a1a90ad61b`, sole parent a4f0103, followed by evidence
+de78c5c and recovered closure `3505b31eb050b4d3b78c9da9478d6a838680985c`, tree
+`8bba2585e85c101fe354e5276a6f59e747991e91`, sole parent de78c5c, via native direct
+FF/main-only push. Fresh native fetch/FETCH_HEAD/HEAD/main/origin/main/direct remote
+and GitHub agreed at3505b31; main/origin0/0, no unrelated changes. Only this slice's
+own lineage moved main. Resolve this compact two-file correction's eventual
+SHA from fresh Git; no self-referential commit, PR, remote feature, tag or Release.
 The [single visual record](docs/project/saved-report-visual-live-acceptance.md)
-owns the standard-entry gap, durable extension, offline acceptance and failures.
+owns standard wiring, both live attempts, real PDF inspection, closure and unknowns.
 Earlier [Node alignment](docs/project/render-node-alignment.md),
 [interface preferences](docs/project/gamemarketlens-interface-preferences.md)
 and [R6 delivery](docs/project/gamemarketlens-website-redesign.md) remain completed
@@ -30,23 +31,34 @@ The prior joint-live deployed material is `5aaf9de56b25ba50ed1804854547af51dc142
 
 ## Current slice and delivery
 
-Standard saved-report image configuration/resource wiring, separate durable
-Web/PDF claims and bounded private receipts are implemented. Production visual
-schema installation/configuration, original-A access and real image/PDF delivery
-still require one consolidated approval. Research/global/signup remain closed;
-no production credentials, report, supplier request or SQL was used here.
-Focused local backend270/143/final73 and frontend17 passed; strict protected
-bundle58/3,111,546 bytes/main972,548, typecheck and extension build passed.
-Final affected-file mypy21+8 and correction-focused242 passed. Corrected material
-CI36397157217/job108846163160 at9085744 passed all28 steps:743-file Ruff, both590-file
-mypy targets,9810 backend/two skips, seven offline CLI paths/zero providers,
-1325 frontend/87 files,129 extension/14 files, both builds and strict loader.
-CI bundle58/3,111,542/main972,544 is a separate build from the local count above.
-First material CI36395846010 failed23 backend cases; causes and correction remain
-in the primary record. No assertion, retry, worker, timeout or classifier weakening.
-Render Auto-Deploy dep-dat2n2qvcj2c73bc37b0 from9085744 succeeded1m42s; Node24.21.0,
-closed startup2026-09-28T08:57:17.723493Z and service-live08:57:21Z were observed.
-No production visual schema/configuration or real-image acceptance is implied.
+Standard closed configuration/lazy resources and independent durable Web/PDF
+claims are delivered. Two explicitly approved production attempts preserve the
+original A report and consumed/closed receipts. The retry adopted the narrow
+one-active-admission index without changing base r5na0027, then downloaded a real
+Hollow Knight PDF:718302 bytes,28 pages, artwork/screenshot, every page viewed.
+Canonical server JSON/Markdown metadata match the original hashes. Real Web display,
+PDF response/disk equality, PDF Twitch cleanup receipt and author aesthetics remain
+incomplete/unknown; no fallback or older synthetic proof is labelled a live pass.
+No new research/model/report/slot or paid service; research/global/signup stay closed.
+
+Material a4f0103 CI36409455274/job108885947129 passed all28 steps,9829 backend/two
+skips,1342 frontend/88 files,129 extension and full typing/Ruff/CLI/builds/loader.
+Its auto-deploy failed closed startup. Corrected13aab01 CI36414461804/job108902138905
+passed9836 backend/two skips, both593-file typing targets, Ruff/seven CLI paths;
+unchanged frontend/extension were SKIPPED under backend-only classification.
+Its normal Auto-Deploy dep-dat4qlu7bikc73apsoa0 was Live, closed startup11:21:16Z.
+Documentation de78c5c CI36421084634/job108923690889 and closure3505b31
+CI36421807920/job108926080735 passed classification/required-step validation;
+19 runtime steps were SKIPPED, not repeated product acceptance.
+
+Both visual admissions are closed, both uses consumed, old receipt unchanged.
+The author restored the configuration; recovered browser readback confirmed the
+visual selector absent, shared IGDB key names retained, Signed out and zero Blob
+images in the document. Restoration dep-dat5i80473hc73er75j0 from13aab01 was Live,
+closed startup12:11:47.302747Z, user-triggered Manual via Dashboard. Secure-input
+process closed12:06:02Z; task interception cleared and both task tabs closed.
+PDF/copies/finite receipts retain October2 16:00Z, earlier limits prevail.
+The primary record preserves all initial failures and missing receipts.
 Task PG proved standard entry, both orders, concurrency/restart and failure limits.
 Chrome's one synthetic PDF download359466 bytes matched BFF SHA-256; every21 pages
 was rendered/viewed. IAB disk download was not confirmed; Save As/new200%/hosted
@@ -156,7 +168,7 @@ The remaining capture issue is reproducible across origins despite continuous dr
 
 ## Custody and high-risk reminders
 
-Fresh custody deadline comparison at **2026-09-28T04:10:08Z**: September25 Reviews/backup, September26 old R5 finite-evidence and September27 ITAD deadlines are reached; unresolved disposition still requires confirmation. Registration September28, GPT-6/old OpenCritic September30 and joint October2 16:00Z remain future. [Custody](docs/project/custody.md) retains the four submitted DELETE200/list-absence/unknown-terminal outcomes and unresolved Reviews paths; none was queried, deleted or extended here. New typed-absence minimal mail/receipts have separate September30 16:00Z custody; the one new zero-allowance author-controlled identity has October3 16:00Z custody, requiring later explicit disposition. The immutable joint root/pair remain A1/5 through October2 16:00Z. Current backup/PITR/restore is unaccepted. Earlier typed-absence/PDF process records remain historical, without a new audit of their old containers. R6's13 exact task-labeled PG containers and HTTPS servers stopped; temporary Windows root trust and its TLS private key were removed. Synthetic volumes, helper evidence and failed attempts remain. This cleanup is limited to R6 task resources and makes no private-data erasure claim.
+Fresh custody deadline comparison at **2026-09-28T12:24:07Z**: September25 Reviews/backup, September26 old R5 finite-evidence and September27 ITAD deadlines are reached; unresolved disposition still requires confirmation. Registration September28, GPT-6/old OpenCritic September30 and joint October2 16:00Z remain future. [Custody](docs/project/custody.md) retains the four submitted DELETE200/list-absence/unknown-terminal outcomes and unresolved Reviews paths; none was queried, deleted or extended here. New typed-absence minimal mail/receipts have separate September30 16:00Z custody; the one new zero-allowance author-controlled identity has October3 16:00Z custody, requiring later explicit disposition. The immutable joint root/pair remain A1/5 through October2 16:00Z. Current backup/PITR/restore is unaccepted. Earlier typed-absence/PDF process records remain historical, without a new audit of their old containers. R6's13 exact task-labeled PG containers and HTTPS servers stopped; temporary Windows root trust and its TLS private key were removed. Synthetic volumes, helper evidence and failed attempts remain. This cleanup is limited to R6 task resources and makes no private-data erasure claim.
 
 | Original scope | Deadline UTC |
 | --- | --- |
