@@ -19,11 +19,14 @@ old receipts unchanged; selector absent/shared keys retained, Signed out/zero
 document Blob images observed. Restoration dep-dat6c8rtqb8s739usukg from13aab01
 succeeded, Environment updated, closed startup13:06:10.172953Z. Credentials/task
 tabs ended; finite copies retain October2 16:00Z, earlier limits prevail.
-Direct FF/main-only delivery includes runtime13aab01, evidence de78c5c/3505b31.
-Runtime CI36414461804/job108902138905 passed9836 backend/two skips/full typing/CLI;
-a4f0103's earlier all28-step CI owns unchanged frontend/extension acceptance.
-Docs CI36421084634/job108923690889 and36421807920/job108926080735 passed; runtime
-gates SKIPPED. Initial CI/deployment failures remain in the primary record.
+Direct FF/main-only delivery includes runtime13aab01 and final acceptance evidence
+9271528719027e51bd511ff0d4c774aed03991a9, tree5b76e7511b0d28dc40738661f9fa02c70a11a7f1,
+parent2e9881d. Runtime CI36414461804/job108902138905 passed9836 backend/two skips/
+full typing/CLI; a4f0103's all28-step CI owns unchanged frontend/extension acceptance.
+Final docs CI36428111577/job108947026846 passed;19 runtime gates SKIPPED. Native/
+GitHub readback agreed, clean/main-origin0/0, only authorized main movement.
+The compact two-file status correction needs no self-referential SHA. Earlier
+CI/deployment failures and missing live receipts remain in the primary record.
 No PR, remote feature, tag or Release; full R4/R5/R6/public acceptance remains open.
 
 ## September28 — Production Node alignment

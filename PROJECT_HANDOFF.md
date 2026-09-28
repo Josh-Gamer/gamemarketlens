@@ -9,12 +9,12 @@ This is a rolling snapshot, not an append-only history. Start with [AGENTS](AGEN
 The saved-report visual slice began at b37903f09c7631873b786f039c063728e5cfb12d.
 Local feature `codex/saved-report-visual-delivery` delivered corrected runtime
 `13aab019bdac0a9de3f7291b72c38e80b45620d8`, tree
-`b74570c0aceebff4db217d50ee1f75a1a90ad61b`, sole parent a4f0103, followed by evidence
-de78c5c and recovered closure `3505b31eb050b4d3b78c9da9478d6a838680985c`, tree
-`8bba2585e85c101fe354e5276a6f59e747991e91`, sole parent de78c5c, via native direct
-FF/main-only push. Fresh native fetch/FETCH_HEAD/HEAD/main/origin/main/direct remote
-and GitHub agreed at3505b31; main/origin0/0, no unrelated changes. Only this slice's
-own lineage moved main. Resolve this compact two-file correction's eventual
+`b74570c0aceebff4db217d50ee1f75a1a90ad61b`, sole parent a4f0103. Final Web/PDF
+acceptance evidence `9271528719027e51bd511ff0d4c774aed03991a9`, tree
+`5b76e7511b0d28dc40738661f9fa02c70a11a7f1`, sole parent2e9881d, was delivered
+by native direct FF/main-only push. Fresh fetch/FETCH_HEAD/HEAD/main/origin/main/
+direct remote and GitHub agreed at9271528; clean, main/origin0/0. Only this slice's
+authorized lineage moved main. Resolve this compact two-file correction's eventual
 SHA from fresh Git; no self-referential commit, PR, remote feature, tag or Release.
 The [single visual record](docs/project/saved-report-visual-live-acceptance.md)
 owns standard wiring, three live attempts, real Web/PDF acceptance, closure and unknowns.
@@ -48,9 +48,10 @@ Its auto-deploy failed closed startup. Corrected13aab01 CI36414461804/job1089021
 passed9836 backend/two skips, both593-file typing targets, Ruff/seven CLI paths;
 unchanged frontend/extension were SKIPPED under backend-only classification.
 Its normal Auto-Deploy dep-dat4qlu7bikc73apsoa0 was Live, closed startup11:21:16Z.
-Documentation de78c5c CI36421084634/job108923690889 and closure3505b31
-CI36421807920/job108926080735 passed classification/required-step validation;
-19 runtime steps were SKIPPED, not repeated product acceptance.
+Final acceptance documentation9271528 CI36428111577/job108947026846 passed
+classification/required-step validation;19 runtime steps were SKIPPED, not repeated
+product acceptance. Earlier evidence/closure/status CI also passed as recorded;
+the documentation push does not change runtime13aab01 or refresh deployment proof.
 
 All three visual admissions are closed with both uses consumed; two prior receipt
 digests are unchanged. Final operator close/readback completed13:03/13:04Z.
