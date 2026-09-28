@@ -22,10 +22,10 @@ class BffInputSnapshot(Mapping[str, str]):
             if lazy and key in _IMAGE_KEYS:
                 if key in source:
                     deferred.add(key)
-            else:
-                value = source.get(key)
-                if value is not None:
-                    values[key] = value
+            elif key in source:
+                # Preserve explicit invalid values for the strict loader. Only
+                # absence may take a default (not e.g. a null signup flag).
+                values[key] = source[key]
         if mode is not None:
             values["GMI_BFF_RESEARCH_MODE"] = mode
         self._values = MappingProxyType(values)

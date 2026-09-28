@@ -365,9 +365,14 @@ def test_default_bff_profile_wiring_and_injected_factory_ownership(
     monkeypatch.setattr(resources_module, "BffResearchObservation", lambda: observation)
     probe = ResourceProbe(monkeypatch)
     config_values = synthetic_configuration()
+    source_config = load_bff_application_configuration(config_values)
     config_values["GMI_BFF_RESEARCH_MODE"] = "closed"
     config = load_bff_application_configuration(config_values)
-    assert config is not None
+    assert config is not None and source_config is not None
+    assert config.research.igdb_client_id is None
+    # Explicit unit-test keys for the manually composed observer source graph;
+    # the normal closed entry has neither these keys nor research resources.
+    config = replace(config, research=source_config.research)
 
     def respond(request: httpx.Request) -> httpx.Response:
         if fail:

@@ -75,9 +75,14 @@ def test_real_default_factory_hook_arrivals_and_safe_closure(
     monkeypatch.setattr(resources_module, "BffResearchObservation", lambda: observation)
     probe = ResourceProbe(monkeypatch)
     values = synthetic_configuration()
+    source_config = load_bff_application_configuration(values)
     values["GMI_BFF_RESEARCH_MODE"] = "closed"
     config = load_bff_application_configuration(values)
-    assert config is not None
+    assert config is not None and source_config is not None
+    assert config.research.igdb_client_id is None
+    # Observer-only legacy composition below admission uses explicit test keys.
+    # Normal closed protected entry never constructs this source graph.
+    config = replace(config, research=source_config.research)
 
     def respond(request: httpx.Request) -> httpx.Response:
         language = request.url.params["language"]
@@ -183,9 +188,14 @@ def test_injected_factory_remains_owned_and_local_invalid_input_has_no_hook(
 ) -> None:
     probe = ResourceProbe(monkeypatch)
     values = synthetic_configuration()
+    source_config = load_bff_application_configuration(values)
     values["GMI_BFF_RESEARCH_MODE"] = "closed"
     config = load_bff_application_configuration(values)
-    assert config is not None
+    assert config is not None and source_config is not None
+    assert config.research.igdb_client_id is None
+    # Observer-only legacy composition below admission uses explicit test keys.
+    # Normal closed protected entry never constructs this source graph.
+    config = replace(config, research=source_config.research)
     resources = BffApplicationResources(config, probe.factories())
 
     async def run() -> None:

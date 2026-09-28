@@ -861,7 +861,7 @@ def test_surface_optional_factory_and_disabled_zero_evaluation() -> None:
     }
     assert len(original_paths) == 17 and len(extended_paths) == 25
     assert ("POST", "/api/v1/reports/{report_id}/pdf") in original_paths
-    assert ("GET", "/api/v1/reports/{report_id}/presentation") in original_paths
+    assert ("POST", "/api/v1/reports/{report_id}/presentation") in original_paths
     assert extended_paths - original_paths == set(DIRECT_RESEARCH_OPERATIONS)
     assert not calls
 

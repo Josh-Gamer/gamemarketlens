@@ -137,7 +137,7 @@ def test_disabled_ignores_factories_and_dependency_mode_fails_early() -> None:
         )
         paths = app.openapi()["paths"]
         assert set(paths["/api/v1/reports/{report_id}/pdf"]) == {"post"}
-        assert set(paths["/api/v1/reports/{report_id}/presentation"]) == {"get"}
+        assert set(paths["/api/v1/reports/{report_id}/presentation"]) == {"post"}
         assert sum(len(methods) for methods in paths.values()) == count
         available = paths.get("/api/v1/research-reports/available-sources")
         assert (set(available) if available is not None else None) == (

@@ -159,7 +159,21 @@ The task PostgreSQL extension and original base catalog were checked separately.
   canonical and hard401 boundaries; these cases are distinct from the PG matrix,
   not a claim that every failure was repeated through every browser.
 
-Retained failed attempts: an initial CLI isolation wrapper blocked Windows
+First material d8d05ba CI36395846010/job108841913838 failed:23 backend failures,
+9787 passes/two skips,309.77s. Ruff and both-platform full mypy passed; later
+CLI/frontend/extension steps were skipped. Seven failures retained the old GET/
+closed-route inventory, two still required IGDB keys in closed startup, and13
+source-observer unit cases manually composed a legacy graph without explicit
+synthetic keys. The remaining null-signup case found a real snapshot defect:
+present null was discarded as absence. The correction preserves present invalid
+values for the strict loader, keeps every denial assertion, gives only observer
+tests explicit synthetic source settings, and avoids a duplicate closed startup
+receipt in that manually composed graph. All242 focused affected/adjacent cases,
+ten-file Ruff and mypy passed. This is a corrected tree, not a retry of the failed
+job. The frontend workspace guide now documents its changed private POST/expiry
+contract; full applicable material CI is still required.
+
+Other retained failed attempts: an initial CLI isolation wrapper blocked Windows
 TestClient socketpair (22 failures/20 errors,228 passes); the normal repository
 conftest route corrected that harness error. Initial extension SQL `%ROWTYPE`
 met driver formatting and rolled back; bound SQL fixed it. An initial PG combined

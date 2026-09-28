@@ -28,6 +28,19 @@ user-operated extension Send, exact protected disk downloads and real Chrome
 for evidence boundaries and the handoff for delivery; production activation and
 independent closure/readiness remain separate.
 
+## Private report artwork
+
+`PrivateGameVisual` explicitly posts `{}` to the saved report's `/presentation`
+route with current same-origin/CSRF authority. Initial view, hover, remount and
+language/theme changes do not acquire images. The server independently consumes
+Web and PDF allowances before provider work; a failed attempt or process restart
+does not restore them. The component keeps one attempt per mount and does not
+replay503/unknown outcomes. It clears private Blobs on hard401/logout/account
+change and at the server's finite expiry; public immutable asset caching does
+not apply. See [standard wiring and bounded acceptance](../docs/project/saved-report-visual-live-acceptance.md).
+No browser credential or provider URL is introduced. Automatic cache/permission
+requests and a manual retry button are separately queued follow-up work.
+
 ## Public startup profile
 
 Missing `VITE_GMI_APP_PROFILE`, or the exact value `local`, retains the local

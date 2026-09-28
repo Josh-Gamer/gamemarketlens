@@ -109,6 +109,9 @@ def test_custom_missing_fields_never_read_ambient(
     probe = ResourceProbe(monkeypatch)
     if field == "GMI_BFF_MODE":
         assert render_entry.prepare_render_app(values).routes == []
+    elif field in {"GMI_BFF_IGDB_CLIENT_ID", "GMI_BFF_IGDB_CLIENT_SECRET"}:
+        # Closed production startup does not require or read image credentials.
+        render_entry.prepare_render_app(values, factories=probe.factories())
     else:
         with pytest.raises(render_entry.RenderPreparationError):
             render_entry.prepare_render_app(values, factories=probe.factories())

@@ -812,12 +812,14 @@ class BffApplicationResources:
             if observation is not None:
                 controlled = config.controlled_research
                 assert controlled is not None
-                observation.startup(
-                    controlled.mode,
-                    controlled.policy_version,
-                    controlled.ends_at,
-                    SDK_VERSION,
-                )
+                # Closed history already emitted its startup without sources.
+                if controlled.mode != "closed":
+                    observation.startup(
+                        controlled.mode,
+                        controlled.policy_version,
+                        controlled.ends_at,
+                        SDK_VERSION,
+                    )
             self._direct = direct
             yield direct
         except BaseException:
