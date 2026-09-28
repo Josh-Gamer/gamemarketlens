@@ -10,8 +10,11 @@ one-hour acquisition and consumed claims. Standard protected entry/task PG prove
 both Web/PDF orders after restart/new login/acquisition expiry, zero extra
 providers, owner/deletion/corruption/expiry checks. Focused207, strict typing21,
 Ruff19, measured320/390/640 browser and all21 cached PDF pages passed. Failures
-remain recorded. Actual material CI/main-only delivery is the current gate;
-production storage/provider/retention adoption needs the exact table.
+remain recorded. Materialf0c2545 delivered by native FF/main-only; full CI
+36495525746/job109174090915 passed9450 backend/two skips,693 frontend,129 extension,
+both561-file typing targets/Ruff/CLI/builds/loader; job9m20s. Auto-Deploy
+ dep-datf6ue0tbcc73ft4330/sourcef0c2545 Live23:10:04Z, research-closed startup
+23:09:53.917749Z. Production storage/provider/retention adoption needs the exact table.
 
 ## September28 — Pure legacy CLI/backend retirement
 

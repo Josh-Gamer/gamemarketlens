@@ -6,12 +6,15 @@ This is a rolling snapshot, not an append-only history. Start with [AGENTS](AGEN
 
 ## Fresh authority and baseline
 
-The private durable-image slice starts from verified1345753891723f45a53b0f8e2bd75d6c16816704,
-tree8bca1f1a0f8edf4f1c44b2158b10aae1e3dc57ca, sole parent6690486.
-Assigned branch codex/durable-saved-visuals owns the implementation. Fresh native
-fetch/refs/direct remote and GitHub agree; no unrelated MOVED MAIN. Current
-material CI and native main-only delivery are the next gate; production adoption
-remains separately gated by the exact execution table.
+The private durable-image slice started from verified1345753891723f45a53b0f8e2bd75d6c16816704
+and delivered material f0c254531511db5b9529ccb202883d041326ee8c,
+tree05960abc3d2d612f59008a79f5d07f79f6f194bd, sole parent1345753.
+Local feature codex/durable-saved-visuals used direct FF/main-only push. Fresh
+native fetch/FETCH_HEAD/HEAD/main/origin/main/direct remote and GitHub agree at
+f0c2545, both worktrees clean/main-origin0/0. Only this authorized lineage moved
+main. Complete material CI and normal deployment passed below. This compact
+two-file correction records completed facts; resolve its eventual SHA from fresh
+Git. Production storage/configuration adoption still requires the exact table.
 
 The preceding legacy backend retirement started at verifiedb973028 and delivered
 79541d1→f3c8339→e5667a4cc70d1e9e23671bb4243cd9769aac3c62 (final runtime/test
@@ -79,9 +82,16 @@ provider/key reads, both use orders, concurrency, corrupt/missing bytes, owner
 isolation, report deletion and expiry. Focused207 tests,21-file strict typing,
 19-file Ruff, actual320/390/640 bilingual/theme browser checks and all21 pages of
 a cached synthetic v5 PDF passed. Failures and fixture limits are retained there.
-Production r6sc0028/gml-security-v1, closed permissions and old custody are unchanged;
-no new real account, DB, provider, credential or model activity. After material
-CI/delivery, one exact production migration/adoption/retention table is required.
+Complete CI36495525746/job109174090915 at f0c2545 passed9450 backend/two skips
+(229.05s),693 frontend/54 files (162.34s),129 extension/14 files (7.66s), both
+561-file typing targets,722-file Ruff format/lint, two offline CLI paths/two
+files/zero providers, builds/loader and every required step. Job22:59:17–23:08:37Z,
+9m20s. Bundle remains58 files/3,112,855 bytes/main JS974,152 bytes; no performance
+improvement is claimed. Auto-Deploy dep-datf6ue0tbcc73ft4330/sourcef0c2545 is Live
+2026-09-28T23:10:04Z; research-closed startup23:09:53.917749Z, Node24.21.0/one worker.
+No manual deployment, production SQL/account/provider or credential action.
+Production r6sc0028/gml-security-v1, closed visual permissions and old custody
+are unchanged. One exact production migration/adoption/retention table is next.
 
 The preceding pure legacy CLI/backend retirement is delivered; see its
 [primary record](docs/project/legacy-backend-retirement.md). Local feature
