@@ -100,6 +100,23 @@ Changed guides: README, frontend README, docs index, architecture overview, repo
 
 - Final encoding review found CRLF in the explicitly generated Han font CSS. It was normalized to LF; byte read-back and an EOL-insensitive comparison confirmed no declaration change. The scoped encoding/path/key-material scan then passed all 138 files. The staged whitespace gate subsequently found one inherited trailing space in the upstream Plus Jakarta Sans license; removing that space preserved its complete wording and the staged gate passed.
 
+## Material CI correction
+
+Initial material `2296513`, CI36371587808/job108768914787, passed 733-file Ruff,
+both 582-file typing targets, 9,783 backend cases (two existing skips, one warning,
+302.15s) and seven offline CLI paths with zero provider calls. Complete frontend
+finished with 1,321 passed / one failed across 87 files (1386.24s). Protected
+build/loader and extension steps were skipped after the failure, not passed.
+The failing GameMatchTechnicalPreviewWorkspace idle-state assertion still required
+that the interface always remain English. The existing product help already
+correctly separates header interface choice from English generated reports.
+The test now requires both statements and retains input validation, fixed review
+sampling, label association and zero-request assertions. No production bytes,
+workers, timeouts, retries or CI classification changed. The owning file passed
+25/25 locally (24.82s) after zero-residual Vitest/managed-Setup preflight; the
+completed invocation left zero task Vitest processes. Corrected material full CI
+is still required; the initial failed run remains history.
+
 ## Outstanding acceptance boundaries
 
-Prior R6 and brand-copy evidence remains historical acceptance of its exact trees. This local acceptance record does not certify a production update. Earlier omitted/unrun gates remain, including G17AG amended-byte regression **OMITTED BY USER — NOT PASSED**, native Save As, live IGDB/PDF, and broader public/human/source acceptance. Temporary task evidence is retained outside the repository. No tag or Release contract applies.
+Earlier R6 and brand-copy evidence remains historical acceptance of its exact trees. This local acceptance record does not certify a production update. Earlier omitted/unrun gates remain, including G17AG amended-byte regression **OMITTED BY USER — NOT PASSED**, native Save As, live IGDB/PDF, and broader public/human/source acceptance. Temporary task evidence is retained outside the repository. No tag or Release contract applies.

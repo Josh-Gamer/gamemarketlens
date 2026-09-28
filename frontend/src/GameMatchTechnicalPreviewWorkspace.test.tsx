@@ -339,7 +339,9 @@ describe("GameMatchTechnicalPreviewWorkspace", { timeout: 15_000 }, () => {
       name: "简体中文 (Simplified Chinese)"
     })).toHaveValue("zh-Hans");
     expect(screen.queryByLabelText("Preferred language")).not.toBeInTheDocument();
-    expect(screen.getByText(/The interface and generated reports remain in English/))
+    expect(screen.getByText(/Set the interface language separately in the header/))
+      .toBeInTheDocument();
+    expect(screen.getByText(/Generated reports remain in English/))
       .toBeInTheDocument();
     expect(screen.getByText(/Steam review sampling stays fixed to English and Simplified Chinese/))
       .toBeInTheDocument();
