@@ -74,6 +74,17 @@ describe("automatic-report default App", () => {
     localStorage.removeItem(draftKey);
   });
 
+  it("does not reopen the retired workbench or read its draft at the old entry", async () => {
+    window.history.replaceState(null, "", "/legacy.html");
+    const storageRead = vi.spyOn(Storage.prototype, "getItem");
+    const { fetchMock } = installFetch();
+    render(<App />);
+    expect(await screen.findByRole("heading", { name: "This page is not here." })).toBeVisible();
+    await screen.findByText("Backend available");
+    expect(fetchMock.mock.calls.map(([url]) => String(url))).toEqual(["/api/health"]);
+    expect(storageRead).not.toHaveBeenCalled();
+  });
+
   // Scoped queries still exceeded 5 s in the measured full parallel run.
   it("keeps selection and the current report mounted through lazy history and Back", { timeout: 15_000 }, async () => {
     const { fetchMock, saved } = installFetch();

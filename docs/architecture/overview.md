@@ -8,7 +8,7 @@ The Python modular monolith keeps domain/services independent of CLI, FastAPI, R
 | --- | --- |
 | CLI | [cli.py](../../backend/src/game_market_intel/cli.py); explicit examples/current analysis/synthetic report commands; seven-path offline verifier owns credential-free acceptance |
 | Default local API | [api/app.py](../../backend/src/game_market_intel/api/app.py); filesystem report-only16/16, no implicit accounts/PG |
-| Explicit legacy API/UI | `api/legacy_app.py`, frontend `legacy.html`; local opt-in30/30; legacy contracts and held-data custody retained |
+| Explicit legacy API/CLI | `api/legacy_app.py`; local opt-in30/30 retained, React `legacy.html` retired; legacy contracts and held-data custody retained |
 | Protected application | [bff_application_config.py](../../backend/src/game_market_intel/api/bff_application_config.py) and owned resources/database composition; finite configuration, closed defaults, owner/session authorization |
 | Protected static delivery | [protected_web_app.py](../../backend/src/game_market_intel/api/protected_web_app.py), [web_bundle.py](../../backend/src/game_market_intel/api/web_bundle.py); build-bound finite public files on the same BFF |
 | Existing platform entry | [render_entry.py](../../backend/src/game_market_intel/api/render_entry.py); actual platform adoption belongs to dated records, not a guessed route count |

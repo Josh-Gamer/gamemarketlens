@@ -4,9 +4,10 @@ The R6 main application retains React, TypeScript and Vite, with Tailwind CSS,
 Base UI interaction primitives, shadcn-style source components and original
 GameMarketLens presentation. The homepage links to Research, Library, Methodology
 and Account; report URLs reopen saved originals through the existing owner guards.
-Node 24.21.0 is pinned for the frontend build. The explicit local Legacy entry
-keeps its separate MUI/Emotion presentation and reset; the protected bundle rejects
-MUI/Emotion dependencies. R6 acceptance/delivery is tracked in the
+Node 24.21.0 is pinned for the frontend build. The legacy React workbench and its
+exclusive MUI/Emotion dependencies are retired. The protected bundle still rejects
+those dependencies; backend compatibility and held-data duties remain separate.
+See [retirement](../docs/project/legacy-frontend-retirement.md). R6 delivery is tracked in the
 [whole-site record](../docs/project/gamemarketlens-website-redesign.md).
 
 The main interface supports English and Simplified Chinese. Its first language
@@ -213,46 +214,19 @@ does not introduce a duplicate initial store-only action.
 Use existing worktree-local dependencies prepared by Codex Environment Setup.
 Do not install or upgrade dependencies as a verification side effect.
 
-```powershell
-npm run typecheck
-npm run test:reports   # report workflows and compatibility checks
-npm run test:legacy    # the explicit legacy workbench
-npm run test:all       # both groups; also: npm run test -- --run
-```
+The sole retained Vitest project is `reports`. Both `npm run test:reports` and
+`npm run test:all` collect every retained frontend test; `npm run test` keeps its
+watch behavior. The retired workbench has no test command.
 
-Choose the test command for the change; do not run all three in succession:
+Use focused local regressions for affected behavior; actual material CI owns the
+complete applicable suite. Shared changes, configuration/dependencies and unknown
+paths retain the full gate. Default-entry, old-route rejection, retained-draft,
+account, transport, report, image, PDF and mixed identity/API assertions remain.
+Only tests exclusive to the retired UI and clients were removed.
 
-| Change | Required frontend test scope |
-| --- | --- |
-| Report-only leaf behavior | Focused regression and the complete reports group |
-| Legacy-only behavior | Focused regression and the complete legacy group, plus affected report compatibility checks |
-| Shared components/contracts, account/session/transport, test setup/configuration/dependencies, or uncertain impact | Complete suite |
-| Complete version/release acceptance, or an explicit full-gate task | Complete suite |
-
-Legacy changes must at least check the default entry and public profile:
-
-```powershell
-npm run test:reports -- src/App.reportOnly.test.tsx src/applicationProfile.test.ts
-```
-
-The reports group retains checks that Manual/Custom/legacy controls stay hidden,
-that ordinary startup does not touch an existing legacy draft, and that report
-selection/history remain continuous. Mixed API/identity/UI compatibility suites
-also remain there. The legacy group retains Manual Intake, Custom Analysis,
-Project Records, structured decisions and the explicit legacy shell tests.
-`vite.config.ts` lists only reviewed legacy files; all other discovered tests
-belong to reports by default. G18F.2's dedicated initial settlement regression
-belongs to reports, adding one file to the prior 31 reports + 30 legacy files.
-The grouping configuration is unchanged. New tests require an ownership review,
-not a blanket filename-based exclusion. A group-selection change must verify
-complete, nonduplicated collection and the full suite.
-
-Use `npm run test -- list --filesOnly --json` to inspect actual collection and
-project names. `--project reports` or `--project legacy` can narrow that listing.
-A selected-group pass must name its scope; it is never a full-suite pass.
-Both G18F.1 and G18F.2 touch the shared session boundary, so each requires the
-complete suite and its own native acceptance. Existing `npm run test` watch
-behavior is preserved.
+Use `npm run test -- list --filesOnly --json` to compare actual collection with
+the complete file inventory: no missing or duplicate tests. Runner defaults,
+workers, isolation, retries and timeout policies are unchanged.
 
 Windows execution, fresh process inventory, default Vitest workers/isolation/
 retries and global timeouts, local cost-first timeout exceptions, and external

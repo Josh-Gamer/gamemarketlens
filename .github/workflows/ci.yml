@@ -144,7 +144,7 @@
           "id": "frontend_tests",
           "if": "${{ steps.scope.outputs.mode == 'business' && steps.scope.outputs.frontend != 'none' }}",
           "working-directory": "frontend",
-          "run": "case \"$FRONTEND_SUITE\" in\n  reports) npm run test:reports ;;\n  legacy)\n    npm run test:legacy\n    npm exec -- vitest run --project reports src/App.reportOnly.test.tsx src/applicationProfile.test.ts\n    ;;\n  all) npm run test:all ;;\n  *) exit 1 ;;\nesac",
+          "run": "case \"$FRONTEND_SUITE\" in\n  reports) npm run test:reports ;;\n  all) npm run test:all ;;\n  *) exit 1 ;;\nesac",
           "env": {
             "FRONTEND_SUITE": "${{ steps.scope.outputs.frontend }}"
           }

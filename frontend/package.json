@@ -11,14 +11,10 @@
     "typecheck": "tsc -b",
     "test": "vitest",
     "test:reports": "vitest run --project reports",
-    "test:legacy": "vitest run --project legacy",
     "test:all": "vitest run"
   },
   "dependencies": {
     "@base-ui/react": "1.8.0",
-    "@emotion/react": "^11.14.0",
-    "@emotion/styled": "^11.14.1",
-    "@mui/material": "^9.2.0",
     "class-variance-authority": "0.7.1",
     "clsx": "2.1.1",
     "lucide-react": "1.48.0",

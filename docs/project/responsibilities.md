@@ -67,8 +67,11 @@ actual 6b and the applicable Gate2/3/5 and production-admission obligations.
 
 Current state: Advanced/Manual/Custom/Structured Review/decisions/Projects are
 not selected for hosted v1.0; Project PG, repository and cloud migration have
-no schedule. Existing code, tests, CLI, formats, metadata-only behavior and
-explicit local opt-in remain. No absence of existing data is assumed.
+no schedule. The legacy React frontend and its exclusive tests/dependencies are
+retired; backend compatibility tests, CLI, formats, metadata-only behavior and
+explicit backend opt-in remain. Browser draft cleanup needs an exact origin and
+profile; no held-data absence or deletion is implied. See the
+[retirement record](legacy-frontend-retirement.md).
 Authority: G17AK and G16A custody rules. Hard dependency: approved inventory of
 actually held data and accountable custody decisions. Next deliverable: bounded
 export/delete/retention handling where such data exists, without automatically

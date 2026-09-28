@@ -266,9 +266,10 @@ For explicit local development, old-data access and regression only, the origina
   --factory --host 127.0.0.1
 ```
 
-Use the Vite development server at `/legacy.html` for its React entry. Production
-`index.html` never loads that entry; it is not a second hosted product. Old-data
-access still requires the user to configure the existing root explicitly. No
+The legacy React entry at `/legacy.html` is retired. This backend factory, CLI,
+export/delete capabilities and data formats remain available for explicitly
+authorized local compatibility and old-data access. The existing root must still
+be configured explicitly; frontend retirement neither deletes nor migrates data. No
 default mount, request flag or environment surface switch enables legacy. Never
 expose this developer entry publicly. For ordinary backend configuration, using
 this directory's optional `.env` requires explicit opt-in:

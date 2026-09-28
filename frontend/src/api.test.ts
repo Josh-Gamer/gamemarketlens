@@ -1,15 +1,13 @@
 import { describe, expect, it, vi } from "vitest";
 
 import {
-  fetchSteamNewsCandidates,
+  apiRequest,
   getHealth,
-  listExamples,
   resolveGameIdentityMatches,
   resolveGameIdentity,
-  resolveWikidataIdentity,
-  runExample
+  resolveWikidataIdentity
 } from "./api";
-import type { ApiEnvelope, ExamplesData, HealthData } from "./types";
+import type { ApiEnvelope, HealthData } from "./types";
 import { createGameIdentityMatchResolveData } from "./test/gameIdentityMatchFixture";
 
 function jsonResponse(payload: unknown, status = 200): Response {
@@ -21,101 +19,14 @@ function jsonResponse(payload: unknown, status = 200): Response {
 
 describe("api client", () => {
   it("preserves data, warnings, and errors separation", async () => {
-    const envelope: ApiEnvelope<ExamplesData> = {
-      data: { examples: [] },
+    const envelope: ApiEnvelope<HealthData> = {
+      data: { status: "ok", runtime: "local-only", capabilities: [] },
       warnings: [{ category: "notice", message: "safe warning" }],
       errors: []
     };
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(jsonResponse(envelope)));
 
-    await expect(listExamples()).resolves.toEqual(envelope);
-  });
-
-  it("posts exact Steam AppIDs and rejects widened source-candidate data", async () => {
-    const sourceData = {
-      operation: "steam_news_candidate_fetch",
-      source_contract: "steam_news_candidate_v1",
-      requested_app_ids: [440],
-      fetched_at_utc: "2026-07-26T18:00:00Z",
-      app_results: [{ app_id: 440, candidate_count: 0, candidates: [] }],
-      total_candidate_count: 0
-    };
-    const fetchMock = vi.fn()
-      .mockResolvedValueOnce(jsonResponse({ data: sourceData, warnings: [], errors: [] }))
-      .mockResolvedValueOnce(jsonResponse({
-        data: { ...sourceData, hidden: "not allowed" },
-        warnings: [],
-        errors: []
-      }));
-    vi.stubGlobal("fetch", fetchMock);
-    const controller = new AbortController();
-
-    await expect(fetchSteamNewsCandidates([440], controller.signal)).resolves.toEqual({
-      data: sourceData,
-      warnings: [],
-      errors: []
-    });
-    const [path, init] = fetchMock.mock.calls[0] as [string, RequestInit];
-    expect(path).toBe("/api/source-candidates/steam-news/fetch");
-    expect(init.method).toBe("POST");
-    expect(init.body).toBe(JSON.stringify({ app_ids: [440] }));
-    expect(init.signal).toBe(controller.signal);
-    await expect(fetchSteamNewsCandidates([440])).resolves.toEqual({
-      data: null,
-      warnings: [],
-      errors: [{
-        category: "invalid_backend_response",
-        message: "The local backend returned an unreadable response.",
-        field: null
-      }]
-    });
-  });
-
-  it("accepts source_partial with a validated original-ordinal gap", async () => {
-    const sourceData = {
-      operation: "steam_news_candidate_fetch",
-      source_contract: "steam_news_candidate_v1",
-      requested_app_ids: [440],
-      fetched_at_utc: "2026-07-26T18:00:00Z",
-      app_results: [{
-        app_id: 440,
-        candidate_count: 1,
-        candidates: [{
-          candidate_id: "steam-news-440-2",
-          source_contract: "steam_news_candidate_v1",
-          source_family: "official_steam_news",
-          collection_method: "official_public_api",
-          app_id: 440,
-          news_gid: "gid-2",
-          title: "Safe title",
-          source_url: "https://store.steampowered.com/news/app/440/view/2",
-          is_external_url: false,
-          feed_label: "Community Announcements",
-          feed_name: "steam_community_announcements",
-          published_at_unix: 1_700_000_000,
-          published_at_utc: "2023-11-14T22:13:20Z",
-          fetched_at_utc: "2026-07-26T18:00:00Z",
-          source_excerpt: "Projected excerpt",
-          tags: []
-        }]
-      }],
-      total_candidate_count: 1
-    };
-    const warning = {
-      category: "source_partial",
-      message: "Steam News returned a partial validated result for AppID 440."
-    };
-    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(jsonResponse({
-      data: sourceData,
-      warnings: [warning],
-      errors: []
-    })));
-
-    await expect(fetchSteamNewsCandidates([440])).resolves.toEqual({
-      data: sourceData,
-      warnings: [warning],
-      errors: []
-    });
+    await expect(getHealth()).resolves.toEqual(envelope);
   });
 
   it("posts one exact identity request with AbortSignal and keeps safe errors", async () => {
@@ -246,7 +157,7 @@ describe("api client", () => {
     expect(JSON.stringify(result)).not.toContain("secret.env");
   });
 
-  it("returns backend unknown-example envelopes without rewriting them", async () => {
+  it("preserves unknown backend business-error envelopes", async () => {
     const envelope = {
       data: null,
       warnings: [],
@@ -262,7 +173,7 @@ describe("api client", () => {
     const fetchMock = vi.fn().mockResolvedValue(jsonResponse(envelope, 404));
     vi.stubGlobal("fetch", fetchMock);
 
-    await expect(runExample("missing/example")).resolves.toEqual(envelope);
+    await expect(apiRequest("/api/examples/missing%2Fexample/run", { method: "POST" })).resolves.toEqual(envelope);
     expect(fetchMock).toHaveBeenCalledWith(
       "/api/examples/missing%2Fexample/run",
       expect.objectContaining({ method: "POST" })

@@ -4,12 +4,13 @@ import { createRoot } from "react-dom/client";
 import App from "../src/App";
 import { AccountSession } from "../src/accountSession";
 import { AccountSessionProvider } from "../src/AccountSessionBoundary";
-import { AppThemeProvider } from "../src/theme/AppThemeProvider";
+import { AppearanceProvider } from "../src/appearance/Appearance";
 import { BffTransport, requireCurrent, staleRequest, type BffOperation, type BffReply, type RequestPermit } from "../src/bffTransport";
 import type { BffEnvelope, Guard, PendingSessionRevocation } from "../src/bffWire";
-import "../src/styles/tokens.css";
-import "../src/styles/global.css";
-import "../src/styles.css";
+import "../src/styles/game-market-lens.css";
+import "../src/styles/workspaces.css";
+import "../src/styles/interface-language.css";
+import "../src/styles/appearance.css";
 
 let mode: "active" | "expired" | "unavailable" = "expired";
 let generation = 1;
@@ -112,6 +113,6 @@ function Controls() {
   </section>;
 }
 createRoot(document.getElementById("fixture")!).render(<Controls />);
-createRoot(document.getElementById("root")!).render(<AppThemeProvider>
+createRoot(document.getElementById("root")!).render(<AppearanceProvider>
   <AccountSessionProvider account={account}><App /></AccountSessionProvider>
-</AppThemeProvider>);
+</AppearanceProvider>);

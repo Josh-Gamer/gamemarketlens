@@ -94,7 +94,9 @@ def test_path_exclusions(paths: list[str] | None, mode: str) -> None:
 
 def test_narrow_frontend_groups_and_unknown_fallback() -> None:
     assert classify(["frontend/src/reportWorkflow.tsx"])["frontend"] == "reports"
-    assert classify(["frontend/src/manualIntake.ts"])["frontend"] == "legacy"
+    # Retired paths (including deletions) retain the complete frontend gate.
+    assert classify(["frontend/src/manualIntake.ts"])["frontend"] == "all"
+    assert classify(["frontend/legacy.html"])["frontend"] == "all"
     assert classify(["frontend/src/api.ts"])["frontend"] == "all"
     assert classify(["frontend/vite.config.ts"])["frontend"] == "all"
     assert (
@@ -282,7 +284,7 @@ def test_historical_g18m1_manifest_retains_backend_scope() -> None:
 def test_shared_unknown_and_mixed_backend_keeps_frontend(path: str) -> None:
     single_group = {
         "frontend/src/reportWorkflow.tsx": "reports",
-        "frontend/src/manualIntake.ts": "legacy",
+        "frontend/src/manualIntake.ts": "all",
     }.get(path, "all")
     assert classify([path])["frontend"] == single_group
     mixed = ["backend/src/game_market_intel/storage/models.py", path]
@@ -349,6 +351,13 @@ def test_reviewed_backend_exclusions_require_both_skip_fields(
 def test_reviewed_backend_rejects_inconsistent_scope(field: str, value: object) -> None:
     steps = results(list(G18M1_MATERIAL_PATHS))
     steps["scope"]["outputs"][field] = value
+    with pytest.raises(ValueError):
+        check_steps(steps, "success")
+
+
+def test_retired_legacy_scope_is_rejected() -> None:
+    steps = results(["frontend/package.json"])
+    steps["scope"]["outputs"]["frontend"] = "legacy"
     with pytest.raises(ValueError):
         check_steps(steps, "success")
 

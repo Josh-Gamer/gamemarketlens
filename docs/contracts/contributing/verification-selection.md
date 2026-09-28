@@ -25,7 +25,7 @@ Normative contributor rules, relocated without removing conditions or exceptions
 - Each reproducible bug fix requires a regression test when reasonable.
 - Verify in proportion to the approved change. Runtime slices normally require
   formatting, linting, type checks, focused tests and applicable offline suites.
-  For frontend suite selection, use the report/legacy rule below; backend,
+  For frontend suite selection, use the retained-report rule below; backend,
   extension and explicit phase acceptance gates keep their own scope.
   Additional final static checks, including a repeated `git diff --check`,
   follow the general proportional rule below and are not automatically required
@@ -67,34 +67,24 @@ historical failures and explicit slice requirements remain unchanged.
 
 ### Frontend report and legacy test selection
 
-The user-approved frontend grouping keeps the explicit legacy workbench covered
-without making its whole suite a default gate for every report-only change.
-`frontend/vite.config.ts` owns two disjoint projects; `npm run test -- --run`
-and `npm run test:all` still run both with the existing runner defaults.
+The explicitly approved [legacy frontend retirement](../../project/legacy-frontend-retirement.md)
+supersedes the two-project scheduling rule and legacy-UI support requirement in
+this section. Backend legacy compatibility, historical acceptance and custody
+duties are unchanged. This retirement is not permission to remove assertions
+to obtain a pass in ordinary maintenance.
 
-- Report-only leaf changes: run focused regressions and `npm run test:reports`.
-  This group includes default-entry/hidden-legacy and retained-draft checks,
-  account/transport/report contracts and shared compatibility helpers.
-  The selected complete group runs in CI; local feedback uses affected tests.
-- Legacy-only changes: run focused regressions and `npm run test:legacy`, plus
-  affected report compatibility tests. At minimum retain the default-entry and
-  public-profile checks (`App.reportOnly.test.tsx`, `applicationProfile.test.ts`).
-- Shared code or cross-surface contracts, account/session or transport behavior,
-  common UI/focus/theme, test setup/configuration/dependencies, uncertain impact,
-  or complete version/release acceptance: run `npm run test:all`.
-- Keep mixed-purpose suites in reports unless a reviewed split preserves all
-  coverage. Only explicitly listed legacy files leave reports; new files enter
-  reports by default and must be classified during review. When grouping changes,
-  compare Vitest collection with the complete file inventory: no omissions or
-  duplicates, and verify the complete suite.
+`frontend/vite.config.ts` now owns one project, `reports`; `test:reports`,
+`test:all` and `test -- --run` all collect every retained frontend test.
+Local feedback uses affected tests; actual material CI owns the complete selected
+suite. Shared/configuration/dependency/unknown changes retain the full gate.
+Default-entry, old-route rejection, retained-draft, account/transport, report,
+image/PDF and mixed compatibility assertions stay covered. When collection changes,
+compare it with the complete file inventory and verify no omissions or duplicates.
 
-This changes frontend scheduling, not support or product scope. Do not delete,
-blanket-skip or weaken legacy assertions to obtain a pass. Record which groups
-ran and which were outside the applicable scope; never call a partial run a full
-pass. The cost-first timeout rule, process preflight, serial heavy-suite policy,
-typecheck/builds and separately required native/backend/extension gates remain.
-An explicit task requiring the full frontend gate still wins. G18F.1 changes
-shared session behavior, so its full frontend and mandatory native gates remain.
+The process preflight, serial heavy-suite policy, runner defaults, workers,
+isolation, zero retries, timeout policy, typechecks/builds and separately required
+native/backend/extension gates remain. Explicit full-gate requirements win;
+historical G18F acceptance is neither rerun nor superseded by this scheduling change.
 
 ### Main CI and existing-origin deployment
 
@@ -118,8 +108,8 @@ input. Five exact browser/CI owners retain frontend `test:all`:
 `backend/tests/unit/test_ci_contract.py`.
 Frontend dependencies/configuration, workflow/Render configuration, unknown or
 noncanonical business paths and mixed frontend/backend changes retain
-`test:all`. The finite frontend leaves retain their narrower groups and legacy
-report-entry/profile compatibility when no other business scope is mixed in.
+`test:all`. The finite report leaves retain the reports group when no other business scope
+is mixed in; retired legacy paths/deletions are unknown paths and retain test:all.
 Empty/unknown scope and workflow_dispatch retain the full baseline. Whole-push
 rename/delete coverage, extension scheduling and required-step validation remain
 unchanged. A skipped frontend gate is not frontend compatibility acceptance;

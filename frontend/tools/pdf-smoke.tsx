@@ -2,13 +2,14 @@
 import { createRoot } from "react-dom/client";
 import { AccountSession } from "../src/accountSession";
 import { AccountSessionBoundary } from "../src/AccountSessionBoundary";
-import { AppThemeProvider } from "../src/theme/AppThemeProvider";
+import { AppearanceProvider } from "../src/appearance/Appearance";
 import { RecentReportsWorkspace } from "../src/RecentReportsWorkspace";
 import { BffTransport, requireCurrent, type BffOperation, type BffReply, type RequestPermit } from "../src/bffTransport";
 import type { BffEnvelope, Guard } from "../src/bffWire";
-import "../src/styles/tokens.css";
-import "../src/styles/global.css";
-import "../src/styles.css";
+import "../src/styles/game-market-lens.css";
+import "../src/styles/workspaces.css";
+import "../src/styles/interface-language.css";
+import "../src/styles/appearance.css";
 
 class SyntheticBridge extends BffTransport {
   override async request<T>(operation: BffOperation, guard: Guard<BffEnvelope<T>>, permit: RequestPermit,
@@ -37,11 +38,11 @@ class SyntheticBridge extends BffTransport {
   }
 }
 const account = new AccountSession(new SyntheticBridge({ kind: "protected", origin: "https://synthetic.example.invalid" }));
-createRoot(document.getElementById("root")!).render(<AppThemeProvider>
+createRoot(document.getElementById("root")!).render(<AppearanceProvider>
   <main style={{ padding: "clamp(8px, 2vw, 32px)", overflowWrap: "anywhere" }}>
     <h1>GameMarketLens · Synthetic PDF acceptance</h1>
     <p>Local task only. Actual React and protected BFF, synthetic session/storage/provider boundaries.
       This HTTP bridge does not claim production TLS or browser-cookie acceptance. No live research.</p>
     <AccountSessionBoundary account={account}><RecentReportsWorkspace /></AccountSessionBoundary>
   </main>
-</AppThemeProvider>);
+</AppearanceProvider>);

@@ -5,7 +5,7 @@ import { createRoot } from "react-dom/client";
 import App from "../src/App";
 import { AccountSession } from "../src/accountSession";
 import { AccountSessionProvider } from "../src/AccountSessionBoundary";
-import { AppThemeProvider } from "../src/theme/AppThemeProvider";
+import { AppearanceProvider } from "../src/appearance/Appearance";
 import { BffTransport, requireCurrent, type ArtifactBinding, type BffOperation, type BffReply, type RequestPermit } from "../src/bffTransport";
 import type { BffEnvelope, BffReportDetail, Guard } from "../src/bffWire";
 import { jointDetail, jointFixture, jointRun } from "../src/test/jointFixture";
@@ -17,9 +17,10 @@ import completeRaw from "../src/test/joint-complete.json?raw";
 import limitedRaw from "../src/test/joint-limited.json?raw";
 import c17RootRaw from "../src/test/c17-root.json?raw";
 import c17SupplementRaw from "../src/test/c17-supplement.json?raw";
-import "../src/styles/tokens.css";
-import "../src/styles/global.css";
-import "../src/styles.css";
+import "../src/styles/game-market-lens.css";
+import "../src/styles/workspaces.css";
+import "../src/styles/interface-language.css";
+import "../src/styles/appearance.css";
 
 const raw = { root: rootRaw, partial: childRaw, child: childRaw, complete: completeRaw, limited: limitedRaw,
   c17: c17RootRaw, supplement: c17SupplementRaw, guidance: guidanceRaw };
@@ -170,8 +171,8 @@ async function main() {
     originals.set(value.report.report_id, bytes); details.set(name, detail);
   }
   createRoot(document.getElementById("fixture")!).render(<Controls />);
-  createRoot(document.getElementById("root")!).render(<AppThemeProvider>
+  createRoot(document.getElementById("root")!).render(<AppearanceProvider>
     <AccountSessionProvider account={account}><App /></AccountSessionProvider>
-  </AppThemeProvider>);
+  </AppearanceProvider>);
 }
 void main();

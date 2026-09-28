@@ -59,12 +59,6 @@ REPORT_LEAVES = {
     "frontend/src/reportWorkflow.tsx",
     "frontend/src/reportWorkflow.test.tsx",
 }
-LEGACY_LEAVES = {
-    "frontend/src/manualIntake.ts",
-    "frontend/src/manualIntake.test.ts",
-    "frontend/src/manualIntakeDraft.ts",
-    "frontend/src/manualIntakeDraft.test.ts",
-}
 
 
 def is_document(path: str) -> bool:
@@ -88,8 +82,6 @@ def classify(paths: Sequence[str] | None) -> dict[str, str]:
         frontend = "none"
     elif business and all(path in REPORT_LEAVES for path in business):
         frontend = "reports"
-    elif business and all(path in LEGACY_LEAVES for path in business):
-        frontend = "legacy"
     extension = not business or any(
         not path.startswith("backend/")
         or path.startswith("backend/tools/verification/ci_contract.py")
@@ -145,7 +137,7 @@ def check_steps(steps: Mapping[str, object], job_status: str) -> list[str]:
         excluded = [*BUSINESS_STEPS, *EXTENSION_STEPS]
     elif (
         mode == "business"
-        and frontend in {"none", "all", "reports", "legacy"}
+        and frontend in {"none", "all", "reports"}
         and extension in {"true", "false"}
         and (frontend != "none" or extension == "false")
     ):

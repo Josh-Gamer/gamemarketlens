@@ -1,5 +1,5 @@
 import type {
-  ApiEnvelope, ApiError, ApiWarning, HealthData, SteamNewsCandidateFetchData
+  ApiEnvelope, ApiError, ApiWarning, HealthData
 } from "./types";
 import {
   isAutomaticResearchReportRunData,
@@ -51,8 +51,6 @@ import {
   type WikidataIdentityRequest,
   type WikidataIdentityResolveData
 } from "./wikidataIdentity";
-import { isSteamNewsCandidateFetchData } from "./steamNewsSourceCandidates";
-
 const API_BASE = (import.meta.env.VITE_GMI_API_BASE ?? "").replace(/\/$/, "");
 const buildUrl = (path: string) => API_BASE ? `${API_BASE}${path}` : path;
 const isRecord = (value: unknown): value is Record<string, unknown> =>
@@ -103,18 +101,6 @@ export async function apiRequest<T>(
   }
 }
 export const getHealth = () => apiRequest<HealthData>("/api/health");
-export function fetchSteamNewsCandidates(appIds: number[], signal?: AbortSignal) {
-  return apiRequest<SteamNewsCandidateFetchData>(
-    "/api/source-candidates/steam-news/fetch",
-    {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ app_ids: appIds }),
-      signal
-    },
-    isSteamNewsCandidateFetchData
-  );
-}
 export function resolveGameIdentity(
   request: GameIdentityResolveRequest,
   signal?: AbortSignal
@@ -525,19 +511,4 @@ export function cancelSteamPlayerFeedbackBrowserPageHandoff(
     true
   );
 }
-
-export { listExamples, runExample } from "./analysisExamplesApi";
-export {
-  buildCustomFormData,
-  buildProjectCreateRequest,
-  previewCustom,
-  runCustom
-} from "./customAnalysisApi";
-export type { ProjectCreateRequestBuildResult } from "./customAnalysisApi";
-export {
-  createProjectMetadata,
-  deleteProject,
-  listProjects,
-  showProject,
-  showProjectDecisionContext
-} from "./projectRecordsApi";
+// Legacy workbench clients are retired; the report transport remains available.

@@ -2,7 +2,7 @@
 
 Research an explicitly selected game, inspect source-backed facts and analysis, and reopen immutable saved reports with their evidence and limitations.
 
-The current launch scope is a noncommercial personal portfolio demo for the author and a few controlled reviewers. Hosted public registration and research are closed at the last recorded observation. Local development and the optional legacy workbench are separate paths.
+The current launch scope is a noncommercial personal portfolio demo for the author and a few controlled reviewers. Hosted public registration and research are closed at the last recorded observation. Local report development and the retained legacy backend/CLI are separate paths; the old React workbench is retired.
 
 ## Start here
 
@@ -90,7 +90,7 @@ Vite uses127.0.0.1:5173 and the backend defaults to127.0.0.1:8000. See [local de
 | --- | --- |
 | Controlled hosted application | Explicit protected identity, owner-isolated history and bounded admission; public registration/research closed |
 | Default local app | Filesystem report-only16/16 composition; separate provider/history settings |
-| Explicit local legacy | Manual Intake, Custom Analysis, Structured Review, decisions and Projects;30/30 compatibility retained |
+| Local compatibility backend/CLI | Legacy30/30 composition and held-data/export/delete duties retained; React workbench retired |
 | CLI | Headless shared services; canonical offline verification remains separate from normal configured execution |
 | Optional extension | Explicit same-game Steam page supplement, exact target permission and user-controlled Send |
 

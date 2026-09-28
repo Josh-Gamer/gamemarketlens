@@ -58,7 +58,7 @@ The adopted platform is one **USD7/month Render instance**, one worker, with the
 
 ## Reports, joint and local compatibility
 
-The protected system shares five active slots across all applicable families; roots and children consume the same capacity and there is no automatic eviction. Local filesystem report-only 16/16 and explicit local legacy 30/30 are separate composition counts, not protected route counts or hosted support guarantees. Seven canonical offline CLI paths remain a separate verification contract.
+The protected system shares five active slots across all applicable families; roots and children consume the same capacity and there is no automatic eviction. Local filesystem report-only 16/16 and explicit local legacy backend30/30 are separate composition counts, not protected route counts or hosted support guarantees. The legacy React frontend is retired; its backend/CLI and held-data duties remain, as recorded in [frontend retirement](legacy-frontend-retirement.md). Seven canonical offline CLI paths remain a separate verification contract.
 
 Joint's fourteen-section family, six streams/five provider groups, durable source grants/permits and C17 are implemented. One controlled Hollow Knight root was saved under a fresh manifest and five grants, with six acquired streams,46 facts/36 claims and PARTIAL coverage. Nine sections have substantive content; five are insufficient. Original Generate body/enum remain unavailable; full evidence, wider quality and public source-use acceptance remain open. Research is closed again. Old `combined` remains IGDB + Wikidata only; ten families are not ten suppliers. Old twelve-section reports and price/critic annexes are not retroactively joint reports.
 

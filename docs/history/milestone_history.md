@@ -2,6 +2,15 @@
 
 Status: compact historical entries and compatibility navigation. Current adopted facts belong to [handoff](../../PROJECT_HANDOFF.md), not an append-only production log. This ledger records bounded results; an old approval/window cannot be inherited.
 
+## September28 — Legacy frontend retirement
+
+[Primary record](../project/legacy-frontend-retirement.md): author-ordered removal
+of the legacy React entry and exclusive code/tests/dependencies; retained formal
+Reports, mixed safety assertions, backend/CLI and held-data duties. Focused gates,
+complete collection, both builds and actual IAB/report/image/PDF regression passed;
+material CI/delivery remains to complete. No old draft deletion: exact origin/profile unresolved.
+Private durable cache remains next; no new production permission or Release.
+
 ## September28 — Independent security contract and automatic visuals
 
 [Primary record](../project/security-contract-visual-automation.md): r6sc0028

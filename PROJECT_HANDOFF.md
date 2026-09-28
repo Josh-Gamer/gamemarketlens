@@ -52,6 +52,18 @@ The prior joint-live deployed material is `5aaf9de56b25ba50ed1804854547af51dc142
 
 ## Current slice and delivery
 
+Author-ordered legacy frontend retirement is implemented locally; see the
+[primary record](docs/project/legacy-frontend-retirement.md). Only exclusive UI,
+clients/styles/tests and unused MUI/Emotion dependencies are retired. Formal
+Reports/shared security, backend30/30, data/CLI/export/delete/custody remain.
+Focused backend637/frontend180, collection54/54 and both builds passed.
+Actual IAB App/Library/report/account/preferences/image checks passed, including320/390/640; one21-page synthetic PDF matched response and Known Folder bytes/hash. Material CI/delivery remains to complete.
+Browser-draft deletion remains unperformed: exact origin/profile is unresolved.
+Private durable cache/long-term display follows this slice; process-memory cache
+and all closed production permissions remain unchanged.
+
+## Preceding security-contract and automatic-visual delivery
+
 Both requested follow-ups are implemented with focused offline and actual IAB
 interaction acceptance. New r6sc0028 creates the frozen gml-security-v1 contract;
 compatible business-head progress no longer changes security identity. Web
