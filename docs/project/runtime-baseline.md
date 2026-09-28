@@ -66,13 +66,20 @@ assets retain their bounded adapter. The September28 [saved-report visual slice]
 adds standard configuration/resource wiring and independent durable Web/PDF
 claims, verified through normal protected entry, task PG and mocked HTTP. The
 production default remains closed with no image key/client/provider lookup.
-The separate visual extension preserves base r5na0027. One explicitly approved
-September28 installation/admission was executed and closed; readback confirmed
-both preparations consumed. Restoration dep-dat3h83bc2fs73b1llu0 from9085744 reached
-research-closed startup09:51:55.403321Z with the visual selector absent and shared
-IGDB keys retained. Real images and private production PDF acceptance remain
-FAILED/NOT COMPLETED: the first PDF200 contained no images and did not download.
-The diagnosed retry code/catalog correction is not yet production-adopted.
+The separate visual extension preserves base r5na0027. The first explicitly
+approved September28 attempt was closed after no-image results; its restoration
+reached research-closed startup09:51:55.403321Z with the selector absent. The approved
+retry installed the narrow one-active-admission index at11:46:40Z and used material
+13aab01, CI36414461804/job108902138905 PASS. Configuration deployment
+dep-dat583btqb8s73bvc7rg was Live, research-closed startup11:49:00.439276Z.
+Actual IGDB14593 artwork/screenshot reached a718302-byte/28-page PDF; every page
+was viewed. Web visual acceptance, response-to-disk byte equality and author
+satisfaction remain incomplete. The retry admission closed11:57:21Z; readback
+confirmed both uses consumed and the old receipt unchanged. The author reported
+removing the temporary selector and saving a restoration deployment; independent
+browser readback is unavailable. Shared IGDB keys were retained by instruction.
+The primary record distinguishes confirmed DB closure, reported config removal,
+missing cleanup/counter observations and retained private-file custody.
 Local resource measurements are not a Linux production SLA. Current handoff
 records material CI/deployment separately from these implementation facts.
 

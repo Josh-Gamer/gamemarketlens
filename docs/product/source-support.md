@@ -50,9 +50,12 @@ preparation allowances. This adds no research stream, evidence, coverage, model
 call or historical price refresh. No active admission means no image credential
 lookup or provider request. Standard entry and synthetic acceptance do not prove
 real game imagery or public/commercial redistribution rights. The first explicitly
-approved production attempt was closed after no-image results; the PDF did not
-reach disk. A later operator-approved retry keeps old consumed receipts and uses
-a new finite admission after closure; it is never an automatic refill.
+approved production attempt was closed after no-image results. A separately
+approved retry acquired exact Hollow Knight images and downloaded a real28-page
+PDF with artwork/screenshot; all pages were inspected. Web display and complete
+response/disk acceptance remain incomplete. Both admissions are closed and their
+consumption is preserved. A future retry needs its own finite authority; cache
+loss, process restart or failure never automatically refills a consumed use.
 
 ## Versions and user-visible support
 

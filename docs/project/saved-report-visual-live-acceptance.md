@@ -1,10 +1,13 @@
 # Saved-report visual delivery — production wiring and bounded acceptance
 
-Status: implementation and bounded live attempt, September28,2026. Original A and
-the saved canonical were verified; the initial visual extension and one admission
-were adopted and closed. Real-image acceptance **failed**: no image was delivered,
-and the PDF200 was rejected by browser validation before download. Diagnosed repair
-and explicit retry are author-approved; the retry catalog is not yet adopted.
+Status: implementation and two bounded live attempts, September28,2026. Original A
+and the saved canonical were verified. The approved retry acquired real IGDB images
+and downloaded a28-page PDF; all pages were rendered and visually inspected.
+Web display acceptance and response-to-disk byte comparison remain incomplete
+because browser observation failed. Both durable admissions are closed/consumed;
+configuration removal/restoration submission is author-reported, with independent
+readback unavailable. Author aesthetics remain unconfirmed. The first failed
+attempt is preserved below.
 This record does not independently grant live authority.
 The author approved this repository slice, isolated synthetic PostgreSQL, exact
 tracked Windows Setup in both workspaces, and temporary localhost root import/removal.
@@ -377,13 +380,154 @@ changed report stops that object; no restore, Generate or account transfer.
 Normal security/session/audit writes remain distinct from the explicit visual SQL;
 no live request budget is inferred from the service's daily security allowance.
 
-Production real-image chain, truthful game imagery, production PDF disk/all-page
-acceptance and author aesthetic satisfaction remain separate unaccepted layers.
-Offline success and no-image fallback cannot substitute for them. New private
-joint derivatives/receipts must end no later than2026-10-02T16:00:00Z, subject to
-any earlier applicable limit; passed deadlines require specific disposition.
-At September28 08:02Z, September25/26/27 deadlines are reached, not proof of deletion;
-September28/30 and October2/3 16:00Z deadlines remain future. [Custody](custody.md)
+### Approved retry: actual production images and partial acceptance
+
+Corrected material `13aab019bdac0a9de3f7291b72c38e80b45620d8`, tree
+`b74570c0aceebff4db217d50ee1f75a1a90ad61b`, sole parent a4f0103, passed actual
+CI36414461804/job108902138905:9836 backend cases/two skips, both593-file typing
+targets, Ruff and seven CLI paths/eight outputs with zero provider/network activity.
+Frontend/extension were SKIPPED by the unchanged backend-only classifier; the
+unchanged frontend retains a4f0103's complete gate, not a newly repeated pass.
+Normal Auto-Deploy dep-dat4qlu7bikc73apsoa0 was Live, closed startup11:21:16.669102Z.
+Native Git and GitHub agreed before the retry and again before production mutation;
+only this authorized lineage moved main. No manual code deployment occurred.
+
+The author confirmed the exact retry table SHA-256
+`d3b09f72ba2ef2f5328df18a97f508cb4666545d42c14cff97544451af0acae5`.
+Its fixed window was11:30:00Z-12:30:00Z on September28; the earlier window was not
+reopened. It authorized an additional Web1/PDF1, token/validate/revoke<=2 each,
+metadata<=2/CDN<=6/16MiB, one normal A login/logout, dynamic GET<=24, Management
+GET<=4/token POST<=2 and bounded OIDC callback/discovery/JWKS traffic. Static
+assets/fonts are separate. No new paid service, source research, model call,
+report, slot, positive research allowance or research opening was authorized.
+Normal session/audit writes are separate from visual operator SQL.
+
+Fresh masked process-only inputs passed preflight11:39:32.658783Z using verified
+TLS and the diagnosed20s connection limit. The explicit upgrade committed
+11:46:40.264234Z: remove the legacy owner/report uniqueness constraint and add a
+unique partial index for one active admission per owner/report. No new table,
+function, grant or RLS change accompanied this retry; base r5na0027/catalog passed.
+The exact visual catalog changed from
+`45f82d311e2368f57d24967f83efcf27eb47eb3bd085254c7f5b20bef66076f7` to
+`948ad132b9032f7c4331e00ce453171f11de7599cddf8507dd9053c9d2369c22`.
+A new finite admission committed11:47:53.411251Z. The old closed/consumed receipt
+was not changed or reset. Configuration adoption dep-dat583btqb8s73bvc7rg from13aab01
+was Live with research-closed startup11:49:00.439276Z. Only the temporary visual
+selector was added; existing IGDB secret values were neither displayed nor copied.
+
+A's normal login, Library1/5 and current session owner binding were confirmed.
+Two report-detail GETs opened the same saved fourteen-section report. Server
+canonical metadata still matched the original JSON/Markdown lengths and hashes
+above; original generation/save times, generation0 and insufficient sections10-14
+were preserved. The private identity mapping was not committed. No original
+bundle download or extra test-PDF POST was made. The PDF appendix also records
+that same canonical JSON digest. This is server metadata/code-path evidence,
+not a new independent post-export raw-original download or database ledger count.
+
+| Retry action | Actual observed result | Limit or missing evidence |
+| --- | --- | --- |
+| Explicit Web POST1 |200; three safe images; token1/validate1/metadata1/CDN3/revoke1; cleanup confirmed;279623 received/330447 safe bytes | Browser request canceled while response observation was paused; no-image UI, so real Web visual acceptance did not pass |
+| Real PDF POST1 | Product download created718302-byte/28-page PDF containing artwork and screenshot; both durable uses consumed | Browser tool timed out/reset; PDF response header/body receipt, exact supplier counts and Twitch cleanup outcome were not retained |
+| Identity/application traffic | One normal login; two detail GETs; one explicitly observed current-session GET; normal mounted Library/session/capacity calls also occurred | Complete dynamic/Auth0 counters were not captured; do not substitute the approved maxima or daily security policy for measured totals |
+| Research/fees | No Generate/model/research-source/operation-creation path used; no new paid service or incremental paid purchase | No independent live ledger-before/after SQL was authorized; provider presentation traffic is nonzero |
+
+Web response observation retained image/jpeg,192124 bytes, Cache-Control and
+CDN-Cache-Control no-store, absent Cloudflare control header with DYNAMIC/no Age,
+nosniff, artwork/non-synthetic and12:30Z expiry. Its delivered-byte receipt SHA is
+`e7b5937cbce625d52fa011302e77147573eb0c5c08c4a6d27948f4e04ae9f1b0`.
+The subsequent body-read failed with Invalid InterceptionId; Network reported
+net::ERR_ABORTED/canceled=true and the actual UI showed fallback. The response-pause
+observer and30s client cutoff are a plausible cause, not an independently isolated
+product root cause. Do not repeat interception or claim no-image fallback passed
+real visual acceptance. No extra click or automatic allowance refill followed.
+
+Both preparations obtained the same exact IGDB14593 assets independently:
+
+| Type / asset / image ID | Requested size / actual pixels | Web fetch UTC | PDF fetch UTC | Received / safe bytes from Web receipt |
+| --- | --- | --- | --- | --- |
+| Artwork294893 / ar6bjh |1080p /1920x942 |11:49:54.631269Z |11:52:21.215490Z |163491 /193075 |
+| Cover533941 / cobfzp |cover_big /264x352 |11:49:54.864990Z |11:52:21.362547Z |20316 /24299 |
+| Screenshot42705 / p3svrq6ewzxnn7p1a3v9 |720p /1280x720 |11:49:55.178052Z |11:52:21.490182Z |95816 /113073 |
+
+Source URLs are fixed IGDB CDN paths:
+[artwork](https://images.igdb.com/igdb/image/upload/t_1080p/ar6bjh.jpg),
+[cover](https://images.igdb.com/igdb/image/upload/t_cover_big/cobfzp.jpg),
+[screenshot](https://images.igdb.com/igdb/image/upload/t_720p/p3svrq6ewzxnn7p1a3v9.jpg).
+These links document provenance, not additional fetched copies or public-use rights.
+The PDF's received/safe digests agree with the Web receipt for all three prepared
+assets. Its actual original embedded JPEG streams separately match safe artwork
+`9fc40857672bd56f77eef14ce6dd8e270b245a6cc31d15f3dc1f480b51e39369`
+and screenshot `c7e861269e03ff84d344c261c6816126a7ee99669b28e2625f886aebb66244fd`.
+The cover was prepared/provenanced, not used as the horizontal hero or claimed as
+an embedded third image. PDF extraction used raw XObject JPEG streams: pypdf's
+convenience image adapter re-encodes bytes and is not the original-stream hash.
+Full minimal asset metadata remains in finite private receipts/PDF, not report prose
+or an unrestricted media inventory. Use is author-approved PDF embedding/private
+Web display/local author receipt; images do not change research coverage.
+
+### Actual PDF quality and acceptance layers
+
+The resolved Windows Downloads Known Folder had no matching new PDF before the
+single product action. The new file appeared at11:52:24Z with718302 bytes/SHA-256
+`4b2b66fc83dcce735653c6f554177320039664ab25f02c50d5671484cb34fa61`.
+It is an unencrypted28-page A4 PDF, template gamemarketlens-joint-a4-v5, export
+11:52:20.058722Z. All28 pages have extractable text;18 outline destinations and
+49 external/180 internal link annotations are structurally valid. Embedded GML
+text/display fonts and rendered Chinese text were observed; the unused standard
+Helvetica resource is not misreported as an embedded font.
+
+Every page1-28 was rendered with Poppler and actually viewed. Page1 has real
+Hollow Knight artwork and a clear GML wordmark/title; page6 has the labelled real
+gameplay screenshot. Pages13-14 preserve dated USD14.99 offers and freshness limits;
+pages15-16 preserve the insufficient final chapters;17-27 retain source/fact
+appendices, including readable Chinese on23-24;28 records provenance. No clipping,
+overlap or missing glyphs was seen. Dense raw-evidence blocks, a long raw critic
+metric and sparse page breaks remain quality observations, not new facts or hidden
+redesign. Image geometry/contrast was acceptable in this agent review.
+
+| Acceptance layer | Result |
+| --- | --- |
+| Standard-entry offline wiring and finite-use tests | PASS within the recorded synthetic scope |
+| Real production technical chain | Images and actual PDF download established; Web display and response-to-disk digest comparison INCOMPLETE |
+| Real game identity/provenance | Exact IGDB14593 artwork/screenshot visually match Hollow Knight; safe embedded JPEG digests verified |
+| Production PDF visual review | All28 pages inspected; no observed overflow/missing glyphs; native reader interactions NOT RUN |
+| Author aesthetic satisfaction | NOT CONFIRMED; agent inspection is not the author's acceptance |
+
+The timed-out CUA call lost the PDF response bytes/receipt. Disk integrity is
+verified, but returned-byte/disk equality and the PDF preparation's exact counters/
+Twitch revoke result remain unknown. A fresh download was not used to fill that gap.
+Native Save As, native text-selection/link/bookmark clicks, extension reload/hosted
+Send and new real200% were NOT RUN. The earlier second-reader file-URL policy block
+was not bypassed. Production image Web language/theme/hero variants did not pass;
+synthetic bilingual/theme evidence remains separately valid. Successful Linux PDF
+rendering/fonts are demonstrated by this file, not a measured production SLA.
+
+### Retry closure and retained custody
+
+The new admission closed11:57:21.421439Z. Readback11:58:25.890754Z confirmed
+closed=true, Web/PDF consumed=true, old admission still closed/consumed and the
+old receipt digest unchanged. No fresh preparation/release can use this admission.
+The secure input process closed normally12:06:02.804379Z, recording credentials
+released; PID absence was verified. Failure itself had not cleared the inputs.
+An ordinary application logout was confirmed through its dialog; both task app
+routes returned to /research. The final signed-out text/Blob state was not observed
+because browser control failed, so route change is not a full logout-state proof.
+
+Repeated browser debugger-attachment failures prevented independent readback of
+the retry's temporary Render selector. The author explicitly reported deleting
+only GMI_BFF_SAVED_REPORT_VISUAL and choosing Save and deploy, with the shared IGDB
+keys to remain. A subsequent read-only browser attempt still returned Debugger
+unattached. Configuration removal/deployment submission is author-reported;
+restoration Live/source/startup and final signed-out UI remain unverified pending
+narrow author readback. Database denial is separately confirmed and the fixed
+config ends12:30Z. Provider sessions, M2M caches, Twitch token cleanup and already
+downloaded copies are separate objects; no universal erasure is claimed.
+
+New private joint derivatives/receipts must end no later than
+2026-10-02T16:00:00Z, subject to any earlier applicable limit; passed deadlines
+require specific disposition. At September28 12:09:40Z, September25/26/27 deadlines
+are reached, not proof of deletion; September28/30 and October2/3 16:00Z deadlines
+remain future. [Custody](custody.md)
 retains both Neon batches/four unknown terminal outcomes, Reviews receipt unknown,
 D1–D4 prohibition, unknown baseline/final-files expiry and independent long-lived
 DB security records. None was reopened, scanned, deleted or extended.
