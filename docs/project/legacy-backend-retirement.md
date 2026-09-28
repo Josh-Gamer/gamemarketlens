@@ -158,6 +158,10 @@ from retained data maintenance. Stable compatibility pointers and historical
 sample/report walkthrough were reviewed without changing their original content.
 Historic phase contracts/acceptance counts are preserved; this record supersedes
 only active legacy implementation/entry and canonical CLI inventory claims.
+A pre-closure review found three remaining current README claims for the retired
+workbench. The scoped documentation correction replaces those entry/surface
+claims with explicit-root held-data maintenance; dated historical30/30 records
+remain unchanged. It does not change runtime material or refresh live evidence.
 
 Next authorized outcome is private durable safe-image bytes and continuous
 approved display. Present WindowedVisualCache is finite process memory; durable

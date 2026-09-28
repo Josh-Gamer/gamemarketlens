@@ -2,7 +2,7 @@
 
 Research an explicitly selected game, inspect source-backed facts and analysis, and reopen immutable saved reports with their evidence and limitations.
 
-The current launch scope is a noncommercial personal portfolio demo for the author and a few controlled reviewers. Hosted public registration and research are closed at the last recorded observation. Local report development and the retained legacy backend/CLI are separate paths; the old React workbench is retired.
+The current launch scope is a noncommercial personal portfolio demo for the author and a few controlled reviewers. Hosted public registration and research are closed at the last recorded observation. Local report development and explicit-root held-data maintenance are separate paths; the old workbench and its generation/capture backend and CLI are retired.
 
 ## Start here
 
@@ -10,7 +10,7 @@ The current launch scope is a noncommercial personal portfolio demo for the auth
 | --- | --- |
 | Understand the product and report limits | [Report workflow](docs/guides/report-workflow.md) and [source support](docs/product/source-support.md) |
 | Run an offline example or develop locally | [Local development](docs/guides/local-development.md) |
-| Use optional Manual/Custom/Projects tools | [Local legacy guide](docs/guides/legacy/README.md) |
+| Read or delete retained local Project/D1 records | [Local data maintenance guide](docs/guides/legacy/README.md) |
 | Inspect architecture and contracts | [Architecture](docs/architecture/overview.md) and [contracts](docs/contracts/README.md) |
 | Maintain or continue repository work | [AGENTS](AGENTS.md), [current handoff](PROJECT_HANDOFF.md) and [documentation index](docs/README.md) |
 | Review exact historical evidence | [History](docs/history/milestone_history.md) |
@@ -90,7 +90,7 @@ Vite uses127.0.0.1:5173 and the backend defaults to127.0.0.1:8000. See [local de
 | --- | --- |
 | Controlled hosted application | Explicit protected identity, owner-isolated history and bounded admission; public registration/research closed |
 | Default local app | Filesystem report-only16/16 composition; separate provider/history settings |
-| Local compatibility backend/CLI | Legacy30/30 composition and held-data/export/delete duties retained; React workbench retired |
+| Local data maintenance backend/CLI | Explicit-root read/delete only; five HTTP operations/four data capabilities, with old-format and custody duties retained |
 | CLI | Headless shared services; canonical offline verification remains separate from normal configured execution |
 | Optional extension | Explicit same-game Steam page supplement, exact target permission and user-controlled Send |
 
