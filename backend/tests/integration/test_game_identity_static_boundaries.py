@@ -33,20 +33,30 @@ def test_identity_domain_has_no_analysis_evidence_or_persistence_dependency() ->
 
 
 def test_identity_ui_has_no_browser_or_project_persistence_path() -> None:
-    panel_source = _read(REPOSITORY_ROOT, "frontend/src/GameIdentityPanel.tsx")
-    draft_source = _read(REPOSITORY_ROOT, "frontend/src/manualIntakeDraft.ts")
-    for forbidden in (
-        "localStorage",
-        "sessionStorage",
-        "indexedDB",
-        "window.history",
-        "window.location",
-        "Project Records",
-        "decision brief",
+    for relative_path in (
+        "frontend/src/GameMatchTechnicalPreviewWorkspace.tsx",
+        "frontend/src/components/ResearchPreparation.tsx",
+        "frontend/src/gameIdentity.ts",
+        "frontend/src/gameIdentityMatches.ts",
+        "frontend/src/gameIdentityIgdbSelection.ts",
     ):
-        assert forbidden not in panel_source
-    assert "GameIdentity" not in draft_source
-    assert "gameIdentity" not in draft_source
+        identity_source = _read(REPOSITORY_ROOT, relative_path)
+        for forbidden in (
+            "localStorage",
+            "sessionStorage",
+            "indexedDB",
+            "window.history",
+            "window.location",
+            "Project Records",
+            "decision brief",
+            "manualIntakeDraft",
+        ):
+            assert forbidden not in identity_source, (relative_path, forbidden)
+    for retired_path in (
+        "frontend/src/GameIdentityPanel.tsx",
+        "frontend/src/manualIntakeDraft.ts",
+    ):
+        assert not (REPOSITORY_ROOT / retired_path).exists()
 
 
 def test_igdb_allowlist_excludes_content_scoring_and_media_fields() -> None:

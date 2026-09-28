@@ -79,8 +79,16 @@ No production SQL/migration, restore, Project removal or D1–D4 recovery occurr
   extension Send and new production Web/PDF acceptance are not claimed.
 
 The first test-edit readback guard rejected an anchor retained in the replacement;
-the actual file was immediately read back and its complete diff verified. No test
-failed or was retried to obtain green. Initial protected-profile HTTP smoke was
+the actual file was immediately read back and its complete diff verified.
+The first complete material CI36467962550/job109082706163 failed at07d2675:
+9853 backend tests passed/two skipped, but one static boundary test still read
+the retired GameIdentityPanel/manualIntakeDraft files (FileNotFoundError).
+Ruff and both complete typing targets passed; frontend/extension/CLI/build steps
+were SKIPPED after that failure. The correction applies every original persistence
+prohibition to five retained formal identity UI/model owners and asserts the old
+panel/draft files remain absent. The five focused static tests and Ruff passed;
+the failure is preserved rather than skipped or retried unchanged.
+Initial protected-profile HTTP smoke was
 correctly refused before API requests; the subsequent local smoke used explicit
 process-only configuration and a task-owned loopback stub, without reading .env.
 Immediate IAB snapshots preceded React route commits; waiting for the destination
@@ -88,13 +96,18 @@ heading confirmed navigation, without product changes.
 
 ## Delivery and remaining work
 
-Material delivery and actual full CI remain pending at this pre-delivery checkpoint.
-The compact handoff owns final material SHA/CI/deployment readback after completion.
+Initial material07d26752c7f56c49e31044f12cf872203f2638b7 was delivered by native
+FF/main-only push, tree13faf22e544711543339c8109d74e3f1a5fce1b2, parent1f98a734.
+The correction checkpoint still awaits complete CI. The compact handoff owns
+final corrected SHA/CI/deployment readback after completion.
 Current production observations remain historical until a fresh bounded check;
 research/global/signup and four prior image admissions are not reopened.
 This slice adds no model, live source, image-provider, report slot or paid service.
 
-The next authorized outcome is private durable image caching and bounded long-term
-display. Present cache remains finite process memory. New storage/adoption windows
+The author subsequently expanded the ordered scope: precise legacy draft cleanup,
+then retirement of purely legacy CLI/backend implementation and exclusive tests,
+preserving shared functionality and held data's necessary export/delete paths;
+private durable image caching and bounded long-term display follows.
+Present cache remains finite process memory. New storage/adoption windows
 need their exact applicable contract; security, source rights, author export/full
 closure/recovery, human feedback, performance and independent Release duties stay open.
