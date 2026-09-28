@@ -18,8 +18,9 @@ Start with the question you want to answer. **Current guides describe supported 
 | Which identity features remain usable after trial, and what token lifetime is known? | [Ten-feature entitlement map, token layers and exact supplier questions](project/r5-post-trial-entitlement-and-token-lifetime.md) |
 | How does protected GameMarketLens PDF export work? | [PDF implementation and acceptance](project/gamemarketlens-research-pdf.md) |
 | What is the adopted brand, and how is R6 verified? | [Brand and design brief](project/frontend-brand-brief.md), [whole-site implementation and acceptance](project/gamemarketlens-website-redesign.md) |
+| How do interface language, fonts, themes and compact navigation work? | [Interface preferences and bounded acceptance](project/gamemarketlens-interface-preferences.md) |
 | Where is a past decision, failed gate or original log? | [Short history ledger](history/milestone_history.md), [bounded section indexes](history/records/README.md), [phase context](../PROJECT_PHASE_CONTEXT.md) |
-| Where did an old document move? | [Complete disposition manifest](project/documentation-inventory.csv), [migration and verification](project/documentation-reorganization.md) |
+| Where are relocated documents? | [Complete disposition manifest](project/documentation-inventory.csv), [migration and verification](project/documentation-reorganization.md) |
 
 ## Authority and document roles
 

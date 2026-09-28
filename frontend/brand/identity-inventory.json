@@ -1,0 +1,88 @@
+{
+  "revision": "r6-identity-preferences-v2",
+  "font_sha256": "65dbcedb6596a41c30869729eb31cb57d1f5edfe365684314bba8a1994eaa4cb",
+  "pair_adjustments": {
+    "eM": -12,
+    "tL": -10
+  },
+  "width": 8540.0,
+  "visible_center_y": 500,
+  "outline_baseline": 872.5,
+  "files": [
+    {
+      "file": "exports/compact-dark.svg",
+      "bytes": 300,
+      "sha256": "a9ee32bbc437ad45d1f814871728a1c499ec154b750599e0665bf8aadbd90069"
+    },
+    {
+      "file": "exports/compact-light.svg",
+      "bytes": 300,
+      "sha256": "c6e9c510b5982b5d7b2ad37e8dc95a60c02f576177d46db6047d1132710b92b7"
+    },
+    {
+      "file": "exports/compact-mono.svg",
+      "bytes": 300,
+      "sha256": "c6e9c510b5982b5d7b2ad37e8dc95a60c02f576177d46db6047d1132710b92b7"
+    },
+    {
+      "file": "exports/compact-reversed.svg",
+      "bytes": 300,
+      "sha256": "a1df6b1599dbb3eb4b739e334a20684b3e287d5f94a6782939c4f17d8904a314"
+    },
+    {
+      "file": "exports/horizontal-dark.svg",
+      "bytes": 5489,
+      "sha256": "e52d3e8df5d61734e49cc1ff07fd5337ec8e88e9903378fa175192590bd6c499"
+    },
+    {
+      "file": "exports/horizontal-light.svg",
+      "bytes": 5489,
+      "sha256": "072776d60c54316fea2892b471614c3edf2ea8f0936db5f5549efd85f154803f"
+    },
+    {
+      "file": "exports/horizontal-mono.svg",
+      "bytes": 5489,
+      "sha256": "072776d60c54316fea2892b471614c3edf2ea8f0936db5f5549efd85f154803f"
+    },
+    {
+      "file": "exports/horizontal-reversed.svg",
+      "bytes": 5489,
+      "sha256": "0ac6dab0cc31c11402a2871a93fcf796499522c975af2ac9f96476977eba836d"
+    },
+    {
+      "file": "exports/opengraph.png",
+      "bytes": 31810,
+      "sha256": "ef5e814021b64c7124dd64abea6d9e9bbc4d2932f5a4eed9574d465265df6338"
+    },
+    {
+      "file": "exports/wordmark-dark.svg",
+      "bytes": 5326,
+      "sha256": "929dcfca7aceaa2840c4a730466d0a928d2dcb5c75e3709cc03628015dc30c3b"
+    },
+    {
+      "file": "exports/wordmark-light.svg",
+      "bytes": 5326,
+      "sha256": "a9bde59fc0d395215d94a09aa5c666240197c113718a98f06a7663be84ce60c1"
+    },
+    {
+      "file": "exports/wordmark-mono.svg",
+      "bytes": 5326,
+      "sha256": "a9bde59fc0d395215d94a09aa5c666240197c113718a98f06a7663be84ce60c1"
+    },
+    {
+      "file": "exports/wordmark-reversed.svg",
+      "bytes": 5326,
+      "sha256": "3ccc9d5144749524c914b2712004a1b541551459aecb690428fedad53dae32fd"
+    },
+    {
+      "file": "web-wordmark.svg",
+      "bytes": 5287,
+      "sha256": "2ab625296a0faa8961b202bd69ac71d8c3af95ecd0fe4536858524c074963c06"
+    },
+    {
+      "file": "wordmark.py",
+      "bytes": 19698,
+      "sha256": "7c80817d660ee298b19a3070d8fab0456a4d052787f323c74548c6b6d692af8b"
+    }
+  ]
+}

@@ -114,11 +114,14 @@ describe("independent protected ITAD family", () => {
       expect(screen.getAllByText("2020-01-01T00:00:00Z")).toHaveLength(2);
     }
   });
-  it("renders exact prices and coverage with safe full affiliate links", () => {
+  it("renders two-decimal prices without changing exact evidence or safe full affiliate links", () => {
     const e = result().json_export.price_evidence;
     const view = render(<ItadPriceEvidence evidence={e} />);
     expect(screen.getByRole("heading", { name: /complete coverage/ })).toBeVisible();
-    expect(screen.getAllByText("89.123456789012 USD")).toHaveLength(2);
+    expect(screen.getAllByText("USD 89.12")).toHaveLength(2);
+    expect(screen.getAllByText("USD 100.00")).toHaveLength(2);
+    expect(e.facts[0].observation.price.amount).toBe("89.123456789012");
+    expect(e.source.projection.offers[0].price.amount).toBe("89.123456789012");
     expect(screen.getAllByText("7")).toHaveLength(2);
     expect(screen.getAllByText("Unspecified")).toHaveLength(2);
     const link = screen.getByRole("link", { name: e.facts[0].observation.url });

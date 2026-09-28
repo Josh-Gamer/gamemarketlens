@@ -59,7 +59,11 @@ describe("automatic-report default App", () => {
     expect(fetchMock.mock.calls.map(([url]) => String(url))).toEqual(["/api/health"]);
     const destinations = screen.getByRole("navigation", { name: "Product destinations" });
     expect(within(destinations).getAllByRole("link").map((link) => link.textContent))
-      .toEqual(["Research", "Library", "Methodology", "Account"]);
+      .toEqual(["Research", "Library", "Methodology"]);
+    const header = destinations.closest("header")!;
+    expect(within(header).getByRole("link", { name: "Account" })).toHaveAttribute("href", "/account");
+    expect(Array.from(header.querySelectorAll("a, select, button")).map(element => element.getAttribute("aria-label") ?? element.textContent?.trim()))
+      .toEqual(["GameMarketLens home", "Research", "Library", "Methodology", "Interface language / 界面语言", "Theme", "Account", "Menu"]);
     expect(screen.queryByRole("button", {
       name: /Advanced tools|Manual research|Custom Analysis|shortlist|legacy|examples/i
     })).not.toBeInTheDocument();

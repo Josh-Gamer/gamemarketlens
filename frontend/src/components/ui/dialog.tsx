@@ -6,6 +6,7 @@ import { useContext, useLayoutEffect, useRef, useSyncExternalStore, type HTMLAtt
 import type { AccountSession } from "../../accountSession";
 import { PortalSessionContext } from "./privacy";
 import { cn } from "./utils";
+import { UiElement } from "../../i18n/InterfaceLanguage";
 
 type Props = Omit<HTMLAttributes<HTMLDivElement>, "onChange"> & {
   open: boolean; onClose?: (event: unknown, reason: "escapeKeyDown" | "backdropClick") => void;
@@ -66,10 +67,10 @@ function DialogSurface({ open, onClose, disableRestoreFocus, initialFocusId, dra
         const requested = initialFocusId ? document.getElementById(initialFocusId) : null;
         if (requested && popup.current?.contains(requested)) return requested;
         const buttons = [...(popup.current?.querySelectorAll<HTMLButtonElement>("button:not(:disabled)") ?? [])];
-        return buttons.find(node => /^(cancel|keep|go back|close)/i.test(node.textContent?.trim() ?? "")) ?? popup.current;
+        return buttons.find(node => /^(cancel|keep|go back|close|取消|保留|返回|关闭)/i.test(node.textContent?.trim() ?? "")) ?? popup.current;
       }} finalFocus={finalFocus}>
       {children}
-      <Primitive.Close className="gml-dialog-close" aria-label="Close dialog"><X size={18} aria-hidden="true" /></Primitive.Close>
+      <UiElement as={Primitive.Close} textProps={["aria-label"]} className="gml-dialog-close" aria-label="Close dialog"><X size={18} aria-hidden="true" /></UiElement>
     </Primitive.Popup>
   </Primitive.Portal></Primitive.Root></CSPProvider>;
 }

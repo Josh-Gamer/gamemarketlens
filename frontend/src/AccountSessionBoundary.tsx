@@ -9,6 +9,7 @@ import type { InventoryData } from "./bffWire";
 import { PrivateSessionGate } from "./PrivateSessionGate";
 import { SessionRevocationDialog } from "./SessionRevocationDialog";
 import styles from "./AccountSessionBoundary.module.css";
+import { UiElement, UiText } from "./i18n/InterfaceLanguage";
 
 export function PrivateWorkspace({ children, label = "Protected report workspace" }: { children: ReactNode; label?: string }) {
   const account = useAccountSession();
@@ -124,12 +125,12 @@ function AccountPanel({ account, expanded = false, statusOnly = false, onOpen }:
   const quiet = statusOnly && ((state.status === "checking" && !retrying) ||
     (authenticated && ordinaryConfirmation) || (state.status === "anonymous" &&
       (!state.note || state.note === "Sign in to continue.")));
-  return <section aria-label="Account" className={styles.panel} data-session-display={display} data-session-quiet={quiet}>
+  return <UiElement as={"section"} textProps={["aria-label"]} aria-label="Account" className={styles.panel} data-session-display={display} data-session-quiet={quiet}>
     <div className={`${styles.toolbar}${unavailableNotice ? ` ${styles.unavailableToolbar}` : ""}`}>
       <p id="account-session-status" role="status" aria-live="polite" tabIndex={-1}>
-        <span className={unavailableNotice ? styles.statusTitle : undefined}>{statusText}</span>
-        {unavailableNotice ? <span className={styles.statusDetail}>{unavailableDetail}</span>
-          : state.status === "anonymous" && state.note ? <span><br />{state.note}</span> : null}
+        <span className={unavailableNotice ? styles.statusTitle : undefined}><UiText text={statusText} /></span>
+        {unavailableNotice ? <span className={styles.statusDetail}><UiText text={unavailableDetail} /></span>
+          : state.status === "anonymous" && state.note ? <span><br /><UiText text={state.note} /></span> : null}
       </p>
       {!statusOnly && summary ? <div className={styles.actions}>
         {!expanded && <Button type="button" disabled={!authenticated || state.busy} aria-expanded={onOpen ? undefined : securityOpen} aria-controls={onOpen ? undefined : "account-security"}
@@ -137,103 +138,89 @@ function AccountPanel({ account, expanded = false, statusOnly = false, onOpen }:
             if (account.snapshot().status !== "authenticated") return;
             if (onOpen) onOpen();
             else setSecurityOpen(open => !open);
-          }}>Account &amp; security</Button>}
-        <Button type="button" disabled={!authenticated || state.busy} onClick={(event) => openConfirmation("logout", event.currentTarget)}>Sign out</Button>
+          }}><UiText text={"Account & security"} /></Button>}
+        <Button type="button" disabled={!authenticated || state.busy} onClick={(event) => openConfirmation("logout", event.currentTarget)}><UiText text={"Sign out"} /></Button>
       </div> : !statusOnly && state.status === "anonymous" ? <div className={styles.actions}>
         <Button type="button" variant="contained" disabled={state.busy}
-          onClick={() => { if (account.snapshot().status === "anonymous") void account.startAuthorization("signIn", (url) => window.location.assign(url)); }}>Sign in</Button>
+          onClick={() => { if (account.snapshot().status === "anonymous") void account.startAuthorization("signIn", (url) => window.location.assign(url)); }}><UiText text={"Sign in"} /></Button>
         {publicSignup === "enabled" ? <Button type="button" disabled={state.busy}
           onClick={() => {
             if (account.snapshot().status !== "anonymous" || account.snapshot().busy) return;
             document.getElementById("account-session-status")?.focus({ preventScroll: true });
             void account.startAuthorization("signUp", (url) => window.location.assign(url));
-          }}>Create account</Button> : null}
+          }}><UiText text={"Create account"} /></Button> : null}
       </div> : state.status === "unavailable" || retrying ? <Button type="button" disabled={state.busy || retrying || state.status === "checking"}
           onClick={() => {
             if (account.snapshot().status !== "unavailable") return;
             setRetrying(true);
             void account.check().finally(() => { if (mounted.current) setRetrying(false); });
-          }}>Retry session check</Button> : null}
+          }}><UiText text={"Retry session check"} /></Button> : null}
     </div>
     {!statusOnly && state.status === "anonymous" ? <>
-      <p>{publicSignup === "enabled"
-        ? "Create account opens the secure identity page for password setup and email verification."
-        : publicSignup === "disabled" ? "Self-service registration is not available."
-          : publicSignup === "unavailable" ? "Registration status is temporarily unavailable. Sign in is still available."
-            : "Checking registration availability."}</p>
+      <p>{publicSignup === "enabled" ? <UiText text={"Create account opens the secure identity page for password setup and email verification."} /> : publicSignup === "disabled" ? <UiText text={"Self-service registration is not available."} /> : publicSignup === "unavailable" ? <UiText text={"Registration status is temporarily unavailable. Sign in is still available."} /> : <UiText text={"Checking registration availability."} />}</p>
       <details className={styles.advanced}>
-        <summary>Registration, verification &amp; account help</summary>
-        <p>GameMarketLens does not receive your password or email verification code. Complete these steps on the identity page.</p>
-        <p>If a verification email has not arrived, check your spam folder and use the options offered on that identity page. GameMarketLens cannot confirm that an email was sent.</p>
-        <p>If you return here without access, the flow may be incomplete or expired. Start a new flow; an old verification link or callback cannot sign you in here.</p>
-        <p>{publicSignup === "enabled"
-          ? "For first activation, choose Create account again, then use your existing identity account on the secure page if you already registered. Switching from Sign in to registration on that page does not activate your GameMarketLens account."
-          : "If your identity account was prepared for you but has never opened GameMarketLens, ask the author for the controlled activation path. Ordinary Sign in cannot create your first GameMarketLens binding."}</p>
-        <p>For password recovery, choose Sign in and use the password recovery option on the identity page. After resetting, return here and begin a new sign-in. Resetting the provider password does not guarantee that existing GameMarketLens sessions are revoked.</p>
-        <p>Account activation starts an empty personal report space, with up to five saved reports. It does not grant research access, model credit or source permissions. Research availability is controlled separately.</p>
+        <summary><UiText text={"Registration, verification & account help"} /></summary>
+        <p><UiText text={"GameMarketLens does not receive your password or email verification code. Complete these steps on the identity page."} /></p>
+        <p><UiText text={"If a verification email has not arrived, check your spam folder and use the options offered on that identity page. GameMarketLens cannot confirm that an email was sent."} /></p>
+        <p><UiText text={"If you return here without access, the flow may be incomplete or expired. Start a new flow; an old verification link or callback cannot sign you in here."} /></p>
+        <p>{publicSignup === "enabled" ? <UiText text={"For first activation, choose Create account again, then use your existing identity account on the secure page if you already registered. Switching from Sign in to registration on that page does not activate your GameMarketLens account."} /> : <UiText text={"If your identity account was prepared for you but has never opened GameMarketLens, ask the author for the controlled activation path. Ordinary Sign in cannot create your first GameMarketLens binding."} />}</p>
+        <p><UiText text={"For password recovery, choose Sign in and use the password recovery option on the identity page. After resetting, return here and begin a new sign-in. Resetting the provider password does not guarantee that existing GameMarketLens sessions are revoked."} /></p>
+        <p><UiText text={"Account activation starts an empty personal report space, with up to five saved reports. It does not grant research access, model credit or source permissions. Research availability is controlled separately."} /></p>
       </details>
     </> : null}
     <div id="account-security" hidden={!expanded && !securityOpen}>
-      {(expanded || securityOpen) && summary ? <PrivateWorkspace label="Account security details"><Card className={styles.security}>
-      <Typography component="h2" variant="h2">Account &amp; security</Typography>
-      <p>Manage application sessions. These actions do not sign out your identity provider or delete downloaded files.</p>
-      <p>{state.sessionPolicy === "r5-research-idle1800-absolute14400-v2"
-        ? "This research session has a 30-minute inactivity limit and a fixed limit of up to 4 hours after authentication. Session checks do not extend it."
-        : "This session uses the existing short authentication policy. The expiry times below apply."}</p>
+      {(expanded || securityOpen) && summary ? <UiElement as={PrivateWorkspace} textProps={["label"]} label="Account security details"><Card className={styles.security}>
+      <Typography component="h2" variant="h2"><UiText text={"Account & security"} /></Typography>
+      <p><UiText text={"Manage application sessions. These actions do not sign out your identity provider or delete downloaded files."} /></p>
+      <p>{state.sessionPolicy === "r5-research-idle1800-absolute14400-v2" ? <UiText text={"This research session has a 30-minute inactivity limit and a fixed limit of up to 4 hours after authentication. Session checks do not extend it."} /> : <UiText text={"This session uses the existing short authentication policy. The expiry times below apply."} />}</p>
       <div className={styles.actions}>
-        <Button type="button" disabled={!authenticated || state.busy || inventoryBusy} onClick={() => void loadSessions()}>Show or refresh my sessions</Button>
-        <Button type="button" disabled={!authenticated || state.busy} onClick={(event) => openConfirmation("revokeAll", event.currentTarget)}>Revoke all my sessions</Button>
+        <Button type="button" disabled={!authenticated || state.busy || inventoryBusy} onClick={() => void loadSessions()}><UiText text={"Show or refresh my sessions"} /></Button>
+        <Button type="button" disabled={!authenticated || state.busy} onClick={(event) => openConfirmation("revokeAll", event.currentTarget)}><UiText text={"Revoke all my sessions"} /></Button>
       </div>
       <details className={styles.advanced}>
-        <summary>Session details / Advanced</summary>
+        <summary><UiText text={"Session details / Advanced"} /></summary>
         <dl className={styles.summary}>
-          <div><dt>Session ID</dt><dd>{summary.session_id}</dd></div>
-          <div><dt>Created</dt><dd><time dateTime={summary.created_at}>{summary.created_at}</time></dd></div>
-          <div><dt>Last seen</dt><dd><time dateTime={summary.last_seen_at}>{summary.last_seen_at}</time></dd></div>
-          <div><dt>Idle expiry</dt><dd><time dateTime={summary.idle_expires_at}>{summary.idle_expires_at}</time></dd></div>
-          <div><dt>Absolute expiry</dt><dd><time dateTime={summary.absolute_expires_at}>{summary.absolute_expires_at}</time></dd></div>
+          <div><dt><UiText text={"Session ID"} /></dt><dd>{summary.session_id}</dd></div>
+          <div><dt><UiText text={"Created"} /></dt><dd><time dateTime={summary.created_at}>{summary.created_at}</time></dd></div>
+          <div><dt><UiText text={"Last seen"} /></dt><dd><time dateTime={summary.last_seen_at}>{summary.last_seen_at}</time></dd></div>
+          <div><dt><UiText text={"Idle expiry"} /></dt><dd><time dateTime={summary.idle_expires_at}>{summary.idle_expires_at}</time></dd></div>
+          <div><dt><UiText text={"Absolute expiry"} /></dt><dd><time dateTime={summary.absolute_expires_at}>{summary.absolute_expires_at}</time></dd></div>
         </dl>
         <div className={styles.actions}>
-          <Button type="button" disabled={!authenticated || state.busy} onClick={() => { if (account.snapshot().status === "authenticated") void account.check(); }}>Check session again</Button>
-          <Button type="button" disabled={!authenticated || state.busy} onClick={(event) => openConfirmation("rotate", event.currentTarget)}>Rotate current session</Button>
+          <Button type="button" disabled={!authenticated || state.busy} onClick={() => { if (account.snapshot().status === "authenticated") void account.check(); }}><UiText text={"Check session again"} /></Button>
+          <Button type="button" disabled={!authenticated || state.busy} onClick={(event) => openConfirmation("rotate", event.currentTarget)}><UiText text={"Rotate current session"} /></Button>
         </div>
       </details>
-      {inventoryError ? <p role="alert">{inventoryError}</p> : null}
+      {inventoryError ? <p role="alert"><UiText text={inventoryError} /></p> : null}
       {inventory?.epoch === state.epoch ? <ul className={styles.sessions}>{inventory.data.sessions.map((item) =>
         <li key={item.session_id}>
-          <strong>{item.is_current ? "Current session" : "Other session"}</strong>
-          <span>{item.browser_family ?? "Unknown browser"} / {item.operating_system_family ?? "Unknown operating system"}</span>
-          <span>Last seen: <time dateTime={item.last_seen_at}>{item.last_seen_at}</time></span>
-          <span>Created: <time dateTime={item.created_at}>{item.created_at}</time></span>
-          <span>Idle expiry: <time dateTime={item.idle_expires_at}>{item.idle_expires_at}</time></span>
-          <span>Absolute expiry: <time dateTime={item.absolute_expires_at}>{item.absolute_expires_at}</time></span>
-          {!item.is_current ? <Button type="button" disabled={state.busy} onClick={(event) => openConfirmation("revokeOther", event.currentTarget, item.session_id)}>Revoke this other session</Button> : null}
+          <strong>{item.is_current ? <UiText text={"Current session"} /> : <UiText text={"Other session"} />}</strong>
+          <span>{item.browser_family ?? <UiText text={"Unknown browser"} />} / {item.operating_system_family ?? <UiText text={"Unknown operating system"} />}</span>
+          <span><UiText text={"Last seen: "} /><time dateTime={item.last_seen_at}>{item.last_seen_at}</time></span>
+          <span><UiText text={"Created: "} /><time dateTime={item.created_at}>{item.created_at}</time></span>
+          <span><UiText text={"Idle expiry: "} /><time dateTime={item.idle_expires_at}>{item.idle_expires_at}</time></span>
+          <span><UiText text={"Absolute expiry: "} /><time dateTime={item.absolute_expires_at}>{item.absolute_expires_at}</time></span>
+          {!item.is_current ? <Button type="button" disabled={state.busy} onClick={(event) => openConfirmation("revokeOther", event.currentTarget, item.session_id)}><UiText text={"Revoke this other session"} /></Button> : null}
         </li>)}</ul> : null}
-      </Card></PrivateWorkspace> : null}
+      </Card></UiElement> : null}
     </div>
     {authenticated ? <Dialog open={Boolean(pending)} disableRestoreFocus
       slotProps={{ transition: { onExited: finishConfirmationExit } }}
       onClose={() => !account.snapshot().busy && setConfirmation(null)} aria-labelledby="session-confirmation-title">
-      <DialogTitle id="session-confirmation-title">Confirm session action</DialogTitle>
-      <DialogContent><p>{pending?.operation === "rotate"
-        ? "Replace this session's credentials. Unsaved work in this tab will be cleared. The session row may stay the same."
-        : pending?.operation === "revokeAll"
-          ? "Revoke all your application sessions, including this one. Unsaved work will be cleared and you will need to sign in again."
-          : pending?.operation === "revokeOther"
-            ? "Revoke the selected other application session. This does not sign out the identity provider. Current work will be cleared while the session is checked again."
-            : "Sign out this application session and clear unsaved work. This does not sign out the identity provider or delete files you already saved."}</p></DialogContent>
+      <DialogTitle id="session-confirmation-title"><UiText text={"Confirm session action"} /></DialogTitle>
+      <DialogContent><p>{pending?.operation === "rotate" ? <UiText text={"Replace this session's credentials. Unsaved work in this tab will be cleared. The session row may stay the same."} /> : pending?.operation === "revokeAll" ? <UiText text={"Revoke all your application sessions, including this one. Unsaved work will be cleared and you will need to sign in again."} /> : pending?.operation === "revokeOther" ? <UiText text={"Revoke the selected other application session. This does not sign out the identity provider. Current work will be cleared while the session is checked again."} /> : <UiText text={"Sign out this application session and clear unsaved work. This does not sign out the identity provider or delete files you already saved."} />}</p></DialogContent>
       <DialogActions>
-        <Button type="button" disabled={state.busy} onClick={() => setConfirmation(null)}>Cancel</Button>
+        <Button type="button" disabled={state.busy} onClick={() => setConfirmation(null)}><UiText text={"Cancel"} /></Button>
         <Button type="button" disabled={state.busy} onClick={() => {
           const current = account.snapshot();
           if (!pending || current.epoch !== pending.epoch || current.observation !== pending.observation ||
               current.status !== "authenticated" || current.busy) return;
           setConfirmation(null); void account.mutate(pending.operation, pending.id);
-        }}>Confirm session action</Button>
+        }}><UiText text={"Confirm session action"} /></Button>
       </DialogActions>
     </Dialog> : null}
     <SessionRevocationDialog account={account} restoreFocus={finishConfirmationExit} />
-  </section>;
+  </UiElement>;
 }
 
 export function AccountSessionProvider({ account, children }: { account: AccountSession; children: ReactNode }) {

@@ -22,6 +22,7 @@ import { StatusChip } from "./components/StatusChip";
 import shellStyles from "./styles/app-shell.module.css";
 import buttonStyles from "./styles/shared/button.module.css";
 import type { ApiEnvelope, HealthData } from "./types";
+import { UiElement, UiText } from "./i18n/InterfaceLanguage";
 
 type BackendHealthStatus = "checking" | "available" | "unavailable";
 type AppDestination = "overview" | "research" | "recent-reports" | "account" | "methodology" | "not-found";
@@ -52,13 +53,13 @@ function BackendHealthSummary({
   return <div className={shellStyles.healthSummary}>
     <StatusChip label={label} tone={status === "available" ? "success" : status === "unavailable" ? "error" : "neutral"} />
     {health ? <details className={shellStyles.healthDetails}>
-      <summary>Backend details</summary>
+      <summary><UiText text={"Backend details"} /></summary>
       <dl className={shellStyles.metaList}>
-        <div className={shellStyles.metaItem}><dt>Runtime</dt><dd>{health.runtime}</dd></div>
-        <div className={shellStyles.metaItem}><dt>Capabilities</dt><dd>{health.capabilities.join(", ")}</dd></div>
+        <div className={shellStyles.metaItem}><dt><UiText text={"Runtime"} /></dt><dd>{health.runtime}</dd></div>
+        <div className={shellStyles.metaItem}><dt><UiText text={"Capabilities"} /></dt><dd>{health.capabilities.join(", ")}</dd></div>
       </dl>
     </details> : null}
-    <EnvelopeMessages errors={healthEnvelope?.errors ?? []} label="Backend health messages" warnings={healthEnvelope?.warnings ?? []} />
+    <UiElement as={EnvelopeMessages} textProps={["label"]} errors={healthEnvelope?.errors ?? []} label="Backend health messages" warnings={healthEnvelope?.warnings ?? []} />
   </div>;
 }
 
@@ -172,15 +173,15 @@ function ApplicationContent({ ready = true, epoch = 0 }: { ready?: boolean; epoc
     <SavedReportCapacity onManage={openRecentReports} />
     <section aria-labelledby="research-heading" className={shellStyles.primaryRoute} hidden={destination !== "research"}>
       <header className="gml-research-intro">
-        <p className="gml-kicker">The research workspace</p>
-        <h1 id="research-heading" tabIndex={-1}>Start with the right game.</h1>
-        <p>Find its identity. Review the available evidence. Build a report you can inspect.</p>
+        <p className="gml-kicker"><UiText text={"The research workspace"} /></p>
+        <h1 id="research-heading" tabIndex={-1}><UiText text={"Start with the right game."} /></h1>
+        <p><UiText text={"Find its identity. Review the available evidence. Build a report you can inspect."} /></p>
       </header>
     </section>
 
     <GameResearchWorkspace active={destination === "research"} />
 
-    <nav
+    <UiElement as={"nav"} textProps={["aria-label"]}
       aria-label="Recent reports navigation"
       className={shellStyles.navigationActions}
       hidden={destination !== "recent-reports"}
@@ -189,10 +190,10 @@ function ApplicationContent({ ready = true, epoch = 0 }: { ready?: boolean; epoc
         className={[buttonStyles.button, buttonStyles.secondary].join(" ")}
         onClick={openResearch}
         type="button"
-      >Back to research</Button>
-    </nav>
+      ><UiText text={"Back to research"} /></Button>
+    </UiElement>
 
-    {recentReportsVisited ? <LazyWorkspaceBoundary
+    {recentReportsVisited ? <UiElement as={LazyWorkspaceBoundary} textProps={["label","returnLabel"]}
       active={destination === "recent-reports"}
       boundaryId="recent-reports"
       focusRequest={destinationFocusRequest}
@@ -206,14 +207,14 @@ function ApplicationContent({ ready = true, epoch = 0 }: { ready?: boolean; epoc
         onOpenReport={reportId => { void navigate(`/reports/${reportId}`); }}
         onReturnLibrary={() => { void navigate("/library"); }}
       />
-    </LazyWorkspaceBoundary> : null}
+    </UiElement> : null}
 
     <p
       aria-live="polite"
       className={shellStyles.navigationStatus}
       data-state={currentAnnouncement ? "populated" : "empty"}
       role="status"
-    >{currentAnnouncement}</p>
+    ><UiText text={currentAnnouncement} /></p>
     </PrivateWorkspace>
     </div>
   </SiteFrame>;

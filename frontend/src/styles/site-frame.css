@@ -7,14 +7,14 @@
 .gml-root .gml-brand-link { color: #f1f6f4; text-decoration: none; flex-shrink: 0; }
 .gml-wordmark { display: inline-flex; align-items: center; gap: .65rem; font-size: 1.18rem; font-weight: 650; letter-spacing: -.055em; white-space: nowrap; }
 .gml-wordmark > svg { width: 2.15rem; height: 2.15rem; color: var(--gml-cyan); }
-.gml-wordmark-lens { font-weight: 400; }
+.gml-wordmark > img { display: block; width: 198px; height: auto; }
 .gml-main-nav { display: flex; gap: .3rem; align-items: stretch; }
 .gml-root .gml-main-nav a { display: inline-flex; align-items: center; gap: .5rem; padding: .65rem .85rem; font-size: .83rem; text-decoration: none; color: #c2cfd7; border-radius: .3rem; }
 .gml-main-nav svg { width: 1rem; height: 1rem; }
 .gml-root .gml-main-nav a:hover { color: #fff; background: #203142; }
 .gml-root .gml-main-nav a.active { color: #c9f4ef; background: #23404a; }
 .gml-account-area { display: flex; align-items: center; gap: .8rem; }
-.gml-session-label { display: block; min-inline-size: 7.3em; font-size: .72rem; font-weight: 400; line-height: 1.5; color: #a9bdc7; white-space: nowrap; }
+.gml-session-label { display: block; min-inline-size: 7.3em; font-size: .72rem; font-weight: 400; line-height: 1.5; color: #93a7b5; white-space: nowrap; }
 .gml-session-label[data-state="authenticated"] { color: #a8dbd2; }
 .gml-session-label[data-state="unavailable"] { color: #f0cd94; }
 .gml-account-strip { border-bottom: 1px solid var(--gml-line); background: #eef2ef; }

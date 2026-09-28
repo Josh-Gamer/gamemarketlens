@@ -3,18 +3,20 @@
 from __future__ import annotations
 
 import hashlib
+import json
 from datetime import UTC, datetime, timedelta
+from decimal import ROUND_HALF_UP, Decimal, localcontext
 from typing import Literal
 from urllib.parse import parse_qsl, urlsplit
 
 from pydantic import Field, model_validator
 
-from game_market_intel.research_reports.joint_contract import JOINT_SECTIONS
+from game_market_intel.research_reports.joint_contract import JOINT_SECTIONS, JointFact
 from game_market_intel.research_reports.joint_rendering import fact_text
 from game_market_intel.research_reports.joint_report import JointReportExport
 from game_market_intel.sources.itad_projection import Closed, safe_url
 
-TEMPLATE_VERSION = "gamemarketlens-joint-a4-v4"
+TEMPLATE_VERSION = "gamemarketlens-joint-a4-v5"
 MAX_CANONICAL_BYTES = 1_048_576
 MAX_PUBLICATION_CHARACTERS = 300_000
 MAX_PAGES = 240
@@ -86,8 +88,8 @@ class Metric(Closed):
 
 
 class Publication(Closed):
-    template_version: Literal["gamemarketlens-joint-a4-v4"] = (
-        "gamemarketlens-joint-a4-v4"
+    template_version: Literal["gamemarketlens-joint-a4-v5"] = (
+        "gamemarketlens-joint-a4-v5"
     )
     title: str
     report_id: str
@@ -136,6 +138,22 @@ class Publication(Closed):
 
 def _shown(value: object | None) -> str:
     return "Unknown" if value is None else str(value)
+
+
+def _money_label(amount: Decimal, currency: str) -> str:
+    """Display only; strict source amounts and stored originals remain exact."""
+    with localcontext() as context:
+        context.prec = 40
+        shown = amount.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+    return f"{currency} {shown:.2f}"
+
+
+def _publication_fact_text(fact: JointFact) -> str:
+    if fact.kind == "offer":
+        row = json.loads(fact.statement)
+        price = _money_label(Decimal(row["price"]["amount"]), row["price"]["currency"])
+        return f"{row['shop']['name']}: {price}; observed {row['timestamp']}."
+    return fact_text(fact)
 
 
 def _critic_blocks(value: JointReportExport) -> list[TextBlock]:
@@ -238,7 +256,8 @@ def _price_blocks(value: JointReportExport) -> list[TextBlock]:
                 "or editions. No currency conversion, ranking "
                 "or current checkout guarantee. "
                 f"Retrieval: {p.retrieved_at.isoformat()}. "
-                "PDF export does not refresh prices."
+                "PDF export does not refresh prices. Prices are rounded to two "
+                "decimals for display; the JSON export retains supplier precision."
             ),
         )
     ]
@@ -248,8 +267,9 @@ def _price_blocks(value: JointReportExport) -> list[TextBlock]:
             TextBlock(
                 label=offer.shop.name,
                 text=(
-                    f"Offer: {offer.price.amount} {offer.price.currency}; regular: "
-                    f"{offer.regular.amount} {offer.regular.currency}; "
+                    f"Offer: {_money_label(offer.price.amount, offer.price.currency)}; "
+                    "regular: "
+                    f"{_money_label(offer.regular.amount, offer.regular.currency)}; "
                     f"supplier discount: {offer.cut}%.\n"
                     f"DRM: {', '.join(d.name for d in offer.drm) or 'Unspecified'}. "
                     f"Platforms: {', '.join(p.name for p in offer.platforms)}.\n"
@@ -360,7 +380,7 @@ def from_joint(canonical: bytes, *, exported_at: datetime) -> Publication:
         metrics.append(
             Metric(
                 label=offer.shop.name + " dated offer",
-                value=f"{offer.price.amount} {offer.price.currency}",
+                value=_money_label(offer.price.amount, offer.price.currency),
                 qualification="US · "
                 + offer.timestamp.isoformat()
                 + " · not a checkout guarantee",
@@ -422,7 +442,7 @@ def from_joint(canonical: bytes, *, exported_at: datetime) -> Publication:
                 key=f.fact_id,
                 source=f.source_id,
                 locator=f.locator,
-                text=fact_text(f),
+                text=_publication_fact_text(f),
                 qualifications=" / ".join(
                     x for x in (f.kind, f.language, f.polarity) if x
                 ),

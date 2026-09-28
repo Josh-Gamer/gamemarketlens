@@ -1,0 +1,105 @@
+{
+  "role": "Dated synthetic implementation evidence, not production or human acceptance",
+  "observed": "2026-09-28",
+  "capture": "Native CDP PNG; signature, IHDR, chunk CRCs, IEND, dimensions, SHA-256 and visible content checked; no stitching",
+  "zoom": "Chrome 200% set and visibly confirmed by the user; agent performed in-page acceptance; user restored 100%",
+  "viewport": "Chrome 1536x639 CSS at user-established 100%, 768x319 CSS at 200%; IAB 320/390 requested CSS; 1241 requested reported 1242 CSS due Windows scaling; never zoom proof",
+  "files": [
+    {
+      "file": "final-order-chrome100-en-dark.png",
+      "width": 1920,
+      "height": 799,
+      "bytes": 387477,
+      "sha256": "808e25aa1983e108d0139b9c15fef7270198101754e864190a3cc8cf3db672e2",
+      "chunks": {
+        "IHDR": 1,
+        "IDAT": 96,
+        "IEND": 1
+      }
+    },
+    {
+      "file": "final-order-chrome100-zh-light.png",
+      "width": 1920,
+      "height": 799,
+      "bytes": 401061,
+      "sha256": "4ce38fce156b520405ab05d72e1b87813f9449c58cd4c7d4a08d68e32e2251fa",
+      "chunks": {
+        "IHDR": 1,
+        "IDAT": 99,
+        "IEND": 1
+      }
+    },
+    {
+      "file": "final-order-chrome200-menu-en-dark.png",
+      "width": 1920,
+      "height": 799,
+      "bytes": 144718,
+      "sha256": "1741610ace8a4d22b5aee647fd782b07f0999751d4f8724061504396ed0a254d",
+      "chunks": {
+        "IHDR": 1,
+        "IDAT": 37,
+        "IEND": 1
+      }
+    },
+    {
+      "file": "final-order-chrome200-menu-zh-light.png",
+      "width": 1920,
+      "height": 799,
+      "bytes": 139070,
+      "sha256": "716693290174d4a7a9c08767ecb5700ed266cff4eb428355ea61e77382c392a5",
+      "chunks": {
+        "IHDR": 1,
+        "IDAT": 35,
+        "IEND": 1
+      }
+    },
+    {
+      "file": "final-order-en-dark-390.png",
+      "width": 488,
+      "height": 1055,
+      "bytes": 130902,
+      "sha256": "35adc0eacbb714844d067bd2fa70e27e7177eb99f51e13e5ffafb463800146aa",
+      "chunks": {
+        "IHDR": 1,
+        "IDAT": 33,
+        "IEND": 1
+      }
+    },
+    {
+      "file": "final-order-en-light-1241.png",
+      "width": 1551,
+      "height": 1125,
+      "bytes": 388624,
+      "sha256": "36a544fca7710b04236799fec4bbb7d7e91ad0556537fd293a6381b5a34b1414",
+      "chunks": {
+        "IHDR": 1,
+        "IDAT": 96,
+        "IEND": 1
+      }
+    },
+    {
+      "file": "final-order-menu-en-dark-320.png",
+      "width": 400,
+      "height": 950,
+      "bytes": 36557,
+      "sha256": "644e96cf3933c2ac3afc23143128471f53b20aedc774231a237c4c1f709e93fa",
+      "chunks": {
+        "IHDR": 1,
+        "IDAT": 10,
+        "IEND": 1
+      }
+    },
+    {
+      "file": "final-order-zh-light-320.png",
+      "width": 400,
+      "height": 950,
+      "bytes": 95212,
+      "sha256": "971ddd464789e6e6df782206bc1368b0cf95eb12b99122ecf15a4d79215c9829",
+      "chunks": {
+        "IHDR": 1,
+        "IDAT": 25,
+        "IEND": 1
+      }
+    }
+  ]
+}

@@ -11,11 +11,13 @@ import { JointSteamSupplementPanel } from "./JointSteamSupplementPanel";
 import { EnvelopeMessages } from "./EnvelopeMessages";
 import { ResearchPreparation } from "./components/ResearchPreparation";
 import styles from "./JointReportResult.module.css";
+import { UiElement, UiText, useUiCopy } from "./i18n/InterfaceLanguage";
 
 export function JointReportWorkspace({ identity, parent, active = true, onReportAvailableChange }: {
   identity?: JointIdentity; parent?: Extract<ReportHistoryDetail, { kind: "protected" }>; active?: boolean;
   onReportAvailableChange?: (available: boolean) => void;
 }) {
+  const t = useUiCopy();
   const workflow = useReportWorkflow();
   const [pending, setPending] = useState(false);
   const [supplementBusy, setSupplementBusy] = useState(false);
@@ -60,27 +62,27 @@ export function JointReportWorkspace({ identity, parent, active = true, onReport
     } finally { if (current()) { request.current = null; setPending(false); } }
   }
   const insufficient = reply?.data && "status" in reply.data ? reply.data : null;
-  return <section aria-label={parent ? "Joint same-scope report" : "Joint game research"}>
+  return <section aria-label={t(parent ? "Joint same-scope report" : "Joint game research")}>
     <Card component="section" className={styles.result}>
       {identity ? <ResearchPreparation identity={identity} pending={pending}>
         <Button variant="contained" disabled={!active || pending || supplementBusy || !workflow.canGenerate()} onClick={() => void generate()}>
-          {pending ? "Generating report…" : "Generate report"}
+          {pending ? <UiText text={"Generating report…"} /> : <UiText text={"Generate report"} />}
         </Button>
       </ResearchPreparation> : <>
-        <p className="gml-kicker">A new edition of this research</p><h3>Create a new report for this scope</h3>
-        <p>The saved parent stays unchanged. Bindings, requested streams, permissions, limits and report family remain the same.</p>
-        <p>A fresh run uses admitted source and model allowances and can occupy one of your five saved slots.</p>
-        {sameScopeUnavailable && <p>This report includes one-time browser input. Select the game and explicitly prepare a new supplement to create another report.</p>}
+        <p className="gml-kicker"><UiText text={"A new edition of this research"} /></p><h3><UiText text={"Create a new report for this scope"} /></h3>
+        <p><UiText text={"The saved parent stays unchanged. Bindings, requested streams, permissions, limits and report family remain the same."} /></p>
+        <p><UiText text={"A fresh run uses admitted source and model allowances and can occupy one of your five saved slots."} /></p>
+        {sameScopeUnavailable && <p><UiText text={"This report includes one-time browser input. Select the game and explicitly prepare a new supplement to create another report."} /></p>}
         <Button variant="contained" disabled={!active || pending || supplementBusy || sameScopeUnavailable || !workflow.canGenerate()} onClick={() => setConfirm(true)}>
-          {pending ? "Generating report…" : "Create same-scope report"}
+          {pending ? <UiText text={"Generating report…"} /> : <UiText text={"Create same-scope report"} />}
         </Button>
-        <p role="status">{pending ? "Collecting bounded evidence and preparing one joint report…" : ""}</p>
+        <p role="status">{pending ? <UiText text={"Collecting bounded evidence and preparing one joint report…"} /> : ""}</p>
       </>}
-      {reply && <EnvelopeMessages label="Joint report messages" errors={reply.errors} warnings={reply.warnings} />}
-      {insufficient && <section aria-label="Insufficient evidence">
-        <h4>Insufficient evidence</h4><p>No substantive evidence was acquired. Model calls: 0. No report was published or saved.</p>
+      {reply && <UiElement as={EnvelopeMessages} textProps={["label"]} label="Joint report messages" errors={reply.errors} warnings={reply.warnings} />}
+      {insufficient && <UiElement as={"section"} textProps={["aria-label"]} aria-label="Insufficient evidence">
+        <h4><UiText text={"Insufficient evidence"} /></h4><p><UiText text={"No substantive evidence was acquired. Model calls: 0. No report was published or saved."} /></p>
         <JointCoverage outcomes={insufficient.outcomes} />
-      </section>}
+      </UiElement>}
     </Card>
     {identity && <JointSteamSupplementPanel key={identity.selection.igdb_id + ":" + identity.selection.research_object_revision}
       identity={identity} active={active} locked={pending} previousReportId={completed?.data.run_metadata.report_id ?? null}
@@ -90,17 +92,17 @@ export function JointReportWorkspace({ identity, parent, active = true, onReport
       }} />}
     <SessionConfirmation open={confirm} onInvalidate={() => setConfirm(false)}>
       <Dialog open={confirm && active} onClose={() => setConfirm(false)} aria-labelledby="joint-confirm-heading">
-        <DialogTitle id="joint-confirm-heading">Generate a fresh report?</DialogTitle>
-        <DialogContent>This uses a new admitted source and model allowance and saves a separate child report. Your parent report remains unchanged.</DialogContent>
-        <DialogActions><Button onClick={() => setConfirm(false)}>Cancel</Button>
-          <Button disabled={!workflow.canGenerate() || pending} onClick={() => void generate()}>Confirm new report</Button></DialogActions>
+        <DialogTitle id="joint-confirm-heading"><UiText text={"Generate a fresh report?"} /></DialogTitle>
+        <DialogContent><UiText text={"This uses a new admitted source and model allowance and saves a separate child report. Your parent report remains unchanged."} /></DialogContent>
+        <DialogActions><Button onClick={() => setConfirm(false)}><UiText text={"Cancel"} /></Button>
+          <Button disabled={!workflow.canGenerate() || pending} onClick={() => void generate()}><UiText text={"Confirm new report"} /></Button></DialogActions>
       </Dialog>
     </SessionConfirmation>
     {completed && <JointReportResult key={completed.data.run_metadata.report_id}
       value={completed.data.json_export} capture={completed.capture} enabled={active && !pending}
       idPrefix={parent ? "joint-child" : "joint-current"} before={
         (insufficient || (reply && reply.errors.length > 0)) ?
-          <p>Previous successful report — the latest attempt did not produce a new report.</p> : undefined
+          <p><UiText text={"Previous successful report — the latest attempt did not produce a new report."} /></p> : undefined
       } />}
   </section>;
 }

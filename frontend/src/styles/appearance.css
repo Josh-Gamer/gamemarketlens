@@ -1,0 +1,62 @@
+/* An uninitialized document uses the persistent dark masthead color, never a flash of the opposite content theme. */
+html:not([data-gml-theme]) { background: #101a27; }
+html[data-gml-theme="light"] { color-scheme: light; background: var(--gml-paper); }
+html[data-gml-theme="dark"] {
+  color-scheme: dark;
+  --gml-paper: #101a27;
+  --gml-paper-raised: #192635;
+  --gml-paper-muted: #213342;
+  --gml-ink: #e7eeef;
+  --gml-muted: #b4c3cc;
+  --gml-line: #465e70;
+  --gml-cyan-deep: #9be3df;
+  --gml-red: #ffb0b5;
+  --gml-green: #9dd8ba;
+  --gml-focus: #e6bc7a;
+  background: var(--gml-paper);
+}
+html[data-gml-theme="dark"] :is(.gml-root, .gml-dialog) {
+  --gmi-color-border-strong: #77909f;
+  --gmi-color-primary-dark: #c6f4ed;
+  --gmi-color-accent: #ecbc98;
+  --gmi-color-success-soft: #193d34;
+  --gmi-color-success-dark: #b2e6cb;
+  --gmi-color-warning: #dfb268;
+  --gmi-color-warning-soft: #3d3222;
+  --gmi-color-warning-dark: #f1d3a0;
+  --gmi-color-error-soft: #422b33;
+  --gmi-color-error-dark: #ffc4c8;
+  --gmi-color-info-soft: #1d3944;
+  --gmi-color-info-dark: #b8e9e6;
+}
+html[data-gml-theme="dark"] .gml-root {
+  background-image: linear-gradient(90deg, transparent, var(--gml-paper) max(15%, calc((100% - 1180px)/2)), var(--gml-paper) min(85%, calc((100% + 1180px)/2)), transparent), url("../assets/illustrations/world-map-night.svg"), url("../assets/illustrations/world-map-night.svg");
+}
+html[data-gml-theme="dark"] :is(.gml-root, .gml-dialog) :where(input, select, textarea) { background: var(--gml-paper-raised); border-color: #77909f; }
+html[data-gml-theme="dark"] .gml-button-primary { color: #102c32; }
+html[data-gml-theme="dark"] .gml-button-primary:hover:not(:disabled) { background: #c3f1ed; }
+html[data-gml-theme="dark"] .gml-button-destructive { color: #36191e; }
+html[data-gml-theme="dark"] .gml-button-outline { border-color: #77909f; }
+html[data-gml-theme="dark"] .gml-button-outline:hover:not(:disabled),
+html[data-gml-theme="dark"] .gml-button-ghost:hover:not(:disabled) { background: #2a4051; }
+html[data-gml-theme="dark"] .gml-button-secondary { background: #294a4b; color: #d5f1eb; }
+html[data-gml-theme="dark"] .gml-account-strip,
+html[data-gml-theme="dark"] .gml-concept-section { background: var(--gml-paper-raised); }
+html[data-gml-theme="dark"] .gml-account-strip[data-account-page="true"] { background: var(--gml-paper); }
+html[data-gml-theme="dark"] .gml-method-callout { background: #1d3944; border-color: #82c9c8; }
+html[data-gml-theme="dark"] .gml-report-limitation { background: #332e25; border-color: #dfb268; }
+html[data-gml-theme="dark"] .gml-evidence-row-meta span:first-child,
+html[data-gml-theme="dark"] .gml-evidence-provenance span:first-child,
+html[data-gml-theme="dark"] .gml-citations button { background: #24454b; color: #c2ece7; }
+html[data-gml-theme="dark"] .gml-notice { background: #1d3944; color: #b8e9e6; border-color: #73a9ad; }
+html[data-gml-theme="dark"] .gml-notice-error { background: #422b33; color: #ffc4c8; border-color: #c78a94; }
+html[data-gml-theme="dark"] .gml-notice-warning { background: #3d3222; color: #f1d3a0; border-color: #c1a16c; }
+html[data-gml-theme="dark"] .gml-notice-success { background: #193d34; color: #b2e6cb; border-color: #75ad97; }
+html[data-gml-theme="dark"] .gml-skip { background: var(--gml-paper-raised); }
+.gml-steam-language-note { padding: 1rem 1.1rem; border-left: 3px solid var(--gml-cyan-deep); background: var(--gml-paper-muted); font-size: .88rem; }
+@media (max-width: 760px) {
+  html[data-gml-theme="dark"] .gml-root {
+    background-image: linear-gradient(90deg, #101a2780, var(--gml-paper) 16%, var(--gml-paper) 84%, #101a2780), url("../assets/illustrations/world-map-night.svg");
+  }
+}
+@media print, (forced-colors: active) { html[data-gml-theme] .gml-root { background-image: none; } }

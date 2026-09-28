@@ -1,7 +1,7 @@
 {
   "brand": "GameMarketLens",
-  "revision": "r6-cut-aperture-v1",
-  "source": "Original geometric paths; wordmark outlines from repository OFL GMLDisplay font",
+  "revision": "r6-cut-aperture-v2",
+  "source": "Original G/GML geometry; Plus Jakarta Sans 600 outlined wordmarks; original R6 symbol assets unchanged",
   "files": [
     {
       "file": "brand-master.svg",
@@ -45,23 +45,23 @@
     },
     {
       "file": "exports/compact-dark.svg",
-      "bytes": 6073,
-      "sha256": "72c07e554e4c5d6b8c6f285879a47d466833c6e155326c7f81ed570045380729"
+      "bytes": 300,
+      "sha256": "a9ee32bbc437ad45d1f814871728a1c499ec154b750599e0665bf8aadbd90069"
     },
     {
       "file": "exports/compact-light.svg",
-      "bytes": 6073,
-      "sha256": "e87eddc8c73f37edcfe7b9bf6e19800f000bc34523ce201ba29f0f13ca3512ea"
+      "bytes": 300,
+      "sha256": "c6e9c510b5982b5d7b2ad37e8dc95a60c02f576177d46db6047d1132710b92b7"
     },
     {
       "file": "exports/compact-mono.svg",
-      "bytes": 6073,
-      "sha256": "e87eddc8c73f37edcfe7b9bf6e19800f000bc34523ce201ba29f0f13ca3512ea"
+      "bytes": 300,
+      "sha256": "c6e9c510b5982b5d7b2ad37e8dc95a60c02f576177d46db6047d1132710b92b7"
     },
     {
       "file": "exports/compact-reversed.svg",
-      "bytes": 6073,
-      "sha256": "8890f04a1e223e695013eef7d69824444a3a38d059a9db0d999cc39bd3762121"
+      "bytes": 300,
+      "sha256": "a1df6b1599dbb3eb4b739e334a20684b3e287d5f94a6782939c4f17d8904a314"
     },
     {
       "file": "exports/extension-128.png",
@@ -105,23 +105,23 @@
     },
     {
       "file": "exports/horizontal-dark.svg",
-      "bytes": 6026,
-      "sha256": "31e52da6dbf5e29f0fac4fd4563503518ba0d3a40cdc380206136c30156d01fd"
+      "bytes": 5489,
+      "sha256": "e52d3e8df5d61734e49cc1ff07fd5337ec8e88e9903378fa175192590bd6c499"
     },
     {
       "file": "exports/horizontal-light.svg",
-      "bytes": 6026,
-      "sha256": "7a9d0aee8da0c70b71093da63a5e1efb920a5f1caede2993d0e4797d5706c07a"
+      "bytes": 5489,
+      "sha256": "072776d60c54316fea2892b471614c3edf2ea8f0936db5f5549efd85f154803f"
     },
     {
       "file": "exports/horizontal-mono.svg",
-      "bytes": 6026,
-      "sha256": "7a9d0aee8da0c70b71093da63a5e1efb920a5f1caede2993d0e4797d5706c07a"
+      "bytes": 5489,
+      "sha256": "072776d60c54316fea2892b471614c3edf2ea8f0936db5f5549efd85f154803f"
     },
     {
       "file": "exports/horizontal-reversed.svg",
-      "bytes": 6026,
-      "sha256": "f6efadc935e3e822bad630f12e50d1de1c33b191acebcbcc83cbdfe0ef3f06fd"
+      "bytes": 5489,
+      "sha256": "0ac6dab0cc31c11402a2871a93fcf796499522c975af2ac9f96476977eba836d"
     },
     {
       "file": "exports/maskable-512.png",
@@ -135,8 +135,8 @@
     },
     {
       "file": "exports/opengraph.png",
-      "bytes": 32782,
-      "sha256": "2c39362bb50ab16db6c11e55e7d114abcf511a4708a8cb4584a2f3b474ae4f2d"
+      "bytes": 31810,
+      "sha256": "ef5e814021b64c7124dd64abea6d9e9bbc4d2932f5a4eed9574d465265df6338"
     },
     {
       "file": "exports/symbol-dark.svg",
@@ -160,23 +160,23 @@
     },
     {
       "file": "exports/wordmark-dark.svg",
-      "bytes": 5872,
-      "sha256": "34e9453ca908ffca3253e96a3a641772e949d1bfe4fae88d0bbe700539748752"
+      "bytes": 5326,
+      "sha256": "929dcfca7aceaa2840c4a730466d0a928d2dcb5c75e3709cc03628015dc30c3b"
     },
     {
       "file": "exports/wordmark-light.svg",
-      "bytes": 5872,
-      "sha256": "f0d014929949314a74dd7818dc2dfa1e20d42a60a27a527874db377ddd5abe3f"
+      "bytes": 5326,
+      "sha256": "a9bde59fc0d395215d94a09aa5c666240197c113718a98f06a7663be84ce60c1"
     },
     {
       "file": "exports/wordmark-mono.svg",
-      "bytes": 5872,
-      "sha256": "f0d014929949314a74dd7818dc2dfa1e20d42a60a27a527874db377ddd5abe3f"
+      "bytes": 5326,
+      "sha256": "a9bde59fc0d395215d94a09aa5c666240197c113718a98f06a7663be84ce60c1"
     },
     {
       "file": "exports/wordmark-reversed.svg",
-      "bytes": 5872,
-      "sha256": "34e9453ca908ffca3253e96a3a641772e949d1bfe4fae88d0bbe700539748752"
+      "bytes": 5326,
+      "sha256": "3ccc9d5144749524c914b2712004a1b541551459aecb690428fedad53dae32fd"
     }
   ]
 }

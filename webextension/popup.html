@@ -30,8 +30,10 @@
         <label><input id="enable-local-targets" type="checkbox"> Show local GameMarketLens targets</label>
         <p>Select a local target above, then explicitly Check or Send to grant only that address if needed. Enabling this list grants no permission and sends nothing.</p>
       </details>
-      <button id="check-page" type="button">Check page readiness</button>
-      <button id="send-page" type="button">Send current Steam page to GameMarketLens</button>
+      <p id="steam-language"><strong>Use the English Steam store page.</strong> Select English in Steam’s language menu before checking or sending. The GameMarketLens interface language does not change this requirement.</p>
+      <p lang="zh-CN">请先在 Steam 的语言菜单中选择 English，再检查或发送商品页。网站界面使用中文时，也需要英文 Steam 商品页。</p>
+      <button id="check-page" type="button" aria-describedby="steam-language">Check page readiness</button>
+      <button id="send-page" type="button" aria-describedby="steam-language">Send current Steam page to GameMarketLens</button>
       <p aria-live="polite" id="status" role="status">No capture has occurred. A ready product page can be sent once. Only complete an age check if Steam actually displays one.</p>
     </main>
     <script type="module" src="/src/popup/main.ts"></script>

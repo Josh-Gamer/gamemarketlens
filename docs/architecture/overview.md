@@ -17,9 +17,19 @@ The Python modular monolith keeps domain/services independent of CLI, FastAPI, R
 
 Read [reports and sources](reports-and-sources.md), [identity and data](identity-and-data.md), [local development](../guides/local-development.md) and [legacy](../guides/legacy/README.md) by subsystem. The [contract catalog](../contracts/README.md) retains detailed phase IDs and mixed implementation/evidence paragraphs without changing their authority.
 
+## Interface preferences
+
+React language and appearance providers own only public presentation preferences.
+Explicitly marked interface copy uses an exact translation catalog; interpolated
+game names and report/source originals are not translated. Preference changes do
+not remount the workspace or authorize private requests. Han fonts are bounded,
+self-hosted subsets; the existing Latin font files and English path wordmark remain
+independent of OS fonts. PDF v5 changes branding and structured price formatting,
+not canonical originals, source permissions or report admission.
+
 ## Build and deployment boundaries
 
-Protected builds bind profile, finite public files, hashes and dependency graph; private descriptors/source maps/legacy entry points are not public static assets. No frontend credentials, runtime npm build or second static service is introduced. Public immutable JS/CSS cache policy and private/error no-store semantics have separate owners.
+Protected application builds bind profile, finite public files, hashes and dependency graph; private descriptors/source maps/legacy entry points are not public static assets. No frontend credentials, runtime npm build or second static service is introduced. Public immutable JS/CSS cache policy and private/error no-store semantics have separate owners.
 
 Existing main CI classifies whole pushes. Only root AGENTS/HANDOFF/PHASE_CONTEXT/README and docs/** are documentation exclusions. Workspace README changes remain business inputs; no filter/classifier was changed to disguise them. CI success only accepts the selected gates. Normal existing automation may deploy an accepted business-classified push. R6
 adds finite brand/font/static graph validation and an independently authorized,

@@ -1,11 +1,13 @@
 import { useCallback, useLayoutEffect, useRef, useSyncExternalStore, type ReactNode } from "react";
 import type { AccountSession } from "./accountSession";
 import styles from "./AccountSessionBoundary.module.css";
+import { UiText, useUiCopy } from "./i18n/InterfaceLanguage";
 
 /** Only geometry and a same-epoch focus reference survive a soft check. */
 export function PrivateSessionGate({ account, label, children }: {
   account: AccountSession; label: string; children: ReactNode;
 }) {
+  const t = useUiCopy();
   const workspace = useRef<HTMLElement>(null);
   const size = useRef(0);
   const restore = useRef<HTMLElement | null>(null);
@@ -58,8 +60,8 @@ export function PrivateSessionGate({ account, label, children }: {
   return <div className={styles.frame} data-session-layout={pending ? "pending" : "confirmed"}>
     {/* An empty SVG's native height attribute reserves measured geometry without inline styling or private content. */}
     {pending ? <svg aria-hidden="true" focusable="false" width="1" height={size.current} className={styles.spacer} /> : null}
-    <div hidden={!pending} aria-hidden="true" className={styles.placeholder}>Checking session…</div>
-    <section ref={workspace} aria-label={label} hidden={pending} inert={pending} className={styles.workspace}
+    <div hidden={!pending} aria-hidden="true" className={styles.placeholder}><UiText text={"Checking session…"} /></div>
+    <section ref={workspace} aria-label={t(label)} hidden={pending} inert={pending} className={styles.workspace}
       onClickCapture={(event) => { if (account.snapshot().status !== "authenticated") { event.preventDefault(); event.stopPropagation(); } }}
       onChangeCapture={(event) => { if (account.snapshot().status !== "authenticated") event.stopPropagation(); }}
       onKeyDownCapture={(event) => { if (account.snapshot().status !== "authenticated") { event.preventDefault(); event.stopPropagation(); } }}

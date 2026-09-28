@@ -24,6 +24,7 @@ from game_market_intel.publication.model import (
     PublicationLimit,
     TextBlock,
 )
+from game_market_intel.publication.wordmark import draw_wordmark
 from game_market_intel.publication.world_pattern import page_margins, world_map
 
 ROOT = Path(__file__).parent
@@ -211,7 +212,7 @@ class _Layout:
             self.rect(0, H - 4, W, 4, "#10202F")
             self.rect(M, H - 4, 62, 4, self.accent)
             self.brand_mark(M, H - 35, 20, TOKENS["accent"])
-            self.line("GameMarketLens", M + 27, H - 31, 11, "#10202F", True)
+            draw_wordmark(self.canvas, M + 27, H - 30.5, 11, "#10202F")
             self.line("JOINT RESEARCH", W - 137, H - 31, 8.5, "#536A79")
             self.rect(M, H - 44, WIDTH, 0.6, "#CFDEE4")
         self.rect(M, 43, WIDTH - 43, 0.6, "#CFDEE4")
@@ -424,7 +425,7 @@ class _Layout:
                 self.picture(cover, W - 186, hero_bottom + 39, 148, 224)
         self.rect(0, H - 54, W, 54, "#10202F")
         self.brand_mark(M, H - 43, 32, TOKENS["accent_light"])
-        self.line("GameMarketLens", M + 42, H - 33, 18, "#FFFFFF", True)
+        draw_wordmark(self.canvas, M + 42, H - 36, 18, "#FFFFFF")
         self.line("RESEARCH EDITION", W - 140, H - 31, 8.5, "#B9D4DE")
         self.line("GAME / MARKET / EVIDENCE", M, H - 95, 9, "#74D4E4")
         title_width = WIDTH - 210

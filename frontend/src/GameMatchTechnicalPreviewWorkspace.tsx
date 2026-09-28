@@ -47,6 +47,7 @@ import { StatusChip } from "./components/StatusChip";
 import styles from "./GameMatchTechnicalPreviewWorkspace.module.css";
 import buttonStyles from "./styles/shared/button.module.css";
 import cardStyles from "./styles/shared/card.module.css";
+import { useUiCopy, UiElement, UiText, type UiMessage } from "./i18n/InterfaceLanguage";
 
 type SearchState = "idle" | "pending" | "completed" | "failed" | "canceled";
 type ReportState = "idle" | "pending" | "completed" | "failed";
@@ -98,8 +99,9 @@ export function ProviderStatusRows({
   searching?: boolean;
   statuses: ProviderStatus[];
 }) {
+  const t = useUiCopy();
   return <div aria-live="polite" className={styles.providerStatus} role="status">
-    <Typography component="h3" variant="h3">{heading}</Typography>
+    <Typography component="h3" variant="h3"><UiText text={heading} /></Typography>
     <dl className={styles.statusList}>
       {statuses.map((status) => <div className={styles.statusRow} key={status.provider}>
         <dt>{providerLabel(status.provider)}</dt>
@@ -108,7 +110,7 @@ export function ProviderStatusRows({
             label={searching
               ? "Searching"
               : status.status === "completed"
-              ? `Completed · ${status.record_count} records`
+              ? t("Completed · {count} records", { count: status.record_count })
               : readableCode(status.status)}
             tone={searching
               ? "neutral"
@@ -118,7 +120,7 @@ export function ProviderStatusRows({
                 ? "error"
                 : "neutral"}
           />
-          {!searching && status.message ? <span>{status.message}</span> : null}
+          {!searching && status.message ? <span><UiText text={status.message} /></span> : null}
         </dd>
       </div>)}
     </dl>
@@ -126,37 +128,35 @@ export function ProviderStatusRows({
 }
 
 export function OriginalProviderRecord({ record }: { record: ProviderIdentityRecord }) {
+  const t = useUiCopy();
   const nativeId = String(record.provider_record_id);
   return <Card className={[cardStyles.panel, cardStyles.compact, styles.record].join(" ")} component="article">
     <div className={styles.recordHeading}>
       <Typography component="h5" variant="h5">
-        {providerLabel(record.provider)} original record
-      </Typography>
-      <StatusChip label={`Provider order ${record.provider_order + 1}`} tone="neutral" />
+        {providerLabel(record.provider)}<UiText text={" original record"} /></Typography>
+      <StatusChip label={t("Provider order {value1}", { value1: record.provider_order + 1 })} tone="neutral" />
     </div>
     <dl className={styles.detailList}>
-      <div><dt>Native ID</dt><dd>{nativeId}</dd></div>
-      <div><dt>Title</dt><dd>{record.display_title}</dd></div>
-      <div><dt>Candidate ID</dt><dd><code>{record.source_candidate_id}</code></dd></div>
-      <div><dt>Game context</dt><dd>{readableCode(record.game_likeness)}</dd></div>
-      {record.description ? <div><dt>Description</dt><dd>{record.description}</dd></div> : null}
-      {record.first_release_year ? <div><dt>First release year</dt><dd>{record.first_release_year}</dd></div> : null}
-      {record.entity_class ? <div><dt>Entity class</dt><dd>{record.entity_class}</dd></div> : null}
-      {record.entity_status ? <div><dt>Entity status</dt><dd>{record.entity_status}</dd></div> : null}
-      {record.platforms.length ? <div><dt>Platforms</dt><dd>{record.platforms.join(", ")}</dd></div> : null}
-      {record.developers.length ? <div><dt>Developers</dt><dd>{record.developers.join(", ")}</dd></div> : null}
-      {record.publishers.length ? <div><dt>Publishers</dt><dd>{record.publishers.join(", ")}</dd></div> : null}
-      {record.aliases.length ? <div><dt>Aliases</dt><dd>{record.aliases.join(", ")}</dd></div> : null}
-      {record.localized_titles.length ? <div><dt>Localized titles</dt><dd>{record.localized_titles.join(", ")}</dd></div> : null}
-      <div><dt>Candidate record</dt><dd>{record.entity_url ? <a
-        aria-label={`Open ${providerLabel(record.provider)} candidate record for ${record.display_title}`}
+      <div><dt><UiText text={"Native ID"} /></dt><dd>{nativeId}</dd></div>
+      <div><dt><UiText text={"Title"} /></dt><dd>{record.display_title}</dd></div>
+      <div><dt><UiText text={"Candidate ID"} /></dt><dd><code>{record.source_candidate_id}</code></dd></div>
+      <div><dt><UiText text={"Game context"} /></dt><dd><UiText text={readableCode(record.game_likeness)} /></dd></div>
+      {record.description ? <div><dt><UiText text={"Description"} /></dt><dd>{record.description}</dd></div> : null}
+      {record.first_release_year ? <div><dt><UiText text={"First release year"} /></dt><dd>{record.first_release_year}</dd></div> : null}
+      {record.entity_class ? <div><dt><UiText text={"Entity class"} /></dt><dd>{record.entity_class}</dd></div> : null}
+      {record.entity_status ? <div><dt><UiText text={"Entity status"} /></dt><dd>{record.entity_status}</dd></div> : null}
+      {record.platforms.length ? <div><dt><UiText text={"Platforms"} /></dt><dd>{record.platforms.join(", ")}</dd></div> : null}
+      {record.developers.length ? <div><dt><UiText text={"Developers"} /></dt><dd>{record.developers.join(", ")}</dd></div> : null}
+      {record.publishers.length ? <div><dt><UiText text={"Publishers"} /></dt><dd>{record.publishers.join(", ")}</dd></div> : null}
+      {record.aliases.length ? <div><dt><UiText text={"Aliases"} /></dt><dd>{record.aliases.join(", ")}</dd></div> : null}
+      {record.localized_titles.length ? <div><dt><UiText text={"Localized titles"} /></dt><dd>{record.localized_titles.join(", ")}</dd></div> : null}
+      <div><dt><UiText text={"Candidate record"} /></dt><dd>{record.entity_url ? <a
+        aria-label={t("Open {value1} candidate record for {value2}", { value1: providerLabel(record.provider), value2: record.display_title })}
         href={record.entity_url}
         rel="noreferrer"
         target="_blank"
       >{record.entity_url}</a> : "No strict candidate URL supplied"}</dd></div>
-      <div><dt>Trust boundary</dt><dd>
-        Identity-provider discovery material only; not accepted evidence, source-truth verification, or provider-wide quality validation.
-      </dd></div>
+      <div><dt><UiText text={"Trust boundary"} /></dt><dd><UiText text={"Identity-provider discovery material only; not accepted evidence, source-truth verification, or provider-wide quality validation."} /></dd></div>
     </dl>
   </Card>;
 }
@@ -164,20 +164,20 @@ export function OriginalProviderRecord({ record }: { record: ProviderIdentityRec
 export function CapabilityRows({ match }: { match: GameIdentityMatch }) {
   const capability = match.capabilities;
   return <dl className={styles.capabilities}>
-    <div><dt>Identity selectable</dt><dd>
-      <strong>{capabilityLabel(capability.identity_selectable)}</strong>
-      <span>{capability.identity_selectability_explanation}</span>
+    <div><dt><UiText text={"Identity selectable"} /></dt><dd>
+      <strong><UiText text={capabilityLabel(capability.identity_selectable)} /></strong>
+      <span><UiText text={capability.identity_selectability_explanation} /></span>
     </dd></div>
-    <div><dt>Current runtime report supported</dt><dd>
-      <strong>{capabilityLabel(capability.runtime_report_supported)}</strong>
-      <span>{capability.runtime_report_explanation}</span>
+    <div><dt><UiText text={"Current runtime report supported"} /></dt><dd>
+      <strong><UiText text={capabilityLabel(capability.runtime_report_supported)} /></strong>
+      <span><UiText text={capability.runtime_report_explanation} /></span>
     </dd></div>
-    <div><dt>Source coverage available</dt><dd>
+    <div><dt><UiText text={"Source coverage available"} /></dt><dd>
       {capability.source_coverage_available.map(providerLabel).join(" + ")}
-      <span>Identity membership only; not report evidence.</span>
+      <span><UiText text={"Identity membership only; not report evidence."} /></span>
     </dd></div>
-    <div><dt>Report generation ready</dt><dd>
-      <strong>No</strong><span>{capability.report_generation_explanation}</span>
+    <div><dt><UiText text={"Report generation ready"} /></dt><dd>
+      <strong><UiText text={"No"} /></strong><span><UiText text={capability.report_generation_explanation} /></span>
     </dd></div>
   </dl>;
 }
@@ -191,6 +191,7 @@ function MatchCard({
   match: GameIdentityMatch;
   onSelect: (match: GameIdentityMatch, trigger: HTMLButtonElement) => void;
 }) {
+  const t = useUiCopy();
   const records = match.member_record_ids.map((recordId) =>
     data.provider_records.find((record) => record.record_id === recordId)!);
   return <Card className={[cardStyles.panel, styles.matchCard].join(" ")} component="article">
@@ -201,7 +202,7 @@ function MatchCard({
           <StatusChip label={readableCode(match.match_classification)} tone={match.presentation_group === "primary" ? "success" : "neutral"} />
           <StatusChip label={readableCode(match.game_likeness)} tone={match.game_likeness === "likely_non_game" ? "error" : "neutral"} />
           {records.map((record) => <StatusChip key={record.record_id} label={providerLabel(record.provider)} tone="neutral" />)}
-          <StatusChip label={`${records.length} source${records.length === 1 ? "" : "s"}`} tone="neutral" />
+          <StatusChip label={t("{value1} source{value2}", { value1: records.length, value2: records.length === 1 ? "" : "s" })} tone="neutral" />
         </div>
       </div>
       {match.capabilities.identity_selectable ? <Button
@@ -209,19 +210,18 @@ function MatchCard({
         onClick={(event) => onSelect(match, event.currentTarget)}
         type="button"
         variant="contained"
-      >Select {match.display_title}</Button> : null}
+      ><UiText text={"Select "} />{match.display_title}</Button> : null}
     </div>
     <ul className={styles.reasonList}>
-      {match.match_explanations.map((explanation) => <li key={explanation}>{explanation}</li>)}
-      {match.ambiguity_notes.map((note) => <li key={note}>{note}</li>)}
-      {match.relation_notes.map((note) => <li key={note}>{note}</li>)}
+      {match.match_explanations.map((explanation) => <li key={explanation}><UiText text={explanation} /></li>)}
+      {match.ambiguity_notes.map((note) => <li key={note}><UiText text={note} /></li>)}
+      {match.relation_notes.map((note) => <li key={note}><UiText text={note} /></li>)}
     </ul>
-    {!match.capabilities.identity_selectable ? <p className={styles.disabledReason}>
-      Not selectable: {match.capabilities.identity_selectability_explanation}
+    {!match.capabilities.identity_selectable ? <p className={styles.disabledReason}><UiText text={"Not selectable: "} /><UiText text={match.capabilities.identity_selectability_explanation} />
     </p> : null}
     <CapabilityRows match={match} />
     <details className={styles.originalRecords}>
-      <summary>Original provider records retained ({records.length})</summary>
+      <summary><UiText text={"Original provider records retained ("} />{records.length})</summary>
       <div className={styles.recordGrid}>
         {records.map((record) => <OriginalProviderRecord key={record.record_id} record={record} />)}
       </div>
@@ -247,31 +247,29 @@ function SelectedSummary({
   steamEligible: boolean;
 }) {
   return <Card aria-labelledby="selected-game-identity-heading" className={[cardStyles.panel, styles.selected].join(" ")} component="section">
-    <Typography component="h3" id="selected-game-identity-heading" ref={headingRef} tabIndex={-1} variant="h3">
-      Selected game identity
-    </Typography>
+    <Typography component="h3" id="selected-game-identity-heading" ref={headingRef} tabIndex={-1} variant="h3"><UiText text={"Selected game identity"} /></Typography>
     <Typography component="p"><strong>{selected.displayTitle}</strong></Typography>
     <dl className={styles.detailList}>
-      <div><dt>Source coverage available</dt><dd>{selected.capabilities.source_coverage_available.map(providerLabel).join(" + ")}</dd></div>
-      <div><dt>Match classification</dt><dd>{readableCode(selected.matchClassification)}</dd></div>
-      <div><dt>Profile report</dt><dd>{profileDispatchFamily ? readableCode(profileDispatchFamily) : "Unavailable"}</dd></div>
-      <div><dt>Steam-backed report</dt><dd>{steamEligible ? "Eligible after explicit binding" : "Unavailable for this selection"}</dd></div>
+      <div><dt><UiText text={"Source coverage available"} /></dt><dd>{selected.capabilities.source_coverage_available.map(providerLabel).join(" + ")}</dd></div>
+      <div><dt><UiText text={"Match classification"} /></dt><dd><UiText text={readableCode(selected.matchClassification)} /></dd></div>
+      <div><dt><UiText text={"Profile report"} /></dt><dd>{profileDispatchFamily ? readableCode(profileDispatchFamily) : <UiText text={"Unavailable"} />}</dd></div>
+      <div><dt><UiText text={"Steam-backed report"} /></dt><dd>{steamEligible ? <UiText text={"Eligible after explicit binding"} /> : <UiText text={"Unavailable for this selection"} />}</dd></div>
     </dl>
     <details className={styles.originalRecords}>
-      <summary>Technical identity details</summary>
+      <summary><UiText text={"Technical identity details"} /></summary>
       <dl className={styles.detailList}>
-        <div><dt>Match ID</dt><dd><code>{selected.selectedMatchId}</code></dd></div>
-        <div><dt>Aggregation revision</dt><dd><code>{selected.aggregationRevision}</code></dd></div>
-        <div><dt>Selection revision</dt><dd>{selected.selectionRevision}</dd></div>
-        <div><dt>Source references</dt><dd>{selected.sourceReferences.map((reference) =>
+        <div><dt><UiText text={"Match ID"} /></dt><dd><code>{selected.selectedMatchId}</code></dd></div>
+        <div><dt><UiText text={"Aggregation revision"} /></dt><dd><code>{selected.aggregationRevision}</code></dd></div>
+        <div><dt><UiText text={"Selection revision"} /></dt><dd>{selected.selectionRevision}</dd></div>
+        <div><dt><UiText text={"Source references"} /></dt><dd>{selected.sourceReferences.map((reference) =>
           `${providerLabel(reference.provider)} ${String(reference.providerRecordId)}`).join(" · ")}</dd></div>
       </dl>
     </details>
-    <Typography component="p">This volatile identity scope is not report evidence.</Typography>
+    <Typography component="p"><UiText text={"This volatile identity scope is not report evidence."} /></Typography>
     <div className={styles.actions}>
-      <Button className={[buttonStyles.button, buttonStyles.secondary].join(" ")} onClick={onChange} type="button">Change game</Button>
-      <Button className={[buttonStyles.button, buttonStyles.secondary].join(" ")} onClick={onClear} type="button">Clear game research</Button>
-      {onUseManualResearch ? <Button className={[buttonStyles.button, buttonStyles.secondary].join(" ")} onClick={onUseManualResearch} type="button">Use selected game for Manual research</Button> : null}
+      <Button className={[buttonStyles.button, buttonStyles.secondary].join(" ")} onClick={onChange} type="button"><UiText text={"Change game"} /></Button>
+      <Button className={[buttonStyles.button, buttonStyles.secondary].join(" ")} onClick={onClear} type="button"><UiText text={"Clear game research"} /></Button>
+      {onUseManualResearch ? <Button className={[buttonStyles.button, buttonStyles.secondary].join(" ")} onClick={onUseManualResearch} type="button"><UiText text={"Use selected game for Manual research"} /></Button> : null}
     </div>
   </Card>;
 }
@@ -281,6 +279,7 @@ export function GameResearchWorkspace({
   onDiagnosticsChange = () => undefined,
   onUseManualResearch
 }: GameResearchWorkspaceProps) {
+  const t = useUiCopy();
   const { kind: workflowKind, current: workflowCurrent, canGenerate, onInvalidation, resolveGameIdentityMatches, runIgdbGameProfileResearchReport,
     runItadPriceSnapshot, runAvailableReport, runWikidataGameProfileResearchReport, runIgdbWikidataGameProfileResearchReport } = useReportWorkflow();
   const [values, setValues] = useState<GameIdentityMatchInputValues>(INITIAL_VALUES);
@@ -291,7 +290,7 @@ export function GameResearchWorkspace({
   const [result, setResult] = useState<GameIdentityMatchResolveData | null>(null);
   const [envelope, setEnvelope] = useState<WorkflowReply<GameIdentityMatchResolveData> | null>(null);
   const [selected, setSelected] = useState<SelectedGameIdentity | null>(null);
-  const [announcement, setAnnouncement] = useState("");
+  const [announcement, setAnnouncement] = useState<string | UiMessage>("");
   const [reportState, setReportState] = useState<ReportState>("idle");
   const [reportResult, setReportResult] = useState<ProfileReport | null>(null);
   const [reportCapture, setReportCapture] = useState<ReportCapture | undefined>(undefined);
@@ -453,7 +452,7 @@ export function GameResearchWorkspace({
         setResult(legacyData);
         setState("completed");
         setAnnouncement(
-          `${legacyData.matches.length} provider-neutral match results ready.`
+          { text: "{count} provider-neutral match results ready.", values: { count: legacyData.matches.length } }
         );
       } else if (nextEnvelope.errors.some((error) =>
         error.category === "source_identity_mismatch")) {
@@ -509,7 +508,7 @@ export function GameResearchWorkspace({
     clearReport(true);
     clearSteamState();
     setSelected(next);
-    setAnnouncement(`${next.displayTitle} selected as volatile game identity scope.`);
+    setAnnouncement({ text: "{title} selected as volatile game identity scope.", values: { title: next.displayTitle } });
   }
 
   function changeGame(): void {
@@ -530,7 +529,7 @@ export function GameResearchWorkspace({
     clearReport(true);
     clearSteamState();
     setAnnouncement(
-      `Fresh source identity no longer matches ${field ?? "the selected game"}. Search and select again.`
+      { text: "Fresh source identity no longer matches {field}. Search and select again.", values: { field: field ?? "the selected game" } }
     );
     queueMicrotask(() => resolveButton.current?.focus());
   }
@@ -538,7 +537,7 @@ export function GameResearchWorkspace({
   function invalidateSteamBinding(field: string | null): void {
     clearSteamState();
     setAnnouncement(
-      `The Steam binding no longer matches ${field ?? "the selected product"}. Review the binding again.`
+      { text: "The Steam binding no longer matches {field}. Review the binding again.", values: { field: field ?? "the selected product" } }
     );
     queueMicrotask(() => document.getElementById("steam-store-app-id")?.focus());
   }
@@ -642,7 +641,7 @@ export function GameResearchWorkspace({
     const revision = ++reportRequestRevision.current;
     setReportState("pending");
     setReportEnvelope(null);
-    setAnnouncement(`Generating an ${label} for ${reportSelection.title}.`);
+    setAnnouncement({ text: "Generating an {label} for {title}.", values: { label, title: reportSelection.title } });
     try {
       const generate = itad ? runItadPriceSnapshot : runIgdbGameProfileResearchReport;
       const nextEnvelope = await generate(reportSelection, controller.signal);
@@ -692,7 +691,7 @@ export function GameResearchWorkspace({
     const revision = ++reportRequestRevision.current;
     setReportState("pending");
     setReportEnvelope(null);
-    setAnnouncement(`Generating a Wikidata-only report for ${reportSelection.selectedTitle}.`);
+    setAnnouncement({ text: "Generating a Wikidata-only report for {title}.", values: { title: reportSelection.selectedTitle } });
     try {
       const nextEnvelope = await runWikidataGameProfileResearchReport(
         reportSelection,
@@ -744,7 +743,7 @@ export function GameResearchWorkspace({
     const revision = ++reportRequestRevision.current;
     setReportState("pending");
     setReportEnvelope(null);
-    setAnnouncement(`Generating the combined report for ${reportSelection.selectedTitle}.`);
+    setAnnouncement({ text: "Generating the combined report for {title}.", values: { title: reportSelection.selectedTitle } });
     try {
       const nextEnvelope = await runIgdbWikidataGameProfileResearchReport(
         reportSelection,
@@ -974,25 +973,25 @@ export function GameResearchWorkspace({
     hidden={!active}
   >
     <header className="gml-research-stages">
-      <h2 id="game-research-workspace-heading" tabIndex={-1} className="gml-sr-only">Find and select one game</h2>
-      <ol aria-label="Research steps">
-        <li aria-current={!selected && !jointIdentity ? "step" : undefined}><span>01</span> Find the game</li>
-        <li aria-current={(selected || jointIdentity) && !visibleReport && !jointReportAvailable ? "step" : undefined}><span>02</span> Review the scope</li>
-        <li aria-current={visibleReport || jointReportAvailable ? "step" : undefined}><span>03</span> Read the evidence</li>
-      </ol>
-      <p>Search and selection do not generate a report or call the model. Your selection stays in this tab until you explicitly generate.</p>
+      <h2 id="game-research-workspace-heading" tabIndex={-1} className="gml-sr-only"><UiText text={"Find and select one game"} /></h2>
+      <UiElement as={"ol"} textProps={["aria-label"]} aria-label="Research steps">
+        <li aria-current={!selected && !jointIdentity ? "step" : undefined}><span>01</span><UiText text={" Find the game"} /></li>
+        <li aria-current={(selected || jointIdentity) && !visibleReport && !jointReportAvailable ? "step" : undefined}><span>02</span><UiText text={" Review the scope"} /></li>
+        <li aria-current={visibleReport || jointReportAvailable ? "step" : undefined}><span>03</span><UiText text={" Read the evidence"} /></li>
+      </UiElement>
+      <p><UiText text={"Search and selection do not generate a report or call the model. Your selection stays in this tab until you explicitly generate."} /></p>
     </header>
 
     <Card className={[cardStyles.panel, styles.formCard].join(" ")} component="section">
-      <Typography component="h3" variant="h3">Search games</Typography>
-      <form aria-label="Search provider-neutral game matches" className={styles.form}
+      <Typography component="h3" variant="h3"><UiText text={"Search games"} /></Typography>
+      <UiElement as={"form"} textProps={["aria-label"]} aria-label="Search provider-neutral game matches" className={styles.form}
         onKeyDown={event => {
           if (event.key === "Enter" && (event.nativeEvent.isComposing || event.keyCode === 229)) event.preventDefault();
         }}
         onSubmit={event => void submit(event)}>
         <div className={styles.primarySearchFields}>
           <div className={styles.searchField}>
-            <label htmlFor="game-match-name">Game name</label>
+            <label htmlFor="game-match-name"><UiText text={"Game name"} /></label>
             <input
               aria-describedby={inputErrors.gameName ? "game-match-name-error" : undefined}
               aria-invalid={Boolean(inputErrors.gameName)}
@@ -1000,11 +999,11 @@ export function GameResearchWorkspace({
               onChange={updateValue("gameName")}
               value={values.gameName}
             />
-            {inputErrors.gameName ? <p className={styles.fieldError} id="game-match-name-error">{inputErrors.gameName}</p> : null}
+            {inputErrors.gameName ? <p className={styles.fieldError} id="game-match-name-error"><UiText text={inputErrors.gameName} /></p> : null}
           </div>
 
           <div className={styles.languageField}>
-            <label htmlFor="game-match-language">Search &amp; metadata language</label>
+            <label htmlFor="game-match-language"><UiText text={"Search & metadata language"} /></label>
             <select
               aria-describedby={["game-match-language-helper", inputErrors.language ? "game-match-language-error" : null].filter(Boolean).join(" ")}
               aria-invalid={Boolean(inputErrors.language)}
@@ -1012,90 +1011,75 @@ export function GameResearchWorkspace({
               onChange={updateLanguage}
               value={values.language}
             >
-              <option value="en">English</option>
-              <option value="zh-Hans">简体中文 (Simplified Chinese)</option>
+              <option value="en"><UiText text={"English"} /></option>
+              <option value="zh-Hans"><UiText text={"简体中文 (Simplified Chinese)"} /></option>
             </select>
-            <p className={styles.fieldHelper} id="game-match-language-helper">
-              Controls preferred identity labels and profile metadata. The interface and generated reports remain in English; Steam review sampling stays fixed to English and Simplified Chinese. Language does not select nationality, residence, region, market, or representativeness.
-            </p>
-            {inputErrors.language ? <p className={styles.fieldError} id="game-match-language-error">{inputErrors.language}</p> : null}
+            <p className={styles.fieldHelper} id="game-match-language-helper"><UiText text={"Controls preferred identity labels and profile metadata. Set the interface language separately in the header. Generated reports remain in English; Steam review sampling stays fixed to English and Simplified Chinese. Language does not select nationality, residence, region, market, or representativeness."} /></p>
+            {inputErrors.language ? <p className={styles.fieldError} id="game-match-language-error"><UiText text={inputErrors.language} /></p> : null}
           </div>
         </div>
 
         <details className={styles.hints}>
-          <summary>Advanced search hints</summary>
+          <summary><UiText text={"Advanced search hints"} /></summary>
           <div className={styles.hintGrid}>
             <div>
-              <label htmlFor="game-match-platform">Platform</label>
+              <label htmlFor="game-match-platform"><UiText text={"Platform"} /></label>
               <input aria-describedby={inputErrors.platform ? "game-match-platform-error" : undefined} aria-invalid={Boolean(inputErrors.platform)} id="game-match-platform" onChange={updateValue("platform")} value={values.platform} />
-              {inputErrors.platform ? <p className={styles.fieldError} id="game-match-platform-error">{inputErrors.platform}</p> : null}
+              {inputErrors.platform ? <p className={styles.fieldError} id="game-match-platform-error"><UiText text={inputErrors.platform} /></p> : null}
             </div>
             <div>
-              <label htmlFor="game-match-region">Region</label>
+              <label htmlFor="game-match-region"><UiText text={"Region"} /></label>
               <input aria-describedby={inputErrors.region ? "game-match-region-error" : undefined} aria-invalid={Boolean(inputErrors.region)} id="game-match-region" onChange={updateValue("region")} value={values.region} />
-              {inputErrors.region ? <p className={styles.fieldError} id="game-match-region-error">{inputErrors.region}</p> : null}
+              {inputErrors.region ? <p className={styles.fieldError} id="game-match-region-error"><UiText text={inputErrors.region} /></p> : null}
             </div>
             <div>
-              <label htmlFor="game-match-edition">Release or edition</label>
+              <label htmlFor="game-match-edition"><UiText text={"Release or edition"} /></label>
               <input aria-describedby={inputErrors.releaseOrEdition ? "game-match-edition-error" : undefined} aria-invalid={Boolean(inputErrors.releaseOrEdition)} id="game-match-edition" onChange={updateValue("releaseOrEdition")} value={values.releaseOrEdition} />
-              {inputErrors.releaseOrEdition ? <p className={styles.fieldError} id="game-match-edition-error">{inputErrors.releaseOrEdition}</p> : null}
+              {inputErrors.releaseOrEdition ? <p className={styles.fieldError} id="game-match-edition-error"><UiText text={inputErrors.releaseOrEdition} /></p> : null}
             </div>
           </div>
         </details>
         <div className={styles.actions}>
-          <Button className={[buttonStyles.button, buttonStyles.primary].join(" ")} disabled={state === "pending"} ref={resolveButton} type="submit" variant="contained">
-            Search games
-          </Button>
-          {state === "pending" ? <Button className={[buttonStyles.button, buttonStyles.secondary].join(" ")} onClick={cancel} type="button">
-            Cancel game search
-          </Button> : null}
-          <Button className={[buttonStyles.button, buttonStyles.secondary].join(" ")} disabled={state === "pending"} hidden={Boolean(selected)} onClick={clearPreview} type="button">
-            Clear game research
-          </Button>
+          <Button className={[buttonStyles.button, buttonStyles.primary].join(" ")} disabled={state === "pending"} ref={resolveButton} type="submit" variant="contained"><UiText text={"Search games"} /></Button>
+          {state === "pending" ? <Button className={[buttonStyles.button, buttonStyles.secondary].join(" ")} onClick={cancel} type="button"><UiText text={"Cancel game search"} /></Button> : null}
+          <Button className={[buttonStyles.button, buttonStyles.secondary].join(" ")} disabled={state === "pending"} hidden={Boolean(selected)} onClick={clearPreview} type="button"><UiText text={"Clear game research"} /></Button>
         </div>
         <details className={styles.hints}>
-          <summary>Can't find the right game?</summary>
+          <summary><UiText text={"Can't find the right game?"} /></summary>
           {onUseManualResearch ? <>
-            <Typography component="p">Use only the entered title as analyst-supplied Manual research scope. This sends no request and does not create an automatic-report selection.</Typography>
-            <Button disabled={!values.gameName.trim()} onClick={useEnteredTitleForManualResearch} type="button">Use entered title for Manual research</Button>
-          </> : <Typography component="p">
-            Try another game name or refine the language, platform, or edition hints.
-            An automatic report requires a supported match and your explicit selection.
-          </Typography>}
+            <Typography component="p"><UiText text={"Use only the entered title as analyst-supplied Manual research scope. This sends no request and does not create an automatic-report selection."} /></Typography>
+            <Button disabled={!values.gameName.trim()} onClick={useEnteredTitleForManualResearch} type="button"><UiText text={"Use entered title for Manual research"} /></Button>
+          </> : <Typography component="p"><UiText text={"Try another game name or refine the language, platform, or edition hints. An automatic report requires a supported match and your explicit selection."} /></Typography>}
         </details>
-      </form>
+      </UiElement>
     </Card>
 
     {state === "pending" ? <ProviderStatusRows heading="Current provider status" searching statuses={pendingStatuses} /> : null}
     {result ? <>
-      {state === "pending" ? <Typography component="p">
-        Previous completed result remains reviewable while this new request is pending.
-      </Typography> : null}
+      {state === "pending" ? <Typography component="p"><UiText text={"Previous completed result remains reviewable while this new request is pending."} /></Typography> : null}
       <ProviderStatusRows
         heading={state === "pending" ? "Previous result provider status" : "Provider status"}
         statuses={result.provider_statuses}
       />
     </> : null}
-    <EnvelopeMessages errors={envelope?.errors ?? []} label="Game search messages" warnings={envelope?.warnings ?? []} />
+    <UiElement as={EnvelopeMessages} textProps={["label"]} errors={envelope?.errors ?? []} label="Game search messages" warnings={envelope?.warnings ?? []} />
 
     {result ? <section aria-labelledby="game-match-results-heading" className={styles.results}>
       <div className={styles.resultHeading}>
-        <Typography component="h3" id="game-match-results-heading" ref={resultsHeading} tabIndex={-1} variant="h3">
-          Unified game identity matches
-        </Typography>
-        <StatusChip label={`${result.provider_records.length} original records retained`} tone="neutral" />
+        <Typography component="h3" id="game-match-results-heading" ref={resultsHeading} tabIndex={-1} variant="h3"><UiText text={"Unified game identity matches"} /></Typography>
+        <StatusChip label={t("{value1} original records retained", { value1: result.provider_records.length })} tone="neutral" />
       </div>
       {primaryMatches.length ? <div className={styles.matchList}>
         {primaryMatches.map((match) => <MatchCard data={result} key={match.match_id} match={match} onSelect={selectMatch} />)}
-      </div> : <Typography component="p">No identity-selectable matches are available.</Typography>}
+      </div> : <Typography component="p"><UiText text={"No identity-selectable matches are available."} /></Typography>}
       <section aria-labelledby="game-match-secondary-heading" className={styles.secondary}>
         <div className={styles.resultHeading}>
-          <Typography component="h3" id="game-match-secondary-heading" variant="h3">Ambiguous and other results</Typography>
+          <Typography component="h3" id="game-match-secondary-heading" variant="h3"><UiText text={"Ambiguous and other results"} /></Typography>
           <StatusChip label={String(secondaryMatches.length)} tone="neutral" />
         </div>
         {secondaryMatches.length ? <div className={styles.matchList}>
           {secondaryMatches.map((match) => <MatchCard data={result} key={match.match_id} match={match} onSelect={selectMatch} />)}
-        </div> : <Typography component="p">No secondary results.</Typography>}
+        </div> : <Typography component="p"><UiText text={"No secondary results."} /></Typography>}
       </section>
     </section> : null}
 
@@ -1111,22 +1095,19 @@ export function GameResearchWorkspace({
       steamEligible={steamEligible}
     /> : null}
     {selected && profileDispatchFamily ? <Card className={[cardStyles.panel, styles.selected].join(" ")} component="section">
-      <Typography component="h3" variant="h3">Report</Typography>
-      <Typography component="p">
-        Uses the sources available for this game in the current session. If an optional source is unavailable,
-        the report includes the remaining evidence and explains what is missing.
-      </Typography>
+      <Typography component="h3" variant="h3"><UiText text={"Report"} /></Typography>
+      <Typography component="p"><UiText text={"Uses the sources available for this game in the current session. If an optional source is unavailable, the report includes the remaining evidence and explains what is missing."} /></Typography>
       <Button className={[buttonStyles.button, buttonStyles.primary].join(" ")}
         disabled={reportState === "pending" || steamRunStatus === "running" || !canGenerate()}
         onClick={() => void generateProfileReport()} type="button" variant="contained">
-        {reportState === "pending" ? "Generating report…" : workflowKind === "protected" ? "Generate report" : "Generate profile report"}
+        {reportState === "pending" ? <UiText text={"Generating report…"} /> : workflowKind === "protected" ? <UiText text={"Generate report"} /> : <UiText text={"Generate profile report"} />}
       </Button>
-      {reportState === "pending" && compatibleReport ? <Typography component="p">The previous compatible report remains reviewable while this attempt runs.</Typography> : null}
-      {reportEnvelope && (reportEnvelope.errors.length > 0 || reportEnvelope.warnings.length > 0) ? <EnvelopeMessages errors={reportEnvelope.errors} label="Report messages" warnings={reportEnvelope.warnings} /> : null}
+      {reportState === "pending" && compatibleReport ? <Typography component="p"><UiText text={"The previous compatible report remains reviewable while this attempt runs."} /></Typography> : null}
+      {reportEnvelope && (reportEnvelope.errors.length > 0 || reportEnvelope.warnings.length > 0) ? <UiElement as={EnvelopeMessages} textProps={["label"]} errors={reportEnvelope.errors} label="Report messages" warnings={reportEnvelope.warnings} /> : null}
     </Card> : null}
     {selected && !steamEligible ? <Card className={[cardStyles.panel, styles.selected].join(" ")} component="section">
-      <Typography component="h3" variant="h3">Steam-backed report unavailable</Typography>
-      <Typography component="p">Steam-backed reporting currently requires an exact IGDB member because the shipped report reacquires IGDB before collecting Steam Store and bounded player-feedback sources. Wikidata-only Steam attachment remains separately gated.</Typography>
+      <Typography component="h3" variant="h3"><UiText text={"Steam-backed report unavailable"} /></Typography>
+      <Typography component="p"><UiText text={"Steam-backed reporting currently requires an exact IGDB member because the shipped report reacquires IGDB before collecting Steam Store and bounded player-feedback sources. Wikidata-only Steam attachment remains separately gated."} /></Typography>
     </Card> : null}
     {selected && result && result.matches.find(match => match.match_id === selected.selectedMatchId) && <SteamCandidates
       key={selected.selectedMatchId + ":" + selected.selectionRevision}
@@ -1158,10 +1139,10 @@ export function GameResearchWorkspace({
       steamOnly
       surface={active ? "selected" : "hidden"}
     /> : null}
-    {compatibleReport && steamResult ? <nav aria-label="Current report family" className={styles.actions}>
-      <Button disabled={visibleResultFamily === "profile"} onClick={() => changeVisibleResultFamily("profile")} type="button">Review profile report</Button>
-      <Button disabled={visibleResultFamily === "steam"} onClick={() => changeVisibleResultFamily("steam")} type="button">Review Steam-backed report</Button>
-    </nav> : null}
+    {compatibleReport && steamResult ? <UiElement as={"nav"} textProps={["aria-label"]} aria-label="Current report family" className={styles.actions}>
+      <Button disabled={visibleResultFamily === "profile"} onClick={() => changeVisibleResultFamily("profile")} type="button"><UiText text={"Review profile report"} /></Button>
+      <Button disabled={visibleResultFamily === "steam"} onClick={() => changeVisibleResultFamily("steam")} type="button"><UiText text={"Review Steam-backed report"} /></Button>
+    </UiElement> : null}
     {visibleReport ? <AutomaticResearchReportResult
         activeTab={activeReportTab}
         data={visibleReport}
@@ -1177,7 +1158,7 @@ export function GameResearchWorkspace({
         onTabChange={changeReportTab}
       /> : null}
     <p aria-live="polite" className={styles.announcement} data-state={announcement ? "populated" : "empty"} role="status">
-      {announcement}
+      <UiText text={announcement} />
     </p>
   </section>;
 }

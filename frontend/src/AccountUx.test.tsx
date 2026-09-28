@@ -47,7 +47,8 @@ describe("R4 account UX through actual AccountSession, BffTransport and App", ()
     const heading = brand(); expect(heading).toBeVisible(); noAuthorization();
     expect(screen.getByRole("link", { name: "Account" })).toHaveAccessibleDescription("Checking…");
     const navigation = screen.getByRole("navigation", { name: "Product destinations" });
-    expect(within(navigation).getAllByRole("link")).toHaveLength(4);
+    expect(within(navigation).getAllByRole("link").map(link => link.textContent)).toEqual(["Research", "Library", "Methodology"]);
+    expect(within(screen.getByRole("banner")).getByRole("link", { name: "Account" })).toHaveAttribute("href", "/account");
     fireEvent.click(within(navigation).getByRole("link", { name: "Methodology" }));
     expect(window.location.pathname).toBe("/methodology");
     expect(screen.queryByLabelText("Game name")).not.toBeInTheDocument();

@@ -104,4 +104,11 @@ Wider joint quality and complete generation-response evidence, sustainable resea
 
 GameMarketLens is the adopted public brand. The R6 implementation adds an original site and identity system across Research, Library, reports/Evidence, Methodology and Account using React, Tailwind and Base UI. Every successfully saved current joint report supports a complete PDF, including partial coverage and a no-image edition; canonical JSON/Markdown remain unchanged. The [design brief](docs/project/frontend-brand-brief.md) owns current decisions, and the [R6 record](docs/project/gamemarketlens-website-redesign.md) separates implementation, synthetic acceptance and remaining delivery. Public registration/research remain closed at the last adopted observation; historical screenshots keep their original scope.
 
-The fixed v0.9 release remains [v0.9-provider-neutral-game-research](https://github.com/Josh-Gamer/game-market-intelligence-agent/releases/tag/v0.9-provider-neutral-game-research). Its evidence belongs to that version. This documentation slice creates no tag or Release.
+The main interface also offers English / 简体中文 and Light / Dark / Follow system.
+Language initially follows the browser's first preference and can be changed
+manually. Chinese uses self-hosted Source Han Sans; Latin text retains the fixed
+English fonts, and GameMarketLens branding remains English. Interface preferences
+do not translate report originals or repeat research. See the
+[interface record](docs/project/gamemarketlens-interface-preferences.md).
+
+The existing fixed v0.9 release remains [v0.9-provider-neutral-game-research](https://github.com/Josh-Gamer/game-market-intelligence-agent/releases/tag/v0.9-provider-neutral-game-research). Its evidence belongs to that version. This documentation slice creates no tag or Release.

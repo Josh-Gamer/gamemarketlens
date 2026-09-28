@@ -1,0 +1,105 @@
+# GameMarketLens interface preferences — implementation and acceptance
+
+Role: dated implementation and bounded acceptance record. Scope: the explicitly approved EN/简体中文 interface, Han typography, subsequent user-approved brand, theme/navigation and price presentation additions. Observation date: 2026-09-28. Local evidence is recorded below; current material CI and delivery are owned by the handoff.
+
+This supplements the [R6 record](gamemarketlens-website-redesign.md), including its delivered GMI-copy correction. It does not supersede security, source, cost, retention, PDF or public-access contracts. Base: `e5a92f26a70d22a29f5ec4cdd31583982f851bb6`.
+
+## Approved behavior
+
+- Initial UI follows the browser's first preferred language: Chinese uses simplified Chinese, all others English. Manual selection persists as a public preference. Language changes preserve routing, draft input, selected game, session, report and original exports, without replaying collection or model calls.
+- Source Han Sans (思源黑体) supplies Han and CJK punctuation; existing Latin/numeric fonts remain. Chinese has separate sizing, weight, line height, tracking, paragraph spacing and wrapping. GameMarketLens remains English.
+- Steam page supplementation explicitly requires an **English Steam product page**, independently of interface language.
+- Report prose, evidence originals and canonical JSON/Markdown/PDF are not translated by this UI preference. Saved current joint reports retain PDF support with partial sources and no artwork.
+- User-approved brand direction: adopt Plus Jakarta Sans 600 for the complete path wordmark, retain the cut G favicon and an original GML compact mark. The user retained the existing Latin body font; Source Sans 3 remains an unadopted comparison.
+- User-approved side-thread relay: Light / Dark / System (default), separate persistence; only System responds to OS changes. Compact header uses GML, independent session status and a Menu. Its scrollable panel contains four destinations and direct language/theme choices. PDF remains light.
+- Required acceptance: both languages and themes, desktop and 320/390/640 CSS-pixel reflow, keyboard/focus, true user-confirmed Chrome 200%, error/dialog/report states, original-data/request continuity. No viewport proxy counts as true zoom.
+
+## Verification ownership
+
+Local feedback: TypeScript; focused locale/theme/navigation and protected report continuity regressions, existing account/portal/report regressions; protected build and bundle bounds; glyph coverage; browser visual/interaction acceptance. Material main CI owns complete applicable frontend, extension and backend suites, both mypy targets and offline CLI. No live provider calls are authorized by these checks.
+
+Local acceptance checkpoint (2026-09-28, before material Git delivery):
+
+| Gate | Observed result |
+| --- | --- |
+| TypeScript and builds | Local and protected builds passed. Final protected bundle: 58 public files / 3,110,867 bytes; 13,361-byte descriptor SHA-256 `a043ec1b3881cdd18f2a90dcaed5577bc05e96749a0768210f2a1204fbecfc28`. Main JS 971,869 bytes, CSS 142,504. Existing >500 kB Vite advisory remains. Strict production loader passed. |
+| Frontend focused feedback | Six files: 61 passed / 18.47s. Theme-menu correction: 15 passed / 6.26s. Final navigation: Account/preferences 24 passed; corrected App report-only owner 3 passed / 7.56s. Failed attempts below remain part of the record. |
+| Backend feedback | PDF/price 32 passed / 20.21s; affected Ruff passed; focused mypy 11 files passed with command-scoped unit/integration helper discovery. Complete suites and both typing platforms are NOT RERUN locally — actual material CI owns them. |
+| Translation/font closure | 1,313 catalog keys; 76-module main relative/dynamic-import scan found no missing literal UiText/useUiCopy keys. The two raw language-choice names remain intentional. Existing Latin files are unchanged; 36 Han WOFF subsets reproduce exactly and cover current interface glyphs. Browser platform-font inspection confirmed custom GML Han for Chinese. |
+| Identity | Plus Jakarta Sans 600 complete wordmark converted to fixed paths; all 15 outputs reproduce exactly. Visible path bounds center against G in web, PDF, exports and Open Graph. Compact GML and cut-G favicon retain English identity. |
+| Theme behavior | Explicit dark persists independently of language. In-page media emulation confirmed System changes light/dark and explicit Light ignores a dark OS preference. Emulation was removed; this is not an OS setting change. |
+
+### Browser and accessibility acceptance
+
+The final header order is **Research → Library → Methodology → language → Theme → Account → session status**. The three research destinations form one navigation group; Account remains independently described by status. Theme uses a stable SVG + localized Theme trigger and a checked, keyboard-operable three-choice Base UI menu. All six desktop controls share font size/weight: English 13.28px/400 and Chinese 13.76px/400. Status remains subordinate. Static contrast against the masthead: navigation/preferences 11.01:1, signed-out 7.03:1, signed-in 11.45:1 and unavailable 11.56:1.
+
+Actual HTTPS/protected React + BFF + four separate task PostgreSQL fixtures were used; no production credentials or data providers were used. Home, Account, Methodology and signed-out Research/Library gates passed 320/390/640 CSS-pixel reflow in both languages across light/dark checks. Desktop 1440 and normal Chrome 1536 CSS were inspected; the final near-breakpoint request of 1241 reported 1242 CSS under Windows scaling and had no overflow. Final source-order change retained compact-menu behavior; 320/390/640 were checked again. No viewport size is represented as real zoom.
+
+The user set and visibly confirmed Chrome **200%**, then the agent checked in-page layout, scrolling, keyboard, focus and dialog behavior. The first pass covered English/dark and Chinese/light report/Evidence, Account revocation confirmation (cancelled without revocation), Library and Methodology. Exact JSON view bytes, game input and selected report view survived language/theme changes. Escape returned focus to the original evidence or revocation control. The final navigation-order follow-up separately passed at a newly user-confirmed 200%: menu width/scroll width 423/423, height 318 with scrollable 651px content; Escape returned to Menu and Account selection focused its H1. Page client/scroll width was 760/760. The user restored **100%** after each completed pass. This is user-established zoom with agent in-page acceptance, not agent observation of browser chrome.
+
+Both controlled browser consoles were clear of warnings/errors at completion. Eight final, visually reviewed native PNGs and their byte/CRC/dimension/hash inventory are in [the final screenshot manifest](../assets/r6-interface-preferences/manifest.json). Screenshots are actual synthetic builds, not production screenshots. Earlier cropped/tiled images, the stale Chinese 1241 capture (identical English bytes), and a timed-out final Account screenshot are excluded. No converted or stitched image is passed off as a native frame.
+
+### Publication and native download
+
+Structured prices on the website and PDF use two decimals, including USD 89.12 and regular USD 100.00. Canonical supplier precision, unscaled amountInt, source URLs, evidence, original claim prose and saved JSON/Markdown remain unchanged. This does not round other measurements or rewrite quoted/raw source text.
+
+PDF template `gamemarketlens-joint-a4-v5` retains the original report language and light research edition. Three offline samples were rendered and all 60 pages visually reviewed:
+
+| Synthetic edition | Pages / bytes | SHA-256 |
+| --- | --- | --- |
+| Rich artwork | 21 / 292,762 | `6144e0de95ceae4dea0ae6d4513114fda498bc930987d61c64c6066f3c14d5c4` |
+| Partial coverage | 18 / 218,673 | `90d1291cc14124e2c8b16fdaa2219526c912da60edc11dc159b94552939a9a7a` |
+| Bilingual evidence, no image | 21 / 224,576 | `5cbb17468f22c9e1ad64376d0f34b54ca78378bdaad9117859c333874db745bb` |
+
+Measured child rendering was 1.65–2.03s, with maximum child peak RSS 126,914,560 bytes. These are the three Windows samples, not a repeated maximum-bound performance benchmark. Chapter hierarchy, typography, original evidence, coverage limits, links, price cards and wordmark alignment were inspected. PDF prose remains original; “bilingual” describes the synthetic evidence, not a translated PDF.
+
+The actual Chrome/BFF no-image PDF download was correlated with a newly created file after resolving the Windows Downloads Known Folder and snapshotting existing matching filenames. Result: **22 pages / 235,733 bytes**, SHA-256 `b93bd2a1ee0299778acf2457277fca8b35b60eb02d8b14d77e234592e1cdcd03`; readable v5 A4 metadata, all-page text, branding, two-decimal prices and limitations checked, cover rendered and reviewed. Native Save As was not exercised. The automation download-event waiter timed out despite completed disk delivery; it is not claimed as an event pass.
+
+Browser fixture 03 recorded exactly one explicit synthetic generation: 16 source requests / 2 model calls / 0 visual requests / 0 real provider calls, unchanged through preferences and PDF export. Fixture 04, used only for final navigation, recorded zero source/model/visual/real-provider calls. Synthetic logout completed before ending fixture 03. Earlier fixture 02's separate admitted generation remains its own evidence, not an automatic retry.
+
+### Cleanup and documentation review
+
+All four task HTTPS helpers exited; the four exactly labelled PostgreSQL containers were stopped. Synthetic volumes and bounded external evidence remain. Temporary Current User root `FB017C6F450B1B6037BD669C17BC1F147D341D77` and the exact task TLS private-key file were removed; trust absence was read back. Browser test tabs closed and IAB viewport/media overrides reset. This is task cleanup, not private-data erasure or custody disposition.
+
+Changed guides: README, frontend README, docs index, architecture overview, report workflow, font/brand guides and this primary record; handoff/ledger own delivery status. AGENTS, compatibility architecture/positioning/walkthrough entries, maintained positioning and the sample classification/legacy mock were reviewed without rewriting their independent scope. The old `docs/sample_report.md` path is absent; its maintained sample owner is `docs/guides/legacy/sample_report.md`. Schema remains r5na0027, source/cost/security/five-slot/public-closure boundaries are unchanged. Material CI, normal deployment observations and final Git/status correction belong to the [current handoff](../../PROJECT_HANDOFF.md).
+
+## Preserved failures and bounded corrections
+
+- Initial static-plan preparation used an incorrect SteamCandidatePanel location after four valid file edits; corrected the path before proceeding. A later read-only planner stopped on an overlapping EnvelopeMessages insertion boundary; no write occurred.
+- Three exact-edit postcondition failures arose because the new literal still contained the old literal (input import, coverage expression, UiValues insertion). Read-back matched the intended bytes; wider boundaries corrected the condition. Initial attempts are not recorded as passes. The helper now rejects that boundary before writing.
+- Two Steam-copy PowerShell commands failed to parse around a curly apostrophe before changing the target. A catalog preparation command had the same pre-write problem. Literal here-string transport corrected it.
+- Read-only tail planning stopped on an overlapping GameMatch boundary, then used the opening function body boundary.
+- JointEvidence and ProfileEvidenceExplorer each encountered one explicit Windows mapped-file write error. Immediate read-back proved the respective pre-write bytes unchanged and native diff/HEAD/path were inspected. One identical retry after two seconds passed each time. Owning process and root cause remain unknown; no process or permission changes were made.
+- A brand insertion was rejected before writing because new text contained old text; a wider boundary passed.
+- TypeScript reported one nullable capacity count error. Rendering now requires a non-null ready count; the subsequent typecheck exited 0.
+- Mistyped read-only source paths were resolved with file inventory; they are not product test failures.
+- Initial focused run: 23 passed / 3 failed in three files (14.24s). One test expected a different Chinese particle; the expectation now matches the reviewed copy. A missing Json-to-JSON label was added. The navigation test found a real focus race: completion reset the navigation flag before Base UI restored focus, selecting the menu trigger instead of the destination. Final focus now resolves the destination directly, without a competing completion callback. The failed run is retained; corrected focused verification remains required.
+- The first TLS-helper import was launched from the repository root and failed before certificate creation because the tools package lives under backend. Its corrected invocation uses backend as the working directory.
+
+## Additional bounded corrections
+
+- The first monolithic Han font exceeded the unchanged 65,536-byte bundle asset bound. It was replaced with 36 subsets; no loader limit was raised. Initial font reproduction differed only in the generated head timestamp; preserving the pinned upstream timestamp restored exact reproduction.
+- Initial identity-generator Ruff findings and one Han long line were corrected. A later center-import boundary was rejected before writing and widened.
+- One empty-string row deletion failed the helper's uniqueness postcondition. Immediate byte comparison proved exactly the intended deletion, and the full file diff was reviewed. The helper now rejects empty replacement boundaries.
+- An accidentally local-profile build was rejected by the protected loader. An explicitly protected rebuild passed; the rejected probe is not acceptance.
+- Two focused mypy attempts could not resolve test helper imports; explicitly including both unit and integration helper directories for that command passed without changing repository typing configuration.
+- A browser server invocation used a PDF fixture name that argparse rejected before output/database mutation. The correct browser fixture then started.
+- The earlier short synthetic title was outside the fixture's exact admitted scope and returned 503. The exact full title succeeded in a separately explicit generation; no live provider was involved.
+- Read-only mistaken file paths and Windows wildcard searches were resolved from inventory. Invalid cropped/tiled native screenshots are retained as excluded evidence.
+- The desktop theme's native select caused a label/value baseline mismatch and unused width for shorter modes. It is now a stable icon + Theme menu trigger, with the three modes and current checkmark inside the menu. Language, theme and destination controls share locale-specific font size, weight and line height; session status retains its separate hierarchy.
+
+### Final bounded failures
+
+- The final navigation regression initially found multiple implicit banner elements in the local report fixture: 26 passed / 1 failed (14.11s). The assertion now targets the header owning the main navigation, still verifies all destinations and exact control order, and the affected file passed 3/3. Account/preferences already passed 24/24.
+- A process preflight initially matched its own PowerShell command text rather than Vitest. No test started. A Node-only command-line/ancestry inspection found zero task Vitest processes before the canonical run.
+- A mistyped build-profile environment name produced a local build; the correct explicit protected profile was then built and admitted by the strict loader. No local descriptor was relabelled or served as protected.
+- One 200% pointer radio action navigated unexpectedly; its cause is unknown and it is excluded as pointer acceptance. State was inspected and the scoped keyboard action passed. A menu locator later found no open menu after focus/lifecycle changes; fresh state and keyboard activation completed acceptance without forced clicks.
+- Native download-event waiting timed out after 30s, although the UI, BFF PDF response and new disk bytes confirmed delivery. The first filesystem time comparison incorrectly parsed PowerShell's already converted DateTime; a typed comparison resolved it without another download.
+- One final Account native screenshot timed out; a too-early Chinese breakpoint capture contained the preceding English frame. Both are excluded. The eight accepted PNGs were separately checked and reviewed.
+- One documentation insertion boundary was rejected before writing because the new literal contained the old one. A wider reviewed boundary passed. A read of the retired sample path failed and was resolved through the maintained inventory.
+
+- Final encoding review found CRLF in the explicitly generated Han font CSS. It was normalized to LF; byte read-back and an EOL-insensitive comparison confirmed no declaration change. The scoped encoding/path/key-material scan then passed all 138 files. The staged whitespace gate subsequently found one inherited trailing space in the upstream Plus Jakarta Sans license; removing that space preserved its complete wording and the staged gate passed.
+
+## Outstanding acceptance boundaries
+
+Prior R6 and brand-copy evidence remains historical acceptance of its exact trees. This local acceptance record does not certify a production update. Earlier omitted/unrun gates remain, including G17AG amended-byte regression **OMITTED BY USER — NOT PASSED**, native Save As, live IGDB/PDF, and broader public/human/source acceptance. Temporary task evidence is retained outside the repository. No tag or Release contract applies.

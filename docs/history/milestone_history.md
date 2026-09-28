@@ -2,9 +2,22 @@
 
 Status: compact historical entries and compatibility navigation. Current adopted facts belong to [handoff](../../PROJECT_HANDOFF.md), not an append-only production log. This ledger records bounded results; an old approval/window cannot be inherited.
 
+## September28 — GameMarketLens interface preferences and typography
+
+[Primary acceptance record](../project/gamemarketlens-interface-preferences.md):
+author-approved English/简体中文, self-hosted Han/fixed Latin fonts, English path
+wordmark/GML, themes/compact navigation, Steam-English guidance and structured
+price/PDF v5 presentation. Local61 frontend plus final24+3, PDF/price32, build,
+fonts/identity reproduction,320/390/640/user-confirmed200%, eight native PNGs,
+60 PDF pages and actual22-page native PDF disk proof recorded. Four task fixtures
+stopped, temporary trust/key removed; synthetic evidence retained. Direct feature/
+FF/main delivery and actual CI are not yet recorded at this checkpoint; basee5a92f2.
+Originals, schema/security/cost/source/public-closure and independent open gates
+remain. This is one current slice entry; later status correction updates it.
+
 ## September28 — GameMarketLens residual interface brand copy
 
-[R6 follow-up addendum](../project/gamemarketlens-website-redesign.md#r6-follow-up--public-brand-copy-september-28-2026):
+[Brand-copy follow-up addendum](../project/gamemarketlens-website-redesign.md#r6-follow-up--public-brand-copy-september-28-2026):
 e04418d from7bca87e delivered by direct FF/main push; Account, research/report/
 Steam-handoff and extension display copy now use GameMarketLens. Protocol and
 immutable-original identifiers remain. Focused40 frontend/60 extension passed;

@@ -23,15 +23,14 @@ import styles from "./RecentReportsWorkspace.module.css";
 // History state below is a rendering model; transport-specific detail stays tagged.
 import buttonStyles from "./styles/shared/button.module.css";
 import cardStyles from "./styles/shared/card.module.css";
+import { UiElement, UiText, type UiMessage } from "./i18n/InterfaceLanguage";
 
 function utcText(value: string): string {
   return `${value.replace("T", " ").replace("Z", " UTC")}`;
 }
 
 function CleanupPendingNotice() {
-  return <div className={styles.cleanupNotice} role="status">
-    The active history state is available, but filesystem cleanup remains pending.
-  </div>;
+  return <div className={styles.cleanupNotice} role="status"><UiText text={"The active history state is available, but filesystem cleanup remains pending."} /></div>;
 }
 
 function SafeEnvelopeMessages({
@@ -46,13 +45,13 @@ function SafeEnvelopeMessages({
     : null;
   const rootUnset = envelope.errors.some((error) => error.category === "report_history_root");
   if (rootUnset) return <div className={styles.errorState} role="alert">
-    <strong>Automatic report history is not configured.</strong>
-    <span>Restart the local backend with an explicit GMI_REPORT_HISTORY_ROOT to retain and reopen eligible reports.</span>
+    <strong><UiText text={"Automatic report history is not configured."} /></strong>
+    <span><UiText text={"Restart the local backend with an explicit GMI_REPORT_HISTORY_ROOT to retain and reopen eligible reports."} /></span>
   </div>;
   const unreadable = envelope.errors.some((error) => error.category === "report_history_record");
   if (unreadable) return <div className={styles.errorState} role="alert">
-    <strong>Automatic-report history could not be read safely.</strong>
-    <span>No saved report was opened.</span>
+    <strong><UiText text={"Automatic-report history could not be read safely."} /></strong>
+    <span><UiText text={"No saved report was opened."} /></span>
   </div>;
   return <EnvelopeMessages
     errors={envelope.errors}
@@ -81,7 +80,7 @@ export function RecentReportsWorkspace({ active = true, requestedReportId, onOpe
   const [deleting, setDeleting] = useState(false);
   const [activeTab, setActiveTab] = useState<AutomaticReportResultTab>("report");
   const [inspectedClaimId, setInspectedClaimId] = useState<string | null>(null);
-  const [announcement, setAnnouncement] = useState("");
+  const [announcement, setAnnouncement] = useState<string | UiMessage>("");
   const [filter, setFilter] = useState("");
   const mounted = useRef(true);
   const activeWorkspace = useRef(active);
@@ -223,7 +222,7 @@ export function RecentReportsWorkspace({ active = true, requestedReportId, onOpe
       if (!mounted.current || !activeWorkspace.current ||
           sequence !== detailSequence.current || activeReportIdentity.current !== reportId) return;
       setDetailEnvelope(envelope);
-      if (envelope.data) setAnnouncement(`${report.title} opened from read-only history.`);
+      if (envelope.data) setAnnouncement({ text: "{title} opened from read-only history.", values: { title: report.title } });
     } catch (error) {
       if (!isAbortError(error)) throw error;
     } finally {
@@ -329,7 +328,7 @@ export function RecentReportsWorkspace({ active = true, requestedReportId, onOpe
       clearSelected();
       onReturnLibrary?.();
       setConfirmDelete(null);
-      setAnnouncement(`${target.title} was deleted from active automatic-report history.`);
+      setAnnouncement({ text: "{title} was deleted from active automatic-report history.", values: { title: target.title } });
       void refreshReports("delete");
     } catch (error) {
       if (!isAbortError(error)) throw error;
@@ -359,13 +358,10 @@ export function RecentReportsWorkspace({ active = true, requestedReportId, onOpe
   >
     <div className={styles.workspaceHeading}>
       <div>
-        <Typography className={styles.eyebrow} component="p">Saved work</Typography>
-        <Typography component="h2" id="recent-reports-heading" ref={listHeading} tabIndex={-1} variant="h2">
-          Recent reports
-        </Typography>
+        <Typography className={styles.eyebrow} component="p"><UiText text={"Saved work"} /></Typography>
+        <Typography component="h2" id="recent-reports-heading" ref={listHeading} tabIndex={-1} variant="h2"><UiText text={"Recent reports"} /></Typography>
         <Typography component="p">
-          {kind === "protected" ? "Your saved reports. Up to five active reports; delete one explicitly to make space." : "Global latest-five automatic-report history."} Reopening a report makes no provider, source, model, or report-generation request.
-        </Typography>
+          {kind === "protected" ? <UiText text={"Your saved reports. Up to five active reports; delete one explicitly to make space."} /> : <UiText text={"Global latest-five automatic-report history."} />}<UiText text={" Reopening a report makes no provider, source, model, or report-generation request."} /></Typography>
       </div>
       <Button
         className={[buttonStyles.button, buttonStyles.secondary].join(" ")}
@@ -373,44 +369,42 @@ export function RecentReportsWorkspace({ active = true, requestedReportId, onOpe
         onClick={() => void refreshReports("manual")}
         type="button"
         variant="outlined"
-      >{loadingList ? "Refreshing" : "Refresh"}</Button>
+      >{loadingList ? <UiText text={"Refreshing"} /> : <UiText text={"Refresh"} />}</Button>
     </div>
 
     <div aria-live="polite" className={styles.announcement} role="status">
-      {announcement || (loadingList ? "Loading recent reports." : loadingDetail
-        ? "Opening saved report." : deleting ? "Deleting saved report." : "")}
+      <UiText text={announcement || (loadingList ? "Loading recent reports." : loadingDetail
+        ? "Opening saved report." : deleting ? "Deleting saved report." : "")} />
     </div>
     {cleanupPending ? <CleanupPendingNotice /> : null}
-    <SafeEnvelopeMessages envelope={listEnvelope} label="Recent report history messages" />
+    <UiElement as={SafeEnvelopeMessages} textProps={["label"]} envelope={listEnvelope} label="Recent report history messages" />
 
     {listEnvelope?.data ? <div className={styles.retentionSummary}>
-      <strong>{reports.length} of 5 active reports</strong>
-      <span>{kind === "protected" ? "Five-report limit; explicit deletion frees space" : "Global latest-five retention"}</span>
+      <strong>{reports.length}<UiText text={" of 5 active reports"} /></strong>
+      <span>{kind === "protected" ? <UiText text={"Five-report limit; explicit deletion frees space"} /> : <UiText text={"Global latest-five retention"} />}</span>
     </div> : null}
 
     {listEnvelope?.data && reports.length === 0 ? <Card
       className={[cardStyles.panel, styles.emptyState].join(" ")}
       component="section"
     >
-      <Typography component="h3" variant="h3">No recent reports have been saved yet.</Typography>
-      <Typography component="p">{kind === "protected"
-        ? "Successfully saved reports appear here, up to five for your account."
-        : "Only eligible successful selected-game reports enter this global list, up to five. Checked-in demos and Custom Analysis records remain separate and do not enter automatic-report history."}
+      <Typography component="h3" variant="h3"><UiText text={"No recent reports have been saved yet."} /></Typography>
+      <Typography component="p">{kind === "protected" ? <UiText text={"Successfully saved reports appear here, up to five for your account."} /> : <UiText text={"Only eligible successful selected-game reports enter this global list, up to five. Checked-in demos and Custom Analysis records remain separate and do not enter automatic-report history."} />}
       </Typography>
     </Card> : null}
 
     {unavailableRoute && <section className={styles.errorState} role="status">
-      <h3>This report is not available in your library.</h3>
-      <p>It may have been removed, or this address may belong to another account.</p>
-      <Button onClick={backToList}>Return to report library</Button>
+      <h3><UiText text={"This report is not available in your library."} /></h3>
+      <p><UiText text={"It may have been removed, or this address may belong to another account."} /></p>
+      <Button onClick={backToList}><UiText text={"Return to report library"} /></Button>
     </section>}
 
     {listEnvelope?.data && reports.length > 0 ? <div className={styles.layout}>
       <section aria-labelledby="recent-report-list-heading" className={styles.listPane} hidden={readerOpen && requestedReportId !== undefined}>
-        <h3 id="recent-report-list-heading">{kind === "protected" ? "Active saved reports" : "Active latest five"}</h3>
+        <h3 id="recent-report-list-heading">{kind === "protected" ? <UiText text={"Active saved reports"} /> : <UiText text={"Active latest five"} />}</h3>
         <div className="gml-library-filter">
-          <label>Find in your library<input type="search" value={filter} maxLength={120} onChange={event => setFilter(event.target.value)} placeholder="Game title or report type" /></label>
-          <p role="status">{filteredReports.length} {filteredReports.length === 1 ? "report" : "reports"}</p>
+          <label><UiText text={"Find in your library"} /><UiElement as={"input"} textProps={["placeholder"]} type="search" value={filter} maxLength={120} onChange={event => setFilter(event.target.value)} placeholder="Game title or report type" /></label>
+          <p role="status">{filteredReports.length} {filteredReports.length === 1 ? <UiText text={"report"} /> : <UiText text={"reports"} />}</p>
         </div>
         <div className={styles.reportList}>{filteredReports.map(report => <LibraryReportRow
           disabled={deleting}
@@ -423,17 +417,17 @@ export function RecentReportsWorkspace({ active = true, requestedReportId, onOpe
           report={report}
           selected={report.id === selectedReportId}
         />)}</div>
-        {!filteredReports.length && <p>No saved reports match this filter. Try a different game title.</p>}
+        {!filteredReports.length && <p><UiText text={"No saved reports match this filter. Try a different game title."} /></p>}
       </section>
 
-      <section aria-label="Saved report detail" className={styles.detailPane} hidden={!readerOpen}>
-        <nav aria-label="Recent report detail navigation" className={styles.detailNavigation}>
-          <Button onClick={backToList} type="button" variant="outlined">Back to recent reports</Button>
-        </nav>
+      <UiElement as={"section"} textProps={["aria-label"]} aria-label="Saved report detail" className={styles.detailPane} hidden={!readerOpen}>
+        <UiElement as={"nav"} textProps={["aria-label"]} aria-label="Recent report detail navigation" className={styles.detailNavigation}>
+          <Button onClick={backToList} type="button" variant="outlined"><UiText text={"Back to recent reports"} /></Button>
+        </UiElement>
         {selectedReportId && loadingDetail ? <Card className={cardStyles.panel} component="section">
-          <Typography component="p">Opening saved report…</Typography>
+          <Typography component="p"><UiText text={"Opening saved report…"} /></Typography>
         </Card> : null}
-        <SafeEnvelopeMessages envelope={detailEnvelope} label="Saved report detail messages" />
+        <UiElement as={SafeEnvelopeMessages} textProps={["label"]} envelope={detailEnvelope} label="Saved report detail messages" />
         {detail && selectedSummary ? <>
           <HistoricalAutomaticResearchReportResult
             activeTab={activeTab}
@@ -449,10 +443,8 @@ export function RecentReportsWorkspace({ active = true, requestedReportId, onOpe
             }}
           />
           <Card className={[cardStyles.panel, styles.deletePanel].join(" ")} component="section">
-            <Typography component="h3" variant="h3">Remove from active history</Typography>
-            <Typography component="p">{kind === "protected"
-              ? "Remove this report from your active history. Parent and child reports are not deleted."
-              : "Deletion applies only to this automatic-report history record. Custom Analysis records are unaffected."}
+            <Typography component="h3" variant="h3"><UiText text={"Remove from active history"} /></Typography>
+            <Typography component="p">{kind === "protected" ? <UiText text={"Remove this report from your active history. Parent and child reports are not deleted."} /> : <UiText text={"Deletion applies only to this automatic-report history record. Custom Analysis records are unaffected."} />}
             </Typography>
             <Button
               color="error"
@@ -460,18 +452,16 @@ export function RecentReportsWorkspace({ active = true, requestedReportId, onOpe
               onClick={(event) => openDeleteDialog(selectedSummary, event.currentTarget)}
               type="button"
               variant="outlined"
-            >Delete saved report</Button>
+            ><UiText text={"Delete saved report"} /></Button>
           </Card>
         </> : selectedReportId || loadingDetail ? null : <Card
           className={[cardStyles.panel, styles.detailPlaceholder].join(" ")}
           component="section"
         >
-          <Typography component="h3" variant="h3">Open a saved report</Typography>
-          <Typography component="p">
-            Select one report to review its Report, Evidence, exact stored Markdown, and exact stored public JSON.
-          </Typography>
+          <Typography component="h3" variant="h3"><UiText text={"Open a saved report"} /></Typography>
+          <Typography component="p"><UiText text={"Select one report to review its Report, Evidence, exact stored Markdown, and exact stored public JSON."} /></Typography>
         </Card>}
-      </section>
+      </UiElement>
     </div> : null}
 
     {detail?.kind === "protected" && detail.summary.family === "joint_game_evidence" && selectedSummary ?
@@ -483,10 +473,8 @@ export function RecentReportsWorkspace({ active = true, requestedReportId, onOpe
       />}
 
     <Card className={[cardStyles.panel, styles.privacyPanel].join(" ")} component="aside">
-      <Typography component="h3" variant="h3">{kind === "protected" ? "Your history retention" : "Local history retention"}</Typography>
-      <Typography component="p">{kind === "protected"
-        ? "Your account can save up to five reports. A full history blocks new reports until you delete one. Removing a report is not secure erase and does not delete existing downloads or independent backups."
-        : "Automatic-report history uses plaintext local filesystem storage with no application-layer encryption and no automatic TTL. Filesystem deletion is best-effort, provides no secure-erase guarantee, and cannot control copies retained by backups or cloud sync."}
+      <Typography component="h3" variant="h3">{kind === "protected" ? <UiText text={"Your history retention"} /> : <UiText text={"Local history retention"} />}</Typography>
+      <Typography component="p">{kind === "protected" ? <UiText text={"Your account can save up to five reports. A full history blocks new reports until you delete one. Removing a report is not secure erase and does not delete existing downloads or independent backups."} /> : <UiText text={"Automatic-report history uses plaintext local filesystem storage with no application-layer encryption and no automatic TTL. Filesystem deletion is best-effort, provides no secure-erase guarantee, and cannot control copies retained by backups or cloud sync."} />}
       </Typography>
     </Card>
 
@@ -504,35 +492,31 @@ export function RecentReportsWorkspace({ active = true, requestedReportId, onOpe
       open={confirmDelete !== null && workflowCurrent()}
       slotProps={{ transition: { onExited: finishDeleteDialogExit } }}
     >
-      <DialogTitle id="delete-saved-report-title">Delete saved report?</DialogTitle>
+      <DialogTitle id="delete-saved-report-title"><UiText text={"Delete saved report?"} /></DialogTitle>
       <DialogContent>
         {confirmDelete ? <>
           <DialogContentText component="div" id="delete-saved-report-description">
             <dl className={styles.dialogSummary}>
-              <div><dt>Title</dt><dd>{confirmDelete.title}</dd></div>
-              <div><dt>Family</dt><dd>{confirmDelete.family === "joint_game_evidence" ? "Joint game evidence" : AUTOMATIC_REPORT_FAMILY_LABELS[confirmDelete.family]}</dd></div>
-              <div><dt>Report ID</dt><dd>{confirmDelete.id}</dd></div>
-              <div><dt>Saved</dt><dd>{utcText(confirmDelete.savedAt)}</dd></div>
+              <div><dt><UiText text={"Title"} /></dt><dd>{confirmDelete.title}</dd></div>
+              <div><dt><UiText text={"Family"} /></dt><dd>{confirmDelete.family === "joint_game_evidence" ? <UiText text={"Joint game evidence"} /> : <UiText text={AUTOMATIC_REPORT_FAMILY_LABELS[confirmDelete.family]} />}</dd></div>
+              <div><dt><UiText text={"Report ID"} /></dt><dd>{confirmDelete.id}</dd></div>
+              <div><dt><UiText text={"Saved"} /></dt><dd>{utcText(confirmDelete.savedAt)}</dd></div>
             </dl>
-            <p>{kind === "protected"
-              ? "Deleting this saved report and its server originals releases one space. Parent and child reports are not deleted."
-              : "This removes only this active automatic-report history record. No other record is deleted, parent and child records do not cascade, and Project Records are unaffected."}</p>
-            <p>{kind === "protected"
-              ? "This cannot be undone in the app. Cost, audit and tombstone records, existing downloads and independent backups remain. This is not secure erase or full account deletion."
-              : "This cannot be undone in the app. Filesystem deletion is best-effort, is not secure erase, and backups or cloud sync may retain copies."}</p>
+            <p>{kind === "protected" ? <UiText text={"Deleting this saved report and its server originals releases one space. Parent and child reports are not deleted."} /> : <UiText text={"This removes only this active automatic-report history record. No other record is deleted, parent and child records do not cascade, and Project Records are unaffected."} />}</p>
+            <p>{kind === "protected" ? <UiText text={"This cannot be undone in the app. Cost, audit and tombstone records, existing downloads and independent backups remain. This is not secure erase or full account deletion."} /> : <UiText text={"This cannot be undone in the app. Filesystem deletion is best-effort, is not secure erase, and backups or cloud sync may retain copies."} />}</p>
           </DialogContentText>
-          <SafeEnvelopeMessages envelope={deleteEnvelope} label="Delete confirmation messages" />
+          <UiElement as={SafeEnvelopeMessages} textProps={["label"]} envelope={deleteEnvelope} label="Delete confirmation messages" />
         </> : null}
       </DialogContent>
       <DialogActions>
-        <Button disabled={deleting} onClick={cancelDelete} type="button">Cancel</Button>
+        <Button disabled={deleting} onClick={cancelDelete} type="button"><UiText text={"Cancel"} /></Button>
         <Button
           color="error"
           disabled={deleting}
           onClick={() => void confirmDeleteReport()}
           type="button"
           variant="contained"
-        >{deleting ? "Deleting" : "Confirm delete"}</Button>
+        >{deleting ? <UiText text={"Deleting"} /> : <UiText text={"Confirm delete"} />}</Button>
       </DialogActions>
     </Dialog></SessionConfirmation>
   </section>;

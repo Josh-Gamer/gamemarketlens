@@ -19,6 +19,7 @@ import styles from "./AutomaticResearchReportWorkspace.module.css";
 import buttonStyles from "./styles/shared/button.module.css";
 import cardStyles from "./styles/shared/card.module.css";
 import type { ApiEnvelope } from "./types";
+import { UiElement, UiText } from "./i18n/InterfaceLanguage";
 
 type CatalogueStatus = "idle" | "loading" | "ready" | "failed";
 type RunStatus = "idle" | "running" | "completed" | "failed";
@@ -149,26 +150,22 @@ export function AutomaticReportTechnicalDemoWorkspace({
   const examples = catalogueEnvelope?.data?.examples ?? [];
   return <div className={styles.workspace} hidden={!visible}>
     <Card className={[cardStyles.panel, styles.introduction].join(" ")} component="section">
-      <Typography className={styles.eyebrow} component="p">Technical demo</Typography>
-      <Typography component="h2" id="automatic-report-demo-heading" tabIndex={-1} variant="h2">
-        Automatic report technical demo
-      </Typography>
-      <Typography component="p">Run the unchanged checked-in synthetic automatic-report foundation.</Typography>
+      <Typography className={styles.eyebrow} component="p"><UiText text={"Technical demo"} /></Typography>
+      <Typography component="h2" id="automatic-report-demo-heading" tabIndex={-1} variant="h2"><UiText text={"Automatic report technical demo"} /></Typography>
+      <Typography component="p"><UiText text={"Run the unchanged checked-in synthetic automatic-report foundation."} /></Typography>
       <ul className={styles.boundaryList}>
-        <li>Checked-in examples remain synthetic and offline by default</li>
-        <li>The catalogue and each example run stay explicit</li>
-        <li>Every result is current-response-only with no report history or persistence</li>
-        <li>No automatic identity confirmation, fallback, or second research source</li>
+        <li><UiText text={"Checked-in examples remain synthetic and offline by default"} /></li>
+        <li><UiText text={"The catalogue and each example run stay explicit"} /></li>
+        <li><UiText text={"Every result is current-response-only with no report history or persistence"} /></li>
+        <li><UiText text={"No automatic identity confirmation, fallback, or second research source"} /></li>
       </ul>
     </Card>
 
     <section aria-labelledby="automatic-report-catalogue-heading">
       <div className={styles.sectionHeading}>
         <div>
-          <Typography component="h2" id="automatic-report-catalogue-heading" variant="h2">
-            Checked-in report examples
-          </Typography>
-          <Typography component="p">Choose and explicitly run one registry-owned synthetic example.</Typography>
+          <Typography component="h2" id="automatic-report-catalogue-heading" variant="h2"><UiText text={"Checked-in report examples"} /></Typography>
+          <Typography component="p"><UiText text={"Choose and explicitly run one registry-owned synthetic example."} /></Typography>
         </div>
         <StatusChip
           label={catalogueStatus === "ready" ? `${examples.length} available` :
@@ -178,11 +175,9 @@ export function AutomaticReportTechnicalDemoWorkspace({
             catalogueStatus === "ready" ? "success" : "neutral"}
         />
       </div>
-      {catalogueStatus === "loading" ? <p aria-live="polite" role="status">
-        Loading checked-in automatic-report catalogue.
-      </p> : null}
+      {catalogueStatus === "loading" ? <p aria-live="polite" role="status"><UiText text={"Loading checked-in automatic-report catalogue."} /></p> : null}
       {catalogueStatus === "failed" ? <Card className={cardStyles.panel} component="section">
-        <EnvelopeMessages
+        <UiElement as={EnvelopeMessages} textProps={["label"]}
           errors={catalogueEnvelope?.errors ?? []}
           label="Automatic report catalogue messages"
           warnings={catalogueEnvelope?.warnings ?? []}
@@ -192,7 +187,7 @@ export function AutomaticReportTechnicalDemoWorkspace({
           onClick={() => void loadCatalogue()}
           type="button"
           variant="contained"
-        >Retry catalogue</Button>
+        ><UiText text={"Retry catalogue"} /></Button>
       </Card> : null}
       {catalogueStatus === "ready" ? <div className={styles.catalogue}>
         {examples.map((example) => <Card
@@ -204,16 +199,16 @@ export function AutomaticReportTechnicalDemoWorkspace({
           component="article"
           key={example.id}
         >
-          <Typography component="h3" variant="h3">{example.label}</Typography>
-          <Typography component="p">{example.description}</Typography>
-          <Typography className={styles.disclosureText} component="p">{example.disclosure}</Typography>
+          <Typography component="h3" variant="h3"><UiText text={example.label} /></Typography>
+          <Typography component="p"><UiText text={example.description} /></Typography>
+          <Typography className={styles.disclosureText} component="p"><UiText text={example.disclosure} /></Typography>
           <Button
             className={[buttonStyles.button, buttonStyles.primary].join(" ")}
             disabled={runStatus === "running"}
             onClick={() => void runExample(example)}
             type="button"
             variant="contained"
-          >Run automatic report</Button>
+          ><UiText text={"Run automatic report"} /></Button>
         </Card>)}
       </div> : null}
     </section>
@@ -222,16 +217,14 @@ export function AutomaticReportTechnicalDemoWorkspace({
       className={[cardStyles.panel, styles.running].join(" ")}
       component="section"
     >
-      <p aria-live="polite" role="status">Running checked-in automatic report for {selectedExampleId}.</p>
-      {completedResult ? <Typography className={styles.disclosureText} component="p">
-        The completed report below is the previous successful result. It is not the result of the running attempt.
-      </Typography> : null}
+      <p aria-live="polite" role="status"><UiText text={"Running checked-in automatic report for "} />{selectedExampleId}.</p>
+      {completedResult ? <Typography className={styles.disclosureText} component="p"><UiText text={"The completed report below is the previous successful result. It is not the result of the running attempt."} /></Typography> : null}
     </Card> : null}
     {runEnvelope && (runEnvelope.errors.length > 0 || runEnvelope.warnings.length > 0) ? <Card
       className={cardStyles.panel}
       component="section"
     >
-      <EnvelopeMessages
+      <UiElement as={EnvelopeMessages} textProps={["label"]}
         errors={runEnvelope.errors}
         label="Automatic report run messages"
         warnings={runEnvelope.warnings}
@@ -241,13 +234,9 @@ export function AutomaticReportTechnicalDemoWorkspace({
       className={[cardStyles.panel, styles.emptyResult].join(" ")}
       component="section"
     >
-      <StatusChip label="Latest attempt failed" tone="error" />
-      <Typography component="p">
-        The latest checked-in automatic report attempt failed. The checked-in example remains available for another explicit attempt.
-      </Typography>
-      {completedResult ? <Typography className={styles.disclosureText} component="p">
-        The completed report below is the previous successful result. It does not belong to the failed latest attempt.
-      </Typography> : null}
+      <UiElement as={StatusChip} textProps={["label"]} label="Latest attempt failed" tone="error" />
+      <Typography component="p"><UiText text={"The latest checked-in automatic report attempt failed. The checked-in example remains available for another explicit attempt."} /></Typography>
+      {completedResult ? <Typography className={styles.disclosureText} component="p"><UiText text={"The completed report below is the previous successful result. It does not belong to the failed latest attempt."} /></Typography> : null}
     </Card> : null}
     {completedResult ? <AutomaticResearchReportResult
       activeTab={activeResultTab}
@@ -261,10 +250,8 @@ export function AutomaticReportTechnicalDemoWorkspace({
       className={[cardStyles.panel, styles.emptyResult].join(" ")}
       component="section"
     >
-      <StatusChip label="No completed automatic report yet" tone="neutral" />
-      <Typography component="p">
-        Explicitly run a checked-in example to review Report, Evidence, Markdown, and JSON.
-      </Typography>
+      <UiElement as={StatusChip} textProps={["label"]} label="No completed automatic report yet" tone="neutral" />
+      <Typography component="p"><UiText text={"Explicitly run a checked-in example to review Report, Evidence, Markdown, and JSON."} /></Typography>
     </Card>}
   </div>;
 }

@@ -81,7 +81,7 @@ def test_complete_selectable_embedded_linked_and_repeatable(case: str) -> None:
     for claim in saved.report.report_claims:
         assert "".join(claim.statement.split()) in compact_body
     assert "gamemarketlens-brand-v2" in text
-    assert "gamemarketlens-joint-a4-v4" in text
+    assert "gamemarketlens-joint-a4-v5" in text
     assert "GameMarketLens" in reader.pages[0].extract_text()
     assert "GameMarketLens" in reader.pages[-1].extract_text()
     assert publication.generated_at in text and publication.exported_at in text

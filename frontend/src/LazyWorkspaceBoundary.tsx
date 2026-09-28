@@ -13,6 +13,7 @@ import { Card, Typography } from "./components/ui/surface";
 import shellStyles from "./styles/app-shell.module.css";
 import buttonStyles from "./styles/shared/button.module.css";
 import cardStyles from "./styles/shared/card.module.css";
+import { UiText } from "./i18n/InterfaceLanguage";
 
 export interface NavigationFocusRequest {
   fallbackId: string;
@@ -61,7 +62,7 @@ function WorkspaceLoading({ label }: { label: string }) {
     component="section"
     role="status"
   >
-    <Typography component="p">Loading {label}…</Typography>
+    <Typography component="p"><UiText text={"Loading "} /><UiText text={label} />…</Typography>
   </Card>;
 }
 
@@ -83,18 +84,14 @@ function WorkspaceLoadError({
   }, [active]);
 
   return <Card className={cardStyles.panel} component="section" role="alert">
-    <Typography component="h2" id={`${boundaryId}-load-error`} ref={heading} tabIndex={-1} variant="h2">
-      This workspace could not be loaded
-    </Typography>
-    <Typography component="p">
-      The primary research workspace is still available. No backend or provider request was sent by this loading failure.
-    </Typography>
+    <Typography component="h2" id={`${boundaryId}-load-error`} ref={heading} tabIndex={-1} variant="h2"><UiText text={"This workspace could not be loaded"} /></Typography>
+    <Typography component="p"><UiText text={"The primary research workspace is still available. No backend or provider request was sent by this loading failure."} /></Typography>
     <Button
       className={[buttonStyles.button, buttonStyles.secondary].join(" ")}
       onClick={onReturn}
       type="button"
     >
-      {returnLabel}
+      <UiText text={returnLabel} />
     </Button>
   </Card>;
 }

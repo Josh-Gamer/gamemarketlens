@@ -10,9 +10,21 @@ Status: current workflow guide. Hosted access is controlled; public registration
 6. Regenerate only the exact saved scope through explicit reauthorization. A child has a new generation and immutable parent/root linkage; changed inputs require a new root.
 7. Protected roots and children share five active slots across supported families. A full account requires an explicit named deletion; there is no automatic eviction. Deletion semantics retain tombstone/cost/audit duties and do not promise secure erase or full account closure.
 
+## Interface preferences
+
+Choose English or 简体中文 in the header, or in Menu on a narrow screen. The
+first visit follows the browser's first preferred language: Chinese selects
+Simplified Chinese; other languages select English. Manual choices are remembered.
+Theme offers Light, Dark and Follow system; only Follow system follows subsequent
+OS changes. These preferences preserve the current route, draft, selected game and
+report view without starting new research. GameMarketLens remains the English
+brand. Report prose, evidence originals and canonical exports retain their original
+language; the PDF remains a light research edition. Structured price displays use
+two decimals, while original supplier precision stays in canonical JSON.
+
 ## Joint evidence notes
 
-The last two joint chapters can remain **Insufficient evidence for game/market conclusions** while containing useful saved limits or pending checks. Read those notes in the chapter and Evidence view. They distinguish retained versus cited samples, missing streams, source scope, unknown score denominators and supplier observation time from retrieval. A dated quote is not a current checkout guarantee; high/low critic scores are not positive/negative player sentiment.
+The final two joint chapters can remain **Insufficient evidence for game/market conclusions** while containing useful saved limits or pending checks. Read those notes in the chapter and Evidence view. They distinguish retained versus cited samples, missing streams, source scope, unknown score denominators and supplier observation time from retrieval. A dated quote is not a current checkout guarantee; high/low critic scores are not positive/negative player sentiment.
 
 Pending checks are questions tied to saved gaps, not completed research or automatic new requests. Reopening an older report shows its original notes and canonical JSON/Markdown; it does not generate new analysis. [The bounded correction record](../project/r4-joint-evidence-utility.md) explains the preserved limits.
 
@@ -42,7 +54,7 @@ See the [implementation and bounded acceptance](../project/gamemarketlens-resear
 
 ## Optional Steam page supplement
 
-The existing C17 flow permits explicit Steam candidate confirmation and an optional Store-page supplement. Direct reports do not require the extension. Check readiness/Send is explicit; complete an age form manually. Login, verification, errors and wrong-game pages are separate outcomes. Never supply cookies, account/payment state or credentials.
+The existing C17 flow permits explicit Steam candidate confirmation and an optional Store-page supplement. Open the **English Steam product page** before Check or Send, even when the GameMarketLens interface is Chinese. Direct reports do not require the extension. Check readiness/Send is explicit; complete an age form manually. Login, verification, errors and wrong-game pages are separate outcomes. Never supply cookies, account/payment state or credentials.
 
 For a first local extension target, use **Advanced: local development**, enable local targets and select the exact address before Check/Send. The formal package and the offline acceptance package have separate permissions and content boundaries. See the [extension workspace](../../webextension/README.md). GameMarketLens received means acknowledgement; Generate with supplement and confirmed Save are separate actions.
 

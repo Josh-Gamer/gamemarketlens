@@ -8,7 +8,12 @@ import { AccountSession } from "./accountSession";
 import { AccountSessionProvider } from "./AccountSessionBoundary";
 import "./styles/game-market-lens.css";
 import "./styles/workspaces.css";
+import { InterfaceLanguageProvider, UiText } from "./i18n/InterfaceLanguage";
+import "./styles/interface-language.css";
+import { AppearanceProvider, initializeAppearance } from "./appearance/Appearance";
+import "./styles/appearance.css";
 
+initializeAppearance();
 const root = document.getElementById("root");
 
 if (!root) {
@@ -24,12 +29,12 @@ function startupContent() {
     const account = new AccountSession(new BffTransport(profile));
     return <AccountSessionProvider account={account}><App /></AccountSessionProvider>;
   } catch {
-    return <main><h1>Application configuration unavailable</h1>
-      <p role="alert">The application could not start with this configuration. No API request was made.</p></main>;
+    return <main><h1><UiText text={"Application configuration unavailable"} /></h1>
+      <p role="alert"><UiText text={"The application could not start with this configuration. No API request was made."} /></p></main>;
   }
 }
 
 const content = startupContent();
 createRoot(root).render(
-  <StrictMode>{content}</StrictMode>
+  <StrictMode><AppearanceProvider><InterfaceLanguageProvider>{content}</InterfaceLanguageProvider></AppearanceProvider></StrictMode>
 );

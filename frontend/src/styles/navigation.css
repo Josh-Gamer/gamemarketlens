@@ -1,0 +1,57 @@
+/* Space-driven navigation: the compact menu also serves enlarged desktop layouts. */
+.gml-site-header .gml-header-inner { display: grid; grid-template-columns: auto minmax(0,1fr) auto auto auto; gap: 1rem; padding-block: 1rem; }
+.gml-desktop-preferences { justify-self: end; }
+.gml-header-actions, .gml-desktop-preferences { display: flex; align-items: center; gap: .7rem; min-width: 0; }
+.gml-site-header .gml-session-label { position: static; min-inline-size: 0; max-inline-size: 10em; white-space: normal; text-align: start; font-size: .74rem; }
+.gml-site-header .gml-main-nav { display: flex; width: auto; grid-column: auto; grid-row: auto; justify-self: end; gap: .3rem; }
+.gml-site-header .gml-main-nav a { padding: .65rem .7rem; min-height: 44px; }
+.gml-site-header .gml-main-nav svg { display: block; width: 18px; height: 18px; }
+.gml-site-header .gml-language-control { grid-column: auto; grid-row: auto; }
+.gml-root .gml-site-header .gml-appearance-control { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 44px; padding: .65rem .5rem; margin: 0; border: 0; border-radius: .3rem; background: transparent; color: #c2cfd7; font: 400 .76rem/1.5 var(--gml-font); white-space: nowrap; cursor: pointer; }
+.gml-appearance-control > svg { flex: 0 0 auto; }
+.gml-root .gml-site-header .gml-appearance-control:is(:hover, [data-popup-open]) { background: #203142; color: #fff; }
+.gml-root .gml-site-header .gml-language-control { color: #c2cfd7; }
+.gml-root .gml-site-header .gml-language-control select { min-height: 44px; background: var(--gml-night); color: #c2cfd7; font-family: var(--gml-font); font-size: .76rem; border: 0; padding: .45rem .1rem; }
+.gml-root .gml-site-header .gml-language-control select:hover { color: #fff; }
+.gml-root .gml-site-header :is(.gml-main-nav a, .gml-appearance-control, .gml-language-control select) { font: 400 .83rem/1.5 var(--gml-font); }
+:lang(zh-CN) .gml-root .gml-site-header :is(.gml-main-nav a, .gml-appearance-control, .gml-language-control select) { font-size: .86rem; line-height: 1.6; letter-spacing: 0; }
+.gml-theme-positioner { z-index: 70; }
+.gml-theme-menu { min-width: 12rem; max-width: calc(100vw - 2rem); padding: .4rem; border: 1px solid var(--gml-line); border-radius: .5rem; background: var(--gml-paper-raised); color: var(--gml-ink); box-shadow: 0 12px 32px #0003; font: 400 .88rem/1.5 var(--gml-font); outline: none; }
+.gml-theme-option { display: grid; grid-template-columns: 18px minmax(0,1fr) 16px; align-items: center; gap: .75rem; min-height: 44px; padding: .65rem .75rem; border-radius: .25rem; cursor: pointer; outline: none; }
+.gml-theme-option[data-highlighted] { background: var(--gml-paper-muted); outline: 2px solid var(--gml-focus); outline-offset: -2px; }
+.gml-theme-option[data-checked] { color: var(--gml-cyan-deep); }
+.gml-theme-check { display: flex; align-items: center; justify-content: center; }
+.gml-theme-menu:lang(zh-CN) { line-height: 1.6; }
+.gml-compact-brand, .gml-menu-trigger { display: none; }
+.gml-monogram { display: block; width: 100px; height: 34px; color: var(--gml-cyan); }
+.gml-menu-trigger, .gml-menu-close { align-items: center; justify-content: center; gap: .5rem; min-height: 44px; padding: .6rem .7rem; border: 1px solid #647f8b; border-radius: .35rem; background: transparent; color: inherit; font: 600 .88rem/1.4 var(--gml-font); cursor: pointer; }
+.gml-menu-trigger svg, .gml-menu-close svg { flex: 0 0 auto; }
+.gml-menu-trigger:hover { background: #203142; }
+.gml-dialog.gml-navigation-panel { inset: 0 0 0 auto; transform: none; width: min(27rem, 100%); height: 100dvh; max-height: 100dvh; border-radius: 0; padding: max(1rem, env(safe-area-inset-top)) max(1.2rem, env(safe-area-inset-right)) max(2rem, env(safe-area-inset-bottom)) max(1.2rem, env(safe-area-inset-left)); overscroll-behavior: contain; }
+.gml-navigation-heading { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: .75rem; padding-bottom: 1.3rem; }
+.gml-navigation-heading h2 { font-size: 1.4rem; line-height: 1.4; letter-spacing: 0; margin: 0; }
+.gml-menu-close { display: inline-flex; border-color: var(--gmi-color-border-strong); }
+.gml-navigation-panel nav { display: grid; gap: .45rem; margin-bottom: 2rem; }
+.gml-navigation-panel nav a { display: flex; gap: .9rem; align-items: center; min-height: 54px; padding: .8rem 1rem; border: 2px solid transparent; border-radius: .35rem; text-decoration: none; font-size: 1rem; line-height: 1.5; color: var(--gml-ink); }
+.gml-navigation-panel nav a svg { flex: 0 0 auto; }
+.gml-navigation-panel nav a:hover { background: var(--gml-paper-muted); }
+.gml-navigation-panel nav a.active { border-color: var(--gml-cyan-deep); background: var(--gml-paper-muted); font-weight: 600; }
+.gml-preference-group { min-width: 0; border: 0; border-top: 1px solid var(--gml-line); padding: 1rem 0 0; margin: 0 0 1.6rem; }
+.gml-preference-group legend { padding-inline: 0 .75rem; color: var(--gml-muted); font-size: .84rem; font-weight: 600; }
+.gml-preference-options { display: flex; flex-wrap: wrap; gap: .65rem; }
+.gml-preference-options label { display: inline-flex; align-items: center; gap: .5rem; min-height: 44px; padding: .65rem .8rem; border: 1px solid var(--gmi-color-border-strong); border-radius: .35rem; cursor: pointer; font-size: .9rem; line-height: 1.5; }
+.gml-preference-options label:has(:checked) { border-color: var(--gml-cyan-deep); background: var(--gml-paper-muted); }
+.gml-dialog .gml-preference-options input { width: 1.1rem; height: 1.1rem; margin: 0; padding: 0; accent-color: var(--gml-cyan-deep); flex: 0 0 auto; }
+@media (max-width: 1240px) {
+  .gml-site-header .gml-header-inner { grid-template-columns: auto minmax(0,1fr); min-height: 76px; }
+  .gml-site-header .gml-main-nav, .gml-desktop-preferences, .gml-full-brand { display: none; }
+  .gml-compact-brand, .gml-menu-trigger { display: inline-flex; }
+  .gml-header-actions { justify-content: flex-end; flex-wrap: wrap; gap: .4rem .8rem; }
+  .gml-site-header .gml-session-label { max-inline-size: 10em; }
+  .gml-root .gml-brand-link { display: inline-flex; align-items: center; min-height: 44px; }
+}
+@media (max-width: 359px) {
+  .gml-site-header .gml-header-inner { gap: .6rem; padding-inline: 1rem; }
+  .gml-header-actions { gap: .3rem .6rem; }
+  .gml-monogram { width: 85px; height: 30px; }
+}

@@ -7,6 +7,7 @@ import { useReportWorkflow, type WorkflowReply } from "./reportWorkflow";
 import { isSteamBrowserCaptureMessage, type SteamBrowserCaptureMessage } from "./steamBrowserHandoff";
 import { steamAppIdFromInput } from "./steamCandidates";
 import styles from "./SteamCandidates.module.css";
+import { UiElement, UiText } from "./i18n/InterfaceLanguage";
 
 export function JointSteamSupplementPanel({ identity, active, locked, previousReportId, onBusy, onResult }: {
   identity: JointIdentity; active: boolean; locked: boolean; previousReportId: string | null;
@@ -123,47 +124,45 @@ export function JointSteamSupplementPanel({ identity, active, locked, previousRe
         setNote("Completion is unconfirmed. Check report history before starting again. Nothing was replayed."); }
     } finally { if (request.current === controller) request.current = null; }
   }
-  return <section className={styles.panel} aria-label="Steam candidates and optional supplement">
-    <h4>Steam candidates</h4>
-    <p>Find uses the existing verified identity: at most one admitted mapping, zero new source requests and zero model calls.</p>
-    <Button disabled={!available} onClick={() => setDiscovered(true)}>Find Steam candidates</Button>
+  return <UiElement as={"section"} textProps={["aria-label"]} className={styles.panel} aria-label="Steam candidates and optional supplement">
+    <h4><UiText text={"Steam candidates"} /></h4>
+    <p><UiText text={"Find uses the existing verified identity: at most one admitted mapping, zero new source requests and zero model calls."} /></p>
+    <Button disabled={!available} onClick={() => setDiscovered(true)}><UiText text={"Find Steam candidates"} /></Button>
     {discovered && (candidate ? <article className={styles.candidate}>
-      <h5>{candidate.title} · Steam AppID {candidate.binding.provider_id}</h5>
-      <p><a href={"https://store.steampowered.com/app/" + candidate.binding.provider_id + "/"} target="_blank" rel="noreferrer">Steam store page</a>
-        {" · "}<a href={candidate.source_url} target="_blank" rel="noreferrer">Matching source</a></p>
-      <p>Previously verified official cross-ID. Evidence: {candidate.binding.evidence_references.join(", ")}.</p>
-      <p>Type: {candidate.binding.game_type.replaceAll("_", " ")}. Edition: {candidate.binding.edition.replaceAll("_", " ")}.
-        Platform: {candidate.binding.platform}. Region: {candidate.binding.region}. Release information: unknown.</p>
-      <Button disabled={!available || confirmed} onClick={() => setConfirmed(true)}>{confirmed ? "Steam game confirmed" : "Confirm Steam game"}</Button>
-    </article> : <p>No reliable Steam candidate is admitted for this selection. Unknown AppIDs are not invented.</p>)}
+      <h5>{candidate.title}<UiText text={" · Steam AppID "} />{candidate.binding.provider_id}</h5>
+      <p><a href={"https://store.steampowered.com/app/" + candidate.binding.provider_id + "/"} target="_blank" rel="noreferrer"><UiText text={"Steam store page"} /></a>
+        {" · "}<a href={candidate.source_url} target="_blank" rel="noreferrer"><UiText text={"Matching source"} /></a></p>
+      <p><UiText text={"Previously verified official cross-ID. Evidence: "} />{candidate.binding.evidence_references.join(", ")}.</p>
+      <p><UiText text={"Type: "} />{candidate.binding.game_type.replaceAll("_", " ")}<UiText text={". Edition: "} />{candidate.binding.edition.replaceAll("_", " ")}<UiText text={". Platform: "} />{candidate.binding.platform}<UiText text={". Region: "} />{candidate.binding.region}<UiText text={". Release information: unknown."} /></p>
+      <Button disabled={!available || confirmed} onClick={() => setConfirmed(true)}>{confirmed ? <UiText text={"Steam game confirmed"} /> : <UiText text={"Confirm Steam game"} />}</Button>
+    </article> : <p><UiText text={"No reliable Steam candidate is admitted for this selection. Unknown AppIDs are not invented."} /></p>)}
     <div className={styles.manual}>
-      <TextField label="Steam AppID or store link" value={manual} disabled={!choosing}
+      <UiElement as={TextField} textProps={["label"]} label="Steam AppID or store link" value={manual} disabled={!choosing}
         onChange={event => setManual(event.target.value)} fullWidth />
     <Button disabled={!choosing || !manual} onClick={() => {
       if (candidate && steamAppIdFromInput(manual) === Number(candidate.binding.provider_id)) {
         setConfirmed(true); setDiscovered(true); setNote("The manual input matches the admitted Steam identity.");
       } else { setConfirmed(false); setNote("This AppID is not the admitted identity. Resolve the identity conflict before using it."); }
-    }}>Confirm manual Steam input</Button>
+    }}><UiText text={"Confirm manual Steam input"} /></Button>
     </div>
-    <section className={styles.supplement} aria-label="Optional Steam store page supplement">
-    <h4>Optional Steam store page supplement</h4>
-    <p>You can generate a report without installing an extension. Missing Store content does not exclude Steam Reviews or other qualified evidence.</p>
+    <UiElement as={"section"} textProps={["aria-label"]} className={styles.supplement} aria-label="Optional Steam store page supplement">
+    <h4><UiText text={"Optional Steam store page supplement"} /></h4>
+    <p><UiText text={"You can generate a report without installing an extension. Missing Store content does not exclude Steam Reviews or other qualified evidence."} /></p>
+    <p className="gml-steam-language-note"><strong><UiText text={"Use the English Steam store page."} /></strong>{" "}<UiText text={"In Steam’s language menu, select English before checking or sending the page. This requirement is independent of the GameMarketLens interface language."} /></p>
     <Button ref={actionButton} disabled={!available || !confirmed || stage === "waiting" || stage === "received"}
-      onClick={() => void act("begin")}>Supplement Steam store page</Button>
+      onClick={() => void act("begin")}><UiText text={"Supplement Steam store page"} /></Button>
     {(stage === "waiting" || stage === "received") && <>
-      <p>Open the confirmed Steam page. If its game description is already visible, it is ready.
-        Only if Steam shows an age check, complete it yourself. Login, additional verification and errors must be resolved separately.</p>
-      <p>The extension checks only after your action. Use Check page readiness or Send current Steam page once.
-        Only public store fields are sent; no birthday, cookies or account information.</p>
-      <Button disabled={!canCancel} onClick={() => void act("cancel")}>Cancel supplement</Button>
+      <p><UiText text={"Open the confirmed Steam page. If its game description is already visible, it is ready. Only if Steam shows an age check, complete it yourself. Login, additional verification and errors must be resolved separately."} /></p>
+      <p><UiText text={"The extension checks only after your action. Use Check page readiness or Send current Steam page once. Only public store fields are sent; no birthday, cookies or account information."} /></p>
+      <Button disabled={!canCancel} onClick={() => void act("cancel")}><UiText text={"Cancel supplement"} /></Button>
     </>}
-    {stage === "received" && <Button variant="contained" disabled={!available} onClick={() => void act("generate")}>Generate new report with supplement</Button>}
-    <p role="status">{stage === "preparing" ? "Preparing supplement…" : stage === "generating" ? "Report generating… Saving is not yet confirmed." : note}</p>
-    </section>
+    {stage === "received" && <Button variant="contained" disabled={!available} onClick={() => void act("generate")}><UiText text={"Generate new report with supplement"} /></Button>}
+    <p role="status">{stage === "preparing" ? <UiText text={"Preparing supplement…"} /> : stage === "generating" ? <UiText text={"Report generating… Saving is not yet confirmed."} /> : <UiText text={note} />}</p>
+    </UiElement>
     {marker && active && !locked && <div id="gmi-steam-page-handoff-marker" hidden
       data-handoff-protocol="gmi_steam_page_handoff_v1" data-capture-protocol={marker.capture_protocol}
       data-pairing-id={marker.pairing_id} data-bridge-nonce={marker.bridge_nonce}
       data-steam-app-id={marker.research_object.steam_app_id}
       data-research-object-revision={marker.research_object.research_object_revision} data-expires-at={marker.expires_at} />}
-  </section>;
+  </UiElement>;
 }

@@ -29,6 +29,7 @@ import styles from "./AutomaticReportRegenerationWorkspace.module.css";
 // Regeneration keeps the transport-specific parent descriptor private to its adapter.
 import buttonStyles from "./styles/shared/button.module.css";
 import cardStyles from "./styles/shared/card.module.css";
+import { useUiCopy, UiElement, UiText } from "./i18n/InterfaceLanguage";
 
 type RegenerationStatus =
   | "idle"
@@ -106,6 +107,7 @@ export function AutomaticReportRegenerationWorkspace({
   selectedParentId: string | null;
   active?: boolean;
 }) {
+  const t = useUiCopy();
   const { kind: workflowKind, current: workflowCurrent, canGenerate, inFlight: workflowInFlight, createReportRegenerationIntent, runReportRegenerationIntent, beginReportRegenerationBrowserHandoff,
     submitReportRegenerationBrowserHandoff, cancelReportRegenerationBrowserHandoff } = useReportWorkflow();
   const parent: ReportHistoryDetail | null = !suppliedParent ? null : "kind" in suppliedParent ? suppliedParent
@@ -425,12 +427,8 @@ export function AutomaticReportRegenerationWorkspace({
     {parent ? <Card className={[cardStyles.panel, styles.controlPanel].join(" ")} component="section">
       <div className={styles.headingRow}>
         <div>
-          <Typography component="h3" id="saved-report-regeneration-heading" variant="h3">
-            Regenerate the same scope
-          </Typography>
-          <Typography component="p">
-            Use the exact saved request scope and reacquire every source freshly. Availability and report contents may differ; the configured provider/model and possible provider cost apply. Success creates a new report ID, and the saved parent is never edited.
-          </Typography>
+          <Typography component="h3" id="saved-report-regeneration-heading" variant="h3"><UiText text={"Regenerate the same scope"} /></Typography>
+          <Typography component="p"><UiText text={"Use the exact saved request scope and reacquire every source freshly. Availability and report contents may differ; the configured provider/model and possible provider cost apply. Success creates a new report ID, and the saved parent is never edited."} /></Typography>
         </div>
         {canRequest ? <Button
           className={[buttonStyles.button, buttonStyles.primary].join(" ")}
@@ -438,37 +436,31 @@ export function AutomaticReportRegenerationWorkspace({
           onClick={(event) => openDialog(event.currentTarget)}
           type="button"
           variant="contained"
-        >Regenerate same scope</Button> : null}
+        ><UiText text={"Regenerate same scope"} /></Button> : null}
       </div>
-      {eligibility?.status === "candidate" ? <p className={styles.notice}>
-        The server checks current availability and the exact saved scope when you confirm.
-      </p> : null}
-      {eligibility?.status === "legacy_unavailable" ? <p className={styles.notice}>
-        This legacy saved report has no metadata-v2 same-scope descriptor. Regenerate from the ordinary research route instead.
-      </p> : null}
-      {eligibility?.status === "cleanup_pending" ? <p className={styles.notice}>
-        History cleanup is pending, so a new regeneration intent cannot be created yet.
-      </p> : null}
+      {eligibility?.status === "candidate" ? <p className={styles.notice}><UiText text={"The server checks current availability and the exact saved scope when you confirm."} /></p> : null}
+      {eligibility?.status === "legacy_unavailable" ? <p className={styles.notice}><UiText text={"This legacy saved report has no metadata-v2 same-scope descriptor. Regenerate from the ordinary research route instead."} /></p> : null}
+      {eligibility?.status === "cleanup_pending" ? <p className={styles.notice}><UiText text={"History cleanup is pending, so a new regeneration intent cannot be created yet."} /></p> : null}
       <details className={styles.disclosure}>
-        <summary>What will stay the same?</summary>
+        <summary><UiText text={"What will stay the same?"} /></summary>
         <dl className={styles.scopeGrid}>
-          <div><dt>Report family</dt><dd>{parent.summary.family}</dd></div>
-          <div><dt>Generation operation</dt><dd>{parent.summary.operation}</dd></div>
-          <div><dt>Execution</dt><dd>{eligibility?.execution_kind ?? (parent.kind === "protected" ? "Confirmed by the server" : "Unavailable")}</dd></div>
-          <div><dt>Parent generation</dt><dd>{parent.summary.generation}</dd></div>
+          <div><dt><UiText text={"Report family"} /></dt><dd>{parent.summary.family}</dd></div>
+          <div><dt><UiText text={"Generation operation"} /></dt><dd>{parent.summary.operation}</dd></div>
+          <div><dt><UiText text={"Execution"} /></dt><dd><UiText text={eligibility?.execution_kind ?? (parent.kind === "protected" ? "Confirmed by the server" : "Unavailable")} /></dd></div>
+          <div><dt><UiText text={"Parent generation"} /></dt><dd>{parent.summary.generation}</dd></div>
         </dl>
-        <p>The backend privately binds the exact persisted descriptor and scope digest. No editable source ID, title, language, provider member, or Steam binding is accepted here.</p>
+        <p><UiText text={"The backend privately binds the exact persisted descriptor and scope digest. No editable source ID, title, language, provider member, or Steam binding is accepted here."} /></p>
       </details>
       <Typography
         component="h4"
         ref={statusHeading}
         tabIndex={-1}
         variant="h3"
-      >Regeneration status</Typography>
+      ><UiText text={"Regeneration status"} /></Typography>
       <p aria-live="polite" className={styles.status} role="status">
-        {statusText(status)}
+        <UiText text={statusText(status)} />
       </p>
-      <EnvelopeMessages
+      <UiElement as={EnvelopeMessages} textProps={["label"]}
         errors={envelope?.errors ?? []}
         label="Same-scope regeneration messages"
         warnings={envelope?.warnings ?? []}
@@ -485,12 +477,12 @@ export function AutomaticReportRegenerationWorkspace({
           hidden
           id="gmi-steam-page-handoff-marker"
         />
-        <p>Complete any provider access manually in Steam, then use the existing GameMarketLens WebExtension action to send the current page.</p>
+        <p><UiText text={"Complete any provider access manually in Steam, then use the existing GameMarketLens WebExtension action to send the current page."} /></p>
         <dl className={styles.scopeGrid}>
-          <div><dt>Steam AppID</dt><dd>{pairingMarker.selected.steamAppId}</dd></div>
-          <div><dt>Research revision</dt><dd>{pairingMarker.selected.researchObjectRevision}</dd></div>
-          <div><dt>Pairing</dt><dd>{pairingMarker.pairingId}</dd></div>
-          <div><dt>Expires</dt><dd>{pairingMarker.expiresAt}</dd></div>
+          <div><dt><UiText text={"Steam AppID"} /></dt><dd>{pairingMarker.selected.steamAppId}</dd></div>
+          <div><dt><UiText text={"Research revision"} /></dt><dd>{pairingMarker.selected.researchObjectRevision}</dd></div>
+          <div><dt><UiText text={"Pairing"} /></dt><dd>{pairingMarker.pairingId}</dd></div>
+          <div><dt><UiText text={"Expires"} /></dt><dd>{pairingMarker.expiresAt}</dd></div>
         </dl>
         <div className={styles.actions}>
           <Button
@@ -501,10 +493,8 @@ export function AutomaticReportRegenerationWorkspace({
             )}
             type="button"
             variant="contained"
-          >Open Steam page</Button>
-          <Button onClick={() => void cancelBrowserHandoff()} type="button" variant="outlined">
-            Cancel browser handoff
-          </Button>
+          ><UiText text={"Open Steam page"} /></Button>
+          <Button onClick={() => void cancelBrowserHandoff()} type="button" variant="outlined"><UiText text={"Cancel browser handoff"} /></Button>
         </div>
       </div> : null}
     </Card> : null}
@@ -517,7 +507,7 @@ export function AutomaticReportRegenerationWorkspace({
         downloadsEnabled={active && !busy}
         idPrefix={RESULT_ID_PREFIX}
         inspectedClaimId={inspectedClaimId}
-        label={`${automaticResearchReportExport(result).research_object.title} — ${currentResult?.capture?.kind === "protected" && status !== "completed" ? "Previous successful result" : "Current generated result"}`}
+        label={t("{value1} — {value2}", { value1: automaticResearchReportExport(result).research_object.title, value2: t(currentResult?.capture?.kind === "protected" && status !== "completed" ? "Previous successful result" : "Current generated result") })}
         onCloseInspector={closeInspector}
         onInspect={inspectEvidence}
         onTabChange={(tab) => {
@@ -527,11 +517,7 @@ export function AutomaticReportRegenerationWorkspace({
         }}
       />
       <p className={styles.refreshGuidance}>
-        {currentResult?.capture?.kind === "protected" && status !== "completed"
-          ? "The previous successful result remains available. This attempt has not produced a new result. "
-          : "This is the current regenerated result. "}
-        Choose Refresh in Recent reports to update the latest-five list; no child report is opened automatically.
-      </p>
+        {currentResult?.capture?.kind === "protected" && status !== "completed" ? <UiText text={"The previous successful result remains available. This attempt has not produced a new result. "} /> : <UiText text={"This is the current regenerated result. "} />}<UiText text={"Choose Refresh in Recent reports to update the latest-five list; no child report is opened automatically."} /></p>
     </div> : null}
 
     <SessionConfirmation open={dialogOpen} onInvalidate={() => {
@@ -547,28 +533,28 @@ export function AutomaticReportRegenerationWorkspace({
       style={workflowCurrent() ? undefined : { display: "none" }}
       slotProps={{ transition: { onExited: finishDialogExit } }}
     >
-      <DialogTitle id="same-scope-regeneration-title">Regenerate this exact scope?</DialogTitle>
+      <DialogTitle id="same-scope-regeneration-title"><UiText text={"Regenerate this exact scope?"} /></DialogTitle>
       <DialogContent>
         <DialogContentText component="div" id="same-scope-regeneration-description">
-          <p>This creates one short-lived, single-use intent. Confirmation sends exactly one intent-creation request; cancelling this dialog sends none.</p>
-          <p>Every source in the exact saved scope will be reacquired. Source availability and report contents may differ, and the configured report provider/model path and possible provider cost apply.</p>
-          <p>The saved parent remains immutable and the scope cannot be edited. A successful durable result is saved as a new child with a new report ID; if history saving fails, the current result remains available.</p>
-          <p>Browser-assisted report families require a brand-new WebExtension handoff.</p>
+          <p><UiText text={"This creates one short-lived, single-use intent. Confirmation sends exactly one intent-creation request; cancelling this dialog sends none."} /></p>
+          <p><UiText text={"Every source in the exact saved scope will be reacquired. Source availability and report contents may differ, and the configured report provider/model path and possible provider cost apply."} /></p>
+          <p><UiText text={"The saved parent remains immutable and the scope cannot be edited. A successful durable result is saved as a new child with a new report ID; if history saving fails, the current result remains available."} /></p>
+          <p><UiText text={"Browser-assisted report families require a brand-new WebExtension handoff."} /></p>
           {parent ? <dl className={styles.scopeGrid}>
-            <div><dt>Title</dt><dd>{parent.summary.title}</dd></div>
-            <div><dt>Family</dt><dd>{parent.summary.family}</dd></div>
-            <div><dt>Execution</dt><dd>{eligibility?.execution_kind ?? "Confirmed by the server"}</dd></div>
+            <div><dt><UiText text={"Title"} /></dt><dd>{parent.summary.title}</dd></div>
+            <div><dt><UiText text={"Family"} /></dt><dd>{parent.summary.family}</dd></div>
+            <div><dt><UiText text={"Execution"} /></dt><dd>{eligibility?.execution_kind ?? <UiText text={"Confirmed by the server"} />}</dd></div>
           </dl> : null}
         </DialogContentText>
       </DialogContent>
       <DialogActions>
-        <Button disabled={busy} onClick={cancelDialog} type="button">Cancel</Button>
+        <Button disabled={busy} onClick={cancelDialog} type="button"><UiText text={"Cancel"} /></Button>
         <Button
           disabled={busy || !parent || !canGenerate()}
           onClick={() => void confirmRegeneration()}
           type="button"
           variant="contained"
-        >Confirm regeneration</Button>
+        ><UiText text={"Confirm regeneration"} /></Button>
       </DialogActions>
     </Dialog></SessionConfirmation>
   </section>;

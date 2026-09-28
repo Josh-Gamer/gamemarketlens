@@ -9,6 +9,16 @@ keeps its separate MUI/Emotion presentation and reset; the protected bundle reje
 MUI/Emotion dependencies. R6 acceptance/delivery is tracked in the
 [whole-site record](../docs/project/gamemarketlens-website-redesign.md).
 
+The main interface supports English and Simplified Chinese. Its first language
+follows the browser's first preference; an explicit selection persists separately
+from Light, Dark or Follow system. Self-hosted Latin fonts retain the existing
+English style, while bounded Source Han Sans subsets supply Chinese. The brand
+wordmark remains English. The compact menu preserves the same destinations and
+preferences; neither preference repeats research or changes saved originals.
+See the [interface implementation and acceptance record](../docs/project/gamemarketlens-interface-preferences.md)
+and [font provenance](src/assets/fonts/README.md). Structured prices display two
+decimals in the site and joint PDF; canonical supplier precision remains intact.
+
 The implemented protected profile wraps the same research/report business owners
 and has later bounded hosted adoption. Current deployment and open
 acceptance limits are owned by the [runtime baseline](../docs/project/runtime-baseline.md)

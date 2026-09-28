@@ -6,21 +6,18 @@ This is a rolling snapshot, not an append-only history. Start with [AGENTS](AGEN
 
 ## Fresh authority and baseline
 
-The R6 public-brand-copy follow-up started from verified7bca87e and reused the
-assigned e4d2 worktree/feature `codex/gamemarketlens-r6-redesign`. Material
-`e04418dad36c4e4fc1d7d8e00efe18721aaa044b`, tree
-`2fbb4a3fad3674bbf993adda0aa2075dccc7aaab`, sole parent7bca87e, was delivered
-by direct FF/main push. September27 native fetch/FETCH_HEAD/HEAD/main/
-origin/main/direct remote and GitHub agreed. Only this authorized lineage moved
-main. The author's subsequent interface-language request has separate local
-preparation; it is not shipped or accepted by the copy-only material. This
-two-file correction records completed facts; resolve its eventual SHA from Git.
-The preceding full R6 redesign started from963ecfa and delivered corrections
-through1113dd5 (tree48e716b, parentfadaf61), followed by status7bca87e.
-The [R6 primary record](docs/project/gamemarketlens-website-redesign.md) owns the
-implementation, visual evidence, samples, first failures and NOT RUN. The earlier
-[PDF record](docs/project/gamemarketlens-research-pdf.md) retains its independent
-v2 delivery and historical acceptance; R6 adopts the subsequent v4 template.
+The approved interface/appearance follow-up starts from verified
+`e5a92f26a70d22a29f5ec4cdd31583982f851bb6`, tree
+`83775d4843c0c0d221e8ad9af9fa14664fc811f2`, and reuses the assigned e4d2
+worktree/feature `codex/gamemarketlens-r6-redesign`. September28 native
+fetch/FETCH_HEAD/HEAD/main/origin/main/direct remote and GitHub agree on this
+base. Local implementation and bounded acceptance are complete; material commit,
+direct FF/main delivery and actual CI are not yet recorded at this checkpoint.
+The [interface primary record](docs/project/gamemarketlens-interface-preferences.md)
+owns current changes, final screenshots, PDF samples and preserved failures.
+Prior R6 material through1113dd5/status7bca87e and brand-copy material
+e04418d/statuse5a92f2 remain historical delivered authority in the
+[R6 record](docs/project/gamemarketlens-website-redesign.md).
 
 Historical authority checkpoint: the post-trial entitlement/token slice started from verified `1a0ae7bba94aeb14ba951e9b41524e0f4b94230d`, tree `ad9976a74be7ef7945f1b7a1a87659268706d404`, sole parent f24d5e2, clean detached e2b7 worktree/main-origin0/0. Local feature `codex/r5-post-trial-entitlement` delivered material `f56d5ce163179f67a2d46b6fb590545086e9bda8`, tree `c34bd8f0df3a072da12fe3b155a8c7cbd03c701a`, followed by evidence e396fab/status59ae548. The separately approved live continuation started from verified59ae548 and delivered evidence `72c2523973226afdeb1a94058281b44c6dbd1ed7`, tree `3f7fba67d6bf09a920ea434e3426989c2a2293b2`, sole parent59ae548. Fresh native fetch/FETCH_HEAD/HEAD/main/origin/main/direct remote and GitHub agreed; both delivery worktrees were clean and main/origin0/0. Only this authorized lineage moved main. This compact two-file status correction records completed facts; resolve its eventual SHA from fresh Git without a self-referential commit.
 
@@ -30,66 +27,45 @@ The prior joint-live deployed material is `5aaf9de56b25ba50ed1804854547af51dc142
 
 ## Current slice and delivery
 
-The author-approved residual-brand-copy correction is delivered as e04418d.
-Its [single addendum](docs/project/gamemarketlens-website-redesign.md#r6-follow-up--public-brand-copy-september-28-2026)
-owns scope, focused40+60 tests and retained preparation failures. Actual material
-CI36357580642/job108728254901 passed9777 backend/two skips, both580-file typing
-targets,729-file Ruff, seven offline CLI paths,1305 frontend/85 files and129
-extension/14 files, typechecks/builds and production-loader acceptance.
-Normal Auto-Deploy dep-dasqh9avcj2c73b565hg from e04418d is Live1m29s.
-Read-back shows closed startup2026-09-27T23:38:34.183191Z; readiness returned
-204/zero/no-store at23:42:21Z. Anonymous production Account help opens by keyboard
-and uses GameMarketLens throughout;320/390/640/1440 DOM reflow has no horizontal
-overflow. A normal JPEG viewport was checked; CDP PNG and stitched full-page
-captures had rendering artifacts and are not accepted visual evidence. No new
-real200%, native extension Send or private report flow is claimed for this
-copy-only scope. Render still uses Node24.14.1 via its external setting.
-The separately requested bilingual interface is in preparation, not yet delivered.
+The author-approved interface follow-up implements English / 简体中文 with
+browser-language initialization and manual persistence; fixed existing Latin
+fonts plus self-hosted Source Han Sans; an English Plus Jakarta Sans 600 path
+wordmark and original compact GML; Light/Dark/System; compact navigation; explicit
+English Steam-page guidance; and two-decimal structured web/PDF prices.
+Final header: Research, Library, Methodology, language, Theme, Account, status.
+Original reports/JSON/Markdown, security, cost/source and five-slot limits remain.
 
-The preceding full R6 website and brand implementation remains delivered.
-React/TypeScript/Vite now use Tailwind, shadcn/Base UI compositions and custom
-components throughout the protected main site. Home, research/preparation, current
-report families/joint14, Evidence, Library, Account, Methodology and C17 retain
-their actual workflow owners. Main MUI/Emotion is excluded; opt-in local Legacy
-retains it. Original logo/favicon/app/extension/OG assets, SVG game worlds and
-pausable ribbon are included. Final spacing, standalone Account/status, quiet
-session checks and unavailable retry reflect the author's corrections. Saved
-full/partial/no-image joint reports all export PDF v4 with fixed vector motifs
-and unchanged originals/limits. IGDB PDF embedding purpose is expressly approved;
-acquisition remains bounded. Three synthetic vertical samples,60 inspected PDF
-pages (22/18/20),23 reviewed screenshots, final320/390/640 and author-established
-200% in-page acceptance are recorded; the author restored100% and confirmed favicon.
-Chrome/BFF v4 PDF matched newly saved Known Folder bytes/hash. All13 exact task PG
-containers and HTTPS servers stopped; temporary root certificate/private key removed.
+The [single primary record](docs/project/gamemarketlens-interface-preferences.md)
+owns local feedback (61 earlier frontend, final navigation24+3, PDF/price32),
+corrected failures, strict protected build58 files/3,110,867 bytes, exact font/
+identity reproduction and all acceptance details. Both languages/themes passed
+desktop and320/390/640 reflow; user-set/confirmed200% in-page acceptance passed,
+including a final navigation-order pass; the user restored100%. Eight native
+PNGs were reviewed. PDF v5's three samples/60 pages were rendered and reviewed;
+actual Chrome no-image PDF22 pages/235,733 bytes matched newly saved Known Folder
+disk evidence. Four task HTTPS helpers and labelled PG containers stopped;
+temporary root/key removed, browser overrides reset; synthetic volumes retained.
+Complete backend/frontend/extension suites, both full typing targets and seven
+CLI paths are CI-owned and remain unrun for this material at this checkpoint.
 
-Final material CI36346419261/job108696349276 passed at20:30Z September27:
-9777 backend/two existing skips/one existing warning, both580-file typing targets,
-729-file Ruff, seven offline CLI paths,1305 frontend tests/85 files,129 extension
-tests/14 files, both typechecks/builds and protected production-loader acceptance.
-Earlier mypy, route-inventory and23-case frontend failures and focused corrections
-remain in the primary record. Library reentry now makes one refresh; no security
-assertion, worker/isolation/retry setting or classifier was weakened.
+Prior brand-copy e04418d CI36357580642 passed9777 backend/two skips,1305 frontend,
+129 extension, full typing/Ruff/seven CLI/builds/loader. Normal Auto-Deploy
+dep-dasqh9avcj2c73b565hg was Live1m29s; closed startup23:38:34Z September27 and
+readiness204/no-store23:42:21Z were observed. This is the last production
+observation, not an interface-follow-up deployment. Render Node24.14.1 remains
+unsynchronized; system/frontend/extension CI use24.21.0, Auth0 Action Node22.
 
-Normal checksPass Auto-Deploy `dep-dasnq2btqb8s73a01l1g` from1113dd5 is Live
-(1m29s,0.5 CPU/512 MB). Safe startup at2026-09-27T20:32:31.911104Z recorded research
-mode closed; at20:33:25.2650449Z `/health/ready` returned204/zero bytes/no-store.
-No manual deploy/restart, production login/report/PDF or configuration mutation
-occurred. System and frontend/extension CI use Node24.21.0; Render actually used
-its existing NODE_VERSION24.14.1 despite the updated repository Blueprint pin.
-Production environment synchronization was not performed under this slice's
-read-only production boundary. Auth0 Action parity remains independently Node22.
-
-Engineering delivery does not close every R6 visual/human gate: a true original-
-main same-size browser screenshot/performance baseline and valid automated native
-foreground-switch observation are absent; actual foreground/privacy regressions
-pass. Author aesthetic and three-nondeveloper/four-game acceptance remain open.
-Native Save As, extension reload/hosted Send, external Auth0 branding, live IGDB
-acquisition and private/production PDF acceptance remain unclaimed or NOT RUN.
-Main JS is7.61% smaller; the >500kB advisory remains. The [design brief](docs/project/frontend-brand-brief.md)
-owns adopted direction; the primary record separates completed pages from evidence
-limits. Security/schema/cost/source/five-slot/closed-admission contracts remain.
-Auth0 entitlement/vendor investigation and A's real owner ZIP task remain paused;
-no new live window, custody disposal or tag/Release authority is implied.
+The preceding whole-site R6 delivered all named page/workflow owners,
+Tailwind/Base UI/custom presentation, original brand assets, game motifs/ribbon,
+partial/no-image joint PDFs and user-corrected session/spacing behavior.
+Its exact CI36346419261, historical screenshots/PDFs/native checks and13-container
+cleanup remain in the R6 record, not reclassified as current-tree acceptance.
+Original-main browser/performance baseline, native foreground-switch observation,
+author/wider3-nondeveloper/4-game acceptance, native Save As, hosted extension Send,
+external Auth0 branding and live IGDB/private-production PDF remain unaccepted
+or NOT RUN. The Vite size advisory remains. Public research/registration are
+closed at the adopted observation; schema r5na0027 and all independent duties
+remain. Paused identity/vendor/real-owner-ZIP work is not resumed. No tag/Release.
 
 ## Previous accepted identity slice
 

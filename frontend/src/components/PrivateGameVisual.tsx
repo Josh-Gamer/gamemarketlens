@@ -3,6 +3,7 @@ import { useAccountSession } from "../AccountSessionBoundary";
 import { requireCurrent } from "../bffTransport";
 import { GameVisual } from "./GameVisual";
 import Button from "./ui/button";
+import { UiText, UiElement } from "../i18n/InterfaceLanguage";
 
 type ImageResource = { url: string; kind: "artwork" | "cover" | "screenshot"; synthetic: boolean };
 /** Bytes enter only through the bounded authenticated transport; never an arbitrary URL. */
@@ -44,8 +45,8 @@ export function PrivateGameVisual({ title, reportId, enabled }: { title: string;
     }
   }
   return <div className="gml-private-visual">
-    <GameVisual title={title} src={enabled ? resource?.url : undefined} kind={resource?.kind} synthetic={resource?.synthetic} credit="IGDB presentation image · research coverage unchanged" />
-    {account && reportId && !resource && <Button variant="ghost" size="small" disabled={!enabled || busy} onClick={() => void load()}>{busy ? "Loading permitted artwork…" : "Load permitted artwork"}</Button>}
-    {note && <p role="status">{note}</p>}
+    <UiElement as={GameVisual} textProps={["credit"]} title={title} src={enabled ? resource?.url : undefined} kind={resource?.kind} synthetic={resource?.synthetic} credit="IGDB presentation image · research coverage unchanged" />
+    {account && reportId && !resource && <Button variant="ghost" size="small" disabled={!enabled || busy} onClick={() => void load()}>{busy ? <UiText text={"Loading permitted artwork…"} /> : <UiText text={"Load permitted artwork"} />}</Button>}
+    {note && <p role="status"><UiText text={note} /></p>}
   </div>;
 }

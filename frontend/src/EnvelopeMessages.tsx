@@ -2,6 +2,7 @@ import Alert from "./components/ui/alert";
 
 import type { ApiError, ApiWarning } from "./types";
 import alertStyles from "./styles/shared/alert.module.css";
+import { UiText } from "./i18n/InterfaceLanguage";
 
 export function EnvelopeMessages({
   warnings,
@@ -28,8 +29,8 @@ export function EnvelopeMessages({
           role="none"
           severity="warning"
         >
-          <strong className={alertStyles.category}>{item.category}</strong>
-          <span className={alertStyles.message}>{item.message}</span>
+          <strong className={alertStyles.category}><UiText text={item.category} /></strong>
+          <span className={alertStyles.message}><UiText text={item.message} /></span>
         </Alert>
       ))}
       {errors.map((item, index) => (
@@ -40,8 +41,8 @@ export function EnvelopeMessages({
           role="none"
           severity="error"
         >
-          <strong className={alertStyles.category}>{item.category}</strong>
-          <span className={alertStyles.message}>{item.message}</span>
+          <strong className={alertStyles.category}><UiText text={item.category} /></strong>
+          <span className={alertStyles.message}><UiText text={item.message} /></span>
           {item.field ? <code>{item.field}</code> : null}
         </Alert>
       ))}

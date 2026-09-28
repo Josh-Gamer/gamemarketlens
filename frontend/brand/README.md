@@ -1,9 +1,10 @@
 # GameMarketLens identity — R6
 
-Role: usage and reproduction guide for the original R6 assets. The current design
-entry is [the brand brief](../../docs/project/frontend-brand-brief.md); acceptance
-and remaining work belong to [the R6 record](../../docs/project/gamemarketlens-website-redesign.md).
-Implementation does not imply the author's aesthetic approval.
+Role: current usage and reproduction guide. The [brand brief](../../docs/project/frontend-brand-brief.md)
+owns the R6 direction; the [interface-preferences record](../../docs/project/gamemarketlens-interface-preferences.md)
+owns the September 28 wordmark, typography and theme additions and their exact
+acceptance status. The [R6 record](../../docs/project/gamemarketlens-website-redesign.md)
+retains earlier assets and acceptance. Implementation is distinct from aesthetic approval.
 
 ## Mark and composition
 
@@ -11,7 +12,13 @@ Implementation does not imply the author's aesthetic approval.
 wide horizontal cut. The 48-unit master uses filled geometry, with no stroke or
 external resources. Use the horizontal lockup in the site header, the compact
 lockup in narrow brand compositions, and the symbol for app/extension icons.
-The wordmarks contain outlines of the repository's licensed GMLDisplay typeface.
+The full English wordmark uses Plus Jakarta Sans at a uniform 600 weight, with
+original glyph proportions and optical eM (-12) and tL (-10) adjustments per
+1000 em units. Visible outline bounds are vertically centered with the G;
+font-em whitespace must not lift the wordmark. The compact mark is original GML
+geometry without another leading G. The full name remains on the homepage,
+footer, PDF and external compositions. Branding never changes with UI language.
+The favicon and small cut-G symbols retain their R6 geometry.
 Do not stretch, rotate, add outlines, fill the opening or place the mark over
 uncontrolled artwork. Keep at least 9 master units clear on every side.
 
@@ -35,9 +42,11 @@ shared by the website, icons, callback and new PDF template.
 Web tokens live in `src/styles/game-market-lens.css`; print tokens are separately
 versioned in `backend/src/game_market_intel/publication/brand-tokens.json`.
 Print keeps white pages and its own readable type sizes. Web uses self-hosted
-regular/semibold faces; Chinese uses the declared system fallback. Font license
-and original names are retained beside the source fonts. No external font fetch
-is needed. Teal on dark and deep teal on light are distinct roles; do not swap
+regular/semibold Latin faces, fixed independently of OS fonts. Chinese uses
+self-hosted Source Han Sans CN, renamed GML Han under its OFL license; see the
+[font guide](../src/assets/fonts/README.md). ASCII is excluded from Han subsets,
+so Latin letters and digits keep the existing English style. No external font
+fetch is needed. Light/Dark/System changes UI surfaces; PDF stays light. Teal on dark and deep teal on light are distinct roles; do not swap
 them for body text.
 
 ## Sizes and background art
@@ -52,7 +61,7 @@ The original game-world SVGs in `src/assets/illustrations` use level platforms,
 paths and small controller-like shapes at the page margins. Keep them outside
 the main reading area, static and subdued. They convey atmosphere, not evidence,
 coverage, activity or progress. Browser print/forced-color reading canvas omits
-them. The separate PDF v4 renderer draws fixed vector versions: subdued cover
+them. The separate PDF v5 renderer retains the v4 fixed vector patterns: subdued cover
 geometry and pale clipped outer-margin details, never behind body text. No SVG
 parser, image request or extra font is needed.
 The three synthetic game illustrations are labeled as demonstrations and must
@@ -60,7 +69,22 @@ not be presented as official artwork or real report data.
 
 ## Reproduce and verify
 
-Use this worktree's managed backend Python after its normal Setup preflight:
+Use this worktree's managed backend Python after its normal Setup preflight.
+The original generator below reproduces the historical R6 v1 symbols, comparison
+board and original wordmarks. Current wordmarks, GML exports, Open Graph image
+and fixed PDF commands use the subsequent generator:
+
+```powershell
+.\backend\.venv\Scripts\python.exe .\backend\tools\brand\generate_identity_preferences.py `
+  --output C:\tmp\gamemarketlens-identity-new-directory
+```
+
+Its pinned `sources/PlusJakartaSans-SemiBold.ttf` is from upstream commit
+`18d1cd2f7ea10481919d2f05c1f7064b7307fc26`, SHA-256
+`65dbcedb6596a41c30869729eb31cb57d1f5edfe365684314bba8a1994eaa4cb`.
+The OFL license is in `../src/assets/fonts/PlusJakartaSans-LICENSE.txt`.
+`identity-inventory.json` records 15 generated outputs; exact reproduction of
+those outputs and the manifest passed after visible-outline centering.
 
 ```powershell
 .\backend\.venv\Scripts\python.exe .\backend\tools\brand\generate_r6.py `
@@ -69,11 +93,11 @@ Use this worktree's managed backend Python after its normal Setup preflight:
 
 The destination must be new and outside the repository. The generator never
 overwrites installed assets and makes no network request. It uses the pinned
-Pillow/fonttools dependencies and repository font. `asset-inventory.json` records
-35 assets, their lengths and SHA-256 values; the guide itself is not an export.
-R6 reproduction matched all 35 assets and the inventory byte for byte. The
-inventory's SHA-256 is
-`f512ef0f8de18076c262459a346ff9f24cedf7e275d0f3b4ec649e7feffbd853`.
+Pillow/fonttools dependencies and repository fonts. `asset-inventory.json`
+records the current 35 installed asset lengths/hashes, including v2 wordmarks.
+The v1 generator alone therefore no longer reproduces this current inventory.
+The prior v1 35-asset reproduction remains historical acceptance, with inventory
+SHA-256 `f512ef0f8de18076c262459a346ff9f24cedf7e275d0f3b4ec649e7feffbd853`.
 
 Changes to the master require explicit export and review of website public
 aliases, extension icons, callback geometry and PDF geometry. The generator does

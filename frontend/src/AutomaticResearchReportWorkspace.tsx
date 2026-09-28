@@ -31,6 +31,8 @@ import styles from "./AutomaticResearchReportWorkspace.module.css";
 import buttonStyles from "./styles/shared/button.module.css";
 import cardStyles from "./styles/shared/card.module.css";
 import dialogStyles from "./styles/shared/dialog.module.css";
+import { UiElement, UiText } from "./i18n/InterfaceLanguage";
+
 type RunStatus = "idle" | "running" | "completed" | "failed";
 type SteamHandoffStatus =
   | "idle"
@@ -789,16 +791,12 @@ export function AutomaticResearchReportWorkspace({
       role="alertdialog"
       slotProps={{ paper: { className: dialogStyles.paper, elevation: 0 } }}
     >
-      <DialogTitle className={dialogStyles.title} component="h2" id="steam-binding-review-heading">
-        Confirm this Steam Store binding?
-      </DialogTitle>
+      <DialogTitle className={dialogStyles.title} component="h2" id="steam-binding-review-heading"><UiText text={"Confirm this Steam Store binding?"} /></DialogTitle>
       <DialogContent className={dialogStyles.content}>
-        <DialogContentText className={dialogStyles.description} id="steam-binding-review-description">
-          No request occurs on confirmation. Generation will later require the Store page display title to match exactly.
-        </DialogContentText>
+        <DialogContentText className={dialogStyles.description} id="steam-binding-review-description"><UiText text={"No request occurs on confirmation. Generation will later require the Store page display title to match exactly."} /></DialogContentText>
         <dl className={styles.detailList}>
-          <div><dt>Steam AppID</dt><dd>{pendingSteamReview.steamAppId}</dd></div>
-          <div><dt>Expected display title</dt><dd>{pendingSteamReview.steamExpectedTitle}</dd></div>
+          <div><dt><UiText text={"Steam AppID"} /></dt><dd>{pendingSteamReview.steamAppId}</dd></div>
+          <div><dt><UiText text={"Expected display title"} /></dt><dd>{pendingSteamReview.steamExpectedTitle}</dd></div>
         </dl>
       </DialogContent>
       <DialogActions className={dialogStyles.actions}>
@@ -808,15 +806,15 @@ export function AutomaticResearchReportWorkspace({
           onClick={confirmReviewedSteamBinding}
           type="button"
           variant="contained"
-        >Confirm binding</Button>
+        ><UiText text={"Confirm binding"} /></Button>
         <Button
           className={[buttonStyles.button, buttonStyles.secondary].join(" ")}
           onClick={cancelSteamReview}
           type="button"
-        >Cancel</Button>
+        ><UiText text={"Cancel"} /></Button>
       </DialogActions>
     </Dialog> : null}</SessionConfirmation>
-    {examplesVisited && AutomaticReportTechnicalDemoEntry ? <LazyWorkspaceBoundary
+    {examplesVisited && AutomaticReportTechnicalDemoEntry ? <UiElement as={LazyWorkspaceBoundary} textProps={["label","returnLabel"]}
       active={showExamples}
       boundaryId="automatic-report-technical-demo"
       label="Automatic report technical demo"
@@ -832,30 +830,27 @@ export function AutomaticResearchReportWorkspace({
         onReportRunStart={onReportRunStart}
         surface={showExamples ? "examples" : "hidden"}
       />
-    </LazyWorkspaceBoundary> : null}
+    </UiElement> : null}
 
     {showSelected && !steamOnly ? <Card className={[cardStyles.panel, styles.selectedGamePanel].join(" ")} component="section">
       <div className={styles.sectionHeading}>
         <div>
-          <Typography component="h2" id="automatic-report-scope-heading" tabIndex={-1} variant="h2">One-source game profile</Typography>
+          <Typography component="h2" id="automatic-report-scope-heading" tabIndex={-1} variant="h2"><UiText text={"One-source game profile"} /></Typography>
           {selectedResearchObject ? <>
             <Typography component="p"><strong>{selectedResearchObject.title}</strong></Typography>
-            <Typography component="p">
-              IGDB ID {selectedResearchObject.sourceGameId} · selection revision {selectedResearchObject.selectionRevision}
+            <Typography component="p"><UiText text={"IGDB ID "} />{selectedResearchObject.sourceGameId}<UiText text={" · selection revision "} />{selectedResearchObject.selectionRevision}
             </Typography>
             <dl className={styles.scopeGrid}>
-              <div><dt>Source</dt><dd>One exact-ID IGDB game profile</dd></div>
-              <div><dt>May include</dt><dd>Profile, release, platform, and core-experience facts when extracted</dd></div>
-              <div><dt>Not collected</dt><dd>Player feedback, competitor research, market data, or recent announcements</dd></div>
-              <div><dt>Retention</dt><dd>Capture status is returned after generation; retention requires an explicit backend report-history root</dd></div>
+              <div><dt><UiText text={"Source"} /></dt><dd><UiText text={"One exact-ID IGDB game profile"} /></dd></div>
+              <div><dt><UiText text={"May include"} /></dt><dd><UiText text={"Profile, release, platform, and core-experience facts when extracted"} /></dd></div>
+              <div><dt><UiText text={"Not collected"} /></dt><dd><UiText text={"Player feedback, competitor research, market data, or recent announcements"} /></dd></div>
+              <div><dt><UiText text={"Retention"} /></dt><dd><UiText text={"Capture status is returned after generation; retention requires an explicit backend report-history root"} /></dd></div>
             </dl>
             <details className={styles.technicalDetails}>
-              <summary>Technical details</summary>
-              <p>Generation cleans up the source token before the configured extraction and primary-selection calls. A configured backend may capture only the validated final public report.</p>
+              <summary><UiText text={"Technical details"} /></summary>
+              <p><UiText text={"Generation cleans up the source token before the configured extraction and primary-selection calls. A configured backend may capture only the validated final public report."} /></p>
             </details>
-          </> : <Typography component="p">
-            Confirm an IGDB candidate above to make this one-source profile report eligible. Manual or Wikidata confirmation does not create a report selection.
-          </Typography>}
+          </> : <Typography component="p"><UiText text={"Confirm an IGDB candidate above to make this one-source profile report eligible. Manual or Wikidata confirmation does not create a report selection."} /></Typography>}
         </div>
         <StatusChip
           label={selectedResearchObject ? "IGDB game selected" : "No selection"}
@@ -868,14 +863,11 @@ export function AutomaticResearchReportWorkspace({
         onClick={() => void runSelectedGame()}
         type="button"
         variant="contained"
-      >Generate profile report</Button> : null}
+      ><UiText text={"Generate profile report"} /></Button> : null}
       {workflowKind === "protected" && selectedResearchObject ? <>
-        <Typography component="p">
-          ITAD price snapshot: Windows base game, US, Steam and GOG. Dated supplier quotes may cover one or both shops.
-          IGDB narrative generation still uses the configured model.
-        </Typography>
+        <Typography component="p"><UiText text={"ITAD price snapshot: Windows base game, US, Steam and GOG. Dated supplier quotes may cover one or both shops. IGDB narrative generation still uses the configured model."} /></Typography>
         <Button disabled={runStatus === "running" || !canGenerate()} onClick={() => void runSelectedGame("itad")}
-          type="button" variant="outlined">Generate ITAD price snapshot</Button>
+          type="button" variant="outlined"><UiText text={"Generate ITAD price snapshot"} /></Button>
       </> : null}
     </Card> : null}
 
@@ -885,13 +877,9 @@ export function AutomaticResearchReportWorkspace({
     >
       <div className={styles.sectionHeading}>
         <div>
-          <Typography className={styles.eyebrow} component="p">Optional second source</Typography>
-          <Typography component="h2" id="steam-store-binding-heading" variant="h2">
-            Add a Steam Store product page
-          </Typography>
-          <Typography component="p">
-            Bind a known Steam AppID and the exact expected Store display title. Typing, Review, and Confirm make no request.
-          </Typography>
+          <Typography className={styles.eyebrow} component="p"><UiText text={"Optional second source"} /></Typography>
+          <Typography component="h2" id="steam-store-binding-heading" variant="h2"><UiText text={"Add a Steam Store product page"} /></Typography>
+          <Typography component="p"><UiText text={"Bind a known Steam AppID and the exact expected Store display title. Typing, Review, and Confirm make no request."} /></Typography>
         </div>
         <StatusChip
           label={selectedIgdbSteamResearchObject ? "Steam binding confirmed" : "Steam binding required"}
@@ -900,7 +888,7 @@ export function AutomaticResearchReportWorkspace({
       </div>
       {!selectedIgdbSteamResearchObject ? <>
         <div className={styles.bindingForm}>
-          <TextField
+          <UiElement as={TextField} textProps={["label","helperText"]}
             disabled={runStatus === "running"}
             id="steam-store-app-id"
             inputMode="text"
@@ -912,7 +900,7 @@ export function AutomaticResearchReportWorkspace({
             }}
             value={steamAppIdInput}
           />
-          <TextField
+          <UiElement as={TextField} textProps={["label"]}
             disabled={runStatus === "running"}
             id="steam-store-expected-title"
             label="Expected Steam display title"
@@ -927,57 +915,40 @@ export function AutomaticResearchReportWorkspace({
           className={styles.errorText}
           component="p"
           role="alert"
-        >{steamBindingError}</Typography> : null}
+        ><UiText text={steamBindingError} /></Typography> : null}
         <Button
           className={[buttonStyles.button, buttonStyles.primary].join(" ")}
           disabled={runStatus === "running"}
           onClick={(event) => reviewSteamBinding(event.currentTarget)}
           type="button"
           variant="contained"
-        >Review Steam binding</Button>
+        ><UiText text={"Review Steam binding"} /></Button>
       </> : <>
         <div className={styles.bindingSummary}>
-          <Typography component="h3" variant="h3">Confirmed binding</Typography>
+          <Typography component="h3" variant="h3"><UiText text={"Confirmed binding"} /></Typography>
           <dl className={styles.scopeGrid}>
-            <div><dt>IGDB source</dt><dd>{selectedIgdbSteamResearchObject.selectedTitle} · ID {selectedIgdbSteamResearchObject.igdbId}</dd></div>
-            <div><dt>Steam Store source</dt><dd>{selectedIgdbSteamResearchObject.steamExpectedTitle} · AppID {selectedIgdbSteamResearchObject.steamAppId}</dd></div>
-            <div><dt>Base report sources</dt><dd>Exact-ID IGDB game profile and confirmed Steam Store product page</dd></div>
-            <div><dt>Player feedback</dt><dd>Generate report attempts bounded recent English and Simplified Chinese Steam review samples; coverage may be unavailable</dd></div>
-            <div><dt>Still not collected</dt><dd>Competitor context, recent official developments, or commercial market context</dd></div>
-            <div><dt>Retention</dt><dd>Capture status is returned after generation; retention requires an explicit backend report-history root</dd></div>
-            <div><dt>Independent triangulation</dt><dd>False</dd></div>
+            <div><dt><UiText text={"IGDB source"} /></dt><dd>{selectedIgdbSteamResearchObject.selectedTitle}<UiText text={" · ID "} />{selectedIgdbSteamResearchObject.igdbId}</dd></div>
+            <div><dt><UiText text={"Steam Store source"} /></dt><dd>{selectedIgdbSteamResearchObject.steamExpectedTitle}<UiText text={" · AppID "} />{selectedIgdbSteamResearchObject.steamAppId}</dd></div>
+            <div><dt><UiText text={"Base report sources"} /></dt><dd><UiText text={"Exact-ID IGDB game profile and confirmed Steam Store product page"} /></dd></div>
+            <div><dt><UiText text={"Player feedback"} /></dt><dd><UiText text={"Generate report attempts bounded recent English and Simplified Chinese Steam review samples; coverage may be unavailable"} /></dd></div>
+            <div><dt><UiText text={"Still not collected"} /></dt><dd><UiText text={"Competitor context, recent official developments, or commercial market context"} /></dd></div>
+            <div><dt><UiText text={"Retention"} /></dt><dd><UiText text={"Capture status is returned after generation; retention requires an explicit backend report-history root"} /></dd></div>
+            <div><dt><UiText text={"Independent triangulation"} /></dt><dd><UiText text={"False"} /></dd></div>
           </dl>
         </div>
         <Card className={styles.limitedScopeDisclosure} component="section">
-          <Typography component="h3" variant="h3">Steam-backed report scope</Typography>
-          <Typography component="p">
-            Uses the confirmed IGDB profile and Steam Store product page, and attempts bounded recent English and Simplified Chinese Steam player-feedback samples. Any unavailable review coverage is reported explicitly in the generated report.
-          </Typography>
-          <Typography component="p">
-            The Steam Store page is Valve-hosted, but Store copy is developer/publisher-controlled marketing material—not independent verification, player sentiment, or market-performance evidence.
-          </Typography>
-          <Typography component="p">
-            This is an experimental local HTML method. Automation/reuse terms remain unresolved, and technical availability is not Valve permission.
-          </Typography>
+          <Typography component="h3" variant="h3"><UiText text={"Steam-backed report scope"} /></Typography>
+          <Typography component="p"><UiText text={"Uses the confirmed IGDB profile and Steam Store product page, and attempts bounded recent English and Simplified Chinese Steam player-feedback samples. Any unavailable review coverage is reported explicitly in the generated report."} /></Typography>
+          <Typography component="p"><UiText text={"The Steam Store page is Valve-hosted, but Store copy is developer/publisher-controlled marketing material—not independent verification, player sentiment, or market-performance evidence."} /></Typography>
+          <Typography component="p"><UiText text={"This is an experimental local HTML method. Automation/reuse terms remain unresolved, and technical availability is not Valve permission."} /></Typography>
         </Card>
         <Card className={styles.limitedScopeDisclosure} component="section">
-          <Typography component="h3" variant="h3">
-            Bounded bilingual player-feedback scope
-          </Typography>
-          <Typography component="p">
-            Generate report requests fixed recent English and Simplified Chinese positive and negative Steam review strata after the exact IGDB profile and Steam Store product page. At most four reviews per stratum enter aggregate analysis.
-          </Typography>
-          <Typography component="p">
-            The samples are non-representative and provide no sentiment percentage, review score, prevalence, nationality, residence, region, or market inference. Language is not a market proxy.
-          </Typography>
-          <Typography component="p">
-            Findings are English aggregate paraphrases only. Raw review text and reviewer identity are not retained; report capture status is shown after generation.
-          </Typography>
+          <Typography component="h3" variant="h3"><UiText text={"Bounded bilingual player-feedback scope"} /></Typography>
+          <Typography component="p"><UiText text={"Generate report requests fixed recent English and Simplified Chinese positive and negative Steam review strata after the exact IGDB profile and Steam Store product page. At most four reviews per stratum enter aggregate analysis."} /></Typography>
+          <Typography component="p"><UiText text={"The samples are non-representative and provide no sentiment percentage, review score, prevalence, nationality, residence, region, or market inference. Language is not a market proxy."} /></Typography>
+          <Typography component="p"><UiText text={"Findings are English aggregate paraphrases only. Raw review text and reviewer identity are not retained; report capture status is shown after generation."} /></Typography>
         </Card>
-        <Typography component="p" id="steam-store-report-scope">
-          The Steam Store report uses IGDB + Steam Store. It excludes player reviews,
-          sales estimates, and complete price analysis.
-        </Typography>
+        <Typography component="p" id="steam-store-report-scope"><UiText text={"The Steam Store report uses IGDB + Steam Store. It excludes player reviews, sales estimates, and complete price analysis."} /></Typography>
         <div className={styles.bindingActions}>
           <Button
             aria-describedby="steam-store-report-scope"
@@ -986,7 +957,7 @@ export function AutomaticResearchReportWorkspace({
             id="generate-steam-store-report"
             onClick={() => void runSteamReport("limited")}
             type="button"
-          >Generate Steam Store report</Button>
+          ><UiText text={"Generate Steam Store report"} /></Button>
           <Button
             className={[buttonStyles.button, buttonStyles.primary].join(" ")}
             disabled={runStatus === "running" || handoffBusy || !canGenerate()}
@@ -994,22 +965,22 @@ export function AutomaticResearchReportWorkspace({
             onClick={() => void runSteamReport("player_feedback")}
             type="button"
             variant="contained"
-          >Generate report</Button>
+          ><UiText text={"Generate report"} /></Button>
           <Button
             className={[buttonStyles.button, buttonStyles.secondary].join(" ")}
             onClick={changeSteamBinding}
             type="button"
-          >Change binding</Button>
+          ><UiText text={"Change binding"} /></Button>
           <Button
             className={[buttonStyles.button, buttonStyles.secondary].join(" ")}
             onClick={clearSteamBinding}
             type="button"
-          >Clear binding</Button>
+          ><UiText text={"Clear binding"} /></Button>
         </div>
       </>}
       <details className={styles.technicalDetails}>
-        <summary>Source and method risk</summary>
-        <p>Generate report performs the existing exact-ID IGDB lifecycle and exact Steam Store request, and attempts the four fixed bounded review strata before the same two configured report-provider stages. Base-source failure publishes no report; unavailable review language pairs remain explicit coverage rather than triggering another report type.</p>
+        <summary><UiText text={"Source and method risk"} /></summary>
+        <p><UiText text={"Generate report performs the existing exact-ID IGDB lifecycle and exact Steam Store request, and attempts the four fixed bounded review strata before the same two configured report-provider stages. Base-source failure publishes no report; unavailable review language pairs remain explicit coverage rather than triggering another report type."} /></p>
       </details>
     </Card> : null}
 
@@ -1020,14 +991,14 @@ export function AutomaticResearchReportWorkspace({
     >
       <div className={styles.sectionHeading}>
         <div>
-          <Typography className={styles.eyebrow} component="p">User-completed provider access</Typography>
+          <Typography className={styles.eyebrow} component="p"><UiText text={"User-completed provider access"} /></Typography>
           <Typography
             component="h2"
             id="steam-browser-handoff-heading"
             ref={handoffHeading}
             tabIndex={-1}
             variant="h2"
-          >Complete Steam access in your browser</Typography>
+          ><UiText text={"Complete Steam access in your browser"} /></Typography>
         </div>
         <StatusChip
           label={handoffStatus === "source_age_gate_required" ? "Age check required" :
@@ -1045,27 +1016,7 @@ export function AutomaticResearchReportWorkspace({
         />
       </div>
       <p aria-atomic="true" aria-live="polite" role="status">
-        {handoffStatus === "source_age_gate_required"
-          ? "Steam requires manual age verification in a normal browser. GameMarketLens followed no redirect and automated no challenge."
-          : handoffStatus === "pairing_beginning"
-            ? "Preparing a single-use local browser handoff."
-            : handoffStatus === "extension_status_unknown" || handoffStatus === "waiting_for_capture"
-              ? "Waiting for one explicit extension Send action on the paired Steam product page."
-              : handoffStatus === "capture_received" || handoffStatus === "browser_page_running"
-                ? "The page was received. Keep this tab open while the supplied Steam page is validated and the report is generated."
-                : handoffStatus === "completed"
-                  ? "The browser-assisted current-response report completed."
-                  : handoffStatus === "cancelled"
-                    ? "The browser handoff was cancelled. Run the direct report again to create new eligibility."
-                    : handoffStatus === "expired"
-                      ? "The browser handoff expired. Run the direct report again to create new eligibility."
-                      : handoffStatus === "age_assurance_unsupported"
-                        ? "Account- or payment-linked age assurance is unsupported."
-                        : handoffStatus === "report_failed"
-                          ? "The browser handoff completed, but the report could not be generated safely. Run the direct report again to create new browser eligibility for another explicit attempt."
-                          : handoffStatus === "assisted_report_failed"
-                            ? "The browser-assisted report could not be completed safely. Run the direct report again to create new browser eligibility for another explicit attempt."
-                            : "The browser handoff failed safely. Run the direct report again to create new eligibility."}
+        {handoffStatus === "source_age_gate_required" ? <UiText text={"Steam requires manual age verification in a normal browser. GameMarketLens followed no redirect and automated no challenge."} /> : handoffStatus === "pairing_beginning" ? <UiText text={"Preparing a single-use local browser handoff."} /> : handoffStatus === "extension_status_unknown" || handoffStatus === "waiting_for_capture" ? <UiText text={"Waiting for one explicit extension Send action on the paired Steam product page."} /> : handoffStatus === "capture_received" || handoffStatus === "browser_page_running" ? <UiText text={"The page was received. Keep this tab open while the supplied Steam page is validated and the report is generated."} /> : handoffStatus === "completed" ? <UiText text={"The browser-assisted current-response report completed."} /> : handoffStatus === "cancelled" ? <UiText text={"The browser handoff was cancelled. Run the direct report again to create new eligibility."} /> : handoffStatus === "expired" ? <UiText text={"The browser handoff expired. Run the direct report again to create new eligibility."} /> : handoffStatus === "age_assurance_unsupported" ? <UiText text={"Account- or payment-linked age assurance is unsupported."} /> : handoffStatus === "report_failed" ? <UiText text={"The browser handoff completed, but the report could not be generated safely. Run the direct report again to create new browser eligibility for another explicit attempt."} /> : handoffStatus === "assisted_report_failed" ? <UiText text={"The browser-assisted report could not be completed safely. Run the direct report again to create new browser eligibility for another explicit attempt."} /> : <UiText text={"The browser handoff failed safely. Run the direct report again to create new eligibility."} />}
       </p>
       {handoffStatus === "source_age_gate_required" ? <Button
         className={[buttonStyles.button, buttonStyles.primary].join(" ")}
@@ -1074,7 +1025,7 @@ export function AutomaticResearchReportWorkspace({
         ref={prepareHandoffButton}
         type="button"
         variant="contained"
-      >Prepare browser handoff</Button> : null}
+      ><UiText text={"Prepare browser handoff"} /></Button> : null}
       {pairingMarker && (workflowKind === "local" || (workflowCurrent() && !captureConsumed.current && Date.now() < Date.parse(pairingMarker.expiresAt))) ? <>
         <div
           data-bridge-nonce={pairingMarker.bridgeNonce}
@@ -1088,19 +1039,17 @@ export function AutomaticResearchReportWorkspace({
           id="gmi-steam-page-handoff-marker"
         />
         <dl className={styles.scopeGrid}>
-          <div><dt>Steam AppID</dt><dd>{pairingMarker.selected.steamAppId}</dd></div>
-          <div><dt>Research revision</dt><dd>{pairingMarker.selected.researchObjectRevision}</dd></div>
-          <div><dt>Pairing</dt><dd>{pairingMarker.pairingId}</dd></div>
-          <div><dt>Expires</dt><dd>{pairingMarker.expiresAt}</dd></div>
+          <div><dt><UiText text={"Steam AppID"} /></dt><dd>{pairingMarker.selected.steamAppId}</dd></div>
+          <div><dt><UiText text={"Research revision"} /></dt><dd>{pairingMarker.selected.researchObjectRevision}</dd></div>
+          <div><dt><UiText text={"Pairing"} /></dt><dd>{pairingMarker.pairingId}</dd></div>
+          <div><dt><UiText text={"Expires"} /></dt><dd>{pairingMarker.expiresAt}</dd></div>
         </dl>
-        <Typography component="p">
-          Extension not yet confirmed — it may be unavailable, not installed, or not yet activated.
-        </Typography>
+        <Typography component="p"><UiText text={"Extension not yet confirmed — it may be unavailable, not installed, or not yet activated."} /></Typography>
         <ul className={styles.boundaryList}>
-          <li>Complete every displayed Steam step manually; GameMarketLens does not fill or submit challenges.</li>
-          <li>Only the existing English product-page structure is accepted.</li>
-          <li>Do not supply credentials or Cookies to GameMarketLens; account/payment-linked assurance is unsupported.</li>
-          <li>The extension sends one sanitized parser capsule through this React tab, never directly to the backend.</li>
+          <li><UiText text={"Complete every displayed Steam step manually; GameMarketLens does not fill or submit challenges."} /></li>
+          <li><UiText text={"Only the existing English product-page structure is accepted."} /></li>
+          <li><UiText text={"Do not supply credentials or Cookies to GameMarketLens; account/payment-linked assurance is unsupported."} /></li>
+          <li><UiText text={"The extension sends one sanitized parser capsule through this React tab, never directly to the backend."} /></li>
         </ul>
         <div className={styles.bindingActions}>
           <Button
@@ -1108,28 +1057,26 @@ export function AutomaticResearchReportWorkspace({
             onClick={openSteamProductPage}
             type="button"
             variant="contained"
-          >Open Steam page for manual verification</Button>
+          ><UiText text={"Open Steam page for manual verification"} /></Button>
           <Button
             className={[buttonStyles.button, buttonStyles.secondary].join(" ")}
             onClick={() => void cancelActiveSteamHandoff("user_cancelled")}
             type="button"
-          >Cancel browser handoff</Button>
+          ><UiText text={"Cancel browser handoff"} /></Button>
           <Button
             className={[buttonStyles.button, buttonStyles.secondary].join(" ")}
             onClick={() => void cancelActiveSteamHandoff("source_age_assurance_unsupported")}
             type="button"
-          >This page requires account or payment-linked age assurance</Button>
+          ><UiText text={"This page requires account or payment-linked age assurance"} /></Button>
         </div>
       </> : null}
       {handoffEnvelope && (handoffEnvelope.errors.length > 0 ||
-          handoffEnvelope.warnings.length > 0) ? <EnvelopeMessages
+          handoffEnvelope.warnings.length > 0) ? <UiElement as={EnvelopeMessages} textProps={["label"]}
         errors={handoffEnvelope.errors}
         label="Steam browser handoff messages"
         warnings={handoffEnvelope.warnings}
       /> : null}
-      <Typography component="p">
-        Manual HTML upload fallback is not implemented. Firefox, Safari, deployment, authentication, and extension-store distribution remain separately gated.
-      </Typography>
+      <Typography component="p"><UiText text={"Manual HTML upload fallback is not implemented. Firefox, Safari, deployment, authentication, and extension-store distribution remain separately gated."} /></Typography>
     </Card> : null}
 
     {currentRunVisible && runStatus === "running" ? <Card className={[cardStyles.panel, styles.running].join(" ")} component="section">
@@ -1140,19 +1087,15 @@ export function AutomaticResearchReportWorkspace({
             ? `Generating a bounded bilingual player-feedback report for ${selectedResearchObject?.title ?? "the current selection"}.`
             : `Generating a limited IGDB plus Steam Store report for ${selectedResearchObject?.title ?? "the current selection"}.`}
       </p>
-      {compatibleResult ? <Typography className={styles.disclosureText} component="p">
-        The completed report below is the previous successful result. It is not the result of the running attempt.
-      </Typography> : null}
+      {compatibleResult ? <Typography className={styles.disclosureText} component="p"><UiText text={"The completed report below is the previous successful result. It is not the result of the running attempt."} /></Typography> : null}
     </Card> : null}
     {currentRunVisible && runEnvelope && (runEnvelope.errors.length > 0 || runEnvelope.warnings.length > 0) ? <Card className={cardStyles.panel} component="section">
-      <EnvelopeMessages errors={runEnvelope.errors} label="Automatic report run messages" warnings={runEnvelope.warnings} />
+      <UiElement as={EnvelopeMessages} textProps={["label"]} errors={runEnvelope.errors} label="Automatic report run messages" warnings={runEnvelope.warnings} />
     </Card> : null}
     {currentRunVisible && runStatus === "failed" ? <Card className={[cardStyles.panel, styles.emptyResult].join(" ")} component="section">
-      <StatusChip label="Latest attempt failed" tone="error" />
-      <Typography component="p">{failureGuidance}</Typography>
-      {compatibleResult ? <Typography className={styles.disclosureText} component="p">
-        The completed report below is the previous successful result. It does not belong to the failed latest attempt.
-      </Typography> : null}
+      <UiElement as={StatusChip} textProps={["label"]} label="Latest attempt failed" tone="error" />
+      <Typography component="p"><UiText text={failureGuidance} /></Typography>
+      {compatibleResult ? <Typography className={styles.disclosureText} component="p"><UiText text={"The completed report below is the previous successful result. It does not belong to the failed latest attempt."} /></Typography> : null}
     </Card> : null}
     {showSelected && (renderCompletedResult && compatibleResult ? <AutomaticResearchReportResult
       activeTab={activeResultTab}
@@ -1165,8 +1108,8 @@ export function AutomaticResearchReportWorkspace({
       onInspect={inspectEvidence}
       onTabChange={changeResultTab}
     /> : !renderCompletedResult || currentRunVisible && (runStatus === "running" || runStatus === "failed") ? null : <Card className={[cardStyles.panel, styles.emptyResult].join(" ")} component="section">
-      <StatusChip label="No completed automatic report yet" tone="neutral" />
-      <Typography component="p">{emptyResultGuidance}</Typography>
+      <UiElement as={StatusChip} textProps={["label"]} label="No completed automatic report yet" tone="neutral" />
+      <Typography component="p"><UiText text={emptyResultGuidance} /></Typography>
     </Card>)}
   </div>;
 }
