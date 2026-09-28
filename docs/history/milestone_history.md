@@ -27,9 +27,13 @@ Original hashes/A1/5/old receipts/research ledger preserved. All four admissions
 closed; selector removed, restoration dep-data80k9v7es73b51bbg Live/closed
 startup17:30:24.882872Z, signed out/Blob0 and RAM release17:31:24Z. Initial trace/
 response-body observation gaps remain. A scoped bilingual Library copy correction
-passed25 affected tests/typecheck; its corrective CI/delivery remains to read back.
-Continuous presentation/private durable cache remains authorized next; current
-process memory does not provide it. No tag/Release contract was granted.
+passed25 affected tests/typecheck. Delivered evidence/copy material3a958a2
+(tree4bb07168b0268a758851f56a91fb78549dffe8b8, parent12bf7baa) passed full
+CI36459536669/job109054318566:9853 backend/two skips,1343 frontend,129 extension,
+typing/Ruff/CLI/builds/loader. Normal Auto-Deploy dep-dataqejbc2fs73b7njfg is
+Live18:10:27Z, closed startup18:10:23.951161Z. New bundle58/3,113,186/main974,152.
+Author-ordered next: retire legacy frontend, then private durable cache/long-term
+display; current process memory does not provide persistence. No tag/Release.
 
 ## September28 — Saved-report visual production wiring
 

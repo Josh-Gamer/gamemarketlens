@@ -22,6 +22,10 @@ owns the implementation, focused/task-PG/browser evidence and retained failures.
 The author approved the exact16:40–17:40Z production table. Fresh native/GitHub
 authority at12bf7baa9a450d925caef7645fc6bfdc69c4fd05 preceded the completed migration,
 real automatic-Web/cache/manual-denial acceptance and safe closure below.
+The final evidence/bilingual-copy material3a958a2d286f46a82660c54906dee5c1a0a1e0fd
+(tree4bb07168b0268a758851f56a91fb78549dffe8b8, sole parent12bf7baa) was delivered
+by the same native FF/main-only path. Fresh native refs/direct remote/GitHub
+agree at3a958a2, clean/main-origin0/0; its complete CI and normal deployment passed.
 
 The preceding saved-report visual slice began at b37903f09c7631873b786f039c063728e5cfb12d.
 Local feature `codex/saved-report-visual-delivery` delivered corrected runtime
@@ -80,9 +84,17 @@ removed/shared keys retained, restoration dep-data80k9v7es73b51bbg from9394738
 Live/closed startup17:30:24.882872Z, normal logout/Signed out/Blob0, final DB
 readback and RAM-input exit17:31:24Z complete before17:40Z. Auth0 permit deltas2/2.
 A stale Library provider-request sentence was corrected in both languages;
-affected existing25 tests and typecheck passed, corrective material CI pending.
-Continuous presentation/private durable cache is the next authorized outcome.
-Current cache remains process memory; closed permissions/custody are not extended.
+affected existing25 tests/typecheck and corrective full CI36459536669/
+job109054318566 passed:9853 backend/two skips,1343 frontend/88 files (1353.70s),
+129 extension, both598-file typing targets, Ruff/seven CLI paths/builds/loader/
+required-step validation. Corrective bundle58 files/3,113,186 bytes; main JS974,152.
+Normal Auto-Deploy dep-dataqejbc2fs73b7njfg from3a958a2 is Live18:10:27Z,
+closed startup2026-09-28T18:10:23.951161Z, Node24.21.0; no new visual window.
+The author subsequently ordered legacy-frontend retirement before the already
+authorized private durable cache/long-term display outcome. Retire only that
+frontend and its exclusive code/tests; preserve shared Reports/security, backend,
+historical data and export/delete/custody duties, first identify unique data paths.
+Current cache remains process memory; closed permissions/custody are unchanged.
 
 Preceding live visual delivery remains closed and accepted:
 Standard closed configuration/lazy resources and independent durable Web/PDF
@@ -126,9 +138,9 @@ Root trust and leaf key removed with readback by08:02Z; synthetic volumes/eviden
 remain. Main workspace exact-body Setup refresh completed08:13Z after the material
 FF; own editable environment/marker, sibling dependencies and pip check passed.
 Node24.21.0 is unchanged; this is not automatic-Setup UI proof.
-The two previously queued follow-ups are now the active approved implementation
-above. Their code and offline/browser evidence do not grant production migration
-or a fresh image window; earlier live acceptance and closure remain unchanged.
+The two previously queued follow-ups are delivered above, including their later
+separately approved production adoption. That completed window does not authorize
+another migration/image request; the preceding Web/PDF acceptance stays historical.
 
 ## Preceding interface and Node delivery
 
