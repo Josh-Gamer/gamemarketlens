@@ -5,15 +5,18 @@ Status: compact historical entries and compatibility navigation. Current adopted
 ## September28 — GameMarketLens interface preferences and typography
 
 [Primary acceptance record](../project/gamemarketlens-interface-preferences.md):
-author-approved English/简体中文, self-hosted Han/fixed Latin fonts, English path
-wordmark/GML, themes/compact navigation, Steam-English guidance and structured
-price/PDF v5 presentation. Local61 frontend plus final24+3, PDF/price32, build,
-fonts/identity reproduction,320/390/640/user-confirmed200%, eight native PNGs,
-60 PDF pages and actual22-page native PDF disk proof recorded. Four task fixtures
-stopped, temporary trust/key removed; synthetic evidence retained. Direct feature/
-FF/main delivery and actual CI are not yet recorded at this checkpoint; basee5a92f2.
-Originals, schema/security/cost/source/public-closure and independent open gates
-remain. This is one current slice entry; later status correction updates it.
+from e5a92f2,2296513/e9947fc/c27ca7c delivered by native direct FF/main push.
+English/简体中文, fixed fonts/path wordmark, themes/final navigation, Steam-English
+help and two-decimal web/PDF v5 prices preserve originals and admission limits.
+Local focused gates,320/390/640/real200%, eight native PNGs,60 sample PDF pages
+and actual22-page native download passed; four task fixtures/trust/key cleaned,
+synthetic evidence retained. Corrected CI36374028010/job108776070871 passed9783
+backend/two skips,1322 frontend,129 extension,733-file Ruff,both582-file mypy,
+seven CLI/builds/strict loader. The first CI's obsolete English-only assertion
+failure and correction remain recorded. Auto-Deploy dep-dasuec8473hc7388dgk0
+from c27ca7c Live1m37s; closed startup04:05:34Z/readiness204/zero/no-store04:10:08Z
+September28. Render Node24.14.1 remains behind system/project/CI24.21.0.
+Public closure and independent human/source/recovery/Release limits remain.
 
 ## September28 — GameMarketLens residual interface brand copy
 

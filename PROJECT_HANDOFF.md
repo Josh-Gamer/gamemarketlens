@@ -6,18 +6,20 @@ This is a rolling snapshot, not an append-only history. Start with [AGENTS](AGEN
 
 ## Fresh authority and baseline
 
-The approved interface/appearance follow-up starts from verified
-`e5a92f26a70d22a29f5ec4cdd31583982f851bb6`, tree
-`83775d4843c0c0d221e8ad9af9fa14664fc811f2`, and reuses the assigned e4d2
-worktree/feature `codex/gamemarketlens-r6-redesign`. September28 native
-fetch/FETCH_HEAD/HEAD/main/origin/main/direct remote and GitHub agree on this
-base. Local implementation and bounded acceptance are complete; material commit,
-direct FF/main delivery and actual CI are not yet recorded at this checkpoint.
+The approved interface/appearance follow-up delivered material
+`c27ca7c31295085f55c1937656bb02dc7b0f4cb9`, tree
+`e554118785ac17ba7e3e8be795c2166149dba071`, from base
+`e5a92f26a70d22a29f5ec4cdd31583982f851bb6` using the assigned e4d2 feature
+`codex/gamemarketlens-r6-redesign` and native direct FF/main-only pushes.
+Runtime presentation was introduced by2296513; e9947fc aligns the adopted brief,
+and c27ca7c corrects one obsolete English-only test assertion without changing
+production bytes. Fresh native fetch/FETCH_HEAD/HEAD/main/origin/main/direct
+remote and GitHub agreed on c27ca7c before this compact two-file status correction.
+Resolve the correction's eventual SHA from Git; no self-referential commit.
 The [interface primary record](docs/project/gamemarketlens-interface-preferences.md)
-owns current changes, final screenshots, PDF samples and preserved failures.
-Prior R6 material through1113dd5/status7bca87e and brand-copy material
-e04418d/statuse5a92f2 remain historical delivered authority in the
-[R6 record](docs/project/gamemarketlens-website-redesign.md).
+owns changes, final screenshots, PDF samples and preserved failures. Prior R6
+through1113dd5/status7bca87e and brand-copy e04418d/statuse5a92f2 remain historical
+delivered authority in the [R6 record](docs/project/gamemarketlens-website-redesign.md).
 
 Historical authority checkpoint: the post-trial entitlement/token slice started from verified `1a0ae7bba94aeb14ba951e9b41524e0f4b94230d`, tree `ad9976a74be7ef7945f1b7a1a87659268706d404`, sole parent f24d5e2, clean detached e2b7 worktree/main-origin0/0. Local feature `codex/r5-post-trial-entitlement` delivered material `f56d5ce163179f67a2d46b6fb590545086e9bda8`, tree `c34bd8f0df3a072da12fe3b155a8c7cbd03c701a`, followed by evidence e396fab/status59ae548. The separately approved live continuation started from verified59ae548 and delivered evidence `72c2523973226afdeb1a94058281b44c6dbd1ed7`, tree `3f7fba67d6bf09a920ea434e3426989c2a2293b2`, sole parent59ae548. Fresh native fetch/FETCH_HEAD/HEAD/main/origin/main/direct remote and GitHub agreed; both delivery worktrees were clean and main/origin0/0. Only this authorized lineage moved main. This compact two-file status correction records completed facts; resolve its eventual SHA from fresh Git without a self-referential commit.
 
@@ -36,36 +38,45 @@ Final header: Research, Library, Methodology, language, Theme, Account, status.
 Original reports/JSON/Markdown, security, cost/source and five-slot limits remain.
 
 The [single primary record](docs/project/gamemarketlens-interface-preferences.md)
-owns local feedback (61 earlier frontend, final navigation24+3, PDF/price32),
-corrected failures, strict protected build58 files/3,110,867 bytes, exact font/
-identity reproduction and all acceptance details. Both languages/themes passed
-desktop and320/390/640 reflow; user-set/confirmed200% in-page acceptance passed,
-including a final navigation-order pass; the user restored100%. Eight native
-PNGs were reviewed. PDF v5's three samples/60 pages were rendered and reviewed;
-actual Chrome no-image PDF22 pages/235,733 bytes matched newly saved Known Folder
-disk evidence. Four task HTTPS helpers and labelled PG containers stopped;
-temporary root/key removed, browser overrides reset; synthetic volumes retained.
-Complete backend/frontend/extension suites, both full typing targets and seven
-CLI paths are CI-owned and remain unrun for this material at this checkpoint.
+owns focused feedback (61 earlier frontend, final navigation24+3, PDF/price32,
+corrected GameMatch25), strict protected build58 files/3,110,867 bytes, exact
+font/identity reproduction and browser/PDF evidence. Both languages/themes passed
+desktop and320/390/640 reflow; user-set/confirmed200% in-page acceptance passed
+with a final navigation-order pass, followed by user restoration to100%.
+Eight native PNGs and PDF v5's three samples/60 pages were visually reviewed.
+Actual Chrome no-image PDF22 pages/235,733 bytes matched new Known Folder disk
+evidence. Four task HTTPS helpers and PG containers stopped; temporary root/key
+removed, browser overrides reset; synthetic volumes and failure evidence retained.
+
+Corrected material CI36374028010/job108776070871 passed all28 steps:733-file
+Ruff, both582-file mypy targets,9783 backend/two skips, seven offline CLI paths
+with zero providers,1322 frontend/87 files,129 extension/14 files, both builds and
+strict loader. First CI36371587808's1321/one obsolete English-only assertion
+failure is retained in the primary record; corrected GameMatch25 passed before
+this full run. Workers, retries, safety assertions and CI classification were
+not weakened. Material CI main JS971,865 bytes; the local build count above is
+its separately recorded artifact, not an assertion of byte-identical builds.
+
+Normal Render Auto-Deploy dep-dasuec8473hc7388dgk0 from c27ca7c is Live1m37s.
+Safe startup was research-closed2026-09-28T04:05:34.687670Z; readiness returned
+204/zero bytes/no-store at04:10:08.9526345Z. No manual deploy/configuration or
+private-report access occurred. Build logs still use Node24.14.1 via existing
+Render override; system/project/CI use24.21.0 and npm11.19.0, while Auth0 Action
+Node22 remains independent. Production Node synchronization is not completed.
 
 Prior brand-copy e04418d CI36357580642 passed9777 backend/two skips,1305 frontend,
-129 extension, full typing/Ruff/seven CLI/builds/loader. Normal Auto-Deploy
-dep-dasqh9avcj2c73b565hg was Live1m29s; closed startup23:38:34Z September27 and
-readiness204/no-store23:42:21Z were observed. This is the last production
-observation, not an interface-follow-up deployment. Render Node24.14.1 remains
-unsynchronized; system/frontend/extension CI use24.21.0, Auth0 Action Node22.
+129 extension, full typing/Ruff/seven CLI/builds/loader; Auto-Deploy
+dep-dasqh9avcj2c73b565hg was Live. The preceding whole-site R6 delivered all named
+page/workflow owners, Tailwind/Base UI/custom presentation, original brand assets,
+game motifs/ribbon, partial/no-image joint PDFs and session/spacing corrections.
+Its CI36346419261 and13-container/root cleanup remain historical exact-tree proof.
 
-The preceding whole-site R6 delivered all named page/workflow owners,
-Tailwind/Base UI/custom presentation, original brand assets, game motifs/ribbon,
-partial/no-image joint PDFs and user-corrected session/spacing behavior.
-Its exact CI36346419261, historical screenshots/PDFs/native checks and13-container
-cleanup remain in the R6 record, not reclassified as current-tree acceptance.
 Original-main browser/performance baseline, native foreground-switch observation,
 author/wider3-nondeveloper/4-game acceptance, native Save As, hosted extension Send,
 external Auth0 branding and live IGDB/private-production PDF remain unaccepted
-or NOT RUN. The Vite size advisory remains. Public research/registration are
-closed at the adopted observation; schema r5na0027 and all independent duties
-remain. Paused identity/vendor/real-owner-ZIP work is not resumed. No tag/Release.
+or NOT RUN. Vite's size advisory remains. Public research/registration remain
+closed at the adopted observation; schema r5na0027 and independent duties remain.
+Paused identity/vendor/real-owner-ZIP work is not resumed. No tag/Release.
 
 ## Previous accepted identity slice
 
@@ -107,7 +118,7 @@ The remaining capture issue is reproducible across origins despite continuous dr
 
 ## Custody and high-risk reminders
 
-Fresh custody comparison at **2026-09-27T20:34:28Z**: September25 Reviews/backup, September26 old R5 finite-evidence and September27 ITAD deadlines are reached; unresolved disposition still requires confirmation. Registration September28, GPT-6/old OpenCritic September30 and joint October2 16:00Z remain future. [Custody](docs/project/custody.md) retains the four submitted DELETE200/list-absence/unknown-terminal outcomes and unresolved Reviews paths; none was queried, deleted or extended here. New typed-absence minimal mail/receipts have separate September30 16:00Z custody; the one new zero-allowance author-controlled identity has October3 16:00Z custody, requiring later explicit disposition. The immutable joint root/pair remain A1/5 through October2 16:00Z. Current backup/PITR/restore is unaccepted. Earlier typed-absence/PDF process records remain historical, without a new audit of their old containers. R6's13 exact task-labeled PG containers and HTTPS servers stopped; temporary Windows root trust and its TLS private key were removed. Synthetic volumes, helper evidence and failed attempts remain. This cleanup is limited to R6 task resources and makes no private-data erasure claim.
+Fresh custody deadline comparison at **2026-09-28T04:10:08Z**: September25 Reviews/backup, September26 old R5 finite-evidence and September27 ITAD deadlines are reached; unresolved disposition still requires confirmation. Registration September28, GPT-6/old OpenCritic September30 and joint October2 16:00Z remain future. [Custody](docs/project/custody.md) retains the four submitted DELETE200/list-absence/unknown-terminal outcomes and unresolved Reviews paths; none was queried, deleted or extended here. New typed-absence minimal mail/receipts have separate September30 16:00Z custody; the one new zero-allowance author-controlled identity has October3 16:00Z custody, requiring later explicit disposition. The immutable joint root/pair remain A1/5 through October2 16:00Z. Current backup/PITR/restore is unaccepted. Earlier typed-absence/PDF process records remain historical, without a new audit of their old containers. R6's13 exact task-labeled PG containers and HTTPS servers stopped; temporary Windows root trust and its TLS private key were removed. Synthetic volumes, helper evidence and failed attempts remain. This cleanup is limited to R6 task resources and makes no private-data erasure claim.
 
 | Original scope | Deadline UTC |
 | --- | --- |
