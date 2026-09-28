@@ -5,9 +5,9 @@ and the saved canonical were verified. The approved retry acquired real IGDB ima
 and downloaded a28-page PDF; all pages were rendered and visually inspected.
 Web display acceptance and response-to-disk byte comparison remain incomplete
 because browser observation failed. Both durable admissions are closed/consumed;
-configuration removal/restoration submission is author-reported, with independent
-readback unavailable. Author aesthetics remain unconfirmed. The first failed
-attempt is preserved below.
+after browser recovery, configuration removal, restored Live deployment and signed-out
+UI were independently read back. Author aesthetics remain unconfirmed. The first
+failed attempt and missing PDF response receipt are preserved below.
 This record does not independently grant live authority.
 The author approved this repository slice, isolated synthetic PostgreSQL, exact
 tracked Windows Setup in both workspaces, and temporary localhost root import/removal.
@@ -510,18 +510,27 @@ old receipt digest unchanged. No fresh preparation/release can use this admissio
 The secure input process closed normally12:06:02.804379Z, recording credentials
 released; PID absence was verified. Failure itself had not cleared the inputs.
 An ordinary application logout was confirmed through its dialog; both task app
-routes returned to /research. The final signed-out text/Blob state was not observed
-because browser control failed, so route change is not a full logout-state proof.
+routes returned to /research. Initial signed-out/Blob readback was blocked by the
+repeated debugger-attachment failure, not treated as a pass from route change alone.
 
-Repeated browser debugger-attachment failures prevented independent readback of
-the retry's temporary Render selector. The author explicitly reported deleting
-only GMI_BFF_SAVED_REPORT_VISUAL and choosing Save and deploy, with the shared IGDB
-keys to remain. A subsequent read-only browser attempt still returned Debugger
-unattached. Configuration removal/deployment submission is author-reported;
-restoration Live/source/startup and final signed-out UI remain unverified pending
-narrow author readback. Database denial is separately confirmed and the fixed
-config ends12:30Z. Provider sessions, M2M caches, Twitch token cleanup and already
-downloaded copies are separate objects; no universal erasure is claimed.
+The author reported removing only GMI_BFF_SAVED_REPORT_VISUAL and submitting the
+restoration. At the author's later browser-retry request, control recovered.
+Independent readback by12:24:07Z showed39 environment keys: visual selector absent,
+both shared IGDB key names present without revealing values. Restoration
+`dep-dat5i80473hc73er75j0` from13aab01 was Deploy succeeded | Live, duration1m44s,
+started12:10:08Z, closed startup12:11:47.302747Z. Render labels this author-executed
+restoration Manual via Dashboard, not Auto-Deploy/Environment updated; no agent
+manual deployment was performed. This later readback supersedes only the earlier
+unconfirmed restoration state, preserving the interruption and user handoff.
+
+Clearing the task observer with Fetch.enable/empty patterns released the paused
+session response. Signed out was then visible and the document contained zero Blob
+images. Fetch.disable was unsupported; the tool-prescribed empty-pattern operation
+succeeded. No new login, image request or PDF download was made. The recovered
+response-event buffer contained no matching PDF response, so its original
+response/disk comparison and cleanup receipt remain unknown. Database denial was
+already confirmed before browser recovery. Provider sessions, M2M caches, Twitch
+token cleanup and downloaded copies are separate objects; no universal erasure.
 
 New private joint derivatives/receipts must end no later than
 2026-10-02T16:00:00Z, subject to any earlier applicable limit; passed deadlines

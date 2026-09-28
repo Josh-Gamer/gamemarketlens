@@ -75,11 +75,13 @@ dep-dat583btqb8s73bvc7rg was Live, research-closed startup11:49:00.439276Z.
 Actual IGDB14593 artwork/screenshot reached a718302-byte/28-page PDF; every page
 was viewed. Web visual acceptance, response-to-disk byte equality and author
 satisfaction remain incomplete. The retry admission closed11:57:21Z; readback
-confirmed both uses consumed and the old receipt unchanged. The author reported
-removing the temporary selector and saving a restoration deployment; independent
-browser readback is unavailable. Shared IGDB keys were retained by instruction.
-The primary record distinguishes confirmed DB closure, reported config removal,
-missing cleanup/counter observations and retained private-file custody.
+confirmed both uses consumed and the old receipt unchanged. After browser recovery,
+independent readback confirmed the selector absent, shared IGDB key names retained
+and Signed out/zero Blob images in the document. The author's restoration
+`dep-dat5i80473hc73er75j0` from13aab01 was Live, closed startup12:11:47.302747Z;
+Render labels its trigger Manual via Dashboard. No further image/PDF request was
+made. The primary record preserves the missing PDF response/cleanup counters and
+finite private-file custody separately from confirmed application/config closure.
 Local resource measurements are not a Linux production SLA. Current handoff
 records material CI/deployment separately from these implementation facts.
 
