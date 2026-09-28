@@ -137,6 +137,19 @@ seven affected tests in0.13s and Ruff passed. No product assertion was changed.
 The corrected material needs full applicable acceptance, including frontend
 and extension that never ran in the first material workflow.
 
+Corrective material f3c8339bcad722429eca6de2606ee4ae46ef6db4 passed Ruff and both
+complete typing targets (555 files), but push CI36479504761/job109121414606 failed:
+9443 passed, one failed, two skipped in236.01s. The already-dispatched complete
+workflow36479670170/job109123808510 independently reached the same failure:
+9443 passed, one failed, two skipped in229.54s; downstream CLI/frontend/extension
+and builds were skipped. The retained mixed research-report CLI test still
+invoked retired sample generation to check the old3c.3 format. It now parses the
+frozen synthetic legacy export and keeps the exact schema and absent-new-contract
+assertions; separate retired-command rejection tests remain. No production code,
+assertion expectation, classifier, retry or timeout changes for this repair.
+The affected mixed and retired CLI files pass8 tests in19.27s; backend-cwd strict
+typing of seven explicit source/test owners and scoped Ruff format/lint pass.
+
 ## Documentation and next outcome
 
 Current backend/local guides, architecture/positioning, source/runtime inventory,

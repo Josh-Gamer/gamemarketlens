@@ -14,6 +14,7 @@ from pytest import MonkeyPatch
 from game_market_intel.cli import _write_research_report_result
 from game_market_intel.config import AppSettings
 from game_market_intel.services.research_reports import run_research_report_example
+from tools.verification.legacy_format_fixtures import legacy_result
 from tools.verification.offline_isolation import build_offline_child_environment
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -193,21 +194,7 @@ def test_pair_writer_rolls_back_both_existing_outputs(
     assert list(tmp_path.glob("*.backup")) == []
 
 
-def test_existing_cli_report_schema_remains_3c3(tmp_path: Path) -> None:
-    markdown_out = tmp_path / "sample.md"
-    json_out = tmp_path / "sample.json"
-    completed = _run_cli(
-        [
-            "sample",
-            "--markdown-out",
-            str(markdown_out),
-            "--json-out",
-            str(json_out),
-        ],
-        env_updates={"GMI_PROVIDER": "mock"},
-    )
-
-    assert completed.returncode == 0
-    payload = json.loads(json_out.read_text(encoding="utf-8"))
+def test_frozen_legacy_report_schema_remains_3c3() -> None:
+    payload = json.loads(legacy_result().json_export)
     assert payload["schema_version"] == "3c.3"
     assert "report_contract_version" not in payload
