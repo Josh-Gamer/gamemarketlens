@@ -66,12 +66,12 @@ actual 6b and the applicable Gate2/3/5 and production-admission obligations.
 ### B - Legacy and held-data custody
 
 Current state: Advanced/Manual/Custom/Structured Review/decisions/Projects are
-not selected for hosted v1.0; Project PG, repository and cloud migration have
-no schedule. The legacy React frontend and its exclusive tests/dependencies are
-retired; backend compatibility tests, CLI, formats, metadata-only behavior and
-explicit backend opt-in remain. Browser draft cleanup needs an exact origin and
-profile; no held-data absence or deletion is implied. See the
-[retirement record](legacy-frontend-retirement.md).
+not selected for hosted v1.0; Project PG and cloud migration have no schedule.
+The legacy React frontend and exclusive CLI/backend generation/capture paths
+are retired. Old formats, explicit-root read/delete, private D1 context access
+and custody duties remain; see [backend retirement](legacy-backend-retirement.md).
+One exact author-confirmed draft copy was removed and rechecked after reload;
+other origins/profiles remain unchecked. No general held-data absence is implied.
 Authority: G17AK and G16A custody rules. Hard dependency: approved inventory of
 actually held data and accountable custody decisions. Next deliverable: bounded
 export/delete/retention handling where such data exists, without automatically
@@ -117,8 +117,9 @@ Blocking gates: applicable data/recovery acceptance and Gates3/5.
 ### E - BFF, React and effective application configuration
 
 Current state: explicit G18A-E composition and this shared React candidate exist;
-default filesystem 16/16, legacy 30/30, session 0/6, auth 0/9 and report BFF
-0/13, 0/19, 0/25 inventories remain. No production launcher or default cutover
+default filesystem16/16 and separate held-data maintenance5/four capabilities
+remain; legacy30/30 is retired. Historical session0/6, auth0/9 and report BFF
+0/13,0/19,0/25 inventories describe their component checkpoints. No production launcher or default cutover
 is introduced. Authority: G17AK, G17AH and G18A-F. Hard dependencies: actual
 secret/settings injection, owned production resources, trusted proxy/TLS/origin,
 readiness/liveness and effective rate/quota/abuse controls. Next deliverable:

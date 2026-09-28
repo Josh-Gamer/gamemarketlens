@@ -1,0 +1,524 @@
+{
+  "schema_version": "3c.3",
+  "normalized_inputs": {
+    "game": {
+      "name": "Hades",
+      "genre": "Action roguelike",
+      "platforms": [
+        "PC",
+        "Nintendo Switch",
+        "PlayStation",
+        "Xbox"
+      ],
+      "target_market": "North America and Western Europe",
+      "audience": "Players who value action combat and story progression",
+      "business_question": "How does Hades differ from adjacent action roguelikes in the supplied competitor set?",
+      "source_label": "Bundled Hades demo brief"
+    },
+    "competitors": [
+      {
+        "name": "Dead Cells",
+        "genre": "Roguevania action platformer",
+        "platforms": [
+          "PC",
+          "Nintendo Switch",
+          "PlayStation",
+          "Xbox",
+          "Mobile"
+        ],
+        "positioning": "a fast action platformer that combines roguelite runs with interconnected exploration",
+        "differentiators": [
+          "2D side-scrolling combat",
+          "unlockable weapons",
+          "route variation"
+        ],
+        "source_label": "Bundled demo record: Dead Cells",
+        "source_url": "https://dead-cells.com/",
+        "source_type": null,
+        "evidence_id": "cmp-bf1fe3c8c0bb"
+      },
+      {
+        "name": "Curse of the Dead Gods",
+        "genre": "Isometric action roguelike",
+        "platforms": [
+          "PC",
+          "Nintendo Switch",
+          "PlayStation",
+          "Xbox"
+        ],
+        "positioning": "a skill-focused temple expedition built around greed curses and risk management",
+        "differentiators": [
+          "light and darkness mechanic",
+          "curse tradeoffs",
+          "stamina-based combat"
+        ],
+        "source_label": "Bundled demo record: Curse of the Dead Gods",
+        "source_url": "https://www.focus-entmt.com/en/games/curse-of-the-dead-gods",
+        "source_type": null,
+        "evidence_id": "cmp-9cb70b26e018"
+      }
+    ],
+    "player_feedback": [
+      {
+        "text": "The combat feels responsive, and experimenting with different weapons keeps repeat runs interesting.",
+        "source_label": "Synthetic demo feedback row 1",
+        "source_url": null,
+        "source_type": null,
+        "evidence_id": "fb-ba08e6b46b18"
+      },
+      {
+        "text": "Character conversations make failed runs feel like story progress instead of a complete reset.",
+        "source_label": "Synthetic demo feedback row 2",
+        "source_url": null,
+        "source_type": null,
+        "evidence_id": "fb-1adf2ac544e9"
+      },
+      {
+        "text": "Some upgrade choices were difficult to understand during the first few runs.",
+        "source_label": "Synthetic demo feedback row 3",
+        "source_url": null,
+        "source_type": null,
+        "evidence_id": "fb-00717ad2b683"
+      },
+      {
+        "text": "The repeated rooms became familiar, but the changing dialogue helped maintain momentum.",
+        "source_label": "Synthetic demo feedback row 4",
+        "source_url": null,
+        "source_type": null,
+        "evidence_id": "fb-77922043cc5c"
+      }
+    ]
+  },
+  "competitor_summary": {
+    "overview": "The supplied set contains 2 competitors for comparison with Hades. This mock output only restates the bounded competitor records.",
+    "claims": [
+      {
+        "text": "Dead Cells is positioned as a fast action platformer that combines roguelite runs with interconnected exploration. Its supplied differentiators are 2D side-scrolling combat, unlockable weapons, route variation.",
+        "evidence_ids": [
+          "cmp-bf1fe3c8c0bb"
+        ]
+      },
+      {
+        "text": "Curse of the Dead Gods is positioned as a skill-focused temple expedition built around greed curses and risk management. Its supplied differentiators are light and darkness mechanic, curse tradeoffs, stamina-based combat.",
+        "evidence_ids": [
+          "cmp-9cb70b26e018"
+        ]
+      }
+    ],
+    "provider": "mock",
+    "model": "deterministic-mock-v1",
+    "prompt_version": "mock-competitor-summary-v1"
+  },
+  "player_feedback_themes": [
+    {
+      "title": "Combat feel and build variety",
+      "sentiment": "positive",
+      "analysis": "The supplied feedback suggests that responsive combat and weapon experimentation support repeat-run variety.",
+      "evidence_ids": [
+        "fb-ba08e6b46b18"
+      ],
+      "classification": "analysis_inference"
+    },
+    {
+      "title": "Narrative as run-to-run motivation",
+      "sentiment": "positive",
+      "analysis": "The supplied feedback suggests that changing conversations and story progress help maintain motivation across repeated runs.",
+      "evidence_ids": [
+        "fb-1adf2ac544e9",
+        "fb-77922043cc5c"
+      ],
+      "classification": "analysis_inference"
+    },
+    {
+      "title": "Upgrade onboarding clarity",
+      "sentiment": "negative",
+      "analysis": "The supplied feedback indicates a possible early-run clarity issue around upgrade choices.",
+      "evidence_ids": [
+        "fb-00717ad2b683"
+      ],
+      "classification": "analysis_inference"
+    },
+    {
+      "title": "Room repetition",
+      "sentiment": "mixed",
+      "analysis": "The supplied feedback suggests that room familiarity may create repetition, while other changing elements can partially offset it.",
+      "evidence_ids": [
+        "fb-77922043cc5c"
+      ],
+      "classification": "analysis_inference"
+    }
+  ],
+  "opportunities_and_risks": [
+    {
+      "kind": "opportunity",
+      "title": "Combat feel as a replayability signal",
+      "analysis": "The supplied feedback links responsive combat and weapon experimentation with repeat-run interest. Supplied competitor records also emphasize combat, weapons, or run variation, making combat feel and build variety a supported opportunity signal.",
+      "evidence_ids": [
+        "fb-ba08e6b46b18",
+        "cmp-bf1fe3c8c0bb",
+        "cmp-9cb70b26e018"
+      ],
+      "classification": "analysis_inference"
+    },
+    {
+      "kind": "opportunity",
+      "title": "Narrative progress as a run-motivation signal",
+      "analysis": "The supplied feedback suggests conversations and story progress can make failed runs feel productive, making narrative continuity a supported opportunity signal.",
+      "evidence_ids": [
+        "fb-1adf2ac544e9",
+        "fb-77922043cc5c"
+      ],
+      "classification": "analysis_inference"
+    },
+    {
+      "kind": "risk",
+      "title": "Upgrade clarity friction",
+      "analysis": "The supplied feedback identifies difficulty understanding upgrade choices in early runs, making onboarding clarity a supported risk signal.",
+      "evidence_ids": [
+        "fb-00717ad2b683"
+      ],
+      "classification": "analysis_inference"
+    },
+    {
+      "kind": "risk",
+      "title": "Room repetition fatigue",
+      "analysis": "The supplied feedback describes room familiarity as repetition. At least one supplied competitor record also foregrounds route or run variation, making room repetition a supported risk signal.",
+      "evidence_ids": [
+        "fb-77922043cc5c",
+        "cmp-bf1fe3c8c0bb"
+      ],
+      "classification": "analysis_inference"
+    }
+  ],
+  "recommendation_candidates": [
+    {
+      "title": "Use combat feel and build variety as a product focus candidate",
+      "classification": "analysis/inference",
+      "recommendation_type": "product_focus_candidate",
+      "rationale": "Supplied feedback links responsive combat and weapon experimentation with repeat-run interest, while supplied competitor evidence foregrounds combat, weapons, or run variation. This makes combat feel and build variety a supported signal for further product focus.",
+      "caveat": "This candidate comes from bounded supplied evidence and needs further validation before any product decision.",
+      "supporting_evidence_ids": [
+        "fb-ba08e6b46b18",
+        "cmp-bf1fe3c8c0bb",
+        "cmp-9cb70b26e018"
+      ],
+      "derived_from": [
+        "opportunity: Combat feel as a replayability signal"
+      ]
+    },
+    {
+      "title": "Frame narrative progress as a replay motivation candidate",
+      "classification": "analysis/inference",
+      "recommendation_type": "positioning_candidate",
+      "rationale": "Supplied feedback connects changing conversations and story progress with motivation across repeated runs. This makes narrative progress a supported signal for a bounded positioning candidate.",
+      "caveat": "This candidate is based on a small supplied input set and should be validated with additional research before use.",
+      "supporting_evidence_ids": [
+        "fb-1adf2ac544e9",
+        "fb-77922043cc5c"
+      ],
+      "derived_from": [
+        "opportunity: Narrative progress as a run-motivation signal"
+      ]
+    },
+    {
+      "title": "Validate upgrade clarity as an onboarding risk mitigation candidate",
+      "classification": "analysis/inference",
+      "recommendation_type": "risk_mitigation_candidate",
+      "rationale": "Supplied feedback identifies difficulty understanding upgrade choices during early runs. This makes upgrade clarity a supported risk signal for mitigation exploration.",
+      "caveat": "This candidate identifies a supported risk signal; it is not a designed tutorial solution or product mandate.",
+      "supporting_evidence_ids": [
+        "fb-00717ad2b683"
+      ],
+      "derived_from": [
+        "risk: Upgrade clarity friction"
+      ]
+    },
+    {
+      "title": "Investigate run variety and repetition tolerance further",
+      "classification": "analysis/inference",
+      "recommendation_type": "research_followup_candidate",
+      "rationale": "Supplied feedback describes room familiarity as repetition, while supplied competitor evidence includes route or run variation. This makes run variety and repetition tolerance a supported follow-up research candidate.",
+      "caveat": "This candidate suggests a follow-up question for the bounded input; it is not a broad audience measurement.",
+      "supporting_evidence_ids": [
+        "fb-77922043cc5c",
+        "cmp-bf1fe3c8c0bb"
+      ],
+      "derived_from": [
+        "risk: Room repetition fatigue"
+      ]
+    }
+  ],
+  "executive_snapshot": {
+    "classification": "analysis/inference",
+    "items": [
+      {
+        "label": "Combat feel as a replayability signal",
+        "item_type": "opportunity_signal",
+        "summary": "Supported opportunity signal derived from supplied evidence in the bounded input set: The supplied feedback links responsive combat and weapon experimentation with repeat-run interest. Supplied competitor records also emphasize combat, weapons, or run variation, making combat feel and build variety a supported opportunity signal.",
+        "evidence_ids": [
+          "fb-ba08e6b46b18",
+          "cmp-bf1fe3c8c0bb",
+          "cmp-9cb70b26e018"
+        ]
+      },
+      {
+        "label": "Upgrade clarity friction",
+        "item_type": "risk_signal",
+        "summary": "Supported risk signal derived from supplied evidence in the bounded input set: The supplied feedback identifies difficulty understanding upgrade choices in early runs, making onboarding clarity a supported risk signal.",
+        "evidence_ids": [
+          "fb-00717ad2b683"
+        ]
+      },
+      {
+        "label": "Investigate run variety and repetition tolerance further",
+        "item_type": "recommendation_candidate_signal",
+        "summary": "Candidate follow-up signal for further validation, derived from supplied evidence: Supplied feedback describes room familiarity as repetition, while supplied competitor evidence includes route or run variation. This makes run variety and repetition tolerance a supported follow-up research candidate.",
+        "evidence_ids": [
+          "fb-77922043cc5c",
+          "cmp-bf1fe3c8c0bb"
+        ]
+      }
+    ],
+    "coverage_note": "3 snapshot items cite resolved normalized evidence IDs from the bounded input set."
+  },
+  "evidence_audit": [
+    {
+      "analysis_output": "Competitor matrix row",
+      "item": "Dead Cells",
+      "evidence_scope": "competitor evidence",
+      "resolved_evidence_ids": [
+        "cmp-bf1fe3c8c0bb"
+      ]
+    },
+    {
+      "analysis_output": "Competitor matrix row",
+      "item": "Curse of the Dead Gods",
+      "evidence_scope": "competitor evidence",
+      "resolved_evidence_ids": [
+        "cmp-9cb70b26e018"
+      ]
+    },
+    {
+      "analysis_output": "Competitor summary claim",
+      "item": "Claim 1: Dead Cells is positioned as a fast action platformer that combines roguelite runs with interconnected exploration. Its supplied differentiators are 2D side-scrolling combat, unlockable weapons, route variation.",
+      "evidence_scope": "competitor evidence",
+      "resolved_evidence_ids": [
+        "cmp-bf1fe3c8c0bb"
+      ]
+    },
+    {
+      "analysis_output": "Competitor summary claim",
+      "item": "Claim 2: Curse of the Dead Gods is positioned as a skill-focused temple expedition built around greed curses and risk management. Its supplied differentiators are light and darkness mechanic, curse tradeoffs, stamina-based combat.",
+      "evidence_scope": "competitor evidence",
+      "resolved_evidence_ids": [
+        "cmp-9cb70b26e018"
+      ]
+    },
+    {
+      "analysis_output": "Player-feedback theme",
+      "item": "Combat feel and build variety",
+      "evidence_scope": "player-feedback evidence",
+      "resolved_evidence_ids": [
+        "fb-ba08e6b46b18"
+      ]
+    },
+    {
+      "analysis_output": "Player-feedback theme",
+      "item": "Narrative as run-to-run motivation",
+      "evidence_scope": "player-feedback evidence",
+      "resolved_evidence_ids": [
+        "fb-1adf2ac544e9",
+        "fb-77922043cc5c"
+      ]
+    },
+    {
+      "analysis_output": "Player-feedback theme",
+      "item": "Upgrade onboarding clarity",
+      "evidence_scope": "player-feedback evidence",
+      "resolved_evidence_ids": [
+        "fb-00717ad2b683"
+      ]
+    },
+    {
+      "analysis_output": "Player-feedback theme",
+      "item": "Room repetition",
+      "evidence_scope": "player-feedback evidence",
+      "resolved_evidence_ids": [
+        "fb-77922043cc5c"
+      ]
+    },
+    {
+      "analysis_output": "Opportunity finding",
+      "item": "Combat feel as a replayability signal",
+      "evidence_scope": "competitor + player-feedback evidence",
+      "resolved_evidence_ids": [
+        "fb-ba08e6b46b18",
+        "cmp-bf1fe3c8c0bb",
+        "cmp-9cb70b26e018"
+      ]
+    },
+    {
+      "analysis_output": "Opportunity finding",
+      "item": "Narrative progress as a run-motivation signal",
+      "evidence_scope": "player-feedback evidence",
+      "resolved_evidence_ids": [
+        "fb-1adf2ac544e9",
+        "fb-77922043cc5c"
+      ]
+    },
+    {
+      "analysis_output": "Risk finding",
+      "item": "Upgrade clarity friction",
+      "evidence_scope": "player-feedback evidence",
+      "resolved_evidence_ids": [
+        "fb-00717ad2b683"
+      ]
+    },
+    {
+      "analysis_output": "Risk finding",
+      "item": "Room repetition fatigue",
+      "evidence_scope": "competitor + player-feedback evidence",
+      "resolved_evidence_ids": [
+        "fb-77922043cc5c",
+        "cmp-bf1fe3c8c0bb"
+      ]
+    },
+    {
+      "analysis_output": "Recommendation candidate",
+      "item": "Use combat feel and build variety as a product focus candidate",
+      "evidence_scope": "competitor + player-feedback evidence",
+      "resolved_evidence_ids": [
+        "fb-ba08e6b46b18",
+        "cmp-bf1fe3c8c0bb",
+        "cmp-9cb70b26e018"
+      ]
+    },
+    {
+      "analysis_output": "Recommendation candidate",
+      "item": "Frame narrative progress as a replay motivation candidate",
+      "evidence_scope": "player-feedback evidence",
+      "resolved_evidence_ids": [
+        "fb-1adf2ac544e9",
+        "fb-77922043cc5c"
+      ]
+    },
+    {
+      "analysis_output": "Recommendation candidate",
+      "item": "Validate upgrade clarity as an onboarding risk mitigation candidate",
+      "evidence_scope": "player-feedback evidence",
+      "resolved_evidence_ids": [
+        "fb-00717ad2b683"
+      ]
+    },
+    {
+      "analysis_output": "Recommendation candidate",
+      "item": "Investigate run variety and repetition tolerance further",
+      "evidence_scope": "competitor + player-feedback evidence",
+      "resolved_evidence_ids": [
+        "fb-77922043cc5c",
+        "cmp-bf1fe3c8c0bb"
+      ]
+    },
+    {
+      "analysis_output": "Executive snapshot",
+      "item": "Primary opportunity signal: Combat feel as a replayability signal",
+      "evidence_scope": "competitor + player-feedback evidence",
+      "resolved_evidence_ids": [
+        "fb-ba08e6b46b18",
+        "cmp-bf1fe3c8c0bb",
+        "cmp-9cb70b26e018"
+      ]
+    },
+    {
+      "analysis_output": "Executive snapshot",
+      "item": "Primary risk signal: Upgrade clarity friction",
+      "evidence_scope": "player-feedback evidence",
+      "resolved_evidence_ids": [
+        "fb-00717ad2b683"
+      ]
+    },
+    {
+      "analysis_output": "Executive snapshot",
+      "item": "Candidate follow-up signal: Investigate run variety and repetition tolerance further",
+      "evidence_scope": "competitor + player-feedback evidence",
+      "resolved_evidence_ids": [
+        "fb-77922043cc5c",
+        "cmp-bf1fe3c8c0bb"
+      ]
+    }
+  ],
+  "source_register": [
+    {
+      "source_label": "Bundled demo record: Dead Cells",
+      "source_type": null,
+      "source_url": "https://dead-cells.com/",
+      "evidence_scope": "competitor evidence",
+      "evidence_ids": [
+        "cmp-bf1fe3c8c0bb"
+      ]
+    },
+    {
+      "source_label": "Bundled demo record: Curse of the Dead Gods",
+      "source_type": null,
+      "source_url": "https://www.focus-entmt.com/en/games/curse-of-the-dead-gods",
+      "evidence_scope": "competitor evidence",
+      "evidence_ids": [
+        "cmp-9cb70b26e018"
+      ]
+    },
+    {
+      "source_label": "Synthetic demo feedback row 1",
+      "source_type": null,
+      "source_url": null,
+      "evidence_scope": "player-feedback evidence",
+      "evidence_ids": [
+        "fb-ba08e6b46b18"
+      ]
+    },
+    {
+      "source_label": "Synthetic demo feedback row 2",
+      "source_type": null,
+      "source_url": null,
+      "evidence_scope": "player-feedback evidence",
+      "evidence_ids": [
+        "fb-1adf2ac544e9"
+      ]
+    },
+    {
+      "source_label": "Synthetic demo feedback row 3",
+      "source_type": null,
+      "source_url": null,
+      "evidence_scope": "player-feedback evidence",
+      "evidence_ids": [
+        "fb-00717ad2b683"
+      ]
+    },
+    {
+      "source_label": "Synthetic demo feedback row 4",
+      "source_type": null,
+      "source_url": null,
+      "evidence_scope": "player-feedback evidence",
+      "evidence_ids": [
+        "fb-77922043cc5c"
+      ]
+    }
+  ],
+  "analysis_trace": {
+    "generated_at": "2026-09-28T19:33:23.287270Z",
+    "provider": "mock",
+    "model": "deterministic-mock-v1",
+    "prompt_version": "mock-competitor-summary-v1",
+    "feedback_analyzer_version": "deterministic-keyword-rules-v1",
+    "opportunity_risk_analyzer_version": "deterministic-opportunity-risk-rules-v1",
+    "recommendation_candidate_analyzer_version": "deterministic-recommendation-candidate-rules-v1",
+    "executive_snapshot_analyzer_version": "deterministic-executive-snapshot-v1"
+  },
+  "provider_metadata": {
+    "provider": "mock",
+    "model": "deterministic-mock-v1",
+    "prompt_version": "mock-competitor-summary-v1",
+    "mode": "offline"
+  },
+  "generated_at": "2026-09-28T19:33:23.287270Z",
+  "markdown": "# Hades market intelligence brief\n\n> Generated fully offline; no live research or external API call was performed.\n\n## Analysis trace\n\n- Generated: 2026-09-28T19:33:23.287270+00:00\n- Provider: `mock`\n- Model: `deterministic-mock-v1`\n- Prompt contract: `mock-competitor-summary-v1`\n- Feedback analyzer: `deterministic-keyword-rules-v1`\n- Opportunity/risk analyzer: `deterministic-opportunity-risk-rules-v1`\n- Recommendation-candidate analyzer: `deterministic-recommendation-candidate-rules-v1`\n- Executive snapshot analyzer: `deterministic-executive-snapshot-v1`\n\n## Project context (user-supplied)\n\n> These fields are supplied project context for scoping the analysis; they are not observed market facts or external research.\n\n- Target market: North America and Western Europe\n- Platforms: PC, Nintendo Switch, PlayStation, Xbox\n- Genre: Action roguelike\n- Audience: Players who value action combat and story progression\n- Business question: How does Hades differ from adjacent action roguelikes in the supplied competitor set?\n\n## Scope and limitations\n\n- Competitor records: 2\n- Player-feedback records analyzed: 4\n- Player-feedback themes generated: 4\n- Opportunity/risk findings generated: 4\n- Recommendation candidates generated: 4\n- Executive snapshot items generated: 3\n- Theme, sentiment, opportunity, risk, recommendation-candidate, and executive-snapshot labels are deterministic analysis/inference from supplied inputs and validated evidence, not observed facts or representative measurements.\n- Bundled inputs are illustrative and are not statistically representative.\n\n## Executive snapshot (analysis/inference)\n\n> This snapshot is deterministically derived from already validated analysis outputs and supporting evidence. It is not GTM strategy, localization advice, market sizing, or a guaranteed business recommendation.\n\n- Primary opportunity signal: Combat feel as a replayability signal - Supported opportunity signal derived from supplied evidence in the bounded input set: The supplied feedback links responsive combat and weapon experimentation with repeat-run interest. Supplied competitor records also emphasize combat, weapons, or run variation, making combat feel and build variety a supported opportunity signal. [fb-ba08e6b46b18], [cmp-bf1fe3c8c0bb], [cmp-9cb70b26e018]\n- Primary risk signal: Upgrade clarity friction - Supported risk signal derived from supplied evidence in the bounded input set: The supplied feedback identifies difficulty understanding upgrade choices in early runs, making onboarding clarity a supported risk signal. [fb-00717ad2b683]\n- Candidate follow-up signal: Investigate run variety and repetition tolerance further - Candidate follow-up signal for further validation, derived from supplied evidence: Supplied feedback describes room familiarity as repetition, while supplied competitor evidence includes route or run variation. This makes run variety and repetition tolerance a supported follow-up research candidate. [fb-77922043cc5c], [cmp-bf1fe3c8c0bb]\n- Evidence coverage: 3 snapshot items cite resolved normalized evidence IDs from the bounded input set.\n\n## Competitor comparison matrix\n\n| Competitor | Genre | Platforms | Positioning | Differentiators | Evidence ID |\n| --- | --- | --- | --- | --- | --- |\n| Dead Cells | Roguevania action platformer | PC, Nintendo Switch, PlayStation, Xbox, Mobile | a fast action platformer that combines roguelite runs with interconnected exploration | 2D side-scrolling combat, unlockable weapons, route variation | [cmp-bf1fe3c8c0bb] |\n| Curse of the Dead Gods | Isometric action roguelike | PC, Nintendo Switch, PlayStation, Xbox | a skill-focused temple expedition built around greed curses and risk management | light and darkness mechanic, curse tradeoffs, stamina-based combat | [cmp-9cb70b26e018] |\n\n## Mock cited competitor summary\n\nThe supplied set contains 2 competitors for comparison with Hades. This mock output only restates the bounded competitor records.\n\n- Dead Cells is positioned as a fast action platformer that combines roguelite runs with interconnected exploration. Its supplied differentiators are 2D side-scrolling combat, unlockable weapons, route variation. [cmp-bf1fe3c8c0bb]\n- Curse of the Dead Gods is positioned as a skill-focused temple expedition built around greed curses and risk management. Its supplied differentiators are light and darkness mechanic, curse tradeoffs, stamina-based combat. [cmp-9cb70b26e018]\n\n## Player feedback themes (analysis/inference)\n\n> Themes and sentiment labels below are inferred from the bounded feedback records; they are not directly observed facts.\n\n### Combat feel and build variety\n\n- Classification: `analysis/inference`\n- Inferred sentiment: `positive`\n- Analysis: The supplied feedback suggests that responsive combat and weapon experimentation support repeat-run variety. [fb-ba08e6b46b18]\n\n### Narrative as run-to-run motivation\n\n- Classification: `analysis/inference`\n- Inferred sentiment: `positive`\n- Analysis: The supplied feedback suggests that changing conversations and story progress help maintain motivation across repeated runs. [fb-1adf2ac544e9], [fb-77922043cc5c]\n\n### Upgrade onboarding clarity\n\n- Classification: `analysis/inference`\n- Inferred sentiment: `negative`\n- Analysis: The supplied feedback indicates a possible early-run clarity issue around upgrade choices. [fb-00717ad2b683]\n\n### Room repetition\n\n- Classification: `analysis/inference`\n- Inferred sentiment: `mixed`\n- Analysis: The supplied feedback suggests that room familiarity may create repetition, while other changing elements can partially offset it. [fb-77922043cc5c]\n\n## Opportunities and risks (analysis/inference)\n\n> Findings below are deterministic analysis/inference from supplied competitor and feedback evidence; they are not recommendations, market sizing, or GTM/localization advice.\n\n### Opportunity: Combat feel as a replayability signal\n\n- Classification: `analysis/inference`\n- Analysis: The supplied feedback links responsive combat and weapon experimentation with repeat-run interest. Supplied competitor records also emphasize combat, weapons, or run variation, making combat feel and build variety a supported opportunity signal. [fb-ba08e6b46b18], [cmp-bf1fe3c8c0bb], [cmp-9cb70b26e018]\n\n### Opportunity: Narrative progress as a run-motivation signal\n\n- Classification: `analysis/inference`\n- Analysis: The supplied feedback suggests conversations and story progress can make failed runs feel productive, making narrative continuity a supported opportunity signal. [fb-1adf2ac544e9], [fb-77922043cc5c]\n\n### Risk: Upgrade clarity friction\n\n- Classification: `analysis/inference`\n- Analysis: The supplied feedback identifies difficulty understanding upgrade choices in early runs, making onboarding clarity a supported risk signal. [fb-00717ad2b683]\n\n### Risk: Room repetition fatigue\n\n- Classification: `analysis/inference`\n- Analysis: The supplied feedback describes room familiarity as repetition. At least one supplied competitor record also foregrounds route or run variation, making room repetition a supported risk signal. [fb-77922043cc5c], [cmp-bf1fe3c8c0bb]\n\n## Recommendation candidates (analysis/inference)\n\n> These candidates are deterministic analysis/inference from supplied evidence. They are not GTM strategy, localization advice, market sizing, or guaranteed business recommendations.\n\n### Candidate: Use combat feel and build variety as a product focus candidate\n\n- Classification: `analysis/inference`\n- Type: `product_focus_candidate`\n- Rationale: Supplied feedback links responsive combat and weapon experimentation with repeat-run interest, while supplied competitor evidence foregrounds combat, weapons, or run variation. This makes combat feel and build variety a supported signal for further product focus.\n- Caveat: This candidate comes from bounded supplied evidence and needs further validation before any product decision.\n- Supporting evidence: [fb-ba08e6b46b18], [cmp-bf1fe3c8c0bb], [cmp-9cb70b26e018]\n\n### Candidate: Frame narrative progress as a replay motivation candidate\n\n- Classification: `analysis/inference`\n- Type: `positioning_candidate`\n- Rationale: Supplied feedback connects changing conversations and story progress with motivation across repeated runs. This makes narrative progress a supported signal for a bounded positioning candidate.\n- Caveat: This candidate is based on a small supplied input set and should be validated with additional research before use.\n- Supporting evidence: [fb-1adf2ac544e9], [fb-77922043cc5c]\n\n### Candidate: Validate upgrade clarity as an onboarding risk mitigation candidate\n\n- Classification: `analysis/inference`\n- Type: `risk_mitigation_candidate`\n- Rationale: Supplied feedback identifies difficulty understanding upgrade choices during early runs. This makes upgrade clarity a supported risk signal for mitigation exploration.\n- Caveat: This candidate identifies a supported risk signal; it is not a designed tutorial solution or product mandate.\n- Supporting evidence: [fb-00717ad2b683]\n\n### Candidate: Investigate run variety and repetition tolerance further\n\n- Classification: `analysis/inference`\n- Type: `research_followup_candidate`\n- Rationale: Supplied feedback describes room familiarity as repetition, while supplied competitor evidence includes route or run variation. This makes run variety and repetition tolerance a supported follow-up research candidate.\n- Caveat: This candidate suggests a follow-up question for the bounded input; it is not a broad audience measurement.\n- Supporting evidence: [fb-77922043cc5c], [cmp-bf1fe3c8c0bb]\n\n## Evidence audit / citation coverage map\n\nThis map is derived from already validated analysis outputs; it adds no new claims beyond showing which evidence IDs each output cites.\n\n| Analysis output | Item | Evidence scope | Resolved evidence IDs |\n| --- | --- | --- | --- |\n| Competitor matrix row | Dead Cells | competitor evidence | [cmp-bf1fe3c8c0bb] |\n| Competitor matrix row | Curse of the Dead Gods | competitor evidence | [cmp-9cb70b26e018] |\n| Competitor summary claim | Claim 1: Dead Cells is positioned as a fast action platformer that combines roguelite runs with interconnected exploration. Its supplied differentiators are 2D side-scrolling combat, unlockable weapons, route variation. | competitor evidence | [cmp-bf1fe3c8c0bb] |\n| Competitor summary claim | Claim 2: Curse of the Dead Gods is positioned as a skill-focused temple expedition built around greed curses and risk management. Its supplied differentiators are light and darkness mechanic, curse tradeoffs, stamina-based combat. | competitor evidence | [cmp-9cb70b26e018] |\n| Player-feedback theme | Combat feel and build variety | player-feedback evidence | [fb-ba08e6b46b18] |\n| Player-feedback theme | Narrative as run-to-run motivation | player-feedback evidence | [fb-1adf2ac544e9], [fb-77922043cc5c] |\n| Player-feedback theme | Upgrade onboarding clarity | player-feedback evidence | [fb-00717ad2b683] |\n| Player-feedback theme | Room repetition | player-feedback evidence | [fb-77922043cc5c] |\n| Opportunity finding | Combat feel as a replayability signal | competitor + player-feedback evidence | [fb-ba08e6b46b18], [cmp-bf1fe3c8c0bb], [cmp-9cb70b26e018] |\n| Opportunity finding | Narrative progress as a run-motivation signal | player-feedback evidence | [fb-1adf2ac544e9], [fb-77922043cc5c] |\n| Risk finding | Upgrade clarity friction | player-feedback evidence | [fb-00717ad2b683] |\n| Risk finding | Room repetition fatigue | competitor + player-feedback evidence | [fb-77922043cc5c], [cmp-bf1fe3c8c0bb] |\n| Recommendation candidate | Use combat feel and build variety as a product focus candidate | competitor + player-feedback evidence | [fb-ba08e6b46b18], [cmp-bf1fe3c8c0bb], [cmp-9cb70b26e018] |\n| Recommendation candidate | Frame narrative progress as a replay motivation candidate | player-feedback evidence | [fb-1adf2ac544e9], [fb-77922043cc5c] |\n| Recommendation candidate | Validate upgrade clarity as an onboarding risk mitigation candidate | player-feedback evidence | [fb-00717ad2b683] |\n| Recommendation candidate | Investigate run variety and repetition tolerance further | competitor + player-feedback evidence | [fb-77922043cc5c], [cmp-bf1fe3c8c0bb] |\n| Executive snapshot | Primary opportunity signal: Combat feel as a replayability signal | competitor + player-feedback evidence | [fb-ba08e6b46b18], [cmp-bf1fe3c8c0bb], [cmp-9cb70b26e018] |\n| Executive snapshot | Primary risk signal: Upgrade clarity friction | player-feedback evidence | [fb-00717ad2b683] |\n| Executive snapshot | Candidate follow-up signal: Investigate run variety and repetition tolerance further | competitor + player-feedback evidence | [fb-77922043cc5c], [cmp-bf1fe3c8c0bb] |\n\n## Source register\n\nThis register is derived from supplied source metadata on normalized evidence records. It is not source credibility scoring, input quality scoring, upload diagnostics, validation scoring, or dataset readiness assessment.\n\n| Source label | Source type | Source URL | Evidence scope | Evidence IDs |\n| --- | --- | --- | --- | --- |\n| Bundled demo record: Dead Cells | Not supplied | https://dead-cells.com/ | competitor evidence | [cmp-bf1fe3c8c0bb] |\n| Bundled demo record: Curse of the Dead Gods | Not supplied | https://www.focus-entmt.com/en/games/curse-of-the-dead-gods | competitor evidence | [cmp-9cb70b26e018] |\n| Synthetic demo feedback row 1 | Not supplied | Not supplied | player-feedback evidence | [fb-ba08e6b46b18] |\n| Synthetic demo feedback row 2 | Not supplied | Not supplied | player-feedback evidence | [fb-1adf2ac544e9] |\n| Synthetic demo feedback row 3 | Not supplied | Not supplied | player-feedback evidence | [fb-00717ad2b683] |\n| Synthetic demo feedback row 4 | Not supplied | Not supplied | player-feedback evidence | [fb-77922043cc5c] |\n\n## Evidence register\n\n### Competitor evidence\n\n#### [cmp-bf1fe3c8c0bb] Dead Cells\n\nSource: [Bundled demo record: Dead Cells](https://dead-cells.com/)\n\n> Genre: Roguevania action platformer\n>\n> Platforms: PC, Nintendo Switch, PlayStation, Xbox, Mobile\n>\n> Positioning: a fast action platformer that combines roguelite runs with interconnected exploration\n>\n> Differentiators: 2D side-scrolling combat, unlockable weapons, route variation\n\n#### [cmp-9cb70b26e018] Curse of the Dead Gods\n\nSource: [Bundled demo record: Curse of the Dead Gods](https://www.focus-entmt.com/en/games/curse-of-the-dead-gods)\n\n> Genre: Isometric action roguelike\n>\n> Platforms: PC, Nintendo Switch, PlayStation, Xbox\n>\n> Positioning: a skill-focused temple expedition built around greed curses and risk management\n>\n> Differentiators: light and darkness mechanic, curse tradeoffs, stamina-based combat\n\n### Player-feedback evidence\n\n#### [fb-ba08e6b46b18] Synthetic demo feedback row 1\n\n> The combat feels responsive, and experimenting with different weapons keeps repeat runs interesting.\n\n#### [fb-1adf2ac544e9] Synthetic demo feedback row 2\n\n> Character conversations make failed runs feel like story progress instead of a complete reset.\n\n#### [fb-00717ad2b683] Synthetic demo feedback row 3\n\n> Some upgrade choices were difficult to understand during the first few runs.\n\n#### [fb-77922043cc5c] Synthetic demo feedback row 4\n\n> The repeated rooms became familiar, but the changing dialogue helped maintain momentum."
+}

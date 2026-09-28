@@ -3,242 +3,23 @@
 from __future__ import annotations
 
 from datetime import datetime
-from typing import Any, Literal, cast
+from typing import Any, Literal
 
-from pydantic import (
-    BaseModel,
-    ConfigDict,
-    Field,
-    ValidationInfo,
-    field_validator,
-    model_validator,
-)
+from pydantic import BaseModel, ConfigDict
 
-from game_market_intel.ingestion.loaders import (
-    CustomInputError,
-    CustomInputField,
-    normalize_custom_context,
-    normalize_custom_platforms,
-    normalize_custom_title,
-)
-from game_market_intel.models import AnalysisExport, ProviderMode, ProviderName
-from game_market_intel.services.decision_continuity import (
-    DecisionContinuityCaptureRequest,
-    DecisionTriageItemRequest,
-)
-from game_market_intel.services.projects import (
-    CompletedProjectRequest,
-    CompletedProjectResult,
-    ProjectContextRequest,
-    ProjectPersistenceService,
-)
+from game_market_intel.services.projects import ProjectPersistenceService
 from game_market_intel.storage import (
     CustomInputReviewMetadata,
     InputReference,
     ProjectManifest,
     RunRecord,
-    SafeAnalysisTrace,
     SourceLabelCoverage,
     StorageValidationError,
-    utf16_code_unit_length,
 )
-
-_PROVIDER_MODE_BY_TRACE_PROVIDER: dict[ProviderName, ProviderMode] = {
-    "mock": "offline",
-    "openai": "online",
-}
-_CUSTOM_CONTEXT_LABELS = {
-    "target_market": "Target market",
-    "genre": "Genre",
-    "audience": "Audience",
-    "business_question": "Business question",
-}
 
 
 class _DisplayModel(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
-
-
-class _RequestModel(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-        frozen=True,
-        str_strip_whitespace=True,
-    )
-
-
-def _safe_request_text(value: str, *, label: str, leaf: bool = False) -> str:
-    normalized = " ".join(value.split())
-    lowered = normalized.lower()
-    if (
-        not normalized
-        or "\\" in normalized
-        or "://" in normalized
-        or normalized.startswith(("/", "~"))
-        or (len(normalized) >= 2 and normalized[1] == ":")
-        or "\x00" in normalized
-        or (leaf and "/" in normalized)
-        or lowered.startswith("sk-")
-        or any(
-            marker in lowered
-            for marker in (
-                ".env",
-                "api_key",
-                "credential",
-                "secret",
-                "token",
-            )
-        )
-    ):
-        raise ValueError(f"{label} must contain display-safe metadata only")
-    return normalized
-
-
-class ProjectCreateContextRequest(_RequestModel):
-    target_market: str | None = None
-    platforms: tuple[str, ...] = ()
-    genre: str | None = None
-    audience: str | None = None
-    business_question: str | None = None
-
-    @field_validator(
-        "target_market",
-        "genre",
-        "audience",
-        "business_question",
-    )
-    @classmethod
-    def _validate_optional_text(
-        cls,
-        value: str | None,
-        info: ValidationInfo,
-    ) -> str | None:
-        if value is None or not value.strip():
-            return None
-        field_name = info.field_name
-        if field_name is None:
-            raise ValueError("Project context field is invalid")
-        field = cast(CustomInputField, field_name)
-        try:
-            normalized = normalize_custom_context(
-                value,
-                _CUSTOM_CONTEXT_LABELS[field_name],
-                field,
-            )
-        except CustomInputError as exc:
-            raise ValueError(exc.api_message) from exc
-        return _safe_request_text(normalized, label="Project context")
-
-    @field_validator("platforms")
-    @classmethod
-    def _validate_platforms(cls, values: tuple[str, ...]) -> tuple[str, ...]:
-        if not values or not any(value.strip() for value in values):
-            return ()
-        try:
-            normalized = normalize_custom_platforms(values)
-        except CustomInputError as exc:
-            raise ValueError(exc.api_message) from exc
-        return tuple(
-            _safe_request_text(value, label="Platform") for value in normalized
-        )
-
-
-class ProjectCreateRunMetadataRequest(_RequestModel):
-    provider_mode: ProviderMode
-    public_json_schema_version: Literal["3c.3"]
-    safe_analysis_trace: SafeAnalysisTrace
-
-    @model_validator(mode="after")
-    def _validate_trace_text(self) -> ProjectCreateRunMetadataRequest:
-        trace = self.safe_analysis_trace
-        for value in (
-            trace.provider,
-            trace.model,
-            trace.prompt_version,
-            trace.feedback_analyzer_version,
-            trace.opportunity_risk_analyzer_version,
-            trace.recommendation_candidate_analyzer_version,
-            trace.executive_snapshot_analyzer_version,
-        ):
-            _safe_request_text(value, label="Safe analysis trace")
-        if self.provider_mode != _PROVIDER_MODE_BY_TRACE_PROVIDER[trace.provider]:
-            raise ValueError(
-                "Provider mode must match the safe analysis trace provider"
-            )
-        return self
-
-
-class ProjectDecisionTriageItemRequest(BaseModel):
-    model_config = ConfigDict(
-        extra="forbid",
-        frozen=True,
-        strict=True,
-        str_strip_whitespace=False,
-    )
-
-    item_key: str = Field(
-        pattern=r"^(opportunity|risk|recommendation):(0|[1-9][0-9]*)$"
-    )
-    disposition: Literal[
-        "not_assessed",
-        "advance",
-        "hold",
-        "no_current_follow_up",
-    ]
-    note: str = ""
-
-    @field_validator("note")
-    @classmethod
-    def _validate_note(cls, value: str) -> str:
-        if any(0xD800 <= ord(character) <= 0xDFFF for character in value):
-            raise ValueError("Analyst note contains an invalid Unicode surrogate")
-        if utf16_code_unit_length(value) > 500:
-            raise ValueError("Analyst note exceeds 500 UTF-16 code units")
-        return value
-
-
-class ProjectDecisionContinuityCaptureRequest(BaseModel):
-    model_config = ConfigDict(extra="forbid", frozen=True)
-
-    json_export: AnalysisExport
-    triage_items: tuple[ProjectDecisionTriageItemRequest, ...] = Field(min_length=1)
-
-
-class ProjectCreateRequest(_RequestModel):
-    capture_id: str = Field(min_length=1)
-    title: str = Field(min_length=1)
-    context: ProjectCreateContextRequest
-    competitor_display_label: str = Field(min_length=1)
-    feedback_display_label: str = Field(min_length=1)
-    feedback_kind: Literal["feedback_txt", "feedback_csv"]
-    input_review_metadata: CustomInputReviewMetadata
-    run_metadata: ProjectCreateRunMetadataRequest
-    decision_continuity_capture: ProjectDecisionContinuityCaptureRequest | None = None
-
-    @field_validator("title")
-    @classmethod
-    def _validate_title(cls, value: str) -> str:
-        try:
-            normalized = normalize_custom_title(value)
-        except CustomInputError as exc:
-            raise ValueError(exc.api_message) from exc
-        return _safe_request_text(normalized, label="Project title")
-
-    @field_validator("competitor_display_label", "feedback_display_label")
-    @classmethod
-    def _validate_display_label(cls, value: str) -> str:
-        return _safe_request_text(value, label="Input display label", leaf=True)
-
-    @model_validator(mode="after")
-    def _validate_input_kinds(self) -> ProjectCreateRequest:
-        expected_feedback_kind = (
-            "feedback_txt"
-            if self.input_review_metadata.feedback_input_kind == "TXT"
-            else "feedback_csv"
-        )
-        if self.feedback_kind != expected_feedback_kind:
-            raise ValueError("Feedback kind must match the reviewed input kind")
-        return self
 
 
 class ProjectSummaryView(_DisplayModel):
@@ -247,14 +28,6 @@ class ProjectSummaryView(_DisplayModel):
     created_at: datetime
     updated_at: datetime
     run_count: int
-
-
-class ProjectCreateDataView(_DisplayModel):
-    operation: Literal["project_create"] = "project_create"
-    project: ProjectSummaryView
-    created: bool
-    idempotent_replay: bool
-    retention: Literal["metadata_only", "decision_context_plaintext_json"]
 
 
 class ProjectContextView(_DisplayModel):
@@ -419,65 +192,6 @@ def _run(
         input_review_metadata=_input_review(run.input_review_metadata),
         decision_continuity_available=decision_continuity_available,
     )
-
-
-def create_project_result(
-    service: ProjectPersistenceService,
-    request: ProjectCreateRequest,
-) -> CompletedProjectResult:
-    continuity_request = request.decision_continuity_capture
-    continuity_capture = (
-        DecisionContinuityCaptureRequest(
-            json_export=continuity_request.json_export,
-            triage_items=tuple(
-                DecisionTriageItemRequest(
-                    item_key=item.item_key,
-                    disposition=item.disposition,
-                    note=item.note,
-                )
-                for item in continuity_request.triage_items
-            ),
-        )
-        if continuity_request is not None
-        else None
-    )
-    return service.create_completed_project(
-        CompletedProjectRequest(
-            capture_id=request.capture_id,
-            title=request.title,
-            context=ProjectContextRequest(
-                target_market=request.context.target_market,
-                platforms=request.context.platforms,
-                genre=request.context.genre,
-                audience=request.context.audience,
-                business_question=request.context.business_question,
-            ),
-            competitor_display_label=request.competitor_display_label,
-            feedback_display_label=request.feedback_display_label,
-            feedback_kind=request.feedback_kind,
-            input_review_metadata=request.input_review_metadata,
-            provider_mode=request.run_metadata.provider_mode,
-            public_json_schema_version=(
-                request.run_metadata.public_json_schema_version
-            ),
-            safe_analysis_trace=request.run_metadata.safe_analysis_trace,
-            decision_continuity_capture=continuity_capture,
-        )
-    )
-
-
-def create_project_data(result: CompletedProjectResult) -> dict[str, Any]:
-    data = ProjectCreateDataView(
-        project=_summary(result.project),
-        created=result.created,
-        idempotent_replay=result.idempotent_replay,
-        retention=(
-            "decision_context_plaintext_json"
-            if result.decision_continuity_captured
-            else "metadata_only"
-        ),
-    )
-    return data.model_dump(mode="json")
 
 
 def list_projects_data(service: ProjectPersistenceService) -> dict[str, Any]:

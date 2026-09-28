@@ -51,12 +51,12 @@ From `backend/`, use the repository-owned isolation verifier with a **new, empty
 .venv\Scripts\python.exe -m tools.verification.offline_cli_smoke --output-root <new-external-task-owned-directory>
 ```
 
-The angle-bracket value is a placeholder, not a literal command argument. The verifier owns seven CLI paths, eight final mock outputs, clean child working directories, provider-environment isolation and blocked outbound/OpenAI construction. It reads no repository `.env`. This is the accepted offline verification boundary; ordinary CLI `examples`/`custom-preview`/`research-report` product commands are not automatically offline under ambient configuration.
+The angle-bracket value is a placeholder, not a literal command argument. The verifier owns the two retained formal-report CLI paths, one mock Markdown/JSON pair, clean child working directories, provider-environment isolation and blocked outbound/OpenAI construction. It reads no repository `.env`. Ordinary `research-report` commands are not automatically offline under ambient configuration; retired `sample`, `custom`, `custom-preview` and `examples` commands are unavailable.
 
-The existing examples, sample inputs and command definitions remain under [backend](../../backend/README.md). No sample file or command contract changed in this reorganization.
+Retained formal examples, historical sample inputs and held-data commands are described under [backend](../../backend/README.md). [Backend retirement](../project/legacy-backend-retirement.md) supersedes the old legacy command inventory; historical formats and custody duties remain.
 
 ## Verification and protected builds
 
 From `frontend/`: `npm run typecheck`, `npm run test:reports`, `npm run test:all`, `npm run build` exist. Reports is the sole retained frontend project; both test scripts collect it. The retired workbench has no frontend test group. Select tests by actual changed scope and CI ownership; these are not instructions to duplicate all complete suites locally. WebExtension independently supplies typecheck/test/build/build:test.
 
-Protected BFF/Web delivery has explicit finite configuration and separate database/identity authority. Building code is not permission to configure production, start live research or create resources. Follow [architecture](../architecture/overview.md), [verification rules](../contracts/contributing/verification-selection.md) and the [backend workspace](../../backend/README.md). Retained local legacy backend/CLI access is described [separately](legacy/README.md).
+Protected BFF/Web delivery has explicit finite configuration and separate database/identity authority. Building code is not permission to configure production, start live research or create resources. Follow [architecture](../architecture/overview.md), [verification rules](../contracts/contributing/verification-selection.md) and the [backend workspace](../../backend/README.md). Explicit-root local held-data read/delete access is described [separately](legacy/README.md).

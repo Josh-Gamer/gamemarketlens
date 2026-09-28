@@ -31,33 +31,15 @@ from tools.verification.offline_isolation import (
 
 BACKEND_ROOT = Path(__file__).resolve().parents[2]
 REPOSITORY_ROOT = BACKEND_ROOT.parent
-SAMPLE_DIR = BACKEND_ROOT / "data" / "sample"
-
-CLI_PATH_COUNT = 7
+CLI_PATH_COUNT = 2
 OUTPUT_FILE_NAMES: tuple[str, ...] = (
-    "hades-report.md",
-    "hades-report.json",
-    "trails-first-chapter-report.md",
-    "trails-first-chapter-report.json",
-    "custom-report.md",
-    "custom-report.json",
     "automatic-report.md",
     "automatic-report.json",
 )
 
 _COMMAND_IDS: tuple[str, ...] = (
-    "examples-list",
-    "examples-hades",
-    "examples-trails-first-chapter",
-    "custom-preview",
-    "custom",
     "research-report-list",
     "research-report-synthetic-foundation",
-)
-_CURRENT_ANALYSIS_STEMS: tuple[str, ...] = (
-    "hades-report",
-    "trails-first-chapter-report",
-    "custom-report",
 )
 _GUID_PATTERN = re.compile(
     r"[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-5][0-9a-fA-F]{3}-"
@@ -223,49 +205,6 @@ def _output_paths(output_root: Path) -> dict[str, Path]:
 
 def _build_cli_arguments(command_id: str, output_root: Path) -> list[str]:
     outputs = _output_paths(output_root)
-    competitors = (SAMPLE_DIR / "competitors.csv").resolve()
-    feedback = (SAMPLE_DIR / "player_feedback.txt").resolve()
-    if command_id == "examples-list":
-        return ["examples", "list"]
-    if command_id == "examples-hades":
-        return [
-            "examples",
-            "run",
-            "hades",
-            "--markdown-out",
-            str(outputs["hades-report.md"]),
-            "--json-out",
-            str(outputs["hades-report.json"]),
-        ]
-    if command_id == "examples-trails-first-chapter":
-        return [
-            "examples",
-            "run",
-            "trails-first-chapter",
-            "--markdown-out",
-            str(outputs["trails-first-chapter-report.md"]),
-            "--json-out",
-            str(outputs["trails-first-chapter-report.json"]),
-        ]
-    custom_arguments = [
-        "--title",
-        "Custom Hades",
-        "--competitors",
-        str(competitors),
-        "--feedback",
-        str(feedback),
-    ]
-    if command_id == "custom-preview":
-        return ["custom-preview", *custom_arguments]
-    if command_id == "custom":
-        return [
-            "custom",
-            *custom_arguments,
-            "--markdown-out",
-            str(outputs["custom-report.md"]),
-            "--json-out",
-            str(outputs["custom-report.json"]),
-        ]
     if command_id == "research-report-list":
         return ["research-report", "list"]
     if command_id == "research-report-synthetic-foundation":
@@ -469,47 +408,6 @@ def _assert_no_forbidden_keys(payload: dict[str, Any]) -> None:
         raise VerificationError(_VALIDATION_FAILURE_MESSAGE)
 
 
-def _validate_current_analysis_pair(output_root: Path, stem: str) -> None:
-    markdown = _read_lf_text(output_root / f"{stem}.md")
-    json_text = _read_lf_text(output_root / f"{stem}.json")
-    try:
-        payload = cast(dict[str, Any], json.loads(json_text))
-    except (TypeError, ValueError):
-        raise VerificationError(_VALIDATION_FAILURE_MESSAGE) from None
-    if payload.get("schema_version") != "3c.3" or payload.get("markdown") != markdown:
-        raise VerificationError(_VALIDATION_FAILURE_MESSAGE)
-    provider_metadata = cast(dict[str, Any], payload.get("provider_metadata", {}))
-    competitor_summary = cast(dict[str, Any], payload.get("competitor_summary", {}))
-    if provider_metadata.get("provider") != "mock":
-        raise VerificationError(_VALIDATION_FAILURE_MESSAGE)
-    if provider_metadata.get("mode") != "offline":
-        raise VerificationError(_VALIDATION_FAILURE_MESSAGE)
-    if competitor_summary.get("provider") != "mock":
-        raise VerificationError(_VALIDATION_FAILURE_MESSAGE)
-
-    normalized_inputs = cast(dict[str, Any], payload.get("normalized_inputs", {}))
-    competitors = cast(list[dict[str, Any]], normalized_inputs.get("competitors", []))
-    feedback = cast(list[dict[str, Any]], normalized_inputs.get("player_feedback", []))
-    evidence_ids = {str(item.get("evidence_id")) for item in [*competitors, *feedback]}
-    if not evidence_ids or "None" in evidence_ids:
-        raise VerificationError(_VALIDATION_FAILURE_MESSAGE)
-    audit_rows = cast(list[dict[str, Any]], payload.get("evidence_audit", []))
-    source_rows = cast(list[dict[str, Any]], payload.get("source_register", []))
-    if not audit_rows or not source_rows:
-        raise VerificationError(_VALIDATION_FAILURE_MESSAGE)
-    for row in audit_rows:
-        resolved_ids = {str(item) for item in row.get("resolved_evidence_ids", [])}
-        if not resolved_ids or not resolved_ids <= evidence_ids:
-            raise VerificationError(_VALIDATION_FAILURE_MESSAGE)
-    for row in source_rows:
-        resolved_ids = {str(item) for item in row.get("evidence_ids", [])}
-        if not resolved_ids or not resolved_ids <= evidence_ids:
-            raise VerificationError(_VALIDATION_FAILURE_MESSAGE)
-    _assert_no_forbidden_keys(payload)
-    _assert_safe_text(markdown, output_root)
-    _assert_safe_text(json_text, output_root)
-
-
 def _validate_automatic_report_pair(output_root: Path) -> None:
     markdown = _read_lf_text(output_root / "automatic-report.md")
     json_text = _read_lf_text(output_root / "automatic-report.json")
@@ -606,33 +504,7 @@ def _validate_command_result(result: ChildCommandResult, output_root: Path) -> N
         raise VerificationError(_CHILD_FAILURE_MESSAGE)
     if result.returncode != 0 or not result.guard_attested or result.stderr:
         raise VerificationError(_CHILD_FAILURE_MESSAGE)
-    if result.command_id == "examples-list":
-        required_markers: tuple[str, ...] = (
-            "Available example packs:",
-            "hades",
-            "Hades bundled sample",
-            "trails-first-chapter",
-            "Trails in the Sky 1st Chapter offline example pack",
-        )
-        if not all(marker in result.stdout for marker in required_markers):
-            raise VerificationError(_VALIDATION_FAILURE_MESSAGE)
-        _assert_safe_text(result.stdout, output_root)
-    elif result.command_id == "custom-preview":
-        required_markers = (
-            "Custom input review preview",
-            "not analysis",
-            "provider calls",
-            "Recognized kind: CSV",
-            "Recognized kind: TXT",
-            "Records: 2",
-            "Records: 4",
-        )
-        if not all(marker in result.stdout for marker in required_markers):
-            raise VerificationError(_VALIDATION_FAILURE_MESSAGE)
-        if "readiness score:" in result.stdout.lower():
-            raise VerificationError(_VALIDATION_FAILURE_MESSAGE)
-        _assert_safe_text(result.stdout, output_root)
-    elif result.command_id == "research-report-list":
+    if result.command_id == "research-report-list":
         required_markers = (
             "Available offline automatic research report examples:",
             "synthetic-foundation",
@@ -656,7 +528,7 @@ def run_offline_cli_verification(
     *,
     process_runner: ProcessRunner = subprocess.run,
 ) -> VerificationSummary:
-    """Run and validate all seven isolated CLI paths with no retry."""
+    """Run both retained report CLI paths in isolation, with no retry."""
 
     resolved_output_root = _validate_external_output_root(output_root)
     command_results: list[ChildCommandResult] = []
@@ -669,8 +541,6 @@ def run_offline_cli_verification(
             )
             command_results.append(result)
             _validate_command_result(result, resolved_output_root)
-        for stem in _CURRENT_ANALYSIS_STEMS:
-            _validate_current_analysis_pair(resolved_output_root, stem)
         _validate_automatic_report_pair(resolved_output_root)
         output_files = tuple(sorted(resolved_output_root.iterdir()))
         if tuple(path.name for path in output_files) != tuple(
@@ -741,7 +611,7 @@ def _guard_probe_test_attempt(kind: str) -> tuple[int, str, str, bool]:
     else:
         raise ValueError("Unknown test-owned guard probe.")
     return _execute_guarded_cli(
-        "examples-list",
+        "research-report-list",
         Path(tempfile.gettempdir()) / f"gmi-test-{UUID(int=0)}",
         cli_main=attempt,
     )

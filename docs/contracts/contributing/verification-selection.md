@@ -134,7 +134,7 @@ MUST use the repository-owned verifier from `backend/`:
   --output-root <repository-external-task-owned-GUID-root>
 ```
 
-Do not execute its seven acceptance commands directly under ambient provider
+Do not execute its two retained formal-report acceptance commands under ambient provider
 configuration and describe that execution as offline acceptance. Raw CLI execution
 is reserved for explicitly approved product or provider behavior. The canonical
 verifier owns an external empty child working directory for each command, reads no

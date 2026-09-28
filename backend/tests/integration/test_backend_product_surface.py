@@ -1,4 +1,4 @@
-"""Default route absence, parsing isolation and explicit legacy compatibility."""
+"""Formal route isolation and separate read/delete access to held local data."""
 
 from __future__ import annotations
 
@@ -15,19 +15,78 @@ from pytest import MonkeyPatch
 from starlette.formparsers import MultiPartParser
 from starlette.routing import Mount
 
-from game_market_intel.api.legacy_app import create_legacy_app
+from game_market_intel.api.local_data_app import (
+    LOCAL_DATA_CAPABILITIES,
+    LOCAL_DATA_OPERATIONS,
+    create_local_data_app,
+)
 from game_market_intel.api.product_surface import (
     AUTOMATIC_REPORT_CAPABILITIES,
     AUTOMATIC_REPORT_OPERATIONS,
-    LEGACY_ONLY_OPERATIONS,
-    LEGACY_WORKBENCH_CAPABILITIES,
-    LEGACY_WORKBENCH_OPERATIONS,
     ProductSurface,
 )
-from game_market_intel.api.project_records import ProjectCreateRequest
 from game_market_intel.config import AppSettings
 
 api_app = importlib.import_module("game_market_intel.api.app")
+
+LEGACY_ONLY_OPERATIONS = (
+    (
+        "GET",
+        "/api/examples",
+    ),
+    (
+        "POST",
+        "/api/examples/{example_id}/run",
+    ),
+    (
+        "POST",
+        "/api/custom/preview",
+    ),
+    (
+        "POST",
+        "/api/custom/run",
+    ),
+    (
+        "POST",
+        "/api/source-candidates/steam-news/fetch",
+    ),
+    (
+        "POST",
+        "/api/game-identities/resolve",
+    ),
+    (
+        "POST",
+        "/api/game-identities/wikidata/resolve",
+    ),
+    (
+        "POST",
+        "/api/projects",
+    ),
+    (
+        "GET",
+        "/api/projects",
+    ),
+    (
+        "GET",
+        "/api/projects/{project_id}",
+    ),
+    (
+        "GET",
+        "/api/projects/{project_id}/runs/{run_id}/decision-context",
+    ),
+    (
+        "DELETE",
+        "/api/projects/{project_id}",
+    ),
+    (
+        "GET",
+        "/api/research-report-examples",
+    ),
+    (
+        "POST",
+        "/api/research-report-examples/{example_id}/run",
+    ),
+)
 
 
 def _settings(root: Path | None = None) -> AppSettings:
@@ -41,47 +100,45 @@ def _settings(root: Path | None = None) -> AppSettings:
 
 
 def _valid_project_payload() -> dict[str, object]:
-    """Validate a complete synthetic request without constructing persistence."""
-    return ProjectCreateRequest.model_validate(
-        {
-            "capture_id": "12345678-1234-4234-8234-123456789abc",
-            "title": "Synthetic retained project",
-            "context": {"platforms": ["PC"]},
-            "competitor_display_label": "competitors.csv",
-            "feedback_display_label": "feedback.txt",
-            "feedback_kind": "feedback_txt",
-            "input_review_metadata": {
-                "competitor_input_kind": "CSV",
-                "feedback_input_kind": "TXT",
-                "competitor_record_count": 1,
-                "feedback_record_count": 1,
-                "competitor_source_type_status": "not_supplied",
-                "competitor_source_label_coverage": {
-                    "present_count": 0,
-                    "total_count": 1,
-                },
-                "feedback_source_metadata_status": "not_applicable_for_txt",
-                "feedback_source_label_coverage": {
-                    "present_count": 0,
-                    "total_count": 1,
-                },
+    """A representative retired request must never be parsed or persisted."""
+    return {
+        "capture_id": "12345678-1234-4234-8234-123456789abc",
+        "title": "Synthetic retained project",
+        "context": {"platforms": ["PC"]},
+        "competitor_display_label": "competitors.csv",
+        "feedback_display_label": "feedback.txt",
+        "feedback_kind": "feedback_txt",
+        "input_review_metadata": {
+            "competitor_input_kind": "CSV",
+            "feedback_input_kind": "TXT",
+            "competitor_record_count": 1,
+            "feedback_record_count": 1,
+            "competitor_source_type_status": "not_supplied",
+            "competitor_source_label_coverage": {
+                "present_count": 0,
+                "total_count": 1,
             },
-            "run_metadata": {
-                "provider_mode": "offline",
-                "public_json_schema_version": "3c.3",
-                "safe_analysis_trace": {
-                    "generated_at": "2026-09-10T00:00:00Z",
-                    "provider": "mock",
-                    "model": "deterministic-mock-v1",
-                    "prompt_version": "mock-competitor-summary-v1",
-                    "feedback_analyzer_version": "synthetic",
-                    "opportunity_risk_analyzer_version": "synthetic",
-                    "recommendation_candidate_analyzer_version": "synthetic",
-                    "executive_snapshot_analyzer_version": "synthetic",
-                },
+            "feedback_source_metadata_status": "not_applicable_for_txt",
+            "feedback_source_label_coverage": {
+                "present_count": 0,
+                "total_count": 1,
             },
-        }
-    ).model_dump(mode="json")
+        },
+        "run_metadata": {
+            "provider_mode": "offline",
+            "public_json_schema_version": "3c.3",
+            "safe_analysis_trace": {
+                "generated_at": "2026-09-10T00:00:00Z",
+                "provider": "mock",
+                "model": "deterministic-mock-v1",
+                "prompt_version": "mock-competitor-summary-v1",
+                "feedback_analyzer_version": "synthetic",
+                "opportunity_risk_analyzer_version": "synthetic",
+                "recommendation_candidate_analyzer_version": "synthetic",
+                "executive_snapshot_analyzer_version": "synthetic",
+            },
+        },
+    }
 
 
 def _operations(backend: FastAPI) -> set[tuple[str, str]]:
@@ -94,7 +151,7 @@ def _operations(backend: FastAPI) -> set[tuple[str, str]]:
     return operations
 
 
-@pytest.mark.parametrize("entry", ["default", "module", "legacy"])
+@pytest.mark.parametrize("entry", ["default", "module", "local_data"])
 def test_exact_app_surface_and_programmatic_openapi(
     entry: str, monkeypatch: MonkeyPatch
 ) -> None:
@@ -102,18 +159,16 @@ def test_exact_app_surface_and_programmatic_openapi(
     backend = (
         api_app.app
         if entry == "module"
-        else create_legacy_app()
-        if entry == "legacy"
+        else create_local_data_app()
+        if entry == "local_data"
         else api_app.create_app(settings=_settings())
     )
     operations = (
-        LEGACY_WORKBENCH_OPERATIONS
-        if entry == "legacy"
-        else AUTOMATIC_REPORT_OPERATIONS
+        LOCAL_DATA_OPERATIONS if entry == "local_data" else AUTOMATIC_REPORT_OPERATIONS
     )
     capabilities = (
-        LEGACY_WORKBENCH_CAPABILITIES
-        if entry == "legacy"
+        LOCAL_DATA_CAPABILITIES
+        if entry == "local_data"
         else AUTOMATIC_REPORT_CAPABILITIES
     )
     assert _operations(backend) == set(operations)
@@ -139,14 +194,16 @@ def test_exact_app_surface_and_programmatic_openapi(
             assert client.get(path).status_code == 404
 
 
-@pytest.mark.parametrize("value", [None, "", "unknown", 1, False, [], {}])
+@pytest.mark.parametrize(
+    "value", [None, "", "unknown", "legacy_workbench", 1, False, [], {}]
+)
 def test_invalid_surface_precedes_all_dependency_resolution(
     value: object, monkeypatch: MonkeyPatch
 ) -> None:
     blocked = Mock(
         side_effect=AssertionError("Dependency constructed before validation")
     )
-    for name in ("load_settings", "APIRouter", "FastAPI", "IdentityResolverService"):
+    for name in ("load_settings", "FastAPI", "IdentityResolverService"):
         monkeypatch.setattr(api_app, name, blocked)
     with pytest.raises(ValueError, match="^Unsupported application surface[.]$"):
         api_app.create_app(surface=cast(ProductSurface, value))
@@ -186,7 +243,7 @@ def test_retired_requests_cannot_parse_or_enter_legacy_services(
         "HttpxSteamNewsClient",
         "_read_limited_upload",
     ):
-        monkeypatch.setattr(api_app, name, blocked)
+        assert not hasattr(api_app, name)
     monkeypatch.setenv("GMI_PROJECT_STORAGE_ROOT", str(root))
     backend = api_app.create_app(settings=_settings(root))
     for name in ("body", "json", "form"):
@@ -260,11 +317,11 @@ def test_retired_requests_cannot_parse_or_enter_legacy_services(
 
 def test_surface_is_fixed_per_app_even_after_another_factory_is_created() -> None:
     automatic = api_app.create_app(settings=_settings())
-    legacy = api_app.create_app(settings=_settings(), surface="legacy_workbench")
+    local_data = create_local_data_app()
     assert _operations(automatic) == set(AUTOMATIC_REPORT_OPERATIONS)
-    assert _operations(legacy) == set(LEGACY_WORKBENCH_OPERATIONS)
+    assert _operations(local_data) == set(LOCAL_DATA_OPERATIONS)
     with TestClient(automatic) as client:
         assert client.get("/api/projects").status_code == 404
-    with TestClient(legacy) as client:
+    with TestClient(local_data) as client:
         assert client.get("/api/projects").status_code == 503
-        assert client.get("/api/examples").status_code == 200
+        assert client.get("/api/examples").status_code == 404

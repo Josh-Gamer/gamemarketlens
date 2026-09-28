@@ -71,7 +71,7 @@ storage and continuous display permission remain a separate authorized follow-up
 
 Previously saved twelve-section reports and their appended price/critic material keep their original schemas and bytes. Joint's fourteen-section schema makes professional criticism and pricing first-class sections. Same-scope children preserve the original scope/bindings and link their immutable root/parent; changed inputs create a new root. All applicable protected roots and children share five active slots with explicit deletion and no automatic eviction.
 
-Local filesystem report-only16/16, explicit legacy30/30, seven offline CLI paths, and protected family counts are separate measures. Do not turn one into a hosted support claim. Samples are labelled in [sample and screenshot guidance](../guides/samples-and-screenshots.md); there is no fabricated live joint sample.
+Local filesystem report-only16/16, explicit held-data maintenance5/four capabilities, two offline formal-report CLI paths, and protected family counts are separate measures. The legacy generation workbench is retired; old formats/read/delete/custody remain. Do not turn one into a hosted support claim. Samples are labelled in [sample and screenshot guidance](../guides/samples-and-screenshots.md); there is no fabricated live joint sample.
 
 C17 canonical-domain implementation, formal extension package, offline test package and earlier Render-origin hosted acceptance are distinct. Advanced: local development remains the first local-target entry. A localhost synthetic receipt plus a different PostgreSQL save is not a real Steam-to-hosted chain. Wider browser, native, accessibility and public distribution acceptance remain open.
 

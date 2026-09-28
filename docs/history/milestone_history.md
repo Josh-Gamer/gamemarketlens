@@ -2,6 +2,19 @@
 
 Status: compact historical entries and compatibility navigation. Current adopted facts belong to [handoff](../../PROJECT_HANDOFF.md), not an append-only production log. This ledger records bounded results; an old approval/window cannot be inherited.
 
+## September28 — Pure legacy CLI/backend retirement
+
+[Primary record](../project/legacy-backend-retirement.md): from verifiedb973028,
+retired45 exclusive source/test files and old generation/capture branches;
+formal16/16, two formal CLI paths and explicit-root read/delete5/four capabilities
+remain. Frozen synthetic formats preserve old-data/privacy coverage without the
+retired generator. Focused29/36/224 groups, changed typing/Ruff and corrected9446
+collection passed; fixture/harness/import failures and invalid-root correction
+are preserved. Material CI/native main-only delivery are the current gate.
+No production migration/provider/account activity or held-data scan/deletion.
+The preceding exact draft removal is recorded separately; private durable
+image bytes/continuous display is next, with fresh adoption authority required.
+
 ## September28 — Legacy frontend retirement
 
 [Primary record](../project/legacy-frontend-retirement.md): exclusive React entry,

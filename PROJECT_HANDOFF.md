@@ -52,36 +52,34 @@ The prior joint-live deployed material is `5aaf9de56b25ba50ed1804854547af51dc142
 
 ## Current slice and delivery
 
-Author-ordered legacy frontend retirement is delivered; see the
-[primary record](docs/project/legacy-frontend-retirement.md). Native FF/main-only
-material07d2675, corrected26a0f79998ff235d7d03afecf724aef3505b1c43 and evidence
-64c31cfc5184176b0ef4c22a9902812305658402 are pushed. Fresh native refs/direct
-remote/GitHub agree at64c31cf, tree9d968eb58cbcd4bdb17b118188846e5131a9f0bf,
-sole parent26a0f79; clean/main-origin0/0. Only this authorized lineage moved main.
-This compact two-file correction has no self-referential SHA; resolve fresh Git.
+The author-ordered pure legacy CLI/backend retirement is implemented; see the
+[primary record](docs/project/legacy-backend-retirement.md). Starting authority
+b973028d9fa8a19904c97077c065508ebd0c5198 (tree7d1e5faa, parent64c31cf) was
+reverified by native fetch/refs/direct remote and GitHub, main/origin0/0. Assigned
+local branch codex/retire-legacy-backend owns the change; material CI and native
+FF/main-only delivery remain the current gate.
 
-Only exclusive UI/clients/styles/tests and unused MUI/Emotion dependencies retired.
-Formal Reports/shared security, backend30/30, data/CLI/export/delete/custody remain.
-Focused backend637/frontend180, collection54/54 and both local builds passed.
-Actual IAB App/Library/report/account/preferences/image checks passed, including
-320/390/640; one21-page synthetic PDF matched response and Known Folder bytes/hash.
-Complete CI36470168633/job109092115415 at26a0f79 passed9854 backend/two skips
-in308.99s,693 frontend/54 files in169.29s,129 extension in7.90s, both598-file
-typing targets, Ruff/seven CLI paths/builds/loader. Job elapsed10m54s.
-The first static-test failure remains preserved; backend-only36470051697 did
-not establish frontend acceptance. Evidence docs CI36471937185/job109096419432
-passed classification/required-step validation; runtime gates were SKIPPED.
-Normal Auto-Deploy dep-datbtv3rjlhs73bfuu7g from26a0f79 is Live19:26:11Z,
-research-closed startup2026-09-28T19:26:06.016429Z; Node24.21.0 unchanged.
+Removed45 exclusively legacy source/test files and retired branches; formal16/16,
+formal report CLI, protected security/source/cost/PDF and old formats remain.
+Separate loopback-only local_data_app exposes5 operations/four capabilities for
+explicit-root read/delete; no new Project/D1 capture. Canonical CLI keeps two
+formal paths/one mock output pair and all network/provider guards. No production
+migration, live provider/account request or held-data scan/deletion occurred.
+Focused groups29/36/224 passed (overlapping), changed-file typing/Ruff passed;
+9446 tests collect. Initial fixture/harness/import failures and the repaired
+invalid-root CLI defect are preserved. Full applicable acceptance belongs to
+actual material CI; no duplicate local full suite or new UI/native gate claim.
 
-The exact author-confirmed browser draft was found, then deleted after action-time
-confirmation; immediate and reload checks proved absence without reading its body
-or other storage. The temporary blank-origin server/tab closed. The separate old
-Render origin was browser-blocked and remains unchecked; no universal erasure claim.
-Next authorized outcome: retire purely legacy CLI/backend implementation and
-exclusive tests, retain shared formal behavior/old formats/held-data access, then
-private durable cache/long-term display. Present cache is finite process memory;
-closed production permissions and separate adoption requirements remain.
+Preceding frontend retirement is delivered through b973028; full CI36470168633/
+job109092115415 at26a0f79 passed and normal Auto-Deploy
+dep-datbtv3rjlhs73bfuu7g was Live19:26:11Z, closed startup19:26:06.016429Z.
+Its [record](docs/project/legacy-frontend-retirement.md) owns actual IAB/reflow,
+synthetic PDF/disk evidence and failures. One exact confirmed browser draft key
+was removed and verified absent after reload without body/other-storage reads;
+the old Render origin and other profiles/origins remain unchecked.
+Next is private durable image bytes/continuous display. Current bytes remain
+process memory; all production admission/window requirements and independent
+security/data/Release responsibilities persist.
 
 ## Preceding security-contract and automatic-visual delivery
 
@@ -259,7 +257,7 @@ See [runtime baseline](docs/project/runtime-baseline.md) for the sole current ad
 - r6sc0028 is installed and read back with independent gml-security-v1 admission. The prior typed-absence adoption, r5ri0026 empty-intent/r5ae0025 error semantics, identity/CSRF/session guards and numeric history remain. No automatic revocation, backfill or direct production downgrade.
 - Joint14/six streams/five provider groups, durable source grants/permits and C17 are implemented. One exact fresh-grant HK root is saved, A1/5; broader content quality, complete original-response evidence and public use remain open.
 - OpenCritic schema/code/ULTRA/one personal Hollow Knight root accepted with PARTIAL coverage. Later original GET/disk proof does not backfill uncaptured generation enum or prove native Save As.
-- Protected roots/children share five slots across applicable families, no automatic eviction. Local16/16, legacy30/30 and seven CLI paths remain separate measures.
+- Protected roots/children share five slots across applicable families, no automatic eviction. Local16/16, held-data maintenance5/four capabilities and two formal offline CLI paths remain separate measures; legacy30/30 is retired.
 - GPT-6/ledger migration completed; historical prices/usage immutable and global/A same spend not added.
 
 These summaries link their owners; do not append another detailed production receipt chain here.

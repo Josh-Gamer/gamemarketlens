@@ -1,5 +1,4 @@
 import json
-import os
 import re
 import subprocess
 import sys
@@ -11,19 +10,21 @@ from typing import Any
 import pytest
 from pytest import MonkeyPatch
 
-from game_market_intel.config import load_settings
-from game_market_intel.examples import (
-    get_example_pack_by_cli_id,
-    run_example_pack_analysis,
-)
 from game_market_intel.models import AnalysisResult
-from game_market_intel.services.projects import (
-    ProjectContextRequest,
-    ProjectInputReferenceRequest,
-    ProjectPersistenceService,
-    ProjectRunRequest,
+from game_market_intel.services.projects import ProjectPersistenceService
+from game_market_intel.storage import (
+    InputReference,
+    ProjectContext,
+    ProjectManifest,
+    RunRecord,
+    SafeAnalysisTrace,
+    StorageValidationError,
 )
-from game_market_intel.storage import SafeAnalysisTrace, StorageValidationError
+from tools.verification.legacy_format_fixtures import (
+    legacy_result,
+    write_metadata_fixture,
+)
+from tools.verification.offline_isolation import build_offline_child_environment
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -122,8 +123,8 @@ def _safe_trace() -> SafeAnalysisTrace:
     )
 
 
-def _project_context() -> ProjectContextRequest:
-    return ProjectContextRequest(
+def _project_context() -> ProjectContext:
+    return ProjectContext(
         target_market="North America and Western Europe",
         platforms=("PC", "Nintendo Switch", "PlayStation", "Xbox"),
         genre="Action roguelike",
@@ -132,16 +133,16 @@ def _project_context() -> ProjectContextRequest:
     )
 
 
-def _input_reference_requests() -> tuple[ProjectInputReferenceRequest, ...]:
+def _input_reference_requests() -> tuple[InputReference, ...]:
     return (
-        ProjectInputReferenceRequest(
+        InputReference(
             reference_id="competitors",
             kind="competitor_csv",
             display_label="Competitor CSV upload",
             storage_internal_reference="inputs/competitors.csv",
             last_known_safe_metadata={"extension": ".csv"},
         ),
-        ProjectInputReferenceRequest(
+        InputReference(
             reference_id="feedback",
             kind="feedback_txt",
             display_label="Player feedback TXT upload",
@@ -151,9 +152,10 @@ def _input_reference_requests() -> tuple[ProjectInputReferenceRequest, ...]:
     )
 
 
-def _run_request(run_id: str = "run-001") -> ProjectRunRequest:
-    return ProjectRunRequest(
+def _run_request(run_id: str = "run-001") -> RunRecord:
+    return RunRecord(
         run_id=run_id,
+        project_id="project-alpha",
         created_at=_timestamp(9),
         input_reference_ids=("competitors", "feedback"),
         provider_mode="offline",
@@ -162,19 +164,17 @@ def _run_request(run_id: str = "run-001") -> ProjectRunRequest:
     )
 
 
-def _create_internal_project(
-    service: ProjectPersistenceService,
-    *,
-    project_id: str = "project-alpha",
-) -> None:
-    service.create_project(
-        project_id=project_id,
+def _create_internal_project(root: Path) -> None:
+    manifest = ProjectManifest(
+        project_id="project-alpha",
         title="Project Alpha",
         context=_project_context(),
         input_references=_input_reference_requests(),
         created_at=_timestamp(),
+        updated_at=_timestamp(9),
+        runs=("run-001",),
     )
-    service.add_run(project_id, _run_request())
+    write_metadata_fixture(root, manifest, (_run_request(),))
 
 
 def _run_example_contract(
@@ -185,10 +185,7 @@ def _run_example_contract(
     monkeypatch.delenv("OPENAI_API_KEY", raising=False)
     monkeypatch.delenv("OPENAI_MODEL", raising=False)
 
-    result = run_example_pack_analysis(
-        get_example_pack_by_cli_id(cli_id),
-        settings=load_settings(env_file=None),
-    )
+    result = legacy_result(cli_id)
     return result, json.loads(result.json_export)
 
 
@@ -199,14 +196,14 @@ def _run_cli(
     monkeypatch.delenv("GMI_PROVIDER", raising=False)
     monkeypatch.delenv("OPENAI_API_KEY", raising=False)
     monkeypatch.delenv("OPENAI_MODEL", raising=False)
-    env = os.environ.copy()
-    env["PYTHONPATH"] = str(ROOT / "src")
+    env = build_offline_child_environment(ROOT)
 
     return subprocess.run(
         [sys.executable, "-m", "game_market_intel.cli", *args],
         cwd=ROOT,
         env=env,
         text=True,
+        encoding="utf-8",
         capture_output=True,
         check=False,
     )
@@ -275,8 +272,7 @@ def test_example_pack_exports_stay_isolated_from_internal_persistence_records(
     tmp_path: Path,
     monkeypatch: MonkeyPatch,
 ) -> None:
-    service = ProjectPersistenceService(tmp_path / "storage root")
-    _create_internal_project(service)
+    _create_internal_project(tmp_path / "storage root")
 
     result, payload = _run_example_contract(cli_id, monkeypatch)
 
@@ -284,49 +280,13 @@ def test_example_pack_exports_stay_isolated_from_internal_persistence_records(
     _assert_public_export_boundary(result.markdown, payload)
 
 
-@pytest.mark.parametrize("cli_id", ("hades", "trails-first-chapter"))
-def test_cli_example_pack_outputs_keep_public_contract(
-    cli_id: str,
-    tmp_path: Path,
-    monkeypatch: MonkeyPatch,
-) -> None:
-    markdown_out = tmp_path / f"{cli_id}.md"
-    json_out = tmp_path / f"{cli_id}.json"
-
-    completed = _run_cli(
-        [
-            "examples",
-            "run",
-            cli_id,
-            "--markdown-out",
-            str(markdown_out),
-            "--json-out",
-            str(json_out),
-        ],
-        monkeypatch,
-    )
-
-    assert completed.returncode == 0, completed.stderr
-    markdown = markdown_out.read_text(encoding="utf-8")
-    payload = json.loads(json_out.read_text(encoding="utf-8"))
-
-    assert payload["markdown"] == markdown
-    _assert_public_export_boundary(markdown, payload)
-
-
 def test_cli_projects_commands_are_supported_only_with_explicit_storage_root(
     tmp_path: Path,
     monkeypatch: MonkeyPatch,
 ) -> None:
-    completed = _run_cli(["examples", "list"], monkeypatch)
     storage_root = tmp_path / "storage root"
     service = ProjectPersistenceService(storage_root)
-    _create_internal_project(service)
-
-    assert completed.returncode == 0, completed.stderr
-    assert "Available example packs:" in completed.stdout
-    assert "hades" in completed.stdout
-    assert "trails-first-chapter" in completed.stdout
+    _create_internal_project(storage_root)
 
     missing_root = _run_cli(["projects", "list"], monkeypatch)
     listed = _run_cli(
@@ -367,9 +327,9 @@ def test_cli_projects_commands_are_supported_only_with_explicit_storage_root(
     assert "inputs/competitors.csv" not in shown.stdout
     assert str(storage_root) not in listed.stdout + shown.stdout
     assert deleted.returncode == 0, deleted.stderr
-    assert "Removed storage-owned metadata records only" in deleted.stdout
+    assert "stored project, run and private decision-context records" in deleted.stdout
     assert "Original input files were not deleted." in deleted.stdout
-    assert "Generated Markdown/JSON outputs were not retained" in deleted.stdout
+    assert "Existing Markdown/JSON export files were not deleted." in deleted.stdout
     assert service.list_projects() == ()
 
     for args in (["projects", "run"], ["projects", "load"]):
@@ -388,7 +348,7 @@ def test_internal_project_service_remains_reference_only_and_storage_internal(
     storage_root = tmp_path / "storage"
     service = ProjectPersistenceService(storage_root)
 
-    _create_internal_project(service)
+    _create_internal_project(storage_root)
 
     manifest = service.read_project("project-alpha")
     run = service.read_run("project-alpha", "run-001")
@@ -413,6 +373,7 @@ def test_internal_project_service_remains_reference_only_and_storage_internal(
     )
     assert set(run_payload) == {
         "created_at",
+        "input_review_metadata",
         "input_reference_ids",
         "project_id",
         "provider_mode",
@@ -448,21 +409,15 @@ def test_internal_service_path_errors_are_safe_and_not_public_export_fields(
     monkeypatch: MonkeyPatch,
 ) -> None:
     private_path = tmp_path / "private inputs" / "competitors.csv"
-    service = ProjectPersistenceService(tmp_path / "storage")
-    unsafe_reference = ProjectInputReferenceRequest(
-        reference_id="competitors",
-        kind="competitor_csv",
-        display_label="Competitor CSV upload",
-        storage_internal_reference=str(private_path),
-    )
-
+    root = tmp_path / "storage"
+    _create_internal_project(root)
+    service = ProjectPersistenceService(root)
+    path = root / "projects/project-alpha/manifest.json"
+    raw = json.loads(path.read_text(encoding="utf-8"))
+    raw["input_references"][0]["storage_internal_reference"] = str(private_path)
+    path.write_text(json.dumps(raw), encoding="utf-8")
     with pytest.raises(StorageValidationError) as exc_info:
-        service.create_project(
-            project_id="project-alpha",
-            title="Project Alpha",
-            input_references=(unsafe_reference,),
-            created_at=_timestamp(),
-        )
+        service.read_project("project-alpha")
 
     _assert_error_omits_private_path(exc_info.value, tmp_path)
 

@@ -1,10 +1,7 @@
 import json
-import os
-import re
 import subprocess
 import sys
 from collections.abc import Iterable, Mapping
-from copy import deepcopy
 from pathlib import Path
 from typing import Any
 
@@ -16,6 +13,11 @@ from game_market_intel.storage import (
     DEFAULT_PUBLIC_JSON_SCHEMA_VERSION,
     StorageNotFoundError,
 )
+from tools.verification.legacy_format_fixtures import (
+    legacy_result,
+    seed_cli_metadata_fixture,
+)
+from tools.verification.offline_isolation import build_offline_child_environment
 
 ROOT = Path(__file__).resolve().parents[2]
 SAMPLE_DIR = ROOT / "data" / "sample"
@@ -82,14 +84,14 @@ def _run_cli(
     monkeypatch.setenv("GMI_PROVIDER", "mock")
     monkeypatch.delenv("OPENAI_API_KEY", raising=False)
     monkeypatch.delenv("OPENAI_MODEL", raising=False)
-    env = os.environ.copy()
-    env["PYTHONPATH"] = str(ROOT / "src")
+    env = build_offline_child_environment(ROOT)
 
     return subprocess.run(
         [sys.executable, "-m", "game_market_intel.cli", *args],
         cwd=ROOT,
         env=env,
         text=True,
+        encoding="utf-8",
         capture_output=True,
         check=False,
     )
@@ -105,47 +107,6 @@ def _private_input_paths(tmp_path: Path) -> tuple[Path, Path]:
     return competitor_path, feedback_path
 
 
-def _custom_args(
-    *,
-    competitor_path: Path,
-    feedback_path: Path,
-    markdown_out: Path,
-    json_out: Path,
-) -> list[str]:
-    return [
-        "custom",
-        "--title",
-        "Custom Hades",
-        "--target-market",
-        "North America",
-        "--platforms",
-        "PC; Nintendo Switch; PlayStation; Xbox",
-        "--genre",
-        "Action roguelike",
-        "--audience",
-        "Players interested in replayable combat and narrative progression",
-        "--business-question",
-        "What positioning signals and risks should be considered?",
-        "--competitors",
-        str(competitor_path),
-        "--feedback",
-        str(feedback_path),
-        "--markdown-out",
-        str(markdown_out),
-        "--json-out",
-        str(json_out),
-    ]
-
-
-def _load_outputs(markdown_out: Path, json_out: Path) -> tuple[str, dict[str, Any]]:
-    assert markdown_out.is_file()
-    assert json_out.is_file()
-    markdown = markdown_out.read_text(encoding="utf-8")
-    payload = json.loads(json_out.read_text(encoding="utf-8"))
-    assert isinstance(payload, dict)
-    return markdown, payload
-
-
 def _walk_keys(value: Any) -> Iterable[str]:
     if isinstance(value, Mapping):
         for key, nested in value.items():
@@ -154,12 +115,6 @@ def _walk_keys(value: Any) -> Iterable[str]:
     elif isinstance(value, list):
         for nested in value:
             yield from _walk_keys(nested)
-
-
-def _parse_saved_project_id(stdout: str) -> str:
-    match = re.search(r"Saved project: ([A-Za-z0-9._-]+)", stdout)
-    assert match is not None, stdout
-    return match.group(1)
 
 
 def _assert_no_private_paths(text: str, *paths: Path) -> None:
@@ -270,60 +225,17 @@ def _assert_analysis_trace_remains_safe_metadata(payload: Mapping[str, Any]) -> 
     }
 
 
-def _normalize_generated_markdown(markdown: str) -> str:
-    return re.sub(r"- Generated: .+", "- Generated: <generated>", markdown)
-
-
-def _normalized_payload(payload: Mapping[str, Any]) -> dict[str, Any]:
-    normalized = deepcopy(dict(payload))
-    normalized["generated_at"] = "<generated>"
-    normalized["analysis_trace"]["generated_at"] = "<generated>"
-    normalized["markdown"] = _normalize_generated_markdown(normalized["markdown"])
-    return normalized
-
-
-def test_cli_save_list_show_delete_happy_path_is_reference_only_and_display_safe(
+def test_cli_retained_list_show_delete_is_reference_only_and_display_safe(
     monkeypatch: MonkeyPatch,
     tmp_path: Path,
 ) -> None:
     competitor_path, feedback_path = _private_input_paths(tmp_path)
     storage_root = tmp_path / f"{_PRIVATE_MARKER}_storage" / "records"
-    markdown_out = tmp_path / "outputs" / "saved.md"
-    json_out = tmp_path / "outputs" / "saved.json"
-
-    saved = _run_cli(
-        [
-            *_custom_args(
-                competitor_path=competitor_path,
-                feedback_path=feedback_path,
-                markdown_out=markdown_out,
-                json_out=json_out,
-            ),
-            "--save-project",
-            "--project-storage-root",
-            str(storage_root),
-        ],
-        monkeypatch,
-    )
-
-    assert saved.returncode == 0, saved.stderr
-    assert saved.stderr == ""
-    _assert_no_private_paths(
-        saved.stdout,
-        storage_root,
-        competitor_path,
-        feedback_path,
-    )
-    assert "Stored display-safe metadata only" in saved.stdout
-    assert (
-        "original input files and generated Markdown/JSON outputs were not copied"
-        in (saved.stdout)
-    )
-    project_id = _parse_saved_project_id(saved.stdout)
-    markdown, payload = _load_outputs(markdown_out, json_out)
+    project_id = seed_cli_metadata_fixture(storage_root)
+    result = legacy_result()
     _assert_public_export_isolation(
-        markdown,
-        payload,
+        result.markdown,
+        json.loads(result.json_export),
         storage_root,
         competitor_path,
         feedback_path,
@@ -443,9 +355,9 @@ def test_cli_save_list_show_delete_happy_path_is_reference_only_and_display_safe
 
     assert deleted.returncode == 0, deleted.stderr
     assert f"Deleted project: {project_id}" in deleted.stdout
-    assert "Removed storage-owned metadata records only" in deleted.stdout
+    assert "stored project, run and private decision-context records" in deleted.stdout
     assert "Original input files were not deleted." in deleted.stdout
-    assert "Generated Markdown/JSON outputs were not retained" in deleted.stdout
+    assert "Existing Markdown/JSON export files were not deleted." in deleted.stdout
     _assert_no_private_paths(
         deleted.stdout, storage_root, competitor_path, feedback_path
     )
@@ -475,25 +387,7 @@ def test_cli_projects_show_handles_records_without_input_review_metadata(
 ) -> None:
     competitor_path, feedback_path = _private_input_paths(tmp_path)
     storage_root = tmp_path / f"{_PRIVATE_MARKER}_storage"
-    markdown_out = tmp_path / "saved.md"
-    json_out = tmp_path / "saved.json"
-
-    saved = _run_cli(
-        [
-            *_custom_args(
-                competitor_path=competitor_path,
-                feedback_path=feedback_path,
-                markdown_out=markdown_out,
-                json_out=json_out,
-            ),
-            "--save-project",
-            "--project-storage-root",
-            str(storage_root),
-        ],
-        monkeypatch,
-    )
-    assert saved.returncode == 0, saved.stderr
-    project_id = _parse_saved_project_id(saved.stdout)
+    project_id = seed_cli_metadata_fixture(storage_root)
     runs = ProjectPersistenceService(storage_root).list_runs(project_id)
     assert len(runs) == 1
     run_path = (
@@ -514,154 +408,6 @@ def test_cli_projects_show_handles_records_without_input_review_metadata(
     _assert_no_private_paths(shown.stdout, storage_root, competitor_path, feedback_path)
 
 
-def test_cli_persistence_requires_explicit_opt_in_and_explicit_root(
-    monkeypatch: MonkeyPatch,
-    tmp_path: Path,
-) -> None:
-    competitor_path, feedback_path = _private_input_paths(tmp_path)
-    storage_root = tmp_path / f"{_PRIVATE_MARKER}_storage"
-    no_save_markdown = tmp_path / "no-save.md"
-    no_save_json = tmp_path / "no-save.json"
-    missing_root_markdown = tmp_path / "missing-root.md"
-    missing_root_json = tmp_path / "missing-root.json"
-    root_without_save_markdown = tmp_path / "root-without-save.md"
-    root_without_save_json = tmp_path / "root-without-save.json"
-
-    no_save = _run_cli(
-        _custom_args(
-            competitor_path=competitor_path,
-            feedback_path=feedback_path,
-            markdown_out=no_save_markdown,
-            json_out=no_save_json,
-        ),
-        monkeypatch,
-    )
-    missing_root = _run_cli(
-        [
-            *_custom_args(
-                competitor_path=competitor_path,
-                feedback_path=feedback_path,
-                markdown_out=missing_root_markdown,
-                json_out=missing_root_json,
-            ),
-            "--save-project",
-        ],
-        monkeypatch,
-    )
-    root_without_save = _run_cli(
-        [
-            *_custom_args(
-                competitor_path=competitor_path,
-                feedback_path=feedback_path,
-                markdown_out=root_without_save_markdown,
-                json_out=root_without_save_json,
-            ),
-            "--project-storage-root",
-            str(storage_root),
-        ],
-        monkeypatch,
-    )
-
-    assert no_save.returncode == 0, no_save.stderr
-    assert no_save.stdout == ""
-    no_save_markdown_text, no_save_payload = _load_outputs(
-        no_save_markdown,
-        no_save_json,
-    )
-    _assert_public_export_isolation(
-        no_save_markdown_text,
-        no_save_payload,
-        storage_root,
-        competitor_path,
-        feedback_path,
-    )
-    assert not storage_root.exists()
-
-    assert missing_root.returncode != 0
-    assert "Saving completed custom run metadata requires --project-storage-root" in (
-        missing_root.stderr
-    )
-    assert not missing_root_markdown.exists()
-    assert not missing_root_json.exists()
-    assert not storage_root.exists()
-
-    assert root_without_save.returncode != 0
-    assert "Project storage root was provided without --save-project" in (
-        root_without_save.stderr
-    )
-    assert "metadata-only local records" in root_without_save.stderr
-    _assert_no_private_paths(root_without_save.stderr, storage_root)
-    assert not root_without_save_markdown.exists()
-    assert not root_without_save_json.exists()
-    assert not storage_root.exists()
-
-    for args in (
-        ["projects", "list"],
-        ["projects", "show", "missing-project"],
-        ["projects", "delete", "missing-project"],
-    ):
-        missing_storage_arg = _run_cli(args, monkeypatch)
-        assert missing_storage_arg.returncode != 0
-        assert "--project-storage-root" in missing_storage_arg.stderr
-        assert not storage_root.exists()
-
-
-def test_cli_save_project_does_not_change_public_markdown_or_json_exports(
-    monkeypatch: MonkeyPatch,
-    tmp_path: Path,
-) -> None:
-    competitor_path, feedback_path = _private_input_paths(tmp_path)
-    storage_root = tmp_path / f"{_PRIVATE_MARKER}_storage"
-    no_save_markdown = tmp_path / "no-save.md"
-    no_save_json = tmp_path / "no-save.json"
-    saved_markdown = tmp_path / "saved.md"
-    saved_json = tmp_path / "saved.json"
-
-    no_save = _run_cli(
-        _custom_args(
-            competitor_path=competitor_path,
-            feedback_path=feedback_path,
-            markdown_out=no_save_markdown,
-            json_out=no_save_json,
-        ),
-        monkeypatch,
-    )
-    saved = _run_cli(
-        [
-            *_custom_args(
-                competitor_path=competitor_path,
-                feedback_path=feedback_path,
-                markdown_out=saved_markdown,
-                json_out=saved_json,
-            ),
-            "--save-project",
-            "--project-storage-root",
-            str(storage_root),
-        ],
-        monkeypatch,
-    )
-
-    assert no_save.returncode == 0, no_save.stderr
-    assert saved.returncode == 0, saved.stderr
-    no_save_markdown_text, no_save_payload = _load_outputs(
-        no_save_markdown,
-        no_save_json,
-    )
-    saved_markdown_text, saved_payload = _load_outputs(saved_markdown, saved_json)
-
-    assert _normalize_generated_markdown(no_save_markdown_text) == (
-        _normalize_generated_markdown(saved_markdown_text)
-    )
-    assert _normalized_payload(no_save_payload) == _normalized_payload(saved_payload)
-    _assert_public_export_isolation(
-        saved_markdown_text,
-        saved_payload,
-        storage_root,
-        competitor_path,
-        feedback_path,
-    )
-
-
 def test_cli_persistence_errors_are_actionable_and_path_safe(
     monkeypatch: MonkeyPatch,
     tmp_path: Path,
@@ -669,21 +415,8 @@ def test_cli_persistence_errors_are_actionable_and_path_safe(
     competitor_path, feedback_path = _private_input_paths(tmp_path)
     blocked_storage_root = tmp_path / f"{_PRIVATE_MARKER}_blocked_storage"
     blocked_storage_root.write_text("not a directory", encoding="utf-8")
-    invalid_root_markdown = tmp_path / "invalid-root.md"
-    invalid_root_json = tmp_path / "invalid-root.json"
-
     invalid_root = _run_cli(
-        [
-            *_custom_args(
-                competitor_path=competitor_path,
-                feedback_path=feedback_path,
-                markdown_out=invalid_root_markdown,
-                json_out=invalid_root_json,
-            ),
-            "--save-project",
-            "--project-storage-root",
-            str(blocked_storage_root),
-        ],
+        ["projects", "list", "--project-storage-root", str(blocked_storage_root)],
         monkeypatch,
     )
     missing_project_show = _run_cli(
@@ -708,8 +441,8 @@ def test_cli_persistence_errors_are_actionable_and_path_safe(
     )
 
     assert invalid_root.returncode != 0
-    assert "Could not write storage record" in invalid_root.stderr
-    assert "check storage permissions and retry" in invalid_root.stderr
+    assert "Storage root" in invalid_root.stderr
+    assert "directory" in invalid_root.stderr
     _assert_no_private_paths(
         invalid_root.stderr,
         blocked_storage_root,
@@ -721,7 +454,7 @@ def test_cli_persistence_errors_are_actionable_and_path_safe(
     for completed in (missing_project_show, missing_project_delete):
         assert completed.returncode != 0
         assert "Project 'missing-project' was not found" in completed.stderr
-        assert "create the project before reading or deleting it" in completed.stderr
+        assert "check the project ID and explicit storage root" in completed.stderr
         _assert_no_private_paths(
             completed.stderr, tmp_path / f"{_PRIVATE_MARKER}_storage"
         )

@@ -1,4 +1,4 @@
-"""Atomic storage and deletion tests for decision continuity."""
+"""Retained decision-context read validation and atomic deletion tests."""
 
 from __future__ import annotations
 
@@ -33,6 +33,7 @@ from game_market_intel.storage import (
     decision_id_for_snapshot,
     snapshot_id_for_run,
 )
+from tools.verification.legacy_format_fixtures import write_metadata_fixture
 
 FB_ID = "fb-222222222222"
 
@@ -168,14 +169,33 @@ def _paths(root: Path) -> tuple[Path, Path, Path, Path]:
     )
 
 
-def test_four_object_publication_is_complete_and_readable(tmp_path: Path) -> None:
+def _seed_records(
+    root: Path,
+    manifest: ProjectManifest,
+    run: RunRecord,
+    snapshot: ResultSnapshot,
+    decision: DecisionRecord,
+) -> None:
+    write_metadata_fixture(root, manifest, (run,))
+    project = root / "projects" / manifest.project_id
+    for kind, record_id, content in (
+        ("snapshots", snapshot.snapshot_id, snapshot.model_dump_json()),
+        ("decisions", decision.decision_id, decision.model_dump_json()),
+    ):
+        directory = project / kind
+        directory.mkdir()
+        (directory / f"{record_id}.json").write_text(content, encoding="utf-8")
+
+
+def test_retained_four_object_bundle_is_complete_and_readable(tmp_path: Path) -> None:
     root = tmp_path / "records"
     storage = LocalJsonStorage(root)
     manifest, run, snapshot, decision = _records()
 
-    stored = storage.create_project_with_continuity(manifest, run, snapshot, decision)
+    _seed_records(root, manifest, run, snapshot, decision)
 
-    assert stored == (manifest, run, snapshot, decision)
+    assert storage.read_project(manifest.project_id) == manifest
+    assert storage.read_run(manifest.project_id, run.run_id) == run
     assert all(path.exists() for path in _paths(root))
     assert storage.has_decision_continuity(manifest.project_id, run.run_id)
     assert storage.read_decision_context(manifest.project_id, run.run_id) == (
@@ -183,117 +203,6 @@ def test_four_object_publication_is_complete_and_readable(tmp_path: Path) -> Non
         decision,
     )
     assert not (root / ".transactions").exists()
-
-
-def test_semantic_mismatch_is_rejected_before_publication(tmp_path: Path) -> None:
-    root = tmp_path / "records"
-    storage = LocalJsonStorage(root)
-    manifest, run, snapshot, decision = _records()
-    mismatched_manifest = manifest.model_copy(
-        update={
-            "context": manifest.context.model_copy(
-                update={"target_market": "Different target market"}
-            )
-        }
-    )
-
-    with pytest.raises(StorageValidationError, match="does not match"):
-        storage.create_project_with_continuity(
-            mismatched_manifest,
-            run,
-            snapshot,
-            decision,
-        )
-
-    assert not (root / "projects" / manifest.project_id).exists()
-    assert not (root / ".transactions").exists()
-    assert not (root / ".deletions").exists()
-
-
-def test_staging_reconciliation_failure_leaves_zero_publication(
-    tmp_path: Path,
-    monkeypatch: MonkeyPatch,
-) -> None:
-    root = tmp_path / "records"
-    storage = LocalJsonStorage(root)
-    manifest, run, snapshot, decision = _records()
-
-    def fail_reconciliation(*_args: Any, **_kwargs: Any) -> None:
-        raise StorageValidationError("controlled staging reconciliation failure")
-
-    monkeypatch.setattr(
-        LocalJsonStorage,
-        "_reconcile_staged_project_bundle",
-        fail_reconciliation,
-    )
-    with pytest.raises(StorageValidationError, match="controlled staging"):
-        storage.create_project_with_continuity(manifest, run, snapshot, decision)
-
-    assert not (root / "projects" / manifest.project_id).exists()
-    assert not list((root / ".transactions").glob("**/*"))
-    assert not (root / ".deletions").exists()
-
-
-@pytest.mark.parametrize("fail_on_write", [1, 2, 3, 4])
-def test_every_bundle_write_failure_leaves_no_active_partial_project(
-    tmp_path: Path,
-    monkeypatch: MonkeyPatch,
-    fail_on_write: int,
-) -> None:
-    root = tmp_path / "records"
-    storage = LocalJsonStorage(root)
-    manifest, run, snapshot, decision = _records()
-    original_write = LocalJsonStorage._atomic_write
-    calls = 0
-
-    def fail_selected_write(
-        instance: LocalJsonStorage,
-        target: Path,
-        record: Any,
-    ) -> None:
-        nonlocal calls
-        calls += 1
-        if calls == fail_on_write:
-            raise StorageWriteError("controlled write failure")
-        original_write(instance, target, record)
-
-    monkeypatch.setattr(LocalJsonStorage, "_atomic_write", fail_selected_write)
-    with pytest.raises(StorageWriteError):
-        storage.create_project_with_continuity(manifest, run, snapshot, decision)
-
-    assert not (root / "projects" / manifest.project_id).exists()
-    assert (
-        not list((root / ".transactions").glob("**/*"))
-        if (root / ".transactions").exists()
-        else True
-    )
-
-
-def test_bundle_publication_failure_leaves_no_active_partial_project(
-    tmp_path: Path,
-    monkeypatch: MonkeyPatch,
-) -> None:
-    root = tmp_path / "records"
-    storage = LocalJsonStorage(root)
-    manifest, run, snapshot, decision = _records()
-    original_replace = Path.replace
-    project_dir = root / "projects" / manifest.project_id
-
-    def fail_final_publication(source: Path, target: Path) -> Path:
-        if source.parent == root / ".transactions" and target == project_dir:
-            raise OSError("controlled publication failure")
-        return original_replace(source, target)
-
-    monkeypatch.setattr(Path, "replace", fail_final_publication)
-    with pytest.raises(StorageWriteError):
-        storage.create_project_with_continuity(manifest, run, snapshot, decision)
-
-    assert not project_dir.exists()
-    assert (
-        not list((root / ".transactions").glob("**/*"))
-        if (root / ".transactions").exists()
-        else True
-    )
 
 
 def test_missing_corrupt_unsupported_versions_and_relationship_sidecars_fail_closed(
@@ -314,7 +223,7 @@ def test_missing_corrupt_unsupported_versions_and_relationship_sidecars_fail_clo
         case_root = root / case
         storage = LocalJsonStorage(case_root)
         manifest, run, snapshot, decision = _records()
-        storage.create_project_with_continuity(manifest, run, snapshot, decision)
+        _seed_records(case_root, manifest, run, snapshot, decision)
         manifest_path, _, snapshot_path, decision_path = _paths(case_root)
         if case == "missing_snapshot":
             snapshot_path.unlink()
@@ -359,7 +268,7 @@ def test_project_delete_uses_private_tombstone_and_cleans_complete_bundle(
     root = tmp_path / "records"
     storage = LocalJsonStorage(root)
     manifest, run, snapshot, decision = _records()
-    storage.create_project_with_continuity(manifest, run, snapshot, decision)
+    _seed_records(root, manifest, run, snapshot, decision)
 
     storage.delete_project(manifest.project_id)
 
@@ -376,7 +285,7 @@ def test_project_delete_cleanup_failure_keeps_active_namespace_hidden(
     root = tmp_path / "records"
     storage = LocalJsonStorage(root)
     manifest, run, snapshot, decision = _records()
-    storage.create_project_with_continuity(manifest, run, snapshot, decision)
+    _seed_records(root, manifest, run, snapshot, decision)
     original_rmtree = shutil.rmtree
 
     def fail_tombstone(path: Path, *args: Any, **kwargs: Any) -> None:
@@ -398,7 +307,7 @@ def test_internal_run_delete_cascades_sidecars_and_preserves_old_compatibility(
     root = tmp_path / "records"
     storage = LocalJsonStorage(root)
     manifest, run, snapshot, decision = _records()
-    storage.create_project_with_continuity(manifest, run, snapshot, decision)
+    _seed_records(root, manifest, run, snapshot, decision)
 
     updated = storage.delete_run(manifest.project_id, run.run_id)
 
@@ -408,7 +317,7 @@ def test_internal_run_delete_cascades_sidecars_and_preserves_old_compatibility(
 
     old_root = tmp_path / "old-records"
     old_storage = LocalJsonStorage(old_root)
-    old_storage.create_project_with_run(manifest, run)
+    write_metadata_fixture(old_root, manifest, (run,))
     assert old_storage.delete_run(manifest.project_id, run.run_id).runs == ()
 
 

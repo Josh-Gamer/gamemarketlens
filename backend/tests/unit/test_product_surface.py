@@ -5,12 +5,13 @@ import inspect
 import pytest
 
 from game_market_intel.api.app import create_app
+from game_market_intel.api.local_data_app import (
+    LOCAL_DATA_CAPABILITIES,
+    LOCAL_DATA_OPERATIONS,
+)
 from game_market_intel.api.product_surface import (
     AUTOMATIC_REPORT_CAPABILITIES,
     AUTOMATIC_REPORT_OPERATIONS,
-    LEGACY_ONLY_OPERATIONS,
-    LEGACY_WORKBENCH_CAPABILITIES,
-    LEGACY_WORKBENCH_OPERATIONS,
     validate_product_surface,
 )
 
@@ -162,18 +163,21 @@ EXPECTED_REPORT_CAPABILITIES = (
 
 def test_exact_finite_inventories_and_order() -> None:
     assert AUTOMATIC_REPORT_OPERATIONS == EXPECTED_REPORT_OPERATIONS
-    assert LEGACY_ONLY_OPERATIONS == EXPECTED_RETIRED_OPERATIONS
+    assert set(AUTOMATIC_REPORT_OPERATIONS).isdisjoint(EXPECTED_RETIRED_OPERATIONS)
     assert AUTOMATIC_REPORT_CAPABILITIES == EXPECTED_REPORT_CAPABILITIES
     assert len(set(AUTOMATIC_REPORT_OPERATIONS)) == 16
-    assert len(set(LEGACY_WORKBENCH_OPERATIONS)) == 30
-    assert len(set(LEGACY_WORKBENCH_CAPABILITIES)) == 30
-    assert (
-        tuple(
-            name
-            for name in LEGACY_WORKBENCH_CAPABILITIES
-            if name in AUTOMATIC_REPORT_CAPABILITIES
-        )
-        == AUTOMATIC_REPORT_CAPABILITIES
+    assert LOCAL_DATA_OPERATIONS == (
+        ("GET", "/api/health"),
+        ("GET", "/api/projects"),
+        ("GET", "/api/projects/{project_id}"),
+        ("GET", "/api/projects/{project_id}/runs/{run_id}/decision-context"),
+        ("DELETE", "/api/projects/{project_id}"),
+    )
+    assert LOCAL_DATA_CAPABILITIES == (
+        "project_list",
+        "project_show",
+        "project_decision_context_read",
+        "project_delete",
     )
     parameter = inspect.signature(create_app).parameters["surface"]
     assert parameter.kind == inspect.Parameter.KEYWORD_ONLY
@@ -182,14 +186,25 @@ def test_exact_finite_inventories_and_order() -> None:
 
 @pytest.mark.parametrize(
     "value",
-    [None, "", "unknown", "AUTOMATIC_REPORTS", 1, False, [], {}, b"legacy_workbench"],
+    [
+        None,
+        "",
+        "unknown",
+        "AUTOMATIC_REPORTS",
+        "legacy_workbench",
+        1,
+        False,
+        [],
+        {},
+        b"legacy_workbench",
+    ],
 )
 def test_invalid_surface_fails_closed(value: object) -> None:
     with pytest.raises(ValueError, match="^Unsupported application surface[.]$"):
         validate_product_surface(value)
 
 
-@pytest.mark.parametrize("surface", ["automatic_reports", "legacy_workbench"])
+@pytest.mark.parametrize("surface", ["automatic_reports"])
 def test_only_exact_strings_are_accepted(surface: str) -> None:
     assert validate_product_surface(surface) == surface
 

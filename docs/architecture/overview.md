@@ -6,9 +6,9 @@ The Python modular monolith keeps domain/services independent of CLI, FastAPI, R
 
 | Surface | Composition / authority |
 | --- | --- |
-| CLI | [cli.py](../../backend/src/game_market_intel/cli.py); explicit examples/current analysis/synthetic report commands; seven-path offline verifier owns credential-free acceptance |
+| CLI | [cli.py](../../backend/src/game_market_intel/cli.py); formal `research-report list/run` and explicit-root `projects list/show/delete`; two-path offline verifier owns credential-free report acceptance |
 | Default local API | [api/app.py](../../backend/src/game_market_intel/api/app.py); filesystem report-only16/16, no implicit accounts/PG |
-| Explicit legacy API/CLI | `api/legacy_app.py`; local opt-in30/30 retained, React `legacy.html` retired; legacy contracts and held-data custody retained |
+| Local held-data maintenance | [api/local_data_app.py](../../backend/src/game_market_intel/api/local_data_app.py); explicit-root5 operations/four capabilities for read/delete only, loopback only; legacy generation/capture and React workbench retired, formats/custody retained |
 | Protected application | [bff_application_config.py](../../backend/src/game_market_intel/api/bff_application_config.py) and owned resources/database composition; finite configuration, closed defaults, owner/session authorization |
 | Protected static delivery | [protected_web_app.py](../../backend/src/game_market_intel/api/protected_web_app.py), [web_bundle.py](../../backend/src/game_market_intel/api/web_bundle.py); build-bound finite public files on the same BFF |
 | Existing platform entry | [render_entry.py](../../backend/src/game_market_intel/api/render_entry.py); actual platform adoption belongs to dated records, not a guessed route count |

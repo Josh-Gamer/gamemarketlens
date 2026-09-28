@@ -96,7 +96,9 @@ and confer no Auth0/BFF/TLS acceptance.
 
 [Contract and bounded acceptance](../docs/contracts/sources/phase_6g_r4_itad_price_snapshot.md)
 adds `igdb_itad_price_snapshot` through the existing protected BFF/React path.
-Old seven local/CLI paths remain unchanged. New names in this slice:
+At that ITAD checkpoint the old seven local/CLI paths were unchanged. Later
+[backend retirement](../docs/project/legacy-backend-retirement.md) preserves formal
+report commands and retires exclusive legacy generation. ITAD configuration names:
 `GMI_BFF_RESEARCH_MODE=itad_price_selected`,
 `GMI_BFF_RESEARCH_ITAD_PRICE_SNAPSHOT` (strict JSON <=4096 UTF-8 bytes) and
 `GMI_BFF_ITAD_API_KEY` (author server-side SecretStr, never VITE/query/log/export).
@@ -257,21 +259,27 @@ read only the current backend process environment:
 python -m uvicorn game_market_intel.api.app:app --reload
 ```
 
-For explicit local development, old-data access and regression only, the original
-30-operation/30-capability workbench is available through this factory:
+The legacy workbench and its analysis/capture commands are retired. For explicitly
+authorized access to existing local Project/D1 data only, configure the exact
+existing root through the process's GMI_PROJECT_STORAGE_ROOT and run:
 
 ```powershell
 & .\.venv\Scripts\python.exe -m uvicorn `
-  game_market_intel.api.legacy_app:create_legacy_app `
+  game_market_intel.api.local_data_app:create_local_data_app `
   --factory --host 127.0.0.1
 ```
 
-The legacy React entry at `/legacy.html` is retired. This backend factory, CLI,
-export/delete capabilities and data formats remain available for explicitly
-authorized local compatibility and old-data access. The existing root must still
-be configured explicitly; frontend retirement neither deletes nor migrates data. No
-default mount, request flag or environment surface switch enables legacy. Never
-expose this developer entry publicly. For ordinary backend configuration, using
+This maintenance factory exposes health, Project list/show, exact run decision-context
+read, and Project delete: five operations/four data capabilities. No configured root
+returns503; startup does not scan data or construct providers. Record replies are
+no-store. Bind only to loopback; this is not an authenticated hosted product.
+CLI `projects list/show/delete --project-storage-root <explicit-root>` also remains.
+Private D1 JSON can be read through the exact decision-context endpoint; no new owner
+ZIP/export format is introduced. Deletion includes private sidecars, while original
+inputs and separate exported files remain. The default formal app mounts none of
+these routes. See [backend retirement](../docs/project/legacy-backend-retirement.md).
+
+For ordinary backend configuration, using
 this directory's optional `.env` requires explicit opt-in:
 
 ```powershell
@@ -679,7 +687,7 @@ metadata/R3 fields cannot reopen routes.
 Local synthetic acceptance uses the existing exclusive empty task-PG contract:
 `python -m tools.verification.metadata_research_postgresql --container <task-container> --output <outside-repository-directory>`.
 It admits only its label-verified localhost task container; it takes no production
-DSN. Full backend and Linux/Win32 mypy/seven CLI acceptance belong to material CI.
+DSN. Full backend and Linux/Win32 mypy/retained CLI acceptance belong to material CI.
 No browser/native filesystem download acceptance is implied by API byte checks.
 
 ## R3 bounded Hades configuration
@@ -1388,7 +1396,8 @@ retains each original service's distinct Cookie/error disposition. The authority
 records exact budgets, status mappings, cancellation and real-PG acceptance.
 
 The current api.app:app stays at 16 operations/16 capabilities without BFF
-imports or startup DB connections; explicit local legacy stays 30/30.
+imports or startup DB connections. Historical legacy30/30 is now retired; the
+separate explicit-root local_data_app has five read/delete/health operations.
 At the G18A checkpoint, head/inventory were g17aj0013 and 13/8/107/36/32/14. This component
 does not protect the existing report API. OIDC HTTP, account UI, full report
 owner binding, resource configuration, abuse/readiness, migration, real browser
@@ -1463,8 +1472,9 @@ The canonical verifier includes HTTP registration/session-to-PG access and
 cross-owner/exact-byte/deletion-fault evidence; the authority records actual
 execution, cleanup, final hashes and omissions. Synthetic HTTPS/ASGI and
 MockTransport are not browser Save As, real Auth0/6a/6b/W8 or production recovery.
-The default filesystem app remains 16/16, legacy 30/30, session-only 0/6,
-authentication-only 0/9; counts are independent. No health capability list or
+At G18C the inventories were filesystem16/16, legacy30/30, session-only0/6 and
+authentication-only0/9. Legacy generation is now retired; current local counts
+are formal16/16 and separate held-data maintenance5/four capabilities. No health capability list or
 schema/migration is added. G18C itself did not compose search/generation/capture.
 G18D adds the optional direct path below; G18E subsequently adds protected
 continuation/regeneration. React accounts/report UI, FS migration and deployment

@@ -2,22 +2,15 @@
 
 from __future__ import annotations
 
-import json
 from collections.abc import Awaitable, Callable, Sequence
-from contextlib import suppress
 from dataclasses import dataclass
-from datetime import datetime
-from typing import Annotated, Any, Literal, cast
+from typing import Any, Literal, cast
 
-from fastapi import APIRouter, FastAPI, File, Form, Request, UploadFile
-from fastapi.exception_handlers import (
-    http_exception_handler,
-    request_validation_exception_handler,
-)
+from fastapi import FastAPI, Request
+from fastapi.exception_handlers import request_validation_exception_handler
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field, ValidationError
-from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.responses import Response
 
 from game_market_intel.api.game_identity_matches import (
@@ -57,18 +50,8 @@ from game_market_intel.api.igdb_wikidata_game_profile_report import (
 )
 from game_market_intel.api.product_surface import (
     AUTOMATIC_REPORT_CAPABILITIES,
-    LEGACY_WORKBENCH_CAPABILITIES,
     ProductSurface,
     validate_product_surface,
-)
-from game_market_intel.api.project_records import (
-    ProjectCreateRequest,
-    create_project_data,
-    create_project_result,
-    decision_context_data,
-    delete_project_data,
-    list_projects_data,
-    show_project_data,
 )
 from game_market_intel.api.report_history import (
     MAX_REPORT_HISTORY_DELETE_RESPONSE_BYTES,
@@ -100,24 +83,12 @@ from game_market_intel.api.report_regeneration import (
 )
 from game_market_intel.api.research_report_examples import (
     MAX_RESEARCH_REPORT_API_RESPONSE_BYTES,
-    RESEARCH_REPORT_EXAMPLE_RUN_PATH,
-    RESEARCH_REPORT_EXAMPLES_PATH,
-    find_research_report_example,
-    projected_success_envelope_size,
-    research_report_example_catalogue_data,
-    research_report_example_run_data,
 )
 from game_market_intel.api.wikidata_game_profile_report import (
     WIKIDATA_GAME_PROFILE_REPORT_PATH,
     selected_wikidata_research_report_run_data,
 )
 from game_market_intel.config import AppSettings, load_settings
-from game_market_intel.examples import (
-    EXAMPLE_PACKS,
-    ExamplePack,
-    get_example_pack_by_cli_id,
-    run_example_pack_analysis,
-)
 from game_market_intel.identity import (
     GameIdentityMatchResolveRequest,
     GameIdentityMatchService,
@@ -126,42 +97,16 @@ from game_market_intel.identity import (
     HttpxIgdbIdentityTransport,
     HttpxWikidataIdentityClient,
     IdentityCredentials,
-    IdentityResolveRequest,
     IdentityResolverService,
-    IdentityServiceError,
-    IdentityServiceResult,
     IdentityTransport,
     WikidataIdentityClient,
-    WikidataIdentityResolveRequest,
     WikidataIdentityService,
-    WikidataIdentityServiceError,
-    WikidataIdentityServiceResult,
 )
-from game_market_intel.identity.models import MAX_PROJECTED_RESPONSE_BYTES
-from game_market_intel.identity.wikidata_models import (
-    MAX_PROJECTED_RESPONSE_BYTES as MAX_WIKIDATA_RESPONSE_BYTES,
-)
-from game_market_intel.ingestion import (
-    MAX_UPLOAD_BYTES,
-    CustomInputError,
-    CustomInputPreview,
-    preview_custom_inputs,
-)
-from game_market_intel.models import AnalysisExport, AnalysisResult
-from game_market_intel.research_reports.models import ResearchReportResult
 from game_market_intel.research_reports.published_results import (
     AutomaticReportHistoryLineageRequest,
 )
 from game_market_intel.research_reports.regeneration_descriptors import (
     AutomaticReportRegenerationDescriptor,
-)
-from game_market_intel.services.analysis import (
-    AnalysisPipelineError,
-    run_custom_analysis,
-)
-from game_market_intel.services.projects import (
-    ProjectCaptureConflictError,
-    ProjectPersistenceService,
 )
 from game_market_intel.services.report_history import (
     AutomaticReportHistoryService,
@@ -187,10 +132,7 @@ from game_market_intel.services.report_regeneration_requests import (
     ReportRegenerationDescriptorError,
     request_from_regeneration_descriptor,
 )
-from game_market_intel.services.research_reports import (
-    ResearchReportPipelineError,
-    run_research_report_example,
-)
+from game_market_intel.services.research_reports import ResearchReportPipelineError
 from game_market_intel.services.selected_igdb_research_report import (
     SelectedIgdbResearchReportError,
     SelectedIgdbResearchReportRequest,
@@ -231,12 +173,6 @@ from game_market_intel.services.steam_browser_handoff import (
     SteamBrowserResearchComposite,
     SteamBrowserSubmission,
 )
-from game_market_intel.sources import (
-    HttpxSteamNewsClient,
-    SteamNewsClient,
-    SteamNewsFetchRequest,
-    fetch_steam_news_candidates,
-)
 from game_market_intel.sources.igdb_game_profile import (
     IgdbGameProfileSourceError,
     IgdbGameProfileSourceService,
@@ -264,34 +200,7 @@ from game_market_intel.sources.wikidata_game_profile import (
     WikidataGameProfileSourceError,
     WikidataGameProfileSourceService,
 )
-from game_market_intel.storage import (
-    DecisionContinuityNotFoundError,
-    StorageNotFoundError,
-    StorageValidationError,
-    StorageVersionError,
-    StorageWriteError,
-)
 from game_market_intel.storage.errors import AutomaticReportHistoryError
-
-_CUSTOM_PATHS = frozenset({"/api/custom/preview", "/api/custom/run"})
-_PROJECT_CREATE_PATH = "/api/projects"
-_STEAM_NEWS_LOCAL_PATH = "/api/source-candidates/steam-news/fetch"
-_IDENTITY_LOCAL_PATH = "/api/game-identities/resolve"
-_WIKIDATA_IDENTITY_LOCAL_PATH = "/api/game-identities/wikidata/resolve"
-_MULTIPART_BODY_PARSE_DETAIL = "There was an error parsing the body"
-_CUSTOM_FIELDS = frozenset(
-    {
-        "title",
-        "target_market",
-        "platforms",
-        "genre",
-        "audience",
-        "business_question",
-        "competitors",
-        "feedback",
-    }
-)
-
 
 type ErrorCategory = Literal[
     "unknown_example_id",
@@ -349,18 +258,6 @@ type ErrorCategory = Literal[
     "unknown_research_report_example_id",
     "unexpected_internal",
 ]
-
-
-@dataclass(frozen=True)
-class _UploadedBytes:
-    contents: bytes
-    filename: str
-
-
-@dataclass(frozen=True)
-class _CustomRequestFiles:
-    competitor: _UploadedBytes
-    feedback: _UploadedBytes
 
 
 @dataclass(frozen=True)
@@ -433,376 +330,10 @@ def _research_report_error_response(
     return _json_response(_error(category, message), status_code=status_code)
 
 
-def _example_summary(example_pack: ExamplePack) -> dict[str, str]:
-    return {
-        "id": example_pack.cli_id,
-        "label": example_pack.label,
-        "description": example_pack.description,
-        "service_path": example_pack.service_path,
-    }
-
-
-def _invalid_export_error(message: str) -> AnalysisPipelineError:
-    return AnalysisPipelineError(message, kind="invalid_export")
-
-
-def _validated_export(result: AnalysisResult) -> AnalysisExport:
-    try:
-        payload: Any = json.loads(result.json_export)
-    except (json.JSONDecodeError, TypeError):
-        raise _invalid_export_error("JSON export could not be parsed.") from None
-    if not isinstance(payload, dict):
-        raise _invalid_export_error("JSON export is invalid; expected an object.")
-    try:
-        export = AnalysisExport.model_validate(payload)
-    except ValidationError:
-        raise _invalid_export_error("JSON export failed contract validation.") from None
-    if export.markdown != result.markdown:
-        raise _invalid_export_error("JSON export Markdown does not match the result.")
-    return export
-
-
-def _completed_run_data(result: AnalysisResult) -> dict[str, Any]:
-    export = _validated_export(result)
-    export_payload = export.model_dump(mode="json")
-    provider_metadata = export.provider_metadata
-
-    return {
-        "rendered_markdown": export.markdown,
-        "json_export": export_payload,
-        "run_metadata": {
-            "schema_version": export.schema_version,
-            "generated_at": export_payload["generated_at"],
-            "provider": provider_metadata.provider,
-            "model": provider_metadata.model,
-            "prompt_version": provider_metadata.prompt_version,
-            "provider_mode": provider_metadata.mode,
-        },
-        "analysis_trace": export_payload["analysis_trace"],
-        "executive_snapshot": export_payload["executive_snapshot"],
-        "evidence_audit": export_payload["evidence_audit"],
-        "source_register": export_payload["source_register"],
-    }
-
-
-def _run_data(example_pack: ExamplePack, result: AnalysisResult) -> dict[str, Any]:
-    return {
-        "example": _example_summary(example_pack),
-        **_completed_run_data(result),
-    }
-
-
-def _custom_run_data(result: AnalysisResult) -> dict[str, Any]:
-    return {
-        "operation": "custom_run",
-        **_completed_run_data(result),
-    }
-
-
-def _safe_upload_filename(upload: UploadFile, fallback: str) -> str:
-    raw_filename = upload.filename or ""
-    normalized = raw_filename.replace("\\", "/").rsplit("/", maxsplit=1)[-1]
-    display_name = " ".join(normalized.split())
-    return display_name or fallback
-
-
-def _source_metadata_status_for_competitors(preview: CustomInputPreview) -> str:
-    if preview.competitor_source_type_values_present:
-        return "Present"
-    if preview.competitor_source_type_column_present:
-        return "Column recognized; no values supplied"
-    return "Not supplied"
-
-
-def _source_metadata_status_for_feedback(preview: CustomInputPreview) -> str:
-    if preview.feedback_input_kind == "TXT":
-        return "Not applicable for TXT input"
-    if preview.feedback_source_metadata_values_present:
-        return "Present"
-    if preview.feedback_source_metadata_columns_recognized:
-        return "Columns recognized; no values supplied"
-    return "Not supplied"
-
-
-def _preview_data(preview: CustomInputPreview) -> dict[str, Any]:
-    context_fields = [
-        {
-            "label": field.label,
-            "value": field.value,
-            "supplied": field.supplied,
-        }
-        for field in preview.context_fields
-    ]
-    return {
-        "operation": "custom_preview",
-        "input_review": {
-            "project_title": preview.project_title,
-            "competitor": {
-                "display_label": preview.competitor_display_label,
-                "input_kind": preview.competitor_input_kind,
-                "record_count": preview.competitor_record_count,
-                "required_columns": {
-                    "present": list(preview.required_competitor_columns_recognized),
-                    "missing": list(preview.required_competitor_columns_missing),
-                },
-                "source_label_coverage": {
-                    "present_count": preview.competitor_source_label_count,
-                    "total_count": preview.competitor_record_count,
-                },
-                "source_metadata": {
-                    "source_type_column_present": (
-                        preview.competitor_source_type_column_present
-                    ),
-                    "source_type_values_present": (
-                        preview.competitor_source_type_values_present
-                    ),
-                    "status": _source_metadata_status_for_competitors(preview),
-                },
-            },
-            "feedback": {
-                "display_label": preview.feedback_display_label,
-                "input_kind": preview.feedback_input_kind,
-                "record_count": preview.feedback_record_count,
-                "source_label_coverage": {
-                    "present_count": preview.feedback_source_label_count,
-                    "total_count": preview.feedback_record_count,
-                },
-                "source_metadata": {
-                    "columns_recognized": list(
-                        preview.feedback_source_metadata_columns_recognized
-                    ),
-                    "values_present": preview.feedback_source_metadata_values_present,
-                    "status": _source_metadata_status_for_feedback(preview),
-                },
-            },
-            "context": {
-                "fields": context_fields,
-                "supplied_fields": [
-                    field["label"] for field in context_fields if field["supplied"]
-                ],
-                "missing_fields": [
-                    field["label"] for field in context_fields if not field["supplied"]
-                ],
-            },
-        },
-        "metadata": {
-            "upload_lifecycle": "request_scoped",
-            "analysis_executed": False,
-            "provider_called": False,
-            "persistence": "none",
-        },
-    }
-
-
-async def _close_uploads(uploads: Sequence[UploadFile | None]) -> None:
-    for upload in uploads:
-        if upload is not None:
-            with suppress(Exception):
-                await upload.close()
-
-
-async def _read_limited_upload(
-    upload: UploadFile,
-    *,
-    field: Literal["competitors", "feedback"],
-) -> _UploadedBytes:
-    contents = await upload.read(MAX_UPLOAD_BYTES + 1)
-    if len(contents) > MAX_UPLOAD_BYTES:
-        label = "Competitor file" if field == "competitors" else "Feedback file"
-        raise _ApiRequestError(
-            "upload_limit",
-            f"{label} exceeds the 1 MiB upload limit.",
-            status_code=413,
-            field=field,
-        )
-    return _UploadedBytes(
-        contents=contents,
-        filename=_safe_upload_filename(
-            upload,
-            "competitors.csv" if field == "competitors" else "player_feedback.txt",
-        ),
-    )
-
-
-async def _read_custom_request(
-    title: str | None,
-    competitors: UploadFile | None,
-    feedback: UploadFile | None,
-) -> tuple[str, _CustomRequestFiles]:
-    try:
-        request_title = _require_project_title(title)
-        if competitors is None:
-            raise _ApiRequestError(
-                "input_recognition",
-                "A competitor CSV upload is required.",
-                status_code=400,
-                field="competitors",
-            )
-        if feedback is None:
-            raise _ApiRequestError(
-                "input_recognition",
-                "A player-feedback TXT or CSV upload is required.",
-                status_code=400,
-                field="feedback",
-            )
-        competitor_upload = await _read_limited_upload(
-            competitors,
-            field="competitors",
-        )
-        feedback_upload = await _read_limited_upload(feedback, field="feedback")
-        return (
-            request_title,
-            _CustomRequestFiles(
-                competitor=competitor_upload,
-                feedback=feedback_upload,
-            ),
-        )
-    finally:
-        await _close_uploads((competitors, feedback))
-
-
-def _require_project_title(title: str | None) -> str:
-    if title is None or not title.strip():
-        raise _ApiRequestError(
-            "project_context",
-            "Project/game title is required for custom analysis.",
-            status_code=400,
-            field="title",
-        )
-    return title
-
-
-def _api_error_from_custom_input_error(exc: CustomInputError) -> _ApiRequestError:
-    return _ApiRequestError(
-        exc.kind,
-        exc.api_message,
-        status_code=413 if exc.kind == "upload_limit" else 400,
-        field=exc.field,
-    )
-
-
-def _api_error_from_value_error(_exc: ValueError) -> _ApiRequestError:
-    return _ApiRequestError(
-        "input_validation",
-        "The submitted custom input could not be validated.",
-        status_code=400,
-    )
-
-
-def _api_error_from_validation_error(_exc: ValidationError) -> _ApiRequestError:
-    return _ApiRequestError(
-        "input_validation",
-        "The submitted custom input could not be validated.",
-        status_code=400,
-    )
-
-
-def _api_error_from_pipeline_error(exc: AnalysisPipelineError) -> _ApiRequestError:
-    if exc.kind == "input_validation":
-        return _ApiRequestError(
-            "input_validation",
-            exc.api_message or "The supplied custom input could not be analyzed.",
-            status_code=400,
-        )
-    if exc.kind == "provider_configuration":
-        return _ApiRequestError(
-            "provider_configuration",
-            (
-                "The configured provider is unavailable. Check server-side "
-                "provider settings and rerun."
-            ),
-            status_code=500,
-        )
-    if exc.kind == "provider_execution":
-        return _ApiRequestError(
-            "provider_execution",
-            "The configured provider could not complete the competitor summary step.",
-            status_code=502,
-        )
-    if exc.kind == "citation_validation":
-        return _ApiRequestError(
-            "citation_validation",
-            "Citation validation failed; report and export output were not returned.",
-            status_code=500,
-        )
-    if exc.kind == "invalid_export":
-        return _ApiRequestError(
-            "invalid_export",
-            "The analysis completed but returned an invalid export.",
-            status_code=500,
-        )
-    return _ApiRequestError(
-        "unexpected_internal",
-        "The local backend wrapper encountered an unexpected error.",
-        status_code=500,
-    )
-
-
-def _framework_upload_field(exc: RequestValidationError) -> str | None:
-    fields: set[str] = set()
-    for error in exc.errors():
-        location = error.get("loc")
-        if not isinstance(location, tuple):
-            continue
-        fields.update(
-            part
-            for part in location
-            if isinstance(part, str) and part in _CUSTOM_FIELDS
-        )
-    for field in ("competitors", "feedback"):
-        if field in fields:
-            return field
-    return None
-
-
 def _api_request_error_response(error: _ApiRequestError) -> JSONResponse:
     return _json_response(
         _error(error.category, error.message, field=error.field),
         status_code=error.status_code,
-    )
-
-
-def _configured_project_service(settings: AppSettings) -> ProjectPersistenceService:
-    if settings.project_storage_root is None:
-        raise _ApiRequestError(
-            category="persistence_root",
-            message=(
-                "Project Records requires restarting the local backend with an "
-                "explicit project storage root."
-            ),
-            status_code=503,
-        )
-    return ProjectPersistenceService(settings.project_storage_root)
-
-
-def _project_record_error_response(
-    error: StorageNotFoundError
-    | StorageValidationError
-    | StorageVersionError
-    | StorageWriteError,
-    *,
-    action: Literal["read", "create", "delete"] = "read",
-    field: str | None = None,
-) -> JSONResponse:
-    if isinstance(error, DecisionContinuityNotFoundError):
-        message = "No saved decision context is available for this run."
-        status_code = 404
-    elif isinstance(error, StorageNotFoundError):
-        message = "The requested project record was not found."
-        status_code = 404
-    elif isinstance(error, StorageWriteError):
-        message = (
-            "The project record could not be saved safely."
-            if action == "create"
-            else "The project record could not be deleted safely."
-        )
-        status_code = 500
-    else:
-        message = "The requested project record is invalid or unsupported."
-        status_code = 422
-    return _json_response(
-        _error("project_record", message, field=field),
-        status_code=status_code,
     )
 
 
@@ -815,78 +346,6 @@ def _configured_identity_credentials(
         client_id=settings.igdb_client_id,
         client_secret=settings.igdb_client_secret.get_secret_value(),
     )
-
-
-def _identity_error_response(error: IdentityServiceError) -> JSONResponse:
-    return _json_response(
-        _error(
-            cast(ErrorCategory, error.category),
-            error.message,
-            field=error.field,
-        ),
-        status_code=error.status_code,
-    )
-
-
-def _identity_result_response(result: IdentityServiceResult) -> JSONResponse:
-    envelope = ApiEnvelope(
-        data=result.data,
-        warnings=[
-            ApiWarning(category=warning.category, message=warning.message)
-            for warning in result.warnings
-        ],
-    )
-    try:
-        response_bytes = len(envelope.model_dump_json().encode("utf-8", "strict"))
-    except (TypeError, ValueError, UnicodeError):
-        response_bytes = MAX_PROJECTED_RESPONSE_BYTES + 1
-    if response_bytes > MAX_PROJECTED_RESPONSE_BYTES:
-        return _json_response(
-            _error(
-                "identity_response_invalid",
-                "The projected identity response exceeded its bounded size.",
-            ),
-            status_code=502,
-        )
-    return _json_response(envelope, status_code=200)
-
-
-def _wikidata_identity_error_response(
-    error: WikidataIdentityServiceError,
-) -> JSONResponse:
-    return _json_response(
-        _error(
-            cast(ErrorCategory, error.category),
-            error.message,
-            field=error.field,
-        ),
-        status_code=error.status_code,
-    )
-
-
-def _wikidata_identity_result_response(
-    result: WikidataIdentityServiceResult,
-) -> JSONResponse:
-    envelope = ApiEnvelope(
-        data=result.data,
-        warnings=[
-            ApiWarning(category=warning.category, message=warning.message)
-            for warning in result.warnings
-        ],
-    )
-    try:
-        response_bytes = len(envelope.model_dump_json().encode("utf-8", "strict"))
-    except (TypeError, ValueError, UnicodeError):
-        response_bytes = MAX_WIKIDATA_RESPONSE_BYTES + 1
-    if response_bytes > MAX_WIKIDATA_RESPONSE_BYTES:
-        return _json_response(
-            _error(
-                "identity_response_invalid",
-                "The projected Wikidata identity response exceeded its bounded size.",
-            ),
-            status_code=502,
-        )
-    return _json_response(envelope, status_code=200)
 
 
 def _game_identity_match_error_response(
@@ -931,14 +390,11 @@ def create_app(
     settings: AppSettings | None = None,
     *,
     surface: ProductSurface = "automatic_reports",
-    steam_news_client: SteamNewsClient | None = None,
-    steam_news_clock: Callable[[], datetime] | None = None,
     identity_transport: IdentityTransport | None = None,
     identity_service: IdentityResolverService | None = None,
     wikidata_identity_client: WikidataIdentityClient | None = None,
     wikidata_identity_service: WikidataIdentityService | None = None,
     game_identity_match_service: GameIdentityMatchService | None = None,
-    research_report_runner: Callable[[str], ResearchReportResult] | None = None,
     selected_igdb_report_service: SelectedIgdbResearchReportService | None = None,
     wikidata_game_profile_client: WikidataGameProfileClient | None = None,
     selected_wikidata_report_service: (
@@ -991,12 +447,8 @@ def create_app(
 ) -> FastAPI:
     """Create one fixed local application surface without requiring credentials."""
 
-    selected_surface = validate_product_surface(surface)
-    capabilities = (
-        LEGACY_WORKBENCH_CAPABILITIES
-        if selected_surface == "legacy_workbench"
-        else AUTOMATIC_REPORT_CAPABILITIES
-    )
+    validate_product_surface(surface)
+    capabilities = AUTOMATIC_REPORT_CAPABILITIES
     runtime_settings = settings or load_settings(env_file=None)
     resolved_report_history_service = report_history_service
 
@@ -1011,12 +463,6 @@ def create_app(
             )
         return resolved_report_history_service
 
-    resolved_research_report_runner = research_report_runner or (
-        lambda example_id: run_research_report_example(
-            example_id,
-            settings=runtime_settings,
-        )
-    )
     resolved_identity_service = identity_service or IdentityResolverService(
         identity_transport or HttpxIgdbIdentityTransport(),
         _configured_identity_credentials(runtime_settings),
@@ -1277,11 +723,6 @@ def create_app(
         redoc_url=None,
         openapi_url=None,
     )
-    # The default detached legacy group is never included or mounted.
-    # Register directly on the legacy app to preserve its existing route structure.
-    legacy_routes = (
-        backend.router if selected_surface == "legacy_workbench" else APIRouter()
-    )
 
     def captured_report_response(
         data: dict[str, Any],
@@ -1498,11 +939,7 @@ def create_app(
         if (
             request.url.path
             in {
-                _STEAM_NEWS_LOCAL_PATH,
-                _IDENTITY_LOCAL_PATH,
-                _WIKIDATA_IDENTITY_LOCAL_PATH,
                 GAME_IDENTITY_MATCH_RESOLVE_PATH,
-                RESEARCH_REPORT_EXAMPLES_PATH,
                 IGDB_GAME_PROFILE_REPORT_PATH,
                 WIKIDATA_GAME_PROFILE_REPORT_PATH,
                 IGDB_WIKIDATA_GAME_PROFILE_REPORT_PATH,
@@ -1516,10 +953,6 @@ def create_app(
             }
             or request.url.path == REPORT_HISTORY_PATH
             or request.url.path.startswith(f"{REPORT_HISTORY_PATH}/")
-            or (
-                request.url.path.startswith(f"{RESEARCH_REPORT_EXAMPLES_PATH}/")
-                and request.url.path.endswith("/run")
-            )
         ):
             response.headers["Cache-Control"] = "no-store"
         return response
@@ -1544,11 +977,10 @@ def create_app(
                 ),
                 status_code=400,
             )
-        if request.method == "POST" and request.url.path in {
-            _IDENTITY_LOCAL_PATH,
-            _WIKIDATA_IDENTITY_LOCAL_PATH,
-            GAME_IDENTITY_MATCH_RESOLVE_PATH,
-        }:
+        if (
+            request.method == "POST"
+            and request.url.path == GAME_IDENTITY_MATCH_RESOLVE_PATH
+        ):
             return _json_response(
                 _error(
                     "identity_input",
@@ -1556,63 +988,7 @@ def create_app(
                 ),
                 status_code=400,
             )
-        if request.method == "POST" and request.url.path == _STEAM_NEWS_LOCAL_PATH:
-            return _json_response(
-                _error(
-                    "source_input",
-                    "The Steam News request must contain 1 to 5 unique uint32 AppIDs.",
-                    field="app_ids",
-                ),
-                status_code=400,
-            )
-        if request.method == "POST" and request.url.path == _PROJECT_CREATE_PATH:
-            return _json_response(
-                _error(
-                    "project_record",
-                    "The project capture request could not be validated.",
-                ),
-                status_code=422,
-            )
-        if request.method != "POST" or request.url.path not in _CUSTOM_PATHS:
-            return await request_validation_exception_handler(request, exc)
-        field = _framework_upload_field(exc)
-        if field is not None:
-            label = "competitors" if field == "competitors" else "feedback"
-            return _json_response(
-                _error(
-                    "input_recognition",
-                    f"The {label} field must be a file upload.",
-                    field=field,
-                ),
-                status_code=400,
-            )
-        return _json_response(
-            _error(
-                "input_validation",
-                "The submitted custom request could not be validated.",
-            ),
-            status_code=400,
-        )
-
-    @backend.exception_handler(StarletteHTTPException)
-    async def _http_error_handler(
-        request: Request,
-        exc: StarletteHTTPException,
-    ) -> Response:
-        if (
-            request.method == "POST"
-            and request.url.path in _CUSTOM_PATHS
-            and exc.status_code == 400
-            and exc.detail in (_MULTIPART_BODY_PARSE_DETAIL, "Invalid multipart data.")
-        ):
-            return _json_response(
-                _error(
-                    "input_validation",
-                    "The submitted multipart request could not be parsed.",
-                ),
-                status_code=400,
-            )
-        return await http_exception_handler(request, exc)
+        return await request_validation_exception_handler(request, exc)
 
     @backend.exception_handler(Exception)
     async def _unexpected_error_handler(
@@ -1636,77 +1012,6 @@ def create_app(
                 "capabilities": list(capabilities),
             }
         )
-
-    @legacy_routes.get("/api/examples", response_model=ApiEnvelope)
-    def list_examples() -> ApiEnvelope:
-        return _success(
-            {
-                "examples": [
-                    _example_summary(example_pack) for example_pack in EXAMPLE_PACKS
-                ]
-            }
-        )
-
-    @legacy_routes.get(RESEARCH_REPORT_EXAMPLES_PATH, response_model=ApiEnvelope)
-    def list_research_report_examples(
-        http_request: Request,
-    ) -> JSONResponse | ApiEnvelope:
-        if http_request.query_params:
-            return _json_response(
-                _error(
-                    "research_report_input",
-                    (
-                        "Unexpected query parameters are not allowed for the "
-                        "checked-in automatic-report catalogue."
-                    ),
-                ),
-                status_code=400,
-            )
-        return _success(research_report_example_catalogue_data())
-
-    @legacy_routes.post(RESEARCH_REPORT_EXAMPLE_RUN_PATH, response_model=ApiEnvelope)
-    async def run_checked_in_research_report_example(
-        example_id: str,
-        http_request: Request,
-    ) -> JSONResponse | ApiEnvelope:
-        if http_request.query_params or await http_request.body():
-            return _json_response(
-                _error(
-                    "research_report_input",
-                    (
-                        "The checked-in automatic-report run accepts no query "
-                        "parameters or request body."
-                    ),
-                ),
-                status_code=400,
-            )
-        example = find_research_report_example(example_id)
-        if example is None:
-            return _json_response(
-                _error(
-                    "unknown_research_report_example_id",
-                    "Unknown checked-in automatic-report example ID.",
-                    field="example_id",
-                ),
-                status_code=404,
-            )
-        try:
-            result = resolved_research_report_runner(example_id)
-            data = research_report_example_run_data(example, result)
-        except ResearchReportPipelineError as exc:
-            return _research_report_error_response(exc)
-        if (
-            projected_success_envelope_size(data)
-            > MAX_RESEARCH_REPORT_API_RESPONSE_BYTES
-        ):
-            return _json_response(
-                _error(
-                    "invalid_export",
-                    "The automatic-report response exceeded its bounded size.",
-                ),
-                status_code=500,
-            )
-        return _success(data)
 
     @backend.post(IGDB_GAME_PROFILE_REPORT_PATH, response_model=ApiEnvelope)
     async def run_selected_igdb_game_profile_report(
@@ -2168,50 +1473,6 @@ def create_app(
             ),
         )
 
-    @legacy_routes.post(_IDENTITY_LOCAL_PATH, response_model=ApiEnvelope)
-    async def resolve_game_identity(
-        identity_request: IdentityResolveRequest,
-        http_request: Request,
-    ) -> JSONResponse:
-        if http_request.query_params:
-            return _json_response(
-                _error(
-                    "identity_input",
-                    (
-                        "Unexpected query parameters are not allowed for game "
-                        "identity lookup."
-                    ),
-                ),
-                status_code=400,
-            )
-        try:
-            result = await resolved_identity_service.resolve(identity_request)
-        except IdentityServiceError as exc:
-            return _identity_error_response(exc)
-        return _identity_result_response(result)
-
-    @legacy_routes.post(_WIKIDATA_IDENTITY_LOCAL_PATH, response_model=ApiEnvelope)
-    async def resolve_wikidata_game_identity(
-        identity_request: WikidataIdentityResolveRequest,
-        http_request: Request,
-    ) -> JSONResponse:
-        if http_request.query_params:
-            return _json_response(
-                _error(
-                    "identity_input",
-                    (
-                        "Unexpected query parameters are not allowed for Wikidata "
-                        "game identity lookup."
-                    ),
-                ),
-                status_code=400,
-            )
-        try:
-            result = await resolved_wikidata_identity_service.resolve(identity_request)
-        except WikidataIdentityServiceError as exc:
-            return _wikidata_identity_error_response(exc)
-        return _wikidata_identity_result_response(result)
-
     @backend.post(GAME_IDENTITY_MATCH_RESOLVE_PATH, response_model=ApiEnvelope)
     async def resolve_provider_neutral_game_matches(
         match_request: GameIdentityMatchResolveRequest,
@@ -2233,52 +1494,6 @@ def create_app(
         except GameIdentityMatchServiceError as exc:
             return _game_identity_match_error_response(exc)
         return _game_identity_match_result_response(result)
-
-    @legacy_routes.post(_STEAM_NEWS_LOCAL_PATH, response_model=ApiEnvelope)
-    async def fetch_steam_news_source_candidates(
-        source_request: SteamNewsFetchRequest,
-        http_request: Request,
-    ) -> JSONResponse:
-        if http_request.query_params:
-            return _json_response(
-                _error(
-                    "source_input",
-                    (
-                        "Unexpected query parameters are not allowed for "
-                        "Steam News intake."
-                    ),
-                ),
-                status_code=400,
-            )
-        client = (
-            steam_news_client
-            if steam_news_client is not None
-            else HttpxSteamNewsClient()
-        )
-        if steam_news_clock is None:
-            result = await fetch_steam_news_candidates(client, source_request.app_ids)
-        else:
-            result = await fetch_steam_news_candidates(
-                client,
-                source_request.app_ids,
-                clock=steam_news_clock,
-            )
-        envelope = ApiEnvelope(
-            data=result.data,
-            warnings=[
-                ApiWarning(category=issue.category, message=issue.message)
-                for issue in result.warnings
-            ],
-            errors=[
-                ApiError(
-                    category=cast(ErrorCategory, issue.category),
-                    message=issue.message,
-                    field=issue.field,
-                )
-                for issue in result.errors
-            ],
-        )
-        return _json_response(envelope, status_code=result.status_code)
 
     @backend.post(
         REPORT_REGENERATION_INTENT_CREATE_PATH,
@@ -2779,274 +1994,6 @@ def create_app(
             data,
             response_byte_limit=MAX_REPORT_HISTORY_DELETE_RESPONSE_BYTES,
         )
-
-    @legacy_routes.post("/api/projects", response_model=ApiEnvelope)
-    def create_project(
-        request: ProjectCreateRequest,
-    ) -> JSONResponse | ApiEnvelope:
-        try:
-            service = _configured_project_service(runtime_settings)
-            result = create_project_result(service, request)
-            try:
-                return _json_response(
-                    _success(create_project_data(result)),
-                    status_code=200,
-                )
-            except (TypeError, ValueError, ValidationError) as exc:
-                if result.created:
-                    service.rollback_completed_project(result)
-                raise StorageValidationError(
-                    "The completed project success response could not be built safely."
-                ) from exc
-        except _ApiRequestError as exc:
-            return _api_request_error_response(exc)
-        except ProjectCaptureConflictError:
-            conflict_message = (
-                "The capture ID conflicts with different project metadata."
-                if request.decision_continuity_capture is None
-                else (
-                    "The capture ID conflicts with a different completed-project "
-                    "capture."
-                )
-            )
-            return _json_response(
-                _error(
-                    "project_record",
-                    conflict_message,
-                    field="capture_id",
-                ),
-                status_code=409,
-            )
-        except (
-            StorageNotFoundError,
-            StorageValidationError,
-            StorageVersionError,
-            StorageWriteError,
-        ) as exc:
-            if (
-                isinstance(exc, StorageWriteError)
-                and request.decision_continuity_capture is None
-            ):
-                return _json_response(
-                    _error(
-                        "project_record",
-                        "The project metadata could not be saved safely.",
-                    ),
-                    status_code=500,
-                )
-            return _project_record_error_response(exc, action="create")
-
-    @legacy_routes.get("/api/projects", response_model=ApiEnvelope)
-    def list_projects() -> JSONResponse | ApiEnvelope:
-        try:
-            service = _configured_project_service(runtime_settings)
-            return _success(list_projects_data(service))
-        except _ApiRequestError as exc:
-            return _api_request_error_response(exc)
-        except (
-            StorageNotFoundError,
-            StorageValidationError,
-            StorageVersionError,
-            StorageWriteError,
-        ) as exc:
-            return _project_record_error_response(exc)
-
-    @legacy_routes.get("/api/projects/{project_id}", response_model=ApiEnvelope)
-    def show_project(project_id: str) -> JSONResponse | ApiEnvelope:
-        try:
-            service = _configured_project_service(runtime_settings)
-            return _success(show_project_data(service, project_id))
-        except _ApiRequestError as exc:
-            return _api_request_error_response(exc)
-        except (
-            StorageNotFoundError,
-            StorageValidationError,
-            StorageVersionError,
-            StorageWriteError,
-        ) as exc:
-            return _project_record_error_response(exc, field="project_id")
-
-    @legacy_routes.get(
-        "/api/projects/{project_id}/runs/{run_id}/decision-context",
-        response_model=ApiEnvelope,
-    )
-    def show_decision_context(project_id: str, run_id: str) -> JSONResponse:
-        try:
-            service = _configured_project_service(runtime_settings)
-            response = _json_response(
-                _success(decision_context_data(service, project_id, run_id)),
-                status_code=200,
-            )
-            response.headers["Cache-Control"] = "no-store"
-            return response
-        except _ApiRequestError as exc:
-            response = _api_request_error_response(exc)
-            response.headers["Cache-Control"] = "no-store"
-            return response
-        except (
-            StorageNotFoundError,
-            StorageValidationError,
-            StorageVersionError,
-            StorageWriteError,
-        ) as exc:
-            response = _project_record_error_response(exc)
-            response.headers["Cache-Control"] = "no-store"
-            return response
-
-    @legacy_routes.delete("/api/projects/{project_id}", response_model=ApiEnvelope)
-    def delete_project(project_id: str) -> JSONResponse | ApiEnvelope:
-        try:
-            service = _configured_project_service(runtime_settings)
-            return _success(delete_project_data(service, project_id))
-        except _ApiRequestError as exc:
-            return _api_request_error_response(exc)
-        except (
-            StorageNotFoundError,
-            StorageValidationError,
-            StorageVersionError,
-            StorageWriteError,
-        ) as exc:
-            return _project_record_error_response(exc, field="project_id")
-
-    @legacy_routes.post("/api/examples/{example_id}/run", response_model=ApiEnvelope)
-    def run_example(example_id: str) -> JSONResponse | ApiEnvelope:
-        try:
-            example_pack = get_example_pack_by_cli_id(example_id)
-        except ValueError:
-            available_ids = ", ".join(
-                example_pack.cli_id for example_pack in EXAMPLE_PACKS
-            )
-            return _json_response(
-                _error(
-                    "unknown_example_id",
-                    f"Unknown example ID. Available example IDs: {available_ids}.",
-                    field="example_id",
-                ),
-                status_code=404,
-            )
-
-        try:
-            result = run_example_pack_analysis(
-                example_pack,
-                settings=runtime_settings,
-            )
-        except AnalysisPipelineError:
-            return _json_response(
-                _error(
-                    "analysis_failed",
-                    "The selected example could not be analyzed.",
-                    field="example_id",
-                ),
-                status_code=500,
-            )
-        except ValueError:
-            return _json_response(
-                _error(
-                    "analysis_failed",
-                    "The selected example pack is not available.",
-                    field="example_id",
-                ),
-                status_code=500,
-            )
-
-        try:
-            return _success(_run_data(example_pack, result))
-        except AnalysisPipelineError:
-            return _json_response(
-                _error(
-                    "invalid_export",
-                    "The selected example completed but returned an invalid export.",
-                ),
-                status_code=500,
-            )
-
-    @legacy_routes.post("/api/custom/preview", response_model=ApiEnvelope)
-    async def preview_custom(
-        title: Annotated[str | None, Form()] = None,
-        target_market: Annotated[str | None, Form()] = None,
-        platforms: Annotated[str | None, Form()] = None,
-        genre: Annotated[str | None, Form()] = None,
-        audience: Annotated[str | None, Form()] = None,
-        business_question: Annotated[str | None, Form()] = None,
-        competitors: Annotated[UploadFile | None, File()] = None,
-        feedback: Annotated[UploadFile | None, File()] = None,
-    ) -> JSONResponse | ApiEnvelope:
-        try:
-            request_title, request_files = await _read_custom_request(
-                title, competitors, feedback
-            )
-            preview = preview_custom_inputs(
-                project_title=request_title,
-                competitor_csv=request_files.competitor.contents,
-                competitor_filename=request_files.competitor.filename,
-                feedback_txt=request_files.feedback.contents,
-                feedback_filename=request_files.feedback.filename,
-                target_market=target_market,
-                platforms=platforms,
-                genre=genre,
-                audience=audience,
-                business_question=business_question,
-            )
-        except _ApiRequestError as exc:
-            return _api_request_error_response(exc)
-        except CustomInputError as exc:
-            return _api_request_error_response(_api_error_from_custom_input_error(exc))
-        except ValueError as exc:
-            return _api_request_error_response(_api_error_from_value_error(exc))
-        except ValidationError as exc:
-            return _api_request_error_response(_api_error_from_validation_error(exc))
-
-        return _success(_preview_data(preview))
-
-    @legacy_routes.post("/api/custom/run", response_model=ApiEnvelope)
-    async def run_custom(
-        title: Annotated[str | None, Form()] = None,
-        target_market: Annotated[str | None, Form()] = None,
-        platforms: Annotated[str | None, Form()] = None,
-        genre: Annotated[str | None, Form()] = None,
-        audience: Annotated[str | None, Form()] = None,
-        business_question: Annotated[str | None, Form()] = None,
-        competitors: Annotated[UploadFile | None, File()] = None,
-        feedback: Annotated[UploadFile | None, File()] = None,
-    ) -> JSONResponse | ApiEnvelope:
-        try:
-            request_title, request_files = await _read_custom_request(
-                title, competitors, feedback
-            )
-            result = run_custom_analysis(
-                project_title=request_title,
-                competitor_csv=request_files.competitor.contents,
-                competitor_filename=request_files.competitor.filename,
-                feedback_txt=request_files.feedback.contents,
-                feedback_filename=request_files.feedback.filename,
-                target_market=target_market,
-                platforms=platforms,
-                genre=genre,
-                audience=audience,
-                business_question=business_question,
-                settings=runtime_settings,
-            )
-        except _ApiRequestError as exc:
-            return _api_request_error_response(exc)
-        except CustomInputError as exc:
-            return _api_request_error_response(_api_error_from_custom_input_error(exc))
-        except ValueError as exc:
-            return _api_request_error_response(_api_error_from_value_error(exc))
-        except ValidationError as exc:
-            return _api_request_error_response(_api_error_from_validation_error(exc))
-        except AnalysisPipelineError as exc:
-            return _api_request_error_response(_api_error_from_pipeline_error(exc))
-
-        try:
-            return _success(_custom_run_data(result))
-        except AnalysisPipelineError:
-            return _json_response(
-                _error(
-                    "invalid_export",
-                    "The custom analysis completed but returned an invalid export.",
-                ),
-                status_code=500,
-            )
 
     return backend
 

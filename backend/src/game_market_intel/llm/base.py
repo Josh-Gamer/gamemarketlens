@@ -1,8 +1,4 @@
-"""Provider protocol for the first structured analysis capability."""
-
-from typing import Protocol
-
-from game_market_intel.models import CompetitorSummary, NormalizedProject
+"""Shared safe provider errors retained by the formal report pipeline."""
 
 
 class ProviderError(RuntimeError):
@@ -15,11 +11,3 @@ class ProviderConfigurationError(ProviderError):
 
 class ProviderExecutionError(ProviderError):
     """A provider request failed without exposing sensitive request details."""
-
-
-class CompetitorSummaryProvider(Protocol):
-    """Generate a validated competitor summary from normalized evidence."""
-
-    def summarize(self, project: NormalizedProject) -> CompetitorSummary:
-        """Return structured claims whose evidence IDs exist in the project."""
-        ...

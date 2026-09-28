@@ -6,8 +6,9 @@ GameMarketLens presentation. The homepage links to Research, Library, Methodolog
 and Account; report URLs reopen saved originals through the existing owner guards.
 Node 24.21.0 is pinned for the frontend build. The legacy React workbench and its
 exclusive MUI/Emotion dependencies are retired. The protected bundle still rejects
-those dependencies; backend compatibility and held-data duties remain separate.
-See [retirement](../docs/project/legacy-frontend-retirement.md). R6 delivery is tracked in the
+those dependencies. [Backend retirement](../docs/project/legacy-backend-retirement.md)
+preserves explicit-root held-data read/delete and compatibility duties.
+See [frontend retirement](../docs/project/legacy-frontend-retirement.md). R6 delivery is tracked in the
 [whole-site record](../docs/project/gamemarketlens-website-redesign.md).
 
 The main interface supports English and Simplified Chinese. Its first language

@@ -6,7 +6,6 @@ from pathlib import Path, PureWindowsPath
 import pytest
 from pytest import MonkeyPatch
 
-from game_market_intel.services.analysis import run_sample_analysis
 from game_market_intel.storage import (
     CustomInputReviewMetadata,
     InputReference,
@@ -19,10 +18,13 @@ from game_market_intel.storage import (
     StorageNotFoundError,
     StorageValidationError,
     StorageVersionError,
-    StorageWriteError,
 )
 from game_market_intel.storage.local_json import (
     _relative_windows_path_for_containment,
+)
+from tools.verification.legacy_format_fixtures import (
+    legacy_result,
+    write_metadata_fixture,
 )
 
 
@@ -135,6 +137,15 @@ def _run_record(
         public_json_schema_version="3c.3",
         safe_analysis_trace=_safe_trace(),
     )
+
+
+def _seed_records(root: Path, run: RunRecord | None = None) -> None:
+    manifest = _manifest()
+    if run is not None:
+        manifest = manifest.model_copy(
+            update={"runs": (run.run_id,), "updated_at": run.created_at}
+        )
+    write_metadata_fixture(root, manifest, (run,) if run is not None else ())
 
 
 def _assert_error_omits_private_path(exc: BaseException, private_path: Path) -> None:
@@ -289,14 +300,13 @@ def test_containment_resolves_symlink_before_namespace_comparison(
         storage._ensure_under_root(link / "manifest.json")
 
 
-def test_create_and_read_project_manifest_round_trip(tmp_path: Path) -> None:
+def test_retained_project_manifest_read_round_trip(tmp_path: Path) -> None:
     storage = LocalJsonStorage(tmp_path / "storage root with spaces")
     manifest = _manifest()
 
-    created = storage.create_project(manifest)
+    write_metadata_fixture(tmp_path / "storage root with spaces", manifest)
     read_back = storage.read_project("project-alpha")
 
-    assert created == manifest
     assert read_back == manifest
     assert read_back.context == _context()
     assert storage.list_projects() == (manifest,)
@@ -310,9 +320,7 @@ def test_input_references_are_retained_without_copying_raw_input_content(
     original_input_path = tmp_path / "source inputs" / "player_feedback.txt"
     original_input_path.parent.mkdir()
     original_input_path.write_text(raw_input, encoding="utf-8")
-    storage = LocalJsonStorage(storage_root)
-
-    storage.create_project(_manifest())
+    _seed_records(storage_root)
     manifest_json = (
         storage_root / "projects" / "project-alpha" / "manifest.json"
     ).read_text(encoding="utf-8")
@@ -323,14 +331,12 @@ def test_input_references_are_retained_without_copying_raw_input_content(
     assert str(original_input_path) not in manifest_json
 
 
-def test_add_read_and_delete_run_record(tmp_path: Path) -> None:
+def test_read_and_delete_retained_run_record(tmp_path: Path) -> None:
     storage = LocalJsonStorage(tmp_path / "storage")
-    storage.create_project(_manifest())
-
-    added = storage.add_run("project-alpha", _run_record())
+    _seed_records(tmp_path / "storage", _run_record())
     read_back = storage.read_run("project-alpha", "run-001")
 
-    assert added == _run_record()
+    assert read_back == _run_record()
     assert read_back.safe_analysis_trace.provider == "mock"
     assert read_back.public_json_schema_version == "3c.3"
     assert read_back.input_review_metadata is None
@@ -343,11 +349,10 @@ def test_add_read_and_delete_run_record(tmp_path: Path) -> None:
         storage.read_run("project-alpha", "run-001")
 
 
-def test_add_read_run_record_with_custom_input_review_metadata(
+def test_read_retained_run_record_with_custom_input_review_metadata(
     tmp_path: Path,
 ) -> None:
     storage = LocalJsonStorage(tmp_path / "storage")
-    storage.create_project(_manifest())
     run = RunRecord(
         run_id="run-with-review",
         project_id="project-alpha",
@@ -359,10 +364,10 @@ def test_add_read_run_record_with_custom_input_review_metadata(
         input_review_metadata=_input_review_metadata(),
     )
 
-    added = storage.add_run("project-alpha", run)
+    _seed_records(tmp_path / "storage", run)
     read_back = storage.read_run("project-alpha", "run-with-review")
 
-    assert added.input_review_metadata == _input_review_metadata()
+    assert read_back.input_review_metadata == _input_review_metadata()
     assert read_back.input_review_metadata is not None
     assert read_back.input_review_metadata.competitor_record_count == 2
     assert read_back.input_review_metadata.feedback_record_count == 4
@@ -374,8 +379,7 @@ def test_old_run_record_without_input_review_metadata_remains_readable(
 ) -> None:
     storage_root = tmp_path / "storage"
     storage = LocalJsonStorage(storage_root)
-    storage.create_project(_manifest())
-    storage.add_run("project-alpha", _run_record())
+    _seed_records(storage_root, _run_record())
     run_path = storage_root / "projects" / "project-alpha" / "runs" / "run-001.json"
     payload = json.loads(run_path.read_text(encoding="utf-8"))
     payload.pop("input_review_metadata", None)
@@ -413,8 +417,7 @@ def test_delete_project_removes_storage_owned_records_under_root(
     storage_root = tmp_path / "storage"
     project_dir = storage_root / "projects" / "project-alpha"
     storage = LocalJsonStorage(storage_root)
-    storage.create_project(_manifest())
-    storage.add_run("project-alpha", _run_record())
+    _seed_records(storage_root, _run_record())
 
     assert project_dir.exists()
 
@@ -462,7 +465,7 @@ def test_unsupported_future_manifest_version_is_rejected(tmp_path: Path) -> None
 def test_unsupported_future_run_version_is_rejected(tmp_path: Path) -> None:
     storage_root = tmp_path / "storage"
     storage = LocalJsonStorage(storage_root)
-    storage.create_project(_manifest())
+    _seed_records(storage_root)
     run_dir = storage_root / "projects" / "project-alpha" / "runs"
     run_dir.mkdir()
     payload = _run_record().model_dump(mode="json") | {"run_version": 999}
@@ -484,28 +487,28 @@ def test_missing_project_and_run_errors_are_deterministic(tmp_path: Path) -> Non
     with pytest.raises(StorageNotFoundError) as missing_project:
         storage.read_project("project-missing")
     assert str(missing_project.value) == (
-        "Project 'project-missing' was not found; create the project before reading "
-        "or deleting it."
+        "Project 'project-missing' was not found; check the project ID and "
+        "explicit storage root."
     )
 
-    storage.create_project(_manifest())
+    _seed_records(tmp_path / "storage")
     with pytest.raises(StorageNotFoundError) as missing_run:
         storage.read_run("project-alpha", "run-missing")
     assert str(missing_run.value) == (
-        "Run 'run-missing' for project 'project-alpha' was not found; rerun the "
-        "analysis or remove the stale run reference."
+        "Run 'run-missing' for project 'project-alpha' was not found; check "
+        "the run ID and explicit storage root."
     )
 
 
-def test_write_failure_is_wrapped_without_private_path(tmp_path: Path) -> None:
+def test_invalid_root_is_rejected_without_private_path(tmp_path: Path) -> None:
     blocked_root = tmp_path / "not-a-directory"
     blocked_root.write_text("blocks child directory creation", encoding="utf-8")
     storage = LocalJsonStorage(blocked_root)
 
-    with pytest.raises(StorageWriteError) as exc_info:
-        storage.create_project(_manifest())
+    with pytest.raises(StorageValidationError) as exc_info:
+        storage.list_projects()
 
-    assert "storage permissions" in str(exc_info.value)
+    assert "Storage root must be a directory" in str(exc_info.value)
     _assert_error_omits_private_path(exc_info.value, tmp_path)
 
 
@@ -519,22 +522,6 @@ def test_invalid_storage_references_are_rejected() -> None:
         )
 
 
-def test_run_rejects_unknown_input_reference(tmp_path: Path) -> None:
-    storage = LocalJsonStorage(tmp_path / "storage")
-    storage.create_project(_manifest())
-    run = RunRecord(
-        run_id="run-unknown-input",
-        project_id="project-alpha",
-        created_at=_timestamp(9),
-        input_reference_ids=("competitors", "missing-feedback"),
-        provider_mode="offline",
-        safe_analysis_trace=_safe_trace(),
-    )
-
-    with pytest.raises(StorageValidationError, match="unknown input records"):
-        storage.add_run("project-alpha", run)
-
-
 def test_storage_records_do_not_change_public_json_export_schema(
     monkeypatch: MonkeyPatch,
 ) -> None:
@@ -542,7 +529,7 @@ def test_storage_records_do_not_change_public_json_export_schema(
     monkeypatch.delenv("OPENAI_API_KEY", raising=False)
     monkeypatch.delenv("OPENAI_MODEL", raising=False)
 
-    result = run_sample_analysis()
+    result = legacy_result()
     payload = json.loads(result.json_export)
     serialized = json.dumps(payload, ensure_ascii=False, sort_keys=True)
 

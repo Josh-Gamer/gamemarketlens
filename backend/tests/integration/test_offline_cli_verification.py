@@ -95,11 +95,11 @@ def test_clean_ambient_verifier_runs_exact_inventory_and_outputs(
 
     summary = run_offline_cli_verification(output_root)
 
-    assert summary.cli_path_count == CLI_PATH_COUNT == 7
+    assert summary.cli_path_count == CLI_PATH_COUNT == 2
     assert tuple(path.name for path in summary.output_files) == tuple(
         sorted(OUTPUT_FILE_NAMES)
     )
-    assert len(summary.output_files) == 8
+    assert len(summary.output_files) == 2
     assert summary.provider_call_count == 0
     assert all(result.guard_attested for result in summary.command_results)
     assert all(result.returncode == 0 for result in summary.command_results)
@@ -118,18 +118,6 @@ def test_clean_ambient_verifier_runs_exact_inventory_and_outputs(
         assert data.endswith(b"\n")
         assert not data.endswith(b"\n\n")
         assert b"\r" not in data
-    for stem in (
-        "hades-report",
-        "trails-first-chapter-report",
-        "custom-report",
-    ):
-        markdown = (output_root / f"{stem}.md").read_text(encoding="utf-8")
-        payload = _load_json(output_root / f"{stem}.json")
-        assert payload["schema_version"] == "3c.3"
-        assert payload["markdown"] == markdown
-        assert payload["provider_metadata"]["provider"] == "mock"
-        assert payload["provider_metadata"]["mode"] == "offline"
-        assert payload["competitor_summary"]["provider"] == "mock"
     automatic = _load_json(output_root / "automatic-report.json")
     assert automatic["schema_version"] == "automatic_research_report_v1"
     assert automatic["report_contract_version"] == "general_game_report_v1"
@@ -166,8 +154,8 @@ def test_hostile_ambient_verifier_isolated_and_parent_environment_unchanged(
 
         after = {name: os.environ.get(name) for name in watched_names}
         assert after == before
-        assert summary.cli_path_count == 7
-        assert len(summary.output_files) == 8
+        assert summary.cli_path_count == 2
+        assert len(summary.output_files) == 2
         assert summary.provider_call_count == 0
         combined = "".join(
             path.read_text(encoding="utf-8") for path in summary.output_files
@@ -212,9 +200,9 @@ def test_missing_guard_attestation_fails_before_a_second_command(
         calls += 1
         envelope = json.dumps(
             {
-                "command_id": "examples-list",
+                "command_id": "research-report-list",
                 "returncode": 0,
-                "stdout": "Available example packs:",
+                "stdout": "Available offline automatic research report examples:",
                 "stderr": "",
                 "guard_attested": False,
             }
@@ -248,7 +236,7 @@ def test_child_failure_is_not_retried_and_removes_unaccepted_outputs(
             (output_root / name).write_text("unaccepted\n", encoding="utf-8")
         envelope = json.dumps(
             {
-                "command_id": "examples-list",
+                "command_id": "research-report-list",
                 "returncode": 1,
                 "stdout": "",
                 "stderr": "synthetic child failure",
@@ -284,7 +272,7 @@ def test_runtime_provider_or_network_attempt_is_blocked_without_disclosure(
 
 def test_verifier_refuses_to_run_when_guard_installation_is_disabled() -> None:
     returncode, stdout, stderr, guard_attested = _execute_guarded_cli(
-        "examples-list",
+        "research-report-list",
         Path.cwd(),
         install_guards=False,
     )
@@ -311,7 +299,7 @@ def test_public_summary_is_bounded_and_contains_no_private_path(
                 guard_attested=True,
                 working_directory=tmp_path,
             )
-            for index in range(7)
+            for index in range(2)
         ),
         output_files=tuple(Path(name) for name in OUTPUT_FILE_NAMES),
         provider_call_count=0,
@@ -326,8 +314,8 @@ def test_public_summary_is_bounded_and_contains_no_private_path(
     captured = capsys.readouterr()
 
     assert captured.err == ""
-    assert "7 CLI paths" in captured.out
-    assert "8 output files" in captured.out
+    assert "2 CLI paths" in captured.out
+    assert "2 output files" in captured.out
     assert "mock/fixture only" in captured.out
     assert "0 provider calls" in captured.out
     assert "outbound network guard active" in captured.out

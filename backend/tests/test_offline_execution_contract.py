@@ -27,16 +27,13 @@ from fastapi.routing import APIRoute
 from fastapi.testclient import TestClient
 from pytest import MonkeyPatch
 
+from game_market_intel.api.product_surface import AUTOMATIC_REPORT_OPERATIONS
 from game_market_intel.config import AppSettings
-from game_market_intel.examples import (
-    get_example_pack_by_cli_id,
-    run_example_pack_analysis,
-)
-from game_market_intel.llm import factory as analysis_provider_factory
 from game_market_intel.research_reports.providers import (
     factory as research_provider_factory,
 )
 from game_market_intel.services.research_reports import run_research_report_example
+from tools.verification.legacy_format_fixtures import legacy_result
 
 api_app = importlib.import_module("game_market_intel.api.app")
 
@@ -71,7 +68,6 @@ def _install_fail_on_openai_construction(
         raise AssertionError("A real OpenAI constructor was reached.")
 
     monkeypatch.setattr(research_provider_factory, "OpenAI", fail_openai)
-    monkeypatch.setattr(analysis_provider_factory, "OpenAI", fail_openai)
     return calls
 
 
@@ -128,76 +124,38 @@ def test_checked_in_api_owns_offline_settings_under_hostile_environment(
     _set_hostile_synthetic_environment(monkeypatch)
     constructor_calls = _install_fail_on_openai_construction(monkeypatch)
     transport_calls = {"igdb": 0}
-    runner_calls: list[str] = []
 
     def fail_igdb_transport() -> None:
         transport_calls["igdb"] += 1
         raise AssertionError("A real Twitch/IGDB transport was constructed.")
 
-    def runner(example_id: str) -> Any:
-        runner_calls.append(example_id)
-        return run_research_report_example(
-            example_id,
-            settings=_offline_settings(),
-            clock=lambda: datetime(2026, 8, 1, 0, 0, tzinfo=UTC),
-            report_id_factory=lambda: "report-0123456789ab",
-        )
-
     monkeypatch.setattr(api_app, "HttpxIgdbIdentityTransport", fail_igdb_transport)
     ignored_service = cast(Any, object())
     backend = api_app.create_app(
-        surface="legacy_workbench",
         settings=_offline_settings(),
         identity_service=ignored_service,
         wikidata_identity_service=ignored_service,
-        research_report_runner=runner,
         selected_igdb_report_service=ignored_service,
         selected_igdb_steam_report_service=ignored_service,
         steam_browser_handoff_coordinator=ignored_service,
         selected_igdb_steam_browser_report_service=ignored_service,
     )
-    client = TestClient(backend)
-
-    catalogue = client.get("/api/research-report-examples")
-    response = client.post("/api/research-report-examples/synthetic-foundation/run")
+    with TestClient(backend) as client:
+        assert client.get("/api/health").status_code == 200
+        assert client.get("/api/research-report-examples").status_code == 404
+        assert (
+            client.post(
+                "/api/research-report-examples/synthetic-foundation/run"
+            ).status_code
+            == 404
+        )
     operations = {
         (method, route.path)
         for route in backend.routes
         if isinstance(route, APIRoute)
         for method in (route.methods or ())
     }
-
-    assert catalogue.status_code == 200
-    assert response.status_code == 200
-    assert (
-        response.json()["data"]["json_export"]["provider_metadata"]["provider"]
-        == "mock"
-    )
-    assert response.json()["data"]["rendered_markdown"] == (
-        REPOSITORY_ROOT / "docs" / "sample_automatic_research_report.md"
-    ).read_text(encoding="utf-8")
-    assert len(operations) == 30
-    assert ("POST", "/api/game-identities/matches/resolve") in operations
-    assert ("POST", "/api/research-reports/igdb-game-profile") in operations
-    assert ("POST", "/api/research-reports/wikidata-game-profile") in operations
-    assert (
-        "POST",
-        "/api/research-reports/igdb-wikidata-game-profile",
-    ) in operations
-    assert ("POST", "/api/research-reports/igdb-steam-store-profile") in operations
-    assert (
-        "POST",
-        "/api/research-reports/igdb-steam-store-profile/user-page",
-    ) in operations
-    assert (
-        "POST",
-        "/api/research-reports/igdb-steam-store-player-feedback",
-    ) in operations
-    assert (
-        "POST",
-        "/api/research-reports/igdb-steam-store-player-feedback/user-page",
-    ) in operations
-    assert runner_calls == ["synthetic-foundation"]
+    assert operations == set(AUTOMATIC_REPORT_OPERATIONS)
     assert constructor_calls == {"openai": 0}
     assert transport_calls == {"igdb": 0}
 
@@ -229,16 +187,13 @@ def test_selected_report_language_validation_has_one_shared_authority() -> None:
         assert "value.lower()" not in source
 
 
-def test_current_analysis_mock_is_immune_to_hostile_environment(
+def test_legacy_fixture_read_is_immune_to_hostile_environment(
     monkeypatch: MonkeyPatch,
 ) -> None:
     _set_hostile_synthetic_environment(monkeypatch)
     constructor_calls = _install_fail_on_openai_construction(monkeypatch)
 
-    result = run_example_pack_analysis(
-        get_example_pack_by_cli_id("hades"),
-        settings=_offline_settings(),
-    )
+    result = legacy_result("hades")
     payload = json.loads(result.json_export)
 
     assert payload["schema_version"] == "3c.3"

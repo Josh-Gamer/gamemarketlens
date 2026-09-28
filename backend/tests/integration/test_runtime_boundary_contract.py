@@ -1,8 +1,5 @@
 import json
-import os
 import re
-import subprocess
-import sys
 from collections.abc import Iterable, Mapping
 from pathlib import Path
 from typing import Any
@@ -10,13 +7,8 @@ from typing import Any
 import pytest
 from pytest import MonkeyPatch
 
-from game_market_intel.config import load_settings
-from game_market_intel.examples import (
-    get_example_pack_by_cli_id,
-    run_example_pack_analysis,
-)
 from game_market_intel.models import AnalysisResult
-from game_market_intel.services.analysis import run_custom_analysis
+from tools.verification.legacy_format_fixtures import legacy_result
 
 BACKEND_ROOT = Path(__file__).resolve().parents[2]
 REPOSITORY_ROOT = BACKEND_ROOT.parent
@@ -95,31 +87,8 @@ def _run_example_contract(
     monkeypatch.delenv("OPENAI_API_KEY", raising=False)
     monkeypatch.delenv("OPENAI_MODEL", raising=False)
 
-    result = run_example_pack_analysis(
-        get_example_pack_by_cli_id(cli_id),
-        settings=load_settings(env_file=None),
-    )
+    result = legacy_result(cli_id)
     return result, json.loads(result.json_export)
-
-
-def _run_cli(
-    args: list[str],
-    monkeypatch: MonkeyPatch,
-) -> subprocess.CompletedProcess[str]:
-    monkeypatch.setenv("GMI_PROVIDER", "mock")
-    monkeypatch.delenv("OPENAI_API_KEY", raising=False)
-    monkeypatch.delenv("OPENAI_MODEL", raising=False)
-    env = os.environ.copy()
-    env["PYTHONPATH"] = str(ROOT / "src")
-
-    return subprocess.run(
-        [sys.executable, "-m", "game_market_intel.cli", *args],
-        cwd=ROOT,
-        env=env,
-        text=True,
-        capture_output=True,
-        check=False,
-    )
 
 
 def _walk_keys(value: Any) -> Iterable[str]:
@@ -352,120 +321,6 @@ def test_example_pack_runtime_boundary_contracts(
     _assert_markdown_boundary_language(result.markdown)
 
 
-def test_custom_source_metadata_remains_metadata_only(
-    monkeypatch: MonkeyPatch,
-) -> None:
-    monkeypatch.setenv("GMI_PROVIDER", "mock")
-    monkeypatch.delenv("OPENAI_API_KEY", raising=False)
-    monkeypatch.delenv("OPENAI_MODEL", raising=False)
-    competitor_csv = (
-        b"name,genre,platforms,positioning,differentiators,source_label,"
-        b"source_url,source_type\n"
-        b"Cipher Dash,Action roguelite,PC; Steam Deck,"
-        b"a fast combat roguelite positioned around weapon routing,"
-        b"responsive combat; route variety; weapon builds,"
-        b"Competitor Metadata Alpha,https://example.com/cipher-dash,"
-        b"official store page\n"
-        b"Loop Archive,Action roguelite,PC; PlayStation,"
-        b"a replayable action game positioned around curse tradeoffs,"
-        b"stamina combat; curse tradeoffs; room variation,"
-        b"Competitor Metadata Beta,https://example.com/loop-archive,\n"
-    )
-    feedback_csv = (
-        b"source_label,source_url,source_type,feedback\n"
-        b"Feedback Metadata Alpha,https://example.com/reviews/a,public review excerpt,"
-        b"Responsive combat and weapon variety keep repeat runs interesting.\n"
-        b"Feedback Metadata Beta,https://example.com/reviews/b,forum excerpt,"
-        b"Character dialogue makes failed runs feel like story progress.\n"
-        b"Feedback Metadata Gamma,,community note,"
-        b"Some upgrade choices were hard to understand during first runs.\n"
-        b"Feedback Metadata Delta,,,"
-        b"Repeated rooms became familiar, but changing dialogue helped momentum.\n"
-    )
-
-    result = run_custom_analysis(
-        project_title="Metadata Boundary Fixture",
-        competitor_csv=competitor_csv,
-        competitor_filename="competitors.csv",
-        feedback_txt=feedback_csv,
-        feedback_filename="player_feedback.csv",
-    )
-    payload = json.loads(result.json_export)
-    competitors = payload["normalized_inputs"]["competitors"]
-    feedback = payload["normalized_inputs"]["player_feedback"]
-    metadata_markers = (
-        "Competitor Metadata Alpha",
-        "Competitor Metadata Beta",
-        "Feedback Metadata Alpha",
-        "Feedback Metadata Beta",
-        "Feedback Metadata Gamma",
-        "Feedback Metadata Delta",
-        "official store page",
-        "public review excerpt",
-        "forum excerpt",
-        "community note",
-        "https://example.com/cipher-dash",
-        "https://example.com/reviews/a",
-        "https://example.com/reviews/b",
-    )
-
-    assert competitors[0]["source_type"] == "official store page"
-    assert competitors[1]["source_type"] is None
-    assert feedback[0]["source_url"] == "https://example.com/reviews/a"
-    assert feedback[0]["source_type"] == "public review excerpt"
-    assert feedback[2]["source_url"] is None
-    assert feedback[2]["source_type"] == "community note"
-    assert feedback[3]["source_type"] is None
-    assert all(
-        not _EVIDENCE_ID_PATTERN.fullmatch(value)
-        for value in (
-            competitors[0]["source_type"],
-            feedback[0]["source_type"],
-            feedback[1]["source_type"],
-        )
-    )
-
-    _assert_json_runtime_boundary(result, payload)
-    _assert_markdown_boundary_language(result.markdown)
-    _assert_source_metadata_is_not_audit_evidence(payload, metadata_markers)
-    source_register_text = json.dumps(
-        payload["source_register"],
-        ensure_ascii=False,
-        sort_keys=True,
-    )
-    assert "official store page" in source_register_text
-    assert "public review excerpt" in source_register_text
-    assert "https://example.com/reviews/a" in source_register_text
-
-
-def test_legacy_custom_competitor_csv_and_feedback_txt_contract(
-    monkeypatch: MonkeyPatch,
-) -> None:
-    monkeypatch.setenv("GMI_PROVIDER", "mock")
-    monkeypatch.delenv("OPENAI_API_KEY", raising=False)
-    monkeypatch.delenv("OPENAI_MODEL", raising=False)
-
-    result = run_custom_analysis(
-        project_title="Legacy Custom Fixture",
-        competitor_csv=(SAMPLE_DIR / "competitors.csv").read_bytes(),
-        competitor_filename="competitors.csv",
-        feedback_txt=(SAMPLE_DIR / "player_feedback.txt").read_bytes(),
-        feedback_filename="player_feedback.txt",
-    )
-    payload = json.loads(result.json_export)
-
-    assert payload["schema_version"] == "3c.3"
-    assert all(
-        competitor["source_type"] is None
-        for competitor in payload["normalized_inputs"]["competitors"]
-    )
-    assert all(
-        feedback["source_url"] is None and feedback["source_type"] is None
-        for feedback in payload["normalized_inputs"]["player_feedback"]
-    )
-    _assert_json_runtime_boundary(result, payload)
-
-
 def test_top_level_backend_workspace_target_layout() -> None:
     repository_root = REPOSITORY_ROOT
     backend_root = BACKEND_ROOT
@@ -501,50 +356,3 @@ def test_top_level_backend_workspace_target_layout() -> None:
 
     assert game_market_intel.__name__ == "game_market_intel"
     assert app.title == "Game Market Intelligence Agent Local Backend"
-
-
-@pytest.mark.parametrize("cli_id", ("hades", "trails-first-chapter"))
-def test_cli_example_pack_runtime_boundary_smoke(
-    cli_id: str,
-    monkeypatch: MonkeyPatch,
-) -> None:
-    output_dir = ROOT / ".runtime-boundary-cli-outputs"
-    output_dir.mkdir(exist_ok=True)
-    markdown_out = output_dir / f"{cli_id}.md"
-    json_out = output_dir / f"{cli_id}.json"
-
-    try:
-        completed = _run_cli(
-            [
-                "examples",
-                "run",
-                cli_id,
-                "--markdown-out",
-                str(markdown_out),
-                "--json-out",
-                str(json_out),
-            ],
-            monkeypatch,
-        )
-
-        assert completed.returncode == 0, completed.stderr
-        markdown = markdown_out.read_text(encoding="utf-8")
-        payload = json.loads(json_out.read_text(encoding="utf-8"))
-        assert payload["schema_version"] == "3c.3"
-        assert payload["markdown"] == markdown
-        assert {"analysis_trace", "executive_snapshot", "evidence_audit"} <= set(
-            payload
-        )
-        assert "source_register" in payload
-        _assert_mock_default_metadata(payload)
-        _assert_evidence_audit_boundary(payload)
-        _assert_source_register_boundary(payload)
-        _assert_no_future_runtime_fields(payload)
-        _assert_no_secret_or_private_path_markers(payload, markdown)
-    finally:
-        markdown_out.unlink(missing_ok=True)
-        json_out.unlink(missing_ok=True)
-        try:
-            output_dir.rmdir()
-        except OSError:
-            pass

@@ -6,12 +6,8 @@ from typing import Any
 import pytest
 from pytest import MonkeyPatch
 
-from game_market_intel.config import load_settings
-from game_market_intel.examples import (
-    get_example_pack_by_cli_id,
-    run_example_pack_analysis,
-)
 from game_market_intel.models import AnalysisResult
+from tools.verification.legacy_format_fixtures import legacy_result
 
 _EVIDENCE_ID_PATTERN = re.compile(r"(cmp|fb)-[0-9a-f]{12}")
 _SECRET_KEY_MARKERS = (
@@ -39,10 +35,7 @@ def _run_example_contract(
     monkeypatch.delenv("OPENAI_API_KEY", raising=False)
     monkeypatch.delenv("OPENAI_MODEL", raising=False)
 
-    result = run_example_pack_analysis(
-        get_example_pack_by_cli_id(cli_id),
-        settings=load_settings(env_file=None),
-    )
+    result = legacy_result(cli_id)
     return result, json.loads(result.json_export)
 
 

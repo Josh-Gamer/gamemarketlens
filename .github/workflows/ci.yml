@@ -109,7 +109,7 @@
           "run": "\"${{ steps.python.outputs.python-path }}\" -m pytest --basetemp \"$RUNNER_TEMP/gmi-pytest-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT\""
         },
         {
-          "name": "Canonical seven-path offline CLI",
+          "name": "Canonical formal-report offline CLI",
           "id": "offline_cli",
           "if": "${{ steps.scope.outputs.mode == 'business' }}",
           "working-directory": "backend",

@@ -6,7 +6,7 @@ Start with the question you want to answer. **Current guides describe supported 
 | --- | --- |
 | What does GMI do, and what is available? | [Product overview](../README.md), [positioning](product/positioning.md), [sources and limitations](product/source-support.md) |
 | How do I generate, read, save and manage a report? | [Report workflow](guides/report-workflow.md), [extension](../webextension/README.md) |
-| How do I run or review it locally? | [Local development](guides/local-development.md), [backend](../backend/README.md), [frontend](../frontend/README.md), [retained legacy backend and data](guides/legacy/README.md) |
+| How do I run or review it locally? | [Local development](guides/local-development.md), [backend](../backend/README.md), [frontend](../frontend/README.md), [retained local data](guides/legacy/README.md) |
 | Which samples and images are current? | [Sample and screenshot classification](guides/samples-and-screenshots.md) |
 | How is the application composed? | [Architecture](architecture/overview.md), [reports/sources](architecture/reports-and-sources.md), [identity/data](architecture/identity-and-data.md) |
 | What must an agent or maintainer obey? | [Mandatory AGENTS entry](../AGENTS.md), [contracts by subject](contracts/README.md) |

@@ -78,201 +78,11 @@ def _relative_windows_path_for_containment(
 
 
 class LocalJsonStorage:
-    """Store project, run, snapshot, and decision records under one local root."""
+    """Read or delete retained project and decision records under one local root."""
 
     def __init__(self, storage_root: Path) -> None:
         self._root = Path(storage_root).expanduser().resolve(strict=False)
         self._projects_root = self._root / "projects"
-
-    def create_project(self, manifest: ProjectManifest) -> ProjectManifest:
-        project_id = self._validate_storage_id(manifest.project_id, "Project")
-        manifest_path = self._manifest_path(project_id)
-        if manifest_path.exists():
-            raise StorageValidationError(
-                f"Project '{project_id}' already exists; delete it before creating "
-                "a replacement."
-            )
-        self._atomic_write(manifest_path, manifest)
-        return self.read_project(project_id)
-
-    def create_project_with_run(
-        self,
-        manifest: ProjectManifest,
-        run_record: RunRecord,
-    ) -> tuple[ProjectManifest, RunRecord]:
-        """Publish one complete metadata-only pair through project staging."""
-
-        self._publish_project_bundle(manifest, run_record)
-        return manifest, run_record
-
-    def create_project_with_continuity(
-        self,
-        manifest: ProjectManifest,
-        run_record: RunRecord,
-        snapshot: ResultSnapshot,
-        decision: DecisionRecord,
-    ) -> tuple[ProjectManifest, RunRecord, ResultSnapshot, DecisionRecord]:
-        """Publish one complete four-record continuity bundle atomically."""
-
-        self._publish_project_bundle(
-            manifest,
-            run_record,
-            snapshot=snapshot,
-            decision=decision,
-        )
-        return manifest, run_record, snapshot, decision
-
-    def _publish_project_bundle(
-        self,
-        manifest: ProjectManifest,
-        run_record: RunRecord,
-        *,
-        snapshot: ResultSnapshot | None = None,
-        decision: DecisionRecord | None = None,
-    ) -> None:
-        """Publish a validated pair or four-record bundle from one staging path."""
-
-        project_id = self._validate_storage_id(manifest.project_id, "Project")
-        run_id = self._validate_storage_id(run_record.run_id, "Run")
-        if run_record.project_id != project_id:
-            raise StorageValidationError(
-                "Completed run metadata belongs to a different project."
-            )
-        if manifest.runs != (run_id,):
-            raise StorageValidationError(
-                "Completed project metadata must reference exactly its one run."
-            )
-        reference_ids = {
-            reference.reference_id for reference in manifest.input_references
-        }
-        if set(run_record.input_reference_ids) != reference_ids:
-            raise StorageValidationError(
-                "Completed run metadata must reference exactly the project inputs."
-            )
-        if (snapshot is None) != (decision is None):
-            raise StorageValidationError(
-                "Decision continuity publication requires both private sidecars."
-            )
-        if snapshot is not None and decision is not None:
-            self._validate_decision_context_bundle(
-                manifest,
-                run_record,
-                snapshot,
-                decision,
-            )
-
-        project_dir = self._project_dir(project_id)
-        transaction_root = self._ensure_under_root(self._root / ".transactions")
-        staging_dir = self._ensure_under_root(
-            transaction_root / f".{project_id}.{uuid.uuid4().hex}.tmp"
-        )
-        if project_dir.exists():
-            raise StorageValidationError(
-                f"Project '{project_id}' already exists; replay it through the service."
-            )
-        try:
-            self._projects_root.mkdir(parents=True, exist_ok=True)
-            transaction_root.mkdir(parents=True, exist_ok=True)
-            if snapshot is not None and decision is not None:
-                self._atomic_write(
-                    staging_dir / "snapshots" / f"{snapshot.snapshot_id}.json",
-                    snapshot,
-                )
-                self._atomic_write(
-                    staging_dir / "decisions" / f"{decision.decision_id}.json",
-                    decision,
-                )
-            self._atomic_write(
-                staging_dir / "runs" / f"{run_id}.json",
-                run_record,
-            )
-            self._atomic_write(staging_dir / "manifest.json", manifest)
-            self._reconcile_staged_project_bundle(
-                staging_dir,
-                manifest,
-                run_record,
-                snapshot=snapshot,
-                decision=decision,
-            )
-            if project_dir.exists():
-                raise StorageValidationError(
-                    f"Project '{project_id}' already exists; replay it through "
-                    "the service."
-                )
-            staging_dir.replace(project_dir)
-        except (StorageValidationError, StorageWriteError):
-            shutil.rmtree(staging_dir, ignore_errors=True)
-            raise
-        except OSError as exc:
-            shutil.rmtree(staging_dir, ignore_errors=True)
-            raise StorageWriteError(
-                "Could not create the completed project record; check storage "
-                "permissions and retry."
-            ) from exc
-        finally:
-            try:
-                transaction_root.rmdir()
-            except OSError:
-                pass
-
-    def _reconcile_staged_project_bundle(
-        self,
-        staging_dir: Path,
-        manifest: ProjectManifest,
-        run_record: RunRecord,
-        *,
-        snapshot: ResultSnapshot | None,
-        decision: DecisionRecord | None,
-    ) -> None:
-        """Read back and validate the complete staging bundle before publication."""
-
-        try:
-            staged_manifest = ProjectManifest.model_validate_json(
-                (staging_dir / "manifest.json").read_text(encoding="utf-8")
-            )
-            staged_run = RunRecord.model_validate_json(
-                (staging_dir / "runs" / f"{run_record.run_id}.json").read_text(
-                    encoding="utf-8"
-                )
-            )
-            staged_snapshot = (
-                ResultSnapshot.model_validate_json(
-                    (
-                        staging_dir / "snapshots" / f"{snapshot.snapshot_id}.json"
-                    ).read_text(encoding="utf-8")
-                )
-                if snapshot is not None
-                else None
-            )
-            staged_decision = (
-                DecisionRecord.model_validate_json(
-                    (
-                        staging_dir / "decisions" / f"{decision.decision_id}.json"
-                    ).read_text(encoding="utf-8")
-                )
-                if decision is not None
-                else None
-            )
-        except (OSError, TypeError, ValueError, ValidationError) as exc:
-            raise StorageValidationError(
-                "The completed project staging bundle is invalid or incomplete."
-            ) from exc
-        if (
-            staged_manifest != manifest
-            or staged_run != run_record
-            or staged_snapshot != snapshot
-            or staged_decision != decision
-        ):
-            raise StorageValidationError(
-                "The completed project staging bundle changed during reconciliation."
-            )
-        if staged_snapshot is not None and staged_decision is not None:
-            self._validate_decision_context_bundle(
-                staged_manifest,
-                staged_run,
-                staged_snapshot,
-                staged_decision,
-            )
 
     def read_project(self, project_id: str) -> ProjectManifest:
         project_id = self._validate_storage_id(project_id, "Project")
@@ -307,8 +117,8 @@ class LocalJsonStorage:
         project_dir = self._project_dir(project_id)
         if not self._manifest_path(project_id).exists():
             raise StorageNotFoundError(
-                f"Project '{project_id}' was not found; create the project before "
-                "reading or deleting it."
+                f"Project '{project_id}' was not found; check the project ID and "
+                "explicit storage root."
             )
         deletion_root = self._ensure_under_root(self._root / ".deletions")
         tombstone = self._ensure_under_root(
@@ -335,85 +145,18 @@ class LocalJsonStorage:
             except OSError:
                 pass
 
-    def rollback_created_project(
-        self,
-        expected_manifest: ProjectManifest,
-        expected_run: RunRecord,
-    ) -> None:
-        """Remove only an exact bundle created by the current failed request."""
-
-        project_id = self._validate_storage_id(expected_manifest.project_id, "Project")
-        project_dir = self._project_dir(project_id)
-        if not project_dir.exists():
-            return
-        try:
-            stored_manifest = self.read_project(project_id)
-            stored_run = self.read_run(project_id, expected_run.run_id)
-        except (
-            StorageNotFoundError,
-            StorageValidationError,
-            StorageVersionError,
-        ) as exc:
-            raise StorageWriteError(
-                "The newly created project record could not be rolled back safely."
-            ) from exc
-        if stored_manifest != expected_manifest or stored_run != expected_run:
-            raise StorageWriteError(
-                "The newly created project record could not be rolled back safely."
-            )
-        try:
-            shutil.rmtree(project_dir)
-        except OSError as exc:
-            raise StorageWriteError(
-                "The newly created project record could not be rolled back safely."
-            ) from exc
-        if project_dir.exists():
-            raise StorageWriteError(
-                "The newly created project record could not be rolled back safely."
-            )
-
     def list_projects(self) -> tuple[ProjectManifest, ...]:
+        if self._root.exists() and not self._root.is_dir():
+            raise StorageValidationError("Storage root must be a directory.")
         if not self._projects_root.exists():
             return ()
+        if not self._projects_root.is_dir():
+            raise StorageValidationError("Storage projects must be a directory.")
         manifests = [
             self.read_project(manifest_path.parent.name)
             for manifest_path in sorted(self._projects_root.glob("*/manifest.json"))
         ]
         return tuple(manifests)
-
-    def add_run(self, project_id: str, run_record: RunRecord) -> RunRecord:
-        project_id = self._validate_storage_id(project_id, "Project")
-        if run_record.project_id != project_id:
-            raise StorageValidationError(
-                f"Run '{run_record.run_id}' belongs to a different project; use the "
-                "matching project ID."
-            )
-        manifest = self.read_project(project_id)
-        reference_ids = {
-            reference.reference_id for reference in manifest.input_references
-        }
-        unknown_references = sorted(set(run_record.input_reference_ids) - reference_ids)
-        if unknown_references:
-            raise StorageValidationError(
-                f"Run '{run_record.run_id}' references unknown input records; add "
-                "the input references before storing the run."
-            )
-        if (
-            run_record.run_id in manifest.runs
-            or self._run_path(project_id, run_record.run_id).exists()
-        ):
-            raise StorageValidationError(
-                f"Run '{run_record.run_id}' already exists for project '{project_id}'."
-            )
-
-        self._atomic_write(self._run_path(project_id, run_record.run_id), run_record)
-        updated_manifest = self._copy_manifest(
-            manifest,
-            runs=(*manifest.runs, run_record.run_id),
-            updated_at=run_record.created_at,
-        )
-        self._atomic_write(self._manifest_path(project_id), updated_manifest)
-        return self.read_run(project_id, run_record.run_id)
 
     def read_run(self, project_id: str, run_id: str) -> RunRecord:
         project_id = self._validate_storage_id(project_id, "Project")
@@ -588,8 +331,8 @@ class LocalJsonStorage:
         run_path = self._run_path(project_id, run_id)
         if not run_path.exists():
             raise StorageNotFoundError(
-                f"Run '{run_id}' for project '{project_id}' was not found; rerun "
-                "the analysis or remove the stale run reference."
+                f"Run '{run_id}' for project '{project_id}' was not found; check "
+                "the run ID and explicit storage root."
             )
         snapshot_id = snapshot_id_for_run(run_id)
         decision_id = decision_id_for_snapshot(snapshot_id)
@@ -744,12 +487,12 @@ class LocalJsonStorage:
         except FileNotFoundError as exc:
             if run_id is None:
                 raise StorageNotFoundError(
-                    f"Project '{project_id}' was not found; create the project "
-                    "before reading or deleting it."
+                    f"Project '{project_id}' was not found; check the project ID "
+                    "and explicit storage root."
                 ) from exc
             raise StorageNotFoundError(
-                f"Run '{run_id}' for project '{project_id}' was not found; rerun "
-                "the analysis or remove the stale run reference."
+                f"Run '{run_id}' for project '{project_id}' was not found; check "
+                "the run ID and explicit storage root."
             ) from exc
         except OSError as exc:
             raise StorageValidationError(

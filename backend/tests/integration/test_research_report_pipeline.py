@@ -850,8 +850,8 @@ def test_unknown_example_is_safe_input_validation_failure() -> None:
     assert "checked-in research packet" in str(error.value)
 
 
-def test_backend_has_exactly_thirty_method_path_operations() -> None:
-    backend = create_app(settings=_offline_settings(), surface="legacy_workbench")
+def test_backend_has_exactly_sixteen_method_path_operations() -> None:
+    backend = create_app(settings=_offline_settings())
     operations = {
         (method, route.path)
         for route in backend.routes
@@ -861,21 +861,7 @@ def test_backend_has_exactly_thirty_method_path_operations() -> None:
 
     assert operations == {
         ("GET", "/api/health"),
-        ("GET", "/api/examples"),
-        ("POST", "/api/examples/{example_id}/run"),
-        ("POST", "/api/custom/preview"),
-        ("POST", "/api/custom/run"),
-        ("POST", "/api/source-candidates/steam-news/fetch"),
-        ("POST", "/api/game-identities/resolve"),
-        ("POST", "/api/game-identities/wikidata/resolve"),
         ("POST", "/api/game-identities/matches/resolve"),
-        ("POST", "/api/projects"),
-        ("GET", "/api/projects"),
-        ("GET", "/api/projects/{project_id}"),
-        ("GET", "/api/projects/{project_id}/runs/{run_id}/decision-context"),
-        ("DELETE", "/api/projects/{project_id}"),
-        ("GET", "/api/research-report-examples"),
-        ("POST", "/api/research-report-examples/{example_id}/run"),
         ("POST", "/api/research-reports/igdb-game-profile"),
         ("POST", "/api/research-reports/wikidata-game-profile"),
         ("POST", "/api/research-reports/igdb-wikidata-game-profile"),

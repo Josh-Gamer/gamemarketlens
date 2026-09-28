@@ -1,48 +1,25 @@
-"""Minimal command-line delivery layer over the shared analysis service."""
+"""Offline formal reports and explicit-root held-data maintenance."""
 
 from __future__ import annotations
 
 import argparse
-import json
 import os
 import sys
 import tempfile
 from collections.abc import Sequence
 from pathlib import Path
-from typing import Any, Literal
 
 from pydantic import ValidationError
 
-from game_market_intel.examples import (
-    EXAMPLE_PACKS,
-    get_example_pack_by_cli_id,
-    run_example_pack_analysis,
-)
-from game_market_intel.ingestion import CustomInputPreview, preview_custom_inputs
-from game_market_intel.models import AnalysisExport, AnalysisResult, ProviderMode
 from game_market_intel.research_report_examples import RESEARCH_REPORT_EXAMPLES
 from game_market_intel.research_reports.models import ResearchReportResult
-from game_market_intel.services.analysis import (
-    AnalysisPipelineError,
-    run_custom_analysis,
-    run_sample_analysis,
-)
-from game_market_intel.services.input_review import (
-    custom_input_review_metadata_from_preview,
-)
-from game_market_intel.services.projects import (
-    ProjectContextRequest,
-    ProjectInputReferenceRequest,
-    ProjectPersistenceService,
-    ProjectRunRequest,
-)
+from game_market_intel.services.projects import ProjectPersistenceService
 from game_market_intel.services.research_reports import (
     ResearchReportPipelineError,
     run_research_report_example,
 )
 from game_market_intel.storage import (
     CustomInputReviewMetadata,
-    SafeAnalysisTrace,
     SourceLabelCoverage,
     StorageError,
 )
@@ -54,76 +31,6 @@ def _build_parser() -> argparse.ArgumentParser:
         description="Run the bounded game-market analysis pipeline.",
     )
     subparsers = parser.add_subparsers(dest="command", required=True)
-
-    sample_parser = subparsers.add_parser(
-        "sample",
-        help="Analyze the bundled Hades sample through the shared service.",
-    )
-    _add_output_args(sample_parser)
-
-    custom_parser = subparsers.add_parser(
-        "custom",
-        help="Analyze a bounded custom title, competitor CSV, and feedback TXT or CSV.",
-    )
-    _add_custom_input_args(custom_parser)
-    custom_parser.add_argument(
-        "--project-storage-root",
-        type=Path,
-        help=(
-            "Explicit local storage root for metadata-only project records. "
-            "Use with --save-project; no hidden default is used."
-        ),
-    )
-    custom_parser.add_argument(
-        "--save-project",
-        action="store_true",
-        help=(
-            "After a successful completed custom run, save display-safe project "
-            "and run metadata only; raw inputs and generated exports are not copied."
-        ),
-    )
-    _add_output_args(custom_parser)
-
-    custom_preview_parser = subparsers.add_parser(
-        "custom-preview",
-        help=(
-            "Review custom competitor CSV and feedback TXT/CSV inputs without "
-            "running analysis."
-        ),
-    )
-    _add_custom_input_args(custom_preview_parser)
-    custom_preview_parser.add_argument(
-        "--project-storage-root",
-        type=Path,
-        help="Not supported for preview; preview does not save local project records.",
-    )
-    custom_preview_parser.add_argument(
-        "--save-project",
-        action="store_true",
-        help="Not supported for preview; preview does not save local project records.",
-    )
-
-    examples_parser = subparsers.add_parser(
-        "examples",
-        help="List or run checked-in offline example packs.",
-    )
-    examples_subparsers = examples_parser.add_subparsers(
-        dest="examples_command",
-        required=True,
-    )
-    examples_subparsers.add_parser(
-        "list",
-        help="List available example pack IDs and labels.",
-    )
-    examples_run_parser = examples_subparsers.add_parser(
-        "run",
-        help="Run a named checked-in offline example pack.",
-    )
-    examples_run_parser.add_argument(
-        "example_id",
-        help="Example pack ID from examples list, for example: hades.",
-    )
-    _add_output_args(examples_run_parser)
 
     research_report_parser = subparsers.add_parser(
         "research-report",
@@ -183,51 +90,6 @@ def _build_parser() -> argparse.ArgumentParser:
     return parser
 
 
-def _add_custom_input_args(parser: argparse.ArgumentParser) -> None:
-    parser.add_argument(
-        "--title",
-        required=True,
-        help="Project or game title for the custom input set.",
-    )
-    parser.add_argument(
-        "--target-market",
-        help="Optional user-supplied target market context.",
-    )
-    parser.add_argument(
-        "--platforms",
-        help=(
-            "Optional semicolon-separated platform context, for example: "
-            "PC; Nintendo Switch."
-        ),
-    )
-    parser.add_argument(
-        "--genre",
-        help="Optional user-supplied genre context.",
-    )
-    parser.add_argument(
-        "--audience",
-        help="Optional user-supplied audience context.",
-    )
-    parser.add_argument(
-        "--business-question",
-        help=(
-            "Optional user-supplied business question to display as project context."
-        ),
-    )
-    parser.add_argument(
-        "--competitors",
-        required=True,
-        type=Path,
-        help="Path to a UTF-8 competitor CSV using the documented columns.",
-    )
-    parser.add_argument(
-        "--feedback",
-        required=True,
-        type=Path,
-        help="Path to a UTF-8 player-feedback TXT or CSV file.",
-    )
-
-
 def _add_output_args(parser: argparse.ArgumentParser) -> None:
     parser.add_argument(
         "--markdown-out",
@@ -250,37 +112,6 @@ def _add_project_storage_root_arg(parser: argparse.ArgumentParser) -> None:
         type=Path,
         help="Explicit local storage root containing metadata-only project records.",
     )
-
-
-def _read_required_bytes(path: Path, label: str) -> bytes:
-    try:
-        return path.read_bytes()
-    except OSError as exc:
-        raise RuntimeError(f"Could not read {label} at {path}: {exc}") from exc
-
-
-def _write_output(path: Path, contents: str, label: str) -> None:
-    try:
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(contents, encoding="utf-8", newline="\n")
-    except OSError as exc:
-        raise RuntimeError(f"Could not write {label} to {path}: {exc}") from exc
-
-
-def _with_final_lf(contents: str) -> str:
-    return contents.rstrip("\r\n") + "\n"
-
-
-def _write_result(result: AnalysisResult, markdown_out: Path, json_out: Path) -> None:
-    markdown = _with_final_lf(result.markdown)
-    export = AnalysisExport.model_validate_json(result.json_export)
-    if export.markdown != result.markdown:
-        raise RuntimeError("Analysis result Markdown and JSON export do not match.")
-    json_export = _with_final_lf(
-        export.model_copy(update={"markdown": markdown}).model_dump_json(indent=2)
-    )
-    _write_output(markdown_out, markdown, "Markdown report")
-    _write_output(json_out, json_export, "JSON export")
 
 
 def _stage_output(path: Path, contents: str) -> Path:
@@ -362,284 +193,6 @@ def _write_research_report_result(
         if not rollback_failed:
             for backup in backups.values():
                 backup.unlink(missing_ok=True)
-
-
-def _run_sample(args: argparse.Namespace) -> None:
-    result = run_sample_analysis()
-    _write_result(result, args.markdown_out, args.json_out)
-
-
-def _run_custom(args: argparse.Namespace) -> None:
-    _validate_custom_persistence_args(args)
-    competitor_csv = _read_required_bytes(args.competitors, "competitor CSV")
-    feedback_txt = _read_required_bytes(args.feedback, "player-feedback file")
-    result = run_custom_analysis(
-        project_title=args.title,
-        competitor_csv=competitor_csv,
-        competitor_filename=str(args.competitors),
-        feedback_txt=feedback_txt,
-        feedback_filename=str(args.feedback),
-        target_market=args.target_market,
-        platforms=args.platforms,
-        genre=args.genre,
-        audience=args.audience,
-        business_question=args.business_question,
-    )
-    _write_result(result, args.markdown_out, args.json_out)
-    if args.save_project:
-        preview = preview_custom_inputs(
-            project_title=args.title,
-            competitor_csv=competitor_csv,
-            competitor_filename=_path_display_label(
-                args.competitors, "competitors.csv"
-            ),
-            feedback_txt=feedback_txt,
-            feedback_filename=_path_display_label(args.feedback, "player_feedback.txt"),
-            target_market=args.target_market,
-            platforms=args.platforms,
-            genre=args.genre,
-            audience=args.audience,
-            business_question=args.business_question,
-        )
-        input_review_metadata = custom_input_review_metadata_from_preview(preview)
-        project_id = _save_custom_project(args, result, input_review_metadata)
-        print(f"Saved project: {project_id}")
-        print(
-            "Stored display-safe metadata only; original input files and generated "
-            "Markdown/JSON outputs were not copied."
-        )
-
-
-def _run_custom_preview(args: argparse.Namespace) -> None:
-    _validate_custom_preview_args(args)
-    competitor_csv = _read_required_bytes(args.competitors, "competitor CSV")
-    feedback_txt = _read_required_bytes(args.feedback, "player-feedback file")
-    preview = preview_custom_inputs(
-        project_title=args.title,
-        competitor_csv=competitor_csv,
-        competitor_filename=_path_display_label(args.competitors, "competitors.csv"),
-        feedback_txt=feedback_txt,
-        feedback_filename=_path_display_label(args.feedback, "player_feedback.txt"),
-        target_market=args.target_market,
-        platforms=args.platforms,
-        genre=args.genre,
-        audience=args.audience,
-        business_question=args.business_question,
-    )
-    _print_custom_preview(preview)
-
-
-def _validate_custom_preview_args(args: argparse.Namespace) -> None:
-    if args.save_project or args.project_storage_root is not None:
-        raise RuntimeError(
-            "CLI custom input preview does not save local project records; omit "
-            "--save-project and --project-storage-root."
-        )
-
-
-def _path_display_label(path: Path, fallback: str) -> str:
-    normalized = " ".join(path.name.split())
-    return normalized or fallback
-
-
-def _format_preview_values(values: Sequence[str]) -> str:
-    return ", ".join(values) if values else "None"
-
-
-def _source_label_coverage(present: int, total: int) -> str:
-    return f"{present}/{total} records"
-
-
-def _competitor_source_type_summary(preview: CustomInputPreview) -> str:
-    if preview.competitor_source_type_values_present:
-        return "Present"
-    if preview.competitor_source_type_column_present:
-        return "Column recognized; no values supplied"
-    return "Not supplied"
-
-
-def _feedback_source_metadata_summary(preview: CustomInputPreview) -> str:
-    if preview.feedback_input_kind == "TXT":
-        return "Not applicable for TXT input"
-    if preview.feedback_source_metadata_values_present:
-        return "Present"
-    if preview.feedback_source_metadata_columns_recognized:
-        return "Columns recognized; no values supplied"
-    return "Not supplied"
-
-
-def _print_custom_preview(preview: CustomInputPreview) -> None:
-    print("Custom input review preview")
-    print(
-        "Factual input recognition only; not analysis, provider calls, upload "
-        "diagnostics scoring, validation scoring, source scoring, dataset "
-        "readiness scoring, source-candidate review, load/rerun, raw input "
-        "copying, generated snapshot retention, or local project persistence."
-    )
-    print(f"Project title: {preview.project_title}")
-    print("Competitor input:")
-    print(f"- Display label: {preview.competitor_display_label}")
-    print(f"- Recognized kind: {preview.competitor_input_kind}")
-    print(f"- Records: {preview.competitor_record_count}")
-    print(
-        "- Required columns recognized: "
-        f"{_format_preview_values(preview.required_competitor_columns_recognized)}"
-    )
-    print(
-        "- Missing required columns: "
-        f"{_format_preview_values(preview.required_competitor_columns_missing)}"
-    )
-    competitor_source_label_coverage = _source_label_coverage(
-        preview.competitor_source_label_count,
-        preview.competitor_record_count,
-    )
-    print(f"- Source-label coverage: {competitor_source_label_coverage}")
-    print(
-        "- Optional source metadata: source_type: "
-        f"{_competitor_source_type_summary(preview)}"
-    )
-    print("Player-feedback input:")
-    print(f"- Display label: {preview.feedback_display_label}")
-    print(f"- Recognized kind: {preview.feedback_input_kind}")
-    print(f"- Records: {preview.feedback_record_count}")
-    print(
-        "- Optional source metadata columns recognized: "
-        f"{_format_preview_values(preview.feedback_source_metadata_columns_recognized)}"
-    )
-    feedback_source_label_coverage = _source_label_coverage(
-        preview.feedback_source_label_count,
-        preview.feedback_record_count,
-    )
-    print(f"- Source-label coverage: {feedback_source_label_coverage}")
-    print(f"- Optional source metadata: {_feedback_source_metadata_summary(preview)}")
-    print("Project context fields:")
-    for field in preview.context_fields:
-        status = "Supplied" if field.supplied else "Not supplied"
-        print(f"- {field.label}: {status} - {field.value}")
-
-
-def _validate_custom_persistence_args(args: argparse.Namespace) -> None:
-    if args.save_project and args.project_storage_root is None:
-        raise RuntimeError(
-            "Saving completed custom run metadata requires --project-storage-root; "
-            "rerun custom with an explicit local storage root."
-        )
-    if args.project_storage_root is not None and not args.save_project:
-        raise RuntimeError(
-            "Project storage root was provided without --save-project; add "
-            "--save-project to opt in to metadata-only local records, or omit "
-            "--project-storage-root."
-        )
-
-
-def _save_custom_project(
-    args: argparse.Namespace,
-    result: AnalysisResult,
-    input_review_metadata: CustomInputReviewMetadata,
-) -> str:
-    service = ProjectPersistenceService(args.project_storage_root)
-    feedback_kind = _feedback_input_kind(args.feedback)
-    manifest = service.create_project(
-        title=args.title,
-        context=ProjectContextRequest(
-            target_market=args.target_market,
-            platforms=_platform_context(args.platforms),
-            genre=args.genre,
-            audience=args.audience,
-            business_question=args.business_question,
-        ),
-        input_references=(
-            ProjectInputReferenceRequest(
-                reference_id="competitors",
-                kind="competitor_csv",
-                display_label="CLI competitor CSV input",
-                storage_internal_reference="inputs/competitors.csv",
-                last_known_safe_metadata={"extension": ".csv"},
-            ),
-            ProjectInputReferenceRequest(
-                reference_id="feedback",
-                kind=feedback_kind,
-                display_label=_feedback_display_label(feedback_kind),
-                storage_internal_reference=_feedback_storage_reference(feedback_kind),
-                last_known_safe_metadata={
-                    "extension": ".csv" if feedback_kind == "feedback_csv" else ".txt"
-                },
-            ),
-        ),
-    )
-    service.add_run(
-        manifest.project_id,
-        ProjectRunRequest(
-            input_reference_ids=("competitors", "feedback"),
-            provider_mode=_provider_mode(result),
-            safe_analysis_trace=_safe_analysis_trace(result),
-            input_review_metadata=input_review_metadata,
-            public_json_schema_version=_public_schema_version(result),
-        ),
-    )
-    return manifest.project_id
-
-
-def _feedback_input_kind(path: Path) -> Literal["feedback_csv", "feedback_txt"]:
-    return "feedback_csv" if path.suffix.casefold() == ".csv" else "feedback_txt"
-
-
-def _feedback_display_label(
-    feedback_kind: Literal["feedback_csv", "feedback_txt"],
-) -> str:
-    suffix = "CSV" if feedback_kind == "feedback_csv" else "TXT"
-    return f"CLI player-feedback {suffix} input"
-
-
-def _feedback_storage_reference(
-    feedback_kind: Literal["feedback_csv", "feedback_txt"],
-) -> str:
-    return (
-        "inputs/player_feedback.csv"
-        if feedback_kind == "feedback_csv"
-        else "inputs/player_feedback.txt"
-    )
-
-
-def _platform_context(raw_platforms: str | None) -> tuple[str, ...] | None:
-    if raw_platforms is None:
-        return None
-    return tuple(
-        platform.strip() for platform in raw_platforms.split(";") if platform.strip()
-    )
-
-
-def _json_payload(result: AnalysisResult) -> dict[str, Any]:
-    payload = json.loads(result.json_export)
-    if not isinstance(payload, dict):
-        raise RuntimeError("JSON export is invalid; expected an object.")
-    return payload
-
-
-def _public_schema_version(result: AnalysisResult) -> str:
-    schema_version = _json_payload(result).get("schema_version")
-    if not isinstance(schema_version, str):
-        raise RuntimeError("JSON export is missing schema_version.")
-    return schema_version
-
-
-def _provider_mode(result: AnalysisResult) -> ProviderMode:
-    provider_metadata = _json_payload(result).get("provider_metadata")
-    if not isinstance(provider_metadata, dict):
-        raise RuntimeError("JSON export is missing provider_metadata.")
-    mode = provider_metadata.get("mode")
-    if mode == "offline":
-        return "offline"
-    if mode == "online":
-        return "online"
-    raise RuntimeError("JSON export provider mode is invalid.")
-
-
-def _safe_analysis_trace(result: AnalysisResult) -> SafeAnalysisTrace:
-    analysis_trace = _json_payload(result).get("analysis_trace")
-    if not isinstance(analysis_trace, dict):
-        raise RuntimeError("JSON export is missing analysis_trace.")
-    return SafeAnalysisTrace.model_validate(analysis_trace)
 
 
 def _format_review_coverage(coverage: SourceLabelCoverage) -> str:
@@ -727,30 +280,6 @@ def _print_input_review_metadata(
     )
 
 
-def _list_examples() -> None:
-    print("Available example packs:")
-    for example_pack in EXAMPLE_PACKS:
-        print(
-            f"- {example_pack.cli_id}: {example_pack.label} - "
-            f"{example_pack.description}"
-        )
-
-
-def _run_named_example(args: argparse.Namespace) -> None:
-    example_pack = get_example_pack_by_cli_id(args.example_id)
-    result = run_example_pack_analysis(example_pack)
-    _write_result(result, args.markdown_out, args.json_out)
-
-
-def _run_examples(args: argparse.Namespace) -> None:
-    if args.examples_command == "list":
-        _list_examples()
-    elif args.examples_command == "run":
-        _run_named_example(args)
-    else:
-        raise ValueError(f"Unsupported examples command: {args.examples_command}")
-
-
 def _list_research_report_examples() -> None:
     print("Available offline automatic research report examples:")
     for example in RESEARCH_REPORT_EXAMPLES:
@@ -785,9 +314,9 @@ def _run_projects(args: argparse.Namespace) -> None:
     elif args.projects_command == "delete":
         service.delete_project(args.project_id)
         print(
-            f"Deleted project: {args.project_id}. Removed storage-owned metadata "
-            "records only. Original input files were not deleted. Generated "
-            "Markdown/JSON outputs were not retained by local project records."
+            f"Deleted project: {args.project_id}. Removed its stored project, run "
+            "and private decision-context records. Original input files were not "
+            "deleted. Existing Markdown/JSON export files were not deleted."
         )
     else:
         raise ValueError(f"Unsupported projects command: {args.projects_command}")
@@ -844,22 +373,13 @@ def main(argv: Sequence[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     try:
-        if args.command == "sample":
-            _run_sample(args)
-        elif args.command == "custom":
-            _run_custom(args)
-        elif args.command == "custom-preview":
-            _run_custom_preview(args)
-        elif args.command == "examples":
-            _run_examples(args)
-        elif args.command == "research-report":
+        if args.command == "research-report":
             _run_research_report(args)
         elif args.command == "projects":
             _run_projects(args)
         else:
             parser.error(f"Unsupported command: {args.command}")
     except (
-        AnalysisPipelineError,
         ResearchReportPipelineError,
         RuntimeError,
         StorageError,

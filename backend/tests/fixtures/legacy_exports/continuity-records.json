@@ -1,0 +1,252 @@
+{
+  "projects/project-172a76abf5315a9dbe19275b4c7add30/manifest.json": {
+    "context": {
+      "audience": "Players who value action combat and story progression",
+      "business_question": "How does Hades differ from adjacent action roguelikes in the supplied competitor set?",
+      "genre": "Action roguelike",
+      "platforms": [
+        "PC",
+        "Nintendo Switch",
+        "PlayStation",
+        "Xbox"
+      ],
+      "target_market": "North America and Western Europe"
+    },
+    "created_at": "2026-09-28T19:38:48.633436Z",
+    "input_references": [
+      {
+        "display_label": "competitors.csv",
+        "kind": "competitor_csv",
+        "last_known_safe_metadata": {},
+        "reference_id": "competitors",
+        "storage_internal_reference": "react-upload-labels/competitors"
+      },
+      {
+        "display_label": "feedback.txt",
+        "kind": "feedback_txt",
+        "last_known_safe_metadata": {},
+        "reference_id": "feedback",
+        "storage_internal_reference": "react-upload-labels/player-feedback"
+      }
+    ],
+    "manifest_version": 1,
+    "project_id": "project-172a76abf5315a9dbe19275b4c7add30",
+    "runs": [
+      "run-020bd4ee7f795a7a899160817cef21c5"
+    ],
+    "title": "Hades",
+    "updated_at": "2026-09-28T19:38:48.633436Z"
+  },
+  "projects/project-172a76abf5315a9dbe19275b4c7add30/decisions/decision-5819163e3b635ae39ac2046370ad0215.json": {
+    "decision_id": "decision-5819163e3b635ae39ac2046370ad0215",
+    "decision_version": 1,
+    "items": [
+      {
+        "disposition": "advance",
+        "item_key": "opportunity:0",
+        "note": ""
+      },
+      {
+        "disposition": "hold",
+        "item_key": "risk:0",
+        "note": "  preserve whitespace\n"
+      },
+      {
+        "disposition": "no_current_follow_up",
+        "item_key": "recommendation:0",
+        "note": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀"
+      }
+    ],
+    "revision": 1,
+    "snapshot_id": "snapshot-3c861427db5c5f0597bcd23f0352c392"
+  },
+  "projects/project-172a76abf5315a9dbe19275b4c7add30/runs/run-020bd4ee7f795a7a899160817cef21c5.json": {
+    "created_at": "2026-09-28T19:38:48.633436Z",
+    "input_reference_ids": [
+      "competitors",
+      "feedback"
+    ],
+    "input_review_metadata": {
+      "competitor_input_kind": "CSV",
+      "competitor_record_count": 2,
+      "competitor_source_label_coverage": {
+        "present_count": 2,
+        "total_count": 2
+      },
+      "competitor_source_type_status": "not_supplied",
+      "feedback_input_kind": "TXT",
+      "feedback_record_count": 4,
+      "feedback_source_label_coverage": {
+        "present_count": 4,
+        "total_count": 4
+      },
+      "feedback_source_metadata_columns_present": [],
+      "feedback_source_metadata_status": "not_applicable_for_txt",
+      "missing_project_context_fields": [],
+      "required_competitor_columns_missing": [],
+      "required_competitor_columns_present": [
+        "name",
+        "genre",
+        "platforms",
+        "positioning",
+        "differentiators"
+      ],
+      "supplied_project_context_fields": [
+        "Target market",
+        "Platforms",
+        "Genre",
+        "Audience",
+        "Business question"
+      ]
+    },
+    "project_id": "project-172a76abf5315a9dbe19275b4c7add30",
+    "provider_mode": "offline",
+    "public_json_schema_version": "3c.3",
+    "run_id": "run-020bd4ee7f795a7a899160817cef21c5",
+    "run_version": 1,
+    "safe_analysis_trace": {
+      "executive_snapshot_analyzer_version": "deterministic-executive-snapshot-v1",
+      "feedback_analyzer_version": "deterministic-keyword-rules-v1",
+      "generated_at": "2026-09-28T19:38:48.633436Z",
+      "model": "deterministic-mock-v1",
+      "opportunity_risk_analyzer_version": "deterministic-opportunity-risk-rules-v1",
+      "prompt_version": "mock-competitor-summary-v1",
+      "provider": "mock",
+      "recommendation_candidate_analyzer_version": "deterministic-recommendation-candidate-rules-v1"
+    }
+  },
+  "projects/project-172a76abf5315a9dbe19275b4c7add30/snapshots/snapshot-3c861427db5c5f0597bcd23f0352c392.json": {
+    "analysis_generated_at": "2026-09-28T19:38:48.633436Z",
+    "captured_at": "2026-09-28T19:38:48.639591Z",
+    "competitor_evidence": [
+      {
+        "differentiators": [
+          "2D side-scrolling combat",
+          "unlockable weapons",
+          "route variation"
+        ],
+        "evidence_id": "cmp-bf1fe3c8c0bb",
+        "genre": "Roguevania action platformer",
+        "name": "Dead Cells",
+        "platforms": [
+          "PC",
+          "Nintendo Switch",
+          "PlayStation",
+          "Xbox",
+          "Mobile"
+        ],
+        "positioning": "a fast action platformer that combines roguelite runs with interconnected exploration",
+        "source_label": "Bundled demo record: Dead Cells",
+        "source_url": "https://dead-cells.com/"
+      },
+      {
+        "differentiators": [
+          "light and darkness mechanic",
+          "curse tradeoffs",
+          "stamina-based combat"
+        ],
+        "evidence_id": "cmp-9cb70b26e018",
+        "genre": "Isometric action roguelike",
+        "name": "Curse of the Dead Gods",
+        "platforms": [
+          "PC",
+          "Nintendo Switch",
+          "PlayStation",
+          "Xbox"
+        ],
+        "positioning": "a skill-focused temple expedition built around greed curses and risk management",
+        "source_label": "Bundled demo record: Curse of the Dead Gods",
+        "source_url": "https://www.focus-entmt.com/en/games/curse-of-the-dead-gods"
+      }
+    ],
+    "feedback_evidence": [
+      {
+        "evidence_id": "fb-ba08e6b46b18",
+        "source_label": "Synthetic demo feedback row 1",
+        "text": "The combat feels responsive, and experimenting with different weapons keeps repeat runs interesting."
+      },
+      {
+        "evidence_id": "fb-00717ad2b683",
+        "source_label": "Synthetic demo feedback row 3",
+        "text": "Some upgrade choices were difficult to understand during the first few runs."
+      }
+    ],
+    "opportunities": [
+      {
+        "analysis": "The supplied feedback links responsive combat and weapon experimentation with repeat-run interest. Supplied competitor records also emphasize combat, weapons, or run variation, making combat feel and build variety a supported opportunity signal.",
+        "evidence_ids": [
+          "fb-ba08e6b46b18",
+          "cmp-bf1fe3c8c0bb",
+          "cmp-9cb70b26e018"
+        ],
+        "family": "opportunity",
+        "item_key": "opportunity:0",
+        "original_index": 0,
+        "title": "Combat feel as a replayability signal"
+      }
+    ],
+    "project_id": "project-172a76abf5315a9dbe19275b4c7add30",
+    "projection_kind": "decision_context_v1",
+    "recommendations": [
+      {
+        "caveat": "This candidate comes from bounded supplied evidence and needs further validation before any product decision.",
+        "derived_from": [
+          "opportunity: Combat feel as a replayability signal"
+        ],
+        "family": "recommendation",
+        "item_key": "recommendation:0",
+        "original_index": 0,
+        "rationale": "Supplied feedback links responsive combat and weapon experimentation with repeat-run interest, while supplied competitor evidence foregrounds combat, weapons, or run variation. This makes combat feel and build variety a supported signal for further product focus.",
+        "recommendation_type": "product_focus_candidate",
+        "supporting_evidence_ids": [
+          "fb-ba08e6b46b18",
+          "cmp-bf1fe3c8c0bb",
+          "cmp-9cb70b26e018"
+        ],
+        "title": "Use combat feel and build variety as a product focus candidate"
+      }
+    ],
+    "risks": [
+      {
+        "analysis": "The supplied feedback identifies difficulty understanding upgrade choices in early runs, making onboarding clarity a supported risk signal.",
+        "evidence_ids": [
+          "fb-00717ad2b683"
+        ],
+        "family": "risk",
+        "item_key": "risk:0",
+        "original_index": 0,
+        "title": "Upgrade clarity friction"
+      }
+    ],
+    "run_id": "run-020bd4ee7f795a7a899160817cef21c5",
+    "safe_analysis_trace": {
+      "executive_snapshot_analyzer_version": "deterministic-executive-snapshot-v1",
+      "feedback_analyzer_version": "deterministic-keyword-rules-v1",
+      "generated_at": "2026-09-28T19:38:48.633436Z",
+      "model": "deterministic-mock-v1",
+      "opportunity_risk_analyzer_version": "deterministic-opportunity-risk-rules-v1",
+      "prompt_version": "mock-competitor-summary-v1",
+      "provider": "mock",
+      "recommendation_candidate_analyzer_version": "deterministic-recommendation-candidate-rules-v1"
+    },
+    "scope_summary": {
+      "audience": "Players who value action combat and story progression",
+      "business_question": "How does Hades differ from adjacent action roguelikes in the supplied competitor set?",
+      "competitor_count": 2,
+      "feedback_count": 4,
+      "game_source_label": "Bundled Hades demo brief",
+      "genre": "Action roguelike",
+      "platforms": [
+        "PC",
+        "Nintendo Switch",
+        "PlayStation",
+        "Xbox"
+      ],
+      "project_name": "Hades",
+      "target_market": "North America and Western Europe"
+    },
+    "snapshot_id": "snapshot-3c861427db5c5f0597bcd23f0352c392",
+    "snapshot_version": 1,
+    "source_public_json_schema_version": "3c.3"
+  }
+}

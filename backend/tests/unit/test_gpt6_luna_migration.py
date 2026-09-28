@@ -15,10 +15,7 @@ from test_research_cost_luna import OWNER, luna_response
 
 from game_market_intel.api.bff_application_config import load_controlled_research
 from game_market_intel.config import AppSettings
-from game_market_intel.llm import (
-    ProviderConfigurationError,
-    create_competitor_summary_provider,
-)
+from game_market_intel.llm import ProviderConfigurationError
 from game_market_intel.research_reports.controlled_research import (
     current_cost_policy,
     r3_cost_policy,
@@ -109,21 +106,9 @@ def test_explicit_5_6_local_models_reject_before_client_construction(
     def no_client(**kwargs: object) -> None:
         raise AssertionError("Retired model must not construct a client.")
 
-    monkeypatch.setattr("game_market_intel.llm.factory.OpenAI", no_client)
     monkeypatch.setattr(
         "game_market_intel.research_reports.providers.factory.OpenAI", no_client
     )
-    analysis = AppSettings.model_validate(
-        {
-            "provider": "openai",
-            "openai_api_key": SecretStr("synthetic-key"),
-            "openai_model": HISTORIC_MODEL,
-        }
-    )
-    with pytest.raises(
-        ProviderConfigurationError, match=r"set OPENAI_MODEL=gpt-6-luna"
-    ):
-        create_competitor_summary_provider(analysis)
     report = AppSettings.model_validate(
         {
             "research_report_provider": "openai",

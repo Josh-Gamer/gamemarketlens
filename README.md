@@ -64,7 +64,7 @@ For a credential-free verification path from `backend/`, supply a new empty exte
 .venv\Scripts\python.exe -m tools.verification.offline_cli_smoke --output-root <new-external-task-owned-directory>
 ```
 
-Replace the placeholder with a real repository-external task-owned path. The verifier runs seven isolated CLI paths and creates eight mock output files, with network/provider isolation. Ordinary product commands under ambient provider configuration are not automatically offline.
+Replace the placeholder with a real repository-external task-owned path. The verifier runs two isolated formal-report CLI paths and creates one mock Markdown/JSON pair, with network/provider isolation. Ordinary product commands under ambient provider configuration are not automatically offline.
 
 For local application development, from `backend/`:
 
