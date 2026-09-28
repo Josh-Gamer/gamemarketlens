@@ -5,10 +5,11 @@ Status: current adopted-fact index, including bounded September26 joint observat
 ## Code, deployment and observation are separate
 
 The [security-contract and automatic-image follow-up](security-contract-visual-automation.md)
-implements r6sc0028 / frozen gml-security-v1 admission and bounded Web cache reuse.
-Production schema adoption remains the separately observed r5na0027 below until
-an explicitly approved migration/readback. Code delivery does not reopen the
-closed visual admissions or refresh earlier live-image evidence.
+delivers r6sc0028 / frozen gml-security-v1 admission and bounded Web cache reuse.
+The separately approved September28 production execution migrated and read back
+r6sc0028, then proved automatic real-image preparation, cache reuse and closed
+manual retry. Its one Web-only admission is closed, temporary selector removed,
+restoration Live and A signed out; earlier admissions remain unchanged.
 
 | Evidence | Recorded authority |
 | --- | --- |
@@ -16,7 +17,8 @@ closed visual admissions or refresh earlier live-image evidence.
 | Joint-live material CI | run `36234773049`, job `108384443423`;9,576 backend cases/two existing skips,553-file Linux and win32 typing,679-file Ruff,seven CLI paths,1,268 frontend cases,129 extension cases,protected build/loader |
 | Prior repair material | `e67cf05e2c2c638fa352a16ad800017310bebcf8`, CI36232138481; forward schema/empty-intent semantics and finite joint-stop diagnostics |
 | Typed-observation deployment | Material `c5034b5538258c637fa6da23c1a4324f9b0a052b`; normal Auto-Deploy `dep-daruqn0ae00c73aknveg`, Live September26 16:07:12Z, closed startup16:07:10.164905Z; the separately approved two configuration deployments used source ca9ec38, ending with `dep-das0d4gu01pc73e60lng` Live and research-closed startup17:54:37.583519Z, public-signup flag false |
-| Production schema | `r5na0027`, one approved migration from r5ri0026; independent read-back September26 17:28:18.313059Z; exact catalog SHAe421f1de0dd076c73b0c6497cb0e23b220d323fbbb4cb62bf084e4f696cfc66c |
+| Current production schema / security identity | `r6sc0028` / `gml-security-v1`, one approved transactional migration/readback September28 in16:40–17:40Z; exact security catalog SHA95ae87e2b713ba8a48d891b3a12be3204e2815f24c76af22f714077dc5a84b2d; visual catalog, old receipts and research ledger unchanged |
+| Prior typed-absence schema | `r5na0027`, approved migration from r5ri0026; read-back September26 17:28:18.313059Z; exact catalog SHAe421f1de0dd076c73b0c6497cb0e23b220d323fbbb4cb62bf084e4f696cfc66c |
 | Typed-absence adoption | Explicit constrained operator request committed September26 17:28:40.443267Z and independently read back; [primary record](r5-new-account-password-observation.md) retains scope, principals, failures and separate real-entry gate |
 | Prior forward adoption | `r5ae0025`→`r5ri0026` changed only the authorized revocation-intent function body; that behavior remains in r5na0027 |
 | Controlled joint closure | September26 closed startup09:58:51.276967Z; previous joint worker exited10:00:00Z; SQL global/A false, manifest/five grants revoked, held/active/unfinished/unknown0 |
@@ -87,8 +89,22 @@ succeeded, Environment updated, closed startup13:06:10.172953Z/service Live13:06
 The credential process and task tabs ended. The primary record separates exact
 request/byte evidence, initial login-counter gaps, unrun native gates and finite
 private-file custody; this does not close full R4/R5/R6 or public acceptance.
+A subsequent explicitly approved September28 follow-up used one new Web1/PDF0
+permission under r6sc0028. Actual automatic first display and cache reuse passed;
+the cache receipt added zero provider requests. Five presentation POSTs returned
+404/200/200/404/404, including closed automatic/manual denial. One preparation
+used token/validate/revoke1 each, metadata1/CDN3,279623 received image bytes,
+confirmed Twitch cleanup. No new PDF/research/report; canonical displayed bytes
+matched. All four admissions are closed; the last retains Web consumed/PDF unused.
+Restoration dep-data80k9v7es73b51bbg from9394738 was Live with research-closed
+startup2026-09-28T17:30:24.882872Z. Selector absent/shared key names retained,
+normal logout/Signed out/Blob0 and RAM credential release17:31:24Z were observed.
+The [follow-up record](security-contract-visual-automation.md) retains initial
+trace truncation, unavailable response bodies and the distinction between receipt
+hashes, actual image decode and original DOM serialization. Current cache is
+finite process memory; continuous display/private durable cache remains next.
 Local resource measurements are not a Linux production SLA. Current handoff
-records material CI/deployment separately from these implementation facts.
+keeps material CI and later source/deployment observations separate.
 
 ## R6 presentation implementation
 

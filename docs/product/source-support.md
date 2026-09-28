@@ -60,8 +60,12 @@ source-use rights remain open. Future preparation needs its own finite authority
 cache loss, process restart or failure never automatically refills a consumed use.
 The [automatic visual follow-up](../project/security-contract-visual-automation.md)
 requests existing Web permission on report open, validates each cached release
-and offers manual retry after denial/failure. This changes interaction, not
-supplier rights or grant issuance; no new production image window is implied.
+and offers manual retry after denial/failure. Its separately approved September28
+Web-only window proved real automatic display, zero-provider cache reuse and
+closed automatic/manual denial, then closed the fourth admission and removed the
+selector. These bounded observations grant no supplier rights, renewable budget
+or future window. Current cache is finite process memory; persistent private
+storage and continuous display permission remain a separate authorized follow-up.
 
 ## Versions and user-visible support
 

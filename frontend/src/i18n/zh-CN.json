@@ -705,7 +705,7 @@
   "Automatic-report history could not be read safely.": "无法安全读取自动报告历史。",
   "No saved report was opened.": "未打开任何已保存报告。",
   "Saved work": "已保存研究",
-  "Reopening a report makes no provider, source, model, or report-generation request.": "重新打开报告不会向提供商、来源或模型发出请求，也不会请求生成报告。",
+  "Reopening a report does not rerun research or models. Approved game imagery may load automatically.": "重新打开报告不会重新研究或调用模型。获准的游戏图片可能会自动加载。",
   "Recent report history messages": "近期报告历史消息",
   "of 5 active reports": "／5 份有效报告",
   "No recent reports have been saved yet.": "尚未保存近期报告。",

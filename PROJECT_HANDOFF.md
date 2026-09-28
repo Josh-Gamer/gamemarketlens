@@ -19,8 +19,9 @@ Only this authorized lineage moved main. This compact two-file correction
 records completed facts; resolve its eventual SHA from fresh Git.
 The [single follow-up record](docs/project/security-contract-visual-automation.md)
 owns the implementation, focused/task-PG/browser evidence and retained failures.
-Production adoption was requested; its exact migration and new finite image
-window still need the original consolidated execution-table confirmation.
+The author approved the exact16:40–17:40Z production table. Fresh native/GitHub
+authority at12bf7baa9a450d925caef7645fc6bfdc69c4fd05 preceded the completed migration,
+real automatic-Web/cache/manual-denial acceptance and safe closure below.
 
 The preceding saved-report visual slice began at b37903f09c7631873b786f039c063728e5cfb12d.
 Local feature `codex/saved-report-visual-delivery` delivered corrected runtime
@@ -65,12 +66,23 @@ research-closed startup2026-09-28T16:22:39.455485Z; Node24.21.0 unchanged.
 CI bundle:58 files/3,113,152 bytes; main JS974,135 bytes. This is a new build,
 not a rewrite of the prior58/3,110,867/local971,869 or CI971,865 observations.
 The Vite advisory and original-main performance comparison remain open.
-Production migration/new visual-window adoption have NOT RUN; no new live
-account/provider calls or credentials were acquired. Compatible deployed code
-still supports the adopted r5na0027; code deployment is not r6sc0028 adoption.
-The subsequently authorized continuous presentation/private durable-cache goal
-follows this slice's production acceptance. Current cache is process memory,
-not durable storage; old closed visual permissions/custody are not extended.
+Separately approved production adoption completed September28: r6sc0028 and
+gml-security-v1 exact catalog readback, old receipts/research ledger unchanged,
+A1/5 and original14-section canonical displayed hashes preserved. One Web-only
+preparation produced real Hollow Knight imagery; automatic reopen reused identical
+bytes with zero provider requests. Five presentation POSTs404/200/200/404/404
+proved first denial, automatic fetch, cache release and closed auto/manual denial.
+Token/validate/revoke1 each, metadata1/CDN3,279623 received image bytes; PDF0,
+model/research/new reports/slots/paid increment0. Observed dynamic GET16; initial
+trace truncation and unavailable CDP response bodies remain explicit limitations.
+All four visual admissions are closed; last Web consumed/PDF unused. Selector
+removed/shared keys retained, restoration dep-data80k9v7es73b51bbg from9394738
+Live/closed startup17:30:24.882872Z, normal logout/Signed out/Blob0, final DB
+readback and RAM-input exit17:31:24Z complete before17:40Z. Auth0 permit deltas2/2.
+A stale Library provider-request sentence was corrected in both languages;
+affected existing25 tests and typecheck passed, corrective material CI pending.
+Continuous presentation/private durable cache is the next authorized outcome.
+Current cache remains process memory; closed permissions/custody are not extended.
 
 Preceding live visual delivery remains closed and accepted:
 Standard closed configuration/lazy resources and independent durable Web/PDF
@@ -173,8 +185,8 @@ saved-report slice above completed those specific gates. Original-main browser/
 performance comparison, native foreground-switch observation, wider3-nondeveloper/
 4-game acceptance, native Save As, hosted extension Send and external Auth0
 branding remain separate unaccepted or NOT RUN items. Vite's size advisory remains.
-Public research/registration remain closed at the adopted observation; schema
-r5na0027 and independent duties remain. Paused identity/vendor/real-owner-ZIP work
+At that earlier checkpoint, public research/registration were closed; schema
+was r5na0027; the current r6sc0028 adoption is recorded above. Paused identity/vendor/real-owner-ZIP work
 is not resumed. No tag/Release.
 
 ## Previous accepted identity slice
@@ -199,7 +211,7 @@ See [runtime baseline](docs/project/runtime-baseline.md) for the sole current ad
 - V2 is30m idle/4h absolute; sensitive auth5m; required independent revalidation600s.
 - Continuing security service uses application3000GET/24token per UTC day,8 in-flight and separate1s permits; these are not research budgets.
 - Paid Render USD7/month single instance/worker, Common cache, HTTP readiness and safe Blueprint are adopted.
-- r5na0027 is installed and explicitly adopted; qualified typed absence preserves r5ri0026 empty-intent and r5ae0025 error semantics, identity/CSRF/session guards and existing numeric history. No automatic revocation, backfill or direct downgrade.
+- r6sc0028 is installed and read back with independent gml-security-v1 admission. The prior typed-absence adoption, r5ri0026 empty-intent/r5ae0025 error semantics, identity/CSRF/session guards and numeric history remain. No automatic revocation, backfill or direct production downgrade.
 - Joint14/six streams/five provider groups, durable source grants/permits and C17 are implemented. One exact fresh-grant HK root is saved, A1/5; broader content quality, complete original-response evidence and public use remain open.
 - OpenCritic schema/code/ULTRA/one personal Hollow Knight root accepted with PARTIAL coverage. Later original GET/disk proof does not backfill uncaptured generation enum or prove native Save As.
 - Protected roots/children share five slots across applicable families, no automatic eviction. Local16/16, legacy30/30 and seven CLI paths remain separate measures.
@@ -217,7 +229,7 @@ The remaining capture issue is reproducible across origins despite continuous dr
 
 ## Custody and high-risk reminders
 
-Fresh custody deadline comparison at **2026-09-28T16:21:40Z**: September25 Reviews/backup, September26 old R5 finite-evidence, September27 ITAD and September28 registration deadlines are reached; unresolved disposition still requires confirmation. GPT-6/old OpenCritic September30 and joint October2 16:00Z remain future. No deadline was extended and no expired object was inspected or deleted in this follow-up. [Custody](docs/project/custody.md) retains the four submitted DELETE200/list-absence/unknown-terminal outcomes and unresolved Reviews paths; none was queried, deleted or extended here. New typed-absence minimal mail/receipts have separate September30 16:00Z custody; the one new zero-allowance author-controlled identity has October3 16:00Z custody, requiring later explicit disposition. The immutable joint root/pair remain A1/5 through October2 16:00Z. Current backup/PITR/restore is unaccepted. Earlier typed-absence/PDF process records remain historical, without a new audit of their old containers. R6's13 exact task-labeled PG containers and HTTPS servers stopped; temporary Windows root trust and its TLS private key were removed. Synthetic volumes, helper evidence and failed attempts remain. This cleanup is limited to R6 task resources and makes no private-data erasure claim.
+Fresh custody deadline comparison at **2026-09-28T17:31:24Z**: September25 Reviews/backup, September26 old R5 finite-evidence, September27 ITAD and September28 registration deadlines are reached; unresolved disposition still requires confirmation. GPT-6/old OpenCritic September30 and joint October2 16:00Z remain future. No deadline was extended and no expired object was inspected or deleted in this follow-up. [Custody](docs/project/custody.md) retains the four submitted DELETE200/list-absence/unknown-terminal outcomes and unresolved Reviews paths; none was queried, deleted or extended here. New typed-absence minimal mail/receipts have separate September30 16:00Z custody; the one new zero-allowance author-controlled identity has October3 16:00Z custody, requiring later explicit disposition. The immutable joint root/pair remain A1/5 through October2 16:00Z. Current backup/PITR/restore is unaccepted. Earlier typed-absence/PDF process records remain historical, without a new audit of their old containers. R6's13 exact task-labeled PG containers and HTTPS servers stopped; temporary Windows root trust and its TLS private key were removed. Synthetic volumes, helper evidence and failed attempts remain. This cleanup is limited to R6 task resources and makes no private-data erasure claim.
 
 | Original scope | Deadline UTC |
 | --- | --- |

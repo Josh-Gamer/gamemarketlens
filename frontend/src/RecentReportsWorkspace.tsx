@@ -361,7 +361,7 @@ export function RecentReportsWorkspace({ active = true, requestedReportId, onOpe
         <Typography className={styles.eyebrow} component="p"><UiText text={"Saved work"} /></Typography>
         <Typography component="h2" id="recent-reports-heading" ref={listHeading} tabIndex={-1} variant="h2"><UiText text={"Recent reports"} /></Typography>
         <Typography component="p">
-          {kind === "protected" ? <UiText text={"Your saved reports. Up to five active reports; delete one explicitly to make space."} /> : <UiText text={"Global latest-five automatic-report history."} />}<UiText text={" Reopening a report makes no provider, source, model, or report-generation request."} /></Typography>
+          {kind === "protected" ? <UiText text={"Your saved reports. Up to five active reports; delete one explicitly to make space."} /> : <UiText text={"Global latest-five automatic-report history."} />}<UiText text={" Reopening a report does not rerun research or models. Approved game imagery may load automatically."} /></Typography>
       </div>
       <Button
         className={[buttonStyles.button, buttonStyles.secondary].join(" ")}

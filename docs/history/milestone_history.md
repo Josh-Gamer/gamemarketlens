@@ -19,10 +19,17 @@ Initial migration-assertion and subsequent full-run PDF-test failures are preser
 the intervening backend-only pass did not establish frontend acceptance.
 Normal Auto-Deploy dep-dat97v0473hc738knlb0 from9394738 was Live16:22:44Z,
 research-closed startup2026-09-28T16:22:39.455485Z, unchanged Node24.21.0.
-Production migration/new image window NOT RUN; exact consolidated confirmation
-remains necessary, prior admissions closed. Later continuous presentation/private
-durable cache is authorized after this adoption, not delivered by process memory.
-No new research, provider calls, credentials, paid service or Release authority.
+The subsequently approved16:40–17:40Z window installed/read back r6sc0028 and
+proved real automatic Web display, zero-provider cache reuse and closed/manual
+denial (five POSTs404/200/200/404/404). One Web preparation used Twitch1/1/1,
+metadata1/CDN3,279623 received bytes; PDF/model/research/new reports/spend0.
+Original hashes/A1/5/old receipts/research ledger preserved. All four admissions
+closed; selector removed, restoration dep-data80k9v7es73b51bbg Live/closed
+startup17:30:24.882872Z, signed out/Blob0 and RAM release17:31:24Z. Initial trace/
+response-body observation gaps remain. A scoped bilingual Library copy correction
+passed25 affected tests/typecheck; its corrective CI/delivery remains to read back.
+Continuous presentation/private durable cache remains authorized next; current
+process memory does not provide it. No tag/Release contract was granted.
 
 ## September28 — Saved-report visual production wiring
 
