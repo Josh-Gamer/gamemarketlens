@@ -66,22 +66,21 @@ assets retain their bounded adapter. The September28 [saved-report visual slice]
 adds standard configuration/resource wiring and independent durable Web/PDF
 claims, verified through normal protected entry, task PG and mocked HTTP. The
 production default remains closed with no image key/client/provider lookup.
-The separate visual extension preserves base r5na0027. The first explicitly
-approved September28 attempt was closed after no-image results; its restoration
-reached research-closed startup09:51:55.403321Z with the selector absent. The approved
-retry installed the narrow one-active-admission index at11:46:40Z and used material
-13aab01, CI36414461804/job108902138905 PASS. Configuration deployment
-dep-dat583btqb8s73bvc7rg was Live, research-closed startup11:49:00.439276Z.
-Actual IGDB14593 artwork/screenshot reached a718302-byte/28-page PDF; every page
-was viewed. Web visual acceptance, response-to-disk byte equality and author
-satisfaction remain incomplete. The retry admission closed11:57:21Z; readback
-confirmed both uses consumed and the old receipt unchanged. After browser recovery,
-independent readback confirmed the selector absent, shared IGDB key names retained
-and Signed out/zero Blob images in the document. The author's restoration
-`dep-dat5i80473hc73er75j0` from13aab01 was Live, closed startup12:11:47.302747Z;
-Render labels its trigger Manual via Dashboard. No further image/PDF request was
-made. The primary record preserves the missing PDF response/cleanup counters and
-finite private-file custody separately from confirmed application/config closure.
+The separate visual extension preserves base r5na0027; the explicitly approved
+one-active-admission index was adopted September28 11:46:40Z. Runtime13aab01,
+CI36414461804/job108902138905 PASS, remained unchanged for the final separately
+approved12:50-13:50Z attempt. Real IGDB14593 Web imagery passed both languages/all
+three themes without refetch. One718302-byte/28-page PDF matched the actual response
+receipt's length/SHA on new Known Folder disk; every page was viewed. The author
+explicitly accepted the visual result. Both preparations' Twitch cleanup was
+confirmed; earlier attempts' failures/missing receipts remain historical unknowns.
+All three admissions are closed with both uses consumed and old receipts unchanged.
+The selector is absent, shared IGDB key names retained, and Signed out/zero Blob
+images were observed. Final restoration `dep-dat6c8rtqb8s739usukg` from13aab01
+succeeded, Environment updated, closed startup13:06:10.172953Z/service Live13:06:13Z.
+The credential process and task tabs ended. The primary record separates exact
+request/byte evidence, initial login-counter gaps, unrun native gates and finite
+private-file custody; this does not close full R4/R5/R6 or public acceptance.
 Local resource measurements are not a Linux production SLA. Current handoff
 records material CI/deployment separately from these implementation facts.
 

@@ -17,7 +17,7 @@ and GitHub agreed at3505b31; main/origin0/0, no unrelated changes. Only this sli
 own lineage moved main. Resolve this compact two-file correction's eventual
 SHA from fresh Git; no self-referential commit, PR, remote feature, tag or Release.
 The [single visual record](docs/project/saved-report-visual-live-acceptance.md)
-owns standard wiring, both live attempts, real PDF inspection, closure and unknowns.
+owns standard wiring, three live attempts, real Web/PDF acceptance, closure and unknowns.
 Earlier [Node alignment](docs/project/render-node-alignment.md),
 [interface preferences](docs/project/gamemarketlens-interface-preferences.md)
 and [R6 delivery](docs/project/gamemarketlens-website-redesign.md) remain completed
@@ -32,14 +32,15 @@ The prior joint-live deployed material is `5aaf9de56b25ba50ed1804854547af51dc142
 ## Current slice and delivery
 
 Standard closed configuration/lazy resources and independent durable Web/PDF
-claims are delivered. Two explicitly approved production attempts preserve the
-original A report and consumed/closed receipts. The retry adopted the narrow
-one-active-admission index without changing base r5na0027, then downloaded a real
-Hollow Knight PDF:718302 bytes,28 pages, artwork/screenshot, every page viewed.
-Canonical server JSON/Markdown metadata match the original hashes. Real Web display,
-PDF response/disk equality, PDF Twitch cleanup receipt and author aesthetics remain
-incomplete/unknown; no fallback or older synthetic proof is labelled a live pass.
-No new research/model/report/slot or paid service; research/global/signup stay closed.
+claims are delivered. The third separately approved attempt completed real Hollow
+Knight Web display in English/Chinese x Light/Dark/System without refetch, and one
+718302-byte/28-page PDF whose actual response receipt matches the new Known Folder
+file's SHA-256. Every new page was viewed; the author explicitly accepted the visual
+result. The saved JSON/Markdown hashes,14 sections/limits and A's1/5 Library remain.
+Both preparations have confirmed Twitch cleanup and exact request/byte receipts;
+initial login/dynamic-GET/Management totals are not fully observed. Earlier failed/
+partial attempts and missing receipts remain historical unknowns. Base r5na0027,
+research/global/signup closed, no new model/research/report/slot/paid service remain.
 
 Material a4f0103 CI36409455274/job108885947129 passed all28 steps,9829 backend/two
 skips,1342 frontend/88 files,129 extension and full typing/Ruff/CLI/builds/loader.
@@ -51,14 +52,16 @@ Documentation de78c5c CI36421084634/job108923690889 and closure3505b31
 CI36421807920/job108926080735 passed classification/required-step validation;
 19 runtime steps were SKIPPED, not repeated product acceptance.
 
-Both visual admissions are closed, both uses consumed, old receipt unchanged.
-The author restored the configuration; recovered browser readback confirmed the
-visual selector absent, shared IGDB key names retained, Signed out and zero Blob
-images in the document. Restoration dep-dat5i80473hc73er75j0 from13aab01 was Live,
-closed startup12:11:47.302747Z, user-triggered Manual via Dashboard. Secure-input
-process closed12:06:02Z; task interception cleared and both task tabs closed.
+All three visual admissions are closed with both uses consumed; two prior receipt
+digests are unchanged. Final operator close/readback completed13:03/13:04Z.
+The visual selector is absent/shared IGDB key names retained. Restoration
+dep-dat6c8rtqb8s739usukg from13aab01 succeeded, Environment updated, closed startup
+13:06:10.172953Z/service Live13:06:13Z. Normal logout/Signed out/zero document Blob
+images were observed; secure-input process released credentials13:05:45Z and
+both task tabs are closed. No further image/PDF request is needed.
 PDF/copies/finite receipts retain October2 16:00Z, earlier limits prevail.
-The primary record preserves all initial failures and missing receipts.
+Native-reader/Save As/new200%/hosted Send and independent performance/human/Release
+gates remain unrun/open; full R4/R5/R6/public acceptance is not closed.
 Task PG proved standard entry, both orders, concurrency/restart and failure limits.
 Chrome's one synthetic PDF download359466 bytes matched BFF SHA-256; every21 pages
 was rendered/viewed. IAB disk download was not confirmed; Save As/new200%/hosted
@@ -168,7 +171,7 @@ The remaining capture issue is reproducible across origins despite continuous dr
 
 ## Custody and high-risk reminders
 
-Fresh custody deadline comparison at **2026-09-28T12:24:07Z**: September25 Reviews/backup, September26 old R5 finite-evidence and September27 ITAD deadlines are reached; unresolved disposition still requires confirmation. Registration September28, GPT-6/old OpenCritic September30 and joint October2 16:00Z remain future. [Custody](docs/project/custody.md) retains the four submitted DELETE200/list-absence/unknown-terminal outcomes and unresolved Reviews paths; none was queried, deleted or extended here. New typed-absence minimal mail/receipts have separate September30 16:00Z custody; the one new zero-allowance author-controlled identity has October3 16:00Z custody, requiring later explicit disposition. The immutable joint root/pair remain A1/5 through October2 16:00Z. Current backup/PITR/restore is unaccepted. Earlier typed-absence/PDF process records remain historical, without a new audit of their old containers. R6's13 exact task-labeled PG containers and HTTPS servers stopped; temporary Windows root trust and its TLS private key were removed. Synthetic volumes, helper evidence and failed attempts remain. This cleanup is limited to R6 task resources and makes no private-data erasure claim.
+Fresh custody deadline comparison at **2026-09-28T13:14:06Z**: September25 Reviews/backup, September26 old R5 finite-evidence and September27 ITAD deadlines are reached; unresolved disposition still requires confirmation. Registration September28, GPT-6/old OpenCritic September30 and joint October2 16:00Z remain future. [Custody](docs/project/custody.md) retains the four submitted DELETE200/list-absence/unknown-terminal outcomes and unresolved Reviews paths; none was queried, deleted or extended here. New typed-absence minimal mail/receipts have separate September30 16:00Z custody; the one new zero-allowance author-controlled identity has October3 16:00Z custody, requiring later explicit disposition. The immutable joint root/pair remain A1/5 through October2 16:00Z. Current backup/PITR/restore is unaccepted. Earlier typed-absence/PDF process records remain historical, without a new audit of their old containers. R6's13 exact task-labeled PG containers and HTTPS servers stopped; temporary Windows root trust and its TLS private key were removed. Synthetic volumes, helper evidence and failed attempts remain. This cleanup is limited to R6 task resources and makes no private-data erasure claim.
 
 | Original scope | Deadline UTC |
 | --- | --- |

@@ -49,13 +49,15 @@ window for private Web display/PDF embedding. Web/PDF have separate durable
 preparation allowances. This adds no research stream, evidence, coverage, model
 call or historical price refresh. No active admission means no image credential
 lookup or provider request. Standard entry and synthetic acceptance do not prove
-real game imagery or public/commercial redistribution rights. The first explicitly
-approved production attempt was closed after no-image results. A separately
-approved retry acquired exact Hollow Knight images and downloaded a real28-page
-PDF with artwork/screenshot; all pages were inspected. Web display and complete
-response/disk acceptance remain incomplete. Both admissions are closed and their
-consumption is preserved. A future retry needs its own finite authority; cache
-loss, process restart or failure never automatically refills a consumed use.
+real game imagery or public/commercial redistribution rights. After two retained
+failed/partial attempts, a third separately approved bounded attempt displayed
+real Hollow Knight artwork in both languages/all themes and downloaded one
+28-page PDF with artwork/screenshot. Its actual response receipt matched the new
+disk file's length/SHA; every page was inspected and the author accepted the
+visual result. All three admissions are closed with their consumption preserved.
+Earlier missing receipts, native-reader/performance/human gates and wider public
+source-use rights remain open. Future preparation needs its own finite authority;
+cache loss, process restart or failure never automatically refills a consumed use.
 
 ## Versions and user-visible support
 

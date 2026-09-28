@@ -9,13 +9,15 @@ closed configuration/lazy resources, independent durable Web/PDF claims and
 private receipts preserve r5na0027, canonical originals and zero new research.
 Normal protected-entry/task-PG/MockTransport and actual synthetic browser/PDF
 acceptance passed within their scope; primary workspace Setup refreshed without
-another Node upgrade. Two approved live attempts retained failures and old claims.
-The corrected retry downloaded718302 bytes/28 pages with real Hollow Knight artwork
-and screenshot; every page was viewed. Web display, response/disk equality, PDF
-cleanup receipt and author aesthetics remain incomplete/unknown. Both admissions
-closed/consumed; selector absent/shared keys retained, Signed out and zero document
-Blob images independently read back. Author restoration dep-dat5i80473hc73er75j0
-from13aab01 was Live, closed startup12:11:47.302747Z. Fresh-input process and task
+another Node upgrade. Three approved live attempts preserve prior failures/claims.
+The final attempt displayed real Hollow Knight Web imagery in both languages/all
+themes and downloaded718302 bytes/28 pages with artwork/screenshot. Actual response
+receipt and new Known Folder disk length/SHA matched; every page was viewed and
+the author accepted the visual result. Both Twitch cleanups confirmed; initial
+login/Management totals remain unobserved. All three admissions closed/consumed,
+old receipts unchanged; selector absent/shared keys retained, Signed out/zero
+document Blob images observed. Restoration dep-dat6c8rtqb8s739usukg from13aab01
+succeeded, Environment updated, closed startup13:06:10.172953Z. Credentials/task
 tabs ended; finite copies retain October2 16:00Z, earlier limits prevail.
 Direct FF/main-only delivery includes runtime13aab01, evidence de78c5c/3505b31.
 Runtime CI36414461804/job108902138905 passed9836 backend/two skips/full typing/CLI;
