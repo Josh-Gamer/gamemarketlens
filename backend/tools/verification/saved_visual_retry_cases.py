@@ -19,37 +19,51 @@ def verify_upgrade(resources, migration):
     admin, runtime, _, _, _, _, owners = resources
     now = datetime.now(UTC).replace(microsecond=0)
     document = dict(
-        version="saved-report-visual-v1", admission_id=str(uuid4()),
-        owner_user_id=str(owners[0]), report_id="report-111111111111",
-        canonical_sha256="a" * 64, game_id=14593,
+        version="saved-report-visual-v1",
+        admission_id=str(uuid4()),
+        owner_user_id=str(owners[0]),
+        report_id="report-111111111111",
+        canonical_sha256="a" * 64,
+        game_id=14593,
         starts_at=now.strftime("%Y-%m-%dT%H:%M:%SZ"),
         ends_at=(now + timedelta(minutes=45)).strftime("%Y-%m-%dT%H:%M:%SZ"),
-        web_preparations=1, pdf_preparations=1, bytes_per_preparation=8388608,
-        delivery="private-owner", use_basis="synthetic:explicit-retry-only",
+        web_preparations=1,
+        pdf_preparations=1,
+        bytes_per_preparation=8388608,
+        delivery="private-owner",
+        use_basis="synthetic:explicit-retry-only",
     )
 
     def configure(engine, action, value):
         with engine.begin() as c:
-            return c.scalar(text(
-                "SELECT gmi.configure_saved_report_visual(:a,CAST(:d AS jsonb))"
-            ), dict(a=action, d=json.dumps(value)))
+            return c.scalar(
+                text("SELECT gmi.configure_saved_report_visual(:a,CAST(:d AS jsonb))"),
+                dict(a=action, d=json.dumps(value)),
+            )
 
     def snapshot():
         with admin.connect() as c:
-            return c.execute(text(
-                "SELECT admission_id,configuration,claims,closed "
-                "FROM gmi.saved_report_visual_admissions ORDER BY admission_id"
-            )).all()
+            return c.execute(
+                text(
+                    "SELECT admission_id,configuration,claims,closed "
+                    "FROM gmi.saved_report_visual_admissions ORDER BY admission_id"
+                )
+            ).all()
 
     with migration.begin() as c:
         _install_visual_schema_v1(c)
     assert configure(runtime.operator_engine, "adopt", document)
     with admin.begin() as c:
-        c.execute(text(
-            "UPDATE gmi.saved_report_visual_admissions "
-            "SET claims=CAST(:proof AS jsonb) WHERE admission_id=CAST(:id AS uuid)"
-        ), {"proof": json.dumps({"web": {"claim": str(uuid4())}}),
-            "id": document["admission_id"]})
+        c.execute(
+            text(
+                "UPDATE gmi.saved_report_visual_admissions "
+                "SET claims=CAST(:proof AS jsonb) WHERE admission_id=CAST(:id AS uuid)"
+            ),
+            {
+                "proof": json.dumps({"web": {"claim": str(uuid4())}}),
+                "id": document["admission_id"],
+            },
+        )
     before = snapshot()
     try:
         with migration.begin() as c:
@@ -76,7 +90,9 @@ def verify_upgrade(resources, migration):
         raise AssertionError("Upgrade cannot silently replay")
 
     for engine in (
-        runtime.authenticated_engine, runtime.auth_engine, runtime.pre_auth_engine
+        runtime.authenticated_engine,
+        runtime.auth_engine,
+        runtime.pre_auth_engine,
     ):
         try:
             configure(engine, "adopt", document | {"admission_id": str(uuid4())})

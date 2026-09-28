@@ -61,15 +61,20 @@ async function mountPdf(next: () => Promise<Response>) {
   return { account, fetcher, button: await screen.findByRole("button", { name: "Download PDF" }) };
 }
 
-it("debounces actual report clicks, keeps originals, and revokes a delivered Blob on invalidation", async () => {
+it.each(["origin", "cloudflare"])("%s: debounces report clicks and releases the exact private PDF Blob", async (boundary) => {
   let done!: (r: Response) => void;
+  const replyHeaders = new Headers(headers);
+  if (boundary === "cloudflare") {
+    replyHeaders.delete("Cloudflare-CDN-Cache-Control");
+    replyHeaders.set("CF-Cache-Status", "DYNAMIC");
+  }
   const create = vi.fn(() => "blob:synthetic-pdf"), revoke = vi.fn(), click = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => undefined);
   Object.defineProperty(URL, "createObjectURL", { configurable: true, value: create });
   Object.defineProperty(URL, "revokeObjectURL", { configurable: true, value: revoke });
   const { account, fetcher, button } = await mountPdf(() => new Promise<Response>((r) => { done = r; }));
   fireEvent.click(button); fireEvent.click(button);
   expect(button).toBeDisabled(); expect(screen.getByText("Preparing GameMarketLens PDF…")).toBeVisible();
-  await act(async () => { done(new Response(bytes, { headers })); });
+  await act(async () => { done(new Response(bytes, { headers: replyHeaders })); });
   expect(fetcher.mock.calls.filter(([path]) => String(path).endsWith("/pdf"))).toHaveLength(1);
   expect(click).toHaveBeenCalledTimes(1); expect(create).toHaveBeenCalledTimes(1);
   expect(within(screen.getByRole("region", { name: value.report.research_object.title })).getByRole("status")).toHaveTextContent("download requested");

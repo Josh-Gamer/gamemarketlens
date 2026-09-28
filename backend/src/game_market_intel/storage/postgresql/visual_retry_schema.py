@@ -43,8 +43,10 @@ def upgrade_visual_retry_schema(connection: Connection) -> None:
         raise ValueError("Visual retry requires the exact legacy catalog.")
     connection.exec_driver_sql("SET LOCAL ROLE gmi_auth_function_owner")
     if connection.scalar(
-        text("SELECT EXISTS(SELECT 1 FROM gmi.saved_report_visual_admissions "
-             "WHERE NOT closed)")
+        text(
+            "SELECT EXISTS(SELECT 1 FROM gmi.saved_report_visual_admissions "
+            "WHERE NOT closed)"
+        )
     ):
         raise ValueError("Close every prior visual admission before upgrading.")
     connection.exec_driver_sql("SET LOCAL ROLE gmi_schema_owner")

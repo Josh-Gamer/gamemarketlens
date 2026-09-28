@@ -340,7 +340,13 @@ upgrade/postcondition proof also passed in a fresh task PG. Full local suites we
 NOT RERUN - CI-owned. The initial focused mypy selection omitted imported test
 roots; it did not establish a test-module type pass. Actual material CI owns the
 complete src/tests gate. Final material CI and the next production attempt remain
-separate required gates.
+separate required gates. First repair material184f832/CI36408512499/
+job108882866599 failed Ruff format on four files; downstream tests were skipped.
+Literal formatting corrections preserved each Python AST; twelve affected Python
+files then passed the formatter check. The added report-component regression also
+covers the consumed Cloudflare header through actual Blob/download handling; all12 focused component cases passed (10.68s, unchanged workers/isolation/retries).
+All three fresh-input processes reached their original10:15:00Z cutoff and recorded
+process_closed. No failure-triggered disk cache or secret persistence was added.
 The retry requires the precise forward catalog operation, a new fixed admission ID
 and window, and truthful additional per-use counts. No old allowance is reset,
 no expired window is extended, and no background retry is added. Missing/deleted/

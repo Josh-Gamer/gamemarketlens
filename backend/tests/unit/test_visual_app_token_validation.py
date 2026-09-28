@@ -12,34 +12,59 @@ from tools.verification.publication_asset_scenario import VisualScenario
 
 @pytest.mark.parametrize("scopes", [None, []])
 def test_empty_app_scopes_reach_exact_game(scopes: object) -> None:
-    result, scenario = prepare({
-        "client_id": "synthetic-client", "scopes": scopes, "expires_in": 3600,
-        "login": None, "user_id": None,
-    })
+    result, scenario = prepare(
+        {
+            "client_id": "synthetic-client",
+            "scopes": scopes,
+            "expires_in": 3600,
+            "login": None,
+            "user_id": None,
+        }
+    )
     assert len(result.images) == 3
     assert scenario.calls == [
-        "token", "validate", "metadata", "cdn", "cdn", "cdn", "revoke"
+        "token",
+        "validate",
+        "metadata",
+        "cdn",
+        "cdn",
+        "cdn",
+        "revoke",
     ]
     assert result.cleanup == "confirmed"
 
 
-@pytest.mark.parametrize("change", [
-    {"scopes": ["user:read:email"]}, {"scopes": {}}, {"scopes": ""},
-    {"client_id": "another-client"}, {"login": "someone"}, {"user_id": "1"},
-    {"expires_in": True}, {"expires_in": 0}, {"unexpected": None},
-])
+@pytest.mark.parametrize(
+    "change",
+    [
+        {"scopes": ["user:read:email"]},
+        {"scopes": {}},
+        {"scopes": ""},
+        {"client_id": "another-client"},
+        {"login": "someone"},
+        {"user_id": "1"},
+        {"expires_in": True},
+        {"expires_in": 0},
+        {"unexpected": None},
+    ],
+)
 def test_invalid_app_identity_stops_and_revokes(change: dict[str, object]) -> None:
-    result, scenario = prepare({
-        "client_id": "synthetic-client", "scopes": None, "expires_in": 3600,
-        **change,
-    })
+    result, scenario = prepare(
+        {
+            "client_id": "synthetic-client",
+            "scopes": None,
+            "expires_in": 3600,
+            **change,
+        }
+    )
     assert not result.images
     assert scenario.calls == ["token", "validate", "revoke"]
     assert result.cleanup == "confirmed"
 
 
-@pytest.mark.parametrize("payload", [None, [], {},
-    {"client_id": "synthetic-client", "expires_in": 3600}])
+@pytest.mark.parametrize(
+    "payload", [None, [], {}, {"client_id": "synthetic-client", "expires_in": 3600}]
+)
 def test_missing_or_wrong_shape_is_not_empty_scope_permission(payload: object) -> None:
     result, scenario = prepare(payload)
     assert not result.images
