@@ -283,8 +283,19 @@ async def acceptance(resources, candidates, output):
                                     for _ in range(2)
                                 )
                             )
-                            assert sorted(r.status_code for r in pair) == [200, 404]
-                            response = next(r for r in pair if r.status_code == 200)
+                            assert {r.status_code for r in pair} <= {200, 404}
+                            successes = [r for r in pair if r.status_code == 200]
+                            assert successes
+                            assert (
+                                sum(not receipt(r)["cache_reused"] for r in successes)
+                                == 1
+                            )
+                            for hit in successes:
+                                if receipt(hit)["cache_reused"]:
+                                    assert receipt(hit)["requests"] == {}
+                            response = next(
+                                r for r in successes if not receipt(r)["cache_reused"]
+                            )
                         else:
                             response = await client.post(
                                 path + suffix, headers=headers, json={}
@@ -323,12 +334,16 @@ async def acceptance(resources, candidates, output):
                     assert scenario.calls.count("cdn") == 6
                     assert scenario.calls.count("revoke") == 2
                     assert values.image_reads == 4
-                    assert (
-                        await client.post(
-                            path + "/presentation", headers=headers, json={}
-                        )
-                    ).status_code == 404
-                    assert scenario.calls.count("token") == 2
+                    before_cache = tuple(scenario.calls)
+                    cached = await client.post(
+                        path + "/presentation", headers=headers, json={}
+                    )
+                    assert cached.status_code == 200
+                    assert receipt(cached)["cache_reused"] is True
+                    assert receipt(cached)["requests"] == {}
+                    assert len(receipt(cached)["images"]) == 3
+                    assert tuple(scenario.calls) == before_cache
+                    assert values.image_reads == 4
                     cookies = httpx.Cookies(client.cookies)
             # A fresh normal application cannot replenish the durable grant.
             rebuilt = create_protected_app(values)
@@ -379,15 +394,17 @@ def verify(resources, output):
 
         verify_upgrade(resources, migration)
         with migration.connect() as c:
+            pg._run_alembic(c, "upgrade", "r6sc0028")
+        with migration.connect() as c:
             admit_visual_catalog(c)
         for kind, engine in (
             ("authenticated", runtime.authenticated_engine),
             ("pre_auth", runtime.pre_auth_engine),
             ("auth", runtime.auth_engine),
         ):
-            assert admit_application_database(engine, kind) == "r5na0027"
+            assert admit_application_database(engine, kind) == "gml-security-v1"
         with admin.connect() as c:
-            assert c.scalar(text("SELECT gmi.research_cost_revision()")) == "r5na0027"
+            assert c.scalar(text("SELECT gmi.research_cost_revision()")) == "r6sc0028"
             assert (
                 c.scalar(
                     text(

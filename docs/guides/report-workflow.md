@@ -48,11 +48,16 @@ download list for the actual saved file.
 IGDB image embedding in PDF is an author-approved purpose. Actual acquisition
 still requires the exact admitted game, owner, original and active presentation
 scope. Without active admission, the branded no-image edition is available without
-looking up keys or contacting IGDB. **Load permitted artwork** explicitly requests
-private Web preparation; PDF has its own independently admitted preparation.
-Opening a report or changing language/theme does not fetch images. Each allowance
-is consumed before acquisition and is not replenished by failure or restarting.
+looking up keys or contacting IGDB. Opening a confirmed saved report automatically
+requests permission to display its private artwork. The server can release an
+already approved cached image or use an existing unused preparation allowance.
+After denial or failure, **Retry artwork permission** makes an explicit new check;
+there is no automatic retry or renewal. Language/theme changes do not fetch images.
+PDF keeps its own independently admitted preparation. Each allowance is consumed
+before acquisition and is not replenished by failure, cache loss or restarting.
 Image failure does not refresh facts, change coverage or bypass authorization.
+[Automatic image behavior](../project/security-contract-visual-automation.md)
+explains the finite cache and separate production-adoption boundary.
 See [PDF implementation](../project/gamemarketlens-research-pdf.md) and
 [standard image wiring/acceptance](../project/saved-report-visual-live-acceptance.md).
 

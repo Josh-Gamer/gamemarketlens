@@ -96,6 +96,7 @@ def _password_catalog(connection: Connection, revision: str) -> None:
         "r5ae0025",
         "r5ri0026",
         "r5na0027",
+        "gml-security-v1",
     }:
         from game_market_intel.storage.postgresql.password_revalidation_catalog import (
             ABSENCE_CATALOG_SHA256,
@@ -112,6 +113,11 @@ def _password_catalog(connection: Connection, revision: str) -> None:
             REVOCATION_READ_CATALOG_SHA256,
             TOKEN_PACING_CATALOG_SHA256,
         )
+        from game_market_intel.storage.postgresql.security_contract import (
+            SECURITY_CATALOG_SHA256,
+            SECURITY_FUNCTION,
+            SECURITY_SQL,
+        )
 
         sql, tables, functions, expected = (
             REVALIDATION_SQL if revision == "r5ir0022" else CAPACITY_SQL,
@@ -124,12 +130,16 @@ def _password_catalog(connection: Connection, revision: str) -> None:
                 "r5ae0025": ACCOUNT_ERRORS_CATALOG_SHA256,
                 "r5ri0026": REVOCATION_READ_CATALOG_SHA256,
                 "r5na0027": ABSENCE_CATALOG_SHA256,
+                "gml-security-v1": SECURITY_CATALOG_SHA256,
             }[revision],
         )
-        if revision == "r5na0027":
+        if revision in {"r5na0027", "gml-security-v1"}:
             sql = ABSENCE_SQL
             tables = tables | ABSENCE_TABLES
             functions = functions | ABSENCE_FUNCTIONS
+        if revision == "gml-security-v1":
+            sql = SECURITY_SQL
+            functions = functions | {SECURITY_FUNCTION}
     elif revision == "r5su0021":
         sql, tables, functions, expected = (
             _USABILITY_SQL,
@@ -262,6 +272,19 @@ def admit_operator(connection: Connection, request: DisablementRequest) -> None:
     if version is None:
         raise DisablementError("schema_not_ready")
     revision = version["revision"]
+    from game_market_intel.storage.postgresql.security_contract import (
+        LEGACY_PROFILES,
+        SECURITY_CONTRACT,
+    )
+
+    if revision not in LEGACY_PROFILES:
+        marker = connection.execute(
+            "SELECT to_regprocedure('gmi.security_contract_version()') IS NOT NULL "
+            "AS present"
+        ).fetchone()
+        if marker != {"present": True}:
+            raise DisablementError("schema_not_ready")
+        revision = SECURITY_CONTRACT
     if revision in {
         "r5ps0017",
         "r1lm0018",
@@ -274,6 +297,7 @@ def admit_operator(connection: Connection, request: DisablementRequest) -> None:
         "r5ae0025",
         "r5ri0026",
         "r5na0027",
+        "gml-security-v1",
     }:
         _password_catalog(connection, revision)
     elif revision in {REVISION, "r4it0016"}:

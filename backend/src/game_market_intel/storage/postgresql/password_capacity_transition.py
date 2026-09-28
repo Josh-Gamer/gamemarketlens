@@ -22,10 +22,13 @@ def expand_password_revalidation(
         raise ValueError("Invalid public-test capacity adoption.")
     connection = session.connection()
     connection.execute(text("SELECT pg_advisory_xact_lock(18417,1)"))
-    revision = connection.execute(
-        text("SELECT gmi.research_cost_revision()")
-    ).scalar_one()
-    if revision not in {"r5pc0023", "r5pt0024"}:
+    from game_market_intel.storage.postgresql.security_contract import security_profile
+
+    revision = security_profile(
+        connection,
+        connection.execute(text("SELECT gmi.research_cost_revision()")).scalar_one(),
+    )
+    if revision not in {"r5pc0023", "r5pt0024", "gml-security-v1"}:
         raise ValueError("Public-test capacity migration is required.")
     admit_password_catalog(connection, revision=revision)
     result = connection.execute(

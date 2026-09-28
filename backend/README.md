@@ -370,9 +370,16 @@ exact game/original-hash/time admission and validated image bytes. GET cannot
 prepare an image. Standard configuration uses the closed13-field
 `GMI_BFF_SAVED_REPORT_VISUAL` contract and a separately adopted durable visual
 receipt; Web and PDF each allow at most one preparation. Default admission is
-absent, with no image credential lookup or request. Three no-store headers,
-release-time session/original checks and private Blob expiry preserve the boundary.
-See [configuration, schema and bounded acceptance](../docs/project/saved-report-visual-live-acceptance.md).
+absent, with no image credential lookup or request. A confirmed saved report now
+requests Web authorization automatically, reusing one finite process-local safe
+bundle only after fresh release checks. A miss cannot refill a consumed durable
+claim; denial/failure allows manual retry without automatic renewal. PDF remains
+independent and explicit. Three no-store headers, release-time session/original
+checks and private Blob expiry preserve the boundary. Migration r6sc0028 separates
+the frozen security contract from physical Alembic progress; legacy r5na0027 stays
+compatible. Neither migration nor visual adoption happens at startup.
+See [configuration and prior acceptance](../docs/project/saved-report-visual-live-acceptance.md)
+and [security contract/automatic image behavior](../docs/project/security-contract-visual-automation.md).
 Disk changes take effect only after new successful startup; shutdown drains the
 original owners. Schema installation/configuration never occurs implicitly.
 

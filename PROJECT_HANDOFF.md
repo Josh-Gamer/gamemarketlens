@@ -6,7 +6,16 @@ This is a rolling snapshot, not an append-only history. Start with [AGENTS](AGEN
 
 ## Fresh authority and baseline
 
-The saved-report visual slice began at b37903f09c7631873b786f039c063728e5cfb12d.
+The security-contract/automatic-visual follow-up started from verified pushed
+main d0a7928411b1b59e806c6eaa65682925a51752d9, tree
+152aec4493fa996bb3d5cf150ea25e639f4a16a8, parent9271528; native and GitHub agreed,
+clean/main-origin0/0. Local feature: codex/security-contract-visual-automation.
+The [single follow-up record](docs/project/security-contract-visual-automation.md)
+owns the migration, automatic permission/cache/manual retry behavior, focused
+checks, task-PG/browser evidence and unadopted production boundary. Material CI
+and delivery readback will be recorded by the compact status correction.
+
+The preceding saved-report visual slice began at b37903f09c7631873b786f039c063728e5cfb12d.
 Local feature `codex/saved-report-visual-delivery` delivered corrected runtime
 `13aab019bdac0a9de3f7291b72c38e80b45620d8`, tree
 `b74570c0aceebff4db217d50ee1f75a1a90ad61b`, sole parent a4f0103. Final Web/PDF
@@ -31,6 +40,17 @@ The prior joint-live deployed material is `5aaf9de56b25ba50ed1804854547af51dc142
 
 ## Current slice and delivery
 
+Both requested follow-ups are implemented with focused offline and actual IAB
+interaction acceptance. New r6sc0028 creates the frozen gml-security-v1 contract;
+compatible business-head progress no longer changes security identity. Web
+requests authorization after session confirmation, reuses finite admitted safe
+bytes, and offers manual retry after denial/failure without refilling claims.
+Local final frontend18, backend85/86/107 groups (overlapping), focused typing,
+two dedicated PG contracts and320/390/640 interaction checks passed. Complete
+applicable suites belong to material CI. Production migration/new visual-window
+adoption have NOT RUN; no new live account/provider calls or credentials.
+
+Preceding live visual delivery remains closed and accepted:
 Standard closed configuration/lazy resources and independent durable Web/PDF
 claims are delivered. The third separately approved attempt completed real Hollow
 Knight Web display in English/Chinese x Light/Dark/System without refetch, and one
@@ -72,9 +92,9 @@ Root trust and leaf key removed with readback by08:02Z; synthetic volumes/eviden
 remain. Main workspace exact-body Setup refresh completed08:13Z after the material
 FF; own editable environment/marker, sibling dependencies and pip check passed.
 Node24.21.0 is unchanged; this is not automatic-Setup UI proof.
-The subsequent queue is security-contract/Alembic-head decoupling, then automatic
-authorized cache/first-miss image requests with a manual retry button; neither
-is folded into this slice or granted new production authority.
+The two previously queued follow-ups are now the active approved implementation
+above. Their code and offline/browser evidence do not grant production migration
+or a fresh image window; earlier live acceptance and closure remain unchanged.
 
 ## Preceding interface and Node delivery
 

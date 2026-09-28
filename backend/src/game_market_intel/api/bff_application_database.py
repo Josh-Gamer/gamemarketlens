@@ -281,6 +281,7 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
             )
             durable = disablement or observed_names == names | COST_TABLES
             revision = "g17aj0013"
+            admitted_profile = revision
             if durable:
                 if recovery:
                     admit_password_catalog(connection)
@@ -289,6 +290,19 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                 revision = connection.execute(
                     text("SELECT gmi.research_cost_revision()")
                 ).scalar_one()
+                from game_market_intel.storage.postgresql.security_contract import (
+                    SECURITY_CONTRACT,
+                    SECURITY_FUNCTION,
+                    security_profile,
+                )
+
+                admitted_profile = security_profile(connection, revision)
+                # Structural capabilities are a profile, never the physical head.
+                revision = (
+                    "r5na0027"
+                    if admitted_profile == SECURITY_CONTRACT
+                    else admitted_profile
+                )
                 if (
                     revision
                     in {
@@ -505,10 +519,16 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                     "FROM pg_catalog.pg_proc p JOIN pg_catalog.pg_namespace n "
                     "ON n.oid=p.pronamespace "
                     "WHERE n.nspname='gmi' "
-                    "ORDER BY p.proname, p.oid LIMIT 60"
+                    "ORDER BY p.proname, p.oid LIMIT "
+                    + ("61" if admitted_profile == "gml-security-v1" else "60")
                 ),
                 {"role": expected.target},
             ).all()
+            if admitted_profile == "gml-security-v1":
+                marker = [row for row in functions if row[0] == SECURITY_FUNCTION]
+                if len(marker) != 1 or marker[0][4] or marker[0][5]:
+                    raise BffDatabaseAdmissionError()
+                functions = [row for row in functions if row[0] != SECURITY_FUNCTION]
             if visual_rows:
                 for row in functions:
                     if row[0] in VISUAL_FUNCTIONS:
@@ -638,6 +658,6 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                     != _FUNCTION_SIGNATURES[name]
                 ):
                     raise BffDatabaseAdmissionError()
-            return str(revision)
+            return str(admitted_profile)
     except Exception:
         raise BffDatabaseAdmissionError() from None

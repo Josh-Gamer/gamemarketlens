@@ -324,6 +324,8 @@ ABSENCE_TABLE_FIELDS = {
 # Existing profiles keep their exact prior columns; only the successor adds types.
 KNOWN_TABLE_FIELDS = KNOWN_TABLE_FIELDS | ABSENCE_TABLE_FIELDS
 TABLE_PROFILES["r5na0027"] = KNOWN_TABLE_FIELDS
+# Security identity changes without changing the export's physical field projection.
+TABLE_PROFILES["r6sc0028"] = KNOWN_TABLE_FIELDS
 EXCLUSIONS = {
     "external_auth0": "External accounts, passwords, supplier logs/configuration.",
     "supplier_copies": "Render/Neon control planes and supplier-retained copies.",

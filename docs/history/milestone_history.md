@@ -2,6 +2,17 @@
 
 Status: compact historical entries and compatibility navigation. Current adopted facts belong to [handoff](../../PROJECT_HANDOFF.md), not an append-only production log. This ledger records bounded results; an old approval/window cannot be inherited.
 
+## September28 — Independent security contract and automatic visuals
+
+[Primary record](../project/security-contract-visual-automation.md): r6sc0028
+separates physical Alembic progress from the frozen security contract; automatic
+Web authorization, bounded approved-cache reuse and manual retry retain durable
+budgets and private release checks. Focused tests, real task-PG migration/rollback,
+standard-entry mocked-HTTP acceptance and actual IAB320/390/640 interactions passed.
+The slice began atd0a7928; complete material CI/delivery readback remains to be
+recorded. Production migration/new image window NOT RUN; prior admissions closed.
+No new research, provider calls, credentials, paid service or Release authority.
+
 ## September28 — Saved-report visual production wiring
 
 [Single record](../project/saved-report-visual-live-acceptance.md): standard

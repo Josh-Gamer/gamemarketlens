@@ -55,11 +55,20 @@ def transition_research_session_policy(
         raise ValueError("Invalid session policy transition.")
     connection = session.connection()
     connection.execute(text("SELECT pg_advisory_xact_lock(18417,1)"))
-    revision = connection.execute(
-        text("SELECT gmi.research_cost_revision()")
-    ).scalar_one()
-    if revision not in {"r5su0021", "r5ir0022", "r5pc0023", "r5pt0024"} or (
-        (revision in {"r5ir0022", "r5pc0023", "r5pt0024"})
+    from game_market_intel.storage.postgresql.security_contract import security_profile
+
+    revision = security_profile(
+        connection,
+        connection.execute(text("SELECT gmi.research_cost_revision()")).scalar_one(),
+    )
+    if revision not in {
+        "r5su0021",
+        "r5ir0022",
+        "r5pc0023",
+        "r5pt0024",
+        "gml-security-v1",
+    } or (
+        (revision in {"r5ir0022", "r5pc0023", "r5pt0024", "gml-security-v1"})
         != (type(revalidation) is PasswordRevalidationAdoption)
     ):
         raise ValueError("Coordinated password policy adoption required.")

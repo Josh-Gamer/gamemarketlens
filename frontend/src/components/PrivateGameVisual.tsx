@@ -1,14 +1,18 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useAccountSession } from "../AccountSessionBoundary";
 import { requireCurrent } from "../bffTransport";
+import { canRequestPresentation, notePresentationAttempt } from "../presentationAttempts";
 import { GameVisual } from "./GameVisual";
 import Button from "./ui/button";
 import { UiText, UiElement } from "../i18n/InterfaceLanguage";
 
 type ImageResource = { url: string; kind: "artwork" | "cover" | "screenshot"; synthetic: boolean };
+const noSession = () => null;
+const noSubscription = () => () => undefined;
 /** Bytes enter only through the bounded authenticated transport; never an arbitrary URL. */
 export function PrivateGameVisual({ title, reportId, enabled }: { title: string; reportId?: string; enabled: boolean }) {
   const account = useAccountSession();
+  const session = useSyncExternalStore(account?.subscribe ?? noSubscription, account?.snapshot ?? noSession);
   const [resource, setResource] = useState<ImageResource | null>(null);
   const [busy, setBusy] = useState(false);
   const [attempted, setAttempted] = useState(false);
@@ -28,35 +32,60 @@ export function PrivateGameVisual({ title, reportId, enabled }: { title: string;
     if (!enabled) clear();
     return () => { clear(); unregister?.(); };
   }, [account, reportId, enabled]);
-  async function load() {
-    if (!account || !reportId || !enabled || pending.current || resource || attempted) return;
+  const load = useCallback(async () => {
+    if (!account || !reportId || !enabled || pending.current || objectUrl.current) return;
     const controller = new AbortController();
+    const epoch = account.snapshot().epoch;
     pending.current = controller; setBusy(true); setAttempted(true); setNote("");
+    notePresentationAttempt(account, reportId, "pending");
     try {
       const permit = account.lease();
       const result = await account.transport.presentation(reportId, permit, controller.signal);
       requireCurrent(permit, controller.signal);
       if (pending.current !== controller) return;
-      if (!result.ok) { setNote("No permitted artwork is available. The complete report remains readable."); return; }
+      if (!result.ok) {
+        notePresentationAttempt(account, reportId, "failed");
+        setNote(result.failure.status === null || result.failure.status >= 500
+          ? "Artwork availability could not be confirmed. You can retry manually."
+          : "No permitted artwork is available. You can request permission again.");
+        return;
+      }
       const { bytes, kind, synthetic, expiresAt } = result.data;
       const url = URL.createObjectURL(new Blob([Uint8Array.from(bytes).buffer], { type: "image/jpeg" }));
       objectUrl.current = url;
+      notePresentationAttempt(account, reportId, "ready");
       setResource({ url, kind, synthetic });
       expiry.current = setTimeout(() => {
         if (objectUrl.current === url) {
           URL.revokeObjectURL(url); objectUrl.current = null; setResource(null);
-          setNote("No permitted artwork is available. The complete report remains readable.");
+          notePresentationAttempt(account, reportId, "failed");
+          setNote("Artwork permission has expired. You can request permission again.");
         }
       }, Math.max(0, Date.parse(expiresAt) - Date.now()));
     } catch {
-      if (!controller.signal.aborted && pending.current === controller) setNote("Artwork could not be loaded. No research was repeated.");
+      // Never recreate private attempt state after a hard account invalidation.
+      if (!controller.signal.aborted && account.snapshot().epoch === epoch &&
+          account.snapshot().status === "authenticated")
+        notePresentationAttempt(account, reportId, "failed");
+      if (!controller.signal.aborted && pending.current === controller) setNote("Artwork availability could not be confirmed. You can retry manually.");
     } finally {
       if (pending.current === controller) { pending.current = null; setBusy(false); }
     }
-  }
+  }, [account, reportId, enabled]);
+  useEffect(() => {
+    let current = true;
+    // The microtask lets StrictMode dispose its probe before any network side effect.
+    void Promise.resolve().then(() => {
+      if (!current || !enabled || !account || !reportId || pending.current ||
+          objectUrl.current || account.snapshot().status !== "authenticated") return;
+      if (canRequestPresentation(account, reportId)) void load();
+      else { setAttempted(true); setNote("Artwork availability could not be confirmed. You can retry manually."); }
+    });
+    return () => { current = false; };
+  }, [account, reportId, enabled, load, session?.status, session?.epoch]);
   return <div className="gml-private-visual">
     <UiElement as={GameVisual} textProps={["credit"]} title={title} src={enabled ? resource?.url : undefined} kind={resource?.kind} synthetic={resource?.synthetic} credit="IGDB presentation image · research coverage unchanged" />
-    {account && reportId && !resource && <Button variant="ghost" size="small" disabled={!enabled || busy || attempted} onClick={() => void load()}>{busy ? <UiText text={"Loading permitted artwork…"} /> : <UiText text={"Load permitted artwork"} />}</Button>}
+    {account && reportId && !resource && <Button variant="ghost" size="small" disabled={!enabled || busy} onClick={() => void load()}>{busy ? <UiText text={"Loading permitted artwork…"} /> : <UiText text={attempted ? "Retry artwork permission" : "Request artwork permission"} />}</Button>}
     {note && <p role="status"><UiText text={note} /></p>}
   </div>;
 }

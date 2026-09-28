@@ -59,18 +59,20 @@ async function mountImage(next: () => Promise<Response>) {
   const account = new AccountSession(transport()); accounts.push(account); await account.check();
   const tree = (enabled: boolean) => <StrictMode><AccountSessionBoundary account={account}><PrivateGameVisual title="Synthetic garden" reportId={id} enabled={enabled} /></AccountSessionBoundary></StrictMode>;
   const view = render(tree(true));
-  return { account, fetcher, view, tree, button: await screen.findByRole("button", { name: "Load permitted artwork" }) };
+  await waitFor(() => expect(fetcher.mock.calls.filter(([path]) => String(path).endsWith("/presentation"))).toHaveLength(1));
+  return { account, fetcher, view, tree };
 }
 
-it.each(["invalidation", "route"])("loads only on explicit click and revokes its image on %s", async reason => {
+it.each(["invalidation", "route"])("automatically authorizes once under StrictMode and revokes its image on %s", async reason => {
   const url = `blob:${window.location.origin}/synthetic-image`;
   const create = vi.fn(() => url), revoke = vi.fn();
   Object.defineProperty(URL, "createObjectURL", { configurable: true, value: create });
   Object.defineProperty(URL, "revokeObjectURL", { configurable: true, value: revoke });
   let done!: (response: Response) => void;
-  const { account, fetcher, view, tree, button } = await mountImage(() => new Promise(resolve => { done = resolve; }));
-  expect(fetcher.mock.calls.filter(([path]) => String(path).endsWith("/presentation"))).toHaveLength(0);
-  fireEvent.click(button); fireEvent.click(button);
+  const { account, fetcher, view, tree } = await mountImage(() => new Promise(resolve => { done = resolve; }));
+  const button = screen.getByRole("button", { name: "Loading permitted artwork…" });
+  expect(button).toBeDisabled(); fireEvent.click(button); fireEvent.click(button);
+  view.rerender(tree(true));
   await act(async () => done(new Response(bytes, { headers })));
   expect(await screen.findByRole("img", { name: "Synthetic garden · artwork" })).toHaveAttribute("src", url);
   expect(screen.getByText("Synthetic demonstration artwork")).toBeVisible();
@@ -83,19 +85,48 @@ it.each(["invalidation", "route"])("loads only on explicit click and revokes its
 it("discards a late image after a hard boundary without creating any Blob", async () => {
   const create = vi.fn(); Object.defineProperty(URL, "createObjectURL", { configurable: true, value: create });
   let done!: (response: Response) => void;
-  const { account, fetcher, button } = await mountImage(() => new Promise(resolve => { done = resolve; }));
-  fireEvent.click(button); act(() => account.invalidate());
+  const { account, fetcher } = await mountImage(() => new Promise(resolve => { done = resolve; }));
+  act(() => account.invalidate());
   expect(fetcher.mock.calls.find(([path]) => String(path).endsWith("/presentation"))![1]!.signal!.aborted).toBe(true);
   await act(async () => done(new Response(bytes, { headers })));
   expect(create).not.toHaveBeenCalled();
 });
 it.each([404, 503])("keeps the no-image report usable without replay after %s", async status => {
-  const { fetcher, button } = await mountImage(async () => new Response(JSON.stringify({ data: null, warnings: [], errors: [{ code: status === 404 ? "report_not_found" : "service_unavailable" }] }), { status, headers: { "Content-Type": "application/json" } }));
-  fireEvent.click(button);
-  expect(await screen.findByText("No permitted artwork is available. The complete report remains readable.")).toBeVisible();
+  const { fetcher, view, tree } = await mountImage(async () => new Response(JSON.stringify({ data: null, warnings: [], errors: [{ code: status === 404 ? "report_not_found" : "service_unavailable" }] }), { status, headers: { "Content-Type": "application/json" } }));
+  expect(await screen.findByText(status === 404
+    ? "No permitted artwork is available. You can request permission again."
+    : "Artwork availability could not be confirmed. You can retry manually.")).toBeVisible();
   expect(screen.getByText("Research without artwork")).toBeVisible();
-  expect(button).toBeDisabled(); fireEvent.click(button);
+  view.rerender(tree(false)); view.rerender(tree(true));
+  const button = await screen.findByRole("button", { name: "Retry artwork permission" });
+  expect(button).toBeEnabled();
   expect(fetcher.mock.calls.filter(([path]) => String(path).endsWith("/presentation"))).toHaveLength(1);
+  fireEvent.click(button); fireEvent.click(button);
+  await waitFor(() => expect(button).toBeEnabled());
+  expect(fetcher.mock.calls.filter(([path]) => String(path).endsWith("/presentation"))).toHaveLength(2);
+});
+it("requests server reauthorization on a ready remount and stops automatic replay after a cache miss", async () => {
+  const url = `blob:${window.location.origin}/cached-image`;
+  const revoke = vi.fn();
+  Object.defineProperty(URL, "createObjectURL", { configurable: true, value: () => url });
+  Object.defineProperty(URL, "revokeObjectURL", { configurable: true, value: revoke });
+  let available = true;
+  const { fetcher, view, tree } = await mountImage(async () => available
+    ? new Response(bytes, { headers })
+    : new Response(JSON.stringify({ data: null, warnings: [], errors: [{ code: "report_not_found" }] }),
+      { status: 404, headers: { "Content-Type": "application/json" } }));
+  await screen.findByRole("img");
+  view.rerender(tree(false));
+  expect(revoke).toHaveBeenCalledWith(url);
+  view.rerender(tree(true));
+  await screen.findByRole("img");
+  expect(fetcher.mock.calls.filter(([path]) => String(path).endsWith("/presentation"))).toHaveLength(2);
+  available = false; view.rerender(tree(false)); view.rerender(tree(true));
+  await screen.findByRole("button", { name: "Retry artwork permission" });
+  expect(fetcher.mock.calls.filter(([path]) => String(path).endsWith("/presentation"))).toHaveLength(3);
+  view.rerender(tree(false)); view.rerender(tree(true));
+  await screen.findByRole("button", { name: "Retry artwork permission" });
+  expect(fetcher.mock.calls.filter(([path]) => String(path).endsWith("/presentation"))).toHaveLength(3);
 });
 it("releases the Blob at the server cutoff without a new request", async () => {
   const url = `blob:${window.location.origin}/expiry-image`;
@@ -103,9 +134,10 @@ it("releases the Blob at the server cutoff without a new request", async () => {
   Object.defineProperty(URL, "createObjectURL", { configurable: true, value: () => url });
   Object.defineProperty(URL, "revokeObjectURL", { configurable: true, value: revoke });
   const cutoff = new Date(Date.now() + 10000).toISOString().replace(/\.\d{3}Z$/, "Z");
-  const { fetcher, button, view, tree } = await mountImage(async () => new Response(bytes, { headers: { ...headers, "X-GML-Image-Expires": cutoff } }));
+  let done!: (response: Response) => void;
+  const { fetcher, view, tree } = await mountImage(() => new Promise(resolve => { done = resolve; }));
   vi.useFakeTimers();
-  await act(async () => { fireEvent.click(button); });
+  await act(async () => done(new Response(bytes, { headers: { ...headers, "X-GML-Image-Expires": cutoff } })));
   expect(screen.getByRole("img", { name: "Synthetic garden · artwork" })).toHaveAttribute("src", url);
   view.rerender(tree(true)); fireEvent.mouseEnter(screen.getByRole("img"));
   await act(async () => { vi.advanceTimersByTime(10001); });

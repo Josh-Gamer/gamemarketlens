@@ -58,6 +58,10 @@ visual result. All three admissions are closed with their consumption preserved.
 Earlier missing receipts, native-reader/performance/human gates and wider public
 source-use rights remain open. Future preparation needs its own finite authority;
 cache loss, process restart or failure never automatically refills a consumed use.
+The [automatic visual follow-up](../project/security-contract-visual-automation.md)
+requests existing Web permission on report open, validates each cached release
+and offers manual retry after denial/failure. This changes interaction, not
+supplier rights or grant issuance; no new production image window is implied.
 
 ## Versions and user-visible support
 

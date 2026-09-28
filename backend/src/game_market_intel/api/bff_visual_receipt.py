@@ -22,6 +22,7 @@ def visual_headers(
             "version": 1,
             "use": preparation.use,
             "consumed": preparation.consumed,
+            "cache_reused": preparation.cache_reused,
             "requests": dict(preparation.bundle.requests),
             "cleanup": preparation.bundle.cleanup,
             "stopped_after": preparation.bundle.stopped_after,

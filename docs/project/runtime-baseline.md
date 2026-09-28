@@ -4,6 +4,12 @@ Status: current adopted-fact index, including bounded September26 joint observat
 
 ## Code, deployment and observation are separate
 
+The [security-contract and automatic-image follow-up](security-contract-visual-automation.md)
+implements r6sc0028 / frozen gml-security-v1 admission and bounded Web cache reuse.
+Production schema adoption remains the separately observed r5na0027 below until
+an explicitly approved migration/readback. Code delivery does not reopen the
+closed visual admissions or refresh earlier live-image evidence.
+
 | Evidence | Recorded authority |
 | --- | --- |
 | Prior joint-live deployed material (September26) | `5aaf9de56b25ba50ed1804854547af51dc1421c6`; tree `f1f6cf0bdc0027f21b3407cce2b53c43c0594e8d`; normal auto-deploy Live2026-09-26T10:36:07Z, closed startup10:36:00.280709Z |

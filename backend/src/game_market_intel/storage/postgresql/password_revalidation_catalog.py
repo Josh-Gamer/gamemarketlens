@@ -107,7 +107,11 @@ def capacity_catalog_revision(connection: Connection) -> str:
     ):
         raise ValueError("Password verification metadata unavailable.")
     if typed_absence:
-        return "r5na0027"
+        from game_market_intel.storage.postgresql.security_contract import (
+            latest_security_profile,
+        )
+
+        return latest_security_profile(connection)
     if empty_read:
         return "r5ri0026"
     if account_errors:

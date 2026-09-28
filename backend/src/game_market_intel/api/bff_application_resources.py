@@ -338,8 +338,14 @@ class BffApplicationResources:
 
                 owned.own(dispose)
                 stage = "database admission"
-                admitted_revision = await await_worker(
+                admitted_profile = await await_worker(
                     lambda: admit_application_database(engine, category)
+                )
+                # These are capability profiles, not Alembic migration observations.
+                admitted_revision = (
+                    "r5na0027"
+                    if admitted_profile == "gml-security-v1"
+                    else admitted_profile
                 )
                 if category == "authenticated":
                     self._itad_schema = admitted_revision in {

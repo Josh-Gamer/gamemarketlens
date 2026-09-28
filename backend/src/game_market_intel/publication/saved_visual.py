@@ -1,4 +1,4 @@
-"""Explicit per-request production preparation; no retained image cache."""
+"""Bounded preparation with session-checked reuse of the one approved Web entry."""
 
 from __future__ import annotations
 
@@ -6,6 +6,7 @@ import threading
 import time
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager
+from dataclasses import replace
 from datetime import datetime
 from uuid import UUID, uuid4
 
@@ -16,6 +17,7 @@ from game_market_intel.publication.assets import (
     IgdbPresentationAssets,
     VisualAdmission,
 )
+from game_market_intel.publication.visual_cache import WindowedVisualCache
 from game_market_intel.publication.visual_configuration import (
     SavedReportVisualConfiguration,
     VisualUse,
@@ -44,6 +46,7 @@ class VisualPreparation:
         self.bundle = AssetBundle()
         self.consumed = False
         self.attempted = False
+        self.cache_reused = False
 
     def active(self) -> bool:
         config = self.owner.config
@@ -89,6 +92,32 @@ class VisualPreparation:
         if self.attempted or not self.active():
             return AssetBundle()
         self.attempted = True
+        if self.use != "web":
+            return self._prepare()
+        with self.owner.web_cache.prepare() as acquired:
+            if not acquired:
+                return AssetBundle(status="Web image preparation is already pending.")
+            cached = self.owner.web_cache.get()
+            if cached is not None:
+                self.claim, self.consumed = cached.claim, True
+                if not self.release_permitted():
+                    self.owner.web_cache.discard()
+                    return AssetBundle()
+                self.cache_reused = True
+                self.bundle = replace(
+                    cached.bundle,
+                    requests=(),
+                    cleanup="not_requested",
+                    stopped_after="cache_reused",
+                    last_http_status=None,
+                )
+                return self.bundle
+            bundle = self._prepare()
+            if bundle.images and self.release_permitted():
+                self.owner.web_cache.put(self.claim, bundle)
+            return bundle
+
+    def _prepare(self) -> AssetBundle:
         deadline = time.monotonic() + 20
         self.consumed = self.owner.admission.check(
             self.owner.config,
@@ -138,6 +167,8 @@ class SavedVisualDelivery:
         self.closed = threading.Event()
         self._guard = threading.Lock()
         self._active: set[threading.Event] = set()
+        # Process memory only. A miss still needs the original durable unused claim.
+        self.web_cache = WindowedVisualCache(config.ends_at, clock)
 
     @contextmanager
     def lease(
@@ -172,3 +203,4 @@ class SavedVisualDelivery:
         with self._guard:
             for cancelled in self._active:
                 cancelled.set()
+        self.web_cache.close()
