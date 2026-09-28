@@ -7,7 +7,7 @@ import time
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from dataclasses import replace
-from datetime import datetime
+from datetime import datetime, timedelta
 from uuid import UUID, uuid4
 
 import httpx
@@ -17,11 +17,16 @@ from game_market_intel.publication.assets import (
     IgdbPresentationAssets,
     VisualAdmission,
 )
+from game_market_intel.publication.durable_visual_codec import (
+    decode_bundle,
+    encode_bundle,
+)
 from game_market_intel.publication.visual_cache import WindowedVisualCache
 from game_market_intel.publication.visual_configuration import (
     SavedReportVisualConfiguration,
     VisualUse,
 )
+from game_market_intel.publication.visual_release import CachedVisualRelease
 from game_market_intel.storage.postgresql.visual_admission import SavedVisualAdmission
 
 
@@ -51,7 +56,7 @@ class VisualPreparation:
     def active(self) -> bool:
         config = self.owner.config
         return not (self.cancelled.is_set() or self.owner.closed.is_set()) and (
-            config.permits(
+            config.permits_release(
                 self.user,
                 self.report,
                 self.digest,
@@ -62,7 +67,14 @@ class VisualPreparation:
         )
 
     def release_permitted(self) -> bool:
-        allowed = (
+        if self.owner.config.durable and self.cache_reused:
+            return (
+                self.active()
+                and self.owner.admission.cache(self.owner.config, self.use, "check")
+                == b"\x01"
+                and self.active()
+            )
+        allowed = bool(
             self.active()
             and self.consumed
             and self.owner.admission.check(
@@ -72,6 +84,15 @@ class VisualPreparation:
             )
         )
         return allowed and self.active()
+
+    def web_release(self) -> VisualAdmission | CachedVisualRelease:
+        c = self.owner.config
+        if c.durable:
+            now = self.owner.clock()
+            return CachedVisualRelease(
+                c, now, min(now + timedelta(hours=1), c.release_ends_at)
+            )
+        return self.visual_admission()
 
     def visual_admission(self) -> VisualAdmission:
         c = self.owner.config
@@ -92,6 +113,8 @@ class VisualPreparation:
         if self.attempted or not self.active():
             return AssetBundle()
         self.attempted = True
+        if self.owner.config.durable:
+            return self._durable_prepare()
         if self.use != "web":
             return self._prepare()
         with self.owner.web_cache.prepare() as acquired:
@@ -117,8 +140,33 @@ class VisualPreparation:
                 self.owner.web_cache.put(self.claim, bundle)
             return bundle
 
+    def _durable_prepare(self) -> AssetBundle:
+        c = self.owner.config
+        payload = self.owner.admission.cache(c, self.use, "load")
+        if payload is not None:
+            self.bundle = decode_bundle(payload, c)
+            self.cache_reused = True
+            if not self.release_permitted():
+                raise ValueError("Visual release unavailable.")
+            return self.bundle
+        # Cache absence/corruption never replenishes the durable acquisition claim.
+        if not c.permits(
+            self.user, self.report, self.digest, self.game, self.use, self.owner.clock()
+        ):
+            return AssetBundle()
+        bundle = self._prepare()
+        if bundle.images:
+            payload = encode_bundle(bundle, c)
+            if (
+                not self.active()
+                or self.owner.admission.cache(c, self.use, "store", self.claim, payload)
+                != b"\x01"
+            ):
+                raise ValueError("Private visual cache persistence unavailable.")
+        return bundle
+
     def _prepare(self) -> AssetBundle:
-        deadline = time.monotonic() + 20
+        deadline = 20 + time.monotonic()
         self.consumed = self.owner.admission.check(
             self.owner.config,
             self.use,
@@ -129,7 +177,19 @@ class VisualPreparation:
             return AssetBundle(status="No game images: visual preparation unavailable.")
 
         def permitted() -> bool:
-            return time.monotonic() < deadline and self.release_permitted()
+            c = self.owner.config
+            return (
+                time.monotonic() < deadline
+                and c.permits(
+                    self.user,
+                    self.report,
+                    self.digest,
+                    self.game,
+                    self.use,
+                    self.owner.clock(),
+                )
+                and self.release_permitted()
+            )
 
         adapter = IgdbPresentationAssets(
             self.visual_admission(),

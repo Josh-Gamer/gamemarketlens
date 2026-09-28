@@ -14,15 +14,22 @@ VISUAL_FUNCTIONS = frozenset(
     {
         "configure_saved_report_visual",
         "saved_report_visual_command",
+        "saved_report_visual_cache",
+        "expire_saved_report_visual_cache",
+        "delete_saved_report_visual_cache",
     }
 )
+VISUAL_AUTHENTICATED_FUNCTIONS = VISUAL_FUNCTIONS - {"configure_saved_report_visual"}
 LEGACY_VISUAL_CATALOG_SHA256 = (
     "45f82d311e2368f57d24967f83efcf27eb47eb3bd085254c7f5b20bef66076f7"
 )
 VISUAL_CATALOG_SHA256 = (
     "948ad132b9032f7c4331e00ce453171f11de7599cddf8507dd9053c9d2369c22"
 )
-VISUAL_SQL = _CATALOG_TEMPLATE.format(**CatalogLimits(2, 9, 25, 3, 2, 3)._asdict())
+DURABLE_VISUAL_CATALOG_SHA256 = (
+    "2354ec8e95c6ed3525e588d64dfb87a19698657d95e52826ea72c7d44e83f664"
+)
+VISUAL_SQL = _CATALOG_TEMPLATE.format(**CatalogLimits(2, 12, 28, 3, 2, 6)._asdict())
 
 
 def visual_catalog_snapshot(connection: Connection) -> object:
@@ -36,10 +43,15 @@ def visual_catalog_snapshot(connection: Connection) -> object:
 
 
 def admit_visual_catalog(
-    connection: Connection, *, application_inventory: bool = False
+    connection: Connection,
+    *,
+    application_inventory: bool = False,
+    durable: bool = False,
 ) -> None:
     digest = catalog_fingerprint(visual_catalog_snapshot(connection))
-    accepted = {VISUAL_CATALOG_SHA256}
+    accepted = {DURABLE_VISUAL_CATALOG_SHA256}
+    if not durable:
+        accepted.add(VISUAL_CATALOG_SHA256)
     if application_inventory:
         # Closed startup can span the explicit upgrade. Image-resource admission
         # still requires the current catalog through the strict default below.
@@ -48,8 +60,8 @@ def admit_visual_catalog(
         raise ValueError("Saved visual catalog unavailable.")
 
 
-def require_visual_schema(engine: Engine) -> None:
+def require_visual_schema(engine: Engine, *, durable: bool = False) -> None:
     with engine.connect() as connection:
         connection.execute(text("SET TRANSACTION READ ONLY"))
         connection.execute(text("SET LOCAL statement_timeout = '5s'"))
-        admit_visual_catalog(connection)
+        admit_visual_catalog(connection, durable=durable)

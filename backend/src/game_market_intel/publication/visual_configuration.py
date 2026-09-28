@@ -6,12 +6,13 @@ import json
 import re
 from collections.abc import Mapping
 from dataclasses import asdict, dataclass
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from typing import Literal
 from uuid import UUID
 
 VISUAL_KEY = "GMI_BFF_SAVED_REPORT_VISUAL"
 VISUAL_VERSION = "saved-report-visual-v1"
+DURABLE_VISUAL_VERSION = "saved-report-visual-v2"
 VisualUse = Literal["web", "pdf"]
 
 
@@ -30,6 +31,33 @@ class SavedReportVisualConfiguration:
     bytes_per_preparation: int
     delivery: str
     use_basis: str
+    display_ends_at: datetime | None = None
+
+    @property
+    def durable(self) -> bool:
+        return self.version == DURABLE_VISUAL_VERSION
+
+    @property
+    def release_ends_at(self) -> datetime:
+        return self.display_ends_at or self.ends_at
+
+    def permits_release(
+        self,
+        owner: UUID,
+        report: str,
+        digest: str,
+        game: int,
+        use: VisualUse,
+        now: datetime,
+    ) -> bool:
+        return (
+            owner == self.owner_user_id
+            and report == self.report_id
+            and digest == self.canonical_sha256
+            and game == self.game_id
+            and self.starts_at <= now < self.release_ends_at
+            and (self.web_preparations if use == "web" else self.pdf_preparations) == 1
+        )
 
     def permits(
         self,
@@ -53,8 +81,11 @@ class SavedReportVisualConfiguration:
         result = asdict(self)
         for key in ("admission_id", "owner_user_id"):
             result[key] = str(result[key])
-        for key in ("starts_at", "ends_at"):
-            result[key] = result[key].strftime("%Y-%m-%dT%H:%M:%SZ")
+        for key in ("starts_at", "ends_at", "display_ends_at"):
+            if result[key] is None:
+                del result[key]
+            else:
+                result[key] = result[key].strftime("%Y-%m-%dT%H:%M:%SZ")
         return result
 
 
@@ -78,17 +109,22 @@ def load_visual_configuration(
             return value
 
         value = json.loads(raw, object_pairs_hook=unique)
-        if type(value) is not dict or set(value) != set(
-            SavedReportVisualConfiguration.__dataclass_fields__
-        ):
+        if type(value) is not dict:
             raise ValueError()
-        if value["version"] != VISUAL_VERSION or value["delivery"] != "private-owner":
+        fields = set(SavedReportVisualConfiguration.__dataclass_fields__)
+        if value.get("version") == VISUAL_VERSION:
+            fields.remove("display_ends_at")
+        elif value.get("version") != DURABLE_VISUAL_VERSION:
+            raise ValueError()
+        if set(value) != fields or value["delivery"] != "private-owner":
             raise ValueError()
         for key in ("admission_id", "owner_user_id"):
             if type(value[key]) is not str or str(UUID(value[key])) != value[key]:
                 raise ValueError()
             value[key] = UUID(value[key])
-        for key in ("starts_at", "ends_at"):
+        for key in ("starts_at", "ends_at", "display_ends_at"):
+            if key not in value:
+                continue
             original = value[key]
             parsed = datetime.strptime(original, "%Y-%m-%dT%H:%M:%SZ").replace(
                 tzinfo=UTC,
@@ -98,7 +134,13 @@ def load_visual_configuration(
             value[key] = parsed
         if not 0 < (value["ends_at"] - value["starts_at"]).total_seconds() <= 3600:
             raise ValueError()
-        if not re.fullmatch(r"report-[0-9a-f]{12}", value["report_id"]):
+        if "display_ends_at" in value and not (
+            value["ends_at"]
+            <= value["display_ends_at"]
+            <= value["starts_at"] + timedelta(days=30)
+        ):
+            raise ValueError()
+        if re.fullmatch(r"report-[0-9a-f]{12}", value["report_id"]) is None:
             raise ValueError()
         if not re.fullmatch(r"[0-9a-f]{64}", value["canonical_sha256"]):
             raise ValueError()

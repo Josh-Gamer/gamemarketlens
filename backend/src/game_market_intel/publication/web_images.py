@@ -22,6 +22,7 @@ from game_market_intel.publication.assets import (
     VisualAdmission,
     safe_image,
 )
+from game_market_intel.publication.visual_release import CachedVisualRelease
 
 
 @dataclass(frozen=True, slots=True, repr=False)
@@ -34,13 +35,16 @@ class WebImage:
 class WebPresentation:
     def __init__(
         self,
-        admission: VisualAdmission | None = None,
+        admission: VisualAdmission | CachedVisualRelease | None = None,
         assets: AssetBundle = AssetBundle(),
         *,
         synthetic: bool = False,
     ) -> None:
         if (
-            (admission is not None and type(admission) is not VisualAdmission)
+            (
+                admission is not None
+                and type(admission) not in (VisualAdmission, CachedVisualRelease)
+            )
             or type(assets) is not AssetBundle
             or type(synthetic) is not bool
             or len(assets.images) > 3

@@ -2,9 +2,20 @@
 
 Status: compact historical entries and compatibility navigation. Current adopted facts belong to [handoff](../../PROJECT_HANDOFF.md), not an append-only production log. This ledger records bounded results; an old approval/window cannot be inherited.
 
+## September28 — Private durable saved-report images
+
+[Primary record](../project/durable-saved-report-visual-cache.md): from1345753,
+v2 adds exact private PG bytes and a finite display window while preserving
+one-hour acquisition and consumed claims. Standard protected entry/task PG proved
+both Web/PDF orders after restart/new login/acquisition expiry, zero extra
+providers, owner/deletion/corruption/expiry checks. Focused207, strict typing21,
+Ruff19, measured320/390/640 browser and all21 cached PDF pages passed. Failures
+remain recorded. Actual material CI/main-only delivery is the current gate;
+production storage/provider/retention adoption needs the exact table.
+
 ## September28 — Pure legacy CLI/backend retirement
 
-[Primary record](../project/legacy-backend-retirement.md): native main-only
+[Prior record](../project/legacy-backend-retirement.md): native main-only
 79541d1→f3c8339→e5667a4 delivered45 exclusive source/test retirements; formal16/16,
 two formal CLI paths and explicit-root maintenance5/four capabilities remain.
 Complete CI36481307548/job109129310031 passed9444 backend/two skips (195.52s),

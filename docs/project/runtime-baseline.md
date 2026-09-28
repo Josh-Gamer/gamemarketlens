@@ -101,8 +101,12 @@ startup2026-09-28T17:30:24.882872Z. Selector absent/shared key names retained,
 normal logout/Signed out/Blob0 and RAM credential release17:31:24Z were observed.
 The [follow-up record](security-contract-visual-automation.md) retains initial
 trace truncation, unavailable response bodies and the distinction between receipt
-hashes, actual image decode and original DOM serialization. Current cache is
-finite process memory; continuous display/private durable cache remains next.
+hashes, actual image decode and original DOM serialization. That production
+acceptance used finite process memory. The later [private cache implementation](durable-saved-report-visual-cache.md)
+adds independently catalog-admitted v2 PostgreSQL persistence, separate acquisition/
+display cutoffs and bounded expiry/closure. Standard-entry task-PG and Web/PDF
+checks are offline evidence; no production cache migration or new image window
+is inferred. r6sc0028/gml-security-v1 and the latest closed production state remain.
 Local resource measurements are not a Linux production SLA. Current handoff
 keeps material CI and later source/deployment observations separate.
 

@@ -22,6 +22,34 @@ class SavedVisualAdmission:
     ) -> None:
         self._factory = factory
 
+    def cache(
+        self,
+        config: SavedReportVisualConfiguration,
+        use: VisualUse,
+        action: str,
+        claim: UUID | None = None,
+        payload: bytes | None = None,
+    ) -> bytes | None:
+        if not config.durable:
+            return None
+        with self._factory(config.owner_user_id) as transaction:
+            transaction.bound_saved_visual_queries()
+            original = transaction.automatic_reports.read_active(config.report_id)
+            if (
+                hashlib.sha256(original.report_json_bytes).hexdigest()
+                != config.canonical_sha256
+            ):
+                return None
+            result = transaction.saved_visual_cache(
+                json.dumps(config.document(), separators=(",", ":")),
+                use,
+                action,
+                claim,
+                payload,
+            )
+            transaction.commit()
+        return result
+
     def check(
         self,
         config: SavedReportVisualConfiguration,

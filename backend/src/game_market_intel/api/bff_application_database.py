@@ -247,6 +247,7 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                 )
             ).all()
             from game_market_intel.storage.postgresql.visual_catalog import (
+                VISUAL_AUTHENTICATED_FUNCTIONS,
                 VISUAL_FUNCTIONS,
                 VISUAL_TABLE,
                 admit_visual_catalog,
@@ -459,7 +460,7 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                     "LEFT JOIN pg_catalog.pg_collation coll "
                     "ON coll.oid=a.attcollation "
                     "WHERE n.nspname='gmi' AND c.relkind='r' AND a.attnum>0 "
-                    "AND NOT a.attisdropped ORDER BY c.relname,a.attnum LIMIT 314"
+                    "AND NOT a.attisdropped ORDER BY c.relname,a.attnum LIMIT 317"
                 )
             ).all()
             required_columns = {
@@ -520,7 +521,7 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                     "ON n.oid=p.pronamespace "
                     "WHERE n.nspname='gmi' "
                     "ORDER BY p.proname, p.oid LIMIT "
-                    + ("61" if admitted_profile == "gml-security-v1" else "60")
+                    + ("64" if admitted_profile == "gml-security-v1" else "63")
                 ),
                 {"role": expected.target},
             ).all()
@@ -533,7 +534,7 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                 for row in functions:
                     if row[0] in VISUAL_FUNCTIONS:
                         permitted = category == "authenticated" and (
-                            row[0] == "saved_report_visual_command"
+                            row[0] in VISUAL_AUTHENTICATED_FUNCTIONS
                         )
                         if row[4] != permitted or row[5] != permitted:
                             raise BffDatabaseAdmissionError()

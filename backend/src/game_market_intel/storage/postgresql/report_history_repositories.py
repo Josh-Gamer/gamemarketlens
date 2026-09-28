@@ -333,6 +333,21 @@ class PostgresqlAutomaticReportRepository:
         )
         if retired != [report_id]:
             raise AutomaticReportIntegrityError()
+        # Optional additive catalog: deleting a report also removes its private
+        # visual bytes in this transaction. Older databases keep their behavior.
+        if (
+            self._session.scalar(
+                text(
+                    "SELECT to_regprocedure("
+                    "'gmi.delete_saved_report_visual_cache(text)')"
+                )
+            )
+            is not None
+        ):
+            self._session.execute(
+                text("SELECT gmi.delete_saved_report_visual_cache(:report)"),
+                {"report": report_id},
+            )
         bundles = self._snapshots(report_id=report_id)
         if len(bundles) != 1:
             raise AutomaticReportIntegrityError()

@@ -242,6 +242,29 @@ class PostgresqlAuthenticatedPersistenceUnitOfWork:
             is True
         )
 
+    def saved_visual_cache(
+        self,
+        document: str,
+        use: str,
+        action: str,
+        claim: UUID | None = None,
+        payload: bytes | None = None,
+    ) -> bytes | None:
+        self.bound_saved_visual_queries()
+        assert self._session is not None
+        result = self._session.execute(
+            text(
+                "SELECT gmi.saved_report_visual_cache("
+                "CAST(:document AS jsonb),:use,:action,:claim,:payload)"
+            ),
+            dict(
+                document=document, use=use, action=action, claim=claim, payload=payload
+            ),
+        ).scalar_one()
+        if result is not None and not isinstance(result, bytes):
+            raise ValueError("Private visual cache unavailable.")
+        return result
+
     @property
     def joint_sources(self) -> PostgresqlJointSourceRepository:
         self._assert_repository_active()

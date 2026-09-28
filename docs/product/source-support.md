@@ -64,8 +64,12 @@ and offers manual retry after denial/failure. Its separately approved September2
 Web-only window proved real automatic display, zero-provider cache reuse and
 closed automatic/manual denial, then closed the fourth admission and removed the
 selector. These bounded observations grant no supplier rights, renewable budget
-or future window. Current cache is finite process memory; persistent private
-storage and continuous display permission remain a separate authorized follow-up.
+or future window. The [private cache implementation](../project/durable-saved-report-visual-cache.md)
+adds explicit v2 PostgreSQL bytes and a finite display cutoff independent of the
+one-hour acquisition window. It validates current owner/session/report access on
+each release and survives application reconstruction without refilling claims.
+The prior production windows used v1 process memory; new persistent production
+storage/use requires its own exact adoption and custody authority.
 
 ## Versions and user-visible support
 

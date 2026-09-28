@@ -57,7 +57,12 @@ PDF keeps its own independently admitted preparation. Each allowance is consumed
 before acquisition and is not replenished by failure, cache loss or restarting.
 Image failure does not refresh facts, change coverage or bypass authorization.
 [Automatic image behavior](../project/security-contract-visual-automation.md)
-explains the finite cache and separate production-adoption boundary.
+and [private persistence](../project/durable-saved-report-visual-cache.md) explain
+separate acquisition/display windows. An explicitly adopted v2 private cache
+survives deployments and fresh same-owner sessions until its fixed display cutoff.
+Web and PDF retain separate permissions. Expiry denies release; report deletion
+or explicit closure also removes the active cached bytes. Backups/downloads are
+independent, and production adoption is recorded separately.
 See [PDF implementation](../project/gamemarketlens-research-pdf.md) and
 [standard image wiring/acceptance](../project/saved-report-visual-live-acceptance.md).
 

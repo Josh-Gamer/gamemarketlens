@@ -93,7 +93,7 @@ def private_presentation(
                 )
             )
             bundle = visual.prepare()
-            presentation = WebPresentation(visual.visual_admission(), bundle)
+            presentation = WebPresentation(visual.web_release(), bundle)
             scope.callback(presentation.close)
         if presentation is None:
             return safe_report_error(404, "report_not_found")

@@ -8,6 +8,14 @@ Durable joint manifest/grants/runs/permits live under [joint_registry.py](../../
 
 [Published result unions](../../backend/src/game_market_intel/research_reports/published_results.py) reject unknown families/schemas. Owner-scoped publication commits immutable canonical JSON/Markdown, metadata and lineage. Root/child share five active protected slots; one concurrent fifth-slot winner does not imply eviction. Canonical originals, a generated response, a saved UI label, download request and actual disk bytes are separate evidence points.
 
-Same-scope regeneration retains bindings/source set/locale/platform/region/use version and parent/root. New input scope requires a new root. C17's optional Store capsule does not turn a synthetic acknowledgement into production persistence. Account export and report-artifact download are separate data-rights operations.
+Same-scope regeneration retains bindings/source set/locale/platform/region/use version and parent/root. New input scope requires a new root. C17's optional Store capsule does not turn a synthetic acknowledgement into production persistence. Report-artifact download and account export are separate data-rights operations.
+
+[Private presentation persistence](../project/durable-saved-report-visual-cache.md)
+uses the independent forced-RLS visual admission table, separate Web/PDF bytes and
+a fixed display cutoff. Standard protected resources validate the exact visual
+catalog. Acquisition claims remain limited to their original one-hour window;
+current owner/session/canonical checks govern every cached release. Report deletion
+or explicit visual close clears active bytes without rewriting originals or
+resetting claims. This does not change gml-security-v1 or the Alembic head.
 
 [Joint contract](../contracts/reports/phase_6g_r4_joint_report_contract.md), [implementation](../contracts/reports/phase_6g_r4_joint_report_implementation.md) and [C17](../contracts/sources/phase_6g_c17_steam_candidates.md) own exact budgets/schema/acceptance. [Bounded live evidence](../project/joint-live-acceptance.md) records one six-stream Hollow Knight root with partial coverage and incomplete original-response capture. Wider/public acceptance remains open; the retained [readiness package](../project/joint-live-readiness.md) itself performs no run.

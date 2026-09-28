@@ -519,7 +519,20 @@ class BffApplicationResources:
                     or self._factories.web_presentation is not None
                 ):
                     raise ValueError("Production visual resources are invalid.")
-                await await_worker(lambda: require_visual_schema(engines[0]))
+                durable_visual = config.saved_visual.durable
+                await await_worker(
+                    lambda: require_visual_schema(engines[0], durable=durable_visual)
+                )
+                if durable_visual:
+                    from game_market_intel.storage.postgresql import visual_cache_expiry
+
+                    owned.own_client(
+                        visual_cache_expiry.SavedVisualExpiry(
+                            engines[0],
+                            config.saved_visual,
+                            self._factories.utc_clock,
+                        )
+                    )
                 keys = config.visual_keys
 
                 def visual_credentials() -> tuple[str, str]:

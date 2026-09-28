@@ -154,8 +154,8 @@ def test_only_bounded_metadata_read_after_readonly_transaction(
     assert all("FROM gmi." not in sql for sql in statements)
     assert "LIMIT 3" in statements[4]
     assert "LIMIT 33" in statements[6]
-    assert "LIMIT 314" in statements[8]
-    assert "LIMIT 60" in statements[9]
+    assert "LIMIT 317" in statements[8]
+    assert "LIMIT 63" in statements[9]
 
 
 @pytest.mark.parametrize("failure", range(10))

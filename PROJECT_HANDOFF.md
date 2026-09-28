@@ -6,7 +6,14 @@ This is a rolling snapshot, not an append-only history. Start with [AGENTS](AGEN
 
 ## Fresh authority and baseline
 
-The latest legacy backend retirement started at verifiedb973028 and delivered
+The private durable-image slice starts from verified1345753891723f45a53b0f8e2bd75d6c16816704,
+tree8bca1f1a0f8edf4f1c44b2158b10aae1e3dc57ca, sole parent6690486.
+Assigned branch codex/durable-saved-visuals owns the implementation. Fresh native
+fetch/refs/direct remote and GitHub agree; no unrelated MOVED MAIN. Current
+material CI and native main-only delivery are the next gate; production adoption
+remains separately gated by the exact execution table.
+
+The preceding legacy backend retirement started at verifiedb973028 and delivered
 79541d1→f3c8339→e5667a4cc70d1e9e23671bb4243cd9769aac3c62 (final runtime/test
 material; tree7969d05535c9a5ed305f9726640a46dbed42acd6, sole parentf3c8339).
 The in-scope README correction669048684258bfc1f7bfe8f1d21ddf54271f6899
@@ -64,7 +71,19 @@ The prior joint-live deployed material is `5aaf9de56b25ba50ed1804854547af51dc142
 
 ## Current slice and delivery
 
-The author-ordered pure legacy CLI/backend retirement is delivered; see the
+The [private durable-image record](docs/project/durable-saved-report-visual-cache.md)
+owns the new v2 configuration, exact visual-catalog upgrade, separate Web/PDF
+bytes, acquisition/display windows and expiry/closure. Standard-entry dedicated
+PG proved restart/new login and post-acquisition cache reuse with zero additional
+provider/key reads, both use orders, concurrency, corrupt/missing bytes, owner
+isolation, report deletion and expiry. Focused207 tests,21-file strict typing,
+19-file Ruff, actual320/390/640 bilingual/theme browser checks and all21 pages of
+a cached synthetic v5 PDF passed. Failures and fixture limits are retained there.
+Production r6sc0028/gml-security-v1, closed permissions and old custody are unchanged;
+no new real account, DB, provider, credential or model activity. After material
+CI/delivery, one exact production migration/adoption/retention table is required.
+
+The preceding pure legacy CLI/backend retirement is delivered; see its
 [primary record](docs/project/legacy-backend-retirement.md). Local feature
 codex/retire-legacy-backend used the native direct FF/main-only path above.
 Removed45 exclusive source/test files and retired branches; formal16/16, formal
