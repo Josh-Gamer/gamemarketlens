@@ -1,5 +1,6 @@
 """Task-PG proof of forward upgrade and explicit operator-only new attempts."""
 
+import asyncio
 import json
 from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime, timedelta
@@ -52,6 +53,9 @@ def verify_upgrade(resources, migration):
 
     with migration.begin() as c:
         _install_visual_schema_v1(c)
+    from tools.verification.saved_visual_compatibility_cases import verify_legacy_entry
+
+    asyncio.run(verify_legacy_entry(resources, document))
     assert configure(runtime.operator_engine, "adopt", document)
     with admin.begin() as c:
         c.execute(

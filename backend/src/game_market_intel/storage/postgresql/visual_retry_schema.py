@@ -12,13 +12,12 @@ from game_market_intel.storage.postgresql.research_cost_catalog import (
     catalog_fingerprint,
 )
 from game_market_intel.storage.postgresql.visual_catalog import (
+    LEGACY_VISUAL_CATALOG_SHA256,
     admit_visual_catalog,
     visual_catalog_snapshot,
 )
 
-LEGACY_VISUAL_SHA256 = (
-    "45f82d311e2368f57d24967f83efcf27eb47eb3bd085254c7f5b20bef66076f7"
-)
+LEGACY_VISUAL_SHA256 = LEGACY_VISUAL_CATALOG_SHA256
 UPGRADE = """
 ALTER TABLE gmi.saved_report_visual_admissions DROP CONSTRAINT
     saved_report_visual_admissions_owner_user_id_report_id_key;

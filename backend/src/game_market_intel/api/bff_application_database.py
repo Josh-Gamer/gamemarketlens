@@ -254,7 +254,7 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
 
             visual_rows = [row for row in tables if row[0] == VISUAL_TABLE]
             if visual_rows:
-                admit_visual_catalog(connection)
+                admit_visual_catalog(connection, application_inventory=True)
                 if any(row[5] or row[6] for row in visual_rows):
                     raise BffDatabaseAdmissionError()
                 tables = [row for row in tables if row[0] != VISUAL_TABLE]

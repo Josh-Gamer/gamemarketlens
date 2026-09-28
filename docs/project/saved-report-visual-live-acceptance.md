@@ -345,6 +345,29 @@ job108882866599 failed Ruff format on four files; downstream tests were skipped.
 Literal formatting corrections preserved each Python AST; twelve affected Python
 files then passed the formatter check. The added report-component regression also
 covers the consumed Cloudflare header through actual Blob/download handling; all12 focused component cases passed (10.68s, unchanged workers/isolation/retries).
+Material a4f0103 completed all28 CI steps in36409455274/job108885947129:
+9829 backend cases/2 skips, both strict typing targets/592 files, canonical CLI,
+1342 frontend cases/88 files and129 extension cases/14 files, types/builds/loader.
+CI bundle58/3,111,590 bytes and main JS972592 are a separate build from the local
+bundle; the Vite warning and original-main performance comparison remain open.
+Its automatic deploy dep-dat4g767bikc73aphbo0 failed startup with exit3 and the
+bounded diagnostic `BFF report resource lifecycle failed.` at10:58:59/10:59:16Z.
+This was not a successful closed startup or new live-image evidence.
+
+The standard application reproduced a closed-startup failure on the exact legacy
+visual catalog. Generic application inventory now recognizes only the two frozen
+legacy/current fingerprints; configured image resources still require the current
+fingerprint. Unknown catalogs and application table grants remain denied. This
+bridges the explicit upgrade without performing it, enabling images, or changing
+r5na0027. The generic production error alone does not prove a unique root cause.
+Local correction passed84 focused cases, four-file typing and six-file Ruff.
+Fresh task PG proved absent/disabled legacy startup, configured-legacy denial with
+zero image-key reads/HTTP, the exact upgrade/old-claim/concurrent-use matrix and all
+existing standard-entry image/failure cases. The first corrected fixture omitted
+required same-origin GET headers; it was repaired and rerun in a fresh PG, without
+weakening the application check. Full local suites were NOT RERUN - CI-owned.
+The corrected material CI/deploy and live acceptance remain required.
+
 All three fresh-input processes reached their original10:15:00Z cutoff and recorded
 process_closed. No failure-triggered disk cache or secret persistence was added.
 The retry requires the precise forward catalog operation, a new fixed admission ID
