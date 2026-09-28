@@ -119,6 +119,24 @@ are NOT RUN here. Prior frontend and real28-page visual evidence remains dated;
 the author already accepted that real visual result. Current Vite advisory and
 original-main performance comparison remain open.
 
+## First material CI and repair
+
+Material79541d13cf3c2acbc135eaa7dd63498c7f26219e (tree
+ce097cccfb6e1ef6b6954e4e28ddf3dd31b29c9e, parentb973028) was native FF/main-only
+pushed and read back through native refs/direct remote/GitHub, clean/main-origin0/0.
+CI36478780629/job109119007874 failed in complete Linux typing: one untyped
+synthetic test-route decorator, because its dynamic module import gave the
+backend an Any type. Ruff format/lint passed; backend/frontend/extension/CLI/builds
+were SKIPPED, not accepted. The job ran20:23:00–20:24:16Z. The correction gives the
+synthetic backend an explicit FastAPI type; assertions and runtime code do not
+change. The initial focused typing invocation from the repository root did not
+select backend's strict configuration; it was not canonical typing acceptance.
+A first isolated-file correction check also failed import resolution. The corrected
+backend-cwd invocation included its imported source owners: strict typing3 files,
+seven affected tests in0.13s and Ruff passed. No product assertion was changed.
+The corrected material needs full applicable acceptance, including frontend
+and extension that never ran in the first material workflow.
+
 ## Documentation and next outcome
 
 Current backend/local guides, architecture/positioning, source/runtime inventory,

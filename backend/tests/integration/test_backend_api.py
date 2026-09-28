@@ -90,7 +90,7 @@ def test_unexpected_internal_error_returns_safe_error_envelope(
         "OPENAI_API_KEY=sk-test prompt raw provider payload token secret"
     )
 
-    backend = api_app.create_app(settings=load_settings(env_file=None))
+    backend: FastAPI = api_app.create_app(settings=load_settings(env_file=None))
 
     @backend.get("/synthetic-error")
     def synthetic_error() -> None:
