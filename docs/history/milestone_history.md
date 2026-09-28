@@ -4,16 +4,19 @@ Status: compact historical entries and compatibility navigation. Current adopted
 
 ## September28 — Pure legacy CLI/backend retirement
 
-[Primary record](../project/legacy-backend-retirement.md): from verifiedb973028,
-retired45 exclusive source/test files and old generation/capture branches;
-formal16/16, two formal CLI paths and explicit-root read/delete5/four capabilities
-remain. Frozen synthetic formats preserve old-data/privacy coverage without the
-retired generator. Focused29/36/224 groups, changed typing/Ruff and corrected9446
-collection passed; fixture/harness/import failures and invalid-root correction
-are preserved. Material CI/native main-only delivery are the current gate.
-No production migration/provider/account activity or held-data scan/deletion.
-The preceding exact draft removal is recorded separately; private durable
-image bytes/continuous display is next, with fresh adoption authority required.
+[Primary record](../project/legacy-backend-retirement.md): native main-only
+79541d1→f3c8339→e5667a4 delivered45 exclusive source/test retirements; formal16/16,
+two formal CLI paths and explicit-root maintenance5/four capabilities remain.
+Complete CI36481307548/job109129310031 passed9444 backend/two skips (195.52s),
+693 frontend (148.71s),129 extension (6.81s), both555-file typing targets,
+Ruff/CLI/builds/loader; job8m13s. Initial typing and obsolete sample-command
+failures remain recorded with their scoped corrections. README correction6690486
+docs CI36482183080/job109132470783 passed;19 runtime steps skipped.
+Auto-Deploy dep-datd9i2vcj2c73dj3vug/sourcee5667a4 Live20:59:06Z,
+research-closed startup20:58:59.902447Z; Node24.21.0 unchanged. No production
+migration/provider/account activity or held-data scan/deletion. Exact draft
+cleanup belongs to the preceding slice. Durable private image bytes/continuous
+display remains the next outcome, with fresh adoption/custody authority required.
 
 ## September28 — Legacy frontend retirement
 

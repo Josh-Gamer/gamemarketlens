@@ -6,7 +6,19 @@ This is a rolling snapshot, not an append-only history. Start with [AGENTS](AGEN
 
 ## Fresh authority and baseline
 
-The security-contract/automatic-visual follow-up started from verified pushed
+The latest legacy backend retirement started at verifiedb973028 and delivered
+79541d1→f3c8339→e5667a4cc70d1e9e23671bb4243cd9769aac3c62 (final runtime/test
+material; tree7969d05535c9a5ed305f9726640a46dbed42acd6, sole parentf3c8339).
+The in-scope README correction669048684258bfc1f7bfe8f1d21ddf54271f6899
+(treecf701d55f29e5a07027a816dc648ec5b438809cf, parente5667a4) changed documents
+only. Native feature/direct FF/main-only push, fetch/FETCH_HEAD/HEAD/main/
+origin/main/direct remote and GitHub readback agreed; both worktrees clean and
+main/origin0/0. Only this authorized lineage moved main. Complete material CI,
+docs CI and normal automatic deployment are recorded in the current section.
+This compact two-file correction records completed facts; resolve its eventual
+SHA from fresh Git. No PR, remote feature, tag or Release was created.
+
+The preceding security-contract/automatic-visual follow-up started from verified pushed
 main d0a7928411b1b59e806c6eaa65682925a51752d9, tree
 152aec4493fa996bb3d5cf150ea25e639f4a16a8, parent9271528. Local feature
 codex/security-contract-visual-automation delivered material be20f54, the retained
@@ -52,23 +64,33 @@ The prior joint-live deployed material is `5aaf9de56b25ba50ed1804854547af51dc142
 
 ## Current slice and delivery
 
-The author-ordered pure legacy CLI/backend retirement is implemented; see the
-[primary record](docs/project/legacy-backend-retirement.md). Starting authority
-b973028d9fa8a19904c97077c065508ebd0c5198 (tree7d1e5faa, parent64c31cf) was
-reverified by native fetch/refs/direct remote and GitHub, main/origin0/0. Assigned
-local branch codex/retire-legacy-backend owns the change; material CI and native
-FF/main-only delivery remain the current gate.
+The author-ordered pure legacy CLI/backend retirement is delivered; see the
+[primary record](docs/project/legacy-backend-retirement.md). Local feature
+codex/retire-legacy-backend used the native direct FF/main-only path above.
+Removed45 exclusive source/test files and retired branches; formal16/16, formal
+report CLI, protected security/source/cost/PDF and old formats remain. Separate
+loopback-only local_data_app exposes5 operations/four capabilities for explicit-root
+read/delete; no new Project/D1 capture. Two canonical CLI paths retain one mock
+output pair and all provider/network guards. No production migration, provider/
+account request or held-data scan/deletion occurred; physical r6sc0028 and the
+gml-security-v1 contract are unchanged.
 
-Removed45 exclusively legacy source/test files and retired branches; formal16/16,
-formal report CLI, protected security/source/cost/PDF and old formats remain.
-Separate loopback-only local_data_app exposes5 operations/four capabilities for
-explicit-root read/delete; no new Project/D1 capture. Canonical CLI keeps two
-formal paths/one mock output pair and all network/provider guards. No production
-migration, live provider/account request or held-data scan/deletion occurred.
-Focused groups29/36/224 passed (overlapping), changed-file typing/Ruff passed;
-9446 tests collect. Initial fixture/harness/import failures and the repaired
-invalid-root CLI defect are preserved. Full applicable acceptance belongs to
-actual material CI; no duplicate local full suite or new UI/native gate claim.
+Complete CI36481307548/job109129310031 at e5667a4 passed9444 backend/two skips
+(195.52s),693 frontend/54 files (148.71s),129 extension/14 files (6.81s), both
+555-file typing targets, Ruff, two offline CLI paths/zero providers, builds,
+protected loader and required-step validation. Job20:49:27–20:57:40Z,8m13s;
+workflow queue-inclusive duration13m22s. Backend-only push36481183129/
+job109126937687 separately passed9444/two skips (235.00s). The first typing
+failure and the subsequent obsolete sample-command assertion failures are
+preserved, with focused fixes; no failed run is relabelled. README correction
+docs CI36482183080/job109132470783 passed with19 runtime steps SKIPPED.
+No local full-suite duplication or new UI/native/live-image acceptance is claimed.
+
+Normal Auto-Deploy dep-datd9i2vcj2c73dj3vug from e5667a4 is Live at
+2026-09-28T20:59:06Z; research-closed startup20:58:59.902447Z, Node24.21.0 and
+one worker. No manual deployment/configuration change. Current CI bundle:
+58 files/3,112,855 bytes, main JS974,152 bytes. The Vite advisory and original-main
+performance comparison remain open; this is not a performance acceptance.
 
 Preceding frontend retirement is delivered through b973028; full CI36470168633/
 job109092115415 at26a0f79 passed and normal Auto-Deploy
