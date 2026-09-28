@@ -1,6 +1,6 @@
 # Adopted runtime baseline
 
-Status: current adopted-fact index, updated with the bounded September26,2026 joint observations. This page owns operational facts; [joint acceptance](joint-live-acceptance.md) owns the detailed new receipts and limits, and [source support](../product/source-support.md) owns source-specific evidence. Resolve current pushed main before acting; documentation dates do not refresh production observations.
+Status: current adopted-fact index, including bounded September26 joint observations and the separately approved September28 Node alignment. This page owns operational facts; [joint acceptance](joint-live-acceptance.md) owns the detailed new receipts and limits, and [source support](../product/source-support.md) owns source-specific evidence. Resolve current pushed main before acting; documentation dates do not refresh production observations.
 
 ## Code, deployment and observation are separate
 
@@ -37,6 +37,13 @@ Earlier production acceptance observed readiness204 and empty callback401. The S
 
 ## Hosting and cost
 
+The approved [September28 Node alignment](render-node-alignment.md) changed the
+existing Render NODE_VERSION override from24.14.1 to24.21.0. Deployment
+`dep-dasujsvpn0mc73a54oa0` from efd270b is Live; logs selected24.21.0 and reported
+research-closed startup04:17:16.975721Z. HTTPS readiness returned204/zero/no-store
+at04:17:55.7203875Z. This closes the Node mismatch with system/project/CI; Auth0
+Action Node22 stays independent. It does not refresh other production evidence.
+
 The adopted platform is one **USD7/month Render instance**, one worker, with the existing Neon database. Common static-file caching, HTTP readiness and the safe Blueprint settings have been adopted; these are no longer pending recommendations. Keep 0.5 CPU / 512 MB, existing pool owners and 25-second application / 30-second platform drain distinctions from the [performance acceptance](../contracts/operations/phase_6g_r5_1_render_performance.md). Free sleep describes the earlier deployment or separately applicable free components, not this paid service.
 
 [GPT-6 Luna execution and ledger migration](../contracts/operations/phase_6g_gpt6_luna_migration.md) is completed within its bounded acceptance. Historical model prices, usage and operations are immutable. Global and account-A accounting represent the same spend and must not be added. Sustained research, future pricing, abuse policy and wider quality remain open.
@@ -63,13 +70,15 @@ material CI/deployment separately from these implementation facts.
 
 ## R6 presentation implementation
 
-The active [whole-site R6 slice](gamemarketlens-website-redesign.md) adds the
+The delivered [whole-site R6 slice](gamemarketlens-website-redesign.md) adds the
 GameMarketLens React/Tailwind/Base UI presentation, original brand assets,
 finite public route/static validation and an independently admitted private
-image bridge. Current joint PDF v4 supports saved complete/partial/no-image
-editions with fixed vector page decoration. These are implementation facts and
-bounded synthetic acceptance, not new production observations or public access.
-The dated operational evidence above remains unchanged.
+image bridge. Its initial joint PDF v4 supports saved complete/partial/no-image
+editions with fixed vector page decoration. The [interface follow-up](gamemarketlens-interface-preferences.md)
+adds bilingual presentation, themes and PDF v5's fixed wordmark/two-decimal
+prices. These are implementation facts and bounded synthetic acceptance;
+[current handoff](../../PROJECT_HANDOFF.md) owns exact CI and normal deployment
+observations. No public access or private-production PDF acceptance is implied.
 
 ## Custody and unclosed work
 
