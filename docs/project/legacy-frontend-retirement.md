@@ -29,14 +29,20 @@ dependency installation was performed. Managed Setup continues to own installs.
 
 ## Data paths and cleanup boundary
 
-The exclusive browser draft key is `gmi.manual-intake-draft` (v1,524288-byte limit);
-it can contain analyst input unavailable elsewhere after UI retirement. The author
-separately authorized unused old drafts to be cleaned, but only at a confirmed
-exact origin/profile, with action-time confirmation if irreversible. Their later
-startup commands identify backend127.0.0.1:8001 and Vite dev, but not the actual
-frontend port or browser profile; an old Render URL is only an additional lead.
-No browser storage/history scan, draft-body read or deletion occurred. The formal
-app still does not restore/read/clear this draft. No recurring cleanup is added.
+The exclusive browser draft key is `gmi.manual-intake-draft` (v1,524288-byte limit).
+Startup commands alone did not identify the frontend origin. The author then
+supplied the exact Vite origin; the current connected Chrome profile was identified
+by the supported browser interface. Its server was stopped, so a temporary blank
+loopback page established only that origin without loading the app or backend.
+An exact-key presence check found the draft. After action-time confirmation,
+one removeItem deleted only that key; immediate readback and reload both proved
+absence. No draft body, unrelated key, Cookie or history was read, and no blanket
+site-data deletion occurred. The task tab and local server were closed.
+The author's separate old Render-origin lead was attempted once, but Chrome
+blocked navigation (ERR_BLOCKED_BY_CLIENT); no storage read or deletion occurred
+there and no bypass was attempted. Other profiles/origins remain unchecked.
+The result is one exact browser copy removed, not universal erasure.
+The formal app does not restore/read/clear this draft; no cleanup code was added.
 
 Projects and D1 sidecars are separate backend-owned held data. Explicit-root
 metadata persistence, plaintext sidecars, no automatic TTL/no secure-erase
@@ -98,8 +104,17 @@ heading confirmed navigation, without product changes.
 
 Initial material07d26752c7f56c49e31044f12cf872203f2638b7 was delivered by native
 FF/main-only push, tree13faf22e544711543339c8109d74e3f1a5fce1b2, parent1f98a734.
-The correction checkpoint still awaits complete CI. The compact handoff owns
-final corrected SHA/CI/deployment readback after completion.
+Corrected material26a0f79998ff235d7d03afecf724aef3505b1c43 (tree
+eae7bb57778546bef7f195359bad4101eb1d2e97, parent07d2675) was delivered
+by native FF/main-only push. Backend-only CI36470051697/job109089730607 passed:
+9854 backend/two skips in237.81s, both598-file typing targets, Ruff and all seven
+CLI paths. Its frontend/extension/build exclusions are SKIPPED, not acceptance.
+One complete workflow_dispatch36470168633 at that same corrected SHA was accepted;
+a browser click timeout did not cause a second submission. The compact handoff
+owns its final result and deployment readback.
+The earlier command-scoped Git proxy path failed TLS; the current unmodified
+direct path succeeded. Fresh fetch/ref/direct-remote/GitHub agreed at26a0f79,
+main/origin0/0. No persistent environment/proxy/Git/OS setting was changed.
 Current production observations remain historical until a fresh bounded check;
 research/global/signup and four prior image admissions are not reopened.
 This slice adds no model, live source, image-provider, report slot or paid service.
