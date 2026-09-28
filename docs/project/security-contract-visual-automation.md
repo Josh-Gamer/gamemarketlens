@@ -136,6 +136,16 @@ acceptance. Windows mapped-file contention preserved unchanged bytes and was
 resolved with exact same-scope writes/readbacks. None of these failures is
 relabelled as an earlier pass.
 
+Initial material be20f54 CI36439499440/job108985991112 passed complete typing
+but failed one retained report-history migration-head assertion (9852 passed,
+two skipped). The missed test now explicitly asserts r6sc0028 → r5na0027 while
+retaining every predecessor hash/lineage assertion; its seven focused cases and
+Ruff checks passed. Downstream CLI/frontend/extension steps were skipped in the
+failed run, not accepted. The corrective backend-only push cannot substitute
+for the unrun complete frontend gate; an exact-main workflow_dispatch is the
+existing complete-suite route, without changing classification or inventing a
+frontend modification. Git delivery and corrected CI are recorded in handoff.
+
 Real Chrome200%, Native Save As, extension hosted Send, a second PDF reader and
 new live Web/PDF acceptance were NOT RUN in this interaction-only follow-up.
 No global typography/layout scaling or PDF template changed, so real200% is not
