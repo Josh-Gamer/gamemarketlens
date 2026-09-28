@@ -6,21 +6,20 @@ This is a rolling snapshot, not an append-only history. Start with [AGENTS](AGEN
 
 ## Fresh authority and baseline
 
-The explicitly approved production Node follow-up delivered record/index material
-`a491f021d38376ada77a066c641cfad01524bdfb`, tree
-`ef37afee5336414c81b7313d465fe552e2367a95`, from verified
-`efd270b4be05e71e4b63bc50955add894a1fa448` through the assigned e4d2 feature
-`codex/gamemarketlens-r6-redesign` and native direct FF/main-only push. Fresh native
-fetch/FETCH_HEAD/HEAD/main/origin/main/direct remote and GitHub agreed on a491f02
-before this compact two-file status correction; resolve its eventual SHA from Git.
-The [Node primary record](docs/project/render-node-alignment.md) owns the exact
-approved configuration change and observed deployment. Executable presentation
-remains c27ca7c (introduced by2296513, brief correction e9947fc); prior interface
-status efd270b and its docs CI36376714972 passed. The
-[interface record](docs/project/gamemarketlens-interface-preferences.md) owns its
-bounded UI/PDF evidence. Earlier R6 through1113dd5/status7bca87e and brand-copy
-e04418d/statuse5a92f2 remain historical delivered authority in the
-[R6 record](docs/project/gamemarketlens-website-redesign.md).
+The approved saved-report visual slice starts from pushed main
+`b37903f09c7631873b786f039c063728e5cfb12d`, tree
+`a497047632f2077ce802356fcc62f6dfbb7f2d69`, sole parent
+`a491f021d38376ada77a066c641cfad01524bdfb`. The assigned
+saved-report-visual-delivery worktree uses local feature
+`codex/saved-report-visual-delivery`; native fetch/FETCH_HEAD/main/origin/main/
+direct remote and GitHub agreed at the latest pre-delivery check. Material
+commit/main-only push and its actual CI are not yet recorded as completed.
+The [single visual record](docs/project/saved-report-visual-live-acceptance.md)
+owns the standard-entry gap, durable extension, offline acceptance and failures.
+Earlier [Node alignment](docs/project/render-node-alignment.md),
+[interface preferences](docs/project/gamemarketlens-interface-preferences.md)
+and [R6 delivery](docs/project/gamemarketlens-website-redesign.md) remain completed
+engineering with their dated production and visual evidence.
 
 Historical authority checkpoint: the post-trial entitlement/token slice started from verified `1a0ae7bba94aeb14ba951e9b41524e0f4b94230d`, tree `ad9976a74be7ef7945f1b7a1a87659268706d404`, sole parent f24d5e2, clean detached e2b7 worktree/main-origin0/0. Local feature `codex/r5-post-trial-entitlement` delivered material `f56d5ce163179f67a2d46b6fb590545086e9bda8`, tree `c34bd8f0df3a072da12fe3b155a8c7cbd03c701a`, followed by evidence e396fab/status59ae548. The separately approved live continuation started from verified59ae548 and delivered evidence `72c2523973226afdeb1a94058281b44c6dbd1ed7`, tree `3f7fba67d6bf09a920ea434e3426989c2a2293b2`, sole parent59ae548. Fresh native fetch/FETCH_HEAD/HEAD/main/origin/main/direct remote and GitHub agreed; both delivery worktrees were clean and main/origin0/0. Only this authorized lineage moved main. This compact two-file status correction records completed facts; resolve its eventual SHA from fresh Git without a self-referential commit.
 
@@ -29,6 +28,27 @@ Before the next action, fresh native fetch, resolve FETCH_HEAD/main/origin/main/
 The prior joint-live deployed material is `5aaf9de56b25ba50ed1804854547af51dc1421c6`, tree `f1f6cf0bdc0027f21b3407cce2b53c43c0594e8d`, CI36234773049/job108384443423. Render normal auto-deploy was observed Live2026-09-26T10:36:07Z with research closed. Forward schema r5ri0026 committed09:43:45.822535Z. Later documentation commits do not change runtime inputs or refresh production evidence.
 
 ## Current slice and delivery
+
+Standard saved-report image configuration/resource wiring, separate durable
+Web/PDF claims and bounded private receipts are implemented. Production visual
+schema installation/configuration, original-A access and real image/PDF delivery
+still require one consolidated approval. Research/global/signup remain closed;
+no production credentials, report, supplier request or SQL was used here.
+Focused local backend270/143/final73 and frontend17 passed; strict protected
+bundle58/3,111,546 bytes/main972,548, typecheck and extension build passed.
+Current final affected-file mypy21+8 passed; actual material CI still owns full suites.
+Task PG proved standard entry, both orders, concurrency/restart and failure limits.
+Chrome's one synthetic PDF download359466 bytes matched BFF SHA-256; every21 pages
+was rendered/viewed. IAB disk download was not confirmed; Save As/new200%/hosted
+Send/second reader remain NOT RUN or policy-blocked as detailed in the primary record.
+Both local services/logouts ended, five exact task PG containers stopped, temporary
+Root trust and leaf key removed with readback by08:02Z; synthetic volumes/evidence
+remain. Main workspace Setup refresh follows the verified FF. No Node upgrade.
+The subsequent queue is security-contract/Alembic-head decoupling, then automatic
+authorized cache/first-miss image requests with a manual retry button; neither
+is folded into this slice or granted new production authority.
+
+## Preceding interface and Node delivery
 
 The author-approved interface follow-up implements English / 简体中文 with
 browser-language initialization and manual persistence; fixed existing Latin

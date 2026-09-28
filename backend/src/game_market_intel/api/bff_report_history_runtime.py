@@ -30,6 +30,7 @@ from game_market_intel.authentication.session_security import (
 )
 from game_market_intel.publication.assets import IgdbPresentationAssets
 from game_market_intel.publication.engine import PdfEngine
+from game_market_intel.publication.saved_visual import SavedVisualDelivery
 from game_market_intel.publication.web_images import WebPresentation
 from game_market_intel.research_reports.report_history_validation import (
     require_utc,
@@ -53,6 +54,7 @@ class BffReportHistoryRuntime:
     reports: OwnedAutomaticReportHistoryService
     pdf: PdfEngine
     web_presentation: WebPresentation | None
+    saved_visual: SavedVisualDelivery | None
     pdf_clock: Callable[[], datetime]
     _loop: asyncio.AbstractEventLoop
     _closed: bool
@@ -84,6 +86,8 @@ class BffReportHistoryRuntime:
         self.require_available()
         object.__setattr__(self, "_closed", True)
         self.pdf.close()
+        if self.saved_visual is not None:
+            self.saved_visual.close()
         if self.web_presentation is not None:
             self.web_presentation.close()
         await self.authentication.aclose()
@@ -109,6 +113,7 @@ async def build_report_history_bff_runtime(
     transport: httpx.AsyncBaseTransport | None = None,
     presentation_assets: IgdbPresentationAssets | None = None,
     web_presentation: WebPresentation | None = None,
+    saved_visual: SavedVisualDelivery | None = None,
 ) -> BffReportHistoryRuntime:
     if (
         type(config) is not BffAuthenticationHttpConfig
@@ -156,6 +161,7 @@ async def build_report_history_bff_runtime(
             ),
             ("pdf", PdfEngine(presentation_assets)),
             ("web_presentation", web_presentation),
+            ("saved_visual", saved_visual),
             ("pdf_clock", clock),
             ("_loop", asyncio.get_running_loop()),
             ("_closed", False),

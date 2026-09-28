@@ -32,11 +32,15 @@ def create_protected_app(
     resources = BffApplicationResources(
         configuration, factories if factories is not None else BffApplicationFactories()
     )
+    closed = (
+        configuration.controlled_research is not None
+        and configuration.controlled_research.mode == "closed"
+    )
     app = create_report_bff_app(
         configuration.http,
         runtime_factory=resources.history,
-        research_runtime_factory=resources.research,
-        continuation_runtime_factory=resources.continuation,
+        research_runtime_factory=None if closed else resources.research,
+        continuation_runtime_factory=None if closed else resources.continuation,
         password_policy_from_database=configuration.password_recovery is not None,
     )
     if configuration.password_recovery is not None:

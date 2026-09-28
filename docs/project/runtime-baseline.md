@@ -62,11 +62,14 @@ The September27 [GameMarketLens PDF slice](gamemarketlens-research-pdf.md) adds
 protected POST export for saved joint reports, with a deterministic publication
 model, embedded licensed fonts and a killable single render worker. It preserves
 canonical JSON/Markdown, slots, model usage, fees and schema. IGDB presentation
-assets have an actual bounded adapter and mocked end-to-end acceptance; the
-production default has no image admission and performs no key/client/provider
-lookup. Actual live images and production PDF download remain NOT RUN. Local
-resource measurements are not a Linux production SLA. Current handoff records
-material CI/deployment separately from these implementation facts.
+assets retain their bounded adapter. The September28 [saved-report visual slice](saved-report-visual-live-acceptance.md)
+adds standard configuration/resource wiring and independent durable Web/PDF
+claims, verified through normal protected entry, task PG and mocked HTTP. The
+production default remains closed with no image key/client/provider lookup.
+The separate visual extension preserves base r5na0027; production installation,
+adoption, real images and private production PDF acceptance remain NOT RUN.
+Local resource measurements are not a Linux production SLA. Current handoff
+records material CI/deployment separately from these implementation facts.
 
 ## R6 presentation implementation
 

@@ -41,9 +41,19 @@ Source → Fact → Claim provenance remains inspectable. Coverage and citation 
 
 Joint generation stores deterministic evidence limits and pending checks in its existing section notes. Final-section insufficiency still means no supported game/market conclusion; saved provenance can nevertheless explain sampling, exclusions, unknown denominators and dated offers. No new facts, inference category, coverage upgrade or live call is introduced. [Evidence utility correction](../project/r4-joint-evidence-utility.md) records the fourteen-section diagnosis and offline acceptance; historical originals retain their exact interpretation.
 
+## Presentation images
+
+[Saved-report visual delivery](../project/saved-report-visual-live-acceptance.md)
+uses an independently admitted exact IGDB game, owner, canonical hash and finite
+window for private Web display/PDF embedding. Web/PDF have separate durable
+preparation allowances. This adds no research stream, evidence, coverage, model
+call or historical price refresh. No active admission means no image credential
+lookup or provider request. Standard entry and synthetic acceptance do not prove
+real game imagery, production adoption or public/commercial redistribution rights.
+
 ## Versions and user-visible support
 
-Old twelve-section reports and their appended price/critic material keep their original schemas and bytes. Joint's fourteen-section schema makes professional criticism and pricing first-class sections. Same-scope children preserve the original scope/bindings and link their immutable root/parent; changed inputs create a new root. All applicable protected roots and children share five active slots with explicit deletion and no automatic eviction.
+Previously saved twelve-section reports and their appended price/critic material keep their original schemas and bytes. Joint's fourteen-section schema makes professional criticism and pricing first-class sections. Same-scope children preserve the original scope/bindings and link their immutable root/parent; changed inputs create a new root. All applicable protected roots and children share five active slots with explicit deletion and no automatic eviction.
 
 Local filesystem report-only16/16, explicit legacy30/30, seven offline CLI paths, and protected family counts are separate measures. Do not turn one into a hosted support claim. Samples are labelled in [sample and screenshot guidance](../guides/samples-and-screenshots.md); there is no fabricated live joint sample.
 

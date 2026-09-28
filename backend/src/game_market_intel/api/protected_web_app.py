@@ -11,6 +11,7 @@ from fastapi import FastAPI
 
 from game_market_intel.api.bff_application_config import BFF_CONFIGURATION_KEYS
 from game_market_intel.api.bff_application_resources import BffApplicationFactories
+from game_market_intel.api.bff_configuration_snapshot import BffInputSnapshot
 from game_market_intel.api.protected_app import create_protected_app
 from game_market_intel.api.web_bundle import (
     WEB_BUNDLE_ROOT,
@@ -35,11 +36,7 @@ def create_protected_web_app(
     mode = source.get("GMI_BFF_MODE", "disabled")
     if mode == "disabled":
         return create_protected_app({"GMI_BFF_MODE": mode}, factories=factories)
-    snapshot = {"GMI_BFF_MODE": mode}
-    for key in BFF_CONFIGURATION_KEYS[1:]:
-        value = source.get(key)
-        if value is not None:
-            snapshot[key] = value
+    snapshot = BffInputSnapshot(source, BFF_CONFIGURATION_KEYS)
     root_value = source.get(WEB_BUNDLE_ROOT)
     app = create_protected_app(
         snapshot,

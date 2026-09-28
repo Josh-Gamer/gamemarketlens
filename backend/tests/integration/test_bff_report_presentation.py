@@ -106,15 +106,22 @@ def test_private_image_requires_separate_capability_and_preserves_originals(
         memory = ReportMemory()
         provider = ProtocolTransport(key, memory)
         async with report_client(memory, provider) as client:
-            owner, _ = await signed_in(client, provider)
+            owner, csrf = await signed_in(client, provider)
+            headers = {**SAME_ORIGIN, "X-GMI-CSRF": csrf}
             original = memory.add(owner, saved_joint(owner, joint_original))
             path = f"{BASE}/{original.report.report_id}/presentation"
             calls = len(provider.calls)
-            assert (await client.get(path, headers=SAME_ORIGIN)).status_code == 404
+            assert (await client.get(path, headers=SAME_ORIGIN)).status_code == 405
+            assert (
+                await client.post(path, headers=SAME_ORIGIN, json={})
+            ).status_code == 403
+            assert (
+                await client.post(path, headers=headers, json={})
+            ).status_code == 404
             web, grant, _ = admitted(memory, owner, original, joint_original, kind)
             assert memory.report_runtime is not None
             object.__setattr__(memory.report_runtime, "web_presentation", web)
-            response = await client.get(path, headers=SAME_ORIGIN)
+            response = await client.post(path, headers=headers, json={})
             assert response.status_code == 200
             assert response.headers["content-type"] == "image/jpeg"
             assert response.headers["content-length"] == str(len(response.content))
@@ -134,14 +141,24 @@ def test_private_image_requires_separate_capability_and_preserves_originals(
             assert memory.active == 0
             for suffix in ("?url=https://example.invalid/a.jpg", "?refresh=true"):
                 assert (
-                    await client.get(path + suffix, headers=SAME_ORIGIN)
+                    await client.post(path + suffix, headers=headers, json={})
                 ).status_code == 400
             assert (
-                await client.get(path, headers={**SAME_ORIGIN, "Range": "bytes=0-5"})
+                await client.post(
+                    path,
+                    headers={**headers, "Range": "bytes=0-5"},
+                    json={},
+                )
             ).status_code == 400
-            other, _ = await signed_in(client, provider, "synthetic-b")
+            other, other_csrf = await signed_in(client, provider, "synthetic-b")
             assert other != owner
-            assert (await client.get(path, headers=SAME_ORIGIN)).status_code == 404
+            assert (
+                await client.post(
+                    path,
+                    headers={**SAME_ORIGIN, "X-GMI-CSRF": other_csrf},
+                    json={},
+                )
+            ).status_code == 404
             assert (
                 web.select(grant.game_id, grant.canonical_sha256, memory.now, other)
                 is None
@@ -214,7 +231,7 @@ def test_image_release_rechecks_authority_after_preparation(
         memory = ReportMemory()
         provider = ProtocolTransport(key, memory)
         async with report_client(memory, provider) as client:
-            owner, _ = await signed_in(client, provider)
+            owner, csrf = await signed_in(client, provider)
             detail = memory.add(owner, saved_joint(owner, joint_original))
             web, _, _ = admitted(memory, owner, detail, joint_original)
             object.__setattr__(memory.report_runtime, "web_presentation", web)
@@ -246,8 +263,10 @@ def test_image_release_rechecks_authority_after_preparation(
                 return result
 
             monkeypatch.setattr(WebPresentation, "select", select_then_change)
-            response = await client.get(
-                f"{BASE}/{detail.report.report_id}/presentation", headers=SAME_ORIGIN
+            response = await client.post(
+                f"{BASE}/{detail.report.report_id}/presentation",
+                headers={**SAME_ORIGIN, "X-GMI-CSRF": csrf},
+                json={},
             )
             assert response.status_code in (401, 404)
             assert response.headers["content-type"] == "application/json"

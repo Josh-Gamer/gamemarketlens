@@ -243,9 +243,21 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                     "'DELETE,TRUNCATE,TRIGGER') "
                     "FROM pg_catalog.pg_class c JOIN pg_catalog.pg_namespace n "
                     "ON n.oid=c.relnamespace WHERE n.nspname='gmi' "
-                    "AND c.relkind IN ('r','p','v','m','f') ORDER BY c.relname LIMIT 32"
+                    "AND c.relkind IN ('r','p','v','m','f') ORDER BY c.relname LIMIT 33"
                 )
             ).all()
+            from game_market_intel.storage.postgresql.visual_catalog import (
+                VISUAL_FUNCTIONS,
+                VISUAL_TABLE,
+                admit_visual_catalog,
+            )
+
+            visual_rows = [row for row in tables if row[0] == VISUAL_TABLE]
+            if visual_rows:
+                admit_visual_catalog(connection)
+                if any(row[5] or row[6] for row in visual_rows):
+                    raise BffDatabaseAdmissionError()
+                tables = [row for row in tables if row[0] != VISUAL_TABLE]
             names = {table.name for table in POSTGRESQL_METADATA.tables.values()}
             observed_names = {row[0] for row in tables}
             absence = observed_names == (
@@ -357,7 +369,9 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                     raise BffDatabaseAdmissionError()
                 if revision == "r5ps0017" and observed_names != ALL_TABLES:
                     raise BffDatabaseAdmissionError()
-            if absence != (revision == "r5na0027"):
+            if absence != (revision == "r5na0027") or (
+                visual_rows and revision != "r5na0027"
+            ):
                 raise BffDatabaseAdmissionError()
             admit_report_family_catalog(connection, revision)
             if disablement and not recovery:
@@ -431,7 +445,7 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                     "LEFT JOIN pg_catalog.pg_collation coll "
                     "ON coll.oid=a.attcollation "
                     "WHERE n.nspname='gmi' AND c.relkind='r' AND a.attnum>0 "
-                    "AND NOT a.attisdropped ORDER BY c.relname,a.attnum LIMIT 306"
+                    "AND NOT a.attisdropped ORDER BY c.relname,a.attnum LIMIT 314"
                 )
             ).all()
             required_columns = {
@@ -473,6 +487,7 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                 | (USABILITY_SOURCE_TABLES if usability else set())
                 | (REVALIDATION_TABLES if independent else set())
                 | (ABSENCE_TABLES if absence else set())
+                | ({VISUAL_TABLE} if visual_rows else set())
             )
             old_columns = [row for row in columns if row[0] not in extension_tables]
             if {tuple(row) for row in old_columns} != required_columns or len(
@@ -490,10 +505,19 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                     "FROM pg_catalog.pg_proc p JOIN pg_catalog.pg_namespace n "
                     "ON n.oid=p.pronamespace "
                     "WHERE n.nspname='gmi' "
-                    "ORDER BY p.proname, p.oid LIMIT 58"
+                    "ORDER BY p.proname, p.oid LIMIT 60"
                 ),
                 {"role": expected.target},
             ).all()
+            if visual_rows:
+                for row in functions:
+                    if row[0] in VISUAL_FUNCTIONS:
+                        permitted = category == "authenticated" and (
+                            row[0] == "saved_report_visual_command"
+                        )
+                        if row[4] != permitted or row[5] != permitted:
+                            raise BffDatabaseAdmissionError()
+                functions = [row for row in functions if row[0] not in VISUAL_FUNCTIONS]
             expected_functions = _FUNCTIONS | COST_FUNCTIONS if durable else _FUNCTIONS
             if disablement:
                 expected_functions = expected_functions | DISABLEMENT_FUNCTIONS

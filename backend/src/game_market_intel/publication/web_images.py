@@ -102,6 +102,12 @@ class WebPresentation:
                     return WebImage(clean.data, p.kind, self._synthetic)
             return None
 
+    def expires_at(self) -> str:
+        with self._lock:
+            if self._admission is None:
+                raise ValueError("Web presentation permission unavailable.")
+            return self._admission.ends_at.strftime("%Y-%m-%dT%H:%M:%SZ")
+
     def close(self) -> None:
         with self._lock:
             self._admission = None

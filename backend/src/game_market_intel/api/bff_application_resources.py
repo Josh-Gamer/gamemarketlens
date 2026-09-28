@@ -60,6 +60,7 @@ from game_market_intel.identity.wikidata_transport import (
     WikidataIdentityClient,
 )
 from game_market_intel.publication.assets import IgdbPresentationAssets
+from game_market_intel.publication.saved_visual import SavedVisualDelivery
 from game_market_intel.publication.web_images import WebPresentation
 from game_market_intel.research_reports.controlled_research import (
     ControlledResearchAdmission,
@@ -497,6 +498,41 @@ class BffApplicationResources:
             )
             if transport is not None:
                 owned.own(transport.aclose)
+            visual = None
+            if config.saved_visual is not None:
+                from game_market_intel.storage.postgresql.visual_admission import (
+                    SavedVisualAdmission,
+                )
+                from game_market_intel.storage.postgresql.visual_catalog import (
+                    require_visual_schema,
+                )
+
+                if (
+                    config.visual_keys is None
+                    or self._factories.presentation_assets is not None
+                    or self._factories.web_presentation is not None
+                ):
+                    raise ValueError("Production visual resources are invalid.")
+                await await_worker(lambda: require_visual_schema(engines[0]))
+                keys = config.visual_keys
+
+                def visual_credentials() -> tuple[str, str]:
+                    credential = keys.igdb()
+                    return credential.client_id, credential.client_secret
+
+                visual = SavedVisualDelivery(
+                    config.saved_visual,
+                    SavedVisualAdmission(
+                        lambda owner: PostgresqlAuthenticatedPersistenceUnitOfWork(
+                            authenticated,
+                            owner_user_id=owner,
+                            revalidate=revalidate,
+                        )
+                    ),
+                    visual_credentials,
+                    self._factories.utc_clock,
+                )
+                owned.own_client(visual)
             runtime = await build_report_history_bff_runtime(
                 replace(config.http, password_candidate=password_active),
                 token_codec=ApplicationSessionTokenCodec(config.session_keys),
@@ -526,10 +562,20 @@ class BffApplicationResources:
                 token_client_credential=config.login_credential,
                 presentation_assets=self._factories.presentation_assets,
                 web_presentation=self._factories.web_presentation,
+                saved_visual=visual,
                 transport=transport,
             )
             owned.own(runtime.aclose)
             self._history = runtime
+            controlled = config.controlled_research
+            if controlled is not None and controlled.mode == "closed":
+                assert self._observation is not None
+                self._observation.startup(
+                    controlled.mode,
+                    controlled.policy_version,
+                    controlled.ends_at,
+                    SDK_VERSION,
+                )
             stage = "application lifespan"
             yield runtime
         except BaseException:

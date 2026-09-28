@@ -15,6 +15,7 @@ from starlette.types import ASGIApp, Receive, Scope, Send
 
 from game_market_intel.api.bff_application_config import BFF_CONFIGURATION_KEYS
 from game_market_intel.api.bff_application_resources import BffApplicationFactories
+from game_market_intel.api.bff_configuration_snapshot import BffInputSnapshot
 from game_market_intel.api.bff_session_runtime import canonical_origin
 from game_market_intel.api.protected_web_app import create_protected_web_app
 from game_market_intel.api.web_bundle import WEB_BUNDLE_ROOT
@@ -272,8 +273,8 @@ def prepare_render_app(
                 raise RenderPreparationError()
         elif host == "onrender.com" or host.endswith(".onrender.com"):
             raise RenderPreparationError()
-        snapshot = {
-            key: inputs[key]
+        fields = tuple(
+            key
             for key in (*BFF_CONFIGURATION_KEYS, WEB_BUNDLE_ROOT)
             if key in inputs
             and (
@@ -282,7 +283,8 @@ def prepare_render_app(
                 or inputs.get("GMI_BFF_PASSWORD_RECOVERY_MODE", "disabled")
                 == "candidate"
             )
-        }
+        )
+        snapshot = BffInputSnapshot(inputs, fields, default_research_mode="closed")
         database_fields = _DATABASE_FIELDS + (
             ("GMI_BFF_PASSWORD_DATABASE_URL",)
             if snapshot.get("GMI_BFF_PASSWORD_RECOVERY_MODE") == "candidate"
@@ -299,8 +301,7 @@ def prepare_render_app(
                 raise RenderPreparationError()
         # Default closed is part of the same explicit configuration snapshot.
         # Existing account/origin/credential configuration is unchanged.
-        snapshot.setdefault("GMI_BFF_RESEARCH_MODE", "closed")
-        snapshot.setdefault("GMI_BFF_PUBLIC_SIGNUP_ENABLED", "false")
+        # Closed research is set by the snapshot; public signup defaults false.
         from game_market_intel.api.bff_application_config import (
             load_controlled_research,
             public_signup_enabled,

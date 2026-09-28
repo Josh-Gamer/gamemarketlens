@@ -8,7 +8,7 @@ import subprocess
 import sys
 import threading
 import time
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from uuid import UUID
 
@@ -69,10 +69,13 @@ class PdfEngine:
         cancelled: threading.Event,
         *,
         owner_user_id: UUID,
+        prepare_assets: Callable[[], AssetBundle] | None = None,
     ) -> bytes:
         deadline = time.monotonic() + PREPARATION_SECONDS
         assets = AssetBundle()
-        if self.assets is not None:
+        if prepare_assets is not None:
+            assets = prepare_assets()
+        elif self.assets is not None:
             assets = self.assets.prepare(
                 publication.igdb_id,
                 publication.canonical_sha256,

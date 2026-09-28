@@ -54,7 +54,7 @@ def test_public_shell_resources_and_exact_bff_operations(
     assert sum(len(methods) for methods in app.openapi()["paths"].values()) == 31
     assert set(app.openapi()["paths"]["/api/v1/reports/{report_id}/pdf"]) == {"post"}
     assert set(app.openapi()["paths"]["/api/v1/reports/{report_id}/presentation"]) == {
-        "get"
+        "post"
     }
     static = [route for route in app.routes if type(route) is Route]
     assert {(route.path, frozenset(route.methods or ())) for route in static} == {

@@ -13,6 +13,26 @@ from tools.verification.publication_asset_scenario import VisualScenario
 from tools.verification.publication_fixtures import NOW
 
 
+def test_elapsed_shared_preparation_deadline_does_not_read_keys() -> None:
+    scenario = VisualScenario()
+    provider = scenario.provider("a" * 64, UUID(int=1))
+    key_reads: list[bool] = []
+
+    def credentials() -> tuple[str, str]:
+        key_reads.append(True)
+        return "synthetic-client", "synthetic-secret"
+
+    provider.credentials = credentials
+    result = provider.prepare(
+        14593,
+        "a" * 64,
+        threading.Event(),
+        owner_user_id=UUID(int=1),
+        preparation_deadline=0,
+    )
+    assert not result.images and not scenario.calls and not key_reads
+
+
 def test_three_roles_actual_transport_and_one_use() -> None:
     scenario = VisualScenario()
     provider = scenario.provider("a" * 64, UUID(int=1))

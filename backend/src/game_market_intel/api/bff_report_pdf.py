@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import threading
+from contextlib import ExitStack
 from functools import partial
 
 from fastapi import Request
@@ -55,16 +56,35 @@ def _pdf(
         projected = report_detail(detail, context.user_id, report_id)
         if type(projected.json_export) is not JointReportExport:
             return safe_report_error(422, "pdf_unsupported")
-        with runtime.pdf.lease(cancelled):
+        with runtime.pdf.lease(cancelled), ExitStack() as visual_scope:
             publication = from_joint(
                 detail.report_json_bytes,
                 exported_at=runtime.pdf_clock(),
             )
-            data = runtime.pdf.render(
-                publication,
-                cancelled,
-                owner_user_id=context.user_id,
-            )
+            visual = None
+            if runtime.saved_visual is not None:
+                visual = visual_scope.enter_context(
+                    runtime.saved_visual.lease(
+                        "pdf",
+                        report_id,
+                        publication.canonical_sha256,
+                        publication.igdb_id,
+                        context.user_id,
+                        cancelled,
+                    )
+                )
+                data = runtime.pdf.render(
+                    publication,
+                    cancelled,
+                    owner_user_id=context.user_id,
+                    prepare_assets=visual.prepare,
+                )
+            else:
+                data = runtime.pdf.render(
+                    publication,
+                    cancelled,
+                    owner_user_id=context.user_id,
+                )
             if cancelled.is_set():
                 raise PdfCancelled()
             # This independent check includes required provider observation,
@@ -89,6 +109,11 @@ def _pdf(
                 final.report_json_bytes != detail.report_json_bytes
                 or final.report_markdown_bytes != detail.report_markdown_bytes
                 or cancelled.is_set()
+                or (
+                    visual is not None
+                    and visual.bundle.images
+                    and not visual.release_permitted()
+                )
             ):
                 raise PdfCancelled()
             headers = dict(common.SECURITY_HEADERS)
@@ -101,6 +126,10 @@ def _pdf(
                     ),
                 }
             )
+            if visual is not None:
+                from game_market_intel.api.bff_visual_receipt import visual_headers
+
+                headers.update(visual_headers(visual, data))
             return Response(data, headers=headers)
     except PdfBusy:
         return safe_report_error(409, "pdf_busy")

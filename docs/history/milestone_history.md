@@ -2,6 +2,18 @@
 
 Status: compact historical entries and compatibility navigation. Current adopted facts belong to [handoff](../../PROJECT_HANDOFF.md), not an append-only production log. This ledger records bounded results; an old approval/window cannot be inherited.
 
+## September28 — Saved-report visual production wiring
+
+[Single record](../project/saved-report-visual-live-acceptance.md): standard
+closed configuration/lazy resources, independent durable Web/PDF claims and
+private receipts preserve r5na0027, canonical originals and zero new research.
+Normal protected entry plus task PG/MockTransport passed both orders, restart,
+concurrency and bounded failures. Actual local Chrome PDF359466 bytes/hash matched
+Known Folder; all21 pages viewed. IAB download/native/reader gaps and earlier
+failed attempts remain. Five task containers and local HTTPS stopped; temporary
+trust/key removed. Production schema/adoption, real imagery and author aesthetic
+acceptance remain unexecuted; material Git/CI delivery is recorded after success.
+
 ## September28 — Production Node alignment
 
 [Bounded record](../project/render-node-alignment.md): explicit user approval

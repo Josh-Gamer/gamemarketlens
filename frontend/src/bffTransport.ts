@@ -223,25 +223,31 @@ export class BffTransport {
   }
 
   async presentation(id: string, permit: RequestPermit, signal?: AbortSignal): Promise<BffReply<{
-    bytes: Uint8Array; kind: "artwork" | "cover" | "screenshot"; synthetic: boolean;
+    bytes: Uint8Array; kind: "artwork" | "cover" | "screenshot"; synthetic: boolean; expiresAt: string;
   }>> {
     requireCurrent(permit, signal);
     this.#verifyOrigin();
-    if (!reportId(id)) throw new Error("A saved report is required.");
+    if (!reportId(id) || !csrfToken(permit.csrf)) throw new Error("A saved report and current session are required.");
     try {
       return await exchange(`/api/v1/reports/${id}/presentation`, {
-        method: "GET", signal, credentials: "same-origin", redirect: "error", cache: "no-store",
-        headers: { Accept: "image/jpeg" }
+        method: "POST", body: "{}", signal, credentials: "same-origin", redirect: "error", cache: "no-store",
+        headers: { Accept: "image/jpeg", "Content-Type": "application/json", "X-GMI-CSRF": permit.csrf }
       }, permit, 3 * 1024 * 1024, 30_000, (response, bytes) => {
         if (response.status >= 400) {
           if (!/^application\/json(?:;\s*charset=utf-8)?$/i.test(response.headers.get("Content-Type") ?? "")) throw new Error("Invalid image error.");
           const value = decodeProjection(bytes);
           const errorOnly = envelopeGuard((item: unknown): item is never => { void item; return false; }, HISTORY_ERRORS);
           if (!errorOnly(value) || value.errors.length !== 1) throw new Error("Invalid image error projection.");
-          return { ok: false as const, failure: { code: value.errors[0].code, status: response.status, outcomeUncertain: false } };
+          return { ok: false as const, failure: { code: value.errors[0].code, status: response.status, outcomeUncertain: response.status >= 500 } };
         }
         const kind = response.headers.get("X-GML-Image-Kind");
         const synthetic = response.headers.get("X-GML-Image-Synthetic");
+        const expiresAt = response.headers.get("X-GML-Image-Expires");
+        const expires = expiresAt === null ? NaN : Date.parse(expiresAt);
+        if (!expiresAt || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/.test(expiresAt) ||
+            !Number.isFinite(expires) || expires <= Date.now() || expires > Date.now() + 3_600_000) {
+          throw new Error("Private image permission expired.");
+        }
         if (response.status !== 200 || response.headers.get("Content-Type") !== "image/jpeg" ||
             response.headers.get("Content-Length") !== String(bytes.byteLength) ||
             response.headers.get("X-Content-Type-Options") !== "nosniff" ||
@@ -251,12 +257,12 @@ export class BffTransport {
             ["Cache-Control", "CDN-Cache-Control", "Cloudflare-CDN-Cache-Control"].some(name => response.headers.get(name) !== "no-store")) {
           throw new Error("Invalid private image response.");
         }
-        return { ok: true as const, data: { bytes, kind, synthetic: synthetic === "true" }, warnings: [] };
+        return { ok: true as const, data: { bytes, kind, synthetic: synthetic === "true", expiresAt }, warnings: [] };
       });
     } catch (error) {
       requireCurrent(permit, signal);
       const status = error instanceof ResponseBoundaryFailure ? error.status : null;
-      return { ok: false, failure: { code: "image_unavailable", status, outcomeUncertain: false } };
+      return { ok: false, failure: { code: "image_unavailable", status, outcomeUncertain: true } };
     }
   }
 

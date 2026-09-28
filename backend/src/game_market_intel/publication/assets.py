@@ -43,6 +43,8 @@ class AssetProvenance:
     safe_sha256: str
     source_url: str
     use_basis: str
+    received_bytes: int = 0
+    safe_bytes: int = 0
 
 
 @dataclass(frozen=True, repr=False)
@@ -56,6 +58,7 @@ class AssetBundle:
     images: tuple[SafeImage, ...] = ()
     status: str = "No game images: presentation access is not active."
     requests: tuple[tuple[str, int], ...] = ()
+    cleanup: str = "not_requested"
 
 
 @dataclass(frozen=True, repr=False)
@@ -71,6 +74,7 @@ class VisualAdmission:
     pdf_embedding: bool
     distribution: bool
     owner_user_id: UUID
+    consumer: Literal["web", "pdf", "both"] = "both"
 
     def permits(
         self,
@@ -87,8 +91,13 @@ class VisualAdmission:
             and (self.ends_at - self.starts_at).total_seconds() <= 3600
             and bool(self.use_basis.strip())
             and len(self.use_basis) <= 500
-            and self.display
-            and self.pdf_embedding
+            and (
+                self.display
+                if self.consumer == "web"
+                else self.pdf_embedding
+                if self.consumer == "pdf"
+                else self.display and self.pdf_embedding
+            )
             and self.distribution
         )
 
@@ -168,6 +177,8 @@ def safe_image(
                 hashlib.sha256(result).hexdigest(),
                 image_url(image_id, size),
                 use_basis,
+                len(data),
+                len(result),
             ),
         )
     except AssetUnavailable:
@@ -269,6 +280,7 @@ class IgdbPresentationAssets:
     credentials: Callable[[], tuple[str, str]]
     transport: httpx.BaseTransport | None = None
     clock: Callable[[], datetime] = lambda: datetime.now(UTC)
+    dispatch_permitted: Callable[[], bool] = lambda: True
     _used: bool = False
     _guard: threading.Lock = field(default_factory=threading.Lock)
 
@@ -279,6 +291,7 @@ class IgdbPresentationAssets:
         cancelled: threading.Event,
         *,
         owner_user_id: UUID | None = None,
+        preparation_deadline: float | None = None,
     ) -> AssetBundle:
         if self.admission is None or not self.admission.permits(
             game_id,
@@ -301,8 +314,12 @@ class IgdbPresentationAssets:
             "cdn": 0,
             "twitch_revoke": 0,
         }
-        deadline = time.monotonic() + 20
+        deadline = min(
+            time.monotonic() + 20,
+            preparation_deadline if preparation_deadline is not None else float("inf"),
+        )
         token: str | None = None
+        cleanup = "not_requested"
         images: list[SafeImage] = []
 
         def read(
@@ -314,16 +331,22 @@ class IgdbPresentationAssets:
             **kwargs: object,
         ) -> bytes:
             if (
-                cancelled.is_set()
-                or time.monotonic() >= deadline
-                or not self.admission
-                or not self.admission.permits(
-                    game_id,
-                    canonical_sha256,
-                    self.clock(),
-                    owner_user_id,
+                (
+                    cancelled.is_set()
+                    or time.monotonic() >= deadline
+                    or not self.admission
+                    or not self.admission.permits(
+                        game_id,
+                        canonical_sha256,
+                        self.clock(),
+                        owner_user_id,
+                    )
                 )
+                or not self.dispatch_permitted()
+                or time.monotonic() >= deadline
             ):
+                raise AssetUnavailable()
+            if cancelled.is_set():
                 raise AssetUnavailable()
             counts[stage] += 1
             client.cookies.clear()
@@ -351,7 +374,12 @@ class IgdbPresentationAssets:
                 return bytes(body)
 
         try:
-            if cancelled.is_set():
+            if (
+                cancelled.is_set()
+                or time.monotonic() >= deadline
+                or not self.dispatch_permitted()
+                or time.monotonic() >= deadline
+            ):
                 raise AssetUnavailable()
             client_id, secret = self.credentials()
             if (
@@ -456,6 +484,7 @@ class IgdbPresentationAssets:
                             )
                 finally:
                     if token is not None:
+                        cleanup = "unknown"
                         # Cleanup has its own four seconds, even after cancellation.
                         counts["twitch_revoke"] += 1
                         cleanup_deadline = time.monotonic() + 4
@@ -473,12 +502,14 @@ class IgdbPresentationAssets:
                                     raise AssetUnavailable()
                             if response.status_code != 200:
                                 raise AssetUnavailable()
+                            cleanup = "confirmed"
             return AssetBundle(
                 tuple(images),
                 "IGDB presentation images; research coverage is unchanged."
                 if images
                 else "No suitable IGDB image was available.",
                 tuple(counts.items()),
+                cleanup,
             )
         except Exception:
             # One failed resource path stops preparation. No alternate provider/retry.
@@ -486,4 +517,7 @@ class IgdbPresentationAssets:
                 status="Game images unavailable; complete text report retained. "
                 "No retry was made.",
                 requests=tuple(counts.items()),
+                cleanup=(
+                    "unknown" if counts["twitch_token"] and token is None else cleanup
+                ),
             )

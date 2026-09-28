@@ -48,9 +48,13 @@ download list for the actual saved file.
 IGDB image embedding in PDF is an author-approved purpose. Actual acquisition
 still requires the exact admitted game, owner, original and active presentation
 scope. Without active admission, the branded no-image edition is available without
-looking up keys or contacting IGDB. Image
-failure does not refresh facts, change coverage or bypass report authorization.
-See the [implementation and bounded acceptance](../project/gamemarketlens-research-pdf.md).
+looking up keys or contacting IGDB. **Load permitted artwork** explicitly requests
+private Web preparation; PDF has its own independently admitted preparation.
+Opening a report or changing language/theme does not fetch images. Each allowance
+is consumed before acquisition and is not replenished by failure or restarting.
+Image failure does not refresh facts, change coverage or bypass authorization.
+See [PDF implementation](../project/gamemarketlens-research-pdf.md) and
+[standard image wiring/acceptance](../project/saved-report-visual-live-acceptance.md).
 
 ## Optional Steam page supplement
 

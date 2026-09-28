@@ -59,6 +59,11 @@ from game_market_intel.authentication.oidc_transaction import (
 )
 from game_market_intel.authentication.session_security import SessionHmacKeyring
 from game_market_intel.config import AppSettings
+from game_market_intel.publication.visual_configuration import (
+    VISUAL_KEY,
+    SavedReportVisualConfiguration,
+    load_visual_configuration,
+)
 from game_market_intel.research_reports.controlled_research import (
     ControlledResearchConfiguration,
 )
@@ -118,6 +123,7 @@ BFF_CONFIGURATION_KEYS = (
     *PASSWORD_CONFIGURATION_LIMITS,
     *REVALIDATION_KEYS,
     "GMI_BFF_RESEARCH_SESSION_POLICY",
+    VISUAL_KEY,
 )
 
 
@@ -356,6 +362,8 @@ class BffApplicationConfiguration:
     opencritic_key_source: OpenCriticKeySource | None = None
     joint_key_source: JointKeySource | None = None
     password_revalidation: PasswordRevalidationConfiguration | None = None
+    saved_visual: SavedReportVisualConfiguration | None = None
+    visual_keys: JointKeySource | None = None
 
     def __repr__(self) -> str:
         return "BffApplicationConfiguration()"
@@ -622,7 +630,7 @@ def load_bff_application_configuration(
             raise _invalid(field)
         values = {}
         for field in tuple(INPUT_LIMITS)[1:]:
-            if source.get("GMI_BFF_RESEARCH_MODE") == "joint_selected" and (
+            if source.get("GMI_BFF_RESEARCH_MODE") in {"closed", "joint_selected"} and (
                 field in IGDB_KEYS
             ):
                 continue
@@ -704,6 +712,8 @@ def load_bff_application_configuration(
         )
         field = "GMI_BFF_REPORT_MODEL"
         research = _research(values)
+        field = VISUAL_KEY
+        visual = load_visual_configuration(source)
         return BffApplicationConfiguration(
             http,
             databases,
@@ -719,6 +729,8 @@ def load_bff_application_configuration(
             itad_key(source, controlled),
             recovery,
             password_revalidation=revalidation,
+            saved_visual=visual,
+            visual_keys=JointKeySource(source) if visual is not None else None,
             opencritic_key_source=(
                 OpenCriticKeySource(source)
                 if controlled is not None and controlled.mode == "opencritic_selected"

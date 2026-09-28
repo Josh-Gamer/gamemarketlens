@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import threading
 from collections.abc import Callable
 from contextlib import AbstractAsyncContextManager
 from dataclasses import dataclass, replace
@@ -58,7 +59,7 @@ REPORT_HISTORY_OPERATIONS = (
     ("GET", "/api/v1/reports/{report_id}/artifacts/{artifact_kind}"),
     ("DELETE", "/api/v1/reports/{report_id}"),
     ("POST", "/api/v1/reports/{report_id}/pdf"),
-    ("GET", "/api/v1/reports/{report_id}/presentation"),
+    ("POST", "/api/v1/reports/{report_id}/presentation"),
 )
 _REJECTED_HEADERS = (
     b"range",
@@ -149,7 +150,7 @@ def _metadata(
         expected_origin, origin=origin, referer=referer, sec_fetch_site=site
     ):
         raise common.RejectedRequest(403)
-    if operation not in ("delete", "pdf") and (
+    if operation not in ("delete", "pdf", "presentation") and (
         b"content-type" in headers or length not in (None, 0)
     ):
         raise common.RejectedRequest()
@@ -164,7 +165,7 @@ def _metadata(
         session_cookie=cookies.get(common.SESSION_COOKIE_NAME),
         correlation_id=session.correlation_id(),
     )
-    if operation in ("delete", "pdf") and not (
+    if operation in ("delete", "pdf", "presentation") and not (
         session.mutation_guard.preflight_metadata(metadata)
     ):
         raise common.RejectedRequest(403)
@@ -222,7 +223,10 @@ def _failure(outcome: str, disposition: str) -> Response:
 
 
 def _operation(
-    runtime: BffReportHistoryRuntime, value: _Input, operation: Operation
+    runtime: BffReportHistoryRuntime,
+    value: _Input,
+    operation: Operation,
+    cancelled: threading.Event | None = None,
 ) -> Response:
     # No running-loop methods here: every authentication and report UoW stays on
     # this worker, ends before the next starts, and closes before serialization.
@@ -230,7 +234,7 @@ def _operation(
     metadata = value.metadata
     committed = False
     try:
-        if operation == "delete":
+        if operation in ("delete", "presentation"):
             authorization = session.mutation_guard.authorize(
                 metadata, business_activity=True
             )
@@ -288,7 +292,7 @@ def _operation(
             if type(projected.json_export) is not JointReportExport:
                 return safe_report_error(404, "report_not_found")
             return private_presentation(
-                runtime, metadata, context, detail, projected.json_export
+                runtime, metadata, context, detail, projected.json_export, cancelled
             )
         assert value.artifact_kind is not None
         markdown = value.artifact_kind == "markdown"
@@ -350,7 +354,7 @@ def build_report_history_router(
                     await common.bounded_body(
                         request,
                         value.content_length,
-                        mutation=operation in ("delete", "pdf"),
+                        mutation=operation in ("delete", "pdf", "presentation"),
                     )
                     if operation == "pdf":
                         from game_market_intel.api.bff_report_pdf import download_pdf
@@ -362,6 +366,12 @@ def build_report_history_router(
                             value.metadata,
                             value.report_id,
                         )
+                    if operation == "presentation":
+                        from game_market_intel.api.bff_report_presentation import (
+                            prepare_presentation,
+                        )
+
+                        return await prepare_presentation(request, runtime, value)
                     return await common.await_worker(
                         partial(_operation, runtime, value, operation)
                     )

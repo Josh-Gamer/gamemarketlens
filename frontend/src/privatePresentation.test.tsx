@@ -8,35 +8,38 @@ import { BffTransport } from "./bffTransport";
 import { PrivateGameVisual } from "./components/PrivateGameVisual";
 
 const id = "report-0123456789ab";
+const csrf = "c1.test." + "a".repeat(43);
+const permit = { current: () => true, csrf };
 const bytes = new Uint8Array([0xff, 0xd8, 0xff, 0xd9]);
 const headers = { "Content-Type": "image/jpeg", "Content-Length": "4", "X-Content-Type-Options": "nosniff",
   "X-GML-Image-Kind": "artwork", "X-GML-Image-Synthetic": "true", "Cache-Control": "no-store",
-  "CDN-Cache-Control": "no-store", "Cloudflare-CDN-Cache-Control": "no-store" };
+  "CDN-Cache-Control": "no-store", "Cloudflare-CDN-Cache-Control": "no-store",
+  "X-GML-Image-Expires": new Date(Date.now() + 300000).toISOString().replace(/\.\d{3}Z$/, "Z") };
 const transport = () => new BffTransport({ kind: "protected", origin: window.location.origin });
 const accounts: AccountSession[] = [];
-afterEach(() => { act(() => accounts.forEach(account => account.dispose())); accounts.length = 0; vi.restoreAllMocks(); vi.unstubAllGlobals(); });
+afterEach(() => { act(() => accounts.forEach(account => account.dispose())); accounts.length = 0; vi.useRealTimers(); vi.restoreAllMocks(); vi.unstubAllGlobals(); });
 
-it("requests one fixed private image without a provider URL, key, body or model call", async () => {
+it("posts one CSRF-bound private image preparation without a provider URL, key or model call", async () => {
   const fetcher = vi.fn().mockResolvedValue(new Response(bytes, { headers })); vi.stubGlobal("fetch", fetcher);
-  const reply = await transport().presentation(id, { current: () => true });
+  const reply = await transport().presentation(id, permit);
   expect(reply.ok && reply.data).toMatchObject({ bytes, kind: "artwork", synthetic: true });
   expect(fetcher.mock.calls).toHaveLength(1);
   expect(fetcher.mock.calls[0]).toMatchObject([`/api/v1/reports/${id}/presentation`, {
-    method: "GET", credentials: "same-origin", redirect: "error", cache: "no-store", headers: { Accept: "image/jpeg" }
+    method: "POST", credentials: "same-origin", redirect: "error", cache: "no-store", headers: { Accept: "image/jpeg", "Content-Type": "application/json", "X-GMI-CSRF": csrf }
   }]);
-  expect(fetcher.mock.calls[0][1].body).toBeUndefined();
+  expect(fetcher.mock.calls[0][1].body).toBe("{}");
   expect(fetcher.mock.calls[0][1].headers).not.toHaveProperty("Authorization");
-  await expect(transport().presentation("../arbitrary", { current: () => true })).rejects.toThrow();
+  await expect(transport().presentation("../arbitrary", permit)).rejects.toThrow();
   expect(fetcher.mock.calls).toHaveLength(1);
 });
 it.each(Object.keys(headers))("rejects malformed or cacheable image header %s", async name => {
   vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(bytes, { headers: { ...headers, [name]: "invalid" } })));
-  expect(await transport().presentation(id, { current: () => true })).toMatchObject({ ok: false });
+  expect(await transport().presentation(id, permit)).toMatchObject({ ok: false });
 });
 it("bounds image bytes before releasing a Blob and never retries", async () => {
   const fetcher = vi.fn().mockResolvedValue(new Response(bytes, { headers: { ...headers, "Content-Length": String(3 * 1024 * 1024 + 1) } }));
   vi.stubGlobal("fetch", fetcher);
-  expect(await transport().presentation(id, { current: () => true })).toMatchObject({ ok: false });
+  expect(await transport().presentation(id, permit)).toMatchObject({ ok: false });
   expect(fetcher).toHaveBeenCalledTimes(1);
 });
 
@@ -86,10 +89,27 @@ it("discards a late image after a hard boundary without creating any Blob", asyn
   await act(async () => done(new Response(bytes, { headers })));
   expect(create).not.toHaveBeenCalled();
 });
-it("keeps the no-image report usable when permission is absent", async () => {
-  const { fetcher, button } = await mountImage(async () => new Response(JSON.stringify({ data: null, warnings: [], errors: [{ code: "report_not_found" }] }), { status: 404, headers: { "Content-Type": "application/json" } }));
+it.each([404, 503])("keeps the no-image report usable without replay after %s", async status => {
+  const { fetcher, button } = await mountImage(async () => new Response(JSON.stringify({ data: null, warnings: [], errors: [{ code: status === 404 ? "report_not_found" : "service_unavailable" }] }), { status, headers: { "Content-Type": "application/json" } }));
   fireEvent.click(button);
   expect(await screen.findByText("No permitted artwork is available. The complete report remains readable.")).toBeVisible();
   expect(screen.getByText("Research without artwork")).toBeVisible();
+  expect(button).toBeDisabled(); fireEvent.click(button);
+  expect(fetcher.mock.calls.filter(([path]) => String(path).endsWith("/presentation"))).toHaveLength(1);
+});
+it("releases the Blob at the server cutoff without a new request", async () => {
+  const url = `blob:${window.location.origin}/expiry-image`;
+  const revoke = vi.fn();
+  Object.defineProperty(URL, "createObjectURL", { configurable: true, value: () => url });
+  Object.defineProperty(URL, "revokeObjectURL", { configurable: true, value: revoke });
+  const cutoff = new Date(Date.now() + 10000).toISOString().replace(/\.\d{3}Z$/, "Z");
+  const { fetcher, button, view, tree } = await mountImage(async () => new Response(bytes, { headers: { ...headers, "X-GML-Image-Expires": cutoff } }));
+  vi.useFakeTimers();
+  await act(async () => { fireEvent.click(button); });
+  expect(screen.getByRole("img", { name: "Synthetic garden · artwork" })).toHaveAttribute("src", url);
+  view.rerender(tree(true)); fireEvent.mouseEnter(screen.getByRole("img"));
+  await act(async () => { vi.advanceTimersByTime(10001); });
+  expect(revoke).toHaveBeenCalledWith(url);
+  expect(screen.queryByRole("img")).not.toBeInTheDocument();
   expect(fetcher.mock.calls.filter(([path]) => String(path).endsWith("/presentation"))).toHaveLength(1);
 });

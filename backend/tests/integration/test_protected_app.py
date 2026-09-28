@@ -65,7 +65,7 @@ def test_exact_existing_operations_and_disabled_factory() -> None:
         + CONTINUATION_OPERATIONS
     )
     assert len(expected) == 31
-    assert ("GET", "/api/v1/reports/{report_id}/presentation") in expected
+    assert ("POST", "/api/v1/reports/{report_id}/presentation") in expected
     assert ("POST", "/api/v1/reports/{report_id}/pdf") in expected
     assert ("GET", "/api/v1/auth/capabilities") in expected
     assert ("POST", "/api/v1/sessions/revocation-intent") in expected

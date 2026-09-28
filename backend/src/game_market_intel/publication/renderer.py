@@ -748,8 +748,7 @@ class _Layout:
             ("Fonts", self.font_version),
             ("Canonical JSON SHA-256", self.p.canonical_sha256),
         ):
-            self.paragraph(label, size=9, color="#536A79", display=True, after=3)
-            self.paragraph(value, size=10)
+            self.paragraph(f"{label}: {value}", size=9, color="#536A79", after=7)
         self.paragraph(
             "The canonical JSON and Markdown remain the immutable originals. "
             "Export time does not refresh research, price quotes, source rights "

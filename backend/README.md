@@ -365,11 +365,16 @@ There is no arbitrary SPA fallback, directory listing or public descriptor.
 Only admitted content-hashed assets receive the existing public cache policy;
 shells and stable aliases remain no-store, with fixed MIME/length, nosniff and
 same-origin referrer policy. No personalized bytes or Set-Cookie are added.
-The separate report presentation operation requires existing session/CSRF/owner
-checks, exact game/original-hash/time admission and validated image bytes. Its
-three no-store headers and release-time session/original rechecks preserve the
-private boundary. Default image admission is absent. Disk changes take effect
-only after new successful startup; shutdown drains the original owners.
+The separate report presentation POST requires existing session/CSRF/owner checks,
+exact game/original-hash/time admission and validated image bytes. GET cannot
+prepare an image. Standard configuration uses the closed13-field
+`GMI_BFF_SAVED_REPORT_VISUAL` contract and a separately adopted durable visual
+receipt; Web and PDF each allow at most one preparation. Default admission is
+absent, with no image credential lookup or request. Three no-store headers,
+release-time session/original checks and private Blob expiry preserve the boundary.
+See [configuration, schema and bounded acceptance](../docs/project/saved-report-visual-live-acceptance.md).
+Disk changes take effect only after new successful startup; shutdown drains the
+original owners. Schema installation/configuration never occurs implicitly.
 
 Canonical task-PG accepts `--web-bundle-root <absolute-task-build>` to run a
 separate Web stage through the existing seven-family/continuation matrix.

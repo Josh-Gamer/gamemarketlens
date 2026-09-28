@@ -218,6 +218,30 @@ class PostgresqlAuthenticatedPersistenceUnitOfWork:
         ) = None
         self._automatic_reports: PostgresqlAutomaticReportRepository | None = None
 
+    def bound_saved_visual_queries(self) -> None:
+        """Bound both the canonical read and the durable command in this scope."""
+        self._assert_repository_active()
+        assert self._session is not None
+        self._session.execute(text("SET LOCAL statement_timeout = '1s'"))
+        self._session.execute(text("SET LOCAL lock_timeout = '250ms'"))
+
+    def saved_visual_command(
+        self, document: str, use: str, claim: UUID, *, consume: bool
+    ) -> bool:
+        """A short transaction; commit consumption before credentials or HTTP."""
+        self.bound_saved_visual_queries()
+        assert self._session is not None
+        return (
+            self._session.execute(
+                text(
+                    "SELECT gmi.saved_report_visual_command("
+                    "CAST(:document AS jsonb),:use,:claim,:consume)"
+                ),
+                {"document": document, "use": use, "claim": claim, "consume": consume},
+            ).scalar_one()
+            is True
+        )
+
     @property
     def joint_sources(self) -> PostgresqlJointSourceRepository:
         self._assert_repository_active()

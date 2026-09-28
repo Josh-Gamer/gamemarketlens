@@ -2,23 +2,69 @@
 
 from __future__ import annotations
 
+import asyncio
 import hashlib
+import threading
+from contextlib import ExitStack
+from functools import partial
+from typing import TYPE_CHECKING
 
+from fastapi import Request
 from starlette.responses import Response
 
 from game_market_intel.api import bff_http_common as common
 from game_market_intel.api.bff_report_history_models import report_detail
 from game_market_intel.api.bff_report_history_runtime import BffReportHistoryRuntime
+from game_market_intel.api.bff_visual_receipt import visual_headers
 from game_market_intel.authentication.business_session import bind_session
 from game_market_intel.authentication.current_session import (
-    CurrentSessionResolution,
     SafeAuthenticatedSessionContext,
 )
 from game_market_intel.authentication.mutation_guard import (
+    SessionMutationAuthorizationResult,
     SessionMutationRequestMetadata,
 )
+from game_market_intel.publication.saved_visual import VisualPreparation
+from game_market_intel.publication.web_images import WebPresentation
 from game_market_intel.research_reports.joint_report import JointReportExport
 from game_market_intel.storage.report_history_records import OwnedAutomaticReportDetail
+
+if TYPE_CHECKING:
+    from game_market_intel.api.bff_report_history_http import _Input
+
+
+async def prepare_presentation(
+    request: Request,
+    runtime: BffReportHistoryRuntime,
+    value: _Input,
+) -> Response:
+    from game_market_intel.api.bff_report_history_http import _operation
+
+    cancelled = threading.Event()
+    task = asyncio.create_task(
+        common.await_worker(
+            partial(_operation, runtime, value, "presentation", cancelled),
+        )
+    )
+
+    async def observe_disconnect() -> None:
+        while not task.done():
+            if await request.is_disconnected():
+                cancelled.set()
+                return
+            await asyncio.sleep(0.05)
+
+    watcher = asyncio.create_task(observe_disconnect())
+    try:
+        return await asyncio.shield(task)
+    except asyncio.CancelledError:
+        cancelled.set()
+        await common.await_owned(lambda: task, check_cancelled=False)
+        raise
+    finally:
+        cancelled.set()
+        watcher.cancel()
+        await asyncio.gather(watcher, return_exceptions=True)
 
 
 def private_presentation(
@@ -27,28 +73,72 @@ def private_presentation(
     context: SafeAuthenticatedSessionContext,
     detail: OwnedAutomaticReportDetail,
     report: JointReportExport,
+    cancelled: threading.Event | None = None,
+) -> Response:
+    from game_market_intel.api.bff_report_history_http import safe_report_error
+
+    cancel = cancelled if cancelled is not None else threading.Event()
+    with ExitStack() as scope:
+        visual = None
+        presentation = runtime.web_presentation
+        if runtime.saved_visual is not None:
+            visual = scope.enter_context(
+                runtime.saved_visual.lease(
+                    "web",
+                    detail.report.report_id,
+                    hashlib.sha256(detail.report_json_bytes).hexdigest(),
+                    int(report.report.research_object.canonical_source_id),
+                    context.user_id,
+                    cancel,
+                )
+            )
+            bundle = visual.prepare()
+            presentation = WebPresentation(visual.visual_admission(), bundle)
+            scope.callback(presentation.close)
+        if presentation is None:
+            return safe_report_error(404, "report_not_found")
+        response = _release_presentation(
+            runtime,
+            metadata,
+            context,
+            detail,
+            report,
+            presentation,
+            visual,
+            cancel,
+        )
+        if visual is not None and response.status_code == 200:
+            response.headers.update(visual_headers(visual, bytes(response.body)))
+        return response
+
+
+def _release_presentation(
+    runtime: BffReportHistoryRuntime,
+    metadata: SessionMutationRequestMetadata,
+    context: SafeAuthenticatedSessionContext,
+    detail: OwnedAutomaticReportDetail,
+    report: JointReportExport,
+    presentation: WebPresentation,
+    visual: VisualPreparation | None,
+    cancelled: threading.Event,
 ) -> Response:
     from game_market_intel.api.bff_report_history_http import (
         _failure,
         safe_report_error,
     )
 
-    presentation = runtime.web_presentation
-    if presentation is None:
-        return safe_report_error(404, "report_not_found")
     game_id = int(report.report.research_object.canonical_source_id)
     digest = hashlib.sha256(detail.report_json_bytes).hexdigest()
     image = presentation.select(game_id, digest, runtime.pdf_clock(), context.user_id)
     if image is None:
         return safe_report_error(404, "report_not_found")
-    release = runtime.authentication.session.current_session.resolve(
-        metadata.session_cookie,
-        correlation_id=metadata.correlation_id,
+    release = runtime.authentication.session.mutation_guard.authorize(
+        metadata,
         business_activity=False,
     )
-    if type(release) is not CurrentSessionResolution:
+    if type(release) is not SessionMutationAuthorizationResult:
         raise ValueError("Presentation authorization is unavailable.")
-    if release.outcome != "authenticated":
+    if release.outcome != "authorized":
         return _failure(release.outcome, release.cookie_disposition)
     current = release.context
     if type(current) is not SafeAuthenticatedSessionContext or (
@@ -64,6 +154,8 @@ def private_presentation(
     if (
         final.report_json_bytes != detail.report_json_bytes
         or final.report_markdown_bytes != detail.report_markdown_bytes
+        or cancelled.is_set()
+        or (visual is not None and not visual.release_permitted())
         or not presentation.permits(
             game_id, digest, runtime.pdf_clock(), current.user_id
         )
@@ -75,6 +167,7 @@ def private_presentation(
             "Content-Type": "image/jpeg",
             "Content-Length": str(len(image.data)),
             "X-GML-Image-Kind": image.kind,
+            "X-GML-Image-Expires": presentation.expires_at(),
             "X-GML-Image-Synthetic": "true" if image.synthetic else "false",
         }
     )

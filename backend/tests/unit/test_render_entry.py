@@ -109,7 +109,11 @@ def test_disabled_only_reads_mode_and_never_acquires() -> None:
         "RENDER_EXTERNAL_HOSTNAME",
         "GMI_RENDER_INGRESS",
         "PGSSLROOTCERT",
-        *synthetic_configuration().keys(),
+        *(
+            key
+            for key in synthetic_configuration()
+            if key not in {"GMI_BFF_IGDB_CLIENT_ID", "GMI_BFF_IGDB_CLIENT_SECRET"}
+        ),
         "GMI_WEB_BUNDLE_ROOT",
     ],
 )
@@ -172,16 +176,17 @@ def test_real_web_factory_unchanged_routes_bundle_and_lifespan(
     monkeypatch.setenv("GMI_RENDER_PROVIDER_ACCESS", "enabled")
     for _ in range(2):
         app = prepare_render_app(values, factories=probe.factories())
-        assert sum(len(methods) for methods in app.openapi()["paths"].values()) == 31
+        assert sum(len(methods) for methods in app.openapi()["paths"].values()) == 17
         assert set(app.openapi()["paths"]["/api/v1/reports/{report_id}/pdf"]) == {
             "post"
         }
         assert set(
             app.openapi()["paths"]["/api/v1/reports/{report_id}/presentation"]
-        ) == {"get"}
-        assert set(
-            app.openapi()["paths"]["/api/v1/research-reports/igdb-itad-price-snapshot"]
         ) == {"post"}
+        assert (
+            "/api/v1/research-reports/igdb-itad-price-snapshot"
+            not in app.openapi()["paths"]
+        )
         with TestClient(app, base_url="http://" + host) as client:
             shell = client.get(
                 "/",
@@ -221,9 +226,11 @@ def test_real_web_factory_unchanged_routes_bundle_and_lifespan(
         assert probe.events[-3:] == [
             "close:db" + str(len(probe.engines) - n) for n in (1, 2, 3)
         ]
-    for name in ("model", "oidc", "steam", "reviews", "igdb", "identity", "profile"):
-        assert probe.events.count("acquire:" + name) == 2
-        assert probe.events.count("close:" + name) == 2
+    assert probe.events.count("acquire:oidc") == 2
+    assert probe.events.count("close:oidc") == 2
+    for name in ("model", "steam", "reviews", "igdb", "identity", "profile"):
+        assert probe.events.count("acquire:" + name) == 0
+        assert probe.events.count("close:" + name) == 0
 
 
 @pytest.mark.parametrize("raw", [b"/", b"/%61ssets/index-abcdefgh.js"])

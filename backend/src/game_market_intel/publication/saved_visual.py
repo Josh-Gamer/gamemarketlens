@@ -1,0 +1,174 @@
+"""Explicit per-request production preparation; no retained image cache."""
+
+from __future__ import annotations
+
+import threading
+import time
+from collections.abc import Callable, Iterator
+from contextlib import contextmanager
+from datetime import datetime
+from uuid import UUID, uuid4
+
+import httpx
+
+from game_market_intel.publication.assets import (
+    AssetBundle,
+    IgdbPresentationAssets,
+    VisualAdmission,
+)
+from game_market_intel.publication.visual_configuration import (
+    SavedReportVisualConfiguration,
+    VisualUse,
+)
+from game_market_intel.storage.postgresql.visual_admission import SavedVisualAdmission
+
+
+class VisualPreparation:
+    """The claim is request-local; durable receipts remain authoritative."""
+
+    def __init__(
+        self,
+        owner: SavedVisualDelivery,
+        use: VisualUse,
+        report: str,
+        digest: str,
+        game: int,
+        user: UUID,
+        cancelled: threading.Event,
+    ) -> None:
+        self.owner = owner
+        self.use = use
+        self.report, self.digest, self.game, self.user = report, digest, game, user
+        self.cancelled = cancelled
+        self.claim = uuid4()
+        self.bundle = AssetBundle()
+        self.consumed = False
+        self.attempted = False
+
+    def active(self) -> bool:
+        config = self.owner.config
+        return not (self.cancelled.is_set() or self.owner.closed.is_set()) and (
+            config.permits(
+                self.user,
+                self.report,
+                self.digest,
+                self.game,
+                self.use,
+                self.owner.clock(),
+            )
+        )
+
+    def release_permitted(self) -> bool:
+        allowed = (
+            self.active()
+            and self.consumed
+            and self.owner.admission.check(
+                self.owner.config,
+                self.use,
+                self.claim,
+            )
+        )
+        return allowed and self.active()
+
+    def visual_admission(self) -> VisualAdmission:
+        c = self.owner.config
+        return VisualAdmission(
+            c.game_id,
+            c.canonical_sha256,
+            c.starts_at,
+            c.ends_at,
+            c.use_basis,
+            self.use == "web",
+            self.use == "pdf",
+            True,
+            c.owner_user_id,
+            self.use,
+        )
+
+    def prepare(self) -> AssetBundle:
+        if self.attempted or not self.active():
+            return AssetBundle()
+        self.attempted = True
+        deadline = time.monotonic() + 20
+        self.consumed = self.owner.admission.check(
+            self.owner.config,
+            self.use,
+            self.claim,
+            consume=True,
+        )
+        if not self.consumed or not self.active():
+            return AssetBundle(status="No game images: visual preparation unavailable.")
+
+        def permitted() -> bool:
+            return time.monotonic() < deadline and self.release_permitted()
+
+        adapter = IgdbPresentationAssets(
+            self.visual_admission(),
+            self.owner.credentials,
+            transport=self.owner.transport(),
+            clock=self.owner.clock,
+            dispatch_permitted=permitted,
+        )
+        self.bundle = adapter.prepare(
+            self.game,
+            self.digest,
+            self.cancelled,
+            owner_user_id=self.user,
+            preparation_deadline=deadline,
+        )
+        if self.bundle.images and not self.release_permitted():
+            raise ValueError("Visual release unavailable.")
+        return self.bundle
+
+    def clear(self) -> None:
+        self.bundle = AssetBundle()
+
+
+class SavedVisualDelivery:
+    def __init__(
+        self,
+        config: SavedReportVisualConfiguration,
+        admission: SavedVisualAdmission,
+        credentials: Callable[[], tuple[str, str]],
+        clock: Callable[[], datetime],
+        transport: Callable[[], httpx.BaseTransport | None] = lambda: None,
+    ) -> None:
+        self.config, self.admission = config, admission
+        self.credentials, self.clock, self.transport = credentials, clock, transport
+        self.closed = threading.Event()
+        self._guard = threading.Lock()
+        self._active: set[threading.Event] = set()
+
+    @contextmanager
+    def lease(
+        self,
+        use: VisualUse,
+        report: str,
+        digest: str,
+        game: int,
+        user: UUID,
+        cancelled: threading.Event,
+    ) -> Iterator[VisualPreparation]:
+        with self._guard:
+            self._active.add(cancelled)
+        preparation = VisualPreparation(
+            self,
+            use,
+            report,
+            digest,
+            game,
+            user,
+            cancelled,
+        )
+        try:
+            yield preparation
+        finally:
+            preparation.clear()
+            with self._guard:
+                self._active.discard(cancelled)
+
+    def close(self) -> None:
+        self.closed.set()
+        with self._guard:
+            for cancelled in self._active:
+                cancelled.set()
