@@ -18,12 +18,20 @@ Local feature: `codex/security-contract-visual-automation`.
 After the interruption, fresh native/GitHub readback still agreed at d0a7928.
 Final material/CI/readback belong in the compact handoff/ledger correction.
 
-This slice changes repository code, migration, tests and current guides. It
-does not authorize a fresh production migration, login, report read, image
-window, provider call, manual deployment or configuration adoption. The old
+This slice changes repository code, migration, tests and current guides. The
+author subsequently requested production adoption after engineering delivery;
+the exact new migration and image-window parameters still need the original
+consolidated execution-table confirmation before production actions. The old
 12:50–13:50Z window and its closed receipts are not reused. No credentials or
-private report/image bytes were read. Actual material CI owns full applicable
-checks and its normal checksPass auto-deploy is the existing delivery effect.
+private report/image bytes were read in this implementation phase. Actual
+material CI owns full applicable checks and its normal checksPass auto-deploy
+is the existing delivery effect.
+
+The author also authorized a subsequent continuous presentation/private durable
+cache implementation and production-adoption goal, after completing this slice.
+That later work is not part of this material acceptance and does not extend old
+image permissions or finite-copy custody. New exact migrations, provider budgets
+and any additional paid service remain separately bounded.
 
 ## Independent security identity
 
@@ -145,6 +153,18 @@ failed run, not accepted. The corrective backend-only push cannot substitute
 for the unrun complete frontend gate; an exact-main workflow_dispatch is the
 existing complete-suite route, without changing classification or inventing a
 frontend modification. Git delivery and corrected CI are recorded in handoff.
+
+Full workflow_dispatch36444135890/job109001923533 at7f4c632 passed9853 backend
+cases/two skips/one warning, complete typing and seven offline CLI paths. Frontend
+completed1340 passes/three failures in pdfDownload.test.tsx: the new automatic
+image feedback and PDF feedback both legitimately have status roles, while the
+old PDF test queried an assumed unique status and did not explicitly mock the
+image request. The correction models one denied image request, locates the PDF
+message while retaining its status-role assertion, and preserves all PDF byte,
+debounce, invalidation, cache and no-retry checks. Both focused files passed30
+cases and frontend typecheck passed. The failed run's builds/extension were
+SKIPPED; corrected material CI must complete them. No runtime code, assertion
+removal, timeout, retry, worker or classifier change was made for this repair.
 
 Real Chrome200%, Native Save As, extension hosted Send, a second PDF reader and
 new live Web/PDF acceptance were NOT RUN in this interaction-only follow-up.

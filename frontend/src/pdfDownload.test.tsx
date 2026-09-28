@@ -52,13 +52,25 @@ async function mountPdf(next: () => Promise<Response>) {
     void init;
     if (String(input) === "/api/v1/session") return Promise.resolve(new Response(
       JSON.stringify({ data, warnings: [], errors: [] }), { headers: { "Content-Type": "application/json" } }));
+    if (String(input) === `/api/v1/reports/${id}/presentation`) return Promise.resolve(new Response(
+      JSON.stringify({ data: null, warnings: [], errors: [{ code: "report_not_found" }] }),
+      { status: 404, headers: { "Content-Type": "application/json" } }));
     expect(String(input)).toBe(`/api/v1/reports/${id}/pdf`);
     return next();
   });
   vi.stubGlobal("fetch", fetcher);
   const account = new AccountSession(transport()); accounts.push(account); await account.check();
   render(<AccountSessionBoundary account={account}><JointReportResult value={value} saved={saved} /></AccountSessionBoundary>);
+  const artworkStatus = await screen.findByText("No permitted artwork is available. You can request permission again.");
+  expect(artworkStatus).toHaveAttribute("role", "status");
+  expect(fetcher.mock.calls.filter(([path]) => String(path).endsWith("/presentation"))).toHaveLength(1);
   return { account, fetcher, button: await screen.findByRole("button", { name: "Download PDF" }) };
+}
+
+function pdfStatus(message: string) {
+  const result = within(screen.getByRole("region", { name: value.report.research_object.title })).getByText(message);
+  expect(result).toHaveAttribute("role", "status");
+  return result;
 }
 
 it.each(["origin", "cloudflare"])("%s: debounces report clicks and releases the exact private PDF Blob", async (boundary) => {
@@ -77,7 +89,8 @@ it.each(["origin", "cloudflare"])("%s: debounces report clicks and releases the 
   await act(async () => { done(new Response(bytes, { headers: replyHeaders })); });
   expect(fetcher.mock.calls.filter(([path]) => String(path).endsWith("/pdf"))).toHaveLength(1);
   expect(click).toHaveBeenCalledTimes(1); expect(create).toHaveBeenCalledTimes(1);
-  expect(within(screen.getByRole("region", { name: value.report.research_object.title })).getByRole("status")).toHaveTextContent("download requested");
+  expect(pdfStatus("PDF download requested; check your browser's download list to confirm it was saved.")).toHaveTextContent("download requested");
+  expect(fetcher.mock.calls.filter(([path]) => String(path).endsWith("/presentation"))).toHaveLength(1);
   fireEvent.click(screen.getByText("Advanced downloads · Canonical originals"));
   expect(screen.getByRole("button", { name: "Download original JSON" })).toBeVisible();
   expect(screen.getByRole("button", { name: "Download original Markdown" })).toBeVisible();
@@ -99,6 +112,7 @@ it("shows a bounded busy failure without automatic retries", async () => {
     errors: [{ code: "pdf_busy" }] }),
     { status: 409, headers: { "Content-Type": "application/json" } }));
   fireEvent.click(button);
-  await waitFor(() => expect(within(screen.getByRole("region", { name: value.report.research_object.title })).getByRole("status")).toHaveTextContent("Another PDF"));
+  await waitFor(() => expect(pdfStatus("Another PDF is being prepared. Try again after it finishes.")).toHaveTextContent("Another PDF"));
   expect(fetcher.mock.calls.filter(([path]) => String(path).endsWith("/pdf"))).toHaveLength(1);
+  expect(fetcher.mock.calls.filter(([path]) => String(path).endsWith("/presentation"))).toHaveLength(1);
 });
