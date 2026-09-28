@@ -56,7 +56,7 @@ class VisualScenario:
                 200,
                 json={
                     "client_id": "synthetic-client",
-                    "scopes": [],
+                    "scopes": None if self.failure == "null-scopes" else [],
                     "expires_in": 3600,
                 },
             )

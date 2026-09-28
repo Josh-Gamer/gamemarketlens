@@ -43,7 +43,6 @@ from game_market_intel.research_reports.published_results import (
     AutomaticReportHistorySaveRequest,
 )
 from game_market_intel.storage.postgresql.visual_catalog import admit_visual_catalog
-from game_market_intel.storage.postgresql.visual_schema import install_visual_schema
 from tools.verification import postgresql_foundation as pg
 from tools.verification.offline_isolation import (
     assert_canonical_offline_child_environment,
@@ -249,7 +248,8 @@ async def acceptance(resources, candidates, output):
             )
         values = app_inputs(resources)
         values[VISUAL_KEY] = document
-        scenario, identity = VisualScenario(game_id=game), Identity()
+        scenario = VisualScenario(failure="null-scopes", game_id=game)
+        identity = Identity()
         path = "/api/v1/reports/" + candidate.report_id
         with transports(identity, scenario):
             app = create_protected_app(values)  # Deliberately no factories argument.
@@ -375,8 +375,10 @@ def verify(resources, output):
         pg._role_specific_url(url, pg._principal(roles, "migration"))
     )
     try:
-        with migration.begin() as c:
-            install_visual_schema(c)
+        from tools.verification.saved_visual_retry_cases import verify_upgrade
+
+        verify_upgrade(resources, migration)
+        with migration.connect() as c:
             admit_visual_catalog(c)
         for kind, engine in (
             ("authenticated", runtime.authenticated_engine),

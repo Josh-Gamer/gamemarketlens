@@ -1,8 +1,11 @@
 # Saved-report visual delivery — production wiring and bounded acceptance
 
-Status: implementation and dated offline evidence, September28,2026. Production
-visual schema/configuration, original-A access, real IGDB images and production
-PDF acceptance are **not yet executed**. This record does not grant live authority.
+Status: implementation and bounded live attempt, September28,2026. Original A and
+the saved canonical were verified; the initial visual extension and one admission
+were adopted and closed. Real-image acceptance **failed**: no image was delivered,
+and the PDF200 was rejected by browser validation before download. Diagnosed repair
+and explicit retry are author-approved; the retry catalog is not yet adopted.
+This record does not independently grant live authority.
 The author approved this repository slice, isolated synthetic PostgreSQL, exact
 tracked Windows Setup in both workspaces, and temporary localhost root import/removal.
 
@@ -23,10 +26,12 @@ efd270b, deploy dep-dasujsvpn0mc73a54oa0, Node24.21.0, research-closed startup
 2026-09-28T04:17:16.975721Z. Documentation head, tested material and configuration
 deployment source are separate layers. None is new live-image evidence.
 
-No new research, Generate, model, report slot, source refresh, production SQL,
-registration, recovery mail, owner ZIP, entitlement investigation or manual
-cloud deployment occurred. Existing site/identity/languages/themes/Node/PDFv5
-remain. Existing PDF image-purpose permission is retained; this is not supplier
+No new research, Generate, model, report slot, research-source refresh,
+registration, recovery mail, owner ZIP or entitlement investigation occurred.
+The later explicitly approved visual SQL and two configuration deployments are
+recorded below; normal code Auto-Deploy is a separate layer.
+Existing site/identity/languages/themes/Node/PDFv5 remain. Existing PDF image-purpose
+permission is retained; this is not supplier
 commercial/public-gallery permission. No PR, remote feature, tag or Release.
 
 ## The actual gap and its owners
@@ -71,9 +76,13 @@ The process-local `_used` flag is **not** a durable total. The separate visual
 extension adds only `gmi.saved_report_visual_admissions` and two SECURITY DEFINER
 functions: operator `configure_saved_report_visual(text,jsonb)` and authenticated
 `saved_report_visual_command(jsonb,text,uuid,boolean)`. The table has forced RLS,
-no app direct access and no reset/reopen/delete operation. Unique owner/report
-prevents a different admission UUID replenishing either allowance. Claims bind
-use, request claim, session, credential digest and policy. Failure after commit,
+no app direct access and no reset/reopen/delete operation. The initial catalog's
+permanent owner/report uniqueness also blocked explicitly approved later attempts.
+The retry correction replaces only that constraint with a unique index over
+unclosed admissions: an operator may explicitly adopt a new ID only after closing
+the prior attempt. Old IDs, rows and consumed claims remain unchanged; application
+principals cannot adopt. Expiry alone is insufficient to admit another attempt.
+Claims bind use, request claim, session, credential digest and policy. Failure after commit,
 concurrency, configuration reread and process recreation cannot replenish them.
 Report deletion does not delete the receipt. These are presentation receipts,
 not inherited research grants, cost operations or canonical report data.
@@ -83,10 +92,18 @@ transaction, never startup: exact base r5na0027, statement5s/lock1s, one table,
 two functions, narrowly scoped function/table grants and one RLS policy. Temporary
 function-owner schema CREATE is revoked in the same transaction. Existing base
 functions/grants and the Alembic revision are unchanged. Independent bounded
-catalog fingerprint is
+initial catalog fingerprint is
 `45f82d311e2368f57d24967f83efcf27eb47eb3bd085254c7f5b20bef66076f7`.
-Configured startup requires the exact catalog; install does not adopt a grant.
-**Production installation/adoption still requires the consolidated live approval.**
+The explicit forward retry upgrade requires that exact predecessor and every old
+admission closed under a short exclusive table lock. It drops the permanent unique
+constraint and creates `saved_visual_one_active_owner_report WHERE NOT closed`;
+no row, function, grant, RLS policy or base revision is rewritten. The qualified
+new fingerprint is
+`948ad132b9032f7c4331e00ce453171f11de7599cddf8507dd9053c9d2369c22`.
+Fresh installation includes this upgrade atomically; existing installations need
+the separately approved forward operation. Configured startup requires the exact
+current catalog; installation does not adopt an admission. The initial extension
+was adopted in production; the retry upgrade remains **not yet adopted**.
 
 An initial Alembic0028 experiment exposed the existing security-contract/head
 coupling and was abandoned before delivery; no old revision was faked and no
@@ -123,8 +140,14 @@ Official references reviewed: [IGDB images](https://api-docs.igdb.com/#images),
 [Twitch revocation](https://dev.twitch.tv/docs/authentication/revoke-tokens/).
 
 Final release rechecks current session/credential/cutoff/owner, active report and
-canonical bytes; image release also checks the durable admission. Three no-store
-headers remain. Request-local safe bytes are cleared on completion; no server
+canonical bytes; image release also checks the durable admission. The origin
+retains all three no-store
+headers. Cloudflare consumes its own control header, as documented by its
+[downstream header contract](https://developers.cloudflare.com/cache/concepts/cdn-cache-control/).
+Browser acceptance requires Cache-Control and CDN-Cache-Control=no-store, no Age,
+and either the direct origin's Cloudflare no-store header or its absence together
+with CF-Cache-Status=DYNAMIC. HIT/MISS/STALE without that origin header are rejected.
+Request-local safe bytes are cleared on completion; no server
 media inventory/cache is introduced. Browser Blob expires at the supplied cutoff
 or clears at hard401/logout/account change. Already delivered/downloaded copies
 cannot be remotely erased. Closing is followed by ordinary logout, not a claim
@@ -132,7 +155,11 @@ that server closure reaches private files already saved.
 
 Receipts carry game/asset/image/type/size/pixels/time, received/safe byte lengths
 and SHA-256, source URL, cleanup and individual request counts, plus exact delivered
-response length/hash. The bounded private response header excludes credentials,
+response length/hash. The correction adds the last preparation stage and its
+HTTP status (not a claimed root cause), without raw supplier payloads. An admitted
+no-image Web failure receives a receipt only after final authorization/canonical/
+cutoff checks; denied or stale requests receive none.
+The bounded private response header excludes credentials,
 owner, report text and purpose wording. PDF preserves purpose/provenance. Images
 are presentation, not a new evidence stream or coverage improvement.
 
@@ -237,22 +264,89 @@ in both npm manifests; lockfiles, Node and global npm configuration did not chan
 
 ## Live gate, custody and next work
 
-The preferred object remains original A's `report-39872cccfe7c`, joint Hollow Knight,
-IGDB14593/Steam367520/OpenCritic4002. No current owner UUID or current canonical has
-yet been read. Reference JSON165526 bytes/SHA
-`6ce89de67ab933bd1105fe5ce16363a4b75aace4dc96db1aa14061a409e0a07f` and Markdown32466/SHA
-`69a3f6bbb9b38761c6f8b019ba7b3608413a3b73675aeb5d3df292f18ab7494e` are historical
-references, not fabricated fresh validation. Missing/deleted/changed object stops
-that object; no restore/Generate/transfer to a test account.
+### First approved live window and observed failure
 
-Before production: one consolidated approval must cover exact visual extension
-installation, one adopted document/close, service/origin, reliable A binding,
-secure credential reuse/input, fixed at-most60-minute window, Web1/PDF1,
-Twitch token/validate/revoke at most2 each, metadata2/CDN6/16MiB, normal login/logout,
-finite security/dynamic GET budgets, exact private receipt destination and closure.
-Shared existing secrets must not be removed. No research/global/signup opening.
-Normal security/session/audit writes are distinguished from the separately approved
-visual SQL. No live request budget is inherited from the daily security allowance.
+The author approved the exact execution table (SHA-256
+`8869bfb6bcd854ab1bd3894ac5c816f227565ecd3fe1cb9894ee81c909a6e4a1`),
+normal original-A login/logout, fresh masked process-only database inputs, one
+extension installation/adoption/close, and one Render adoption/restoration.
+The fixed window was2026-09-28T09:15:00Z–10:15:00Z, with Web1/PDF1,
+Twitch token/validate/revoke<=2 each, metadata<=2/CDN<=6/16MiB, dynamic GET<=24,
+Management GET<=4/token POST<=2. Existing shared IGDB keys were reused by name;
+values were not read. Provider/browser tokens were not reused for image requests.
+
+Original A signed in normally and opened Library1/5 and the exact report, fourteen
+chapters and retained coverage limits. Server detail confirmed joint Hollow Knight,
+IGDB14593/Steam367520/OpenCritic4002; generated2026-09-26T09:53:20.923012Z and
+saved09:53:35.328286Z, generation0/root=self. Server canonical metadata matched
+JSON165526 bytes/SHA
+`6ce89de67ab933bd1105fe5ce16363a4b75aace4dc96db1aa14061a409e0a07f` and Markdown32466/SHA
+`69a3f6bbb9b38761c6f8b019ba7b3608413a3b73675aeb5d3df292f18ab7494e`.
+The private owner binding is retained only in the approved finite receipt location.
+Three detail GETs were used because two response-body captures were unavailable;
+no extra original/ZIP download or historical-generation retrieval occurred.
+
+Four bounded database preflights failed before any mutation; the5s connection wait
+was shorter than the separately observed6.324s PostgreSQL SSL response. The
+verified TLS client also uses its installed CA bundle. The third secure helper
+retained fresh inputs only in memory and succeeded at20s, with process-local10/20/30s
+adjustment and unchanged statement5s/lock1s. Preflight passed09:28:53Z, installation
+committed09:30:03Z, adoption09:30:47Z. Base r5na0027 and its catalog remained valid.
+The author's normative remote-DB connection rule now defaults to15s and allows
+bounded20–30s diagnosis, without widening SQL/provider/preparation/test deadlines.
+Initial wrong distribution-name and focused-mypy import-root probes are retained
+as tooling errors, not runtime failures or dependency repairs.
+
+Configuration adoption dep-dat381ou01pc739pip0g reused material9085744;
+research-closed startup was09:32:32.876278Z. One explicit Web load showed the
+no-image fallback. Its durable claim was consumed, but response capture and the
+old failure-header omission leave its exact supplier counts/cleanup unknown.
+Do not infer zero provider requests or a confirmed Web root cause.
+
+One PDF POST returned200/application-pdf,320925 bytes, SHA-256
+`3df03e1337348bf9e83e78ee7dc1a232662895854f0626f8894cbbfbe1c82112`.
+Its receipt recorded token1/validate1/metadata0/CDN0/revoke1, cleanup confirmed,
+images0. The frontend rejected the response before download because Cloudflare
+removed its own control header; the other two headers remained no-store and
+CF-Cache-Status was DYNAMIC. The targeted Known Folder check found no new PDF.
+No disk/all-page/native-reader/real-image acceptance is claimed for this response.
+Twitch validation also had a reproducible null-scope compatibility gap already
+handled by the existing IGDB source. The current live payload was not captured,
+so that compatibility finding is not asserted as the sole live failure cause.
+The fix still rejects missing scopes, unknown fields, user tokens, nonempty scopes,
+wrong clients and invalid expiry, and preserves one independent revoke attempt.
+
+The visual admission closed09:43:03.525152Z; readback09:43:26.650961Z confirmed
+closed=true and both uses consumed. Ordinary application logout was observed.
+Restoration dep-dat3h83bc2fs73b1llu0 from9085744 reached Live with research-closed
+startup09:51:55.403321Z. The visual configuration key was independently absent;
+both existing IGDB key names remained. No shared secret was removed. This is not
+an assertion that provider sessions/M2M caches or downloaded author copies were erased.
+
+### Repair acceptance and next attempt
+
+The author explicitly approved diagnosis and retries until successful. Prior
+claims and failures are preserved. Offline correction passed57 focused backend
+cases and27 frontend cases; additional32 HTTP/PDF/resource cases passed, including
+empty-result session revocation and no private failure receipt after invalidation.
+Task PG passed exact forward-upgrade/old-claim preservation/operator-only adoption,
+concurrent one-active cap, all nine zero-key/no-dispatch denials, standard protected
+entry in both Web/PDF orders using nullable app scopes, original/ledger preservation,
+process rebuild, portrait/empty/404/timeout/malformed cases and private Web failure
+receipts. All image/provider calls were MockTransport; no production factory injection.
+Final six-file source mypy, Ruff, frontend typecheck/build and strict production
+bundle loader passed; the repair bundle has58 files/3,111,594 bytes. Final locked
+upgrade/postcondition proof also passed in a fresh task PG. Full local suites were
+NOT RERUN - CI-owned. The initial focused mypy selection omitted imported test
+roots; it did not establish a test-module type pass. Actual material CI owns the
+complete src/tests gate. Final material CI and the next production attempt remain
+separate required gates.
+The retry requires the precise forward catalog operation, a new fixed admission ID
+and window, and truthful additional per-use counts. No old allowance is reset,
+no expired window is extended, and no background retry is added. Missing/deleted/
+changed report stops that object; no restore, Generate or account transfer.
+Normal security/session/audit writes remain distinct from the explicit visual SQL;
+no live request budget is inferred from the service's daily security allowance.
 
 Production real-image chain, truthful game imagery, production PDF disk/all-page
 acceptance and author aesthetic satisfaction remain separate unaccepted layers.

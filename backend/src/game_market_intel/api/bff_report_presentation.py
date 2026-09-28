@@ -107,8 +107,6 @@ def private_presentation(
             visual,
             cancel,
         )
-        if visual is not None and response.status_code == 200:
-            response.headers.update(visual_headers(visual, bytes(response.body)))
         return response
 
 
@@ -130,8 +128,6 @@ def _release_presentation(
     game_id = int(report.report.research_object.canonical_source_id)
     digest = hashlib.sha256(detail.report_json_bytes).hexdigest()
     image = presentation.select(game_id, digest, runtime.pdf_clock(), context.user_id)
-    if image is None:
-        return safe_report_error(404, "report_not_found")
     release = runtime.authentication.session.mutation_guard.authorize(
         metadata,
         business_activity=False,
@@ -161,7 +157,14 @@ def _release_presentation(
         )
     ):
         return safe_report_error(404, "report_not_found")
+    if image is None:
+        response = safe_report_error(404, "report_not_found")
+        if visual is not None:
+            response.headers.update(visual_headers(visual, bytes(response.body)))
+        return response
     headers = dict(common.SECURITY_HEADERS)
+    if visual is not None:
+        headers.update(visual_headers(visual, image.data))
     headers.update(
         {
             "Content-Type": "image/jpeg",

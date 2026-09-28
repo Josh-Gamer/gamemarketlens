@@ -59,6 +59,8 @@ class AssetBundle:
     status: str = "No game images: presentation access is not active."
     requests: tuple[tuple[str, int], ...] = ()
     cleanup: str = "not_requested"
+    stopped_after: str = "not_started"
+    last_http_status: int | None = None
 
 
 @dataclass(frozen=True, repr=False)
@@ -321,6 +323,8 @@ class IgdbPresentationAssets:
         token: str | None = None
         cleanup = "not_requested"
         images: list[SafeImage] = []
+        stopped_after = "credentials"
+        last_http_status: int | None = None
 
         def read(
             client: httpx.Client,
@@ -330,6 +334,8 @@ class IgdbPresentationAssets:
             stage: str,
             **kwargs: object,
         ) -> bytes:
+            nonlocal stopped_after, last_http_status
+            stopped_after, last_http_status = stage, None
             if (
                 (
                     cancelled.is_set()
@@ -353,6 +359,7 @@ class IgdbPresentationAssets:
             # Every URL is built in this adapter; callers cannot select a host/path.
             timeout = min(4 if stage != "metadata" else 8, deadline - time.monotonic())
             with client.stream(method, url, timeout=timeout, **kwargs) as response:  # type: ignore[arg-type]
+                last_http_status = response.status_code
                 if (
                     response.status_code != 200
                     or response.headers.get("content-encoding", "identity")
@@ -428,10 +435,19 @@ class IgdbPresentationAssets:
                             headers={"Authorization": "OAuth " + token},
                         )
                     )
+                    # Twitch app tokens can represent their empty scopes as null.
+                    # Match the existing IGDB source's app-token shape boundary,
+                    # while presentation access still permits no nonempty scopes.
                     if (
-                        validated.get("client_id") != client_id
-                        or validated.get("scopes") != []
-                        or type(validated.get("expires_in")) is not int
+                        type(validated) is not dict
+                        or not {"client_id", "scopes", "expires_in"} <= validated.keys()
+                        or not validated.keys()
+                        <= {"client_id", "scopes", "expires_in", "login", "user_id"}
+                        or validated["client_id"] != client_id
+                        or validated["scopes"] not in (None, [])
+                        or validated.get("login") is not None
+                        or validated.get("user_id") is not None
+                        or type(validated["expires_in"]) is not int
                         or validated["expires_in"] <= 0
                     ):
                         raise AssetUnavailable()
@@ -510,6 +526,8 @@ class IgdbPresentationAssets:
                 else "No suitable IGDB image was available.",
                 tuple(counts.items()),
                 cleanup,
+                "complete",
+                last_http_status,
             )
         except Exception:
             # One failed resource path stops preparation. No alternate provider/retry.
@@ -520,4 +538,6 @@ class IgdbPresentationAssets:
                 cleanup=(
                     "unknown" if counts["twitch_token"] and token is None else cleanup
                 ),
+                stopped_after=stopped_after,
+                last_http_status=last_http_status,
             )

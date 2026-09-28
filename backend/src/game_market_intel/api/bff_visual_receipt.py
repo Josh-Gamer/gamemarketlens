@@ -24,6 +24,8 @@ def visual_headers(
             "consumed": preparation.consumed,
             "requests": dict(preparation.bundle.requests),
             "cleanup": preparation.bundle.cleanup,
+            "stopped_after": preparation.bundle.stopped_after,
+            "last_http_status": preparation.bundle.last_http_status,
             "images": provenance,
             "delivered_bytes": len(delivered),
             "delivered_sha256": hashlib.sha256(delivered).hexdigest(),

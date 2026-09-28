@@ -4,6 +4,25 @@ Normative contributor rules, relocated without removing conditions or exceptions
 
 ## Codex Environment repository workflow
 
+### Remote database connection waits
+
+Current normative addition approved by the author on 2026-09-28. Local agent and
+operator tools connecting to an authorized remote database must default to a
+15-second connection timeout, rather than 5 seconds or less. When measured
+connection or TLS-negotiation latency requires it, use a bounded 20–30-second
+connection timeout within the approved task window and record the reason. Do not
+start a connection that cannot fit the remaining window; never extend that window
+implicitly. Configure a safe in-process timeout adjustment before collecting
+credentials, so diagnosis does not require repeated credential entry.
+
+Connection establishment is separate from SQL statement timeouts, lock waits,
+provider requests and image-preparation deadlines. This rule does not widen those
+limits, production service contracts, test timeouts or request/preparation budgets.
+Preserve fresh credentials only in the approved task process and retention window
+when diagnosing an authorized retry; do not write or display them. Check unknown
+mutation outcomes before replay, retain prior attempts, and release credentials
+at normal closure or the approved cutoff. No automatic retries or quota resets.
+
 ### Automatic Codex Environment dependency ownership
 
 The tracked automatic Codex Environment Setup is the normal and exclusive owner

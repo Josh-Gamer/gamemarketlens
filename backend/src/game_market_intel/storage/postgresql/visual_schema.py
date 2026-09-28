@@ -130,8 +130,8 @@ $visual_command$;
 """
 
 
-def install_visual_schema(connection: Connection) -> None:
-    """Caller owns one explicit transaction; existing installation is rejected."""
+def _install_visual_schema_v1(connection: Connection) -> None:
+    """Frozen initial catalog, retained for exact forward-upgrade verification."""
     connection.exec_driver_sql("SET LOCAL ROLE gmi_schema_owner")
     connection.exec_driver_sql("SET LOCAL statement_timeout = '5s'")
     connection.exec_driver_sql("SET LOCAL lock_timeout = '1s'")
@@ -172,3 +172,13 @@ def install_visual_schema(connection: Connection) -> None:
     connection.exec_driver_sql(
         "REVOKE CREATE ON SCHEMA gmi FROM gmi_auth_function_owner"
     )
+
+
+def install_visual_schema(connection: Connection) -> None:
+    """Fresh installation includes explicit operator retry, within one transaction."""
+    from game_market_intel.storage.postgresql.visual_retry_schema import (
+        upgrade_visual_retry_schema,
+    )
+
+    _install_visual_schema_v1(connection)
+    upgrade_visual_retry_schema(connection)

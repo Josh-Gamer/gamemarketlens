@@ -191,6 +191,14 @@ async def failure_cases(resources, output, value):
                         path + "/presentation", headers=headers, json={}
                     )
                     assert result.status_code == (200 if failure == "cover" else 404)
+                    web_proof = receipt(result)
+                    assert web_proof["consumed"] is True
+                    assert web_proof["requests"]["twitch_token"] == 1
+                    assert web_proof["cleanup"] == "confirmed"
+                    assert web_proof["stopped_after"] == (
+                        "complete" if failure in {"cover", "empty"}
+                        else "metadata" if failure == "malformed" else "cdn"
+                    )
                     if failure == "cover":
                         assert result.headers["x-gml-image-kind"] == "cover"
                     assert scenario.calls.count("token") == 2

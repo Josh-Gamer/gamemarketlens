@@ -221,11 +221,13 @@ def test_invalid_admission_or_image_never_releases_bytes(
 
 
 @pytest.mark.parametrize("action", ["revoke", "delete", "credential", "expire"])
+@pytest.mark.parametrize("empty", [False, True])
 def test_image_release_rechecks_authority_after_preparation(
     key: rsa.RSAPrivateKey,
     joint_original: JointReportExport,
     monkeypatch: pytest.MonkeyPatch,
     action: str,
+    empty: bool,
 ) -> None:
     async def run() -> None:
         memory = ReportMemory()
@@ -260,7 +262,7 @@ def test_image_release_rechecks_authority_after_preparation(
                             )
                         else:
                             row.digest = b"n" * 32
-                return result
+                return None if empty else result
 
             monkeypatch.setattr(WebPresentation, "select", select_then_change)
             response = await client.post(
@@ -269,6 +271,9 @@ def test_image_release_rechecks_authority_after_preparation(
                 json={},
             )
             assert response.status_code in (401, 404)
+            if action in {"revoke", "credential"}:
+                assert response.status_code == 401
+            assert "x-gml-visual-receipt" not in response.headers
             assert response.headers["content-type"] == "application/json"
             assert memory.active == 0
 

@@ -66,8 +66,13 @@ assets retain their bounded adapter. The September28 [saved-report visual slice]
 adds standard configuration/resource wiring and independent durable Web/PDF
 claims, verified through normal protected entry, task PG and mocked HTTP. The
 production default remains closed with no image key/client/provider lookup.
-The separate visual extension preserves base r5na0027; production installation,
-adoption, real images and private production PDF acceptance remain NOT RUN.
+The separate visual extension preserves base r5na0027. One explicitly approved
+September28 installation/admission was executed and closed; readback confirmed
+both preparations consumed. Restoration dep-dat3h83bc2fs73b1llu0 from9085744 reached
+research-closed startup09:51:55.403321Z with the visual selector absent and shared
+IGDB keys retained. Real images and private production PDF acceptance remain
+FAILED/NOT COMPLETED: the first PDF200 contained no images and did not download.
+The diagnosed retry code/catalog correction is not yet production-adopted.
 Local resource measurements are not a Linux production SLA. Current handoff
 records material CI/deployment separately from these implementation facts.
 

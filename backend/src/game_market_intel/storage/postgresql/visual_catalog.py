@@ -17,7 +17,7 @@ VISUAL_FUNCTIONS = frozenset(
     }
 )
 VISUAL_CATALOG_SHA256 = (
-    "45f82d311e2368f57d24967f83efcf27eb47eb3bd085254c7f5b20bef66076f7"
+    "948ad132b9032f7c4331e00ce453171f11de7599cddf8507dd9053c9d2369c22"
 )
 VISUAL_SQL = _CATALOG_TEMPLATE.format(**CatalogLimits(2, 9, 25, 3, 2, 3)._asdict())
 

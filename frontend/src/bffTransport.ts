@@ -25,6 +25,15 @@ export const staleRequest = () => new DOMException("Request is no longer current
 export function requireCurrent(permit: RequestPermit, signal?: AbortSignal): void {
   if (!permit.current() || signal?.aborted) throw staleRequest();
 }
+function privateResponseCache(headers: Headers): boolean {
+  if (headers.get("Cache-Control") !== "no-store" ||
+      headers.get("CDN-Cache-Control") !== "no-store" || headers.has("Age")) return false;
+  const cloudflare = headers.get("Cloudflare-CDN-Cache-Control");
+  // Cloudflare consumes its own header rather than forwarding it downstream.
+  // Origin responses still emit all three no-store directives.
+  return cloudflare === "no-store" ||
+    (cloudflare === null && headers.get("CF-Cache-Status") === "DYNAMIC");
+}
 const SMALL = 16_384;
 const CONTROL = 65_536;
 const REPORT = 16_777_216;
@@ -254,7 +263,7 @@ export class BffTransport {
             (kind !== "artwork" && kind !== "cover" && kind !== "screenshot") ||
             (synthetic !== "true" && synthetic !== "false") || bytes.length < 4 ||
             bytes[0] !== 0xff || bytes[1] !== 0xd8 || bytes.at(-2) !== 0xff || bytes.at(-1) !== 0xd9 ||
-            ["Cache-Control", "CDN-Cache-Control", "Cloudflare-CDN-Cache-Control"].some(name => response.headers.get(name) !== "no-store")) {
+            !privateResponseCache(response.headers)) {
           throw new Error("Invalid private image response.");
         }
         return { ok: true as const, data: { bytes, kind, synthetic: synthetic === "true", expiresAt }, warnings: [] };
@@ -288,7 +297,7 @@ export class BffTransport {
             response.headers.get("Content-Length") !== String(bytes.byteLength) ||
             response.headers.get("Content-Disposition") !== `attachment; filename="GameMarketLens-${id}.pdf"` ||
             new TextDecoder().decode(bytes.slice(0, 5)) !== "%PDF-" ||
-            ["Cache-Control", "CDN-Cache-Control", "Cloudflare-CDN-Cache-Control"].some((name) => response.headers.get(name) !== "no-store")) {
+            !privateResponseCache(response.headers)) {
           throw new Error("Invalid private PDF response.");
         }
         return { ok: true, data: bytes, warnings: [] };
