@@ -52,15 +52,36 @@ The prior joint-live deployed material is `5aaf9de56b25ba50ed1804854547af51dc142
 
 ## Current slice and delivery
 
-Author-ordered legacy frontend retirement is implemented locally; see the
-[primary record](docs/project/legacy-frontend-retirement.md). Only exclusive UI,
-clients/styles/tests and unused MUI/Emotion dependencies are retired. Formal
-Reports/shared security, backend30/30, data/CLI/export/delete/custody remain.
-Focused backend637/frontend180, collection54/54 and both builds passed.
-Actual IAB App/Library/report/account/preferences/image checks passed, including320/390/640; one21-page synthetic PDF matched response and Known Folder bytes/hash. Material CI/delivery remains to complete.
-Browser-draft deletion remains unperformed: exact origin/profile is unresolved.
-Private durable cache/long-term display follows this slice; process-memory cache
-and all closed production permissions remain unchanged.
+Author-ordered legacy frontend retirement is delivered; see the
+[primary record](docs/project/legacy-frontend-retirement.md). Native FF/main-only
+material07d2675, corrected26a0f79998ff235d7d03afecf724aef3505b1c43 and evidence
+64c31cfc5184176b0ef4c22a9902812305658402 are pushed. Fresh native refs/direct
+remote/GitHub agree at64c31cf, tree9d968eb58cbcd4bdb17b118188846e5131a9f0bf,
+sole parent26a0f79; clean/main-origin0/0. Only this authorized lineage moved main.
+This compact two-file correction has no self-referential SHA; resolve fresh Git.
+
+Only exclusive UI/clients/styles/tests and unused MUI/Emotion dependencies retired.
+Formal Reports/shared security, backend30/30, data/CLI/export/delete/custody remain.
+Focused backend637/frontend180, collection54/54 and both local builds passed.
+Actual IAB App/Library/report/account/preferences/image checks passed, including
+320/390/640; one21-page synthetic PDF matched response and Known Folder bytes/hash.
+Complete CI36470168633/job109092115415 at26a0f79 passed9854 backend/two skips
+in308.99s,693 frontend/54 files in169.29s,129 extension in7.90s, both598-file
+typing targets, Ruff/seven CLI paths/builds/loader. Job elapsed10m54s.
+The first static-test failure remains preserved; backend-only36470051697 did
+not establish frontend acceptance. Evidence docs CI36471937185/job109096419432
+passed classification/required-step validation; runtime gates were SKIPPED.
+Normal Auto-Deploy dep-datbtv3rjlhs73bfuu7g from26a0f79 is Live19:26:11Z,
+research-closed startup2026-09-28T19:26:06.016429Z; Node24.21.0 unchanged.
+
+The exact author-confirmed browser draft was found, then deleted after action-time
+confirmation; immediate and reload checks proved absence without reading its body
+or other storage. The temporary blank-origin server/tab closed. The separate old
+Render origin was browser-blocked and remains unchecked; no universal erasure claim.
+Next authorized outcome: retire purely legacy CLI/backend implementation and
+exclusive tests, retain shared formal behavior/old formats/held-data access, then
+private durable cache/long-term display. Present cache is finite process memory;
+closed production permissions and separate adoption requirements remain.
 
 ## Preceding security-contract and automatic-visual delivery
 

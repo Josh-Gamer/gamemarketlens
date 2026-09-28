@@ -4,12 +4,19 @@ Status: compact historical entries and compatibility navigation. Current adopted
 
 ## September28 — Legacy frontend retirement
 
-[Primary record](../project/legacy-frontend-retirement.md): author-ordered removal
-of the legacy React entry and exclusive code/tests/dependencies; retained formal
-Reports, mixed safety assertions, backend/CLI and held-data duties. Focused gates,
-complete collection, both builds and actual IAB/report/image/PDF regression passed;
-material CI/delivery remains to complete. No old draft deletion: exact origin/profile unresolved.
-Private durable cache remains next; no new production permission or Release.
+[Primary record](../project/legacy-frontend-retirement.md): exclusive React entry,
+code/tests and MUI/Emotion retired; shared formal behavior/backend/held-data duties
+retained. Native FF/main-only07d2675→26a0f79→64c31cf delivered. Full CI36470168633/
+job109092115415 passed9854 backend/two skips (308.99s),693 frontend/54 files
+(169.29s),129 extension (7.90s), both598-file typing targets, Ruff/CLI/builds/loader;
+elapsed10m54s. The initial static-test failure is preserved. Evidence docs CI
+36471937185/job109096419432 passed its docs gates, runtime SKIPPED. Normal
+Auto-Deploy dep-datbtv3rjlhs73bfuu7g/source26a0f79 Live19:26:11Z, research-closed
+startup19:26:06.016429Z. Local IAB/reflow/image/PDF and exact disk proof passed.
+One author-confirmed browser draft key was deleted after confirmation and verified
+absent after reload, without body/other-storage reads; old Render origin blocked/
+unchecked. Next: pure legacy CLI/backend retirement with held-data compatibility,
+then private durable caching/display. No new production grant or tag/Release.
 
 ## September28 — Independent security contract and automatic visuals
 
