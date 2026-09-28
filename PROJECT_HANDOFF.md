@@ -6,14 +6,15 @@ This is a rolling snapshot, not an append-only history. Start with [AGENTS](AGEN
 
 ## Fresh authority and baseline
 
-The approved saved-report visual slice starts from pushed main
-`b37903f09c7631873b786f039c063728e5cfb12d`, tree
-`a497047632f2077ce802356fcc62f6dfbb7f2d69`, sole parent
-`a491f021d38376ada77a066c641cfad01524bdfb`. The assigned
-saved-report-visual-delivery worktree uses local feature
-`codex/saved-report-visual-delivery`; native fetch/FETCH_HEAD/main/origin/main/
-direct remote and GitHub agreed at the latest pre-delivery check. Material
-commit/main-only push and its actual CI are not yet recorded as completed.
+The saved-report visual slice began at b37903f09c7631873b786f039c063728e5cfb12d.
+Local feature `codex/saved-report-visual-delivery` delivered d8d05ba and corrected
+material `9085744cb17b5e38816bb58eea51d812840bf373`, tree
+`1d5a02ccaf3eee5036dd57eb250ccd360b651752`, sole parent
+`d8d05ba36dfededbbdc371e6f78651642008d9a2`, by native direct FF/main-only push.
+Fresh native fetch/FETCH_HEAD/HEAD/main/origin/main/direct remote and GitHub agreed
+at9085744; both workspaces were clean, main/origin0/0. Only this slice's own lineage
+moved main. This compact two-file correction records completed delivery; resolve
+its eventual SHA from fresh Git without a self-referential commit.
 The [single visual record](docs/project/saved-report-visual-live-acceptance.md)
 owns the standard-entry gap, durable extension, offline acceptance and failures.
 Earlier [Node alignment](docs/project/render-node-alignment.md),
@@ -36,14 +37,25 @@ still require one consolidated approval. Research/global/signup remain closed;
 no production credentials, report, supplier request or SQL was used here.
 Focused local backend270/143/final73 and frontend17 passed; strict protected
 bundle58/3,111,546 bytes/main972,548, typecheck and extension build passed.
-Current final affected-file mypy21+8 passed; actual material CI still owns full suites.
+Final affected-file mypy21+8 and correction-focused242 passed. Corrected material
+CI36397157217/job108846163160 at9085744 passed all28 steps:743-file Ruff, both590-file
+mypy targets,9810 backend/two skips, seven offline CLI paths/zero providers,
+1325 frontend/87 files,129 extension/14 files, both builds and strict loader.
+CI bundle58/3,111,542/main972,544 is a separate build from the local count above.
+First material CI36395846010 failed23 backend cases; causes and correction remain
+in the primary record. No assertion, retry, worker, timeout or classifier weakening.
+Render Auto-Deploy dep-dat2n2qvcj2c73bc37b0 from9085744 succeeded1m42s; Node24.21.0,
+closed startup2026-09-28T08:57:17.723493Z and service-live08:57:21Z were observed.
+No production visual schema/configuration or real-image acceptance is implied.
 Task PG proved standard entry, both orders, concurrency/restart and failure limits.
 Chrome's one synthetic PDF download359466 bytes matched BFF SHA-256; every21 pages
 was rendered/viewed. IAB disk download was not confirmed; Save As/new200%/hosted
 Send/second reader remain NOT RUN or policy-blocked as detailed in the primary record.
 Both local services/logouts ended, five exact task PG containers stopped, temporary
 Root trust and leaf key removed with readback by08:02Z; synthetic volumes/evidence
-remain. Main workspace Setup refresh follows the verified FF. No Node upgrade.
+remain. Main workspace exact-body Setup refresh completed08:13Z after the material
+FF; own editable environment/marker, sibling dependencies and pip check passed.
+Node24.21.0 is unchanged; this is not automatic-Setup UI proof.
 The subsequent queue is security-contract/Alembic-head decoupling, then automatic
 authorized cache/first-miss image requests with a manual retry button; neither
 is folded into this slice or granted new production authority.

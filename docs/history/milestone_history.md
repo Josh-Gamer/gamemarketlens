@@ -11,8 +11,13 @@ Normal protected entry plus task PG/MockTransport passed both orders, restart,
 concurrency and bounded failures. Actual local Chrome PDF359466 bytes/hash matched
 Known Folder; all21 pages viewed. IAB download/native/reader gaps and earlier
 failed attempts remain. Five task containers and local HTTPS stopped; temporary
-trust/key removed. Production schema/adoption, real imagery and author aesthetic
-acceptance remain unexecuted; material Git/CI delivery is recorded after success.
+trust/key removed; primary workspace Setup refreshed. Direct FF/main-only delivery
+of d8d05ba then9085744 completed. First CI36395846010 failed23 backend cases;
+corrected CI36397157217/job108846163160 passed all28 steps,9810 backend/two skips,
+1325 frontend,129 extension, full typing/Ruff/seven CLI/builds/loader. Render
+Auto-Deploy dep-dat2n2qvcj2c73bc37b0 from9085744 succeeded1m42s, Node24.21.0,
+closed startup08:57:17.723493Z. Production schema/adoption, real imagery and author
+aesthetic acceptance remain unexecuted. No PR, remote feature, tag or Release.
 
 ## September28 — Production Node alignment
 
