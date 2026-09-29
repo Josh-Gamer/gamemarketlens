@@ -45,9 +45,13 @@ The CLI reads at most2049 bytes from the explicitly named selector and retains
 the existing2048-byte scalar/duplicate/unknown-field checks. It rejects a future,
 expired, overlong or premature cleanup window before credentials or connectivity.
 Passwords use non-echoing interactive input with no noninteractive fallback.
-TLS verify-full, installed certifi CA, required channel binding,15-second
-connection limits and NullPool are fixed. No .env/old helper/credential discovery,
-TLS downgrade, retry, pooled session reuse or parameter logging.
+TLS verify-full, installed certifi CA, required channel binding and NullPool
+remain fixed. Connection timeout defaults to15 seconds; an explicitly selected
+`--connect-timeout` of20,25 or30 seconds is allowed before credential input when
+measured transport conditions justify it. Every connection is refused if its
+selected timeout cannot fit the remaining fixed execution window. This does not
+extend the window or SQL/lock limits. No .env/old helper/credential discovery,
+TLS downgrade, retry, pooled session reuse or parameter logging is performed.
 
 The caller must run this only under an applicable exact production execution
 authorization. An executable tool and a UUID do not themselves grant access.
@@ -116,12 +120,13 @@ selector is a separate configuration action, never evidence of database purge.
 
 Changed owners are two operator-only modules, one focused unit-test file and
 one dedicated synthetic PG verifier. Local acceptance owns strict focused typing,
-Ruff,32 unit regressions and real role-separated PostgreSQL18.6. Actual material
+Ruff,42 unit regressions and real role-separated PostgreSQL18.6. Actual material
 CI owns the complete backend/Linux+win32 typing/CLI and applicable classified
 gates; full local suites and unchanged browser/PDF acceptance are NOT RERUN.
 
-Thirty-two unit tests passed in0.22s, including commit/readback interruption.
-They cover deadline/no-connection boundaries,
+Initial32 unit tests passed in0.22s. The final42 passed in0.18s, including
+commit/readback interruption and each connection's remaining-window guard.
+They cover selectable finite transport limits and deadline/no-connection cases,
 malformed/duplicate/oversized inputs, wrong/absent targets, both payload flags,
 catalog/read failures, commit uncertainty, claims/connection/time mismatch,
 readback-only and already-closed zero writes, finite attempts, TLS configuration,
@@ -146,7 +151,12 @@ import-root/test-narrowing issues were corrected without changing global gates.
 An exact-edit append retained its old anchor inside the new text and failed the
 postcondition after writing; immediate readback/full diff confirmed the intended
 bytes, then a narrow literal correction satisfied the postcondition. No fuzzy
-rewrite or environment repair occurred.
+rewrite or environment repair occurred. Final rule review identified that the
+first material commit lacked the remaining-connection-window guard and a bounded
+transport-timeout selection. Both were corrected with ten additional unit cases;
+SQL and the accepted PG behavior were unchanged, so PG was not rerun for that
+transport-only correction. The first material CI passed; corrected material CI
+is independently required and recorded in the current handoff.
 
 ## Remaining actual cutoff action
 

@@ -48,8 +48,12 @@ def password(label: str) -> str:
     return value
 
 
-def engine(host: str, database: str, user: str, secret: str) -> Engine:
+def engine(
+    host: str, database: str, user: str, secret: str, connect_timeout: int = 15
+) -> Engine:
     # No DSN/environment discovery, parameter echo, pooling, health probe or retry.
+    if connect_timeout not in (15, 20, 25, 30):
+        raise ValueError("Invalid connection timeout.")
     return create_engine(
         URL.create(
             "postgresql+psycopg",
@@ -60,7 +64,7 @@ def engine(host: str, database: str, user: str, secret: str) -> Engine:
             password=secret,
         ),
         connect_args={
-            "connect_timeout": 15,
+            "connect_timeout": connect_timeout,
             "sslmode": "verify-full",
             "sslrootcert": certifi.where(),
             "channel_binding": "require",
@@ -97,6 +101,9 @@ def main() -> int:
         parser.add_argument("--database", required=True)
         parser.add_argument("--migration-user", required=True)
         parser.add_argument("--operator-user", required=True)
+        parser.add_argument(
+            "--connect-timeout", type=int, choices=(15, 20, 25, 30), default=15
+        )
         parser.add_argument("--receipt", type=Path, required=True)
         args = parser.parse_args()
         for value, pattern in (
@@ -118,7 +125,11 @@ def main() -> int:
             raise ValueError("Explicit durable selector required.")
         order = CleanupOrder(config, args.window_start, args.window_end)
         order.validate()
-        if not order.permits(datetime.now(UTC)):
+        now = datetime.now(UTC)
+        if (
+            not order.permits(now)
+            or (order.ends_at - now).total_seconds() < args.connect_timeout
+        ):
             result["outcome"] = "outside_window"
             return 2
         # Reserve a new private receipt before any credential input or SQL.
@@ -133,7 +144,11 @@ def main() -> int:
                 },
             )
             migration = engine(
-                args.host, args.database, args.migration_user, password("Migration")
+                args.host,
+                args.database,
+                args.migration_user,
+                password("Migration"),
+                args.connect_timeout,
             )
             engines.append(migration)
             operator = engine(
@@ -141,9 +156,12 @@ def main() -> int:
                 args.database,
                 args.operator_user,
                 password("Operator") if args.mode == "close" else "",
+                args.connect_timeout,
             )
             engines.append(operator)
-            result = SavedVisualCleanup(migration, operator).run(order, args.mode)
+            result = SavedVisualCleanup(migration, operator, args.connect_timeout).run(
+                order, args.mode
+            )
             append_receipt(output, result)
         return 0 if result["verified_cleared"] is True else 2
     except SystemExit as error:

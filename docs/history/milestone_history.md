@@ -6,7 +6,7 @@ Status: compact historical entries and compatibility navigation. Current adopted
 
 [Primary record](../project/saved-visual-cache-cleanup.md): from21886e8, operator-only
 close/readback CLI preserves the author's October2 cutoff, exact target, claims
-and originals. Thirty-two focused tests, strict typing/Ruff and fresh task-PG passed;
+and originals. Forty-two focused tests, strict typing/Ruff and fresh task-PG passed;
 the fixture-order failure is retained. No production cleanup/credentials/provider
 request or scheduler. Actual post-cutoff receipt remains future; independent
 backup/download/custody responsibilities are unchanged. Material delivery and

@@ -100,7 +100,7 @@ def test_success_and_minimized_receipt() -> None:
     assert "synthetic" not in raw and "backend_pid" not in raw
 
 
-@pytest.mark.parametrize("change", ["future", "ended", "early", "long", "v1"])
+@pytest.mark.parametrize("change", ["future", "ended", "early", "long", "v1", "short"])
 def test_invalid_or_outside_window_has_zero_connections(change: str) -> None:
     value = order()
     if change == "future":
@@ -113,6 +113,8 @@ def test_invalid_or_outside_window_has_zero_connections(change: str) -> None:
         value = replace(value, starts_at=value.config.starts_at)
     elif change == "long":
         value = replace(value, ends_at=value.starts_at + timedelta(hours=2))
+    elif change == "short":
+        value = replace(value, ends_at=datetime.now(UTC) + timedelta(seconds=14))
     else:
         value = replace(
             value, config=replace(value.config, version="saved-report-visual-v1")
@@ -223,20 +225,45 @@ def test_interrupt_preserves_outcome(
         assert result["verified_cleared"] is False
 
 
-def test_transport_has_finite_tls_and_no_pool(monkeypatch: pytest.MonkeyPatch) -> None:
+@pytest.mark.parametrize("timeout", [15, 20, 25, 30])
+def test_transport_has_finite_tls_and_no_pool(
+    timeout: int,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     create = Mock()
     monkeypatch.setattr(cli, "create_engine", create)
-    cli.engine("database.example.invalid", "db", "operator", "not-a-real-secret")
+    cli.engine(
+        "database.example.invalid", "db", "operator", "not-a-real-secret", timeout
+    )
     kwargs = create.call_args.kwargs
     assert kwargs["poolclass"] is NullPool
     assert kwargs["echo"] is False and kwargs["hide_parameters"] is True
-    assert kwargs["connect_args"]["connect_timeout"] == 15
+    assert kwargs["connect_args"]["connect_timeout"] == timeout
     assert kwargs["connect_args"]["sslmode"] == "verify-full"
     assert kwargs["connect_args"]["channel_binding"] == "require"
     assert Path(kwargs["connect_args"]["sslrootcert"]).is_file()
 
 
-def test_noninteractive_password_fails_without_echo(
+@pytest.mark.parametrize("timeout", [0, 5, 14, 31])
+def test_invalid_connection_timeout_is_rejected(timeout: int) -> None:
+    with pytest.raises(ValueError, match="Invalid connection timeout"):
+        cli.engine("db.example.invalid", "db", "operator", "synthetic", timeout)
+    with pytest.raises(ValueError, match="Invalid connection timeout"):
+        SavedVisualCleanup(cast(Engine, None), cast(Engine, None), timeout)
+
+
+def test_each_late_connection_is_refused_before_engine_use() -> None:
+    migration, operator = Mock(), Mock()
+    service = SavedVisualCleanup(migration, operator, 30)
+    short = replace(order(), ends_at=datetime.now(UTC) + timedelta(seconds=29))
+    with pytest.raises(ValueError, match="Insufficient connection window"):
+        service.read(short)
+    assert service.close(short, "synthetic") is False
+    migration.connect.assert_not_called()
+    operator.begin.assert_not_called()
+
+
+def test_noninteractive_password_has_no_echo_fallback(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     monkeypatch.setattr("sys.stdin.isatty", lambda: False)
@@ -260,7 +287,7 @@ def test_receipt_reservation_and_durable_jsonl(tmp_path: Path) -> None:
 
 
 @pytest.mark.parametrize(
-    "case", ["success", "future", "existing", "oversize", "duplicate"]
+    "case", ["success", "future", "existing", "oversize", "duplicate", "short"]
 )
 def test_cli_boundaries(
     case: str,
@@ -273,8 +300,10 @@ def test_cli_boundaries(
         value = replace(
             value, starts_at=value.ends_at, ends_at=value.ends_at + timedelta(minutes=1)
         )
+    if case == "short":
+        value = replace(value, ends_at=datetime.now(UTC) + timedelta(seconds=14))
     selector, receipt = tmp_path / "selector.json", tmp_path / "receipt.jsonl"
-    raw = json.dumps(value.config.document())
+    raw = json.dumps(value.config.document(), ensure_ascii=True)
     if case == "oversize":
         raw += " " * 2049
     elif case == "duplicate":

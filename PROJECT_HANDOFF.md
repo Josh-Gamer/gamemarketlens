@@ -89,7 +89,7 @@ The prior joint-live deployed material is `5aaf9de56b25ba50ed1804854547af51dc142
 The [exact cleanup/readback record](docs/project/saved-visual-cache-cleanup.md)
 owns the new operator-only CLI, fixed post-cutoff window, original-selector
 check, one existing close call and independent readback/minimal JSONL receipt.
-Thirty-two focused tests, strict typing, Ruff and dedicated role-separated PG18.6
+Forty-two focused tests, strict typing, Ruff and dedicated role-separated PG18.6
 passed; failed fixture initialization and corrections are retained. No runtime,
 schema, grant or dependency change, production credentials/SQL, provider/account
 request, early purge or scheduler. The author explicitly retained

@@ -90,12 +90,24 @@ FROM gmi.saved_report_visual_admissions WHERE admission_id=:id
 class SavedVisualCleanup:
     """Engines must be explicit same-target, TLS-verified, unpooled connections."""
 
-    def __init__(self, migration: Engine, operator: Engine) -> None:
+    def __init__(
+        self, migration: Engine, operator: Engine, connect_timeout: int = 15
+    ) -> None:
+        if connect_timeout not in (15, 20, 25, 30):
+            raise ValueError("Invalid connection timeout.")
         self.migration = migration
         self.operator = operator
+        self.connect_timeout = connect_timeout
         self.attempted = False
 
+    def connection_fits(self, order: CleanupOrder) -> bool:
+        return (
+            order.ends_at - datetime.now(UTC)
+        ).total_seconds() >= self.connect_timeout
+
     def read(self, order: CleanupOrder) -> CacheState:
+        if not self.connection_fits(order):
+            raise ValueError("Insufficient connection window.")
         c = order.config
         with self.migration.connect() as connection:
             connection.execute(text("SET TRANSACTION READ ONLY"))
@@ -124,6 +136,8 @@ class SavedVisualCleanup:
             return CacheState(**dict(row))
 
     def close(self, order: CleanupOrder, database: str) -> bool:
+        if not self.connection_fits(order):
+            return False
         with self.operator.begin() as connection:
             connection.execute(text("SET LOCAL statement_timeout = '1s'"))
             connection.execute(text("SET LOCAL lock_timeout = '250ms'"))
@@ -173,7 +187,7 @@ class SavedVisualCleanup:
                 visual_catalog_sha256=DURABLE_VISUAL_CATALOG_SHA256,
             )
             # Reject early locally before any connection; DB time is authoritative too.
-            if not order.permits(datetime.now(UTC)):
+            if not order.permits(datetime.now(UTC)) or not self.connection_fits(order):
                 result["outcome"] = "outside_window"
                 return result
             before = self.read(order)
