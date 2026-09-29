@@ -2,22 +2,26 @@
 
 Status: compact historical entries and compatibility navigation. Current adopted facts belong to [handoff](../../PROJECT_HANDOFF.md), not an append-only production log. This ledger records bounded results; an old approval/window cannot be inherited.
 
-## September29 — Reader-facing PDF/Web bounded acceptance
+## September29 — Reader-facing PDF/Web delivery
 
-[Primary record](../project/reader-facing-research-pdf.md): codex/r4-r6-reader-pdf
-from81c65b4 implements PDFv6 typed prose, full claim/fact/source mappings and exact
-appendices, bounded Web summary fixes and evidenced current-document corrections.
-Focused PDF/BFF32 plus metadata/pagination3, frontend8, strict typing7, Ruff11,
-protected build and final task-PG42 passed. Six final synthetic PDFs/147 pages and
-real no-image r2/29 pages were inspected; all four authorized originals remained
-unchanged. Author confirmed r2 pagination and three native jump types. Failures
-and their corrections are retained. Initial material a94bcb3 was delivered by
-native FF/main-only. CI36548451808/job109340444210 passed full Ruff/typing, then
-9501 backend passes/one obsolete price assertion failure/two skips; downstream
-gates skipped. The scoped test correction passed focused15/Ruff/typing1;
-corrected full acceptance and final status delivery remain required. Deployment
-NOT OBSERVED. Private custody, source rights,
-nondeveloper Gate2 and independent v1/Release duties are unchanged.
+[Primary record](../project/reader-facing-research-pdf.md): from81c65b4,
+codex/r4-r6-reader-pdf delivered a94bcb3 then corrected material fa92317 by
+native FF/main-only: PDFv6 typed prose, complete evidence mappings/exact values,
+bounded Web summary fixes and evidenced current-document corrections. Focused
+PDF/BFF32 plus3, frontend8, typing7, Ruff11 and final task-PG42 passed. All147
+synthetic pages and29 real no-image r2 pages were inspected; four authorized
+originals unchanged; author accepted r2 pagination and three native jump types.
+Initial CI36548451808/job109340444210 failed one obsolete price assertion after
+9501 backend passes/two skips; downstream skipped. The retained correction passed
+focused15/Ruff/typing1. Corrected push CI36554469734/job109360190632 passed full
+backend/typing/CLI; frontend/extension intentionally skipped. Same-SHA full
+CI36554974586/job109362334571 passed9502 backend/two Windows-only skips,
+696 frontend/55 files,129 extension/14 files, both565-file typing targets,
+729-file Ruff, two offline CLI paths, builds/loader and every required step.
+Fresh native refs/direct remote/GitHub agreed atfa92317, both worktrees clean,
+main/origin0/0; only approved lineage moved main. Deployment NOT OBSERVED.
+Private custody/deadlines, unknown receipts, source rights, nondeveloper Gate2
+and independent v1/Release duties are unchanged.
 
 ## September29 — Exact cache cleanup and independent readback
 

@@ -6,13 +6,16 @@ This is a rolling snapshot, not an append-only history. Start with [AGENTS](AGEN
 
 ## Fresh authority and baseline
 
-Reader-PDF work started from verified81c65b4a02bb14b8b81ae2165252a7d4313c526e and
-delivered initial material a94bcb345c10438e80c1c04c14b52e91ebaa2847 by native
-FF/main-only, treee73b575d27de7f845214b91f9ed9f0650567bef6, parent81c65b4.
-Native fetch/FETCH_HEAD/HEAD/main/origin/main/direct remote and GitHub agreed,
-clean0/0; only this approved lineage moved main. The failed CI and in-scope test
-correction are recorded below. Earlier paragraphs retain historical delivery
-evidence and confer no new production authority.
+The reader-PDF slice started from verified81c65b4a02bb14b8b81ae2165252a7d4313c526e
+and delivered material a94bcb345c10438e80c1c04c14b52e91ebaa2847, then corrected
+material fa923177cb96bb3695b80b4854fbb5d23bd564f8 by native FF/main-only.
+Corrected tree0d63db4e577c101b0a2a799a2ed0db4d165596c0 has sole parenta94bcb3.
+Fresh native fetch/FETCH_HEAD/HEAD/main/origin/main/direct remote and GitHub
+agreed atfa92317 before this status correction; both delivery worktrees clean,
+main/origin0/0. Only this approved lineage moved main. Complete material CI and
+the retained initial failure are below. This compact two-file correction records
+completed facts; resolve its eventual SHA from fresh Git without a self-reference.
+Earlier paragraphs are historical delivery evidence, not new production authority.
 
 The preceding exact cleanup/readback follow-up started from native/GitHub21886e8,
 treebea7a251fffa7251873bf7f20aa06ea55bbf0228, parent3dacd49, clean0/0.
@@ -111,9 +114,22 @@ final synthetic PDFs/147 pages, focused32 plus3, frontend8, strict typing7,
 Ruff11 and task-PG42 passed. Initial CI36548451808/job109340444210 passed729-file
 Ruff/both565-file typing targets, then9501 backend cases passed, one obsolete
 price-presentation assertion failed and two skipped; downstream gates skipped.
-The exact price-test correction passed focused15/Ruff/strict typing1. Corrected
-actual material CI, full frontend/extension acceptance and final status delivery
-remain required; renderer bytes and accepted PDFs are unchanged.
+The exact price-test correction passed focused15/Ruff/strict typing1 without
+changing renderer bytes or accepted PDFs. Corrected fa92317 push CI36554469734/
+job109360190632 passed9502 backend/two skips (245.06s), both565-file typing
+platforms,729-file Ruff and two offline CLI paths; frontend/extension were
+intentionally SKIPPED by the backend-only push classification. Existing full
+workflow_dispatch CI36554974586/job109362334571 at the same fa92317 passed9502
+backend/two skips (215.60s),696 frontend/55 files (155.11s),129 extension/14 files
+(7.26s), both565-file typing targets,729-file Ruff, both offline CLI paths,
+protected/extension builds, production loader and every required step.
+The two backend skips are existing Windows-only filesystem cases; no skipped
+case is reported passed. No local complete-suite duplication or gate weakening.
+Production deployment is NOT OBSERVED; Git/CI does not establish live adoption.
+The September29T10:32:14Z custody comparison remains after September25–28 cutoffs
+and before the original September30/October2/October3 cutoffs, each16:00Z.
+The real original/new PDF limit remains October2T16:00Z or earlier; no expiry,
+independent unknown receipt, closed cache or long-term duty was changed.
 No new production readback, research/model/image request, custody operation,
 nondeveloper Gate2 acceptance or Release is implied.
 
