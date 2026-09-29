@@ -110,15 +110,17 @@ Web1/PDF1 preparation and new-instance cache reuse passed; two28-page PDFs were
 inspected page by page. Configuration deployment dep-datingek1f9s738e7g00 from
 f0c2545 and one same-source restart retained research/global/signup closed;
 latest startup03:13:46.970014Z. The four prior admissions stay closed. The new
-exact admission and private bytes remain authorized until2026-10-02T16:00:00Z,
+exact admission/private bytes were initially retained to2026-10-02T16:00:00Z,
 with both claims consumed and acquisition ending September29T03:57:40Z.
-Final DB readback03:25:35Z matched both pre-restart payload hashes; normal logout,
-Blob0 and RAM input release03:26:10Z were observed. Expiry denial/one-shot purge
-are implemented. The operator-only [exact cleanup/readback tool](saved-visual-cache-cleanup.md)
-adds bounded post-cutoff close and independent readback receipts without changing
-the runtime/catalog or original deadline. Its offline acceptance is separate
-from the still-future real cleanup; WAL/backups/downloads are not secure-erased
-by setting cache columns NULL.
+Final cache-acceptance readback03:25:35Z matched both pre-restart hashes; normal
+logout/Blob0/RAM release03:26:10Z passed. The author subsequently approved early
+termination: one operator close committed04:39:58Z and independent04:40:24Z
+readback proved closed=true, both payloads NULL/0 bytes, unchanged configuration
+and claims. All five exact admissions are now closed at their respective recorded
+observations. The [exact cleanup/readback record](saved-visual-cache-cleanup.md)
+owns this receipt and configuration closure; its post-cutoff CLI/one-shot expiry
+remain implemented. No runtime/catalog/deadline change, report deletion, or
+WAL/backup/download secure erasure is implied by cache NULLs.
 Local resource measurements are not a Linux production SLA. Current handoff
 keeps material CI and later source/deployment observations separate.
 

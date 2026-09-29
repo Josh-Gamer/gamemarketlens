@@ -328,12 +328,15 @@ no private report region were observed. It does not revoke the Auth0 provider
 session or claim to empty a server M2M cache. Both preparation-specific Twitch
 revokes were confirmed separately. Corrected RAM input process released
 credentials and exited03:26:10Z; the original helper had already exited03:02:48Z.
-No long-lived shared IGDB secret was deleted. Successful admission/selector/cache
-remain intentionally available only to the authorized owner through the fixed
-October2 cutoff, with consumed claims preventing any new acquisition. The
-[exact cleanup/readback follow-up](saved-visual-cache-cleanup.md) implements the
-bounded operator receipt path while preserving that cutoff. Production physical
-purge is still future/unobserved. Downloaded copies cannot be remotely recalled.
+No long-lived shared IGDB secret was deleted. At the03:26Z checkpoint the
+successful admission/selector/cache were intentionally retained to the fixed
+October2 cutoff, with consumed claims preventing any new acquisition. The later
+[exact cleanup/readback follow-up](saved-visual-cache-cleanup.md) records the
+author's superseding early-termination approval: one close committed04:39:58Z,
+independent04:40:24Z readback proved closed/both NULL/0 bytes with unchanged claims.
+That receipt supersedes only the prior retained-cache disposition; the restart,
+image/PDF evidence and independent local-copy custody remain historical facts.
+Downloaded copies cannot be remotely recalled.
 
 The two new PDFs,56 page renders, two native Web captures and bounded receipts/
 selector are held only in the author-approved private locations through that

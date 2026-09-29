@@ -1,8 +1,9 @@
 # Exact private-image cache cleanup and readback
 
-Status: implementation and offline acceptance, September29,2026 UTC. This is the
-primary record for the author's request to implement cleanup while retaining
-the original cutoff. It is not a production cleanup receipt or a scheduled job.
+Status: implementation, offline acceptance and separately approved early closure,
+September29,2026 UTC. This primary record preserves the author's initial request
+to retain the cutoff and the later explicit decision to end this one cache now.
+The operator tool's post-cutoff guard remains; no scheduled job was created.
 The [durable-cache record](durable-saved-report-visual-cache.md) owns the preceding
 real adoption, restart, images, PDFs, author custody and retained limitations.
 
@@ -19,10 +20,12 @@ configuration change is part of this implementation acceptance.
 Fresh UTC2026-09-29T03:41:39Z preceded the author's explicit decision:
 keep the original cutoff and implement cleanup/readback first. Therefore the
 successful exact admission c53071bf-2059-4158-838e-e5b049049093 for original A's
-Hollow Knight report-39872cccfe7c remains authorized only through
-**2026-10-02T16:00:00Z**, Beijing October3 at00:00. The acquisition window already
-ends September29T03:57:40Z and both preparation claims are consumed. Neither
-date nor budget is extended. Four prior closed admissions remain separate.
+Hollow Knight report-39872cccfe7c was initially retained only through
+**2026-10-02T16:00:00Z**, Beijing October3 at00:00. The later early-closure
+approval and real readback below supersede only that retained-cache decision.
+The acquisition window ended September29T03:57:40Z, with both preparation claims
+consumed. Neither date nor budget is extended. Four prior closed admissions
+remain separate historical observations.
 
 Owner UUID is supplied only through the exact private selector/known identity
 relationship, never guessed or published. The reference JSON SHA256 remains
@@ -158,17 +161,65 @@ SQL and the accepted PG behavior were unchanged, so PG was not rerun for that
 transport-only correction. The first material CI passed; corrected material CI
 is independently required and recorded in the current handoff.
 
-## Remaining actual cutoff action
+## Separately approved early termination and actual receipt
 
-The author chose implementation now, with the original deadline preserved.
-No production cleanup/readback receipt exists for this follow-up yet. At/after
-the cutoff, fresh authority, target/selector metadata, a valid finite execution
-window and fresh safe operator/migration input are required for the actual
-close/readback. Do not restore expired private copies to obtain missing inputs.
-No reminder, scheduled thread, additional TTL worker or credential-holding
-background process was created. The next concrete result is the real exact
-admission-close/two-NULL readback receipt, followed by separately observed
-selector removal if included in the applicable execution scope.
+After implementation/CI, the author asked to clear the real cache now, explicitly
+changed the earlier retention decision, and approved one exact execution table.
+It allowed at most three readonly preflights, one operator close connection,
+two independent readbacks and one removal/Save and deploy of only
+GMI_BFF_SAVED_REPORT_VISUAL. No author login, report/image-body read, PDF,
+Auth0/IGDB/Twitch/CDN/model/research request, migration, DDL, grant or new fee.
+Original report/download/security custody is not early-deletion authority.
+
+Fresh native/GitHub main3ce70668b53975dc2be2ebb5df9dbbd8e63feb90,
+tree72bcf1f948352b9119ce50ce257c416b0f315838, sole parent8174b6b, clean0/0,
+preceded live action. The newly written task executor uses the already adopted
+operator close function under this explicit early-revocation authority; it does
+not forge a past cutoff, change the selector, weaken the post-cutoff CLI or reuse
+old credentials/helpers. Offline checks proved the exact single mutation,
+repeat denial, independent readback, changed-claims refusal and finite budgets.
+
+Fresh migration/operator URLs were entered in a local masked window and kept
+only in the new process. Host/database binding, verify-full/certifi/channel
+binding and15-second connection limits applied. Failed inputs would have been
+retained in RAM within the approved window; no live failure/retry occurred.
+The fixed window was2026-09-29T04:39:18.768826Z–05:39:18.768826Z.
+
+| Step | Actual UTC/result |
+| --- | --- |
+| Readonly preflight |04:39:34.873326Z server observation; admitted frozen security/visual catalogs, exact existing owner/report/hash/game/window binding, both claims consumed, closed=false |
+| Before bytes | Web332161/SHA5ecc6cc8c328750026d1c8ec614d3a5adcf81cd46c468420db0d0f048244abd1; PDF332161/SHA67595aa318514f045ac8d94cccf165027176a5fc77c7ea51c468ab6ef2a2c88b; both match prior accepted envelopes |
+| Exact close | One existing configure_saved_report_visual('close', exact admission_id) call; commit confirmed04:39:58.153279Z;1s statement/250ms lock |
+| Independent readback |04:40:24.963153Z server observation; new connection/PID, same target/database/configuration; closed=true; both payloads NULL,0 bytes; both claims remain consumed |
+| Unchanged claims | SHA25659bab6a2d18d41029d423f0297dcaf379bd2a57a068625d3a751e6f81b7a2980 before/after |
+| Actual connections | Preflight1/close1/readback1; no additional diagnostic or mutation attempt |
+| Process release | Fresh RAM-only input/execution process exited04:42:31.074924Z and released credentials |
+| Private receipt | Six fsynced JSONL records,2318 bytes, SHA2560f26b5c91c46a54706d55f313ea0c7619a9063962ff27b0ecceac4259f5710ea; new file, no overwrite |
+
+Render editing showed exactly40 keys before and39 after; the sole removed key
+was GMI_BFF_SAVED_REPORT_VISUAL, with no added key and both shared IGDB key names
+retained. The selected Save and deploy option submitted once; no repeat submission
+followed the control change. Configuration deployment dep-datk341srm7s73916qqg,
+source3ce7066, Environment updated,31.3s, was independently observed Deploy
+succeeded/Live. Research-closed startup04:42:20.259885Z and service-live log
+04:42:25Z belong to that deployment. The earlier list view lagged as In progress;
+the deployment detail confirmed the terminal state without another submission.
+Fresh Environment navigation independently read back39 key names, the target
+absent, both shared IGDB keys present, no added key and the sole approved removal.
+
+The database readback establishes active-table removal for this exact admission.
+It is an early-close receipt, not a claim that the original October2 deadline has
+arrived. Configuration retains that original deadline and canonical binding.
+No fresh canonical body/hash recomputation was performed; the approved mutation
+only touches the visual row, and prior actual canonical byte/hash proof remains
+dated. Missing rows would have failed rather than being called cleaned.
+
+The receipt is held in the previously approved private derived directory through
+October2T16:00:00Z or an earlier applicable limit. No local PDF/image/old receipt
+was deleted, no shared secret was removed, and no WAL/backup/replica secure erasure
+is claimed. The author is already signed out from the preceding accepted flow;
+this closure made no new account request. No reminder, scheduled thread or
+credential-holding background process remains.
 
 All independent performance/human/source-use/owner-export/recovery/Release duties,
 G17AH authority, G17AG OMITTED BY USER — NOT PASSED and generic proof scheduled=0
