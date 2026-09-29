@@ -160,7 +160,7 @@ def test_only_render_entry_selects_controlled_navigation(
     assert profile.attestation_claim_name == inputs["GMI_BFF_C1_CLAIM"]
     assert not probe.events
     paths = app.openapi()["paths"]
-    assert sum(len(methods) for methods in paths.values()) == (17 if render else 31)
+    assert sum(len(methods) for methods in paths.values()) == (17 if render else 32)
     assert set(paths["/api/v1/reports/{report_id}/pdf"]) == {"post"}
     assert set(paths["/api/v1/reports/{report_id}/presentation"]) == {"post"}
     if render:

@@ -35,7 +35,7 @@ def test_metadata_discriminator_still_requires_complete_catalog(
         account_errors,
         empty_read,
         typed_absence,
-        False,  # The legacy catalog has no independent contract marker.
+        None,  # The legacy catalog has no independent contract marker body.
     ]
     assert catalog.capacity_catalog_revision(connection) == revision
     expected = {
