@@ -13,9 +13,13 @@ Local feature codex/durable-saved-visuals used direct FF/main-only push. Fresh
 native fetch/FETCH_HEAD/HEAD/main/origin/main/direct remote and GitHub agreed at
 8ac472e6bbf4905c121a14f8f9724558f2b05c8d before the September29 approved production
 continuation and evidence edits; tree27ee49c75fa9a1b2d5abcc3aad981ba196c90abf,
-sole parentf0c2545, clean0/0. Only this authorized lineage moved main. Complete
-material CI and production adoption/restart acceptance passed below. Resolve the
-latest documentation SHA from fresh Git; evidence edits do not change runtime.
+sole parentf0c2545, clean0/0. Production evidence3dacd49fd976db02b99c89c7efd82e246679da71
+(tree d788ebb021c8bd2d31f37688a0db8ec70ca7fa7a, sole parent8ac472e) was delivered
+by native feature/direct FF/main-only push. Fresh native refs/direct remote and
+GitHub agreed, clean0/0. Docs CI36517758242/job109243754390 passed;19 runtime
+steps were intentionally skipped. Only this authorized lineage moved main.
+This compact two-file correction records those completed facts; resolve its
+SHA from fresh Git. Runtime source/complete CI remain f0c2545, as recorded below.
 
 The preceding legacy backend retirement started at verifiedb973028 and delivered
 79541d1→f3c8339→e5667a4cc70d1e9e23671bb4243cd9769aac3c62 (final runtime/test

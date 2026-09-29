@@ -21,7 +21,9 @@ two28-page PDFs were viewed in full. Both332161-byte payloads/hashes and consume
 claims matched on final readback. Normal logout/Blob0/RAM release passed; the
 exact successful permission/cache remains finite to2026-10-02T16:00:00Z.
 Raw second-PDF capture/Auth0 exact counts/future physical purge remain limited;
-no new research/report/model/paid fee. Details stay in the primary record.
+no new research/report/model/paid fee. Evidence3dacd49 delivered by native
+FF/main-only; docs CI36517758242/job109243754390 passed,19 runtime steps skipped.
+Fresh native refs/direct remote/GitHub agreed, clean0/0. Details stay in the primary record.
 
 ## September28 — Pure legacy CLI/backend retirement
 
