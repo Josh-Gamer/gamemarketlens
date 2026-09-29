@@ -6,10 +6,13 @@ This is a rolling snapshot, not an append-only history. Start with [AGENTS](AGEN
 
 ## Fresh authority and baseline
 
-Reader-PDF work starts from verified pushed81c65b4a02bb14b8b81ae2165252a7d4313c526e;
-its current acceptance/delivery state is in the reader-facing slice below.
-The following paragraphs retain preceding delivery evidence; they do not grant
-new production authority or describe this work as delivered.
+Reader-PDF work started from verified81c65b4a02bb14b8b81ae2165252a7d4313c526e and
+delivered initial material a94bcb345c10438e80c1c04c14b52e91ebaa2847 by native
+FF/main-only, treee73b575d27de7f845214b91f9ed9f0650567bef6, parent81c65b4.
+Native fetch/FETCH_HEAD/HEAD/main/origin/main/direct remote and GitHub agreed,
+clean0/0; only this approved lineage moved main. The failed CI and in-scope test
+correction are recorded below. Earlier paragraphs retain historical delivery
+evidence and confer no new production authority.
 
 The preceding exact cleanup/readback follow-up started from native/GitHub21886e8,
 treebea7a251fffa7251873bf7f20aa06ea55bbf0228, parent3dacd49, clean0/0.
@@ -105,8 +108,12 @@ supersession, failures and focused/native/task-PG evidence. All four authorized
 real inputs matched their hashes and remained unchanged; final no-image r2 has
 29 inspected pages and explicit author pagination/three-jump acceptance. Six
 final synthetic PDFs/147 pages, focused32 plus3, frontend8, strict typing7,
-Ruff11 and task-PG42 passed. Actual material CI and direct main-only delivery
-remain next within the approved envelope; they are not yet claimed here.
+Ruff11 and task-PG42 passed. Initial CI36548451808/job109340444210 passed729-file
+Ruff/both565-file typing targets, then9501 backend cases passed, one obsolete
+price-presentation assertion failed and two skipped; downstream gates skipped.
+The exact price-test correction passed focused15/Ruff/strict typing1. Corrected
+actual material CI, full frontend/extension acceptance and final status delivery
+remain required; renderer bytes and accepted PDFs are unchanged.
 No new production readback, research/model/image request, custody operation,
 nondeveloper Gate2 acceptance or Release is implied.
 

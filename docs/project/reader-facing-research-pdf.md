@@ -99,7 +99,22 @@ builds and two formal offline CLI paths. No local complete-suite pass is claimed
 | Zoom/other surfaces | Bounded prose/helper change does not alter Web layout/fonts/density or trigger mandatory new real200%. Real200% remains NOT VERIFIED, never inferred from640 CSS pixels. Native Save As, second reader, new screen-reader and hosted extension Send acceptance were not run |
 | Material CI/deployment | Complete backend, Linux/win32 typing, applicable full frontend/extension/build and two formal offline CLI paths are actual material CI owners, not local complete-suite claims. See handoff/ledger for resulting CI/Git evidence. Production deployment is NOT OBSERVED |
 
-Stopped pre-write preparations (UTF-8 transport/count/postcondition mismatches)
+Initial material a94bcb3 was pushed by native FF/main-only. Actual CI36548451808/
+job109340444210 passed729-file Ruff and both565-file strict typing targets, then
+failed with9501 backend passes/one failure/two skips. The old price regression
+selected blocks by an obsolete Offer: prefix and expected the previous appendix
+sentence. The scoped correction selects exact offer fact references and checks
+two shop blocks, country/observation labels, rounded money, full supplier precision,
+amountInt fields and unchanged canonical bytes. Focused price/reader tests15,
+Ruff and one-file strict typing passed. Two overlength test lines were wrapped;
+an initial one-file mypy command omitted src from its explicit search roots and
+reported167 import/Any errors before the corrected command passed. No ignore,
+assertion weakening, runtime/PDF change or new rendering was needed. The failed
+run's downstream CLI/frontend/extension/build steps were SKIPPED, not passed.
+Corrected actual CI owns those remaining gates; existing workflow_dispatch selects
+the full baseline when the test-only push itself selects backend-only acceptance.
+
+Earlier pre-write preparations (UTF-8 transport/count/postcondition mismatches)
 wrote nothing; corrected literal edits passed immediate byte readback and diff.
 An incorrect host command cwd failed before task-PG launch and was corrected
 to the exact owned interpreter. Initial wrong-language browser locator was

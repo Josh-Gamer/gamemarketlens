@@ -11,8 +11,12 @@ Focused PDF/BFF32 plus metadata/pagination3, frontend8, strict typing7, Ruff11,
 protected build and final task-PG42 passed. Six final synthetic PDFs/147 pages and
 real no-image r2/29 pages were inspected; all four authorized originals remained
 unchanged. Author confirmed r2 pagination and three native jump types. Failures
-and their corrections are retained. Material CI/direct main-only delivery remain
-the next approved steps; deployment NOT OBSERVED. Private custody, source rights,
+and their corrections are retained. Initial material a94bcb3 was delivered by
+native FF/main-only. CI36548451808/job109340444210 passed full Ruff/typing, then
+9501 backend passes/one obsolete price assertion failure/two skips; downstream
+gates skipped. The scoped test correction passed focused15/Ruff/typing1;
+corrected full acceptance and final status delivery remain required. Deployment
+NOT OBSERVED. Private custody, source rights,
 nondeveloper Gate2 and independent v1/Release duties are unchanged.
 
 ## September29 — Exact cache cleanup and independent readback
