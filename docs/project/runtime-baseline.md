@@ -114,7 +114,11 @@ exact admission and private bytes remain authorized until2026-10-02T16:00:00Z,
 with both claims consumed and acquisition ending September29T03:57:40Z.
 Final DB readback03:25:35Z matched both pre-restart payload hashes; normal logout,
 Blob0 and RAM input release03:26:10Z were observed. Expiry denial/one-shot purge
-are implemented; future physical erasure, including backups, is not yet proved.
+are implemented. The operator-only [exact cleanup/readback tool](saved-visual-cache-cleanup.md)
+adds bounded post-cutoff close and independent readback receipts without changing
+the runtime/catalog or original deadline. Its offline acceptance is separate
+from the still-future real cleanup; WAL/backups/downloads are not secure-erased
+by setting cache columns NULL.
 Local resource measurements are not a Linux production SLA. Current handoff
 keeps material CI and later source/deployment observations separate.
 

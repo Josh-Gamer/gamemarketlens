@@ -330,9 +330,10 @@ revokes were confirmed separately. Corrected RAM input process released
 credentials and exited03:26:10Z; the original helper had already exited03:02:48Z.
 No long-lived shared IGDB secret was deleted. Successful admission/selector/cache
 remain intentionally available only to the authorized owner through the fixed
-October2 cutoff, with consumed claims preventing any new acquisition. Future
-expiry cleanup is implemented, not yet an observed physical purge. Downloaded
-copies cannot be remotely recalled.
+October2 cutoff, with consumed claims preventing any new acquisition. The
+[exact cleanup/readback follow-up](saved-visual-cache-cleanup.md) implements the
+bounded operator receipt path while preserving that cutoff. Production physical
+purge is still future/unobserved. Downloaded copies cannot be remotely recalled.
 
 The two new PDFs,56 page renders, two native Web captures and bounded receipts/
 selector are held only in the author-approved private locations through that

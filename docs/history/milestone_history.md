@@ -2,9 +2,19 @@
 
 Status: compact historical entries and compatibility navigation. Current adopted facts belong to [handoff](../../PROJECT_HANDOFF.md), not an append-only production log. This ledger records bounded results; an old approval/window cannot be inherited.
 
+## September29 — Exact cache cleanup and independent readback
+
+[Primary record](../project/saved-visual-cache-cleanup.md): from21886e8, operator-only
+close/readback CLI preserves the author's October2 cutoff, exact target, claims
+and originals. Thirty-two focused tests, strict typing/Ruff and fresh task-PG passed;
+the fixture-order failure is retained. No production cleanup/credentials/provider
+request or scheduler. Actual post-cutoff receipt remains future; independent
+backup/download/custody responsibilities are unchanged. Material delivery and
+actual CI readback are recorded after they occur.
+
 ## September28–29 — Private durable saved-report images
 
-[Primary record](../project/durable-saved-report-visual-cache.md): from1345753,
+[Durable-image record](../project/durable-saved-report-visual-cache.md): from1345753,
 v2 adds exact private PG bytes and a finite display window while preserving
 one-hour acquisition and consumed claims. Standard protected entry/task PG proved
 both Web/PDF orders after restart/new login/acquisition expiry, zero extra

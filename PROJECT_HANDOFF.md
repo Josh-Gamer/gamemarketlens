@@ -6,7 +6,14 @@ This is a rolling snapshot, not an append-only history. Start with [AGENTS](AGEN
 
 ## Fresh authority and baseline
 
-The private durable-image slice started from verified1345753891723f45a53b0f8e2bd75d6c16816704
+The exact cache-cleanup/readback follow-up started from fresh native/GitHub
+21886e871a8498ae8bc6fefad9900e6b18b36678, tree
+bea7a251fffa7251873bf7f20aa06ea55bbf0228, sole parent3dacd49, clean0/0.
+It uses the existing codex/durable-saved-visuals worktree and direct main-only
+delivery. No unrelated MOVED MAIN was observed before material preparation.
+Actual material/CI/deployment readback will be recorded after delivery.
+
+The preceding durable-image slice started from verified1345753891723f45a53b0f8e2bd75d6c16816704
 and delivered material f0c254531511db5b9529ccb202883d041326ee8c,
 tree05960abc3d2d612f59008a79f5d07f79f6f194bd, sole parent1345753.
 Local feature codex/durable-saved-visuals used direct FF/main-only push. Fresh
@@ -79,8 +86,18 @@ The prior joint-live deployed material is `5aaf9de56b25ba50ed1804854547af51dc142
 
 ## Current slice and delivery
 
-The [private durable-image record](docs/project/durable-saved-report-visual-cache.md)
-owns the new v2 configuration, exact visual-catalog upgrade, separate Web/PDF
+The [exact cleanup/readback record](docs/project/saved-visual-cache-cleanup.md)
+owns the new operator-only CLI, fixed post-cutoff window, original-selector
+check, one existing close call and independent readback/minimal JSONL receipt.
+Thirty-two focused tests, strict typing, Ruff and dedicated role-separated PG18.6
+passed; failed fixture initialization and corrections are retained. No runtime,
+schema, grant or dependency change, production credentials/SQL, provider/account
+request, early purge or scheduler. The author explicitly retained
+2026-10-02T16:00:00Z. The real post-cutoff close/two-NULL receipt remains future;
+this implementation does not prove production purge or backup/download erasure.
+
+The preceding [private durable-image record](docs/project/durable-saved-report-visual-cache.md)
+owns v2 configuration, exact visual-catalog upgrade, separate Web/PDF
 bytes, acquisition/display windows and expiry/closure. Standard-entry dedicated
 PG proved restart/new login and post-acquisition cache reuse with zero additional
 provider/key reads, both use orders, concurrency, corrupt/missing bytes, owner

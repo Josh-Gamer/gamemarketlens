@@ -376,21 +376,28 @@ shells and stable aliases remain no-store, with fixed MIME/length, nosniff and
 same-origin referrer policy. No personalized bytes or Set-Cookie are added.
 The separate report presentation POST requires existing session/CSRF/owner checks,
 exact game/original-hash/time admission and validated image bytes. GET cannot
-prepare an image. Standard configuration uses the closed13-field
-`GMI_BFF_SAVED_REPORT_VISUAL` contract and a separately adopted durable visual
-receipt; Web and PDF each allow at most one preparation. Default admission is
-absent, with no image credential lookup or request. A confirmed saved report now
-requests Web authorization automatically, reusing one finite process-local safe
-bundle only after fresh release checks. A miss cannot refill a consumed durable
-claim; denial/failure allows manual retry without automatic renewal. PDF remains
-independent and explicit. Three no-store headers, release-time session/original
+prepare an image. Standard configuration uses closed v1 (13 fields) or explicit
+v2 (14 fields, adding display_ends_at) in `GMI_BFF_SAVED_REPORT_VISUAL` and an
+independently admitted visual catalog. Web and PDF each allow at most one
+preparation. Default admission is absent, with no image credential lookup or
+request. A confirmed saved report requests Web authorization automatically:
+v1 reuses finite process memory; v2 reuses exact private PostgreSQL bytes across
+restarts, only after fresh release checks and before its display cutoff. A miss
+cannot refill a consumed durable claim; denial/failure allows manual retry
+without automatic renewal. PDF remains independent and explicit. Three no-store headers, release-time session/original
 checks and private Blob expiry preserve the boundary. Migration r6sc0028 separates
 the frozen security contract from physical Alembic progress; legacy r5na0027 stays
 compatible. Neither migration nor visual adoption happens at startup.
 See [configuration and prior acceptance](../docs/project/saved-report-visual-live-acceptance.md)
-and [security contract/automatic image behavior](../docs/project/security-contract-visual-automation.md).
-Disk changes take effect only after new successful startup; shutdown drains the
-original owners. Schema installation/configuration never occurs implicitly.
+plus [security/automatic image behavior](../docs/project/security-contract-visual-automation.md),
+[durable cache](../docs/project/durable-saved-report-visual-cache.md) and
+[exact expired-cache cleanup/readback CLI](../docs/project/saved-visual-cache-cleanup.md).
+The operator-only `tools.saved_visual_cleanup` reserves a new private receipt,
+checks the original cutoff/exact selector, uses the existing close function and
+independently reads back closed/two NULL payloads without resetting claims.
+It has no scheduler, startup migration or implicit production authority.
+Disk changes take effect only after new successful startup; shutdown drains
+the original owners. Schema installation/configuration never occurs implicitly.
 
 Canonical task-PG accepts `--web-bundle-root <absolute-task-build>` to run a
 separate Web stage through the existing seven-family/continuation matrix.
