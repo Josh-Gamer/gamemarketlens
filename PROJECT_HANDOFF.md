@@ -6,12 +6,17 @@ This is a rolling snapshot, not an append-only history. Start with [AGENTS](AGEN
 
 ## Fresh authority and baseline
 
-The exact cache-cleanup/readback follow-up started from fresh native/GitHub
-21886e871a8498ae8bc6fefad9900e6b18b36678, tree
-bea7a251fffa7251873bf7f20aa06ea55bbf0228, sole parent3dacd49, clean0/0.
-It uses the existing codex/durable-saved-visuals worktree and direct main-only
-delivery. No unrelated MOVED MAIN was observed before material preparation.
-Actual material/CI/deployment readback will be recorded after delivery.
+The exact cleanup/readback follow-up started from native/GitHub21886e8,
+treebea7a251fffa7251873bf7f20aa06ea55bbf0228, parent3dacd49, clean0/0.
+Local codex/durable-saved-visuals delivered8174b6b then corrected material
+3ce70668b53975dc2be2ebb5df9dbbd8e63feb90 (tree72bcf1f948352b9119ce50ce257c416b0f315838,
+sole parent8174b6b) by native FF/main-only. Separately approved early-closure
+evidence2aa14416715b75512e49c10359405ef7e8bf6ed0 (tree52958c616b2d82c606c39bdb731859c5b149e8bd,
+parent3ce7066) used the same path. Native fetch/FETCH_HEAD/HEAD/main/origin/main/
+direct remote and GitHub agreed at2aa1441, clean0/0; only this authorized lineage
+moved main. Evidence docs CI36523282646/job109260655792 passed,19 runtime steps
+SKIPPED. This compact two-file correction records completed facts; resolve its
+SHA from fresh Git. No PR, remote feature, tag or Release.
 
 The preceding durable-image slice started from verified1345753891723f45a53b0f8e2bd75d6c16816704
 and delivered material f0c254531511db5b9529ccb202883d041326ee8c,
@@ -87,14 +92,30 @@ The prior joint-live deployed material is `5aaf9de56b25ba50ed1804854547af51dc142
 ## Current slice and delivery
 
 The [exact cleanup/readback record](docs/project/saved-visual-cache-cleanup.md)
-owns the new operator-only CLI, fixed post-cutoff window, original-selector
-check, one existing close call and independent readback/minimal JSONL receipt.
-Forty-two focused tests, strict typing, Ruff and dedicated role-separated PG18.6
-passed; failed fixture initialization and corrections are retained. No runtime,
-schema, grant or dependency change, production credentials/SQL, provider/account
-request, early purge or scheduler. The author explicitly retained
-2026-10-02T16:00:00Z. The real post-cutoff close/two-NULL receipt remains future;
-this implementation does not prove production purge or backup/download erasure.
+owns the operator-only post-cutoff CLI and separately approved early termination.
+Focused42 tests, strict typing/Ruff and dedicated PG18.6 passed; fixture-order and
+bounded-connection corrections are retained. Actual corrected material CI
+36521450618/job109255006248 passed9492 backend/two skips (229.06s), both562-file
+typing targets,726-file Ruff and two canonical offline CLI paths. Frontend/
+extension were intentionally SKIPPED; unchanged full product CI remains f0c2545
+below. First8174b6b CI36520357309 also passed9482/two skips before the ten-case
+connection-window correction. No local full-suite duplication or gate weakening.
+Normal Auto-Deploy dep-datjtiff3r2c73dr13qg/source3ce7066 was Live1m28s with
+research-closed startup04:31:19.577414Z.
+
+The author then superseded the initial retained-cache decision and approved exact
+early closure within04:39:18.768826Z–05:39:18.768826Z September29. One readonly
+preflight, one close commit04:39:58Z and one independent04:40:24Z readback proved
+target c53071bf closed, both332161-byte payloads NULL/0, exact configuration and
+consumed claims unchanged. No report/image-body/account/provider/model/PDF call,
+DDL/grant/migration/research write or new fee. RAM inputs exited04:42:31Z.
+Only GMI_BFF_SAVED_REPORT_VISUAL was removed: fresh39-key readback preserved both
+shared IGDB keys. One Save and deploy produced dep-datk341srm7s73916qqg/source3ce7066,
+Live31.3s, research-closed startup04:42:20.259885Z. Original report/local-copy
+cutoffs remain; database cache removal does not erase downloads/WAL/backups.
+No scheduler or credential-holding process remains. Fresh September29 custody
+comparison retains passed September25–28 deadlines and future September30/
+October2/October3 at their original16:00Z; expiry is not deletion or extension.
 
 The preceding [private durable-image record](docs/project/durable-saved-report-visual-cache.md)
 owns v2 configuration, exact visual-catalog upgrade, separate Web/PDF
@@ -121,11 +142,12 @@ Fresh-instance Web/PDF receipts reused the private cache with zero provider
 redispatch. Two new28-page PDFs passed all-page visual inspection; first actual
 response bytes/disk matched, second server receipt/disk matched with raw CDP
 body unavailable. Final03:25:35Z DB readback retained both332161-byte payloads
-and exact hashes/consumed claims. The successful exact A/report admission and
-selector remain until2026-10-02T16:00:00Z; four earlier admissions stay closed.
-Normal logout/Blob0 and RAM credential release03:26:10Z passed. Auth0 exact task
-HTTP counts and future physical purge remain unverified; full evidence/limits
-and custody are in the primary record. No new research/report/model/paid fee.
+and exact hashes/consumed claims. At that checkpoint the successful A/report
+admission/selector were retained to2026-10-02T16:00:00Z; the later approved early
+close/NULL readback above supersedes only that disposition. Four earlier admissions
+stay closed. Normal logout/Blob0 and RAM release03:26:10Z passed. Auth0 exact task
+HTTP counts remain unverified; full evidence/limits and independent local-copy
+custody are in the primary record. No new research/report/model/paid fee.
 
 The preceding pure legacy CLI/backend retirement is delivered; see its
 [primary record](docs/project/legacy-backend-retirement.md). Local feature
@@ -357,7 +379,7 @@ The remaining capture issue is reproducible across origins despite continuous dr
 
 ## Custody and high-risk reminders
 
-Fresh custody deadline comparison at **2026-09-28T17:31:24Z**: September25 Reviews/backup, September26 old R5 finite-evidence, September27 ITAD and September28 registration deadlines are reached; unresolved disposition still requires confirmation. GPT-6/old OpenCritic September30 and joint October2 16:00Z remain future. No deadline was extended and no expired object was inspected or deleted in this follow-up. [Custody](docs/project/custody.md) retains the four submitted DELETE200/list-absence/unknown-terminal outcomes and unresolved Reviews paths; none was queried, deleted or extended here. New typed-absence minimal mail/receipts have separate September30 16:00Z custody; the one new zero-allowance author-controlled identity has October3 16:00Z custody, requiring later explicit disposition. The immutable joint root/pair remain A1/5 through October2 16:00Z. Current backup/PITR/restore is unaccepted. Earlier typed-absence/PDF process records remain historical, without a new audit of their old containers. R6's13 exact task-labeled PG containers and HTTPS servers stopped; temporary Windows root trust and its TLS private key were removed. Synthetic volumes, helper evidence and failed attempts remain. This cleanup is limited to R6 task resources and makes no private-data erasure claim.
+Historical custody deadline comparison at **2026-09-28T17:31:24Z**: September25 Reviews/backup, September26 old R5 finite-evidence, September27 ITAD and September28 registration deadlines are reached; unresolved disposition still requires confirmation. GPT-6/old OpenCritic September30 and joint October2 16:00Z remain future. No deadline was extended and no expired object was inspected or deleted in this follow-up. [Custody](docs/project/custody.md) retains the four submitted DELETE200/list-absence/unknown-terminal outcomes and unresolved Reviews paths; none was queried, deleted or extended here. New typed-absence minimal mail/receipts have separate September30 16:00Z custody; the one new zero-allowance author-controlled identity has October3 16:00Z custody, requiring later explicit disposition. The immutable joint root/pair remain A1/5 through October2 16:00Z. Current backup/PITR/restore is unaccepted. Earlier typed-absence/PDF process records remain historical, without a new audit of their old containers. R6's13 exact task-labeled PG containers and HTTPS servers stopped; temporary Windows root trust and its TLS private key were removed. Synthetic volumes, helper evidence and failed attempts remain. This cleanup is limited to R6 task resources and makes no private-data erasure claim.
 
 | Original scope | Deadline UTC |
 | --- | --- |
@@ -367,7 +389,7 @@ Fresh custody deadline comparison at **2026-09-28T17:31:24Z**: September25 Revie
 | Registration mail and bounded receipts |2026-09-28T16:00:00Z |
 | GPT-6 usage / OpenCritic root and approved copies/receipts |2026-09-30T16:00:00Z |
 
-At or after a deadline, disposition needs applicable explicit authority and exact identity; the preceding custody slice authorized only its named expired targets. This slice grants no cleanup or extension. Report deletion does not dispose of separate backups/receipts. D1–D4 must not be restored; baseline.json/final-files.json deadlines remain unknown. Long-lived service/security records do not inherit receipt TTLs.
+At or after a deadline, disposition needs applicable explicit authority and exact identity; the preceding custody slice authorized only its named expired targets. The current image-cache closure authorizes only its exact admission, not cleanup or extension of these retained objects. Report deletion does not dispose of separate backups/receipts. D1–D4 must not be restored; baseline.json/final-files.json deadlines remain unknown. Long-lived service/security records do not inherit receipt TTLs.
 
 Four earlier Neon deletion operations have closed condition C and unknown platform terminal state. Preserve their original IDs/HTTP200/absence/UNABLE TO VERIFY without requery/redelete. The two earlier credential incidents plus the preceding typed-absence slice's migration-password exposure/author-reported rotation remain distinct, with unknown residual copies; never read old secret/helpers or claim historical erasure.
 

@@ -4,13 +4,18 @@ Status: compact historical entries and compatibility navigation. Current adopted
 
 ## September29 — Exact cache cleanup and independent readback
 
-[Primary record](../project/saved-visual-cache-cleanup.md): from21886e8, operator-only
-close/readback CLI preserves the author's October2 cutoff, exact target, claims
-and originals. Forty-two focused tests, strict typing/Ruff and fresh task-PG passed;
-the fixture-order failure is retained. No production cleanup/credentials/provider
-request or scheduler. Actual post-cutoff receipt remains future; independent
-backup/download/custody responsibilities are unchanged. Material delivery and
-actual CI readback are recorded after they occur.
+[Primary record](../project/saved-visual-cache-cleanup.md): from21886e8, corrected
+material3ce7066 delivered by native FF/main-only. Focused42/strict typing/Ruff/task-PG
+passed; actual CI36521450618/job109255006248 passed9492 backend/two skips, both562-file
+typing targets,726-file Ruff/two offline CLI paths; unchanged frontend/extension
+SKIPPED. Failures/corrections remain recorded. The author subsequently approved
+early termination: one close committed04:39:58Z, independent04:40:24Z readback proved
+exact c53071bf closed/both NULL/zero bytes, claims/configuration unchanged. Fresh
+RAM inputs exited04:42:31Z; one selector removal/Save and deploy produced
+Live dep-datk341srm7s73916qqg/source3ce7066, closed startup04:42:20.259885Z.
+Evidence2aa1441 was main-only delivered; docs CI36523282646/job109260655792 passed,
+19 runtime steps skipped. No new report/provider/model/PDF/fee, migration or
+scheduler; original/download/backup/custody and independent Release duties remain.
 
 ## September28–29 — Private durable saved-report images
 
