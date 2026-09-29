@@ -4,7 +4,7 @@ Status: compact historical entries and compatibility navigation. Current adopted
 
 ## September29 — A-only arbitrary-game trial
 
-[Primary record](../project/a-only-research-trial.md): approved24-hour first-search window, unlimited application monetary/cumulative-generation totals, five active slots and end-plus-seven-day new-report retention. Forward SC2 compatibility and fresh discovery feed the existing joint pipeline. Real task-PG proves seven generations, deletion/restart/regeneration, exact deadlines/shared allowances and restricted catalogs; focused tests/typing and320/390/640 synthetic UI acceptance passed. Detailed failed attempts remain in the primary record. Git/CI/deployment completion is not claimed at this checkpoint; production T0 has not started.
+[Primary record](../project/a-only-research-trial.md): corrected runtime7212583 delivered by native feature/FF/main; complete CI36594906889 passed9531 backend/two skips,580-file typing per platform,699 frontend,129 extension and two CLI paths/builds. Existing task-PG/focused/browser evidence and earlier failures remain. Neon r4tr0029/SC2 independently read back; one A trial armed; Render dep-datugead0e5s73ditv9g Live September29 16:34:31Z in joint_trial mode, health204 and SQL16:35:07Z armed-without-start. First A search starts24h; unlimited application monetary/cumulative-generation totals, five saved slots, end+7day new retention; supplier/public gates remain. Evidence53200cd pushed and docs CI36599200676 passed/19 runtime skips. No real trial generation, tag or Release; restoration keeps compatible code/schema and records.
 
 ## September29 — Reader-facing PDF/Web delivery
 
