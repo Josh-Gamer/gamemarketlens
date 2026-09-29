@@ -72,7 +72,16 @@ def test_combined_legal_json_array_preserves_tuple_semantics() -> None:
 
 @pytest.mark.parametrize(
     "operation",
-    ["search", "igdb", "wikidata", "combined", "steam", "feedback", "available"],
+    [
+        "search",
+        "prepare_trial",
+        "igdb",
+        "wikidata",
+        "combined",
+        "steam",
+        "feedback",
+        "available",
+    ],
 )
 @pytest.mark.parametrize(
     "key",
@@ -100,6 +109,8 @@ def test_request_models_reject_injected_scope(
         if operation == "search"
         else {"selection": selected_request("combined")}
         if operation == "available"
+        else {"igdb_id": 1950, "selected_title": "Synthetic Quest", "language": "en"}
+        if operation == "prepare_trial"
         else selected_request(operation)
     )
     payload[key] = "injected"
