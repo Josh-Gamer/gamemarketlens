@@ -38,6 +38,8 @@ from game_market_intel.api.bff_report_history_runtime import (
     build_report_history_bff_runtime,
 )
 from game_market_intel.api.bff_research_observation import BffResearchObservation
+from game_market_intel.api.bff_trial_resources import build_trial_direct_runtime
+from game_market_intel.api.bff_trial_runtime import BffTrialResearch
 from game_market_intel.authentication.password_revalidation import (
     ManagementPasswordClient,
 )
@@ -65,7 +67,7 @@ from game_market_intel.publication.web_images import WebPresentation
 from game_market_intel.research_reports.controlled_research import (
     ControlledResearchAdmission,
 )
-from game_market_intel.research_reports.joint_contract import Stream
+from game_market_intel.research_reports.joint_contract import STREAMS, Stream
 from game_market_intel.research_reports.providers.openai_provider import (
     OpenAIClient,
 )
@@ -112,6 +114,7 @@ from game_market_intel.storage.postgresql.password_revalidation_gateway import (
     PasswordRevalidationGateway,
 )
 from game_market_intel.storage.postgresql.research_cost import ResearchCostAdmission
+from game_market_intel.storage.postgresql.research_trial import ResearchTrialAdmission
 from game_market_intel.storage.postgresql.session import (
     create_postgresql_session_factory,
 )
@@ -289,6 +292,8 @@ class BffApplicationResources:
         self._direct: BffDirectResearchRuntime | None = None
         self._cost_admission: ResearchCostAdmission | None = None
         self._joint_sources: JointSourceAdmission | None = None
+        self._trial: ResearchTrialAdmission | None = None
+        self._trial_schema = False
         self._joint_schema = False
         self._itad_schema = False
         self._opencritic_schema = False
@@ -344,10 +349,11 @@ class BffApplicationResources:
                 # These are capability profiles, not Alembic migration observations.
                 admitted_revision = (
                     "r5na0027"
-                    if admitted_profile == "gml-security-v1"
+                    if admitted_profile in {"gml-security-v1", "gml-security-v2-trial"}
                     else admitted_profile
                 )
                 if category == "authenticated":
+                    self._trial_schema = admitted_profile == "gml-security-v2-trial"
                     self._itad_schema = admitted_revision in {
                         "r4it0016",
                         "r5ps0017",
@@ -475,6 +481,19 @@ class BffApplicationResources:
             authenticated = AuthenticatedPostgresqlSessionFactory(
                 create_postgresql_session_factory(engines[0])
             )
+            trial_config = (
+                None if self._controlled is None else self._controlled.config.trial
+            )
+            if trial_config is not None:
+                if not self._trial_schema:
+                    raise RuntimeError("Trial security migration is required.")
+                self._trial = ResearchTrialAdmission(
+                    lambda owner: PostgresqlAuthenticatedPersistenceUnitOfWork(
+                        authenticated, owner_user_id=owner, revalidate=revalidate
+                    ),
+                    trial_config.trial_id,
+                    clock=self._factories.utc_clock,
+                )
             self._cost_admission = ResearchCostAdmission(
                 lambda owner: PostgresqlAuthenticatedPersistenceUnitOfWork(
                     authenticated, owner_user_id=owner, revalidate=revalidate
@@ -628,6 +647,74 @@ class BffApplicationResources:
         factories, config = self._factories, self._config
         try:
             observation = self._observation
+            if (
+                self._controlled is not None
+                and self._controlled.config.mode == "joint_trial"
+            ):
+                trial_config = self._controlled.config.trial
+                keys = config.joint_key_source
+                if (
+                    trial_config is None
+                    or keys is None
+                    or self._trial is None
+                    or self._joint_sources is None
+                    or self._cost_admission is None
+                    or factories.joint_synthetic
+                    != (factories.joint_transport is not None)
+                ):
+                    raise RuntimeError("Trial application resources are unavailable.")
+                model = (
+                    _create_model_client(config.research, observation.model_request)
+                    if observation is not None
+                    and factories.model_client is _create_model_client
+                    else factories.model_client(config.research)
+                )
+                owned.own_client(model, required=True)
+                identity_transport = (
+                    HttpxIgdbIdentityTransport(observation.source_request)
+                    if observation is not None
+                    and factories.igdb_transport is HttpxIgdbIdentityTransport
+                    else factories.igdb_transport()
+                )
+                owned.own_client(identity_transport)
+                direct = build_trial_direct_runtime(
+                    BffTrialResearch(
+                        trial_config,
+                        self._trial,
+                        history,
+                        config.research,
+                        self._cost_admission,
+                        self._joint_sources,
+                        JointCollectorResources(
+                            tuple(
+                                stream for stream in STREAMS if keys.configured(stream)
+                            ),
+                            igdb_credentials=keys.igdb,
+                            critic_key=keys.critic,
+                            itad_key=keys.itad,
+                            synthetic=factories.joint_synthetic,
+                            transport_factory=factories.joint_transport,
+                        ),
+                        keys,
+                        identity_transport,
+                        model,
+                        factories.utc_clock,
+                        factories.monotonic_clock,
+                        observation,
+                    ),
+                    self._controlled,
+                )
+                owned.own(direct.aclose)
+                if observation is not None:
+                    observation.startup(
+                        "joint_trial",
+                        self._controlled.config.policy_version,
+                        None,
+                        SDK_VERSION,
+                    )
+                self._direct = direct
+                yield direct
+                return
             if self._controlled is not None and (
                 self._controlled.config.mode == "joint_selected"
             ):

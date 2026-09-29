@@ -28,7 +28,9 @@ class JointIdentityData(Closed):
     requested_streams: tuple[Stream, ...] = Field(min_length=1, max_length=6)
     verified_at: datetime
     expires_at: datetime
-    fresh_source_requests: Literal[0] = 0
+    fresh_source_requests: int = Field(default=0, strict=True, ge=0, le=32)
+    bound_streams: tuple[Stream, ...] | None = Field(default=None, max_length=6)
+    trial_ends_at: datetime | None = None
     report_generated: Literal[False] = False
     steam_candidate: JointSteamCandidate | None = None
 

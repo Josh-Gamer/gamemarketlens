@@ -243,9 +243,15 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                     "'DELETE,TRUNCATE,TRIGGER') "
                     "FROM pg_catalog.pg_class c JOIN pg_catalog.pg_namespace n "
                     "ON n.oid=c.relnamespace WHERE n.nspname='gmi' "
-                    "AND c.relkind IN ('r','p','v','m','f') ORDER BY c.relname LIMIT 33"
+                    "AND c.relkind IN ('r','p','v','m','f') ORDER BY c.relname LIMIT 38"
                 )
             ).all()
+            from game_market_intel.storage.postgresql.research_trial_catalog import (
+                TRIAL_FUNCTIONS,
+                TRIAL_SECURITY_CONTRACT,
+                TRIAL_TABLES,
+                admit_trial_catalog,
+            )
             from game_market_intel.storage.postgresql.visual_catalog import (
                 VISUAL_AUTHENTICATED_FUNCTIONS,
                 VISUAL_FUNCTIONS,
@@ -253,6 +259,17 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                 admit_visual_catalog,
             )
 
+            trial_rows = [row for row in tables if row[0] in TRIAL_TABLES]
+            if trial_rows:
+                if len(trial_rows) != len(TRIAL_TABLES) or any(
+                    tuple(row[1:5]) != ("r", True, True, "gmi_schema_owner")
+                    or row[5]
+                    or row[6]
+                    for row in trial_rows
+                ):
+                    raise BffDatabaseAdmissionError()
+                admit_trial_catalog(connection)
+                tables = [row for row in tables if row[0] not in TRIAL_TABLES]
             visual_rows = [row for row in tables if row[0] == VISUAL_TABLE]
             if visual_rows:
                 admit_visual_catalog(connection, application_inventory=True)
@@ -292,8 +309,8 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                     text("SELECT gmi.research_cost_revision()")
                 ).scalar_one()
                 from game_market_intel.storage.postgresql.security_contract import (
-                    SECURITY_CONTRACT,
                     SECURITY_FUNCTION,
+                    SECURITY_PROFILES,
                     security_profile,
                 )
 
@@ -301,7 +318,7 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                 # Structural capabilities are a profile, never the physical head.
                 revision = (
                     "r5na0027"
-                    if admitted_profile == SECURITY_CONTRACT
+                    if admitted_profile in SECURITY_PROFILES
                     else admitted_profile
                 )
                 if (
@@ -384,8 +401,10 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                     raise BffDatabaseAdmissionError()
                 if revision == "r5ps0017" and observed_names != ALL_TABLES:
                     raise BffDatabaseAdmissionError()
-            if absence != (revision == "r5na0027") or (
-                visual_rows and revision != "r5na0027"
+            if (
+                absence != (revision == "r5na0027")
+                or (visual_rows and revision != "r5na0027")
+                or bool(trial_rows) != (admitted_profile == TRIAL_SECURITY_CONTRACT)
             ):
                 raise BffDatabaseAdmissionError()
             admit_report_family_catalog(connection, revision)
@@ -460,7 +479,7 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                     "LEFT JOIN pg_catalog.pg_collation coll "
                     "ON coll.oid=a.attcollation "
                     "WHERE n.nspname='gmi' AND c.relkind='r' AND a.attnum>0 "
-                    "AND NOT a.attisdropped ORDER BY c.relname,a.attnum LIMIT 317"
+                    "AND NOT a.attisdropped ORDER BY c.relname,a.attnum LIMIT 356"
                 )
             ).all()
             required_columns = {
@@ -503,6 +522,7 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                 | (REVALIDATION_TABLES if independent else set())
                 | (ABSENCE_TABLES if absence else set())
                 | ({VISUAL_TABLE} if visual_rows else set())
+                | (TRIAL_TABLES if trial_rows else set())
             )
             old_columns = [row for row in columns if row[0] not in extension_tables]
             if {tuple(row) for row in old_columns} != required_columns or len(
@@ -521,11 +541,17 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                     "ON n.oid=p.pronamespace "
                     "WHERE n.nspname='gmi' "
                     "ORDER BY p.proname, p.oid LIMIT "
-                    + ("64" if admitted_profile == "gml-security-v1" else "63")
+                    + (
+                        "70"
+                        if trial_rows
+                        else "64"
+                        if admitted_profile == "gml-security-v1"
+                        else "63"
+                    )
                 ),
                 {"role": expected.target},
             ).all()
-            if admitted_profile == "gml-security-v1":
+            if admitted_profile in {"gml-security-v1", TRIAL_SECURITY_CONTRACT}:
                 marker = [row for row in functions if row[0] == SECURITY_FUNCTION]
                 if len(marker) != 1 or marker[0][4] or marker[0][5]:
                     raise BffDatabaseAdmissionError()
@@ -539,6 +565,21 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                         if row[4] != permitted or row[5] != permitted:
                             raise BffDatabaseAdmissionError()
                 functions = [row for row in functions if row[0] not in VISUAL_FUNCTIONS]
+            if trial_rows:
+                trial_functions = [
+                    row for row in functions if row[0] in TRIAL_FUNCTIONS
+                ]
+                if len(trial_functions) != len(TRIAL_FUNCTIONS):
+                    raise BffDatabaseAdmissionError()
+                for row in trial_functions:
+                    permitted = category == "authenticated" and row[0] in {
+                        "research_trial_window",
+                        "research_trial_manifest",
+                        "research_trial_discovery_command",
+                    }
+                    if row[4] != permitted or row[5] != permitted:
+                        raise BffDatabaseAdmissionError()
+                functions = [row for row in functions if row[0] not in TRIAL_FUNCTIONS]
             expected_functions = _FUNCTIONS | COST_FUNCTIONS if durable else _FUNCTIONS
             if disablement:
                 expected_functions = expected_functions | DISABLEMENT_FUNCTIONS

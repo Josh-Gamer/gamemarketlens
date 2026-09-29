@@ -41,6 +41,10 @@ from game_market_intel.api.bff_revalidation_config import (
     PasswordRevalidationConfiguration,
     revalidation_configuration,
 )
+from game_market_intel.api.bff_trial_config import (
+    TRIAL_CONFIGURATION_KEY,
+    trial_configuration,
+)
 from game_market_intel.authentication.auth0_profile import (
     Auth0ProviderProfileConfiguration,
 )
@@ -117,6 +121,7 @@ BFF_CONFIGURATION_KEYS = (
     ITAD_CONFIGURATION_KEY,
     ITAD_KEY,
     JOINT_CONFIGURATION_KEY,
+    TRIAL_CONFIGURATION_KEY,
     OPENCRITIC_CONFIGURATION_KEY,
     "GMI_BFF_OPENCRITIC_API_KEY",
     "GMI_BFF_PUBLIC_SIGNUP_ENABLED",
@@ -509,6 +514,7 @@ def load_controlled_research(
             FEEDBACK_CONFIGURATION_KEY,
             ITAD_CONFIGURATION_KEY,
             JOINT_CONFIGURATION_KEY,
+            TRIAL_CONFIGURATION_KEY,
             OPENCRITIC_CONFIGURATION_KEY,
         )
     ):
@@ -516,7 +522,11 @@ def load_controlled_research(
     mode = source.get("GMI_BFF_RESEARCH_MODE")
     if mode == "closed":
         return ControlledResearchConfiguration()
-    if mode == "joint_selected":
+    if mode == "joint_trial":
+        return trial_configuration(source)
+    if TRIAL_CONFIGURATION_KEY in source:
+        raise _invalid(TRIAL_CONFIGURATION_KEY)
+    if mode in {"joint_selected"}:
         return joint_configuration(source)
     if JOINT_CONFIGURATION_KEY in source:
         raise _invalid(JOINT_CONFIGURATION_KEY)
@@ -630,9 +640,11 @@ def load_bff_application_configuration(
             raise _invalid(field)
         values = {}
         for field in tuple(INPUT_LIMITS)[1:]:
-            if source.get("GMI_BFF_RESEARCH_MODE") in {"closed", "joint_selected"} and (
-                field in IGDB_KEYS
-            ):
+            if source.get("GMI_BFF_RESEARCH_MODE") in {
+                "closed",
+                "joint_selected",
+                "joint_trial",
+            } and (field in IGDB_KEYS):
                 continue
             values[field] = _text(source, field)
         field = "GMI_BFF_RESEARCH_MODE"
@@ -738,7 +750,8 @@ def load_bff_application_configuration(
             ),
             joint_key_source=(
                 JointKeySource(source)
-                if controlled is not None and controlled.mode == "joint_selected"
+                if controlled is not None
+                and controlled.mode in {"joint_selected", "joint_trial"}
                 else None
             ),
         )

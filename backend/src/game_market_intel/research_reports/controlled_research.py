@@ -29,6 +29,7 @@ from game_market_intel.research_reports.opencritic_configuration import (
     OpenCriticConfiguration,
     validate_opencritic_configuration,
 )
+from game_market_intel.research_reports.trial_policy import ResearchTrialConfiguration
 
 R3_POLICY_VERSION = "r3-hades-igdb-luna-2026-09-15-v1"
 CURRENT_POLICY_VERSION = "r1r4-gpt6-luna-2026-09-23-v1"
@@ -92,6 +93,7 @@ class ControlledResearchConfiguration:
         "itad_price_selected",
         "opencritic_selected",
         "joint_selected",
+        "joint_trial",
     ] = "closed"
     owner: UUID | None = None
     starts_at: datetime | None = None
@@ -110,6 +112,7 @@ class ControlledResearchConfiguration:
     saved_parent: ItadSavedParentConfiguration | None = None
     opencritic: OpenCriticConfiguration | None = None
     joint: JointConfiguration | None = None
+    trial: ResearchTrialConfiguration | None = None
 
     def __post_init__(self) -> None:
         if type(self.mode) is not str or self.mode not in {
@@ -123,7 +126,38 @@ class ControlledResearchConfiguration:
             "itad_price_selected",
             "opencritic_selected",
             "joint_selected",
+            "joint_trial",
         }:
+            raise ResearchCostUnavailable()
+        if self.mode == "joint_trial":
+            if (
+                self.trial is None
+                or self.owner != self.trial.owner_user_id
+                or self.policy_version != CURRENT_POLICY_VERSION
+                or self.families != ("joint_game_evidence",)
+                or any(
+                    value is not None
+                    for value in (
+                        self.starts_at,
+                        self.ends_at,
+                        self.query,
+                        self.language,
+                        self.igdb_id,
+                        self.igdb_title,
+                        self.wikidata_qid,
+                        self.wikidata_title,
+                        self.steam_app_id,
+                        self.steam_title,
+                        self.itad_revision,
+                        self.saved_parent,
+                        self.opencritic,
+                        self.joint,
+                    )
+                )
+            ):
+                raise ResearchCostUnavailable()
+            return
+        if self.trial is not None:
             raise ResearchCostUnavailable()
         if self.mode == "joint_selected":
             validate_joint_configuration(self)

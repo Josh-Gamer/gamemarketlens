@@ -492,6 +492,7 @@ class PostgresqlAccountExportReader:
             "r5ri0026",
             "r5na0027",
             "r6sc0028",
+            "r4tr0029",
         }:
             password_roles = self._query(
                 connection,
@@ -518,6 +519,7 @@ class PostgresqlAccountExportReader:
             "r5ri0026",
             "r5na0027",
             "r6sc0028",
+            "r4tr0029",
         }:
             independent_roles = self._query(
                 connection,

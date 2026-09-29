@@ -87,7 +87,8 @@ export interface JointIdentity {
   operation: "joint_game_identity_manifest";
   selection: { igdb_id: number; selected_title: string; research_object_revision: number };
   requested_streams: JointStream[]; verified_at: string; expires_at: string;
-  fresh_source_requests: 0; report_generated: false;
+  fresh_source_requests: number; report_generated: false;
+  bound_streams?: JointStream[] | null; trial_ends_at?: string | null;
   steam_candidate?: { title: string; binding: JointBinding; source_url: string } | null;
 }
 export interface JointInsufficient {
@@ -105,14 +106,22 @@ const kinds: Record<JointStream, JointFact["kind"][]> = {
 export function isJointIdentity(value: unknown): value is JointIdentity {
   const fields = ["operation", "selection", "requested_streams", "verified_at", "expires_at", "fresh_source_requests", "report_generated"];
   if (object(value) && Object.hasOwn(value, "steam_candidate")) fields.push("steam_candidate");
+  if (object(value) && Object.hasOwn(value, "bound_streams")) fields.push("bound_streams");
+  if (object(value) && Object.hasOwn(value, "trial_ends_at")) fields.push("trial_ends_at");
   if (!exact(value, fields) ||
-      value.operation !== "joint_game_identity_manifest" || value.fresh_source_requests !== 0 || value.report_generated !== false ||
+      value.operation !== "joint_game_identity_manifest" || !integer(value.fresh_source_requests, 0, 32) || value.report_generated !== false ||
       !exact(value.selection, ["igdb_id", "selected_title", "research_object_revision"]) ||
       !integer(value.selection.igdb_id, 1) || !text(value.selection.selected_title, 180) ||
       !integer(value.selection.research_object_revision, 1) || !Array.isArray(value.requested_streams) ||
       !value.requested_streams.length || !canonicalStreams(value.requested_streams) ||
       !stamp(value.verified_at) || !stamp(value.expires_at)) return false;
   const candidate = value.steam_candidate;
+  if (value.trial_ends_at == null && value.fresh_source_requests !== 0) return false;
+  if (value.trial_ends_at !== undefined && value.trial_ends_at !== null &&
+      (!stamp(value.trial_ends_at) || value.trial_ends_at !== value.expires_at ||
+       !Array.isArray(value.bound_streams) || !canonicalStreams(value.bound_streams))) return false;
+  if (value.bound_streams !== undefined && value.bound_streams !== null &&
+      (!Array.isArray(value.bound_streams) || !canonicalStreams(value.bound_streams))) return false;
   if (candidate !== undefined && candidate !== null && (
     !exact(candidate, ["title", "binding", "source_url"]) ||
     candidate.title !== value.selection.selected_title || !jointSteamBindingSchema(candidate.binding) ||

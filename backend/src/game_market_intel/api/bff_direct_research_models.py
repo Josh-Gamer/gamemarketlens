@@ -15,6 +15,7 @@ from pydantic import (
 )
 
 from game_market_intel.api.bff_joint_identity import JointIdentityData
+from game_market_intel.api.bff_trial_models import TrialSearchData
 from game_market_intel.api.igdb_steam_player_feedback_report import (
     LimitedBilingualPlayerFeedbackCoverage,
     SelectedIgdbSteamPlayerFeedbackResearchSources,
@@ -469,9 +470,12 @@ class GenerationData(_Closed):
 
 
 class ResearchEnvelope(_Closed):
+    """Bounded data for search, preparation and report publication."""
+
     data: (
         GenerationData
         | GameIdentityMatchResolveData
+        | TrialSearchData
         | JointIdentityData
         | JointInsufficientData
         | JointSupplementPairing

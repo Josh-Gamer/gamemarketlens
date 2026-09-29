@@ -70,7 +70,7 @@ def available_report_target(
         else:
             return "combined", selected
     if type(selected) is SelectedIgdbResearchReportRequest:
-        if mode == "joint_selected":
+        if mode in {"joint_selected", "joint_trial"}:
             return "joint_game_evidence", selected
         if mode == "opencritic_selected":
             return "igdb_opencritic_critic_evidence", selected

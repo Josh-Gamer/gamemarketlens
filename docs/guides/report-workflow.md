@@ -10,6 +10,10 @@ Status: current workflow guide. Hosted access is controlled; public registration
 6. Regenerate only the exact saved scope through explicit reauthorization. A child has a new generation and immutable parent/root linkage; changed inputs require a new root.
 7. Protected roots and children share five active slots across supported families. A full account requires an explicit named deletion; there is no automatic eviction. Deletion semantics retain tombstone/cost/audit duties and do not promise secure erase or full account closure.
 
+## Temporary A-only trial
+
+When the separately authorized trial is armed, A's first search starts one durable 24-hour window. Search any game, select a verified match, review missing source bindings and explicitly generate. The preparation page shows the exact UTC cutoff. There is no cumulative generation or application monetary total limit; five active saved slots, per-call/concurrency limits and actual provider allowances still apply. Delete a saved report explicitly to free capacity. New reports and permitted copies retain the trial's fixed end-plus-seven-day deadline; old deadlines do not change. Expiry closes new research; later restoration preserves compatible code and saved originals. See the [trial record](../project/a-only-research-trial.md) for observed deployment and restoration state.
+
 ## Interface preferences
 
 Choose English or 简体中文 in the header, or in Menu on a narrow screen. The

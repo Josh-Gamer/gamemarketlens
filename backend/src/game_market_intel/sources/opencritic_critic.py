@@ -875,6 +875,69 @@ class OpenCriticCriticSource:
             clock=self._clock,
         )
 
+    async def discover_binding(
+        self, *, igdb_id: int, steam_app_id: int, title: str, revision: int
+    ) -> OpenCriticBinding:
+        """Resolve the official Steam cross-ID before report generation."""
+        _int(igdb_id, positive=True)
+        _int(steam_app_id, positive=True)
+        _int(revision, positive=True)
+        title = _name(title)
+        deadline = self._clock() + 18.0
+        try:
+            async with asyncio.timeout(18.0):
+                async with httpx.AsyncClient(
+                    transport=self._transport, trust_env=False, follow_redirects=False
+                ) as client:
+                    search = await self._get(
+                        client,
+                        "/game/search",
+                        {"criteria": title},
+                        MAX_SEARCH_BYTES,
+                        4.0,
+                        deadline,
+                    )
+                    if type(search) is not list or len(search) > 128:
+                        raise _invalid()
+                    exact = {
+                        _int(_object(item).get("id"), positive=True)
+                        for item in search
+                        if type(item) is dict
+                        and type(item.get("name")) is str
+                        and _name(item["name"]).casefold() == title.casefold()
+                    }
+                    if not exact:
+                        raise OpenCriticSourceError("opencritic_unavailable")
+                    if len(exact) != 1:
+                        raise _identity()
+                    game_id = next(iter(exact))
+                    detail = await self._get(
+                        client,
+                        f"/game/{game_id}",
+                        None,
+                        MAX_DETAIL_BYTES,
+                        6.0,
+                        deadline,
+                    )
+                    return project_opencritic(
+                        detail,
+                        [],
+                        igdb_id=igdb_id,
+                        steam_app_id=steam_app_id,
+                        title=title,
+                        revision=revision,
+                        expected_id=game_id,
+                        retrieved_at=self._utc_clock(),
+                    ).binding
+        except OpenCriticSourceError:
+            raise
+        except (TimeoutError, httpx.TimeoutException):
+            raise OpenCriticSourceError("opencritic_timeout") from None
+        except httpx.HTTPError:
+            raise OpenCriticSourceError("opencritic_upstream") from None
+        except (UnicodeError, ValueError, KeyError, TypeError):
+            raise _invalid() from None
+
     async def acquire(
         self,
         *,

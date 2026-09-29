@@ -11,13 +11,19 @@ from game_market_intel.storage.postgresql import security_contract as contract
 @pytest.mark.parametrize("head", ["r6sc0028", "business0099", "another_future_head"])
 def test_new_heads_require_marker_and_frozen_catalog(head: str) -> None:
     connection = MagicMock()
-    connection.execute.return_value.scalar_one.side_effect = [head, True]
+    connection.execute.return_value.scalar_one.side_effect = [
+        head,
+        "SELECT 'gml-security-v1'::text",
+    ]
     with (
         patch.object(recovery, "password_catalog_snapshot", return_value={"bad": True}),
         pytest.raises(ValueError, match="catalog is incompatible"),
     ):
         recovery.admit_password_catalog(connection)
-    connection.execute.return_value.scalar_one.side_effect = [head, True]
+    connection.execute.return_value.scalar_one.side_effect = [
+        head,
+        "SELECT 'gml-security-v1'::text",
+    ]
     with (
         patch.object(recovery, "password_catalog_snapshot") as snapshot,
         patch.object(

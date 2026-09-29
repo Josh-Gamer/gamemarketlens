@@ -173,7 +173,12 @@ async def _execute_owned(
             return safe_research_error(503, "service_unavailable")
         # Cancellation only cleans the original owner/session/purpose flow.
         if not isinstance(selected, SteamBrowserHandoffCancelRequest):
-            gate.check_window(context.user_id, paid=True)
+            if direct._trial is not None:
+                await common.await_worker(
+                    partial(direct._trial.admission.window, context.user_id)
+                )
+            else:
+                gate.check_window(context.user_id, paid=True)
     generation = isinstance(
         selected, (RegenerationIntentRunRequest, SteamBrowserHandoffSubmitRequest)
     )
@@ -184,7 +189,9 @@ async def _execute_owned(
             created_binding, _ = await common.await_worker(
                 partial(runtime.read_parent, owner, parent_id)
             )
-            runtime.check_parent_access(owner, session, created_binding)
+            await common.await_worker(
+                partial(runtime.check_parent_access, owner, session, created_binding)
+            )
             await common.await_worker(
                 partial(direct.history.reports.require_capacity, owner)
             )
@@ -192,7 +199,9 @@ async def _execute_owned(
             if isinstance(completed, Response):
                 return completed
             # Capacity/auth reads may have crossed the controlled window boundary.
-            runtime.check_parent_access(owner, session, created_binding)
+            await common.await_worker(
+                partial(runtime.check_parent_access, owner, session, created_binding)
+            )
             intent = registry.create_intent(owner, session, created_binding)
             return control_response(regeneration_intent_data(intent))
         if isinstance(selected, SteamBrowserHandoffBeginRequest):

@@ -64,7 +64,7 @@ def test_exact_existing_operations_and_disabled_factory() -> None:
         + DIRECT_RESEARCH_OPERATIONS
         + CONTINUATION_OPERATIONS
     )
-    assert len(expected) == 31
+    assert len(expected) == 32
     assert ("POST", "/api/v1/reports/{report_id}/presentation") in expected
     assert ("POST", "/api/v1/reports/{report_id}/pdf") in expected
     assert ("GET", "/api/v1/auth/capabilities") in expected
@@ -80,7 +80,7 @@ def test_exact_existing_operations_and_disabled_factory() -> None:
                 create_report_bff_app(config.http, research_runtime_factory=unused)
             )
         )
-        == 25
+        == 26
     )
     assert (
         len(
@@ -92,7 +92,7 @@ def test_exact_existing_operations_and_disabled_factory() -> None:
                 )
             )
         )
-        == 31
+        == 32
     )
     for factory in (
         create_session_bff_app,

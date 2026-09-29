@@ -1,0 +1,260 @@
+"""Accounted preparation reads using the existing strict source projections."""
+
+from __future__ import annotations
+
+from functools import partial
+from typing import Any, Literal
+from uuid import UUID, uuid4
+
+import httpx
+
+from game_market_intel.api.bff_http_common import await_worker
+from game_market_intel.authentication.business_session import (
+    SessionAuthorizationRequired,
+)
+from game_market_intel.research_reports.joint_contract import (
+    JointBinding,
+    JointMissing,
+    JointScope,
+    JointStop,
+)
+from game_market_intel.services.joint_game_evidence import (
+    JointCollectorResources,
+    ordinary_source_failure,
+)
+from game_market_intel.sources.itad_prices import ItadPriceSource, ItadSourceError
+from game_market_intel.sources.opencritic_critic import (
+    OpenCriticCriticSource,
+    OpenCriticSourceError,
+)
+from game_market_intel.storage.postgresql.research_trial import (
+    ResearchTrialAdmission,
+    TrialPermissions,
+)
+
+type DiscoveryProvider = Literal["itad", "opencritic"]
+
+
+class TrialBindingTransport(httpx.AsyncBaseTransport):
+    """A closed request set with committed permits and bounded response bytes."""
+
+    def __init__(
+        self,
+        admission: ResearchTrialAdmission,
+        owner: UUID,
+        provider: DiscoveryProvider,
+        *,
+        transport: httpx.AsyncBaseTransport | None = None,
+    ) -> None:
+        self.admission, self.owner, self.provider = admission, owner, provider
+        self.inner = transport or httpx.AsyncHTTPTransport(retries=0)
+        self.operation = uuid4()
+        self.failed = False
+        self.requests = 0
+        self.failure: JointStop | SessionAuthorizationRequired | None = None
+
+    async def command(self, action: str, **values: Any) -> dict[str, Any]:
+        return await await_worker(
+            partial(
+                self.admission.discovery, self.owner, self.operation, action, **values
+            )
+        )
+
+    async def begin(self) -> None:
+        try:
+            if await self.command("begin") != {"outcome": "admitted"}:
+                raise JointStop("internal_contract")
+        except BaseException:
+            await self.inner.aclose()
+            raise
+
+    async def aclose(self) -> None:
+        # Source-owned clients do not own the preparation operation.
+        return None
+
+    async def close_owned(self) -> None:
+        try:
+            if await self.command("close", failed=self.failed) != {
+                "outcome": "completed"
+            }:
+                raise JointStop("dispatch_unknown")
+        finally:
+            await self.inner.aclose()
+
+    def boundary(self, request: httpx.Request) -> tuple[str, int]:
+        url = request.url
+        if url.scheme != "https" or url.port not in (None, 443) or url.userinfo:
+            raise JointStop("internal_contract")
+        if self.provider == "itad" and url.host == "api.isthereanydeal.com":
+            allowed = {
+                ("GET", "/games/lookup/v1"): ("lookup", 65536),
+                ("GET", "/games/info/v2"): ("info", 262144),
+                ("POST", "/games/prices/v3"): ("prices", 131072),
+            }
+            result = allowed.get((request.method, url.path))
+            if result is not None:
+                return "itad:" + result[0], result[1]
+        if (
+            self.provider == "opencritic"
+            and url.host == "opencritic-api.p.rapidapi.com"
+        ):
+            if request.method == "GET" and url.path == "/game/search":
+                return "opencritic:search", 65536
+            parts = url.path.split("/")
+            if (
+                request.method == "GET"
+                and len(parts) == 3
+                and parts[:2] == ["", "game"]
+                and parts[2].isascii()
+                and parts[2].isdecimal()
+                and not parts[2].startswith("0")
+            ):
+                return "opencritic:detail", 262144
+        raise JointStop("internal_contract")
+
+    async def handle_async_request(self, request: httpx.Request) -> httpx.Response:
+        try:
+            if self.failure is not None:
+                raise self.failure
+            key, maximum = self.boundary(request)
+            request.headers["Accept-Encoding"] = "identity"
+            permit = uuid4()
+            receipt = await self.command(
+                "permit", permit=permit, key=key, maximum_bytes=maximum
+            )
+            if receipt.get("outcome") != "permitted":
+                raise JointStop("internal_contract")
+            self.requests += 1
+            try:
+                response = await self.inner.handle_async_request(request)
+            except BaseException:
+                self.failed = True
+                await self.command("finish", permit=permit)
+                raise
+            received = 0
+            chunks: list[bytes] = []
+            try:
+                if response.status_code in (401, 403):
+                    raise JointStop("source_permission")
+                if (
+                    response.status_code == 429
+                    and receipt.get("remaining_requests") == 0
+                ):
+                    raise JointStop("quota_exhausted")
+                if response.headers.get("content-encoding", "identity") != "identity":
+                    raise JointMissing("invalid_upstream_response")
+                if response.is_stream_consumed:
+                    received = len(response.content)
+                    chunks.append(response.content)
+                else:
+                    async for chunk in response.aiter_raw():
+                        received += len(chunk)
+                        if received > maximum:
+                            raise JointMissing("invalid_upstream_response")
+                        chunks.append(chunk)
+                if received > maximum:
+                    raise JointMissing("invalid_upstream_response")
+            except BaseException as error:
+                self.failed = True
+                self.failure = (
+                    error
+                    if isinstance(error, JointStop)
+                    else JointStop("dispatch_unknown")
+                )
+                await self.command("finish", permit=permit)
+                raise self.failure from None
+            else:
+                await self.command("observe", permit=permit, maximum_bytes=received)
+            finally:
+                await response.aclose()
+            return httpx.Response(
+                response.status_code,
+                headers=response.headers,
+                stream=httpx.ByteStream(b"".join(chunks)),
+                request=request,
+            )
+        except (JointStop, SessionAuthorizationRequired) as error:
+            self.failure = error
+            raise
+
+
+async def discover_bindings(
+    admission: ResearchTrialAdmission,
+    owner: UUID,
+    scope: JointScope,
+    permissions: TrialPermissions,
+    resources: JointCollectorResources,
+) -> tuple[tuple[JointBinding, ...], int]:
+    steam = next((b for b in scope.bindings if b.stream == "steam_store"), None)
+    if steam is None:
+        return (), 0
+    uses = {u.stream: u for u in permissions.use_versions}
+    selected = scope.research_object
+    bindings: list[JointBinding] = []
+    count = 0
+    providers: tuple[DiscoveryProvider, ...] = ("opencritic", "itad")
+    for provider in providers:
+        use = uses.get(provider)
+        if (
+            provider not in permissions.providers
+            or provider not in resources.configured_streams
+            or use is None
+            or not all((use.storage, use.display, use.export))
+        ):
+            continue
+        transport = TrialBindingTransport(
+            admission,
+            owner,
+            provider,
+            transport=resources.transport_factory(provider)
+            if resources.transport_factory
+            else None,
+        )
+        await transport.begin()
+        try:
+            try:
+                if provider == "opencritic" and resources.critic_key is not None:
+                    critic = await OpenCriticCriticSource(
+                        resources.critic_key(),
+                        transport=transport,
+                    ).discover_binding(
+                        igdb_id=int(selected.canonical_source_id),
+                        steam_app_id=int(steam.provider_id),
+                        title=selected.title,
+                        revision=selected.revision,
+                    )
+                    identity = str(critic.opencritic_game_id)
+                elif provider == "itad" and resources.itad_key is not None:
+                    price = await ItadPriceSource(
+                        resources.itad_key(),
+                        transport=transport,
+                    ).acquire(
+                        igdb_id=int(selected.canonical_source_id),
+                        steam_app_id=int(steam.provider_id),
+                        title=selected.title,
+                        revision=selected.revision,
+                    )
+                    identity = price.binding.itad_id
+                else:
+                    raise JointStop("source_permission")
+                bindings.append(
+                    JointBinding(
+                        stream=provider,
+                        provider_id=identity,
+                        method="official_cross_id",
+                        evidence_references=(
+                            f"steam:{steam.provider_id}/{provider}:{identity}",
+                        ),
+                        game_type="base_game",
+                        platform="provider_native",
+                        region="US" if provider == "itad" else "provider_native",
+                    )
+                )
+            except (JointMissing, OpenCriticSourceError, ItadSourceError) as error:
+                ordinary_source_failure(error)
+            if transport.failure is not None:
+                raise transport.failure
+        finally:
+            count += transport.requests
+            await transport.close_owned()
+    return tuple(bindings), count

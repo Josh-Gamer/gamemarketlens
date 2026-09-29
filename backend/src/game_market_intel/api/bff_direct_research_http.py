@@ -52,6 +52,7 @@ from game_market_intel.api.bff_research_http_common import (
     safe_research_error as safe_research_error,
 )
 from game_market_intel.api.bff_session_runtime import canonical_origin
+from game_market_intel.api.bff_trial_models import TrialSearchData
 from game_market_intel.authentication.business_session import (
     SessionAuthorizationRequired,
     bind_session,
@@ -65,6 +66,7 @@ from game_market_intel.identity.game_matches import (
     GameIdentityMatchServiceError,
     GameIdentityMatchServiceResult,
 )
+from game_market_intel.research_reports.trial_policy import TrialSelection
 from game_market_intel.services.joint_steam_supplement import PreparedSteamSupplement
 from game_market_intel.services.owned_report_continuations import (
     ContinuationUnavailable,
@@ -105,6 +107,7 @@ from game_market_intel.storage.report_history_records import (
 )
 
 type ResearchOperation = Literal[
+    "prepare_trial",
     "search",
     "igdb",
     "wikidata",
@@ -117,7 +120,10 @@ type ResearchOperation = Literal[
     "available",
 ]
 type ResearchRequest = (
-    GameIdentityMatchResolveRequest | DirectRequest | AvailableReportRequest
+    GameIdentityMatchResolveRequest
+    | TrialSelection
+    | DirectRequest
+    | AvailableReportRequest
 )
 type BorrowRuntime = Callable[[], AbstractAsyncContextManager[BffDirectResearchRuntime]]
 
@@ -135,6 +141,7 @@ DIRECT_RESEARCH_OPERATIONS = (
     ("POST", "/api/v1/research-reports/igdb-steam-store-player-feedback"),
     ("POST", "/api/v1/research-reports/igdb-itad-price-snapshot"),
     ("POST", "/api/v1/research-reports/available-sources"),
+    ("POST", "/api/v1/game-identities/trial/prepare"),
 )
 _OPERATIONS: tuple[ResearchOperation, ...] = (
     "search",
@@ -145,9 +152,11 @@ _OPERATIONS: tuple[ResearchOperation, ...] = (
     "feedback",
     "igdb_itad_price_snapshot",
     "available",
+    "prepare_trial",
 )
 _REQUEST_TYPES: dict[ResearchOperation, type[ResearchRequest]] = {
     "search": GameIdentityMatchResolveRequest,
+    "prepare_trial": TrialSelection,
     "igdb": SelectedIgdbResearchReportRequest,
     "wikidata": SelectedWikidataResearchReportRequest,
     "combined": SelectedIgdbWikidataResearchReportRequest,
@@ -230,7 +239,7 @@ async def _operation(
         if supplement_action is not None
         and supplement_action.handoff.handoff_stage != "submit"
         else "search"
-        if operation == "search"
+        if operation in {"search", "prepare_trial"}
         else "generation"
     )
     with runtime.admission.admit(flow):
@@ -258,10 +267,24 @@ async def _operation(
                         headers=dict(common.SECURITY_HEADERS),
                     )
                 supplement = action_result
-            if operation == "search":
+            if operation == "prepare_trial":
+                assert type(request) is TrialSelection
+                identity = await runtime.prepare_trial(context.user_id, request)
+                body = encode_envelope(
+                    ResearchEnvelope(data=identity),
+                    MAX_GAME_IDENTITY_MATCH_RESPONSE_BYTES,
+                )
+                prepared = None
+            elif operation == "search":
                 assert type(request) is GameIdentityMatchResolveRequest
                 found = await runtime.search(context.user_id, request)
-                if isinstance(found, JointIdentityData):
+                if isinstance(found, TrialSearchData):
+                    envelope = ResearchEnvelope(
+                        data=TrialSearchData.model_validate_json(
+                            found.model_dump_json(), strict=True
+                        )
+                    )
+                elif isinstance(found, JointIdentityData):
                     envelope = ResearchEnvelope(
                         data=JointIdentityData.model_validate_json(
                             found.model_dump_json(),

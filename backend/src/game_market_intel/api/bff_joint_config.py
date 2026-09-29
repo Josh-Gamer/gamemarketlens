@@ -99,7 +99,7 @@ def joint_configuration(source: Mapping[str, str]) -> ControlledResearchConfigur
             strict=True,
         )
         owner = UUID(data["owner"])
-        if str(owner) != data["owner"]:
+        if joint.trial_window is not None or str(owner) != data["owner"]:
             raise ValueError
         selected = joint.scope.research_object
         return ControlledResearchConfiguration(

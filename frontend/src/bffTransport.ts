@@ -56,6 +56,7 @@ const specs = {
   deleteReport: ["DELETE", "/api/v1/reports/", SMALL, 1024, false],
   createIntent: ["POST", "/api/v1/reports/", CONTROL, CONTROL, false],
   search: ["POST", "/api/v1/game-identities/matches/resolve", 524_288, CONTROL, false],
+  prepareTrial: ["POST", "/api/v1/game-identities/trial/prepare", 524_288, CONTROL, false],
   igdb: ["POST", RESEARCH + "igdb-game-profile", REPORT, CONTROL, false],
   itad: ["POST", RESEARCH + "igdb-itad-price-snapshot", REPORT, CONTROL, false],
   available: ["POST", RESEARCH + "available-sources", REPORT, 262_144, false],

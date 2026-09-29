@@ -15,7 +15,7 @@ class BffInputSnapshot(Mapping[str, str]):
         default_research_mode: str | None = None,
     ) -> None:
         mode = source.get("GMI_BFF_RESEARCH_MODE", default_research_mode)
-        lazy = mode in {"closed", "joint_selected"}
+        lazy = mode in {"closed", "joint_selected", "joint_trial"}
         values: dict[str, str] = {}
         deferred: set[str] = set()
         for key in fields:

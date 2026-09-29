@@ -1,0 +1,202 @@
+"""A-only trial time and identity policy, independent of activation and IO."""
+
+from __future__ import annotations
+
+from datetime import UTC, datetime, timedelta
+from typing import Literal, Self
+from uuid import UUID
+
+from pydantic import AnyHttpUrl, Field, field_validator, model_validator
+
+from game_market_intel.identity.models import IdentityCandidate
+from game_market_intel.research_reports.ids import create_research_object_id
+from game_market_intel.research_reports.joint_contract import (
+    STREAMS,
+    JointBinding,
+    JointScope,
+    JointStop,
+    SourceUseVersion,
+    Stream,
+    utc,
+)
+from game_market_intel.research_reports.models import (
+    ResearchObject,
+    ResearchObjectInput,
+)
+from game_market_intel.sources.itad_projection import Closed
+
+TRIAL_VERSION: Literal["a-only-research-trial-v1"] = "a-only-research-trial-v1"
+TRIAL_DURATION = timedelta(hours=24)
+TRIAL_RETENTION = timedelta(days=7)
+
+
+class ResearchTrialConfiguration(Closed):
+    """An explicit selector. Loading it neither starts nor renews the trial."""
+
+    version: Literal["a-only-research-trial-v1"] = TRIAL_VERSION
+    trial_id: UUID
+    owner_user_id: UUID
+    spend_policy: Literal["unlimited_total"] = "unlimited_total"
+
+    @field_validator("trial_id", "owner_user_id")
+    @classmethod
+    def nonzero_identity(cls, value: UUID) -> UUID:
+        if value.int == 0:
+            raise ValueError("Trial identity is unavailable.")
+        return value
+
+
+class ResearchTrialWindow(ResearchTrialConfiguration):
+    """The immutable activation receipt read from the database, never a clock reset."""
+
+    starts_at: datetime
+    ends_at: datetime
+    retention_until: datetime
+    closed: bool = False
+
+    @field_validator("starts_at", "ends_at", "retention_until")
+    @classmethod
+    def canonical_utc(cls, value: datetime) -> datetime:
+        return utc(value).astimezone(UTC)
+
+    @model_validator(mode="after")
+    def exact_window(self) -> Self:
+        if (
+            self.ends_at != self.starts_at + TRIAL_DURATION
+            or self.retention_until != self.ends_at + TRIAL_RETENTION
+        ):
+            raise ValueError("Trial deadlines differ from the approved policy.")
+        return self
+
+    def require_active(self, owner: UUID, now: datetime) -> None:
+        utc(now)
+        if (
+            owner != self.owner_user_id
+            or self.closed
+            or not self.starts_at <= now < self.ends_at
+        ):
+            raise JointStop("deadline")
+
+
+class TrialSelection(Closed):
+    """A preparation request; the server must independently resolve its exact ID."""
+
+    igdb_id: int = Field(strict=True, gt=0, le=9_007_199_254_740_991)
+    selected_title: str = Field(min_length=1, max_length=180)
+    language: Literal["en", "zh-CN"]
+
+
+def trial_scope(
+    selection: TrialSelection,
+    candidate: IdentityCandidate,
+    *,
+    revision: int,
+    window: ResearchTrialWindow,
+    now: datetime,
+    use_versions: tuple[SourceUseVersion, ...],
+    additional_bindings: tuple[JointBinding, ...] = (),
+) -> JointScope:
+    """Project verified IDs only; similar names and client-supplied IDs grant nothing.
+
+    Candidate comes from a fresh, server-owned exact-ID IGDB read. Optional price
+    and critic bindings come from their existing strict official cross-ID readers.
+    Their absence stays visible in requested-versus-bound source coverage.
+    """
+    window.require_active(window.owner_user_id, now)
+    context = candidate.version_or_parent_context
+    url = candidate.identity_provenance.entity_url
+    if (
+        candidate.source_game_id != selection.igdb_id
+        or candidate.identity_provenance.source_game_id != selection.igdb_id
+        or candidate.canonical_title != selection.selected_title
+        or candidate.entity_class not in ("main/base game", "unknown")
+        or context.version_title is not None
+        or context.version_parent is not None
+        or context.parent_game is not None
+        or url is None
+    ):
+        raise JointStop("identity_conflict")
+    external: dict[str, set[str]] = {}
+    for item in candidate.external_ids:
+        external.setdefault(item.source.casefold(), set()).add(item.uid)
+    bindings = [
+        JointBinding(
+            stream="igdb",
+            provider_id=str(selection.igdb_id),
+            method="canonical_igdb",
+            evidence_references=(f"igdb:{selection.igdb_id}",),
+            game_type=(
+                "base_game" if candidate.entity_class == "main/base game" else "unknown"
+            ),
+            platform="provider_native",
+            region="provider_native",
+        )
+    ]
+    for source, streams in (
+        ("steam", ("steam_store", "steam_reviews")),
+        ("wikidata", ("wikidata",)),
+    ):
+        ids = external.get(source, set())
+        if len(ids) > 1:
+            raise JointStop("identity_conflict")
+        if ids:
+            identity = next(iter(ids))
+            for stream in streams:
+                bindings.append(
+                    JointBinding.model_validate(
+                        {
+                            "stream": stream,
+                            "provider_id": identity,
+                            "method": "official_cross_id",
+                            "evidence_references": (
+                                f"igdb:{selection.igdb_id}/{source}:{identity}",
+                            ),
+                            "game_type": "unknown",
+                            "platform": "provider_native",
+                            "region": "US" if source == "steam" else "provider_native",
+                        }
+                    )
+                )
+    present = {binding.stream for binding in bindings}
+    for binding in additional_bindings:
+        if (
+            binding.stream not in {"itad", "opencritic"}
+            or binding.stream in present
+            or binding.method != "official_cross_id"
+            or "steam_store" not in present
+        ):
+            raise JointStop("identity_conflict")
+        present.add(binding.stream)
+        bindings.append(binding)
+    versions: dict[Stream, SourceUseVersion] = {}
+    for version in use_versions:
+        if (
+            version.stream in versions
+            or version.retention_until != window.retention_until
+        ):
+            raise JointStop("use_policy")
+        versions[version.stream] = version
+    original = ResearchObjectInput(
+        title=selection.selected_title,
+        canonical_source="IGDB",
+        canonical_source_id=str(selection.igdb_id),
+        canonical_url=AnyHttpUrl(url),
+        revision=revision,
+    )
+    return JointScope(
+        research_object=ResearchObject(
+            **original.model_dump(),
+            research_object_id=create_research_object_id(original),
+        ),
+        requested_streams=STREAMS,
+        bindings=tuple(
+            binding
+            for stream in STREAMS
+            for binding in bindings
+            if binding.stream == stream
+        ),
+        use_versions=tuple(
+            versions[stream] for stream in STREAMS if stream in versions
+        ),
+        locale=selection.language,
+    )

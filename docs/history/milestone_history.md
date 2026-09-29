@@ -2,6 +2,10 @@
 
 Status: compact historical entries and compatibility navigation. Current adopted facts belong to [handoff](../../PROJECT_HANDOFF.md), not an append-only production log. This ledger records bounded results; an old approval/window cannot be inherited.
 
+## September29 — A-only arbitrary-game trial
+
+[Primary record](../project/a-only-research-trial.md): approved24-hour first-search window, unlimited application monetary/cumulative-generation totals, five active slots and end-plus-seven-day new-report retention. Forward SC2 compatibility and fresh discovery feed the existing joint pipeline. Real task-PG proves seven generations, deletion/restart/regeneration, exact deadlines/shared allowances and restricted catalogs; focused tests/typing and320/390/640 synthetic UI acceptance passed. Detailed failed attempts remain in the primary record. Git/CI/deployment completion is not claimed at this checkpoint; production T0 has not started.
+
 ## September29 — Reader-facing PDF/Web delivery
 
 [Primary record](../project/reader-facing-research-pdf.md): from81c65b4,

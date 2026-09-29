@@ -172,7 +172,15 @@ def upgrade_visual_cache_schema(connection: Connection) -> None:
     connection.exec_driver_sql("SET LOCAL ROLE gmi_schema_owner")
     connection.exec_driver_sql("SET LOCAL statement_timeout = '5s'")
     connection.exec_driver_sql("SET LOCAL lock_timeout = '1s'")
-    admit_password_catalog(connection, revision="gml-security-v1")
+    from game_market_intel.storage.postgresql.security_contract import (
+        SECURITY_PROFILES,
+        latest_security_profile,
+    )
+
+    profile = latest_security_profile(connection)
+    if profile not in SECURITY_PROFILES:
+        raise ValueError("Private cache requires an admitted security profile.")
+    admit_password_catalog(connection, revision=profile)
     connection.exec_driver_sql(
         "LOCK TABLE gmi.saved_report_visual_admissions IN ACCESS EXCLUSIVE MODE"
     )

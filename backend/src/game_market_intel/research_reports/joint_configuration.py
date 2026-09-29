@@ -16,6 +16,7 @@ from game_market_intel.research_reports.joint_contract import (
     JointStop,
     Stream,
 )
+from game_market_intel.research_reports.trial_policy import ResearchTrialWindow
 from game_market_intel.sources.itad_projection import Closed
 
 if TYPE_CHECKING:
@@ -23,7 +24,7 @@ if TYPE_CHECKING:
         ControlledResearchConfiguration,
     )
 
-FAMILY = "joint_game_evidence"
+FAMILY: Literal["joint_game_evidence"] = "joint_game_evidence"
 ONE_ROOT_APPROVAL = "r4-joint-hk-20260926-one-root-v1"
 ONE_ROOT_OPERATION = UUID("910c6980-f1ea-4e7f-9ad0-ef1a65bbdc79")
 ONE_ROOT_MANIFEST = UUID("f8b1b19f-890b-4855-8915-bfe85b3f3b79")
@@ -137,9 +138,19 @@ class JointConfiguration(Closed):
     scope: JointScope
     configured_streams: tuple[Stream, ...] = Field(max_length=6)
     one_root: JointOneRootAuthorization | None = None
+    trial_window: ResearchTrialWindow | None = None
 
     @model_validator(mode="after")
     def exact_one_root(self) -> Self:
+        if self.trial_window is not None and (
+            self.one_root is not None
+            or self.trial_window.closed
+            or any(
+                use.retention_until != self.trial_window.retention_until
+                for use in self.scope.use_versions
+            )
+        ):
+            raise ValueError("Trial manifest requires its immutable retention window.")
         if self.one_root is not None:
             self.one_root.require_scope(self.scope)
             if (
@@ -159,6 +170,16 @@ def validate_joint_configuration(config: ControlledResearchConfiguration) -> Non
     if joint is None:
         raise ResearchCostUnavailable()
     scope = joint.scope
+    maximum = timedelta(hours=1)
+    if joint.trial_window is not None:
+        window = joint.trial_window
+        if (
+            config.owner != window.owner_user_id
+            or config.starts_at != window.starts_at
+            or config.ends_at != window.ends_at
+        ):
+            raise ResearchCostUnavailable()
+        maximum = timedelta(hours=24)
     if (
         type(config.owner) is not UUID
         or config.owner.int == 0
@@ -166,7 +187,7 @@ def validate_joint_configuration(config: ControlledResearchConfiguration) -> Non
         or type(config.ends_at) is not datetime
         or config.starts_at.tzinfo is not UTC
         or config.ends_at.tzinfo is not UTC
-        or not timedelta(0) < config.ends_at - config.starts_at <= timedelta(hours=1)
+        or not timedelta(0) < config.ends_at - config.starts_at <= maximum
         or config.policy_version != CURRENT_POLICY_VERSION
         or config.families != (FAMILY,)
         or config.igdb_id != int(scope.research_object.canonical_source_id)

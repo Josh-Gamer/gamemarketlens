@@ -1,0 +1,18 @@
+"""Public trial preparation data, without account identifiers or credentials."""
+
+from datetime import datetime
+from typing import Literal
+
+from pydantic import field_validator
+
+from game_market_intel.identity.game_match_models import GameIdentityMatchResolveData
+from game_market_intel.research_reports.joint_contract import utc
+from game_market_intel.sources.itad_projection import Closed
+
+
+class TrialSearchData(Closed):
+    operation: Literal["trial_game_search"] = "trial_game_search"
+    matches: GameIdentityMatchResolveData
+    ends_at: datetime
+
+    _utc = field_validator("ends_at")(utc)

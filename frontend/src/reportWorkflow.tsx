@@ -3,6 +3,7 @@ import { downloadText } from "./downloadText";
 import { isJointIdentity, isJointInsufficient, isJointRun,
   type JointIdentity, type JointInsufficient, type JointRunData, type JointScope } from "./jointReport";
 import { exact, same } from "./jointSchema";
+import { isTrialSearch, type TrialSearch, type TrialSelection } from "./trialResearch";
 import { pairingGuard, supplementSelection, supplementSubmission, type JointSupplementPairing } from "./jointSteamSupplement";
 import { availableReportBody, availableReportGuard, type AvailableReportSelection } from "./availableReport";
 import { isItadPriceSnapshotRunData, type ItadPriceSnapshotRunData } from "./itadPriceSnapshot";
@@ -301,8 +302,12 @@ export function createReportWorkflow(account: AccountSession | null) {
       return reply;
     },
     resolveGameIdentityMatches: async (input: GameIdentityMatchResolveRequest, signal?: AbortSignal) =>
-      account ? research("search", (value): value is NonNullable<Awaited<ReturnType<typeof local.resolveGameIdentityMatches>>["data"]> | JointIdentity =>
-        isJointIdentity(value) || isGameIdentityMatchResolveData(value, input), input, signal) : local.resolveGameIdentityMatches(input, signal),
+      account ? research("search", (value): value is NonNullable<Awaited<ReturnType<typeof local.resolveGameIdentityMatches>>["data"]> | JointIdentity | TrialSearch =>
+        isJointIdentity(value) || isTrialSearch(value, input) || isGameIdentityMatchResolveData(value, input), input, signal) : local.resolveGameIdentityMatches(input, signal),
+    prepareTrial: (input: TrialSelection, signal?: AbortSignal) =>
+      research("prepareTrial", (value): value is JointIdentity => isJointIdentity(value) &&
+        value.selection.igdb_id === input.igdb_id && value.selection.selected_title === input.selected_title &&
+        value.trial_ends_at !== null && value.trial_ends_at !== undefined, input, signal),
     beginJointSteamSupplement: (identity: JointIdentity, previous: string | null, signal?: AbortSignal) =>
       research("available", pairingGuard(identity), { selection: identity.selection,
         steam_supplement: { handoff: supplementSelection(identity), previous_report_id: previous } }, signal),

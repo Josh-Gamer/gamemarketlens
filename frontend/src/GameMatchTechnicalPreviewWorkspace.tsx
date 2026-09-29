@@ -12,6 +12,7 @@ import { Card, Typography } from "./components/ui/surface";
 
 import { isAbortError } from "./api";
 import { isJointIdentity, type JointIdentity } from "./jointReport";
+import { isTrialSearch } from "./trialResearch";
 import { JointReportWorkspace } from "./JointReportWorkspace";
 import { SteamCandidates } from "./SteamCandidatePanel";
 import { useReportWorkflow, type WorkflowReply, type ReportCapture,
@@ -185,10 +186,12 @@ export function CapabilityRows({ match }: { match: GameIdentityMatch }) {
 function MatchCard({
   data,
   match,
+  disabled,
   onSelect
 }: {
   data: GameIdentityMatchResolveData;
   match: GameIdentityMatch;
+  disabled: boolean;
   onSelect: (match: GameIdentityMatch, trigger: HTMLButtonElement) => void;
 }) {
   const t = useUiCopy();
@@ -208,6 +211,7 @@ function MatchCard({
       {match.capabilities.identity_selectable ? <Button
         className={[buttonStyles.button, buttonStyles.primary].join(" ")}
         onClick={(event) => onSelect(match, event.currentTarget)}
+        disabled={disabled}
         type="button"
         variant="contained"
       ><UiText text={"Select "} />{match.display_title}</Button> : null}
@@ -281,11 +285,12 @@ export function GameResearchWorkspace({
 }: GameResearchWorkspaceProps) {
   const t = useUiCopy();
   const { kind: workflowKind, current: workflowCurrent, canGenerate, onInvalidation, resolveGameIdentityMatches, runIgdbGameProfileResearchReport,
-    runItadPriceSnapshot, runAvailableReport, runWikidataGameProfileResearchReport, runIgdbWikidataGameProfileResearchReport } = useReportWorkflow();
+    runItadPriceSnapshot, runAvailableReport, runWikidataGameProfileResearchReport, runIgdbWikidataGameProfileResearchReport, prepareTrial } = useReportWorkflow();
   const [values, setValues] = useState<GameIdentityMatchInputValues>(INITIAL_VALUES);
   const [inputErrors, setInputErrors] = useState<GameIdentityMatchInputErrors>({});
   const [state, setState] = useState<SearchState>("idle");
   const [jointIdentity, setJointIdentity] = useState<JointIdentity | null>(null);
+  const [trialEndsAt, setTrialEndsAt] = useState<string | null>(null);
   const [jointReportAvailable, setJointReportAvailable] = useState(false);
   const [result, setResult] = useState<GameIdentityMatchResolveData | null>(null);
   const [envelope, setEnvelope] = useState<WorkflowReply<GameIdentityMatchResolveData> | null>(null);
@@ -344,8 +349,8 @@ export function GameResearchWorkspace({
     setState("idle"); setReportState("idle");
   }, [active]);
   useEffect(() => {
-    if (active && workflowCurrent() && state === "completed" && result) queueFocus(() => resultsHeading.current);
-  }, [active, result, state]);
+    if (active && workflowCurrent() && state === "completed" && result && !jointIdentity) queueFocus(() => resultsHeading.current);
+  }, [active, result, state, jointIdentity]);
   useEffect(() => {
     if (active && workflowCurrent() && selected) queueFocus(() => selectedHeading.current);
   }, [active, selected]);
@@ -446,7 +451,9 @@ export function GameResearchWorkspace({
         setAnnouncement("Previously verified game identity ready. Generate a report to collect fresh evidence.");
         return;
       }
-      const legacyData = nextEnvelope.data;
+      const trial = isTrialSearch(nextEnvelope.data, validation.request) ? nextEnvelope.data : null;
+      setTrialEndsAt(trial?.ends_at ?? null);
+      const legacyData = trial ? trial.matches : nextEnvelope.data as GameIdentityMatchResolveData | null;
       setEnvelope({ ...nextEnvelope, data: legacyData });
       if (legacyData) {
         setResult(legacyData);
@@ -501,14 +508,50 @@ export function GameResearchWorkspace({
   }
 
   function selectMatch(match: GameIdentityMatch, trigger: HTMLButtonElement): void {
-    if (!result || !workflowCurrent() || !activeWorkspace.current) return;
+    if (!result || state === "pending" || !workflowCurrent() || !activeWorkspace.current) return;
     lastSelectButton.current = trigger;
     selectionRevision.current += 1;
     const next = buildSelectedGameIdentity(result, match, selectionRevision.current);
     clearReport(true);
     clearSteamState();
     setSelected(next);
+    if (trialEndsAt && next.igdbId !== null) {
+      void prepareTrialSelection(next.igdbId, next.displayTitle, result.requested_language);
+      return;
+    }
     setAnnouncement({ text: "{title} selected as volatile game identity scope.", values: { title: next.displayTitle } });
+  }
+
+  async function prepareTrialSelection(id: number, title: string, language: string): Promise<void> {
+    if (language !== "en" && language !== "zh-CN") return;
+    controllerRef.current?.abort();
+    const controller = new AbortController();
+    controllerRef.current = controller;
+    const revision = ++requestRevision.current;
+    setSelected(null);
+    setState("pending");
+    setAnnouncement("Verifying the selected game and its source bindings.");
+    try {
+      const reply = await prepareTrial({ igdb_id: id, selected_title: title, language }, controller.signal);
+      if (controller.signal.aborted || revision !== requestRevision.current || !workflowCurrent()) return;
+      setEnvelope({ ...reply, data: null });
+      if (reply.data) {
+        setJointIdentity(reply.data);
+        setState("completed");
+        setAnnouncement("Game verified. Review available sources before generating.");
+        queueFocus(() => document.getElementById("trial-preparation-heading"));
+      } else {
+        setState("failed");
+        setAnnouncement("Game preparation failed. No report was generated.");
+      }
+    } catch (error) {
+      if (!isAbortError(error) && revision === requestRevision.current) {
+        setState("failed");
+        setAnnouncement("Game preparation failed. No report was generated.");
+      }
+    } finally {
+      if (revision === requestRevision.current) controllerRef.current = null;
+    }
   }
 
   function changeGame(): void {
@@ -1070,7 +1113,7 @@ export function GameResearchWorkspace({
         <StatusChip label={t("{value1} original records retained", { value1: result.provider_records.length })} tone="neutral" />
       </div>
       {primaryMatches.length ? <div className={styles.matchList}>
-        {primaryMatches.map((match) => <MatchCard data={result} key={match.match_id} match={match} onSelect={selectMatch} />)}
+        {primaryMatches.map((match) => <MatchCard data={result} key={match.match_id} match={match} disabled={state === "pending"} onSelect={selectMatch} />)}
       </div> : <Typography component="p"><UiText text={"No identity-selectable matches are available."} /></Typography>}
       <section aria-labelledby="game-match-secondary-heading" className={styles.secondary}>
         <div className={styles.resultHeading}>
@@ -1078,7 +1121,7 @@ export function GameResearchWorkspace({
           <StatusChip label={String(secondaryMatches.length)} tone="neutral" />
         </div>
         {secondaryMatches.length ? <div className={styles.matchList}>
-          {secondaryMatches.map((match) => <MatchCard data={result} key={match.match_id} match={match} onSelect={selectMatch} />)}
+          {secondaryMatches.map((match) => <MatchCard data={result} key={match.match_id} match={match} disabled={state === "pending"} onSelect={selectMatch} />)}
         </div> : <Typography component="p"><UiText text={"No secondary results."} /></Typography>}
       </section>
     </section> : null}

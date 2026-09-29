@@ -61,6 +61,9 @@ from game_market_intel.storage.postgresql.report_history_repositories import (
 from game_market_intel.storage.postgresql.research_cost import (
     PostgresqlResearchCostRepository,
 )
+from game_market_intel.storage.postgresql.research_trial import (
+    PostgresqlResearchTrialRepository,
+)
 from game_market_intel.storage.postgresql.session_families import (
     AuthenticatedPostgresqlSessionFactory,
     AuthPostgresqlSessionFactory,
@@ -270,6 +273,14 @@ class PostgresqlAuthenticatedPersistenceUnitOfWork:
         self._assert_repository_active()
         assert self._session is not None
         return PostgresqlJointSourceRepository(
+            self._session, self._owner_user_id, self._assert_repository_active
+        )
+
+    @property
+    def research_trial(self) -> PostgresqlResearchTrialRepository:
+        self._assert_repository_active()
+        assert self._session is not None
+        return PostgresqlResearchTrialRepository(
             self._session, self._owner_user_id, self._assert_repository_active
         )
 

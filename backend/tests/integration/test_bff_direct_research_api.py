@@ -95,6 +95,7 @@ assert set(DIRECT_RESEARCH_OPERATIONS) == {
     *(("POST", path) for path in PATHS.values()),
     ("POST", "/api/v1/research-reports/igdb-itad-price-snapshot"),
     ("POST", "/api/v1/research-reports/available-sources"),
+    ("POST", "/api/v1/game-identities/trial/prepare"),
 }
 
 
@@ -859,7 +860,7 @@ def test_surface_optional_factory_and_disabled_zero_evaluation() -> None:
         for path, methods in extended.openapi()["paths"].items()
         for method in methods
     }
-    assert len(original_paths) == 17 and len(extended_paths) == 25
+    assert len(original_paths) == 17 and len(extended_paths) == 26
     assert ("POST", "/api/v1/reports/{report_id}/pdf") in original_paths
     assert ("POST", "/api/v1/reports/{report_id}/presentation") in original_paths
     assert extended_paths - original_paths == set(DIRECT_RESEARCH_OPERATIONS)

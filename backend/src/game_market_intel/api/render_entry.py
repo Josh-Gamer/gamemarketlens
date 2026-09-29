@@ -77,6 +77,7 @@ class RenderFreeIngress:
                 "itad_price_selected",
                 "opencritic_selected",
                 "joint_selected",
+                "joint_trial",
             }
             or type(research_families) is not tuple
             or any(type(family) is not str for family in research_families)
@@ -99,7 +100,7 @@ class RenderFreeIngress:
                 and research_families != ("igdb_opencritic_critic_evidence",)
             )
             or (
-                research_mode == "joint_selected"
+                research_mode in {"joint_selected", "joint_trial"}
                 and research_families != ("joint_game_evidence",)
             )
             or (
@@ -110,6 +111,7 @@ class RenderFreeIngress:
                     "itad_price_selected",
                     "opencritic_selected",
                     "joint_selected",
+                    "joint_trial",
                 }
                 and (
                     not set(research_families) <= {"igdb", "wikidata", "combined"}
@@ -136,6 +138,8 @@ class RenderFreeIngress:
             return False
         if path == "/api/v1/game-identities/matches/resolve":
             return True
+        if path == "/api/v1/game-identities/trial/prepare":
+            return self.research_mode == "joint_trial"
         families = (
             ("igdb",) if self.research_mode == "igdb_only" else self.research_families
         )

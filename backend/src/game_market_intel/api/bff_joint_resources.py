@@ -69,7 +69,7 @@ def build_joint_direct_runtime(
             source_stop=observation.joint_source_stop if observation else None,
         ),
         None
-        if config.joint.one_root is not None
+        if config.joint.one_root is not None or config.joint.trial_window is not None
         else JointSteamSupplementRegistry(utc_clock, monotonic_clock),
     )
     # Legacy source slots are inactive; the closed joint mode rejects those
@@ -78,6 +78,7 @@ def build_joint_direct_runtime(
         "history": history,
         "identity": None,
         "_joint": joint,
+        "_trial": None,
         "_cost_operation": None,
         "continuations": None,
         "admission": BffResearchAdmission(monotonic_clock),

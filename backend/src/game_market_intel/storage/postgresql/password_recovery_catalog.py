@@ -162,7 +162,13 @@ def password_catalog_snapshot(
         )
 
         revision = security_profile(connection, revision)
-    if revision == "r5ps0017":
+    if revision == "gml-security-v2-trial":
+        from game_market_intel.storage.postgresql.research_trial_catalog import (
+            trial_catalog_snapshot,
+        )
+
+        return trial_catalog_snapshot(connection)
+    elif revision == "r5ps0017":
         sql, tables, functions = _R5_SQL, ALL_TABLES, ALL_FUNCTIONS
     elif revision in {"r1lm0018", "r4oc0019"}:
         sql, tables, functions = _R1_SQL, TRANSITION_TABLES, TRANSITION_FUNCTIONS
@@ -241,12 +247,17 @@ def admit_password_catalog(
         REVOCATION_READ_CATALOG_SHA256,
         TOKEN_PACING_CATALOG_SHA256,
     )
+    from game_market_intel.storage.postgresql.research_trial_catalog import (
+        TRIAL_CATALOG_SHA256,
+        TRIAL_SECURITY_CONTRACT,
+    )
     from game_market_intel.storage.postgresql.security_contract import (
         SECURITY_CATALOG_SHA256,
         SECURITY_CONTRACT,
     )
 
     expected = {
+        TRIAL_SECURITY_CONTRACT: TRIAL_CATALOG_SHA256,
         SECURITY_CONTRACT: SECURITY_CATALOG_SHA256,
         "r5na0027": ABSENCE_CATALOG_SHA256,
         "r5ri0026": REVOCATION_READ_CATALOG_SHA256,

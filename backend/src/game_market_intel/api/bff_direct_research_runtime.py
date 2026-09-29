@@ -32,6 +32,8 @@ from game_market_intel.api.bff_joint_runtime import BffJointResearch
 from game_market_intel.api.bff_report_history_runtime import BffReportHistoryRuntime
 from game_market_intel.api.bff_research_admission import BffResearchAdmission
 from game_market_intel.api.bff_research_observation import BffResearchObservation
+from game_market_intel.api.bff_trial_models import TrialSearchData
+from game_market_intel.api.bff_trial_runtime import BffTrialResearch
 from game_market_intel.api.igdb_game_profile_report import (
     selected_igdb_research_report_run_data,
 )
@@ -71,6 +73,7 @@ from game_market_intel.research_reports.regeneration_descriptors import (
 from game_market_intel.research_reports.report_history_validation import (
     prepare_automatic_report_publication,
 )
+from game_market_intel.research_reports.trial_policy import TrialSelection
 from game_market_intel.services.joint_steam_supplement import PreparedSteamSupplement
 from game_market_intel.services.owned_report_continuations import (
     OwnedReportContinuationRegistry,
@@ -144,6 +147,7 @@ class BffDirectResearchRuntime:
     history: BffReportHistoryRuntime
     identity: GameIdentityMatchService | None
     _joint: BffJointResearch | None
+    _trial: BffTrialResearch | None
     _cost_operation: ResearchCostOperation | None
     continuations: OwnedReportContinuationRegistry | None
     admission: BffResearchAdmission
@@ -185,7 +189,10 @@ class BffDirectResearchRuntime:
                 type(self.identity) is not GameIdentityMatchService
                 and (
                     self.identity is not None
-                    or type(self._joint) is not BffJointResearch
+                    or (
+                        type(self._joint) is not BffJointResearch
+                        and type(self._trial) is not BffTrialResearch
+                    )
                 )
             )
             or type(self._executor) is not BffWorkerExecutor
@@ -207,8 +214,10 @@ class BffDirectResearchRuntime:
 
     async def search(
         self, owner: UUID, request: GameIdentityMatchResolveRequest
-    ) -> GameIdentityMatchServiceResult | JointIdentityData:
+    ) -> GameIdentityMatchServiceResult | JointIdentityData | TrialSearchData:
         self.require_available()
+        if self._trial is not None:
+            return await self._trial.search(owner, request)
         if self._cost_admission is not None:
             await await_worker(partial(self._cost_admission.authorize_source, owner))
         if self.controlled_research is not None:
@@ -223,6 +232,14 @@ class BffDirectResearchRuntime:
         if self.identity is None:
             raise ResearchCostUnavailable()
         return await self.identity.resolve(request)
+
+    async def prepare_trial(
+        self, owner: UUID, request: TrialSelection
+    ) -> JointIdentityData:
+        self.require_available()
+        if self._trial is None:
+            raise ResearchCostUnavailable()
+        return await self._trial.prepare(owner, request)
 
     def paid(
         self,
@@ -243,6 +260,19 @@ class BffDirectResearchRuntime:
         available_sources: bool = False,
         steam_supplement: PreparedSteamSupplement | None = None,
     ) -> PreparedDirectReport | JointInsufficientData:
+        self.require_available()
+        if self._trial is not None:
+            if (
+                owner is None
+                or family != "joint_game_evidence"
+                or type(request) is not SelectedIgdbResearchReportRequest
+                or handoff_coordinator is not None
+                or steam_supplement is not None
+                or expected_itad_binding is not None
+                or expected_opencritic_binding is not None
+            ):
+                raise ResearchCostUnavailable()
+            return await self._trial.generate(owner, request)
         if steam_supplement is not None and family != "joint_game_evidence":
             raise ResearchCostUnavailable()
         if family == "joint_game_evidence" and (
@@ -707,6 +737,7 @@ def build_direct_research_runtime(
         ("history", history),
         ("identity", identity_service),
         ("_joint", None),
+        ("_trial", None),
         ("_cost_operation", None),
         ("continuations", None),
         ("admission", BffResearchAdmission(monotonic_clock)),

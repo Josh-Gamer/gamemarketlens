@@ -35,7 +35,10 @@ from game_market_intel.api.igdb_steam_store_user_page import (
     steam_browser_report_run_data,
 )
 from game_market_intel.api.report_history import automatic_report_history_save_request
-from game_market_intel.research_reports.joint_contract import JointDescriptor
+from game_market_intel.research_reports.controlled_research import (
+    ControlledResearchAdmission,
+)
+from game_market_intel.research_reports.joint_contract import JointDescriptor, JointStop
 from game_market_intel.research_reports.published_results import (
     OPERATION_REPORT_FAMILY,
     AutomaticReportHistoryLineageRequest,
@@ -160,7 +163,7 @@ class BffReportContinuationRuntime:
             ):
                 raise ContinuationUnavailable()
             selected_request = request_from_regeneration_descriptor(descriptor)
-            gate = self.direct.controlled_research
+            gate = self._parent_gate(owner, descriptor)
             if gate is not None:
                 from game_market_intel.research_reports.cost_policy import (
                     ResearchCostUnavailable,
@@ -279,11 +282,34 @@ class BffReportContinuationRuntime:
             and saved.report_id == binding.parent_report_id
         )
 
+    def _parent_gate(
+        self, owner: UUID, descriptor: AutomaticReportRegenerationDescriptor
+    ) -> ControlledResearchAdmission | None:
+        trial = self.direct._trial
+        if trial is None:
+            return self.direct.controlled_research
+        if not isinstance(descriptor, JointDescriptor):
+            raise ContinuationUnavailable()
+        from game_market_intel.services.selected_igdb_research_report import (
+            SelectedIgdbResearchReportRequest,
+        )
+
+        request = request_from_regeneration_descriptor(descriptor)
+        if type(request) is not SelectedIgdbResearchReportRequest:
+            raise ContinuationUnavailable()
+        try:
+            gate = trial.controlled_for_selection(owner, request)
+        except JointStop:
+            raise ContinuationUnavailable() from None
+        if gate.config.joint is None or descriptor.scope != gate.config.joint.scope:
+            raise ContinuationUnavailable()
+        return gate
+
     def check_parent_access(
         self, owner: UUID, session: UUID, binding: RegenerationIntentBinding
     ) -> None:
         """Called after validated parent reading; never creates a root receipt."""
-        gate = self.direct.controlled_research
+        gate = self._parent_gate(owner, binding.regeneration_descriptor)
         if gate is None:
             return
         gate.check_window(owner, paid=True)
@@ -326,7 +352,9 @@ class BffReportContinuationRuntime:
             if flow.owner is None or flow.session is None:
                 raise ContinuationUnavailable()
             self.registry.require_claimed(flow)
-            self.check_parent_access(flow.owner, flow.session, binding)
+            await await_worker(
+                partial(self.check_parent_access, flow.owner, flow.session, binding)
+            )
             if self._uses_saved_parent(binding):
                 # Fresh, owner-scoped validation closes its read transaction first.
                 await await_worker(partial(self.check_parent, flow.owner, binding))

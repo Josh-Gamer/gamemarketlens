@@ -4,6 +4,8 @@ Status: current adopted-fact index, including bounded September26 joint observat
 
 ## Code, deployment and observation are separate
 
+The [A-only trial](a-only-research-trial.md) adds forward r4tr0029 / gml-security-v2-trial compatibility, durable first-search activation, arbitrary verified game selection and explicit unlimited application cost totals. Installation remains closed and does not arm a trial. The current implementation accepts both SC1 and SC2; dated production adoption must be independently recorded. The production schema row below remains its historical observation until that adoption.
+
 The [security-contract and automatic-image follow-up](security-contract-visual-automation.md)
 delivers r6sc0028 / frozen gml-security-v1 admission and bounded Web cache reuse.
 The separately approved September28 production execution migrated and read back

@@ -89,6 +89,9 @@ def _catalog(
 
 
 def _password_catalog(connection: Connection, revision: str) -> None:
+    trial = revision == "gml-security-v2-trial"
+    if trial:
+        revision = "gml-security-v1"
     if revision in {
         "r5ir0022",
         "r5pc0023",
@@ -191,6 +194,24 @@ def _password_catalog(connection: Connection, revision: str) -> None:
             [item["relname"], item["tgname"], item["definition"]] for item in triggers
         ],
     }
+    if trial:
+        from game_market_intel.storage.postgresql.research_trial_catalog import (
+            TRIAL_CATALOG_SHA256,
+            TRIAL_CATALOG_SQL,
+            TRIAL_FUNCTIONS,
+            TRIAL_TABLES,
+        )
+
+        trial_row = connection.execute(
+            TRIAL_CATALOG_SQL.replace(":tables", "%(tables)s").replace(
+                ":functions", "%(functions)s"
+            ),
+            {"tables": sorted(TRIAL_TABLES), "functions": sorted(TRIAL_FUNCTIONS)},
+        ).fetchone()
+        if trial_row is None:
+            raise DisablementError("denied")
+        snapshot = {"base": snapshot, "trial": next(iter(trial_row.values()))}
+        expected = TRIAL_CATALOG_SHA256
     if catalog_fingerprint(snapshot) != expected:
         raise DisablementError("denied")
 
@@ -274,17 +295,16 @@ def admit_operator(connection: Connection, request: DisablementRequest) -> None:
     revision = version["revision"]
     from game_market_intel.storage.postgresql.security_contract import (
         LEGACY_PROFILES,
-        SECURITY_CONTRACT,
+        MARKER_BODY_SQL,
+        marker_profile,
     )
 
     if revision not in LEGACY_PROFILES:
-        marker = connection.execute(
-            "SELECT to_regprocedure('gmi.security_contract_version()') IS NOT NULL "
-            "AS present"
-        ).fetchone()
-        if marker != {"present": True}:
-            raise DisablementError("schema_not_ready")
-        revision = SECURITY_CONTRACT
+        marker = connection.execute(MARKER_BODY_SQL + " AS body").fetchone()
+        try:
+            revision = marker_profile(None if marker is None else marker["body"])
+        except ValueError:
+            raise DisablementError("schema_not_ready") from None
     if revision in {
         "r5ps0017",
         "r1lm0018",
@@ -298,6 +318,7 @@ def admit_operator(connection: Connection, request: DisablementRequest) -> None:
         "r5ri0026",
         "r5na0027",
         "gml-security-v1",
+        "gml-security-v2-trial",
     }:
         _password_catalog(connection, revision)
     elif revision in {REVISION, "r4it0016"}:

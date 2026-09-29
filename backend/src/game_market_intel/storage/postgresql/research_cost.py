@@ -108,6 +108,13 @@ class ResearchCostAdmission:
         self._uow_factory = uow_factory
         self._controlled, self._context = controlled, context
 
+    def for_controlled(
+        self, controlled: ControlledResearchAdmission
+    ) -> ResearchCostAdmission:
+        if self._context is not None:
+            raise ResearchCostUnavailable()
+        return ResearchCostAdmission(self._uow_factory, controlled=controlled)
+
     def for_execution(
         self, context: ControlledResearchExecution
     ) -> ResearchCostAdmission:

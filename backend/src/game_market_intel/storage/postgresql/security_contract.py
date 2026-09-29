@@ -23,6 +23,11 @@ SECURITY_SQL = _CATALOG_TEMPLATE.format(
 MARKER_PRESENT_SQL = (
     "SELECT to_regprocedure('gmi.security_contract_version()') IS NOT NULL"
 )
+MARKER_BODY_SQL = (
+    "SELECT (SELECT prosrc FROM pg_proc WHERE oid="
+    "to_regprocedure('gmi.security_contract_version()'))"
+)
+SECURITY_PROFILES = frozenset({SECURITY_CONTRACT, "gml-security-v2-trial"})
 LEGACY_PROFILES = frozenset(
     {
         "g17aj0013",
@@ -51,15 +56,20 @@ def security_profile(connection: Connection, revision: object) -> str:
     if (
         not isinstance(revision, str)
         or re.fullmatch(r"[a-zA-Z0-9_]{1,32}", revision) is None
-        or connection.execute(text(MARKER_PRESENT_SQL)).scalar_one() is not True
     ):
         raise ValueError("Security contract is unavailable.")
-    return SECURITY_CONTRACT
+    return marker_profile(connection.execute(text(MARKER_BODY_SQL)).scalar_one())
 
 
 def latest_security_profile(connection: Connection) -> str:
     """Receiver/checker metadata selection, without granting version execution."""
-    present = connection.execute(text(MARKER_PRESENT_SQL)).scalar_one()
-    if type(present) is not bool:
-        raise ValueError("Security contract metadata unavailable.")
-    return SECURITY_CONTRACT if present else "r5na0027"
+    body = connection.execute(text(MARKER_BODY_SQL)).scalar_one()
+    return "r5na0027" if body is None else marker_profile(body)
+
+
+def marker_profile(body: object) -> str:
+    if isinstance(body, str):
+        for profile in SECURITY_PROFILES:
+            if body.strip() == f"SELECT '{profile}'::text":
+                return profile
+    raise ValueError("Security contract metadata unavailable.")

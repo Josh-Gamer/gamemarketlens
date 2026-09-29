@@ -1322,5 +1322,13 @@
   "Completed · {count} records": "已完成 · {count} 条记录",
   "{coverage} coverage": "{coverage}覆盖",
   "Close": "关闭",
-  "Interface language": "界面语言"
+  "Interface language": "界面语言",
+  " Game identity verified": " 游戏身份已核验",
+  "The selected game was freshly verified. No report has been generated.": "已重新核验所选游戏，尚未生成报告。",
+  "Identity matched": "身份已匹配",
+  "No verified binding": "尚无核验绑定",
+  "Trial ends at ": "试用截止于 ",
+  "Verifying the selected game and its source bindings.": "正在核验所选游戏及其来源绑定。",
+  "Game verified. Review available sources before generating.": "游戏已核验，请检查来源后生成报告。",
+  "Game preparation failed. No report was generated.": "游戏准备失败，未生成报告。"
 }

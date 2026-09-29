@@ -6,6 +6,8 @@ This is a rolling snapshot, not an append-only history. Start with [AGENTS](AGEN
 
 ## Fresh authority and baseline
 
+The approved A-only trial starts from native/GitHub main5207452d2ffd021aae460e2a5ece66fa89151ed0 in codex/a-only-research-trial. Its [primary record](docs/project/a-only-research-trial.md) owns SC2 migration, fresh arbitrary selection, unlimited application totals, seven-generation/five-slot task-PG acceptance, exact retention/shared-counter proof, focused typing/tests and320/390/640 synthetic browser acceptance. Git delivery and actual material CI are not yet recorded as complete. Chrome Render preflight observed the existing fa92317 service Live; no production migration, trial arming or T0 has occurred at this checkpoint. Full applicable suites are CI-owned; independent public/Release gates remain open.
+
 The reader-PDF slice started from verified81c65b4a02bb14b8b81ae2165252a7d4313c526e
 and delivered material a94bcb345c10438e80c1c04c14b52e91ebaa2847, then corrected
 material fa923177cb96bb3695b80b4854fbb5d23bd564f8 by native FF/main-only.

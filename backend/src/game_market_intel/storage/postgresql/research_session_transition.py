@@ -67,8 +67,18 @@ def transition_research_session_policy(
         "r5pc0023",
         "r5pt0024",
         "gml-security-v1",
+        "gml-security-v2-trial",
     } or (
-        (revision in {"r5ir0022", "r5pc0023", "r5pt0024", "gml-security-v1"})
+        (
+            revision
+            in {
+                "r5ir0022",
+                "r5pc0023",
+                "r5pt0024",
+                "gml-security-v1",
+                "gml-security-v2-trial",
+            }
+        )
         != (type(revalidation) is PasswordRevalidationAdoption)
     ):
         raise ValueError("Coordinated password policy adoption required.")
