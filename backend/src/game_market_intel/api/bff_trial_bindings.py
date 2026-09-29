@@ -9,6 +9,7 @@ from uuid import UUID, uuid4
 import httpx
 
 from game_market_intel.api.bff_http_common import await_worker
+from game_market_intel.api.bff_research_observation import BffResearchObservation
 from game_market_intel.authentication.business_session import (
     SessionAuthorizationRequired,
 )
@@ -184,6 +185,7 @@ async def discover_bindings(
     scope: JointScope,
     permissions: TrialPermissions,
     resources: JointCollectorResources,
+    observation: BffResearchObservation | None = None,
 ) -> tuple[tuple[JointBinding, ...], int]:
     steam = next((b for b in scope.bindings if b.stream == "steam_store"), None)
     if steam is None:
@@ -254,6 +256,10 @@ async def discover_bindings(
                 ordinary_source_failure(error)
             if transport.failure is not None:
                 raise transport.failure
+        except JointStop as error:
+            if observation is not None:
+                observation.joint_source_stop(provider, "admission", error.reason)
+            raise
         finally:
             count += transport.requests
             await transport.close_owned()

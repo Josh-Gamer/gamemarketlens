@@ -107,8 +107,19 @@ class BffResearchObservation:
             "joint_source_stop", {"stream": stream, "phase": phase, "reason": reason}
         )
 
+    def trial_preparation_stop(self, phase: str, reason: StopReason) -> None:
+        if phase not in {
+            "admission",
+            "identity",
+            "scope",
+            "bindings",
+            "manifest",
+        } or reason not in get_args(StopReason):
+            raise ValueError("Invalid trial preparation receipt.")
+        self._emit("trial_preparation_stop", {"phase": phase, "reason": reason})
+
     async def source_request(self, request: httpx.Request) -> None:
-        # Only finite categories are recorded; no URL/query/header values.
+        # Record finite categories only, without URL/query/header values.
         category = {
             ("id.twitch.tv", "/oauth2/token"): "twitch.token",
             ("id.twitch.tv", "/oauth2/validate"): "twitch.validate",

@@ -113,62 +113,82 @@ class BffTrialResearch:
         return TrialSearchData(matches=found.data, ends_at=window.ends_at)
 
     async def prepare(self, owner: UUID, selected: TrialSelection) -> JointIdentityData:
-        self.require_owner(owner)
-        window = await await_worker(partial(self.admission.window, owner))
-        permissions = await await_worker(partial(self.admission.permissions, owner))
-        async with self.identity(owner) as (resolver, transport):
-            found = await resolver.resolve(
-                IgdbIdIdentityRequest(mode="igdb_id", igdb_id=selected.igdb_id)
-            )
-        if len(found.data.candidates) != 1:
-            raise JointStop("identity_conflict")
-        revision = await await_worker(partial(self.admission.revision, owner))
-        scope = trial_scope(
-            selected,
-            found.data.candidates[0],
-            revision=revision,
-            window=window,
-            now=self.clock(),
-            use_versions=tuple(
-                use.with_deadline(window.retention_until)
-                for use in permissions.use_versions
-            ),
-        )
-        additional, discovery_requests = await discover_bindings(
-            self.admission, owner, scope, permissions, self.resources
-        )
-        scope = trial_scope(
-            selected,
-            found.data.candidates[0],
-            revision=revision,
-            window=window,
-            now=self.clock(),
-            use_versions=scope.use_versions,
-            additional_bindings=additional,
-        )
-        await await_worker(partial(self.admission.prepare, owner, scope))
-        manifest = await await_worker(
-            partial(
-                self.admission.manifest,
-                owner,
+        phase = "admission"
+        try:
+            self.require_owner(owner)
+            window = await await_worker(partial(self.admission.window, owner))
+            permissions = await await_worker(partial(self.admission.permissions, owner))
+            phase = "identity"
+            async with self.identity(owner) as (resolver, transport):
+                found = await resolver.resolve(
+                    IgdbIdIdentityRequest(mode="igdb_id", igdb_id=selected.igdb_id)
+                )
+            if len(found.data.candidates) != 1:
+                raise JointStop("identity_conflict")
+            phase = "scope"
+            revision = await await_worker(partial(self.admission.revision, owner))
+            scope = trial_scope(
+                selected,
+                found.data.candidates[0],
                 revision=revision,
-                igdb_id=selected.igdb_id,
-                selected_title=selected.selected_title,
+                window=window,
+                now=self.clock(),
+                use_versions=tuple(
+                    use.with_deadline(window.retention_until)
+                    for use in permissions.use_versions
+                ),
             )
-        )
-        return JointIdentityData(
-            selection=SelectedIgdbResearchReportRequest(
-                igdb_id=selected.igdb_id,
-                selected_title=selected.selected_title,
-                research_object_revision=revision,
-            ),
-            requested_streams=scope.requested_streams,
-            verified_at=manifest.verified_at,
-            expires_at=manifest.expires_at,
-            fresh_source_requests=transport.requests + discovery_requests,
-            bound_streams=tuple(binding.stream for binding in scope.bindings),
-            trial_ends_at=window.ends_at,
-        )
+            phase = "bindings"
+            additional, discovery_requests = await discover_bindings(
+                self.admission,
+                owner,
+                scope,
+                permissions,
+                self.resources,
+                self.observation,
+            )
+            scope = trial_scope(
+                selected,
+                found.data.candidates[0],
+                revision=revision,
+                window=window,
+                now=self.clock(),
+                use_versions=scope.use_versions,
+                additional_bindings=additional,
+            )
+            phase = "manifest"
+            await await_worker(partial(self.admission.prepare, owner, scope))
+            manifest = await await_worker(
+                partial(
+                    self.admission.manifest,
+                    owner,
+                    revision=revision,
+                    igdb_id=selected.igdb_id,
+                    selected_title=selected.selected_title,
+                )
+            )
+            return JointIdentityData(
+                selection=SelectedIgdbResearchReportRequest(
+                    igdb_id=selected.igdb_id,
+                    selected_title=selected.selected_title,
+                    research_object_revision=revision,
+                ),
+                requested_streams=scope.requested_streams,
+                verified_at=manifest.verified_at,
+                expires_at=manifest.expires_at,
+                fresh_source_requests=transport.requests + discovery_requests,
+                bound_streams=tuple(binding.stream for binding in scope.bindings),
+                trial_ends_at=window.ends_at,
+            )
+        except Exception as error:
+            if self.observation is not None:
+                self.observation.trial_preparation_stop(
+                    phase,
+                    error.reason
+                    if isinstance(error, JointStop)
+                    else "internal_contract",
+                )
+            raise
 
     def controlled_for_selection(
         self, owner: UUID, selected: SelectedIgdbResearchReportRequest
