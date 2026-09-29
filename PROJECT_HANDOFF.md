@@ -10,11 +10,12 @@ The private durable-image slice started from verified1345753891723f45a53b0f8e2bd
 and delivered material f0c254531511db5b9529ccb202883d041326ee8c,
 tree05960abc3d2d612f59008a79f5d07f79f6f194bd, sole parent1345753.
 Local feature codex/durable-saved-visuals used direct FF/main-only push. Fresh
-native fetch/FETCH_HEAD/HEAD/main/origin/main/direct remote and GitHub agree at
-f0c2545, both worktrees clean/main-origin0/0. Only this authorized lineage moved
-main. Complete material CI and normal deployment passed below. This compact
-two-file correction records completed facts; resolve its eventual SHA from fresh
-Git. Production storage/configuration adoption still requires the exact table.
+native fetch/FETCH_HEAD/HEAD/main/origin/main/direct remote and GitHub agreed at
+8ac472e6bbf4905c121a14f8f9724558f2b05c8d before the September29 approved production
+continuation and evidence edits; tree27ee49c75fa9a1b2d5abcc3aad981ba196c90abf,
+sole parentf0c2545, clean0/0. Only this authorized lineage moved main. Complete
+material CI and production adoption/restart acceptance passed below. Resolve the
+latest documentation SHA from fresh Git; evidence edits do not change runtime.
 
 The preceding legacy backend retirement started at verifiedb973028 and delivered
 79541d1→f3c8339→e5667a4cc70d1e9e23671bb4243cd9769aac3c62 (final runtime/test
@@ -89,9 +90,21 @@ files/zero providers, builds/loader and every required step. Job22:59:17–23:08
 9m20s. Bundle remains58 files/3,112,855 bytes/main JS974,152 bytes; no performance
 improvement is claimed. Auto-Deploy dep-datf6ue0tbcc73ft4330/sourcef0c2545 is Live
 2026-09-28T23:10:04Z; research-closed startup23:09:53.917749Z, Node24.21.0/one worker.
-No manual deployment, production SQL/account/provider or credential action.
-Production r6sc0028/gml-security-v1, closed visual permissions and old custody
-are unchanged. One exact production migration/adoption/retention table is next.
+That offline delivery preceded the separately approved September29 fixed window
+02:57:40–03:57:40Z. Exact visual schema/admission adoption succeeded with physical
+r6sc0028/gml-security-v1 unchanged. Configuration deployment dep-datingek1f9s738e7g00
+and one same-source restart retained f0c2545 and research/global/signup closed;
+latest startup03:13:46.970014Z. Real Web1/PDF1 used metadata2/CDN6 and token/
+validate/revoke2 each,559246 received bytes; both Twitch cleanups confirmed.
+Fresh-instance Web/PDF receipts reused the private cache with zero provider
+redispatch. Two new28-page PDFs passed all-page visual inspection; first actual
+response bytes/disk matched, second server receipt/disk matched with raw CDP
+body unavailable. Final03:25:35Z DB readback retained both332161-byte payloads
+and exact hashes/consumed claims. The successful exact A/report admission and
+selector remain until2026-10-02T16:00:00Z; four earlier admissions stay closed.
+Normal logout/Blob0 and RAM credential release03:26:10Z passed. Auth0 exact task
+HTTP counts and future physical purge remain unverified; full evidence/limits
+and custody are in the primary record. No new research/report/model/paid fee.
 
 The preceding pure legacy CLI/backend retirement is delivered; see its
 [primary record](docs/project/legacy-backend-retirement.md). Local feature

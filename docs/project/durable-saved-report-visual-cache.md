@@ -1,8 +1,9 @@
 # Private saved-report images across application restarts
 
-Status: implementation and bounded offline evidence, observed September28,2026 UTC.
-Production storage/configuration adoption requires the separately approved exact
-execution table. This record supersedes only the process-memory limitation of
+Status: delivered implementation, offline acceptance and bounded production
+adoption/restart acceptance, observed September28–29,2026 UTC. The author's exact
+production table was approved; the September29 window and results are below.
+This record supersedes only the process-memory limitation of
 [automatic visuals](security-contract-visual-automation.md); its security contract,
 prior real-image receipts, failures and closed permissions remain unchanged.
 
@@ -13,7 +14,9 @@ tree8bca1f1a0f8edf4f1c44b2158b10aae1e3dc57ca, sole parent6690486, clean0/0.
 The existing assigned worktree owns local feature codex/durable-saved-visuals.
 Fresh fetch/FETCH_HEAD/HEAD/main/origin/main/direct remote and GitHub still agreed
 before delivery. Delivery/CI/deployment readback belongs to the current handoff.
-No PR, remote feature branch, tag, Release or manually triggered deployment.
+No PR, remote feature branch, tag or Release. Offline delivery caused only normal
+checksPass Auto-Deploy; the later exact table authorized configuration adoption
+and one same-version service restart, recorded separately below.
 
 The author requested private bytes that survive deployments/restarts. This
 extends the existing independent visual admission, not the research ledger or
@@ -177,14 +180,178 @@ disk edits were literal, fresh readback restored the helper's in-memory source.
 Initial Ruff line lengths were fixed without changing SQL function bytes.
 Failures remain evidence, not passes.
 
-No fresh production schema/cache/continuous display acceptance is claimed here.
-The exact adoption table must separately authorize migration, current A/report
-canonical read, new acquisition budget, selector adoption/restart proof, finite
-private display retention and final closure/disposition. The original author-
-accepted28-page real PDF and security/automatic-image production evidence remain
-in their own dated records. Performance, public source-use, human feedback,
-recovery, owner closure and exact Release duties remain independent. G17AH is the
-sole34-row/DA authority; G17AG is OMITTED BY USER — NOT PASSED; generic proof
-scheduled=0; DA/6a/6b/W8 and full R4/R5/R6 are not closed; v0.9 is unchanged.
+## September29 approved production adoption and acceptance
+
+Fresh native fetch/FETCH_HEAD/HEAD/main/origin/main/direct remote and GitHub
+agreed at8ac472e6bbf4905c121a14f8f9724558f2b05c8d before production and final
+documentation; tree27ee49c75fa9a1b2d5abcc3aad981ba196c90abf, sole parentf0c2545,
+clean0/0. No unrelated MOVED MAIN. Runtime source remainsf0c254531511db5b9529ccb202883d041326ee8c;
+complete material CI36495525746/job109174090915 passed9450 backend/two skips,
+693 frontend,129 extension, both561-file typing targets,722-file Ruff,
+two formal offline CLI paths and builds/loader. Docs CI36497271974 at8ac472e
+passed with19 runtime steps skipped. Documentation does not refresh that runtime.
+
+The author approved the exact table and then only refreshed its expired time
+item. The fixed window was2026-09-29T02:57:40Z–03:57:40Z, without rolling extension.
+Private cache/display/new-copy custody ends2026-10-02T16:00:00Z or an earlier
+applicable limit. The successful admission is intentionally retained until that
+cutoff; the failure-only close/removal contingency was not invoked.
+
+| Approved item | Actual bounded result |
+| --- | --- |
+| Identity/site | Original A, normal login/MFA once; gamemarketlens.com; Render srv-daj0dkm7bikc73aac6g0; current report ownership verified |
+| Exact object | report-39872cccfe7c, joint_game_evidence; Hollow Knight IGDB14593/Steam367520/OpenCritic4002; Library1/5 |
+| Selector | GMI_BFF_SAVED_REPORT_VISUAL v2, fourteen fields; exact A UUID held only privately; admission c53071bf-2059-4158-838e-e5b049049093; server canonical SHA below; Web1/PDF1;8388608 bytes/use; private-owner |
+| Purpose | Author-approved private Web display and local PDF embedding; bounded durable-cache acceptance; no public homepage/share-library right |
+| Configuration | One Save and deploy; existing shared IGDB credentials reused without reading values; one same-source Restart service; no research/global/signup enable |
+| Provider cap/result | Two independent preparations; token/validate/revoke2 each, exact metadata2, CDN6; both Twitch cleanups confirmed; no retry or replacement preparation |
+| Image transfer |559246 received bytes,660894 safe bytes total; each preparation279623 received/330447 safe, below3 MiB/image and8 MiB/use |
+| Application cap/result | Presentation POST3 of4 allowed:404/200/200; PDF POST2 of2:200/200; observed dynamic GET11 of24; static/font requests counted separately |
+| Session writes | One normal empty revocation-intent POST and one current-session logout POST; no user action revoked other sessions; normal session/audit/revalidation writes are not manual SQL |
+| Auth0 task budget | Management GET at most6/token POST at most2 authorized; exact task HTTP counts were not independently read back and are not claimed verified |
+| Research/fees | No Generate/model/research-source dispatch, new report or positive research allowance; new paid fee USD0; no broad production ledger before/after-count claim |
+| Success disposition | Exact PG private bytes and selector retained to fixed display cutoff; both claims consumed; normal logout and RAM-input release completed |
+
+The deduplicated dynamic GET trace contains session2, capabilities2, capacity1,
+report-list2 and detail4, total11. One additional final detail request exceeded
+the browser command's3-second observation wait but completed200; its existing
+response was read without another request. Earlier observer batches were
+truncated and some app-consumed bodies were unavailable, so this is the retained
+observed request count, not a complete Auth0/edge accounting assertion.
+
+Fresh migration/operator values were entered into a local non-echo RAM-only
+window. Two read-only preflights failed with sanitized OperationalError after
+6.535/6.338 seconds (15/20-second connection caps); no SQL write occurred.
+The first helper used sslrootcert=system while local default CA-file probes
+returned no cafile/capath. A corrected fresh helper used the already installed
+certifi bundle with sslmode=verify-full and channel_binding=require. No proxy,
+firewall, system trust, TLS downgrade or dependency installation was used.
+The broad initial error cannot prove a specific TLS cause; successful corrected
+verification does not turn those failures into passes. Original RAM input was
+released only after corrected preflight succeeded, as the author requested.
+
+Corrected preflight passed03:02:15Z. Exact visual upgrade committed03:03:08Z;
+readback03:03:56Z proved the new catalog and no admission. Configure committed
+03:07:32Z; readback03:09:45Z proved the exact open permission with both claims
+unused and both payloads NULL. Physical r6sc0028 and frozen gml-security-v1
+95ae87e2… remained unchanged; only the independently admitted visual catalog
+became2354ec8e… described above. No production Alembic revision change, broad
+grant, research receipt reset or canonical write.
+
+Configuration deployment dep-datingek1f9s738e7g00 used sourcef0c2545,
+Environment updated, started03:08:49Z,30.7 seconds, Live observed; closed startup
+03:09:15.770088Z, bootbadb337ba02c4257bedeb875fbc111a8. A specific-commit
+dialog warned it would disable Auto-Deploy and was canceled before submission.
+The approved Restart service action instead retained source/Auto-Deploy,
+producing closed startup03:13:46.970014Z, boot32d8d9e2f1e7448d8b0be13eb224c3df.
+Render records a service restart, not a second build/deploy ID. Thus actual live
+evidence is one configuration deployment and reuse across a fresh same-version
+instance; separate new-build deployment reuse is supported by PG/standard-entry
+reconstruction evidence, not asserted as another live event.
+
+Both pre-restart03:12:16Z and final03:25:35Z database readbacks matched:
+closed=false, web_used=true/pdf_used=true, exact configuration/window unchanged;
+each envelope332161 bytes. Web SHA256
+5ecc6cc8c328750026d1c8ec614d3a5adcf81cd46c468420db0d0f048244abd1;
+PDF SHA25667595aa318514f045ac8d94cccf165027176a5fc77c7ea51c468ab6ef2a2c88b.
+The new instance returned cache_reused=true, consumed=false, requests={},
+cleanup=not_requested for both uses. No new IGDB/Twitch/CDN requests occurred.
+
+## Real artwork, canonical and downloaded PDFs
+
+Both independent preparations selected the same bounded exact-game assets:
+
+| Kind / asset / image | Requested size / actual pixels | Received / safe bytes | Safe SHA256 |
+| --- | --- | --- | --- |
+| Artwork294893 / ar6bjh |1080p /1920×942 |163491 /193075 |9fc40857672bd56f77eef14ce6dd8e270b245a6cc31d15f3dc1f480b51e39369 |
+| Cover533941 / cobfzp |cover_big /264×352 |20316 /24299 |19e5e0a0fecc5db02e2d4375290ecea771b3d4b6ddd77b017ea106e45c8c3cac |
+| Screenshot42705 / p3svrq6ewzxnn7p1a3v9 |720p /1280×720 |95816 /113073 |c7e861269e03ff84d344c261c6816126a7ee99669b28e2625f886aebb66244fd |
+
+Source URLs are the fixed images.igdb.com/igdb/image/upload paths for the listed
+t_1080p, t_cover_big and t_720p image IDs with .jpg. The private receipts and PDF
+provenance retain exact timestamps, received digests, safe digests and use basis.
+PDF acquisition was03:11:07.875244–03:11:08.159202Z; later cached export preserves
+those timestamps. Artwork is the horizontal hero; screenshot is explicitly
+labelled. Cover remains a qualified candidate, not an invented landscape crop.
+
+Real Web artwork decoded1920×942. Both first and post-restart displayed JPEG
+bytes were192124, SHA256e7b5937cbce625d52fa011302e77147573eb0c5c08c4a6d27948f4e04ae9f1b0.
+The post-restart digest was independently computed from the existing DOM Blob,
+without another external request. Actual EN/zh-CN and Light/Dark/Follow system
+views were inspected; crop, contrast and title remained readable without
+horizontal overflow. Theme/language changes added no image POST. Original EN/
+Follow system preferences were restored. Native PNG signature/IHDR/chunk CRC and
+decode checks passed for both saved browser captures and all56 rendered pages.
+
+The current canonical detail before and after restart retained JSON165526 bytes,
+SHA2566ce89de67ab933bd1105fe5ce16363a4b75aace4dc96db1aa14061a409e0a07f;
+Markdown32466 bytes,
+SHA25669a3f6bbb9b38761c6f8b019ba7b3608413a3b73675aeb5d3df292f18ab7494e.
+Generated2026-09-26T09:53:20.923012Z, saved09:53:35.328286Z, root/generation0,
+fourteen chapters and partial coverage were unchanged. No extra original-file
+download was needed. Historical prices remain dated; presentation images add no
+evidence stream, research operation or coverage.
+
+Windows Downloads Known Folder was resolved before observing exactly two new
+files with the report basename. They were not uploaded or copied into Git:
+
+| Actual PDF | Bytes | SHA256 | Response-to-disk evidence |
+| --- | --- | --- | --- |
+| Before restart |718241 |f6b0ba991d004cd7ae34c77e40edde2a5a1c4c6756cb3ceca8bd64c9403af621 | Actual captured response bytes, server receipt and new disk file all matched |
+| After restart |718202 |2a473dcb1d986bfcf09cc79d875462a23101c38631bb2fd97a88179fe484470d | Server response receipt and new disk file matched; independent raw CDP body capture unavailable |
+
+Both are28 A4 pages, template gamemarketlens-joint-a4-v5, with extractable text on
+every page,18 top-level outline items and229 link annotations. All56 rendered
+pages were actually viewed with Poppler; real hero/screenshot, price/media,
+chapters13/14, English/Chinese glyphs, source appendix and provenance were
+checked. No observed clipping/overflow or missing glyphs. Pages2–27 were pixel
+identical; page1 changes the cache disclosure to Private saved game images;
+page28 also changes export time to03:17:24.003150Z while asset acquisition times
+stay fixed. Dense saved JSON-form claims, full-precision critic values and sparse
+limitation/source pages remain existing presentation/content characteristics;
+this slice did not rewrite canonical prose or redesign v5.
+
+The source retains all three origin no-store headers. Browser edge evidence
+showed Cache-Control:no-store, CDN-Cache-Control:no-store and Pragma:no-cache;
+Cloudflare-CDN-Cache-Control was not exposed there, so three edge no-store
+headers are not claimed. Browser-observed PDF durations were5480ms initially and
+3590ms cached; these include request/network work and are not a Linux render SLA.
+Native Save As, fresh real200%, another native reader, manual text selection/
+link activation and extension reload were not repeated. Structural links/text
+are not relabelled as those native interactions. No extra PDF/provider request
+was made to compensate for the second missing raw-response capture.
+
+## Final disposition and remaining boundaries
+
+Normal current-application logout returned200; Signed out, zero Blob images and
+no private report region were observed. It does not revoke the Auth0 provider
+session or claim to empty a server M2M cache. Both preparation-specific Twitch
+revokes were confirmed separately. Corrected RAM input process released
+credentials and exited03:26:10Z; the original helper had already exited03:02:48Z.
+No long-lived shared IGDB secret was deleted. Successful admission/selector/cache
+remain intentionally available only to the authorized owner through the fixed
+October2 cutoff, with consumed claims preventing any new acquisition. Future
+expiry cleanup is implemented, not yet an observed physical purge. Downloaded
+copies cannot be remotely recalled.
+
+The two new PDFs,56 page renders, two native Web captures and bounded receipts/
+selector are held only in the author-approved private locations through that
+cutoff or an earlier applicable limit. They are not public repository artifacts.
+No broad old Downloads/Temp/browser-storage scan or cleanup occurred. September25,
+26,27 and28 retention deadlines have passed as of this observation; expiry is
+not deletion. September30, October2 and October3 retain their original16:00Z
+limits; the test identity deadline is not deletion authority. The two batches/
+four Neon results, closed condition C, unlocated Reviews receipt, D1–D4,
+unknown baseline/final-files deadlines and long-lived DB security records keep
+their separate custody rules.
+
+Synthetic acceptance, production path/restart reuse, image authenticity and
+all-page PDF visual inspection passed within the stated limits. The author's
+earlier explicit satisfaction applies to the prior delivered visual result;
+no new aesthetic approval is invented for these two cache-proof PDFs.
+Performance, public source-use, human feedback, recovery, owner closure and exact
+Release duties remain independent. G17AH is the sole34-row/DA authority;
+G17AG is OMITTED BY USER — NOT PASSED; generic proof scheduled=0;
+DA/6a/6b/W8 and full R4/R5/R6 are not closed; v0.9 is unchanged.
 
 Delivery was authorized, but no executable tag or Release contract was part of this slice.

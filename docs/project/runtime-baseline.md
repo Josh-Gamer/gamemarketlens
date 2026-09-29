@@ -103,10 +103,18 @@ The [follow-up record](security-contract-visual-automation.md) retains initial
 trace truncation, unavailable response bodies and the distinction between receipt
 hashes, actual image decode and original DOM serialization. That production
 acceptance used finite process memory. The later [private cache implementation](durable-saved-report-visual-cache.md)
-adds independently catalog-admitted v2 PostgreSQL persistence, separate acquisition/
-display cutoffs and bounded expiry/closure. Standard-entry task-PG and Web/PDF
-checks are offline evidence; no production cache migration or new image window
-is inferred. r6sc0028/gml-security-v1 and the latest closed production state remain.
+adds independently catalog-admitted v2 PostgreSQL persistence. Its separately
+approved September29 adoption upgraded only the visual catalog to2354ec8e…;
+physical r6sc0028/frozen gml-security-v1 stayed unchanged. Exact A/Hollow Knight
+Web1/PDF1 preparation and new-instance cache reuse passed; two28-page PDFs were
+inspected page by page. Configuration deployment dep-datingek1f9s738e7g00 from
+f0c2545 and one same-source restart retained research/global/signup closed;
+latest startup03:13:46.970014Z. The four prior admissions stay closed. The new
+exact admission and private bytes remain authorized until2026-10-02T16:00:00Z,
+with both claims consumed and acquisition ending September29T03:57:40Z.
+Final DB readback03:25:35Z matched both pre-restart payload hashes; normal logout,
+Blob0 and RAM input release03:26:10Z were observed. Expiry denial/one-shot purge
+are implemented; future physical erasure, including backups, is not yet proved.
 Local resource measurements are not a Linux production SLA. Current handoff
 keeps material CI and later source/deployment observations separate.
 

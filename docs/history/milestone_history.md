@@ -2,7 +2,7 @@
 
 Status: compact historical entries and compatibility navigation. Current adopted facts belong to [handoff](../../PROJECT_HANDOFF.md), not an append-only production log. This ledger records bounded results; an old approval/window cannot be inherited.
 
-## September28 — Private durable saved-report images
+## September28–29 — Private durable saved-report images
 
 [Primary record](../project/durable-saved-report-visual-cache.md): from1345753,
 v2 adds exact private PG bytes and a finite display window while preserving
@@ -14,7 +14,14 @@ remain recorded. Materialf0c2545 delivered by native FF/main-only; full CI
 36495525746/job109174090915 passed9450 backend/two skips,693 frontend,129 extension,
 both561-file typing targets/Ruff/CLI/builds/loader; job9m20s. Auto-Deploy
  dep-datf6ue0tbcc73ft4330/sourcef0c2545 Live23:10:04Z, research-closed startup
-23:09:53.917749Z. Production storage/provider/retention adoption needs the exact table.
+23:09:53.917749Z. The separately approved September29 window adopted the visual
+catalog without changing r6sc0028/gml-security-v1. One configuration deployment
+and same-source restart proved actual Web/PDF cache reuse with zero redispatch;
+two28-page PDFs were viewed in full. Both332161-byte payloads/hashes and consumed
+claims matched on final readback. Normal logout/Blob0/RAM release passed; the
+exact successful permission/cache remains finite to2026-10-02T16:00:00Z.
+Raw second-PDF capture/Auth0 exact counts/future physical purge remain limited;
+no new research/report/model/paid fee. Details stay in the primary record.
 
 ## September28 — Pure legacy CLI/backend retirement
 

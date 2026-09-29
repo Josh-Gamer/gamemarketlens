@@ -68,8 +68,12 @@ or future window. The [private cache implementation](../project/durable-saved-re
 adds explicit v2 PostgreSQL bytes and a finite display cutoff independent of the
 one-hour acquisition window. It validates current owner/session/report access on
 each release and survives application reconstruction without refilling claims.
-The prior production windows used v1 process memory; new persistent production
-storage/use requires its own exact adoption and custody authority.
+The prior production windows used v1 process memory. A separately approved
+September29 v2 adoption proved real Hollow Knight Web/PDF reuse after a new
+production instance, with zero additional image-provider requests. The exact
+owner/report cache is retained only until2026-10-02T16:00:00Z; both acquisition
+claims are consumed. This finite private permission is not ongoing supplier
+collection, public redistribution or authority to restore expired bytes.
 
 ## Versions and user-visible support
 
