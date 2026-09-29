@@ -6,7 +6,12 @@ This is a rolling snapshot, not an append-only history. Start with [AGENTS](AGEN
 
 ## Fresh authority and baseline
 
-The exact cleanup/readback follow-up started from native/GitHub21886e8,
+Reader-PDF work starts from verified pushed81c65b4a02bb14b8b81ae2165252a7d4313c526e;
+its current acceptance/delivery state is in the reader-facing slice below.
+The following paragraphs retain preceding delivery evidence; they do not grant
+new production authority or describe this work as delivered.
+
+The preceding exact cleanup/readback follow-up started from native/GitHub21886e8,
 treebea7a251fffa7251873bf7f20aa06ea55bbf0228, parent3dacd49, clean0/0.
 Local codex/durable-saved-visuals delivered8174b6b then corrected material
 3ce70668b53975dc2be2ebb5df9dbbd8e63feb90 (tree72bcf1f948352b9119ce50ce257c416b0f315838,
@@ -89,7 +94,23 @@ Before the next action, fresh native fetch, resolve FETCH_HEAD/main/origin/main/
 
 The prior joint-live deployed material is `5aaf9de56b25ba50ed1804854547af51dc1421c6`, tree `f1f6cf0bdc0027f21b3407cce2b53c43c0594e8d`, CI36234773049/job108384443423. Render normal auto-deploy was observed Live2026-09-26T10:36:07Z with research closed. Forward schema r5ri0026 committed09:43:45.822535Z. Later documentation commits do not change runtime inputs or refresh production evidence.
 
-## Current slice and delivery
+## Current reader-facing PDF slice — bounded acceptance complete
+
+The approved September29 R4/R6 slice starts at native/GitHub81c65b4a02bb14b8b81ae2165252a7d4313c526e,
+tree7bcf57f62772e9542db999a43fd0c835e8e58fc8, parent2aa1441.
+Local codex/r4-r6-reader-pdf contains v6 typed reader projection, bounded Web
+summary fixes and evidenced current-document corrections. The
+[single record](docs/project/reader-facing-research-pdf.md) owns exact mapping,
+supersession, failures and focused/native/task-PG evidence. All four authorized
+real inputs matched their hashes and remained unchanged; final no-image r2 has
+29 inspected pages and explicit author pagination/three-jump acceptance. Six
+final synthetic PDFs/147 pages, focused32 plus3, frontend8, strict typing7,
+Ruff11 and task-PG42 passed. Actual material CI and direct main-only delivery
+remain next within the approved envelope; they are not yet claimed here.
+No new production readback, research/model/image request, custody operation,
+nondeveloper Gate2 acceptance or Release is implied.
+
+## Preceding cache cleanup, durable visuals and retirement delivery
 
 The [exact cleanup/readback record](docs/project/saved-visual-cache-cleanup.md)
 owns the operator-only post-cutoff CLI and separately approved early termination.
@@ -184,9 +205,10 @@ Its [record](docs/project/legacy-frontend-retirement.md) owns actual IAB/reflow,
 synthetic PDF/disk evidence and failures. One exact confirmed browser draft key
 was removed and verified absent after reload without body/other-storage reads;
 the old Render origin and other profiles/origins remain unchecked.
-Next is private durable image bytes/continuous display. Current bytes remain
-process memory; all production admission/window requirements and independent
-security/data/Release responsibilities persist.
+That process-memory next step was historical. Private durable image bytes were
+subsequently delivered and accepted in the [durable-cache record](docs/project/durable-saved-report-visual-cache.md);
+the exact retained cache was then [closed early](docs/project/saved-visual-cache-cleanup.md).
+Independent production admission, security/data/custody and Release duties persist.
 
 ## Preceding security-contract and automatic-visual delivery
 
@@ -228,11 +250,11 @@ job109054318566 passed:9853 backend/two skips,1343 frontend/88 files (1353.70s),
 required-step validation. Corrective bundle58 files/3,113,186 bytes; main JS974,152.
 Normal Auto-Deploy dep-dataqejbc2fs73b7njfg from3a958a2 is Live18:10:27Z,
 closed startup2026-09-28T18:10:23.951161Z, Node24.21.0; no new visual window.
-The author subsequently ordered legacy-frontend retirement before the already
-authorized private durable cache/long-term display outcome. Retire only that
-frontend and its exclusive code/tests; preserve shared Reports/security, backend,
-historical data and export/delete/custody duties, first identify unique data paths.
-Current cache remains process memory; closed permissions/custody are unchanged.
+The then-approved order was legacy-frontend retirement before private durable
+images. Those frontend/backend retirements and the durable-cache implementation
+were subsequently delivered; the exact cache is now archived as closed under
+its separate early-closure approval. This historical order grants no new work.
+Shared Reports/security, historical data and export/delete/custody duties remain.
 
 Preceding live visual delivery remains closed and accepted:
 Standard closed configuration/lazy resources and independent durable Web/PDF

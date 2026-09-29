@@ -6,6 +6,7 @@ import type { BffReportDetail } from "./bffWire";
 import type { JointReportExport, JointSection } from "./jointReport";
 import { same } from "./jointSchema";
 import { JointCoverage, JointCritic, JointPrices, jointFactText } from "./JointEvidence";
+import { JointReaderClaim } from "./presentation/JointReaderClaim";
 import { EvidenceExplorer, EvidenceDrawer, FactCitations } from "./components/EvidenceExplorer";
 import { ReportHeader } from "./components/ReportHeader";
 import { Download } from "lucide-react";
@@ -111,7 +112,7 @@ export function JointReportResult({ value, saved, capture, enabled = true, idPre
           {s.section_id === "professional_critic_evaluation" ? <JointCritic value={value} /> :
             s.section_id === "pricing_and_promotions" ? <JointPrices value={value} /> :
             s.claim_ids.map((id) => { const claim = r.report_claims.find((c) => c.claim_id === id)!;
-              return <div className="gml-report-claim" key={id}><p><UiText text={claim.classification.replaceAll("_", " ")} /></p><p>{claim.statement}{" "}<FactCitations facts={claim.fact_ids.map(fid => facts.get(fid)!)} onInspect={setFactId} /></p></div>; })}
+              return <div className="gml-report-claim" key={id}><p><UiText text={claim.classification.replaceAll("_", " ")} /></p><p><JointReaderClaim value={value} claim={claim} />{" "}<FactCitations facts={claim.fact_ids.map(fid => facts.get(fid)!)} onInspect={setFactId} /></p></div>; })}
           {s.section_id === "evidence_and_limitations" && <p><UiText text={"Review the Evidence view for every retained fact, source and claim. Store text is marketing; player samples are bounded and not representative; critics and prices cannot establish sales or market success."} /></p>}
           {!!s.claim_ids.length && <details><summary><UiText text={"Section evidence"} /></summary>
             {s.claim_ids.map((id) => { const claim = r.report_claims.find((c) => c.claim_id === id)!;

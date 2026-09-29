@@ -10,6 +10,14 @@ Adopted capability/security/data duties apply to the exposed demo. Public regist
 
 ## R1–R8: bounded progress and remaining exits
 
+September29 consistency review does not refresh the dated acceptance below.
+The [reader-facing v6 PDF/Web slice](reader-facing-research-pdf.md) is the current
+bounded implementation. Its unchanged-original no-image conversion,29-page review
+and author reading/native-link acceptance are separately recorded for September29.
+Historical PDFv5/visual acceptance is not substituted for those v6 observations;
+material CI/delivery and wider product gates retain their own recorded status. Entitlement inquiry and actual A owner ZIP are paused execution,
+not cancelled responsibility. A–I below retains its original G18F scope.
+
 | Group | Accepted within recorded bounds | Unclosed work / acceptance exit |
 | --- | --- | --- |
 | R1 — Research-cost ledger | Durable admission/settlement and GPT-6 migration | Continuing eligibility/quota/window/price-change/abuse policy; unknown usage/holds; global/A same-spend accounting, no default credit |
@@ -32,9 +40,9 @@ and applicable Release obligations are retained, not waived by PDF delivery.
 
 | Continuing workstream | Current progress | Still required |
 | --- | --- | --- |
-| Sources and reports | Ten families in code; bounded personal roots; joint/C17 implemented | Actual joint/source-use acceptance, missing profile/child receipts, multi-game quality and broader browser support |
+| Sources and reports | Ten families in code; bounded personal roots; joint/C17 implemented; one real partial HK joint root and separately accepted visual/cache checks | Missing original Generate body/enum and profile/child receipts, wider joint/source-use acceptance, multi-game quality and broader browser support; no rerun to reconstruct missing history |
 | Continuing research/cost | Existing durable ledger and finite historical windows | Fresh policy/eligibility, source quotas/abuse, unknown handling and price changes; no public ongoing allowance |
-| Identity/email | Controlled login/registration/recovery, V2/required checks and one no-reset first-entry/relogin acceptance | Sustainable public onboarding, entitlement/token/notification-loss gaps, public policy, support and abuse handling |
+| Identity/email | Controlled login/registration/recovery, V2/required checks, one no-reset first-entry/relogin and actual86400-second token issuance | Full-day reuse/current cumulative usage untested/unread; exact post-trial composition inquiry paused, not resolved; sustainable public onboarding, notification-loss isolation with no15-minute worst-case guarantee, public policy, support and abuse |
 | Data lifecycle | Export/disablement and custody mechanisms | Real complete owner export, scoped deletion/full closure, Auth0/PG/cost/backup coordination and due-date disposition |
 | Reliability | Paid single-worker performance/readiness/cache adopted | Production capacity/SLA remains unproved, shared-security throttling, recovery/runbooks and finite support |
 | Security/support | Bounded accepted proofs retained | Applicable dependency/advisory, browsers, assistive technology, native200%, disk download and extension distribution scope; old waiver does not transfer |

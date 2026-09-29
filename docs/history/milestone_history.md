@@ -2,6 +2,19 @@
 
 Status: compact historical entries and compatibility navigation. Current adopted facts belong to [handoff](../../PROJECT_HANDOFF.md), not an append-only production log. This ledger records bounded results; an old approval/window cannot be inherited.
 
+## September29 — Reader-facing PDF/Web bounded acceptance
+
+[Primary record](../project/reader-facing-research-pdf.md): codex/r4-r6-reader-pdf
+from81c65b4 implements PDFv6 typed prose, full claim/fact/source mappings and exact
+appendices, bounded Web summary fixes and evidenced current-document corrections.
+Focused PDF/BFF32 plus metadata/pagination3, frontend8, strict typing7, Ruff11,
+protected build and final task-PG42 passed. Six final synthetic PDFs/147 pages and
+real no-image r2/29 pages were inspected; all four authorized originals remained
+unchanged. Author confirmed r2 pagination and three native jump types. Failures
+and their corrections are retained. Material CI/direct main-only delivery remain
+the next approved steps; deployment NOT OBSERVED. Private custody, source rights,
+nondeveloper Gate2 and independent v1/Release duties are unchanged.
+
 ## September29 — Exact cache cleanup and independent readback
 
 [Primary record](../project/saved-visual-cache-cleanup.md): from21886e8, corrected

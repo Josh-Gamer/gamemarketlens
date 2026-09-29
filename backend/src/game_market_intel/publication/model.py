@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import hashlib
-import json
 from datetime import UTC, datetime, timedelta
 from decimal import ROUND_HALF_UP, Decimal, localcontext
 from typing import Literal
@@ -11,12 +10,20 @@ from urllib.parse import parse_qsl, urlsplit
 
 from pydantic import Field, model_validator
 
-from game_market_intel.research_reports.joint_contract import JOINT_SECTIONS, JointFact
-from game_market_intel.research_reports.joint_rendering import fact_text
+from game_market_intel.publication.reader import (
+    critic_exact,
+    critic_owner,
+    critic_text,
+    offer_owner,
+    offer_text,
+    reader_text,
+    rounded,
+)
+from game_market_intel.research_reports.joint_contract import JOINT_SECTIONS
 from game_market_intel.research_reports.joint_report import JointReportExport
 from game_market_intel.sources.itad_projection import Closed, safe_url
 
-TEMPLATE_VERSION = "gamemarketlens-joint-a4-v5"
+TEMPLATE_VERSION = "gamemarketlens-joint-a4-v6"
 MAX_CANONICAL_BYTES = 1_048_576
 MAX_PUBLICATION_CHARACTERS = 300_000
 MAX_PAGES = 240
@@ -87,10 +94,19 @@ class Metric(Closed):
     qualification: str
 
 
+class PublicationClaim(Closed):
+    key: str
+    section: str
+    classification: str
+    facts: tuple[str, ...]
+    sources: tuple[str, ...]
+
+
 class Publication(Closed):
-    template_version: Literal["gamemarketlens-joint-a4-v5"] = (
-        "gamemarketlens-joint-a4-v5"
+    template_version: Literal["gamemarketlens-joint-a4-v6"] = (
+        "gamemarketlens-joint-a4-v6"
     )
+    claims: tuple[PublicationClaim, ...]
     title: str
     report_id: str
     igdb_id: int
@@ -127,12 +143,43 @@ class Publication(Closed):
             raise PublicationLimit()
         if tuple(s.key for s in self.sections) != JOINT_SECTIONS:
             raise ValueError("Publication must retain the fourteen ordered chapters.")
+        sources = {s.key for s in self.sources}
+        facts = {f.key: f for f in self.facts}
+        claims = {c.key: c for c in self.claims}
+        sections = {s.key for s in self.sections}
+        if (
+            len(sources) != len(self.sources)
+            or len(facts) != len(self.facts)
+            or len(claims) != len(self.claims)
+            or len(sources | facts.keys() | claims.keys())
+            != len(sources) + len(facts) + len(claims)
+        ):
+            raise ValueError("Publication reference IDs must be unique.")
+        for claim in self.claims:
+            if (
+                claim.section not in sections
+                or not claim.facts
+                or not set(claim.facts) <= facts.keys()
+                or claim.sources
+                != tuple(dict.fromkeys(facts[key].source for key in claim.facts))
+            ):
+                raise ValueError("Publication claim mapping is incomplete.")
+        for fact in self.facts:
+            expected = tuple(c.key for c in self.claims if fact.key in c.facts)
+            if fact.source not in sources or fact.claims != expected:
+                raise ValueError("Publication fact mapping is incomplete.")
         for source in self.sources:
             public_link(source.url)
-        for section in self.sections:
-            for block in section.blocks:
-                if block.url:
-                    public_link(block.url)
+        blocks = (
+            *self.highlights,
+            *self.outcomes,
+            *(b for section in self.sections for b in section.blocks),
+        )
+        for block in blocks:
+            if not set(block.references) <= sources | facts.keys() | claims.keys():
+                raise ValueError("Publication contains an unknown reference.")
+            if block.url:
+                public_link(block.url)
         return self
 
 
@@ -148,12 +195,21 @@ def _money_label(amount: Decimal, currency: str) -> str:
     return f"{currency} {shown:.2f}"
 
 
-def _publication_fact_text(fact: JointFact) -> str:
-    if fact.kind == "offer":
-        row = json.loads(fact.statement)
-        price = _money_label(Decimal(row["price"]["amount"]), row["price"]["currency"])
-        return f"{row['shop']['name']}: {price}; observed {row['timestamp']}."
-    return fact_text(fact)
+def _references(value: JointReportExport, *fact_ids: str) -> tuple[str, ...]:
+    facts = {fact.fact_id: fact for fact in value.report.structured_facts}
+    return tuple(
+        dict.fromkeys(
+            (
+                *(
+                    claim.claim_id
+                    for claim in value.report.report_claims
+                    if any(key in claim.fact_ids for key in fact_ids)
+                ),
+                *fact_ids,
+                *(facts[key].source_id for key in fact_ids),
+            )
+        )
+    )
 
 
 def _critic_blocks(value: JointReportExport) -> list[TextBlock]:
@@ -161,21 +217,29 @@ def _critic_blocks(value: JointReportExport) -> list[TextBlock]:
     if evidence is None:
         return []
     p, selected = evidence.projection, evidence.selection
+    critic_source = next(
+        s.source_id for s in value.report.source_records if s.stream == "opencritic"
+    )
+    metric_ids = tuple(
+        f.fact_id for f in value.report.structured_facts if f.kind == "critic_metric"
+    )
     result = [
         TextBlock(
             label="Professional critics / mixed-platform aggregates",
             text=(
-                f"Top Critic Average / 100: {_shown(p.top_critic_average)}. "
-                "All numeric review average / 100: "
-                f"{_shown(p.all_numeric_review_average)}. "
-                f"Critics recommend percent: {_shown(p.critics_recommend_percent)}. "
+                f"Top Critic Average: {rounded(p.top_critic_average)} / 100. "
+                "All numeric review average: "
+                f"{rounded(p.all_numeric_review_average)} / 100. "
+                f"Critics recommend: {rounded(p.critics_recommend_percent)}%. "
+                "Display rounded to one decimal; exact stored metrics are in "
+                "the evidence appendix. "
                 f"All / Top Critic reviews: {_shown(p.all_review_count)} / "
                 f"{_shown(p.top_critic_review_count)}. "
-                "Numeric-score and recommendation "
-                "denominators are unknown. These metrics do not measure "
-                "player sentiment, "
-                "sales or commercial success."
+                "Numeric-score and recommendation denominators are unknown. "
+                "These metrics do not measure player sentiment, sales "
+                "or commercial success."
             ),
+            references=_references(value, *metric_ids) or (critic_source,),
         ),
         TextBlock(
             label="Sample and dates",
@@ -183,26 +247,23 @@ def _critic_blocks(value: JointReportExport) -> list[TextBlock]:
                 f"Retrieved: {p.retrieved_at.isoformat()}; supplier update: "
                 f"{_shown(p.provider_updated_at)}. Returned / retained / excluded: "
                 f"{p.returned_review_count} / {len(p.reviews)} / "
-                f"{p.excluded_review_count}. "
+                f"{p.excluded_review_count}. Source-listed game platforms: "
+                f"{', '.join(p.game_platforms or ()) or 'Unknown'}. "
                 "First score-descending and score-ascending pages only; "
-                "one per outlet. "
-                "High/low means score order, not sentiment. "
-                "Not a representative sample; "
-                "no full article was read. " + (p.limitation or "")
+                "one per outlet. High/low means score order, not sentiment. "
+                "Not a representative sample; no full article was read. "
+                + (p.limitation or "")
             ),
+            references=(critic_source,),
         ),
     ]
     entry_facts = {
-        int(f.locator.removeprefix("/reviews/")): f.fact_id
+        f.locator: f.fact_id
         for f in value.report.structured_facts
-        if f.kind == "critic_entry"
+        if critic_owner(value, f) is not None
     }
-    critic_source = next(
-        s.source_id for s in value.report.source_records if s.stream == "opencritic"
-    )
     for i, row in enumerate(p.reviews):
-        key = entry_facts.get(i)
-        scale = row.score_format_short_name or row.score_format_name or "scale unknown"
+        key = entry_facts.get(f"/reviews/{i}")
         band = (
             "Selected higher-score excerpt"
             if key in selected.high
@@ -212,34 +273,18 @@ def _critic_blocks(value: JointReportExport) -> list[TextBlock]:
         )
         result.append(
             TextBlock(
-                label=f"{row.outlet_name} / {band}",
-                text=(
-                    (
-                        row.snippet
-                        if key and row.snippet is not None
-                        else "No eligible excerpt retained as a fact."
-                    )
-                    + "\n"
-                    + f"Normalized score: {_shown(row.normalized_score)} / 100; "
-                    f"original numeric verdict: {_shown(row.original_numeric_score)} "
-                    f"{scale}. "
-                    f"Published: {_shown(row.published_date)}. Platforms: "
-                    f"{', '.join(row.platforms or ()) or 'Unknown'}. "
-                    "Individual author not present in the saved projection; "
-                    "outlet attribution retained."
+                label=f"{row.outlet_name} / observation / {band}",
+                text=critic_text(row, eligible=key is not None)
+                + (
+                    "\nExact retained source metadata: " + critic_exact(row)
+                    if key is None
+                    else ""
                 ),
-                references=(key or critic_source,),
+                references=_references(value, key) if key else (critic_source,),
                 url=public_link(row.external_url),
             )
         )
-    if selected.opinion:
-        result.append(
-            TextBlock(
-                label="Agent opinion / selected excerpts only",
-                text=selected.opinion,
-                references=selected.opinion_fact_ids,
-            )
-        )
+    # The saved opinion is rendered by its owned claim, with its original prefix.
     return result
 
 
@@ -261,30 +306,25 @@ def _price_blocks(value: JointReportExport) -> list[TextBlock]:
             ),
         )
     ]
-    for offer in p.offers:
+    price_facts = {
+        f.locator: f.fact_id
+        for f in value.report.structured_facts
+        if offer_owner(value, f) is not None
+    }
+    for i, offer in enumerate(p.offers):
         stale = p.retrieved_at - offer.timestamp > timedelta(days=7)
         result.append(
             TextBlock(
-                label=offer.shop.name,
-                text=(
-                    f"Offer: {_money_label(offer.price.amount, offer.price.currency)}; "
-                    "regular: "
-                    f"{_money_label(offer.regular.amount, offer.regular.currency)}; "
-                    f"supplier discount: {offer.cut}%.\n"
-                    f"DRM: {', '.join(d.name for d in offer.drm) or 'Unspecified'}. "
-                    f"Platforms: {', '.join(p.name for p in offer.platforms)}.\n"
-                    f"Supplier observed: {offer.timestamp.isoformat()}. "
-                    "Expiry: "
-                    f"{offer.expiry.isoformat() if offer.expiry else 'Unknown'}.\n"
-                    f"amountInt / regular amountInt: {offer.price.amountInt} / "
-                    f"{offer.regular.amountInt}; supplier scale unspecified. "
-                    + (
-                        "Quote is more than seven days older than retrieval; freshness "
-                        "is not independently verified."
-                        if stale
-                        else ""
-                    )
+                label=offer.shop.name + " / observation",
+                text=offer_text(offer)
+                + "\n"
+                + (
+                    "Quote is more than seven days older than retrieval; freshness "
+                    "is not independently verified."
+                    if stale
+                    else ""
                 ),
+                references=_references(value, price_facts[f"/offers/{i}"]),
                 url=public_link(offer.url),
             )
         )
@@ -306,9 +346,12 @@ def from_joint(canonical: bytes, *, exported_at: datetime) -> Publication:
     claims = {c.claim_id: c for c in r.report_claims}
     blocks: dict[str, TextBlock] = {}
     for claim in r.report_claims:
-        # Saved conclusions and their qualifications are immutable publication text.
-        # Readable fact formatting belongs in the separate evidence appendix.
-        text = claim.statement
+        # Integrity has already bound observations to their exact typed originals.
+        text = (
+            reader_text(value, facts[claim.fact_ids[0]])
+            if claim.classification != "analysis_inference"
+            else claim.statement
+        )
         qualifiers = tuple(
             dict.fromkeys(
                 f"{facts[key].language} / {facts[key].polarity}"
@@ -323,14 +366,32 @@ def from_joint(canonical: bytes, *, exported_at: datetime) -> Publication:
         )
     sections = []
     for section in r.sections:
-        # Strict JointReport validates summary == the first owned claim.
-        # Render the complete saved claim once, including its qualifications.
-        # Typed fact formatting in the appendix never replaces a claim.
-        content = [blocks[key] for key in section.claim_ids]
+        # Consolidate only an exact typed owner in its own reading chapter.
+        content = []
+        for key in section.claim_ids:
+            claim = claims[key]
+            fact = facts[claim.fact_ids[0]]
+            consolidated = claim.classification != "analysis_inference" and (
+                section.section_id == "professional_critic_evaluation"
+                and (
+                    critic_owner(value, fact) is not None
+                    or fact.kind == "critic_metric"
+                    and fact.locator
+                    in {
+                        "/top_critic_average",
+                        "/all_numeric_review_average",
+                        "/critics_recommend_percent",
+                    }
+                )
+                or section.section_id == "pricing_and_promotions"
+                and offer_owner(value, fact) is not None
+            )
+            if not consolidated:
+                content.append(blocks[key])
         if section.section_id == "professional_critic_evaluation":
-            content.extend(_critic_blocks(value))
+            content = _critic_blocks(value) + content
         if section.section_id == "pricing_and_promotions":
-            content.extend(_price_blocks(value))
+            content = _price_blocks(value) + content
         if section.section_id == "player_feedback_themes":
             content.append(
                 TextBlock(
@@ -371,8 +432,8 @@ def from_joint(canonical: bytes, *, exported_at: datetime) -> Publication:
         metrics.append(
             Metric(
                 label="Top Critic Average",
-                value=str(value.critic_evidence.projection.top_critic_average),
-                qualification="/ 100 · mixed platforms · numeric denominator unknown",
+                value=rounded(value.critic_evidence.projection.top_critic_average),
+                qualification="/ 100 · mixed platforms · denominator unknown · rounded",
             )
         )
     if value.pricing:
@@ -390,7 +451,10 @@ def from_joint(canonical: bytes, *, exported_at: datetime) -> Publication:
     p = value.igdb_projection
     if p:
         for label, items in (
-            ("Platforms", p.platforms),
+            (
+                "Source-listed platforms (release not independently verified)",
+                p.platforms,
+            ),
             ("Developer", p.developers),
             ("Publisher", p.publishers),
         ):
@@ -407,6 +471,18 @@ def from_joint(canonical: bytes, *, exported_at: datetime) -> Publication:
             )
     scope = value.descriptor.scope
     publication = Publication(
+        claims=tuple(
+            PublicationClaim(
+                key=claim.claim_id,
+                section=claim.section_id,
+                classification=claim.classification,
+                facts=claim.fact_ids,
+                sources=tuple(
+                    dict.fromkeys(facts[key].source_id for key in claim.fact_ids)
+                ),
+            )
+            for claim in r.report_claims
+        ),
         title=r.research_object.title,
         report_id=r.report_id,
         igdb_id=int(r.research_object.canonical_source_id),
@@ -442,7 +518,7 @@ def from_joint(canonical: bytes, *, exported_at: datetime) -> Publication:
                 key=f.fact_id,
                 source=f.source_id,
                 locator=f.locator,
-                text=_publication_fact_text(f),
+                text=reader_text(value, f, exact=True),
                 qualifications=" / ".join(
                     x for x in (f.kind, f.language, f.polarity) if x
                 ),

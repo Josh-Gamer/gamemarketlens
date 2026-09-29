@@ -132,9 +132,15 @@ finite public route/static validation and an independently admitted private
 image bridge. Its initial joint PDF v4 supports saved complete/partial/no-image
 editions with fixed vector page decoration. The [interface follow-up](gamemarketlens-interface-preferences.md)
 adds bilingual presentation, themes and PDF v5's fixed wordmark/two-decimal
-prices. These are implementation facts and bounded synthetic acceptance;
-[current handoff](../../PROJECT_HANDOFF.md) owns exact CI and normal deployment
-observations. No public access or private-production PDF acceptance is implied.
+prices. Those initial slices had bounded synthetic acceptance; the separately
+dated real Web/PDF/cache acceptance and early closure are recorded above.
+The [reader-facing v6 follow-up](reader-facing-research-pdf.md) uses typed prose,
+complete evidence mappings and exact-value appendices. Its September29 no-image
+rendition from unchanged real originals has29 inspected pages and explicit author
+reading/native-link acceptance. This is bounded offline acceptance; it does not
+refresh production evidence or reopen image admission. The [current handoff](../../PROJECT_HANDOFF.md) owns exact CI
+and normal deployment observations; public access and wider acceptance remain
+unclosed.
 
 ## Custody and unclosed work
 

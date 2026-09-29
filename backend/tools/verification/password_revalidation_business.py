@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import UTC, datetime, timedelta
+from datetime import timedelta
 from uuid import uuid4
 
 from sqlalchemy import text
@@ -63,8 +63,10 @@ def verify(
     )
     configure(runtime, None)
     configure(runtime, owner)
-    now = datetime.now(UTC)
-    selected = scope(("opencritic",))
+    # PostgreSQL owns manifest admission time; avoid a host/DB clock race.
+    with admin.connect() as connection:
+        now = connection.execute(text("SELECT clock_timestamp()")).scalar_one()
+    selected = scope(("opencritic",), at=now)
     manifest = JointIdentityManifest(
         manifest_id=uuid4(),
         scope=selected,

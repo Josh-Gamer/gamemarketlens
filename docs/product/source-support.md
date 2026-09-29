@@ -71,9 +71,15 @@ each release and survives application reconstruction without refilling claims.
 The prior production windows used v1 process memory. A separately approved
 September29 v2 adoption proved real Hollow Knight Web/PDF reuse after a new
 production instance, with zero additional image-provider requests. The exact
-owner/report cache is retained only until2026-10-02T16:00:00Z; both acquisition
-claims are consumed. This finite private permission is not ongoing supplier
-collection, public redistribution or authority to restore expired bytes.
+owner/report cache was initially retained only until2026-10-02T16:00:00Z.
+The separately approved [September29 early closure](../project/saved-visual-cache-cleanup.md)
+supersedes only that active-cache statement: independent readback at
+04:40:24.963153Z found the exact admission closed, both payloads NULL and zero
+payload bytes, with configuration, acquisition claims and original deadline
+unchanged; the selector was removed. Downloaded files, WAL/backups and independent
+custody obligations were not deleted or extended by this cache action. This
+dated observation is not ongoing collection, public redistribution, a new live
+check, or authority to restore bytes.
 
 ## Versions and user-visible support
 

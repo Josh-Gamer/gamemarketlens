@@ -18,11 +18,16 @@ codex/gamemarketlens-r6-redesign. Final moved-main and delivery checks remain.
 The author explicitly adopted the supplied R6 document as execution instructions,
 superseding earlier unexecuted website prompts. React/TypeScript/Vite remain;
 Tailwind, shadcn/ui Base UI source components, Lucide and original GameMarketLens
-components replace the main site's MUI presentation. This includes all supported
-protected report families, not only joint. Only actual opt-in local Legacy may
-retain MUI. Logo is now in scope, superseding the brief's independent-commission
-statement. No model/provider, schema, source permission, quota, session-policy,
-production SQL, real identity or live research authority is added.
+components replaced the main site's MUI presentation across supported protected
+report families. The then-retained local Legacy/MUI exception is historical:
+[frontend retirement](legacy-frontend-retirement.md) removed that UI and
+MUI/Emotion, and [backend retirement](legacy-backend-retirement.md) removed
+exclusive old generation/capture paths. Old data/read-delete/custody survive.
+Logo entered scope, superseding the brief's independent-commission statement.
+The [reader-facing v6 follow-up](reader-facing-research-pdf.md) changes only the
+affected PDF/Web prose and retains this design; its acceptance is separate.
+No model/provider, schema, source permission, quota, session-policy, production
+SQL, real identity or live research authority is added.
 
 ## Page / state / owner / migration / acceptance map
 
@@ -450,18 +455,19 @@ Library rows use GameMarketLens styles. The router preserves the original
 AccountSession, PrivateSessionGate, transport and workflow owners. Research
 remains mounted while hidden; Library stays lazy; hard epochs clear private URLs.
 
-MUI/Emotion remains deliberately installed for opt-in local Legacy only:
+Historical September27 inventory, superseded by frontend retirement:
+MUI/Emotion was then installed for opt-in local Legacy only:
 AnalysisExamplesWorkspace, AdvancedToolsWorkspace, CompletedResultPanel,
 CustomAnalysisWorkspace, ExamplesAndDemosWorkspace,
 ExactIgdbCompatibilityWorkspace, GameIdentityDiagnostics, GameIdentityPanel,
 LegacyWorkbenchApp, ManualIntakeBatchEntryPanels, ManualIntakeCandidateCards,
 ManualIntakeWorkspace, ProgressiveGameIdentityPanel, SavedWorkWorkspace,
 SteamNewsSourceCandidatePanel, StructuredResultReview and theme/AppThemeProvider.
-Associated Legacy tests/theme files remain too. Tailwind Preflight is not imported;
-main reset/type rules are scoped to .gml-root and .gml-dialog. Legacy retains its
-own entry/theme/reset and the shared custom primitives it actually consumes.
-The complete shared compatibility suite is owned by material CI, not inferred
-from the main bundle guard.
+Associated Legacy tests/theme files also remained at that checkpoint; the
+exclusive files and entry/theme/reset were subsequently retired. Tailwind
+Preflight is not imported; main reset/type rules remain scoped to .gml-root and
+.gml-dialog. Current material CI covers the retained compatibility and rejected
+retired routes, not continued support for this historical Legacy inventory.
 
 | Asset | Original protected build bytes | Final protected build bytes |
 | --- | ---: | ---: |

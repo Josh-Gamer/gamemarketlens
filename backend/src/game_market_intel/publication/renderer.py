@@ -116,17 +116,11 @@ class _Layout:
         )
         self.page = 0
         self.y = TOP
-        claim_keys = dict.fromkeys(
-            key
-            for section in publication.sections
-            for block in section.blocks
-            for key in block.references
-            if key.startswith("claim-")
-        )
+        # Canonical ordering is independent of consolidated reading blocks.
         self.citations = {
             **{s.key: f"S{i:02d}" for i, s in enumerate(publication.sources, 1)},
             **{f.key: f"F{i:02d}" for i, f in enumerate(publication.facts, 1)},
-            **{key: f"C{i:02d}" for i, key in enumerate(claim_keys, 1)},
+            **{c.key: f"C{i:02d}" for i, c in enumerate(publication.claims, 1)},
         }
         self.anchors: set[str] = set()
 
@@ -269,7 +263,8 @@ class _Layout:
         inset = 82 if number else 19
         rows = _lines(title, WIDTH - inset - 18, 19, True)
         height = len(rows) * 26 + 30
-        self.ensure(height + 218)
+        # Heading gap + status line + the first block's maximum190pt keep.
+        self.ensure(height + 230)
         self.anchor(key, title, level)
         self.rect(M, self.y - height, WIDTH, height, "#10202F")
         self.rect(M, self.y - height, 4, height, self.accent)
@@ -322,10 +317,8 @@ class _Layout:
         label_height = len(_lines(block.label, WIDTH, 9, True)) * 13.14 + 3
         text_height = len(_lines(block.text, WIDTH, 11)) * 16.06 + 10
         self.ensure(min(190, label_height + text_height + tail))
-        if anchor:
-            for key in block.references:
-                if key.startswith("claim-"):
-                    self.anchor(key)
+        # Claim destinations live in the complete index, never at the first
+        # summary or consolidated block that happens to cite them.
         if block.label:
             self.paragraph(
                 block.label,
@@ -666,7 +659,11 @@ class _Layout:
                         size=8.5,
                         color="#536A79",
                     )
-        self.new_page()
+        # Reuse a sparse final body page instead of leaving only a few lines
+        # before an otherwise forced appendix page. The heading keeps its space.
+        if self.y < TOP - 180:
+            self.new_page()
+
         self.heading("Sources & evidence", key="sources")
         self.paragraph(
             "All retained facts are listed below. Claim IDs identify cited facts; "
@@ -697,6 +694,40 @@ class _Layout:
         self.paragraph("Saved source outcomes", size=14, display=True, keep_after=70)
         for block in self.p.outcomes:
             self.block(block)
+        self.paragraph(
+            "Claim index / original ownership", size=14, display=True, keep_after=70
+        )
+        self.paragraph(
+            "Each saved claim retains its ID, classification, chapter and exact "
+            "fact/source mapping. Structured observations use reader projections; "
+            "their exact fields follow below. Original claim strings remain in "
+            "the canonical JSON and Evidence view.",
+            size=10,
+        )
+        for claim in self.p.claims:
+            self.ensure(100)
+            self.anchor(claim.key)
+            self.paragraph(
+                f"[{self.citations[claim.key]}] {claim.key} / {claim.classification}",
+                size=9,
+                color=self.accent,
+                after=4,
+            )
+            self.paragraph(
+                "Owned chapter: " + claim.section.replace("_", " "),
+                size=9,
+                color=self.accent,
+                destination=claim.section,
+                after=4,
+            )
+            for key in (*claim.facts, *claim.sources):
+                self.paragraph(
+                    f"[{self.citations[key]}] {key}",
+                    size=8.5,
+                    color=self.accent,
+                    destination=key,
+                    after=3,
+                )
         for fact in self.p.facts:
             claim_mapping = (
                 ", ".join(f"[{self.citations[key]}] {key}" for key in fact.claims)
@@ -787,6 +818,9 @@ class _Layout:
         self.cover()
         self.contents()
         self.body()
+        expected = set(self.citations) | {s.key for s in self.p.sections}
+        if not expected <= self.anchors:
+            raise ValueError("PDF reference destinations are incomplete.")
         self.canvas.save()
         data = self.out.getvalue()
         if not data.startswith(b"%PDF-") or len(data) > MAX_PDF_BYTES:

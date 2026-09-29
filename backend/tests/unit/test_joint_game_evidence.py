@@ -74,7 +74,9 @@ GRANT = UUID(int=172)
 RUN = UUID(int=173)
 
 
-def scope(requested: tuple[Stream, ...] = ("igdb",)) -> JointScope:
+def scope(
+    requested: tuple[Stream, ...] = ("igdb",), *, at: datetime = NOW
+) -> JointScope:
     original = ResearchObjectInput(
         title="Clockwork Orchard",
         canonical_source="IGDB",
@@ -118,7 +120,7 @@ def scope(requested: tuple[Stream, ...] = ("igdb",)) -> JointScope:
                 model_metrics=True,
                 display=True,
                 export=True,
-                retention_until=NOW + timedelta(days=5),
+                retention_until=at + timedelta(days=5),
             )
             for stream in requested
         ),

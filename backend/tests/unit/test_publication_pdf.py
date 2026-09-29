@@ -44,7 +44,8 @@ from tools.verification.publication_fixtures import BASIS, NOW, canonical, prepa
     ],
 )
 def test_complete_selectable_embedded_linked_and_repeatable(case: str) -> None:
-    publication, assets = prepared(case)
+    original = canonical(case)
+    publication, assets = prepared(case, original=original)
     first = render_pdf(publication, assets)
     assert render_pdf(publication, assets) == first
     reader = PdfReader(io.BytesIO(first))
@@ -76,12 +77,41 @@ def test_complete_selectable_embedded_linked_and_repeatable(case: str) -> None:
     for fact in publication.facts:
         assert fact.key in text and fact.source in text
     assert publication.canonical_sha256 in text
-    saved = JointReportExport.model_validate_json(canonical(case))
+    saved = JointReportExport.model_validate_json(original, strict=True)
     compact_body = "".join(body.split())
+    saved_facts = {fact.fact_id: fact for fact in saved.report.structured_facts}
     for claim in saved.report.report_claims:
-        assert "".join(claim.statement.split()) in compact_body
+        assert claim.claim_id in text
+        assert claim.classification in text
+        saved_fact = saved_facts[claim.fact_ids[0]]
+        if claim.classification == "analysis_inference" or saved_fact.kind not in {
+            "critic_entry",
+            "critic_metric",
+            "offer",
+        }:
+            assert "".join(claim.statement.split()) in compact_body
+        for key in claim.fact_ids:
+            assert key in text
+    for section in publication.sections:
+        for block in section.blocks:
+            assert "".join(block.text.split()) in compact_body
+    for fact in publication.facts:
+        assert "".join(fact.text.split()) in compact_body
+    page_ids = {
+        page.indirect_reference.idnum
+        for page in reader.pages
+        if page.indirect_reference is not None
+    }
+    internal_links = 0
+    for page in reader.pages:
+        for reference in page.get("/Annots", []):
+            annotation = reference.get_object()
+            if destination := annotation.get("/Dest"):
+                assert destination[0].idnum in page_ids
+                internal_links += 1
+    assert internal_links >= len(publication.claims) + len(publication.facts) + 14
     assert "gamemarketlens-brand-v2" in text
-    assert "gamemarketlens-joint-a4-v5" in text
+    assert "gamemarketlens-joint-a4-v6" in text
     assert "GameMarketLens" in reader.pages[0].extract_text()
     assert "GameMarketLens" in reader.pages[-1].extract_text()
     assert publication.generated_at in text and publication.exported_at in text

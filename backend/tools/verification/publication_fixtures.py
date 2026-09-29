@@ -65,13 +65,34 @@ def canonical(case: str) -> bytes:
         fixtures.failures["opencritic"] = 503
     if case == "critic-without-excerpt":
         fixtures.critic.high[0]["snippet"] = None
+    if case == "reader-boundaries":
+        fixtures.critic.high[0].update(
+            score=80,
+            ScoreFormat={
+                "isNumeric": True,
+                "base": 20,
+                "numDecimals": 1,
+                "name": "Five-point",
+                "shortName": "x / 5",
+            },
+        )
+        fixtures.critic.detail.update(
+            topCriticScore=92.86086956521739,
+            averageScore=90.88088235294117,
+            percentRecommended=96.66666666666667,
+        )
     exported, _, _ = run_fixture(fixtures)
     assert isinstance(exported, JointReportExport)
     return exported.model_dump_json().encode("utf-8")
 
 
-def prepared(case: str) -> tuple[Publication, AssetBundle]:
-    publication = from_joint(canonical(case), exported_at=datetime.now(UTC))
+def prepared(
+    case: str, *, original: bytes | None = None
+) -> tuple[Publication, AssetBundle]:
+    publication = from_joint(
+        canonical(case) if original is None else original,
+        exported_at=datetime.now(UTC),
+    )
     if case == "bilingual-no-image":
         return publication, AssetBundle(status="No game images: brand-only edition.")
     portrait = case == "partial-cover"

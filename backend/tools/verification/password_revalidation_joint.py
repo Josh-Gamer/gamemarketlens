@@ -8,6 +8,7 @@ from datetime import UTC, datetime, timedelta
 from uuid import uuid4
 
 import httpx
+from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 from game_market_intel.api.bff_application_config import (
@@ -83,8 +84,10 @@ def verify(
     output,
 ):
     fixture, model = JointFixtures(), MockModel()
-    now = datetime.now(UTC)
-    selected = scope(STREAMS)
+    # PostgreSQL owns manifest admission time; avoid a host/DB clock race.
+    with admin.connect() as connection:
+        now = connection.execute(text("SELECT clock_timestamp()")).scalar_one()
+    selected = scope(STREAMS, at=now)
     manifest = JointIdentityManifest(
         manifest_id=uuid4(),
         scope=selected,

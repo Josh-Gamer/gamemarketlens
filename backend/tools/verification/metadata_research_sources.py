@@ -19,8 +19,20 @@ from game_market_intel.sources.wikidata_game_profile import (
 
 if TYPE_CHECKING:
     import test_bff_direct_research_runtime as fixtures
+    from test_backend_selected_igdb_wikidata_report_api import (
+        _external_id,
+        _qualifier,
+        _statement,
+        _time_value,
+    )
     from test_research_cost_luna import luna_model
 else:
+    from tests.integration.test_backend_selected_igdb_wikidata_report_api import (
+        _external_id,
+        _qualifier,
+        _statement,
+        _time_value,
+    )
     from tests.unit import test_bff_direct_research_runtime as fixtures
     from tests.unit.test_research_cost_luna import luna_model
 
@@ -41,21 +53,7 @@ class MetadataTransport(fixtures.SyntheticIdentityTransport):
         return value
 
     def wikidata_payload(self) -> dict[str, Any]:
-        if TYPE_CHECKING:
-            from test_backend_selected_igdb_wikidata_report_api import (
-                _external_id,
-                _qualifier,
-                _statement,
-                _time_value,
-            )
-        else:
-            from tests.integration.test_backend_selected_igdb_wikidata_report_api import (  # noqa: E501
-                _external_id,
-                _qualifier,
-                _statement,
-                _time_value,
-            )
-
+        # Module-level TYPE_CHECKING branches keep one canonical test module.
         value = fixtures.wikidata_payload()
         entity = value["entities"].pop("Q42")
         entity["id"] = self.qid

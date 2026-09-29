@@ -1,9 +1,15 @@
 # GameMarketLens branded research PDF — Phase 6G / R4–R6
 
-Role: current implementation and acceptance record for the author-approved
-2026-09-27 slice, recorded at material preparation. Final delivery/CI state is
-owned by the current handoff and compact ledger entry. This record does not assert
-author visual approval, live IGDB adoption or production PDF acceptance.
+Role: dated implementation and acceptance record for the author-approved
+2026-09-27 PDF slice. Later whole-site/interface revisions and separately approved
+live image/cache evidence retain their own dates and limits in the linked records.
+The [September29 reader-facing v6 record](reader-facing-research-pdf.md) supersedes
+only the requirement to print every raw structured claim verbatim in the reading
+body. Complete semantic content, original byte/hash and strict canonical
+integrity, classifications, evidence mappings and saved limitations remain
+mandatory. The linked slice separately records September29 unchanged-original,
+29-page no-image conversion and author reading/native-link acceptance. This history
+and the earlier image aesthetic approval do not supply those v6 observations.
 
 ## Authority and scope
 
@@ -18,9 +24,11 @@ Prior accepted material `f56d5ce163179f67a2d46b6fb590545086e9bda8`, material CI
 
 GameMarketLens and https://gamemarketlens.com are adopted for public publication.
 Engineering identifiers, canonical schemas, report families and security
-configuration retain their names. The [existing brand brief](frontend-brand-brief.md)
-now owns the complete whole-site redesign as the single next outcome. It is not
-a recoloring exercise and is not implemented in this PDF slice.
+configuration retain their names. At this historical checkpoint, the
+[brand brief](frontend-brand-brief.md) selected the whole-site redesign next;
+the later [delivered redesign](gamemarketlens-website-redesign.md) and
+[interface preferences](gamemarketlens-interface-preferences.md) own that work.
+It is not an outstanding instruction to rebuild the site.
 
 ## Reference learning and design
 
@@ -386,10 +394,12 @@ public readiness alone cannot identify deployed code. The resumed observations
 below supersede only those two unfinished dispositions. Native Save As retains
 its independent NOT RUN disposition.
 
-The sole subsequent implementation outcome remains the full GameMarketLens
-site redesign in the existing brief. It is not owner ZIP or repeated Auth0
-inquiry. Three actual v2 PDFs and key-page previews are delivered for the author
-to judge the revised art direction; test success does not imply that approval.
+At this v2 checkpoint, the subsequent outcome was the full GameMarketLens
+site redesign, since delivered in its own record. The three v2 PDFs and previews
+were submitted for the author's judgement; their tests did not establish
+aesthetic approval. Later visual acceptance is separately dated and bounded.
+Owner ZIP and the exact Auth0 entitlement inquiry remain paused obligations,
+not implied work for this PDF history.
 
 ## Resumed v2 disk and deployment acceptance — September27
 

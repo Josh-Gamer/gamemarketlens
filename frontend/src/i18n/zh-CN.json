@@ -1,4 +1,10 @@
 {
+  "Scale unknown": "量表未知",
+  "Original language: ": "原文语言：",
+  "High/low are score order, not sentiment. See the critic chapter for the complete sample and qualifications.": "高／低指评分顺序，不表示情绪。完整样本和限定条件见媒体评价章节。",
+  "Dated US / USD / Windows offer. Display rounded to two decimals; see Pricing for exact terms, retrieval time and limitations. No checkout guarantee.": "带时间的美国／美元／Windows 报价。显示值保留两位小数；具体条款、获取时间和限制见价格章节。不保证结算价。",
+  "Mixed-platform aggregate; not player sentiment, sales or commercial success.": "跨平台汇总，不代表玩家情绪、销量或商业成功。",
+  "Reader presentation is limited for this saved observation. Inspect its ID in Evidence and the original JSON/Markdown.": "这条已保存观察的阅读呈现受限。请按其 ID 查看证据和原始 JSON／Markdown。",
   "Account": "账户",
   "Account & security": "账户与安全",
   "Sign out": "退出登录",
