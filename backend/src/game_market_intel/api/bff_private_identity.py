@@ -146,7 +146,7 @@ async def _selected_wikidata_binding(
         platform="provider_native",
         region="provider_native",
     )
-    result = () if existing is not None else (wiki_binding,)
+    result: tuple[JointBinding, ...] = () if existing is not None else (wiki_binding,)
     critic_id = (
         opencritic_id(payload, qid) if discover_critic and steam is None else None
     )

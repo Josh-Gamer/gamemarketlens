@@ -520,3 +520,9 @@ was claimed. Full backend, Linux/win32 typing, frontend/extension/build and CLI
 suites are NOT RERUN locally; actual material CI owns them. Task-PG was not rerun:
 static inspection found no DDL, privilege or database command change, and the
 existing SC3/r4pa0030 JSON object storage admits this optional scope descriptor.
+
+Initial material CI36701129286/job109840563995 on97134ad failed full610-file
+mypy: bff_private_identity inferred a zero/one-element tuple before appending the
+independent critic binding. Ruff passed; all later runtime gates were skipped.
+The variable now explicitly uses tuple[JointBinding, ...]; focused direct-file
+mypy and Ruff/format passed. This is a typing correction, not an assertion change.
