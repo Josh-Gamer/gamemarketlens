@@ -170,10 +170,25 @@ export function OriginalProviderRecord({ record }: { record: ProviderIdentityRec
   </Card>;
 }
 
-export function CapabilityRows({ match, joint = false }: { match: GameIdentityMatch; joint?: boolean }) {
+function jointRecordSupported(record: ProviderIdentityRecord): boolean {
+  if (record.provider !== "igdb") return false;
+  const kind = record.entity_class ?? "unknown";
+  if (!["main/base game", "unknown", "remake", "remaster", "port", "expanded game",
+    "standalone expansion", "DLC", "expansion", "episode", "version/edition"].includes(kind)) return false;
+  const context = record.provider_relation_context;
+  return !["main/base game", "unknown"].includes(kind) || context.parent_game === null ||
+    context.version_parent !== null || context.version_title !== null;
+}
+
+export function CapabilityRows({ match, joint = false, records }: {
+  match: GameIdentityMatch; joint?: boolean; records?: ProviderIdentityRecord[]
+}) {
   const capability = match.capabilities;
-  const supported = capability.runtime_report_supported && (!joint || capability.source_coverage_available.includes("igdb"));
-  const explanation = joint ? supported
+  const unsupportedType = joint && records?.some(record => record.provider === "igdb" && !jointRecordSupported(record));
+  const supported = capability.runtime_report_supported && !unsupportedType && (!joint || capability.source_coverage_available.includes("igdb"));
+  const explanation = unsupportedType
+    ? "This game type or edition is not supported by the current research scope. You can inspect the search result, but cannot generate a report for it."
+    : joint ? supported
     ? "Select this game to verify its IGDB identity and available sources for a joint report."
     : "This result can be inspected, but a joint report requires a verified IGDB game. Try another search or select a result containing IGDB."
     : capability.runtime_report_explanation;
@@ -183,7 +198,7 @@ export function CapabilityRows({ match, joint = false }: { match: GameIdentityMa
       <span><UiText text={capability.identity_selectability_explanation} /></span>
     </dd></div>
     <div><dt><UiText text={"Current runtime report supported"} /></dt><dd>
-      <strong><UiText text={capabilityLabel(supported)} /></strong>
+      <strong><UiText text={joint && supported ? "Pending verification" : capabilityLabel(supported)} /></strong>
       <span><UiText text={explanation} /></span>
     </dd></div>
     <div><dt><UiText text={"Source coverage available"} /></dt><dd>
@@ -226,7 +241,7 @@ function MatchCard({
       {match.capabilities.identity_selectable ? <Button
         className={[buttonStyles.button, buttonStyles.primary].join(" ")}
         onClick={(event) => onSelect(match, event.currentTarget)}
-        disabled={disabled}
+        disabled={disabled || joint && records.some(record => record.provider === "igdb" && !jointRecordSupported(record))}
         type="button"
         variant="contained"
       ><UiText text={"Select "} />{match.display_title}</Button> : null}
@@ -238,7 +253,7 @@ function MatchCard({
     </ul>
     {!match.capabilities.identity_selectable ? <p className={styles.disabledReason}><UiText text={"Not selectable: "} /><UiText text={match.capabilities.identity_selectability_explanation} />
     </p> : null}
-    <CapabilityRows match={match} joint={joint} />
+    <CapabilityRows match={match} joint={joint} records={records} />
     <details className={styles.originalRecords}>
       <summary><UiText text={"Original provider records retained ("} />{records.length})</summary>
       <div className={styles.recordGrid}>

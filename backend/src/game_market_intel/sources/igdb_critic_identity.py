@@ -31,6 +31,13 @@ class IgdbCriticGameProfileAdapter(IgdbGameProfileSourceAdapter):
     def build_query(self, igdb_id: int) -> str:
         return IgdbItadGameProfileAdapter().build_query(igdb_id)
 
+    def validate_profile(self, profile: ProjectedIgdbGameProfile) -> None:
+        if (
+            profile.structured_projection.game_type is None
+            or profile.structured_projection.game_type.casefold() != "main game"
+        ):
+            raise IgdbGameProfileProjectionError
+
     def project(
         self, payload: Any, requested_id: int, *, retrieved_at: datetime
     ) -> CriticBoundIgdbProfile:
@@ -66,11 +73,7 @@ class IgdbCriticGameProfileAdapter(IgdbGameProfileSourceAdapter):
             requested_id,
             retrieved_at=retrieved_at,
         )
-        if (
-            profile.structured_projection.game_type is None
-            or profile.structured_projection.game_type.casefold() != "main game"
-        ):
-            raise IgdbGameProfileProjectionError
+        self.validate_profile(profile)
         return CriticBoundIgdbProfile(
             source_game_id=profile.source_game_id,
             title=profile.title,

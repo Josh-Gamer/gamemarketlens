@@ -24,6 +24,9 @@ from game_market_intel.research_reports.joint_contract import (
     digest,
 )
 from game_market_intel.research_reports.opencritic_evidence import safe_critic_text
+from game_market_intel.research_reports.selected_game_scope import (
+    require_selected_profile,
+)
 from game_market_intel.research_reports.synthesis import FACT_TYPE_SECTION_MATRIX
 from game_market_intel.research_reports.wikidata_fact_projector import (
     WikidataStructuredFactProjector,
@@ -175,17 +178,7 @@ def project_joint_source(
     selected = scope.research_object
     if stream == "igdb" and isinstance(value, ProjectedIgdbGameProfile):
         projection = value.structured_projection
-        if (
-            str(value.source_game_id) != selected.canonical_source_id
-            or value.title.casefold() != selected.title.casefold()
-            or projection.parent_game is not None
-            or projection.version_parent is not None
-            or (
-                projection.game_type is not None
-                and projection.game_type.casefold() != "main game"
-            )
-        ):
-            raise JointStop("identity_conflict")
+        require_selected_profile(scope, value)
         _, material = build_igdb_validated_material(value, revision=selected.revision)
         source = _source(
             scope,

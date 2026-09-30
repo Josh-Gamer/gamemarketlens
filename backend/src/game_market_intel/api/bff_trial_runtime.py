@@ -52,6 +52,7 @@ from game_market_intel.research_reports.providers.openai_provider import OpenAIC
 from game_market_intel.research_reports.trial_policy import (
     ResearchTrialConfiguration,
     TrialSelection,
+    TrialSelectionUnsupported,
     trial_scope,
 )
 from game_market_intel.services.joint_game_evidence import JointCollectorResources
@@ -267,6 +268,9 @@ class BffTrialResearch:
                     error.reason
                     if isinstance(error, JointStop)
                     else "internal_contract",
+                    check=error.check
+                    if isinstance(error, TrialSelectionUnsupported)
+                    else None,
                 )
             raise
 

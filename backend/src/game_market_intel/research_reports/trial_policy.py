@@ -24,6 +24,7 @@ from game_market_intel.research_reports.models import (
     ResearchObject,
     ResearchObjectInput,
 )
+from game_market_intel.research_reports.selected_game_scope import private_game_type
 from game_market_intel.sources.itad_projection import Closed
 
 TRIAL_VERSION: Literal["a-only-research-trial-v1"] = "a-only-research-trial-v1"
@@ -100,6 +101,14 @@ class ResearchTrialWindow(ResearchTrialConfiguration):
             raise JointStop("deadline")
 
 
+class TrialSelectionUnsupported(JointStop):
+    """A supported identity lookup can still describe an unsupported report scope."""
+
+    def __init__(self, check: Literal["game_type", "edition_context"]) -> None:
+        self.check = check
+        super().__init__("identity_conflict")
+
+
 class TrialSelection(Closed):
     """A preparation request; the server must independently resolve its exact ID."""
 
@@ -133,13 +142,21 @@ def trial_scope(
         candidate.source_game_id != selection.igdb_id
         or candidate.identity_provenance.source_game_id != selection.igdb_id
         or candidate.canonical_title != selection.selected_title
-        or candidate.entity_class not in ("main/base game", "unknown")
-        or context.version_title is not None
-        or context.version_parent is not None
-        or context.parent_game is not None
         or url is None
     ):
         raise JointStop("identity_conflict")
+    game_type = private_game_type(candidate)
+    if game_type is None or (
+        not window.private_access and game_type not in {"base_game", "unknown"}
+    ):
+        raise TrialSelectionUnsupported("game_type")
+    edition_context = (
+        context.version_title is not None or context.version_parent is not None
+    )
+    if (edition_context and not window.private_access) or (
+        context.parent_game is not None and game_type in {"base_game", "unknown"}
+    ):
+        raise TrialSelectionUnsupported("edition_context")
     exclusions = {e.stream: e for e in binding_exclusions}
     if exclusions and not window.private_access:
         raise JointStop("identity_admission")
@@ -152,9 +169,10 @@ def trial_scope(
             provider_id=str(selection.igdb_id),
             method="canonical_igdb",
             evidence_references=(f"igdb:{selection.igdb_id}",),
-            game_type=(
-                "base_game" if candidate.entity_class == "main/base game" else "unknown"
-            ),
+            game_type=game_type,
+            edition="selected_edition"
+            if edition_context or game_type == "version"
+            else "base_game",
             platform="provider_native",
             region="provider_native",
         )

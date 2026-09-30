@@ -109,7 +109,9 @@ class BffResearchObservation:
             "joint_source_stop", {"stream": stream, "phase": phase, "reason": reason}
         )
 
-    def trial_preparation_stop(self, phase: str, reason: StopReason) -> None:
+    def trial_preparation_stop(
+        self, phase: str, reason: StopReason, *, check: str | None = None
+    ) -> None:
         if phase not in {
             "admission",
             "identity",
@@ -118,7 +120,16 @@ class BffResearchObservation:
             "manifest",
         } or reason not in get_args(StopReason):
             raise ValueError("Invalid trial preparation receipt.")
-        self._emit("trial_preparation_stop", {"phase": phase, "reason": reason})
+        if check not in {None, "game_type", "edition_context"}:
+            raise ValueError("Invalid trial preparation check.")
+        self._emit(
+            "trial_preparation_stop",
+            {
+                "phase": phase,
+                "reason": reason,
+                **({"check": check} if check is not None else {}),
+            },
+        )
 
     async def source_request(self, request: httpx.Request) -> None:
         # Record finite categories only, without URL/query/header values.

@@ -369,6 +369,7 @@ type ResearchErrorCode = Literal[
     "research_rate_limited",
     "source_age_gate_required",
     "source_identity_mismatch",
+    "selection_not_supported",
     "source_timeout",
     "source_rate_limited",
     "source_unavailable",
@@ -433,6 +434,10 @@ _ERROR_MESSAGES: dict[ResearchErrorCode, str] = {
     ),
     "source_identity_mismatch": (
         "The selected game no longer matches the source. Search and select it again."
+    ),
+    "selection_not_supported": (
+        "This game type or edition is not supported by the current research scope. "
+        "You can inspect the search result, but cannot generate a report for it."
     ),
     "source_timeout": (
         "A required source did not complete within its existing deadline."

@@ -78,13 +78,28 @@ def utc(value: datetime) -> datetime:
     return value
 
 
+type JointGameType = Literal[
+    "base_game",
+    "unknown",
+    "remake",
+    "remaster",
+    "port",
+    "expanded_game",
+    "standalone_expansion",
+    "dlc",
+    "expansion",
+    "episode",
+    "version",
+]
+
+
 class JointBinding(Closed):
     stream: Stream
     provider_id: str = Field(min_length=1, max_length=64)
     method: Literal["canonical_igdb", "official_cross_id", "author_confirmed_candidate"]
     evidence_references: tuple[Reference, ...] = Field(min_length=1, max_length=8)
-    game_type: Literal["base_game", "unknown"]
-    edition: Literal["base_game"] = "base_game"
+    game_type: JointGameType
+    edition: Literal["base_game", "selected_edition"] = "base_game"
     platform: str = Field(min_length=1, max_length=80)
     region: str = Field(min_length=1, max_length=40)
 
@@ -110,6 +125,13 @@ class JointBinding(Closed):
         }.get(self.stream)
         if upper is not None and int(self.provider_id) > upper:
             raise ValueError("Joint binding identity exceeds its provider bound.")
+        if (
+            self.game_type not in {"base_game", "unknown"}
+            or self.edition == "selected_edition"
+        ) and self.stream != "igdb":
+            raise ValueError(
+                "Only the canonical IGDB binding declares a selected type."
+            )
         if self.method == "author_confirmed_candidate" and self.stream != "opencritic":
             raise ValueError("Candidate confirmation is not adopted for this stream.")
         if (self.stream == "igdb") != (self.method == "canonical_igdb"):

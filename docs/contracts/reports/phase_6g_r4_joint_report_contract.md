@@ -12,6 +12,13 @@ child or overwrite. Direct collection, independent Reviews and substantive
 minimum evidence remain governed by this contract. No provider grant or R5
 session authority is widened.
 
+The separately approved [private-access successor](../../project/activated-feature-access.md#september30-selected-product-types-and-ff7-remake)
+admits explicitly selected single-product derivative types and isolates conflicting
+auxiliary sources in the private path. Its exact-ID/type/edition checks supersede
+only the older private Main Game-only boundary and whole-run auxiliary failure.
+It does not authorize parent-game substitution, bundle reports, new accounts,
+public source rights or changed legacy defaults.
+
 ## Original authority and decision
 
 Approved contract only, 2026-09-24 UTC, after the bounded Hollow Knight OpenCritic

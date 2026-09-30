@@ -666,10 +666,30 @@ class JointGameEvidenceService:
             and "igdb" not in verified
         ):
             raise JointStop("identity_admission")
+        early: dict[Stream, tuple[SourceOutcome, JointCollected | None]] = {}
+        if first is not None:
+            early["igdb"] = first
+        canonical = bindings["igdb"]
+        if (
+            self._auxiliary_conflicts
+            and canonical.game_type not in {"base_game", "unknown"}
+            and "steam_store" in bindings
+        ):
+            # A derivative's Store mismatch must not admit the original game's
+            # review/price/critic evidence through the same disputed Steam ID.
+            early["steam_store"] = await guarded_collect("steam_store")
+            if early["steam_store"][0].reason == "identity_conflict":
+                for dependent in scope.bindings:
+                    if dependent.stream in {"steam_reviews", "itad", "opencritic"} or (
+                        dependent.stream == "wikidata"
+                        and any(
+                            "steam:" in ref for ref in dependent.evidence_references
+                        )
+                    ):
+                        exclusions[dependent.stream] = "identity_conflict"
+        pending_streams = [stream for stream in STREAMS if stream not in early]
         tasks = [
-            asyncio.create_task(guarded_collect(stream))
-            for stream in STREAMS
-            if first is None or stream != "igdb"
+            asyncio.create_task(guarded_collect(stream)) for stream in pending_streams
         ]
         try:
             async with asyncio.timeout_at(acquisition_deadline):
@@ -679,8 +699,9 @@ class JointGameEvidenceService:
                 if not task.done():
                     task.cancel()
             await asyncio.gather(*tasks, return_exceptions=True)
-        if first is not None:
-            results.insert(0, first)
+        completed = dict(zip(pending_streams, results, strict=True))
+        completed.update(early)
+        results = [completed[stream] for stream in STREAMS]
         outcomes = tuple(result[0] for result in results)
         acquired = tuple(result[1] for result in results if result[1] is not None)
         if self._auxiliary_conflicts:

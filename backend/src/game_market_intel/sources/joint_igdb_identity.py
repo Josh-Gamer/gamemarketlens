@@ -6,16 +6,26 @@ from datetime import datetime
 from typing import Any
 
 from game_market_intel.research_reports.joint_contract import JointScope, JointStop
+from game_market_intel.research_reports.selected_game_scope import (
+    require_selected_profile,
+)
 from game_market_intel.sources.igdb_critic_identity import (
     CriticBoundIgdbProfile,
     IgdbCriticGameProfileAdapter,
 )
+from game_market_intel.sources.igdb_game_profile import ProjectedIgdbGameProfile
 
 
 class JointIgdbIdentityAdapter(IgdbCriticGameProfileAdapter):
     def __init__(self, scope: JointScope, *, auxiliary_conflicts: bool = False) -> None:
         self.scope = scope
         self.auxiliary_conflicts = auxiliary_conflicts
+
+    def validate_profile(self, profile: ProjectedIgdbGameProfile) -> None:
+        canonical = next(b for b in self.scope.bindings if b.stream == "igdb")
+        if canonical.game_type in {"base_game", "unknown"}:
+            super().validate_profile(profile)
+        require_selected_profile(self.scope, profile)
 
     def project(
         self,
@@ -25,6 +35,8 @@ class JointIgdbIdentityAdapter(IgdbCriticGameProfileAdapter):
         retrieved_at: datetime,
     ) -> CriticBoundIgdbProfile:
         selected = self.scope.research_object
+        canonical = next(b for b in self.scope.bindings if b.stream == "igdb")
+        legacy = canonical.game_type in {"base_game", "unknown"}
         if type(payload) is list and len(payload) == 1 and type(payload[0]) is dict:
             row = payload[0]
             game_type = row.get("game_type")
@@ -33,9 +45,12 @@ class JointIgdbIdentityAdapter(IgdbCriticGameProfileAdapter):
                 and row["id"] != requested_id
                 or type(row.get("name")) is str
                 and row["name"].casefold() != selected.title.casefold()
-                or row.get("parent_game") is not None
-                or row.get("version_parent") is not None
-                or type(game_type) is dict
+                or legacy
+                and row.get("parent_game") is not None
+                or legacy
+                and row.get("version_parent") is not None
+                or legacy
+                and type(game_type) is dict
                 and type(game_type.get("name")) is str
                 and game_type["name"].casefold() != "main game"
             ):

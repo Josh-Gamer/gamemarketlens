@@ -173,6 +173,7 @@ export const RESEARCH_ERROR_MESSAGES: Readonly<Record<string, readonly string[]>
     "Steam requires an age-gate action. Explicitly begin browser continuation in this application session."
   ],
   source_identity_mismatch: ["The selected game no longer matches the source. Search and select it again."],
+  selection_not_supported: ["This game type or edition is not supported by the current research scope. You can inspect the search result, but cannot generate a report for it."],
   source_timeout: ["A required source did not complete within its existing deadline."],
   source_rate_limited: ["A required source is rate limited."],
   source_unavailable: ["A required source is unavailable."],

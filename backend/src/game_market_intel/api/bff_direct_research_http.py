@@ -66,7 +66,11 @@ from game_market_intel.identity.game_matches import (
     GameIdentityMatchServiceError,
     GameIdentityMatchServiceResult,
 )
-from game_market_intel.research_reports.trial_policy import TrialSelection
+from game_market_intel.research_reports.joint_contract import JointStop
+from game_market_intel.research_reports.trial_policy import (
+    TrialSelection,
+    TrialSelectionUnsupported,
+)
 from game_market_intel.services.joint_steam_supplement import PreparedSteamSupplement
 from game_market_intel.services.owned_report_continuations import (
     ContinuationUnavailable,
@@ -407,6 +411,10 @@ def _service_failure(error: Exception) -> Response:
     from game_market_intel.sources.itad_prices import ItadSourceError
     from game_market_intel.sources.opencritic_critic import OpenCriticSourceError
 
+    if isinstance(error, TrialSelectionUnsupported):
+        return safe_research_error(409, "selection_not_supported")
+    if isinstance(error, JointStop) and error.reason == "identity_conflict":
+        return safe_research_error(409, "source_identity_mismatch")
     if isinstance(error, common.RejectedRequest):
         return safe_research_error(error.status, "invalid_request")
     if isinstance(error, SteamBrowserHandoffError):

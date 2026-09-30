@@ -19,7 +19,7 @@ export type JointSectionId = typeof JOINT_SECTIONS[number];
 type ResearchObject = AutomaticResearchReportExport["research_object"];
 export interface JointBinding {
   stream: JointStream; provider_id: string; method: string; evidence_references: string[];
-  game_type: string; edition: "base_game"; platform: string; region: string;
+  game_type: string; edition: "base_game" | "selected_edition"; platform: string; region: string;
 }
 export const BINDING_EXCLUSION_REASONS = ["identity_conflict", "binding_unverified", "provider_permission",
   "provider_quota", "timeout", "upstream_unavailable", "invalid_upstream_response", "no_data",

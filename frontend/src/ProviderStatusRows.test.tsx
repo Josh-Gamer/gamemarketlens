@@ -18,6 +18,7 @@ describe("source status meaning", () => {
     const { rerender } = render(<CapabilityRows match={match} joint />);
     expect(screen.getByText("Select this game to verify its IGDB identity and available sources for a joint report.")).toBeVisible();
     expect(screen.queryByText(match.capabilities.runtime_report_explanation)).not.toBeInTheDocument();
+    expect(screen.getByText("Current runtime report supported").closest("div")?.querySelector("strong")).toHaveTextContent("Pending verification");
     const wikiOnly = { ...match, capabilities: { ...match.capabilities,
       source_coverage_available: ["wikidata" as const] } };
     rerender(<CapabilityRows match={wikiOnly} joint />);

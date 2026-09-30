@@ -1,6 +1,6 @@
 # Private research access and complete search
 
-Status: sustained private access adopted; diagnostics and image clock-skew repair passed bounded live acceptance.
+Status: sustained private access, diagnostics and image repair accepted; approved product-type extension is under verification.
 Primary record for the current feature-access slice, based on pushed main
 `90ad5476048737070a3ac1a1023f9bf5598cb5cc`. The prior
 [Vampire preparation incident](trial-preparation-failure.md) is closed separately;
@@ -338,5 +338,79 @@ matched all five server start/stage/end records, finishing200/response_sent in
 1510ms with no observed disconnect. Screenshot bytes were inspected as JPEG and
 saved only in the external private evidence directory. No new report, PDF or
 model generation was used for this final check. The report tab remains open for
-the author. This closes the reproduced image clock-skew defect and the bounded
+the author. This closes the reproduced image clock-skew defect and its bounded
 diagnostic workflow, not general research quality or historical unknowns.
+
+## September30 selected product types and FF7 Remake
+
+Status: implementation and focused offline/browser checks complete; corrected
+material CI, deployment and live selection acceptance remain to be observed.
+This follow-up starts from 53a472bb59afdc99dda450c2fe27b8e2f92ae8c9.
+
+The author's Final Fantasy VII Remake search completed with five records from
+each identity provider. Selecting canonical IGDB11169/Q20155152 then failed:
+the correlated September30 07:49:58.570129Z preparation request reached
+phase=scope/reason=identity_conflict at07:49:59.733673Z and returned503 in1164ms.
+The chosen entity was a remake. Scope construction, report projection and the
+inherited IGDB critic collector each enforced a Main Game-only boundary. Search
+discovery was successful; the UI's unconditional supported=Yes and generic
+service-unavailable response hid the actual unsupported-type decision.
+
+The user explicitly approved remakes, remasters, ports, expanded games, standalone
+expansions, and separately identified DLCs, expansions, episodes and editions.
+For private access only, their exact IGDB ID and selected type/edition are fixed
+in the immutable scope and revalidated against fresh collection. A Main Game
+with explicit version metadata is an edition of its own selected ID; a parent
+relation never replaces that ID. Missing or changed extended-type metadata
+cannot pass as the selected product. Bundles/packs remain searchable/inspectable
+without report preparation; mods, updates, seasons and forks are not added.
+This supersedes only the private path's main/base-game-only admission boundary.
+Legacy trial/standalone critic defaults, identity mismatch checks, source-use
+permissions, explicit generation, five slots and retained original bytes remain.
+
+The official [IGDB game documentation](https://api-docs.igdb.com/#game), read
+September30, separates game_type from parent_game/version_parent/version_title.
+These relationships describe other games; they are not authority to collect
+their evidence. Fresh Store identity failure on a selected derivative excludes
+that Store and its dependent Reviews/ITAD/OpenCritic bindings before dispatch,
+plus Wikidata only when its binding depends on that same Steam edge. Independently
+bound Wikidata and substantive IGDB evidence remain usable. Ordinary source
+failures retain the previously approved isolation behavior.
+
+The frontend says pending verification for eligible records and explains
+unsupported types while preserving raw-record inspection. Unsupported selection
+now returns409/selection_not_supported; a genuine main identity mismatch returns
+409/source_identity_mismatch. Correlated scope diagnostics optionally identify
+game_type or edition_context without recording title, provider payload or secrets.
+The existing SC3/r4pa0030 JSON scope storage needs no migration; no credentials
+or production database changes are part of this correction. Additive report
+schema enums are regenerated; old scopes and originals remain readable.
+
+Local verification: focused preparation/collector/policy/observation regression
+passed68; the first complete synthetic product/source-failure/export group
+passed64; the final product/source-failure group passed56 after adding the
+Steam-dependent Wikidata exclusion. Actual collectors, immutable JSON roundtrip,
+own-ID/edition preservation, auxiliary no-dispatch and substantive-only generation
+were exercised with synthetic HTTP/model transports. Changed13 Python files
+passed Ruff/format and focused strict mypy. Frontend typecheck passed after
+correcting a new fixture's named-reference key. Initial frontend focus passed31
+with six new inspection assertions incorrectly expecting an undisplayed parent
+title; correction asserts the visible original ID/type, and all16 owning tests
+passed. The unchanged provider-status/report-schema files had already passed21.
+Full backend, Linux/win32 typing, frontend/extension/build and offline CLI gates
+are NOT RERUN locally - the actual material CI owns them.
+
+Chrome synthetic browser acceptance used the actual workspace and theme at
+320/390/640 CSS pixels; document widths305/375/625 had no horizontal overflow.
+Keyboard search moved focus to results, bundle selection was disabled, Enter
+expanded original records, remake selection remained enabled, and the finite
+Chinese unsupported error remained readable with focus on its trigger.
+Console warnings/errors were empty for the accepted fixture. The external
+fixture's initial Windows ESM path, resolver-order and missing-theme setup
+failures were corrected before acceptance; they are not product passes.
+The loopback fixture made no provider/model calls, was stopped afterward, and
+its viewport override was reset. The retained screenshot is byte-verified JPEG
+outside Git. Real200% was not independently verified; no conditional zoom trigger,
+new dialog, global typography or breakpoint changed. Task-PG was not rerun:
+no DDL, database command or privilege boundary changed. Wider live quality,
+Release and previously failed/unrun gates are not closed by these checks.

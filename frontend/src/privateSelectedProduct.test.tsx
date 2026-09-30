@@ -1,0 +1,81 @@
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { GameResearchWorkspace } from "./GameMatchTechnicalPreviewWorkspace";
+import { createGameIdentityMatchResolveData } from "./test/gameIdentityMatchFixture";
+import { InterfaceLanguageProvider } from "./i18n/InterfaceLanguage";
+
+const workflow = vi.hoisted(() => ({
+  kind: "protected", current: () => true, canGenerate: () => true,
+  onInvalidation: () => () => undefined,
+  resolveGameIdentityMatches: vi.fn(), prepareTrial: vi.fn()
+}));
+vi.mock("./reportWorkflow", () => ({ useReportWorkflow: () => workflow }));
+
+function searchFixture(kind: string, edition = false) {
+  const data = createGameIdentityMatchResolveData();
+  data.requested_language = "en";
+  const record = data.provider_records.find(row => row.provider === "igdb")!;
+  record.entity_class = kind;
+  record.provider_relation_context = {
+    parent_game: { provider_record_id: 99, name: "Original Game" },
+    version_title: edition ? "Deluxe" : null,
+    version_parent: edition ? { provider_record_id: 99, name: "Original Game" } : null
+  };
+  return { operation: "trial_game_search", matches: data, ends_at: null };
+}
+async function search(kind: string, edition = false, chinese = false) {
+  workflow.resolveGameIdentityMatches.mockResolvedValue({
+    data: searchFixture(kind, edition), warnings: [], errors: []
+  });
+  render(<InterfaceLanguageProvider initialLanguage={chinese ? "zh-CN" : "en"}>
+    <GameResearchWorkspace active />
+  </InterfaceLanguageProvider>);
+  fireEvent.change(screen.getByLabelText(chinese ? "游戏名称" : "Game name"), {
+    target: { value: "Synthetic Lantern" }
+  });
+  fireEvent.click(screen.getByRole("button", { name: chinese ? "搜索游戏" : "Search games" }));
+  return screen.findByRole("button", { name: /^(Select |选择 )Synthetic Lantern$/ });
+}
+beforeEach(() => {
+  vi.clearAllMocks();
+  workflow.prepareTrial.mockResolvedValue({ data: null, warnings: [], errors: [{
+    category: "selection_not_supported",
+    message: "This game type or edition is not supported by the current research scope. You can inspect the search result, but cannot generate a report for it.",
+    field: null
+  }] });
+});
+describe("private selected product scope", () => {
+  it.each(["remake", "remaster", "port", "expanded game", "standalone expansion", "DLC", "expansion", "episode", "version/edition"])(
+    "prepares %s by its own ID even with a parent relation", async kind => {
+      const select = await search(kind);
+      expect(select).toBeEnabled();
+      expect(screen.getByText("Pending verification")).toBeVisible();
+      fireEvent.click(select);
+      await waitFor(() => expect(workflow.prepareTrial).toHaveBeenCalledTimes(1));
+      expect(workflow.prepareTrial.mock.calls[0]![0]).toEqual({
+        igdb_id: 101, selected_title: "Synthetic Lantern", language: "en", wikidata_qid: "Q101"
+      });
+      expect(workflow.resolveGameIdentityMatches).toHaveBeenCalledTimes(1);
+    }
+  );
+  it("preserves a separately identified Main Game edition", async () => {
+    const select = await search("main/base game", true);
+    expect(select).toBeEnabled();
+    fireEvent.click(select);
+    await waitFor(() => expect(workflow.prepareTrial).toHaveBeenCalledTimes(1));
+    expect(workflow.prepareTrial.mock.calls[0]![0].igdb_id).toBe(101);
+  });
+  it.each(["bundle", "pack", "mod", "update", "season", "fork"])(
+    "keeps %s inspectable without starting preparation", async kind => {
+      const select = await search(kind);
+      expect(select).toBeDisabled();
+      fireEvent.click(select);
+      expect(workflow.prepareTrial).not.toHaveBeenCalled();
+      expect(screen.getByText("This game type or edition is not supported by the current research scope. You can inspect the search result, but cannot generate a report for it.")).toBeVisible();
+      fireEvent.click(screen.getByText("Original provider records retained (", { exact: false }));
+      const original = screen.getByRole("heading", { name: "IGDB original record" }).closest("article")!;
+      expect(within(original).getByText("101")).toBeVisible();
+      expect(within(original).getByText(kind)).toBeVisible();
+    }
+  );
+});

@@ -6,9 +6,14 @@ owns the bounded September26,2026 Hollow Knight observation and failures.
 
 Private search queries IGDB and Wikidata when admitted. A source disabled by
 configuration is labelled as not queried, separately from an actual outage.
-Joint reports require a verified IGDB main identity. Once verified, an auxiliary
-binding conflict or ordinary provider credential/quota/network failure excludes
-only that source. Remaining substantive evidence may support a limited report.
+Private joint reports require one verified canonical IGDB product: base games,
+remakes, remasters, ports, expanded games, standalone expansions, or separately
+identified DLCs, expansions, episodes and editions. The selected ID/type/edition
+is preserved; parent/base-game evidence is not inherited. Bundles and packs can
+be searched and inspected, but cannot generate reports. Source availability and
+evidence sufficiency are verified after selection, not guaranteed by search.
+Once verified, an auxiliary binding conflict or ordinary provider failure excludes
+that source; dependent bindings sharing a disputed identity are also excluded. Remaining substantive evidence may support a limited report.
 Account/session failure and ambiguous operation cleanup remain hard stops.
 Exclusions are saved and shown; missing evidence is never invented.
 The [private-access record](../project/activated-feature-access.md) separates
