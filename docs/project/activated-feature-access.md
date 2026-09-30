@@ -865,7 +865,17 @@ diagnostics); two-root focused typing/Ruff/format passed. New synthetic fixtures
 cover both title stages, whitespace/NBSP, main-game/edition/sequel/soundtrack
 conflicts, wrong AppID/UUID and package rejection. Complete backend/platform
 typing/CLI acceptance belongs to the new material CI; live DLC prepare acceptance
-is still pending. This is not yet evidence that the production exclusion is fixed.
+completed on452169a39f3a3f32a23a3c558f7c733e31852862 (tree
+5fbe5b40af0f634cc6aac17fe6ff95caee37ba5b, parent30d8f58). CI36750459364/
+job110007443297 passed9859 backend/two skips,622-file Linux/win32 typing,
+Ruff/format and offline CLI; unchanged frontend/extension were intentional skips.
+Render dep-daukap5g1s2s73cl2pg0 became Live, startup17:24:13.367797Z.
+Fresh same-DLC preparation request8d46e87c-fe70-4c3a-a363-f92493fe18bd returned200;
+all six streams, including ITAD, were matched without the prior price exclusion.
+This proves the prior title-format rejection is resolved in preparation (which
+performs lookup/info/prices), not a newly saved DLC report. No DLC generation
+was attempted because A's remaining slot is reserved for Hades II. The private
+screenshot dlc-itad-binding-fixed.jpg is outside Git.
 
 The author's additional Wikidata-field request now has its own
 [bounded context implementation record](wikidata-statement-context.md), which owns

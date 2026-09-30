@@ -102,13 +102,39 @@ pass25 focused tests; five-root typing and three-file Ruff/format passed. Initia
 format/unused-import checks occurred during an incomplete edit batch and were fixed;
 two insertion anchors were rejected before their writes, then expanded explicitly.
 The corrected public probe reaches all ten structured fact owners without error.
-Production generation still awaits the correction's material CI and deployment.
-Complete local suites were not duplicated; they are CI-owned.
+Correction95de3e217aab9de2bbe9bc845a1f758ce3f66687 (tree
+81a9a4d3aeb22612b5e4ec33b22f23a4fcff9958, parent452169a) passed actual
+CI36751674945/job110011604567:9861 backend/two existing skips,622-file
+Linux/win32 typing, Ruff/format and two offline CLI paths/zero provider calls.
+Unchanged frontend/extension were intentional backend-scope skips;30d8f58's
+full frontend/extension acceptance above remains distinct. Render
+dep-daukglo473hc739nc8vg became Live on95de3e2; startup17:36:49.442843Z
+was independently observed. Complete local suites were not duplicated.
+
+The fresh Hades II request6d12c11f-dd22-472f-ac37-bfebc844864c returned200
+and saved report-3ea988d24d09:47 facts,37 claims and six acquired streams.
+Its Wikidata projection retains13 statement contexts,21 qualifiers and six
+reference groups, including four distinct publication-date statements, with no
+projection omissions. Stream coverage is complete for IGDB/Wikidata/Store;
+Reviews/OpenCritic/ITAD and overall coverage remain partial. Reopening used
+fresh report and presentation GET200 and preserved the complete parsed export.
+Old report-a15ef8e97153 also reopened200 with its original absent context and
+unchanged parsed export before the joint-only bound correction. No saved bytes
+were rewritten and no existing report was deleted.
+
+Wikidata evidence filtering, keyboard open/Escape/focus return and wrapped date
+context passed actual320/390/640 CSS-pixel checks with no page/dialog horizontal
+overflow. The browser-wide viewport override did not affect the claimed tab;
+it was reset, and tab-scoped metrics were calibrated to observed CSS widths
+under the existing browser scale, then cleared. Real Chrome200% was not tested
+or inferred from these widths; this change has no mandatory real-zoom trigger.
+No new browser error/warning was observed during this successful verification.
+The saved success screenshot is private and outside Git.
 
 Mandatory entry-document review covered AGENTS, handoff, README, architecture
 and its maintained guide, the relocated sample guide, positioning and walkthrough.
 Stable workflows/public limits remain accurate; only source support and the
 affected subject contract change. Handoff/ledger receive one compact final update.
 No new PDF/native download, original-response byte proof or real Chrome200%
-acceptance is claimed. Account A currently retains4/5 reports; the remaining
-slot is reserved for this bounded live retest. Existing reports are not deleted.
+acceptance is claimed. Account A now retains5/5 reports. Existing reports were
+preserved; any further saved-report test needs separately authorized space.
