@@ -1261,7 +1261,7 @@
   "missing": "缺失",
   "excluded": "已排除",
   "complete evidence": "证据完整",
-  "partial evidence": "证据部分缺失",
+  "partial evidence": "已采集，覆盖有限",
   "substantive evidence": "实质性证据",
   "not requested": "未请求",
   "Excluded: conflicting game ID": "已排除：游戏 ID 冲突",

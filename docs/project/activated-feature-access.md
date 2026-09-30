@@ -767,4 +767,28 @@ all original assertions remain. Four explicit incompatible-type rejection cases 
 added. Initial new test invocation supplied one extra positional argument; corrected
 62-case rerun passed. Test-only focused typing initially omitted src from its module
 roots; corrected explicit src/unit/integration roots passed. Runtime bytes are unchanged
-from8d7caa3; complete CI is rerun for this corrected test material, not waived.
+from8d7caa3; complete CI was required again for the corrected test material.
+
+Corrected150e235f8e0d487faefffed0549ff4922940098f passed CI36739645060/
+job109970366175:9800 tests,2 skipped,615-file Linux/win32 typing, Ruff/format and
+canonical offline CLI. Render dep-dauj1tivcj2c73f0ocv0 became Live; startup was
+2026-09-30T15:56:52.277122Z. Persona report-8abcb360e46c was reopened with identical
+canonical display. Two subsequent Persona generations returned503 before source
+events: bd56803a-5d0b-4d28-9618-a55033013ded at15:57:57.267701Z (310ms), then
+31d7392f-1384-4f76-96b2-37d15dbd0823 after fresh preparation. Neither saved a report;
+A remains3/5. Their exact pre-collection reason is unknown at this checkpoint.
+The HTTP boundary now records finite JointStop reasons and code-owned locations
+for handled failures, including manifest/admission paths; original response codes,
+authorization and exception privacy remain. Focused24 and four-root typing passed.
+
+The author's Hades II coverage question was checked against saved report-a15ef8e97153:
+all six streams acquired. Partial Wiki reflects8 qualifier/reference omissions;
+Reviews received80/retained16; OC lists146 supplier reviews, received40/retained10
+entries plus2 metric facts, and lacks type; ITAD has one Steam offer/no omissions,
+so its two-shop completeness rule returns partial. Competitor/recent/opportunity
+sections have zero supported claims. These are preserved scope/implementation gaps,
+not provider outages. The Chinese acquired-partial label now says “已采集，覆盖有限”;
+missing/excluded labels and immutable report evidence are unchanged. JSON/catalog
+validation passed. This is one translation change, with no React layout/interaction
+or typography change; full frontend acceptance is CI-owned, native200% is not a
+mandatory trigger. No new local Vitest run or duplicated complete backend suite.

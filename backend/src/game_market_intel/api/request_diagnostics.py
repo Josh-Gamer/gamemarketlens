@@ -10,10 +10,14 @@ from collections.abc import Callable
 from contextvars import ContextVar
 from dataclasses import dataclass
 from datetime import UTC, datetime
+from typing import get_args
 from uuid import uuid4
 
 from pydantic import ValidationError
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
+
+from game_market_intel.research_reports.joint_contract import JointStop, StopReason
+from game_market_intel.sources.failure_diagnostics import source_failure_trace
 
 HEADER = b"x-gml-request-id"
 SCOPE_KEY = "gmi.request_diagnostic"
@@ -133,6 +137,25 @@ def diagnostic_result_failure(error: Exception) -> None:
         validation_phase=phase,
         validation_kind=kind,
         reason=reason,
+    )
+
+
+def diagnostic_research_failure(error: Exception) -> None:
+    """Cover admission/composition failures without serializing private inputs."""
+    trace = _current.get()
+    if trace is None:
+        return
+    reason = (
+        error.reason
+        if isinstance(error, JointStop)
+        and type(error.reason) is str
+        and error.reason in get_args(StopReason)
+        else "unclassified"
+    )
+    trace.emit(
+        "research_boundary_failed",
+        reason=reason,
+        locations=source_failure_trace(error),
     )
 
 

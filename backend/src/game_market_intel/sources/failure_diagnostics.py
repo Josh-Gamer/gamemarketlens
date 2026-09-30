@@ -20,6 +20,23 @@ _COMPONENTS = {
         "wikidata_game_profile",
     )
 }
+_COMPONENTS.update(
+    {
+        f"game_market_intel.{name}": name
+        for name in (
+            "api.bff_trial_runtime",
+            "api.bff_joint_resources",
+            "api.bff_direct_research_runtime",
+            "api.bff_direct_research_http",
+            "api.bff_research_admission",
+            "storage.postgresql.research_trial",
+            "storage.postgresql.joint_sources",
+            "storage.postgresql.joint_registry",
+            "storage.postgresql.research_cost",
+            "research_reports.controlled_research",
+        )
+    }
+)
 
 
 def source_failure_trace(error: BaseException) -> tuple[tuple[str, int], ...]:

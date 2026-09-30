@@ -53,7 +53,10 @@ from game_market_intel.api.bff_research_http_common import (
 )
 from game_market_intel.api.bff_session_runtime import canonical_origin
 from game_market_intel.api.bff_trial_models import TrialSearchData
-from game_market_intel.api.request_diagnostics import diagnostic_result_failure
+from game_market_intel.api.request_diagnostics import (
+    diagnostic_research_failure,
+    diagnostic_result_failure,
+)
 from game_market_intel.authentication.business_session import (
     SessionAuthorizationRequired,
     bind_session,
@@ -405,6 +408,7 @@ async def _operation(
 
 
 def _service_failure(error: Exception) -> Response:
+    diagnostic_research_failure(error)
     from game_market_intel.research_reports.cost_policy import (
         ResearchCostUnavailable,
         ResearchCostUncertain,
