@@ -40,7 +40,7 @@ it.each(["network", "body", "headers", "contract", "timeout"] as const)("disting
   expect(Object.keys(diagnostic).sort()).toEqual(["check", "deadlineMs", "elapsedMs", "httpStatus", "operation", "phase", "reason", "requestId"]);
   expect(diagnostic.operation).toBe("prepareTrial");
   expect(diagnostic.deadlineMs).toBe(30_000);
-  expect(log).toHaveBeenCalledExactlyOnceWith("gml_transport_failure", diagnostic);
+  expect(log).toHaveBeenCalledExactlyOnceWith("gml_transport_failure", JSON.stringify(diagnostic));
   expect(JSON.stringify(log.mock.calls)).not.toContain(PRIVATE);
   expect(fetcher).toHaveBeenCalledTimes(1);
   expect((fetcher.mock.calls[0] as unknown as [string, RequestInit])[1].headers).toHaveProperty("X-GML-Request-ID", diagnostic.requestId);
@@ -72,7 +72,7 @@ it("waits beyond 30 seconds for an image, with a bounded 60-second deadline and 
 it("identifies the exact image validator without exposing header values", async () => {
   const log = vi.spyOn(console, "warn").mockImplementation(() => undefined);
   vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(new Uint8Array([255,216,255,217]), { headers: {
-    "Content-Type": "image/jpeg", "Content-Length": "4", "X-Content-Type-Options": "nosniff",
+    Date: new Date().toUTCString(), "Content-Type": "image/jpeg", "Content-Length": "4", "X-Content-Type-Options": "nosniff",
     "X-GML-Image-Expires": new Date(Date.now()+300_000).toISOString().replace(/\.\d{3}Z$/, "Z"),
     "X-GML-Image-Kind": PRIVATE, "X-GML-Image-Synthetic": "false"
   } })));

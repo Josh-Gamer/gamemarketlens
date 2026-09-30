@@ -34,7 +34,7 @@ export class TransportTrace {
       deadlineMs: this.deadlineMs, check
     };
     // Browser-local only: no analytics endpoint, storage, URL, payload or stack.
-    try { console.warn("gml_transport_failure", diagnostic); } catch { /* Observation cannot change the result. */ }
+    try { console.warn("gml_transport_failure", JSON.stringify(diagnostic)); } catch { /* Observation cannot change the result. */ }
     return diagnostic;
   }
   failureReason(): Exclude<TransportReason, "server_response"> {

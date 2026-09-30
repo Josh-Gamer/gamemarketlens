@@ -260,8 +260,8 @@ unavailable; complete transfer alone does not prove successful application read,
 session release or validation. A third manual retry was briefly intercepted at
 the response stage to inspect only byte length/signature and allowlisted headers,
 then continued unchanged. It decoded as a1920-pixel-wide JPEG and displayed.
-Interception was cleared afterward. The second failure's root cause remains
-UNKNOWN; no image-validation defect is claimed from that evidence.
+Interception was cleared afterward. At that point the second failure's cause
+remained UNKNOWN; the later instrumented reproduction below supplies new evidence.
 
 The user explicitly requested better backend logs and separate frontend network/
 format errors. New content-free gml-http-v1 receipts record request start, finite
@@ -291,5 +291,36 @@ NOT RERUN locally - actual material CI owns them. No live providers were used by
 tests. The offline UI fixture verified English/Chinese copy, keyboard focus and
 no document overflow at observed320/390/640 CSS pixels. A byte-verified JPEG
 screenshot remains outside Git. Real200% was not independently established;
-no global typography/navigation/breakpoint trigger changed. The private fixture
-contained synthetic values only and viewport overrides were restored.
+no global typography/navigation/breakpoint trigger changed. The private fixture used synthetic data only; viewport overrides were restored.
+
+Diagnostics material ec3c461b906d1274e64f23e1fd06c974d383f5c2 passed complete
+CI36682103496/job109779604390:9624 backend/two existing skips,596-file typing
+per platform,717 frontend,129 extension, both CLI paths and all required builds.
+Render Auto-Deploy dep-daubfqff3r2c73flj3jg was Live with startup September30
+07:20:15.504229Z and ends_at null. Readiness07:25:35.4568516Z was204/zero/no-store.
+The new browser bundle retained3/5 and reproduced image200/434235 with a visible
+invalid_response/reference. Matching server records completed all visual stages,
+response_sent200 in1384ms. One explicit retry captured check=image_expiry,
+phase=validating_response, elapsed8154ms, matching request/response UUIDs.
+Response Date07:26:51 GMT and expiry08:26:50Z give3599 seconds. Request wall
+timestamp plus elapsed put client validation near07:26:49.405Z, making the old
+local-clock comparison approximately3600.595 seconds and falsely over one hour.
+This establishes the reproduced failure's cause, without restoring the original
+second-response diagnostic. Delayed retry success is consistent with this defect,
+not independent causal proof.
+
+The correction validates expiry against the authenticated response Date and
+uses a monotonic deadline, conservatively subtracting one second of Date precision
+and the full request elapsed time. Display checks it after session confirmation;
+Blob cleanup uses the same deadline. Local wall-clock skew/adjustment cannot
+extend it. Missing/malformed/expired/overlong server time still refuses.
+Fixed browser diagnostics now serialize to JSON so console exports retain the
+check instead of an opaque Object. No server/schema/permission/retention changes.
+
+A regression first reproduced three old-code failures (local time2 seconds
+behind, one hour behind/ahead). Corrected initial focus passed50 with one old
+fixture resetting performance.now during an in-flight request. The fixture now
+fakes only its intended Date/timer APIs and supplies response-time Date, retaining
+expiry/revocation/no-replay assertions. Corrected two-file rerun passed27; initial
+cache/diagnostic files passed25. Frontend typecheck passed. Corrected material CI
+and real image acceptance remain pending at this implementation observation.

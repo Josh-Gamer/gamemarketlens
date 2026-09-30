@@ -21,6 +21,7 @@ for (const use of ["pdf", "presentation"] as const) {
   it.each(cases)(`${use}: $label`, async ({ edge, status, age, pass }) => {
     const bytes = use === "pdf" ? new TextEncoder().encode("%PDF-1.7 bounded fixture") : new Uint8Array([255, 216, 255, 217]);
     const headers = new Headers({
+      Date: new Date().toUTCString(),
       "Content-Type": use === "pdf" ? "application/pdf" : "image/jpeg",
       "Content-Length": String(bytes.length), "X-Content-Type-Options": "nosniff",
       "Content-Disposition": `attachment; filename="GameMarketLens-${id}.pdf"`,

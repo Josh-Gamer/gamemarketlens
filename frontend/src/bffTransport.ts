@@ -1,4 +1,5 @@
 import type { ApplicationProfile } from "./applicationProfile";
+import { privateImageExpiry } from "./privateImageExpiry";
 import { TransportTrace, TransportValidationError, type TransportDiagnostic } from "./transportDiagnostics";
 import { csrfToken, reportId, uuid, envelopeGuard, HISTORY_ERRORS,
   type BffEnvelope, type BffWarning, type Guard } from "./bffWire";
@@ -251,12 +252,13 @@ export class BffTransport {
   }
 
   async presentation(id: string, permit: RequestPermit, signal?: AbortSignal): Promise<BffReply<{
-    bytes: Uint8Array; kind: "artwork" | "cover" | "screenshot"; synthetic: boolean; expiresAt: string;
+    bytes: Uint8Array; kind: "artwork" | "cover" | "screenshot"; synthetic: boolean; expiresAt: string; expiresMonotonic: number;
   }>> {
     requireCurrent(permit, signal);
     this.#verifyOrigin();
     if (!reportId(id) || !csrfToken(permit.csrf)) throw new Error("A saved report and current session are required.");
     try {
+      const started = performance.now();
       return await exchange("presentation", `/api/v1/reports/${id}/presentation`, {
         method: "POST", body: "{}", signal, credentials: "same-origin", redirect: "error", cache: "no-store",
         headers: { Accept: "image/jpeg", "Content-Type": "application/json", "X-GMI-CSRF": permit.csrf }
@@ -270,12 +272,7 @@ export class BffTransport {
         }
         const kind = response.headers.get("X-GML-Image-Kind");
         const synthetic = response.headers.get("X-GML-Image-Synthetic");
-        const expiresAt = response.headers.get("X-GML-Image-Expires");
-        const expires = expiresAt === null ? NaN : Date.parse(expiresAt);
-        if (!expiresAt || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/.test(expiresAt) ||
-            !Number.isFinite(expires) || expires <= Date.now() || expires > Date.now() + 3_600_000) {
-          throw new TransportValidationError("image_expiry");
-        }
+        const lifetime = privateImageExpiry(response.headers, started);
         if (response.status !== 200) throw new TransportValidationError("image_status");
         if (response.headers.get("Content-Type") !== "image/jpeg") throw new TransportValidationError("image_type");
         if (response.headers.get("Content-Length") !== String(bytes.byteLength)) throw new TransportValidationError("image_length");
@@ -285,7 +282,7 @@ export class BffTransport {
         if (bytes.length < 4 || bytes[0] !== 0xff || bytes[1] !== 0xd8 || bytes.at(-2) !== 0xff || bytes.at(-1) !== 0xd9)
           throw new TransportValidationError("image_signature");
         if (!privateResponseCache(response.headers)) throw new TransportValidationError("image_cache");
-        return { ok: true as const, data: { bytes, kind, synthetic: synthetic === "true", expiresAt }, warnings: [] };
+        return { ok: true as const, data: { bytes, kind, synthetic: synthetic === "true", ...lifetime }, warnings: [] };
       });
     } catch (error) {
       requireCurrent(permit, signal);

@@ -11,7 +11,7 @@ const id = "report-0123456789ab";
 const csrf = "c1.test." + "a".repeat(43);
 const permit = { current: () => true, csrf };
 const bytes = new Uint8Array([0xff, 0xd8, 0xff, 0xd9]);
-const headers = { "Content-Type": "image/jpeg", "Content-Length": "4", "X-Content-Type-Options": "nosniff",
+const headers = { Date: new Date().toUTCString(), "Content-Type": "image/jpeg", "Content-Length": "4", "X-Content-Type-Options": "nosniff",
   "X-GML-Image-Kind": "artwork", "X-GML-Image-Synthetic": "true", "Cache-Control": "no-store",
   "CDN-Cache-Control": "no-store", "Cloudflare-CDN-Cache-Control": "no-store",
   "X-GML-Image-Expires": new Date(Date.now() + 300000).toISOString().replace(/\.\d{3}Z$/, "Z") };
@@ -136,8 +136,8 @@ it("releases the Blob at the server cutoff without a new request", async () => {
   const cutoff = new Date(Date.now() + 10000).toISOString().replace(/\.\d{3}Z$/, "Z");
   let done!: (response: Response) => void;
   const { fetcher, view, tree } = await mountImage(() => new Promise(resolve => { done = resolve; }));
-  vi.useFakeTimers();
-  await act(async () => done(new Response(bytes, { headers: { ...headers, "X-GML-Image-Expires": cutoff } })));
+  vi.useFakeTimers({ toFake: ["Date", "setTimeout", "clearTimeout"] });
+  await act(async () => done(new Response(bytes, { headers: { ...headers, Date: new Date().toUTCString(), "X-GML-Image-Expires": cutoff } })));
   expect(screen.getByRole("img", { name: "Synthetic garden · artwork" })).toHaveAttribute("src", url);
   view.rerender(tree(true)); fireEvent.mouseEnter(screen.getByRole("img"));
   await act(async () => { vi.advanceTimersByTime(10001); });

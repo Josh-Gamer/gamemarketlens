@@ -54,7 +54,12 @@ export function PrivateGameVisual({ title, reportId, enabled }: { title: string;
           : "No permitted artwork is available. You can request permission again."));
         return;
       }
-      const { bytes, kind, synthetic, expiresAt } = result.data;
+      const { bytes, kind, synthetic, expiresMonotonic } = result.data;
+      if (expiresMonotonic <= performance.now()) {
+        notePresentationAttempt(account, reportId, "failed");
+        setNote("Artwork permission has expired. You can request permission again.");
+        return;
+      }
       const url = URL.createObjectURL(new Blob([Uint8Array.from(bytes).buffer], { type: "image/jpeg" }));
       objectUrl.current = url;
       notePresentationAttempt(account, reportId, "ready");
@@ -65,7 +70,7 @@ export function PrivateGameVisual({ title, reportId, enabled }: { title: string;
           notePresentationAttempt(account, reportId, "failed");
           setNote("Artwork permission has expired. You can request permission again.");
         }
-      }, Math.max(0, Date.parse(expiresAt) - Date.now()));
+      }, Math.max(0, expiresMonotonic - performance.now()));
     } catch {
       // Never recreate private attempt state after a hard account invalidation.
       if (!controller.signal.aborted && account.snapshot().epoch === epoch &&
