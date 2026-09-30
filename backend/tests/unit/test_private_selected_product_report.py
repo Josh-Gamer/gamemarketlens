@@ -21,6 +21,11 @@ class ProductFixtures(JointFixtures):
     def __init__(self, kind: str, *, edition: bool = False) -> None:
         super().__init__()
         self.kind, self.edition = kind, edition
+        self.critic.detail["type"] = {
+            "DLC Addon": "DLC",
+            "Expansion": "EXPANSION",
+            "Episode": "EPISODE",
+        }.get(kind, "BASE")
 
     def transport(self, stream: Stream) -> httpx.MockTransport:
         inner = super().transport(stream)

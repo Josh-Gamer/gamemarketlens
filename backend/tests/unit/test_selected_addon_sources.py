@@ -16,7 +16,11 @@ from game_market_intel.identity.wikidata_transport import WikidataHttpResponse
 from game_market_intel.research_reports.joint_contract import JointBinding, JointStop
 from game_market_intel.research_reports.joint_report import JointReportExport
 from game_market_intel.sources.itad_prices import ItadPriceSource, ItadSourceError
-from game_market_intel.sources.opencritic_critic import OpenCriticCriticSource
+from game_market_intel.sources.opencritic_critic import (
+    OpenCriticCriticSource,
+    OpenCriticSourceError,
+    project_opencritic,
+)
 from game_market_intel.storage.postgresql.research_trial import ResearchTrialAdmission
 from tools.verification.itad_fixtures import KEY, NOW, ItadFixture
 from tools.verification.joint_fixtures import JointFixtures
@@ -179,6 +183,29 @@ def test_joint_collection_and_saved_roundtrip_keep_selected_type(
     assert JointReportExport.model_validate_json(result.model_dump_json()) == result
     assert "selected Windows product" in result.markdown
     assert "Windows base game" not in result.markdown
+
+
+@pytest.mark.parametrize(
+    "selected,kind",
+    [("base_game", "DLC"), ("dlc", "BASE"), ("expansion", "BASE"), ("episode", "BASE")],
+)
+def test_conflicting_critic_type_never_enters_selected_report(
+    selected: str, kind: str
+) -> None:
+    fixture = JointFixtures()
+    fixture.critic.detail["type"] = kind
+    with pytest.raises(OpenCriticSourceError, match="critic_identity_mismatch"):
+        project_opencritic(
+            fixture.critic.detail,
+            [],
+            igdb_id=1950,
+            steam_app_id=fixture.critic.app_id,
+            title=fixture.critic.title,
+            revision=1,
+            expected_id=42,
+            retrieved_at=NOW,
+            selected_game_type=selected,
+        )
 
 
 @pytest.mark.parametrize(

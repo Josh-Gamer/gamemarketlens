@@ -758,4 +758,13 @@ postconditions failed after intended bytes were written; immediate read-back
 confirmed those insertions and no unintended bytes before continuing edits.
 Complete backend/typing/CLI remain owned by the new material CI. No frontend,
 extension, native PDF or real200% changes; these checks are NOT RERUN. Further
-Persona root-cause and DLC live acceptance remain unresolved at this checkpoint.
+Persona root-cause and DLC live acceptance still require the corrected deployment.
+
+CI36738513355/job109966431583 for8d7caa3 failed3 old selected-product fixture
+expectations (9793 passed,2 skipped;231.98s). DLC/expansion/episode fixtures still
+labelled critic details BASE. Their declared fixture metadata now matches selection;
+all original assertions remain. Four explicit incompatible-type rejection cases were
+added. Initial new test invocation supplied one extra positional argument; corrected
+62-case rerun passed. Test-only focused typing initially omitted src from its module
+roots; corrected explicit src/unit/integration roots passed. Runtime bytes are unchanged
+from8d7caa3; complete CI is rerun for this corrected test material, not waived.
