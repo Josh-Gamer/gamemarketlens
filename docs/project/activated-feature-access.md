@@ -1,6 +1,6 @@
 # Private research access and complete search
 
-Status: sustained private access and approved product types adopted; diagnostics, images and FF7 Remake passed bounded live acceptance.
+Status: sustained private access, approved product types and verified Steam editions adopted; Remake six-stream generation/save/reopen passed bounded live acceptance.
 Primary record for the current feature-access slice, based on pushed main
 `90ad5476048737070a3ac1a1023f9bf5598cb5cc`. The prior
 [Vampire preparation incident](trial-preparation-failure.md) is closed separately;
@@ -444,9 +444,10 @@ SC3/r4pa0030 without a new migration, credential input or policy change.
 
 ## September30 verified Steam editions and independent critic bindings
 
-Status: implementation, full material CI and Render adoption observed; real
-Remake/Intergrade source preparation passed, but the first Remake generation
-failed result validation and remains under diagnosis. Starting authority was
+Status: implementation, applicable material CI and Render adoption observed;
+Remake/Intergrade preparation and corrected Remake six-stream generation/save/
+reopen passed. The first result-validation failure did not recur; its exact cause
+remains unknown, with finite diagnostics added. Starting authority was
 ad36d9d592e26c7a7281b5b37a1749ebc4ed8a02.
 
 The author separately approved a single Steam product containing one base game
@@ -614,5 +615,48 @@ actual integration paths were resolved and nine-root strict mypy passed. A new-f
 hit the terminal GBK encoding after a successful UTF-8 write; independent readback
 verified bytes. Import-order/line-length feedback was corrected without assertion
 changes. Full backend/typing/CLI remain CI-owned; frontend, native PDF and real200%
-are not rerun for this backend-only correction. Corrected live acquisition is
-still pending and binding availability alone is not recorded as acquisition.
+are not rerun for this backend-only correction. At that checkpoint, corrected
+live acquisition was pending; subsequent bounded evidence follows.
+
+Corrected material2a4451aecf98a25d7ed7d1e03accafbcecea2eb3 (tree
+b331fc7a7d1c2bb572aea7aa6c99f1e3b1738292, parent6e03f57) passed actual
+CI36729158570/job109933826269:9741 backend/two existing skips,612-file strict
+Linux/win32 typing, Ruff/format, both zero-provider/network-guarded CLI paths and
+required-step validation. Frontend/extension were intentionally skipped for this
+backend-only correction. Native feature/FF/main-only delivery and fresh native
+fetch/FETCH_HEAD/HEAD/main/origin/main/direct remote plus connector agreed.
+Render Auto-Deploy dep-dauhr6uq1p3s738lakv0 adopted2a4451a; startup
+September30 14:34:21.043674Z retained ends_at null, Live was14:34:30Z and
+14:34:39.5411540Z readiness returned204/zero/no-store.
+
+Fresh A search and preparation returned200, references
+bf65fb93-cc00-445f-a895-acf1c65b0f3d and ea4cbb23-9a00-4525-b7c7-684e595f656f.
+The actual Generate request2cf69e56-053e-4d36-beb8-376209ca7e01 finished
+14:37:20.846104Z,200/21038ms, response_sent/disconnect false. Extraction and
+synthesis settled. Report-f0686e50c977 was saved14:37:20.607197Z with14 sections,
+46 facts and30 claims. All six streams were acquired, zero streams excluded:
+IGDB/Store complete; Wikidata/Reviews/OpenCritic/ITAD partial within their saved
+limits. Steam retained16 of80 sampled reviews; criticism retained10 entries
+from40 received; ITAD retained one dated Steam offer in the selected US/USD scope.
+The own Remake critic8586 remains bound to main11169; Store/Reviews/ITAD remain
+explicitly attributed to verified Intergrade144024/Steam1462040. No claim that
+all coverage is complete or that a dated offer is a current checkout guarantee.
+
+A's library now holds2/5 new test reports, including the earlier partial result;
+the author-requested four old reports remain deleted. The exact new report was
+reopened from its ID-labelled library card. Its displayed canonical JSON compared
+identically to the generated display; all six acquired/zero excluded outcomes
+persisted. Image release returned200 and decoded1920x1080. Browser diagnostic
+loadingFailed/ERR_ABORTED events also followed the successful streamed research
+and image responses; delivered report/image and matching server receipts are
+explicitly observed, so these events are not silently labelled failed generation.
+No original Generate byte/hash receipt, PDF download or new real200% acceptance
+is claimed. Network diagnostics were disabled and the report tab retained.
+
+Git-external proof remake-six-streams-success.jpg is JPEG58735 bytes,
+SHA25675418b9d8ab192b31a8131e2f1a56a4f9250eea1b7f0bb921c40356dece6017e;
+its source-coverage view was inspected after reopening. The earlier failure
+screenshot is JPEG55611 bytes, SHA256
+c56537b2db4e847a0cd5b9e335580f44fb23a72ce93adb5cb8c0da8068ebccfb.
+These screenshots add no report/source originals or expanded custody deadline.
+No new Neon migration, credentials, account grants, signup, tag or Release.

@@ -31,6 +31,16 @@ generated one14-section PARTIAL report, saved and reopened it with its image;
 capacity changed3/5 to4/5. IGDB/Wikidata supplied16 retained facts; four unbound
 streams remained excluded. Other admitted types have synthetic acceptance;
 schema remains SC3/r4pa0030. The primary record owns exact evidence and limits.
+The later verified-edition correction2a4451a passed CI36729158570 and normal
+Render Auto-Deploy dep-dauhr6uq1p3s738lakv0 (September30 14:34:21Z startup,
+14:34:30Z Live,14:34:39Z readiness204/zero/no-store). A fresh Remake report
+report-f0686e50c977 acquired all six streams, saved and reopened unchanged with
+its image: main11169/own critic8586, labelled edition144024/Steam1462040 for
+Store/Reviews/ITAD. Coverage remains PARTIAL, with46 facts/30 claims. The author
+requested deleting A's four old reports before testing; the library now holds
+only two new test reports,2/5, including the earlier partial result. The primary
+record retains the first unreproduced validation failure, the reproduced/fixed
+Store title-casing defect and exact receipts. No new schema or access change.
 
 The following historical [A-only trial](a-only-research-trial.md) was deployed September29 from72125830642d648fcc79e8f57cd25d7541955472 after complete CI36594906889 passed. Forward r4tr0029 / gml-security-v2-trial was independently read back, then one existing-A trial was armed. Render dep-datugead0e5s73ditv9g was Live16:34:31Z with joint_trial startup; readiness204 and final SQL16:35:07.927756Z confirmed armed-without-start. First actual A search starts24 hours; arbitrary verified games and unlimited application monetary/cumulative-generation totals retain five active slots and end-plus-seven-day new-report retention. Public signup and all other owners remain closed. No real trial generation was performed for deployment acceptance. Restoration keeps compatible code/schema; the earlier SC1 observation below is historical.
 
