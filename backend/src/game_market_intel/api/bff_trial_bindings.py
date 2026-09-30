@@ -331,6 +331,10 @@ async def discover_bindings(
                     auxiliary=auxiliary_conflicts,
                     provider_failures=auxiliary_conflicts,
                 )
+                if observation is not None:
+                    observation.joint_source_failure(
+                        provider, "admission", reason, transport.failure or error
+                    )
                 if auxiliary_conflicts:
                     exclusions.append(
                         BindingExclusion.model_validate(

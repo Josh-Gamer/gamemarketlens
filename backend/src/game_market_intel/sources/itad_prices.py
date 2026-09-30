@@ -223,17 +223,26 @@ class ItadPriceSource:
                         raise ItadSourceError(
                             "itad_identity_mismatch", binding_unverified=True
                         )
+                    # Keep each strict identity check distinct in finite code-location
+                    # diagnostics; never log the provider values themselves.
+                    if info.get("id") != identity:
+                        raise ItadSourceError("itad_identity_mismatch")
                     if (
-                        info.get("id") != identity
-                        or type(info.get("appid")) is not int
+                        type(info.get("appid")) is not int
                         or info["appid"] != steam_app_id
-                        or info.get("type")
-                        not in (("game", "dlc") if allow_addon else ("game",))
-                        or type(info.get("title")) is not str
-                        or _title(info["title"]) != _title(title)
-                        or type(game.get("title")) is not str
-                        or _title(game["title"]) != _title(title)
                     ):
+                        raise ItadSourceError("itad_identity_mismatch")
+                    if info.get("type") not in (
+                        ("game", "dlc") if allow_addon else ("game",)
+                    ):
+                        raise ItadSourceError("itad_identity_mismatch")
+                    if type(info.get("title")) is not str or _title(
+                        info["title"]
+                    ) != _title(title):
+                        raise ItadSourceError("itad_identity_mismatch")
+                    if type(game.get("title")) is not str or _title(
+                        game["title"]
+                    ) != _title(title):
                         raise ItadSourceError("itad_identity_mismatch")
                     canonical_url = safe_url(as_object(info["urls"])["game"])
                     data = await self._request(

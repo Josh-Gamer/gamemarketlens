@@ -813,4 +813,32 @@ passed, and final12 passed with publication validation. An added publication fix
 initially used wrong synthetic run/manifest IDs, then used the fixture's exact IDs.
 Focused mypy first lacked explicit module roots, then required direct fixture imports;
 corrected five-root typing and two-file Ruff/format passed. Production recovery is
-pending this correction's material CI/deployment; no Neon migration or data deletion.
+pending that correction's material CI/deployment at that checkpoint.
+
+a85bae4fbabe4c66a27afce1c76ad3dbf9ee11c2 passed CI36743991903/job109985381379:
+9815 tests/two skips,617-file Linux/win32 typing, Ruff/format and offline CLI;
+frontend/extension were backend-scope skips, with f25620e's full acceptance retained.
+Render dep-daujii3rjlhs73d0mrl0 started16:32:23.137067Z/Live16:32:28Z. Fresh report-list
+f4836799-85f3-4542-b845-b910fbcc2997 returned200 and3/5. Persona then generated
+report-40ba384d25d5/request3dce07c3-334d-42bd-b9a7-64eaddd00624,200 at16:34:27.525838Z,
+20085ms,35 facts/four acquired streams; A now4/5. This closes the library/generation
+compatibility regression without migration/deletion. Existing report-8abcb360e46c's
+retained expanded_game descriptor and historical price wording independently match it.
+
+Its finer source trace identifies the IGDB external_games array check
+(igdb_critic_identity:52 -> igdb_game_profile:337), not release dates; Store stops
+at joint_transport:129, the Content-Encoding check before collector status handling.
+The actual received array count and HTTP status are not captured. Joint external-ID
+receive bound now matches identity preparation's64 (legacy32 unchanged), checks every
+entry and rejects65/late conflicting Steam IDs. Store3xx responses now reach existing
+Location/age-gate classification without reading/following the body; compressed200
+still rejects. Preparation exclusions also emit finite source/code-location receipts;
+ITAD ID/AppID/type/title checks now have distinct locations without provider values.
+Focused52 then46 passed; eight-root typing/Ruff/format passed after scoped line-wrap
+corrections. These source corrections still require material CI/live verification.
+No schema, source-use or Neon migration changed.
+
+The author additionally asked to implement currently omitted Wikidata fields.
+The next bounded work will retain supported returned statement qualifiers/references,
+preserve old exports, and disclose unavailable/unsupported values. It does not create
+missing OpenCritic metadata or implement competitor/news/risk research by implication.

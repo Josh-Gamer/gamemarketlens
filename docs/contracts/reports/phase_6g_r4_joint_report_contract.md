@@ -34,7 +34,12 @@ Legacy source defaults, exact cross-IDs, title checks and quotas remain unchange
 Previously saved derivative reports also retain their exact historical price wording:
 validation accepts either the complete current render or the complete prior render
 for that wording only. Both Markdown copies must match; source/price/original/hash
-validation stays intact. Reading never rewrites a saved report or refreshes evidence.
+validation stays intact; reading never rewrites a saved report or refreshes evidence.
+Joint IGDB collection examines at most64 external-game IDs, matching identity
+preparation, without truncation; legacy adapters and all other nested-list limits
+remain32. A Steam3xx response is classified by status/Location without consuming
+or following its body. This does not admit compressed200 bodies, bypass age checks,
+change byte/dispatch budgets, or alter source permissions.
 Multi-game collections, ambiguous relationships and inferred title-only associations
 remain excluded.
 The same successor permits capitalization-only differences in the already-bound

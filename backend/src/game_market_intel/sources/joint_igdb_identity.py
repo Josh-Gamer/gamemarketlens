@@ -17,6 +17,10 @@ from game_market_intel.sources.igdb_game_profile import ProjectedIgdbGameProfile
 
 
 class JointIgdbIdentityAdapter(IgdbCriticGameProfileAdapter):
+    # Match the already-verified identity source's receive ceiling; examine all
+    # entries so a late conflicting Steam ID can never be hidden by truncation.
+    external_games_receive_cap = 64
+
     def __init__(self, scope: JointScope, *, auxiliary_conflicts: bool = False) -> None:
         self.scope = scope
         self.auxiliary_conflicts = auxiliary_conflicts

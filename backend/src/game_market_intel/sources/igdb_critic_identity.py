@@ -26,7 +26,9 @@ class CriticBoundIgdbProfile(ProjectedIgdbGameProfile):
 
 
 class IgdbCriticGameProfileAdapter(IgdbGameProfileSourceAdapter):
-    """Reuse the bounded exact-ID query; absent cross-ID requires confirmation."""
+    """Reuse a bounded exact-ID query; absent cross-ID requires confirmation."""
+
+    external_games_receive_cap = 32
 
     def build_query(self, igdb_id: int) -> str:
         return IgdbItadGameProfileAdapter().build_query(igdb_id)
@@ -49,7 +51,9 @@ class IgdbCriticGameProfileAdapter(IgdbGameProfileSourceAdapter):
             required=frozenset({"id", "name", "url"}),
         )
         app_ids: list[int] = []
-        for raw in _array(item.get("external_games", [])):
+        for raw in _array(
+            item.get("external_games", []), cap=self.external_games_receive_cap
+        ):
             external = _exact_mapping(
                 raw,
                 allowed=frozenset({"id", "uid", "external_game_source"}),

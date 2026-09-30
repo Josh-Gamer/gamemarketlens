@@ -293,6 +293,63 @@ def test_preparation_attempts_own_critic_even_with_steam(
         )
     else:
         assert result.binding_exclusions == ()
-        assert next(b for b in saved[0].bindings if b.stream == "opencritic") == (
-            verified[0] if case == "wiki" else fallback
+        expected = verified[0] if case == "wiki" else fallback
+        binding = next(b for b in saved[0].bindings if b.stream == "opencritic")
+        assert binding == expected
+
+
+def test_binding_exclusion_logs_finite_identity_check_without_provider_values() -> None:
+    locations: set[tuple[str, int]] = set()
+    for field, invalid_value in (
+        ("id", "00000000-0000-4000-8000-000000000000"),
+        ("appid", 999999),
+        ("type", "package"),
+        ("title", "PRIVATE_RESPONSE_CANARY"),
+    ):
+        fixture, admission = DiscoveryFixtures(), Admission()
+        fixture.itad.info[field] = invalid_value
+        rows: list[str] = []
+        bindings, _, exclusions = asyncio.run(
+            discover_bindings(
+                cast(ResearchTrialAdmission, admission),
+                policy.OWNER,
+                identity.scope((("Steam", "123456"),)),
+                TrialPermissions(
+                    outcome="available",
+                    retention_until=None,
+                    providers=("itad",),
+                    use_versions=(
+                        TrialSourceUse(
+                            stream="itad",
+                            version="synthetic-v1",
+                            storage=True,
+                            display=True,
+                            export=True,
+                            model_text=False,
+                            model_metrics=True,
+                        ),
+                    ),
+                ),
+                JointCollectorResources(
+                    ("itad",),
+                    itad_key=lambda: SecretStr(ITAD_KEY),
+                    synthetic=True,
+                    transport_factory=fixture.transport,
+                ),
+                observation=BffResearchObservation(rows.append),
+                auxiliary_conflicts=True,
+            )
         )
+        assert bindings == ()
+        assert exclusions == (
+            BindingExclusion(stream="itad", reason="identity_conflict"),
+        )
+        record = json.loads(rows[0])
+        assert len(rows) == 1
+        assert record["event"] == "joint_source_failure"
+        assert record["stream"] == "itad" and record["phase"] == "admission"
+        assert record["reason"] == "identity_conflict"
+        assert record["component"] == "itad_prices"
+        locations.add((record["component"], record["line"]))
+        assert "PRIVATE_RESPONSE_CANARY" not in rows[0] and ITAD_KEY not in rows[0]
+    assert len(locations) == 4

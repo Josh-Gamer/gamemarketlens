@@ -124,6 +124,18 @@ class JointSourceTransport(httpx.AsyncBaseTransport):
                             raise JointMissing("provider_quota")
                         self._execution.stop()
                         raise JointStop("quota_exhausted")
+                    if (
+                        self._stream == "steam_store"
+                        and 300 <= response.status_code < 400
+                    ):
+                        # The Store collector classifies Location without reading or
+                        # following a redirect body, including compressed age gates.
+                        return httpx.Response(
+                            response.status_code,
+                            headers=response.headers,
+                            stream=httpx.ByteStream(b""),
+                            request=request,
+                        )
                     encoding = response.headers.get("content-encoding", "identity")
                     if encoding.strip().lower() != "identity":
                         raise JointMissing("invalid_upstream_response")

@@ -332,8 +332,8 @@ def _exact_mapping(
     return cast(Mapping[str, Any], value)
 
 
-def _array(value: Any) -> Sequence[Any]:
-    if type(value) is not list or len(value) > NESTED_RECEIVE_CAP:
+def _array(value: Any, *, cap: int = NESTED_RECEIVE_CAP) -> Sequence[Any]:
+    if type(value) is not list or len(value) > cap:
         raise IgdbGameProfileProjectionError
     return cast(Sequence[Any], value)
 
