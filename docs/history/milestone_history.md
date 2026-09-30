@@ -4,13 +4,20 @@ Status: compact historical entries and compatibility navigation. Current adopted
 
 ## September30 private research
 
-[Primary record](../project/activated-feature-access.md): approved three-account
-private membership, no user cutoff, five manually retained saved reports,
-both search providers, ordinary auxiliary/provider failure isolation and automatic
-owner-bound saved images. SC2-to-SC3/task-PG A/B/C17/image/export/denial flows and
-focused typing/lint/frontend/browser checks passed; full material CI and live
-adoption remain pending. Existing production9e531e2/r4tr0029 is unchanged.
-Prior failures and independent custody/public/Release limits remain recorded.
+[Primary record](../project/activated-feature-access.md): SC3/r4pa0030 and three
+private memberships adopted September30; no access cutoff, five manual-retention
+slots, both search providers, source-local failures and owner-bound images.
+Task-PG A/B/C17/export/denial and full material acceptance are retained. Latest
+runtime2a4451a/CI36729158570 passed9741 backend/two skips,612-file typing per
+platform and both offline CLI paths; frontend/extension were intentionally skipped,
+with prior5ab4dce complete acceptance distinct. Render Live14:34:30Z. Real
+Remake report-f0686e50c977 saved/reopened with six acquired streams,46 facts/
+30 claims, own critic8586 and labelled Intergrade Steam1462040; coverage PARTIAL.
+Four old A reports were deleted on request; two new test reports remain,2/5.
+Evidencebb7a722 delivered through native feature/FF/main-only. The first unknown
+validation failure, corrected title-casing defect and omitted native/PDF gates
+remain explicit. This replaces the stale pending-adoption statement only;
+independent custody, source-use, public and Release limits remain.
 
 ## September30 — Trial selection OpenCritic correction
 

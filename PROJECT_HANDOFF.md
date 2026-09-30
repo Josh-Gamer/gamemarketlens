@@ -6,16 +6,28 @@ This is a rolling snapshot, not an append-only history. Start with [AGENTS](AGEN
 
 ## Fresh authority and baseline
 
-September30 sustained private-access work continues from verified pushed
-90ad5476048737070a3ac1a1023f9bf5598cb5cc on codex/activated-feature-access.
-The author approved three existing accounts, no access cutoff, manual report
-retention/five saved slots, both identity providers and source-local ordinary
-provider failures. [Primary record](docs/project/activated-feature-access.md)
-owns implementation, catalog, task-PG/browser evidence and retained failures.
-SC3 r4pa0030 is implemented and offline-verified; production remains r4tr0029
-and runtime9e531e2 until actual adoption. Full material CI and deployment remain
-pending. Account identifiers/credentials stay outside Git. No public signup or
-anonymous research, provider-right expansion, tag or Release is implied.
+September30 sustained private access is adopted: Neon r4pa0030/SC3, three exact
+existing members, no user cutoff, five manually retained saved reports per owner,
+no cumulative application monetary/generation cap and signup closed. Both identity
+providers and source-local ordinary failures are enabled. The
+[primary record](docs/project/activated-feature-access.md) owns catalog/task-PG,
+implementation, diagnostics, exact live receipts and all retained failures.
+
+Latest runtime2a4451aecf98a25d7ed7d1e03accafbcecea2eb3 passed material
+CI36729158570 (9741 backend/two skips,612-file Linux/win32 typing, offline CLI);
+frontend/extension were backend-scope skips, with prior5ab4dce complete acceptance
+retained. Render dep-dauhr6uq1p3s738lakv0 was Live14:34:30Z. Remake's real
+report-f0686e50c977 acquired all six streams and saved/reopened unchanged with its
+image: main11169/own OpenCritic8586, verified Intergrade144024/Steam1462040 for
+labelled Store/Reviews/ITAD. Coverage remains PARTIAL. A's four old reports were
+deleted as requested; two new test reports remain,2/5. The first unreproduced
+result-validation failure remains unknown; fixed finite diagnostics retain it.
+
+Runtime and evidencebb7a722861dd63ed4491878245e10412cfdb9d7e were delivered
+through codex/activated-feature-access, native feature/FF/main-only. This compact
+two-file status correction supersedes only the stale SC2/pending-adoption snapshot;
+resolve its final SHA from fresh Git. Account identifiers/credentials stay outside
+Git. Public rights, custody, omitted native gates and Release limits remain.
 
 Earlier paragraphs below preserve dated delivery evidence.
 
