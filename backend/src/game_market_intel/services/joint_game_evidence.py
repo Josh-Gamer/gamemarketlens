@@ -172,6 +172,7 @@ class JointCollectorResources:
                     else "official_steam_cross_id"
                 ),
                 allow_missing_game_type=one_root is not None,
+                selected_game_type=bindings["igdb"].game_type,
                 expected_selection_method=(
                     None
                     if one_root is None
@@ -196,6 +197,8 @@ class JointCollectorResources:
                 else selected.title,
                 revision=selected.revision,
                 expected_itad_id=identity,
+                allow_addon=bindings["igdb"].game_type
+                in {"dlc", "expansion", "standalone_expansion", "episode"},
             )
         raise JointStop("internal_contract")
 

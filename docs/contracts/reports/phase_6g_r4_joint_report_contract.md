@@ -26,8 +26,13 @@ evidence beside the unchanged main game, and a verified Wikidata cross-ID to bin
 that main game's own OpenCritic entry with or without Steam. The
 [September30 source-binding correction](../../project/activated-feature-access.md#september30-multiple-game-source-binding-check)
 applies that existing exact-ID route even when Steam is already bound, without
-relaxing supplied critic-ID/title/type conflicts. Multi-game collections,
-ambiguous relationships and inferred title-only associations remain excluded.
+relaxing supplied critic-ID/title/type conflicts. The same selected-type correction
+admits exact-ID Wikidata DLC/expansion entities and ITAD DLC products for a selected
+add-on, and requires compatible OpenCritic BASE/REMAKE/REMASTER/EXPANSION/EPISODE/DLC
+metadata. It supersedes ordinary-game-only auxiliary checks in private joint calls;
+legacy source defaults, exact cross-IDs, title checks and quotas remain unchanged.
+Multi-game collections, ambiguous relationships and inferred title-only associations
+remain excluded.
 The same successor permits capitalization-only differences in the already-bound
 Store title for joint direct collection and C17 inputs, preserving observed text.
 This supersedes G9B's case-sensitive title comparison only for those joint paths;

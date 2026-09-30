@@ -1,5 +1,15 @@
 # Phase 6G — R4: OpenCritic Professional Critic Evidence — Actual Read Contract and Default-Closed MVP
 
+## Private joint selected-type successor — 2026-09-30 UTC
+
+The [approved private source correction](../../project/activated-feature-access.md#september30-multiple-game-source-binding-check)
+uses the canonical selected type during both discovery and collection. Remake and
+remaster metadata can match their corresponding selected types; DLC, expansion and
+episode metadata require compatible selected add-ons. Base-game selection cannot
+inherit an add-on entry. Exact IDs/title/Steam conflicts still reject that source;
+the verified Wiki cross-ID missing-type rule remains separately disclosed. Legacy
+callers retain the base-game default. This changes no source-use or retention right.
+
 ## Decision, authority and limits
 
 Later bounded applicability: the approved [joint one-root increment](../../project/joint-live-acceptance.md)

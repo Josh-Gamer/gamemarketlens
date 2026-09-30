@@ -667,6 +667,7 @@ def project_opencritic(
     limitation: str | None = None,
     selection_method: OpenCriticSelectionMethod = "official_steam_cross_id",
     allow_missing_game_type: bool = False,
+    selected_game_type: str = "base_game",
 ) -> OpenCriticSnapshot:
     game = _field("detail_shape", detail, _object)
     supplier_steam = game.get("steamId")
@@ -691,7 +692,10 @@ def project_opencritic(
         and _name(title).casefold() == "hollow knight"
         and game.get("type") is None
     ) or (selection_method == "wikidata_cross_id" and game.get("type") is None)
-    if game.get("type") != "BASE" and not missing_type_confirmed:
+    if (
+        not _selected_type_matches(game.get("type"), selected_game_type)
+        and not missing_type_confirmed
+    ):
         raise _identity("type", _kind(game.get("type")))
     if missing_type_confirmed:
         limitation = "opencritic_game_type_not_supplied" + (
@@ -825,8 +829,31 @@ def project_opencritic(
     )
 
 
+def _selected_type_matches(value: Any, selected: str) -> bool:
+    kinds = {
+        "base_game": ("BASE",),
+        "unknown": ("BASE",),
+        "remake": ("BASE", "REMAKE"),
+        "remaster": ("BASE", "REMASTER"),
+        "port": ("BASE",),
+        "expanded_game": ("BASE",),
+        "version": ("BASE",),
+        "single_game_bundle": ("BASE",),
+        "dlc": ("DLC",),
+        "expansion": ("EXPANSION", "DLC"),
+        "standalone_expansion": ("BASE", "EXPANSION"),
+        "episode": ("EPISODE", "DLC"),
+    }
+    return type(value) is str and value in kinds.get(selected, ())
+
+
 def _require_discovery_identity(
-    detail: Any, *, game_id: int, steam_app_id: int, title: str
+    detail: Any,
+    *,
+    game_id: int,
+    steam_app_id: int,
+    title: str,
+    selected_game_type: str = "base_game",
 ) -> None:
     """Do not manufacture a binding from absent optional provider metadata."""
     game = _field("detail_shape", detail, _object)
@@ -838,7 +865,9 @@ def _require_discovery_identity(
     if _field("name", game.get("name"), _name).casefold() != title.casefold():
         raise _identity("name", _kind(game.get("name")))
     game_type = game.get("type")
-    if game_type is not None and game_type != "BASE":
+    if game_type is not None and not _selected_type_matches(
+        game_type, selected_game_type
+    ):
         raise _identity("type", _kind(game_type))
     steam = game.get("steamId")
     if steam is not None:
@@ -911,7 +940,13 @@ class OpenCriticCriticSource:
         )
 
     async def discover_binding(
-        self, *, igdb_id: int, steam_app_id: int, title: str, revision: int
+        self,
+        *,
+        igdb_id: int,
+        steam_app_id: int,
+        title: str,
+        revision: int,
+        selected_game_type: str = "base_game",
     ) -> OpenCriticBinding:
         """Resolve the official Steam cross-ID before report generation."""
         _int(igdb_id, positive=True)
@@ -957,7 +992,11 @@ class OpenCriticCriticSource:
                         deadline,
                     )
                     _require_discovery_identity(
-                        detail, game_id=game_id, steam_app_id=steam_app_id, title=title
+                        detail,
+                        game_id=game_id,
+                        steam_app_id=steam_app_id,
+                        title=title,
+                        selected_game_type=selected_game_type,
                     )
                     return project_opencritic(
                         detail,
@@ -968,6 +1007,7 @@ class OpenCriticCriticSource:
                         revision=revision,
                         expected_id=game_id,
                         retrieved_at=self._utc_clock(),
+                        selected_game_type=selected_game_type,
                     ).binding
         except OpenCriticSourceError as error:
             if self._on_rejection is not None:
@@ -991,6 +1031,7 @@ class OpenCriticCriticSource:
         selection_method: OpenCriticRequestedMethod = "official_steam_cross_id",
         allow_missing_game_type: bool = False,
         expected_selection_method: OpenCriticSelectionMethod | None = None,
+        selected_game_type: str = "base_game",
     ) -> OpenCriticSnapshot:
         if expected_selection_method is not None and (
             selection_method != "resolve_from_detail"
@@ -1108,6 +1149,7 @@ class OpenCriticCriticSource:
                         expected_id=game_id,
                         selection_method=resolved_method,
                         allow_missing_game_type=allow_missing_game_type,
+                        selected_game_type=selected_game_type,
                         retrieved_at=self._utc_clock(),
                     )
                     pages: list[Any] = [[], []]
@@ -1146,6 +1188,7 @@ class OpenCriticCriticSource:
                         expected_id=game_id,
                         selection_method=resolved_method,
                         allow_missing_game_type=allow_missing_game_type,
+                        selected_game_type=selected_game_type,
                         retrieved_at=self._utc_clock(),
                     )
         except OpenCriticSourceError as error:

@@ -179,6 +179,7 @@ class WikidataMatchEnrichment:
     is_video_game: bool
     igdb_game_ids: tuple[str, ...]
     steam_application_ids: tuple[str, ...] = ()
+    instance_of_ids: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -503,6 +504,7 @@ def _match_enrichment_from_profile(
         is_video_game=is_video_game,
         igdb_game_ids=igdb_game_ids,
         steam_application_ids=projection.steam_application_ids,
+        instance_of_ids=tuple(sorted(instance_of)),
     )
 
 

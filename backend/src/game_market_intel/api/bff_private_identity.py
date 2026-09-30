@@ -114,8 +114,18 @@ async def _selected_wikidata_binding(
             (b.provider_id for b in scope.bindings if b.stream == "steam_store"), None
         )
     )
+    canonical = next(b for b in scope.bindings if b.stream == "igdb")
+    selected_addon = canonical.game_type in {
+        "dlc",
+        "expansion",
+        "standalone_expansion",
+        "episode",
+    }
+    supported_entity = row.is_video_game or (
+        selected_addon and bool({"Q209163", "Q1066707"} & set(row.instance_of_ids))
+    )
     if (
-        not row.is_video_game
+        not supported_entity
         or row.igdb_game_ids
         and row.igdb_game_ids != (igdb,)
         or row.steam_application_ids

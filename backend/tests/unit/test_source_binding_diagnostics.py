@@ -30,7 +30,10 @@ from game_market_intel.research_reports.trial_policy import (
     TrialSelection,
 )
 from game_market_intel.services.joint_game_evidence import JointCollectorResources
-from game_market_intel.sources.failure_diagnostics import source_failure_location
+from game_market_intel.sources.failure_diagnostics import (
+    source_failure_location,
+    source_failure_trace,
+)
 from game_market_intel.sources.igdb_game_profile import (
     IgdbGameProfileProjectionError,
     project_igdb_game_profile,
@@ -146,6 +149,11 @@ def test_projection_receipt_follows_owned_cause_without_payload_or_paths() -> No
     assert record["component"] == "igdb_game_profile"
     assert type(record["line"]) is int and record["line"] > 0
     assert record["event"] == "joint_source_failure"
+    assert 1 <= len(record["locations"]) <= 12
+    assert all(
+        c == "igdb_game_profile" and type(n) is int for c, n in record["locations"]
+    )
+    assert record["locations"][-1] == [record["component"], record["line"]]
     assert "PRIVATE_RESPONSE_CANARY" not in rows[0]
     assert (
         "filename" not in record and "message" not in record and "locals" not in record
@@ -161,13 +169,34 @@ def test_projection_receipt_follows_owned_cause_without_payload_or_paths() -> No
         "reason",
         "component",
         "line",
+        "locations",
     }
+
+
+def test_many_owned_causes_keep_only_twelve_code_locations() -> None:
+    chain: BaseException | None = None
+    for _ in range(15):
+        try:
+            project_igdb_game_profile(
+                [{"id": "PRIVATE_RESPONSE_CANARY", "name": "secret"}],
+                1950,
+                retrieved_at=datetime.now(UTC),
+            )
+        except IgdbGameProfileProjectionError as error:
+            error.__cause__ = chain
+            chain = error
+    assert chain is not None
+    locations = source_failure_trace(chain)
+    assert len(locations) == 12
+    assert all(c == "igdb_game_profile" and type(n) is int for c, n in locations)
+    assert "PRIVATE_RESPONSE_CANARY" not in repr(locations)
 
 
 def test_unknown_exception_and_cause_cycle_remain_bounded() -> None:
     error = ValueError("PRIVATE_KEY_CANARY")
     error.__cause__ = error
     assert source_failure_location(error) == ("unknown", None)  # No owned frame.
+    assert source_failure_trace(error) == ()
 
 
 @pytest.mark.parametrize("case", ["wiki", "fallback", "both_fail"])

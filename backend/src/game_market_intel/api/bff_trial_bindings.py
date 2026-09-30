@@ -271,6 +271,9 @@ async def discover_bindings(
                         steam_app_id=int(steam.provider_id),
                         title=selected.title,
                         revision=selected.revision,
+                        selected_game_type=next(
+                            b.game_type for b in scope.bindings if b.stream == "igdb"
+                        ),
                     )
                     identity = str(critic.opencritic_game_id)
                 elif provider == "itad" and resources.itad_key is not None:
@@ -288,6 +291,12 @@ async def discover_bindings(
                         if scope.steam_edition is not None
                         else selected.title,
                         revision=selected.revision,
+                        allow_addon=any(
+                            b.stream == "igdb"
+                            and b.game_type
+                            in {"dlc", "expansion", "standalone_expansion", "episode"}
+                            for b in scope.bindings
+                        ),
                     )
                     identity = price.binding.itad_id
                 else:

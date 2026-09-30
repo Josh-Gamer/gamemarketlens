@@ -1,5 +1,14 @@
 # Phase 6G — R4: ITAD Price Snapshot Independent Family Implementation and Bounded Offline/PostgreSQL Acceptance
 
+## Private joint selected-type successor — 2026-09-30 UTC
+
+The [approved private source correction](../../project/activated-feature-access.md#september30-multiple-game-source-binding-check)
+allows an ITAD `dlc` product only when the selected canonical IGDB product is a DLC,
+expansion, standalone expansion or episode. Exact AppID/ITAD ID/title checks remain;
+`package` remains excluded. Legacy callers retain `game` only. Selected derivative
+reports label prices as the selected Windows product, without inheriting base-game
+prices. No source-use, retention, byte, offer or region boundary is widened.
+
 ## Current R4.1 / R4B behavior — 2026-09-20 UTC
 
 The author-approved [live correction record](phase_6g_r4_live_itad_price_snapshot.md)

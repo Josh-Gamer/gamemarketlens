@@ -20,7 +20,10 @@ from game_market_intel.research_reports.joint_contract import (
     StopReason,
     Stream,
 )
-from game_market_intel.sources.failure_diagnostics import source_failure_location
+from game_market_intel.sources.failure_diagnostics import (
+    source_failure_location,
+    source_failure_trace,
+)
 from game_market_intel.sources.itad_projection import ItadOmission
 from game_market_intel.sources.steam_user_reviews import (
     SteamReviewLanguage,
@@ -129,6 +132,7 @@ class BffResearchObservation:
                 "reason": reason,
                 "component": component,
                 "line": line,
+                "locations": source_failure_trace(error),
             },
         )
 

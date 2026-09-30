@@ -9,6 +9,7 @@ _COMPONENTS = {
         "igdb_game_profile",
         "igdb_critic_identity",
         "joint_igdb_identity",
+        "joint_transport",
         "steam_store_html",
         "steam_store_product_page",
         "steam_store_transport",
@@ -21,9 +22,8 @@ _COMPONENTS = {
 }
 
 
-def source_failure_location(error: BaseException) -> tuple[str, int | None]:
-    component = "unknown"
-    line: int | None = None
+def source_failure_trace(error: BaseException) -> tuple[tuple[str, int], ...]:
+    locations: list[tuple[str, int]] = []
     seen: set[int] = set()
     current: BaseException | None = error
     for _ in range(8):
@@ -34,7 +34,13 @@ def source_failure_location(error: BaseException) -> tuple[str, int | None]:
         while trace is not None:
             label = _COMPONENTS.get(trace.tb_frame.f_globals.get("__name__", ""))
             if label is not None:
-                component, line = label, trace.tb_lineno
+                locations.append((label, trace.tb_lineno))
+                locations = locations[-12:]
             trace = trace.tb_next
         current = current.__cause__ or current.__context__
-    return component, line
+    return tuple(locations)
+
+
+def source_failure_location(error: BaseException) -> tuple[str, int | None]:
+    locations = source_failure_trace(error)
+    return locations[-1] if locations else ("unknown", None)

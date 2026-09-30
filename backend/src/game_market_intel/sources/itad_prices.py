@@ -169,6 +169,7 @@ class ItadPriceSource:
         title: str,
         revision: int,
         expected_itad_id: str | None = None,
+        allow_addon: bool = False,
     ) -> ItadSnapshot:
         if type(steam_app_id) is not int or not 0 < steam_app_id <= 4_294_967_295:
             raise ItadSourceError("itad_identity_mismatch")
@@ -226,7 +227,8 @@ class ItadPriceSource:
                         info.get("id") != identity
                         or type(info.get("appid")) is not int
                         or info["appid"] != steam_app_id
-                        or info.get("type") != "game"
+                        or info.get("type")
+                        not in (("game", "dlc") if allow_addon else ("game",))
                         or type(info.get("title")) is not str
                         or _title(info["title"]) != _title(title)
                         or type(game.get("title")) is not str

@@ -18,7 +18,11 @@ This bounded relationship rule uses provider IDs and composition, not title
 similarity or a per-game exception. Its own OpenCritic entry may be bound through
 an independently verified Wikidata cross-ID with or without Steam. An already
 verified critic binding skips redundant title search; detail collection still
-checks supplied IDs, title and type. Missing or ambiguous relations remain
+checks supplied IDs, title and the selected product type. Private add-on selection
+also accepts exact-ID Wikidata DLC/expansion entities and ITAD DLC products;
+OpenCritic types must match the selected base/remake/remaster/add-on category.
+Price wording identifies a selected product for derivative types. No parent
+identity or multi-game package is substituted. Missing or ambiguous relations remain
 missing coverage. Source availability and evidence sufficiency
 are verified after selection, not guaranteed by search. Joint direct Store and
 C17 inputs compare verified product titles ignoring capitalization only, preserving

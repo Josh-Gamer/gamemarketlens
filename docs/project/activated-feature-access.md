@@ -715,4 +715,47 @@ real retest are pending at this checkpoint. Full backend,
 Linux/win32 typing and offline CLI are CI-owned; frontend/extension, native PDF,
 real200% and new original-response byte/hash capture are NOT RERUN for this
 backend-only slice. Required entry review found sample_report moved to
-guides/legacy; only source-support, affected contract and this record need changes.
+guides/legacy; affected source documentation and this primary record own details.
+
+
+### Follow-up evidence and selected-type correction
+
+At f8420893bbad4abc07549be0421ace73de846fed, CI36734933520/job109954037855 passed:
+9756 tests,2 skipped, complete Linux/win32 typing, Ruff/format and both offline CLI
+paths (zero provider calls). Render dep-dauigms9v7es73bn79fg became live at
+2026-09-30T15:20:11Z; startup15:20:08.515157Z retained no private deadline.
+
+The author explicitly confirmed deleting exactly report-ae591c4c02d8,
+report-01327dcca478 and report-0dae78376b0c, keeping report-f0686e50c977. All three
+were deleted through account A's library and1/5 was verified. This authorization
+does not cover later test reports. Hades II then generated report-a15ef8e97153:
+request bad2172a-5ecf-4c4d-84fc-4db82cb932d6 returned200,14 sections,47 facts,
+41 claims and six acquired streams. Its own OC16683 supplied40 received/10 retained
+entries and12 metric/excerpt facts; absent type remains disclosed. Reopened canonical
+display matched generated display. Original-response byte/hash capture was not run.
+
+Persona report-8abcb360e46c/request cceacd0c-a776-433c-a273-b85468590980 returned200
+at15:24:42.122590Z (26605ms, not disconnected). Wiki/Reviews/OC/ITAD were acquired.
+IGDB rejected an array at igdb_game_profile:337; Store failed at stream entry
+steam_store_transport:148 before HTML parsing. These locations do not yet establish
+which array or transport guard failed. A now holds3/5, including retained Remake.
+
+Source review found ordinary-game auxiliary checks inconsistent with the already
+approved derivative scope. Exact selected add-ons now admit Wiki Q209163/Q1066707
+entities, compatible OpenCritic types and ITAD dlc products; base/non-game conflicts,
+wrong IDs and packages remain excluded. Synthetic collection, saved export integrity
+and selected-product price wording are covered. Finite diagnostics now preserve up
+to12 code-owned locations across at most8 cause/context links, including joint
+transport, without raw messages/paths/payloads. This has no schema/Neon migration.
+
+Focused feedback:39 new selected-type cases plus source regressions passed in
+125-case and157-case selections; final47-case changed-test rerun passed. The initial
+39-case run stopped at a synthetic-key fixture mismatch (37 passed); the fixture
+now uses its declared key. Focused mypy initially lacked unit/integration module
+roots and two direct fixture imports; corrected11-root typing passed. Ruff/format
+feedback was corrected, final11-file formatting passed. Two exact-edit insertion
+postconditions failed after intended bytes were written; immediate read-back
+confirmed those insertions and no unintended bytes before continuing edits.
+Complete backend/typing/CLI remain owned by the new material CI. No frontend,
+extension, native PDF or real200% changes; these checks are NOT RERUN. Further
+Persona root-cause and DLC live acceptance remain unresolved at this checkpoint.
