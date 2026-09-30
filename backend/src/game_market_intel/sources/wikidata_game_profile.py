@@ -9,10 +9,11 @@ from collections.abc import Awaitable, Callable, Iterator, Mapping, Sequence
 from contextlib import contextmanager
 from dataclasses import dataclass, replace
 from datetime import UTC, datetime
-from typing import Any, Literal, Protocol, TypedDict, cast
+from typing import Annotated, Any, Literal, Protocol, TypedDict, cast
 from urllib.parse import urlsplit
 
 import httpx
+from pydantic import Field
 
 from game_market_intel.identity.models import normalize_bounded_text
 
@@ -384,6 +385,63 @@ class WikidataMonolingualTextValue:
 
 
 @dataclass(frozen=True)
+class WikidataContextSnak:
+    property_id: str
+    snaktype: Literal["value", "somevalue", "novalue"]
+    datatype: str
+    value: (
+        WikidataItemValue
+        | WikidataTimeValue
+        | WikidataMonolingualTextValue
+        | str
+        | None
+    )
+
+    def canonical_dict(self) -> dict[str, object]:
+        return {
+            "property_id": self.property_id,
+            "snaktype": self.snaktype,
+            "datatype": self.datatype,
+            "value": self.value.canonical_dict()
+            if isinstance(
+                self.value,
+                (WikidataItemValue, WikidataTimeValue, WikidataMonolingualTextValue),
+            )
+            else self.value,
+        }
+
+
+@dataclass(frozen=True)
+class WikidataStatementReference:
+    reference_hash: str | None
+    snaks: tuple[WikidataContextSnak, ...]
+
+    def canonical_dict(self) -> dict[str, object]:
+        return {
+            "reference_hash": self.reference_hash,
+            "snaks": [snak.canonical_dict() for snak in self.snaks],
+        }
+
+
+@dataclass(frozen=True)
+class WikidataStatementContext:
+    statement_id: str | None
+    rank: Literal["preferred", "normal"]
+    mainsnak: WikidataContextSnak
+    qualifiers: tuple[WikidataContextSnak, ...]
+    references: tuple[WikidataStatementReference, ...]
+
+    def canonical_dict(self) -> dict[str, object]:
+        return {
+            "statement_id": self.statement_id,
+            "rank": self.rank,
+            "mainsnak": self.mainsnak.canonical_dict(),
+            "qualifiers": [snak.canonical_dict() for snak in self.qualifiers],
+            "references": [reference.canonical_dict() for reference in self.references],
+        }
+
+
+@dataclass(frozen=True)
 class WikidataGameProfileProjectionV1:
     schema_version: Literal["wikidata_game_profile_source_v1"]
     qid: str
@@ -406,9 +464,22 @@ class WikidataGameProfileProjectionV1:
     steam_application_ids: tuple[str, ...]
     igdb_game_ids: tuple[str, ...]
     projection_limitations: tuple[dict[str, str], ...]
+    statement_contexts: Annotated[
+        tuple[WikidataStatementContext, ...] | None,
+        Field(exclude_if=lambda value: value is None),
+    ] = None
 
     def canonical_dict(self) -> dict[str, object]:
         return {
+            **(
+                {
+                    "statement_contexts": [
+                        row.canonical_dict() for row in self.statement_contexts
+                    ]
+                }
+                if self.statement_contexts is not None
+                else {}
+            ),
             "aliases": list(self.aliases),
             "canonical_title": self.canonical_title,
             "canonical_title_language": self.canonical_title_language,
@@ -1012,6 +1083,7 @@ def project_wikidata_game_profile(
     requested_language: str,
     *,
     retrieved_at: datetime,
+    include_statement_contexts: bool = False,
 ) -> ProjectedWikidataGameProfile:
     try:
         return _project_wikidata_game_profile(
@@ -1019,6 +1091,7 @@ def project_wikidata_game_profile(
             requested_qid,
             requested_language,
             retrieved_at=retrieved_at,
+            include_statement_contexts=include_statement_contexts,
         )
     except WikidataGameProfileProjectionError as exc:
         if exc.stage is not None:
@@ -1038,6 +1111,7 @@ def _project_wikidata_game_profile(
     requested_language: str,
     *,
     retrieved_at: datetime,
+    include_statement_contexts: bool = False,
 ) -> ProjectedWikidataGameProfile:
     with _projection_failure_stage("entity_envelope"):
         qid = _qid(requested_qid)
@@ -1165,6 +1239,12 @@ def _project_wikidata_game_profile(
                 event.canonical_dict() for event in limitations
             ),
         )
+        if include_statement_contexts:
+            from game_market_intel.sources.wikidata_statement_context import (
+                retain_statement_contexts,
+            )
+
+            projection = retain_statement_contexts(projection, claims, limitations)
         content_text = json.dumps(
             projection.canonical_dict(),
             ensure_ascii=False,
@@ -1210,6 +1290,13 @@ def collect_wikidata_linked_item_qids(
             if value.qid not in seen:
                 seen.add(value.qid)
                 result.append(value.qid)
+    if projection.statement_contexts is not None:
+        from game_market_intel.sources.wikidata_statement_context import context_snaks
+
+        for snak in context_snaks(projection.statement_contexts):
+            if isinstance(snak.value, WikidataItemValue) and snak.value.qid not in seen:
+                seen.add(snak.value.qid)
+                result.append(snak.value.qid)
     return tuple(result)
 
 
@@ -1345,8 +1432,11 @@ def _projection_with_linked_labels(
     labels: Mapping[str, tuple[str, str]],
     limitations: tuple[WikidataProjectionLimitationEvent, ...],
 ) -> WikidataGameProfileProjectionV1:
+    from game_market_intel.sources.wikidata_statement_context import label_contexts
+
     return replace(
         projection,
+        statement_contexts=label_contexts(projection.statement_contexts, labels),
         instance_of=_replace_item_labels(projection.instance_of, labels),
         developers=_replace_item_labels(projection.developers, labels),
         publishers=_replace_item_labels(projection.publishers, labels),
@@ -1501,9 +1591,11 @@ class WikidataGameProfileSourceService:
         client: WikidataGameProfileClient,
         *,
         clock: Callable[[], datetime] = _clock,
+        include_statement_contexts: bool = False,
     ) -> None:
         self._client = client
         self._clock = clock
+        self._include_statement_contexts = include_statement_contexts
 
     async def acquire(
         self, qid: str, requested_language: str
@@ -1526,6 +1618,7 @@ class WikidataGameProfileSourceService:
                 qid,
                 language,
                 retrieved_at=_PROVISIONAL_RETRIEVED_AT,
+                include_statement_contexts=self._include_statement_contexts,
             )
         except (TimeoutError, WikidataGameProfileTransportTimeoutError):
             raise WikidataGameProfileSourceError(

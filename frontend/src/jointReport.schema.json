@@ -2431,6 +2431,55 @@
       "title": "SteamSupplement",
       "type": "object"
     },
+    "WikidataContextSnak": {
+      "properties": {
+        "property_id": {
+          "title": "Property Id",
+          "type": "string"
+        },
+        "snaktype": {
+          "enum": [
+            "value",
+            "somevalue",
+            "novalue"
+          ],
+          "title": "Snaktype",
+          "type": "string"
+        },
+        "datatype": {
+          "title": "Datatype",
+          "type": "string"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/WikidataItemValue"
+            },
+            {
+              "$ref": "#/$defs/WikidataTimeValue"
+            },
+            {
+              "$ref": "#/$defs/WikidataMonolingualTextValue"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Value"
+        }
+      },
+      "required": [
+        "property_id",
+        "snaktype",
+        "datatype",
+        "value"
+      ],
+      "title": "WikidataContextSnak",
+      "type": "object"
+    },
     "WikidataGameProfileProjectionV1": {
       "properties": {
         "schema_version": {
@@ -2576,6 +2625,21 @@
           },
           "title": "Projection Limitations",
           "type": "array"
+        },
+        "statement_contexts": {
+          "anyOf": [
+            {
+              "items": {
+                "$ref": "#/$defs/WikidataStatementContext"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Statement Contexts"
         }
       },
       "required": [
@@ -2662,6 +2726,83 @@
         "text"
       ],
       "title": "WikidataMonolingualTextValue",
+      "type": "object"
+    },
+    "WikidataStatementContext": {
+      "properties": {
+        "statement_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Statement Id"
+        },
+        "rank": {
+          "enum": [
+            "preferred",
+            "normal"
+          ],
+          "title": "Rank",
+          "type": "string"
+        },
+        "mainsnak": {
+          "$ref": "#/$defs/WikidataContextSnak"
+        },
+        "qualifiers": {
+          "items": {
+            "$ref": "#/$defs/WikidataContextSnak"
+          },
+          "title": "Qualifiers",
+          "type": "array"
+        },
+        "references": {
+          "items": {
+            "$ref": "#/$defs/WikidataStatementReference"
+          },
+          "title": "References",
+          "type": "array"
+        }
+      },
+      "required": [
+        "statement_id",
+        "rank",
+        "mainsnak",
+        "qualifiers",
+        "references"
+      ],
+      "title": "WikidataStatementContext",
+      "type": "object"
+    },
+    "WikidataStatementReference": {
+      "properties": {
+        "reference_hash": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Reference Hash"
+        },
+        "snaks": {
+          "items": {
+            "$ref": "#/$defs/WikidataContextSnak"
+          },
+          "title": "Snaks",
+          "type": "array"
+        }
+      },
+      "required": [
+        "reference_hash",
+        "snaks"
+      ],
+      "title": "WikidataStatementReference",
       "type": "object"
     },
     "WikidataTimeValue": {

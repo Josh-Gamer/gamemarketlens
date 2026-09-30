@@ -1,5 +1,10 @@
 # Phase 6G-G11B — Exact-QID Wikidata Profile Source and Wikidata-Only Report MVP
 
+Current applicability: the separately authorized [private joint statement-context
+extension](../../project/wikidata-statement-context.md) supersedes only joint
+collection's qualifier/reference omission. This legacy profile contract and its
+identity/transport/call boundaries otherwise remain.
+
 ## Classification, baseline, and authority
 
 Classification: approved bounded backend/report-source/frontend runtime slice.

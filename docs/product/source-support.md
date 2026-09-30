@@ -32,6 +32,12 @@ Once verified, an auxiliary binding conflict or ordinary provider failure exclud
 that source; dependent bindings sharing a disputed identity are also excluded. Remaining substantive evidence may support a limited report.
 Account/session failure and ambiguous operation cleanup remain hard stops.
 Exclusions are saved and shown; missing evidence is never invented.
+New private joint Wikidata collection preserves bounded statement-local
+qualifiers and reference provenance, including date/platform/release-stage
+conditions. References are not independently fetched or counted as another
+supplier. The [context record](../project/wikidata-statement-context.md) owns
+compatibility, bounds and current verification status; legacy profile callers
+retain their prior projection.
 The [private-access record](../project/activated-feature-access.md) separates
 synthetic acceptance from actual deployment and supplier quality.
 

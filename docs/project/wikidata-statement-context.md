@@ -1,0 +1,85 @@
+# Wikidata statement context in private joint reports
+
+Status: normative bounded joint extension and implementation record, September30,
+2026. The author asked to implement returned fields that the Hades II report
+previously omitted. This slice starts from pushed main
+659cfadf40799dbc626bd0493812d1ca537936c9 in the already assigned worktree.
+
+## Scope and supersession
+
+New private joint collection retains typed qualifiers and reference provenance
+attached to the same best-rank statement. This supersedes only the joint use of
+the G11B/G11B.1 rule that all non-P9043 qualifiers/references are discarded.
+Identity/search and legacy single/combined profile callers keep that default;
+P5794/P9043 numeric identity validation is unchanged. No Neon schema migration,
+permission grant, source family, endpoint, retry, reference-page fetch, or broader
+competitor/news/market-analysis capability is introduced.
+
+The official [Wikibase JSON specification](https://doc.wikimedia.org/Wikibase/master/php/docs_topics_json.html),
+[qualifier guidance](https://www.wikidata.org/wiki/Help:Qualifiers) and
+[source guidance](https://www.wikidata.org/wiki/Help:Sources) were reviewed
+September30. Qualifiers belong to individual statements; reference groups
+describe their provenance, not independent verification or corroboration.
+[Hades II's item](https://www.wikidata.org/wiki/Q115641620) provided the diagnostic
+example of date statements with platform and release-stage conditions.
+Repository fixtures remain synthetic, not copied provider/private responses.
+
+## Implemented data path
+
+- Optional `statement_contexts` stores each statement ID, rank, typed main value,
+  qualifiers and separate reference groups with their supplied hash.
+- Supported context properties: P17/P291/P400/P3831/P407/P437/P518,
+  P155/P156/P248/P143, P580/P582/P585/P813, P854/P4656,
+  P1545/P1733/P9043. Types are exact items, times, URLs, strings or external IDs.
+  Main values retain the existing main-property vocabulary. Source precision,
+  calendar, exact QID, and somevalue versus novalue remain explicit.
+- Existing preferred-over-normal selection, twelve statements/property,
+  64 received claims and structural receive limits remain. Optional context
+  retains at most48 whole statements,12 snaks/group,4 reference groups/statement,
+  and12,000 added bytes within the existing32,000-byte projection limit.
+  Unsupported/invalid values and count/reference/content omissions are disclosed.
+  At the final content limit, the valid original projection and its original
+  omission disclosures take precedence over optional context.
+- Existing metadata QIDs keep label priority; context QIDs follow them in the
+  same at-most32-ID labels-only batch. No second batch, recursion or inferred
+  labels. Missing labels retain QIDs; URLs are provenance only.
+- Joint date/organization/platform/taxonomy/mode facts retain conditions and
+  bounded reference descriptions. Their locator points to the retained context.
+  Whole context rows that exceed the fact display budget remain in the source
+  projection with an explicit display note. Facts/claims and source hashes are
+  reconstructed from that projection when saved reports reopen.
+- The existing model use gate applies to bounded joint metadata facts; source
+  text stays untrusted and the model may only select existing fact IDs.
+  No new tool, browsing, extraction or reference-fetch call is admitted.
+- Absent optional context is excluded from serialization. Historical report
+  bytes, source digests and wording remain unchanged. New empty context is
+  distinguishable from the old absent field. The frontend accepts this exact
+  optional addition while preserving all existing required-field checks.
+
+OpenCritic's absent type, bounded critic/player samples, single-shop ITAD coverage
+and unimplemented competitor/recent-development/risk analysis remain separate
+limits. This change does not make their evidence complete.
+
+## Verification and delivery record
+
+Owners: source projection/service, deterministic joint facts/original validation,
+generated browser schema and its finite compatibility guard. Local feedback:
+128 focused backend tests passed across Wikidata source, context, joint export,
+joint service and historical render. An additional malformed optional-time case
+then passed with the11 context tests. Ten-root focused mypy passed and the final
+affected five-root check passed after the parser guard. Seven-file Ruff passed.
+Complete backend/Linux+win32 typing, CLI, frontend and extension gates belong to
+the actual material CI, not an older run.
+
+The first focused frontend run failed2 of17: its finite schema guard required
+every declared field despite the field being optional in generated JSON schema.
+The correction adds only this field to the existing historical compatibility
+allowlist; the same17 tests then passed. Assertions were not weakened.
+Initial local formatting failures were fixed with exact edits. One edit helper
+postcondition used an overly broad replacement string; immediate full diff
+confirmed only the intended statement variable changed before work continued.
+
+Material CI, production deployment and new Hades II acceptance are pending.
+No new PDF/native download, original-response byte proof or real Chrome200%
+acceptance is claimed. Account A currently retains4/5 reports; the remaining
+slot is reserved for this bounded live retest. Existing reports are not deleted.

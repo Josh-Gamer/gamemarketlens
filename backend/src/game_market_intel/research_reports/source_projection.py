@@ -145,6 +145,7 @@ _WIKIDATA_POINTER_ROOTS = frozenset(
         "qid",
         "schema_version",
         "series",
+        "statement_contexts",
         "steam_application_ids",
         "titles",
     }

@@ -835,10 +835,12 @@ Location/age-gate classification without reading/following the body; compressed2
 still rejects. Preparation exclusions also emit finite source/code-location receipts;
 ITAD ID/AppID/type/title checks now have distinct locations without provider values.
 Focused52 then46 passed; eight-root typing/Ruff/format passed after scoped line-wrap
-corrections. These source corrections still require material CI/live verification.
-No schema, source-use or Neon migration changed.
+corrections. Runtime659cfad passed actual CI36745821204/job109991633994:
+9823 tests/two skips,618-file Linux/win32 typing, Ruff/format and offline CLI.
+Frontend/extension were intentional backend-scope skips; live source verification
+remains separate. No schema, source-use or Neon migration changed.
 
-The author additionally asked to implement currently omitted Wikidata fields.
-The next bounded work will retain supported returned statement qualifiers/references,
-preserve old exports, and disclose unavailable/unsupported values. It does not create
-missing OpenCritic metadata or implement competitor/news/risk research by implication.
+The author's additional Wikidata-field request now has its own
+[bounded context implementation record](wikidata-statement-context.md), which owns
+its implementation, compatibility and acceptance. It does not create absent
+OpenCritic metadata or imply competitor/news/risk research.

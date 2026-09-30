@@ -132,6 +132,7 @@ class JointCollectorResources:
         if stream == "wikidata":
             return await WikidataGameProfileSourceService(
                 HttpxWikidataGameProfileClient(transport=transport),
+                include_statement_contexts=True,
             ).acquire(identity, scope.locale)
         if stream == "steam_store":
             return await SteamStoreProductPageService(

@@ -24,6 +24,9 @@ from game_market_intel.research_reports.joint_contract import (
     Stream,
     digest,
 )
+from game_market_intel.research_reports.joint_wikidata_context import (
+    contextual_statement,
+)
 from game_market_intel.research_reports.opencritic_evidence import safe_critic_text
 from game_market_intel.research_reports.selected_game_scope import (
     require_selected_profile,
@@ -132,6 +135,7 @@ def _metadata_facts(
     source: JointSourceRecord,
     drafts: tuple[OwnedFactDraft, ...],
     use: SourceUseVersion,
+    wikidata: WikidataGameProfileProjectionV1 | None = None,
 ) -> tuple[JointFact, ...]:
     excluded = {
         "igdb.identity",
@@ -148,13 +152,20 @@ def _metadata_facts(
         locator = draft.source_references[0].locator
         if owned.owner_key == "igdb.taxonomy" and "/genres" not in locator:
             continue
+        statement = (
+            contextual_statement(owned.owner_key, draft.statement, wikidata)
+            if wikidata is not None
+            else draft.statement
+        )
+        if statement != draft.statement:
+            locator = "json:wikidata_game_profile_source_v1#/statement_contexts"
         facts.append(
             _fact(
                 source,
                 "metadata",
                 FACT_TYPE_SECTION_MATRIX[draft.fact_type],
                 locator,
-                draft.statement,
+                statement,
                 use.model_metrics,
             )
         )
@@ -260,6 +271,7 @@ def project_joint_source(
             source,
             WikidataStructuredFactProjector().project(wd_material),
             use,
+            wd,
         )
         if wd.description:
             description = _fact(
@@ -277,8 +289,14 @@ def project_joint_source(
             facts,
             bool(wd.projection_limitations),
             (
-                "QIDs retained; qualifiers/references are not interpreted or retained; "
-                "missing labels are not guessed.",
+                "Statement-local qualifiers and reference provenance are retained "
+                "within declared bounds; references were not independently fetched; "
+                "missing labels are not guessed."
+                if wd.statement_contexts is not None
+                else (
+                    "QIDs retained; qualifiers/references are not interpreted or "
+                    "retained; missing labels are not guessed."
+                ),
             ),
             wikidata=wd,
         )
