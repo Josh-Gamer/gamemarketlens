@@ -322,13 +322,7 @@ class BffTrialResearch:
                             auxiliary_conflicts=window.private_access,
                             discover_critic=window.private_access
                             and "opencritic" in permissions.providers
-                            and "opencritic" in self.resources.configured_streams
-                            and (
-                                steam_edition is not None
-                                or not any(
-                                    b.stream == "steam_store" for b in scope.bindings
-                                )
-                            ),
+                            and "opencritic" in self.resources.configured_streams,
                         )
                     except JointMissing as error:
                         # The original fresh IGDB edge still supports an existing
@@ -356,7 +350,13 @@ class BffTrialResearch:
                 self.resources,
                 self.observation,
                 auxiliary_conflicts=window.private_access,
+                verified_bindings=wiki,
             )
+            # A successful independent binding supersedes an enrichment failure;
+            # failed alternatives yield one source-local exclusion, never duplicates.
+            failed = {e.stream: e for e in (*exclusions, *discovered_exclusions)}
+            for binding in (*wiki, *additional):
+                failed.pop(binding.stream, None)
             scope = trial_scope(
                 selected,
                 candidate,
@@ -367,7 +367,7 @@ class BffTrialResearch:
                 steam_edition=steam_edition,
                 use_versions=scope.use_versions,
                 additional_bindings=(*wiki, *additional),
-                binding_exclusions=(*exclusions, *discovered_exclusions),
+                binding_exclusions=tuple(failed.values()),
             )
             phase = "manifest"
             await await_worker(partial(self.admission.prepare, owner, scope))

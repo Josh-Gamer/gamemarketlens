@@ -13,6 +13,7 @@ from game_market_intel.api.bff_research_observation import BffResearchObservatio
 from game_market_intel.authentication.business_session import (
     SessionAuthorizationRequired,
 )
+from game_market_intel.research_reports.critic_cross_id import wikidata_critic_cross_id
 from game_market_intel.research_reports.joint_contract import (
     BindingExclusion,
     JointBinding,
@@ -217,6 +218,7 @@ async def discover_bindings(
     observation: BffResearchObservation | None = None,
     *,
     auxiliary_conflicts: bool = False,
+    verified_bindings: tuple[JointBinding, ...] = (),
 ) -> tuple[tuple[JointBinding, ...], int, tuple[BindingExclusion, ...]]:
     steam = next((b for b in scope.bindings if b.stream == "steam_store"), None)
     if steam is None:
@@ -226,8 +228,15 @@ async def discover_bindings(
     bindings: list[JointBinding] = []
     exclusions: list[BindingExclusion] = []
     count = 0
+    # The exact Wiki chain already identifies the selected game's critic entry.
+    # Collection still validates its detail; a second search must not shadow it.
+    own_critic = wikidata_critic_cross_id(
+        (*scope.bindings, *verified_bindings), selected.canonical_source_id
+    )
     providers: tuple[DiscoveryProvider, ...] = (
-        ("itad",) if scope.steam_edition is not None else ("opencritic", "itad")
+        ("itad",)
+        if scope.steam_edition is not None or own_critic
+        else ("opencritic", "itad")
     )
     for provider in providers:
         use = uses.get(provider)

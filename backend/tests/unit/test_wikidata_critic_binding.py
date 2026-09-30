@@ -1,4 +1,4 @@
-"""No-Steam critic acquisition uses the selected game's own exact Wiki cross-ID."""
+"""The selected game's own critic cross-ID works with or without Steam."""
 
 from __future__ import annotations
 
@@ -90,8 +90,13 @@ class Wiki(identity.Wiki):
         )
 
 
-def bind(*, existing: bool = False, kind: str = "igdb") -> tuple[JointBinding, ...]:
-    current = identity.scope((("Wikidata", "Q42"),) if existing else ())
+def bind(
+    *, existing: bool = False, kind: str = "igdb", steam: bool = False
+) -> tuple[JointBinding, ...]:
+    external: tuple[tuple[str, str], ...] = (("Wikidata", "Q42"),) if existing else ()
+    if steam:
+        external += (("Steam", "123456"),)
+    current = identity.scope(external)
     admission, wiki = Admission(), Wiki(kind)
 
     async def run() -> tuple[JointBinding, ...]:
@@ -119,8 +124,9 @@ def bind(*, existing: bool = False, kind: str = "igdb") -> tuple[JointBinding, .
 
 
 @pytest.mark.parametrize("existing", [False, True])
-def test_fresh_exact_binding_without_steam(existing: bool) -> None:
-    result = bind(existing=existing)
+@pytest.mark.parametrize("steam", [False, True])
+def test_fresh_exact_binding_with_or_without_steam(existing: bool, steam: bool) -> None:
+    result = bind(existing=existing, steam=steam)
     assert result[-1].provider_id == "42"
     assert result[-1].evidence_references == (
         "wikidata:Q42/igdb:1950",
@@ -131,14 +137,21 @@ def test_fresh_exact_binding_without_steam(existing: bool) -> None:
     )
     scope = trial_scope(
         TrialSelection(igdb_id=1950, selected_title="Clockwork Orchard", language="en"),
-        policy.candidate(external=(("Wikidata", "Q42"),) if existing else ()),
+        policy.candidate(
+            external=((("Wikidata", "Q42"),) if existing else ())
+            + ((("Steam", "123456"),) if steam else ())
+        ),
         revision=1,
         window=window,
         now=policy.NOW,
         use_versions=(),
         additional_bindings=result,
     )
-    assert [b.stream for b in scope.bindings] == ["igdb", "wikidata", "opencritic"]
+    assert [b.stream for b in scope.bindings] == (
+        ["igdb", "wikidata", "steam_store", "steam_reviews", "opencritic"]
+        if steam
+        else ["igdb", "wikidata", "opencritic"]
+    )
     forged = result[-1].model_copy(update={"provider_id": "99"})
     with pytest.raises(JointStop, match="identity_conflict"):
         trial_scope(
@@ -160,8 +173,11 @@ def test_critic_id_cannot_bypass_selected_game_verification(kind: str) -> None:
         bind(kind=kind)
 
 
-@pytest.mark.parametrize("changed", ["none", "id", "title", "type"])
-def test_no_steam_report_collects_only_own_critic_and_roundtrips(changed: str) -> None:
+@pytest.mark.parametrize("changed", ["none", "id", "title", "type", "steamId"])
+@pytest.mark.parametrize("steam", [False, True])
+def test_report_collects_only_own_critic_and_roundtrips(
+    changed: str, steam: bool
+) -> None:
     fixture, admission = JointFixtures(), service.Admission()
     fixture.critic.detail.pop("steamId", None)
     fixture.critic.detail.pop("type", None)
@@ -171,24 +187,34 @@ def test_no_steam_report_collects_only_own_critic_and_roundtrips(changed: str) -
         fixture.critic.detail["name"] = "Related Enhanced Edition"
     elif changed == "type":
         fixture.critic.detail["type"] = "DLC"
-    wiki, critic = bind()
-    admission.scope = admission.scope.model_copy(
-        update={"bindings": (admission.scope.bindings[0], wiki, critic)}
+    elif changed == "steamId":
+        fixture.critic.detail["steamId"] = "999999"
+    wiki, critic = bind(steam=steam)
+    bindings = tuple(
+        wiki if b.stream == "wikidata" else critic if b.stream == "opencritic" else b
+        for b in admission.scope.bindings
+        if steam or b.stream in {"igdb", "wikidata", "opencritic"}
     )
+    admission.scope = admission.scope.model_copy(update={"bindings": bindings})
     result, _, model = service.run(fixture, admission)
     assert isinstance(result, JointReportExport)
     assert JointReportExport.model_validate_json(result.model_dump_json()) == result
     assert len(model.calls) == 2
-    assert not any(
-        stream in {"steam_store", "steam_reviews", "itad"}
-        for stream, _, _ in fixture.requests
-    )
-    if changed == "none":
+    if not steam:
+        assert not any(
+            stream in {"steam_store", "steam_reviews", "itad"}
+            for stream, _, _ in fixture.requests
+        )
+    else:
+        assert {"steam_store", "steam_reviews", "itad"}.issubset(
+            stream for stream, _, _ in fixture.requests
+        )
+    if changed == "none" or changed == "steamId" and not steam:
         evidence = result.critic_evidence
         assert evidence is not None
         assert evidence.projection.binding.selection_method == "wikidata_cross_id"
         assert evidence.projection.binding.opencritic_game_id == 42
-        assert evidence.projection.binding.steam_app_id is None
+        assert evidence.projection.binding.steam_app_id == (123456 if steam else None)
         assert evidence.projection.coverage == "partial"
     else:
         assert result.critic_evidence is None

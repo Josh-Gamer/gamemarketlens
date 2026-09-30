@@ -659,4 +659,60 @@ its source-coverage view was inspected after reopening. The earlier failure
 screenshot is JPEG55611 bytes, SHA256
 c56537b2db4e847a0cd5b9e335580f44fb23a72ce93adb5cb8c0da8068ebccfb.
 These screenshots add no report/source originals or expanded custody deadline.
-No new Neon migration, credentials, account grants, signup, tag or Release.
+No additional Neon migration, credentials, account grants, signup, tag or Release.
+
+## September30 multiple-game source-binding check
+
+Implementation/evidence follow-up on pushed main c91335f9b8e967b1259cc9ff5287b2da8c6363d2.
+The author requested more real games, careful Hades II exclusion diagnosis, then
+code optimization. This supplements the preceding private-access slice; account,
+five-slot/manual-retention, source-use, schema, public and Release limits remain.
+
+Before this correction, A saved/reopened Hades II report-ae591c4c02d8 with14 sections,
+35 facts/32 claims, five acquired streams and OpenCritic binding_unverified.
+Preparation request ab971c9c-acef-453d-9fa1-2bc14749541f has the Render
+14:48:37.598235Z opencritic_rejected/detail/type/null receipt. The exact Wiki
+Q115641620/IGDB228525/Steam1145350/OpenCritic16683 chain exists, but both private
+preparation and Wiki binding code skipped critic discovery when Steam was present.
+Generation86cd1cef-d4b7-45b8-ac58-1a02c76b5fc0 returned200. Saved canonical display
+matched its reopened display and its image decoded1920x1080.
+
+Persona 5 Royal report-01327dcca478 also saved/reopened unchanged (14 sections,
+23 facts/32 claims). Request ada44d5b-dc2a-4802-b78a-814f34387c78 returned200 at
+14:53:39.050697Z. Wiki/Reviews/ITAD were acquired; IGDB and Store reported
+invalid_upstream_response, OC binding_unverified. Existing logs lack their exact
+parser checks: these two causes remain unresolved. A separate bounded local
+Store request returned an age gate, not the production parse error; it did not
+follow redirects or automate verification and cannot explain the earlier result.
+DLC Elden Ring: Shadow of the Erdtree was searched/prepared but not generated:
+Wiki/ITAD identity conflicts and OC unverified remain to investigate. A holds4/5
+reports. Earlier deletion authority covered four old reports only; these newly
+created reports have not been deleted.
+
+Private preparation now checks the selected game's unique unqualified Wiki critic
+cross-ID whether or not it has Steam. Only a verified IGDB/Wiki/OC chain suppresses
+redundant title discovery; the existing critic collector still validates supplied
+detail IDs, title, Steam identity and type. Independent successful binding clears
+an enrichment-only failure; two failed alternatives retain one exclusion. No
+per-game table, broader identity equivalence, provider request retries or relaxed
+text/byte/receipt bounds were introduced.
+
+Source-local collection failures now emit request-correlated finite source/phase/
+reason plus a code-owned component and line number. Exception messages, original
+payloads, URLs, filenames, frame locals and credentials are never serialized.
+Unknown frames remain unknown; cause/context traversal is bounded and cycle-safe.
+This diagnostic adds no report schema or data-retention change.
+
+Local verification: current-worktree editable Python/Setup/sibling dependency
+preflight passed; external GUID temp root proved writable/outside all worktrees.
+Initial95 focused cases had one test-fixture failure because the collection fake
+did not implement discovery search; a scoped synthetic search response fixed it.
+The subsequent96 focused cases passed; two additional enrichment-fallback cases
+passed in the seven-case focused file. Initial lint/format feedback and three
+focused mypy annotation errors were retained and corrected. Final nine-file
+Ruff/format and nine-root strict mypy passed; actual material CI, deployment and
+real retest are pending at this checkpoint. Full backend,
+Linux/win32 typing and offline CLI are CI-owned; frontend/extension, native PDF,
+real200% and new original-response byte/hash capture are NOT RERUN for this
+backend-only slice. Required entry review found sample_report moved to
+guides/legacy; only source-support, affected contract and this record need changes.

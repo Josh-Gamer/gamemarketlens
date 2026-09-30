@@ -71,6 +71,7 @@ def build_joint_direct_runtime(
                 config.joint.trial_window and config.joint.trial_window.private_access
             ),
             source_stop=observation.joint_source_stop if observation else None,
+            source_failure=observation.joint_source_failure if observation else None,
         ),
         None
         if config.joint.one_root is not None

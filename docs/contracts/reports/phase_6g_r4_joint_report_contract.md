@@ -23,7 +23,10 @@ supersedes its bundle-report exclusion only for an independently verified single
 Steam product containing one base game and its own additions. It also permits a
 unique verified product of that form to provide explicitly labelled Steam/ITAD
 evidence beside the unchanged main game, and a verified Wikidata cross-ID to bind
-that main game's own OpenCritic entry without Steam. Multi-game collections,
+that main game's own OpenCritic entry with or without Steam. The
+[September30 source-binding correction](../../project/activated-feature-access.md#september30-multiple-game-source-binding-check)
+applies that existing exact-ID route even when Steam is already bound, without
+relaxing supplied critic-ID/title/type conflicts. Multi-game collections,
 ambiguous relationships and inferred title-only associations remain excluded.
 The same successor permits capitalization-only differences in the already-bound
 Store title for joint direct collection and C17 inputs, preserving observed text.

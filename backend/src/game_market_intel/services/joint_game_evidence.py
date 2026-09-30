@@ -343,9 +343,12 @@ class JointGameEvidenceService:
         one_root: JointOneRootAuthorization | None = None,
         auxiliary_conflicts: bool = False,
         source_stop: Callable[[Stream, str, StopReason], None] | None = None,
+        source_failure: Callable[[Stream, str, OutcomeReason, Exception], None]
+        | None = None,
     ) -> None:
         self._auxiliary_conflicts = auxiliary_conflicts and one_root is None
         self._source_stop = source_stop
+        self._source_failure = source_failure
         self._executor = executor
         self._one_root = one_root
         self._admission, self._resources, self._clock = admission, resources, clock
@@ -652,6 +655,8 @@ class JointGameEvidenceService:
                         auxiliary=self._auxiliary_conflicts and stream != "igdb",
                         provider_failures=self._auxiliary_conflicts,
                     )
+                    if self._source_failure is not None:
+                        self._source_failure(stream, phases[stream], reason, error)
                 finally:
                     await transport.close_owned()
                 if isinstance(transport.receipt.failure, JointMissing):

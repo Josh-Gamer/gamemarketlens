@@ -16,8 +16,10 @@ Steam ID, a unique, explicitly related product of that form may supply labelled
 Steam Store/Reviews and ITAD evidence while the main game remains unchanged.
 This bounded relationship rule uses provider IDs and composition, not title
 similarity or a per-game exception. Its own OpenCritic entry may be bound through
-an independently verified Wikidata cross-ID without Steam. Missing or ambiguous
-relations remain missing coverage. Source availability and evidence sufficiency
+an independently verified Wikidata cross-ID with or without Steam. An already
+verified critic binding skips redundant title search; detail collection still
+checks supplied IDs, title and type. Missing or ambiguous relations remain
+missing coverage. Source availability and evidence sufficiency
 are verified after selection, not guaranteed by search. Joint direct Store and
 C17 inputs compare verified product titles ignoring capitalization only, preserving
 the observed spelling; exact AppID, edition, punctuation and title boundaries

@@ -16,9 +16,11 @@ from game_market_intel.api.request_diagnostics import request_reference
 from game_market_intel.research_reports.cost_policy import CostStage
 from game_market_intel.research_reports.joint_contract import (
     STREAMS,
+    OutcomeReason,
     StopReason,
     Stream,
 )
+from game_market_intel.sources.failure_diagnostics import source_failure_location
 from game_market_intel.sources.itad_projection import ItadOmission
 from game_market_intel.sources.steam_user_reviews import (
     SteamReviewLanguage,
@@ -107,6 +109,27 @@ class BffResearchObservation:
             raise ValueError("Invalid joint stop receipt.")
         self._emit(
             "joint_source_stop", {"stream": stream, "phase": phase, "reason": reason}
+        )
+
+    def joint_source_failure(
+        self, stream: Stream, phase: str, reason: OutcomeReason, error: Exception
+    ) -> None:
+        if (
+            stream not in STREAMS
+            or phase not in {"admission", "collection", "projection"}
+            or reason not in get_args(OutcomeReason)
+        ):
+            raise ValueError("Invalid source failure receipt.")
+        component, line = source_failure_location(error)
+        self._emit(
+            "joint_source_failure",
+            {
+                "stream": stream,
+                "phase": phase,
+                "reason": reason,
+                "component": component,
+                "line": line,
+            },
         )
 
     def trial_preparation_stop(
