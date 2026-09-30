@@ -7,7 +7,13 @@ allows an ITAD `dlc` product only when the selected canonical IGDB product is a 
 expansion, standalone expansion or episode. Exact AppID/ITAD ID/title checks remain;
 `package` remains excluded. Legacy callers retain `game` only. Selected derivative
 reports label prices as the selected Windows product, without inheriting base-game
-prices. No source-use, retention, byte, offer or region boundary is widened.
+prices. The separately requested title correction permits NFC/case, colon
+separator and whitespace differences in lookup/detail titles after exact IDs
+and product type pass. Words, numbers and all other symbols stay significant;
+supplier titles are retained verbatim. This supersedes only the former literal
+separator comparison, including shared source callers; no fuzzy lookup or
+edition substitution is admitted. No source-use, retention, byte, offer or
+region boundary is widened.
 
 ## Current R4.1 / R4B behavior — 2026-09-20 UTC
 

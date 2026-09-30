@@ -837,8 +837,35 @@ ITAD ID/AppID/type/title checks now have distinct locations without provider val
 Focused52 then46 passed; eight-root typing/Ruff/format passed after scoped line-wrap
 corrections. Runtime659cfad passed actual CI36745821204/job109991633994:
 9823 tests/two skips,618-file Linux/win32 typing, Ruff/format and offline CLI.
-Frontend/extension were intentional backend-scope skips; live source verification
-remains separate. No schema, source-use or Neon migration changed.
+Frontend/extension were intentional backend-scope skips. Render
+dep-daujpjnf3r2c7380m7f0 became Live on659cfad; startup16:47:24.625731Z was read
+independently. No schema, source-use or Neon migration changed. Persona's
+post659cfad generation remains unrun because the final slot is reserved below.
+
+One fresh DLC search/preparation on that runtime returned200
+(request1c1c751d-2d97-4844-9849-c923602a5ec1). IGDB/Wikidata/Store/Reviews/OpenCritic
+were available; ITAD remained excluded. The17:04:17.696949Z finite diagnostic
+located the failure at itad_prices:242, detail-title comparison, after exact
+catalog ID, Steam AppID and product type passed. The actual differing API title
+was not logged/read, so punctuation versus another mismatch is not yet proven.
+No DLC generation or extra saved report occurred at that checkpoint.
+
+The author explicitly requested the remaining DLC price repair. September30 ITAD
+[public detail](https://isthereanydeal.com/game/elden-ring-shadow-of-the-erdtree/info/)
+uses the same expansion name without the selected IGDB title's colon. The code
+previously normalized only NFC/case, so this formatting difference is rejected.
+The correction folds colon separators and whitespace only, after the existing
+exact catalog ID/AppID/type guards. Every word, number and other symbol remains;
+no fuzzy search, base-game substitution, edition stripping or package admission.
+The original supplier title stays in the snapshot. Both lookup and detail titles
+receive the same check; expected UUID and prices UUID remain exact.
+
+Local90 tests passed (ITAD transport, new typography/binding cases, finite
+diagnostics); two-root focused typing/Ruff/format passed. New synthetic fixtures
+cover both title stages, whitespace/NBSP, main-game/edition/sequel/soundtrack
+conflicts, wrong AppID/UUID and package rejection. Complete backend/platform
+typing/CLI acceptance belongs to the new material CI; live DLC prepare acceptance
+is still pending. This is not yet evidence that the production exclusion is fixed.
 
 The author's additional Wikidata-field request now has its own
 [bounded context implementation record](wikidata-statement-context.md), which owns

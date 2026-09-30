@@ -79,7 +79,19 @@ Initial local formatting failures were fixed with exact edits. One edit helper
 postcondition used an overly broad replacement string; immediate full diff
 confirmed only the intended statement variable changed before work continued.
 
-Material CI, production deployment and new Hades II acceptance are pending.
+Material30d8f58e2ad0e5cf34d4c113dd946db2ae2810f3 (tree
+3d3d7842cf999dce8931d079c471260ec9264db7, parent659cfad) was committed,
+fast-forwarded and pushed through the approved main-only delivery path.
+Actual CI36748465797/job110000615665 passed:9834 backend tests/two skips,
+621-file Linux/win32 typing, Ruff/format, two CLI paths/zero provider calls,
+759 frontend and129 extension tests, both typechecks/builds and protected loader.
+Production deployment and new Hades II acceptance remain pending. Complete local
+suites were not duplicated; they are CI-owned.
+
+Mandatory entry-document review covered AGENTS, handoff, README, architecture
+and its maintained guide, the relocated sample guide, positioning and walkthrough.
+Stable workflows/public limits remain accurate; only source support and the
+affected subject contract change. Handoff/ledger receive one compact final update.
 No new PDF/native download, original-response byte proof or real Chrome200%
 acceptance is claimed. Account A currently retains4/5 reports; the remaining
 slot is reserved for this bounded live retest. Existing reports are not deleted.

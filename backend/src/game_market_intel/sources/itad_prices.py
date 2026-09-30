@@ -51,7 +51,10 @@ class ItadSourceError(Exception):
 
 
 def _title(value: str) -> str:
-    return unicodedata.normalize("NFC", value).casefold()
+    # Only presentation separators: exact catalog/AppID checks precede this guard.
+    # Keep every word, number and other symbol so editions and add-ons stay distinct.
+    normalized = unicodedata.normalize("NFC", value).casefold()
+    return " ".join(normalized.replace(":", " ").split())
 
 
 def _number(value: str) -> Decimal:
