@@ -219,12 +219,19 @@ class JointReportExport(Closed):
 
         validate_joint_originals(self)
         rendered = render_joint_markdown(self)
-        if self.markdown != rendered or self.report.markdown != rendered:
+        if self.markdown != self.report.markdown or (
+            self.markdown != rendered
+            and self.markdown != render_joint_markdown(self, _legacy_price_wording=True)
+        ):
             raise ValueError("Joint Markdown differs from its evidence render.")
         return self
 
 
-def render_joint_markdown(value: JointReportExport) -> str:
+def render_joint_markdown(
+    value: JointReportExport, *, _legacy_price_wording: bool = False
+) -> str:
+    # Existing immutable exports predate derivative-aware price wording. Verify
+    # the exact prior renderer too; never rewrite saved evidence or accept drift.
     from game_market_intel.research_reports.joint_rendering import (
         fact_text,
         plain,
@@ -325,7 +332,9 @@ def render_joint_markdown(value: JointReportExport) -> str:
                         selected_product=value.descriptor.scope.steam_edition
                         is not None
                         or any(
-                            b.stream == "igdb"
+                            b.game_type == "single_game_bundle"
+                            if _legacy_price_wording
+                            else b.stream == "igdb"
                             and b.game_type not in {"base_game", "unknown"}
                             for b in value.descriptor.scope.bindings
                         ),

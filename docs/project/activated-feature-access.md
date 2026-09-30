@@ -791,4 +791,26 @@ not provider outages. The Chinese acquired-partial label now says “已采集�
 missing/excluded labels and immutable report evidence are unchanged. JSON/catalog
 validation passed. This is one translation change, with no React layout/interaction
 or typography change; full frontend acceptance is CI-owned, native200% is not a
-mandatory trigger. No new local Vitest run or duplicated complete backend suite.
+mandatory trigger; no new local Vitest run or duplicated complete backend suite.
+
+At f25620e37e650c7526fbd909d6afd25dde082913, CI36741539863/job109976892290 passed
+9803 backend/two skips,616-file Linux/win32 typing,758 frontend/62 files,129 extension/
+14 files, offline CLI and protected builds/loader. Render dep-daujaijrjlhs73d09sv0
+started16:15:54.467644Z and became Live16:15:56Z. DLC preparation on150e235 recovered
+Wiki and OpenCritic; ITAD still reports identity_conflict (exact failing field unknown).
+
+Fresh browser reload onf25620e exposed report-list503, including
+151cfb92-b0d7-4d7e-805c-09cc3e5b8199; search and preparation remain200, and Generate
+is correctly disabled while capacity is unknown. Earlier Persona reopening used
+existing browser state and did not independently prove a new server read. Inspection
+found the derivative price-label correction changed deterministic rendering for old
+immutable reports; list_active validates every active export, and generation checks
+that list before collecting. A synthetic old-price-label export reproduced exactly
+"Joint Markdown differs from its evidence render." The narrow compatibility reader
+now verifies the entire current or prior price-wording render without rewriting
+stored bytes; nine derivative classes and three tamper cases are covered. Focused89
+passed, and final12 passed with publication validation. An added publication fixture
+initially used wrong synthetic run/manifest IDs, then used the fixture's exact IDs.
+Focused mypy first lacked explicit module roots, then required direct fixture imports;
+corrected five-root typing and two-file Ruff/format passed. Production recovery is
+pending this correction's material CI/deployment; no Neon migration or data deletion.
