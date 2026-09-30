@@ -48,14 +48,14 @@ describe("protected transport bounds and browser request semantics", () => {
   ])("rejects oversized, malformed or redirected response %# without exposing content", async (response) => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(response()));
     expect(await transport.request("session", guard, permit())).toEqual({ ok: false,
-      failure: { code: "response_unavailable", status: null, outcomeUncertain: false } });
+      failure: { code: "invalid_response", status: null, outcomeUncertain: false, diagnostic: expect.objectContaining({ reason: "invalid_response", operation: "session" }) } });
   });
   it("bounds a fetch that ignores AbortSignal, with no retry", async () => {
     vi.useFakeTimers();
     const fetcher = vi.fn(() => new Promise<Response>(() => undefined)); vi.stubGlobal("fetch", fetcher);
     const result = transport.request("session", guard, permit());
     await vi.advanceTimersByTimeAsync(30_000);
-    expect(await result).toMatchObject({ ok: false, failure: { code: "response_unavailable" } });
+    expect(await result).toMatchObject({ ok: false, failure: { code: "response_timeout", diagnostic: { reason: "timeout", phase: "waiting_headers" } } });
     expect(fetcher).toHaveBeenCalledTimes(1); expect(fetcher.mock.calls[0]).toBeDefined();
   });
   it("bounds a stalled streamed body and cancels its reader", async () => {

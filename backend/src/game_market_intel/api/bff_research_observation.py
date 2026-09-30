@@ -12,6 +12,7 @@ from uuid import uuid4
 
 import httpx
 
+from game_market_intel.api.request_diagnostics import request_reference
 from game_market_intel.research_reports.cost_policy import CostStage
 from game_market_intel.research_reports.joint_contract import (
     STREAMS,
@@ -77,6 +78,7 @@ class BffResearchObservation:
                         "sequence": self._sequence,
                         "utc": datetime.now(UTC).isoformat(),
                         "event": event,
+                        **request_reference(),
                         **values,
                     },
                     separators=(",", ":"),

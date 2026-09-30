@@ -1,10 +1,23 @@
 # Adopted runtime baseline
 
-Status: current adopted-fact index, including bounded September26 joint observations and the separately approved September28 Node alignment. This page owns operational facts; [joint acceptance](joint-live-acceptance.md) owns the detailed new receipts and limits, and [source support](../product/source-support.md) owns source-specific evidence. Resolve current pushed main before acting; documentation dates do not refresh production observations.
+Status: current adopted-fact index, including September30 sustained private-access adoption and the separately dated earlier observations. This page owns operational facts; [joint acceptance](joint-live-acceptance.md) owns the detailed new receipts and limits, and [source support](../product/source-support.md) owns source-specific evidence. Resolve current pushed main before acting; documentation dates do not refresh production observations.
 
 ## Code, deployment and observation are separate
 
-The [A-only trial](a-only-research-trial.md) was deployed September29 from72125830642d648fcc79e8f57cd25d7541955472 after complete CI36594906889 passed. Forward r4tr0029 / gml-security-v2-trial was independently read back, then one existing-A trial was armed. Render dep-datugead0e5s73ditv9g was Live16:34:31Z with joint_trial startup; readiness204 and final SQL16:35:07.927756Z confirmed armed-without-start. First actual A search starts24 hours; arbitrary verified games and unlimited application monetary/cumulative-generation totals retain five active slots and end-plus-seven-day new-report retention. Public signup and all other owners remain closed. No real trial generation was performed for deployment acceptance. Restoration keeps compatible code/schema; the earlier SC1 observation below is historical.
+The [sustained private-access record](activated-feature-access.md) supersedes the
+September29 A-only cutoff and end-plus-seven-day retention for the three exact
+existing members and their new private reports. Independent September30
+06:27:52.890001Z readback verified r4pa0030 / gml-security-v3-private; membership
+readback06:28:13.630047Z verified three enabled owners, five saved slots each,
+manual-deletion retention, and no application cumulative monetary/generation
+limit. Supplier allowances, consumption and security/per-operation limits remain.
+No automatic eviction, self-registration or anonymous research was enabled.
+Render dep-dauao7vavr4c738e2qlg from383dcf0 was Live06:30:05Z with the
+private-research-v2 selector and signup false. Earlier admissions and old-report
+custody remain separate. The bounded live run saved one Vampire Crawlers joint
+report with partial coverage; full quality/public acceptance remains open.
+
+The following historical [A-only trial](a-only-research-trial.md) was deployed September29 from72125830642d648fcc79e8f57cd25d7541955472 after complete CI36594906889 passed. Forward r4tr0029 / gml-security-v2-trial was independently read back, then one existing-A trial was armed. Render dep-datugead0e5s73ditv9g was Live16:34:31Z with joint_trial startup; readiness204 and final SQL16:35:07.927756Z confirmed armed-without-start. First actual A search starts24 hours; arbitrary verified games and unlimited application monetary/cumulative-generation totals retain five active slots and end-plus-seven-day new-report retention. Public signup and all other owners remain closed. No real trial generation was performed for deployment acceptance. Restoration keeps compatible code/schema; the earlier SC1 observation below is historical.
 
 The [security-contract and automatic-image follow-up](security-contract-visual-automation.md)
 delivers r6sc0028 / frozen gml-security-v1 admission and bounded Web cache reuse.
@@ -19,7 +32,8 @@ restoration Live and A signed out; earlier admissions remain unchanged.
 | Joint-live material CI | run `36234773049`, job `108384443423`;9,576 backend cases/two existing skips,553-file Linux and win32 typing,679-file Ruff,seven CLI paths,1,268 frontend cases,129 extension cases,protected build/loader |
 | Prior repair material | `e67cf05e2c2c638fa352a16ad800017310bebcf8`, CI36232138481; forward schema/empty-intent semantics and finite joint-stop diagnostics |
 | Typed-observation deployment | Material `c5034b5538258c637fa6da23c1a4324f9b0a052b`; normal Auto-Deploy `dep-daruqn0ae00c73aknveg`, Live September26 16:07:12Z, closed startup16:07:10.164905Z; the separately approved two configuration deployments used source ca9ec38, ending with `dep-das0d4gu01pc73e60lng` Live and research-closed startup17:54:37.583519Z, public-signup flag false |
-| Current production schema / security identity | `r4tr0029` / `gml-security-v2-trial`, approved canonical transactional migration and independent readback September29 16:21:47.908342Z; exact catalog SHA42b9d73a9afa677432b2dd9655f9931dcee524ee1f1f5f9edb4653756531c7bf; durable visual catalog and scoped cost/visual-anchor metadata unchanged; full report rows not read |
+| Current production schema / security identity | `r4pa0030` / `gml-security-v3-private`, canonical transactional migration and independent September30 06:27:52.890001Z readback; exact catalog SHA f8166d6deb345033e3e32b84e91e75ba63f5a714af8812da10c0f362e3cb0ba4; 23 old discovery rows backfilled with original fields/counters preserved |
+| Prior SC2 production observation | `r4tr0029` / `gml-security-v2-trial`, approved canonical transactional migration and independent readback September29 16:21:47.908342Z; exact catalog SHA42b9d73a9afa677432b2dd9655f9931dcee524ee1f1f5f9edb4653756531c7bf; durable visual catalog and scoped cost/visual-anchor metadata unchanged; full report rows not read |
 | Prior SC1 production observation | `r6sc0028` / `gml-security-v1`, approved transactional migration/readback September28 in16:40–17:40Z; exact security catalog SHA95ae87e2b713ba8a48d891b3a12be3204e2815f24c76af22f714077dc5a84b2d; visual catalog, old receipts and research ledger unchanged |
 | Prior typed-absence schema | `r5na0027`, approved migration from r5ri0026; read-back September26 17:28:18.313059Z; exact catalog SHAe421f1de0dd076c73b0c6497cb0e23b220d323fbbb4cb62bf084e4f696cfc66c |
 | Typed-absence adoption | Explicit constrained operator request committed September26 17:28:40.443267Z and independently read back; [primary record](r5-new-account-password-observation.md) retains scope, principals, failures and separate real-entry gate |
@@ -63,7 +77,7 @@ The adopted platform is one **USD7/month Render instance**, one worker, with the
 
 The protected system shares five active slots across all applicable families; roots and children consume the same capacity and there is no automatic eviction. Local filesystem report-only16/16 and explicit-root held-data maintenance5 operations/four capabilities are separate compositions, not protected route counts or hosted support guarantees. [Legacy backend retirement](legacy-backend-retirement.md) removes the old30/30 workbench and exclusive generation/capture CLI after frontend retirement. Formal report CLI and held-data read/delete, old formats and custody duties remain. Two canonical offline report CLI paths remain a separate verification contract.
 
-Joint's fourteen-section family, six streams/five provider groups, durable source grants/permits and C17 are implemented. One controlled Hollow Knight root was saved under a fresh manifest and five grants, with six acquired streams,46 facts/36 claims and PARTIAL coverage. Nine sections have substantive content; five are insufficient. Original Generate body/enum remain unavailable; full evidence, wider quality and public source-use acceptance remain open. Research is closed again. Old `combined` remains IGDB + Wikidata only; ten families are not ten suppliers. Old twelve-section reports and price/critic annexes are not retroactively joint reports.
+Joint's fourteen-section family, six streams/five provider groups, durable source grants/permits and C17 are implemented. One controlled Hollow Knight root was saved under a fresh manifest and five grants, with six acquired streams,46 facts/36 claims and PARTIAL coverage. Nine sections have substantive content; five are insufficient. Original Generate body/enum remain unavailable; full evidence, wider quality and public source-use acceptance remain open. Research was closed again at that September26 observation; the separately adopted private membership above supersedes that current-access statement. Old `combined` remains IGDB + Wikidata only; ten families are not ten suppliers. Old twelve-section reports and price/critic annexes are not retroactively joint reports.
 
 Single-source process-local restrictions are not durable joint grants; joint implementation does not retrofit persistence to every old source path. [Joint readiness](joint-live-readiness.md) retains the original preparation; [joint acceptance](joint-live-acceptance.md) records the separately authorized bounded execution.
 
@@ -75,8 +89,10 @@ model, embedded licensed fonts and a killable single render worker. It preserves
 canonical JSON/Markdown, slots, model usage, fees and schema. IGDB presentation
 assets retain their bounded adapter. The September28 [saved-report visual slice](saved-report-visual-live-acceptance.md)
 adds standard configuration/resource wiring and independent durable Web/PDF
-claims, verified through normal protected entry, task PG and mocked HTTP. The
-production default remains closed with no image key/client/provider lookup.
+claims, verified through normal protected entry, task PG and mocked HTTP. At that September28 observation the
+production default was closed with no image key/client/provider lookup. The later
+private-access policy above admits bounded automatic imagery for its new reports;
+this does not reopen the old exact admissions documented below.
 The separate visual extension preserves base r5na0027; the explicitly approved
 one-active-admission index was adopted September28 11:46:40Z. Runtime13aab01,
 CI36414461804/job108902138905 PASS, remained unchanged for the final separately

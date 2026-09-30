@@ -16,6 +16,7 @@ from game_market_intel.api import bff_http_common as common
 from game_market_intel.api.bff_report_history_models import report_detail
 from game_market_intel.api.bff_report_history_runtime import BffReportHistoryRuntime
 from game_market_intel.api.bff_visual_receipt import visual_headers
+from game_market_intel.api.request_diagnostics import diagnostic_stage
 from game_market_intel.authentication.business_session import bind_session
 from game_market_intel.authentication.current_session import (
     SafeAuthenticatedSessionContext,
@@ -82,6 +83,7 @@ def private_presentation(
         visual = None
         presentation = runtime.web_presentation
         if runtime.saved_visual is not None:
+            diagnostic_stage("visual_configuration")
             visual = scope.enter_context(
                 runtime.saved_visual.lease(
                     "web",
@@ -92,11 +94,13 @@ def private_presentation(
                     cancel,
                 )
             )
+            diagnostic_stage("visual_preparation")
             bundle = visual.prepare()
             presentation = WebPresentation(visual.web_release(), bundle)
             scope.callback(presentation.close)
         if presentation is None:
             return safe_report_error(404, "report_not_found")
+        diagnostic_stage("visual_release")
         response = _release_presentation(
             runtime,
             metadata,

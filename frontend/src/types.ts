@@ -7,6 +7,8 @@ export interface ApiError {
   category: string;
   message: string;
   field: string | null;
+  request_id?: string;
+  check_library?: boolean;
 }
 
 export interface ApiEnvelope<T> {

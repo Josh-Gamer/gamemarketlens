@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useAccountSession } from "../AccountSessionBoundary";
 import { requireCurrent } from "../bffTransport";
+import { TRANSPORT_MESSAGES } from "../transportDiagnostics";
+import { RequestReference } from "./RequestReference";
 import { canRequestPresentation, notePresentationAttempt } from "../presentationAttempts";
 import { GameVisual } from "./GameVisual";
 import Button from "./ui/button";
@@ -18,6 +20,7 @@ export function PrivateGameVisual({ title, reportId, enabled }: { title: string;
   const [attempted, setAttempted] = useState(false);
   const expiry = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [note, setNote] = useState("");
+  const [requestId, setRequestId] = useState<string>();
   const pending = useRef<AbortController | null>(null);
   const objectUrl = useRef<string | null>(null);
   useEffect(() => {
@@ -26,7 +29,7 @@ export function PrivateGameVisual({ title, reportId, enabled }: { title: string;
       if (expiry.current) clearTimeout(expiry.current);
       expiry.current = null; setAttempted(false);
       if (objectUrl.current) URL.revokeObjectURL(objectUrl.current);
-      objectUrl.current = null; setResource(null); setBusy(false); setNote("");
+      objectUrl.current = null; setResource(null); setBusy(false); setNote(""); setRequestId(undefined);
     };
     const unregister = account?.cleanupOnInvalidation(clear);
     if (!enabled) clear();
@@ -36,7 +39,7 @@ export function PrivateGameVisual({ title, reportId, enabled }: { title: string;
     if (!account || !reportId || !enabled || pending.current || objectUrl.current) return;
     const controller = new AbortController();
     const epoch = account.snapshot().epoch;
-    pending.current = controller; setBusy(true); setAttempted(true); setNote("");
+    pending.current = controller; setBusy(true); setAttempted(true); setNote(""); setRequestId(undefined);
     notePresentationAttempt(account, reportId, "pending");
     try {
       const permit = account.lease();
@@ -45,9 +48,10 @@ export function PrivateGameVisual({ title, reportId, enabled }: { title: string;
       if (pending.current !== controller) return;
       if (!result.ok) {
         notePresentationAttempt(account, reportId, "failed");
-        setNote(result.failure.status === null || result.failure.status >= 500
+        setRequestId(result.failure.diagnostic?.requestId);
+        setNote(TRANSPORT_MESSAGES[result.failure.code] ?? (result.failure.status === null || result.failure.status >= 500
           ? "Artwork availability could not be confirmed. You can retry manually."
-          : "No permitted artwork is available. You can request permission again.");
+          : "No permitted artwork is available. You can request permission again."));
         return;
       }
       const { bytes, kind, synthetic, expiresAt } = result.data;
@@ -86,6 +90,6 @@ export function PrivateGameVisual({ title, reportId, enabled }: { title: string;
   return <div className="gml-private-visual">
     <UiElement as={GameVisual} textProps={["credit"]} title={title} src={enabled ? resource?.url : undefined} kind={resource?.kind} synthetic={resource?.synthetic} credit="IGDB presentation image · research coverage unchanged" />
     {account && reportId && !resource && <Button variant="ghost" size="small" disabled={!enabled || busy} onClick={() => void load()}>{busy ? <UiText text={"Loading permitted artwork…"} /> : <UiText text={attempted ? "Retry artwork permission" : "Request artwork permission"} />}</Button>}
-    {note && <p role="status"><UiText text={note} /></p>}
+    {note && <p role="status"><UiText text={note} /><RequestReference id={requestId} /></p>}
   </div>;
 }

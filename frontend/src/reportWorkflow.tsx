@@ -1,5 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { downloadText } from "./downloadText";
+import { TRANSPORT_MESSAGES } from "./transportDiagnostics";
+import type { ApiError } from "./types";
 import { isJointIdentity, isJointInsufficient, isJointRun,
   type JointIdentity, type JointInsufficient, type JointRunData, type JointScope } from "./jointReport";
 import { exact, same } from "./jointSchema";
@@ -46,7 +48,7 @@ export type SteamReport = PlayerFeedbackReport | Extract<SelectedReportCore, { o
 export interface WorkflowReply<T> {
   data: T | null;
   warnings: { category: string; message: string }[];
-  errors: { category: string; message: string; field: string | null }[];
+  errors: ApiError[];
   capture?: ReportCapture;
 }
 function present<T>(reply: BffReply<T>): WorkflowReply<T> {
@@ -59,8 +61,10 @@ function present<T>(reply: BffReply<T>): WorkflowReply<T> {
       : RESEARCH_ERROR_MESSAGES[code][0]
     : code === "report_capacity_unavailable"
       ? "Saved report capacity could not be confirmed. Refresh saved reports before creating a report."
-      : "The current response could not be confirmed. No automatic retry was made.";
-  return { data: null, warnings: [], errors: [{ category: code, message, field: null }] };
+      : TRANSPORT_MESSAGES[code] ?? "The current response could not be confirmed. No automatic retry was made.";
+  return { data: null, warnings: [], errors: [{ category: code, message, field: null,
+    ...(reply.failure.diagnostic ? { request_id: reply.failure.diagnostic.requestId } : {}),
+    ...(TRANSPORT_MESSAGES[code] && reply.failure.outcomeUncertain ? { check_library: true } : {}) }] };
 }
 /** Rendering fields only. Neither branch manufactures the other transport's metadata. */
 export interface ReportSummaryPresentation {
@@ -441,9 +445,10 @@ export function useReportDownload(identity: object, enabled = true) {
   const cleanups = useRef(new Set<() => void>());
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState("");
+  const [requestId, setRequestId] = useState<string>();
   currentIdentity.current = identity; active.current = enabled;
   useLayoutEffect(() => {
-    mounted.current = true; ++revision.current; pending.current = false; setBusy(false); setNote("");
+    mounted.current = true; ++revision.current; pending.current = false; setBusy(false); setNote(""); setRequestId(undefined);
     return () => {
       mounted.current = false; ++revision.current;
       for (const cleanup of cleanups.current) cleanup();
@@ -476,7 +481,7 @@ export function useReportDownload(identity: object, enabled = true) {
     };
     unregister = account.cleanupOnInvalidation(cleanup);
     cleanups.current.add(cleanup);
-    pending.current = true; setBusy(true);
+    pending.current = true; setBusy(true); setRequestId(undefined);
     setNote(kind === "pdf" ? "Preparing GameMarketLens PDF…" : "Verifying saved original…");
     try {
       requireCurrent(permit, controller.signal);
@@ -493,7 +498,8 @@ export function useReportDownload(identity: object, enabled = true) {
             pdf_limit: "This report exceeds the complete PDF export limit. Its original downloads remain available.",
             pdf_unsupported: "PDF export currently supports saved joint reports. Use the original downloads for this report."
           };
-          setNote(notes[reply.failure.code] ?? "PDF preparation failed. No PDF download was started. You can explicitly try again."); return;
+          setRequestId(reply.failure.diagnostic?.requestId);
+          setNote(TRANSPORT_MESSAGES[reply.failure.code] ?? notes[reply.failure.code] ?? "PDF preparation failed. No PDF download was started. You can explicitly try again."); return;
         }
         blob = new Blob([Uint8Array.from(reply.data).buffer], { type: mime });
       } else if (saved) {
@@ -505,7 +511,10 @@ export function useReportDownload(identity: object, enabled = true) {
         requireCurrent(permit, controller.signal);
         account.observeFailure(reply, permit);
         requireCurrent(permit, controller.signal);
-        if (!reply.ok) { setNote("The saved artifact could not be verified. No download was started."); return; }
+        if (!reply.ok) {
+          setRequestId(reply.failure.diagnostic?.requestId);
+          setNote(TRANSPORT_MESSAGES[reply.failure.code] ?? "The saved artifact could not be verified. No download was started."); return;
+        }
         blob = new Blob([Uint8Array.from(reply.data).buffer], { type: mime });
       } else blob = new Blob([contents], { type: mime });
       requireCurrent(permit, controller.signal);
@@ -523,5 +532,5 @@ export function useReportDownload(identity: object, enabled = true) {
       if (permit.current()) { pending.current = false; setBusy(false); }
     }
   }
-  return { start, busy, note, protectedMode: account !== null };
+  return { start, busy, note, requestId, protectedMode: account !== null };
 }

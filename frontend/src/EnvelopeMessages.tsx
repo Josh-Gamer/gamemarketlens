@@ -1,4 +1,6 @@
 import Alert from "./components/ui/alert";
+import { RequestReference } from "./components/RequestReference";
+import { UNCERTAIN_REPORT } from "./transportDiagnostics";
 
 import type { ApiError, ApiWarning } from "./types";
 import alertStyles from "./styles/shared/alert.module.css";
@@ -44,6 +46,8 @@ export function EnvelopeMessages({
           <strong className={alertStyles.category}><UiText text={item.category} /></strong>
           <span className={alertStyles.message}><UiText text={item.message} /></span>
           {item.field ? <code>{item.field}</code> : null}
+          {item.check_library && <span className={alertStyles.message}><UiText text={UNCERTAIN_REPORT} /></span>}
+          <RequestReference id={item.request_id} />
         </Alert>
       ))}
     </div>

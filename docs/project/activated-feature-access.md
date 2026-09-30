@@ -1,6 +1,6 @@
 # Private research access and complete search
 
-Status: code delivered; private-access database adoption is incomplete.
+Status: sustained private access adopted; final bounded browser verification in progress.
 Primary record for the current feature-access slice, based on pushed main
 `90ad5476048737070a3ac1a1023f9bf5598cb5cc`. The prior
 [Vampire preparation incident](trial-preparation-failure.md) is closed separately;
@@ -197,8 +197,8 @@ Live September30 04:49:56Z. Its selector remained the predecessor policy.
 
 The first production migration attempt began06:08:29.447666Z and stopped
 06:08:40.411997Z with IntegrityError inside the migration transaction, before
-any membership grant. No Render policy change was saved. Independent production
-rollback readback remains required; transactional rollback alone is not that proof.
+any membership grant. No Render policy change was saved. At that point independent production
+rollback readback remained required; transactional rollback alone was not that proof.
 
 A new occupied-SC2 task-PostgreSQL regression reproduced SQLSTATE23502 on
 research_trial_discovery_runs.owner_user_id. Forced RLS hid the old records
@@ -211,5 +211,85 @@ this case. The corrected run (suffixd19dbf47c1d6) passed populated migration:
 four old runs across two owners retain every original field with exact owner
 backfill and zero automatic memberships. The SC3 fingerprint remains f8166d6d...;
 all SC2/SC3 consumers and the complete private A/B/C17/failure/five-slot/image
-HTTP flow passed. Fresh material CI, production readback/adoption and compact
-status correction remain the current completion gates.
+HTTP flow passed. Three-file Ruff lint/format also passed; unchanged full local
+suites were not rerun because actual material CI owns them. Four task containers
+were stopped, with their synthetic databases/evidence retained.
+
+Repair383dcf07c2998ca7e3db0efcbb5d1f5c8f21446e was delivered by native
+feature/FF/main-only push. CI36677627098/job109765947730 passed complete backend,
+Linux/win32 typing, Ruff and formal CLI; unchanged frontend/extension were
+intentionally skipped and retain the successful complete f9fcf9d dispatch.
+Compatible deployment dep-dauamb7f3r2c73fkp9ag was independently observed Live.
+
+Fresh hidden-input preflight verified the SC2 catalog/revision and absence of
+private membership/owner-column changes before the repaired migration began
+September30 06:27:17.023031Z. This independently closes the earlier rollback
+uncertainty. Canonical transactional migration then passed SC3 admission; a new
+connection independently verified r4pa0030 at06:27:52.890001Z. Only afterward did
+the operator transaction grant the three exact existing accounts. Independent
+readback06:28:13.630047Z confirmed all three enabled, five slots/manual deletion,
+no cumulative application limit, preserved timestamps/provider counters/spend,
+23 retained discovery records with correct owners, and held/active zero. No
+account was created, source allowance reset, or report body read or rewritten.
+Credentials stayed in RAM and the helper had ended by06:30:19.5542826Z.
+
+Render changed only the existing selector version to private-research-v2; its
+trial/anchor owner bindings and ITAD key were preserved. Public signup was
+independently observed false. Configuration deployment dep-dauao7vavr4c738e2qlg
+from383dcf0 started at06:30:01.315080Z and became Live06:30:05Z. Private
+membership removes the old user cutoff; the legacy joint_trial log mode is a
+composition name, not a reintroduction of the A-only deadline. Compact final
+handoff/ledger synchronization remains in progress.
+
+## September30 bounded live verification and request diagnostics
+
+The authorized A browser run found Vampire Crawlers through both Wikidata and
+IGDB. Its first preparation failed with the old generic RESPONSE_UNAVAILABLE;
+only an approximately2-second/no-transferred-byte browser timing survives, so
+the cause is unconfirmed. One explicit retry returned200 in11.4 seconds, binding
+IGDB/Wikidata/Steam store/reviews/ITAD and excluding unverified OpenCritic only.
+One Generate request returned200 in16.6 seconds, saved a14-section PARTIAL report,
+and changed capacity2/5 to3/5. The displayed34 facts/19 cited facts and five source
+groups are bounded observations, not complete research-quality acceptance.
+No second report was generated for this check.
+
+The image's first request hit the frontend30-second deadline before headers.
+A manual retry returned200 with40 observed chunks totaling434235 bytes, matching
+Content-Length, but still displayed a generic failure. Its original body is
+unavailable; complete transfer alone does not prove successful application read,
+session release or validation. A third manual retry was briefly intercepted at
+the response stage to inspect only byte length/signature and allowlisted headers,
+then continued unchanged. It decoded as a1920-pixel-wide JPEG and displayed.
+Interception was cleared afterward. The second failure's root cause remains
+UNKNOWN; no image-validation defect is claimed from that evidence.
+
+The user explicitly requested better backend logs and separate frontend network/
+format errors. New content-free gml-http-v1 receipts record request start, finite
+operation/stage, elapsed time, terminal status/outcome and observed disconnect.
+A UUIDv4 request reference is shared with existing business-stage records and
+response headers, including the safe500 handler. Malformed/duplicate references
+are replaced. No body, URL/query, identity, credential or exception text is logged;
+observation failure cannot alter authorization. response_sent means ASGI send
+completion, not browser receipt. The frontend records fixed phase/reason/status/
+deadline/check fields locally and displays a validated reference with distinct
+timeout, network and invalid-response copy in English/Chinese. Research uncertainty
+advises checking the library before retry; image/PDF/original downloads use the
+same reasons. No new telemetry endpoint, storage, automatic retry or replay exists.
+Image validators identify their exact failing check. The image client deadline
+is now60 seconds; the provider acquisition20-second limit and all byte/privacy/
+session guards remain. This addresses the observed early client cutoff, not the
+unexplained second failure. No schema/configuration change is required.
+
+Local regression initially passed83 frontend cases with four old-copy failures;
+the corrected Steam handoff owning-file rerun passed34 without weakening its
+no-replay assertions. Backend focus passed79 with one new diagnostic fixture
+using an invalid StopReason; fixing the fixture to identity_conflict passed all
+eight diagnostic cases. Changed Python Ruff/format and strict typing passed.
+The subsequent download-owner regression passed55; frontend typecheck passed.
+Complete offline/backend/platform typing/frontend/extension/build gates are
+NOT RERUN locally - actual material CI owns them. No live providers were used by
+tests. The offline UI fixture verified English/Chinese copy, keyboard focus and
+no document overflow at observed320/390/640 CSS pixels. A byte-verified JPEG
+screenshot remains outside Git. Real200% was not independently established;
+no global typography/navigation/breakpoint trigger changed. The private fixture
+contained synthetic values only and viewport overrides were restored.

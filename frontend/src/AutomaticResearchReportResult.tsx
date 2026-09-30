@@ -29,6 +29,7 @@ import {
   type SelectedIgdbSteamPlayerFeedbackResearchReportRunData as FeedbackWireData
 } from "./automaticResearchReport";
 import { useReportDownload, type ReportCapture } from "./reportWorkflow";
+import { RequestReference } from "./components/RequestReference";
 import { ItadPriceEvidence } from "./ItadPriceEvidence";
 import type { ItadPriceSnapshotExport } from "./itadPriceSnapshot";
 import { OpenCriticEvidence } from "./ProfessionalCriticEvidence";
@@ -820,7 +821,7 @@ export function AutomaticResearchReportPresenter({
         </div>
       </details>
     </ProfileReportHeader>
-    {downloads.note ? <p role="status" aria-live="polite"><UiText text={downloads.note} /></p> : null}
+    {downloads.note ? <p role="status" aria-live="polite"><UiText text={downloads.note} /><RequestReference id={downloads.requestId} /></p> : null}
     {preTabsContent}
     <UiElement as={"div"} textProps={["aria-label"]} aria-label="Automatic report views" className="gml-report-tabs" role="tablist">
       {RESULT_TABS.map((tab) => <button

@@ -225,7 +225,9 @@ describe.each(["feedback", "store"] as const)("G18F.2 %s settlement through the 
     expect(flow.settled).not.toHaveBeenCalled();
     expect(screen.queryByText("Expired")).toBeNull();
     expect(screen.queryByText("Report generated and saved to your history")).toBeNull();
-    if (failure !== "closed response") expect(screen.getByText("The current response could not be confirmed. No automatic retry was made.")).toBeVisible();
+    if (failure !== "closed response") expect(screen.getByText(failure === "request deadline"
+      ? "The request timed out. The server may still be processing it. No automatic retry was made."
+      : "The response failed validation and was not displayed. No automatic retry was made.")).toBeVisible();
     act(() => { flow.send(); flow.queuedExpiry(); });
     expect(flow.submissions()).toHaveLength(1);
     expect(flow.begins()).toHaveLength(1);

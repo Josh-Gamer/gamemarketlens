@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import Button from "./components/ui/button";
 import { Card } from "./components/ui/surface";
 import { useReportDownload, useReportWorkflow, type ReportCapture } from "./reportWorkflow";
+import { RequestReference } from "./components/RequestReference";
 import type { BffReportDetail } from "./bffWire";
 import type { JointReportExport, JointSection } from "./jointReport";
 import { same } from "./jointSchema";
@@ -85,7 +86,7 @@ export function JointReportResult({ value, saved, capture, enabled = true, idPre
       <Button disabled={!enabled || readingOriginal || download.busy} onClick={() => void original("markdown")}><UiText text={"Download original Markdown"} /></Button>
       <Button disabled={!enabled || readingOriginal || download.busy} onClick={() => void original("json")}><UiText text={"Download original JSON"} /></Button>
     </div></details>
-    <p role="status"><UiText text={note || download.note} /></p>
+    <p role="status"><UiText text={note || download.note} />{!note && <RequestReference id={download.requestId} />}</p>
     <UiElement as={"div"} textProps={["aria-label"]} role="tablist" aria-label="Joint report views" className="gml-report-tabs">
       {["report", "evidence", "markdown", "json"].map((name, i, all) => <button key={name}
         type="button" role="tab" id={idPrefix + "-tab-" + name} aria-selected={tab === name}

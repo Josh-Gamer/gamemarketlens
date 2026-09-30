@@ -13,6 +13,7 @@ from game_market_intel.api.bff_application_config import BFF_CONFIGURATION_KEYS
 from game_market_intel.api.bff_application_resources import BffApplicationFactories
 from game_market_intel.api.bff_configuration_snapshot import BffInputSnapshot
 from game_market_intel.api.protected_app import create_protected_app
+from game_market_intel.api.request_diagnostics import RequestDiagnostics
 from game_market_intel.api.web_bundle import (
     WEB_BUNDLE_ROOT,
     WebBundleResources,
@@ -65,5 +66,6 @@ def create_protected_web_app(
     app.router.lifespan_context = lifespan
     static.attach(app)
     app.add_middleware(ProtectedWebCachePolicy)
+    app.add_middleware(RequestDiagnostics)
     app.add_exception_handler(Exception, private_server_error)
     return app

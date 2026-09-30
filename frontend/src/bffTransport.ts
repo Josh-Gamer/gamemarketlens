@@ -1,4 +1,5 @@
 import type { ApplicationProfile } from "./applicationProfile";
+import { TransportTrace, TransportValidationError, type TransportDiagnostic } from "./transportDiagnostics";
 import { csrfToken, reportId, uuid, envelopeGuard, HISTORY_ERRORS,
   type BffEnvelope, type BffWarning, type Guard } from "./bffWire";
 
@@ -18,6 +19,7 @@ export interface BffFailure {
   code: string;
   status: number | null;
   outcomeUncertain: boolean;
+  diagnostic?: TransportDiagnostic;
 }
 export type BffReply<T> = { ok: true; data: T; warnings: BffWarning[] } |
   { ok: false; failure: BffFailure };
@@ -88,7 +90,13 @@ function operationPath(operation: BffOperation, id?: string): string {
 }
 
 class ResponseBoundaryFailure extends Error {
-  constructor(readonly status: 401 | 403 | null) { super("Response could not be accepted."); }
+  constructor(readonly status: 401 | 403 | null, readonly diagnostic: TransportDiagnostic) { super("Response could not be accepted."); }
+}
+function transportFailure(error: unknown, fallback: string, outcomeUncertain: boolean): BffFailure {
+  if (!(error instanceof ResponseBoundaryFailure)) return { code: fallback, status: null, outcomeUncertain };
+  const code = error.diagnostic.reason === "timeout" ? "response_timeout"
+    : error.diagnostic.reason === "network" ? "network_unavailable" : "invalid_response";
+  return { code, status: error.status, outcomeUncertain, diagnostic: error.diagnostic };
 }
 function decodeProjection(bytes: Uint8Array): unknown {
   const text = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
@@ -110,11 +118,14 @@ function decodeProjection(bytes: Uint8Array): unknown {
 
 /** Bounds header wait, streamed storage, chunk count and decoding work. */
 async function exchange<T>(
+  operation: BffOperation | "presentation" | "pdf" | "artifact",
   url: string, init: RequestInit, permit: RequestPermit, maxBytes: number,
-  deadlineMs: number, consume: (response: Response, bytes: Uint8Array) => Promise<T> | T
-): Promise<T> {
+  deadlineMs: number, consume: (response: Response, bytes: Uint8Array) => Promise<BffReply<T>> | BffReply<T>
+): Promise<BffReply<T>> {
   requireCurrent(permit, init.signal ?? undefined);
   const controller = new AbortController();
+  const trace = new TransportTrace(operation, deadlineMs);
+  const headers = { ...(init.headers as Record<string, string>), "X-GML-Request-ID": trace.requestId };
   const signal = init.signal;
   let accessStatus: 401 | 403 | null = null;
   let rejectBoundary: (reason: unknown) => void = () => undefined;
@@ -124,13 +135,16 @@ async function exchange<T>(
   const timer = setTimeout(() => {
     // A held result cannot outlive its original response deadline.
     if (permit.inFlight?.() && !permit.current()) permit.deny?.();
+    trace.timedOut = true;
     controller.abort();
     rejectBoundary(new Error("Bounded response deadline exceeded."));
   }, deadlineMs);
   let reader: ReadableStreamDefaultReader<Uint8Array> | undefined;
   try {
-    const response = await Promise.race([fetch(url, { ...init, signal: controller.signal }), boundary]);
+    const response = await Promise.race([fetch(url, { ...init, headers, signal: controller.signal }), boundary]);
     requireInFlight(permit, signal ?? undefined);
+    trace.httpStatus = response.status;
+    trace.phase = "checking_headers";
     if (response.redirected || response.status < 200 || response.status >= 600 ||
         (response.status >= 300 && response.status < 400)) throw new Error("Unexpected redirect or status.");
     if (response.status === 401 || response.status === 403) {
@@ -148,8 +162,10 @@ async function exchange<T>(
     const buffer = new Uint8Array(responseLimit);
     let count = 0, chunks = 0;
     for (;;) {
+      trace.phase = "reading_body";
       const part = await Promise.race([reader.read(), boundary]);
       requireInFlight(permit, signal ?? undefined);
+      trace.phase = "checking_body";
       if (part.done) break;
       if (++chunks > 262_144 || count + part.value.byteLength > responseLimit) {
         throw new Error("Response exceeds its stream budget.");
@@ -158,17 +174,20 @@ async function exchange<T>(
       count += part.value.byteLength;
     }
     if (count === 0) throw new Error("Empty response.");
+    trace.phase = "validating_response";
     const result = await Promise.race([Promise.resolve(consume(response, buffer.subarray(0, count))), boundary]);
     requireInFlight(permit, signal ?? undefined);
+    trace.phase = "session_recheck";
     if (!permit.current() && permit.confirmed) await Promise.race([permit.confirmed(controller.signal), boundary]);
     requireCurrent(permit, signal ?? undefined);
+    if (!result.ok) return { ...result, failure: { ...result.failure, diagnostic: trace.record("server_response") } };
     return result;
-  } catch {
+  } catch (error) {
     requireInFlight(permit, signal ?? undefined);
     if (!permit.current() && permit.confirmed) await Promise.race([permit.confirmed(controller.signal), boundary]);
     requireCurrent(permit, signal ?? undefined);
     // An observed access rejection still invalidates the epoch if its body is malformed.
-    throw new ResponseBoundaryFailure(accessStatus);
+    throw new ResponseBoundaryFailure(accessStatus, trace.record(trace.failureReason(), error instanceof TransportValidationError ? error.check : null));
   } finally {
     clearTimeout(timer);
     signal?.removeEventListener("abort", abort);
@@ -212,7 +231,7 @@ export class BffTransport {
       init.body = body;
     }
     try {
-      return await exchange(path, init, permit, maxResponse, maxResponse === REPORT ? 600_000 : 30_000,
+      return await exchange(operation, path, init, permit, maxResponse, maxResponse === REPORT ? 600_000 : 30_000,
         (response, bytes): BffReply<T> => {
           if (!/^application\/json(?:;\s*charset=utf-8)?$/i.test(response.headers.get("Content-Type") ?? "")) throw new Error("Unexpected response type.");
           if (response.status !== 200 && bytes.byteLength > SMALL) throw new Error("Error response byte budget exceeded.");
@@ -227,8 +246,7 @@ export class BffTransport {
     } catch (error) {
       requireCurrent(permit, options.signal);
       // Never expose raw URLs, bodies, headers, exception text or server internals.
-      const status = error instanceof ResponseBoundaryFailure ? error.status : null;
-      return { ok: false, failure: { code: "response_unavailable", status, outcomeUncertain: mutation } };
+      return { ok: false, failure: transportFailure(error, "response_unavailable", mutation) };
     }
   }
 
@@ -239,10 +257,10 @@ export class BffTransport {
     this.#verifyOrigin();
     if (!reportId(id) || !csrfToken(permit.csrf)) throw new Error("A saved report and current session are required.");
     try {
-      return await exchange(`/api/v1/reports/${id}/presentation`, {
+      return await exchange("presentation", `/api/v1/reports/${id}/presentation`, {
         method: "POST", body: "{}", signal, credentials: "same-origin", redirect: "error", cache: "no-store",
         headers: { Accept: "image/jpeg", "Content-Type": "application/json", "X-GMI-CSRF": permit.csrf }
-      }, permit, 3 * 1024 * 1024, 30_000, (response, bytes) => {
+      }, permit, 3 * 1024 * 1024, 60_000, (response, bytes) => {
         if (response.status >= 400) {
           if (!/^application\/json(?:;\s*charset=utf-8)?$/i.test(response.headers.get("Content-Type") ?? "")) throw new Error("Invalid image error.");
           const value = decodeProjection(bytes);
@@ -256,23 +274,22 @@ export class BffTransport {
         const expires = expiresAt === null ? NaN : Date.parse(expiresAt);
         if (!expiresAt || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/.test(expiresAt) ||
             !Number.isFinite(expires) || expires <= Date.now() || expires > Date.now() + 3_600_000) {
-          throw new Error("Private image permission expired.");
+          throw new TransportValidationError("image_expiry");
         }
-        if (response.status !== 200 || response.headers.get("Content-Type") !== "image/jpeg" ||
-            response.headers.get("Content-Length") !== String(bytes.byteLength) ||
-            response.headers.get("X-Content-Type-Options") !== "nosniff" ||
-            (kind !== "artwork" && kind !== "cover" && kind !== "screenshot") ||
-            (synthetic !== "true" && synthetic !== "false") || bytes.length < 4 ||
-            bytes[0] !== 0xff || bytes[1] !== 0xd8 || bytes.at(-2) !== 0xff || bytes.at(-1) !== 0xd9 ||
-            !privateResponseCache(response.headers)) {
-          throw new Error("Invalid private image response.");
-        }
+        if (response.status !== 200) throw new TransportValidationError("image_status");
+        if (response.headers.get("Content-Type") !== "image/jpeg") throw new TransportValidationError("image_type");
+        if (response.headers.get("Content-Length") !== String(bytes.byteLength)) throw new TransportValidationError("image_length");
+        if (response.headers.get("X-Content-Type-Options") !== "nosniff") throw new TransportValidationError("image_nosniff");
+        if (kind !== "artwork" && kind !== "cover" && kind !== "screenshot") throw new TransportValidationError("image_kind");
+        if (synthetic !== "true" && synthetic !== "false") throw new TransportValidationError("image_synthetic");
+        if (bytes.length < 4 || bytes[0] !== 0xff || bytes[1] !== 0xd8 || bytes.at(-2) !== 0xff || bytes.at(-1) !== 0xd9)
+          throw new TransportValidationError("image_signature");
+        if (!privateResponseCache(response.headers)) throw new TransportValidationError("image_cache");
         return { ok: true as const, data: { bytes, kind, synthetic: synthetic === "true", expiresAt }, warnings: [] };
       });
     } catch (error) {
       requireCurrent(permit, signal);
-      const status = error instanceof ResponseBoundaryFailure ? error.status : null;
-      return { ok: false, failure: { code: "image_unavailable", status, outcomeUncertain: true } };
+      return { ok: false, failure: transportFailure(error, "image_unavailable", true) };
     }
   }
 
@@ -283,7 +300,7 @@ export class BffTransport {
     this.#verifyOrigin();
     if (!reportId(id) || !csrfToken(permit.csrf)) throw new Error("A saved report and current session are required.");
     try {
-      return await exchange(`/api/v1/reports/${id}/pdf`, {
+      return await exchange("pdf", `/api/v1/reports/${id}/pdf`, {
         method: "POST", body: "{}", signal, credentials: "same-origin", redirect: "error", cache: "no-store",
         headers: { Accept: "application/pdf", "Content-Type": "application/json", "X-GMI-CSRF": permit.csrf }
       }, permit, REPORT, 60_000, (response, bytes): BffReply<Uint8Array> => {
@@ -305,8 +322,7 @@ export class BffTransport {
       });
     } catch (error) {
       requireCurrent(permit, signal);
-      const status = error instanceof ResponseBoundaryFailure ? error.status : null;
-      return { ok: false, failure: { code: "pdf_unavailable", status, outcomeUncertain: false } };
+      return { ok: false, failure: transportFailure(error, "pdf_unavailable", false) };
     }
   }
 
@@ -320,7 +336,7 @@ export class BffTransport {
         binding.downloadPath !== path || !Number.isInteger(binding.byteCount) ||
         binding.byteCount < 1 || binding.byteCount > ARTIFACT || !/^[0-9a-f]{64}$/.test(binding.sha256)) throw new Error("Invalid artifact binding.");
     try {
-      return await exchange(path, { method: "GET", headers: { Accept: binding.kind === "json" ? "application/json" : "text/markdown" },
+      return await exchange("artifact", path, { method: "GET", headers: { Accept: binding.kind === "json" ? "application/json" : "text/markdown" },
         credentials: "same-origin", redirect: "error", cache: "no-store", signal }, permit, Math.max(SMALL, binding.byteCount), 30_000,
       async (response, bytes): Promise<BffReply<Uint8Array>> => {
         const media = response.headers.get("Content-Type") ?? "";
@@ -340,8 +356,7 @@ export class BffTransport {
       });
     } catch (error) {
       requireCurrent(permit, signal);
-      const status = error instanceof ResponseBoundaryFailure ? error.status : null;
-      return { ok: false, failure: { code: "artifact_unavailable", status, outcomeUncertain: false } };
+      return { ok: false, failure: transportFailure(error, "artifact_unavailable", false) };
     }
   }
 }

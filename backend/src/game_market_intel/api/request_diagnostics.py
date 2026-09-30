@@ -1,0 +1,175 @@
+"""Content-free request correlation at the protected HTTP boundary."""
+
+from __future__ import annotations
+
+import json
+import re
+import sys
+import time
+from collections.abc import Callable
+from contextvars import ContextVar
+from dataclasses import dataclass
+from datetime import UTC, datetime
+from uuid import uuid4
+
+from starlette.types import ASGIApp, Message, Receive, Scope, Send
+
+HEADER = b"x-gml-request-id"
+SCOPE_KEY = "gmi.request_diagnostic"
+_ID = re.compile(
+    rb"[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}"
+)
+_PHASES = frozenset(
+    {"request", "visual_configuration", "visual_preparation", "visual_release"}
+)
+_current: ContextVar[RequestTrace | None] = ContextVar(
+    "gmi_request_trace", default=None
+)
+
+
+def _stderr(line: str) -> None:
+    print(line, file=sys.stderr, flush=True)
+
+
+@dataclass
+class RequestTrace:
+    request_id: str
+    operation: str
+    started: float
+    sink: Callable[[str], None]
+    phase: str = "request"
+
+    def emit(self, event: str, **values: object) -> None:
+        # Fixed labels only; never serialize request/response/exception objects.
+        record = {
+            "receipt": "gml-http-v1",
+            "event": event,
+            "request_id": self.request_id,
+            "operation": self.operation,
+            "phase": self.phase,
+            "utc": datetime.now(UTC).isoformat(),
+            "elapsed_ms": max(0, round((time.monotonic() - self.started) * 1000)),
+            **values,
+        }
+        try:
+            self.sink(json.dumps(record, separators=(",", ":")))
+        except Exception:
+            # Observation failure cannot change authorization or replay a request.
+            pass
+
+
+def request_reference() -> dict[str, str]:
+    trace = _current.get()
+    return {} if trace is None else {"request_id": trace.request_id}
+
+
+def diagnostic_stage(phase: str) -> None:
+    if phase not in _PHASES:
+        raise ValueError("Invalid diagnostic stage.")
+    trace = _current.get()
+    if trace is not None:
+        trace.phase = phase
+        trace.emit("request_stage")
+
+
+def response_reference(scope: Scope) -> list[tuple[bytes, bytes]]:
+    trace = scope.get(SCOPE_KEY)
+    return (
+        []
+        if not isinstance(trace, RequestTrace)
+        else [(HEADER, trace.request_id.encode("ascii"))]
+    )
+
+
+def _operation(path: str) -> str:
+    fixed = {
+        "/api/v1/game-identities/matches/resolve": "identity_search",
+        "/api/v1/game-identities/trial/prepare": "identity_prepare",
+        "/api/v1/reports": "report_list",
+        "/api/v1/session": "session",
+    }
+    if path in fixed:
+        return fixed[path]
+    if re.fullmatch(r"/api/v1/reports/report-[0-9a-f]{12}/presentation", path):
+        return "report_presentation"
+    if re.fullmatch(r"/api/v1/reports/report-[0-9a-f]{12}/pdf", path):
+        return "report_pdf"
+    if path.startswith("/api/v1/research-reports/"):
+        return "research"
+    if path.startswith("/api/v1/reports/"):
+        return "report"
+    return "other_api"
+
+
+class RequestDiagnostics:
+    """Pure ASGI observation; no body reads, extra requests or durable storage."""
+
+    def __init__(self, app: ASGIApp, sink: Callable[[str], None] = _stderr) -> None:
+        self.app, self.sink = app, sink
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if scope["type"] != "http" or not scope.get("path", "").startswith("/api/v1/"):
+            await self.app(scope, receive, send)
+            return
+        # A request label has no authentication/authorization meaning. Duplicates
+        # and malformed values are never reflected or logged.
+        ids = [v for k, v in scope.get("headers", []) if k.lower() == HEADER]
+        request_id = (
+            ids[0].decode("ascii")
+            if len(ids) == 1 and _ID.fullmatch(ids[0]) is not None
+            else str(uuid4())
+        )
+        trace = RequestTrace(
+            request_id, _operation(scope["path"]), time.monotonic(), self.sink
+        )
+        scope[SCOPE_KEY] = trace
+        token = _current.set(trace)
+        status: int | None = None
+        disconnected = False
+        complete = False
+        failed = False
+
+        async def observed_receive() -> Message:
+            nonlocal disconnected
+            message = await receive()
+            if message["type"] == "http.disconnect":
+                disconnected = True
+            return message
+
+        async def observed_send(message: Message) -> None:
+            nonlocal status, complete
+            if message["type"] == "http.response.start":
+                status = message["status"]
+                message = {
+                    **message,
+                    "headers": [
+                        (k, v)
+                        for k, v in message.get("headers", [])
+                        if k.lower() != HEADER
+                    ]
+                    + response_reference(scope),
+                }
+            await send(message)
+            if message["type"] == "http.response.body" and not message.get(
+                "more_body", False
+            ):
+                complete = True
+
+        trace.emit("request_started")
+        try:
+            await self.app(scope, observed_receive, observed_send)
+        except BaseException:
+            failed = True
+            raise
+        finally:
+            trace.emit(
+                "request_finished",
+                status=status,
+                outcome="exception"
+                if failed
+                else "response_sent"
+                if complete
+                else "incomplete",
+                disconnect_observed=disconnected,
+            )
+            _current.reset(token)

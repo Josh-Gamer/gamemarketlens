@@ -33,6 +33,11 @@
   text-transform: uppercase;
 }
 
-.message {
+.message,
+.reference {
   display: block;
+}
+
+.reference {
+  overflow-wrap: anywhere;
 }

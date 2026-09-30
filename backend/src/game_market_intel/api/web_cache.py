@@ -6,6 +6,8 @@ from fastapi import Request
 from starlette.responses import JSONResponse
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
+from game_market_intel.api.request_diagnostics import response_reference
+
 PUBLIC_ASSET_MARKER = "gmi.admitted_public_asset"
 PUBLIC_ASSET_CACHE = "public, max-age=31536000, immutable"
 PRIVATE_CACHE_HEADERS = {
@@ -18,11 +20,19 @@ _CACHE_NAMES = frozenset(key.lower().encode() for key in PRIVATE_CACHE_HEADERS)
 
 async def private_server_error(request: Request, error: Exception) -> JSONResponse:
     """No exception details or accidental cacheable framework 500."""
-    del request, error
+    del error
+    reference = {
+        k.decode("ascii"): v.decode("ascii")
+        for k, v in response_reference(request.scope)
+    }
     return JSONResponse(
         {"detail": "Internal server error."},
         status_code=500,
-        headers={**PRIVATE_CACHE_HEADERS, "X-Content-Type-Options": "nosniff"},
+        headers={
+            **PRIVATE_CACHE_HEADERS,
+            "X-Content-Type-Options": "nosniff",
+            **reference,
+        },
     )
 
 
