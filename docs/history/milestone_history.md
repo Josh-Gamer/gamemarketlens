@@ -4,20 +4,19 @@ Status: compact historical entries and compatibility navigation. Current adopted
 
 ## September30 private research
 
-[Primary record](../project/activated-feature-access.md): SC3/r4pa0030 and three
-private memberships adopted September30; no access cutoff, five manual-retention
-slots, both search providers, source-local failures and owner-bound images.
-Task-PG A/B/C17/export/denial and full material acceptance are retained. Latest
-runtime2a4451a/CI36729158570 passed9741 backend/two skips,612-file typing per
-platform and both offline CLI paths; frontend/extension were intentionally skipped,
-with prior5ab4dce complete acceptance distinct. Render Live14:34:30Z. Real
-Remake report-f0686e50c977 saved/reopened with six acquired streams,46 facts/
-30 claims, own critic8586 and labelled Intergrade Steam1462040; coverage PARTIAL.
-Four old A reports were deleted on request; two new test reports remain,2/5.
-Evidencebb7a722 delivered through native feature/FF/main-only. The first unknown
-validation failure, corrected title-casing defect and omitted native/PDF gates
-remain explicit. This replaces the stale pending-adoption statement only;
-independent custody, source-use, public and Release limits remain.
+[Primary source record](../project/activated-feature-access.md) and
+[Wikidata context record](../project/wikidata-statement-context.md): sustained
+SC3/r4pa0030/three-member access remains, without cutoff or new migration.
+Runtime95de3e2 passed CI36751674945:9861 backend/two skips,622-file typing per
+platform and offline CLI; frontend/extension scope-skipped, prior30d8f58's
+759/129 full acceptance retained. Render Live/startup17:36:49.442843Z.
+Erdtree DLC now passes ITAD lookup/info/prices and six-stream preparation;
+Hades II report-3ea988d24d09 saved/reopened unchanged with six streams and13
+Wikidata contexts. Coverage remains PARTIAL; five reports remain,5/5, with no
+new deletion. Evidencecde3557 delivered through codex/activated-feature-access,
+native feature/FF/main-only. This compact correction replaces the stale runtime/
+2-of-5 snapshot; detailed failures and omitted native/PDF/real200% gates remain
+in the primary records. Custody, source-use, public and Release limits remain.
 
 ## September30 — Trial selection OpenCritic correction
 

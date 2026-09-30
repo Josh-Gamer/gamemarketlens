@@ -13,21 +13,26 @@ providers and source-local ordinary failures are enabled. The
 [primary record](docs/project/activated-feature-access.md) owns catalog/task-PG,
 implementation, diagnostics, exact live receipts and all retained failures.
 
-Latest runtime2a4451aecf98a25d7ed7d1e03accafbcecea2eb3 passed material
-CI36729158570 (9741 backend/two skips,612-file Linux/win32 typing, offline CLI);
-frontend/extension were backend-scope skips, with prior5ab4dce complete acceptance
-retained. Render dep-dauhr6uq1p3s738lakv0 was Live14:34:30Z. Remake's real
-report-f0686e50c977 acquired all six streams and saved/reopened unchanged with its
-image: main11169/own OpenCritic8586, verified Intergrade144024/Steam1462040 for
-labelled Store/Reviews/ITAD. Coverage remains PARTIAL. A's four old reports were
-deleted as requested; two new test reports remain,2/5. The first unreproduced
-result-validation failure remains unknown; fixed finite diagnostics retain it.
+Latest runtime95de3e217aab9de2bbe9bc845a1f758ce3f66687 passed material
+CI36751674945:9861 backend/two existing skips,622-file Linux/win32 typing,
+Ruff/format and both offline CLI paths. Frontend/extension were backend-scope
+skips;30d8f58's759 frontend/129 extension/full builds acceptance is retained.
+Render dep-daukglo473hc739nc8vg is Live; startup17:36:49.442843Z. The
+[Wikidata context record](docs/project/wikidata-statement-context.md) owns its
+joint-only extension, old-report compatibility and corrected material-size failure.
+New Hades II report-3ea988d24d09 saved/reopened unchanged: six acquired streams,
+47 facts/37 claims,13 retained contexts. Overall coverage remains PARTIAL.
+DLC ITAD title formatting is also fixed: the same Erdtree preparation returned200
+with all six streams after real lookup/info/prices; no new DLC report was saved.
+A now retains5/5 reports, including successful Remake and new Hades II; no current
+report was deleted for these final tests. Earlier failures remain in the records.
 
-Runtime and evidencebb7a722861dd63ed4491878245e10412cfdb9d7e were delivered
+Runtime and evidencecde355785b1760d5ed1dcdc5a7fa8a9e372004dd were delivered
 through codex/activated-feature-access, native feature/FF/main-only. This compact
-two-file status correction supersedes only the stale SC2/pending-adoption snapshot;
-resolve its final SHA from fresh Git. Account identifiers/credentials stay outside
-Git. Public rights, custody, omitted native gates and Release limits remain.
+two-file correction replaces the stale2a4451a/runtime and2/5 snapshot only;
+resolve its final SHA from fresh Git. No Neon migration was required. Account
+identifiers/credentials stay outside Git. Public rights, custody, omitted native/
+PDF/real200% gates and Release limits remain.
 
 Earlier paragraphs below preserve dated delivery evidence.
 
