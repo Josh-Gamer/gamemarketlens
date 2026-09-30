@@ -2,6 +2,10 @@
 
 Status: compact historical entries and compatibility navigation. Current adopted facts belong to [handoff](../../PROJECT_HANDOFF.md), not an append-only production log. This ledger records bounded results; an old approval/window cannot be inherited.
 
+## September30 — Trial selection OpenCritic correction
+
+[Primary incident record](../project/trial-preparation-failure.md): diagnostic dd2c896 localized the503 to OpenCritic binding identity_conflict. Corrected9e531e2 distinguishes absent optional metadata from supplied conflicts without fabricating a binding. Focused53/task-PG passed; actual CI36649753902 passed9552 backend/two skips, both582-file typing targets, Ruff and offline CLI; frontend/extension intentionally skipped. Render dep-dau5drnf3r2c73ffui40 Live00:26:42Z, public readiness204/zero/no-store. Evidence d62112f and docs CI36650530451 passed. User A login is required for the remaining actual selection retry; exact rejecting field/live generation not yet verified. Original trial/schema/retention/source limits remain. Fresh native and connector authority agreed before the compact status correction.
+
 ## September29 — A-only arbitrary-game trial
 
 [Primary record](../project/a-only-research-trial.md): corrected runtime7212583 delivered by native feature/FF/main; complete CI36594906889 passed9531 backend/two skips,580-file typing per platform,699 frontend,129 extension and two CLI paths/builds. Existing task-PG/focused/browser evidence and earlier failures remain. Neon r4tr0029/SC2 independently read back; one A trial armed; Render dep-datugead0e5s73ditv9g Live September29 16:34:31Z in joint_trial mode, health204 and SQL16:35:07Z armed-without-start. First A search starts24h; unlimited application monetary/cumulative-generation totals, five saved slots, end+7day new retention; supplier/public gates remain. Evidence53200cd pushed and docs CI36599200676 passed/19 runtime skips. No real trial generation, tag or Release; restoration keeps compatible code/schema and records.
