@@ -139,6 +139,7 @@ class JointCollectorResources:
             ).acquire(
                 int(identity),
                 scope.steam_edition.title if scope.steam_edition else selected.title,
+                allow_title_case_variants=True,
             )
         if stream == "steam_reviews":
             return await SteamUserReviewsService(

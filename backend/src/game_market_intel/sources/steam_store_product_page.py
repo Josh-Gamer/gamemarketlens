@@ -68,7 +68,11 @@ class SteamStoreProductPageService:
         self._active_guard = threading.Lock()
 
     async def acquire(
-        self, steam_app_id: int, expected_title: str
+        self,
+        steam_app_id: int,
+        expected_title: str,
+        *,
+        allow_title_case_variants: bool = False,
     ) -> SteamStoreProductPageProjectionV1:
         if type(steam_app_id) is not int or not 1 <= steam_app_id <= UINT32_MAX:
             raise SteamStoreProductPageError(
@@ -182,6 +186,7 @@ class SteamStoreProductPageService:
                     steam_app_id=steam_app_id,
                     expected_title=normalized_title,
                     retrieved_at=self._utc_clock(),
+                    allow_title_case_variants=allow_title_case_variants,
                 )
             except SteamStoreHtmlProjectionError as exc:
                 raise SteamStoreProductPageError(

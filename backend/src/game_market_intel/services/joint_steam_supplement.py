@@ -186,6 +186,7 @@ class JointSteamSupplementRegistry:
             steam_app_id=request.steam_app_id,
             expected_title=request.steam_expected_title,
             retrieved_at=now,
+            allow_title_case_variants=True,
         )
         return PreparedSteamSupplement(
             SteamSupplement(

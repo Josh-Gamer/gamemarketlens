@@ -45,7 +45,10 @@ def test_long_edition_title_is_disclosed_without_overflow() -> None:
     assert all(len(s.limitation or "") <= 1000 for s in result.report.sections)
 
 
-def test_browser_capsule_uses_edition_title_but_retains_main_selection() -> None:
+@pytest.mark.parametrize("title", [edition.TITLE, edition.TITLE.upper()])
+def test_browser_capsule_uses_edition_title_but_retains_main_selection(
+    title: str,
+) -> None:
     scope = edition.admission().scope
     registry = JointSteamSupplementRegistry(lambda: NOW, lambda: 0)
     action = supplement.begin()
@@ -64,7 +67,22 @@ def test_browser_capsule_uses_edition_title_but_retains_main_selection() -> None
         assert pair.research_object.igdb_id == 1950
         assert pair.research_object.selected_title == "Clockwork Orchard"
         assert pair.research_object.steam_expected_title == edition.TITLE
-        page = supplement.PAGE.replace("Clockwork Orchard", edition.TITLE)
+        page = supplement.PAGE.replace("Clockwork Orchard", title)
         result = registry.act(scope, supplement.submit(pair, page))
         assert isinstance(result, PreparedSteamSupplement)
-        assert result.projection.validated_title == edition.TITLE
+        assert result.projection.validated_title == title
+
+
+def test_store_capitalization_keeps_verified_edition_streams_available() -> None:
+    fixtures = edition.EditionFixtures(False)
+    fixtures.store.html = fixtures.store.html.replace(
+        edition.TITLE, edition.TITLE.upper()
+    )
+    result, _, _ = service.run(fixtures, edition.admission())
+    assert isinstance(result, JointReportExport)
+    assert all(o.disposition == "acquired" for o in result.outcomes)
+    assert result.report.research_object.canonical_source_id == "1950"
+    assert result.pricing is not None and result.pricing.binding.igdb_id == 1951
+    assert result.critic_evidence is not None
+    assert result.critic_evidence.projection.binding.opencritic_game_id == 42
+    assert JointReportExport.model_validate_json(result.model_dump_json()) == result

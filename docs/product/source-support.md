@@ -18,7 +18,10 @@ This bounded relationship rule uses provider IDs and composition, not title
 similarity or a per-game exception. Its own OpenCritic entry may be bound through
 an independently verified Wikidata cross-ID without Steam. Missing or ambiguous
 relations remain missing coverage. Source availability and evidence sufficiency
-are verified after selection, not guaranteed by search.
+are verified after selection, not guaranteed by search. Joint direct Store and
+C17 inputs compare verified product titles ignoring capitalization only, preserving
+the observed spelling; exact AppID, edition, punctuation and title boundaries
+remain. Legacy parser callers retain their case-sensitive default.
 Once verified, an auxiliary binding conflict or ordinary provider failure excludes
 that source; dependent bindings sharing a disputed identity are also excluded. Remaining substantive evidence may support a limited report.
 Account/session failure and ambiguous operation cleanup remain hard stops.

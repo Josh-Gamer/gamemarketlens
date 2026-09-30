@@ -361,7 +361,9 @@ def _normalize_block(value: str) -> str:
     return "\n".join(line for line in lines if line)
 
 
-def _validate_title(value: str, expected_title: str) -> str:
+def _validate_title(
+    value: str, expected_title: str, *, allow_case_variants: bool = False
+) -> str:
     normalized_expected = _normalize_inline(expected_title)
     if (
         not normalized_expected
@@ -371,7 +373,12 @@ def _validate_title(value: str, expected_title: str) -> str:
         raise SteamStoreHtmlProjectionError(
             "source_parser_contract", "The expected Steam title is outside its bound."
         )
-    if value != normalized_expected:
+    matches = (
+        value.casefold() == normalized_expected.casefold()
+        if allow_case_variants
+        else value == normalized_expected
+    )
+    if not matches:
         raise SteamStoreHtmlProjectionError(
             "source_identity_mismatch",
             "The Steam Store display title did not match the confirmed binding.",
@@ -471,6 +478,7 @@ def project_steam_store_html(
     steam_app_id: int,
     expected_title: str,
     retrieved_at: datetime,
+    allow_title_case_variants: bool = False,
 ) -> SteamStoreProductPageProjectionV1:
     """Parse and strictly project one already-bounded UTF-8 HTML document."""
 
@@ -534,9 +542,17 @@ def project_steam_store_html(
             "source_structure_changed", "The Steam Store display title was missing."
         )
     validated_titles = tuple(
-        _validate_title(value, expected_title) for value in parser.title_values
+        _validate_title(
+            value, expected_title, allow_case_variants=allow_title_case_variants
+        )
+        for value in parser.title_values
     )
-    if len(set(validated_titles)) != 1:
+    title_keys = (
+        tuple(value.casefold() for value in validated_titles)
+        if allow_title_case_variants
+        else validated_titles
+    )
+    if len(set(title_keys)) != 1:
         raise SteamStoreHtmlProjectionError(
             "source_identity_mismatch",
             "The Steam Store display title was ambiguous.",

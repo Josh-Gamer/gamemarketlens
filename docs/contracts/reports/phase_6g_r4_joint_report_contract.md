@@ -25,6 +25,11 @@ unique verified product of that form to provide explicitly labelled Steam/ITAD
 evidence beside the unchanged main game, and a verified Wikidata cross-ID to bind
 that main game's own OpenCritic entry without Steam. Multi-game collections,
 ambiguous relationships and inferred title-only associations remain excluded.
+The same successor permits capitalization-only differences in the already-bound
+Store title for joint direct collection and C17 inputs, preserving observed text.
+This supersedes G9B's case-sensitive title comparison only for those joint paths;
+exact AppID, canonical URL, edition and all other title checks remain. Legacy
+single-source callers retain the original default.
 
 ## Original authority and decision
 

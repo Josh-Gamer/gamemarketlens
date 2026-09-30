@@ -573,4 +573,46 @@ initial formatting feedback is retained. A preflight initially used the wrong
 distribution name, then the declared editable distribution passed without
 environment changes. One edit-helper import postcondition failed; immediate
 diff/readback verified the intended import. A later append precondition stopped
-without writing, then a unique closing-line replacement completed the record.
+without writing; a unique closing-line replacement then completed the record.
+
+Diagnostic material6e03f57 passed CI36726460193/job109924475316:9730 backend
+checks/two existing skips,611-file Linux/win32 typing and two network-guarded
+zero-provider offline CLI paths. Frontend/extension were intentionally skipped
+for this backend-only push; the earlier5ab4dce full acceptance remains distinct.
+Render dep-dauhh97f3r2c73evc870 adopted6e03f57, startup14:13:07.171580Z with
+ends_at null;14:13:59.0185717Z readiness was204/zero/no-store.
+
+The authorized retry saved report-0dae78376b0c at14:15:17.145123Z,200/16403ms,
+request28c8673e-864d-4019-884f-1bdcf32c65ed, response_sent/disconnect false.
+The canonical JSON displayed in the report UI retained main11169, own critic8586
+and edition144024/Steam1462040. IGDB, Wikidata and OpenCritic were acquired;
+Store was identity_conflict and dependent Reviews/ITAD were excluded with zero
+requests. Capacity became1/5; the new partial report was retained. Automatic
+image display returned200. The original result-validation failure did not recur;
+its exact cause remains unproven, and the diagnostic change is not a claimed
+validation repair. CDP retrieval of the successful Generate body returned no
+resource; visible canonical JSON, UI and matching server logs supplied the later
+evidence, not a reconstructed original response receipt.
+
+The remaining Store exclusion was reproduced offline: provider title casing
+Final Fantasy VII Remake Intergrade versus the official Steam page's uppercase
+spelling failed the lower HTML parser before the joint projection's existing
+case-insensitive comparison. The correction opts joint direct/C17 paths into
+casefold title comparison only, preserving observed spelling and legacy defaults.
+Wrong AppID, another edition/sequel, punctuation, accents and ambiguous titles
+remain rejected. No ID inference, title-only relationship or assertion bypass
+was added. The official Store1462040 page was inspected September30.
+
+Before correction, the owning edition consumer group had two passes/two failures
+(uppercase direct collection and capsule). The capsule trace also exposed an
+existing frozen-exception/context-manager wrapper error; that unrelated wrapper
+was not changed. Corrected edition/product/contract/supplement tests passed118;
+additional joint collectors, source matrix, HTML harness and nine capitalization
+boundary checks passed168. Six changed Python files passed Ruff/format. Focused
+mypy initially lacked sibling test roots, then a guessed unit-test path was absent;
+actual integration paths were resolved and nine-root strict mypy passed. A new-file readback print
+hit the terminal GBK encoding after a successful UTF-8 write; independent readback
+verified bytes. Import-order/line-length feedback was corrected without assertion
+changes. Full backend/typing/CLI remain CI-owned; frontend, native PDF and real200%
+are not rerun for this backend-only correction. Corrected live acquisition is
+still pending and binding availability alone is not recorded as acquisition.
