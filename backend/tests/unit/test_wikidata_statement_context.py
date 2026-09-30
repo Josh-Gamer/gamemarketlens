@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import copy
 import json
+from dataclasses import replace
 from typing import TYPE_CHECKING, Any, cast
 
 import httpx
@@ -14,6 +15,9 @@ from game_market_intel.research_reports.joint_contract import Stream
 from game_market_intel.research_reports.joint_report import JointReportExport
 from game_market_intel.research_reports.joint_wikidata_context import (
     contextual_statement,
+)
+from game_market_intel.services.selected_wikidata_research_report import (
+    build_wikidata_validated_material,
 )
 from game_market_intel.sources import wikidata_game_profile as wd
 from game_market_intel.sources.wikidata_statement_context import label_contexts
@@ -189,7 +193,38 @@ def test_rank_and_context_byte_bounds_preserve_valid_primary_values() -> None:
     assert len(bounded.content_text.encode("utf-8")) <= 32_000
 
 
+def test_joint_material_limit_keeps_legacy_and_byte_limits() -> None:
+    value = payload()
+    dates = value["entities"]["Q42"]["claims"]["P577"]
+    dates[:] = [copy.deepcopy(dates[index % 2]) for index in range(12)]
+    profile = project(value)
+    assert len(profile.content_text) > 8000
+    with pytest.raises(ValueError):
+        build_wikidata_validated_material(profile, revision=1)
+    _, material = build_wikidata_validated_material(
+        profile, revision=1, joint_context=True
+    )
+    assert material.material.content_text == profile.content_text
+    for content in ("x" * 32001, "\u4e2d" * 11000):
+        with pytest.raises(ValueError):
+            build_wikidata_validated_material(
+                replace(profile, content_text=content), revision=1, joint_context=True
+            )
+    legacy = replace(
+        profile,
+        structured_projection=replace(
+            profile.structured_projection, statement_contexts=None
+        ),
+    )
+    with pytest.raises(ValueError):
+        build_wikidata_validated_material(legacy, revision=1, joint_context=True)
+
+
 class ContextFixtures(JointFixtures):
+    def __init__(self, *, large_context: bool = False) -> None:
+        super().__init__()
+        self.large_context = large_context
+
     def transport(self, stream: Stream) -> httpx.MockTransport:
         original = super().transport(stream)
 
@@ -198,6 +233,8 @@ class ContextFixtures(JointFixtures):
             if stream == "wikidata" and request.url.params["props"] != "labels":
                 value = response.json()
                 dates = payload()["entities"]["Q42"]["claims"]["P577"]
+                if self.large_context:
+                    dates = [copy.deepcopy(dates[index % 2]) for index in range(12)]
                 value["entities"]["Q42"]["claims"]["P577"] = dates
                 return httpx.Response(200, json=value)
             return response
@@ -205,13 +242,19 @@ class ContextFixtures(JointFixtures):
         return httpx.MockTransport(wire)
 
 
-def test_new_context_survives_real_collectors_model_graph_and_saved_roundtrip() -> None:
-    fixtures = ContextFixtures()
+@pytest.mark.parametrize("large_context", [False, True])
+def test_new_context_survives_real_collectors_model_graph_and_saved_roundtrip(
+    large_context: bool,
+) -> None:
+    fixtures = ContextFixtures(large_context=large_context)
     result, _, _ = service.run(fixtures)
     assert isinstance(result, JointReportExport)
     assert result.wikidata_projection is not None
     contexts = result.wikidata_projection.statement_contexts
     assert contexts is not None and len(contexts) >= 2
+    if large_context:
+        content = json.dumps(result.wikidata_projection.canonical_dict())
+        assert 8000 < len(content) < wd.WIKIDATA_GAME_PROFILE_CONTENT_BYTES
     dates = [
         fact
         for fact in result.report.structured_facts

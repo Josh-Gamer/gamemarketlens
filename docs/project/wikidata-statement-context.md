@@ -85,8 +85,25 @@ fast-forwarded and pushed through the approved main-only delivery path.
 Actual CI36748465797/job110000615665 passed:9834 backend tests/two skips,
 621-file Linux/win32 typing, Ruff/format, two CLI paths/zero provider calls,
 759 frontend and129 extension tests, both typechecks/builds and protected loader.
-Production deployment and new Hades II acceptance remain pending. Complete local
-suites were not duplicated; they are CI-owned.
+Render dep-dauk5l8ae00c73et62ag became Live on30d8f58; independent startup
+was17:13:08.463327Z. New Hades II request7070e69d-4022-4f20-8f68-1db1b982bc76
+failed503 at17:20:52.524900Z before saving: Wikidata projection internal_contract.
+A bounded public exact-QID diagnostic reproduced13 retained contexts/13,718 bytes
+passing collection, then failing the legacy intermediate material's8,000-character
+limit. No raw response or credentials were persisted; the initial diagnostic import
+order failed before HTTP and was corrected to the application's identity-first order.
+
+The joint-only context path now uses a typed internal32,000-byte material bound,
+matching the existing projection ceiling. Legacy/default callers retain8,000
+characters and generic request/model limits do not change. Content, hashes and
+source projections are preserved, not truncated. Synthetic large-context generation/
+saved-roundtrip, legacy exclusion, scalar/UTF-8-byte limits and historical rendering
+pass25 focused tests; five-root typing and three-file Ruff/format passed. Initial
+format/unused-import checks occurred during an incomplete edit batch and were fixed;
+two insertion anchors were rejected before their writes, then expanded explicitly.
+The corrected public probe reaches all ten structured fact owners without error.
+Production generation still awaits the correction's material CI and deployment.
+Complete local suites were not duplicated; they are CI-owned.
 
 Mandatory entry-document review covered AGENTS, handoff, README, architecture
 and its maintained guide, the relocated sample guide, positioning and walkthrough.

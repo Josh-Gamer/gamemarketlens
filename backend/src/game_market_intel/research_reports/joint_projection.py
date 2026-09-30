@@ -256,6 +256,7 @@ def project_joint_source(
         _, wd_material = build_wikidata_validated_material(
             value,
             revision=selected.revision,
+            joint_context=True,
         )
         source = _source(
             scope,

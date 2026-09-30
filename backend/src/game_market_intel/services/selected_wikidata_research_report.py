@@ -60,6 +60,7 @@ from game_market_intel.services.research_reports import (
     run_research_report_from_validated_materials,
 )
 from game_market_intel.sources.wikidata_game_profile import (
+    WIKIDATA_GAME_PROFILE_CONTENT_BYTES,
     ProjectedWikidataGameProfile,
     WikidataGameProfileSourceService,
 )
@@ -159,10 +160,26 @@ def _normalized_match_text(value: str) -> str:
     return " ".join(unicodedata.normalize("NFKC", value).casefold().strip().split())
 
 
+class _JointWikidataSourceMaterial(ValidatedSourceMaterial):
+    """Internal joint projection; never widens legacy or request-input limits."""
+
+    content_text: str = Field(
+        min_length=1, max_length=WIKIDATA_GAME_PROFILE_CONTENT_BYTES
+    )
+
+    @field_validator("content_text")
+    @classmethod
+    def bounded_bytes(cls, value: str) -> str:
+        if len(value.encode("utf-8")) > WIKIDATA_GAME_PROFILE_CONTENT_BYTES:
+            raise ValueError("Joint Wikidata content exceeds its byte bound.")
+        return value
+
+
 def build_wikidata_validated_material(
     profile: ProjectedWikidataGameProfile,
     *,
     revision: int,
+    joint_context: bool = False,
 ) -> tuple[ResearchObject, ValidatedWikidataProjectedSourceMaterial]:
     research_object_input = ResearchObjectInput(
         title=profile.title,
@@ -214,7 +231,13 @@ def build_wikidata_validated_material(
         content_sha256=digest,
         safe_excerpt=profile.content_text[:500],
     )
-    material = ValidatedSourceMaterial(
+    material_type = (
+        _JointWikidataSourceMaterial
+        if joint_context
+        and profile.structured_projection.statement_contexts is not None
+        else ValidatedSourceMaterial
+    )
+    material = material_type(
         source_record=source_record,
         content_text=profile.content_text,
     )
