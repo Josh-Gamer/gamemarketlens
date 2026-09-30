@@ -6,6 +6,7 @@ import asyncio
 
 from game_market_intel.api.bff_trial_identity import TrialIdentityTransport
 from game_market_intel.api.bff_trial_wikidata import TrialWikidataIdentityClient
+from game_market_intel.api.bff_wikidata_critic import opencritic_id
 from game_market_intel.identity.wikidata import (
     WikidataIdentityServiceError,
     _json_payload,
@@ -34,10 +35,16 @@ async def selected_wikidata_binding(
     qid: str | None,
     *,
     auxiliary_conflicts: bool = False,
+    discover_critic: bool = False,
 ) -> tuple[JointBinding, ...]:
     try:
         return await _selected_wikidata_binding(
-            transport, client, scope, qid, auxiliary_conflicts=auxiliary_conflicts
+            transport,
+            client,
+            scope,
+            qid,
+            auxiliary_conflicts=auxiliary_conflicts,
+            discover_critic=discover_critic,
         )
     except (
         WikidataIdentityServiceError,
@@ -73,6 +80,7 @@ async def _selected_wikidata_binding(
     qid: str | None,
     *,
     auxiliary_conflicts: bool = False,
+    discover_critic: bool = False,
 ) -> tuple[JointBinding, ...]:
     if qid is None:
         return ()
@@ -80,7 +88,8 @@ async def _selected_wikidata_binding(
     if existing is not None:
         if existing.provider_id != qid:
             raise JointStop("identity_conflict")
-        return ()
+        if not discover_critic:
+            return ()
     # Client-supplied QIDs are hints only. Never promote a name match into a binding.
     async with asyncio.timeout(8):
         response = await TrialWikidataIdentityClient(
@@ -98,8 +107,12 @@ async def _selected_wikidata_binding(
         raise JointStop("identity_conflict")
     row = rows[0]
     igdb = scope.research_object.canonical_source_id
-    steam = next(
-        (b.provider_id for b in scope.bindings if b.stream == "steam_store"), None
+    steam = (
+        None
+        if scope.steam_edition is not None
+        else next(
+            (b.provider_id for b in scope.bindings if b.stream == "steam_store"), None
+        )
     )
     if (
         not row.is_video_game
@@ -120,18 +133,36 @@ async def _selected_wikidata_binding(
         if auxiliary_conflicts:
             raise JointMissing("binding_unverified")
         raise JointStop("identity_conflict")
-    return (
-        JointBinding(
-            stream="wikidata",
-            provider_id=qid,
-            method="official_cross_id",
-            evidence_references=(
-                (f"wikidata:{qid}/igdb:{igdb}",)
-                if row.igdb_game_ids == (igdb,)
-                else (f"wikidata:{qid}/steam:{steam}", f"igdb:{igdb}/steam:{steam}")
-            ),
-            game_type="unknown",
-            platform="provider_native",
-            region="provider_native",
+    wiki_binding = JointBinding(
+        stream="wikidata",
+        provider_id=qid,
+        method="official_cross_id",
+        evidence_references=(
+            (f"wikidata:{qid}/igdb:{igdb}",)
+            if row.igdb_game_ids == (igdb,)
+            else (f"wikidata:{qid}/steam:{steam}", f"igdb:{igdb}/steam:{steam}")
         ),
+        game_type="unknown",
+        platform="provider_native",
+        region="provider_native",
     )
+    result = () if existing is not None else (wiki_binding,)
+    critic_id = (
+        opencritic_id(payload, qid) if discover_critic and steam is None else None
+    )
+    if critic_id is not None and row.igdb_game_ids == (igdb,):
+        result += (
+            JointBinding(
+                stream="opencritic",
+                provider_id=critic_id,
+                method="official_cross_id",
+                evidence_references=(
+                    f"wikidata:{qid}/igdb:{igdb}",
+                    f"wikidata:{qid}/opencritic:{critic_id}",
+                ),
+                game_type="unknown",
+                platform="provider_native",
+                region="provider_native",
+            ),
+        )
+    return result

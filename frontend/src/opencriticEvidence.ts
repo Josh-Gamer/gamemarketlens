@@ -11,7 +11,7 @@ export const OPINION_PREFIX = "Agent opinion based only on the selected excerpts
 export interface CriticBinding {
   igdb_id: number; steam_app_id: number | null; opencritic_game_id: number; selection_revision: number;
   contract: "opencritic_rapidapi_swaggerhub_1_0_0";
-  selection_method: "official_steam_cross_id" | "author_confirmed_candidate";
+  selection_method: "official_steam_cross_id" | "author_confirmed_candidate" | "wikidata_cross_id";
 }
 export interface CriticReview {
   outlet_id: number; outlet_name: string; external_url: string; published_date: string | null;
@@ -110,7 +110,7 @@ function binding(value: unknown): value is CriticBinding {
     integer(value.opencritic_game_id, 1) && integer(value.selection_revision, 1) &&
     value.contract === "opencritic_rapidapi_swaggerhub_1_0_0" &&
     ((value.selection_method === "official_steam_cross_id" && value.steam_app_id !== null) ||
-      value.selection_method === "author_confirmed_candidate");
+      value.selection_method === "author_confirmed_candidate" || value.selection_method === "wikidata_cross_id");
 }
 function review(value: unknown): value is CriticReview {
   if (!keys(value, ["outlet_id", "outlet_name", "external_url", "published_date", "platforms",
@@ -137,12 +137,13 @@ function withoutExcludedLinks(value: unknown): unknown {
   const prefix = "opencritic_review_links_excluded; ";
   return typeof value === "string" && value.startsWith(prefix) ? value.slice(prefix.length) : value;
 }
-export function snapshot(value: unknown): value is CriticSnapshot {
+export function snapshot(value: unknown, allowWikidata = false): value is CriticSnapshot {
   if (!keys(value, [
     "binding", "title", "canonical_url", "retrieved_at", "provider_updated_at", "game_platforms",
     "top_critic_average", "all_numeric_review_average", "critics_recommend_percent", "all_review_count",
     "top_critic_review_count", "reviews", "returned_review_count", "excluded_review_count", "review_sort", "coverage", "limitation"]) ||
-    !binding(value.binding) || !text(value.title) || !isPriceUrl(value.canonical_url) ||
+    !binding(value.binding) || (value.binding.selection_method === "wikidata_cross_id" && !allowWikidata) ||
+    !text(value.title) || !isPriceUrl(value.canonical_url) ||
     !timestamp(value.retrieved_at) || !/(Z|\+00:00)$/.test(value.retrieved_at) ||
     !(value.provider_updated_at === null || date(value.provider_updated_at) || timestamp(value.provider_updated_at)) ||
     !platforms(value.game_platforms) ||
@@ -158,6 +159,7 @@ export function snapshot(value: unknown): value is CriticSnapshot {
       "opencritic_game_type_not_supplied; opencritic_unavailable"].includes(withoutExcludedLinks(value.limitation) as null) ||
     (value.limitation !== withoutExcludedLinks(value.limitation) && value.excluded_review_count === 0) ||
     (String(withoutExcludedLinks(value.limitation)).startsWith("opencritic_game_type_not_supplied") &&
+      value.binding.selection_method !== "wikidata_cross_id" &&
       (value.binding.igdb_id !== 14593 || value.binding.opencritic_game_id !== 4002 ||
         value.title.toLowerCase() !== "hollow knight" || ![null, 367520].includes(value.binding.steam_app_id))) ||
     value.coverage !== (value.limitation || value.reviews.length < 2 ? "partial" : "available")) return false;

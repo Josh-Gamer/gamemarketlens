@@ -350,6 +350,7 @@
   "02 / Prepare your research": "02／准备研究",
   "Previously verified identity": "已验证的身份",
   "Review the scope before starting. Sources are requested here; the server checks each permission and allowance at execution.": "开始前请确认范围。此处列出请求的来源；执行时，服务器会检查各项许可与额度。",
+  "Verified Steam edition: {title}. Store information, player reviews and prices will describe this edition; available media reviews will describe the selected game.": "已核实 Steam 发行版本：{title}。商店信息、玩家评价和价格对应此版本；可用的媒体评价对应你选择的游戏。",
   "Identity verification details": "身份验证详情",
   "Verified": "验证时间",
   "This lookup made no fresh source request and generated no report.": "本次查找没有新增来源请求，也没有生成报告。",
@@ -537,7 +538,7 @@
   "; normalized:": "；归一化值：",
   "Fact:": "事实：",
   "Agent opinion based only on the selected excerpts:": "仅依据所选摘录的 Agent 观点：",
-  "ITAD catalog mapping · US · Windows base game · Steam 61 / GOG 35. Quotes preserve supplier precision and affiliate URLs. No currency conversion or price ranking. Catalog mapping does not independently verify equivalent shop SKUs or editions.": "ITAD 目录映射 · 美国 · Windows 本体 · Steam 61／GOG 35。报价保留提供商精度及推广链接，不进行汇率换算或价格排序。目录映射不独立验证各商店 SKU 或版本相同。",
+  "ITAD catalog mapping · US · selected Windows product · Steam 61 / GOG 35. Quotes preserve supplier precision and affiliate URLs. No currency conversion or price ranking. Catalog mapping does not independently verify equivalent shop SKUs or editions.": "ITAD 目录映射 · 美国 · 对应的 Windows 商品 · Steam 61／GOG 35。报价保留提供商精度及推广链接，不进行汇率换算或价格排序。目录映射不独立验证各商店 SKU 或版本相同。",
   "Retrieved:": "获取时间：",
   ". Reopening does not refresh prices. Quotes are not checkout guarantees.": "。重新打开不会刷新价格。报价不保证结账价格。",
   "Prices are rounded to two decimals for display. Original supplier precision is retained in the JSON export.": "价格显示值四舍五入至两位小数。JSON 导出保留提供商的原始精度。",
@@ -1354,5 +1355,6 @@
   "Pending verification": "尚待核验",
   "This game type or edition is not supported by the current research scope. You can inspect the search result, but cannot generate a report for it.": "当前研究范围暂不支持此游戏类型或版本。可以查看搜索结果，但不能为它生成报告。",
   "Select this game to verify its IGDB identity and available sources for a joint report.": "选择此游戏后，将核验其 IGDB 身份及可用于联合报告的来源。",
+  "Select to verify that this product contains one game and its own add-ons. Multi-game collections cannot generate reports.": "选择后将核验此产品是否仅包含一个游戏本体及其追加内容。包含多个独立游戏的合集不能生成报告。",
   "This result can be inspected, but a joint report requires a verified IGDB game. Try another search or select a result containing IGDB.": "可以查看此搜索结果；生成联合报告还需要可核验的 IGDB 游戏身份。请调整搜索词，或选择包含 IGDB 的结果。"
 }

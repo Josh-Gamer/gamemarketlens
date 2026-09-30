@@ -23,6 +23,14 @@ A's same saved image then returned200/434235 bytes and decoded1920x1080 on its
 first request, with matching client/server reference and no diagnostic failure.
 The primary record retains the earlier failures, exact tests and bounded scope;
 schema, three memberships, source allowances and saved-report policy were unchanged.
+The approved selected-product extension ad36d9d passed complete CI36690042091
+and Render Auto-Deploy dep-dauclljbc2fs73cg0ovg, with September30
+08:41:05.599598Z startup and08:42:28.8212937Z readiness204/zero/no-store.
+The bounded A check then selected Final Fantasy VII Remake successfully,
+generated one14-section PARTIAL report, saved and reopened it with its image;
+capacity changed3/5 to4/5. IGDB/Wikidata supplied16 retained facts; four unbound
+streams remained excluded. Other admitted types have synthetic acceptance;
+schema remains SC3/r4pa0030. The primary record owns exact evidence and limits.
 
 The following historical [A-only trial](a-only-research-trial.md) was deployed September29 from72125830642d648fcc79e8f57cd25d7541955472 after complete CI36594906889 passed. Forward r4tr0029 / gml-security-v2-trial was independently read back, then one existing-A trial was armed. Render dep-datugead0e5s73ditv9g was Live16:34:31Z with joint_trial startup; readiness204 and final SQL16:35:07.927756Z confirmed armed-without-start. First actual A search starts24 hours; arbitrary verified games and unlimited application monetary/cumulative-generation totals retain five active slots and end-plus-seven-day new-report retention. Public signup and all other owners remain closed. No real trial generation was performed for deployment acceptance. Restoration keeps compatible code/schema; the earlier SC1 observation below is historical.
 

@@ -29,9 +29,10 @@ def fact_text(fact: JointFact) -> str:
     return fact.statement
 
 
-def render_prices(snapshot: ItadSnapshot) -> str:
+def render_prices(snapshot: ItadSnapshot, *, selected_product: bool = False) -> str:
+    product = "selected Windows product" if selected_product else "Windows base game"
     lines = [
-        "ITAD catalog mapping; US / USD / Windows base game; Steam 61 and GOG 35.",
+        f"ITAD catalog mapping; US / USD / {product}; Steam 61 and GOG 35.",
         "Catalog mapping does not independently verify equivalent shop SKUs or "
         "editions. Supplier precision and affiliate URLs are preserved.",
         "No currency conversion, price ranking or checkout guarantee. "

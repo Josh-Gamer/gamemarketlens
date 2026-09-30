@@ -173,6 +173,10 @@ export function OriginalProviderRecord({ record }: { record: ProviderIdentityRec
 function jointRecordSupported(record: ProviderIdentityRecord): boolean {
   if (record.provider !== "igdb") return false;
   const kind = record.entity_class ?? "unknown";
+  if (kind === "bundle") {
+    const ids = new Set(record.external_identifiers.filter(i => i.source.toLowerCase() === "steam").map(i => i.uid));
+    return ids.size === 1 && [...ids].every(id => /^[1-9][0-9]{0,9}$/.test(id) && Number(id) <= 4294967295);
+  }
   if (!["main/base game", "unknown", "remake", "remaster", "port", "expanded game",
     "standalone expansion", "DLC", "expansion", "episode", "version/edition"].includes(kind)) return false;
   const context = record.provider_relation_context;
@@ -189,7 +193,9 @@ export function CapabilityRows({ match, joint = false, records }: {
   const explanation = unsupportedType
     ? "This game type or edition is not supported by the current research scope. You can inspect the search result, but cannot generate a report for it."
     : joint ? supported
-    ? "Select this game to verify its IGDB identity and available sources for a joint report."
+    ? records?.some(record => record.provider === "igdb" && record.entity_class === "bundle")
+      ? "Select to verify that this product contains one game and its own add-ons. Multi-game collections cannot generate reports."
+      : "Select this game to verify its IGDB identity and available sources for a joint report."
     : "This result can be inspected, but a joint report requires a verified IGDB game. Try another search or select a result containing IGDB."
     : capability.runtime_report_explanation;
   return <dl className={styles.capabilities}>

@@ -7,6 +7,7 @@ from datetime import timedelta
 
 from game_market_intel.research_reports.joint_contract import (
     JointClaim,
+    JointScope,
     JointSectionId,
     JointStop,
     SourceOutcome,
@@ -30,6 +31,7 @@ def build_joint_guidance(
     collected: tuple[JointCollected, ...],
     outcomes: tuple[SourceOutcome, ...],
     claims: tuple[JointClaim, ...],
+    scope: JointScope | None = None,
 ) -> dict[JointSectionId, str]:
     """Use saved provenance only, without changing claims, coverage or admission."""
     sources = {row.source.stream: row for row in collected}
@@ -67,7 +69,7 @@ def build_joint_guidance(
     if metadata:
         details = [_scope(row) for row in metadata]
         details.append(
-            "Base-game bindings do not make platform/version observations equivalent. "
+            "Game bindings do not make platform/version observations equivalent. "
             "Metadata is descriptive, not comparative performance evidence."
         )
         igdb = sources.get("igdb")
@@ -175,7 +177,7 @@ def build_joint_guidance(
             )
         notes["pricing_and_promotions"] = (
             _scope(prices)
-            + " US/USD/Windows base-game catalog mapping; shops 61/35 only. "
+            + " US/USD/Windows selected-product catalog mapping; shops 61/35 only. "
             + "; ".join(observations)
             + ". Ages are fixed at saved retrieval, not reopening. "
             "Unknown expiry does not mean expired. Supplier observations are not "
@@ -231,6 +233,35 @@ def build_joint_guidance(
             "Recent developments: which dated updates need independent evidence?"
         )
     notes["agent_summary_and_next_checks"] = " ".join(checks)
+    if scope is not None and scope.steam_edition is not None:
+        edition = scope.steam_edition
+        note = (
+            f"Steam edition: {edition.title}. "
+            "Store text, player reviews and prices describe this edition. "
+        )
+        notes["executive_summary"] = (
+            f"Research subject: {scope.research_object.title}. "
+            + note
+            + "Available criticism uses the selected game's own entry."
+        )
+        edition_sections: tuple[JointSectionId, ...] = (
+            "product_positioning",
+            "core_experience_and_differentiation",
+            "strengths",
+            "weaknesses_and_player_pain_points",
+            "player_feedback_themes",
+            "pricing_and_promotions",
+        )
+        for section in edition_sections:
+            notes[section] = note + notes.get(section, "")
+    elif scope is not None and any(
+        b.game_type == "single_game_bundle" for b in scope.bindings
+    ):
+        notes["executive_summary"] = (
+            "The selected product contains one game and its own add-ons. "
+            "Store reviews and offers describe that whole product, not separately "
+            "measured base-game or add-on performance."
+        )
     if any(len(note) > 1000 for note in notes.values()):
         raise JointStop("internal_contract")
     return notes

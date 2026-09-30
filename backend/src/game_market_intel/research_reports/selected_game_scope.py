@@ -35,6 +35,7 @@ PROVIDER_TYPES: dict[JointGameType, frozenset[str]] = {
     "expansion": frozenset({"expansion"}),
     "episode": frozenset({"episode"}),
     "version": frozenset({"version", "edition", "main game", "game"}),
+    "single_game_bundle": frozenset({"bundle"}),
 }
 
 
@@ -67,7 +68,7 @@ def require_selected_profile(
         or (
             binding.edition == "selected_edition"
             and not edition_context
-            and name not in {"version", "edition"}
+            and name not in {"version", "edition", "bundle"}
         )
         or (name is None and extended)
         or (name is not None and name not in PROVIDER_TYPES[binding.game_type])

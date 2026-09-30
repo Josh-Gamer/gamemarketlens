@@ -226,7 +226,9 @@ async def discover_bindings(
     bindings: list[JointBinding] = []
     exclusions: list[BindingExclusion] = []
     count = 0
-    providers: tuple[DiscoveryProvider, ...] = ("opencritic", "itad")
+    providers: tuple[DiscoveryProvider, ...] = (
+        ("itad",) if scope.steam_edition is not None else ("opencritic", "itad")
+    )
     for provider in providers:
         use = uses.get(provider)
         if (
@@ -267,9 +269,15 @@ async def discover_bindings(
                         resources.itad_key(),
                         transport=transport,
                     ).acquire(
-                        igdb_id=int(selected.canonical_source_id),
+                        igdb_id=int(
+                            scope.steam_edition.igdb_id
+                            if scope.steam_edition is not None
+                            else selected.canonical_source_id
+                        ),
                         steam_app_id=int(steam.provider_id),
-                        title=selected.title,
+                        title=scope.steam_edition.title
+                        if scope.steam_edition is not None
+                        else selected.title,
                         revision=selected.revision,
                     )
                     identity = price.binding.itad_id

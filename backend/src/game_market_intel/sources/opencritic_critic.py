@@ -314,7 +314,7 @@ def _platforms(value: Any) -> tuple[str, ...] | None:
 
 
 type OpenCriticSelectionMethod = Literal[
-    "official_steam_cross_id", "author_confirmed_candidate"
+    "official_steam_cross_id", "author_confirmed_candidate", "wikidata_cross_id"
 ]
 
 
@@ -482,6 +482,7 @@ class OpenCriticSnapshot(Closed):
             or (
                 limitation is not None
                 and limitation.startswith("opencritic_game_type_not_supplied")
+                and self.binding.selection_method != "wikidata_cross_id"
                 and (
                     self.binding.igdb_id != 14593
                     or self.binding.opencritic_game_id != 4002
@@ -689,7 +690,7 @@ def project_opencritic(
         and steam_app_id in (None, 367520)
         and _name(title).casefold() == "hollow knight"
         and game.get("type") is None
-    )
+    ) or (selection_method == "wikidata_cross_id" and game.get("type") is None)
     if game.get("type") != "BASE" and not missing_type_confirmed:
         raise _identity("type", _kind(game.get("type")))
     if missing_type_confirmed:
@@ -712,6 +713,7 @@ def project_opencritic(
     ) or selection_method not in {
         "official_steam_cross_id",
         "author_confirmed_candidate",
+        "wikidata_cross_id",
     }:
         raise _identity("selection_method", "string")
     if _field("name", game.get("name"), _name).casefold() != _name(title).casefold():
@@ -1005,6 +1007,7 @@ class OpenCriticCriticSource:
                 "official_steam_cross_id",
                 "author_confirmed_candidate",
                 "resolve_from_detail",
+                "wikidata_cross_id",
             }
             or (
                 allow_missing_game_type
@@ -1019,7 +1022,11 @@ class OpenCriticCriticSource:
             or (selection_method == "official_steam_cross_id" and steam_app_id is None)
             or (
                 selection_method
-                in {"author_confirmed_candidate", "resolve_from_detail"}
+                in {
+                    "author_confirmed_candidate",
+                    "resolve_from_detail",
+                    "wikidata_cross_id",
+                }
                 and expected_id is None
             )
         ):

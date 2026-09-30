@@ -23,9 +23,12 @@ function searchFixture(kind: string, edition = false) {
   };
   return { operation: "trial_game_search", matches: data, ends_at: null };
 }
-async function search(kind: string, edition = false, chinese = false) {
+async function search(kind: string, edition = false, chinese = false, steam?: string) {
+  const data = searchFixture(kind, edition);
+  if (steam !== undefined) data.matches.provider_records.find(row => row.provider === "igdb")!
+    .external_identifiers.push({ source: "Steam", uid: steam, name: null });
   workflow.resolveGameIdentityMatches.mockResolvedValue({
-    data: searchFixture(kind, edition), warnings: [], errors: []
+    data, warnings: [], errors: []
   });
   render(<InterfaceLanguageProvider initialLanguage={chinese ? "zh-CN" : "en"}>
     <GameResearchWorkspace active />
@@ -58,6 +61,19 @@ describe("private selected product scope", () => {
       expect(workflow.resolveGameIdentityMatches).toHaveBeenCalledTimes(1);
     }
   );
+  it("verifies a single-Steam bundle and displays a scope refusal without calling it an outage", async () => {
+    const select = await search("bundle", false, false, "123456");
+    expect(select).toBeEnabled();
+    expect(screen.getByText("Select to verify that this product contains one game and its own add-ons. Multi-game collections cannot generate reports.")).toBeVisible();
+    fireEvent.click(select);
+    await waitFor(() => expect(workflow.prepareTrial).toHaveBeenCalledTimes(1));
+    expect(await screen.findByText("This game type or edition is not supported by the current research scope. You can inspect the search result, but cannot generate a report for it.")).toBeVisible();
+    expect(screen.queryByText("SERVICE_UNAVAILABLE")).not.toBeInTheDocument();
+  });
+  it.each(["0", "4294967296", "123 or 999"])("does not prepare an invalid Steam bundle %s", async steam => {
+    expect(await search("bundle", false, false, steam)).toBeDisabled();
+    expect(workflow.prepareTrial).not.toHaveBeenCalled();
+  });
   it("preserves a separately identified Main Game edition", async () => {
     const select = await search("main/base game", true);
     expect(select).toBeEnabled();

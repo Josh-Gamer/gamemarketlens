@@ -21,7 +21,7 @@ export function supplementSelection(identity: JointIdentity): SupplementSelectio
   if (!identity.steam_candidate) throw new Error("No admitted Steam binding.");
   return { ...identity.selection, handoff_stage: "begin",
     steam_app_id: Number(identity.steam_candidate.binding.provider_id),
-    steam_expected_title: identity.selection.selected_title };
+    steam_expected_title: identity.steam_candidate.title };
 }
 export function pairingGuard(identity: JointIdentity) {
   return (value: unknown): value is JointSupplementPairing =>

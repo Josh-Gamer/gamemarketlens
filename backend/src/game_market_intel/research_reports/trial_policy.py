@@ -9,6 +9,7 @@ from uuid import UUID
 from pydantic import AnyHttpUrl, Field, field_validator, model_validator
 
 from game_market_intel.identity.models import IdentityCandidate
+from game_market_intel.research_reports.critic_cross_id import wikidata_critic_cross_id
 from game_market_intel.research_reports.ids import create_research_object_id
 from game_market_intel.research_reports.joint_contract import (
     STREAMS,
@@ -24,7 +25,9 @@ from game_market_intel.research_reports.models import (
     ResearchObject,
     ResearchObjectInput,
 )
+from game_market_intel.research_reports.product_bundle import SingleGameBundleProof
 from game_market_intel.research_reports.selected_game_scope import private_game_type
+from game_market_intel.research_reports.steam_edition import SteamEdition
 from game_market_intel.sources.itad_projection import Closed
 
 TRIAL_VERSION: Literal["a-only-research-trial-v1"] = "a-only-research-trial-v1"
@@ -128,6 +131,8 @@ def trial_scope(
     use_versions: tuple[SourceUseVersion, ...],
     additional_bindings: tuple[JointBinding, ...] = (),
     binding_exclusions: tuple[BindingExclusion, ...] = (),
+    bundle_proof: SingleGameBundleProof | None = None,
+    steam_edition: SteamEdition | None = None,
 ) -> JointScope:
     """Project verified IDs only; similar names and client-supplied IDs grant nothing.
 
@@ -146,6 +151,18 @@ def trial_scope(
     ):
         raise JointStop("identity_conflict")
     game_type = private_game_type(candidate)
+    if bundle_proof is not None:
+        steam_ids = {
+            i.uid for i in candidate.external_ids if i.source.casefold() == "steam"
+        }
+        if (
+            not window.private_access
+            or candidate.entity_class != "bundle"
+            or bundle_proof.bundle_id != selection.igdb_id
+            or steam_ids != {str(bundle_proof.steam_id)}
+        ):
+            raise TrialSelectionUnsupported("game_type")
+        game_type = "single_game_bundle"
     if game_type is None or (
         not window.private_access and game_type not in {"base_game", "unknown"}
     ):
@@ -168,10 +185,12 @@ def trial_scope(
             stream="igdb",
             provider_id=str(selection.igdb_id),
             method="canonical_igdb",
-            evidence_references=(f"igdb:{selection.igdb_id}",),
+            evidence_references=bundle_proof.references
+            if bundle_proof is not None
+            else (f"igdb:{selection.igdb_id}",),
             game_type=game_type,
             edition="selected_edition"
-            if edition_context or game_type == "version"
+            if edition_context or game_type in {"version", "single_game_bundle"}
             else "base_game",
             platform="provider_native",
             region="provider_native",
@@ -209,6 +228,28 @@ def trial_scope(
                         }
                     )
                 )
+    if steam_edition is not None:
+        if (
+            not window.private_access
+            or external.get("steam")
+            or steam_edition.proof.base_id != selection.igdb_id
+            or any(s in exclusions for s in ("steam_store", "steam_reviews"))
+        ):
+            raise JointStop("identity_conflict")
+        bindings.extend(
+            JointBinding.model_validate(
+                {
+                    "stream": stream,
+                    "provider_id": str(steam_edition.steam_app_id),
+                    "method": "official_cross_id",
+                    "evidence_references": steam_edition.evidence_references,
+                    "game_type": "unknown",
+                    "platform": "Windows",
+                    "region": "US",
+                }
+            )
+            for stream in ("steam_store", "steam_reviews")
+        )
     present = {binding.stream for binding in bindings}
     for binding in additional_bindings:
         if (
@@ -216,7 +257,17 @@ def trial_scope(
             or binding.stream in present
             or binding.method != "official_cross_id"
             or (binding.stream == "wikidata" and not window.private_access)
-            or (binding.stream != "wikidata" and "steam_store" not in present)
+            or (binding.stream == "itad" and "steam_store" not in present)
+            or (
+                binding.stream == "opencritic"
+                and ("steam_store" not in present or steam_edition is not None)
+                and not (
+                    window.private_access
+                    and wikidata_critic_cross_id(
+                        (*bindings, binding), str(selection.igdb_id)
+                    )
+                )
+            )
         ):
             raise JointStop("identity_conflict")
         present.add(binding.stream)
@@ -252,5 +303,6 @@ def trial_scope(
             versions[stream] for stream in STREAMS if stream in versions
         ),
         binding_exclusions=tuple(exclusions[s] for s in STREAMS if s in exclusions),
+        steam_edition=steam_edition,
         locale=selection.language,
     )

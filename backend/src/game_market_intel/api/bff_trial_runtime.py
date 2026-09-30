@@ -10,6 +10,7 @@ from functools import partial
 from typing import TYPE_CHECKING
 from uuid import UUID
 
+from game_market_intel.api.bff_bundle_identity import SingleGameBundleAdapter
 from game_market_intel.api.bff_http_common import await_worker
 from game_market_intel.api.bff_joint_config import JointKeySource
 from game_market_intel.api.bff_joint_identity import (
@@ -21,6 +22,9 @@ from game_market_intel.api.bff_report_history_runtime import (
     BffReportHistoryRuntime,
 )
 from game_market_intel.api.bff_research_observation import BffResearchObservation
+from game_market_intel.api.bff_selected_product_identity import (
+    SelectedProductIdentityAdapter,
+)
 from game_market_intel.api.bff_trial_bindings import discover_bindings
 from game_market_intel.api.bff_trial_identity import TrialIdentityTransport
 from game_market_intel.api.bff_trial_models import TrialSearchData
@@ -28,8 +32,12 @@ from game_market_intel.api.bff_trial_wikidata import TrialWikidataIdentityClient
 from game_market_intel.config import AppSettings
 from game_market_intel.identity.game_match_models import GameIdentityMatchResolveRequest
 from game_market_intel.identity.game_matches import GameIdentityMatchService
+from game_market_intel.identity.igdb import IgdbIdentityAdapter
 from game_market_intel.identity.models import IgdbIdIdentityRequest
-from game_market_intel.identity.service import IdentityResolverService
+from game_market_intel.identity.service import (
+    IdentityResolverService,
+    IdentityServiceError,
+)
 from game_market_intel.identity.transport import IdentityTransport
 from game_market_intel.identity.wikidata import WikidataIdentityService
 from game_market_intel.identity.wikidata_transport import WikidataIdentityClient
@@ -49,6 +57,7 @@ from game_market_intel.research_reports.joint_contract import (
     JointStop,
 )
 from game_market_intel.research_reports.providers.openai_provider import OpenAIClient
+from game_market_intel.research_reports.steam_edition import SteamEdition
 from game_market_intel.research_reports.trial_policy import (
     ResearchTrialConfiguration,
     TrialSelection,
@@ -102,7 +111,7 @@ class BffTrialResearch:
 
     @asynccontextmanager
     async def identity(
-        self, owner: UUID
+        self, owner: UUID, *, adapter: IgdbIdentityAdapter | None = None
     ) -> AsyncIterator[tuple[IdentityResolverService, TrialIdentityTransport]]:
         self.require_owner(owner)
         transport = TrialIdentityTransport(
@@ -118,6 +127,7 @@ class BffTrialResearch:
                 IdentityResolverService(
                     transport,
                     self.keys.igdb() if self.keys.configured("igdb") else None,
+                    adapter=adapter,
                     clock=self.monotonic,
                     utc_clock=lambda: self.clock().timestamp(),
                 ),
@@ -155,20 +165,135 @@ class BffTrialResearch:
             window.require_configuration(self.configuration)
             permissions = await await_worker(partial(self.admission.permissions, owner))
             phase = "identity"
-            async with self.identity(owner) as (resolver, transport):
+            selected_adapter = (
+                SelectedProductIdentityAdapter() if window.private_access else None
+            )
+            identity_context = (
+                self.identity(owner, adapter=selected_adapter)
+                if selected_adapter is not None
+                else self.identity(owner)
+            )
+            async with identity_context as (resolver, transport):
                 found = await resolver.resolve(
                     IgdbIdIdentityRequest(mode="igdb_id", igdb_id=selected.igdb_id)
                 )
             if len(found.data.candidates) != 1:
                 raise JointStop("identity_conflict")
+            bundle_proof = None
+            bundle_requests = 0
+            candidate = found.data.candidates[0]
+            if window.private_access and candidate.entity_class == "bundle":
+                steam_ids = {
+                    i.uid
+                    for i in candidate.external_ids
+                    if i.source.casefold() == "steam"
+                }
+                if len(steam_ids) != 1:
+                    raise TrialSelectionUnsupported("game_type")
+                steam_id = next(iter(steam_ids))
+                if (
+                    not steam_id.isascii()
+                    or not steam_id.isdecimal()
+                    or steam_id.startswith("0")
+                    or not 0 < int(steam_id) <= 4_294_967_295
+                ):
+                    raise TrialSelectionUnsupported("game_type")
+                bundle_adapter = SingleGameBundleAdapter(
+                    selected.igdb_id, int(steam_id)
+                )
+                async with self.identity(owner, adapter=bundle_adapter) as (
+                    members,
+                    member_transport,
+                ):
+                    await members.resolve(
+                        IgdbIdIdentityRequest(mode="igdb_id", igdb_id=selected.igdb_id)
+                    )
+                bundle_proof = bundle_adapter.proof
+                bundle_requests = member_transport.requests
+            steam_edition = None
+            edition_reason = "binding_unverified"
+            edition_exclusions: tuple[BindingExclusion, ...] = ()
+            related = selected_adapter.steam_edition if selected_adapter else None
+            if (
+                related is not None
+                and candidate.entity_class != "bundle"
+                and not any(
+                    e.source.casefold() == "steam" for e in candidate.external_ids
+                )
+            ):
+                edition_steam = next(
+                    e.uid
+                    for e in related.external_ids
+                    if e.source.casefold() == "steam"
+                )
+                if (
+                    edition_steam.isascii()
+                    and edition_steam.isdecimal()
+                    and not edition_steam.startswith("0")
+                    and 0 < int(edition_steam) <= 4_294_967_295
+                    and len(related.canonical_title) <= 180
+                ):
+                    edition_adapter = SingleGameBundleAdapter(
+                        related.source_game_id, int(edition_steam)
+                    )
+                    async with self.identity(owner, adapter=edition_adapter) as (
+                        editions,
+                        edition_transport,
+                    ):
+                        try:
+                            await editions.resolve(
+                                IgdbIdIdentityRequest(
+                                    mode="igdb_id", igdb_id=related.source_game_id
+                                )
+                            )
+                        except TrialSelectionUnsupported:
+                            edition_adapter.proof = None
+                        except IdentityServiceError as error:
+                            if error.category in {
+                                "identity_cleanup_uncertain",
+                                "identity_input",
+                                "identity_busy",
+                            }:
+                                raise
+                            edition_adapter.proof = None
+                            edition_reason = edition_transport.provider_failures.get(
+                                "igdb"
+                            ) or {
+                                "identity_authentication": "provider_permission",
+                                "identity_configuration": "not_configured",
+                                "identity_timeout": "timeout",
+                                "identity_rate_limited": "transient_rate_limit",
+                                "identity_response_invalid": (
+                                    "invalid_upstream_response"
+                                ),
+                            }.get(error.category, "upstream_unavailable")
+                    bundle_requests += edition_transport.requests
+                    proof = edition_adapter.proof
+                    if proof is not None and proof.base_id == selected.igdb_id:
+                        steam_edition = SteamEdition(
+                            igdb_id=str(related.source_game_id),
+                            title=related.canonical_title,
+                            steam_app_id=int(edition_steam),
+                            evidence_references=proof.references,
+                        )
+                if steam_edition is None:
+                    edition_exclusions = tuple(
+                        BindingExclusion.model_validate(
+                            {"stream": stream, "reason": edition_reason}
+                        )
+                        for stream in ("steam_store", "steam_reviews", "itad")
+                    )
             phase = "scope"
             revision = await await_worker(partial(self.admission.revision, owner))
             scope = trial_scope(
                 selected,
-                found.data.candidates[0],
+                candidate,
                 revision=revision,
                 window=window,
                 now=self.clock(),
+                bundle_proof=bundle_proof,
+                steam_edition=steam_edition,
+                binding_exclusions=edition_exclusions,
                 use_versions=tuple(
                     use.with_deadline(window.retention_until)
                     for use in permissions.use_versions
@@ -178,9 +303,13 @@ class BffTrialResearch:
             wiki: tuple[JointBinding, ...] = ()
             wiki_requests = 0
             exclusions = list(scope.binding_exclusions)
-            if selected.wikidata_qid is not None and not any(
-                e.stream == "wikidata" for e in exclusions
-            ):
+            qid = selected.wikidata_qid
+            if qid is None and window.private_access:
+                qid = next(
+                    (b.provider_id for b in scope.bindings if b.stream == "wikidata"),
+                    None,
+                )
+            if qid is not None and not any(e.stream == "wikidata" for e in exclusions):
                 if not window.private_access:
                     raise JointStop("identity_admission")
                 async with self.identity(owner) as (_, wiki_transport):
@@ -189,13 +318,29 @@ class BffTrialResearch:
                             wiki_transport,
                             self.wikidata_identity,
                             scope,
-                            selected.wikidata_qid,
+                            qid,
                             auxiliary_conflicts=window.private_access,
+                            discover_critic=window.private_access
+                            and "opencritic" in permissions.providers
+                            and "opencritic" in self.resources.configured_streams
+                            and (
+                                steam_edition is not None
+                                or not any(
+                                    b.stream == "steam_store" for b in scope.bindings
+                                )
+                            ),
                         )
                     except JointMissing as error:
+                        # The original fresh IGDB edge still supports an existing
+                        # Wiki binding when only critic enrichment was unavailable.
+                        failed_stream = (
+                            "opencritic"
+                            if any(b.stream == "wikidata" for b in scope.bindings)
+                            else "wikidata"
+                        )
                         exclusions.append(
                             BindingExclusion.model_validate(
-                                {"stream": "wikidata", "reason": error.reason}
+                                {"stream": failed_stream, "reason": error.reason}
                             )
                         )
                 wiki_requests = wiki_transport.requests
@@ -214,10 +359,12 @@ class BffTrialResearch:
             )
             scope = trial_scope(
                 selected,
-                found.data.candidates[0],
+                candidate,
                 revision=revision,
                 window=window,
                 now=self.clock(),
+                bundle_proof=bundle_proof,
+                steam_edition=steam_edition,
                 use_versions=scope.use_versions,
                 additional_bindings=(*wiki, *additional),
                 binding_exclusions=(*exclusions, *discovered_exclusions),
@@ -244,17 +391,29 @@ class BffTrialResearch:
                 verified_at=manifest.verified_at,
                 expires_at=manifest.expires_at,
                 fresh_source_requests=(
-                    transport.requests + wiki_requests + discovery_requests
+                    transport.requests
+                    + wiki_requests
+                    + discovery_requests
+                    + bundle_requests
                 ),
                 bound_streams=tuple(binding.stream for binding in scope.bindings),
                 binding_exclusions=scope.binding_exclusions,
                 trial_ends_at=None if window.private_access else window.ends_at,
                 private_access=window.private_access,
+                steam_edition=steam_edition,
                 steam_candidate=(
                     JointSteamCandidate(
-                        title=selected.selected_title,
+                        title=(
+                            steam_edition.title
+                            if steam_edition is not None
+                            else selected.selected_title
+                        ),
                         binding=steam,
-                        source_url=str(scope.research_object.canonical_url),
+                        source_url=(
+                            f"https://store.steampowered.com/app/{steam.provider_id}/"
+                            if steam_edition is not None
+                            else str(scope.research_object.canonical_url)
+                        ),
                     )
                     if window.private_access and steam is not None
                     else None

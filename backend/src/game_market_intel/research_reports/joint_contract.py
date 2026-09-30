@@ -17,6 +17,7 @@ from pydantic import (
 )
 
 from game_market_intel.research_reports.models import ResearchObject, SectionStatus
+from game_market_intel.research_reports.steam_edition import SteamEdition
 from game_market_intel.research_reports.steam_supplement import SteamSupplement
 from game_market_intel.sources.itad_projection import Closed, safe_url
 
@@ -90,6 +91,7 @@ type JointGameType = Literal[
     "expansion",
     "episode",
     "version",
+    "single_game_bundle",
 ]
 
 
@@ -186,6 +188,7 @@ class JointScope(Closed):
     requested_streams: tuple[Stream, ...] = Field(min_length=1, max_length=6)
     bindings: tuple[JointBinding, ...] = Field(min_length=1, max_length=6)
     binding_exclusions: tuple[BindingExclusion, ...] = Field(default=(), max_length=5)
+    steam_edition: SteamEdition | None = None
     use_versions: tuple[SourceUseVersion, ...] = Field(max_length=6)
     locale: Literal["en", "zh-CN"]
     country: Literal["US"] = "US"
@@ -236,6 +239,26 @@ class JointScope(Closed):
             bindings["steam_store"].provider_id != bindings["steam_reviews"].provider_id
         ):
             raise ValueError("Steam binding conflict.")
+        if igdb.game_type == "single_game_bundle":
+            from game_market_intel.research_reports.product_bundle import (
+                SingleGameBundleProof,
+            )
+
+            proof = SingleGameBundleProof.from_references(
+                igdb.provider_id, igdb.evidence_references
+            )
+            steam = bindings.get("steam_store")
+            if steam is None or steam.provider_id != str(proof.steam_id):
+                raise ValueError("Single-game bundle requires its own Steam binding.")
+        if self.steam_edition is not None:
+            edition = self.steam_edition
+            if str(edition.proof.base_id) != selected.canonical_source_id or any(
+                stream not in bindings
+                or bindings[stream].provider_id != str(edition.steam_app_id)
+                or bindings[stream].evidence_references != edition.evidence_references
+                for stream in ("steam_store", "steam_reviews")
+            ):
+                raise ValueError("Steam edition must contain the selected game.")
         return self
 
     @model_serializer(mode="wrap")
@@ -245,6 +268,8 @@ class JointScope(Closed):
         value: dict[str, object] = handler(self)
         if not self.binding_exclusions:
             value.pop("binding_exclusions", None)
+        if self.steam_edition is None:
+            value.pop("steam_edition", None)
         return value
 
     @property

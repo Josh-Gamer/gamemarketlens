@@ -87,7 +87,7 @@ export function JointPrices({ value }: { value: JointReportExport }) {
   const p = value.pricing;
   if (!p) return null;
   return <>
-    <p><UiText text={"ITAD catalog mapping · US · Windows base game · Steam 61 / GOG 35. Quotes preserve supplier precision and affiliate URLs. No currency conversion or price ranking. Catalog mapping does not independently verify equivalent shop SKUs or editions."} /></p>
+    <p><UiText text={"ITAD catalog mapping · US · selected Windows product · Steam 61 / GOG 35. Quotes preserve supplier precision and affiliate URLs. No currency conversion or price ranking. Catalog mapping does not independently verify equivalent shop SKUs or editions."} /></p>
     <p><UiText text={"Retrieved: "} />{p.retrieved_at}<UiText text={". Reopening does not refresh prices. Quotes are not checkout guarantees."} /></p>
     <div className={styles.metrics}>{p.offers.map((o) => <article className={styles.offer} key={o.shop.id}>
       <h4>{o.shop.name}</h4><p className={styles.price}><UiText text={moneyLabel(o.price.amount, o.price.currency)} /></p>

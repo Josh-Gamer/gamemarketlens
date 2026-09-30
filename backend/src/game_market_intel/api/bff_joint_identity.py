@@ -5,7 +5,12 @@ from __future__ import annotations
 from datetime import datetime
 from typing import Literal
 
-from pydantic import Field, field_validator
+from pydantic import (
+    Field,
+    SerializerFunctionWrapHandler,
+    field_validator,
+    model_serializer,
+)
 
 from game_market_intel.research_reports.joint_contract import (
     BindingExclusion,
@@ -13,6 +18,7 @@ from game_market_intel.research_reports.joint_contract import (
     Stream,
     utc,
 )
+from game_market_intel.research_reports.steam_edition import SteamEdition
 from game_market_intel.services.selected_igdb_research_report import (
     SelectedIgdbResearchReportRequest,
 )
@@ -40,5 +46,15 @@ class JointIdentityData(Closed):
     binding_exclusions: tuple[BindingExclusion, ...] = Field(default=(), max_length=5)
     report_generated: Literal[False] = False
     steam_candidate: JointSteamCandidate | None = None
+    steam_edition: SteamEdition | None = None
 
     _utc = field_validator("verified_at", "expires_at")(utc)
+
+    @model_serializer(mode="wrap")
+    def stable_original(
+        self, handler: SerializerFunctionWrapHandler
+    ) -> dict[str, object]:
+        value: dict[str, object] = handler(self)
+        if self.steam_edition is None:
+            value.pop("steam_edition", None)
+        return value

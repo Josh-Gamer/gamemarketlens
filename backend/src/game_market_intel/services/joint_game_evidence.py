@@ -18,6 +18,7 @@ from game_market_intel.authentication.business_session import (
 )
 from game_market_intel.identity.service import IdentityCredentials
 from game_market_intel.identity.transport import HttpxIgdbIdentityTransport
+from game_market_intel.research_reports.critic_cross_id import wikidata_critic_cross_id
 from game_market_intel.research_reports.joint_configuration import (
     JointOneRootAuthorization,
 )
@@ -135,7 +136,10 @@ class JointCollectorResources:
         if stream == "steam_store":
             return await SteamStoreProductPageService(
                 HttpxSteamStoreTransport(transport=transport),
-            ).acquire(int(identity), selected.title)
+            ).acquire(
+                int(identity),
+                scope.steam_edition.title if scope.steam_edition else selected.title,
+            )
         if stream == "steam_reviews":
             return await SteamUserReviewsService(
                 HttpxSteamUserReviewsTransport(transport=transport),
@@ -147,12 +151,20 @@ class JointCollectorResources:
                 transport=transport,
             ).acquire(
                 igdb_id=int(selected.canonical_source_id),
-                steam_app_id=int(steam.provider_id) if steam else None,
+                steam_app_id=(
+                    int(steam.provider_id)
+                    if steam is not None and scope.steam_edition is None
+                    else None
+                ),
                 title=selected.title,
                 revision=selected.revision,
                 expected_id=int(identity),
                 selection_method=(
-                    "resolve_from_detail"
+                    "wikidata_cross_id"
+                    if wikidata_critic_cross_id(
+                        scope.bindings, selected.canonical_source_id
+                    )
+                    else "resolve_from_detail"
                     if one_root is not None
                     else "author_confirmed_candidate"
                     if method == "author_confirmed_candidate"
@@ -172,9 +184,15 @@ class JointCollectorResources:
                 self.itad_key(),
                 transport=transport,
             ).acquire(
-                igdb_id=int(selected.canonical_source_id),
+                igdb_id=int(
+                    scope.steam_edition.igdb_id
+                    if scope.steam_edition is not None
+                    else selected.canonical_source_id
+                ),
                 steam_app_id=int(steam.provider_id),
-                title=selected.title,
+                title=scope.steam_edition.title
+                if scope.steam_edition is not None
+                else selected.title,
                 revision=selected.revision,
                 expected_itad_id=identity,
             )
@@ -359,7 +377,7 @@ class JointGameEvidenceService:
             manifest.require_current(now)
             if supplement is not None:
                 raise JointStop("identity_admission")
-        elif supplement is not None:
+        elif supplement is not None or manifest.scope.steam_edition is not None:
             manifest.require_current(now)
         if manifest.revoked or manifest.verified_at > now:
             raise JointStop("identity_admission")
@@ -539,19 +557,30 @@ class JointGameEvidenceService:
                             )
                             if (
                                 steam is not None
+                                and scope.steam_edition is None
                                 and str(value.steam_app_id) != steam.provider_id
                             ):
                                 for dependent in scope.bindings:
-                                    if dependent.stream in {
-                                        "steam_store",
-                                        "steam_reviews",
-                                        "opencritic",
-                                        "itad",
-                                    } or (
-                                        dependent.stream == "wikidata"
-                                        and any(
-                                            "steam:" in ref
-                                            for ref in dependent.evidence_references
+                                    if (
+                                        dependent.stream
+                                        in {
+                                            "steam_store",
+                                            "steam_reviews",
+                                            "itad",
+                                        }
+                                        or (
+                                            dependent.stream == "opencritic"
+                                            and not wikidata_critic_cross_id(
+                                                scope.bindings,
+                                                scope.research_object.canonical_source_id,
+                                            )
+                                        )
+                                        or (
+                                            dependent.stream == "wikidata"
+                                            and any(
+                                                "steam:" in ref
+                                                for ref in dependent.evidence_references
+                                            )
                                         )
                                     ):
                                         exclusions[dependent.stream] = (
@@ -672,7 +701,10 @@ class JointGameEvidenceService:
         canonical = bindings["igdb"]
         if (
             self._auxiliary_conflicts
-            and canonical.game_type not in {"base_game", "unknown"}
+            and (
+                canonical.game_type not in {"base_game", "unknown"}
+                or scope.steam_edition is not None
+            )
             and "steam_store" in bindings
         ):
             # A derivative's Store mismatch must not admit the original game's
@@ -680,10 +712,20 @@ class JointGameEvidenceService:
             early["steam_store"] = await guarded_collect("steam_store")
             if early["steam_store"][0].reason == "identity_conflict":
                 for dependent in scope.bindings:
-                    if dependent.stream in {"steam_reviews", "itad", "opencritic"} or (
-                        dependent.stream == "wikidata"
-                        and any(
-                            "steam:" in ref for ref in dependent.evidence_references
+                    if (
+                        dependent.stream in {"steam_reviews", "itad"}
+                        or (
+                            dependent.stream == "opencritic"
+                            and not wikidata_critic_cross_id(
+                                scope.bindings,
+                                scope.research_object.canonical_source_id,
+                            )
+                        )
+                        or (
+                            dependent.stream == "wikidata"
+                            and any(
+                                "steam:" in ref for ref in dependent.evidence_references
+                            )
                         )
                     ):
                         exclusions[dependent.stream] = "identity_conflict"

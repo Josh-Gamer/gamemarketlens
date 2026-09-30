@@ -7,6 +7,7 @@ from dataclasses import dataclass
 from datetime import datetime
 from typing import Literal
 
+from game_market_intel.research_reports.critic_cross_id import wikidata_critic_cross_id
 from game_market_intel.research_reports.fact_budgets import OwnedFactDraft
 from game_market_intel.research_reports.igdb_fact_projector import (
     IgdbStructuredFactProjector,
@@ -233,6 +234,7 @@ def project_joint_source(
         steam = bindings.get("steam_store") or bindings.get("steam_reviews")
         if (
             steam
+            and scope.steam_edition is None
             and wd.steam_application_ids
             and set(wd.steam_application_ids)
             != {
@@ -281,7 +283,10 @@ def project_joint_source(
             wikidata=wd,
         )
     if stream == "steam_store" and isinstance(value, SteamStoreProductPageProjectionV1):
-        if value.validated_title.casefold() != selected.title.casefold():
+        expected_title = (
+            scope.steam_edition.title if scope.steam_edition else selected.title
+        )
+        if value.validated_title.casefold() != expected_title.casefold():
             raise JointStop("identity_conflict")
         source = _source(
             scope,
@@ -366,8 +371,13 @@ def project_joint_source(
         bindings = {row.stream: row for row in scope.bindings}
         critic_binding = bindings[stream]
         steam = bindings.get("steam_store") or bindings.get("steam_reviews")
+        wiki_critic = wikidata_critic_cross_id(
+            scope.bindings, selected.canonical_source_id
+        )
         expected_method = (
-            "author_confirmed_candidate"
+            "wikidata_cross_id"
+            if wiki_critic
+            else "author_confirmed_candidate"
             if critic_binding.method == "author_confirmed_candidate"
             else "official_steam_cross_id"
         )
@@ -375,11 +385,17 @@ def project_joint_source(
         if (
             str(binding.igdb_id) != selected.canonical_source_id
             or binding.selection_revision != selected.revision
-            or binding.steam_app_id != (int(steam.provider_id) if steam else None)
+            or binding.steam_app_id
+            != (
+                int(steam.provider_id)
+                if steam is not None and scope.steam_edition is None
+                else None
+            )
             or binding.selection_method != expected_method
             or value.title.casefold() != selected.title.casefold()
             or (
                 missing_type
+                and not wiki_critic
                 and (
                     selected.canonical_source_id != "14593"
                     or selected.title != "Hollow Knight"
@@ -453,9 +469,16 @@ def project_joint_source(
         )
     if stream == "itad" and isinstance(value, ItadSnapshot):
         price_binding = value.binding
+        edition = scope.steam_edition
         if (
-            str(price_binding.igdb_id) != selected.canonical_source_id
+            str(price_binding.igdb_id)
+            != (edition.igdb_id if edition else selected.canonical_source_id)
             or price_binding.selection_revision != selected.revision
+            or edition is not None
+            and (
+                value.title.casefold() != edition.title.casefold()
+                or price_binding.steam_app_id != edition.steam_app_id
+            )
         ):
             raise JointStop("identity_conflict")
         source = _source(

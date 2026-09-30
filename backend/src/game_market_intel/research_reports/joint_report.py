@@ -317,7 +317,20 @@ def render_joint_markdown(value: JointReportExport) -> str:
                 ]
             )
         if section.section_id == "pricing_and_promotions" and value.pricing:
-            lines.extend(["", render_prices(value.pricing)])
+            lines.extend(
+                [
+                    "",
+                    render_prices(
+                        value.pricing,
+                        selected_product=value.descriptor.scope.steam_edition
+                        is not None
+                        or any(
+                            b.game_type == "single_game_bundle"
+                            for b in value.descriptor.scope.bindings
+                        ),
+                    ),
+                ]
+            )
         if section.section_id == "evidence_and_limitations":
             for fact in report.structured_facts:
                 lines.append(

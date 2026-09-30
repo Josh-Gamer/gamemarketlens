@@ -16,8 +16,15 @@ The separately approved [private-access successor](../../project/activated-featu
 admits explicitly selected single-product derivative types and isolates conflicting
 auxiliary sources in the private path. Its exact-ID/type/edition checks supersede
 only the older private Main Game-only boundary and whole-run auxiliary failure.
-It does not authorize parent-game substitution, bundle reports, new accounts,
-public source rights or changed legacy defaults.
+It does not authorize parent-game substitution, new accounts, public source
+rights or changed legacy defaults. The separately approved
+[verified edition successor](../../project/activated-feature-access.md#september30-verified-steam-editions-and-independent-critic-bindings)
+supersedes its bundle-report exclusion only for an independently verified single
+Steam product containing one base game and its own additions. It also permits a
+unique verified product of that form to provide explicitly labelled Steam/ITAD
+evidence beside the unchanged main game, and a verified Wikidata cross-ID to bind
+that main game's own OpenCritic entry without Steam. Multi-game collections,
+ambiguous relationships and inferred title-only associations remain excluded.
 
 ## Original authority and decision
 

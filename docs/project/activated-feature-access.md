@@ -1,6 +1,6 @@
 # Private research access and complete search
 
-Status: sustained private access, diagnostics and image repair accepted; approved product-type extension is under verification.
+Status: sustained private access and approved product types adopted; diagnostics, images and FF7 Remake passed bounded live acceptance.
 Primary record for the current feature-access slice, based on pushed main
 `90ad5476048737070a3ac1a1023f9bf5598cb5cc`. The prior
 [Vampire preparation incident](trial-preparation-failure.md) is closed separately;
@@ -343,8 +343,8 @@ diagnostic workflow, not general research quality or historical unknowns.
 
 ## September30 selected product types and FF7 Remake
 
-Status: implementation and focused offline/browser checks complete; corrected
-material CI, deployment and live selection acceptance remain to be observed.
+Status: implementation, complete material CI, automatic deployment and bounded
+FF7 Remake selection/generation/save/reopen acceptance passed.
 This follow-up starts from 53a472bb59afdc99dda450c2fe27b8e2f92ae8c9.
 
 The author's Final Fantasy VII Remake search completed with five records from
@@ -412,5 +412,111 @@ The loopback fixture made no provider/model calls, was stopped afterward, and
 its viewport override was reset. The retained screenshot is byte-verified JPEG
 outside Git. Real200% was not independently verified; no conditional zoom trigger,
 new dialog, global typography or breakpoint changed. Task-PG was not rerun:
-no DDL, database command or privilege boundary changed. Wider live quality,
-Release and previously failed/unrun gates are not closed by these checks.
+no DDL, database command or privilege boundary changed. These checks do not close
+wider live quality, Release or previously failed/unrun gates.
+
+Complete material CI36690042091/job109804822003 passed on
+ad36d9d592e26c7a7281b5b37a1749ebc4ed8a02 (tree5c735ddf4ae084547e02417c4a03f5cb72bdeea7,
+parent53a472b):9675 backend/two existing skips,599-file Linux/win32 strict typing,
+742 frontend/61 files,129 extension, both offline CLI paths and all required
+build/loader steps. No failed material CI or rerun was needed for this correction.
+
+Normal Render Auto-Deploy dep-dauclljbc2fs73cg0ovg became Live fromad36d9d;
+startup September30 08:41:05.599598Z retained ends_at null. Independent
+readiness08:42:28.8212937Z was204/zero/no-store. The browser loaded
+index-wNWhh30A. After the author restored A's idle-expired login, one FF7 Remake
+search and one selection returned200. Canonical11169/Q20155152 was verified;
+the preparation page enabled Generate with IGDB/Wikidata bound and four missing
+bindings explicitly shown. This closes the original selection503.
+
+One explicit Generate request completed200/response_sent at08:44:01.291739Z
+in15351ms with no observed disconnect. Its browser response reference matched
+server start, extraction/synthesis settlement and finish records. It saved
+report-4e32e97fc2d3, PARTIAL,14 sections,16 retained facts/nine cited facts, with
+IGDB complete and Wikidata partial; Steam Store/Reviews, OpenCritic and ITAD were
+excluded as binding_absent. A's capacity increased3/5 to4/5. The library reopened
+that same report through the read-only route, and its automatic presentation
+image decoded1920x1080. No second generation or PDF download was used. Its
+byte-verified JPEG screenshot stays outside Git and the report tab is retained
+for the author. Other newly admitted types have synthetic coverage, not a claim
+of individual live acceptance or guaranteed supplier coverage. Neon stayed on
+SC3/r4pa0030 without a new migration, credential input or policy change.
+
+## September30 verified Steam editions and independent critic bindings
+
+Status: implementation and bounded offline acceptance; material CI, Render
+adoption and the new real source flow have not yet been observed for this change.
+Starting authority is ad36d9d592e26c7a7281b5b37a1749ebc4ed8a02.
+
+The author separately approved a single Steam product containing one base game
+plus its own DLC, then approved associating a verified Steam release edition
+beside the selected main game. This supersedes only the preceding blanket
+private bundle exclusion and same-IGDB-product-only Steam association. The main
+IGDB ID/title stay fixed; no parent ID replaces them. Multi-game collections
+remain inspection-only. Account admission, source-use permissions, explicit
+generation, five saved slots, manual retention and legacy defaults are unchanged.
+
+The rule is generic, without FF7 IDs or title exceptions. A fresh exact IGDB
+read may expose at most four related bundles; only one eligible Steam candidate
+is accepted. A bounded reverse-membership read must prove exactly one base
+product and one to four additions, all with that base as their explicit parent.
+Duplicate IDs, overflow, foreign parents, nested products, unsupported types and
+ambiguous Steam mappings fail the proof. Missing or ordinary failed auxiliary
+discovery preserves the verified main game and records missing source coverage.
+Uncertain cleanup and account/session failures remain hard stops.
+
+The immutable optional steam_edition descriptor retains the edition ID/title,
+Steam AppID and exact composition references. Steam Store/Reviews and ITAD use
+that verified product; collection and both export readers revalidate the scope.
+Preparation and deterministic section notes label its edition before generation
+and in saved reports, including synthesis input and browser Store supplements.
+Price descriptions now say selected Windows product instead of asserting every
+item is a base game. Existing originals omit the new absent field and keep their
+canonical bytes; the frontend schema guard accepts that historical omission.
+
+The main game's own OpenCritic binding can instead use verified Wikidata P2864
+with the exact Wikidata-to-main-IGDB edge. Preferred/normal rank and distinct
+canonical numeric IDs are checked; deprecated/qualified/malformed or conflicting
+claims cannot authorize collection. The collector still verifies the exact
+OpenCritic ID and selected-game title, and rejects explicitly incompatible types.
+A Steam edition does not substitute its critic entry. A Store conflict cannot
+remove an independently established main-game critic binding.
+
+Official IGDB game documentation and Wikidata/Steam/OpenCritic public identity
+pages were read September30. FF7 Remake is IGDB11169/Q20155152/OC8586; the public
+Steam1462040 product is Intergrade. This is discovery context, not fresh live
+acceptance of the new collector. The rule does not guarantee complete upstream
+relationships or coverage for every game.
+
+Focused local acceptance included 74 bundle-related checks, 86 source/private
+identity checks, 67 consumer/export/product/failure checks, corrected seven
+preparation scenarios and the final affected frontend31. The earlier corrected
+six-file frontend group passed87. Changed26 Python files passed Ruff/format,
+focused strict mypy passed12 roots and frontend typecheck passed. Synthetic
+transports exercise real service ownership, cleanup, independent critic evidence,
+edition ID/title attribution, old canonical exports and long titles. No live
+provider/model call is part of these offline tests.
+
+Retained local failures: preparation fixtures initially omitted required slugs;
+one consumer assertion used the wrong projection field; one test expected a
+generic reason instead of invalid_upstream_response. Each owning focused rerun
+passed after correction. The frontend's new optional field first broke old-scope
+validation; its explicit optional-field rule was corrected and the87-test group
+passed. Initial strict typing and line-format failures were corrected. No failed
+assertion, source-identity check, worker count or retry policy was weakened.
+
+Chrome acceptance used the actual preparation/report components with invented
+data at320/390/640 CSS pixels (document widths305/375/625, no horizontal overflow).
+Keyboard Enter opened the report and the Pricing link focused its named section;
+Chinese edition/price notes remained readable. Two temporary probe hot-update
+createRoot warnings were retained; a clean reload emitted no new warning.
+One attempted read-only Performance API check was unavailable in the browser
+sandbox; no network-inspection pass is claimed from it. The synthetic fixture
+contained no provider/model transport. The JPEG screenshot is outside Git,
+viewport restored, server stopped and temporary entry files removed.
+Real200% was not independently verified; no new dialog/global typography/
+breakpoint conditional trigger was introduced. No native PDF/download gate
+was claimed. Full backend, Linux/win32 typing, frontend/extension/build and CLI
+suites are NOT RERUN locally; actual material CI owns them. Task-PG was not rerun:
+static inspection found no DDL, privilege or database command change, and the
+existing SC3/r4pa0030 JSON object storage admits this optional scope descriptor.

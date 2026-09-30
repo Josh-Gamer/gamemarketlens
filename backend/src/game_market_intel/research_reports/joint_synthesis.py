@@ -166,6 +166,20 @@ def synthesize_joint(
         input_text=json.dumps(
             {
                 "scope": descriptor.scope.research_object.model_dump(mode="json"),
+                **(
+                    {
+                        "steam_edition": descriptor.scope.steam_edition.model_dump(
+                            mode="json"
+                        ),
+                        "edition_scope": (
+                            "Steam Store, player reviews and ITAD prices describe "
+                            "this verified edition. IGDB, Wikidata and OpenCritic "
+                            "describe the selected main game. Keep that attribution."
+                        ),
+                    }
+                    if descriptor.scope.steam_edition is not None
+                    else {}
+                ),
                 "facts": [fact.model_dump(mode="json") for fact in eligible],
                 "outcomes": [outcome.model_dump(mode="json") for outcome in outcomes],
             },
@@ -270,7 +284,7 @@ def synthesize_joint(
             )
         )
     claim_tuple = tuple(claims)
-    guidance = build_joint_guidance(collected, outcomes, claim_tuple)
+    guidance = build_joint_guidance(collected, outcomes, claim_tuple, descriptor.scope)
     report = JointReport(
         report_id="report-" + digest(str(run_id))[:12],
         research_object=descriptor.scope.research_object,
