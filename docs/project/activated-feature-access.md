@@ -1,6 +1,6 @@
 # Private research access and complete search
 
-Status: sustained private access adopted; final bounded browser verification in progress.
+Status: sustained private access adopted; diagnostics and image clock-skew repair passed bounded live acceptance.
 Primary record for the current feature-access slice, based on pushed main
 `90ad5476048737070a3ac1a1023f9bf5598cb5cc`. The prior
 [Vampire preparation incident](trial-preparation-failure.md) is closed separately;
@@ -322,5 +322,21 @@ behind, one hour behind/ahead). Corrected initial focus passed50 with one old
 fixture resetting performance.now during an in-flight request. The fixture now
 fakes only its intended Date/timer APIs and supplies response-time Date, retaining
 expiry/revocation/no-replay assertions. Corrected two-file rerun passed27; initial
-cache/diagnostic files passed25. Frontend typecheck passed. Corrected material CI
-and real image acceptance remain pending at this implementation observation.
+cache/diagnostic files passed25. Frontend typecheck passed. Complete corrected CI36684557190/job109787305862
+passed on28c44ed4deaf230f4a64fe5e66a2cff45b1461b6:9624 backend/two existing
+skips,596-file Linux/win32 typing,726 frontend,129 extension, both offline CLI
+paths and every required build/loader step. Full local suites were not duplicated.
+
+Normal Auto-Deploy dep-daubs5ou01pc7389pft0 from28c44ed was observed Live with
+September30 07:46:54.726620Z startup, ends_at null. Readiness07:48:29.4840051Z
+returned204/zero/no-store. Reload loaded the new index-CznVenXc bundle, preserved
+A and capacity3/5, then made one automatic presentation request on the same saved
+Vampire report. It returned200/434235/image-jpeg; Date07:48:17 GMT and expiry
+08:48:16Z were accepted. The unchanged artwork decoded to1920x1080 and displayed
+without a manual retry or transport diagnostic. Its request/response reference
+matched all five server start/stage/end records, finishing200/response_sent in
+1510ms with no observed disconnect. Screenshot bytes were inspected as JPEG and
+saved only in the external private evidence directory. No new report, PDF or
+model generation was used for this final check. The report tab remains open for
+the author. This closes the reproduced image clock-skew defect and the bounded
+diagnostic workflow, not general research quality or historical unknowns.

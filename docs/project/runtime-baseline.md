@@ -16,6 +16,13 @@ Render dep-dauao7vavr4c738e2qlg from383dcf0 was Live06:30:05Z with the
 private-research-v2 selector and signup false. Earlier admissions and old-report
 custody remain separate. The bounded live run saved one Vampire Crawlers joint
 report with partial coverage; full quality/public acceptance remains open.
+The later request diagnostics and image clock-skew correction passed full CI on
+28c44ed4deaf230f4a64fe5e66a2cff45b1461b6 and normal Render Auto-Deploy
+dep-daubs5ou01pc7389pft0 (startup September30 07:46:54.726620Z).
+A's same saved image then returned200/434235 bytes and decoded1920x1080 on its
+first request, with matching client/server reference and no diagnostic failure.
+The primary record retains the earlier failures, exact tests and bounded scope;
+schema, three memberships, source allowances and saved-report policy were unchanged.
 
 The following historical [A-only trial](a-only-research-trial.md) was deployed September29 from72125830642d648fcc79e8f57cd25d7541955472 after complete CI36594906889 passed. Forward r4tr0029 / gml-security-v2-trial was independently read back, then one existing-A trial was armed. Render dep-datugead0e5s73ditv9g was Live16:34:31Z with joint_trial startup; readiness204 and final SQL16:35:07.927756Z confirmed armed-without-start. First actual A search starts24 hours; arbitrary verified games and unlimited application monetary/cumulative-generation totals retain five active slots and end-plus-seven-day new-report retention. Public signup and all other owners remain closed. No real trial generation was performed for deployment acceptance. Restoration keeps compatible code/schema; the earlier SC1 observation below is historical.
 
