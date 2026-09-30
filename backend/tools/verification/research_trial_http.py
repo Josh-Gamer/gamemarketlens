@@ -258,6 +258,27 @@ async def verify(resources, prior):
                     assert found_data["ends_at"] == first_end
                 else:
                     first_end = found_data["ends_at"]
+                    for missing_field in ("type", "steamId"):
+                        original = fixture.critic.detail.pop(missing_field)
+                        try:
+                            partial = await post(
+                                PREPARE,
+                                {
+                                    "igdb_id": game_id,
+                                    "selected_title": title,
+                                    "language": "en",
+                                },
+                            )
+                            assert partial.status_code == 200, partial.text
+                            partial_data = partial.json()["data"]
+                            assert partial_data["trial_ends_at"] == first_end
+                            assert partial_data["fresh_source_requests"] == 9
+                            assert set(partial_data["bound_streams"]) == (
+                                set(STREAMS) - {"wikidata", "opencritic"}
+                            )
+                            assert not model.requests
+                        finally:
+                            fixture.critic.detail[missing_field] = original
                 prepared = await post(
                     PREPARE,
                     {

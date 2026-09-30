@@ -823,8 +823,41 @@ def project_opencritic(
     )
 
 
+def _require_discovery_identity(
+    detail: Any, *, game_id: int, steam_app_id: int, title: str
+) -> None:
+    """Do not manufacture a binding from absent optional provider metadata."""
+    game = _field("detail_shape", detail, _object)
+    if (
+        _field("id", game.get("id"), lambda value: _int(value, positive=True))
+        != game_id
+    ):
+        raise _identity("id", _kind(game.get("id")))
+    if _field("name", game.get("name"), _name).casefold() != title.casefold():
+        raise _identity("name", _kind(game.get("name")))
+    game_type = game.get("type")
+    if game_type is not None and game_type != "BASE":
+        raise _identity("type", _kind(game_type))
+    steam = game.get("steamId")
+    if steam is not None:
+        if (
+            type(steam) is not str
+            or not steam.isascii()
+            or not steam.isdecimal()
+            or not 1 <= len(steam) <= 10
+            or steam.startswith("0")
+        ):
+            raise _invalid("steamId", _kind(steam))
+        if steam != str(steam_app_id):
+            raise _identity("steamId", "string")
+    # Only after every supplied identity agrees may absence become no binding.
+    for field in ("type", "steamId"):
+        if game.get(field) is None:
+            raise OpenCriticSourceError("opencritic_unavailable", field, "null")
+
+
 class OpenCriticCriticSource:
-    """One search, one detail, two opposite-score pages; never retry."""
+    """Bounded discovery and critic reads, without automatic retries."""
 
     def __init__(
         self,
@@ -884,6 +917,7 @@ class OpenCriticCriticSource:
         _int(revision, positive=True)
         title = _name(title)
         deadline = self._clock() + 18.0
+        stage: OpenCriticReadStage = "search"
         try:
             async with asyncio.timeout(18.0):
                 async with httpx.AsyncClient(
@@ -911,6 +945,7 @@ class OpenCriticCriticSource:
                     if len(exact) != 1:
                         raise _identity()
                     game_id = next(iter(exact))
+                    stage = "detail"
                     detail = await self._get(
                         client,
                         f"/game/{game_id}",
@@ -918,6 +953,9 @@ class OpenCriticCriticSource:
                         MAX_DETAIL_BYTES,
                         6.0,
                         deadline,
+                    )
+                    _require_discovery_identity(
+                        detail, game_id=game_id, steam_app_id=steam_app_id, title=title
                     )
                     return project_opencritic(
                         detail,
@@ -929,7 +967,9 @@ class OpenCriticCriticSource:
                         expected_id=game_id,
                         retrieved_at=self._utc_clock(),
                     ).binding
-        except OpenCriticSourceError:
+        except OpenCriticSourceError as error:
+            if self._on_rejection is not None:
+                self._on_rejection(stage, error.diagnostic, error.value_kind)
             raise
         except (TimeoutError, httpx.TimeoutException):
             raise OpenCriticSourceError("opencritic_timeout") from None

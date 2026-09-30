@@ -219,6 +219,9 @@ async def discover_bindings(
                     critic = await OpenCriticCriticSource(
                         resources.critic_key(),
                         transport=transport,
+                        on_rejection=observation.opencritic_rejected
+                        if observation is not None
+                        else None,
                     ).discover_binding(
                         igdb_id=int(selected.canonical_source_id),
                         steam_app_id=int(steam.provider_id),
