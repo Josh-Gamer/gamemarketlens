@@ -127,15 +127,43 @@ class SourceUseVersion(Closed):
     model_metrics: bool
     display: bool
     export: bool
-    retention_until: datetime
+    # This governs retained report projections, not raw responses or caches.
+    # None is explicit manual retention, admitted by the source grant policy.
+    retention_until: datetime | None
 
-    _utc = field_validator("retention_until")(utc)
+    @field_validator("retention_until")
+    @classmethod
+    def retention_utc(cls, value: datetime | None) -> datetime | None:
+        return utc(value) if value is not None else None
+
+
+class BindingExclusion(Closed):
+    stream: Stream
+    reason: Literal[
+        "identity_conflict",
+        "binding_unverified",
+        "provider_permission",
+        "provider_quota",
+        "timeout",
+        "upstream_unavailable",
+        "invalid_upstream_response",
+        "no_data",
+        "transient_rate_limit",
+        "not_configured",
+    ]
+
+    @model_validator(mode="after")
+    def auxiliary_only(self) -> Self:
+        if self.stream == "igdb":
+            raise ValueError("The main identity cannot be excluded.")
+        return self
 
 
 class JointScope(Closed):
     research_object: ResearchObject
     requested_streams: tuple[Stream, ...] = Field(min_length=1, max_length=6)
     bindings: tuple[JointBinding, ...] = Field(min_length=1, max_length=6)
+    binding_exclusions: tuple[BindingExclusion, ...] = Field(default=(), max_length=5)
     use_versions: tuple[SourceUseVersion, ...] = Field(max_length=6)
     locale: Literal["en", "zh-CN"]
     country: Literal["US"] = "US"
@@ -169,11 +197,16 @@ class JointScope(Closed):
         requested = tuple(s for s in STREAMS if s in self.requested_streams)
         if self.requested_streams != requested:
             raise ValueError("Requested streams must be unique and canonical.")
-        for rows in (self.bindings, self.use_versions):
+        for rows in (self.bindings, self.use_versions, self.binding_exclusions):
             canonical = tuple(s for s in STREAMS if any(r.stream == s for r in rows))
             if tuple(r.stream for r in rows) != canonical:
                 raise ValueError("Scope entries must be unique and canonical.")
         bindings = {b.stream: b for b in self.bindings}
+        if any(
+            e.stream in bindings or e.stream not in requested
+            for e in self.binding_exclusions
+        ):
+            raise ValueError("Excluded auxiliary binding cannot be used.")
         igdb = bindings.get("igdb")
         if igdb is None or igdb.provider_id != selected.canonical_source_id:
             raise ValueError("Canonical identity binding is required.")
@@ -182,6 +215,15 @@ class JointScope(Closed):
         ):
             raise ValueError("Steam binding conflict.")
         return self
+
+    @model_serializer(mode="wrap")
+    def stable_original(
+        self, handler: SerializerFunctionWrapHandler
+    ) -> dict[str, object]:
+        value: dict[str, object] = handler(self)
+        if not self.binding_exclusions:
+            value.pop("binding_exclusions", None)
+        return value
 
     @property
     def sha256(self) -> str:
@@ -259,6 +301,10 @@ OutcomeReason = Literal[
     "age_gate",
     "transient_rate_limit",
     "identity_only",
+    "identity_conflict",
+    "binding_unverified",
+    "provider_permission",
+    "provider_quota",
 ]
 StopReason = Literal[
     "identity_admission",
@@ -319,7 +365,17 @@ class SourceOutcome(Closed):
         ):
             if stamp is not None:
                 utc(stamp)
-        if self.disposition == "excluded":
+        rejected_identity = self.reason in {"identity_conflict", "binding_unverified"}
+        if rejected_identity and (
+            self.stream == "igdb"
+            or self.disposition != "excluded"
+            or self.coverage is not None
+            or self.retained_count not in (None, 0)
+        ):
+            raise ValueError("Rejected auxiliary identity cannot contribute evidence.")
+        if self.disposition == "excluded" and not (
+            rejected_identity and self.attempt_count
+        ):
             if (
                 self.attempt_count
                 or self.authorized_dispatch_count

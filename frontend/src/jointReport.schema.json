@@ -1,5 +1,44 @@
 {
   "$defs": {
+    "BindingExclusion": {
+      "additionalProperties": false,
+      "properties": {
+        "stream": {
+          "enum": [
+            "igdb",
+            "wikidata",
+            "steam_store",
+            "steam_reviews",
+            "opencritic",
+            "itad"
+          ],
+          "title": "Stream",
+          "type": "string"
+        },
+        "reason": {
+          "enum": [
+            "identity_conflict",
+            "binding_unverified",
+            "provider_permission",
+            "provider_quota",
+            "timeout",
+            "upstream_unavailable",
+            "invalid_upstream_response",
+            "no_data",
+            "transient_rate_limit",
+            "not_configured"
+          ],
+          "title": "Reason",
+          "type": "string"
+        }
+      },
+      "required": [
+        "stream",
+        "reason"
+      ],
+      "title": "BindingExclusion",
+      "type": "object"
+    },
     "CriticSelection": {
       "additionalProperties": false,
       "properties": {
@@ -1068,6 +1107,15 @@
           "title": "Bindings",
           "type": "array"
         },
+        "binding_exclusions": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/BindingExclusion"
+          },
+          "maxItems": 5,
+          "title": "Binding Exclusions",
+          "type": "array"
+        },
         "use_versions": {
           "items": {
             "$ref": "#/$defs/SourceUseVersion"
@@ -1996,7 +2044,11 @@
             "no_data",
             "age_gate",
             "transient_rate_limit",
-            "identity_only"
+            "identity_only",
+            "identity_conflict",
+            "binding_unverified",
+            "provider_permission",
+            "provider_quota"
           ],
           "title": "Reason",
           "type": "string"
@@ -2223,9 +2275,16 @@
           "type": "boolean"
         },
         "retention_until": {
-          "format": "date-time",
-          "title": "Retention Until",
-          "type": "string"
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Retention Until"
         }
       },
       "required": [

@@ -200,16 +200,19 @@ class BffDirectResearchRuntime:
             raise RuntimeError(_ERROR)
         self.history.require_available()
 
-    async def aclose(self) -> None:
+    async def aclose(self, *, clear_supplements: bool = True) -> None:
         # The external resource context owns source/provider clients, not this facade.
         if not self._closed:
             self.require_available()
             if (
-                self._cost_operation is None
+                clear_supplements
+                and self._cost_operation is None
                 and self._joint is not None
                 and self._joint.supplements is not None
             ):
                 self._joint.supplements.clear()
+            if clear_supplements and self._trial is not None:
+                self._trial.supplements.clear()
             object.__setattr__(self, "_closed", True)
 
     async def search(
@@ -267,12 +270,15 @@ class BffDirectResearchRuntime:
                 or family != "joint_game_evidence"
                 or type(request) is not SelectedIgdbResearchReportRequest
                 or handoff_coordinator is not None
-                or steam_supplement is not None
+                or (
+                    steam_supplement is not None
+                    and self._trial.configuration.version != "private-research-v2"
+                )
                 or expected_itad_binding is not None
                 or expected_opencritic_binding is not None
             ):
                 raise ResearchCostUnavailable()
-            return await self._trial.generate(owner, request)
+            return await self._trial.generate(owner, request, steam_supplement)
         if steam_supplement is not None and family != "joint_game_evidence":
             raise ResearchCostUnavailable()
         if family == "joint_game_evidence" and (

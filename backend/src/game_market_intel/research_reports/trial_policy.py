@@ -12,6 +12,7 @@ from game_market_intel.identity.models import IdentityCandidate
 from game_market_intel.research_reports.ids import create_research_object_id
 from game_market_intel.research_reports.joint_contract import (
     STREAMS,
+    BindingExclusion,
     JointBinding,
     JointScope,
     JointStop,
@@ -33,7 +34,7 @@ TRIAL_RETENTION = timedelta(days=7)
 class ResearchTrialConfiguration(Closed):
     """An explicit selector. Loading it neither starts nor renews the trial."""
 
-    version: Literal["a-only-research-trial-v1"] = TRIAL_VERSION
+    version: Literal["a-only-research-trial-v1", "private-research-v2"] = TRIAL_VERSION
     trial_id: UUID
     owner_user_id: UUID
     spend_policy: Literal["unlimited_total"] = "unlimited_total"
@@ -51,22 +52,43 @@ class ResearchTrialWindow(ResearchTrialConfiguration):
 
     starts_at: datetime
     ends_at: datetime
-    retention_until: datetime
+    retention_until: datetime | None
     closed: bool = False
 
-    @field_validator("starts_at", "ends_at", "retention_until")
+    @property
+    def private_access(self) -> bool:
+        return self.version == "private-research-v2"
+
+    @field_validator("starts_at", "ends_at")
     @classmethod
     def canonical_utc(cls, value: datetime) -> datetime:
         return utc(value).astimezone(UTC)
 
+    @field_validator("retention_until")
+    @classmethod
+    def retention_utc(cls, value: datetime | None) -> datetime | None:
+        return utc(value).astimezone(UTC) if value is not None else None
+
     @model_validator(mode="after")
     def exact_window(self) -> Self:
+        # Private access has no user cutoff. Each returned execution receipt is
+        # still finite; canonical report projections use explicit manual deletion.
+        expected = None if self.private_access else self.ends_at + TRIAL_RETENTION
         if (
             self.ends_at != self.starts_at + TRIAL_DURATION
-            or self.retention_until != self.ends_at + TRIAL_RETENTION
+            or self.retention_until != expected
         ):
             raise ValueError("Trial deadlines differ from the approved policy.")
         return self
+
+    def require_configuration(self, configuration: ResearchTrialConfiguration) -> None:
+        if (
+            self.version != configuration.version
+            or self.trial_id != configuration.trial_id
+            or not self.private_access
+            and self.owner_user_id != configuration.owner_user_id
+        ):
+            raise JointStop("identity_admission")
 
     def require_active(self, owner: UUID, now: datetime) -> None:
         utc(now)
@@ -84,6 +106,7 @@ class TrialSelection(Closed):
     igdb_id: int = Field(strict=True, gt=0, le=9_007_199_254_740_991)
     selected_title: str = Field(min_length=1, max_length=180)
     language: Literal["en", "zh-CN"]
+    wikidata_qid: str | None = Field(default=None, pattern=r"^Q[1-9][0-9]*$")
 
 
 def trial_scope(
@@ -95,6 +118,7 @@ def trial_scope(
     now: datetime,
     use_versions: tuple[SourceUseVersion, ...],
     additional_bindings: tuple[JointBinding, ...] = (),
+    binding_exclusions: tuple[BindingExclusion, ...] = (),
 ) -> JointScope:
     """Project verified IDs only; similar names and client-supplied IDs grant nothing.
 
@@ -116,6 +140,9 @@ def trial_scope(
         or url is None
     ):
         raise JointStop("identity_conflict")
+    exclusions = {e.stream: e for e in binding_exclusions}
+    if exclusions and not window.private_access:
+        raise JointStop("identity_admission")
     external: dict[str, set[str]] = {}
     for item in candidate.external_ids:
         external.setdefault(item.source.casefold(), set()).add(item.uid)
@@ -138,7 +165,14 @@ def trial_scope(
     ):
         ids = external.get(source, set())
         if len(ids) > 1:
-            raise JointStop("identity_conflict")
+            if not window.private_access:
+                raise JointStop("identity_conflict")
+            for stream in streams:
+                exclusion = BindingExclusion.model_validate(
+                    {"stream": stream, "reason": "identity_conflict"}
+                )
+                exclusions[exclusion.stream] = exclusion
+            continue
         if ids:
             identity = next(iter(ids))
             for stream in streams:
@@ -160,10 +194,11 @@ def trial_scope(
     present = {binding.stream for binding in bindings}
     for binding in additional_bindings:
         if (
-            binding.stream not in {"itad", "opencritic"}
+            binding.stream not in {"itad", "opencritic", "wikidata"}
             or binding.stream in present
             or binding.method != "official_cross_id"
-            or "steam_store" not in present
+            or (binding.stream == "wikidata" and not window.private_access)
+            or (binding.stream != "wikidata" and "steam_store" not in present)
         ):
             raise JointStop("identity_conflict")
         present.add(binding.stream)
@@ -198,5 +233,6 @@ def trial_scope(
         use_versions=tuple(
             versions[stream] for stream in STREAMS if stream in versions
         ),
+        binding_exclusions=tuple(exclusions[s] for s in STREAMS if s in exclusions),
         locale=selection.language,
     )

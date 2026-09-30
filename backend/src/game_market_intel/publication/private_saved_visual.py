@@ -1,0 +1,113 @@
+"""Private members use finite, per-report Web/PDF grants with durable reuse."""
+
+from __future__ import annotations
+
+import logging
+import threading
+from collections.abc import Callable, Iterator
+from contextlib import contextmanager
+from datetime import datetime, timedelta
+from uuid import UUID
+
+import httpx
+from sqlalchemy import text
+from sqlalchemy.engine import Engine
+
+from game_market_intel.publication.saved_visual import (
+    SavedVisualDelivery,
+    VisualPreparation,
+)
+from game_market_intel.publication.visual_configuration import (
+    VISUAL_VERSION,
+    SavedReportVisualConfiguration,
+    VisualUse,
+)
+from game_market_intel.storage.postgresql.private_visual_admission import (
+    PrivateVisualAdmission,
+)
+
+_LOG = logging.getLogger(__name__)
+
+
+class PrivateSavedVisualDelivery:
+    def __init__(
+        self,
+        admission: PrivateVisualAdmission,
+        credentials: Callable[[], tuple[str, str]],
+        clock: Callable[[], datetime],
+        engine: Engine,
+        transport: Callable[[], httpx.BaseTransport | None] = lambda: None,
+    ) -> None:
+        self.admission, self.credentials, self.clock = admission, credentials, clock
+        self.engine, self.transport = engine, transport
+        self.closed = threading.Event()
+        self._guard = threading.Lock()
+        self._children: set[SavedVisualDelivery] = set()
+        self._worker = threading.Thread(target=self._expiry, daemon=True)
+        self._worker.start()
+
+    def _expiry(self) -> None:
+        while not self.closed.is_set():
+            try:
+                with self.engine.begin() as connection:
+                    connection.execute(text("SET LOCAL statement_timeout = '1s'"))
+                    connection.execute(text("SET LOCAL lock_timeout = '250ms'"))
+                    connection.execute(
+                        text("SELECT gmi.expire_private_report_visuals()")
+                    )
+            except Exception:
+                _LOG.warning("Private visual expiry cleanup outcome unknown.")
+                return
+            if self.closed.wait(60):
+                return
+
+    @contextmanager
+    def lease(
+        self,
+        use: VisualUse,
+        report: str,
+        digest: str,
+        game: int,
+        user: UUID,
+        cancelled: threading.Event,
+    ) -> Iterator[VisualPreparation]:
+        config = self.admission.configuration(user, report, digest, game)
+        if config is None:
+            # An expired, inert presentation lets PDF continue without images.
+            now = self.clock()
+            config = SavedReportVisualConfiguration(
+                VISUAL_VERSION,
+                UUID(int=0),
+                user,
+                report,
+                digest,
+                game,
+                now - timedelta(hours=1),
+                now - timedelta(seconds=1),
+                1,
+                1,
+                8 * 1024 * 1024,
+                "private-owner",
+                "unavailable",
+            )
+        child = SavedVisualDelivery(
+            config, self.admission, self.credentials, self.clock, self.transport
+        )
+        with self._guard:
+            if self.closed.is_set():
+                child.close()
+            self._children.add(child)
+        try:
+            with child.lease(use, report, digest, game, user, cancelled) as visual:
+                yield visual
+        finally:
+            child.close()
+            with self._guard:
+                self._children.discard(child)
+
+    def close(self) -> None:
+        self.closed.set()
+        with self._guard:
+            for child in self._children:
+                child.close()
+        self._worker.join(timeout=1)

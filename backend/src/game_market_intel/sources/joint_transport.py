@@ -34,7 +34,7 @@ class JointTransportReceipt:
     responses: int = 0
     first_attempt: datetime | None = None
     last_response: datetime | None = None
-    failure: JointStop | SessionAuthorizationRequired | None = None
+    failure: JointStop | JointMissing | SessionAuthorizationRequired | None = None
 
 
 class JointSourceTransport(httpx.AsyncBaseTransport):
@@ -50,9 +50,11 @@ class JointSourceTransport(httpx.AsyncBaseTransport):
         provider_lock: asyncio.Lock,
         *,
         execution: JointExecution,
+        isolate_provider_failures: bool = False,
         transport: httpx.AsyncBaseTransport | None = None,
         clock: Callable[[], datetime] = lambda: datetime.now(UTC),
     ) -> None:
+        self._isolate_provider_failures = isolate_provider_failures
         self._execution = execution
         self._admission, self._run, self._grant = admission, run, grant
         self._stream, self._scope = stream, scope
@@ -113,9 +115,13 @@ class JointSourceTransport(httpx.AsyncBaseTransport):
                 try:
                     # Status authority precedes body validation, even on a bad body.
                     if response.status_code in (401, 403):
+                        if self._isolate_provider_failures and key != "revoke":
+                            raise JointMissing("provider_permission")
                         self._execution.stop()
                         raise JointStop("source_permission")
                     if response.status_code == 429 and remaining == 0:
+                        if self._isolate_provider_failures and key != "revoke":
+                            raise JointMissing("provider_quota")
                         self._execution.stop()
                         raise JointStop("quota_exhausted")
                     encoding = response.headers.get("content-encoding", "identity")
@@ -149,7 +155,24 @@ class JointSourceTransport(httpx.AsyncBaseTransport):
                     stream=httpx.ByteStream(b"".join(chunks)),
                     request=request,
                 )
+        except JointMissing as error:
+            if self._isolate_provider_failures:
+                self.receipt.failure = error
+            raise
         except (JointStop, SessionAuthorizationRequired) as error:
+            if (
+                self._isolate_provider_failures
+                and isinstance(error, JointStop)
+                and error.reason in {"source_permission", "quota_exhausted"}
+                and request_boundary(self._stream, self._scope, request)[0] != "revoke"
+            ):
+                missing = JointMissing(
+                    "provider_permission"
+                    if error.reason == "source_permission"
+                    else "provider_quota"
+                )
+                self.receipt.failure = missing
+                raise missing from None
             self.receipt.failure = error
             self._execution.stop()
             raise

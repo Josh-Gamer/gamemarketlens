@@ -90,7 +90,8 @@ def _catalog(
 
 def _password_catalog(connection: Connection, revision: str) -> None:
     trial = revision == "gml-security-v2-trial"
-    if trial:
+    private = revision == "gml-security-v3-private"
+    if trial or private:
         revision = "gml-security-v1"
     if revision in {
         "r5ir0022",
@@ -194,7 +195,28 @@ def _password_catalog(connection: Connection, revision: str) -> None:
             [item["relname"], item["tgname"], item["definition"]] for item in triggers
         ],
     }
-    if trial:
+    if private:
+        from game_market_intel.storage.postgresql.private_research_catalog import (
+            PRIVATE_CATALOG_FUNCTIONS,
+            PRIVATE_CATALOG_SHA256,
+            PRIVATE_CATALOG_SQL,
+            PRIVATE_TABLES,
+        )
+
+        private_row = connection.execute(
+            PRIVATE_CATALOG_SQL.replace(":tables", "%(tables)s").replace(
+                ":functions", "%(functions)s"
+            ),
+            {
+                "tables": sorted(PRIVATE_TABLES),
+                "functions": sorted(PRIVATE_CATALOG_FUNCTIONS),
+            },
+        ).fetchone()
+        if private_row is None:
+            raise DisablementError("denied")
+        snapshot = {"base": snapshot, "private": next(iter(private_row.values()))}
+        expected = PRIVATE_CATALOG_SHA256
+    elif trial:
         from game_market_intel.storage.postgresql.research_trial_catalog import (
             TRIAL_CATALOG_SHA256,
             TRIAL_CATALOG_SQL,
@@ -319,6 +341,7 @@ def admit_operator(connection: Connection, request: DisablementRequest) -> None:
         "r5na0027",
         "gml-security-v1",
         "gml-security-v2-trial",
+        "gml-security-v3-private",
     }:
         _password_catalog(connection, revision)
     elif revision in {REVISION, "r4it0016"}:

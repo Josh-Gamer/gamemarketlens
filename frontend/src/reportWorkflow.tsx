@@ -307,7 +307,7 @@ export function createReportWorkflow(account: AccountSession | null) {
     prepareTrial: (input: TrialSelection, signal?: AbortSignal) =>
       research("prepareTrial", (value): value is JointIdentity => isJointIdentity(value) &&
         value.selection.igdb_id === input.igdb_id && value.selection.selected_title === input.selected_title &&
-        value.trial_ends_at !== null && value.trial_ends_at !== undefined, input, signal),
+        (value.private_access === true || value.trial_ends_at !== null && value.trial_ends_at !== undefined), input, signal),
     beginJointSteamSupplement: (identity: JointIdentity, previous: string | null, signal?: AbortSignal) =>
       research("available", pairingGuard(identity), { selection: identity.selection,
         steam_supplement: { handoff: supplementSelection(identity), previous_report_id: previous } }, signal),

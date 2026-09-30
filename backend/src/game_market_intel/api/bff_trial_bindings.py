@@ -14,6 +14,7 @@ from game_market_intel.authentication.business_session import (
     SessionAuthorizationRequired,
 )
 from game_market_intel.research_reports.joint_contract import (
+    BindingExclusion,
     JointBinding,
     JointMissing,
     JointScope,
@@ -45,14 +46,18 @@ class TrialBindingTransport(httpx.AsyncBaseTransport):
         owner: UUID,
         provider: DiscoveryProvider,
         *,
+        isolate_provider_failures: bool = False,
         transport: httpx.AsyncBaseTransport | None = None,
     ) -> None:
+        self.isolate_provider_failures = isolate_provider_failures
         self.admission, self.owner, self.provider = admission, owner, provider
         self.inner = transport or httpx.AsyncHTTPTransport(retries=0)
         self.operation = uuid4()
         self.failed = False
         self.requests = 0
-        self.failure: JointStop | SessionAuthorizationRequired | None = None
+        self.failure: JointStop | JointMissing | SessionAuthorizationRequired | None = (
+            None
+        )
 
     async def command(self, action: str, **values: Any) -> dict[str, Any]:
         return await await_worker(
@@ -129,18 +134,22 @@ class TrialBindingTransport(httpx.AsyncBaseTransport):
             try:
                 response = await self.inner.handle_async_request(request)
             except BaseException:
-                self.failed = True
+                self.failed = not self.isolate_provider_failures
                 await self.command("finish", permit=permit)
                 raise
             received = 0
             chunks: list[bytes] = []
             try:
                 if response.status_code in (401, 403):
+                    if self.isolate_provider_failures:
+                        raise JointMissing("provider_permission")
                     raise JointStop("source_permission")
                 if (
                     response.status_code == 429
                     and receipt.get("remaining_requests") == 0
                 ):
+                    if self.isolate_provider_failures:
+                        raise JointMissing("provider_quota")
                     raise JointStop("quota_exhausted")
                 if response.headers.get("content-encoding", "identity") != "identity":
                     raise JointMissing("invalid_upstream_response")
@@ -156,12 +165,21 @@ class TrialBindingTransport(httpx.AsyncBaseTransport):
                 if received > maximum:
                     raise JointMissing("invalid_upstream_response")
             except BaseException as error:
-                self.failed = True
-                self.failure = (
-                    error
-                    if isinstance(error, JointStop)
-                    else JointStop("dispatch_unknown")
-                )
+                if self.isolate_provider_failures and isinstance(
+                    error, (JointMissing, httpx.TransportError)
+                ):
+                    self.failure = (
+                        error
+                        if isinstance(error, JointMissing)
+                        else JointMissing("upstream_unavailable")
+                    )
+                else:
+                    self.failed = True
+                    self.failure = (
+                        error
+                        if isinstance(error, JointStop)
+                        else JointStop("dispatch_unknown")
+                    )
                 await self.command("finish", permit=permit)
                 raise self.failure from None
             else:
@@ -175,6 +193,17 @@ class TrialBindingTransport(httpx.AsyncBaseTransport):
                 request=request,
             )
         except (JointStop, SessionAuthorizationRequired) as error:
+            if (
+                self.isolate_provider_failures
+                and isinstance(error, JointStop)
+                and error.reason in {"source_permission", "quota_exhausted"}
+            ):
+                self.failure = JointMissing(
+                    "provider_permission"
+                    if error.reason == "source_permission"
+                    else "provider_quota"
+                )
+                raise self.failure from None
             self.failure = error
             raise
 
@@ -186,13 +215,16 @@ async def discover_bindings(
     permissions: TrialPermissions,
     resources: JointCollectorResources,
     observation: BffResearchObservation | None = None,
-) -> tuple[tuple[JointBinding, ...], int]:
+    *,
+    auxiliary_conflicts: bool = False,
+) -> tuple[tuple[JointBinding, ...], int, tuple[BindingExclusion, ...]]:
     steam = next((b for b in scope.bindings if b.stream == "steam_store"), None)
     if steam is None:
-        return (), 0
+        return (), 0, ()
     uses = {u.stream: u for u in permissions.use_versions}
     selected = scope.research_object
     bindings: list[JointBinding] = []
+    exclusions: list[BindingExclusion] = []
     count = 0
     providers: tuple[DiscoveryProvider, ...] = ("opencritic", "itad")
     for provider in providers:
@@ -208,6 +240,7 @@ async def discover_bindings(
             admission,
             owner,
             provider,
+            isolate_provider_failures=auxiliary_conflicts,
             transport=resources.transport_factory(provider)
             if resources.transport_factory
             else None,
@@ -255,9 +288,32 @@ async def discover_bindings(
                         region="US" if provider == "itad" else "provider_native",
                     )
                 )
-            except (JointMissing, OpenCriticSourceError, ItadSourceError) as error:
-                ordinary_source_failure(error)
-            if transport.failure is not None:
+            except (
+                JointMissing,
+                OpenCriticSourceError,
+                ItadSourceError,
+                JointStop,
+                TimeoutError,
+                httpx.TransportError,
+            ) as error:
+                if transport.failure is not None and not isinstance(
+                    transport.failure, JointMissing
+                ):
+                    raise transport.failure
+                reason = ordinary_source_failure(
+                    transport.failure or error,
+                    auxiliary=auxiliary_conflicts,
+                    provider_failures=auxiliary_conflicts,
+                )
+                if auxiliary_conflicts:
+                    exclusions.append(
+                        BindingExclusion.model_validate(
+                            {"stream": provider, "reason": reason}
+                        )
+                    )
+            if transport.failure is not None and not isinstance(
+                transport.failure, JointMissing
+            ):
                 raise transport.failure
         except JointStop as error:
             if observation is not None:
@@ -266,4 +322,4 @@ async def discover_bindings(
         finally:
             count += transport.requests
             await transport.close_owned()
-    return tuple(bindings), count
+    return tuple(bindings), count, tuple(exclusions)

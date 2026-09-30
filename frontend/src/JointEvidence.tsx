@@ -3,6 +3,7 @@ import type { CriticReview } from "./opencriticEvidence";
 import type { PriceOffer } from "./itadPriceSnapshot";
 import { moneyLabel, percentLabel, scoreLabel } from "./presentation/format";
 import { sourceNames } from "./presentation/sourceNames";
+import { sourceFailureLabel } from "./presentation/sourceFailure";
 import styles from "./JointReportResult.module.css";
 import "./styles/source-coverage.css";
 import { useUiCopy, UiElement, UiText } from "./i18n/InterfaceLanguage";
@@ -12,7 +13,7 @@ export function JointCoverage({ outcomes }: { outcomes: JointOutcome[] }) {
     <div className="gml-source-coverage-heading"><h3><UiText text={"Source coverage"} /></h3><p><UiText text={"Five provider groups · Six evidence streams"} /></p></div>
     <ul className="gml-source-streams">{outcomes.map(outcome => <li key={outcome.stream} data-disposition={outcome.disposition}>
       <strong><UiText text={sourceNames[outcome.stream]} /></strong><span>{!outcome.requested ? <UiText text={"Not requested"} /> : <UiText text={outcome.disposition === "acquired" ? `${outcome.coverage} evidence` : outcome.disposition} />}</span>
-      {outcome.disposition !== "acquired" && outcome.requested && <small><UiText text={outcome.reason.replaceAll("_", " ")} /></small>}
+      {outcome.disposition !== "acquired" && outcome.requested && <small><UiText text={sourceFailureLabel(outcome.reason)} /></small>}
     </li>)}</ul>
     <details><summary><UiText text={"Source requests, responses and retained counts"} /></summary>
     <p><UiText text={"Selection is not source authorization. Missing counts remain Unknown."} /></p>
@@ -20,7 +21,7 @@ export function JointCoverage({ outcomes }: { outcomes: JointOutcome[] }) {
       <thead><tr><th><UiText text={"Stream"} /></th><th><UiText text={"Requested"} /></th><th><UiText text={"Outcome"} /></th><th><UiText text={"Evidence"} /></th><th><UiText text={"Reason"} /></th><th><UiText text={"Requests / responses"} /></th></tr></thead>
       <tbody>{outcomes.map((o) => <tr key={o.stream}>
         <th scope="row"><UiText text={o.stream.replaceAll("_", " ")} /></th><td>{o.requested ? <UiText text={"Yes"} /> : <UiText text={"No"} />}</td>
-        <td><UiText text={o.disposition} /></td><td><UiText text={o.coverage ?? "None"} /></td><td><UiText text={o.reason.replaceAll("_", " ")} /></td>
+        <td><UiText text={o.disposition} /></td><td><UiText text={o.coverage ?? "None"} /></td><td><UiText text={sourceFailureLabel(o.reason)} /></td>
         <td>{o.authorized_dispatch_count} / {o.observed_response_count}</td>
       </tr>)}</tbody>
     </table></UiElement>

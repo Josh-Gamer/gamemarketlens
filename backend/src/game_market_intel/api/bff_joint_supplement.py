@@ -31,7 +31,17 @@ async def prepare_supplement(
     selection: SelectedIgdbResearchReportRequest,
     action: JointSupplementAction,
 ) -> JointSupplementPairing | JointSupplementCancelled | PreparedSteamSupplement:
-    joint, gate = runtime._joint, runtime.controlled_research
+    trial = runtime._trial
+    if trial is not None:
+        if trial.configuration.version != "private-research-v2":
+            raise ResearchCostUnavailable()
+        child = await trial.direct(owner, selection)
+        try:
+            return await prepare_supplement(child, owner, selection, action)
+        finally:
+            # Preserve both the shared pairing and frozen domain exceptions.
+            await child.aclose(clear_supplements=False)
+    gate, joint = runtime.controlled_research, runtime._joint
     if (
         joint is None
         or joint.supplements is None

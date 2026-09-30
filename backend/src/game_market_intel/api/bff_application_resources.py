@@ -62,7 +62,12 @@ from game_market_intel.identity.wikidata_transport import (
     WikidataIdentityClient,
 )
 from game_market_intel.publication.assets import IgdbPresentationAssets
-from game_market_intel.publication.saved_visual import SavedVisualDelivery
+from game_market_intel.publication.private_saved_visual import (
+    PrivateSavedVisualDelivery,
+)
+from game_market_intel.publication.saved_visual import (
+    SavedVisualDelivery,
+)
 from game_market_intel.publication.web_images import WebPresentation
 from game_market_intel.research_reports.controlled_research import (
     ControlledResearchAdmission,
@@ -72,6 +77,9 @@ from game_market_intel.research_reports.providers.openai_provider import (
     OpenAIClient,
 )
 from game_market_intel.services.joint_game_evidence import JointCollectorResources
+from game_market_intel.services.joint_steam_supplement import (
+    JointSteamSupplementRegistry,
+)
 from game_market_intel.sources.igdb_critic_identity import IgdbCriticGameProfileAdapter
 from game_market_intel.sources.igdb_game_profile import (
     IgdbGameProfileSourceService,
@@ -204,6 +212,7 @@ class BffApplicationFactories:
     model_client: Callable[[AppSettings], OpenAIClient] = _create_model_client
     joint_transport: Callable[[Stream], httpx.AsyncBaseTransport] | None = None
     joint_synthetic: bool = False
+    private_visual_transport: Callable[[], httpx.BaseTransport | None] = lambda: None
     presentation_assets: IgdbPresentationAssets | None = None
     web_presentation: WebPresentation | None = None
     utc_clock: Callable[[], datetime] = _utc_now
@@ -349,11 +358,19 @@ class BffApplicationResources:
                 # These are capability profiles, not Alembic migration observations.
                 admitted_revision = (
                     "r5na0027"
-                    if admitted_profile in {"gml-security-v1", "gml-security-v2-trial"}
+                    if admitted_profile
+                    in {
+                        "gml-security-v1",
+                        "gml-security-v2-trial",
+                        "gml-security-v3-private",
+                    }
                     else admitted_profile
                 )
                 if category == "authenticated":
-                    self._trial_schema = admitted_profile == "gml-security-v2-trial"
+                    self._trial_schema = admitted_profile in {
+                        "gml-security-v2-trial",
+                        "gml-security-v3-private",
+                    }
                     self._itad_schema = admitted_revision in {
                         "r4it0016",
                         "r5ps0017",
@@ -523,8 +540,47 @@ class BffApplicationResources:
             )
             if transport is not None:
                 owned.own(transport.aclose)
-            visual = None
-            if config.saved_visual is not None:
+            visual: SavedVisualDelivery | PrivateSavedVisualDelivery | None = None
+            if (
+                trial_config is not None
+                and trial_config.version == "private-research-v2"
+            ):
+                from game_market_intel.storage.postgresql import (
+                    private_visual_admission,
+                )
+                from game_market_intel.storage.postgresql.visual_catalog import (
+                    require_visual_schema,
+                )
+
+                private_keys = config.joint_key_source
+                if (
+                    private_keys is None
+                    or self._factories.presentation_assets is not None
+                    or self._factories.web_presentation is not None
+                ):
+                    raise ValueError("Private visual resources are invalid.")
+                await await_worker(
+                    lambda: require_visual_schema(engines[0], durable=True)
+                )
+
+                def private_visual_credentials() -> tuple[str, str]:
+                    credential = private_keys.igdb()
+                    return credential.client_id, credential.client_secret
+
+                visual = PrivateSavedVisualDelivery(
+                    private_visual_admission.PrivateVisualAdmission(
+                        lambda owner: PostgresqlAuthenticatedPersistenceUnitOfWork(
+                            authenticated, owner_user_id=owner, revalidate=revalidate
+                        ),
+                        trial_config.trial_id,
+                    ),
+                    private_visual_credentials,
+                    self._factories.utc_clock,
+                    engines[0],
+                    self._factories.private_visual_transport,
+                )
+                owned.own_client(visual)
+            elif config.saved_visual is not None:
                 from game_market_intel.storage.postgresql.visual_admission import (
                     SavedVisualAdmission,
                 )
@@ -697,10 +753,14 @@ class BffApplicationResources:
                         ),
                         keys,
                         identity_transport,
+                        factories.wikidata_identity(),
                         model,
                         factories.utc_clock,
                         factories.monotonic_clock,
                         observation,
+                        JointSteamSupplementRegistry(
+                            factories.utc_clock, factories.monotonic_clock
+                        ),
                     ),
                     self._controlled,
                 )

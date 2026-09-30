@@ -28,9 +28,10 @@ from game_market_intel.authentication.oidc_transaction import (
 from game_market_intel.authentication.session_security import (
     ApplicationSessionTokenCodec,
 )
+from game_market_intel.publication import private_saved_visual
+from game_market_intel.publication import saved_visual as visual_module
 from game_market_intel.publication.assets import IgdbPresentationAssets
 from game_market_intel.publication.engine import PdfEngine
-from game_market_intel.publication.saved_visual import SavedVisualDelivery
 from game_market_intel.publication.web_images import WebPresentation
 from game_market_intel.research_reports.report_history_validation import (
     require_utc,
@@ -54,7 +55,11 @@ class BffReportHistoryRuntime:
     reports: OwnedAutomaticReportHistoryService
     pdf: PdfEngine
     web_presentation: WebPresentation | None
-    saved_visual: SavedVisualDelivery | None
+    saved_visual: (
+        visual_module.SavedVisualDelivery
+        | private_saved_visual.PrivateSavedVisualDelivery
+        | None
+    )
     pdf_clock: Callable[[], datetime]
     _loop: asyncio.AbstractEventLoop
     _closed: bool
@@ -113,7 +118,11 @@ async def build_report_history_bff_runtime(
     transport: httpx.AsyncBaseTransport | None = None,
     presentation_assets: IgdbPresentationAssets | None = None,
     web_presentation: WebPresentation | None = None,
-    saved_visual: SavedVisualDelivery | None = None,
+    saved_visual: (
+        visual_module.SavedVisualDelivery
+        | private_saved_visual.PrivateSavedVisualDelivery
+        | None
+    ) = None,
 ) -> BffReportHistoryRuntime:
     if (
         type(config) is not BffAuthenticationHttpConfig

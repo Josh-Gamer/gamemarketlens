@@ -48,6 +48,7 @@ from game_market_intel.services.joint_steam_supplement import PreparedSteamSuppl
 from game_market_intel.services.research_report_execution import (
     ResearchReportSyncExecutor,
 )
+from game_market_intel.sources.igdb_critic_identity import CriticBoundIgdbProfile
 from game_market_intel.sources.igdb_game_profile import (
     IgdbGameProfileSourceError,
     IgdbGameProfileSourceService,
@@ -110,6 +111,7 @@ class JointCollectorResources:
         transport: JointSourceTransport,
         *,
         one_root: JointOneRootAuthorization | None = None,
+        auxiliary_conflicts: bool = False,
     ) -> Projection:
         """Create credentials/clients only after this stream passed admission."""
         if one_root is not None:
@@ -122,7 +124,9 @@ class JointCollectorResources:
             return await IgdbGameProfileSourceService(
                 HttpxIgdbIdentityTransport(transport=transport),
                 self.igdb_credentials(),
-                adapter=JointIgdbIdentityAdapter(scope),
+                adapter=JointIgdbIdentityAdapter(
+                    scope, auxiliary_conflicts=auxiliary_conflicts
+                ),
             ).acquire(int(identity))
         if stream == "wikidata":
             return await WikidataGameProfileSourceService(
@@ -177,11 +181,21 @@ class JointCollectorResources:
         raise JointStop("internal_contract")
 
 
-def ordinary_source_failure(error: Exception) -> OutcomeReason:
+def ordinary_source_failure(
+    error: Exception, *, auxiliary: bool = False, provider_failures: bool = False
+) -> OutcomeReason:
     if isinstance(error, JointMissing):
         return error.reason
     if isinstance(error, (TimeoutError, httpx.TimeoutException)):
         return "timeout"
+    if isinstance(error, httpx.TransportError) and provider_failures:
+        return "upstream_unavailable"
+    if (
+        isinstance(error, JointStop)
+        and provider_failures
+        and error.reason == "source_permission"
+    ):
+        return "provider_permission"
     if not isinstance(
         error,
         (
@@ -219,6 +233,15 @@ def ordinary_source_failure(error: Exception) -> OutcomeReason:
         "source_http_status": "upstream_unavailable",
         "source_redirect_rejected": "invalid_upstream_response",
     }
+    if (
+        auxiliary
+        and isinstance(error, OpenCriticSourceError)
+        and error.diagnostic in {"id", "steamId", "type"}
+        and error.value_kind == "null"
+    ):
+        return "binding_unverified"
+    if auxiliary and isinstance(error, ItadSourceError) and error.binding_unverified:
+        return "binding_unverified"
     if category in ordinary:
         return ordinary[category]
     if category in (
@@ -226,12 +249,16 @@ def ordinary_source_failure(error: Exception) -> OutcomeReason:
         "opencritic_identity_mismatch",
         "itad_identity_mismatch",
     ):
+        if auxiliary:
+            return "identity_conflict"
         raise JointStop("identity_conflict")
     if category in (
         "identity_authentication",
         "opencritic_permission",
         "itad_permission",
     ):
+        if provider_failures:
+            return "provider_permission"
         raise JointStop("source_permission")
     raise JointStop("internal_contract")
 
@@ -257,7 +284,10 @@ def _outcome(
     manifest: UUID,
 ) -> SourceOutcome:
     receipt = transport.receipt if transport is not None else None
-    excluded = transport is None
+    excluded = transport is None or reason in {
+        "identity_conflict",
+        "binding_unverified",
+    }
     return SourceOutcome(
         stream=stream,
         requested=requested,
@@ -292,8 +322,10 @@ class JointGameEvidenceService:
         clock: Callable[[], datetime] = lambda: datetime.now(UTC),
         executor: ResearchReportSyncExecutor | None = None,
         one_root: JointOneRootAuthorization | None = None,
+        auxiliary_conflicts: bool = False,
         source_stop: Callable[[Stream, str, StopReason], None] | None = None,
     ) -> None:
+        self._auxiliary_conflicts = auxiliary_conflicts and one_root is None
         self._source_stop = source_stop
         self._executor = executor
         self._one_root = one_root
@@ -386,6 +418,7 @@ class JointGameEvidenceService:
         bindings = {binding.stream: binding for binding in scope.bindings}
         uses = {use.stream: use for use in scope.use_versions}
         verified: set[Stream] = set()
+        exclusions = {e.stream: e.reason for e in scope.binding_exclusions}
         phases = dict.fromkeys(STREAMS, "admission")
         streams = asyncio.Semaphore(2)
         provider_locks = {
@@ -409,6 +442,8 @@ class JointGameEvidenceService:
             reason: OutcomeReason | None = None
             if not requested:
                 reason = "not_requested"
+            elif stream in exclusions:
+                reason = exclusions[stream]
             elif stream not in bindings:
                 reason = "binding_absent"
             elif stream not in self._resources.configured_streams:
@@ -417,7 +452,10 @@ class JointGameEvidenceService:
                 use is None
                 or grant is None
                 or not (use.storage and use.display and use.export)
-                or use.retention_until <= self._clock()
+                or (
+                    use.retention_until is not None
+                    and use.retention_until <= self._clock()
+                )
             ):
                 reason = "use_not_admitted"
             if reason is not None:
@@ -432,14 +470,29 @@ class JointGameEvidenceService:
             assert grant is not None and use is not None
             async with streams:
                 execution.check()
-                source_admission = await execution.run(
-                    lambda: self._admission.command(
-                        run,
-                        "source",
-                        grant=grant,
-                        stream=stream,
-                    ),
-                )
+                try:
+                    source_admission = await execution.run(
+                        lambda: self._admission.command(
+                            run,
+                            "source",
+                            grant=grant,
+                            stream=stream,
+                        ),
+                    )
+                except JointStop as error:
+                    if not self._auxiliary_conflicts or error.reason not in {
+                        "source_permission",
+                        "quota_exhausted",
+                    }:
+                        raise
+                    return _outcome(
+                        stream,
+                        "provider_permission"
+                        if error.reason == "source_permission"
+                        else "provider_quota",
+                        requested=requested,
+                        manifest=manifest.manifest_id,
+                    ), None
                 if source_admission.get("outcome") != "source_ready":
                     raise JointStop("use_policy")
                 started = self._clock()
@@ -456,6 +509,7 @@ class JointGameEvidenceService:
                     scope,
                     provider_locks[provider],
                     execution=execution,
+                    isolate_provider_failures=self._auxiliary_conflicts,
                     transport=underlying,
                     clock=self._clock,
                 )
@@ -470,9 +524,41 @@ class JointGameEvidenceService:
                                 scope, stream, transport, one_root=self._one_root
                             )
                             if self._one_root is not None
+                            else await self._resources.collect(
+                                scope, stream, transport, auxiliary_conflicts=True
+                            )
+                            if self._auxiliary_conflicts and stream == "igdb"
                             else await self._resources.collect(scope, stream, transport)
                         )
                         phases[stream] = "projection"
+                        if self._auxiliary_conflicts and isinstance(
+                            value, CriticBoundIgdbProfile
+                        ):
+                            steam = bindings.get("steam_store") or bindings.get(
+                                "steam_reviews"
+                            )
+                            if (
+                                steam is not None
+                                and str(value.steam_app_id) != steam.provider_id
+                            ):
+                                for dependent in scope.bindings:
+                                    if dependent.stream in {
+                                        "steam_store",
+                                        "steam_reviews",
+                                        "opencritic",
+                                        "itad",
+                                    } or (
+                                        dependent.stream == "wikidata"
+                                        and any(
+                                            "steam:" in ref
+                                            for ref in dependent.evidence_references
+                                        )
+                                    ):
+                                        exclusions[dependent.stream] = (
+                                            "binding_unverified"
+                                            if value.steam_app_id is None
+                                            else "identity_conflict"
+                                        )
                         collected = project_joint_source(
                             scope,
                             stream,
@@ -507,16 +593,41 @@ class JointGameEvidenceService:
                                 if collected.partial
                                 else "substantive_evidence"
                             )
-                except (JointStop, SessionAuthorizationRequired):
+                except JointStop as error:
+                    if (
+                        not self._auxiliary_conflicts
+                        or error.reason
+                        not in {"identity_conflict", "source_permission"}
+                        or stream == "igdb"
+                        and error.reason == "identity_conflict"
+                        or transport.receipt.failure is not None
+                    ):
+                        execution.stop()
+                        raise
+                    collected = None
+                    reason = (
+                        "identity_conflict"
+                        if error.reason == "identity_conflict"
+                        else "provider_permission"
+                    )
+                except SessionAuthorizationRequired:
                     execution.stop()
                     raise
                 except Exception as error:
-                    if transport.receipt.failure is not None:
-                        raise transport.receipt.failure from None
-                    reason = ordinary_source_failure(error)
+                    failure = transport.receipt.failure
+                    if failure is not None and not isinstance(failure, JointMissing):
+                        raise failure from None
+                    reason = ordinary_source_failure(
+                        failure or error,
+                        auxiliary=self._auxiliary_conflicts and stream != "igdb",
+                        provider_failures=self._auxiliary_conflicts,
+                    )
                 finally:
                     await transport.close_owned()
-                if transport.receipt.failure is not None:
+                if isinstance(transport.receipt.failure, JointMissing):
+                    collected = None
+                    reason = transport.receipt.failure.reason
+                elif transport.receipt.failure is not None:
                     raise transport.receipt.failure
                 assert reason is not None
                 return _outcome(
@@ -545,20 +656,53 @@ class JointGameEvidenceService:
                 execution.stop()
                 raise
 
-        tasks = [asyncio.create_task(guarded_collect(stream)) for stream in STREAMS]
+        # Revalidate the main object before admitting optional sources. A current
+        # server-owned preparation can survive a transient main-source outage.
+        acquisition_deadline = asyncio.get_running_loop().time() + ACQUISITION_SECONDS
+        first = await guarded_collect("igdb") if self._auxiliary_conflicts else None
+        if (
+            self._auxiliary_conflicts
+            and manifest.expires_at <= self._clock()
+            and "igdb" not in verified
+        ):
+            raise JointStop("identity_admission")
+        tasks = [
+            asyncio.create_task(guarded_collect(stream))
+            for stream in STREAMS
+            if first is None or stream != "igdb"
+        ]
         try:
-            async with asyncio.timeout(ACQUISITION_SECONDS):
+            async with asyncio.timeout_at(acquisition_deadline):
                 results = await asyncio.gather(*tasks)
         finally:
             for task in tasks:
                 if not task.done():
                     task.cancel()
             await asyncio.gather(*tasks, return_exceptions=True)
+        if first is not None:
+            results.insert(0, first)
         outcomes = tuple(result[0] for result in results)
         acquired = tuple(result[1] for result in results if result[1] is not None)
+        if self._auxiliary_conflicts:
+            for outcome in outcomes:
+                if outcome.requested and outcome.disposition != "acquired":
+                    excluded = await execution.run(
+                        lambda: self._admission.command(
+                            run,
+                            "exclude",
+                            stream=outcome.stream,
+                            key=outcome.reason,
+                        )
+                    )
+                    if excluded != {"outcome": "excluded"}:
+                        raise JointStop("use_policy")
         execution.check()
         if manifest.expires_at <= self._clock():
-            if not set(bindings).issubset(verified):
+            if not (
+                "igdb" in verified
+                if self._auxiliary_conflicts
+                else set(bindings).issubset(verified)
+            ):
                 raise JointStop("identity_admission")
             renewal = await execution.run(
                 lambda: self._admission.command(run, "renew"),

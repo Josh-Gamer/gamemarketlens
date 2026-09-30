@@ -33,7 +33,7 @@ class TrialSourceUse(Closed):
     display: bool
     export: bool
 
-    def with_deadline(self, deadline: datetime) -> SourceUseVersion:
+    def with_deadline(self, deadline: datetime | None) -> SourceUseVersion:
         return SourceUseVersion(**self.model_dump(), retention_until=deadline)
 
 

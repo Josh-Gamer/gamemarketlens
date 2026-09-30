@@ -162,7 +162,13 @@ def password_catalog_snapshot(
         )
 
         revision = security_profile(connection, revision)
-    if revision == "gml-security-v2-trial":
+    if revision == "gml-security-v3-private":
+        from game_market_intel.storage.postgresql.private_research_catalog import (
+            private_catalog_snapshot,
+        )
+
+        return private_catalog_snapshot(connection)
+    elif revision == "gml-security-v2-trial":
         from game_market_intel.storage.postgresql.research_trial_catalog import (
             trial_catalog_snapshot,
         )
@@ -247,6 +253,10 @@ def admit_password_catalog(
         REVOCATION_READ_CATALOG_SHA256,
         TOKEN_PACING_CATALOG_SHA256,
     )
+    from game_market_intel.storage.postgresql.private_research_catalog import (
+        PRIVATE_CATALOG_SHA256,
+        PRIVATE_SECURITY_CONTRACT,
+    )
     from game_market_intel.storage.postgresql.research_trial_catalog import (
         TRIAL_CATALOG_SHA256,
         TRIAL_SECURITY_CONTRACT,
@@ -257,6 +267,7 @@ def admit_password_catalog(
     )
 
     expected = {
+        PRIVATE_SECURITY_CONTRACT: PRIVATE_CATALOG_SHA256,
         TRIAL_SECURITY_CONTRACT: TRIAL_CATALOG_SHA256,
         SECURITY_CONTRACT: SECURITY_CATALOG_SHA256,
         "r5na0027": ABSENCE_CATALOG_SHA256,

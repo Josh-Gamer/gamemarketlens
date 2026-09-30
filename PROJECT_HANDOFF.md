@@ -6,6 +6,19 @@ This is a rolling snapshot, not an append-only history. Start with [AGENTS](AGEN
 
 ## Fresh authority and baseline
 
+September30 sustained private-access work continues from verified pushed
+90ad5476048737070a3ac1a1023f9bf5598cb5cc on codex/activated-feature-access.
+The author approved three existing accounts, no access cutoff, manual report
+retention/five saved slots, both identity providers and source-local ordinary
+provider failures. [Primary record](docs/project/activated-feature-access.md)
+owns implementation, catalog, task-PG/browser evidence and retained failures.
+SC3 r4pa0030 is implemented and offline-verified; production remains r4tr0029
+and runtime9e531e2 until actual adoption. Full material CI and deployment remain
+pending. Account identifiers/credentials stay outside Git. No public signup or
+anonymous research, provider-right expansion, tag or Release is implied.
+
+Earlier paragraphs below preserve dated delivery evidence.
+
 September30 trial-preparation correction continued the author's explicit diagnosis/fix/retry authority from main7809903 on codex/trial-prepare-fix. Diagnostic dd2c896 established OpenCritic binding identity_conflict; corrected material9e531e26709747b36ac1accc4b27ee6d96801369 (tree20ccc6b7f799789e2ec6006698d023b7ec71fad6, parentdd2c896) treats absent optional critic identity as missing coverage while supplied conflicts still stop. Actual CI36649753902/job109680903891 passed9552 backend/two existing skips,582-file Linux/win32 typing, Ruff and both offline CLI paths; unchanged frontend/extension were intentionally skipped. Focused53 and synthetic task-PG passed. The [primary incident record](docs/project/trial-preparation-failure.md) retains earlier failures and exact acceptance limits.
 
 Render dep-dau5drnf3r2c73ffui40 became Live September30 00:26:42Z on9e531e2; joint_trial startup and independent readiness204/zero/no-store passed. After the author restored A login, the September30 01:17:50Z retry passed search200 and prepare200. Safe OpenCritic detail/type/null receipt established absent/null type as the trigger; four streams bound and Generate was enabled. The original preparation503 is resolved; the agent did not generate a report for verification, and generation quality retains its separate acceptance. Schema r4tr0029/SC2, source permissions, five saved slots and original September30 16:40:01.441404Z deadline/end+7day retention remain unchanged. No new migration or clock reset occurred.

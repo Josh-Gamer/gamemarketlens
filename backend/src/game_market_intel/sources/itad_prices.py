@@ -41,6 +41,7 @@ type ItadErrorCategory = Literal[
 @dataclass(repr=False)
 class ItadSourceError(Exception):
     category: ItadErrorCategory
+    binding_unverified: bool = False
 
     def __str__(self) -> str:
         return self.category
@@ -214,6 +215,13 @@ class ItadPriceSource:
                             deadline,
                         )
                     )
+                    if any(
+                        info.get(field) is None
+                        for field in ("id", "appid", "type", "title")
+                    ):
+                        raise ItadSourceError(
+                            "itad_identity_mismatch", binding_unverified=True
+                        )
                     if (
                         info.get("id") != identity
                         or type(info.get("appid")) is not int

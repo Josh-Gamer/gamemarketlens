@@ -10,9 +10,28 @@ Status: current workflow guide. Hosted access is controlled; public registration
 6. Regenerate only the exact saved scope through explicit reauthorization. A child has a new generation and immutable parent/root linkage; changed inputs require a new root.
 7. Protected roots and children share five active slots across supported families. A full account requires an explicit named deletion; there is no automatic eviction. Deletion semantics retain tombstone/cost/audit duties and do not promise secure erase or full account closure.
 
-## Temporary A-only trial
+## Private research access
 
-When the separately authorized trial is armed, A's first search starts one durable 24-hour window. Search any game, select a verified match, review missing source bindings and explicitly generate. The preparation page shows the exact UTC cutoff. There is no cumulative generation or application monetary total limit; five active saved slots, per-call/concurrency limits and actual provider allowances still apply. Delete a saved report explicitly to free capacity. New reports and permitted copies retain the trial's fixed end-plus-seven-day deadline; old deadlines do not change. Expiry closes new research; later restoration preserves compatible code and saved originals. See the [trial record](../project/a-only-research-trial.md) for observed deployment and restoration state.
+The private profile admits explicitly authorized existing accounts. Search any
+game through IGDB and Wikidata, then confirm the main IGDB identity and available
+sources. There is no user-access deadline, cumulative generation limit or
+application monetary total limit. Each account can save five reports until manual
+deletion. Provider allowances, per-operation limits and current session/account
+checks still apply. Public self-registration remains disabled.
+
+An auxiliary ID conflict or ordinary provider credential, quota or network failure
+excludes that source with an explanation. Other authorized substantive evidence
+can produce a partial report. An uncertain main identity, invalid account/session,
+no substantive evidence or five occupied slots still prevents generation.
+Wikidata-only search results remain inspectable; the active joint report needs
+a verified IGDB main identity. Retired legacy generation screens do not reopen.
+See the [private-access record](../project/activated-feature-access.md) for
+implementation and dated adoption evidence.
+
+The compatible A-only trial profile retains its original 24-hour and
+end-plus-seven-day behavior when explicitly configured. Its
+[historical record](../project/a-only-research-trial.md) does not impose those
+deadlines on private members.
 
 ## Interface preferences
 
@@ -67,8 +86,15 @@ survives deployments and fresh same-owner sessions until its fixed display cutof
 Web and PDF retain separate permissions. Expiry denies release; report deletion
 or explicit closure also removes the active cached bytes. Backups/downloads are
 independent, and production adoption is recorded separately.
-See [PDF implementation](../project/gamemarketlens-research-pdf.md) and
-[standard image wiring/acceptance](../project/saved-report-visual-live-acceptance.md).
+For private members, the first eligible saved-report image request establishes a
+one-hour acquisition window and a thirty-day display/cache window, with separate
+Web and PDF preparations. Reopening never resets those allowances or reopens an
+older closed grant. Images can expire while the report remains available until
+manual deletion; the no-image PDF remains available.
+
+[PDF implementation](../project/gamemarketlens-research-pdf.md) and
+[standard image wiring/acceptance](../project/saved-report-visual-live-acceptance.md)
+retain earlier bounded evidence.
 
 ## Optional Steam page supplement
 

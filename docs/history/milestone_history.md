@@ -1,6 +1,16 @@
 # Milestone history
 
-Status: compact historical entries and compatibility navigation. Current adopted facts belong to [handoff](../../PROJECT_HANDOFF.md), not an append-only production log. This ledger records bounded results; an old approval/window cannot be inherited.
+Status: compact historical entries and compatibility navigation. Current adopted facts belong to [handoff](../../PROJECT_HANDOFF.md), not an append-only production log. Entries record bounded results; historical approvals/windows cannot be inherited.
+
+## September30 private research
+
+[Primary record](../project/activated-feature-access.md): approved three-account
+private membership, no user cutoff, five manually retained saved reports,
+both search providers, ordinary auxiliary/provider failure isolation and automatic
+owner-bound saved images. SC2-to-SC3/task-PG A/B/C17/image/export/denial flows and
+focused typing/lint/frontend/browser checks passed; full material CI and live
+adoption remain pending. Existing production9e531e2/r4tr0029 is unchanged.
+Prior failures and independent custody/public/Release limits remain recorded.
 
 ## September30 — Trial selection OpenCritic correction
 

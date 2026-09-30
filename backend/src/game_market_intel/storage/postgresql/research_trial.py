@@ -34,7 +34,7 @@ from game_market_intel.storage.postgresql.research_trial_configuration import (
 class TrialPermissions(Closed):
     outcome: Literal["available"]
     use_versions: tuple[TrialSourceUse, ...] = Field(min_length=1, max_length=6)
-    retention_until: datetime
+    retention_until: datetime | None
     providers: tuple[Provider, ...] = Field(min_length=1, max_length=5)
 
 
@@ -182,7 +182,14 @@ class ResearchTrialAdmission:
         manifest = JointIdentityManifest.model_validate_json(
             json.dumps(result["manifest"])
         )
-        manifest.require_current(self._clock())
+        now = self._clock()
+        if result.get("private_access") is True:
+            # Expired identity may only run through the existing fresh-source
+            # verification and renewal gate. Membership never verifies identity.
+            if manifest.revoked or manifest.verified_at > now:
+                raise JointStop("identity_admission")
+        else:
+            manifest.require_current(now)
         return manifest
 
     def discovery(

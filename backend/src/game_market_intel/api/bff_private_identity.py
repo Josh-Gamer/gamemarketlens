@@ -1,0 +1,137 @@
+"""Fresh exact-QID verification for an explicitly selected combined identity."""
+
+from __future__ import annotations
+
+import asyncio
+
+from game_market_intel.api.bff_trial_identity import TrialIdentityTransport
+from game_market_intel.api.bff_trial_wikidata import TrialWikidataIdentityClient
+from game_market_intel.identity.wikidata import (
+    WikidataIdentityServiceError,
+    _json_payload,
+    _match_enrichment_projections,
+)
+from game_market_intel.identity.wikidata_transport import (
+    MATCH_ENRICHMENT_RESPONSE_BYTES,
+    WikidataIdentityClient,
+    WikidataTransportResponseInvalidError,
+    WikidataTransportTimeoutError,
+    WikidataTransportUpstreamError,
+)
+from game_market_intel.research_reports.joint_contract import (
+    JointBinding,
+    JointMissing,
+    JointScope,
+    JointStop,
+    OutcomeReason,
+)
+
+
+async def selected_wikidata_binding(
+    transport: TrialIdentityTransport,
+    client: WikidataIdentityClient,
+    scope: JointScope,
+    qid: str | None,
+    *,
+    auxiliary_conflicts: bool = False,
+) -> tuple[JointBinding, ...]:
+    try:
+        return await _selected_wikidata_binding(
+            transport, client, scope, qid, auxiliary_conflicts=auxiliary_conflicts
+        )
+    except (
+        WikidataIdentityServiceError,
+        WikidataTransportTimeoutError,
+        WikidataTransportUpstreamError,
+        WikidataTransportResponseInvalidError,
+        TimeoutError,
+    ) as error:
+        if not auxiliary_conflicts:
+            raise
+        reason: OutcomeReason | None = transport.provider_failures.get("wikidata")
+        if reason is None:
+            if isinstance(error, (TimeoutError, WikidataTransportTimeoutError)):
+                reason = "timeout"
+            elif isinstance(error, WikidataTransportResponseInvalidError):
+                reason = "invalid_upstream_response"
+            elif isinstance(error, WikidataIdentityServiceError):
+                categories: dict[str, OutcomeReason] = {
+                    "identity_timeout": "timeout",
+                    "identity_rate_limited": "transient_rate_limit",
+                    "identity_response_invalid": "invalid_upstream_response",
+                }
+                reason = categories.get(error.category, "upstream_unavailable")
+            else:
+                reason = "upstream_unavailable"
+        raise JointMissing(reason) from error
+
+
+async def _selected_wikidata_binding(
+    transport: TrialIdentityTransport,
+    client: WikidataIdentityClient,
+    scope: JointScope,
+    qid: str | None,
+    *,
+    auxiliary_conflicts: bool = False,
+) -> tuple[JointBinding, ...]:
+    if qid is None:
+        return ()
+    existing = next((b for b in scope.bindings if b.stream == "wikidata"), None)
+    if existing is not None:
+        if existing.provider_id != qid:
+            raise JointStop("identity_conflict")
+        return ()
+    # Client-supplied QIDs are hints only. Never promote a name match into a binding.
+    async with asyncio.timeout(8):
+        response = await TrialWikidataIdentityClient(
+            transport, client
+        ).get_match_entities((qid,), scope.locale, timeout_seconds=8)
+    payload = _json_payload(
+        response,
+        MATCH_ENRICHMENT_RESPONSE_BYTES,
+        failure_stage="match_enrichment_response",
+    )
+    rows, omitted, _ = _match_enrichment_projections(payload, (qid,), scope.locale)
+    if omitted or len(rows) != 1 or rows[0].wikidata_id != qid:
+        if auxiliary_conflicts:
+            raise JointMissing("binding_unverified")
+        raise JointStop("identity_conflict")
+    row = rows[0]
+    igdb = scope.research_object.canonical_source_id
+    steam = next(
+        (b.provider_id for b in scope.bindings if b.stream == "steam_store"), None
+    )
+    if (
+        not row.is_video_game
+        or row.igdb_game_ids
+        and row.igdb_game_ids != (igdb,)
+        or row.steam_application_ids
+        and steam is not None
+        and row.steam_application_ids != (steam,)
+    ):
+        if auxiliary_conflicts:
+            raise JointMissing("identity_conflict")
+        raise JointStop("identity_conflict")
+    if not (
+        row.igdb_game_ids == (igdb,)
+        or steam is not None
+        and row.steam_application_ids == (steam,)
+    ):
+        if auxiliary_conflicts:
+            raise JointMissing("binding_unverified")
+        raise JointStop("identity_conflict")
+    return (
+        JointBinding(
+            stream="wikidata",
+            provider_id=qid,
+            method="official_cross_id",
+            evidence_references=(
+                (f"wikidata:{qid}/igdb:{igdb}",)
+                if row.igdb_game_ids == (igdb,)
+                else (f"wikidata:{qid}/steam:{steam}", f"igdb:{igdb}/steam:{steam}")
+            ),
+            game_type="unknown",
+            platform="provider_native",
+            region="provider_native",
+        ),
+    )

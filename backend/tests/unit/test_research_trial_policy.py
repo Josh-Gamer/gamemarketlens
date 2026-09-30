@@ -62,7 +62,8 @@ def test_clock_roundtrip_does_not_extend_window() -> None:
     restarted.require_active(OWNER, NOW + timedelta(hours=23, minutes=59))
     assert restarted.starts_at.tzinfo is UTC
     assert restarted.ends_at.tzinfo is UTC
-    assert restarted.retention_until.tzinfo is UTC
+    assert restarted.retention_until is not None
+    assert UTC is restarted.retention_until.tzinfo
     assert restarted.ends_at == original.ends_at
     assert restarted.retention_until == original.retention_until
     assert restarted.starts_at == original.starts_at

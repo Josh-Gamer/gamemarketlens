@@ -46,6 +46,7 @@ def build_joint_direct_runtime(
     utc_clock: Callable[[], datetime],
     monotonic_clock: Callable[[], float],
     observation: BffResearchObservation | None,
+    supplements: JointSteamSupplementRegistry | None = None,
 ) -> BffDirectResearchRuntime:
     history.require_available()
     config = controlled.config
@@ -66,11 +67,18 @@ def build_joint_direct_runtime(
             clock=utc_clock,
             executor=executor,
             one_root=config.joint.one_root,
+            auxiliary_conflicts=bool(
+                config.joint.trial_window and config.joint.trial_window.private_access
+            ),
             source_stop=observation.joint_source_stop if observation else None,
         ),
         None
-        if config.joint.one_root is not None or config.joint.trial_window is not None
-        else JointSteamSupplementRegistry(utc_clock, monotonic_clock),
+        if config.joint.one_root is not None
+        or (
+            config.joint.trial_window is not None
+            and not config.joint.trial_window.private_access
+        )
+        else supplements or JointSteamSupplementRegistry(utc_clock, monotonic_clock),
     )
     # Legacy source slots are inactive; the closed joint mode rejects those
     # families before any collector call. No placeholder transport performs IO.

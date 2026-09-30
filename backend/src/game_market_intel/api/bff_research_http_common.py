@@ -399,7 +399,14 @@ def _publish(
             MAX_GENERATION_RESPONSE_BYTES,
         )
         gate = runtime.controlled_research
-        if status == "saved" and parent is None and gate is not None:
+        # Dynamic research uses owner-bound durable manifests for continuation.
+        # Its bootstrap selector is not the publishing account authority.
+        if (
+            status == "saved"
+            and parent is None
+            and gate is not None
+            and runtime._trial is None
+        ):
             publication = prepare_automatic_report_publication(prepared.save_request)
             gate.remember_parent(
                 context.user_id,

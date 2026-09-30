@@ -13,8 +13,9 @@ from game_market_intel.sources.igdb_critic_identity import (
 
 
 class JointIgdbIdentityAdapter(IgdbCriticGameProfileAdapter):
-    def __init__(self, scope: JointScope) -> None:
+    def __init__(self, scope: JointScope, *, auxiliary_conflicts: bool = False) -> None:
         self.scope = scope
+        self.auxiliary_conflicts = auxiliary_conflicts
 
     def project(
         self,
@@ -49,7 +50,8 @@ class JointIgdbIdentityAdapter(IgdbCriticGameProfileAdapter):
             None,
         )
         if (
-            steam is not None
+            not self.auxiliary_conflicts
+            and steam is not None
             and projected.steam_app_id is not None
             and str(projected.steam_app_id) != steam.provider_id
         ):

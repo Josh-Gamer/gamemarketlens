@@ -15,7 +15,15 @@ The Python modular monolith keeps domain/services independent of CLI, FastAPI, R
 | React | React/TypeScript/Vite with Tailwind, Base UI/shadcn-style primitives and custom GameMarketLens components; finite Home/Research/Library/Methodology/Account/saved-report routes; local/protected startup profiles, same-origin transport and session epoch boundaries |
 | WebExtension | Explicit active-tab Steam capsule and exact-origin permission/pairing; separate formal and offline packages |
 
-The optional [A-only trial](../project/a-only-research-trial.md) composes fresh identity discovery and immutable per-selection manifests with the existing joint pipeline. PostgreSQL owns the 24-hour clock, shared source allowances and unlimited-total cost policy; protected browser state does not authorize them. SC2 migration and explicit operator arming are separate from default closed startup.
+The [private-access profile](../project/activated-feature-access.md) composes
+IGDB/Wikidata discovery, owner-specific membership and immutable selection
+manifests with joint research. PostgreSQL SC3 owns explicit authorization, shared
+source accounting and per-owner five-slot capacity. Private access has no trial
+cutoff; saved reports remain until manual deletion. Provider-local exclusions
+preserve partial evidence without weakening main-game/session checks. Finite
+image grants and caches retain separate custody. The compatible
+[A-only SC2 trial](../project/a-only-research-trial.md) remains available when
+explicitly configured; migration alone grants no membership.
 
 Read [reports and sources](reports-and-sources.md), [identity and data](identity-and-data.md), [local development](../guides/local-development.md) and [legacy](../guides/legacy/README.md) for subsystem details. The [contract catalog](../contracts/README.md) retains detailed phase IDs and mixed implementation/evidence paragraphs without changing their authority.
 

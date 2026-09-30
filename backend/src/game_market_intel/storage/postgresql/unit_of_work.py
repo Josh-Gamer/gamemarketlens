@@ -228,6 +228,19 @@ class PostgresqlAuthenticatedPersistenceUnitOfWork:
         self._session.execute(text("SET LOCAL statement_timeout = '1s'"))
         self._session.execute(text("SET LOCAL lock_timeout = '250ms'"))
 
+    def private_visual_configuration(
+        self, trial: UUID, report: str, digest: str, game: int
+    ) -> dict[str, object] | None:
+        self.bound_saved_visual_queries()
+        assert self._session is not None
+        result = self._session.execute(
+            text("SELECT gmi.private_report_visual(:trial,:report,:digest,:game)"),
+            {"trial": trial, "report": report, "digest": digest, "game": game},
+        ).scalar_one()
+        if result is not None and not isinstance(result, dict):
+            raise ValueError("Private visual configuration unavailable.")
+        return result
+
     def saved_visual_command(
         self, document: str, use: str, claim: UUID, *, consume: bool
     ) -> bool:

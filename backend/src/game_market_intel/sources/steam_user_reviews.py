@@ -207,7 +207,11 @@ class SteamUserReviewExpectedFailure(SteamUserReviewsError):
 
 
 class SteamUserReviewsCancelled(SteamUserReviewsError):
-    """The request disconnected or the bounded stage deadline expired."""
+    """The request disconnected; deadline subclasses remain separately typed."""
+
+
+class SteamUserReviewsTimeout(SteamUserReviewsCancelled, TimeoutError):
+    """Only the source deadline elapsed; this is not a user cancellation."""
 
 
 @dataclass(frozen=True)
@@ -633,9 +637,9 @@ class SteamUserReviewsService:
         deadline: float,
         cancel_probe: ReviewCancelProbe | None,
     ) -> None:
-        if self._monotonic_clock() >= deadline or (
-            cancel_probe is not None and await cancel_probe()
-        ):
+        if self._monotonic_clock() >= deadline:
+            raise SteamUserReviewsTimeout("The bounded Steam Reviews stage timed out.")
+        if cancel_probe is not None and await cancel_probe():
             raise SteamUserReviewsCancelled(
                 "The bounded Steam Reviews stage was cancelled safely."
             )

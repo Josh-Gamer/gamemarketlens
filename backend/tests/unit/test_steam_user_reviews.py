@@ -22,6 +22,7 @@ from game_market_intel.sources.steam_user_reviews import (
     SteamUserReviewsCancelled,
     SteamUserReviewsHttpResponse,
     SteamUserReviewsService,
+    SteamUserReviewsTimeout,
     project_steam_user_review_response,
     steam_reviews_request_url,
 )
@@ -1087,9 +1088,10 @@ async def test_cancellation_and_whole_stage_deadline_stop_without_publication() 
     assert transport.calls == []
 
     times = iter((0.0, 40.0))
-    with pytest.raises(SteamUserReviewsCancelled):
+    with pytest.raises(SteamUserReviewsTimeout) as deadline:
         await SteamUserReviewsService(
             transport,
             monotonic_clock=lambda: next(times),
         ).collect(1145360)
+    assert isinstance(deadline.value, TimeoutError)
     assert transport.calls == []

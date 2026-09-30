@@ -13,6 +13,9 @@ from game_market_intel.sources.itad_projection import Closed
 class TrialSearchData(Closed):
     operation: Literal["trial_game_search"] = "trial_game_search"
     matches: GameIdentityMatchResolveData
-    ends_at: datetime
+    ends_at: datetime | None
 
-    _utc = field_validator("ends_at")(utc)
+    @field_validator("ends_at")
+    @classmethod
+    def optional_deadline(cls, value: datetime | None) -> datetime | None:
+        return utc(value) if value is not None else None

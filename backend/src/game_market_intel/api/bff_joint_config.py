@@ -35,7 +35,12 @@ class JointKeySource:
             "opencritic": ("GMI_BFF_OPENCRITIC_API_KEY",),
             "itad": ("GMI_BFF_ITAD_API_KEY",),
         }.get(stream, ())
-        return all(name in self.source for name in names)
+        try:
+            for name in names:
+                self._read(name, 255 if name == IGDB_KEYS[0] else 4096)
+        except JointStop:
+            return False
+        return True
 
     def _read(self, name: str, maximum: int = 4096) -> str:
         value = self.source.get(name)

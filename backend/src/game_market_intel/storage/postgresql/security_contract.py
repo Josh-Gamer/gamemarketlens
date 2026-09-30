@@ -27,7 +27,9 @@ MARKER_BODY_SQL = (
     "SELECT (SELECT prosrc FROM pg_proc WHERE oid="
     "to_regprocedure('gmi.security_contract_version()'))"
 )
-SECURITY_PROFILES = frozenset({SECURITY_CONTRACT, "gml-security-v2-trial"})
+SECURITY_PROFILES = frozenset(
+    {SECURITY_CONTRACT, "gml-security-v2-trial", "gml-security-v3-private"}
+)
 LEGACY_PROFILES = frozenset(
     {
         "g17aj0013",

@@ -7,7 +7,12 @@ from typing import Literal
 
 from pydantic import Field, field_validator
 
-from game_market_intel.research_reports.joint_contract import JointBinding, Stream, utc
+from game_market_intel.research_reports.joint_contract import (
+    BindingExclusion,
+    JointBinding,
+    Stream,
+    utc,
+)
 from game_market_intel.services.selected_igdb_research_report import (
     SelectedIgdbResearchReportRequest,
 )
@@ -31,6 +36,8 @@ class JointIdentityData(Closed):
     fresh_source_requests: int = Field(default=0, strict=True, ge=0, le=32)
     bound_streams: tuple[Stream, ...] | None = Field(default=None, max_length=6)
     trial_ends_at: datetime | None = None
+    private_access: bool = False
+    binding_exclusions: tuple[BindingExclusion, ...] = Field(default=(), max_length=5)
     report_generated: Literal[False] = False
     steam_candidate: JointSteamCandidate | None = None
 

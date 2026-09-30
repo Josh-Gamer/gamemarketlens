@@ -21,10 +21,15 @@ export interface JointBinding {
   stream: JointStream; provider_id: string; method: string; evidence_references: string[];
   game_type: string; edition: "base_game"; platform: string; region: string;
 }
+export const BINDING_EXCLUSION_REASONS = ["identity_conflict", "binding_unverified", "provider_permission",
+  "provider_quota", "timeout", "upstream_unavailable", "invalid_upstream_response", "no_data",
+  "transient_rate_limit", "not_configured"] as const;
+export interface BindingExclusion { stream: Exclude<JointStream, "igdb">; reason: typeof BINDING_EXCLUSION_REASONS[number] }
 export interface JointScope {
+  binding_exclusions?: BindingExclusion[];
   research_object: ResearchObject; requested_streams: JointStream[]; bindings: JointBinding[];
   use_versions: { stream: JointStream; version: string; storage: boolean; model_text: boolean;
-    model_metrics: boolean; display: boolean; export: boolean; retention_until: string }[];
+    model_metrics: boolean; display: boolean; export: boolean; retention_until: string | null }[];
   locale: "en" | "zh-CN"; country: "US"; currency: "USD"; price_platform: "Windows";
   shops: [61, 35]; review_strata: string; critic_policy: string; limits_version: string;
 }
@@ -88,7 +93,9 @@ export interface JointIdentity {
   selection: { igdb_id: number; selected_title: string; research_object_revision: number };
   requested_streams: JointStream[]; verified_at: string; expires_at: string;
   fresh_source_requests: number; report_generated: false;
-  bound_streams?: JointStream[] | null; trial_ends_at?: string | null;
+  bound_streams?: JointStream[] | null; binding_exclusions?: BindingExclusion[];
+  trial_ends_at?: string | null;
+  private_access?: boolean;
   steam_candidate?: { title: string; binding: JointBinding; source_url: string } | null;
 }
 export interface JointInsufficient {
@@ -108,6 +115,8 @@ export function isJointIdentity(value: unknown): value is JointIdentity {
   if (object(value) && Object.hasOwn(value, "steam_candidate")) fields.push("steam_candidate");
   if (object(value) && Object.hasOwn(value, "bound_streams")) fields.push("bound_streams");
   if (object(value) && Object.hasOwn(value, "trial_ends_at")) fields.push("trial_ends_at");
+  if (object(value) && Object.hasOwn(value, "private_access")) fields.push("private_access");
+  if (object(value) && Object.hasOwn(value, "binding_exclusions")) fields.push("binding_exclusions");
   if (!exact(value, fields) ||
       value.operation !== "joint_game_identity_manifest" || !integer(value.fresh_source_requests, 0, 32) || value.report_generated !== false ||
       !exact(value.selection, ["igdb_id", "selected_title", "research_object_revision"]) ||
@@ -116,7 +125,19 @@ export function isJointIdentity(value: unknown): value is JointIdentity {
       !value.requested_streams.length || !canonicalStreams(value.requested_streams) ||
       !stamp(value.verified_at) || !stamp(value.expires_at)) return false;
   const candidate = value.steam_candidate;
-  if (value.trial_ends_at == null && value.fresh_source_requests !== 0) return false;
+  if (value.binding_exclusions !== undefined) {
+    const requested = value.requested_streams;
+    const bound = value.bound_streams;
+    if (!Array.isArray(value.binding_exclusions) || value.binding_exclusions.length > 5 ||
+        !value.binding_exclusions.every(e => exact(e, ["stream", "reason"]) &&
+          e.stream !== "igdb" && requested.includes(e.stream) &&
+          !(Array.isArray(bound) && bound.includes(e.stream)) &&
+          BINDING_EXCLUSION_REASONS.some(reason => reason === e.reason)) ||
+        !canonicalStreams(value.binding_exclusions.map(e => e.stream))) return false;
+  }
+  if (value.private_access !== undefined && typeof value.private_access !== "boolean") return false;
+  if (value.private_access === true && (value.trial_ends_at != null || !Array.isArray(value.bound_streams))) return false;
+  if (value.private_access !== true && value.trial_ends_at == null && value.fresh_source_requests !== 0) return false;
   if (value.trial_ends_at !== undefined && value.trial_ends_at !== null &&
       (!stamp(value.trial_ends_at) || value.trial_ends_at !== value.expires_at ||
        !Array.isArray(value.bound_streams) || !canonicalStreams(value.bound_streams))) return false;
@@ -133,7 +154,11 @@ function outcomesValid(rows: JointOutcome[]): boolean {
   return same(rows.map((o) => o.stream), JOINT_STREAMS) && rows.every((o) =>
     o.observed_response_count <= o.authorized_dispatch_count && o.authorized_dispatch_count <= o.attempt_count &&
     o.attempt_count <= requests[o.stream] && (o.disposition === "acquired") === (o.coverage !== null) &&
-    (o.disposition === "excluded" ? o.attempt_count === 0 : o.requested && o.attempt_at !== null));
+    (o.disposition === "excluded" ? o.attempt_count === 0 ||
+      ["identity_conflict", "binding_unverified"].includes(o.reason) && o.requested && o.attempt_at !== null :
+      o.requested && o.attempt_at !== null) &&
+    (!["identity_conflict", "binding_unverified"].includes(o.reason) ||
+      o.stream !== "igdb" && o.requested && o.disposition === "excluded" && (o.retained_count === null || o.retained_count === 0)));
 }
 export function isJointInsufficient(value: unknown): value is JointInsufficient {
   if (!exact(value, ["operation", "status", "outcomes", "provider_call_count"]) ||
@@ -158,6 +183,10 @@ export function isJointReport(value: unknown): value is JointReportExport {
       !canonicalStreams(scope.use_versions.map((u) => u.stream)) ||
       !unique(r.source_records.map((s) => s.stream)) || v.markdown !== r.markdown) return false;
   const acquired = v.outcomes.filter((o) => o.disposition === "acquired").map((o) => o.stream);
+  const exclusions = scope.binding_exclusions ?? [];
+  if (!canonicalStreams(exclusions.map(e => e.stream)) || !exclusions.every(e =>
+    scope.requested_streams.includes(e.stream) && !scope.bindings.some(b => b.stream === e.stream) &&
+    v.outcomes.some(o => o.stream === e.stream && o.reason === e.reason && o.disposition !== "acquired"))) return false;
   const expected = acquired.length === 1 ? "limited" : same(acquired, scope.requested_streams) &&
     v.outcomes.filter((o) => o.requested).every((o) => o.coverage === "complete") ? "complete" : "partial";
   if (v.coverage !== expected || !same(acquired, r.source_records.map((s) => s.stream)) ||

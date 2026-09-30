@@ -15,7 +15,10 @@ from game_market_intel.api import bff_trial_runtime as runtime_module
 from game_market_intel.api.bff_research_observation import BffResearchObservation
 from game_market_intel.api.bff_trial_runtime import BffTrialResearch
 from game_market_intel.research_reports.joint_contract import JointStop, StopReason
-from game_market_intel.research_reports.trial_policy import TrialSelection
+from game_market_intel.research_reports.trial_policy import (
+    ResearchTrialConfiguration,
+    TrialSelection,
+)
 
 if TYPE_CHECKING:
     import test_research_trial_policy as fixtures
@@ -55,9 +58,9 @@ def test_prepare_retains_error_and_emits_only_finite_context(
         enter("scope")
         return 1
 
-    async def bindings(*args: Any) -> tuple[tuple[()], int]:
+    async def bindings(*args: Any, **kwargs: Any) -> tuple[tuple[()], int, tuple[()]]:
         enter("bindings")
-        return (), 0
+        return (), 0, ()
 
     def prepare(*args: Any) -> None:
         enter("manifest")
@@ -71,6 +74,9 @@ def test_prepare_retains_error_and_emits_only_finite_context(
         BffTrialResearch,
         SimpleNamespace(
             require_owner=lambda owner: None,
+            configuration=ResearchTrialConfiguration(
+                trial_id=fixtures.TRIAL, owner_user_id=fixtures.OWNER
+            ),
             admission=SimpleNamespace(
                 window=window,
                 permissions=lambda owner: SimpleNamespace(use_versions=()),

@@ -56,7 +56,7 @@ describe("joint supplier quote timezone compatibility", () => {
     const value = jointFixture();
     if (field === "generated") value.report.generated_at = offset(value.report.generated_at, 8);
     if (field === "retrieved") value.pricing!.retrieved_at = offset(value.pricing!.retrieved_at, 8);
-    if (field === "retention") value.descriptor.scope.use_versions[0].retention_until = offset(value.descriptor.scope.use_versions[0].retention_until, 8);
+    if (field === "retention") value.descriptor.scope.use_versions[0].retention_until = offset(value.descriptor.scope.use_versions[0].retention_until!, 8);
     if (field === "attempt") value.outcomes[0].attempt_at = offset(value.outcomes[0].attempt_at!, 8);
     expect(jointSchema(value)).toBe(false);
     expect(isJointReport(value)).toBe(false);

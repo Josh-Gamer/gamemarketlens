@@ -78,9 +78,10 @@ function validate(value: unknown, schema: Schema, depth: number): boolean {
     case "object": {
       if (!object(value)) return false;
       if (schema.properties) {
-        // Only C17's absent supplement is omitted, preserving every R4 artifact byte.
+        // Optional additions preserve previously saved canonical artifact bytes.
         const properties = Object.entries(schema.properties).filter(([key]) =>
-          !(schema === definitions.JointDescriptor && key === "steam_supplement" && !Object.hasOwn(value, key)));
+          !(!Object.hasOwn(value, key) && (schema === definitions.JointDescriptor && key === "steam_supplement" ||
+            schema === definitions.JointScope && key === "binding_exclusions")));
         return exact(value, properties.map(([key]) => key)) &&
           properties.every(([key, part]) => value[key] !== undefined && validate(value[key], part, depth + 1));
       }

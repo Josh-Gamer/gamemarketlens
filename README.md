@@ -21,7 +21,12 @@ Search a game, explicitly confirm its identity and available source bindings, th
 
 A generated response and a saved report are different states. Recent reports reopens owner-scoped immutable originals. Same-scope regeneration creates a linked child; changed inputs create a new root. Canonical JSON and Markdown downloads preserve the saved bytes.
 
-Protected roots and children share **five active slots across applicable families**. There is no automatic eviction. Deletion requires an explicit choice and does not mean full account closure or secure erase.
+Protected roots and children share **five active slots across applicable families**.
+There is no automatic eviction. In the explicitly authorized
+[private-access profile](docs/project/activated-feature-access.md), reports remain
+until manual deletion and accounts have no trial cutoff or cumulative generation
+limit. Public signup stays closed; source allowances and session checks still
+apply. Deletion does not mean full account closure or secure erase.
 
 ## What is implemented and what has been accepted
 

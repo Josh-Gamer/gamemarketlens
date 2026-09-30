@@ -1,6 +1,18 @@
 # Source support and evidence limits
 
-Status: current capability/evidence interpretation, including the bounded September26,2026 Hollow Knight joint observation. [Joint acceptance](../project/joint-live-acceptance.md) owns that run's exact authority and failures. [Runtime baseline](../project/runtime-baseline.md) owns adopted access/schema/session/platform facts; hosted research was closed again after the run.
+Status: current capability/evidence interpretation. [Joint acceptance](../project/joint-live-acceptance.md)
+owns the bounded September26,2026 Hollow Knight observation and failures.
+[Runtime baseline](../project/runtime-baseline.md) owns adopted access/schema/session/platform facts.
+
+Private search queries IGDB and Wikidata when admitted. A source disabled by
+configuration is labelled as not queried, separately from an actual outage.
+Joint reports require a verified IGDB main identity. Once verified, an auxiliary
+binding conflict or ordinary provider credential/quota/network failure excludes
+only that source. Remaining substantive evidence may support a limited report.
+Account/session failure and ambiguous operation cleanup remain hard stops.
+Exclusions are saved and shown; missing evidence is never invented.
+The [private-access record](../project/activated-feature-access.md) separates
+synthetic acceptance from actual deployment and supplier quality.
 
 ## Families, suppliers and acquisition
 
