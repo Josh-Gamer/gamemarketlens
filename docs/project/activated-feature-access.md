@@ -444,9 +444,10 @@ SC3/r4pa0030 without a new migration, credential input or policy change.
 
 ## September30 verified Steam editions and independent critic bindings
 
-Status: implementation and bounded offline acceptance; material CI, Render
-adoption and the new real source flow have not yet been observed for this change.
-Starting authority is ad36d9d592e26c7a7281b5b37a1749ebc4ed8a02.
+Status: implementation, full material CI and Render adoption observed; real
+Remake/Intergrade source preparation passed, but the first Remake generation
+failed result validation and remains under diagnosis. Starting authority was
+ad36d9d592e26c7a7281b5b37a1749ebc4ed8a02.
 
 The author separately approved a single Steam product containing one base game
 plus its own DLC, then approved associating a verified Steam release edition
@@ -541,4 +542,35 @@ pass; subsequent applicable CI still owns delivery acceptance.
 The author also explicitly requested clearing A before real testing. Normal
 owner-scoped deletion and refreshed0/5 evidence are recorded once in
 [custody](custody.md#september30-account-a-report-cleanup). Downloaded PDFs,
-other accounts and independent custody objects were outside that deletion.
+other accounts and independent custody objects were not included in that deletion.
+
+Complete corrected material CI36703280028/job109847485728 on5ab4dce passed:
+9725 backend/two existing skips,610-file Linux/win32 typing,758 frontend/62 files,
+129 extension/14 files, both network-guarded offline CLI paths and all required
+build/loader gates. Render Auto-Deploy dep-daueg7ivcj2c73eq5uo0 adopted5ab4dce;
+startup September30 10:46:04.882007Z retained ends_at null, and independent
+13:56:52.2331404Z readiness returned204/zero/no-store.
+
+After the author's fresh A login, capacity was independently0/5. One exact
+Remake search and selection returned200. The actual preparation body retained
+main11169 and verified edition144024/Steam1462040, with base11169 and own
+addon144037/parent11169 composition references. All six streams bound, no
+binding exclusion,12 preparation source requests. Separately searching and
+selecting Intergrade passed its one-base/own-addition bundle admission and
+enabled Generate; its own unverified critic binding was excluded. No Intergrade
+generation was used.
+
+One Remake Generate returned503/report_result_unavailable at13:57:56.404483Z,
+elapsed16375ms, request3b4ee68b-4e30-4026-bb68-4cf061aeb127. Browser and server
+references match, response_sent/disconnect false. Extraction settlement was
+observed; synthesis/publication success was not. No new report was displayed.
+The previous receipts did not identify the failed validation rule. A bounded
+diagnostic follow-up adds fixed validation-phase/kind/reason labels to the
+existing request reference; raw exception text, model/source content and field
+locations never enter its output. It changes no publication assertion or retry.
+Focused13 diagnostics and125 HTTP tests, two-root typing and Ruff/format passed;
+initial formatting feedback is retained. A preflight initially used the wrong
+distribution name, then the declared editable distribution passed without
+environment changes. One edit-helper import postcondition failed; immediate
+diff/readback verified the intended import. A later append precondition stopped
+without writing, then a unique closing-line replacement completed the record.

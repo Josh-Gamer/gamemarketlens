@@ -12,6 +12,7 @@ from dataclasses import dataclass
 from datetime import UTC, datetime
 from uuid import uuid4
 
+from pydantic import ValidationError
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 HEADER = b"x-gml-request-id"
@@ -70,6 +71,69 @@ def diagnostic_stage(phase: str) -> None:
     if trace is not None:
         trace.phase = phase
         trace.emit("request_stage")
+
+
+_RESULT_REASONS = {
+    "Duplicate joint critic selection.": "critic_duplicate",
+    "Joint critic selections must reference joint facts.": "critic_id_format",
+    "Critic original was changed.": "critic_original_mismatch",
+    "Critic entry has no original.": "critic_original_absent",
+    "Critic selection has no retained entry.": "critic_entry_absent",
+    "Critic quote selection is duplicated.": "critic_duplicate",
+    "Critic quote selection is outside its candidates.": "critic_candidate_mismatch",
+    "Critic opinion references are invalid.": "critic_opinion_references",
+    "Critic opinion failed its bounded trust filter.": "critic_opinion_filter",
+}
+_RESULT_PHASES = {
+    "synthesize_joint": "joint_result",
+    "validate_selection": "critic_selection",
+    "validate_facts": "critic_fact_integrity",
+    "_parse": "model_output",
+    "_publish": "report_publication",
+}
+
+
+def diagnostic_result_failure(error: Exception) -> None:
+    """Emit finite validation labels, never exception text or model/source input."""
+    trace = _current.get()
+    if trace is None:
+        return
+    phase = "result_validation"
+    current = error.__traceback__
+    while current is not None:
+        name = current.tb_frame.f_code.co_name
+        if name in _RESULT_PHASES:
+            phase = _RESULT_PHASES[name]
+        current = current.tb_next
+    reason = "unclassified"
+    kind = "other"
+    if isinstance(error, ValidationError):
+        kind = "schema_validation"
+        issues = error.errors(include_input=False, include_url=False)
+        for issue in issues:
+            inner = issue.get("ctx", {}).get("error")
+            if isinstance(inner, ValueError):
+                reason = _RESULT_REASONS.get(str(inner), reason)
+            issue_type = issue.get("type")
+            if reason == "unclassified" and issue_type in {
+                "too_long",
+                "too_short",
+                "string_too_long",
+                "missing",
+                "extra_forbidden",
+                "literal_error",
+                "string_pattern_mismatch",
+            }:
+                reason = "schema_" + issue_type
+    elif isinstance(error, ValueError):
+        kind = "value_validation"
+        reason = _RESULT_REASONS.get(str(error), reason)
+    trace.emit(
+        "result_validation_failed",
+        validation_phase=phase,
+        validation_kind=kind,
+        reason=reason,
+    )
 
 
 def response_reference(scope: Scope) -> list[tuple[bytes, bytes]]:

@@ -53,6 +53,7 @@ from game_market_intel.api.bff_research_http_common import (
 )
 from game_market_intel.api.bff_session_runtime import canonical_origin
 from game_market_intel.api.bff_trial_models import TrialSearchData
+from game_market_intel.api.request_diagnostics import diagnostic_result_failure
 from game_market_intel.authentication.business_session import (
     SessionAuthorizationRequired,
     bind_session,
@@ -497,6 +498,7 @@ def _service_failure(error: Exception) -> Response:
             ValueError,
         ),
     ):
+        diagnostic_result_failure(error)
         return safe_research_error(503, "report_result_unavailable")
     return safe_research_error(503, "service_unavailable")
 
