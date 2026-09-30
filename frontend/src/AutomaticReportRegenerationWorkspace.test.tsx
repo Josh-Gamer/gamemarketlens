@@ -102,9 +102,10 @@ describe("AutomaticReportRegenerationWorkspace", () => {
     fireEvent.click(confirm);
     expect(await screen.findByText("Same-scope regeneration completed."))
       .toBeInTheDocument();
-    expect(await screen.findByRole("heading", {
+    const resultHeading = await screen.findByRole("heading", {
       name: `${regenerated.json_export.research_object.title} — Current generated result`
-    })).toHaveFocus();
+    });
+    await waitFor(() => expect(resultHeading).toHaveFocus());
     expect(fetchMock).toHaveBeenCalledTimes(2);
     expect(fetchMock.mock.calls.map(([path]) => String(path))).toEqual([
       `/api/research-reports/history/${parent.history.report_id}/regeneration-intents`,

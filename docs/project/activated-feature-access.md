@@ -526,3 +526,19 @@ mypy: bff_private_identity inferred a zero/one-element tuple before appending th
 independent critic binding. Ruff passed; all later runtime gates were skipped.
 The variable now explicitly uses tuple[JointBinding, ...]; focused direct-file
 mypy and Ruff/format passed. This is a typing correction, not an assertion change.
+
+Corrected backend-only push CI36701572078/job109841989105 on769f07e passed:
+9725 backend/two existing skips,610-file Linux/win32 typing and both offline
+CLI paths. Frontend/extension were deliberately skipped by push classification.
+The same-SHA complete dispatch36701766141/job109844022673 passed backend/typing
+but failed one frontend focus assertion after757 passes. The old regeneration
+test observed a rendered result before the production double-animation-frame
+focus transfer; it now waits for the same focus assertion on the cached heading.
+No product focus behavior, asserted target, timeout, worker or retry changed.
+The owning six tests passed locally. This is not recorded as a new full-suite
+pass; subsequent applicable CI still owns delivery acceptance.
+
+The author also explicitly requested clearing A before real testing. Normal
+owner-scoped deletion and refreshed0/5 evidence are recorded once in
+[custody](custody.md#september30-account-a-report-cleanup). Downloaded PDFs,
+other accounts and independent custody objects were outside that deletion.

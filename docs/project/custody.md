@@ -15,6 +15,33 @@ Fresh UTC at task start: **2026-09-25T15:22:45Z**. All six deadlines below were 
 
 A's earlier archived occupancy was5/5. The author later explicitly authorized deleting all A historical reports in this task. [The disposition record](report-disposition-2026-09-25.md) confirms all five named reports removed and a refreshed0/5 UI observation. The table retains their original custody dates for provenance; report deletion does not imply independent receipt/copy/backup deletion. The September26 controlled joint saved new root `report-39872cccfe7c` and read back1/5; this does not reverse any old deletion. That root, its two canonical Downloads copies and necessary bounded task evidence have the separately approved deadline **2026-10-02T16:00:00Z**, under A/local-author/task custody respectively; see [joint acceptance](joint-live-acceptance.md). No old object's deadline was extended. B remains disabled/preserve-data and was not touched.
 
+## September30 account A report cleanup
+
+The author explicitly requested deleting all existing account A reports before
+the next real source test. After the author restored A login, the normal report
+library and each confirmation dialog identified these four active reports:
+
+| Report | Subject |
+| --- | --- |
+| report-4e32e97fc2d3 | Final Fantasy VII Remake |
+| report-ccf186821e3c | Vampire Crawlers |
+| report-cc4f2811668a | Vampire Crawlers |
+| report-39872cccfe7c | Hollow Knight |
+
+Each was removed once through its normal owner-scoped UI. The list decreased
+4 to3 to2 to1 to0; an independent capacity refresh confirmed0/5. The external
+byte-verified JPEG records that final empty state at2026-09-30T10:19:41.389Z.
+No deletion HTTP body or storage-erasure receipt was captured, so this is
+application-level removal/absence evidence, not secure-erasure proof.
+
+This supersedes the active saved-root retention instruction for those four
+exact reports only. Existing downloads (including the reader PDF), independent
+copies/backups/receipts, security/audit/cost records and other accounts were not
+deleted. Their original separate obligations and unknowns remain. No new model
+generation was used to establish the empty library; normal saved-report viewing
+may load separately admitted presentation images. The next test starts from
+zero saved reports and retains the adopted five-slot/manual-deletion policy.
+
 ## September26 R4 approved expired-object disposition
 
 The author explicitly authorized deleting the four expired pre-migration backups
