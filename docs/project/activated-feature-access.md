@@ -171,6 +171,24 @@ sample classifications were reviewed without changes: their independent limits
 and historical samples remain accurate. The legacy sample path is now under
 docs/guides/legacy. No unrelated documentation or generated report was changed.
 
-Remaining work is material CI, compatible production adoption, actual live
-readback and the compact delivery status correction. No runtime or database
-change has yet shipped for this slice.
+Material6315d00693922f69e0a911a342c6646b1d48bbb4 was delivered by native
+feature/FF/main-only push. CI36668510498/job109738276149 passed Ruff and complete
+typing but failed13 backend assertions (9603 passed,two existing skips).
+Ten assertions still named the predecessor Alembic head; three retained old
+metadata query limits. The test correction adds r4pa0030 to the exact30-revision
+linear graph, retains predecessor hashes/edges and denial assertions, and matches
+the reviewed table/column sentinels. A local intermediate attempt incorrectly
+applied the private function count to a base-profile fixture; that assertion
+was corrected back to the base63 bound. Focused migration63 and metadata59 tests
+then passed; changed11-file Ruff lint/format passed. Downstream frontend/extension
+and CLI steps in the failed run were skipped, not accepted.
+
+The September30 04:20:57.848454Z fresh hidden-input preflight independently
+confirmed all three existing accounts active, all five provider allowances
+present and no outstanding held/active/discovery work. Database writes were zero;
+credentials remain only in the waiting input process. No supplier allowance or
+consumption was refreshed.
+
+Remaining work is corrected material CI (including the previously skipped browser
+suites), compatible production adoption, live readback and the compact status
+correction. Production runtime and database are unchanged for this slice.
