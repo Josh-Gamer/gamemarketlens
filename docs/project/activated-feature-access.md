@@ -1,6 +1,6 @@
 # Private research access and complete search
 
-Status: approved implementation in progress; no production adoption is claimed.
+Status: code delivered; private-access database adoption is incomplete.
 Primary record for the current feature-access slice, based on pushed main
 `90ad5476048737070a3ac1a1023f9bf5598cb5cc`. The prior
 [Vampire preparation incident](trial-preparation-failure.md) is closed separately;
@@ -186,9 +186,30 @@ and CLI steps in the failed run were skipped, not accepted.
 The September30 04:20:57.848454Z fresh hidden-input preflight independently
 confirmed all three existing accounts active, all five provider allowances
 present and no outstanding held/active/discovery work. Database writes were zero;
-credentials remain only in the waiting input process. No supplier allowance or
-consumption was refreshed.
+credentials stayed only in that input process, which later exited. No supplier
+allowance or consumption was refreshed.
 
-Remaining work is corrected material CI (including the previously skipped browser
-suites), compatible production adoption, live readback and the compact status
-correction. Production runtime and database are unchanged for this slice.
+Corrected f9fcf9dd5d55f4e1ee95fefd0fdab3d794a8bf90 passed push CI36669306548
+and complete dispatch CI36669437875/job109742069874. Every required backend,
+frontend, extension, CLI and build step succeeded. Compatible Render deployment
+dep-dau999ff3r2c73elmjng started joint_trial at04:49:47.387587Z and became
+Live September30 04:49:56Z. Its selector remained the predecessor policy.
+
+The first production migration attempt began06:08:29.447666Z and stopped
+06:08:40.411997Z with IntegrityError inside the migration transaction, before
+any membership grant. No Render policy change was saved. Independent production
+rollback readback remains required; transactional rollback alone is not that proof.
+
+A new occupied-SC2 task-PostgreSQL regression reproduced SQLSTATE23502 on
+research_trial_discovery_runs.owner_user_id. Forced RLS hid the old records
+from the schema role during backfill. The correction switches only that UPDATE
+to the existing function-owner policy and restores the schema role before DDL;
+no privilege, policy or frozen catalog change is needed. The initial regression
+fixture had an invalid synthetic digest length; it was corrected to32 bytes
+before the migration defect was reproduced. Empty-database acceptance had missed
+this case. The corrected run (suffixd19dbf47c1d6) passed populated migration:
+four old runs across two owners retain every original field with exact owner
+backfill and zero automatic memberships. The SC3 fingerprint remains f8166d6d...;
+all SC2/SC3 consumers and the complete private A/B/C17/failure/five-slot/image
+HTTP flow passed. Fresh material CI, production readback/adoption and compact
+status correction remain the current completion gates.

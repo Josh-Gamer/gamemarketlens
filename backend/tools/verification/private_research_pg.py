@@ -32,6 +32,8 @@ from tools.verification.offline_isolation import (
 )
 from tools.verification.private_research_cases import verify as verify_members
 from tools.verification.private_research_http import verify as verify_http
+from tools.verification.private_research_migration import seed as seed_migration
+from tools.verification.private_research_migration import verify as verify_migration
 from tools.verification.r6_browser_database import (
     database,
 )
@@ -53,8 +55,23 @@ def verify(resources, output, *, catalog_only=False):
         with migration.begin() as c:
             upgrade_visual_cache_schema(c)
         verify_profiles(resources, "gml-security-v2-trial")
-        with migration.connect() as c:
-            pg._run_alembic(c, "upgrade", "r4pa0030")
+        prior_runs = seed_migration(resources)
+        try:
+            with migration.connect() as c:
+                pg._run_alembic(c, "upgrade", "r4pa0030")
+        except pg.FoundationVerificationError as error:
+            original = getattr(error.__context__, "orig", None)
+            diag = getattr(original, "diag", None)
+            print(
+                {
+                    "migration_sqlstate": getattr(original, "sqlstate", None),
+                    "column": getattr(diag, "column_name", None),
+                    "table": getattr(diag, "table_name", None),
+                },
+                flush=True,
+            )
+            raise
+        verify_migration(resources, prior_runs)
         with admin.connect() as c:
             snapshot = private_catalog_snapshot(c)
             count = c.scalar(text("SELECT count(*) FROM gmi.private_research_members"))

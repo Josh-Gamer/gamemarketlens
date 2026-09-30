@@ -32,8 +32,12 @@ CREATE TABLE gmi.private_research_members (
     PRIMARY KEY(trial_id,owner_user_id)
 );
 ALTER TABLE gmi.research_trial_discovery_runs ADD COLUMN owner_user_id uuid;
+-- Forced RLS hides existing runs from the DDL owner. Use the existing
+-- function-owner policy for this backfill, then restore the DDL role.
+SET LOCAL ROLE gmi_auth_function_owner;
 UPDATE gmi.research_trial_discovery_runs d SET owner_user_id=t.owner_user_id
     FROM gmi.research_trials t WHERE d.trial_id=t.trial_id;
+SET LOCAL ROLE gmi_schema_owner;
 ALTER TABLE gmi.research_trial_discovery_runs
     ALTER COLUMN owner_user_id SET NOT NULL,
     ADD FOREIGN KEY(owner_user_id) REFERENCES gmi.users(user_id) ON DELETE RESTRICT;
