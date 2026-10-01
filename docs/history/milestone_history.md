@@ -4,13 +4,15 @@ Status: compact historical entries and compatibility navigation. Current adopted
 
 ## October1 — Readable saved evidence notes
 
-[Primary record](../project/reader-evidence-notes.md): web disclosures, accurate
-evidence status and typed player/critic explanations; PDF v9 retains exact notes
-in its appendix. Local15 backend/7 frontend cases, typing/lint, three measured
-reflow widths and synthetic27-page review passed. Original/hostile-text checks
-remain; initial fixture, type, formatting and browser failures are retained.
-Material CI/deployment are unobserved at this entry. Wikidata/translation and other
-backlog work continue. No credentials/migration or PR/tag/Release.
+[Primary record](../project/reader-evidence-notes.md): native feature/FF/main
+delivered d2e3234 then corrected c27532f. CI36885883930/job110448937440 passed
+10117 backend/two skips,651-file Linux/win32 typing,834 frontend,129 extension,
+Ruff834 files, guarded CLI and builds/loader. Render Auto-Deploy
+dep-dav81glg1s2s73dgm020 was observed Live October1 15:51Z, duration1m37s.
+Native/connector authority agreed. Initial CI hid edition scope; the correction
+keeps it visible, expands seven-chapter tests and preserves exact originals.
+The primary record owns all failures, synthetic browser/PDF evidence and omitted
+native-download/200% checks. Other backlog work continues. No PR/tag/Release.
 
 ## October1 — Provider-native production adoption
 

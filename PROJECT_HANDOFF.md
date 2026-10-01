@@ -6,12 +6,19 @@ This is a rolling snapshot, not an append-only history. Start with [AGENTS](AGEN
 
 ## Fresh authority and baseline
 
-Reader evidence-note presentation is the current coherent backlog slice on
-codex/reader-evidence-notes from e4f29ce. [Its primary record](docs/project/reader-evidence-notes.md)
-owns typed sample explanations, collapsed originals, evidence status and PDF v9,
-15 backend/7 frontend focused passes, typing/lint, synthetic reflow and PDF review.
-Material CI and deployment are not yet observed. Wikidata profile readability and
-translated reports remain open; the rest of the backlog continues. No PR/tag/Release.
+Readable evidence notes delivered through codex/reader-evidence-notes/FF/main:
+initial d2e3234, corrected material c27532f76952f05ff539592429c523ba65fd764b,
+tree746905d97577cfe5208af8e49d70a71aeb11def9.
+[CI36885883930](https://github.com/Josh-Gamer/game-market-intelligence-agent/actions/runs/36885883930)/
+job110448937440 passed10117 backend/two skips,651-file Linux/win32 typing,
+834 frontend,129 extension,834-file Ruff, guarded CLI and builds/loader.
+Render Auto-Deploy dep-dav81glg1s2s73dgm020 was observed Live October1
+15:51Z at c27532f, duration1m37s. Fresh native/connector refs agreed and both
+worktrees were clean before this correction. The [primary record](docs/project/reader-evidence-notes.md)
+retains the initial CI edition-attribution failure, corrected19 frontend/3 backend
+cases, visible edition scope, collapsed originals and synthetic browser/PDF checks.
+Native download and real200% were not renewed. Wikidata readability/response
+bounds, translation and other backlog work continue. No PR/tag/Release.
 
 Production provider-native identity adoption is complete at r4ni0032/SC4.
 The [primary receipt](docs/project/provider-native-adoption.md) owns the single
