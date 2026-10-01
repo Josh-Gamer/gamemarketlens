@@ -97,6 +97,24 @@ two-sided context resolved them. Nonexistent guessed file paths and invalid
 Windows wildcard searches were read-only failures, not product test results.
 No test assertion was weakened, timeout/retry added or dependency repaired.
 
+The initial material CI36920981025/job110566659547 failed16 inventory expectations
+while10139 tests passed and two existing cases skipped. Ten migration graph tests
+still named the previous physical head; six HTTP inventory tests omitted the new
+authenticated image route. Exact new head/35-revision graph and explicit extra
+POST operation replace those old expectations; old revision hashes and exact-set
+assertions remain. The focused failed-case selection passed18 cases. A preceding
+327-case run reached100% without failures but its final exit field was absent;
+it is not used as the final exit proof. Eight artwork frontend cases and TypeScript
+passed, including newly covered already-expired response rejection before Blob
+creation. Full corrected material CI remains required.
+
+The first material commit included one trailing blank line caught by the staged
+diff check;3565654 removes it. A Render Deploys locator matched two links; the
+fresh navigation snapshot and scoped sidebar link resolved it. These are retained
+verification/locator failures, not omitted gates. Production adoption is still
+unperformed. The exact restricted-role helper rehearsal passed and preserved all
+existing rows; no production password has been requested or received.
+
 ## Documentation review
 
 The frontend guide, source-support guide, docs index and backlog describe the

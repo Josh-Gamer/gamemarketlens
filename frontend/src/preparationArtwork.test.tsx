@@ -116,6 +116,16 @@ it("preserves loaded artwork through a same-session check and clears it on unmou
   expect(state.revoke).toHaveBeenCalledWith(state.url);
 });
 
+it("rejects an already expired image before creating any browser URL", async () => {
+  const state = await mount(async () => new Response(bytes, { headers: { ...headers,
+    "X-GML-Image-Expires": new Date(now - 1000).toISOString().replace(/\.\d{3}Z$/, "Z") } }));
+  await screen.findByText("Artwork is unavailable. You can still generate your report.");
+  expect(state.create).not.toHaveBeenCalled();
+  expect(screen.queryByRole("img")).not.toBeInTheDocument();
+  expect(screen.getByRole("button", { name: "Generate report" })).toBeEnabled();
+  expect(state.imageCalls()).toHaveLength(1);
+});
+
 it("removes expired bytes without starting another image request", async () => {
   let finish!: (response: Response) => void;
   const state = await mount(() => new Promise(resolve => { finish = resolve; }));
