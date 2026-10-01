@@ -119,7 +119,11 @@ after the final implementation had no new console errors. Two captures with clip
 origin0 on scrolled documents contained blank regions and are excluded from
 visual evidence; capture coordinates now use the actual CSS page offset. Temporary
 synthetic artifacts are retained. Exact-edit guard rejections occurred before
-writes; corrected bounded spans were checked and read back.
+writes; corrected bounded spans were checked and read back. A pre-closure docs
+review found the frontend guide still stated the old whole-graph8MiB budget;
+a same-slice material correction aligns that already affected guide with the
+implemented bounded regional-font amendment. It changes no executable bytes;
+CI classification and actual required checks remain authoritative.
 
 ## Remaining approved work
 
