@@ -10,7 +10,9 @@ admitted r4wb0033/gml-security-v5-wikidata and the durable visual catalog.
 The fresh credential process closed16:36:19Z. Resume dep-dav8o7d9fdbs73d6vuh0
 from3b210c3 succeeded,1m31s. No account/report/membership/allowance row changes;
 full private rows were not read. No new report/source/model or visual acceptance.
-Markdown-only receipt; runtime/native suites omitted. Other backlog continues.
+Markdown-only receipt delivered via codex/wikidata-bound-adoption/FF/main
+as17eb113; native refs/direct remote and connector agreed. Runtime/native suites
+omitted, not passed. Other backlog continues.
 
 ## October1 — Bounded Wikidata game-profile response — preceding delivery
 

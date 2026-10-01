@@ -18,7 +18,9 @@ CI36891135061/job110466752326 passed10130 backend/two existing skips,
 654-file Linux/win32 typing,840-file Ruff and guarded offline CLI.
 Frontend/extension scope-SKIPPED. The prior A session is signed out; fresh live
 report/independent-source acceptance remains open. Native report artwork and
-remaining backlog continue. This adoption receipt is Markdown-only: runtime,
+remaining backlog continue. The Markdown-only adoption receipt was delivered through
+codex/wikidata-bound-adoption/FF/main as17eb11344431e0cfe7a7914bba11fb3a9315fcad;
+fresh native refs/direct remote and GitHub connector agreed. Runtime,
 layout/real200% and native-download suites omitted, not passed. No PR/tag/Release.
 
 Production provider-native identity adoption is complete at r4ni0032/SC4.
