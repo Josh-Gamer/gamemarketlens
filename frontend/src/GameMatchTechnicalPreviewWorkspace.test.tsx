@@ -472,11 +472,12 @@ describe("GameMatchTechnicalPreviewWorkspace", { timeout: 15_000 }, () => {
       .toBeInTheDocument();
 
     fireEvent.click(within(selected).getByRole("button", { name: "Change game" }));
-    await waitFor(() => expect(select).toHaveFocus());
+    const restoredSelect = screen.getByRole("button", { name: "Select Synthetic Lantern" });
+    await waitFor(() => expect(restoredSelect).toHaveFocus());
     expect(screen.queryByRole("heading", { name: "Selected game identity" }))
       .not.toBeInTheDocument();
 
-    fireEvent.click(select);
+    fireEvent.click(restoredSelect);
     const selectedAgain = await screen.findByRole("heading", {
       name: "Selected game identity"
     });

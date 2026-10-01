@@ -90,6 +90,23 @@ fresh external basetemp. Setup/current-worktree Python authority and per-worktre
 Vitest process preflights passed. Complete suites, full Linux/win32 typing and builds
 were NOT RERUN locally: actual material CI owns them.
 
+## Material CI focus regression
+
+Material a35ece3 / CI36805899299 passed9883 backend/two skips, complete623-file
+Linux/win32 typing, Ruff and both offline CLI paths. The full frontend run had
+763 passing cases and one focus assertion failure; later build/extension steps
+were skipped, so this run did not pass. Folding remounted the original selection
+button, and the results effect also stole restored focus when the chosen ID cleared.
+A stable button ID now resolves the current node; results focus is driven by result,
+request state and preparation changes rather than a cleared chosen ID. The test
+reacquires the mounted button and retains the focus/reselection assertions.
+The first correction-only run still failed that assertion (29 passed); removing
+the competing chosen-ID effect trigger fixed it. Focused30 cases passed in33.24s;
+typecheck passed. Synthetic IAB selection/Change game visibly returned focus to the
+current selection button. The fixture's initial en-US/en mismatch failed its guard
+and was corrected before that observation. No provider/model request occurred.
+A new actual material CI is required; no retries/workers/timeouts were changed.
+
 ## Browser acceptance and evidence limits
 
 The actual React App, session/workflow owners, guards and styles were exercised

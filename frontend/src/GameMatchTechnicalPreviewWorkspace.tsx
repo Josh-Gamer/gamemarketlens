@@ -258,6 +258,7 @@ function MatchCard({
       </div>
       <div className={styles.selectionAction}>
         {match.capabilities.identity_selectable && <Button
+          id={`game-match-select-${match.match_id}`}
           className={[buttonStyles.button, buttonStyles.primary].join(" ")}
           onClick={(event) => onSelect(match, event.currentTarget)}
           disabled={disabled || selectionReason !== null}
@@ -404,7 +405,7 @@ export function GameResearchWorkspace({
   useEffect(() => {
     if (active && workflowCurrent() && result && !jointIdentity &&
         (state === "completed" || state === "failed" && chosenMatchId !== null)) queueFocus(() => resultsHeading.current);
-  }, [active, result, state, jointIdentity, chosenMatchId]);
+  }, [active, result, state, jointIdentity]);
   useEffect(() => {
     if (active && workflowCurrent() && selected) queueFocus(() => selectedHeading.current);
   }, [active, selected]);
@@ -624,7 +625,8 @@ export function GameResearchWorkspace({
     clearSteamState();
     setSelected(null);
     setAnnouncement("Selected game cleared. Search results were preserved.");
-    queueFocus(() => lastSelectButton.current?.isConnected ? lastSelectButton.current : resultsHeading.current);
+    queueFocus(() => lastSelectButton.current?.isConnected ? lastSelectButton.current
+      : document.getElementById(`game-match-select-${chosenMatchId}`) ?? resultsHeading.current);
   }
 
   function invalidateWholeSelection(field: string | null): void {
