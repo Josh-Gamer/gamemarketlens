@@ -22,18 +22,30 @@ confirmed the visible result. Required local native PNG proof remains separate.
 Fresh native refs/direct remote/GitHub agreed at e47ffb4 with both worktrees clean
 before this compact two-file status correction. No PR/tag/Release specified.
 
-Current approved slice on `codex/traditional-interface-search`, based on
-8b9657f: [Traditional UI and real regional typography](docs/project/traditional-interface-typography.md)
-is implemented locally, UNCOMMITTED and NOT DEPLOYED. The reviewed1,372-key catalog,
-regional Source Han CN/TW fonts and actual400/500/600/700 hierarchy have focused
-test, protected-build, strict bundle-loader and final320/390/640px browser proof.
-Full regional-source coverage uses34 bounded WOFF shards; it is not limited to
-fixed UI copy. The author set and confirmed real Chrome200% on the exact test
-page; subsequent agent reflow, keyboard/focus, dialogs, private-session boundary,
-console and loopback-network checks passed. Full suites remain CI-owned,
-not locally passed; material delivery and actual CI are the next required gates.
-Items15 search logic/Traditional search and16 initial-JS optimization are separately
-approved and remain unimplemented; their exact findings are in the same record.
+Traditional UI and real regional typography delivered on
+`codex/traditional-interface-search` through native feature/FF/main: implementation
+`2d33f3fdef262d3edfc171be5b7e40ea552786c8`, tree
+`8a3606133793595debffabbdffdd4c805cfe4717`, parent8b9657f; guide-only correction
+advanced material to `f4b430652e05d0a277f904a9c895bda34d7804de` through a72a495.
+[Initial CI36823948244](https://github.com/Josh-Gamer/game-market-intelligence-agent/actions/runs/36823948244)
+and [final CI36824147565](https://github.com/Josh-Gamer/game-market-intelligence-agent/actions/runs/36824147565)
+(job110247792324) both passed9932 backend/two skips,630-file Linux/win32 typing,
+800 frontend,129 extension, Ruff, two guarded CLI paths and protected builds/loader.
+[The primary record](docs/project/traditional-interface-typography.md) owns the
+1,372-key catalog, complete CN/TW source coverage, true400/500/600/700 hierarchy,
+finite font-budget amendment and local focused/320/390/640/native-PNG acceptance.
+The author confirmed exact-tab Chrome200%; subsequent in-page acceptance passed.
+Full suites were CI-owned, not rerun locally. Render dep-dauvpvff3r2c738ceca0
+was observed Live at2d33f3f (06:27:45Z). Public Methodology switched to Traditional,
+loaded bounded400–700 faces, showed700/600/500 headings and400 body, with no overflow,
+resource failures or new console warnings/errors. Live JPEG read-back hash starts
+`daea54345aa4`; a CDP CSS-enable timeout did not supply platform-font evidence.
+Local native PNG/real-outline proof remains separate. No provider/model call,
+report generation/deletion or PDF export ran. Fresh native refs/direct remote and
+GitHub agreed atf4b4306 before this compact two-file status correction; no PR/tag/Release.
+Items15 search logic/Traditional search,16 initial-JS optimization and report
+translation remain separately approved open work. Current typography stays CN/TW;
+centered Traditional punctuation is regional font design, not a zoom defect.
 
 October1 PDF export work was delivered through native feature/FF/main pushes:
 initial material80c9fa7 passed CI36815241169; corrected material

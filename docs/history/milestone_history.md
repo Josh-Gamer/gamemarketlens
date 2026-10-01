@@ -2,17 +2,19 @@
 
 Status: compact historical entries and compatibility navigation. Current adopted facts belong to the [handoff](../../PROJECT_HANDOFF.md), not an append-only production log. Entries record bounded results; historical approvals/windows cannot be inherited.
 
-## October1 — Traditional UI and real Han weights, local checkpoint
+## October1 — Traditional UI and real Han weights delivered
 
-[Single record](../project/traditional-interface-typography.md): the reviewed
-Traditional catalog and complete regional CN/TW variable-font coverage implement
-the author's400/500/600/700 hierarchy. Focused font/locale/admission tests,
-protected build/loader and final320/390/640px keyboard/reflow/PNG checks passed.
-The author corrected the initially wrong test page and confirmed exact-tab200%;
-subsequent agent in-page keyboard/reflow/dialog/session/console/network checks passed.
-Material Git delivery and full CI remain pending at this checkpoint. Search/item15,
-initial-JS/item16 and report translation remain separate approved open work.
-No source/model calls, real report deletion, PDF export or production mutation.
+[Single record](../project/traditional-interface-typography.md): native feature/FF/main
+on codex/traditional-interface-search delivered2d33f3f; guide-only corrections
+advanced material tof4b4306. CI36823948244 and36824147565 both passed9932 backend/
+two skips,630-file typing per platform,800 frontend,129 extension and all required
+gates. Focused font/locale/admission, protected build/loader,320/390/640px and
+user-established exact-tab200% in-page keyboard/reflow/dialog/session checks passed.
+Render dep-dauvpvff3r2c738ceca0 was observed Live at2d33f3f06:27:45Z; public TW
+Methodology loaded true400–700 faces without overflow/resource/console failures.
+The regional punctuation is intentional. No provider/model call, report
+creation/deletion or PDF export ran. Search/item15, initial-JS/item16, translation
+and the other explicitly retained UX items remain open; no PR/tag/Release.
 
 ## October1 — Methodology Chinese introduction wrapping
 
