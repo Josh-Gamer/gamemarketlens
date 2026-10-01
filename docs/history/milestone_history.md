@@ -4,13 +4,17 @@ Status: compact historical entries and compatibility navigation. Current adopted
 
 ## October1 — Readable Wikidata date observations
 
-[Primary record](../project/readable-wikidata-dates.md): exact-owned date-local
-web/PDF v10 presentation with original preservation and explicit unknowns.
-Focused backend/PDF/HTTP and12 frontend checks, type/build/lint and synthetic
-26-page PDF passed; Chrome320/390/640 keyboard/reflow passed. Initial fixture,
-typing and tool failures are retained. Full CI/delivery/readback are next;
-native download/Save As and real200% not claimed. No canonical schema, source
-permission or r6nv0034/SC6 change; other backlog work continues.
+[Primary record](../project/readable-wikidata-dates.md): material57481e664d44ddeb94330ed401f1fed3377a2667
+delivered feature/FF/main. CI36908332156/job110524423818 passed10142 backend/two
+existing skips,841 frontend,129 extension,849-file Ruff,660-file Linux/win32
+typing, guarded CLI and builds. Render dep-davallbtqb8s73f48620 Live57481e6,
+October1 14:47:49EDT,1m29s. Native refs/direct remote/GitHub agree; public page
+loaded index-CMobRpns.js with a clean console. Private readback awaits re-login;
+no live generation/download. Local26-page no-image PDF and320/390/640 keyboard/
+reflow passed; native Save As/real200% not newly claimed. Intermittent connector
+transport and ambiguous Render locators were resolved by bounded read-only
+inspection; no production mutation. Initial failures remain in the primary
+record. Schema/r6nv0034/SC6 unchanged; remaining backlog continues.
 
 ## October1 — Deferred research entry and native-artwork readback
 

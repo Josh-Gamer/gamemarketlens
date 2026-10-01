@@ -6,16 +6,19 @@ This is a rolling snapshot, not an append-only history. Start with [AGENTS](AGEN
 
 ## Fresh authority and baseline
 
-[Readable Wikidata dates](docs/project/readable-wikidata-dates.md) implements the
-remaining reported date-observation issue in item11 from513959e on
-codex/readable-wikidata. Web/PDF v10 use typed date-local conditions and preserve
-complete originals. Focused date/reader/PDF/HTTP checks,12 frontend cases,
-typecheck/build, Ruff and focused typing passed; synthetic26-page no-image PDF
-and measured320/390/640 keyboard/reflow acceptance passed. Material CI,
-delivery and deployed readback are next. Native download/Save As and real200%
-are not newly claimed. Canonical schema and adopted r6nv0034/SC6 remain.
-The primary record retains initial failures and exact acceptance limits.
-Other backlog items continue; no PR/tag/Release.
+[Readable Wikidata dates](docs/project/readable-wikidata-dates.md) delivered as
+57481e664d44ddeb94330ed401f1fed3377a2667, tree1b24d266ab211982f0dbb17071494edb6348bc04.
+[CI36908332156](https://github.com/Josh-Gamer/game-market-intelligence-agent/actions/runs/36908332156)/
+job110524423818 passed10142 backend/two existing skips,841 frontend,129 extension,
+849-file Ruff,660-file Linux/win32 typing, guarded CLI and production builds.
+Render dep-davallbtqb8s73f48620 is Live at57481e6 (October1 14:47:49EDT,1m29s).
+Fresh native refs/direct remote/GitHub agree. A fresh public page loaded
+index-CMobRpns.js with no console errors/warnings. Private report readback awaits
+account A re-login; no new live report/download is claimed. Web/PDF v10 use typed
+date-local conditions and preserve originals. Local26-page no-image PDF and
+320/390/640 keyboard/reflow passed; native Save As/real200% not newly claimed.
+Canonical schema and adopted r6nv0034/SC6 remain. Initial failures and limits
+remain in the primary record; other backlog items continue. No PR/tag/Release.
 
 [Deferred research entry](docs/project/deferred-research-entry.md) delivered as
 fcbcec8abd26a585b5df313e93cb405485ab9985, tree06068027df960bcd3f0cd7079e04381afae645b8.
