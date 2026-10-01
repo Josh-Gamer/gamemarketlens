@@ -66,7 +66,9 @@ The read-only DOM adapter lacks checkVisibility; locator visibility and DOM
 attributes supplied the bounded replacement observation. JPEG proof signature
 FFD8FF, SHA2568064b226985415ac7c6fde157e87da2d79f27c941910ad2f323e1851ea0c75e4.
 Task-owned synthetic artifacts remain external. Native download/PDF/Save As and
-production private readback were not rerun for this slice.
+production private readback were not rerun for this slice. Two prospective
+insertions were rejected by the old-span postcondition before writing; bounded
+two-sided context spans resolved the edits without partial writes.
 
 ## Documentation review
 
