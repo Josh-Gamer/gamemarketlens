@@ -4,14 +4,17 @@ Status: compact historical entries and compatibility navigation. Current adopted
 
 ## October1 — Native saved-report artwork
 
-[Primary record](../project/native-report-artwork.md): exact saved official IGDB
-binding enables native Web/PDF artwork; missing/conflicting identity stays excluded.
-Local247 regressions plus22 conflict checks and658-file typing passed. Restricted
-PG18.6 proves row-preserving r6nv0034, five-function-only catalog changes, SC5/SC6
-admission and actual HTTP owner/cache/revocation/no-image/immutable-original cases.
-Initial startup-set and import-root failures are retained. Material delivery/CI
-pending; production remains SC5. The prior cap's live follow-up saved native Genshin
-with Wikidata acquired, A2/5, but still hit the pre-fix image404. Other backlog open.
+[Primary record](../project/native-report-artwork.md): verified native IGDB bindings
+enable Web/PDF artwork without changing originals, ownership or image custody.
+Material9cf676d (tree dfbb9e31fbd0a0a226118234761343f77b5aef04) delivered FF/main.
+CI36896976967/job110486300788 passed10135 backend/two skips,658-file Linux/win32
+typing,847-file Ruff and both offline CLI paths; frontend/extension scope-SKIPPED.
+Render dep-dav99jad0e5s73ain12g Live at9cf676d,1m24s. Production remains SC5.
+The fresh helper passed restricted-role SC5-to-SC6 review/migration/readback with
+unchanged rows; initial absent-container failure retained and corrected.
+Local247+22 regressions and actual PG/HTTP owner/cache/revocation/no-image/original
+checks passed. The cap's native Genshin follow-up acquired Wikidata, A2/5.
+Native artwork adoption, independent live evidence and other backlog remain open.
 
 ## October1 — Production Wikidata response-bound adoption — preceding receipt
 
