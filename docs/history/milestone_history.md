@@ -11,7 +11,8 @@ passed14:35:38Z, credential process closed14:35:58Z. Resumed Render
 rows were not. Existing memberships/capacity/account bindings remain. Helper
 failures and initial rebuild502 are retained. Native generation awaits A sign-in;
 other backlog work continues. Markdown-only runtime gates omitted; documentation
-delivery remains to finish on codex/native-source-adoption. No PR/tag/Release.
+receipt42887d3 delivered through codex/native-source-adoption/FF/main and authority
+read back through native Git and GitHub. No PR/tag/Release.
 
 ## October1 — Native same-scope continuation
 

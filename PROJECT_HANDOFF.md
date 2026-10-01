@@ -11,8 +11,8 @@ The [primary receipt](docs/project/provider-native-adoption.md) owns the single
 14:34:40Z commit, independent14:35:38Z catalog readback, closed credential process,
 retained helper failures and resumed Render dep-dav6vo17lnhs73b5lgbg Live14:37:41Z
 from c9860e0. Private membership/capacity and account bindings are unchanged.
-Real native-source generation awaits ordinary A sign-in. This docs-only adoption
-slice is on codex/native-source-adoption from c9860e0; delivery is not yet complete.
+Real native-source generation awaits ordinary A sign-in. The docs-only adoption
+receipt was delivered via codex/native-source-adoption/FF/main as42887d35488153cc130e9e53b13ff58d03bb1dc4; fresh native/connector authority agreed.
 New runtime/visual/download suites are omitted for Markdown-only edits.
 The earlier pre-adoption SC3 statements below are historical checkpoints;
 this receipt and the runtime baseline supersede only that adoption status.
