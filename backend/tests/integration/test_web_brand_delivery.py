@@ -33,6 +33,7 @@ def test_named_pages_are_public_generic_shells_and_not_private_reports(
             "/research",
             "/library",
             "/account",
+            "/login",
             "/methodology",
             "/reports/report-000000000001",
         ):

@@ -73,6 +73,26 @@ afterEach(() => {
 });
 
 describe("RecentReportsWorkspace", () => {
+  it("deletes from the management row without reading the report and restores focus on cancellation", async () => {
+    const detail = createIgdbHistoryReadData();
+    const { fetchMock, getListCalls } = installHistoryFetch([detail]);
+    render(<RecentReportsWorkspace active managing requestedReportId={null} />);
+    const remove = await screen.findByRole("button", { name: /^Delete saved report:/ });
+    fireEvent.click(remove);
+    expect(screen.getByRole("dialog")).toHaveTextContent(detail.history.report_id);
+    fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+    await waitFor(() => expect(remove).toHaveFocus());
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    fireEvent.click(remove);
+    const confirm = screen.getByRole("button", { name: "Confirm delete" });
+    fireEvent.click(confirm); fireEvent.click(confirm);
+    await screen.findByText("No recent reports have been saved yet.");
+    await waitFor(() => expect(screen.getByRole("heading", { name: "Recent reports" })).toHaveFocus());
+    expect(fetchMock.mock.calls.filter(([, init]) => init?.method === "DELETE")).toHaveLength(1);
+    expect(getListCalls()).toBe(2);
+    expect(fetchMock.mock.calls.every(([path, init]) =>
+      String(path) === "/api/research-reports/history" || init?.method === "DELETE")).toBe(true);
+  });
   it("loads the exact backend order once and opens an ordinary report read-only", async () => {
     const first = createIgdbHistoryReadData();
     const second = createCombinedHistoryReadData();

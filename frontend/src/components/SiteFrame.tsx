@@ -50,7 +50,7 @@ export function SiteFrame({ children, account, accountIntro }: { children: React
     </header>
     <main id="main-content" tabIndex={-1}>
       {accountIntro}
-      <div className="gml-account-strip" data-account-page={location.pathname === "/account" ? "true" : "false"}>{account}</div>
+      <div className="gml-account-strip" data-account-page={["/account", "/login"].includes(location.pathname) ? "true" : "false"}>{account}</div>
       {children}
     </main>
     <footer className="gml-site-footer">

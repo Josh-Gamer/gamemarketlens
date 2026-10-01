@@ -2,6 +2,17 @@
 
 Status: compact historical entries and compatibility navigation. Current adopted facts belong to the [handoff](../../PROJECT_HANDOFF.md), not an append-only production log. Entries record bounded results; historical approvals/windows cannot be inherited.
 
+## October1 — Login, library and research presentation
+
+[Single record](../project/login-library-research-ux.md): branded /login, library
+management/delete confirmation, selection focus/folding, clearer Steam guidance
+and Chinese headings. Focused/type/Ruff and synthetic320/390/640px interaction
+checks passed; retained failures and unrun real200%/live gates remain explicit.
+Material Git/CI delivery has not run. Auth0 custom domain verified, runtime issuer
+unchanged; the user approved a separate account-preserving migration/cutover.
+Edition pricing, preparation artwork and pre-generation Steam acquisition remain
+continuing backend work; SC3 and source permissions are unchanged.
+
 ## September30 — PDF cover navigation and metadata follow-up
 
 [Primary follow-up](../project/reader-facing-research-pdf.md#september30-cover-navigation-and-metadata-follow-up):

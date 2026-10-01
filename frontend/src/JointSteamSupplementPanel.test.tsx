@@ -44,8 +44,7 @@ function mount() {
   return { ...view, result, busy };
 }
 async function prepare() {
-  fireEvent.click(screen.getByRole("button", { name: "Find Steam candidates" }));
-  fireEvent.click(screen.getByRole("button", { name: "Confirm Steam game" }));
+  expect(screen.getByRole("button", { name: "Find Steam candidates" })).not.toBeVisible();
   fireEvent.click(screen.getByRole("button", { name: "Supplement Steam store page" }));
   await screen.findByText("Waiting for your explicit Send. No model task is running.");
   await act(async () => undefined);
@@ -61,7 +60,9 @@ function receive(overrides: Record<string, unknown> = {}) {
 }
 it("opens without discovery, pairing, collection or generation and explains the optional extension", () => {
   mount();
-  expect(screen.getByText(/without installing an extension/)).toBeVisible();
+  expect(screen.getByText(/skip the store-page supplement/)).toBeVisible();
+  expect(screen.getByText(/does not guarantee access to Steam Store content/)).toBeVisible();
+  expect(screen.getByRole("button", { name: "Supplement Steam store page" })).toBeEnabled();
   expect(mocks.workflow.beginJointSteamSupplement).not.toHaveBeenCalled();
   expect(mocks.workflow.runJointSteamSupplement).not.toHaveBeenCalled();
 });
@@ -96,9 +97,8 @@ it("does not call an unconfirmed publication saved, and does not retry", async (
 it("reports a pairing failure without starting generation", async () => {
   mocks.workflow.beginJointSteamSupplement.mockResolvedValue({ data: null, warnings: [], errors: [{ message: "Pairing expired. Prepare a new supplement." }] });
   mount();
-  fireEvent.click(screen.getByRole("button", { name: "Find Steam candidates" }));
-  fireEvent.click(screen.getByRole("button", { name: "Confirm Steam game" }));
-  fireEvent.click(screen.getByRole("button", { name: "Supplement Steam store page" }));
+  const supplement = screen.getByRole("button", { name: "Supplement Steam store page" });
+  fireEvent.click(supplement);
   await screen.findByText("Pairing expired. Prepare a new supplement.");
   expect(mocks.workflow.runJointSteamSupplement).not.toHaveBeenCalled();
 });
@@ -111,7 +111,9 @@ it("clears a waiting pair on hard invalidation without replaying it", async () =
   expect(mocks.workflow.runJointSteamSupplement).not.toHaveBeenCalled();
 });
 it("cancels despite full report capacity and prevents changing identity while waiting", async () => {
-  mount(); await prepare();
+  const view = mount(); await prepare();
+  expect(view.busy).toHaveBeenLastCalledWith(true);
+  fireEvent.click(screen.getByText("Review Steam identity"));
   expect(screen.getByRole("textbox", { name: "Steam AppID or store link" })).toBeDisabled();
   mocks.workflow.canGenerate.mockReturnValue(false);
   fireEvent.click(screen.getByRole("button", { name: "Cancel supplement" }));
@@ -129,8 +131,6 @@ it("restores keyboard focus to the supplement action after cancellation", async 
 it.each([false, true])("expires the original pair without renewal, received=%s", async received => {
   vi.useFakeTimers();
   mount();
-  fireEvent.click(screen.getByRole("button", { name: "Find Steam candidates" }));
-  fireEvent.click(screen.getByRole("button", { name: "Confirm Steam game" }));
   await act(async () => fireEvent.click(screen.getByRole("button", { name: "Supplement Steam store page" })));
   expect(document.querySelector("#gmi-steam-page-handoff-marker")).not.toBeNull();
   if (received) receive();

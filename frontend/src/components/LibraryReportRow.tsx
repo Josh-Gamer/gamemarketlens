@@ -7,10 +7,11 @@ import Button from "./ui/button";
 import "../styles/library.css";
 import { useUiCopy, UiText } from "../i18n/InterfaceLanguage";
 
-export function LibraryReportRow({ report, selected, disabled, onOpen, registerOpener }: {
+export function LibraryReportRow({ report, selected, disabled, onOpen, onDelete, registerOpener }: {
   report: ReportSummaryPresentation; selected: boolean; disabled: boolean;
   onOpen: (report: ReportSummaryPresentation, opener: HTMLButtonElement) => void;
   registerOpener: (element: HTMLButtonElement | null) => void;
+  onDelete?: (report: ReportSummaryPresentation, opener: HTMLButtonElement) => void;
 }) {
   const t = useUiCopy();
   return <article className="gml-library-row" data-selected={selected || undefined}>
@@ -25,6 +26,13 @@ export function LibraryReportRow({ report, selected, disabled, onOpen, registerO
         {report.parentId && <><dt><UiText text={"Parent report"} /></dt><dd>{report.parentId}</dd></>}<dt><UiText text={"Generation"} /></dt><dd>{report.generation}</dd>
       </dl></details>
     </div>
-    <Button ref={registerOpener} aria-current={selected ? "true" : undefined} aria-label={t("Open saved report: {value1}", { value1: report.title })} disabled={disabled} onClick={event => onOpen(report, event.currentTarget)}><UiText text={"Open report "} /><ArrowUpRight aria-hidden="true" /></Button>
+    <div className="gml-library-row-actions">
+      <Button ref={registerOpener} aria-current={selected ? "true" : undefined}
+        aria-label={t("Open saved report: {value1}", { value1: report.title })} disabled={disabled}
+        onClick={event => onOpen(report, event.currentTarget)}><UiText text={"Open report "} /><ArrowUpRight aria-hidden="true" /></Button>
+      {onDelete && <Button color="error" variant="outlined" disabled={disabled}
+        aria-label={t("Delete saved report: {title}", { title: report.title })}
+        onClick={event => onDelete(report, event.currentTarget)}><UiText text={"Delete saved report"} /></Button>}
+    </div>
   </article>;
 }

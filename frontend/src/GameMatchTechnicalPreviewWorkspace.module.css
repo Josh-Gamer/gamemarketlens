@@ -260,12 +260,13 @@
   min-width: 0;
 }
 
-.matchHeading > button {
+.matchHeading > .selectionAction {
   align-self: start;
   flex: 0 1 28rem;
   max-inline-size: 100%;
-  white-space: normal;
 }
+.selectionAction button { inline-size: 100%; white-space: normal; }
+.selectionAction p { font-size: .9rem; overflow-wrap: anywhere; }
 
 .matchHeading h4,
 .recordHeading h5 {
@@ -315,7 +316,7 @@
     inline-size: 100%;
   }
 
-  .matchHeading > button {
+  .matchHeading > .selectionAction {
     flex-basis: 100%;
     inline-size: 100%;
   }

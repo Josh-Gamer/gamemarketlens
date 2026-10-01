@@ -51,8 +51,22 @@ function mount() {
   });
   render(<AccountSessionBoundary account={account}><GameResearchWorkspace active /></AccountSessionBoundary>);
 }
-function wire(prepared: Promise<Response>, privateAccess = false) {
+function wire(prepared: Promise<Response>, privateAccess = false, alternatives = false) {
   const data = fixture(privateAccess), requests: { path: string; body: unknown }[] = [];
+  if (alternatives) {
+    const original = data.search.matches;
+    original.matches.push({ ...original.matches[0], match_id: "gim-ce910eef4172",
+      display_title: "Synthetic Lantern Edition", member_record_ids: ["pir-a1bfa815b161"],
+      match_classification: "single_source",
+      capabilities: { ...original.matches[0].capabilities, source_coverage_available: ["igdb"],
+        runtime_report_reason_code: "current_igdb_profile_report_on_primary_route",
+        runtime_report_explanation: "The exact-ID IGDB profile report is available after explicit IGDB-only selection on the primary Research a game route." } });
+    original.provider_statuses[1].record_count = 2;
+    const member = original.provider_records.find(record => record.provider === "igdb")!;
+    original.provider_records.push({ ...member, record_id: "pir-a1bfa815b161",
+      display_title: "Synthetic Lantern Edition", provider_record_id: 102, provider_order: 1,
+      source_candidate_id: "idc-000000000102", external_identifiers: [] });
+  }
   vi.stubGlobal("fetch", vi.fn((input: RequestInfo | URL, init?: RequestInit) => {
     const path = String(input);
     requests.push({ path, body: init?.body ? JSON.parse(String(init.body)) : null });
@@ -62,7 +76,7 @@ function wire(prepared: Promise<Response>, privateAccess = false) {
     } }));
     if (path === "/api/v1/game-identities/matches/resolve") return Promise.resolve(json(data.search));
     expect(path).toBe("/api/v1/game-identities/trial/prepare");
-    return prepared;
+    return prepared.then(response => response.clone());
   }));
   return requests;
 }
@@ -90,7 +104,8 @@ it("prepares the chosen game once, focuses the review and makes no generation re
   expect(screen.queryByText(/Trial ends at/)).not.toBeInTheDocument();
   expect(screen.getByText("Identity verification valid until")).toBeInTheDocument();
   expect(screen.getByRole("button", { name: "Generate report" })).toBeEnabled();
-  expect(requests.some(r => r.path.includes("available-sources"))).toBe(false);
+  expect(HTMLElement.prototype.scrollIntoView).toHaveBeenCalledWith({ block: "start", behavior: "instant" });
+  expect(requests.some(r => r.path.includes("available-sources") || r.path.includes("/research-reports/"))).toBe(false);
 });
 it("prepares ongoing private access without a trial cutoff", async () => {
   const requests = wire(Promise.resolve(json(fixture(true).identity)), true);
@@ -99,10 +114,34 @@ it("prepares ongoing private access without a trial cutoff", async () => {
   await waitFor(() => expect(document.getElementById("trial-preparation-heading")).toHaveFocus());
   expect(screen.getByText("Game identity verified")).toBeVisible();
   expect(screen.getByRole("button", { name: "Generate report" })).toBeEnabled();
+  expect(HTMLElement.prototype.scrollIntoView).toHaveBeenCalledWith({ block: "start", behavior: "instant" });
   expect(screen.getByText("Save up to five reports per account, kept until you delete them.")).toBeVisible();
   expect(screen.getByText("Identity verification valid until")).toBeInTheDocument();
   expect(screen.queryByText(/Trial ends at/)).not.toBeInTheDocument();
   expect(requests.filter(r => r.path.endsWith("/trial/prepare"))).toHaveLength(1);
+});
+it("keeps the chosen result visible and folds alternatives without losing access to them", async () => {
+  const requests = wire(Promise.resolve(json(fixture(true).identity)), true, true);
+  mount();
+  await select();
+  await waitFor(() => expect(document.getElementById("trial-preparation-heading")).toHaveFocus());
+  const alternatives = screen.getByText("Other search results (1)");
+  expect(alternatives.closest("details")).not.toHaveAttribute("open");
+  expect(screen.getByRole("button", { name: "Select Synthetic Lantern" })).toBeVisible();
+  const other = screen.getByRole("button", { name: "Select Synthetic Lantern Edition" });
+  expect(other).not.toBeVisible();
+  fireEvent.click(alternatives);
+  expect(other).toBeVisible();
+  fireEvent.click(other);
+  expect(requests.filter(r => r.path.endsWith("/trial/prepare")).map(r => r.body)).toEqual([
+    { igdb_id: 101, selected_title: "Synthetic Lantern", language: "en", wikidata_qid: "Q101" },
+    { igdb_id: 102, selected_title: "Synthetic Lantern Edition", language: "en" }
+  ]);
+  await screen.findByText("Game preparation failed. No report was generated.");
+  await waitFor(() => expect(document.getElementById("game-match-results-heading")).toHaveFocus());
+  expect(screen.getByRole("button", { name: "Select Synthetic Lantern" })).toBeVisible();
+  expect(screen.getByRole("button", { name: "Select Synthetic Lantern Edition" })).toBeVisible();
+  expect(requests.some(r => r.path.includes("/research-reports/"))).toBe(false);
 });
 it("rejects preparation of another game", async () => {
   const bad = fixture().identity;

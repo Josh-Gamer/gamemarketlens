@@ -2,7 +2,7 @@ import Button from "./components/ui/button";
 import { useReportWorkflow } from "./reportWorkflow";
 import { UiElement, UiText } from "./i18n/InterfaceLanguage";
 
-export function SavedReportCapacity({ onManage }: { onManage: () => void }) {
+export function SavedReportCapacity({ onManage, managing = false }: { onManage: () => void; managing?: boolean }) {
   const workflow = useReportWorkflow();
   if (workflow.kind !== "protected") return null;
   const capacity = workflow.capacityStore.snapshot();
@@ -18,7 +18,7 @@ export function SavedReportCapacity({ onManage }: { onManage: () => void }) {
       </> : <UiText text={message} />}</p>
       <div className="gml-action-row"><Button type="button" disabled={!workflow.current() || capacity.status === "loading"}
         onClick={() => workflow.refreshCapacity()}><UiText text={"Refresh saved reports"} /></Button>
-      <Button type="button" disabled={!workflow.current()} onClick={onManage}><UiText text={"Manage saved reports"} /></Button></div>
+      <Button type="button" disabled={!workflow.current()} aria-pressed={managing} onClick={onManage}><UiText text={managing ? "Done managing" : "Manage saved reports"} /></Button></div>
     </UiElement>
   );
 }

@@ -6,6 +6,27 @@ This is a rolling snapshot, not an append-only history. Start with [AGENTS](AGEN
 
 ## Fresh authority and baseline
 
+October1 login/library/research presentation slice is on
+`codex/login-library-research-ux`, based on pushed995acab02c7dc51232b4e054b2e9590309e62d94.
+Fresh native fetch/FETCH_HEAD/HEAD/main/origin/main/direct remote and GitHub agree;
+primary main is clean, assigned changes belong to this slice. No commit/push/CI
+for these changes yet. The [single record](docs/project/login-library-research-ux.md)
+owns changes, all failed attempts and focused/type/Ruff/browser evidence.
+Branded /login, library management, selection focus/folding, contextual Steam
+guidance and Chinese heading copy are implemented; synthetic320/390/640px,
+keyboard/focus and session checks passed. Real Chrome200% is not independently
+verified and not a mandatory trigger for this slice. Complete suites are CI-owned.
+
+Auth0 domain is VERIFIED and branding saved; runtime issuer remains unchanged.
+The user approved a separate account-preserving binding migration before domain
+cutover. Edition-specific pricing/base research, preparation artwork and a real
+pre-generation Steam age-check decision remain required backend work. Current
+SC3/r4pa0030 and report originals are unchanged. No live research or real deletion
+is authorized as a side effect of verification. Direct feature/FF/main delivery
+and actual material CI are next; no PR, tag or Release.
+
+## Previous accepted PDF checkpoint
+
 September30 PDFv7 follow-up completed bounded implementation and acceptance on
 October1 through `codex/pdf-cover-navigation-layout`, native feature/FF/main-only.
 Runtime material `b0e624e570569b9b2c257458e0b36ce6181811a0`,

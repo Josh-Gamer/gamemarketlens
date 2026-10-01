@@ -2,6 +2,7 @@ import {
   type ChangeEvent,
   type FormEvent,
   useEffect,
+  useId,
   useLayoutEffect,
   useRef,
   useState
@@ -199,9 +200,9 @@ export function CapabilityRows({ match, joint = false, records }: {
     : "This result can be inspected, but a joint report requires a verified IGDB game. Try another search or select a result containing IGDB."
     : capability.runtime_report_explanation;
   return <dl className={styles.capabilities}>
-    <div><dt><UiText text={"Identity selectable"} /></dt><dd>
+    <div><dt><UiText text={joint ? "Identity match resolved" : "Identity selectable"} /></dt><dd>
       <strong><UiText text={capabilityLabel(capability.identity_selectable)} /></strong>
-      <span><UiText text={capability.identity_selectability_explanation} /></span>
+      <span><UiText text={joint ? "An identified search result still needs to meet the research requirements below." : capability.identity_selectability_explanation} /></span>
     </dd></div>
     <div><dt><UiText text={"Current runtime report supported"} /></dt><dd>
       <strong><UiText text={joint && supported ? "Pending verification" : capabilityLabel(supported)} /></strong>
@@ -231,8 +232,19 @@ function MatchCard({
   onSelect: (match: GameIdentityMatch, trigger: HTMLButtonElement) => void;
 }) {
   const t = useUiCopy();
+  const reasonId = useId();
   const records = match.member_record_ids.map((recordId) =>
     data.provider_records.find((record) => record.record_id === recordId)!);
+  const unsupported = joint && records.find(record => record.provider === "igdb" && !jointRecordSupported(record));
+  const selectionReason = !match.capabilities.identity_selectable
+    ? match.capabilities.identity_selectability_explanation
+    : joint && !records.some(record => record.provider === "igdb")
+      ? "No IGDB identity is available for this result. Choose a result with IGDB to prepare a report."
+      : unsupported
+        ? unsupported.entity_class === "bundle"
+          ? "This bundle has no single valid Steam app identity in the search result. Choose the base game or another edition with a verified identity."
+          : "This result's type or parent relationship is outside the supported research scope. Choose the base game or another supported edition."
+        : null;
   return <Card className={[cardStyles.panel, styles.matchCard].join(" ")} component="article">
     <div className={styles.matchHeading}>
       <div>
@@ -244,21 +256,25 @@ function MatchCard({
           <StatusChip label={t("{value1} source{value2}", { value1: records.length, value2: records.length === 1 ? "" : "s" })} tone="neutral" />
         </div>
       </div>
-      {match.capabilities.identity_selectable ? <Button
-        className={[buttonStyles.button, buttonStyles.primary].join(" ")}
-        onClick={(event) => onSelect(match, event.currentTarget)}
-        disabled={disabled || joint && records.some(record => record.provider === "igdb" && !jointRecordSupported(record))}
-        type="button"
-        variant="contained"
-      ><UiText text={"Select "} />{match.display_title}</Button> : null}
+      <div className={styles.selectionAction}>
+        {match.capabilities.identity_selectable && <Button
+          className={[buttonStyles.button, buttonStyles.primary].join(" ")}
+          onClick={(event) => onSelect(match, event.currentTarget)}
+          disabled={disabled || selectionReason !== null}
+          aria-describedby={selectionReason ? reasonId : undefined}
+          type="button"
+          variant="contained"
+        ><UiText text={"Select "} />{match.display_title}</Button>}
+        {selectionReason && <p id={reasonId} className={styles.disabledReason}>
+          <strong><UiText text={"Not available for research. "} /></strong><UiText text={selectionReason} />
+        </p>}
+      </div>
     </div>
     <ul className={styles.reasonList}>
       {match.match_explanations.map((explanation) => <li key={explanation}><UiText text={explanation} /></li>)}
       {match.ambiguity_notes.map((note) => <li key={note}><UiText text={note} /></li>)}
       {match.relation_notes.map((note) => <li key={note}><UiText text={note} /></li>)}
     </ul>
-    {!match.capabilities.identity_selectable ? <p className={styles.disabledReason}><UiText text={"Not selectable: "} /><UiText text={match.capabilities.identity_selectability_explanation} />
-    </p> : null}
     <CapabilityRows match={match} joint={joint} records={records} />
     <details className={styles.originalRecords}>
       <summary><UiText text={"Original provider records retained ("} />{records.length})</summary>
@@ -331,6 +347,7 @@ export function GameResearchWorkspace({
   const [result, setResult] = useState<GameIdentityMatchResolveData | null>(null);
   const [envelope, setEnvelope] = useState<WorkflowReply<GameIdentityMatchResolveData> | null>(null);
   const [selected, setSelected] = useState<SelectedGameIdentity | null>(null);
+  const [chosenMatchId, setChosenMatchId] = useState<string | null>(null);
   const [announcement, setAnnouncement] = useState<string | UiMessage>("");
   const [reportState, setReportState] = useState<ReportState>("idle");
   const [reportResult, setReportResult] = useState<ProfileReport | null>(null);
@@ -385,11 +402,19 @@ export function GameResearchWorkspace({
     setState("idle"); setReportState("idle");
   }, [active]);
   useEffect(() => {
-    if (active && workflowCurrent() && state === "completed" && result && !jointIdentity) queueFocus(() => resultsHeading.current);
-  }, [active, result, state, jointIdentity]);
+    if (active && workflowCurrent() && result && !jointIdentity &&
+        (state === "completed" || state === "failed" && chosenMatchId !== null)) queueFocus(() => resultsHeading.current);
+  }, [active, result, state, jointIdentity, chosenMatchId]);
   useEffect(() => {
     if (active && workflowCurrent() && selected) queueFocus(() => selectedHeading.current);
   }, [active, selected]);
+  useLayoutEffect(() => {
+    if (!jointIdentity || !activeWorkspace.current || !workflowCurrent()) return;
+    const heading = document.getElementById("trial-preparation-heading");
+    if (!heading?.isConnected || heading.closest("[hidden]")) return;
+    heading.focus({ preventScroll: true });
+    heading.closest(".gml-preparation")?.scrollIntoView({ block: "start", behavior: "instant" });
+  }, [jointIdentity]);
   useLayoutEffect(() => {
     if (active && workflowCurrent() && reportState === "completed" && reportResult) {
       // Commit the result focus before the user can open an evidence inspector.
@@ -429,6 +454,7 @@ export function GameResearchWorkspace({
     setInspectedClaimId(null);
     inspectorOpener.current = null;
     if (clearCompleted) {
+      setChosenMatchId(null);
       setJointIdentity(null);
       setJointReportAvailable(false);
       setReportResult(null);
@@ -550,6 +576,7 @@ export function GameResearchWorkspace({
     const next = buildSelectedGameIdentity(result, match, selectionRevision.current);
     clearReport(true);
     clearSteamState();
+    setChosenMatchId(match.match_id);
     setSelected(next);
     if (dynamicSelection && next.igdbId !== null) {
       const member = next.sourceReferences.find(reference => reference.provider === "igdb");
@@ -578,7 +605,6 @@ export function GameResearchWorkspace({
         setJointIdentity(reply.data);
         setState("completed");
         setAnnouncement("Game verified. Review available sources before generating.");
-        queueFocus(() => document.getElementById("trial-preparation-heading"));
       } else {
         setState("failed");
         setAnnouncement("Game preparation failed. No report was generated.");
@@ -991,8 +1017,10 @@ export function GameResearchWorkspace({
     error_category: null,
     message: "Searching"
   }));
-  const primaryMatches = result?.matches.filter((match) => match.presentation_group === "primary") ?? [];
-  const secondaryMatches = result?.matches.filter((match) => match.presentation_group === "secondary") ?? [];
+  const chosenMatch = selected || jointIdentity
+    ? result?.matches.find(match => match.match_id === chosenMatchId) : undefined;
+  const primaryMatches = result?.matches.filter(match => match.presentation_group === "primary" && match !== chosenMatch) ?? [];
+  const secondaryMatches = result?.matches.filter(match => match.presentation_group === "secondary" && match !== chosenMatch) ?? [];
   const igdbSelection = igdbReportSelection();
   const igdbOnlySelection = selectedHadesIgdbMember(selected, result);
   const wikidataSelection = wikidataReportSelection();
@@ -1151,6 +1179,11 @@ export function GameResearchWorkspace({
         <Typography component="h3" id="game-match-results-heading" ref={resultsHeading} tabIndex={-1} variant="h3"><UiText text={"Unified game identity matches"} /></Typography>
         <StatusChip label={t("{value1} original records retained", { value1: result.provider_records.length })} tone="neutral" />
       </div>
+      {chosenMatch && <MatchCard data={result} key={chosenMatch.match_id} match={chosenMatch}
+        disabled={state === "pending"} joint={dynamicSelection} onSelect={selectMatch} />}
+      <details key={chosenMatch ? `alternatives-${chosenMatch.match_id}` : "all-results"} open={chosenMatch ? undefined : true}
+        hidden={!!chosenMatch && primaryMatches.length + secondaryMatches.length === 0}>
+        <summary hidden={!chosenMatch}><UiText text={"Other search results ({count})"} values={{ count: primaryMatches.length + secondaryMatches.length }} /></summary>
       {primaryMatches.length ? <div className={styles.matchList}>
         {primaryMatches.map((match) => <MatchCard data={result} key={match.match_id} match={match} disabled={state === "pending"} joint={dynamicSelection} onSelect={selectMatch} />)}
       </div> : <Typography component="p"><UiText text={"No identity-selectable matches are available."} /></Typography>}
@@ -1163,6 +1196,7 @@ export function GameResearchWorkspace({
           {secondaryMatches.map((match) => <MatchCard data={result} key={match.match_id} match={match} disabled={state === "pending"} joint={dynamicSelection} onSelect={selectMatch} />)}
         </div> : <Typography component="p"><UiText text={"No secondary results."} /></Typography>}
       </section>
+      </details>
     </section> : null}
 
     {jointIdentity && <JointReportWorkspace key={jointIdentity.verified_at}

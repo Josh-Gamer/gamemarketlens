@@ -25,12 +25,13 @@ import type { ApiEnvelope, HealthData } from "./types";
 import { UiElement, UiText } from "./i18n/InterfaceLanguage";
 
 type BackendHealthStatus = "checking" | "available" | "unavailable";
-type AppDestination = "overview" | "research" | "recent-reports" | "account" | "methodology" | "not-found";
+type AppDestination = "overview" | "research" | "recent-reports" | "account" | "login" | "methodology" | "not-found";
 function destinationFor(path: string): AppDestination {
   if (path === "/") return "overview";
   if (path === "/research") return "research";
   if (path === "/library" || /^\/reports\/report-[0-9a-f]{12}$/.test(path)) return "recent-reports";
   if (path === "/account") return "account";
+  if (path === "/login") return "login";
   if (path === "/methodology") return "methodology";
   return "not-found";
 }
@@ -85,7 +86,11 @@ function ApplicationContent({ ready = true, epoch = 0 }: { ready?: boolean; epoc
   const hardNavigationReset = priorEpoch.current !== epoch && hadPrivateSession.current &&
     (requestedDestination === "recent-reports" || requestedDestination === "account");
   const destination = hardNavigationReset ? "research" : requestedDestination;
-  const [recentReportsVisited, setRecentReportsVisited] = useState(destination === "recent-reports");
+  const [managingReports, setManagingReports] = useState(false);
+  const libraryManagement = managingReports && location.pathname === "/library";
+  useEffect(() => { setManagingReports(false); }, [location.pathname, epoch]);
+  const [recentReportsVisited, setRecentReportsVisited] =
+    useState(destination === "recent-reports");
   if (destination === "recent-reports" && !recentReportsVisited) setRecentReportsVisited(true);
   useEffect(() => {
     const changed = priorEpoch.current !== epoch;
@@ -161,8 +166,10 @@ function ApplicationContent({ ready = true, epoch = 0 }: { ready?: boolean; epoc
   }
 
   return <SiteFrame
-    account={<AccountControls expanded={destination === "account"} statusOnly={destination !== "account"} />}
-    accountIntro={destination === "account" ? <AccountPageIntro /> : undefined}
+    account={<AccountControls expanded={destination === "account"}
+      statusOnly={destination !== "account" && destination !== "login"}
+      onSignIn={destination === "account" ? () => { void navigate("/login"); } : undefined} />}
+    accountIntro={destination === "account" || destination === "login" ? <AccountPageIntro login={destination === "login"} /> : undefined}
   >
     {destination === "overview" && <OverviewPage />}
     {destination === "methodology" && <MethodologyPage />}
@@ -170,7 +177,10 @@ function ApplicationContent({ ready = true, epoch = 0 }: { ready?: boolean; epoc
     <div className="gml-private-pages" hidden={destination !== "research" && destination !== "recent-reports"}>
     {account ? <PrivateAccessNotice /> : <BackendHealthSummary healthEnvelope={healthEnvelope} status={backendHealthStatus} />}
     <PrivateWorkspace>
-    <SavedReportCapacity onManage={openRecentReports} />
+    <SavedReportCapacity managing={libraryManagement} onManage={() => {
+      if (location.pathname === "/library") setManagingReports(value => !value);
+      else openRecentReports();
+    }} />
     <section aria-labelledby="research-heading" className={shellStyles.primaryRoute} hidden={destination !== "research"}>
       <header className="gml-research-intro">
         <p className="gml-kicker"><UiText text={"The research workspace"} /></p>
@@ -203,6 +213,7 @@ function ApplicationContent({ ready = true, epoch = 0 }: { ready?: boolean; epoc
     >
       <RecentReportsEntry
         active={destination === "recent-reports"}
+        managing={libraryManagement}
         requestedReportId={/^\/reports\/report-[0-9a-f]{12}$/.test(location.pathname) ? location.pathname.slice(9) : null}
         onOpenReport={reportId => { void navigate(`/reports/${reportId}`); }}
         onReturnLibrary={() => { void navigate("/library"); }}

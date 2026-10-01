@@ -14,8 +14,8 @@ export function JointSteamSupplementPanel({ identity, active, locked, previousRe
   onBusy: (busy: boolean) => void; onResult: (reply: WorkflowReply<JointRunData | JointInsufficient>) => void;
 }) {
   const workflow = useReportWorkflow();
-  const [discovered, setDiscovered] = useState(false);
-  const [confirmed, setConfirmed] = useState(false);
+  const [discovered, setDiscovered] = useState(!!identity.steam_candidate);
+  const [confirmed, setConfirmed] = useState(!!identity.steam_candidate);
   const [manual, setManual] = useState("");
   const [note, setNote] = useState("");
   const [stage, setStage] = useState<"idle" | "preparing" | "waiting" | "received" | "generating" | "saved">("idle");
@@ -45,7 +45,7 @@ export function JointSteamSupplementPanel({ identity, active, locked, previousRe
     return () => { alive.current = false; clear(); unregister(); };
   }, [identity, workflow]);
   useEffect(() => { if (!active || locked) clear(); }, [active, locked]);
-  useEffect(() => { onBusy(busy); }, [busy, onBusy]);
+  useEffect(() => { onBusy(busy || stage === "waiting" || stage === "received"); }, [busy, stage, onBusy]);
   useEffect(() => {
     if (!marker || stage !== "waiting") return;
     const receive = (event: MessageEvent<unknown>) => {
@@ -107,7 +107,7 @@ export function JointSteamSupplementPanel({ identity, active, locked, previousRe
         restoreFocus.current = true;
         pair.current = null; capture.current = null; setMarker(null);
         const reply = await workflow.cancelJointSteamSupplement(identity, pairing!, prior.current, controller.signal);
-        if (current()) { setStage("idle"); setNote(reply.data ? "Supplement cancelled. You can generate without the extension." :
+        if (current()) { setStage("idle"); setNote(reply.data ? "Supplement cancelled. You can generate using other available sources." :
           "Local supplement cleared. Server cancellation was not confirmed; the old pairing will not be replayed."); actionButton.current?.focus(); }
       } else {
         pair.current = null; capture.current = null; setMarker(null);
@@ -125,7 +125,10 @@ export function JointSteamSupplementPanel({ identity, active, locked, previousRe
     } finally { if (request.current === controller) request.current = null; }
   }
   return <UiElement as={"section"} textProps={["aria-label"]} className={styles.panel} aria-label="Steam candidates and optional supplement">
-    <h4><UiText text={"Steam candidates"} /></h4>
+    <h4><UiText text={"Steam store page"} /></h4>
+    <p><UiText text={candidate ? "Steam identity is matched. This does not confirm store-page access." : "Steam identity needs attention. Review the search result before adding store-page content."} /></p>
+    <details open={candidate ? undefined : true}>
+    <summary><UiText text={"Review Steam identity"} /></summary>
     <p><UiText text={"Find uses the existing verified identity: at most one admitted mapping, zero new source requests and zero model calls."} /></p>
     <Button disabled={!available} onClick={() => setDiscovered(true)}><UiText text={"Find Steam candidates"} /></Button>
     {discovered && (candidate ? <article className={styles.candidate}>
@@ -145,9 +148,10 @@ export function JointSteamSupplementPanel({ identity, active, locked, previousRe
       } else { setConfirmed(false); setNote("This AppID is not the admitted identity. Resolve the identity conflict before using it."); }
     }}><UiText text={"Confirm manual Steam input"} /></Button>
     </div>
+    </details>
     <UiElement as={"section"} textProps={["aria-label"]} className={styles.supplement} aria-label="Optional Steam store page supplement">
     <h4><UiText text={"Optional Steam store page supplement"} /></h4>
-    <p><UiText text={"You can generate a report without installing an extension. Missing Store content does not exclude Steam Reviews or other qualified evidence."} /></p>
+    <p><UiText text={"You can skip the store-page supplement and generate from other available sources. This does not guarantee access to Steam Store content. An age check or another access failure leaves that content missing; Steam Reviews are a separate source."} /></p>
     <p className="gml-steam-language-note"><strong><UiText text={"Use the English Steam store page."} /></strong>{" "}<UiText text={"In Steam’s language menu, select English before checking or sending the page. This requirement is independent of the GameMarketLens interface language."} /></p>
     <Button ref={actionButton} disabled={!available || !confirmed || stage === "waiting" || stage === "received"}
       onClick={() => void act("begin")}><UiText text={"Supplement Steam store page"} /></Button>

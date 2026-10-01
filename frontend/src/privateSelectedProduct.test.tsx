@@ -48,6 +48,13 @@ beforeEach(() => {
   }] });
 });
 describe("private selected product scope", () => {
+  it("explains a disabled bundle beside its control in Chinese", async () => {
+    const select = await search("bundle", false, true);
+    expect(select).toBeDisabled();
+    expect(select).toHaveAccessibleDescription(/暂不可研究。此捆绑包的搜索结果缺少唯一有效的 Steam 应用身份/);
+    expect(screen.getByText("游戏身份已匹配")).toBeVisible();
+    expect(workflow.prepareTrial).not.toHaveBeenCalled();
+  });
   it.each(["remake", "remaster", "port", "expanded game", "standalone expansion", "DLC", "expansion", "episode", "version/edition"])(
     "prepares %s by its own ID even with a parent relation", async kind => {
       const select = await search(kind);
@@ -71,7 +78,9 @@ describe("private selected product scope", () => {
     expect(screen.queryByText("SERVICE_UNAVAILABLE")).not.toBeInTheDocument();
   });
   it.each(["0", "4294967296", "123 or 999"])("does not prepare an invalid Steam bundle %s", async steam => {
-    expect(await search("bundle", false, false, steam)).toBeDisabled();
+    const select = await search("bundle", false, false, steam);
+    expect(select).toBeDisabled();
+    expect(select).toHaveAccessibleDescription(/no single valid Steam app identity/);
     expect(workflow.prepareTrial).not.toHaveBeenCalled();
   });
   it("preserves a separately identified Main Game edition", async () => {

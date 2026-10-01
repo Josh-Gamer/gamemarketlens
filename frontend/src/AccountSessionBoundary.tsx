@@ -23,9 +23,9 @@ function ConfirmedWorkspace({ account, label, children }: { account: AccountSess
 const AccountContext = createContext<AccountSession | null>(null);
 export const useAccountSession = () => useContext(AccountContext);
 
-type AccountControlsProps = { expanded?: boolean; statusOnly?: boolean; onOpen?: () => void };
+type AccountControlsProps = { expanded?: boolean; statusOnly?: boolean; onOpen?: () => void; onSignIn?: () => void };
 
-function AccountPanel({ account, expanded = false, statusOnly = false, onOpen }: AccountControlsProps & { account: AccountSession }) {
+function AccountPanel({ account, expanded = false, statusOnly = false, onOpen, onSignIn }: AccountControlsProps & { account: AccountSession }) {
   const state = useSyncExternalStore(account.subscribe, account.snapshot);
   const [inventory, setInventory] = useState<{ epoch: number; data: InventoryData } | null>(null);
   const [inventoryBusy, setInventoryBusy] = useState(false);
@@ -142,7 +142,11 @@ function AccountPanel({ account, expanded = false, statusOnly = false, onOpen }:
         <Button type="button" disabled={!authenticated || state.busy} onClick={(event) => openConfirmation("logout", event.currentTarget)}><UiText text={"Sign out"} /></Button>
       </div> : !statusOnly && state.status === "anonymous" ? <div className={styles.actions}>
         <Button type="button" variant="contained" disabled={state.busy}
-          onClick={() => { if (account.snapshot().status === "anonymous") void account.startAuthorization("signIn", (url) => window.location.assign(url)); }}><UiText text={"Sign in"} /></Button>
+          onClick={() => {
+            if (account.snapshot().status !== "anonymous" || account.snapshot().busy) return;
+            if (onSignIn) onSignIn();
+            else void account.startAuthorization("signIn", (url) => window.location.assign(url));
+          }}><UiText text={"Sign in"} /></Button>
         {publicSignup === "enabled" ? <Button type="button" disabled={state.busy}
           onClick={() => {
             if (account.snapshot().status !== "anonymous" || account.snapshot().busy) return;

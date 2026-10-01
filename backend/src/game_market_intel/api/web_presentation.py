@@ -17,7 +17,9 @@ STABLE_WEB_FILES = frozenset(
         "site.webmanifest",
     }
 )
-PUBLIC_PAGES = frozenset({"/", "/research", "/library", "/account", "/methodology"})
+PUBLIC_PAGES = frozenset(
+    {"/", "/research", "/library", "/account", "/login", "/methodology"}
+)
 REPORT_PAGE = re.compile(r"/reports/report-[0-9a-f]{12}")
 _CSS_ASSET = re.compile(r"assets/[A-Za-z0-9_-]+-[A-Za-z0-9_-]{8,64}\.(woff|png|svg)")
 _CSS_URL = re.compile(r"url\(\s*[\"']?([^\"'()\s]+)[\"']?\s*\)")

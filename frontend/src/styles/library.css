@@ -10,13 +10,14 @@
 .gml-library-row details summary { padding-block: .5rem; }
 .gml-library-row dl { display: grid; grid-template-columns: 7rem minmax(0, 1fr); gap: .3rem .75rem; margin: .5rem 0 0; }
 .gml-library-row dd { overflow-wrap: anywhere; }
-.gml-library-row > button { margin-block-start: 1.3rem; }
+.gml-library-row-actions { display: flex; flex-wrap: wrap; gap: .6rem; margin-block-start: 1.3rem; min-width: 0; }
+.gml-library-row-actions button { white-space: normal; }
 .gml-library-filter { display: grid; grid-template-columns: minmax(0, 28rem) auto; align-items: end; gap: 1rem; }
 .gml-library-filter label { display: grid; gap: .4rem; font-weight: 600; font-size: .85rem; }
 .gml-library-filter p { margin: 0 0 .8rem; color: var(--gml-muted); font-size: .85rem; }
 @media (max-width: 640px) {
   .gml-library-row { grid-template-columns: 3rem minmax(0,1fr); gap: 1rem; }
-  .gml-library-row > button { grid-column: 2; margin: 0; justify-self: start; }
+  .gml-library-row-actions { grid-column: 2; margin: 0; justify-self: start; }
   .gml-library-row dl { grid-template-columns: minmax(0,1fr); }
   .gml-library-row dd { margin-block-end: .5rem; }
   .gml-library-filter { grid-template-columns: minmax(0,1fr); }

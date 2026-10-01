@@ -64,6 +64,7 @@ def test_public_shell_resources_and_exact_bff_operations(
             "/research",
             "/library",
             "/account",
+            "/login",
             "/methodology",
             "/reports/{report_id}",
             "/gmi-mark.svg",

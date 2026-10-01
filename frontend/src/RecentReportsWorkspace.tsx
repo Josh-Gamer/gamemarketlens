@@ -61,13 +61,14 @@ function SafeEnvelopeMessages({
 }
 
 type RecentReportsProps = {
+  managing?: boolean;
   active?: boolean;
   requestedReportId?: string | null;
   onOpenReport?: (reportId: string) => void;
   onReturnLibrary?: () => void;
 };
 
-export function RecentReportsWorkspace({ active = true, requestedReportId, onOpenReport, onReturnLibrary }: RecentReportsProps) {
+export function RecentReportsWorkspace({ active = true, managing = false, requestedReportId, onOpenReport, onReturnLibrary }: RecentReportsProps) {
   const { kind, onInvalidation, current: workflowCurrent, listReports: listAutomaticReportHistory, readReport: readAutomaticReportHistory,
     deleteReport: deleteAutomaticReportHistory } = useReportWorkflow();
   const [listEnvelope, setListEnvelope] = useState<WorkflowReply<ReportHistoryList> | null>(null);
@@ -96,6 +97,7 @@ export function RecentReportsWorkspace({ active = true, requestedReportId, onOpe
   const reportOpeners = useRef(new Map<string, HTMLButtonElement>());
   const evidenceOpener = useRef<HTMLButtonElement | null>(null);
   const deleteOpener = useRef<HTMLButtonElement | null>(null);
+  const deleteTargetIdentity = useRef<string | null>(null);
   const pendingDeleteFocus = useRef<"opener" | "list" | null>(null);
   const deleteInFlight = useRef(false);
   activeWorkspace.current = active;
@@ -110,8 +112,8 @@ export function RecentReportsWorkspace({ active = true, requestedReportId, onOpe
     detailSequence.current += 1;
     detailController.current?.abort();
     activeReportIdentity.current = null;
-    setSelectedReportId(null);
-    setDetailEnvelope(null);
+    deleteTargetIdentity.current = null;
+    setSelectedReportId(null); setDetailEnvelope(null);
     setLoadingDetail(false);
     setConfirmDelete(null);
     resetPresentation();
@@ -159,8 +161,8 @@ export function RecentReportsWorkspace({ active = true, requestedReportId, onOpe
       listController.current?.abort();
       detailController.current?.abort();
       deleteController.current?.abort();
-      deleteInFlight.current = false;
-      activeReportIdentity.current = null;
+      deleteTargetIdentity.current = null;
+      deleteInFlight.current = false; activeReportIdentity.current = null;
       pendingDeleteFocus.current = null;
     };
     const unregister = onInvalidation(invalidate);
@@ -185,8 +187,8 @@ export function RecentReportsWorkspace({ active = true, requestedReportId, onOpe
     listController.current?.abort();
     detailController.current?.abort();
     deleteController.current?.abort();
-    deleteInFlight.current = false;
-    pendingDeleteFocus.current = null;
+    deleteTargetIdentity.current = null;
+    deleteInFlight.current = false; pendingDeleteFocus.current = null;
     setLoadingList(false);
     setLoadingDetail(false);
     setDeleting(false);
@@ -203,8 +205,8 @@ export function RecentReportsWorkspace({ active = true, requestedReportId, onOpe
 
   async function openReport(report: ReportSummaryPresentation, opener?: HTMLButtonElement) {
     if (!mounted.current || !activeWorkspace.current || !workflowCurrent() || deleteInFlight.current) return;
-    pendingDeleteFocus.current = null;
-    const reportId = report.id;
+    deleteTargetIdentity.current = null;
+    pendingDeleteFocus.current = null; const reportId = report.id;
     const sequence = ++detailSequence.current;
     detailController.current?.abort();
     const controller = new AbortController();
@@ -277,15 +279,16 @@ export function RecentReportsWorkspace({ active = true, requestedReportId, onOpe
   }
 
   function openDeleteDialog(summary: ReportSummaryPresentation, opener: HTMLButtonElement) {
-    deleteOpener.current = opener;
-    setDeleteEnvelope(null);
+    if (!mounted.current || !activeWorkspace.current || !workflowCurrent() || deleteInFlight.current) return;
+    deleteTargetIdentity.current = summary.id;
+    deleteOpener.current = opener; setDeleteEnvelope(null);
     setConfirmDelete(summary);
   }
 
   function cancelDelete(): void {
     if (deleting) return;
-    pendingDeleteFocus.current = "opener";
-    setConfirmDelete(null);
+    deleteTargetIdentity.current = null;
+    pendingDeleteFocus.current = "opener"; setConfirmDelete(null);
   }
 
   function finishDeleteDialogExit(): void {
@@ -302,7 +305,7 @@ export function RecentReportsWorkspace({ active = true, requestedReportId, onOpe
   async function confirmDeleteReport() {
     const target = confirmDelete;
     if (!target || deleting || deleteInFlight.current || !mounted.current ||
-        !activeWorkspace.current || !workflowCurrent() || activeReportIdentity.current !== target.id) return;
+        !activeWorkspace.current || !workflowCurrent() || deleteTargetIdentity.current !== target.id) return;
     deleteInFlight.current = true;
     const reportId = target.id;
     const sequence = ++deleteSequence.current;
@@ -316,7 +319,7 @@ export function RecentReportsWorkspace({ active = true, requestedReportId, onOpe
     try {
       const envelope = await deleteAutomaticReportHistory(reportId, controller.signal);
       if (!mounted.current || !activeWorkspace.current || !workflowCurrent() ||
-          sequence !== deleteSequence.current || activeReportIdentity.current !== reportId) return;
+          sequence !== deleteSequence.current || deleteTargetIdentity.current !== reportId) return;
       setDeleteEnvelope(envelope);
       if (!envelope.data) return;
       listSequence.current += 1;
@@ -326,7 +329,7 @@ export function RecentReportsWorkspace({ active = true, requestedReportId, onOpe
       } : current);
       pendingDeleteFocus.current = "list";
       clearSelected();
-      onReturnLibrary?.();
+      if (requestedReportId) onReturnLibrary?.();
       setConfirmDelete(null);
       setAnnouncement({ text: "{title} was deleted from active automatic-report history.", values: { title: target.title } });
       void refreshReports("delete");
@@ -408,6 +411,7 @@ export function RecentReportsWorkspace({ active = true, requestedReportId, onOpe
         </div>
         <div className={styles.reportList}>{filteredReports.map(report => <LibraryReportRow
           disabled={deleting}
+          onDelete={managing ? openDeleteDialog : undefined}
           key={report.id}
           onOpen={(summary, opener) => { onOpenReport?.(summary.id); void openReport(summary, opener); }}
           registerOpener={element => {
@@ -479,7 +483,8 @@ export function RecentReportsWorkspace({ active = true, requestedReportId, onOpe
     </Card>
 
     <SessionConfirmation open={confirmDelete !== null} onInvalidate={() => {
-      setConfirmDelete(null); pendingDeleteFocus.current = null; deleteOpener.current = null;
+      deleteTargetIdentity.current = null; setConfirmDelete(null);
+      pendingDeleteFocus.current = null; deleteOpener.current = null;
     }}><Dialog
       aria-describedby="delete-saved-report-description"
       aria-labelledby="delete-saved-report-title"
