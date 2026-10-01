@@ -6,29 +6,44 @@ This is a rolling snapshot, not an append-only history. Start with [AGENTS](AGEN
 
 ## Fresh authority and baseline
 
-September30 PDFv7 follow-up continues on `codex/pdf-cover-navigation-layout`.
-**October1 real-original structural/page review and user-assisted reader
-acceptance recorded; material Git/CI delivery has not yet run.** The
-[sole follow-up record](docs/project/reader-facing-research-pdf.md#september30-cover-navigation-and-metadata-follow-up)
-owns cover-to-body navigation, measured metadata, R4/R2 corrections, historical
-300-annotation clarification, exact receipts and retained failures.
-Focused89, five-file strict win32 typing/Ruff and six synthetic PDFs/213 pages
-remain accepted on unchanged code. Both actual canonical JSON hashes now match.
-New no-image Wukong31-page/398708-byte and Hades II33-page/445298-byte PDFs passed
-content/navigation checks and all64 rendered pages were inspected. The author
-owns new-output retention/cleanup. The author answered the exact-file reader
-request with "I think there is no problem" and requested another check by web
-ChatGPT after forwarding the final handoff. This is user-assisted acceptance;
-agent Acrobat control and individually observed clicks are not claimed.
-Proceed with direct feature/FF/main-only delivery and actual material CI.
-Keep the downstream recheck explicit; no PR, tag or Release is selected.
+September30 PDFv7 follow-up completed bounded implementation and acceptance on
+October1 through `codex/pdf-cover-navigation-layout`, native feature/FF/main-only.
+Runtime material `b0e624e570569b9b2c257458e0b36ce6181811a0`,
+tree `31708a836aadf9d7732a732e5598c212c9dbb63e`, parent `9a48c50`,
+was pushed. [Actual material CI36798296186](https://github.com/Josh-Gamer/game-market-intelligence-agent/actions/runs/36798296186)/
+job110166685684 passed9883 backend/two skips, complete623-file Linux/win32 strict
+typing, Ruff and both formal offline CLI paths (zero provider calls/network guard).
+Frontend/extension were intentionally SKIPPED under backend-only classification.
+A bounded stale responsibility-introduction correction `a1d77c681c67fa3f257119200cd218375f8d1b04`
+was then pushed; [docs CI36798466973](https://github.com/Josh-Gamer/game-market-intelligence-agent/actions/runs/36798466973)/
+job110167781228 passed documentation classification only, not new runtime acceptance.
 
-Starting and September30T22:22:30Z native fetch/FETCH_HEAD/HEAD/main/origin/main/
-direct remote and GitHub agreed at9a48c50174837be6664260afede6f34395e931db,
-tree7eb0909963defc5b095b171567d6118a801abfbd, parent
-cde355785b1760d5ed1dcdc5a7fa8a9e372004dd, main/origin0/0.
-No MOVED MAIN; primary main clean, assigned worktree has only this slice's changes.
-New-version deployment NOT OBSERVED. Existing runtime evidence below is retained.
+The [sole follow-up record](docs/project/reader-facing-research-pdf.md#september30-cover-navigation-and-metadata-follow-up)
+owns all four corrections, exact receipts and retained diagnostics. Focused89,
+five-file win32 typing/Ruff, six synthetic PDFs/213 pages and both canonical-hash
+matched real no-image PDFs passed their recorded checks. Wukong31 pages/398708
+bytes and Hades II33 pages/445298 bytes retain complete content/navigation;
+all64 real rendered pages were inspected. The author accepted the exact-file
+reader request with "I think there is no problem" and requested another web
+ChatGPT check after forwarding the final report. Record that downstream recheck;
+agent-operated Acrobat or individually observed clicks are not claimed.
+New-output retention/cleanup belongs to the author. No task-PG, Web reflow,
+real Chrome200%, hosted Send or live research was rerun for this backend slice.
+
+Start: `9a48c50174837be6664260afede6f34395e931db`,
+tree `7eb0909963defc5b095b171567d6118a801abfbd`, parent
+`cde355785b1760d5ed1dcdc5a7fa8a9e372004dd`. At2026-10-01T00:57:17Z, fresh
+native fetch/FETCH_HEAD/HEAD/main/origin/main/direct remote and GitHub agreed at
+`a1d77c681c67fa3f257119200cd218375f8d1b04`, tree
+`294f695e0c875a69e7df9060f2e9e8af986fb2b2`, sole parent `b0e624e`;
+main/origin0/0 and both relevant worktrees clean. No unrelated MOVED MAIN.
+This compact handoff/ledger correction records the delivered material; resolve
+its final SHA from fresh Git, without a self-referential follow-up commit.
+No remote feature, PR, tag or Release. New-version deployment NOT OBSERVED;
+earlier observed runtime evidence below remains dated and valid within scope.
+Fresh UTC is after September25–September30T16:00Z old finite cutoffs; expiry
+does not prove deletion or authorize extension. Old HK October2T16:00Z-or-earlier,
+October3 and unknown-deadline objects retain their independent owners.
 
 September30 sustained private access is adopted: Neon r4pa0030/SC3, three exact
 existing members, no user cutoff, five shared root/child report slots per owner
