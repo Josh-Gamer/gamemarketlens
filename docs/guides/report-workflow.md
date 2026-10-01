@@ -60,7 +60,11 @@ PDF includes an executive brief, fourteen chapters, complete saved limitations a
 linked source/fact/claim references. It is a derived publication, not a refreshed research result. Export
 creates no new model research, report slot, generation or fee operation. Original
 research time, PDF export time and template/font versions are separate facts.
-Template v7 gives cover finding actions their own body-reading destinations;
+PDF filenames include the game title and report ID. Template v8 renders every
+admitted screenshot within the existing three-image budget, preferring one hero
+and two distinct screenshots when available. Valid cached images are reused;
+export does not force a new collection. [Download and screenshot acceptance](../project/report-export-filenames-screenshots.md)
+records the bounded checks. The v7 cover finding actions retain their body-reading destinations;
 C/F/S citations still open their claim/fact/source evidence, and contents entries
 open chapters. Metadata uses measured columns and a bounded preview, with full
 values linked in Game profile. Source-listed platforms do not independently

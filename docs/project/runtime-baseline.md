@@ -1,6 +1,6 @@
 # Adopted runtime baseline
 
-Status: current adopted-fact index, including September30 sustained private-access adoption and the separately dated earlier observations. This page owns operational facts; [joint acceptance](joint-live-acceptance.md) owns the detailed new receipts and limits, and [source support](../product/source-support.md) owns source-specific evidence. Resolve current pushed main before acting; documentation dates do not refresh production observations.
+Status: current adopted-fact index, including October1 account-preserving custom-domain adoption, September30 sustained private access, and the separately dated earlier observations. This page owns operational facts; [joint acceptance](joint-live-acceptance.md) owns the detailed new receipts and limits, and [source support](../product/source-support.md) owns source-specific evidence. Resolve current pushed main before acting; documentation dates do not refresh production observations.
 
 ## Code, deployment and observation are separate
 
@@ -49,9 +49,10 @@ observed Render dep-daukglo473hc739nc8vg Live/startup September30
 PARTIAL coverage; A's5/5 is that dated observation, not current inventory.
 Neither the earlier2/5 nor later5/5 enumerates the subsequently supplied PDF
 samples. This documentation correction performs no production read or deletion.
-SC3/r4pa0030, gml-security-v3-private and catalog fingerprint
-f8166d6deb345033e3e32b84e91e75ba63f5a714af8812da10c0f362e3cb0ba4 remain
-as adopted; session limits stay30 minutes idle/four hours absolute. The
+At that September30 checkpoint, SC3/r4pa0030, gml-security-v3-private and
+catalog fingerprint f8166d6deb345033e3e32b84e91e75ba63f5a714af8812da10c0f362e3cb0ba4
+were adopted. The October1 issuer transition below advances only the schema and
+identity binding facts; session limits stay30 minutes idle/four hours absolute. The
 [September30 PDF cover follow-up](reader-facing-research-pdf.md#september30-cover-navigation-and-metadata-follow-up)
 has separate acceptance and deployment status; the September29 PDF record's
 NOT OBSERVED does not undo these later observed deployments.
@@ -71,7 +72,9 @@ restoration Live and A signed out; earlier admissions remain unchanged.
 | Joint-live material CI | run `36234773049`, job `108384443423`;9,576 backend cases/two existing skips,553-file Linux and win32 typing,679-file Ruff,seven CLI paths,1,268 frontend cases,129 extension cases,protected build/loader |
 | Prior repair material | `e67cf05e2c2c638fa352a16ad800017310bebcf8`, CI36232138481; forward schema/empty-intent semantics and finite joint-stop diagnostics |
 | Typed-observation deployment | Material `c5034b5538258c637fa6da23c1a4324f9b0a052b`; normal Auto-Deploy `dep-daruqn0ae00c73aknveg`, Live September26 16:07:12Z, closed startup16:07:10.164905Z; the separately approved two configuration deployments used source ca9ec38, ending with `dep-das0d4gu01pc73e60lng` Live and research-closed startup17:54:37.583519Z, public-signup flag false |
-| Current production schema / security identity | `r4pa0030` / `gml-security-v3-private`, canonical transactional migration and independent September30 06:27:52.890001Z readback; exact catalog SHA f8166d6deb345033e3e32b84e91e75ba63f5a714af8812da10c0f362e3cb0ba4; 23 old discovery rows backfilled with original fields/counters preserved |
+| Current production schema / security identity | `r5ic0031` / `gml-security-v3-private`; October1 03:58:39Z account-preserving issuer transition and independent SC3 readback. Catalog SHA f8166d6deb345033e3e32b84e91e75ba63f5a714af8812da10c0f362e3cb0ba4 is unchanged. Four existing external identities moved to `https://login.gamemarketlens.com/`; original account/report ownership and disabled state preserved; old active sessions revoked. [Primary receipt](auth0-account-domain-migration.md#october1-production-adoption) |
+| Custom-domain live acceptance | Render `dep-dautlnd9fdbs73abg3og` deployed df74d48, started October1 04:00:29Z, Live after1m43s; maintenance disabled, readiness204/empty. The author signed in as original A; five saved reports remained and the original 007 report reopened. Separate Management transport remains on the default tenant. No new research/deletion or real password-reset test. |
+| Prior SC3 private-access observation | `r4pa0030` / `gml-security-v3-private`; September30 06:27:52.890001Z readback, same SC3 catalog fingerprint; 23 old discovery rows backfilled with original fields/counters preserved |
 | Prior SC2 production observation | `r4tr0029` / `gml-security-v2-trial`, approved canonical transactional migration and independent readback September29 16:21:47.908342Z; exact catalog SHA42b9d73a9afa677432b2dd9655f9931dcee524ee1f1f5f9edb4653756531c7bf; durable visual catalog and scoped cost/visual-anchor metadata unchanged; full report rows not read |
 | Prior SC1 production observation | `r6sc0028` / `gml-security-v1`, approved transactional migration/readback September28 in16:40–17:40Z; exact security catalog SHA95ae87e2b713ba8a48d891b3a12be3204e2815f24c76af22f714077dc5a84b2d; visual catalog, old receipts and research ledger unchanged |
 | Prior typed-absence schema | `r5na0027`, approved migration from r5ri0026; read-back September26 17:28:18.313059Z; exact catalog SHAe421f1de0dd076c73b0c6497cb0e23b220d323fbbb4cb62bf084e4f696cfc66c |

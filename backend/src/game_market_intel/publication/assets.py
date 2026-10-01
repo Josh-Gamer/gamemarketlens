@@ -259,15 +259,23 @@ def select_candidates(payload: object, game_id: int) -> tuple[_Candidate, ...]:
                         h,
                     )
                 )
-    selected = []
-    for kind in ("artwork", "cover", "screenshot"):
-        matches = sorted(
+    ranked = {
+        kind: sorted(
             (c for c in candidates if c.kind == kind),
             key=lambda c: (-min(c.width * c.height, 8_000_000), c.asset_id),
         )
-        if matches:
-            selected.append(matches[0])
-    return tuple(selected)
+        for kind in ("artwork", "cover", "screenshot")
+    }
+    # Spend the existing three-image budget on one hero and distinct screenshots.
+    # A portrait cover fills a spare slot only when fewer screenshots are available.
+    selected = (ranked["artwork"] or ranked["cover"])[:1]
+    for candidate in (*ranked["screenshot"], *ranked["cover"][:1]):
+        if len(selected) == 3:
+            break
+        if all(candidate.image_id != item.image_id for item in selected):
+            selected.append(candidate)
+    order = {"artwork": 0, "cover": 1, "screenshot": 2}
+    return tuple(sorted(selected, key=lambda item: order[item.kind]))
 
 
 @dataclass(repr=False)

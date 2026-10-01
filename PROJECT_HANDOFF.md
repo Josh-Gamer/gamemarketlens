@@ -6,32 +6,34 @@ This is a rolling snapshot, not an append-only history. Start with [AGENTS](AGEN
 
 ## Fresh authority and baseline
 
-October1 account-preserving Auth0 issuer migration was delivered through
-`codex/auth0-account-domain-migration`, native feature/FF/main-only. Material
-`e3aa7c8de54ac416a8a28d2226017f15ee43abf1`, tree
-`66d8b89709283605fc4af2575cfad8470fa50fb9`, parent `468bc29`,
-passed [CI36810565210](https://github.com/Josh-Gamer/game-market-intelligence-agent/actions/runs/36810565210)/
-job110204485813:9901 backend/two skips,626-file strict Linux/win32 typing,
-Ruff and both guarded offline CLI paths. Frontend/extension were intentionally
-SKIPPED for this backend-only change. The [single record](docs/project/auth0-account-domain-migration.md)
-owns restricted r5ic0031 transition, separate Management tenant transport,
-124+21 focused checks, five retained synthetic PG attempts and final signed
-new-domain login/owner-isolation/post-write rollback acceptance.
+October1 game-named PDF downloads and bounded multiple screenshots are implemented
+on `codex/report-download-presentation`, from freshly reconciled pushed
+`df74d48d8059337ce74045a17a77fdea222be080`. Local focused tests, typing,
+51-page synthetic rendering and real Chrome download/hash acceptance are recorded
+in the [single export record](docs/project/report-export-filenames-screenshots.md).
+Material commit/FF/push and actual full CI have not run at this checkpoint.
+Canonical reports, source/image budgets and valid old cache reuse are unchanged.
 
-Fresh native fetch/FETCH_HEAD/HEAD/main/origin/main/direct remote and GitHub
-agree at e3aa7c8 with both relevant worktrees clean before this compact two-file
-correction. Resolve its resulting SHA from fresh Git. No remote feature, PR,
-tag or Release. Production schema/configuration cutover remains UNRUN; current
-adopted SC3/r4pa0030 and old identity issuer remain. Fresh private migration
-credentials and a bounded execution window are required; no historical helper
-or credential custody is reused. The Auth0 custom domain is verified.
+The separately approved [Auth0 migration](docs/project/auth0-account-domain-migration.md#october1-production-adoption)
+is now adopted: four identities preserved, r5ic0031 committed03:58:39Z and
+independently admitted under unchanged SC3. Render dep-dautlnd9fdbs73abg3og
+deployed df74d48, started04:00:29Z, Live after1m43s; readiness204/empty after
+maintenance removal. New identity issuer is login.gamemarketlens.com; independent
+Management transport stays on the default tenant. The credential helper closed.
+The author signed in as original A; five reports remained and the original
+007 First Light report reopened with unchanged ID/save time. No real generation
+or deletion, other-owner live login, or real password-reset test was performed.
 
-Read-only Render observation at October1 03:32 UTC showed the preceding UI
-material ac2fa02 Live as dep-dauslf3ncjis73ct71sg. This newly closes that slice's
-deployment observation only; it is not new-domain login or live migration proof.
-Edition/base research, preparation artwork, Steam preflight and approved
-items10–14 (report readability, screenshots, named files and three-language
-report/PDF output) continue. No real report generation or deletion occurred.
+Migration material e3aa7c8 passed CI36810565210/job110204485813:9901 backend/two
+skips,626-file Linux/win32 typing, Ruff and two guarded offline CLI paths;
+frontend/extension scope-SKIPPED. Its signed synthetic owner-isolation/rollback
+gates remain distinct from the new live receipt. Earlier UNRUN cutover wording
+and old-issuer/r4pa0030 current-state claims are superseded only for this adoption.
+
+Edition/base research, preparation artwork, Steam preflight, item11 readability,
+and items13–14 Traditional UI/locale-aligned translated report/PDF continue.
+No PR/tag/Release is specified. The prior private v7 PDFs still require the
+author-requested recheck when this handoff is forwarded to web ChatGPT.
 
 ## Previous accepted presentation checkpoint
 

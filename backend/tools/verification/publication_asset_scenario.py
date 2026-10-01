@@ -16,6 +16,7 @@ from tools.verification.publication_fixtures import BASIS, NOW, visual
 class VisualScenario:
     failure: str = ""
     game_id: int = 14593
+    screenshot_count: int = 1
     calls: list[str] = field(default_factory=list)
 
     def wire(self, request: httpx.Request) -> httpx.Response:
@@ -43,7 +44,11 @@ class VisualScenario:
             if self.failure == "compressed":
                 return httpx.Response(200, headers={"content-encoding": "gzip"})
             return httpx.Response(
-                200, content=visual(portrait="cover_big" in path, light="720p" in path)
+                200,
+                content=visual(
+                    portrait="cover_big" in path,
+                    light="720p" in path and "screenshot-1" not in path,
+                ),
             )
         if path == "/oauth2/token":
             self.calls.append("token")
@@ -79,8 +84,21 @@ class VisualScenario:
                 {
                     "id": self.game_id,
                     "artworks": [asset],
-                    "cover": {**asset, "id": 2, "width": 528, "height": 748},
-                    "screenshots": [{**asset, "id": 3}],
+                    "cover": {
+                        **asset,
+                        "id": 2,
+                        "image_id": "synthetic-cover",
+                        "width": 528,
+                        "height": 748,
+                    },
+                    "screenshots": [
+                        {
+                            **asset,
+                            "id": 3 + index,
+                            "image_id": f"synthetic-screenshot-{index}",
+                        }
+                        for index in range(self.screenshot_count)
+                    ],
                 }
             ],
         )

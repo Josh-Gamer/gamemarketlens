@@ -2,7 +2,19 @@
 
 Status: compact historical entries and compatibility navigation. Current adopted facts belong to the [handoff](../../PROJECT_HANDOFF.md), not an append-only production log. Entries record bounded results; historical approvals/windows cannot be inherited.
 
-## October1 — Account-preserving login-domain migration
+## October1 — Named PDF exports and completed domain adoption
+
+[Export record](../project/report-export-filenames-screenshots.md): game-named
+UTF-8 PDF downloads and v8 multiple screenshots retain the existing image budget.
+Focused tests/typing,51 rendered synthetic pages and actual Chrome download/hash
+passed before material delivery; commit/CI status belongs to the handoff.
+[Live issuer receipt](../project/auth0-account-domain-migration.md#october1-production-adoption):
+r5ic0031 committed/read back with unchanged SC3, new-domain Render deployment
+Live/readiness204, original A signed in and reopened the original 007 report
+with all five saved reports retained. The fresh credential helper closed.
+No real research/deletion, PR/tag/Release or new source authorization.
+
+## October1 — Account-preserving migration implementation checkpoint
 
 [Single record](../project/auth0-account-domain-migration.md): additive r5ic0031
 and independent Management transport delivered as e3aa7c8de54ac416a8a28d2226017f15ee43abf1,

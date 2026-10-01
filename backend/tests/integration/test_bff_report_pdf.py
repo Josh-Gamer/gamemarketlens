@@ -8,6 +8,7 @@ import io
 import threading
 from dataclasses import replace
 from typing import TYPE_CHECKING, Any
+from urllib.parse import quote
 from uuid import UUID
 
 import pytest
@@ -125,8 +126,11 @@ def test_http_pdf_and_original_bytes_remain_owned_and_uncached(
             assert response.status_code == 200, response.text[:200]
             assert response.headers["content-type"] == "application/pdf"
             assert response.headers["content-length"] == str(len(response.content))
+            title = joint_original.report.research_object.title
+            named = quote(f"GameMarketLens-{title}-{report_id}.pdf", safe="")
             assert response.headers["content-disposition"] == (
-                f'attachment; filename="GameMarketLens-{report_id}.pdf"'
+                f'attachment; filename="GameMarketLens-{report_id}.pdf"; '
+                f"filename*=UTF-8''{named}"
             )
             for name in (
                 "cache-control",
@@ -137,7 +141,7 @@ def test_http_pdf_and_original_bytes_remain_owned_and_uncached(
             pdf = PdfReader(io.BytesIO(response.content))
             assert len(pdf.pages) > 10
             assert pdf.metadata is not None
-            assert "gamemarketlens-joint-a4-v7" in (pdf.metadata.creator or "")
+            assert "gamemarketlens-joint-a4-v8" in (pdf.metadata.creator or "")
             finding_rows: list[float] = []
 
             def finding_position(

@@ -732,23 +732,21 @@ class _Layout:
                 )
                 self.paragraph(section.limitation, size=10, color="#536A79", after=16)
             if section.key == "core_experience_and_differentiation":
-                shot = next(
-                    (
-                        a
-                        for a in self.assets.images
-                        if a.provenance.kind == "screenshot"
-                    ),
-                    None,
+                shots = (
+                    image
+                    for image in self.assets.images
+                    if image.provenance.kind == "screenshot"
                 )
-                if shot:
-                    self.ensure(224)
+                for index, shot in enumerate(shots, 1):
+                    self.ensure(242)
                     self.picture(shot, M, self.y - 198, WIDTH, 198)
                     self.y -= 207
                     self.paragraph(
-                        "Screenshot / presentation asset; "
+                        f"Screenshot {index} / presentation asset; "
                         "not additional market evidence.",
                         size=8.5,
                         color="#536A79",
+                        after=16,
                     )
         # Reuse a sparse final body page instead of leaving only a few lines
         # before an otherwise forced appendix page. The heading keeps its space.

@@ -8,6 +8,7 @@ import type { JointReportExport, JointSection } from "./jointReport";
 import { same } from "./jointSchema";
 import { JointCoverage, JointCritic, JointPrices, jointFactText } from "./JointEvidence";
 import { JointReaderClaim } from "./presentation/JointReaderClaim";
+import { pdfDownloadName } from "./presentation/downloadName";
 import { EvidenceExplorer, EvidenceDrawer, FactCitations } from "./components/EvidenceExplorer";
 import { ReportHeader } from "./components/ReportHeader";
 import { Download } from "lucide-react";
@@ -61,7 +62,7 @@ export function JointReportResult({ value, saved, capture, enabled = true, idPre
       }
       if (!current()) return;
       if (!detail) { setNote("Saved originals are unavailable. Open the saved report and try again."); return; }
-      const filename = kind === "pdf" ? `GameMarketLens-${r.report_id}.pdf` : r.report_id + (kind === "json" ? ".json" : ".md");
+      const filename = kind === "pdf" ? pdfDownloadName(r.research_object.title, r.report_id) : r.report_id + (kind === "json" ? ".json" : ".md");
       await download.start(kind, filename, "", detail);
     } catch { if (current()) setNote("The original could not be confirmed. No download started."); }
     finally {

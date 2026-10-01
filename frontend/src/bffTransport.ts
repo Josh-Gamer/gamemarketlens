@@ -1,4 +1,5 @@
 import type { ApplicationProfile } from "./applicationProfile";
+import { validPdfDisposition } from "./presentation/downloadName";
 import { privateImageExpiry } from "./privateImageExpiry";
 import { TransportTrace, TransportValidationError, type TransportDiagnostic } from "./transportDiagnostics";
 import { csrfToken, reportId, uuid, envelopeGuard, HISTORY_ERRORS,
@@ -310,7 +311,7 @@ export class BffTransport {
         }
         if (response.status !== 200 || response.headers.get("Content-Type") !== "application/pdf" ||
             response.headers.get("Content-Length") !== String(bytes.byteLength) ||
-            response.headers.get("Content-Disposition") !== `attachment; filename="GameMarketLens-${id}.pdf"` ||
+            !validPdfDisposition(response.headers.get("Content-Disposition"), id) ||
             new TextDecoder().decode(bytes.slice(0, 5)) !== "%PDF-" ||
             !privateResponseCache(response.headers)) {
           throw new Error("Invalid private PDF response.");

@@ -131,7 +131,16 @@ def decode_bundle(data: bytes, config: SavedReportVisualConfiguration) -> AssetB
                 if type(row[key]) is not str:
                     raise ValueError()
             p = AssetProvenance(**row)
-            if p.kind in kinds or not 1 <= p.safe_bytes <= MAX_IMAGE_BYTES:
+            if (
+                p.kind in kinds
+                and p.kind != "screenshot"
+                or any(
+                    (item.provenance.kind, item.provenance.image_id)
+                    == (p.kind, p.image_id)
+                    for item in images
+                )
+                or not 1 <= p.safe_bytes <= MAX_IMAGE_BYTES
+            ):
                 raise ValueError()
             kinds.add(p.kind)
             item = SafeImage(data[offset : offset + p.safe_bytes], p)

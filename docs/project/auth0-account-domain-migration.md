@@ -1,11 +1,12 @@
 # Auth0 domain and account-preserving issuer migration
 
-Status: implementation and bounded synthetic acceptance, observed October 1, 2026.
+Status: implemented and adopted in production on October 1, 2026; bounded
+synthetic acceptance and account A's real continuity check are recorded below.
 This is the primary record for the author's explicit approval to preserve accounts,
 migrate bindings, and switch to login.gamemarketlens.com. The preceding
 [presentation record](login-library-research-ux.md) owns items 1–9's UI acceptance.
-Production migration, configuration cutover and new-domain live login are not
-yet observed. Historical credential windows are not reused.
+The live observations below supersede only this record's earlier UNRUN cutover
+status. Historical credential windows are not reused.
 
 ## Behavior and scope
 
@@ -60,7 +61,8 @@ the explicit tenant-setting parse and secret-redaction case. Final six-root
 focused mypy and full backend Ruff/805-file format checks passed. Full
 backend/platform typing and canonical offline CLI are owned by the actual
 material CI, not duplicated locally. Browser/real200%/native PDF acceptance was
-not rerun for this backend identity slice. Production migration remains unrun.
+not rerun for this backend identity slice. At that synthetic checkpoint the
+production migration was unrun; the later live adoption below supersedes that status.
 
 The task-only PostgreSQL 18.6 verifier is
 `backend/tools/verification/issuer_cutover_pg.py`. It uses fresh labelled loopback
@@ -123,7 +125,50 @@ an active populated database cannot. There is no automatic startup migration,
 generic schema downgrade, new backup, public registration, tag or Release.
 Earlier source rights, retained-object obligations and omitted human gates remain.
 
-## Continuing report work
+## October1 production adoption
+
+The author completed a new hidden-input terminal credential handoff. Its
+03:52:23–04:22:23 UTC window was process-only; the helper was explicitly closed
+after commit/readback, and zero helper Python processes remained. The blocked
+Chrome loopback form received no password and performed no migration; no browser
+protection was disabled. No credential or complete private account row was read
+into the agent output or repository.
+
+Render first showed migration code e3aa7c8 Live in dep-daut8olg1s2s73d1f670.
+Maintenance returned HTTP503; the service was then suspended and the UI offered
+Resume Web Service. Inventory review ran once and rolled back: four external
+identities, digest
+149cdc66e04fd3138306d1c4ea91da38492b13853be3673945e8b7ac42d4a1ed.
+The reviewed transition committed once at03:58:39Z; independent fresh-connection
+readback returned r5ic0031 / SC3 admitted. Fixed data-preservation hashes and
+session revocation checks passed inside that transaction. This is not a new
+backup, recovery drill, or proof about outside password events.
+
+The post-change-password Action's sole issuer literal was changed to
+https://login.gamemarketlens.com/ and deployed; the UI reported up to date.
+Its tenant, connection, key ID and secrets remained unchanged. Render saved and
+independently reread the new GMI_BFF_ISSUER, exact new OIDC origin list, and
+GMI_BFF_PASSWORD_REVALIDATION_TENANT_ISSUER pointing to the original default
+tenant. No audience, permissions, memberships, source allowances or session
+duration was expanded.
+
+Resume deployed df74d48 as dep-dautlnd9fdbs73abg3og, started04:00:29Z,
+duration1m43s, with Live / Deploy succeeded. After maintenance was disabled,
+readiness returned204/empty. Custom-domain discovery independently returned
+the new issuer and same-origin authorization, token, JWKS and logout endpoints.
+The old application session displayed signed out after reload. The branded
+/login entry opened login.gamemarketlens.com/u/login/identifier with the GML
+logo and welcome text.
+
+The author then completed account A login. The agent observed signed-in state,
+all five existing reports, and reopened the original 007 First Light body.
+Read-only metadata still showed report-9b5ece12c1ff and the original saved time
+2026-10-01T01:19:49.546068Z. Fourteen chapters, original source limitations and
+the admitted image remained visible. No report was generated or deleted.
+Other owners' real sign-ins and a real password-reset exercise were not run;
+the earlier synthetic owner-isolation/password boundaries remain separate.
+
+## Remaining report work
 
 The author additionally approved items 10–14: game names in download filenames,
 readable/collapsible limitations with honest chapter statuses, clearer Wikidata

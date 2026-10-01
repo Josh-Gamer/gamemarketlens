@@ -12,7 +12,10 @@ mandatory. The linked slice separately records September29 unchanged-original,
 and the earlier image aesthetic approval do not establish those v6 observations.
 The [September30 cover follow-up](reader-facing-research-pdf.md#september30-cover-navigation-and-metadata-follow-up)
 uses presentation template v7 for body-reading destinations and bounded metadata;
-its required original/native acceptance is separate from every historical PDF.
+its original/native acceptance remains separate from every historical PDF.
+The [October1 v8 export follow-up](report-export-filenames-screenshots.md) adds
+game-named files and prioritizes multiple distinct screenshots within the same
+three-image budget, superseding only the earlier one-image-per-role selection.
 
 ## Authority and scope
 

@@ -24,6 +24,7 @@ from game_market_intel.authentication.mutation_guard import (
     SessionMutationAuthorizationResult,
     SessionMutationRequestMetadata,
 )
+from game_market_intel.publication.download_name import pdf_disposition
 from game_market_intel.publication.engine import PdfBusy, PdfCancelled
 from game_market_intel.publication.model import PublicationLimit, from_joint
 from game_market_intel.research_reports.joint_report import JointReportExport
@@ -121,8 +122,8 @@ def _pdf(
                 {
                     "Content-Type": "application/pdf",
                     "Content-Length": str(len(data)),
-                    "Content-Disposition": (
-                        f'attachment; filename="GameMarketLens-{report_id}.pdf"'
+                    "Content-Disposition": pdf_disposition(
+                        publication.title, report_id
                     ),
                 }
             )
