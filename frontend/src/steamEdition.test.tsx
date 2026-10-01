@@ -75,9 +75,16 @@ it("keeps saved edition attribution visible in report, markdown and JSON without
   const network = vi.fn(() => Promise.reject(new Error("Offline reader")));
   vi.stubGlobal("fetch", network);
   render(<JointReportResult value={value} saved={jointDetail(value)} enabled={false} />);
-  for (const id of ["executive_summary", "player_feedback_themes", "pricing_and_promotions"]) {
+  for (const id of ["executive_summary", "product_positioning", "core_experience_and_differentiation", "strengths", "weaknesses_and_player_pain_points", "player_feedback_themes", "pricing_and_promotions"]) {
     const section = value.report.sections.find(s => s.section_id === id)!;
-    expect(within(screen.getByRole("region", { name: section.title })).getByText(section.limitation!)).toBeVisible();
+    const chapter = within(screen.getByRole("region", { name: section.title }));
+    expect(chapter.getByText("Research subject: Clockwork Orchard. Steam edition: Clockwork Orchard Complete Edition. Store information, player reviews and prices describe this edition; available media reviews describe the selected game.")).toBeVisible();
+    const savedNote = chapter.getByText(section.limitation!, { normalizer: text => text });
+    expect(savedNote).not.toBeVisible();
+    fireEvent.click(chapter.getByText("Evidence limits and checks"));
+    const originalNote = chapter.queryByText("Original saved note");
+    if (originalNote) fireEvent.click(originalNote);
+    expect(savedNote).toBeVisible();
     expect(section.limitation).toContain("Clockwork Orchard Complete Edition");
   }
   fireEvent.click(screen.getByRole("tab", { name: "Markdown" }));

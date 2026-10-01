@@ -33,7 +33,17 @@ def reader_notes(value: JointReportExport, section: JointSection) -> tuple[str, 
                     f"{label} {polarity}: {len(rows)} retained, "
                     f"{sum(fact.fact_id in cited for fact in rows)} cited."
                 )
+        edition = value.descriptor.scope.steam_edition
+        attribution: tuple[str, ...] = ()
+        if edition:
+            attribution = (
+                f"Research subject: {value.report.research_object.title}. "
+                f"Steam edition: {edition.title}. Store information, player reviews "
+                "and prices describe this edition; available media reviews describe "
+                "the selected game.",
+            )
         return (
+            *attribution,
             "This is a small, selected Steam review sample, not an overall approval "
             "rate or a representative player survey.",
             *counts,

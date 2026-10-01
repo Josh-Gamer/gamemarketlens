@@ -63,6 +63,31 @@ asset. No source/model request was made.
 
 ## Preserved failures and boundaries
 
+Initial material d2e3234 CI36883179331/job110439814315 failed one of834
+frontend cases: saved edition attribution was hidden with the detailed notes.
+Backend, Linux/win32 typing, Ruff, CLI and frontend typing passed, but later
+build/extension steps were skipped. This is not an accepted full run.
+The correction preserves typed edition attribution visibly and expands the
+regression to all seven affected chapters, with exact originals visible after
+explicit expansion and unchanged Markdown/JSON/no-fetch assertions.
+An initial focused correction exposed fixture trailing whitespace in three
+newly covered chapters; the exact-text matcher now preserves that whitespace.
+A Ruff wrapping check failed before the literal formatting correction.
+Corrected focused feedback passed19 frontend and3 backend cases, TypeScript,
+two-root mypy and changed-owner Ruff/format. The fresh material CI remains
+required. No retry, worker, isolation, global timeout or coverage was weakened.
+
+A separate edition PDF has26 pages/288507 bytes, SHA256
+3673b0cf10c907cdd34617c4ff5d5f7f61cbb3382137f9d22d1e0acdcf36ebab.
+Its extracted text retains all original notes and player edition attribution.
+The affected player page was natively rendered and visually reviewed;
+1061x1500 PNG SHA256
+04558bf123b2a9361dc0f1ebc4b82e0b0f5cc008577e0ac188dedb7491c63aad.
+At877 measured Chrome CSS px the Chinese edition notice remained visible,
+detailed notes were collapsed and no horizontal overflow appeared. The saved
+edition-reader.jpg has an actual JPEG signature. This correction does not
+renew earlier native-download or real200% evidence.
+
 Exact-span guards rejected ambiguous/embedded spans and a wrong Traditional
 catalog anchor before writing; actual spans were read and corrected. Initial
 test imports used a nonexistent guard name; four failures passed after using

@@ -9,6 +9,17 @@ export function sectionStatus(section: JointSection): string {
     : section.status.replaceAll("_", " ");
 }
 
+/** Edition attribution remains visible even when detailed limits are collapsed. */
+export function editionNote(value: JointReportExport, section: JointSection): ReaderNote | null {
+  const edition = value.descriptor.scope.steam_edition;
+  if (!edition || !["executive_summary", "product_positioning", "core_experience_and_differentiation",
+    "strengths", "weaknesses_and_player_pain_points", "player_feedback_themes", "pricing_and_promotions"].includes(section.section_id)) return null;
+  return {
+    text: "Research subject: {game}. Steam edition: {edition}. Store information, player reviews and prices describe this edition; available media reviews describe the selected game.",
+    values: { game: value.report.research_object.title, edition: edition.title },
+  };
+}
+
 /** Counts come from validated saved owners. Free-text notes are never parsed. */
 export function sectionNotes(value: JointReportExport, section: JointSection): ReaderNote[] {
   if (!section.limitation) return [];

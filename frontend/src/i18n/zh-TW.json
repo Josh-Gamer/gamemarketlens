@@ -1398,6 +1398,7 @@
   "Source verification messages": "來源核驗訊息",
   "The source record could not be verified. No report was generated.": "無法核驗來源記錄，未產生報告。",
   "Evidence available": "有證據支持",
+  "Research subject: {game}. Steam edition: {edition}. Store information, player reviews and prices describe this edition; available media reviews describe the selected game.": "研究對象：{game}。Steam 發行版本：{edition}。商店資訊、玩家評論與價格對應此版本；可用的媒體評測對應所選遊戲。",
   "Evidence limits and checks": "證據限制與待查證事項",
   "Original saved note": "查看原始儲存說明",
   "Evidence available means this chapter has supporting material. It does not mean every conclusion or source has been independently verified.": "「有證據支持」表示本章有相關資料，不代表每項結論或來源都經過獨立查證。",
