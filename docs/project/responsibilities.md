@@ -20,8 +20,10 @@ counts are not fresh reads. Subsequent observed deployments do not change the
 older PDF slice's then-NOT OBSERVED status.
 The [PDF record](reader-facing-research-pdf.md) separates September29 v6
 unchanged-original/29-page/author-native acceptance from the September30 v7
-cover follow-up and its unclosed acceptance. Entitlement inquiry and actual A
-owner ZIP remain paused execution, not cancelled responsibility. A–I below
+cover follow-up's separately dated original and user-assisted reader acceptance.
+The author requested another web ChatGPT review after forwarding the handoff.
+Entitlement inquiry and actual A owner ZIP remain paused execution, not cancelled
+responsibility. A–I below
 retains its original G18F scope.
 
 | Group | Accepted within recorded bounds | Unclosed work / acceptance exit |

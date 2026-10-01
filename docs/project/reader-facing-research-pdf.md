@@ -585,5 +585,12 @@ require another review after it is forwarded to web ChatGPT. This is user-assist
 acceptance of the two identified v7 files, not an agent-operated Acrobat check
 or a separately recorded click-by-click observation. Old v6 acceptance is not
 substituted. The pre-delivery reader gate is accepted on that user feedback;
-the requested downstream recheck remains a stated handoff obligation, not a
-claim that web ChatGPT has already inspected local files.
+the requested downstream recheck is a stated handoff obligation; web ChatGPT
+has not yet been evidenced inspecting these files.
+
+A pre-status-sync document review found one responsibilities introduction still
+calling this follow-up's acceptance unclosed after the author's reply. The
+bounded material document correction replaces that stale introduction with
+dated original/user-assisted acceptance and the requested downstream recheck.
+No runtime bytes or accepted PDFs changed; the original material CI remains the
+runtime gate and document-only CI cannot replace it.
