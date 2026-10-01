@@ -72,9 +72,23 @@ weakened. The artifact-export insertion initially failed its literal guard;
 the first PDF checks passed without output files, then the corrected one-case
 export produced the inspected fixture. These attempts are not erased.
 
+## Material CI correction
+
+Initial material ea40136f82991cc3ed8249db4ef1a8acab8d353b reached main through
+FF delivery. CI36930019747/job110596705904 passed10162 backend cases and two
+existing skips but failed both HTTP PDF coverage variants: their creator assertion
+still expected template v10 after this slice adopted v11. The lifecycle wrapper
+masked that assertion as a generic resource error. The assertion now names v11;
+all five focused HTTP PDF cases pass. No runtime or rendering bytes changed in
+this correction. Skipped CLI/frontend/extension steps are not passes. A full
+workflow_dispatch at the corrected material commit must cover those missing gates,
+because the ordinary correction push contains only backend tests and documents.
+The documentation insertion guard first rejected an unchanged old span before
+writing; a bounded replacement resolved it without overwriting other content.
+
 ## Documentation and delivery
 
-Backlog, workflow, index, handoff and one ledger entry describe this bounded slice.
+The backlog, workflow, index, handoff and one ledger entry cover this bounded slice.
 AGENTS, root README, architecture, positioning, old sample classification and
 runtime baseline were reviewed unchanged: access, schema, source and historical
 acceptance boundaries still hold. Full remaining21-item completion, including
