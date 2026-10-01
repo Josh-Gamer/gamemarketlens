@@ -6,24 +6,30 @@ This is a rolling snapshot, not an append-only history. Start with [AGENTS](AGEN
 
 ## Fresh authority and baseline
 
-October1 login/library/research presentation slice is on
-`codex/login-library-research-ux`, based on pushed995acab02c7dc51232b4e054b2e9590309e62d94.
-Fresh native fetch/FETCH_HEAD/HEAD/main/origin/main/direct remote and GitHub agree;
-primary main is clean, assigned changes belong to this slice. No commit/push/CI
-for these changes yet. The [single record](docs/project/login-library-research-ux.md)
-owns changes, all failed attempts and focused/type/Ruff/browser evidence.
-Branded /login, library management, selection focus/folding, contextual Steam
-guidance and Chinese heading copy are implemented; synthetic320/390/640px,
-keyboard/focus and session checks passed. Real Chrome200% is not independently
-verified and not a mandatory trigger for this slice. Complete suites are CI-owned.
+October1 login/library/research presentation was delivered through
+`codex/login-library-research-ux`, native feature/FF/main-only. Corrected material
+`ac2fa027d02d91027355907a20f701db701002f2`, tree
+`38df5a77ca14bba7b2df429b1fa4373836108e75`, parent `a35ece3`,
+passed [actual CI36807127852](https://github.com/Josh-Gamer/game-market-intelligence-agent/actions/runs/36807127852)/
+job110193863801:9883 backend/two skips,623-file strict Linux/win32 typing,
+764 frontend,129 extension, Ruff, both offline CLI paths and all protected builds.
+The [single record](docs/project/login-library-research-ux.md) retains the first
+CI's focus failure, its correction and focused/browser evidence. Branded /login,
+library management, selection focus/folding, contextual Steam guidance and Chinese
+heading copy are implemented; synthetic320/390/640px, keyboard/focus and session
+checks passed. Real Chrome200% was not independently verified and was not a
+mandatory trigger. New production deployment has NOT BEEN OBSERVED.
 
-Auth0 domain is VERIFIED and branding saved; runtime issuer remains unchanged.
-The user approved a separate account-preserving binding migration before domain
-cutover. Edition-specific pricing/base research, preparation artwork and a real
-pre-generation Steam age-check decision remain required backend work. Current
-SC3/r4pa0030 and report originals are unchanged. No live research or real deletion
-is authorized as a side effect of verification. Direct feature/FF/main delivery
-and actual material CI are next; no PR, tag or Release.
+Fresh native fetch/FETCH_HEAD/HEAD/main/origin/main/direct remote and GitHub agree
+at ac2fa02, with both relevant worktrees clean, before this compact two-file
+status correction. Resolve its resulting SHA from fresh Git; no self-referential
+status commit is required. No unrelated moved main, remote feature, PR, tag or
+Release. Auth0 domain is VERIFIED and branding saved; runtime issuer remains old.
+The user approved account-preserving migration before domain cutover. That
+migration, edition pricing/base research, preparation artwork and a real
+pre-generation Steam age-check decision remain continuing work. SC3/r4pa0030,
+report originals and source permissions are unchanged; no real generation or
+deletion occurred for this verification.
 
 ## Previous accepted PDF checkpoint
 

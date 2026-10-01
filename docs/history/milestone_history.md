@@ -5,13 +5,18 @@ Status: compact historical entries and compatibility navigation. Current adopted
 ## October1 — Login, library and research presentation
 
 [Single record](../project/login-library-research-ux.md): branded /login, library
-management/delete confirmation, selection focus/folding, clearer Steam guidance
-and Chinese headings. Focused/type/Ruff and synthetic320/390/640px interaction
-checks passed; retained failures and unrun real200%/live gates remain explicit.
-Material Git/CI delivery has not run. Auth0 custom domain verified, runtime issuer
-unchanged; the user approved a separate account-preserving migration/cutover.
-Edition pricing, preparation artwork and pre-generation Steam acquisition remain
-continuing backend work; SC3 and source permissions are unchanged.
+management, selection focus/folding, contextual Steam guidance and Chinese
+headings delivered through native feature/FF/main-only. Corrected material
+ac2fa027d02d91027355907a20f701db701002f2 passed
+[CI36807127852](https://github.com/Josh-Gamer/game-market-intelligence-agent/actions/runs/36807127852):
+9883 backend/two skips,623-file typing per platform,764 frontend,129 extension,
+Ruff, two offline CLI paths and all builds. First CI's focus failure and correction
+are retained. Synthetic320/390/640px and keyboard/session checks passed; real200%
+was not independently verified and was not a conditional trigger. New deployment
+NOT OBSERVED. This compact handoff/ledger sync closes presentation delivery only.
+Auth0 custom domain verified, runtime issuer unchanged; approved migration,
+edition pricing, preparation artwork and Steam preflight remain continuing work.
+No PR/tag/Release, live research or real deletion; SC3/source permissions unchanged.
 
 ## September30 — PDF cover navigation and metadata follow-up
 
