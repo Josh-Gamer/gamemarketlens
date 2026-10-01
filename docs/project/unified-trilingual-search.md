@@ -97,6 +97,15 @@ Complete backend/frontend/extension/build/CLI and both platform typing suites
 are NOT RERUN locally - CI-owned. No live provider/model request, report creation,
 deletion, PDF download, credential operation or new production migration ran.
 
+Initial material3b6bdca reached main through native fast-forward delivery.
+CI36829588063/job110262897025 passed811-file Ruff,631-file strict Linux/win32
+typing,9967 backend/two skips and both guarded offline CLI paths. Frontend
+finished811/812: App.reportOnly still expected the removed "refine the language"
+hint. Its assertion was aligned to the new name/alias copy; all four owning-file
+tests passed locally. The failed CI remains failed, later build/extension gates
+were not run, and automatic deployment was not accepted. The corrected material
+must receive its own complete CI; no unchanged failing job is retried.
+
 ## Documentation review
 
 AGENTS, README, architecture/positioning compatibility entries and current guides,
