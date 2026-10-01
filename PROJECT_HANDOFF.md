@@ -6,32 +6,32 @@ This is a rolling snapshot, not an append-only history. Start with [AGENTS](AGEN
 
 ## Fresh authority and baseline
 
-Source-validation correction delivered through native feature/FF/main on
-codex/source-validation-fixes: material
-`198b30dac9db2f4b0ed03dfca969fcead2dd6f1a`, tree
-`050c736e5803c5f4f2df07b5135c57a409c59e6a`, parent2339f11.
-[CI36835094772](https://github.com/Josh-Gamer/game-market-intelligence-agent/actions/runs/36835094772)/
-job110280494830 passed10018 backend/two skips,632-file Linux/win32 typing,
-812-file Ruff and two guarded offline CLI paths. Frontend/extension scope-SKIPPED.
-The [primary record](docs/project/source-validation-correction.md) retains local
-334+4 passes and reproduction/fixture/format/import failures. Chinese Wikidata
-wire-language casing now matches the collector, fixing the observed Unity503
-path. User-triggered Genshin logs identified alternative_name_text; invalid
-optional aliases are omitted with a fixed note while core/shape/ID/cap checks
-remain strict. The exact offending supplier value remains unknown.
-Render dep-dav1fqu0tbcc73e9p2d0 succeeded at198b30d; its logs show service
-Live08:22:36Z on2026-10-01. No new live search, generation/deletion or export ran;
-post-fix real Unity/Genshin acceptance remains unperformed. No UI layout change,
-new browser/200% acceptance, schema migration or provider addition.
-Fresh native refs/direct remote/GitHub agreed at198b30d with both worktrees clean
-before this compact two-file status correction. No PR/tag/Release specified.
+Discovery priority delivered through native feature/FF/main on
+codex/game-discovery-priority: initial ccba462, corrected material
+`571e65c4e1b9abfc21b0b97a6ba4f23d53380e36`, tree
+`8e148565d0bdba40adbf2c6534d9e3f4361fd3f6`.
+[CI36841261211](https://github.com/Josh-Gamer/game-market-intelligence-agent/actions/runs/36841261211)/
+job110300666582 passed10047 backend/two skips,634-file Linux/win32 typing,
+814-file Ruff and two guarded offline CLI paths. Frontend/extension scope-SKIPPED.
+The [primary record](docs/project/research-experience-backlog.md) retains137 focused
+passes, initial live short-name failure and its verified-game homonym correction.
+Exact source IDs narrow the existing single query; relevance/base-game ranking
+replaces alphabetical priority, without extra supplier or model calls.
+Render dep-dav2bc0ae00c73fge9i0 succeeded at571e65c, logs Live09:21:12Z on2026-10-01.
+Corrected live searches genshin, Genshin Impact and 原神 all put the main game
+first with a strong Wikidata/IGDB match. Selection prepared the game, collapsed
+other results and enabled Generate. JPEG read-back hash startsd1f9d440dde8.
+The author deleted the prior four reports; refreshed capacity was0/5.
+This slice generated/deleted/exported no reports. No DOM/CSS, new browser200%,
+schema migration or provider addition. Fresh native refs/direct remote/GitHub
+agreed at571e65c with both worktrees clean before this compact status correction.
+No PR/tag/Release specified.
 
-Unified trilingual search remains adopted: one English/CN/TW input independent
-of interface language, bounded source-provided names and no AI/extra request.
-Its [record](docs/project/unified-trilingual-search.md) and ledger retain
-1d60a5b/CI36830791500 and prior browser acceptance. The diagnosis above supersedes
-only its item17 unknown-stage status; original live acceptance is not backfilled.
-Item19 provider-neutral entry, item14 translation and item16 initial-JS remain open.
+Unified trilingual input and preceding optional-alias/language validation fixes
+remain adopted; their records preserve earlier evidence rather than backfilling
+live acceptance. Unity report success is author-reported. Remaining provider-neutral
+entry, preparation/source UX, evidence readability, translations and initial-JS
+work are tracked in the backlog; this search slice does not close them.
 
 Chinese Methodology wrapping was delivered through native feature/FF/main as
 `e47ffb49e11aba1932106dd13f602eb9e9467bc5`, tree

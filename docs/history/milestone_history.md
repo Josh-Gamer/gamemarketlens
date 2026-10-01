@@ -2,6 +2,23 @@
 
 Status: compact historical entries and compatibility navigation. Current adopted facts belong to the [handoff](../../PROJECT_HANDOFF.md), not an append-only production log. Entries record bounded results; historical approvals/windows cannot be inherited.
 
+## October1 — Source-backed main-game discovery and relevance
+
+[Primary record](../project/research-experience-backlog.md): native
+codex/game-discovery-priority/FF/main deliveredccba462 then corrected571e65c.
+CI36841261211/job110300666582 passed10047 backend/two skips,634-file typing
+per platform,814-file Ruff and two guarded CLI paths; frontend/extension
+scope-SKIPPED. Local137 cases passed; earlier live genshin failure and typing
+repair remain recorded. Exact verified source IDs narrow one existing query;
+same-name non-games no longer suppress discovery, while ambiguous games do.
+Render dep-dav2bc0ae00c73fge9i0 succeeded; logs Live09:21:12Z on2026-10-01.
+Corrected Chrome genshin/Genshin Impact/原神 searches returned the main game
+first with both sources; selection prepared and enabled Generate. Refreshed
+capacity0/5 follows the author's deletions. No report generation/deletion/export,
+schema/provider or DOM/CSS change; no new real200% gate. No PR/tag/Release.
+A prospective insertion was rejected before writing because its old span remained
+inside the replacement; using the surrounding boundary resolved the edit.
+
 ## October1 — Chinese generation and optional alias validation corrected
 
 [Primary record](../project/source-validation-correction.md): native
