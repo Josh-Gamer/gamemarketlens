@@ -4,13 +4,19 @@ Status: compact historical entries and compatibility navigation. Current adopted
 
 ## October1 — Same-session reading continuity
 
-[Primary record](../project/session-reading-continuity.md): same-epoch report
-reading survives checks while controls/actions remain gated; hard clearing and
-account security hiding remain.116 focused tests, protected type/build and
-Chrome320/390/640 keyboard/focus/reflow passed. Initial two waiting failures,
-PDF selector correction and viewport mismatch retained. Full material CI and
-delivery are next; no live generation/download or real200% claim. Schema and
-r6nv0034/SC6 unchanged; remaining backlog continues.
+[Primary record](../project/session-reading-continuity.md): final9976bb797fb48b5b2963728abbacd81d3fc27b4f
+delivered feature/FF/main. CI36914007794/job110543389117 passed10142 backend/two
+existing skips,844 frontend,129 extension,849-file Ruff,660-file Linux/win32
+typing, guarded CLI and builds; initial4fdf6e3 CI36912406248 also passed.
+Render dep-davbbrmq1p3s73d36lvg Live9976bb7 (October1 15:35:10EDT,1m31s).
+Native refs/direct remote/GitHub agree; fresh public index-GouNgN6o.js shows
+corrected Methodology copy and a clean console.116 focused continuity cases,
+21 preference cases and Chrome320/390/640 keyboard/focus/reflow passed.
+Initial waiting/selector/viewport/edit-guard failures remain. Report reading
+survives ordinary checks while actions pause; hard clearing/account hiding
+remain. Fresh Research is signed out; private readback awaits the existing
+login handoff. No live generation/download/real200% claim. Schema and
+r6nv0034/SC6 unchanged; remaining backlog continues. No PR/tag/Release.
 
 ## October1 — Readable Wikidata date observations
 

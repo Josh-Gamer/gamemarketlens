@@ -7,14 +7,24 @@ This is a rolling snapshot, not an append-only history. Start with [AGENTS](AGEN
 ## Fresh authority and baseline
 
 [Same-session reading continuity](docs/project/session-reading-continuity.md)
-implements item20 fromcf0f825 oncodex/session-reading-continuity. Report/research
-content stays readable during ordinary same-session checks; controls remain
-disabled, hard boundaries clear private content, account security stays hidden.
-116 focused cases, protected build/typecheck and synthetic Chrome320/390/640
-keyboard/focus/reflow passed. Material delivery/CI/deployment are next.
-Initial timeout/selector/viewport failures remain in the primary record.
-No schema/provider/credential/migration change; r6nv0034/SC6 remains.
-Account A private readback still awaits the pending login handoff.
+delivered via codex/session-reading-continuity/FF/main: initial4fdf6e3 and final
+9976bb797fb48b5b2963728abbacd81d3fc27b4f, tree5e5f3b65d1835b496c61cd4fe7202e7fdcee59c6.
+[CI36914007794](https://github.com/Josh-Gamer/game-market-intelligence-agent/actions/runs/36914007794)/
+job110543389117 passed10142 backend/two existing skips,844 frontend,129 extension,
+849-file Ruff,660-file Linux/win32 typing, guarded offline CLI and builds.
+Initial CI36912406248/job110538029492 passed the same counts; Render
+dep-davb3sdckfvc73bi2f50 deployed4fdf6e3. The follow-up aligns all three public
+Methodology translations;21 focused preference tests passed. Final Render
+dep-davbbrmq1p3s73d36lvg is Live9976bb7 (October1 15:35:10EDT,1m31s).
+Fresh native refs/direct remote/GitHub agree. Fresh public Methodology displays
+the corrected copy through index-GouNgN6o.js with no console errors/warnings.
+Report/research stays readable during ordinary same-session checks; actions
+pause, hard boundaries clear content, account security stays hidden.116 focused
+cases and Chrome320/390/640 keyboard/focus/reflow passed; initial failures remain
+in the primary record. No new real200%, live generation or download claim.
+Fresh private Research still reports signed out; private readback awaits the
+existing login handoff. Schema/provider/credential boundaries and r6nv0034/SC6
+remain unchanged. Other backlog work continues; no PR/tag/Release.
 
 [Readable Wikidata dates](docs/project/readable-wikidata-dates.md) delivered as
 57481e664d44ddeb94330ed401f1fed3377a2667, tree1b24d266ab211982f0dbb17071494edb6348bc04.
