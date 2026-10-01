@@ -2,7 +2,17 @@
 
 Status: compact historical entries and compatibility navigation. Current adopted facts belong to the [handoff](../../PROJECT_HANDOFF.md), not an append-only production log. Entries record bounded results; historical approvals/windows cannot be inherited.
 
-## October1 — Bounded Wikidata game-profile response
+## October1 — Production Wikidata response-bound adoption
+
+[Primary receipt](../project/wikidata-profile-response-bound.md#october-1-production-adoption):
+one migration committed16:32:39Z; independent16:33:29Z metadata/catalog readback
+admitted r4wb0033/gml-security-v5-wikidata and the durable visual catalog.
+The fresh credential process closed16:36:19Z. Resume dep-dav8o7d9fdbs73d6vuh0
+from3b210c3 succeeded,1m31s. No account/report/membership/allowance row changes;
+full private rows were not read. No new report/source/model or visual acceptance.
+Markdown-only receipt; runtime/native suites omitted. Other backlog continues.
+
+## October1 — Bounded Wikidata game-profile response — preceding delivery
 
 [Primary record](../project/wikidata-profile-response-bound.md): native feature/
 FF/main delivered41a5765. CI36891135061/job110466752326 passed10130 backend/two

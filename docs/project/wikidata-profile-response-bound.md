@@ -88,7 +88,37 @@ HTTP. No production cap or schema change is established by this observation.
   mutation or historical migration rewrite was used.
 
 Material CI/deployment and production adoption receipts belong to the handoff
-and subsequent dated adoption section. Production remains SC4 until an explicit
-successful migration/readback. No fresh live provider/model report, browser
-layout/real200%, native file download or Release acceptance is claimed here.
+and the dated adoption section below. The preceding implementation checkpoint
+was still SC4; it did not claim production adoption or fresh live report acceptance.
 Task synthetic containers/artifacts are retained; no unrelated cleanup occurred.
+
+## October 1 production adoption
+
+The author entered MIGRATE and fresh credentials in the tested private operator
+process, opening a 30-minute window at 16:30:07.628310Z. Read-only preflight passed
+at 16:30:56.655585Z with the exact predecessor r4ni0032/SC4, restricted migration
+principal and admitted visual catalog. Render was visibly suspended before the
+single migration command. Migration committed at 16:32:39.918218Z. Independent
+NullPool/read-only metadata and catalog readback passed at 16:33:29.218968Z:
+r4wb0033 / gml-security-v5-wikidata, fingerprint
+ ee485d168d030c7610aab79d8d931bd1dc6fdf4b595147d6ed0c4ddf48b64460,
+with the durable visual catalog admitted. The credential process closed at
+16:36:19.617589Z; it is not available for later work.
+
+Render resumed as dep-dav8o7d9fdbs73d6vuh0 from 3b210c31da64d3b78e391554902eda350903ec12,
+trigger Resumed, displayed 12:36:45 PM EDT, duration 1m31s and Deploy succeeded.
+The safe resume screenshot is retained outside the repository. A post-resume
+Library visit rendered the normal signed-out interface. Its prior A session had
+expired; no login bypass or new report generation occurred in this adoption.
+One redundant Deploys locator met two links because Resume had already navigated;
+inspection resolved the state without repeating Resume. The first Library reload
+observation timed out, and a subsequent DOM read succeeded.
+
+This receipt supersedes only the prior SC4/current-response-permit status.
+Migration changes no account, report, membership or allowance rows. Production
+verification reads metadata/catalog, not full private rows; isolated PostgreSQL
+row-preservation evidence remains the separate local proof. The response ceiling
+is not a model-context allowance. No new source/model calls, saved reports,
+layout/real200%, native downloads or full independent live evidence acceptance
+are claimed. Runtime suites are omitted for this Markdown-only receipt; material
+41a5765 already passed CI36891135061. No PR, tag or Release is part of this slice.

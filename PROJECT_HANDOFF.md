@@ -6,24 +6,20 @@ This is a rolling snapshot, not an append-only history. Start with [AGENTS](AGEN
 
 ## Fresh authority and baseline
 
-Wikidata response compatibility delivered through codex/wikidata-response-bound/
-FF/main as41a5765c21232b747ef4c00da59f729d543c6a3f,
-tree ab4f9f07844ee8990a91e25645e37c958b41227f.
-[CI36891135061](https://github.com/Josh-Gamer/game-market-intelligence-agent/actions/runs/36891135061)/
-job110466752326 passed10130 backend/two existing skips,654-file Linux/win32
-typing,840-file Ruff and two guarded offline CLI paths; frontend/extension
-scope-SKIPPED. Render Auto-Deploy dep-dav8j4rm8hqs739adjkg was observed Live
-October1 16:28Z at41a5765, duration1m19s. Fresh native/connector authority agreed;
-both worktrees were clean before this compact correction.
-The [primary record](docs/project/wikidata-profile-response-bound.md) owns the
-1.5 MiB primary ceiling, unchanged32,000-byte projection, SC4-compatible dispatch,
-forward r4wb0033/SC5,192 focused cases and restricted task-PG root/child receipt.
-The fresh private helper also passed review/migrate/independent readback with an
-equivalent restricted task principal; existing rows stayed unchanged. A helper
-derivation guard failed before file write and was corrected before that test.
-Task containers were stopped with artifacts retained. Production remains SC4;
-no fresh credential window, production migration, live generation, visual/200%
-or native download is claimed. Other backlog work continues. No PR/tag/Release.
+Wikidata's production response-bound adoption is complete at r4wb0033/SC5.
+The [primary receipt](docs/project/wikidata-profile-response-bound.md#october-1-production-adoption)
+owns the fresh 16:30Z window, single 16:32:39Z migration, independent 16:33:29Z
+catalog readback, closed 16:36:19Z credential process and resumed Render
+dep-dav8o7d9fdbs73d6vuh0 from3b210c3 (Deploy succeeded,1m31s).
+Only the primary Wikidata response permit rises to1.5MiB; retained projection,
+other sources, account ownership and private-access limits are unchanged.
+The code was delivered as41a5765 (tree ab4f9f07844ee8990a91e25645e37c958b41227f);
+CI36891135061/job110466752326 passed10130 backend/two existing skips,
+654-file Linux/win32 typing,840-file Ruff and guarded offline CLI.
+Frontend/extension scope-SKIPPED. The prior A session is signed out; fresh live
+report/independent-source acceptance remains open. Native report artwork and
+remaining backlog continue. This adoption receipt is Markdown-only: runtime,
+layout/real200% and native-download suites omitted, not passed. No PR/tag/Release.
 
 Production provider-native identity adoption is complete at r4ni0032/SC4.
 The [primary receipt](docs/project/provider-native-adoption.md) owns the single

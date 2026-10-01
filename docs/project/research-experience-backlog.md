@@ -34,7 +34,7 @@ Existing completed work is preserved. The author owns local artifact retention.
 | 16 | Actual initial-JS reduction remains open; preserve validation and workspace state |
 | 17 | Optional-alias validation fixed earlier; main-game discovery/relevance is this slice |
 | 18 | Unified name/alias lookup and Chinese generation correction delivered; author now reports Unity report success |
-| 19 | [SC4 adoption](provider-native-adoption.md) is verified; [one native Wikidata Genshin root saved](wikidata-profile-response-bound.md), with IGDB evidence present. Wiki response-bound correction is locally verified; native images and independent live evidence acceptance remain open |
+| 19 | [SC4 adoption](provider-native-adoption.md) is verified; [one native Wikidata Genshin root saved](wikidata-profile-response-bound.md), with IGDB evidence present. Wiki response-bound correction passed material CI and was adopted at r4wb0033/SC5 with independent readback; native images and independent live evidence acceptance remain open |
 | 20 | Preserve visible private content and reading position during same-session background revalidation; initial unknown, logout, revocation, hard expiry and account changes still clear/hide it; writes remain gated |
 
 A delivered UI language is not a translated report. A selected identity is not
