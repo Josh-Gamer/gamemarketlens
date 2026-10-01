@@ -6,8 +6,11 @@ Status: compact historical entries and compatibility navigation. Current adopted
 
 [Single record](../project/methodology-chinese-wrap.md): a local Chinese
 paragraph max-width/balanced-wrap rule removes the desktop orphan line.
-Typecheck and actual320/390/640px reflow, keyboard/focus, network/console and
-native PNG review passed. CI/delivery status belongs to the handoff.
+Material e47ffb4 delivered native feature/FF/main; CI36817825827 passed9926 backend/
+two skips,629-file typing per platform,787 frontend,129 extension and all gates.
+Typecheck and actual320/390/640px, keyboard/focus, network/console/native PNG passed.
+Render dep-dauulblg1s2s73d2uspg Live; the public Chinese paragraph was verified on
+one line at1536px. One live CDP PNG timeout retained; actual JPEG proof obtained.
 No global font, source, report or account changes; real200% not independently
 verified and not a conditional trigger for this local rule.
 
@@ -20,7 +23,8 @@ delivered80c9fa7 and corrected42eea37; both full CIs passed, latest36816191724:
 9926 backend/two skips,629-file typing per platform,787 frontend,129 extension,
 Ruff, two guarded CLI paths and all builds. Focused local checks,51 synthetic
 rendered pages and actual Chrome download/hash receipts passed. Initial80c9fa7
-was observed Live; corrected-material deployment remains unobserved.
+was observed Live; corrected42eea37 was subsequently observed Live, and the
+Methodology e47ffb4 deployment includes it.
 [Live issuer receipt](../project/auth0-account-domain-migration.md#october1-production-adoption):
 r5ic0031 committed/read back with unchanged SC3, new-domain Render deployment
 Live/readiness204, original A signed in and reopened the original 007 report

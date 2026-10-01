@@ -6,15 +6,28 @@ This is a rolling snapshot, not an append-only history. Start with [AGENTS](AGEN
 
 ## Fresh authority and baseline
 
-The author's Chinese Methodology orphan-line correction is locally verified on
-`codex/methodology-chinese-wrap`, from pushed e453af4. Only that introduction's
-max-width/wrapping changed; English and global typography remain unchanged.
-[Single record](docs/project/methodology-chinese-wrap.md): typecheck, actual
-320/390/640px reflow, keyboard/focus, network/console and native PNG review passed.
-Material delivery/CI and production observation remain pending at this checkpoint.
+Chinese Methodology wrapping was delivered through native feature/FF/main as
+`e47ffb49e11aba1932106dd13f602eb9e9467bc5`, tree
+`91719483536394c00d6c94ba1940dcafdd9058fd`, parent e453af4.
+[CI36817825827](https://github.com/Josh-Gamer/game-market-intelligence-agent/actions/runs/36817825827)/
+job110226642862 passed9926 backend/two skips,629-file Linux/win32 typing,
+787 frontend,129 extension, Ruff, two guarded CLI paths and all protected builds.
+The [single record](docs/project/methodology-chinese-wrap.md) owns local
+320/390/640px, keyboard/focus, network/console and native PNG acceptance.
+Render dep-dauulblg1s2s73d2uspg was observed Live at e47ffb4. Actual public
+Methodology at1536 CSS pixels showed the full Chinese paragraph on one28.55px
+line,772.8px wide, balanced wrapping and no horizontal overflow. Chrome CDP
+PNG capture timed out once; a JPEG-signature-verified screenshot independently
+confirmed the visible result. Required local native PNG proof remains separate.
+Fresh native refs/direct remote/GitHub agreed at e47ffb4 with both worktrees clean
+before this compact two-file status correction. No PR/tag/Release specified.
+
 Item15 adds approved search-language logic review and Traditional Chinese search.
-The separate font work will present real500/600/700 visual comparisons before
-adopting weights;267 fixed-copy missing glyphs are not a full coverage boundary.
+Actual500/600/700 font comparisons were shown in both scripts and themes, with
+320/390/640px preview checks; browser platform-font readback confirmed real faces.
+The author selected400 body,500 buttons/small headings,600 section headings,
+700 page headings. Complete Traditional font sources and regional glyphs remain
+required;267 fixed-copy missing glyphs are not a full coverage boundary.
 
 October1 PDF export work was delivered through native feature/FF/main pushes:
 initial material80c9fa7 passed CI36815241169; corrected material
@@ -28,9 +41,9 @@ without a visible report ID. English remains the actual report language until
 the separately approved translation work is implemented.
 The [single export record](docs/project/report-export-filenames-screenshots.md)
 retains local checks,51 rendered synthetic pages, both native Chrome download/hash
-receipts and actual omitted gates. Initial80c9fa7 was observed Live on Render;
-deployment of corrected42eea37 has not yet been observed. Canonical reports,
-source/image budgets and valid old cache reuse are unchanged. Fresh native refs,
+receipts and actual omitted gates. Initial80c9fa7 and corrected42eea37 were
+observed Live on Render; the current e47ffb4 deployment includes both changes.
+Canonical reports, source/image budgets and valid old cache reuse are unchanged. Fresh native refs,
 direct remote and GitHub agreed at42eea37 before this compact status correction;
 resolve the resulting status SHA from Git. No PR/tag/Release was specified.
 
