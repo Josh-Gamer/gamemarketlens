@@ -4,15 +4,19 @@ Status: compact historical entries and compatibility navigation. Current adopted
 
 ## October1 — Deferred research entry and native-artwork readback
 
-[Primary record](../project/deferred-research-entry.md): protected initial JS
-946.97kB/gzip295.21kB,19.3%/15.9% below baseline; draft/report retention and
-honest lazy-error return. Typecheck/build,12 focused regressions and320/390/640
-CSS-pixel browser acceptance passed; final type-only test correction passed its
-affected test. Initial failures remain recorded. Full suites are material-CI-owned;
-real200% and native download not claimed. Delivery/CI/deployment are next.
-After author login, existing native Genshin artwork automatically loaded1920x1080,
-read-only A2/5; [receipt](../project/native-report-artwork.md#october1-production-adoption).
-No report generated/deleted/downloaded, no new credential use or Release.
+[Primary record](../project/deferred-research-entry.md): material fcbcec8abd26a585b5df313e93cb405485ab9985
+delivered via feature/FF/main. CI36902576862/job110505082550 passed10135 backend/
+two existing skips,835 frontend,129 extension, typing/lint/offline CLI/build.
+Render dep-dava140473hc73ahnkf0 Live fcbcec8, October1 14:04:01EDT,1m29s.
+Native refs/direct remote/GitHub agree. Initial JS946.97kB/gzip295.21kB,
+19.3%/15.9% below baseline. Fresh production entry loaded only its index script
+until Research navigation; authenticated A2/5 and no console errors. Local
+320/390/640 and draft/error recovery passed; initial failures retained.
+Real200% and native download/PDF not claimed. Item16 delivered.
+Existing native Genshin artwork loaded1920x1080 after login, read-only A2/5;
+[receipt](../project/native-report-artwork.md#october1-production-adoption).
+No search/report generation/deletion/download, new credentials or Release.
+Other backlog and independent generation without IGDB remain open.
 
 ## October1 — Native saved-report artwork adoption
 

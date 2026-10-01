@@ -6,22 +6,27 @@ This is a rolling snapshot, not an append-only history. Start with [AGENTS](AGEN
 
 ## Fresh authority and baseline
 
-[Deferred research entry](docs/project/deferred-research-entry.md) implements
-item16 from b6ff95c on codex/lazy-research-entry: protected initial JS946.97kB/
-gzip295.21kB (19.3%/15.9% reduction), preserved drafts/reports and three-language
-load-error recovery. Typecheck/build,12 focused tests and320/390/640 CSS-pixel
-browser acceptance passed; final new-test type correction passed its focused test.
-Complete suites remain material-CI-owned. Real200% not independently verified and
-not triggered; native download/PDF suites omitted. The primary record retains
-initial test/type/command failures. Delivery/CI/deployment are the next gates.
+[Deferred research entry](docs/project/deferred-research-entry.md) delivered as
+fcbcec8abd26a585b5df313e93cb405485ab9985, tree06068027df960bcd3f0cd7079e04381afae645b8.
+[CI36902576862](https://github.com/Josh-Gamer/game-market-intelligence-agent/actions/runs/36902576862)/
+job110505082550 passed10135 backend/two existing skips,835 frontend and129
+extension tests,847-file Ruff,658-file Linux/win32 typing, guarded offline CLI,
+protected build and bundle checks. Render dep-dava140473hc73ahnkf0 is Live at
+fcbcec8 (October1 14:04:01EDT,1m29s). Fresh native refs/direct remote/GitHub agree.
+A fresh production tab loaded only index-DdJYKEIF.js initially; Research navigation
+then loaded its deferred chunks, with account A authenticated at2/5 and no console
+errors. No search/generation/deletion/download occurred. Initial JS946.97kB/
+gzip295.21kB is19.3%/15.9% below baseline. Local320/390/640 acceptance passed;
+real200% was not triggered or claimed, native download/PDF omitted. Initial
+test/type/command failures remain in the primary record. Item16 is delivered.
 
 Production native saved-artwork adoption is complete at r6nv0034/SC6.
 The [primary receipt](docs/project/native-report-artwork.md#october1-production-adoption)
 owns the single migration, independent catalog readback, closed credential process
 and successful resume. After the author's login, account A's latest existing
 Genshin report automatically displayed its complete1920x1080 image, remaining
-read-only at2/5 saved reports. No generation/deletion/download occurred.
-Other backlog and independent generation without IGDB remain open.
+read-only at2/5 saved reports. Other backlog and independent generation without
+IGDB remain open. No PR/tag/Release.
 
 Native saved-artwork material9cf676d450f715d584b629ee78beedc81dfb393c
 (tree dfbb9e31fbd0a0a226118234761343f77b5aef04) passed CI36896976967/
