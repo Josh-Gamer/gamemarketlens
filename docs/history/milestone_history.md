@@ -2,6 +2,16 @@
 
 Status: compact historical entries and compatibility navigation. Current adopted facts belong to the [handoff](../../PROJECT_HANDOFF.md), not an append-only production log. Entries record bounded results; historical approvals/windows cannot be inherited.
 
+## October1 — Readable saved evidence notes
+
+[Primary record](../project/reader-evidence-notes.md): web disclosures, accurate
+evidence status and typed player/critic explanations; PDF v9 retains exact notes
+in its appendix. Local15 backend/7 frontend cases, typing/lint, three measured
+reflow widths and synthetic27-page review passed. Original/hostile-text checks
+remain; initial fixture, type, formatting and browser failures are retained.
+Material CI/deployment are unobserved at this entry. Wikidata/translation and other
+backlog work continue. No credentials/migration or PR/tag/Release.
+
 ## October1 — Provider-native production adoption
 
 [Primary receipt](../project/provider-native-adoption.md): approved single forward

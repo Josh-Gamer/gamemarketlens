@@ -20,6 +20,8 @@ it("presents saved guidance consistently in contents, body, Evidence and origina
   expect(within(contents).getAllByRole("link")).toHaveLength(14);
   const section = value.report.sections.find((s) => s.section_id === "evidence_and_limitations")!;
   const body = screen.getByRole("region", { name: section.title });
+  expect(within(body).getByText(section.limitation!)).not.toBeVisible();
+  fireEvent.click(within(body).getByText("Evidence limits and checks", { selector: "summary" }));
   expect(within(body).getByText(section.limitation!)).toBeVisible();
   expect(within(body).getByText(/Insufficient evidence for game\/market conclusions/)).toBeVisible();
   fireEvent.click(within(contents).getByRole("link", { name: section.title }));
@@ -41,7 +43,10 @@ it("presents saved guidance consistently in contents, body, Evidence and origina
 it("explains historical status without generating new guidance on reopen", () => {
   const old = jointFixture(), before = JSON.stringify(old), network = mount(old);
   const section = old.report.sections.find((s) => s.section_id === "agent_summary_and_next_checks")!;
-  expect(within(screen.getByRole("region", { name: section.title })).getByText(section.limitation!)).toBeVisible();
+  const body = screen.getByRole("region", { name: section.title });
+  expect(within(body).getByText(section.limitation!)).not.toBeVisible();
+  fireEvent.click(within(body).getByText("Evidence limits and checks", { selector: "summary" }));
+  expect(within(body).getByText(section.limitation!)).toBeVisible();
   expect(screen.queryByText(/Pending checks, not findings/)).not.toBeInTheDocument();
   expect(JSON.stringify(old)).toBe(before);
   expect(network).not.toHaveBeenCalled();
@@ -53,6 +58,8 @@ it("renders hostile saved notes as inert text without links or automatic request
   value.report.sections[13].limitation = hostile;
   const network = mount(value);
   const body = screen.getByRole("region", { name: "Evidence and limitations" });
+  expect(within(body).getByText(hostile)).not.toBeVisible();
+  fireEvent.click(within(body).getByText("Evidence limits and checks", { selector: "summary" }));
   expect(within(body).getByText(hostile)).toBeVisible();
   expect(body.querySelector("script")).toBeNull();
   expect(body.querySelector('a[href*="evil.example.invalid"]')).toBeNull();

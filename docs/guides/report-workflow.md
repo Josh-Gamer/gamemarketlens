@@ -61,6 +61,13 @@ two decimals, while original supplier precision stays in canonical JSON.
 
 ## Joint evidence notes
 
+**Evidence available** means a chapter has supporting material, not that every
+source or conclusion was independently verified. **Evidence limits and checks**
+starts collapsed; expand it for sample counts, limits and the original saved note.
+Player and critic explanations retain their distinct sampling and score meanings.
+[Readable note presentation](../project/reader-evidence-notes.md) preserves the
+canonical originals and does not perform new research.
+
 The final two joint chapters can remain **Insufficient evidence for game/market conclusions** while containing useful saved limits or pending checks. Read those notes in the chapter and Evidence view. They distinguish retained versus cited samples, missing streams, source scope, unknown score denominators and supplier observation time from retrieval. A dated quote is not a current checkout guarantee; high/low critic scores are not positive/negative player sentiment.
 
 Pending checks are questions tied to saved gaps, not completed research or automatic new requests. Reopening an older report shows its original notes and canonical JSON/Markdown; it does not generate new analysis. [The bounded correction record](../project/r4-joint-evidence-utility.md) explains the preserved limits.
@@ -79,8 +86,9 @@ research time, PDF export time and template/font versions are separate facts.
 PDF filenames include the game title, actual report language and original UTC
 generation date. Internal report IDs remain inside the report. Current reports
 retain the English label until translated report variants are implemented;
-changing interface language alone does not translate a report. Template v8
-renders every admitted screenshot within the existing three-image budget, preferring one hero
+changing interface language alone does not translate a report. Template v9 adds
+readable player/critic notes while keeping their exact originals in the evidence
+appendix. It retains v8 screenshot handling and renders every admitted screenshot within the existing three-image budget, preferring one hero
 and two distinct screenshots when available. Valid cached images are reused;
 export does not force a new collection. [Download and screenshot acceptance](../project/report-export-filenames-screenshots.md)
 records the bounded checks. The v7 cover finding actions retain their body-reading destinations;

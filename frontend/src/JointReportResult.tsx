@@ -4,7 +4,9 @@ import { Card } from "./components/ui/surface";
 import { useReportDownload, useReportWorkflow, type ReportCapture } from "./reportWorkflow";
 import { RequestReference } from "./components/RequestReference";
 import type { BffReportDetail } from "./bffWire";
-import type { JointReportExport, JointSection } from "./jointReport";
+import type { JointReportExport } from "./jointReport";
+import { sectionStatus } from "./presentation/sectionNotes";
+import { SectionNotes } from "./presentation/JointSectionNotes";
 import { same } from "./jointSchema";
 import { JointCoverage, JointCritic, JointPrices, jointFactText } from "./JointEvidence";
 import { JointReaderClaim } from "./presentation/JointReaderClaim";
@@ -14,13 +16,6 @@ import { ReportHeader } from "./components/ReportHeader";
 import { Download } from "lucide-react";
 import styles from "./JointReportResult.module.css";
 import { useUiCopy, UiElement, UiText } from "./i18n/InterfaceLanguage";
-
-function sectionStatus(section: JointSection): string {
-  return section.status === "insufficient_evidence" &&
-    ["agent_summary_and_next_checks", "evidence_and_limitations"].includes(section.section_id)
-    ? "Insufficient evidence for game/market conclusions · See saved note"
-    : section.status.replaceAll("_", " ");
-}
 
 export function JointReportResult({ value, saved, capture, enabled = true, idPrefix = "joint", before }: {
   value: JointReportExport; saved?: BffReportDetail; capture?: ReportCapture;
@@ -110,7 +105,7 @@ export function JointReportResult({ value, saved, capture, enabled = true, idPre
         <div className="gml-report-body">{r.sections.map((s, index) => <section key={s.section_id} className={styles.section}
           id={idPrefix + "-" + s.section_id} tabIndex={-1} aria-label={s.title}>
           <div className="gml-report-section-heading"><span aria-hidden="true">{String(index + 1).padStart(2, "0")}</span><h3>{s.title}</h3></div><p className="gml-report-status"><UiText text={sectionStatus(s)} /></p>
-          {s.limitation && <p className="gml-report-limitation">{s.limitation}</p>}
+          <SectionNotes value={value} section={s} />
           {s.section_id === "professional_critic_evaluation" ? <JointCritic value={value} /> :
             s.section_id === "pricing_and_promotions" ? <JointPrices value={value} /> :
             s.claim_ids.map((id) => { const claim = r.report_claims.find((c) => c.claim_id === id)!;

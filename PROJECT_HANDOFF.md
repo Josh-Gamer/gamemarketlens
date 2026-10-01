@@ -6,6 +6,13 @@ This is a rolling snapshot, not an append-only history. Start with [AGENTS](AGEN
 
 ## Fresh authority and baseline
 
+Reader evidence-note presentation is the current coherent backlog slice on
+codex/reader-evidence-notes from e4f29ce. [Its primary record](docs/project/reader-evidence-notes.md)
+owns typed sample explanations, collapsed originals, evidence status and PDF v9,
+15 backend/7 frontend focused passes, typing/lint, synthetic reflow and PDF review.
+Material CI and deployment are not yet observed. Wikidata profile readability and
+translated reports remain open; the rest of the backlog continues. No PR/tag/Release.
+
 Production provider-native identity adoption is complete at r4ni0032/SC4.
 The [primary receipt](docs/project/provider-native-adoption.md) owns the single
 14:34:40Z commit, independent14:35:38Z catalog readback, closed credential process,

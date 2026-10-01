@@ -671,7 +671,9 @@ class _Layout:
                 )
             status_y = top - 22 - len(rows) * 14
             self.line(
-                "Available" if section.status == "available" else "See limitations",
+                "Evidence available"
+                if section.status == "available"
+                else "See limitations",
                 x + 40,
                 status_y,
                 8.5,
@@ -699,7 +701,9 @@ class _Layout:
         for i, section in enumerate(self.p.sections, 1):
             self.heading(section.title, key=section.key, number=f"{i:02d}")
             self.paragraph(
-                "Status: " + section.status.replace("_", " "),
+                "Evidence available"
+                if section.status == "available"
+                else "Status: " + section.status.replace("_", " "),
                 size=9,
                 color="#536A79",
                 after=9,
@@ -724,13 +728,26 @@ class _Layout:
             if section.limitation:
                 self.ensure(55)
                 self.paragraph(
-                    "Saved limitation / pending checks",
+                    "Evidence limits and checks",
                     size=9,
                     color="#865519",
                     display=True,
                     after=4,
                 )
-                self.paragraph(section.limitation, size=10, color="#536A79", after=16)
+                if section.reader_notes:
+                    for note in section.reader_notes:
+                        self.paragraph(note, size=10, color="#536A79", after=7)
+                    self.paragraph(
+                        "Original saved note: see Sources & evidence.",
+                        size=9,
+                        color=self.accent,
+                        destination="sources",
+                        after=16,
+                    )
+                else:
+                    self.paragraph(
+                        section.limitation, size=10, color="#536A79", after=16
+                    )
             if section.key == "core_experience_and_differentiation":
                 shots = (
                     image
@@ -783,6 +800,15 @@ class _Layout:
         self.paragraph("Saved source outcomes", size=14, display=True, keep_after=70)
         for block in self.p.outcomes:
             self.block(block)
+        for section in self.p.sections:
+            if section.reader_notes and section.limitation:
+                self.paragraph(
+                    "Original saved note / " + section.title,
+                    size=11,
+                    display=True,
+                    keep_after=45,
+                )
+                self.paragraph(section.limitation, size=10, color="#536A79", after=14)
         self.paragraph(
             "Claim index / original ownership", size=14, display=True, keep_after=70
         )

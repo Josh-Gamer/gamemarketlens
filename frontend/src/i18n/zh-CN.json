@@ -1396,5 +1396,22 @@
   "Confirm source": "确认来源",
   "Verifying source record…": "正在核验来源记录…",
   "Source verification messages": "来源核验消息",
-  "The source record could not be verified. No report was generated.": "无法核验来源记录，未生成报告。"
+  "The source record could not be verified. No report was generated.": "无法核验来源记录，未生成报告。",
+  "Evidence available": "有证据支持",
+  "Evidence limits and checks": "证据限制与待核查事项",
+  "Original saved note": "查看原始保存说明",
+  "Evidence available means this chapter has supporting material. It does not mean every conclusion or source has been independently verified.": "“有证据支持”表示本章有相关材料，不代表每项结论或来源都经过独立核实。",
+  "This is a small, selected Steam review sample, not an overall approval rate or a representative player survey.": "这里只展示少量筛选后的 Steam 评论，不能据此推断总体好评率，也不能视为有代表性的玩家调查。",
+  "English positive: {retained} retained, {cited} cited": "英文好评：保留 {retained} 条，引用 {cited} 条",
+  "English negative: {retained} retained, {cited} cited": "英文差评：保留 {retained} 条，引用 {cited} 条",
+  "Simplified Chinese positive: {retained} retained, {cited} cited": "简体中文好评：保留 {retained} 条，引用 {cited} 条",
+  "Simplified Chinese negative: {retained} retained, {cited} cited": "简体中文差评：保留 {retained} 条，引用 {cited} 条",
+  "Only the first page of each language and rating group is considered: up to 20 reviews received and 4 retained per group. Missing groups do not mean that no players hold that view.": "每个语言和评价组只读取第一页，最多接收 20 条并保留 4 条。某组没有样本，不代表没有玩家持这种观点。",
+  "Review language does not establish a player's nationality or market. Selected quotations may omit other retained views.": "评论语言不代表玩家的国籍或所在市场。选中的引用也可能没有涵盖其他已保留的观点。",
+  "Media review sample: {received} received, {excluded} excluded, {retained} retained": "媒体评测样本：接收 {received} 条，排除 {excluded} 条，保留 {retained} 条",
+  "The first 10 rows of each score-ordered page are inspected. Up to 5 reviews per score group and 10 outlets are retained; up to 3 excerpts per group are selected.": "只检查按分数排序的各页前 10 条记录；每个分数组最多保留 5 条，总计最多 10 家媒体，每组最多选取 3 段摘录。",
+  "Higher and lower groups describe score order, not positive and negative sentiment. Media reviews across platforms do not establish player satisfaction or sales.": "高分组和低分组仅表示分数排序，不等于正面与负面情绪。跨平台的媒体评测不能证明玩家满意度或销量。",
+  "Average scores use a 100-point scale; recommendations use a percentage. Their denominators are unknown, and the listed review count cannot substitute for them.": "平均分采用百分制，推荐率采用百分比；计算时使用的实际分母未知，不能直接用列出的评测数量替代。",
+  "Source update: {updated}": "来源更新时间：{updated}",
+  "Source update: unknown": "来源更新时间：未知"
 }

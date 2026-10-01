@@ -17,8 +17,8 @@ The Python modular monolith keeps domain/services independent of CLI, FastAPI, R
 
 The [private-access profile](../project/activated-feature-access.md) composes
 IGDB/Wikidata discovery, owner-specific membership and immutable selection
-manifests with joint research. PostgreSQL SC3 owns explicit authorization, shared
-source accounting and per-owner five-slot capacity. Private access has no trial
+manifests with joint research. The adopted [SC4 baseline](../project/runtime-baseline.md)
+owns explicit authorization, shared source accounting and per-owner five-slot capacity. Private access has no trial
 cutoff; saved reports remain until manual deletion. Provider-local exclusions
 preserve partial evidence without weakening main-game/session checks. Finite
 image grants and caches retain separate custody. The compatible

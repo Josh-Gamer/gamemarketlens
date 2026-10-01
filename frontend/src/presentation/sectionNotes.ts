@@ -1,0 +1,44 @@
+import type { JointReportExport, JointSection } from "../jointReport";
+
+export type ReaderNote = { text: string; values?: Record<string, string | number> };
+export function sectionStatus(section: JointSection): string {
+  if (section.status === "available") return "Evidence available";
+  return section.status === "insufficient_evidence" &&
+    ["agent_summary_and_next_checks", "evidence_and_limitations"].includes(section.section_id)
+    ? "Insufficient evidence for game/market conclusions · See saved note"
+    : section.status.replaceAll("_", " ");
+}
+
+/** Counts come from validated saved owners. Free-text notes are never parsed. */
+export function sectionNotes(value: JointReportExport, section: JointSection): ReaderNote[] {
+  if (!section.limitation) return [];
+  if (section.section_id === "player_feedback_themes") {
+    const facts = value.report.structured_facts.filter(fact => fact.kind === "player_text" && fact.stream === "steam_reviews");
+    if (!facts.length) return [];
+    const cited = new Set(value.report.report_claims.flatMap(claim => claim.fact_ids));
+    return [
+      { text: "This is a small, selected Steam review sample, not an overall approval rate or a representative player survey." },
+      ...(["english", "schinese"] as const).flatMap(language => (["positive", "negative"] as const).map(polarity => {
+        const rows = facts.filter(fact => fact.language === language && fact.polarity === polarity);
+        const text = language === "english"
+          ? polarity === "positive" ? "English positive: {retained} retained, {cited} cited" : "English negative: {retained} retained, {cited} cited"
+          : polarity === "positive" ? "Simplified Chinese positive: {retained} retained, {cited} cited" : "Simplified Chinese negative: {retained} retained, {cited} cited";
+        return { text, values: { retained: rows.length, cited: rows.filter(fact => cited.has(fact.fact_id)).length } };
+      })),
+      { text: "Only the first page of each language and rating group is considered: up to 20 reviews received and 4 retained per group. Missing groups do not mean that no players hold that view." },
+      { text: "Review language does not establish a player's nationality or market. Selected quotations may omit other retained views." },
+    ];
+  }
+  if (section.section_id === "professional_critic_evaluation" && value.critic_evidence) {
+    const p = value.critic_evidence.projection;
+    return [
+      { text: "Media review sample: {received} received, {excluded} excluded, {retained} retained",
+        values: { received: p.returned_review_count, excluded: p.excluded_review_count, retained: p.reviews.length } },
+      { text: "The first 10 rows of each score-ordered page are inspected. Up to 5 reviews per score group and 10 outlets are retained; up to 3 excerpts per group are selected." },
+      { text: "Higher and lower groups describe score order, not positive and negative sentiment. Media reviews across platforms do not establish player satisfaction or sales." },
+      { text: "Average scores use a 100-point scale; recommendations use a percentage. Their denominators are unknown, and the listed review count cannot substitute for them." },
+      p.provider_updated_at ? { text: "Source update: {updated}", values: { updated: p.provider_updated_at } } : { text: "Source update: unknown" },
+    ];
+  }
+  return [];
+}
