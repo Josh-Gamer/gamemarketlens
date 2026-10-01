@@ -6,13 +6,23 @@ This is a rolling snapshot, not an append-only history. Start with [AGENTS](AGEN
 
 ## Fresh authority and baseline
 
-October1 game-named PDF downloads and bounded multiple screenshots are implemented
-on `codex/report-download-presentation`, from freshly reconciled pushed
-`df74d48d8059337ce74045a17a77fdea222be080`. Local focused tests, typing,
-51-page synthetic rendering and real Chrome download/hash acceptance are recorded
-in the [single export record](docs/project/report-export-filenames-screenshots.md).
-Material commit/FF/push and actual full CI have not run at this checkpoint.
-Canonical reports, source/image budgets and valid old cache reuse are unchanged.
+October1 PDF export work was delivered through native feature/FF/main pushes:
+initial material80c9fa7 passed CI36815241169; corrected material
+`42eea375850c7d9bbf26ed1593efe61782a942aa`, tree
+`6cb9cf80a85f9410462c820d3d9340002652a2cb`, passed
+[CI36816191724](https://github.com/Josh-Gamer/game-market-intelligence-agent/actions/runs/36816191724)/
+job110221646219:9926 backend/two skips,629-file strict Linux/win32 typing,
+787 frontend,129 extension, Ruff, two guarded offline CLI paths and all builds.
+PDF names now use game, actual report language and original UTC generation date,
+without a visible report ID. English remains the actual report language until
+the separately approved translation work is implemented.
+The [single export record](docs/project/report-export-filenames-screenshots.md)
+retains local checks,51 rendered synthetic pages, both native Chrome download/hash
+receipts and actual omitted gates. Initial80c9fa7 was observed Live on Render;
+deployment of corrected42eea37 has not yet been observed. Canonical reports,
+source/image budgets and valid old cache reuse are unchanged. Fresh native refs,
+direct remote and GitHub agreed at42eea37 before this compact status correction;
+resolve the resulting status SHA from Git. No PR/tag/Release was specified.
 
 The separately approved [Auth0 migration](docs/project/auth0-account-domain-migration.md#october1-production-adoption)
 is now adopted: four identities preserved, r5ic0031 committed03:58:39Z and

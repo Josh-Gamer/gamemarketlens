@@ -4,10 +4,14 @@ Status: compact historical entries and compatibility navigation. Current adopted
 
 ## October1 — Named PDF exports and completed domain adoption
 
-[Export record](../project/report-export-filenames-screenshots.md): game-named
-UTF-8 PDF downloads and v8 multiple screenshots retain the existing image budget.
-Focused tests/typing,51 rendered synthetic pages and actual Chrome download/hash
-passed before material delivery; commit/CI status belongs to the handoff.
+[Export record](../project/report-export-filenames-screenshots.md): UTF-8 PDF names
+use game, actual report language and original UTC date; visible report IDs removed.
+V8 multiple screenshots retain the existing image budget. Native feature/FF/main
+delivered80c9fa7 and corrected42eea37; both full CIs passed, latest36816191724:
+9926 backend/two skips,629-file typing per platform,787 frontend,129 extension,
+Ruff, two guarded CLI paths and all builds. Focused local checks,51 synthetic
+rendered pages and actual Chrome download/hash receipts passed. Initial80c9fa7
+was observed Live; corrected-material deployment remains unobserved.
 [Live issuer receipt](../project/auth0-account-domain-migration.md#october1-production-adoption):
 r5ic0031 committed/read back with unchanged SC3, new-domain Render deployment
 Live/readiness204, original A signed in and reopened the original 007 report
