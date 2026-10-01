@@ -79,7 +79,9 @@ def request_boundary(
                 "action": "wbgetentities",
                 "format": "json",
                 "formatversion": "2",
-                "languages": "en" if scope.locale == "en" else scope.locale + "|en",
+                "languages": (
+                    "en" if scope.locale == "en" else scope.locale.lower() + "|en"
+                ),
                 "languagefallback": "1",
                 "uselang": "en",
                 "maxlag": "5",

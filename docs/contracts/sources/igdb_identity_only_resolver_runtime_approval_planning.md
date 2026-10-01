@@ -1,5 +1,12 @@
 # Phase 6B-B4 — IGDB Identity-Only Resolver Runtime Approval
 
+Current narrow amendment (2026-10-01): the
+[source-validation correction](../../project/source-validation-correction.md)
+isolates invalid optional alternative-name text instead of rejecting the entire
+identity batch. Exact row shape/IDs, receive/public caps, core identity checks
+and Model D remain binding. Original decisions and dated acceptance below retain
+their historical scope.
+
 ## 1. Purpose and authority
 
 Phase 6B-B4 is the repository's canonical `docs-only / planning-authority-only /

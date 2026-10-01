@@ -843,9 +843,9 @@ def test_non_taxonomy_reference_ids_remain_positive_only(mutator: Any) -> None:
             id="id",
         ),
         pytest.param(
-            [{"name": "unsafe\u0000alias"}],
-            "alternative_name_text",
-            id="text",
+            [{"id": 1}],
+            "alternative_name_shape",
+            id="missing-name",
         ),
     ],
 )
@@ -909,7 +909,7 @@ def test_alternative_names_deduplicate_case_insensitively_in_stable_order() -> N
 
 
 @pytest.mark.parametrize("malformed_index", [12, 31])
-def test_alternative_names_validate_items_after_public_position_twelve(
+def test_invalid_alias_text_after_public_position_twelve_is_disclosed(
     malformed_index: int,
 ) -> None:
     game = _game()
@@ -920,12 +920,40 @@ def test_alternative_names_validate_items_after_public_position_twelve(
     alternative_names[malformed_index]["name"] = "unsafe\u0000alias"
     game["alternative_names"] = alternative_names
 
+    candidate = project_igdb_candidates(
+        [game], NameIdentityRequest(mode="name", game_name="Synthetic Quest")
+    )[0]
+
+    assert candidate.alternative_titles == tuple(
+        f"Synthetic Alias {index:02d}" for index in range(12)
+    )
+    assert (
+        "Some IGDB alternative names were omitted because their text was invalid."
+        in candidate.ambiguity_notes
+    )
+    assert "unsafe" not in candidate.model_dump_json()
+
+
+@pytest.mark.parametrize("malformed_index", [12, 31])
+@pytest.mark.parametrize("bad_field", ["id", "shape"])
+def test_alias_structural_errors_after_public_limit_still_reject(
+    malformed_index: int, bad_field: str
+) -> None:
+    game = _game()
+    aliases = [
+        {"id": index + 1, "name": f"Synthetic Alias {index:02d}"} for index in range(32)
+    ]
+    if bad_field == "id":
+        aliases[malformed_index]["id"] = 0
+    else:
+        aliases[malformed_index]["unexpected"] = "unsupported"
+    game["alternative_names"] = aliases
+
     with pytest.raises(IgdbProjectionError) as captured:
         project_igdb_candidates(
             [game], NameIdentityRequest(mode="name", game_name="Synthetic Quest")
         )
-
-    assert captured.value.code == "alternative_name_text"
+    assert captured.value.code == f"alternative_name_{bad_field}"
 
 
 def test_alternative_names_reject_more_than_thirty_two_raw_items() -> None:

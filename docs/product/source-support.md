@@ -13,6 +13,12 @@ identity. No AI translation, extra query or automatic selection is introduced.
 A source disabled by configuration is labelled as not queried, separately from an
 actual outage. Empty keyword results do not prove the game is absent from a source.
 See the [unified-search record](../project/unified-trilingual-search.md).
+Invalid optional IGDB alternative-name text is omitted with a fixed candidate
+note; valid canonical identity and aliases remain inspectable. Malformed
+structures/IDs, receive limits and core identity checks still reject the batch.
+The [source-validation correction](../project/source-validation-correction.md)
+also aligns Chinese Wikidata wire-language validation without changing saved
+scope, source permissions or evidence requirements.
 Private joint reports require one verified canonical IGDB product: base games,
 remakes, remasters, ports, expanded games, standalone expansions, or separately
 identified DLCs, expansions, episodes and editions. The selected ID/type/edition

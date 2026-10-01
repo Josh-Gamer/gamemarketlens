@@ -382,10 +382,11 @@ def _exact_taxonomy_name(value: Any, field: str) -> str:
     return cast(str, item[field])
 
 
-def _project_aliases(value: Any) -> tuple[str, ...]:
+def _project_aliases(value: Any) -> tuple[tuple[str, ...], tuple[str, ...]]:
     if value is None:
-        return ()
+        return (), ()
     names: list[str] = []
+    omitted = False
     for raw in _array(value, code="alternative_names"):
         with _projection_stage("alternative_name_shape"):
             item = _exact_mapping(
@@ -396,8 +397,14 @@ def _project_aliases(value: Any) -> tuple[str, ...]:
         if "id" in item:
             with _projection_stage("alternative_name_id"):
                 _positive_int(item["id"])
-        with _projection_stage("alternative_name_text"):
-            names.append(_text(item["name"], "title"))
+        try:
+            name = _text(item["name"], "title")
+        except IgdbProjectionError:
+            # Optional text cannot invalidate an otherwise verified identity.
+            # Never repair, retain or rank using the rejected provider value.
+            omitted = True
+        else:
+            names.append(name)
     result: list[str] = []
     seen: set[str] = set()
     for name in names:
@@ -407,7 +414,12 @@ def _project_aliases(value: Any) -> tuple[str, ...]:
         seen.add(key)
         if len(result) < MAX_LIST_ITEMS:
             result.append(name)
-    return tuple(result)
+    notes = (
+        ("Some IGDB alternative names were omitted because their text was invalid.",)
+        if omitted
+        else ()
+    )
+    return tuple(result), notes
 
 
 def _project_localizations(value: Any) -> tuple[tuple[str, ...], tuple[str, ...]]:
@@ -840,7 +852,9 @@ def _project_one(
     with _projection_stage("canonical_title"):
         canonical_title = _text(item["name"], "title")
     with _projection_stage("alternative_names"):
-        alternative_titles = _project_aliases(item.get("alternative_names"))
+        alternative_titles, alias_notes = _project_aliases(
+            item.get("alternative_names")
+        )
     with _projection_stage("platforms"):
         platforms = _project_platforms(item.get("platforms"))
     with _projection_stage("first_release_date"):
@@ -870,7 +884,7 @@ def _project_one(
                 entity_url=_candidate_entity_url(slug),
             ),
             match_reasons=(),
-            ambiguity_notes=(*taxonomy_notes, *status_notes),
+            ambiguity_notes=(*taxonomy_notes, *status_notes, *alias_notes),
         )
     return _ProjectedCandidate(candidate, entity_projection.provider_rank)
 
