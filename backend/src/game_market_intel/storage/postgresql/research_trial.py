@@ -23,6 +23,10 @@ from game_market_intel.research_reports.joint_contract import (
     JointScope,
     JointStop,
 )
+from game_market_intel.research_reports.joint_selection import (
+    JointSelection,
+    SelectedNeutralResearchRequest,
+)
 from game_market_intel.research_reports.trial_policy import ResearchTrialWindow
 from game_market_intel.sources.itad_projection import Closed
 from game_market_intel.storage.postgresql.joint_registry import Provider
@@ -36,6 +40,7 @@ class TrialPermissions(Closed):
     use_versions: tuple[TrialSourceUse, ...] = Field(min_length=1, max_length=6)
     retention_until: datetime | None
     providers: tuple[Provider, ...] = Field(min_length=1, max_length=5)
+    canonical_sources: tuple[Literal["IGDB", "Wikidata", "Steam"], ...] = ("IGDB",)
 
 
 class PostgresqlResearchTrialRepository:
@@ -163,19 +168,40 @@ class ResearchTrialAdmission:
         igdb_id: int,
         selected_title: str,
     ) -> JointIdentityManifest:
-        result = self.command(
+        return self._manifest(
             owner,
-            "manifest",
-            "read",
             {
-                "document": json.dumps(
-                    {
-                        "revision": revision,
-                        "igdb_id": igdb_id,
-                        "selected_title": selected_title,
-                    }
-                )
+                "revision": revision,
+                "igdb_id": igdb_id,
+                "selected_title": selected_title,
             },
+        )
+
+    def manifest_selection(
+        self, owner: UUID, selected: JointSelection
+    ) -> JointIdentityManifest:
+        if isinstance(selected, SelectedNeutralResearchRequest):
+            return self._manifest(
+                owner,
+                {
+                    "revision": selected.research_object_revision,
+                    "canonical_source": selected.canonical_source,
+                    "canonical_source_id": selected.canonical_source_id,
+                    "selected_title": selected.selected_title,
+                },
+            )
+        return self.manifest(
+            owner,
+            revision=selected.research_object_revision,
+            igdb_id=selected.igdb_id,
+            selected_title=selected.selected_title,
+        )
+
+    def _manifest(
+        self, owner: UUID, document: dict[str, object]
+    ) -> JointIdentityManifest:
+        result = self.command(
+            owner, "manifest", "read", {"document": json.dumps(document)}
         )
         if result.get("outcome") != "available":
             raise JointStop("identity_admission")

@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from datetime import datetime
-from typing import Literal, Self
+from typing import ClassVar, Literal, Self
 from uuid import UUID
 
 from pydantic import Field, model_validator
@@ -64,6 +64,8 @@ class TrialSourceAllowance(Closed):
 
 
 class TrialArmDocument(Closed):
+    identity_streams: ClassVar[frozenset[Stream]] = frozenset({"igdb"})
+
     trial_id: UUID
     owner_user_id: UUID
     spend_policy: Literal["unlimited_total"] = "unlimited_total"
@@ -78,7 +80,6 @@ class TrialArmDocument(Closed):
             self.trial_id.int == 0
             or self.owner_user_id.int == 0
             or len(providers) != len(self.sources)
-            or "igdb" not in providers
             or tuple(versions) != tuple(s for s in STREAMS if s in versions)
             or len(versions) != len(self.use_versions)
         ):
@@ -90,18 +91,35 @@ class TrialArmDocument(Closed):
                 if use is None or use.version != version:
                     raise ValueError("Trial source use version differs.")
                 permitted.add(stream)
-        identity = versions.get("igdb")
-        if (
-            set(versions) != permitted
-            or identity is None
-            or not all((identity.storage, identity.display, identity.export))
+        if set(versions) != permitted or not any(
+            use.stream in self.identity_streams
+            and all((use.storage, use.display, use.export))
+            for use in versions.values()
         ):
             raise ValueError("Trial discovery requires approved identity use.")
         return self
 
 
+class NativeArmDocument(TrialArmDocument):
+    """Operator-only successor; the database must admit the exact native profile."""
+
+    identity_streams: ClassVar[frozenset[Stream]] = frozenset(
+        {"igdb", "wikidata", "steam_store"}
+    )
+
+
 def arm_research_trial(session: Session, document: TrialArmDocument) -> None:
-    checked = TrialArmDocument.model_validate_json(document.model_dump_json())
+    if type(document) is NativeArmDocument:
+        from game_market_intel.storage.postgresql.native_identity_catalog import (
+            admit_native_catalog,
+        )
+
+        admit_native_catalog(session.connection())
+        checked: TrialArmDocument = NativeArmDocument.model_validate_json(
+            document.model_dump_json()
+        )
+    else:
+        checked = TrialArmDocument.model_validate_json(document.model_dump_json())
     result = session.execute(
         text("SELECT gmi.configure_research_trial('arm',CAST(:document AS jsonb))"),
         {"document": checked.model_dump_json()},

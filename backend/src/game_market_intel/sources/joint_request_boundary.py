@@ -136,10 +136,12 @@ def request_boundary(
                 return f"{language}_{polarity}", 524288
     elif stream == "itad":
         steam = bindings.get("steam_store") or bindings.get("steam_reviews")
-        if steam is None:
-            raise JointStop("identity_conflict")
         if endpoint == ("GET", "api.isthereanydeal.com", "/games/lookup/v1"):
-            if params == {"appid": steam.provider_id} and not request.content:
+            if (
+                steam is not None
+                and params == {"appid": steam.provider_id}
+                and not request.content
+            ):
                 return "lookup", 65536
         if endpoint == ("GET", "api.isthereanydeal.com", "/games/info/v2"):
             if params == {"id": binding.provider_id} and not request.content:

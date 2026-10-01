@@ -28,7 +28,12 @@ MARKER_BODY_SQL = (
     "to_regprocedure('gmi.security_contract_version()'))"
 )
 SECURITY_PROFILES = frozenset(
-    {SECURITY_CONTRACT, "gml-security-v2-trial", "gml-security-v3-private"}
+    {
+        SECURITY_CONTRACT,
+        "gml-security-v2-trial",
+        "gml-security-v3-private",
+        "gml-security-v4-native",
+    }
 )
 LEGACY_PROFILES = frozenset(
     {

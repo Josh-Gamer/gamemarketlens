@@ -45,6 +45,19 @@ Use a fresh task-labelled loopback postgres:18.6 instance. The launcher establis
 the offline environment before imports; its real BFF/PG and signed mock OIDC
 evidence does not authorize live provider, source or model calls.
 
+## Native private game identities
+
+The native-source profile supports verified Wikidata/Steam entry and independent
+OpenCritic/ITAD collection by exact provider IDs. Explicit r4ni0032 advances
+r5ic0031 to SC4 without rewriting existing account/report/allowance rows.
+It is not a startup migration. Run
+`python -m tools.verification.native_identity_pg --container <fresh-task-container>
+--output <new-absolute-external-directory>` from this workspace for isolated
+PostgreSQL18.6 migration/catalog and actual BFF preparation, confirmation,
+generation, save/reopen and owner/session-denial checks with synthetic providers.
+The [primary record](../docs/project/research-experience-backlog.md#item19--native-entry-and-independent-collection)
+owns limits and failures; the runtime baseline owns production adoption.
+
 ## Phase 6G — R4 joint game evidence (protected, default closed)
 
 The [joint implementation](../docs/contracts/reports/phase_6g_r4_joint_report_implementation.md)

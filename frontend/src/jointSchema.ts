@@ -95,7 +95,7 @@ function validate(value: unknown, schema: Schema, depth: number): boolean {
 }
 export function jointSteamBindingSchema(value: unknown): boolean {
   return validate(value, definitions.JointBinding, 0) && object(value) &&
-    value.stream === "steam_store" && value.method === "official_cross_id" &&
+    value.stream === "steam_store" && ["official_cross_id", "canonical_steam"].includes(String(value.method)) &&
     typeof value.provider_id === "string" && /^[1-9][0-9]{0,9}$/.test(value.provider_id) &&
     integer(Number(value.provider_id), 1, 4_294_967_295);
 }

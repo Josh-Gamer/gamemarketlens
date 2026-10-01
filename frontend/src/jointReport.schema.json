@@ -597,7 +597,15 @@
       "additionalProperties": false,
       "properties": {
         "binding": {
-          "$ref": "#/$defs/ItadBinding"
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ItadBinding"
+            },
+            {
+              "$ref": "#/$defs/NativePriceBinding"
+            }
+          ],
+          "title": "Binding"
         },
         "title": {
           "maxLength": 180,
@@ -1444,6 +1452,167 @@
       "title": "JointSourceRecord",
       "type": "object"
     },
+    "NativeCriticBinding": {
+      "additionalProperties": false,
+      "properties": {
+        "native_identity": {
+          "enum": [
+            "steam",
+            "wikidata",
+            "provider"
+          ],
+          "title": "Native Identity",
+          "type": "string"
+        },
+        "steam_app_id": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "maximum": 4294967295,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Steam App Id"
+        },
+        "wikidata_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Wikidata Id"
+        },
+        "opencritic_game_id": {
+          "exclusiveMinimum": 0,
+          "maximum": 2147483647,
+          "title": "Opencritic Game Id",
+          "type": "integer"
+        },
+        "selection_revision": {
+          "exclusiveMinimum": 0,
+          "title": "Selection Revision",
+          "type": "integer"
+        },
+        "contract": {
+          "const": "opencritic_rapidapi_swaggerhub_1_0_0",
+          "default": "opencritic_rapidapi_swaggerhub_1_0_0",
+          "title": "Contract",
+          "type": "string"
+        },
+        "selection_method": {
+          "enum": [
+            "official_steam_cross_id",
+            "wikidata_cross_id",
+            "author_confirmed_candidate"
+          ],
+          "title": "Selection Method",
+          "type": "string"
+        }
+      },
+      "required": [
+        "native_identity",
+        "steam_app_id",
+        "opencritic_game_id",
+        "selection_revision",
+        "selection_method"
+      ],
+      "title": "NativeCriticBinding",
+      "type": "object"
+    },
+    "NativePriceBinding": {
+      "additionalProperties": false,
+      "properties": {
+        "native_identity": {
+          "default": "steam",
+          "enum": [
+            "steam",
+            "provider"
+          ],
+          "title": "Native Identity",
+          "type": "string"
+        },
+        "steam_app_id": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "maximum": 4294967295,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Steam App Id"
+        },
+        "itad_id": {
+          "title": "Itad Id",
+          "type": "string"
+        },
+        "selection_revision": {
+          "exclusiveMinimum": 0,
+          "title": "Selection Revision",
+          "type": "integer"
+        },
+        "country": {
+          "const": "US",
+          "default": "US",
+          "title": "Country",
+          "type": "string"
+        },
+        "shops": {
+          "default": [
+            61,
+            35
+          ],
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "const": 61,
+              "type": "integer"
+            },
+            {
+              "const": 35,
+              "type": "integer"
+            }
+          ],
+          "title": "Shops",
+          "type": "array"
+        },
+        "platform": {
+          "const": "Windows",
+          "default": "Windows",
+          "title": "Platform",
+          "type": "string"
+        },
+        "vouchers": {
+          "const": false,
+          "default": false,
+          "title": "Vouchers",
+          "type": "boolean"
+        },
+        "contract": {
+          "const": "joint_native_itad_price_snapshot_v1",
+          "default": "joint_native_itad_price_snapshot_v1",
+          "title": "Contract",
+          "type": "string"
+        }
+      },
+      "required": [
+        "steam_app_id",
+        "itad_id",
+        "selection_revision"
+      ],
+      "title": "NativePriceBinding",
+      "type": "object"
+    },
     "OmissionReason": {
       "enum": [
         "voucher_condition",
@@ -1728,7 +1897,15 @@
       "additionalProperties": false,
       "properties": {
         "binding": {
-          "$ref": "#/$defs/OpenCriticBinding"
+          "anyOf": [
+            {
+              "$ref": "#/$defs/OpenCriticBinding"
+            },
+            {
+              "$ref": "#/$defs/NativeCriticBinding"
+            }
+          ],
+          "title": "Binding"
         },
         "title": {
           "maxLength": 180,

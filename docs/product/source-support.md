@@ -23,10 +23,17 @@ structures/IDs, receive limits and core identity checks still reject the batch.
 The [source-validation correction](../project/source-validation-correction.md)
 also aligns Chinese Wikidata wire-language validation without changing saved
 scope, source permissions or evidence requirements.
-Private joint reports require one verified canonical IGDB product: base games,
-remakes, remasters, ports, expanded games, standalone expansions, or separately
-identified DLCs, expansions, episodes and editions. The selected ID/type/edition
-is preserved; parent/base-game evidence is not inherited. A verified single-Steam
+Private joint entry supports verified IGDB, Wikidata or Steam game identities
+under the independently admitted native-source security profile. A Wikidata QID
+must be a verified video-game entity; a Steam AppID must pass exact Store identity
+checks. Names or similar titles alone are insufficient. At least one substantive
+evidence stream is required before a report can be published; identity-only
+responses do not call the model or consume a saved-report slot. Database adoption
+and dated live evidence remain owned by the runtime baseline.
+IGDB selection also supports remakes, remasters, ports, expanded games,
+standalone expansions, separately identified DLCs, expansions, episodes and
+editions. The selected ID/type/edition is preserved; parent/base-game evidence is
+not inherited. A verified single-Steam
 product containing one base game plus its own DLCs may generate a product report;
 multi-game collections remain inspection-only. When a selected game lacks its own
 Steam ID, a unique, explicitly related product of that form may supply labelled
@@ -49,6 +56,13 @@ Once verified, an auxiliary binding conflict or ordinary provider failure exclud
 that source; dependent bindings sharing a disputed identity are also excluded. Remaining substantive evidence may support a limited report.
 Account/session failure and ambiguous operation cleanup remain hard stops.
 Exclusions are saved and shown; missing evidence is never invented.
+OpenCritic and ITAD can collect by their own verified IDs without an IGDB request.
+ITAD info/prices use its game UUID; a Steam AppID is optional. An exact missing
+source record can be inspected and explicitly confirmed for the selected base
+game. Confirmation re-reads the record and rejects identity drift or conflicting
+Steam IDs before saving a new owned selection revision. An independently confirmed
+record does not inherit an unrelated missing Steam relationship. This does not
+authorize new suppliers, free-form URLs or model-based identity guessing.
 New private joint Wikidata collection preserves bounded statement-local
 qualifiers and reference provenance, including date/platform/release-stage
 conditions. References are not independently fetched or counted as another

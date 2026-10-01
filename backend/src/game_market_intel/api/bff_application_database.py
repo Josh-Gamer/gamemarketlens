@@ -246,6 +246,10 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                     "AND c.relkind IN ('r','p','v','m','f') ORDER BY c.relname LIMIT 40"
                 )
             ).all()
+            from game_market_intel.storage.postgresql.native_identity_catalog import (
+                NATIVE_SECURITY_CONTRACT,
+                admit_native_catalog,
+            )
             from game_market_intel.storage.postgresql.private_research_catalog import (
                 PRIVATE_CATALOG_FUNCTIONS,
                 PRIVATE_SECURITY_CONTRACT,
@@ -280,7 +284,14 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                 ):
                     raise BffDatabaseAdmissionError()
                 if private_rows:
-                    admit_private_catalog(connection)
+                    from game_market_intel.storage.postgresql.security_contract import (
+                        latest_security_profile,
+                    )
+
+                    if latest_security_profile(connection) == NATIVE_SECURITY_CONTRACT:
+                        admit_native_catalog(connection)
+                    else:
+                        admit_private_catalog(connection)
                 else:
                     admit_trial_catalog(connection)
                 tables = [row for row in tables if row[0] not in trial_tables]
@@ -421,9 +432,17 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                 or bool(trial_rows)
                 != (
                     admitted_profile
-                    in {TRIAL_SECURITY_CONTRACT, PRIVATE_SECURITY_CONTRACT}
+                    in {
+                        TRIAL_SECURITY_CONTRACT,
+                        PRIVATE_SECURITY_CONTRACT,
+                        NATIVE_SECURITY_CONTRACT,
+                    }
                 )
-                or private_rows != (admitted_profile == PRIVATE_SECURITY_CONTRACT)
+                or private_rows
+                != (
+                    admitted_profile
+                    in {PRIVATE_SECURITY_CONTRACT, NATIVE_SECURITY_CONTRACT}
+                )
             ):
                 raise BffDatabaseAdmissionError()
             admit_report_family_catalog(connection, revision)
@@ -576,6 +595,7 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                 "gml-security-v1",
                 TRIAL_SECURITY_CONTRACT,
                 PRIVATE_SECURITY_CONTRACT,
+                NATIVE_SECURITY_CONTRACT,
             }:
                 marker = [row for row in functions if row[0] == SECURITY_FUNCTION]
                 if len(marker) != 1 or marker[0][4] or marker[0][5]:

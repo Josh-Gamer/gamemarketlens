@@ -45,7 +45,7 @@ class TrialBindingTransport(httpx.AsyncBaseTransport):
         self,
         admission: ResearchTrialAdmission,
         owner: UUID,
-        provider: DiscoveryProvider,
+        provider: Literal["itad", "opencritic", "steam"],
         *,
         isolate_provider_failures: bool = False,
         transport: httpx.AsyncBaseTransport | None = None,
@@ -92,6 +92,21 @@ class TrialBindingTransport(httpx.AsyncBaseTransport):
         url = request.url
         if url.scheme != "https" or url.port not in (None, 443) or url.userinfo:
             raise JointStop("internal_contract")
+        if self.provider == "steam" and url.host == "store.steampowered.com":
+            parts = url.path.split("/")
+            if (
+                request.method == "GET"
+                and len(parts) == 4
+                and parts[:2] == ["", "app"]
+                and parts[3] == ""
+                and parts[2].isascii()
+                and parts[2].isdecimal()
+                and not parts[2].startswith("0")
+                and 0 < int(parts[2]) <= 4_294_967_295
+                and not url.query
+                and not url.fragment
+            ):
+                return "steam:store", 1_048_576
         if self.provider == "itad" and url.host == "api.isthereanydeal.com":
             allowed = {
                 ("GET", "/games/lookup/v1"): ("lookup", 65536),
@@ -152,9 +167,17 @@ class TrialBindingTransport(httpx.AsyncBaseTransport):
                     if self.isolate_provider_failures:
                         raise JointMissing("provider_quota")
                     raise JointStop("quota_exhausted")
-                if response.headers.get("content-encoding", "identity") != "identity":
+                if (
+                    not (self.provider == "steam" and response.status_code != 200)
+                    and response.headers.get("content-encoding", "identity")
+                    != "identity"
+                ):
                     raise JointMissing("invalid_upstream_response")
-                if response.is_stream_consumed:
+                if self.provider == "steam" and response.status_code != 200:
+                    # Redirect/challenge headers suffice. Never read their body,
+                    # follow a redirect, send cookies or answer an age challenge.
+                    pass
+                elif response.is_stream_consumed:
                     received = len(response.content)
                     chunks.append(response.content)
                 else:
@@ -220,9 +243,18 @@ async def discover_bindings(
     auxiliary_conflicts: bool = False,
     verified_bindings: tuple[JointBinding, ...] = (),
 ) -> tuple[tuple[JointBinding, ...], int, tuple[BindingExclusion, ...]]:
-    steam = next((b for b in scope.bindings if b.stream == "steam_store"), None)
+    steam = next(
+        (b for b in scope.bindings if b.stream in {"steam_store", "steam_reviews"}),
+        None,
+    )
+    igdb = next((b for b in scope.bindings if b.stream == "igdb"), None)
+    # Automatic discovery uses an available exact cross-ID. Already verified
+    # native bindings remain usable without this discovery path.
     if steam is None:
         return (), 0, ()
+    source_title = (
+        igdb.selected_title if igdb is not None else steam.selected_title
+    ) or scope.research_object.title
     uses = {u.stream: u for u in permissions.use_versions}
     selected = scope.research_object
     bindings: list[JointBinding] = []
@@ -231,7 +263,8 @@ async def discover_bindings(
     # The exact Wiki chain already identifies the selected game's critic entry.
     # Collection still validates its detail; a second search must not shadow it.
     own_critic = wikidata_critic_cross_id(
-        (*scope.bindings, *verified_bindings), selected.canonical_source_id
+        (*scope.bindings, *verified_bindings),
+        igdb.provider_id if igdb is not None else None,
     )
     providers: tuple[DiscoveryProvider, ...] = (
         ("itad",)
@@ -267,13 +300,13 @@ async def discover_bindings(
                         if observation is not None
                         else None,
                     ).discover_binding(
-                        igdb_id=int(selected.canonical_source_id),
+                        igdb_id=int(igdb.provider_id) if igdb is not None else None,
                         steam_app_id=int(steam.provider_id),
-                        title=selected.title,
+                        title=source_title,
                         revision=selected.revision,
-                        selected_game_type=next(
-                            b.game_type for b in scope.bindings if b.stream == "igdb"
-                        ),
+                        selected_game_type=igdb.game_type
+                        if igdb is not None
+                        else "base_game",
                     )
                     identity = str(critic.opencritic_game_id)
                 elif provider == "itad" and resources.itad_key is not None:
@@ -284,12 +317,14 @@ async def discover_bindings(
                         igdb_id=int(
                             scope.steam_edition.igdb_id
                             if scope.steam_edition is not None
-                            else selected.canonical_source_id
-                        ),
+                            else igdb.provider_id
+                        )
+                        if igdb is not None
+                        else None,
                         steam_app_id=int(steam.provider_id),
                         title=scope.steam_edition.title
                         if scope.steam_edition is not None
-                        else selected.title,
+                        else source_title,
                         revision=selected.revision,
                         allow_addon=any(
                             b.stream == "igdb"
@@ -305,6 +340,9 @@ async def discover_bindings(
                     JointBinding(
                         stream=provider,
                         provider_id=identity,
+                        selected_title=source_title
+                        if scope.research_object.canonical_source != "IGDB"
+                        else None,
                         method="official_cross_id",
                         evidence_references=(
                             f"steam:{steam.provider_id}/{provider}:{identity}",

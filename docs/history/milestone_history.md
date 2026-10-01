@@ -2,6 +2,18 @@
 
 Status: compact historical entries and compatibility navigation. Current adopted facts belong to the [handoff](../../PROJECT_HANDOFF.md), not an append-only production log. Entries record bounded results; historical approvals/windows cannot be inherited.
 
+## October1 — Native-source private entry
+
+[Primary record](../project/research-experience-backlog.md#item19--native-entry-and-independent-collection):
+Wikidata/Steam preparation, exact OC/ITAD record confirmation, independent native
+collection and r4ni0032/SC4 migration implemented. Local final24 affected backend,
+earlier59/201 overlapping cases,48 frontend validators/selections,8 workspace,
+Ruff/type checks and task PG18.6 migration/catalog/actual HTTP checks passed.
+Synthetic Chrome320/390/640 and focus/conflict/cancel passed; retained JPEGs are
+not PNG/200%/download evidence. Primary record preserves initial failures.
+Existing DB rows retained. Production SC3 unchanged; material CI/delivery and
+fresh-window adoption pending. No live generation, credentials or PR/tag/Release.
+
 ## October1 — Provider-neutral report-domain foundation
 
 [Primary record](../project/research-experience-backlog.md#item19--canonical-identity-foundation):

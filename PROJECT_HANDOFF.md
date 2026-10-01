@@ -6,6 +6,23 @@ This is a rolling snapshot, not an append-only history. Start with [AGENTS](AGEN
 
 ## Fresh authority and baseline
 
+Native-source private entry is implemented on codex/provider-neutral-entry from
+b560739. The [primary record](docs/project/research-experience-backlog.md#item19--native-entry-and-independent-collection)
+owns closed Wikidata/Steam selections, independent OC/ITAD records, explicit
+inspection/confirmation, r4ni0032/SC4 and all retained failures.
+Local final24 affected backend cases, earlier59 and201 overlapping focused cases,
+48 frontend validators/selections and8 workspace cases passed. Ruff48 Python
+files, focused source/test typing and frontend typecheck passed. Task PG18.6
+migration/catalog plus real ASGI/session/PG synthetic acceptance passed; every
+existing data row was preserved. Browser CN320/TW390/EN640, keyboard/focus,
+conflict/cancel and exact-ID entry passed within the offline React fixture.
+Actual JPEG evidence retained; PNG attempts failed; real200%/downloads not run.
+Material CI/native delivery remain pending. Production stays r5ic0031/SC3;
+no production credential, migration or live generation occurred. SC4 adoption
+needs a fresh credential window after code delivery. The backlog continues;
+item7 native extension/age-gate, images, report readability/translation and other
+open items are not marked complete. No PR/tag/Release.
+
 Provider-neutral report foundation delivered through native feature/FF/main on
 codex/provider-neutral-eligibility as7a55dda69c838cdfa7605358004189ac97acc019,
 tree66b6dd72c67e772be34a90ddd475083421742439, parent0199328.

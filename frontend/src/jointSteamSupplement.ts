@@ -18,7 +18,7 @@ export interface JointSupplementPairing {
   capture_protocol: "steam_store_browser_parser_capsule_v1"; research_object: SupplementSelection;
 }
 export function supplementSelection(identity: JointIdentity): SupplementSelection {
-  if (!identity.steam_candidate) throw new Error("No admitted Steam binding.");
+  if (!identity.steam_candidate || !("igdb_id" in identity.selection)) throw new Error("No admitted legacy Steam handoff binding.");
   return { ...identity.selection, handoff_stage: "begin",
     steam_app_id: Number(identity.steam_candidate.binding.provider_id),
     steam_expected_title: identity.steam_candidate.title };

@@ -54,8 +54,8 @@ class BffJointResearch:
     supplements: JointSteamSupplementRegistry | None = None
 
     async def identity(self, owner: UUID) -> JointIdentityData:
-        from game_market_intel.services.selected_igdb_research_report import (
-            SelectedIgdbResearchReportRequest,
+        from game_market_intel.research_reports.joint_selection import (
+            selection_for_scope,
         )
 
         config = self.configuration
@@ -74,19 +74,15 @@ class BffJointResearch:
             (b for b in config.scope.bindings if b.stream == "steam_store"), None
         )
         return JointIdentityData(
-            selection=SelectedIgdbResearchReportRequest(
-                igdb_id=int(selected.canonical_source_id),
-                selected_title=selected.title,
-                research_object_revision=selected.revision,
-            ),
+            selection=selection_for_scope(config.scope),
             requested_streams=config.scope.requested_streams,
             verified_at=registry.manifest.verified_at,
             expires_at=registry.manifest.expires_at,
             steam_candidate=(
                 JointSteamCandidate(
-                    title=selected.title,
+                    title=steam.selected_title or selected.title,
                     binding=steam,
-                    source_url=str(selected.canonical_url),
+                    source_url=f"https://store.steampowered.com/app/{steam.provider_id}/",
                 )
                 if steam is not None and selected.canonical_url is not None
                 else None

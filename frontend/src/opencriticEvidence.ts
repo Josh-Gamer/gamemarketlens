@@ -20,8 +20,8 @@ export interface CriticReview {
   score_base: string | null; score_decimals: number | null; recommendation_signal: string | null;
   snippet: string | null; language: string | null; numeric: boolean | null; band: "high" | "low";
 }
-export interface CriticSnapshot {
-  binding: CriticBinding; title: string; canonical_url: string; retrieved_at: string;
+export interface CriticSnapshot<B = CriticBinding> {
+  binding: B; title: string; canonical_url: string; retrieved_at: string;
   provider_updated_at: string | null; game_platforms: string[] | null;
   top_critic_average: string | null; all_numeric_review_average: string | null;
   critics_recommend_percent: string | null; all_review_count: number | null;
@@ -138,11 +138,17 @@ function withoutExcludedLinks(value: unknown): unknown {
   return typeof value === "string" && value.startsWith(prefix) ? value.slice(prefix.length) : value;
 }
 export function snapshot(value: unknown, allowWikidata = false): value is CriticSnapshot {
+  return snapshotWithBinding(value, binding, allowWikidata);
+}
+export function snapshotWithBinding<B extends Pick<CriticBinding,
+  "steam_app_id" | "opencritic_game_id" | "selection_method"> & { igdb_id?: number }>(
+  value: unknown, validBinding: (value: unknown) => value is B, allowWikidata: boolean
+): value is CriticSnapshot<B> {
   if (!keys(value, [
     "binding", "title", "canonical_url", "retrieved_at", "provider_updated_at", "game_platforms",
     "top_critic_average", "all_numeric_review_average", "critics_recommend_percent", "all_review_count",
     "top_critic_review_count", "reviews", "returned_review_count", "excluded_review_count", "review_sort", "coverage", "limitation"]) ||
-    !binding(value.binding) || (value.binding.selection_method === "wikidata_cross_id" && !allowWikidata) ||
+    !validBinding(value.binding) || (value.binding.selection_method === "wikidata_cross_id" && !allowWikidata) ||
     !text(value.title) || !isPriceUrl(value.canonical_url) ||
     !timestamp(value.retrieved_at) || !/(Z|\+00:00)$/.test(value.retrieved_at) ||
     !(value.provider_updated_at === null || date(value.provider_updated_at) || timestamp(value.provider_updated_at)) ||

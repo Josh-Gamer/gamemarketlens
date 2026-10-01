@@ -74,7 +74,7 @@ BACKEND = Path(__file__).resolve().parents[2]
 NEW = "https://login.synthetic-gmi.example.invalid/"
 
 
-def gateway_for(resources, issuer):
+def gateway_for(resources, issuer, *, absent_first=True):
     admin, _, _, _, _, checker, _ = resources
     cfg = replace(MANAGEMENT, issuer=issuer, tenant_issuer=ISSUER)
     reset = (
@@ -109,7 +109,11 @@ def gateway_for(resources, issuer):
                         isSocial=False,
                     )
                 ],
-                **({"last_password_reset": reset} if subject.endswith("932") else {}),
+                **(
+                    {"last_password_reset": reset}
+                    if not absent_first or subject.endswith("932")
+                    else {}
+                ),
             },
         )
 

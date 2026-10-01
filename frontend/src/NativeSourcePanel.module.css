@@ -1,0 +1,3 @@
+.record { overflow-wrap: anywhere; }
+.confirmation { display: flex; align-items: flex-start; gap: .5rem; }
+.confirmation input[type="checkbox"] { flex: 0 0 auto; width: auto; margin-top: .35em; }

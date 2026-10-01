@@ -33,6 +33,17 @@ user-operated extension Send, exact protected disk downloads and real Chrome
 for evidence boundaries and the handoff for delivery; production activation and
 independent closure/readiness remain separate.
 
+## Native game and source identities
+
+The workspace follows the server's admitted canonical sources. Verified
+Wikidata-only matches and exact Steam/Wikidata IDs can prepare native research;
+an identity-only result still cannot publish without substantive evidence.
+Missing OpenCritic/ITAD records use bounded inspection and explicit confirmation,
+with visible source links, conflict blocking and cancellation focus return.
+Native typed-original bindings and saved legacy documents have separate closed
+validation paths. See the [native-entry record](../docs/project/research-experience-backlog.md#item19--native-entry-and-independent-collection)
+for synthetic browser/PG acceptance and separate production adoption.
+
 ## Private report artwork
 
 `PrivateGameVisual` explicitly posts `{}` to the saved report's `/presentation`

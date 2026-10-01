@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import re
 import time
 import unicodedata
 from collections.abc import Awaitable, Callable
@@ -22,6 +23,8 @@ from pydantic import Field, SecretStr, model_validator
 
 from game_market_intel.sources import itad_prices
 from game_market_intel.sources.itad_projection import Closed, safe_url
+from game_market_intel.sources.joint_native_bindings import NativeCriticBinding
+from game_market_intel.sources.native_game_record import NativeGameRecord
 
 HOST = "opencritic-api.p.rapidapi.com"
 BASE_URL = f"https://{HOST}"
@@ -427,7 +430,7 @@ class OpenCriticReview(Closed):
 
 
 class OpenCriticSnapshot(Closed):
-    binding: OpenCriticBinding
+    binding: OpenCriticBinding | NativeCriticBinding
     title: str = Field(min_length=1, max_length=180)
     canonical_url: str = Field(min_length=1, max_length=2048)
     retrieved_at: datetime
@@ -492,8 +495,9 @@ class OpenCriticSnapshot(Closed):
             )
         ):
             raise ValueError("Invalid critic snapshot provenance.")
+        if self.binding.igdb_id is not None:
+            _int(self.binding.igdb_id, positive=True)
         for identifier in (
-            self.binding.igdb_id,
             self.binding.opencritic_game_id,
             self.binding.selection_revision,
         ):
@@ -657,7 +661,7 @@ def project_opencritic(
     detail: Any,
     reviews: Any,
     *,
-    igdb_id: int,
+    igdb_id: int | None,
     steam_app_id: int | None,
     title: str,
     revision: int,
@@ -668,6 +672,7 @@ def project_opencritic(
     selection_method: OpenCriticSelectionMethod = "official_steam_cross_id",
     allow_missing_game_type: bool = False,
     selected_game_type: str = "base_game",
+    native_wikidata_id: str | None = None,
 ) -> OpenCriticSnapshot:
     game = _field("detail_shape", detail, _object)
     supplier_steam = game.get("steamId")
@@ -788,6 +793,21 @@ def project_opencritic(
             opencritic_game_id=expected_id,
             selection_revision=revision,
             selection_method=selection_method,
+        )
+        if igdb_id is not None
+        else NativeCriticBinding.model_validate(
+            {
+                "native_identity": "wikidata"
+                if selection_method == "wikidata_cross_id"
+                else "provider"
+                if selection_method == "author_confirmed_candidate"
+                else "steam",
+                "steam_app_id": steam_app_id,
+                "wikidata_id": native_wikidata_id,
+                "opencritic_game_id": expected_id,
+                "selection_revision": revision,
+                "selection_method": selection_method,
+            }
         ),
         title=_name(game["name"]),
         canonical_url=_field(
@@ -939,17 +959,64 @@ class OpenCriticCriticSource:
             clock=self._clock,
         )
 
+    async def inspect_record(self, identity: int) -> NativeGameRecord:
+        """Read one native record; no search, reviews or cross-provider request."""
+        _int(identity, positive=True)
+        try:
+            deadline = self._clock() + 6.0
+            async with asyncio.timeout(6.0):
+                async with httpx.AsyncClient(
+                    transport=self._transport, trust_env=False, follow_redirects=False
+                ) as client:
+                    game = _object(
+                        await self._get(
+                            client,
+                            f"/game/{identity}",
+                            None,
+                            MAX_DETAIL_BYTES,
+                            6.0,
+                            deadline,
+                        )
+                    )
+            if game.get("id") != identity or not _selected_type_matches(
+                game.get("type"), "base_game"
+            ):
+                raise _identity()
+            supplier_steam = game.get("steamId")
+            if supplier_steam is not None and (
+                type(supplier_steam) is not str
+                or re.fullmatch(r"[1-9][0-9]{0,9}", supplier_steam) is None
+                or int(supplier_steam) > 4_294_967_295
+            ):
+                raise _invalid("steamId", _kind(supplier_steam))
+            return NativeGameRecord(
+                provider="opencritic",
+                provider_id=str(identity),
+                title=_name(game.get("name")),
+                source_url=_canonical_url(game.get("url"), identity),
+                steam_app_id=int(supplier_steam) if supplier_steam else None,
+            )
+        except OpenCriticSourceError:
+            raise
+        except (TimeoutError, httpx.TimeoutException):
+            raise OpenCriticSourceError("opencritic_timeout") from None
+        except httpx.HTTPError:
+            raise OpenCriticSourceError("opencritic_upstream") from None
+        except (UnicodeError, ValueError, KeyError, TypeError):
+            raise _invalid() from None
+
     async def discover_binding(
         self,
         *,
-        igdb_id: int,
+        igdb_id: int | None,
         steam_app_id: int,
         title: str,
         revision: int,
         selected_game_type: str = "base_game",
-    ) -> OpenCriticBinding:
+    ) -> OpenCriticBinding | NativeCriticBinding:
         """Resolve the official Steam cross-ID before report generation."""
-        _int(igdb_id, positive=True)
+        if igdb_id is not None:
+            _int(igdb_id, positive=True)
         _int(steam_app_id, positive=True)
         _int(revision, positive=True)
         title = _name(title)
@@ -1023,7 +1090,7 @@ class OpenCriticCriticSource:
     async def acquire(
         self,
         *,
-        igdb_id: int,
+        igdb_id: int | None,
         steam_app_id: int | None,
         title: str,
         revision: int,
@@ -1032,6 +1099,7 @@ class OpenCriticCriticSource:
         allow_missing_game_type: bool = False,
         expected_selection_method: OpenCriticSelectionMethod | None = None,
         selected_game_type: str = "base_game",
+        native_wikidata_id: str | None = None,
     ) -> OpenCriticSnapshot:
         if expected_selection_method is not None and (
             selection_method != "resolve_from_detail"
@@ -1039,7 +1107,19 @@ class OpenCriticCriticSource:
             not in {"official_steam_cross_id", "author_confirmed_candidate"}
         ):
             raise _identity("selection_method", "string")
-        _int(igdb_id, positive=True)
+        if igdb_id is not None:
+            _int(igdb_id, positive=True)
+        elif selection_method not in {
+            "official_steam_cross_id",
+            "wikidata_cross_id",
+            "author_confirmed_candidate",
+        }:
+            raise _identity("selection_method", "string")
+        elif selection_method == "wikidata_cross_id" and (
+            native_wikidata_id is None
+            or re.fullmatch(r"Q[1-9][0-9]{0,19}", native_wikidata_id) is None
+        ):
+            raise _identity("selection_method", "string")
         if steam_app_id is not None:
             _int(steam_app_id, positive=True)
         if (
@@ -1150,6 +1230,7 @@ class OpenCriticCriticSource:
                         selection_method=resolved_method,
                         allow_missing_game_type=allow_missing_game_type,
                         selected_game_type=selected_game_type,
+                        native_wikidata_id=native_wikidata_id,
                         retrieved_at=self._utc_clock(),
                     )
                     pages: list[Any] = [[], []]
@@ -1189,6 +1270,7 @@ class OpenCriticCriticSource:
                         selection_method=resolved_method,
                         allow_missing_game_type=allow_missing_game_type,
                         selected_game_type=selected_game_type,
+                        native_wikidata_id=native_wikidata_id,
                         retrieved_at=self._utc_clock(),
                     )
         except OpenCriticSourceError as error:

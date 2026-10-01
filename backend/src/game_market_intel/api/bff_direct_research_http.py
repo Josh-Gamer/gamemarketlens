@@ -32,6 +32,7 @@ from game_market_intel.api.bff_direct_research_runtime import (
 )
 from game_market_intel.api.bff_joint_identity import JointIdentityData
 from game_market_intel.api.bff_joint_supplement import prepare_supplement
+from game_market_intel.api.bff_native_binding_models import NativeBindingRequest
 from game_market_intel.api.bff_research_admission import ResearchAdmissionRejected
 from game_market_intel.api.bff_research_http_common import (
     MAX_RESEARCH_BODY_BYTES as MAX_RESEARCH_BODY_BYTES,
@@ -71,6 +72,10 @@ from game_market_intel.identity.game_matches import (
     GameIdentityMatchServiceResult,
 )
 from game_market_intel.research_reports.joint_contract import JointStop
+from game_market_intel.research_reports.joint_selection import (
+    NeutralTrialSelection,
+    SelectedNeutralResearchRequest,
+)
 from game_market_intel.research_reports.trial_policy import (
     TrialSelection,
     TrialSelectionUnsupported,
@@ -130,6 +135,8 @@ type ResearchOperation = Literal[
 type ResearchRequest = (
     GameIdentityMatchResolveRequest
     | TrialSelection
+    | NeutralTrialSelection
+    | NativeBindingRequest
     | DirectRequest
     | AvailableReportRequest
 )
@@ -196,9 +203,19 @@ def validate_json_body(
 
 
 def validate_json_body(body: bytes, operation: ResearchOperation) -> ResearchRequest:
-    validate_json_object(body, 262_144 if operation == "available" else 65_536)
+    document = validate_json_object(
+        body, 262_144 if operation == "available" else 65_536
+    )
     try:
-        selected = _REQUEST_TYPES[operation].model_validate_json(body, strict=True)
+        model = _REQUEST_TYPES[operation]
+        if operation == "prepare_trial" and document.get("action") == "review_source":
+            model = NativeBindingRequest
+        elif "canonical_source" in document:
+            if operation == "prepare_trial":
+                model = NeutralTrialSelection
+            elif operation == "joint_game_evidence":
+                model = SelectedNeutralResearchRequest
+        selected = model.model_validate_json(body, strict=True)
         if len(body) > 65_536 and (
             not isinstance(selected, AvailableReportRequest)
             or selected.steam_supplement is None
@@ -255,9 +272,9 @@ async def _operation(
             await asyncio.sleep(0)
             supplement = None
             if supplement_action is not None:
-                if (
-                    operation != "joint_game_evidence"
-                    or type(request) is not SelectedIgdbResearchReportRequest
+                if operation != "joint_game_evidence" or not isinstance(
+                    request,
+                    (SelectedIgdbResearchReportRequest, SelectedNeutralResearchRequest),
                 ):
                     raise common.RejectedRequest()
                 action_result = await prepare_supplement(
@@ -276,7 +293,10 @@ async def _operation(
                     )
                 supplement = action_result
             if operation == "prepare_trial":
-                assert type(request) is TrialSelection
+                assert isinstance(
+                    request,
+                    (TrialSelection, NeutralTrialSelection, NativeBindingRequest),
+                )
                 identity = await runtime.prepare_trial(context.user_id, request)
                 body = encode_envelope(
                     ResearchEnvelope(data=identity),

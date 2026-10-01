@@ -24,6 +24,7 @@ from game_market_intel.research_reports.joint_contract import (
     Stream,
     digest,
 )
+from game_market_intel.research_reports.joint_native_identity import native_edge
 from game_market_intel.research_reports.joint_wikidata_context import (
     contextual_statement,
 )
@@ -45,8 +46,16 @@ from game_market_intel.sources.igdb_game_profile import (
     IgdbGameProfileProjectionV1,
     ProjectedIgdbGameProfile,
 )
-from game_market_intel.sources.itad_projection import ItadSnapshot
-from game_market_intel.sources.opencritic_critic import OpenCriticSnapshot
+from game_market_intel.sources.itad_prices import _title as itad_title
+from game_market_intel.sources.itad_projection import ItadBinding, ItadSnapshot
+from game_market_intel.sources.joint_native_bindings import (
+    NativeCriticBinding,
+    NativePriceBinding,
+)
+from game_market_intel.sources.opencritic_critic import (
+    OpenCriticBinding,
+    OpenCriticSnapshot,
+)
 from game_market_intel.sources.steam_store_html import SteamStoreProductPageProjectionV1
 from game_market_intel.sources.steam_user_reviews import SteamUserReviewsCollection
 from game_market_intel.sources.wikidata_game_profile import (
@@ -402,9 +411,27 @@ def project_joint_source(
         critic_binding = bindings[stream]
         steam = bindings.get("steam_store") or bindings.get("steam_reviews")
         igdb = bindings.get("igdb")
-        if igdb is None:
-            raise JointStop("identity_conflict")
-        wiki_critic = wikidata_critic_cross_id(scope.bindings, igdb.provider_id)
+        legacy = selected.canonical_source == "IGDB"
+        if legacy:
+            if igdb is None or not isinstance(binding, OpenCriticBinding):
+                raise JointStop("identity_conflict")
+            if str(binding.igdb_id) != igdb.provider_id:
+                raise JointStop("identity_conflict")
+        else:
+            edge = native_edge(scope, "opencritic")
+            if (
+                not isinstance(binding, NativeCriticBinding)
+                or binding.native_identity != edge
+            ):
+                raise JointStop("identity_conflict")
+            if (
+                edge == "wikidata"
+                and binding.wikidata_id != bindings["wikidata"].provider_id
+            ):
+                raise JointStop("identity_conflict")
+        wiki_critic = wikidata_critic_cross_id(
+            scope.bindings, igdb.provider_id if igdb is not None else None
+        )
         expected_method = (
             "wikidata_cross_id"
             if wiki_critic
@@ -414,7 +441,7 @@ def project_joint_source(
         )
         missing_type = "opencritic_game_type_not_supplied" in (value.limitation or "")
         if (
-            str(binding.igdb_id) != igdb.provider_id
+            str(binding.opencritic_game_id) != critic_binding.provider_id
             or binding.selection_revision != selected.revision
             or binding.steam_app_id
             != (
@@ -423,7 +450,8 @@ def project_joint_source(
                 else None
             )
             or binding.selection_method != expected_method
-            or value.title.casefold() != selected.title.casefold()
+            or value.title.casefold()
+            != (critic_binding.selected_title or selected.title).casefold()
             or (
                 missing_type
                 and not wiki_critic
@@ -501,12 +529,43 @@ def project_joint_source(
     if stream == "itad" and isinstance(value, ItadSnapshot):
         price_binding = value.binding
         edition = scope.steam_edition
-        igdb = next((b for b in scope.bindings if b.stream == "igdb"), None)
+        bindings = {row.stream: row for row in scope.bindings}
+        igdb = bindings.get("igdb")
+        steam = bindings.get("steam_store") or bindings.get("steam_reviews")
+        legacy = (
+            selected.canonical_source == "IGDB"
+            and steam is not None
+            and bindings[stream].method != "author_confirmed_candidate"
+        )
+        if legacy:
+            if igdb is None or not isinstance(price_binding, ItadBinding):
+                raise JointStop("identity_conflict")
+            if str(price_binding.igdb_id) != (
+                edition.igdb_id if edition else igdb.provider_id
+            ):
+                raise JointStop("identity_conflict")
+        else:
+            native_edge(scope, "itad")
+            if not isinstance(price_binding, NativePriceBinding):
+                raise JointStop("identity_conflict")
         if (
-            igdb is None
-            or str(price_binding.igdb_id)
-            != (edition.igdb_id if edition else igdb.provider_id)
+            price_binding.itad_id != bindings[stream].provider_id
+            or (
+                price_binding.steam_app_id
+                != (int(steam.provider_id) if steam is not None else None)
+                and not (
+                    isinstance(price_binding, NativePriceBinding)
+                    and price_binding.native_identity == "provider"
+                    and native_edge(scope, "itad") == "provider"
+                )
+            )
             or price_binding.selection_revision != selected.revision
+            or itad_title(value.title)
+            != itad_title(
+                edition.title
+                if edition
+                else bindings[stream].selected_title or selected.title
+            )
             or edition is not None
             and (
                 value.title.casefold() != edition.title.casefold()

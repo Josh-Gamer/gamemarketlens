@@ -9,14 +9,12 @@ from uuid import UUID
 from game_market_intel.api.bff_http_common import await_worker
 from game_market_intel.research_reports.cost_policy import ResearchCostUnavailable
 from game_market_intel.research_reports.joint_contract import JointStop
+from game_market_intel.research_reports.joint_selection import JointSelection
 from game_market_intel.services.joint_steam_supplement import (
     JointSupplementAction,
     JointSupplementCancelled,
     JointSupplementPairing,
     PreparedSteamSupplement,
-)
-from game_market_intel.services.selected_igdb_research_report import (
-    SelectedIgdbResearchReportRequest,
 )
 
 if TYPE_CHECKING:
@@ -28,7 +26,7 @@ if TYPE_CHECKING:
 async def prepare_supplement(
     runtime: BffDirectResearchRuntime,
     owner: UUID,
-    selection: SelectedIgdbResearchReportRequest,
+    selection: JointSelection,
     action: JointSupplementAction,
 ) -> JointSupplementPairing | JointSupplementCancelled | PreparedSteamSupplement:
     trial = runtime._trial

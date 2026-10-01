@@ -31,8 +31,8 @@ it("decodes a real synthetic backend edition report and preserves the main game"
   expect(isJointReport(value)).toBe(true);
   expect(bffReportDetailGuard(value.report.report_id)(jointDetail(value))).toBe(true);
   expect(value.report.research_object.canonical_source_id).toBe("1950");
-  expect(value.pricing?.binding.igdb_id).toBe(1951);
-  expect(value.critic_evidence?.projection.binding.igdb_id).toBe(1950);
+  expect(value.pricing?.binding).toHaveProperty("igdb_id", 1951);
+  expect(value.critic_evidence?.projection.binding).toHaveProperty("igdb_id", 1950);
   expect(value.critic_evidence?.projection.binding.steam_app_id).toBeNull();
 });
 

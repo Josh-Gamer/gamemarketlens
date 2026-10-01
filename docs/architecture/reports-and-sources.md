@@ -6,6 +6,17 @@ The report service separates selected identity, source acquisition/projection, f
 
 Durable joint manifest/grants/runs/permits live under [joint_registry.py](../../backend/src/game_market_intel/storage/postgresql/joint_registry.py) and [joint_sources.py](../../backend/src/game_market_intel/storage/postgresql/joint_sources.py). Occupation precedes dispatch; unknown commit cannot authorize a retry. Source use/quota and model money remain independent. A process restart does not renew a durable grant. Legacy process-local limits retain their narrower contracts.
 
+The private native-source profile adds exact Wikidata/Steam canonical selections
+without encoding their IDs as IGDB IDs. Every collector retains its own provider
+ID. Bounded source-record review rechecks the account, reads one supplier record,
+and requires explicit confirmation before creating a new owned manifest revision;
+it never generates evidence or a report by itself. Native critic/price projections
+have closed discriminated bindings, while saved legacy bindings keep their bytes.
+The r4ni0032/SC4 migration changes exact admitted function bodies and the security
+marker, preserving existing data and grants; it is never run at application
+startup. [Native-entry acceptance](../project/research-experience-backlog.md#item19--native-entry-and-independent-collection)
+and the runtime baseline distinguish local verification from production adoption.
+
 [Published result unions](../../backend/src/game_market_intel/research_reports/published_results.py) reject unknown families/schemas. Owner-scoped publication commits immutable canonical JSON/Markdown, metadata and lineage. Root/child share five active protected slots; one concurrent fifth-slot winner does not imply eviction. Canonical originals, a generated response, a saved UI label, download request and actual disk bytes are separate evidence points.
 
 Same-scope regeneration retains bindings/source set/locale/platform/region/use version and parent/root. New input scope requires a new root. C17's optional Store capsule does not turn a synthetic acknowledgement into production persistence. Report-artifact download and account export are separate data-rights operations.

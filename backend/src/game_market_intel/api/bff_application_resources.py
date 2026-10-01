@@ -363,6 +363,7 @@ class BffApplicationResources:
                         "gml-security-v1",
                         "gml-security-v2-trial",
                         "gml-security-v3-private",
+                        "gml-security-v4-native",
                     }
                     else admitted_profile
                 )
@@ -370,6 +371,7 @@ class BffApplicationResources:
                     self._trial_schema = admitted_profile in {
                         "gml-security-v2-trial",
                         "gml-security-v3-private",
+                        "gml-security-v4-native",
                     }
                     self._itad_schema = admitted_revision in {
                         "r4it0016",

@@ -8,6 +8,9 @@ from game_market_intel.api.bff_direct_research_models import DirectFamily
 from game_market_intel.research_reports.controlled_research import (
     ControlledResearchConfiguration,
 )
+from game_market_intel.research_reports.joint_selection import (
+    SelectedNeutralResearchRequest,
+)
 from game_market_intel.services.joint_steam_supplement import JointSupplementAction
 from game_market_intel.services.selected_igdb_research_report import (
     SelectedIgdbResearchReportRequest,
@@ -23,6 +26,7 @@ from game_market_intel.services.selected_wikidata_research_report import (
 
 type AvailableSelection = (
     SelectedIgdbResearchReportRequest
+    | SelectedNeutralResearchRequest
     | SelectedWikidataResearchReportRequest
     | SelectedIgdbWikidataResearchReportRequest
 )
@@ -44,6 +48,8 @@ def available_report_target(
     mode = configuration.mode if configuration is not None else None
     # Resolution is deterministic and does not itself grant source permission.
     # The ordinary configured selection, owner, cost and time gates still run.
+    if type(selected) is SelectedNeutralResearchRequest:
+        return "joint_game_evidence", selected
     if type(selected) is SelectedIgdbWikidataResearchReportRequest:
         if mode in (
             "itad_price_selected",

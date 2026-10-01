@@ -8,19 +8,22 @@ import { JointCoverage } from "./JointEvidence";
 import { SessionConfirmation } from "./SessionConfirmation";
 import { JointReportResult } from "./JointReportResult";
 import { JointSteamSupplementPanel } from "./JointSteamSupplementPanel";
+import { NativeSourcePanel } from "./NativeSourcePanel";
 import { EnvelopeMessages } from "./EnvelopeMessages";
 import { ResearchPreparation } from "./components/ResearchPreparation";
 import styles from "./JointReportResult.module.css";
 import { UiElement, UiText, useUiCopy } from "./i18n/InterfaceLanguage";
 
-export function JointReportWorkspace({ identity, parent, active = true, onReportAvailableChange }: {
+export function JointReportWorkspace({ identity, parent, active = true, onReportAvailableChange, onIdentityChange }: {
   identity?: JointIdentity; parent?: Extract<ReportHistoryDetail, { kind: "protected" }>; active?: boolean;
+  onIdentityChange?: (identity: JointIdentity) => void;
   onReportAvailableChange?: (available: boolean) => void;
 }) {
   const t = useUiCopy();
   const workflow = useReportWorkflow();
   const [pending, setPending] = useState(false);
   const [supplementBusy, setSupplementBusy] = useState(false);
+  const [nativeBusy, setNativeBusy] = useState(false);
   const sameScopeUnavailable = parent?.value.json_export.schema_version === "selected_joint_game_evidence_v1" &&
     !!parent.value.json_export.descriptor.steam_supplement;
   const [confirm, setConfirm] = useState(false);
@@ -39,7 +42,7 @@ export function JointReportWorkspace({ identity, parent, active = true, onReport
     return () => { alive.current = false; cancel(); unregister(); };
   }, [active, identity, parent, workflow]);
   async function generate() {
-    if (pending || supplementBusy || sameScopeUnavailable || request.current || !active || !workflow.canGenerate() || (!identity && !parent)) return;
+    if (pending || supplementBusy || nativeBusy || sameScopeUnavailable || request.current || !active || !workflow.canGenerate() || (!identity && !parent)) return;
     const controller = new AbortController();
     request.current = controller;
     setPending(true); setConfirm(false); setReply(null);
@@ -64,8 +67,11 @@ export function JointReportWorkspace({ identity, parent, active = true, onReport
   const insufficient = reply?.data && "status" in reply.data ? reply.data : null;
   return <section aria-label={t(parent ? "Joint same-scope report" : "Joint game research")}>
     <Card component="section" className={styles.result}>
-      {identity ? <ResearchPreparation identity={identity} pending={pending}>
-        <Button variant="contained" disabled={!active || pending || supplementBusy || !workflow.canGenerate()} onClick={() => void generate()}>
+      {identity ? <ResearchPreparation identity={identity} pending={pending} sourceControls={
+        onIdentityChange && !completed ? <NativeSourcePanel identity={identity} active={active} locked={pending || supplementBusy}
+          onBusy={setNativeBusy} onConfirmed={onIdentityChange} /> : undefined
+      }>
+        <Button variant="contained" disabled={!active || pending || supplementBusy || nativeBusy || !workflow.canGenerate()} onClick={() => void generate()}>
           {pending ? <UiText text={"Generating report…"} /> : <UiText text={"Generate report"} />}
         </Button>
       </ResearchPreparation> : <>
@@ -84,8 +90,8 @@ export function JointReportWorkspace({ identity, parent, active = true, onReport
         <JointCoverage outcomes={insufficient.outcomes} />
       </UiElement>}
     </Card>
-    {identity && !identity.trial_ends_at && <JointSteamSupplementPanel key={identity.selection.igdb_id + ":" + identity.selection.research_object_revision}
-      identity={identity} active={active} locked={pending} previousReportId={completed?.data.run_metadata.report_id ?? null}
+    {identity && "igdb_id" in identity.selection && !identity.trial_ends_at && <JointSteamSupplementPanel key={identity.selection.igdb_id + ":" + identity.selection.research_object_revision}
+      identity={identity} active={active} locked={pending || nativeBusy} previousReportId={completed?.data.run_metadata.report_id ?? null}
       onBusy={setSupplementBusy} onResult={next => {
         setReply(next);
         if (next.data && "json_export" in next.data) setCompleted({ data: next.data, capture: next.capture });

@@ -26,6 +26,8 @@ from game_market_intel.sources.itad_projection import (
     safe_url,
     valid_uuid,
 )
+from game_market_intel.sources.joint_native_bindings import NativePriceBinding
+from game_market_intel.sources.native_game_record import NativeGameRecord
 
 type ItadErrorCategory = Literal[
     "itad_identity_mismatch",
@@ -164,18 +166,67 @@ class ItadPriceSource:
     def __repr__(self) -> str:
         return "ItadPriceSource()"
 
+    async def inspect_record(self, identity: str) -> NativeGameRecord:
+        """Read one catalog entry without offers or another source."""
+        try:
+            valid_uuid(identity)
+            deadline = self._clock() + 6.0
+            async with asyncio.timeout(6.0):
+                async with httpx.AsyncClient(
+                    transport=self._transport, trust_env=False, follow_redirects=False
+                ) as client:
+                    info = as_object(
+                        await self._request(
+                            client,
+                            "GET",
+                            "/games/info/v2",
+                            {"id": identity},
+                            None,
+                            262144,
+                            6.0,
+                            deadline,
+                        )
+                    )
+            if info.get("id") != identity or info.get("type") != "game":
+                raise ItadSourceError("itad_identity_mismatch")
+            return NativeGameRecord(
+                provider="itad",
+                provider_id=identity,
+                title=info["title"],
+                source_url=safe_url(as_object(info["urls"])["game"]),
+                steam_app_id=info.get("appid"),
+            )
+        except ItadSourceError:
+            raise
+        except (TimeoutError, httpx.TimeoutException):
+            raise ItadSourceError("itad_timeout") from None
+        except httpx.HTTPError:
+            raise ItadSourceError("itad_upstream") from None
+        except (ValueError, TypeError, KeyError, OverflowError):
+            raise ItadSourceError("itad_response_invalid") from None
+
     async def acquire(
         self,
         *,
-        igdb_id: int,
-        steam_app_id: int,
+        igdb_id: int | None,
+        steam_app_id: int | None,
         title: str,
         revision: int,
         expected_itad_id: str | None = None,
         allow_addon: bool = False,
     ) -> ItadSnapshot:
-        if type(steam_app_id) is not int or not 0 < steam_app_id <= 4_294_967_295:
+        if (
+            steam_app_id is not None
+            and (type(steam_app_id) is not int or not 0 < steam_app_id <= 4_294_967_295)
+        ) or (
+            steam_app_id is None and (igdb_id is not None or expected_itad_id is None)
+        ):
             raise ItadSourceError("itad_identity_mismatch")
+        if expected_itad_id is not None:
+            try:
+                valid_uuid(expected_itad_id)
+            except ValueError:
+                raise ItadSourceError("itad_identity_mismatch") from None
         deadline = self._clock() + 18.0
         try:
             async with asyncio.timeout(18.0):
@@ -187,26 +238,35 @@ class ItadPriceSource:
                     if self._on_request
                     else None,
                 ) as client:
-                    lookup = as_object(
-                        await self._request(
-                            client,
-                            "GET",
-                            "/games/lookup/v1",
-                            {"appid": str(steam_app_id)},
-                            None,
-                            65536,
-                            4.0,
-                            deadline,
+                    game: dict[str, Any] | None = None
+                    if igdb_id is None and expected_itad_id is not None:
+                        # A previously verified native ID does not need a second
+                        # supplier's catalog or a repeated AppID lookup.
+                        identity = valid_uuid(expected_itad_id)
+                    else:
+                        lookup = as_object(
+                            await self._request(
+                                client,
+                                "GET",
+                                "/games/lookup/v1",
+                                {"appid": str(steam_app_id)},
+                                None,
+                                65536,
+                                4.0,
+                                deadline,
+                            )
                         )
-                    )
-                    if lookup.get("found") is False:
-                        raise ItadSourceError("itad_unavailable")
-                    if lookup.get("found") is not True:
-                        raise invalid()
-                    game = as_object(lookup["game"])
-                    identity = valid_uuid(game["id"])
-                    if expected_itad_id is not None and identity != expected_itad_id:
-                        raise ItadSourceError("itad_identity_mismatch")
+                        if lookup.get("found") is False:
+                            raise ItadSourceError("itad_unavailable")
+                        if lookup.get("found") is not True:
+                            raise invalid()
+                        game = as_object(lookup["game"])
+                        identity = valid_uuid(game["id"])
+                        if (
+                            expected_itad_id is not None
+                            and identity != expected_itad_id
+                        ):
+                            raise ItadSourceError("itad_identity_mismatch")
                     info = as_object(
                         await self._request(
                             client,
@@ -221,7 +281,11 @@ class ItadPriceSource:
                     )
                     if any(
                         info.get(field) is None
-                        for field in ("id", "appid", "type", "title")
+                        for field in (
+                            ("id", "appid", "type", "title")
+                            if steam_app_id is not None and igdb_id is not None
+                            else ("id", "type", "title")
+                        )
                     ):
                         raise ItadSourceError(
                             "itad_identity_mismatch", binding_unverified=True
@@ -231,8 +295,12 @@ class ItadPriceSource:
                     if info.get("id") != identity:
                         raise ItadSourceError("itad_identity_mismatch")
                     if (
-                        type(info.get("appid")) is not int
-                        or info["appid"] != steam_app_id
+                        steam_app_id is not None
+                        and (igdb_id is not None or info.get("appid") is not None)
+                        and (
+                            type(info.get("appid")) is not int
+                            or info["appid"] != steam_app_id
+                        )
                     ):
                         raise ItadSourceError("itad_identity_mismatch")
                     if info.get("type") not in (
@@ -243,9 +311,10 @@ class ItadPriceSource:
                         info["title"]
                     ) != _title(title):
                         raise ItadSourceError("itad_identity_mismatch")
-                    if type(game.get("title")) is not str or _title(
-                        game["title"]
-                    ) != _title(title):
+                    if game is not None and (
+                        type(game.get("title")) is not str
+                        or _title(game["title"]) != _title(title)
+                    ):
                         raise ItadSourceError("itad_identity_mismatch")
                     canonical_url = safe_url(as_object(info["urls"])["game"])
                     data = await self._request(
@@ -282,13 +351,28 @@ class ItadPriceSource:
                         self._on_projection(len(offers), omissions)
                     if not offers:
                         raise ItadSourceError("itad_unavailable")
-                    result = ItadSnapshot(
-                        binding=ItadBinding(
+                    binding: ItadBinding | NativePriceBinding
+                    if igdb_id is not None:
+                        if steam_app_id is None:
+                            raise ItadSourceError("itad_identity_mismatch")
+                        binding = ItadBinding(
                             igdb_id=igdb_id,
                             steam_app_id=steam_app_id,
                             itad_id=identity,
                             selection_revision=revision,
-                        ),
+                        )
+                    else:
+                        native_steam = (
+                            steam_app_id if info.get("appid") is not None else None
+                        )
+                        binding = NativePriceBinding(
+                            native_identity="steam" if native_steam else "provider",
+                            steam_app_id=native_steam,
+                            itad_id=identity,
+                            selection_revision=revision,
+                        )
+                    result = ItadSnapshot(
+                        binding=binding,
                         title=info["title"],
                         canonical_url=canonical_url,
                         retrieved_at=now,

@@ -13,8 +13,10 @@ import { Card, Typography } from "./components/ui/surface";
 
 import { isAbortError } from "./api";
 import { isJointIdentity, type JointIdentity } from "./jointReport";
-import { isTrialSearch } from "./trialResearch";
+import { isTrialSearch, type TrialSelection } from "./trialResearch";
+import { nativeId, type CanonicalSource } from "./jointSelection";
 import { JointReportWorkspace } from "./JointReportWorkspace";
+import { NativeGameEntry } from "./NativeGameEntry";
 import { SteamCandidates } from "./SteamCandidatePanel";
 import { useReportWorkflow, type WorkflowReply, type ReportCapture,
   type ProfileReport, type SteamReport } from "./reportWorkflow";
@@ -177,8 +179,10 @@ export function OriginalProviderRecord({ record }: { record: ProviderIdentityRec
   </Card>;
 }
 
-function jointRecordSupported(record: ProviderIdentityRecord): boolean {
-  if (record.provider !== "igdb") return false;
+function jointRecordSupported(record: ProviderIdentityRecord, sources: readonly CanonicalSource[] = ["IGDB"]): boolean {
+  if (record.provider === "wikidata") return sources.includes("Wikidata") &&
+    record.game_likeness === "likely_game" && nativeId("Wikidata", String(record.provider_record_id));
+  if (record.provider !== "igdb" || !sources.includes("IGDB")) return false;
   const kind = record.entity_class ?? "unknown";
   if (kind === "bundle") {
     const ids = new Set(record.external_identifiers.filter(i => i.source.toLowerCase() === "steam").map(i => i.uid));
@@ -191,19 +195,20 @@ function jointRecordSupported(record: ProviderIdentityRecord): boolean {
     context.version_parent !== null || context.version_title !== null;
 }
 
-export function CapabilityRows({ match, joint = false, records }: {
-  match: GameIdentityMatch; joint?: boolean; records?: ProviderIdentityRecord[]
+export function CapabilityRows({ match, joint = false, records, canonicalSources = ["IGDB"] }: {
+  match: GameIdentityMatch; joint?: boolean; records?: ProviderIdentityRecord[]; canonicalSources?: readonly CanonicalSource[]
 }) {
   const capability = match.capabilities;
-  const unsupportedType = joint && records?.some(record => record.provider === "igdb" && !jointRecordSupported(record));
-  const supported = capability.runtime_report_supported && !unsupportedType && (!joint || capability.source_coverage_available.includes("igdb"));
+  const eligible = records?.some(record => jointRecordSupported(record, canonicalSources));
+  const unsupportedType = joint && !eligible && records?.some(record => record.provider === "igdb" && !jointRecordSupported(record, canonicalSources));
+  const supported = joint ? capability.identity_selectable && !!eligible : capability.runtime_report_supported;
   const explanation = unsupportedType
     ? "This game type or edition is not supported by the current research scope. You can inspect the search result, but cannot generate a report for it."
     : joint ? supported
     ? records?.some(record => record.provider === "igdb" && record.entity_class === "bundle")
       ? "Select to verify that this product contains one game and its own add-ons. Multi-game collections cannot generate reports."
-      : "Select this game to verify its IGDB identity and available sources for a joint report."
-    : "This result can be inspected, but a joint report requires a verified IGDB game. Try another search or select a result containing IGDB."
+      : "Select to verify this game's source identity. A report requires at least one substantive evidence stream."
+    : "This result does not yet have a supported, verifiable game identity. A similar title alone is not enough."
     : capability.runtime_report_explanation;
   return <dl className={styles.capabilities}>
     <div><dt><UiText text={joint ? "Identity match resolved" : "Identity selectable"} /></dt><dd>
@@ -229,23 +234,28 @@ function MatchCard({
   match,
   disabled,
   joint,
+  canonicalSources,
   onSelect
 }: {
   data: GameIdentityMatchResolveData;
   match: GameIdentityMatch;
   disabled: boolean;
   joint: boolean;
+  canonicalSources: readonly CanonicalSource[];
   onSelect: (match: GameIdentityMatch, trigger: HTMLButtonElement) => void;
 }) {
   const t = useUiCopy();
   const reasonId = useId();
   const records = match.member_record_ids.map((recordId) =>
     data.provider_records.find((record) => record.record_id === recordId)!);
-  const unsupported = joint && records.find(record => record.provider === "igdb" && !jointRecordSupported(record));
+  const eligible = records.some(record => jointRecordSupported(record, canonicalSources));
+  const unsupported = joint && !eligible && records.find(record => record.provider === "igdb" && !jointRecordSupported(record, canonicalSources));
   const selectionReason = !match.capabilities.identity_selectable
     ? match.capabilities.identity_selectability_explanation
-    : joint && !records.some(record => record.provider === "igdb")
-      ? "No IGDB identity is available for this result. Choose a result with IGDB to prepare a report."
+    : joint && !eligible && !unsupported
+      ? canonicalSources.includes("Wikidata")
+        ? "This result does not yet have a supported, verifiable game identity. A similar title alone is not enough."
+        : "No IGDB identity is available for this result. Choose a result with IGDB to prepare a report."
       : unsupported
         ? unsupported.entity_class === "bundle"
           ? "This bundle has no single valid Steam app identity in the search result. Choose the base game or another edition with a verified identity."
@@ -282,7 +292,7 @@ function MatchCard({
       {match.ambiguity_notes.map((note) => <li key={note}><UiText text={note} /></li>)}
       {match.relation_notes.map((note) => <li key={note}><UiText text={note} /></li>)}
     </ul>
-    <CapabilityRows match={match} joint={joint} records={records} />
+    <CapabilityRows match={match} joint={joint} records={records} canonicalSources={canonicalSources} />
     <details className={styles.originalRecords}>
       <summary><UiText text={"Original provider records retained ("} />{records.length})</summary>
       <div className={styles.recordGrid}>
@@ -351,6 +361,7 @@ export function GameResearchWorkspace({
   const [state, setState] = useState<SearchState>("idle");
   const [jointIdentity, setJointIdentity] = useState<JointIdentity | null>(null);
   const [dynamicSelection, setDynamicSelection] = useState(false);
+  const [canonicalSources, setCanonicalSources] = useState<CanonicalSource[]>(["IGDB"]);
   const [jointReportAvailable, setJointReportAvailable] = useState(false);
   const [result, setResult] = useState<GameIdentityMatchResolveData | null>(null);
   const [envelope, setEnvelope] = useState<WorkflowReply<GameIdentityMatchResolveData> | null>(null);
@@ -521,6 +532,7 @@ export function GameResearchWorkspace({
       }
       const trial = isTrialSearch(nextEnvelope.data, validation.request) ? nextEnvelope.data : null;
       setDynamicSelection(trial !== null);
+      setCanonicalSources(trial?.canonical_sources ?? ["IGDB"]);
       const legacyData = trial ? trial.matches : nextEnvelope.data as GameIdentityMatchResolveData | null;
       setEnvelope({ ...nextEnvelope, data: legacyData });
       if (legacyData) {
@@ -584,18 +596,22 @@ export function GameResearchWorkspace({
     clearSteamState();
     setChosenMatchId(match.match_id);
     setSelected(next);
-    if (dynamicSelection && next.igdbId !== null) {
-      const member = next.sourceReferences.find(reference => reference.provider === "igdb");
-      if (!member) return;
-      void prepareTrialSelection(next.igdbId, member.selectedRecordTitle, result.requested_language, next.wikidataQid);
+    if (dynamicSelection) {
+      const records = match.member_record_ids.map(id => result.provider_records.find(record => record.record_id === id)!);
+      const member = records.find(record => record.provider === "igdb" && jointRecordSupported(record, canonicalSources)) ??
+        records.find(record => jointRecordSupported(record, canonicalSources));
+      if (!member || !match.capabilities.identity_selectable) return;
+      const language = result.requested_language === "zh-Hans" ? "zh-CN" : result.requested_language === "zh-Hant" ? "zh-TW" : "en";
+      void prepareTrialSelection(member.provider === "igdb" ?
+        { igdb_id: Number(member.provider_record_id), selected_title: member.display_title, language,
+          ...(next.wikidataQid ? { wikidata_qid: next.wikidataQid } : {}) } :
+        { canonical_source: "Wikidata", canonical_source_id: String(member.provider_record_id), selected_title: member.display_title, language });
       return;
     }
     setAnnouncement({ text: "{title} selected as volatile game identity scope.", values: { title: next.displayTitle } });
   }
 
-  async function prepareTrialSelection(id: number, title: string, language: string, qid: string | null = null): Promise<void> {
-    const locale = language === "zh-Hans" ? "zh-CN" : language === "zh-Hant" ? "zh-TW" : language;
-    if (locale !== "en" && locale !== "zh-CN" && locale !== "zh-TW") return;
+  async function prepareTrialSelection(input: TrialSelection): Promise<void> {
     controllerRef.current?.abort();
     const controller = new AbortController();
     controllerRef.current = controller;
@@ -604,7 +620,7 @@ export function GameResearchWorkspace({
     setState("pending");
     setAnnouncement("Verifying the selected game and its source bindings.");
     try {
-      const reply = await prepareTrial({ igdb_id: id, selected_title: title, language: locale, ...(qid ? { wikidata_qid: qid } : {}) }, controller.signal);
+      const reply = await prepareTrial(input, controller.signal);
       if (controller.signal.aborted || revision !== requestRevision.current || !workflowCurrent()) return;
       setEnvelope({ ...reply, data: null });
       if (reply.data) {
@@ -1154,6 +1170,11 @@ export function GameResearchWorkspace({
           </> : <Typography component="p"><UiText text={"Try another known game name or alias, or refine the platform or edition hints. A report requires a supported match and your explicit selection."} /></Typography>}
         </details>
       </UiElement>
+      {dynamicSelection && <NativeGameEntry sources={canonicalSources} title={values.gameName} language={interfaceLanguage}
+        disabled={state === "pending" || !active || !workflowCurrent()} onPrepare={input => {
+          clearReport(true); clearSteamState(); setChosenMatchId(null);
+          void prepareTrialSelection(input);
+        }} />}
     </Card>
 
     {state === "pending" ? <ProviderStatusRows heading="Current provider status" searching statuses={pendingStatuses} /> : null}
@@ -1172,12 +1193,12 @@ export function GameResearchWorkspace({
         <StatusChip label={t("{value1} original records retained", { value1: result.provider_records.length })} tone="neutral" />
       </div>
       {chosenMatch && <MatchCard data={result} key={chosenMatch.match_id} match={chosenMatch}
-        disabled={state === "pending"} joint={dynamicSelection} onSelect={selectMatch} />}
+        disabled={state === "pending"} joint={dynamicSelection} canonicalSources={canonicalSources} onSelect={selectMatch} />}
       <details key={chosenMatch ? `alternatives-${chosenMatch.match_id}` : "all-results"} open={chosenMatch ? undefined : true}
         hidden={!!chosenMatch && primaryMatches.length + secondaryMatches.length === 0}>
         <summary hidden={!chosenMatch}><UiText text={"Other search results ({count})"} values={{ count: primaryMatches.length + secondaryMatches.length }} /></summary>
       {primaryMatches.length ? <div className={styles.matchList}>
-        {primaryMatches.map((match) => <MatchCard data={result} key={match.match_id} match={match} disabled={state === "pending"} joint={dynamicSelection} onSelect={selectMatch} />)}
+        {primaryMatches.map((match) => <MatchCard data={result} key={match.match_id} match={match} disabled={state === "pending"} joint={dynamicSelection} canonicalSources={canonicalSources} onSelect={selectMatch} />)}
       </div> : <Typography component="p"><UiText text={"No identity-selectable matches are available."} /></Typography>}
       <section aria-labelledby="game-match-secondary-heading" className={styles.secondary}>
         <div className={styles.resultHeading}>
@@ -1185,14 +1206,14 @@ export function GameResearchWorkspace({
           <StatusChip label={String(secondaryMatches.length)} tone="neutral" />
         </div>
         {secondaryMatches.length ? <div className={styles.matchList}>
-          {secondaryMatches.map((match) => <MatchCard data={result} key={match.match_id} match={match} disabled={state === "pending"} joint={dynamicSelection} onSelect={selectMatch} />)}
+          {secondaryMatches.map((match) => <MatchCard data={result} key={match.match_id} match={match} disabled={state === "pending"} joint={dynamicSelection} canonicalSources={canonicalSources} onSelect={selectMatch} />)}
         </div> : <Typography component="p"><UiText text={"No secondary results."} /></Typography>}
       </section>
       </details>
     </section> : null}
 
     {jointIdentity && <JointReportWorkspace key={jointIdentity.verified_at}
-      identity={jointIdentity} active={active} onReportAvailableChange={setJointReportAvailable} />}
+      identity={jointIdentity} active={active} onReportAvailableChange={setJointReportAvailable} onIdentityChange={setJointIdentity} />}
     {selected ? <SelectedSummary
       headingRef={selectedHeading}
       onChange={changeGame}
@@ -1213,7 +1234,7 @@ export function GameResearchWorkspace({
       {reportState === "pending" && compatibleReport ? <Typography component="p"><UiText text={"The previous compatible report remains reviewable while this attempt runs."} /></Typography> : null}
       {reportEnvelope && (reportEnvelope.errors.length > 0 || reportEnvelope.warnings.length > 0) ? <UiElement as={EnvelopeMessages} textProps={["label"]} errors={reportEnvelope.errors} label="Report messages" warnings={reportEnvelope.warnings} /> : null}
     </Card> : null}
-    {selected && dynamicSelection && <p role="status"><UiText text={"This result can be inspected, but a joint report requires a verified IGDB game. Try another search or select a result containing IGDB."} /></p>}
+    {selected && dynamicSelection && <p role="status"><UiText text={"This result does not yet have a supported, verifiable game identity. A similar title alone is not enough."} /></p>}
     {selected && !dynamicSelection && !steamEligible ? <Card className={[cardStyles.panel, styles.selected].join(" ")} component="section">
       <Typography component="h3" variant="h3"><UiText text={"Steam-backed report unavailable"} /></Typography>
       <Typography component="p"><UiText text={"Steam-backed reporting currently requires an exact IGDB member because the shipped report reacquires IGDB before collecting Steam Store and bounded player-feedback sources. Wikidata-only Steam attachment remains separately gated."} /></Typography>

@@ -51,9 +51,16 @@ single-source callers retain the original default.
 The October1 [neutral-identity foundation](../../project/research-experience-backlog.md#item19--canonical-identity-foundation)
 adds genuine Wikidata/Steam canonical anchors to the joint report domain and
 collectors. It supersedes the mandatory IGDB anchor below only for that layer;
-private preparation/database/browser entry is not yet adopted. Exact source IDs,
-canonical game verification, substantive evidence, immutable old bytes and all
-source-use/dispatch/session limits remain. Legacy and one-root scopes are unchanged.
+its [native-entry successor](../../project/research-experience-backlog.md#item19--native-entry-and-independent-collection)
+extends that private path through preparation, owned PostgreSQL manifests and
+browser validation under r4ni0032/SC4. This supersedes the private IGDB-only entry
+and shared IGDB discovery prerequisite. The actual runtime adoption date remains
+separate. OpenCritic/ITAD use exact native IDs and verified cross-IDs or a freshly
+inspected, explicitly confirmed source record. Private renewal can use any
+non-excluded substantive stream whose native identity was freshly verified.
+Exact source IDs, canonical game verification, substantive evidence, immutable
+old bytes and all source-use/dispatch/session limits remain. Legacy, the finite
+trial and one-root scopes are unchanged.
 
 ## Original authority and decision
 

@@ -18,6 +18,8 @@ from pydantic import (
     model_validator,
 )
 
+from game_market_intel.sources.joint_native_bindings import NativePriceBinding
+
 
 def invalid() -> ValueError:
     return ValueError("Invalid bounded ITAD projection.")
@@ -164,7 +166,7 @@ class ItadOmission(Closed):
 
 
 class ItadSnapshot(Closed):
-    binding: ItadBinding
+    binding: ItadBinding | NativePriceBinding
     title: str = Field(min_length=1, max_length=180)
     canonical_url: str
     retrieved_at: datetime

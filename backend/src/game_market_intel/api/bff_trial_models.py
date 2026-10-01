@@ -14,6 +14,7 @@ class TrialSearchData(Closed):
     operation: Literal["trial_game_search"] = "trial_game_search"
     matches: GameIdentityMatchResolveData
     ends_at: datetime | None
+    canonical_sources: tuple[Literal["IGDB", "Wikidata", "Steam"], ...] = ("IGDB",)
 
     @field_validator("ends_at")
     @classmethod

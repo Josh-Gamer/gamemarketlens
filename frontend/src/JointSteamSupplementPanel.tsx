@@ -51,7 +51,7 @@ export function JointSteamSupplementPanel({ identity, active, locked, previousRe
     const receive = (event: MessageEvent<unknown>) => {
       if (!active || locked || !workflow.inFlight() || event.source !== window ||
           event.origin !== window.location.origin || pair.current !== marker || capture.current ||
-          Date.parse(marker.expires_at) <= Date.now()) return;
+          Date.parse(marker.expires_at) <= Date.now() || !("igdb_id" in identity.selection)) return;
       const selected = { igdbId: identity.selection.igdb_id, selectedTitle: identity.selection.selected_title,
         steamAppId: marker.research_object.steam_app_id, steamExpectedTitle: marker.research_object.steam_expected_title,
         researchObjectRevision: identity.selection.research_object_revision };

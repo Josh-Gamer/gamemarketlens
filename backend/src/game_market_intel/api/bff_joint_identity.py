@@ -18,10 +18,8 @@ from game_market_intel.research_reports.joint_contract import (
     Stream,
     utc,
 )
+from game_market_intel.research_reports.joint_selection import JointSelection
 from game_market_intel.research_reports.steam_edition import SteamEdition
-from game_market_intel.services.selected_igdb_research_report import (
-    SelectedIgdbResearchReportRequest,
-)
 from game_market_intel.sources.itad_projection import Closed, safe_url
 
 
@@ -35,7 +33,7 @@ class JointSteamCandidate(Closed):
 
 class JointIdentityData(Closed):
     operation: Literal["joint_game_identity_manifest"] = "joint_game_identity_manifest"
-    selection: SelectedIgdbResearchReportRequest
+    selection: JointSelection
     requested_streams: tuple[Stream, ...] = Field(min_length=1, max_length=6)
     verified_at: datetime
     expires_at: datetime

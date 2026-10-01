@@ -56,6 +56,11 @@ from game_market_intel.research_reports.joint_contract import (
     JointMissing,
     JointStop,
 )
+from game_market_intel.research_reports.joint_selection import (
+    JointSelection,
+    NeutralTrialSelection,
+    SelectedNeutralResearchRequest,
+)
 from game_market_intel.research_reports.providers.openai_provider import OpenAIClient
 from game_market_intel.research_reports.steam_edition import SteamEdition
 from game_market_intel.research_reports.trial_policy import (
@@ -157,12 +162,26 @@ class BffTrialResearch:
                 ),
                 igdb_only=not window.private_access,
             ).resolve(request)
+        permissions = (
+            await await_worker(partial(self.admission.permissions, owner))
+            if window.private_access
+            else None
+        )
         return TrialSearchData(
             matches=found.data,
             ends_at=None if window.private_access else window.ends_at,
+            canonical_sources=permissions.canonical_sources
+            if permissions is not None
+            else ("IGDB",),
         )
 
-    async def prepare(self, owner: UUID, selected: TrialSelection) -> JointIdentityData:
+    async def prepare(
+        self, owner: UUID, selected: TrialSelection | NeutralTrialSelection
+    ) -> JointIdentityData:
+        if isinstance(selected, NeutralTrialSelection):
+            from game_market_intel.api.bff_neutral_identity import prepare_neutral
+
+            return await prepare_neutral(self, owner, selected)
         phase = "admission"
         try:
             self.require_owner(owner)
@@ -439,17 +458,22 @@ class BffTrialResearch:
             raise
 
     def controlled_for_selection(
-        self, owner: UUID, selected: SelectedIgdbResearchReportRequest
+        self, owner: UUID, selected: JointSelection
     ) -> ControlledResearchAdmission:
         self.require_owner(owner)
         window = self.admission.window(owner)
         window.require_configuration(self.configuration)
-        manifest = self.admission.manifest(
-            owner,
-            revision=selected.research_object_revision,
-            igdb_id=selected.igdb_id,
-            selected_title=selected.selected_title,
-        )
+        if isinstance(selected, SelectedNeutralResearchRequest):
+            if not window.private_access:
+                raise JointStop("identity_admission")
+            manifest = self.admission.manifest_selection(owner, selected)
+        else:
+            manifest = self.admission.manifest(
+                owner,
+                revision=selected.research_object_revision,
+                igdb_id=selected.igdb_id,
+                selected_title=selected.selected_title,
+            )
         scope = manifest.scope
         return ControlledResearchAdmission(
             ControlledResearchConfiguration(
@@ -460,8 +484,12 @@ class BffTrialResearch:
                 policy_version=CURRENT_POLICY_VERSION,
                 query=scope.research_object.title,
                 language=scope.locale,
-                igdb_id=selected.igdb_id,
-                igdb_title=selected.selected_title,
+                igdb_id=selected.igdb_id
+                if isinstance(selected, SelectedIgdbResearchReportRequest)
+                else None,
+                igdb_title=selected.selected_title
+                if isinstance(selected, SelectedIgdbResearchReportRequest)
+                else None,
                 families=(FAMILY,),
                 joint=JointConfiguration(
                     manifest_id=manifest.manifest_id,
@@ -474,7 +502,7 @@ class BffTrialResearch:
         )
 
     async def direct(
-        self, owner: UUID, selected: SelectedIgdbResearchReportRequest
+        self, owner: UUID, selected: JointSelection
     ) -> BffDirectResearchRuntime:
         from game_market_intel.api.bff_joint_resources import build_joint_direct_runtime
 
@@ -499,7 +527,7 @@ class BffTrialResearch:
     async def generate(
         self,
         owner: UUID,
-        selected: SelectedIgdbResearchReportRequest,
+        selected: JointSelection,
         supplement: PreparedSteamSupplement | None = None,
     ) -> PreparedDirectReport | JointInsufficientData:
         child = await self.direct(owner, selected)

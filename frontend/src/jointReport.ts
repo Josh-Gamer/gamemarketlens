@@ -1,8 +1,12 @@
 /** Joint v1 is a separate fourteen-section contract; legacy guards stay closed. */
 import type { AutomaticResearchReportExport, AutomaticReportProviderMetadata,
-  AutomaticReportSectionStatus, SelectedAutomaticReportResearchObject } from "./automaticResearchReport";
-import { isPriceUrl, snapshot as priceSnapshot, type PriceEvidence } from "./itadPriceSnapshot";
-import { snapshot as criticSnapshot, type CriticSnapshot, type CriticSelection,
+  AutomaticReportSectionStatus } from "./automaticResearchReport";
+import { isPriceUrl, snapshot as priceSnapshot } from "./itadPriceSnapshot";
+import { canonicalScopeValid, canonicalStream, nativePriceSnapshot, nativeCriticSnapshot,
+  type JointPrices, type JointCritics } from "./jointNativeEvidence";
+import { isJointSelection, selectionSource, selectionId, type JointSelection,
+  type SelectedJointResearchObject } from "./jointSelection";
+import { snapshot as criticSnapshot, type CriticSelection,
   OPINION_PREFIX } from "./opencriticEvidence";
 import { exact, integer, jointOutcomesSchema, jointSchema, jointSteamBindingSchema, object, same, stamp, text } from "./jointSchema";
 import { supplementEvidenceValid, type SteamSupplementProvenance } from "./jointSteamSupplement";
@@ -18,13 +22,13 @@ export const JOINT_SECTIONS = ["executive_summary", "game_profile", "product_pos
 export type JointSectionId = typeof JOINT_SECTIONS[number];
 type ResearchObject = AutomaticResearchReportExport["research_object"];
 export interface JointBinding {
-  stream: JointStream; provider_id: string; method: string; evidence_references: string[];
+  stream: JointStream; provider_id: string; selected_title?: string | null; method: string; evidence_references: string[];
   game_type: string; edition: "base_game" | "selected_edition"; platform: string; region: string;
 }
 export const BINDING_EXCLUSION_REASONS = ["identity_conflict", "binding_unverified", "provider_permission",
   "provider_quota", "timeout", "upstream_unavailable", "invalid_upstream_response", "no_data",
   "transient_rate_limit", "not_configured"] as const;
-export interface BindingExclusion { stream: Exclude<JointStream, "igdb">; reason: typeof BINDING_EXCLUSION_REASONS[number] }
+export interface BindingExclusion { stream: JointStream; reason: typeof BINDING_EXCLUSION_REASONS[number] }
 export interface SteamEdition {
   igdb_id: string; title: string; steam_app_id: number; evidence_references: string[];
 }
@@ -78,8 +82,8 @@ export interface JointReportExport {
     outer_schema: "selected_joint_game_evidence_v1"; scope: JointScope;
     steam_supplement?: SteamSupplementProvenance };
   report: JointReport; outcomes: JointOutcome[]; coverage: "complete" | "partial" | "limited";
-  critic_evidence: { projection: CriticSnapshot; selection: CriticSelection } | null;
-  pricing: PriceEvidence["source"]["projection"] | null;
+  critic_evidence: { projection: JointCritics; selection: CriticSelection } | null;
+  pricing: JointPrices | null;
   igdb_projection: Record<string, unknown> | null; wikidata_projection: Record<string, unknown> | null;
   markdown: string;
 }
@@ -94,7 +98,7 @@ export interface JointRunData {
 }
 export interface JointIdentity {
   operation: "joint_game_identity_manifest";
-  selection: { igdb_id: number; selected_title: string; research_object_revision: number };
+  selection: JointSelection;
   requested_streams: JointStream[]; verified_at: string; expires_at: string;
   fresh_source_requests: number; report_generated: false;
   bound_streams?: JointStream[] | null; binding_exclusions?: BindingExclusion[];
@@ -125,24 +129,23 @@ export function isJointIdentity(value: unknown): value is JointIdentity {
   if (object(value) && Object.hasOwn(value, "binding_exclusions")) fields.push("binding_exclusions");
   if (!exact(value, fields) ||
       value.operation !== "joint_game_identity_manifest" || !integer(value.fresh_source_requests, 0, 32) || value.report_generated !== false ||
-      !exact(value.selection, ["igdb_id", "selected_title", "research_object_revision"]) ||
-      !integer(value.selection.igdb_id, 1) || !text(value.selection.selected_title, 180) ||
-      !integer(value.selection.research_object_revision, 1) || !Array.isArray(value.requested_streams) ||
+      !isJointSelection(value.selection) || !Array.isArray(value.requested_streams) ||
       !value.requested_streams.length || !canonicalStreams(value.requested_streams) ||
       !stamp(value.verified_at) || !stamp(value.expires_at)) return false;
   const candidate = value.steam_candidate;
   const edition = value.steam_edition;
   if (edition != null && (
     value.private_access !== true || !object(candidate) ||
-    !editionProofValid(edition, String(value.selection.igdb_id)) ||
+    selectionSource(value.selection) !== "IGDB" || !editionProofValid(edition, selectionId(value.selection)) ||
     !object(candidate.binding) || candidate.binding.provider_id !== String(edition.steam_app_id) ||
     !same(candidate.binding.evidence_references, edition.evidence_references))) return false;
   if (value.binding_exclusions !== undefined) {
+    const selectedStream = canonicalStream(selectionSource(value.selection));
     const requested = value.requested_streams;
     const bound = value.bound_streams;
     if (!Array.isArray(value.binding_exclusions) || value.binding_exclusions.length > 5 ||
         !value.binding_exclusions.every(e => exact(e, ["stream", "reason"]) &&
-          e.stream !== "igdb" && requested.includes(e.stream) &&
+          e.stream !== selectedStream && requested.includes(e.stream) &&
           !(Array.isArray(bound) && bound.includes(e.stream)) &&
           BINDING_EXCLUSION_REASONS.some(reason => reason === e.reason)) ||
         !canonicalStreams(value.binding_exclusions.map(e => e.stream))) return false;
@@ -157,9 +160,12 @@ export function isJointIdentity(value: unknown): value is JointIdentity {
       (!Array.isArray(value.bound_streams) || !canonicalStreams(value.bound_streams))) return false;
   if (candidate !== undefined && candidate !== null && (
     !exact(candidate, ["title", "binding", "source_url"]) ||
-    candidate.title !== (object(edition) ? edition.title : value.selection.selected_title) ||
-    !jointSteamBindingSchema(candidate.binding) ||
+    !jointSteamBindingSchema(candidate.binding) || !object(candidate.binding) ||
+    candidate.title !== (object(edition) ? edition.title : candidate.binding.selected_title ?? value.selection.selected_title) ||
     !isPriceUrl(candidate.source_url))) return false;
+  if (selectionSource(value.selection) !== "IGDB" && (value.private_access !== true ||
+      !value.requested_streams.includes(canonicalStream(selectionSource(value.selection))) ||
+      !value.bound_streams?.includes(canonicalStream(selectionSource(value.selection))))) return false;
   const age = Date.parse(value.expires_at) - Date.parse(value.verified_at);
   return age > 0 && age <= 86400000;
 }
@@ -171,7 +177,7 @@ function outcomesValid(rows: JointOutcome[]): boolean {
       ["identity_conflict", "binding_unverified"].includes(o.reason) && o.requested && o.attempt_at !== null :
       o.requested && o.attempt_at !== null) &&
     (!["identity_conflict", "binding_unverified"].includes(o.reason) ||
-      o.stream !== "igdb" && o.requested && o.disposition === "excluded" && (o.retained_count === null || o.retained_count === 0)));
+      o.requested && o.disposition === "excluded" && (o.retained_count === null || o.retained_count === 0)));
 }
 export function isJointInsufficient(value: unknown): value is JointInsufficient {
   if (!exact(value, ["operation", "status", "outcomes", "provider_call_count"]) ||
@@ -233,7 +239,7 @@ export function isJointReport(value: unknown): value is JointReportExport {
   const facts = new Map(r.structured_facts.map((f) => [f.fact_id, f]));
   const sources = new Map(r.source_records.map((s) => [s.source_id, s]));
   const claims = new Map(r.report_claims.map((c) => [c.claim_id, c]));
-  if (!same(scope.research_object, r.research_object) || scope.research_object.canonical_source !== "IGDB" ||
+  if (!same(scope.research_object, r.research_object) || !canonicalScopeValid(scope) ||
       !same(r.sections.map((s) => s.section_id), JOINT_SECTIONS) ||
       facts.size !== r.structured_facts.length || sources.size !== r.source_records.length ||
       claims.size !== r.report_claims.length || !outcomesValid(v.outcomes) ||
@@ -292,8 +298,12 @@ export function isJointReport(value: unknown): value is JointReportExport {
       acquired.includes("wikidata") !== (v.wikidata_projection !== null)) return false;
   if (v.pricing) {
     const p = v.pricing, offers = r.structured_facts.filter((f) => f.kind === "offer");
-    if (!priceSnapshot(p) || offers.length !== p.offers.length ||
-        p.binding.igdb_id !== Number(scope.steam_edition?.igdb_id ?? scope.research_object.canonical_source_id) ||
+    const legacy = scope.research_object.canonical_source === "IGDB" &&
+      scope.bindings.some(b => b.stream === "steam_store" || b.stream === "steam_reviews") &&
+      scope.bindings.find(b => b.stream === "itad")?.method !== "author_confirmed_candidate";
+    if ((legacy ? !priceSnapshot(p) || !("igdb_id" in p.binding) ||
+        p.binding.igdb_id !== Number(scope.steam_edition?.igdb_id ?? scope.research_object.canonical_source_id) :
+        !nativePriceSnapshot(p, scope)) || offers.length !== p.offers.length ||
         (scope.steam_edition != null && (p.title.toLocaleLowerCase() !== scope.steam_edition.title.toLocaleLowerCase() ||
           p.binding.steam_app_id !== scope.steam_edition.steam_app_id)) ||
         p.binding.selection_revision !== scope.research_object.revision ||
@@ -310,11 +320,13 @@ export function isJointReport(value: unknown): value is JointReportExport {
     const originals = projection.reviews.map((row, ordinal) => ({ row, ordinal }))
       .filter(({ row }) => row.snippet !== null);
     const opinions = r.report_claims.filter((c) => c.classification === "analysis_inference");
-    if (!criticSnapshot(projection, true) ||
-        ((projection.binding.selection_method === "wikidata_cross_id") !== wikidataCriticBinding(scope)) ||
+    const legacy = scope.research_object.canonical_source === "IGDB";
+    if ((legacy ? !criticSnapshot(projection, true) || !("igdb_id" in projection.binding) ||
+        projection.binding.igdb_id !== Number(scope.research_object.canonical_source_id) ||
+        ((projection.binding.selection_method === "wikidata_cross_id") !== wikidataCriticBinding(scope)) :
+        !nativeCriticSnapshot(projection, scope)) ||
         !unique([...selection.high, ...selection.low]) ||
         !unique(selection.opinion_fact_ids) ||
-        projection.binding.igdb_id !== Number(scope.research_object.canonical_source_id) ||
         projection.binding.selection_revision !== scope.research_object.revision ||
         (scope.steam_edition != null && projection.binding.steam_app_id !== null) ||
         String(projection.binding.opencritic_game_id) !== scope.bindings.find((b) => b.stream === "opencritic")?.provider_id ||
@@ -337,7 +349,7 @@ export function isJointReport(value: unknown): value is JointReportExport {
   }
   return true;
 }
-export function isJointRun(value: unknown, selected?: SelectedAutomaticReportResearchObject): value is JointRunData {
+export function isJointRun(value: unknown, selected?: SelectedJointResearchObject): value is JointRunData {
   if (!exact(value, ["operation", "rendered_markdown", "json_export", "run_metadata"]) ||
       value.operation !== JOINT_OPERATION || !isJointReport(value.json_export) ||
       value.rendered_markdown !== value.json_export.markdown) return false;
@@ -347,6 +359,7 @@ export function isJointRun(value: unknown, selected?: SelectedAutomaticReportRes
     extractor_model: p.extractor_model, extractor_prompt_version: p.extractor_prompt_version,
     synthesizer_model: p.synthesizer_model, synthesizer_prompt_version: p.synthesizer_prompt_version,
     provider_call_count: p.provider_call_count }) && p.provider_call_count === 2 &&
-    (!selected || r.research_object.canonical_source_id === String(selected.sourceGameId) &&
+    (!selected || r.research_object.canonical_source.toLowerCase() === selected.provider &&
+      r.research_object.canonical_source_id === String(selected.sourceGameId) &&
       r.research_object.title === selected.title && r.research_object.revision === selected.selectionRevision);
 }

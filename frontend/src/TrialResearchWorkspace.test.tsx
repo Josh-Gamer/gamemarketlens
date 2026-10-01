@@ -51,8 +51,20 @@ function mount() {
   });
   render(<AccountSessionBoundary account={account}><GameResearchWorkspace active /></AccountSessionBoundary>);
 }
-function wire(prepared: Promise<Response>, privateAccess = false, alternatives = false) {
+function wire(prepared: Promise<Response>, privateAccess = false, alternatives = false, native = false,
+  sourceReply?: (body: Record<string, unknown>) => Response) {
   const data = fixture(privateAccess), requests: { path: string; body: unknown }[] = [];
+  if (native) {
+    Object.assign(data.search, { canonical_sources: ["IGDB", "Wikidata", "Steam"] });
+    const matches = data.search.matches;
+    matches.provider_records = matches.provider_records.filter(record => record.provider === "wikidata");
+    Object.assign(matches.provider_statuses[1], { status: "empty", record_count: 0, message: null });
+    Object.assign(matches.matches[0], { match_classification: "single_source",
+      member_record_ids: [matches.provider_records[0].record_id], match_reason_codes: [], match_explanations: [] });
+    Object.assign(matches.matches[0].capabilities, { source_coverage_available: ["wikidata"],
+      runtime_report_reason_code: "current_wikidata_profile_report_on_primary_route",
+      runtime_report_explanation: "The exact-QID Wikidata profile report is available after explicit Wikidata-only selection on the primary Research a game route." });
+  }
   if (alternatives) {
     const original = data.search.matches;
     original.matches.push({ ...original.matches[0], match_id: "gim-ce910eef4172",
@@ -76,6 +88,8 @@ function wire(prepared: Promise<Response>, privateAccess = false, alternatives =
     } }));
     if (path === "/api/v1/game-identities/matches/resolve") return Promise.resolve(json(data.search));
     expect(path).toBe("/api/v1/game-identities/trial/prepare");
+    const body = init?.body ? JSON.parse(String(init.body)) : null;
+    if (body?.action === "review_source" && sourceReply) return Promise.resolve(sourceReply(body));
     return prepared.then(response => response.clone());
   }));
   return requests;
@@ -143,8 +157,65 @@ it("keeps the chosen result visible and folds alternatives without losing access
   expect(screen.getByRole("button", { name: "Select Synthetic Lantern Edition" })).toBeVisible();
   expect(requests.some(r => r.path.includes("/research-reports/"))).toBe(false);
 });
-it("rejects preparation of another game", async () => {
+it("prepares a Wikidata-only game with the source ID from search and no IGDB request", async () => {
+  const data = fixture(true);
+  data.identity.selection = { canonical_source: "Wikidata", canonical_source_id: "Q101",
+    selected_title: "Synthetic Lantern", research_object_revision: 17 };
+  data.identity.bound_streams = ["wikidata"];
+  const requests = wire(Promise.resolve(json(data.identity)), true, false, true);
+  mount();
+  await select();
+  await waitFor(() => expect(document.getElementById("trial-preparation-heading")).toHaveFocus());
+  expect(screen.getByText("Wikidata ID")).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: "Generate report" })).toBeEnabled();
+  expect(requests.filter(r => r.path.endsWith("/trial/prepare")).map(r => r.body)).toEqual([
+    { canonical_source: "Wikidata", canonical_source_id: "Q101", selected_title: "Synthetic Lantern", language: "en" }
+  ]);
+  expect(requests.some(r => r.path.includes("/research-reports/"))).toBe(false);
+});
+it.each([false, true])("reviews a native source and blocks conflicted confirmation (%s)", async conflict => {
+  const data = fixture(true);
+  const record = { provider: "opencritic", provider_id: "42", title: "Synthetic Lantern",
+    source_url: "https://opencritic.com/game/42/synthetic-lantern", steam_app_id: null, game_type: "base_game" };
+  const requests = wire(Promise.resolve(json(data.identity)), true, false, false, body => {
+    if (body.stage === "inspect") return json({ operation: "native_source_review",
+      selection: data.identity.selection, record, conflict: conflict ? "steam_identity_conflict" : null, report_generated: false });
+    expect(body.record).toEqual(record);
+    return json({ ...data.identity, selection: { ...data.identity.selection, research_object_revision: 18 },
+      bound_streams: ["igdb", "opencritic"] });
+  });
+  mount();
+  await select();
+  fireEvent.click(await screen.findByText("Add a missing source"));
+  fireEvent.change(screen.getByRole("textbox", { name: "OpenCritic game ID" }), { target: { value: "42" } });
+  fireEvent.click(screen.getByRole("button", { name: "Inspect source record" }));
+  await waitFor(() => expect(screen.getByRole("heading", { name: "Confirm the source record" })).toHaveFocus());
+  expect(screen.getByRole("button", { name: "Generate report" })).toBeDisabled();
+  expect(screen.getByRole("button", { name: "Confirm source" })).toBeDisabled();
+  if (conflict) {
+    expect(screen.getByRole("alert")).toHaveTextContent("conflicts with a verified source ID");
+    expect(screen.queryByRole("checkbox")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+    await waitFor(() => expect(screen.getByRole("button", { name: "Inspect source record" })).toHaveFocus());
+  } else {
+    fireEvent.click(screen.getByRole("checkbox", { name: "I checked the source page and confirm that this record describes the selected game." }));
+    fireEvent.click(screen.getByRole("button", { name: "Confirm source" }));
+    await waitFor(() => expect(screen.queryByRole("heading", { name: "Confirm the source record" })).not.toBeInTheDocument());
+    await waitFor(() => expect(screen.getByLabelText("IsThereAnyDeal game UUID")).toBeInTheDocument());
+    const summary = screen.getByText("Add a missing source");
+    if (!summary.closest("details")?.open) fireEvent.click(summary);
+    expect(screen.getByRole("textbox", { name: "IsThereAnyDeal game UUID" })).toBeVisible();
+    expect(requests.filter(r => (r.body as { action?: string })?.action === "review_source").map(r => r.body)).toEqual([
+      { action: "review_source", stage: "inspect", selection: data.identity.selection, provider: "opencritic", provider_id: "42" },
+      { action: "review_source", stage: "confirm", selection: data.identity.selection, provider: "opencritic", provider_id: "42", record }
+    ]);
+  }
+  await waitFor(() => expect(screen.getByRole("button", { name: "Generate report" })).toBeEnabled());
+  expect(requests.some(r => r.path.includes("/research-reports/"))).toBe(false);
+});
+it("rejects preparation for a different game", async () => {
   const bad = fixture().identity;
+  if (!("igdb_id" in bad.selection)) throw new Error("Legacy fixture required.");
   bad.selection.igdb_id = 202;
   wire(Promise.resolve(json(bad)));
   mount();

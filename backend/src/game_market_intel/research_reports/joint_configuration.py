@@ -190,8 +190,22 @@ def validate_joint_configuration(config: ControlledResearchConfiguration) -> Non
         or not timedelta(0) < config.ends_at - config.starts_at <= maximum
         or config.policy_version != CURRENT_POLICY_VERSION
         or config.families != (FAMILY,)
-        or config.igdb_id != int(scope.research_object.canonical_source_id)
-        or config.igdb_title != scope.research_object.title
+        or config.igdb_id
+        != (
+            int(scope.research_object.canonical_source_id)
+            if scope.research_object.canonical_source == "IGDB"
+            else None
+        )
+        or config.igdb_title
+        != (
+            scope.research_object.title
+            if scope.research_object.canonical_source == "IGDB"
+            else None
+        )
+        or (
+            scope.research_object.canonical_source != "IGDB"
+            and (joint.trial_window is None or not joint.trial_window.private_access)
+        )
         or config.query != scope.research_object.title
         or config.language != scope.locale
         or len(set(joint.configured_streams)) != len(joint.configured_streams)

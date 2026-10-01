@@ -141,7 +141,10 @@ class JointBinding(Closed):
             raise ValueError(
                 "Only the canonical IGDB binding declares a selected type."
             )
-        if self.method == "author_confirmed_candidate" and self.stream != "opencritic":
+        if self.method == "author_confirmed_candidate" and self.stream not in {
+            "opencritic",
+            "itad",
+        }:
             raise ValueError("Candidate confirmation is not adopted for this stream.")
         canonical_methods = {
             "canonical_igdb": "igdb",

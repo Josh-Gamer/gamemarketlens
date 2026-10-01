@@ -273,7 +273,7 @@ def test_non_game_wikidata_cannot_become_a_canonical_game() -> None:
 
 
 @pytest.mark.parametrize("source", ["Wikidata", "Steam"])
-def test_expired_neutral_identity_must_reverify_before_other_sources(
+def test_expired_identity_uses_verified_native_evidence_or_remains_insufficient(
     source: Literal["Wikidata", "Steam"],
 ) -> None:
     selected = neutral_scope(source)
@@ -286,10 +286,18 @@ def test_expired_neutral_identity_must_reverify_before_other_sources(
         expires_at=NOW,
     )
     model = Model()
-    with pytest.raises(JointStop, match="identity_admission"):
-        run_neutral(selected, fixtures, expiry=expired, model=model)
-    assert not model.calls
-    assert {stream for stream, _, _ in fixtures.requests} == {selected.canonical_stream}
+    result, admission, _ = run_neutral(selected, fixtures, expiry=expired, model=model)
+    if source == "Steam":
+        assert isinstance(result, JointReportExport)
+        assert {row.stream for row in result.report.source_records} == {"steam_reviews"}
+        assert len(model.calls) == 2
+        assert admission.actions.index("renew") < admission.actions.index("model")
+    else:
+        assert isinstance(result, JointInsufficientResult)
+        assert not model.calls and "renew" not in admission.actions
+    assert {stream for stream, _, _ in fixtures.requests} == {
+        binding.stream for binding in selected.bindings
+    }
 
 
 @pytest.mark.parametrize("source", ["Wikidata", "Steam"])

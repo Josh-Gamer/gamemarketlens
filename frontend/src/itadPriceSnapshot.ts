@@ -16,8 +16,8 @@ export interface PriceBinding {
   igdb_id: number; steam_app_id: number; itad_id: string; selection_revision: number;
   country: "US"; shops: [61, 35]; platform: "Windows"; vouchers: false; contract: typeof ITAD_SCHEMA;
 }
-interface Snapshot {
-  binding: PriceBinding; title: string; canonical_url: string; retrieved_at: string;
+export interface Snapshot<B = PriceBinding> {
+  binding: B; title: string; canonical_url: string; retrieved_at: string;
   offers: PriceOffer[]; omissions: { shop_id: 61 | 35; reason: string }[]; coverage: "complete" | "partial";
 }
 interface PriceReference { research_object_id: string; report_id: string }
@@ -96,8 +96,11 @@ function binding(value: unknown): value is PriceBinding {
     value.vouchers === false && value.contract === ITAD_SCHEMA;
 }
 export function snapshot(value: unknown): value is Snapshot {
+  return snapshotWithBinding(value, binding);
+}
+export function snapshotWithBinding<B>(value: unknown, validBinding: (value: unknown) => value is B): value is Snapshot<B> {
   if (!keys(value, ["binding", "title", "canonical_url", "retrieved_at", "offers", "omissions", "coverage"]) ||
-      !binding(value.binding) || !text(value.title) || !isPriceUrl(value.canonical_url) ||
+      !validBinding(value.binding) || !text(value.title) || !isPriceUrl(value.canonical_url) ||
       !timestamp(value.retrieved_at) || !/(Z|\+00:00)$/.test(value.retrieved_at) ||
       !Array.isArray(value.offers) || value.offers.length < 1 || value.offers.length > 2 ||
       !value.offers.every((item) => offer(item, value.retrieved_at as string)) ||

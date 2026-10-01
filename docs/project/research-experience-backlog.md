@@ -34,7 +34,7 @@ Existing completed work is preserved. The author owns local artifact retention.
 | 16 | Actual initial-JS reduction remains open; preserve validation and workspace state |
 | 17 | Optional-alias validation fixed earlier; main-game discovery/relevance is this slice |
 | 18 | Unified name/alias lookup and Chinese generation correction delivered; author now reports Unity report success |
-| 19 | Canonical Wikidata/Steam report-domain and collector support implemented; private preparation, database admission and browser entry remain open |
+| 19 | Native Wikidata/Steam entry, independent source IDs, explicit missing-source confirmation and SC4 migration implemented and locally verified; material CI and production adoption remain open |
 | 20 | Preserve visible private content and reading position during same-session background revalidation; initial unknown, logout, revocation, hard expiry and account changes still clear/hide it; writes remain gated |
 
 A delivered UI language is not a translated report. A selected identity is not
@@ -192,13 +192,99 @@ No live generation, deletion or export was performed. The author's deletion was
 independently observed as capacity0/5 during the completed discovery acceptance.
 Full CI and delivery receipts belong to the rolling handoff and one ledger entry.
 
+## Item19 — native entry and independent collection
+
+Role: approved implementation and October1 local acceptance; production adoption
+is separate and remains open. The author explicitly extended item19: every
+supported source collects by its own real provider ID. Reliable relationships
+establish the same game/version; absence, ordinary failure or age verification
+at another source does not automatically disable this source. Similar titles
+alone never establish that relationship. This is part of item19, not a new
+backlog item. Supplier permissions, budgets, account/session isolation and
+immutable old reports remain in force.
+
+Private preparation has closed Wikidata/Steam selections and fresh QID/AppID
+verification. The browser permits verified Wikidata-only matches and an exact
+source-ID entry when the server advertises that canonical source. Native critic
+and price binding documents preserve the old closed IGDB documents. Collectors
+and typed-original validators accept verified Steam/Wiki cross-IDs, or a native
+record explicitly confirmed for the selected game. ITAD reads info/prices by UUID
+without an AppID lookup; Steam is optional, matching the official
+[Game Info and Prices APIs](https://docs.isthereanydeal.com/).
+OpenCritic reads its own exact detail/review endpoints. Wiki P2864 may establish
+its relationship without IGDB or Steam. A missing-source form inspects one exact
+OC/ITAD record, shows its actual title and supplier link, and requires explicit
+confirmation. Confirmation re-reads the record; drift, a conflicting Steam ID,
+an unrequested/unpermitted source or a stale/foreign selection is rejected.
+It creates a new owned revision, never a report. The form blocks Generate until
+review finishes or is cancelled. Separately confirmed OC/ITAD evidence survives
+a missing IGDB-to-Steam relationship; supplied conflicting IDs remain rejected.
+
+Migration r4ni0032 follows r5ic0031 and admits SC4
+`gml-security-v4-native`, catalog
+`492eb8d5b1c0ecf363d56722e41f505b878a39b88e2577d0d33e700cf5389baa`.
+It replaces exact function bodies and the marker; no account/report/allowance
+row or role entitlement changes. Each discovery supplier owns its allowance.
+Private expired manifests renew only from a freshly verified substantive,
+non-excluded stream. Identity-only/all-failed results neither call the model
+nor publish. SC3/finite-trial compatibility remains; startup never migrates.
+
+Local acceptance:
+- Earlier201 focused source/identity/collection cases passed. Subsequent59 cases
+  covered preparation, native sources and confirmation. Final24 affected cases
+  passed after adding unrequested-source rejection and independent confirmed
+  OC/ITAD regression. Counts overlap and are not summed.
+- Frontend48 validator/selection cases and final8 workspace cases passed;
+  TypeScript typecheck passed. Changed48 Python files passed Ruff check/format.
+  Focused five-file source/test mypy passed with both test module roots.
+  Complete suites/typing/builds are NOT RERUN locally; material CI owns them.
+- Task PostgreSQL18.6 verification passed (HTTP attempt13): r5ic0031→r4ni0032
+  preserved every existing gmi table row, admitted exact catalogs, and exercised
+  real ASGI/session/PG owners with synthetic providers. Wiki-only preparation,
+  OC/ITAD inspection and confirmation, source outage, saved/reopened reports,
+  Steam preparation, expired-manifest renewal, foreign-owner denial and
+  revocation were checked. No IGDB credentials/allowance or live provider used.
+- Local Chrome synthetic harness exercised the actual protected React workspace
+  with closed fixtures and no live API/model requests. CN320, TW390 and EN640
+  CSS-pixel layouts had no horizontal overflow. Verified selection/heading focus,
+  conflict blocking, confirmation checkbox/keyboard submission, cancellation
+  focus return, remaining-source switch and exact Steam-link entry. Viewport
+  overrides were reset; browser zoom was unchanged. Real Chrome200% was not
+  independently verified and is not triggered by this scoped form change.
+  Native picker/download/production generation were NOT RUN.
+- Retained actual JPEGs: CN320 311×797 SHA256 starts6012ea376dbd;
+  TW390 382×802 f61043e11d8e; EN640 631×809 bf7c88936353.
+  These are UI screenshots, not native PNG or download evidence.
+
+Retained failures and limits: initial native tests failed9 cases from a wrong
+synthetic ITAD key; the confirmation test repeated that fixture mismatch before
+correction. Optional-ID narrowing/re-export typing and two final lint issues
+were fixed with exact edits. Focused mypy initially lacked test import roots;
+with unit/integration roots it passed. Exact-edit guards rejected prewrite spans
+that still contained their old text; no partial file write occurred.
+PG attempts preserved initial SQL CASE syntax, catalog/app admission, tuple,
+starts_at, password/numeric and synthetic OC/Wiki fixture failures; attempts03
+(catalog),11 and13 passed their scopes. Attempt12 named a container not yet
+created and stopped before DB work. Task containers/evidence remain retained.
+Browser review exposed cancellation focus loss, which was fixed. Two UI tests
+then exposed assertion timing/disclosure-state assumptions and passed after
+waiting for the actual revised identity. Fixture HMR produced three duplicate-root
+console messages before fresh reload; none recurred during the fresh final entry
+check. Two CDP PNG captures timed out; actual JPEG bytes were retained instead.
+Native Steam extension capsule support and pre-generation age-gate choice remain
+item7, not a claimed pass here. No live provider/model generation, report deletion,
+export, production migration or credential use occurred in this implementation.
+
 ## Documentation review
 
 Discovery changed this record, source-support wording, unified-search pointer,
 docs navigation and handoff/ledger. Neutral foundation changes this record, joint
 contract's bounded supersession pointer, twenty-item navigation and handoff/ledger.
-Reviewed unchanged: AGENTS, runtime baseline (r5ic0031/SC3 unchanged), README,
-architecture, product positioning, report workflow and backend/extension/PDF guides:
-private entry remains IGDB-bound and there is no new public/source or translation
-capability. No stale global IGDB requirement is relabelled as removed from the BFF.
-Public stale-wording and native/connector reconciliation remain delivery checks.
+Native entry updates this primary record, source-support/workflow guidance,
+reports-and-sources architecture and the joint contract's exact supersession.
+Reviewed unchanged: AGENTS, runtime baseline (production r5ic0031/SC3 unchanged),
+root README, positioning, sample/demo pointers and extension/PDF guides: no public
+opening, new supplier, translation, image or export capability is claimed.
+Legacy history is preserved. Backend/frontend guidance points to the native
+profile and separate adoption record. Public stale-wording and native/connector
+reconciliation remain delivery checks.

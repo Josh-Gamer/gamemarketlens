@@ -13,8 +13,11 @@ Status: current workflow guide. Hosted access is controlled; public registration
 ## Private research access
 
 The private profile admits explicitly authorized existing accounts. Search any
-game through IGDB and Wikidata, then confirm the main IGDB identity and available
-sources. There is no user-access deadline, cumulative generation limit or
+game through IGDB and Wikidata, then confirm the intended identity and available
+sources. The native-source profile also accepts a verified Wikidata result or an
+exact Steam AppID/store link through **Verify a game by source ID**. It verifies
+the source record against the entered game name before preparing research.
+There is no user-access deadline, cumulative generation limit or
 application monetary total limit. Each account can save five reports until manual
 deletion. Provider allowances, per-operation limits and current session/account
 checks still apply. Public self-registration remains disabled.
@@ -23,10 +26,18 @@ An auxiliary ID conflict or ordinary provider credential, quota or network failu
 excludes that source with an explanation. Other authorized substantive evidence
 can produce a partial report. An uncertain main identity, invalid account/session,
 no substantive evidence or five occupied slots still prevents generation.
-Wikidata-only search results remain inspectable; the active joint report needs
-a verified IGDB main identity. Retired legacy generation screens do not reopen.
-See the [private-access record](../project/activated-feature-access.md) for
-implementation and dated adoption evidence.
+A verified Wikidata-only identity can support a report under the native-source
+profile when substantive evidence is available. **Add a missing source** inspects
+an exact OpenCritic game ID or ITAD game UUID. Read the linked record and confirm
+that it describes the selected game; a conflicting verified ID cannot be
+overridden. Finish or cancel this review before generating. No report is generated
+by inspecting or confirming a source.
+Retired legacy generation screens do not reopen. See the
+[private-access record](../project/activated-feature-access.md) and
+[native-entry acceptance](../project/research-experience-backlog.md#item19--native-entry-and-independent-collection)
+for implementation; the [runtime baseline](../project/runtime-baseline.md) owns
+actual security-profile adoption. The older trial/SC3 entry retains its IGDB gate
+until the native profile is adopted.
 
 The compatible A-only trial profile retains its original 24-hour and
 end-plus-seven-day behavior when explicitly configured. Its

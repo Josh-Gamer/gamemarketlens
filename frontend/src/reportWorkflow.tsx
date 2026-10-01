@@ -5,7 +5,9 @@ import type { ApiError } from "./types";
 import { isJointIdentity, isJointInsufficient, isJointRun,
   type JointIdentity, type JointInsufficient, type JointRunData, type JointScope } from "./jointReport";
 import { exact, same } from "./jointSchema";
-import { isTrialSearch, type TrialSearch, type TrialSelection } from "./trialResearch";
+import { isTrialSearch, trialSelectionMatches, type TrialSearch, type TrialSelection } from "./trialResearch";
+import { selectedJoint, type SelectedJointResearchObject } from "./jointSelection";
+import { nativeReviewGuard, confirmedIdentityGuard, type NativeRecord, type ReviewProvider } from "./nativeSourceReview";
 import { pairingGuard, supplementSelection, supplementSubmission, type JointSupplementPairing } from "./jointSteamSupplement";
 import { availableReportBody, availableReportGuard, type AvailableReportSelection } from "./availableReport";
 import { isItadPriceSnapshotRunData, type ItadPriceSnapshotRunData } from "./itadPriceSnapshot";
@@ -207,7 +209,7 @@ export function createReportWorkflow(account: AccountSession | null) {
       warnings: reply.warnings.map((item) => ({ category: item.code, message: item.message })), errors: [] };
   }
   async function generateJoint(
-    operation: "available" | "runIntent", body: unknown, selected: SelectedAutomaticReportResearchObject,
+    operation: "available" | "runIntent", body: unknown, selected: SelectedJointResearchObject,
     signal?: AbortSignal, scope?: JointScope, parentId?: string,
     supplement?: { appId: number; pageUrl: string; previous: string | null }
   ): Promise<WorkflowReply<JointRunData | JointInsufficient>> {
@@ -310,8 +312,17 @@ export function createReportWorkflow(account: AccountSession | null) {
         isJointIdentity(value) || isTrialSearch(value, input) || isGameIdentityMatchResolveData(value, input), input, signal) : local.resolveGameIdentityMatches(input, signal),
     prepareTrial: (input: TrialSelection, signal?: AbortSignal) =>
       research("prepareTrial", (value): value is JointIdentity => isJointIdentity(value) &&
-        value.selection.igdb_id === input.igdb_id && value.selection.selected_title === input.selected_title &&
+        trialSelectionMatches(value.selection, input) &&
         (value.private_access === true || value.trial_ends_at !== null && value.trial_ends_at !== undefined), input, signal),
+    inspectNativeSource: (identity: JointIdentity, provider: ReviewProvider, id: string, signal?: AbortSignal) =>
+      research("prepareTrial", nativeReviewGuard(identity, provider, id), {
+        action: "review_source", stage: "inspect", selection: identity.selection, provider, provider_id: id,
+      }, signal),
+    confirmNativeSource: (identity: JointIdentity, record: NativeRecord, signal?: AbortSignal) =>
+      research("prepareTrial", confirmedIdentityGuard(identity, record.provider), {
+        action: "review_source", stage: "confirm", selection: identity.selection,
+        provider: record.provider, provider_id: record.provider_id, record,
+      }, signal),
     beginJointSteamSupplement: (identity: JointIdentity, previous: string | null, signal?: AbortSignal) =>
       research("available", pairingGuard(identity), { selection: identity.selection,
         steam_supplement: { handoff: supplementSelection(identity), previous_report_id: previous } }, signal),
@@ -325,18 +336,18 @@ export function createReportWorkflow(account: AccountSession | null) {
       capture: SteamBrowserCaptureMessage, previous: string | null, signal?: AbortSignal) => generateJoint("available",
       { selection: identity.selection, steam_supplement: {
         handoff: supplementSubmission(pairing, capture), previous_report_id: previous } },
-      { provider: "igdb", sourceGameId: identity.selection.igdb_id,
-        title: identity.selection.selected_title, selectionRevision: identity.selection.research_object_revision },
+      selectedJoint(identity.selection),
       signal, undefined, undefined, { appId: pairing.research_object.steam_app_id, pageUrl: capture.page_url, previous }),
     runJointReport: (identity: JointIdentity, signal?: AbortSignal) => generateJoint("available",
-      { selection: identity.selection }, { provider: "igdb", sourceGameId: identity.selection.igdb_id,
-        title: identity.selection.selected_title, selectionRevision: identity.selection.research_object_revision }, signal),
+      { selection: identity.selection }, selectedJoint(identity.selection), signal),
 
     runJointContinuation: (parent: BffReportDetail, intent: string, signal?: AbortSignal) => {
       if (parent.json_export.schema_version !== "selected_joint_game_evidence_v1") throw new Error("Joint parent required.");
       const scope = parent.json_export.descriptor.scope, selected = scope.research_object;
+      if (!["IGDB", "Wikidata", "Steam"].includes(selected.canonical_source)) throw new Error("Unsupported joint identity.");
       return generateJoint("runIntent", { regeneration_intent_id: intent }, {
-        provider: "igdb", sourceGameId: Number(selected.canonical_source_id),
+        provider: selected.canonical_source.toLowerCase() as SelectedJointResearchObject["provider"],
+        sourceGameId: selected.canonical_source_id,
         title: selected.title, selectionRevision: selected.revision
       }, signal, scope, parent.summary.report_id);
     },

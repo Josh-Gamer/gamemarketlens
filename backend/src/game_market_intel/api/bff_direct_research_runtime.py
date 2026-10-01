@@ -29,6 +29,10 @@ from game_market_intel.api.bff_http_common import (
 )
 from game_market_intel.api.bff_joint_identity import JointIdentityData
 from game_market_intel.api.bff_joint_runtime import BffJointResearch
+from game_market_intel.api.bff_native_binding_models import (
+    NativeBindingRequest,
+    NativeBindingReview,
+)
 from game_market_intel.api.bff_report_history_runtime import BffReportHistoryRuntime
 from game_market_intel.api.bff_research_admission import BffResearchAdmission
 from game_market_intel.api.bff_research_observation import BffResearchObservation
@@ -63,6 +67,10 @@ from game_market_intel.research_reports.controlled_research import (
 )
 from game_market_intel.research_reports.cost_policy import ResearchCostUnavailable
 from game_market_intel.research_reports.cost_provider import CostBoundOpenAIClient
+from game_market_intel.research_reports.joint_selection import (
+    NeutralTrialSelection,
+    SelectedNeutralResearchRequest,
+)
 from game_market_intel.research_reports.providers.openai_provider import OpenAIClient
 from game_market_intel.research_reports.published_results import (
     AutomaticReportHistorySaveRequest,
@@ -125,6 +133,7 @@ from game_market_intel.storage.postgresql.research_cost import (
 
 type DirectRequest = (
     SelectedIgdbResearchReportRequest
+    | SelectedNeutralResearchRequest
     | SelectedWikidataResearchReportRequest
     | SelectedIgdbWikidataResearchReportRequest
     | SelectedIgdbSteamResearchReportRequest
@@ -237,11 +246,17 @@ class BffDirectResearchRuntime:
         return await self.identity.resolve(request)
 
     async def prepare_trial(
-        self, owner: UUID, request: TrialSelection
-    ) -> JointIdentityData:
+        self,
+        owner: UUID,
+        request: TrialSelection | NeutralTrialSelection | NativeBindingRequest,
+    ) -> JointIdentityData | NativeBindingReview:
         self.require_available()
         if self._trial is None:
             raise ResearchCostUnavailable()
+        if isinstance(request, NativeBindingRequest):
+            from game_market_intel.api.bff_native_binding import review_native_binding
+
+            return await review_native_binding(self._trial, owner, request)
         return await self._trial.prepare(owner, request)
 
     def paid(
@@ -268,7 +283,10 @@ class BffDirectResearchRuntime:
             if (
                 owner is None
                 or family != "joint_game_evidence"
-                or type(request) is not SelectedIgdbResearchReportRequest
+                or not isinstance(
+                    request,
+                    (SelectedIgdbResearchReportRequest, SelectedNeutralResearchRequest),
+                )
                 or handoff_coordinator is not None
                 or (
                     steam_supplement is not None
