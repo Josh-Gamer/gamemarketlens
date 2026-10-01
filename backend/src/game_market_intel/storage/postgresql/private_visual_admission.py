@@ -13,6 +13,7 @@ from game_market_intel.publication.visual_configuration import (
     VisualUse,
     load_visual_configuration,
 )
+from game_market_intel.publication.visual_identity import bound_visual_game_id
 from game_market_intel.research_reports.joint_report import JointReportExport
 from game_market_intel.storage.postgresql.unit_of_work import (
     PostgresqlAuthenticatedPersistenceUnitOfWork,
@@ -38,8 +39,7 @@ class PrivateVisualAdmission(SavedVisualAdmission):
             value = JointReportExport.model_validate_json(original.report_json_bytes)
             if (
                 hashlib.sha256(original.report_json_bytes).hexdigest() != digest
-                or value.report.research_object.canonical_source != "IGDB"
-                or value.report.research_object.canonical_source_id != str(game)
+                or bound_visual_game_id(value) != game
             ):
                 raise ValueError("Private visual saved identity is unavailable.")
             document = transaction.private_visual_configuration(

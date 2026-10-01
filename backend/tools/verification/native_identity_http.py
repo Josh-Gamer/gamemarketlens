@@ -45,14 +45,14 @@ from tools.verification.r6_browser_contract import ORIGIN
 from tools.verification.research_trial_http import PREPARE, TrialFixtures
 
 
-async def verify(resources, *, wikidata_bytes=0):
+async def verify(resources, *, wikidata_bytes=0, visuals=False):
     admin, runtime, url, roles, receiver, checker, owners = resources
 
     def clock():
         with admin.connect() as c:
             return c.scalar(text("SELECT clock_timestamp()")).astimezone(UTC)
 
-    streams = tuple(s for s in STREAMS if s != "igdb")
+    streams = tuple(s for s in STREAMS if visuals or s != "igdb")
     uses = [
         dict(
             stream=s,
@@ -66,7 +66,10 @@ async def verify(resources, *, wikidata_bytes=0):
         for s in streams
     ]
     sources = []
-    for provider in ("wikidata", "steam", "opencritic", "itad"):
+    providers = ("wikidata", "steam", "opencritic", "itad")
+    if visuals:
+        providers = ("igdb", *providers)
+    for provider in providers:
         public = provider in {"wikidata", "steam"}
         sources.append(
             dict(
@@ -96,12 +99,15 @@ async def verify(resources, *, wikidata_bytes=0):
         use_versions=tuple(uses),
         sources=tuple(sources),
     )
-    try:
-        TrialArmDocument.model_validate(body)
-    except ValidationError:
-        pass
-    else:
-        raise AssertionError("Legacy operator document admitted native-only sources.")
+    if not visuals:
+        try:
+            TrialArmDocument.model_validate(body)
+        except ValidationError:
+            pass
+        else:
+            raise AssertionError(
+                "Legacy operator document admitted native-only sources."
+            )
     document = NativeArmDocument.model_validate(body)
     policy = current_cost_policy(synthetic=True)
     with Session(runtime.operator_engine) as session:
@@ -168,8 +174,12 @@ async def verify(resources, *, wikidata_bytes=0):
             ),
         }
     )
-    values.pop("GMI_BFF_IGDB_CLIENT_ID", None)
-    values.pop("GMI_BFF_IGDB_CLIENT_SECRET", None)
+    if visuals:
+        values["GMI_BFF_IGDB_CLIENT_ID"] = "synthetic-client"
+        values["GMI_BFF_IGDB_CLIENT_SECRET"] = "synthetic-secret"
+    else:
+        values.pop("GMI_BFF_IGDB_CLIENT_ID", None)
+        values.pop("GMI_BFF_IGDB_CLIENT_SECRET", None)
     config = load_bff_application_configuration(values)
     gateway = gateway_for(resources, NEW, absent_first=False)
     headers = []
@@ -206,7 +216,12 @@ async def verify(resources, *, wikidata_bytes=0):
     fixture = (
         LargeWikidataFixtures(wikidata_bytes) if wikidata_bytes else TrialFixtures()
     )
-    model, elapsed = JointSdkMock(), [0.0]
+    model = JointSdkMock()
+    elapsed = [0.0]
+    from game_market_intel.identity.transport import HttpxIgdbIdentityTransport
+    from tools.verification.publication_asset_scenario import VisualScenario
+
+    visual_scenario = VisualScenario(game_id=1950)
 
     def deny(_request):
         raise AssertionError("Unexpected live/authentication request.")
@@ -216,7 +231,11 @@ async def verify(resources, *, wikidata_bytes=0):
         factories=BffApplicationFactories(
             oidc_transport=lambda: httpx.MockTransport(deny),
             management_transport=lambda: httpx.MockTransport(deny),
-            wikidata_identity=partial(Wiki, "name_only"),
+            wikidata_identity=partial(Wiki, "igdb" if visuals else "name_only"),
+            igdb_transport=lambda: HttpxIgdbIdentityTransport(
+                transport=fixture.transport("igdb")
+            ),
+            private_visual_transport=lambda: httpx.MockTransport(visual_scenario.wire),
             joint_transport=fixture.transport,
             joint_synthetic=True,
             model_client=lambda _settings: model,
@@ -250,8 +269,25 @@ async def verify(resources, *, wikidata_bytes=0):
                 ):
                     return await client.post(path, json=body, headers=headers[index])
 
+            if visuals:
+                from tools.verification.native_visual_http import (
+                    verify as verify_visuals,
+                )
+
+                await verify_visuals(
+                    admin,
+                    runtime,
+                    client,
+                    post,
+                    headers,
+                    fixture,
+                    visual_scenario,
+                    document.trial_id,
+                )
+                return
+
             async def regenerate(parent_id, source):
-                path = "/api/v1/reports/" + parent_id
+                path = f"/api/v1/reports/{parent_id}"
                 original = await client.get(path, headers=headers[0])
                 assert original.status_code == 200
                 parent = original.json()["data"]

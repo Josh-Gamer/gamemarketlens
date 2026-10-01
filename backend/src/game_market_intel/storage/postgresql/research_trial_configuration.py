@@ -122,7 +122,14 @@ def arm_research_trial(session: Session, document: TrialArmDocument) -> None:
         )
 
         connection = session.connection()
-        if latest_security_profile(connection) == WIKIDATA_SECURITY_CONTRACT:
+        profile = latest_security_profile(connection)
+        if profile == "gml-security-v6-native-visual":
+            from game_market_intel.storage.postgresql.native_visual_catalog import (
+                admit_native_visual_catalog,
+            )
+
+            admit_native_visual_catalog(connection)
+        elif profile == WIKIDATA_SECURITY_CONTRACT:
             admit_wikidata_catalog(connection)
         else:
             admit_native_catalog(connection)

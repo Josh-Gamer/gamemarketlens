@@ -372,6 +372,10 @@ def test_auxiliary_igdb_conflict_does_not_replace_verified_steam_identity() -> N
     )
     assert isinstance(result, JointReportExport) and len(model.calls) == 2
     assert result.outcomes[0].reason == "identity_conflict"
+    from game_market_intel.publication.visual_identity import bound_visual_game_id
+
+    assert bound_visual_game_id(result) is None
+    assert result.igdb_projection is None
     assert result.outcomes[0].disposition == "excluded"
     assert result.report.research_object.canonical_source == "Steam"
     assert {row.stream for row in result.report.source_records} == {

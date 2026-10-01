@@ -26,6 +26,7 @@ from game_market_intel.authentication.mutation_guard import (
     SessionMutationRequestMetadata,
 )
 from game_market_intel.publication.saved_visual import VisualPreparation
+from game_market_intel.publication.visual_identity import bound_visual_game_id
 from game_market_intel.publication.web_images import WebPresentation
 from game_market_intel.research_reports.joint_report import JointReportExport
 from game_market_intel.storage.report_history_records import OwnedAutomaticReportDetail
@@ -78,8 +79,9 @@ def private_presentation(
 ) -> Response:
     from game_market_intel.api.bff_report_history_http import safe_report_error
 
-    # This image capability is IGDB-specific; native IDs cannot alias its IDs.
-    if report.report.research_object.canonical_source != "IGDB":
+    # Artwork follows an admitted IGDB binding, never a native numeric lookalike.
+    game_id = bound_visual_game_id(report)
+    if game_id is None:
         return safe_report_error(404, "report_not_found")
     cancel = cancelled if cancelled is not None else threading.Event()
     with ExitStack() as scope:
@@ -92,7 +94,7 @@ def private_presentation(
                     "web",
                     detail.report.report_id,
                     hashlib.sha256(detail.report_json_bytes).hexdigest(),
-                    int(report.report.research_object.canonical_source_id),
+                    game_id,
                     context.user_id,
                     cancel,
                 )
@@ -132,7 +134,9 @@ def _release_presentation(
         safe_report_error,
     )
 
-    game_id = int(report.report.research_object.canonical_source_id)
+    game_id = bound_visual_game_id(report)
+    if game_id is None:
+        return safe_report_error(404, "report_not_found")
     digest = hashlib.sha256(detail.report_json_bytes).hexdigest()
     image = presentation.select(game_id, digest, runtime.pdf_clock(), context.user_id)
     release = runtime.authentication.session.mutation_guard.authorize(

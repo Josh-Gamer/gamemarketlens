@@ -11,11 +11,22 @@ from sqlalchemy import text
 from tools.verification.saved_visual_pg import receipt
 
 
-async def verify(admin, runtime, client, post, headers, saved, scenario, trial):
+async def verify(
+    admin,
+    runtime,
+    client,
+    post,
+    headers,
+    saved,
+    scenario,
+    trial,
+    *,
+    report_indices=(1, 0),
+):
     path = "/api/v1/reports/"
     originals = {}
     for index in (0, 1):
-        report = saved[index][1 if index == 0 else 0]
+        report = saved[index][report_indices[index]]
         originals[report] = (
             await client.get(path + report + "/artifacts/json", headers=headers[index])
         ).content
@@ -34,7 +45,7 @@ async def verify(admin, runtime, client, post, headers, saved, scenario, trial):
         assert cached.status_code == 200 and receipt(cached)["cache_reused"]
         assert not receipt(cached)["requests"] and before == tuple(scenario.calls)
 
-    report = saved[0][1]
+    report = saved[0][report_indices[0]]
     pdf = await post(path + report + "/pdf", {})
     assert pdf.status_code == 200, (pdf.status_code, pdf.text[:200])
     assert len(receipt(pdf)["images"]) == 3
@@ -113,7 +124,7 @@ async def verify(admin, runtime, client, post, headers, saved, scenario, trial):
         "web_cache"
     ]
     for index in (0, 1):
-        report = saved[index][1 if index == 0 else 0]
+        report = saved[index][report_indices[index]]
         original = await client.get(
             path + report + "/artifacts/json", headers=headers[index]
         )

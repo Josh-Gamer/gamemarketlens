@@ -162,7 +162,13 @@ def password_catalog_snapshot(
         )
 
         revision = security_profile(connection, revision)
-    if revision == "gml-security-v5-wikidata":
+    if revision == "gml-security-v6-native-visual":
+        from game_market_intel.storage.postgresql.native_visual_catalog import (
+            native_visual_catalog_snapshot,
+        )
+
+        return native_visual_catalog_snapshot(connection)
+    elif revision == "gml-security-v5-wikidata":
         from game_market_intel.storage.postgresql.wikidata_response_catalog import (
             wikidata_catalog_snapshot,
         )
@@ -261,6 +267,10 @@ def admit_password_catalog(
         NATIVE_CATALOG_SHA256,
         NATIVE_SECURITY_CONTRACT,
     )
+    from game_market_intel.storage.postgresql.native_visual_catalog import (
+        NATIVE_VISUAL_CATALOG_SHA256,
+        NATIVE_VISUAL_SECURITY_CONTRACT,
+    )
     from game_market_intel.storage.postgresql.password_revalidation_catalog import (
         ABSENCE_CATALOG_SHA256,
         ACCOUNT_ERRORS_CATALOG_SHA256,
@@ -287,6 +297,7 @@ def admit_password_catalog(
     )
 
     expected = {
+        NATIVE_VISUAL_SECURITY_CONTRACT: NATIVE_VISUAL_CATALOG_SHA256,
         WIKIDATA_SECURITY_CONTRACT: WIKIDATA_CATALOG_SHA256,
         NATIVE_SECURITY_CONTRACT: NATIVE_CATALOG_SHA256,
         PRIVATE_SECURITY_CONTRACT: PRIVATE_CATALOG_SHA256,

@@ -71,6 +71,7 @@ def transition_research_session_policy(
         "gml-security-v3-private",
         "gml-security-v4-native",
         "gml-security-v5-wikidata",
+        "gml-security-v6-native-visual",
     } or (
         (
             revision
@@ -83,6 +84,7 @@ def transition_research_session_policy(
                 "gml-security-v3-private",
                 "gml-security-v4-native",
                 "gml-security-v5-wikidata",
+                "gml-security-v6-native-visual",
             }
         )
         != (type(revalidation) is PasswordRevalidationAdoption)

@@ -92,7 +92,8 @@ def _password_catalog(connection: Connection, revision: str) -> None:
     trial = revision == "gml-security-v2-trial"
     wikidata = revision == "gml-security-v5-wikidata"
     native = revision == "gml-security-v4-native"
-    private = wikidata or native or revision == "gml-security-v3-private"
+    visual = revision == "gml-security-v6-native-visual"
+    private = visual or wikidata or native or revision == "gml-security-v3-private"
     if trial or private:
         revision = "gml-security-v1"
     if revision in {
@@ -217,7 +218,13 @@ def _password_catalog(connection: Connection, revision: str) -> None:
         if private_row is None:
             raise DisablementError("denied")
         snapshot = {"base": snapshot, "private": next(iter(private_row.values()))}
-        if wikidata:
+        if visual:
+            from game_market_intel.storage.postgresql.native_visual_catalog import (
+                NATIVE_VISUAL_CATALOG_SHA256,
+            )
+
+            expected = NATIVE_VISUAL_CATALOG_SHA256
+        elif wikidata:
             from game_market_intel.storage.postgresql.wikidata_response_catalog import (
                 WIKIDATA_CATALOG_SHA256,
             )
@@ -359,6 +366,7 @@ def admit_operator(connection: Connection, request: DisablementRequest) -> None:
         "gml-security-v3-private",
         "gml-security-v4-native",
         "gml-security-v5-wikidata",
+        "gml-security-v6-native-visual",
     }:
         _password_catalog(connection, revision)
     elif revision in {REVISION, "r4it0016"}:

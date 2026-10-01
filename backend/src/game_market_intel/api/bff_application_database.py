@@ -293,7 +293,13 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                     )
 
                     profile = latest_security_profile(connection)
-                    if profile == WIKIDATA_SECURITY_CONTRACT:
+                    if profile == "gml-security-v6-native-visual":
+                        from game_market_intel.storage.postgresql import (
+                            native_visual_catalog,
+                        )
+
+                        native_visual_catalog.admit_native_visual_catalog(connection)
+                    elif profile == WIKIDATA_SECURITY_CONTRACT:
                         admit_wikidata_catalog(connection)
                     elif profile == NATIVE_SECURITY_CONTRACT:
                         admit_native_catalog(connection)
@@ -443,6 +449,7 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                         TRIAL_SECURITY_CONTRACT,
                         PRIVATE_SECURITY_CONTRACT,
                         NATIVE_SECURITY_CONTRACT,
+                        "gml-security-v6-native-visual",
                         WIKIDATA_SECURITY_CONTRACT,
                     }
                 )
@@ -452,6 +459,7 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                     in {
                         PRIVATE_SECURITY_CONTRACT,
                         NATIVE_SECURITY_CONTRACT,
+                        "gml-security-v6-native-visual",
                         WIKIDATA_SECURITY_CONTRACT,
                     }
                 )
@@ -609,6 +617,7 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                 PRIVATE_SECURITY_CONTRACT,
                 NATIVE_SECURITY_CONTRACT,
                 WIKIDATA_SECURITY_CONTRACT,
+                "gml-security-v6-native-visual",
             }:
                 marker = [row for row in functions if row[0] == SECURITY_FUNCTION]
                 if len(marker) != 1 or marker[0][4] or marker[0][5]:

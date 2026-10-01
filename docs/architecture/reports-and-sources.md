@@ -31,6 +31,10 @@ a fixed display cutoff. Standard protected resources validate the exact visual
 catalog. Acquisition claims remain limited to their original one-hour window;
 current owner/session/canonical checks govern every cached release. Report deletion
 or explicit visual close clears active bytes without rewriting originals or
-resetting claims. This does not change gml-security-v1 or the Alembic head.
+resetting claims. The separate [native saved-artwork successor](../project/native-report-artwork.md)
+adds a frozen SC6 forward migration: a native report may use its exact saved
+IGDB cross-ID for display-only images. Missing/conflicting bindings stay excluded;
+production adoption is recorded separately. Existing original bytes and image
+custody are unchanged.
 
 [Joint contract](../contracts/reports/phase_6g_r4_joint_report_contract.md), [implementation](../contracts/reports/phase_6g_r4_joint_report_implementation.md) and [C17](../contracts/sources/phase_6g_c17_steam_candidates.md) own exact budgets/schema/acceptance. [Bounded live evidence](../project/joint-live-acceptance.md) records one six-stream Hollow Knight root with partial coverage and incomplete original-response capture. Wider/public acceptance remains open; the retained [readiness package](../project/joint-live-readiness.md) itself performs no run.

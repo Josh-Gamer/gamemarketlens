@@ -121,4 +121,21 @@ row-preservation evidence remains the separate local proof. The response ceiling
 is not a model-context allowance. No new source/model calls, saved reports,
 layout/real200%, native downloads or full independent live evidence acceptance
 are claimed. Runtime suites are omitted for this Markdown-only receipt; material
-41a5765 already passed CI36891135061. No PR, tag or Release is part of this slice.
+41a5765 already passed CI36891135061. No PR, tag or Release belonged to that receipt.
+
+## Post-adoption live follow-up
+
+On October1, after the author restored account A login, one search for 原神 returned
+the main Genshin Impact first with a strong Wikidata/IGDB match. One explicit
+Wikidata Q65059474 preparation and one Generate saved a new14-section partial
+report, increasing A to2/5. Wikidata displayed acquired/limited coverage; IGDB
+complete and OpenCritic limited were also present. Steam Store/Reviews and ITAD
+were explicitly unbound. No report was deleted, and no PDF was downloaded.
+This establishes the corrected primary response path, not IGDB-independent live
+acceptance or recovery of earlier original-response capture.
+
+The saved illustration still failed404 with diagnostic
+a6514cd6-1f0d-4a51-b71e-978680e133b9. The separate
+[native artwork correction](native-report-artwork.md) addresses its canonical
+IGDB-only checks. The source-coverage JPEG is retained outside the repository;
+no raw provider response or complete private export was copied into Git.

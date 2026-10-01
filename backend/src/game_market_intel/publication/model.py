@@ -20,6 +20,7 @@ from game_market_intel.publication.reader import (
     reader_text,
     rounded,
 )
+from game_market_intel.publication.visual_identity import bound_visual_game_id
 from game_market_intel.research_reports.joint_contract import JOINT_SECTIONS
 from game_market_intel.research_reports.joint_report import JointReportExport
 from game_market_intel.sources.itad_projection import Closed, safe_url
@@ -488,11 +489,7 @@ def from_joint(canonical: bytes, *, exported_at: datetime) -> Publication:
         ),
         title=r.research_object.title,
         report_id=r.report_id,
-        igdb_id=(
-            int(r.research_object.canonical_source_id)
-            if r.research_object.canonical_source == "IGDB"
-            else None
-        ),
+        igdb_id=bound_visual_game_id(value),
         canonical_sha256=hashlib.sha256(canonical).hexdigest(),
         generated_at=r.generated_at.isoformat(),
         exported_at=exported_at.isoformat(),

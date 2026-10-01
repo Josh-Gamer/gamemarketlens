@@ -2,7 +2,18 @@
 
 Status: compact historical entries and compatibility navigation. Current adopted facts belong to the [handoff](../../PROJECT_HANDOFF.md), not an append-only production log. Entries record bounded results; historical approvals/windows cannot be inherited.
 
-## October1 — Production Wikidata response-bound adoption
+## October1 — Native saved-report artwork
+
+[Primary record](../project/native-report-artwork.md): exact saved official IGDB
+binding enables native Web/PDF artwork; missing/conflicting identity stays excluded.
+Local247 regressions plus22 conflict checks and658-file typing passed. Restricted
+PG18.6 proves row-preserving r6nv0034, five-function-only catalog changes, SC5/SC6
+admission and actual HTTP owner/cache/revocation/no-image/immutable-original cases.
+Initial startup-set and import-root failures are retained. Material delivery/CI
+pending; production remains SC5. The prior cap's live follow-up saved native Genshin
+with Wikidata acquired, A2/5, but still hit the pre-fix image404. Other backlog open.
+
+## October1 — Production Wikidata response-bound adoption — preceding receipt
 
 [Primary receipt](../project/wikidata-profile-response-bound.md#october-1-production-adoption):
 one migration committed16:32:39Z; independent16:33:29Z metadata/catalog readback

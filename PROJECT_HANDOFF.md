@@ -6,22 +6,18 @@ This is a rolling snapshot, not an append-only history. Start with [AGENTS](AGEN
 
 ## Fresh authority and baseline
 
-Wikidata's production response-bound adoption is complete at r4wb0033/SC5.
-The [primary receipt](docs/project/wikidata-profile-response-bound.md#october-1-production-adoption)
-owns the fresh 16:30Z window, single 16:32:39Z migration, independent 16:33:29Z
-catalog readback, closed 16:36:19Z credential process and resumed Render
-dep-dav8o7d9fdbs73d6vuh0 from3b210c3 (Deploy succeeded,1m31s).
-Only the primary Wikidata response permit rises to1.5MiB; retained projection,
-other sources, account ownership and private-access limits are unchanged.
-The code was delivered as41a5765 (tree ab4f9f07844ee8990a91e25645e37c958b41227f);
-CI36891135061/job110466752326 passed10130 backend/two existing skips,
-654-file Linux/win32 typing,840-file Ruff and guarded offline CLI.
-Frontend/extension scope-SKIPPED. The prior A session is signed out; fresh live
-report/independent-source acceptance remains open. Native report artwork and
-remaining backlog continue. The Markdown-only adoption receipt was delivered through
-codex/wikidata-bound-adoption/FF/main as17eb11344431e0cfe7a7914bba11fb3a9315fcad;
-fresh native refs/direct remote and GitHub connector agreed. Runtime,
-layout/real200% and native-download suites omitted, not passed. No PR/tag/Release.
+Native saved artwork is implemented for verified Wikidata/Steam-to-IGDB bindings.
+The [primary record](docs/project/native-report-artwork.md) owns the narrow
+r6nv0034/SC6 migration, frozen catalog,247 focused regressions,22 conflict checks,
+658-file local typing and restricted PG/HTTP Web/PDF/isolation/cache/original-byte
+acceptance. Material delivery/CI are pending; production remains r4wb0033/SC5.
+A fresh migration window is required after deployment. No credentials are retained.
+
+The SC5 response-bound migration is adopted; [its live follow-up](docs/project/wikidata-profile-response-bound.md#post-adoption-live-follow-up)
+now confirms one fresh native Wikidata Genshin report saved with Wikidata acquired,
+IGDB and OpenCritic also present, A2/5. Native images still returned404 before this
+correction; independent live generation without IGDB is not claimed. Other backlog
+items continue. No new layout/real200% or native-download acceptance. No PR/tag/Release.
 
 Production provider-native identity adoption is complete at r4ni0032/SC4.
 The [primary receipt](docs/project/provider-native-adoption.md) owns the single
