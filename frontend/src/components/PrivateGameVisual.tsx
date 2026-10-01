@@ -94,7 +94,7 @@ export function PrivateGameVisual({ title, reportId, enabled, compact = false }:
     return () => { current = false; };
   }, [account, reportId, attemptKey, enabled, load, session?.status, session?.epoch]);
   return <div className={compact ? "gml-private-visual gml-private-visual-compact" : "gml-private-visual"} aria-busy={busy || undefined}>
-    <UiElement as={GameVisual} textProps={["credit"]} title={title} compact={compact} src={enabled ? resource?.url : undefined} kind={resource?.kind} synthetic={resource?.synthetic} credit="IGDB presentation image · research coverage unchanged" />
+    <UiElement as={GameVisual} textProps={["credit"]} title={title} compact={compact} thumbnail={compact} src={enabled ? resource?.url : undefined} kind={resource?.kind} synthetic={resource?.synthetic} credit="IGDB presentation image · research coverage unchanged" />
     {!compact && account && reportId && !resource && <Button variant="ghost" size="small" disabled={!enabled || busy} onClick={() => void load()}>{busy ? <UiText text={"Loading permitted artwork…"} /> : <UiText text={attempted ? "Retry artwork permission" : "Request artwork permission"} />}</Button>}
     {!compact && note && <p role="status"><UiText text={note} /><RequestReference id={requestId} /></p>}
   </div>;

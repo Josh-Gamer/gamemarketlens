@@ -74,9 +74,26 @@ anchors resolved them. Initial Ruff wrapping findings were corrected literally.
 
 ## Delivery and documentation scope
 
-Full offline backend, both typing targets, CLI, frontend/extension and builds are
-CI-owned and not duplicated locally. Production image results remain unobserved
-until deployment; the handoff/ledger own actual receipts. No new report, account,
+Initial material7f0a2d5 failed CI36938214771/job110623381558:10171 backend
+cases passed (two existing skips),861-file Ruff,669-file Linux/win32 typing and
+guarded CLI passed; frontend passed865/868. Three preparation-artwork assertions
+found the new accessible placeholder because preparation also uses compact
+GameVisual. Review additionally found that the generic compact ratio had changed.
+The correction gives Library an explicit thumbnail variant and restores ordinary
+compact rendering, without changing any of the three failed assertions.
+Thirty-one focused preparation/Library/private-image tests and TypeScript passed.
+The corrected EN/CN/TW browser matrix passed320/390/640, keeping Library48x64
+and a100x100 ordinary compact control unchanged; keyboard Open-to-Delete passed.
+A browser-wide viewport attempt left the measured width877 and was not counted;
+same-tab CDP emulation then established each measured width and was cleared.
+Historical pre-reload development/HMR console entries were distinguished from
+the corrected run. A quoted Git tree expression corrected a PowerShell parsing
+error without changing refs. GitHub navigation/status transport errors did not
+count as product results; the observed CI failure was independently confirmed.
+The corrected screenshot was signature-checked as JPEG and visually reviewed.
+Full corrected backend, typing, CLI, frontend/extension and build gates remain
+owned by the actual final material CI, not duplicated locally. Production image
+results remain unobserved until deployment; the handoff/ledger own actual receipts. No new report, account,
 source permission or quota change is part of this slice.
 
 Workflow and backlog describe the new behavior. AGENTS, architecture, root README,
