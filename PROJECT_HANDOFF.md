@@ -6,17 +6,24 @@ This is a rolling snapshot, not an append-only history. Start with [AGENTS](AGEN
 
 ## Fresh authority and baseline
 
-Wikidata response compatibility is the current coherent slice on
-codex/wikidata-response-bound from ea235b0. The [primary record](docs/project/wikidata-profile-response-bound.md)
-owns the 1.5 MiB primary response ceiling, unchanged32,000-byte projection,
-SC4-compatible dispatch and forward r4wb0033/SC5 migration. Isolated PG18.6 preserved
-all existing rows; restricted SC4/SC5 consumers and native large-response
-root/child HTTP flows passed.192 focused tests,654-file win32 typing and Ruff pass.
-Material CI/deployment and production migration/readback are not yet observed;
-production remains SC4. No fresh live generation, visual/200% or native download.
-Readable notes were delivered at c27532f with CI36885883930 and Render
-dep-dav81glg1s2s73dgm020 Live15:51Z; their failures/limits remain in their
-[record](docs/project/reader-evidence-notes.md). Other backlog work continues.
+Wikidata response compatibility delivered through codex/wikidata-response-bound/
+FF/main as41a5765c21232b747ef4c00da59f729d543c6a3f,
+tree ab4f9f07844ee8990a91e25645e37c958b41227f.
+[CI36891135061](https://github.com/Josh-Gamer/game-market-intelligence-agent/actions/runs/36891135061)/
+job110466752326 passed10130 backend/two existing skips,654-file Linux/win32
+typing,840-file Ruff and two guarded offline CLI paths; frontend/extension
+scope-SKIPPED. Render Auto-Deploy dep-dav8j4rm8hqs739adjkg was observed Live
+October1 16:28Z at41a5765, duration1m19s. Fresh native/connector authority agreed;
+both worktrees were clean before this compact correction.
+The [primary record](docs/project/wikidata-profile-response-bound.md) owns the
+1.5 MiB primary ceiling, unchanged32,000-byte projection, SC4-compatible dispatch,
+forward r4wb0033/SC5,192 focused cases and restricted task-PG root/child receipt.
+The fresh private helper also passed review/migrate/independent readback with an
+equivalent restricted task principal; existing rows stayed unchanged. A helper
+derivation guard failed before file write and was corrected before that test.
+Task containers were stopped with artifacts retained. Production remains SC4;
+no fresh credential window, production migration, live generation, visual/200%
+or native download is claimed. Other backlog work continues. No PR/tag/Release.
 
 Production provider-native identity adoption is complete at r4ni0032/SC4.
 The [primary receipt](docs/project/provider-native-adoption.md) owns the single

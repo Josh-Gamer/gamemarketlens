@@ -4,15 +4,16 @@ Status: compact historical entries and compatibility navigation. Current adopted
 
 ## October1 — Bounded Wikidata game-profile response
 
-[Primary record](../project/wikidata-profile-response-bound.md): 512 KiB rejects the
-observed Genshin response; implement a1.5 MiB primary ceiling while retaining
-32,000-byte projection and other source bounds. Forward r4wb0033/SC5 changes
-one constraint/five bodies; old SC4 dispatch remains compatible. Isolated PG18.6
-row preservation, restricted profiles and large-response native root/child HTTP
-passed;192 focused tests,654-file win32 typing and Ruff passed. Initial fixture,
-test API, typing/import and formatting failures are retained. Material CI,
-deployment and production adoption remain pending; no new live report or visual
-acceptance. Other backlog work continues. No PR/tag/Release.
+[Primary record](../project/wikidata-profile-response-bound.md): native feature/
+FF/main delivered41a5765. CI36891135061/job110466752326 passed10130 backend/two
+skips,654-file Linux/win32 typing,840-file Ruff and guarded CLI; frontend/extension
+scope-SKIPPED. Render dep-dav8j4rm8hqs739adjkg observed Live October1 16:28Z,
+duration1m19s. Native/connector authority agreed. Restricted task-PG proves
+SC4/SC5 compatibility, preserved rows and large-response native root/child saves;
+the fresh private operator helper passed its complete restricted local sequence.
+The primary record preserves initial fixture/type/lint failures. Production
+adoption still needs a fresh window; no new live report or visual acceptance.
+Other backlog work continues. No PR/tag/Release.
 
 ## October1 — Readable saved evidence notes
 
