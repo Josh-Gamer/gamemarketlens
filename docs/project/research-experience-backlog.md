@@ -278,6 +278,18 @@ that older boundary. Four-file Ruff/format and focused mypy passed; all30 affect
 discovery/preparation/legacy-report tests passed. Corrected material CI remains
 required. A prewrite exact-edit guard and the resulting temporary missing import
 and long line were corrected before these successful checks.
+CI36865046783/job110378363187 then passed complete typing but failed11 of10109
+backend cases (10098 passed, two skipped): ten migration-graph tests still expected
+head r5ic0031, and a diagnostic fixture replaced the admission with a namespace
+that lacked its newly extracted helper. The correction retains exact32-node
+ancestry and immutable predecessor hashes, and uses the real admission object
+with only its database command substituted. All66 tests in the11 affected files
+passed; Ruff/format and corrected11-file focused typing passed. Initial focused
+typing lacked the source import root; adding source/unit/integration roots resolved
+that invocation error. No production
+behavior or test assertion was weakened. Manual full-baseline CI36865127289 was
+already dispatched on fe4a6a1 before this failure was known; it is not acceptance
+for this correction. Complete corrected CI remains required.
 Native Steam extension capsule support and pre-generation age-gate choice remain
 item7, not a claimed pass here. No live provider/model generation, report deletion,
 export, production migration or credential use occurred in this implementation.

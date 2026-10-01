@@ -76,9 +76,10 @@ def test_revision_identity_graph_and_predecessor_hashes_are_exact() -> None:
         "depends_on": None,
     }
     script = ScriptDirectory.from_config(Config(str(BACKEND_ROOT / "alembic.ini")))
-    assert tuple(script.get_heads()) == ("r5ic0031",)
+    assert tuple(script.get_heads()) == ("r4ni0032",)
     assert tuple(script.get_bases()) == ("g16b0001",)
     assert [revision.revision for revision in script.walk_revisions()] == [
+        "r4ni0032",
         "r5ic0031",
         "r4pa0030",
         "r4tr0029",

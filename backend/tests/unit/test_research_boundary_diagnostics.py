@@ -3,8 +3,8 @@
 from __future__ import annotations
 
 import json
-from types import SimpleNamespace
 from typing import Any, cast
+from uuid import UUID
 
 import pytest
 from fastapi import FastAPI
@@ -21,7 +21,9 @@ REFERENCE = "11111111-1111-4111-8111-111111111111"
 
 
 @pytest.mark.parametrize("kind", ["manifest", "unexpected", "untrusted_reason"])
-def test_research_boundary_failure_is_finite_and_keeps_denial(kind: str) -> None:
+def test_research_boundary_failure_is_finite_and_keeps_denial(
+    kind: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
     receipts: list[str] = []
     app = FastAPI()
     app.add_middleware(RequestDiagnostics, sink=receipts.append)
@@ -33,12 +35,13 @@ def test_research_boundary_failure_is_finite_and_keeps_denial(kind: str) -> None
                 raise RuntimeError(PRIVATE)
             if kind == "untrusted_reason":
                 raise JointStop(cast(Any, PRIVATE))
-            admission = cast(
+            monkeypatch.setattr(
                 ResearchTrialAdmission,
-                SimpleNamespace(command=lambda *args: {"outcome": "unavailable"}),
+                "command",
+                lambda *args: {"outcome": "unavailable"},
             )
-            ResearchTrialAdmission.manifest(
-                admission,
+            admission = ResearchTrialAdmission(cast(Any, None), UUID(REFERENCE))
+            admission.manifest(
                 cast(Any, None),
                 revision=1,
                 igdb_id=1950,
