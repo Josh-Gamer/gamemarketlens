@@ -2,6 +2,17 @@
 
 Status: compact historical entries and compatibility navigation. Current adopted facts belong to the [handoff](../../PROJECT_HANDOFF.md), not an append-only production log. Entries record bounded results; historical approvals/windows cannot be inherited.
 
+## October1 — Provider-native production adoption
+
+[Primary receipt](../project/provider-native-adoption.md): approved single forward
+r5ic0031/SC3 -> r4ni0032/SC4 committed14:34:40Z; independent exact catalog readback
+passed14:35:38Z, credential process closed14:35:58Z. Resumed Render
+ dep-dav6vo17lnhs73b5lgbg/c9860e0 was Live14:37:41Z. Metadata was read; full private
+rows were not. Existing memberships/capacity/account bindings remain. Helper
+failures and initial rebuild502 are retained. Native generation awaits A sign-in;
+other backlog work continues. Markdown-only runtime gates omitted; documentation
+delivery remains to finish on codex/native-source-adoption. No PR/tag/Release.
+
 ## October1 — Native same-scope continuation
 
 [Primary record](../project/research-experience-backlog.md#item19--native-same-scope-continuation):

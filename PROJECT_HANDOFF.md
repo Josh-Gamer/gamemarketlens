@@ -6,6 +6,18 @@ This is a rolling snapshot, not an append-only history. Start with [AGENTS](AGEN
 
 ## Fresh authority and baseline
 
+Production provider-native identity adoption is complete at r4ni0032/SC4.
+The [primary receipt](docs/project/provider-native-adoption.md) owns the single
+14:34:40Z commit, independent14:35:38Z catalog readback, closed credential process,
+retained helper failures and resumed Render dep-dav6vo17lnhs73b5lgbg Live14:37:41Z
+from c9860e0. Private membership/capacity and account bindings are unchanged.
+Real native-source generation awaits ordinary A sign-in. This docs-only adoption
+slice is on codex/native-source-adoption from c9860e0; delivery is not yet complete.
+New runtime/visual/download suites are omitted for Markdown-only edits.
+The earlier pre-adoption SC3 statements below are historical checkpoints;
+this receipt and the runtime baseline supersede only that adoption status.
+Other backlog items continue. No PR/tag/Release.
+
 Native same-scope continuation delivered through codex/native-report-continuation/
 FF/main as62a5e277ce7d51435e600b73b7b27be56f9839bb,
 tree e8483168db55f14efe1406026654053cbabdc582.

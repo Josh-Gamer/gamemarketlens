@@ -34,7 +34,7 @@ Existing completed work is preserved. The author owns local artifact retention.
 | 16 | Actual initial-JS reduction remains open; preserve validation and workspace state |
 | 17 | Optional-alias validation fixed earlier; main-game discovery/relevance is this slice |
 | 18 | Unified name/alias lookup and Chinese generation correction delivered; author now reports Unity report success |
-| 19 | Native entry and PDF correction passed complete CI; native same-scope continuation is locally verified, with its material CI and production SC4 adoption still open |
+| 19 | Native entry, PDF and continuation passed material CI; [production SC4 adoption](provider-native-adoption.md) and service recovery are verified; real native-source generation acceptance awaits normal sign-in |
 | 20 | Preserve visible private content and reading position during same-session background revalidation; initial unknown, logout, revocation, hard expiry and account changes still clear/hide it; writes remain gated |
 
 A delivered UI language is not a translated report. A selected identity is not
