@@ -72,7 +72,13 @@ two-sided context spans resolved the edits without partial writes.
 
 ## Documentation review
 
-Engineering/R4 narrow amendment, frontend guide and backlog reflect the behavior;
+Public methodology copy in all three interface languages now explains readable
+reports, paused actions, hidden account security details and hard clearing. This
+follow-up corrects wording found during production readback after the initial
+material CI passed; it does not alter gate behavior. Both production attempts
+and their exact CI receipts remain in the handoff.
+
+Engineering/R4 narrow amendment, frontend guide and backlog match the behavior;
 handoff and ledger carry delivery status. AGENTS, root README, architecture,
 positioning, report walkthrough and maintained legacy sample were reviewed without
 changes: they describe separate source/session boundaries or historical samples.

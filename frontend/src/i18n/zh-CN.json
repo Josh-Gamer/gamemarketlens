@@ -658,7 +658,7 @@
   "Check the collection and generation dates before relying on a report. Downloading does not make its facts current.": "使用报告前，请核对采集与生成日期。下载不会让其中的事实变成最新信息。",
   "Access is separate from eligibility.": "登录与研究资格分别管理",
   "Sign-in uses the existing secure identity provider. Account activation does not grant research credit or source permissions. Registration, research availability and per-source admission remain controlled independently.": "登录使用现有的安全身份服务。激活账户不授予研究额度或来源许可。注册、研究可用性与各来源准入保持独立控制。",
-  "Private workspace state is held in memory. Session checks temporarily conceal it; an invalidated session clears it. Files you explicitly downloaded remain on your device.": "私有工作区状态保留在内存中。会话检查期间暂时隐藏，失效后清除。你明确下载的文件仍保留在设备上。",
+  "Private workspace state is held in memory. During routine session checks, existing reports remain readable while actions pause; account security details stay hidden. An invalidated session clears private content. Files you explicitly downloaded remain on your device.": "私有工作区状态保留在内存中。常规会话检查期间，已有报告仍可阅读，操作暂时停用；账户安全信息暂时隐藏。会话失效后，私有内容会被清除。你明确下载的文件仍保留在设备上。",
   "The optional Steam extension transfers only the allowed public store-page fields after your explicit action. You can research without installing it. Receiving a page is not the same as generating or saving a report.": "Steam 扩展仅在你明确操作后传输允许的公开商店页面字段。跳过扩展补充时，仍可使用其他可用来源生成报告，但不保证取得商店页面内容。收到页面不等于生成或保存报告。",
   "Your workspace": "你的工作区",
   "Review your current access and manage application sessions. Research eligibility and saved-report capacity are separate from signing in.": "查看当前访问状态并管理应用会话。研究资格和报告保存容量与登录分别管理。",
