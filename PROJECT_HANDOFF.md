@@ -24,12 +24,18 @@ Generate available. The subsequent [production adoption](docs/project/preparatio
 committed r6pv0035 at20:53:57Z and independently re-read the exact catalog at
 20:54:24Z; SC6 and old rows remain unchanged. The credential process closed
 20:54:43Z. Resumed Render dep-davch98u01pc73e86iqg from238bb49 is Live
-(October1 16:55:01 EDT, 1m23s). Real preparation-image acceptance awaits
-account A login; no new report or download. This docs-only adoption record
-omits new runtime/browser suites; real 200% was not triggered. Adoption receipt
-215b8577849eefcd79a97177aa9e256c261a19cc was delivered through
-codex/preparation-artwork-adoption / FF / main. Remaining backlog continues;
-no PR/tag/Release.
+(October1 16:55:01 EDT, 1m23s). Adoption receipt215b857 and status e4bd495
+delivered through codex/preparation-artwork-adoption / FF / main. Final Render
+dep-davclfff3r2c739s6ttg deployed e4bd495 (17:03:57 EDT,1m30s).
+[Private acceptance](docs/project/preparation-artwork.md#october1-private-browser-acceptance)
+then passed: account A remained signed in, 原神 selected the correct main game,
+automatically loaded its1920x1080 preparation image and left Generate enabled,
+A2/5 unchanged. No new report/download/model operation; browser logs empty.
+This docs-only receipt omits new runtime/PDF/native-download/200% gates.
+Its Git delivery is next. Remaining work includes Steam access decisions,
+base/edition research, report translation and final independent-source proof.
+Existing saved IGDB release-row prose also needs reader-facing formatting.
+No PR/tag/Release.
 
 [Same-session reading continuity](docs/project/session-reading-continuity.md)
 delivered via codex/session-reading-continuity/FF/main: initial4fdf6e3 and final

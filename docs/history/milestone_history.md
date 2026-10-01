@@ -20,8 +20,12 @@ the credential process at20:54:43Z. SC6 and old rows remain unchanged. Render
 dep-davch98u01pc73e86iqg resumed238bb49 successfully (16:55:01 EDT, 1m23s).
 Docs-only adoption receipt215b8577849eefcd79a97177aa9e256c261a19cc delivered
 via codex/preparation-artwork-adoption / FF / main; new runtime suites omitted.
-Live preparation-image acceptance awaits account A login. No new report,
-download or200% claim. Initial failures and remaining backlog persist.
+After final e4bd495 deployment, actual account A selection loaded the Genshin
+preparation image1920x1080 automatically; Generate enabled and A2/5 unchanged.
+[Private acceptance](../project/preparation-artwork.md#october1-private-browser-acceptance)
+is recorded with its screenshot and initial connection/observation failures.
+This docs-only receipt awaits delivery; new runtime/PDF/download/200% gates
+are omitted. Remaining backlog persists, including raw IGDB release-row prose.
 
 ## October1 — Same-session reading continuity
 

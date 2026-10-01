@@ -139,8 +139,9 @@ Render resumed from238bb49 as dep-davch98u01pc73e86iqg, displayed October1
 16:55:01 EDT, duration1m23s, Deploy succeeded / Live. Its startup receipt
 was20:56:20.086457Z. The retained actual JPEG screenshot has SHA256
 7379f59d51d26e57def68c13f472d100f06b5485816310e30f880c29d87e2484.
-The live preparation image still needs account A's private browser readback;
-no report generation, deletion, model call or download is claimed here.
+At that checkpoint, private preparation-image readback remained pending.
+The subsequent acceptance below closes that item; no report generation,
+deletion, model call or download is claimed by either observation.
 
 A stale retained Neon tab handle failed without mutation; fresh task-tab
 inventory found the existing replacement and preserved it without reading
@@ -152,7 +153,40 @@ This adoption documentation changes no runtime code. New backend/frontend,
 native-PG, real200%, PDF and native-download suites are intentionally omitted;
 the material CI and synthetic acceptance remain dated earlier evidence.
 
-## Documentation review
+## October1 private browser acceptance
+
+Final adoption-status e4bd495 deployed as dep-davclfff3r2c739s6ttg, displayed
+October1 17:03:57 EDT, duration1m30s, Deploy succeeded. After that deployment,
+the existing account A session remained valid. One Chinese search for 原神
+returned the main Genshin Impact first, strongly joined to Wikidata/IGDB.
+One explicit selection focused preparation and collapsed the four other results.
+The automatic image completed at1920x1080; Generate remained enabled and A
+remained2/5. No new report, deletion, export or model operation was performed.
+The browser warning/error log was empty.
+
+The actual JPEG preparation-live.jpg is retained in the same external
+gml-preparation-browser GUID directory; SHA256
+dc95639a17da0fef080f1add8dd967b01d81661cbbed014df4906882f7267cc6.
+This closes item6's private main-IGDB preparation-image acceptance. Synthetic
+missing-image/native-identity/session-boundary cases remain their earlier
+separate evidence; this is not a fresh native-only or real200% proof.
+
+The first post-deploy reload showed ERR_SSL_PROTOCOL_ERROR. One normal Reload
+timed out in browser observation but completed to the authenticated page;
+no certificate warning was bypassed. A later read-only saved-report tab became
+stale after its report was opened; its completed DOM readback is not a full
+reader-interaction acceptance. Windows wildcard searches and one guessed
+available-research filename also failed read-only; subsequent source reads
+used existing paths. An acceptance-record insertion guard rejected its first
+span before writing; a distinct boundary fixed the edit. None is a passing test
+or a new source request.
+
+This receipt changes only documentation. New runtime, PostgreSQL, PDF,
+native-download and real200% gates are intentionally omitted. Native Git,
+direct remote and GitHub agreed at e4bd495 before the acceptance record;
+the required public stale-wording audit found no matches.
+
+## Documentation scope review
 
 The frontend guide, source-support guide, docs index and backlog describe the
 new separate preparation authority. Handoff and ledger carry exact delivery.
