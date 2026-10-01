@@ -138,7 +138,10 @@ class RenderFreeIngress:
             return False
         if path == "/api/v1/game-identities/matches/resolve":
             return True
-        if path == "/api/v1/game-identities/trial/prepare":
+        if path in {
+            "/api/v1/game-identities/trial/prepare",
+            "/api/v1/game-identities/trial/presentation",
+        }:
             return self.research_mode == "joint_trial"
         families = (
             ("igdb",) if self.research_mode == "igdb_only" else self.research_families

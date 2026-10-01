@@ -41,6 +41,7 @@ from game_market_intel.identity.service import (
 from game_market_intel.identity.transport import IdentityTransport
 from game_market_intel.identity.wikidata import WikidataIdentityService
 from game_market_intel.identity.wikidata_transport import WikidataIdentityClient
+from game_market_intel.publication.preparation_visual import PreparedVisualDelivery
 from game_market_intel.research_reports.controlled_research import (
     CURRENT_POLICY_VERSION,
     ControlledResearchAdmission,
@@ -106,6 +107,7 @@ class BffTrialResearch:
     monotonic: Callable[[], float]
     observation: BffResearchObservation | None
     supplements: JointSteamSupplementRegistry
+    artwork: PreparedVisualDelivery | None = None
 
     def require_owner(self, owner: UUID) -> None:
         if (

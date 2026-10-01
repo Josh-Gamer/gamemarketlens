@@ -45,7 +45,7 @@ from tools.verification.r6_browser_contract import ORIGIN
 from tools.verification.research_trial_http import PREPARE, TrialFixtures
 
 
-async def verify(resources, *, wikidata_bytes=0, visuals=False):
+async def verify(resources, *, wikidata_bytes=0, visuals=False, preparation=False):
     admin, runtime, url, roles, receiver, checker, owners = resources
 
     def clock():
@@ -268,6 +268,14 @@ async def verify(resources, *, wikidata_bytes=0, visuals=False):
                     traceback.print_exception,
                 ):
                     return await client.post(path, json=body, headers=headers[index])
+
+            if preparation:
+                from tools.verification.preparation_visual_http import verify as prepare
+
+                await prepare(
+                    admin, client, post, headers, fixture, visual_scenario, model
+                )
+                return
 
             if visuals:
                 from tools.verification.native_visual_http import (

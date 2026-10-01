@@ -314,6 +314,26 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                 if any(row[5] or row[6] for row in visual_rows):
                     raise BffDatabaseAdmissionError()
                 tables = [row for row in tables if row[0] != VISUAL_TABLE]
+            from game_market_intel.storage.postgresql import preparation_visual_catalog
+
+            prepared_rows = [
+                row for row in tables if row[0] == preparation_visual_catalog.TABLE
+            ]
+            if prepared_rows:
+                if (
+                    not private_rows
+                    or profile != "gml-security-v6-native-visual"
+                    or len(prepared_rows) != 1
+                    or tuple(prepared_rows[0][1:5])
+                    != ("r", True, True, "gmi_schema_owner")
+                    or prepared_rows[0][5]
+                    or prepared_rows[0][6]
+                ):
+                    raise BffDatabaseAdmissionError()
+                preparation_visual_catalog.admit_preparation_visual_catalog(connection)
+                tables = [
+                    row for row in tables if row[0] != preparation_visual_catalog.TABLE
+                ]
             names = {table.name for table in POSTGRESQL_METADATA.tables.values()}
             observed_names = {row[0] for row in tables}
             absence = observed_names == (
@@ -537,7 +557,8 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                     "LEFT JOIN pg_catalog.pg_collation coll "
                     "ON coll.oid=a.attcollation "
                     "WHERE n.nspname='gmi' AND c.relkind='r' AND a.attnum>0 "
-                    "AND NOT a.attisdropped ORDER BY c.relname,a.attnum LIMIT 371"
+                    "AND NOT a.attisdropped ORDER BY c.relname,a.attnum LIMIT "
+                    + ("377" if prepared_rows else "371")
                 )
             ).all()
             required_columns = {
@@ -580,6 +601,7 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                 | (REVALIDATION_TABLES if independent else set())
                 | (ABSENCE_TABLES if absence else set())
                 | ({VISUAL_TABLE} if visual_rows else set())
+                | ({preparation_visual_catalog.TABLE} if prepared_rows else set())
                 | (trial_tables if trial_rows else set())
             )
             old_columns = [row for row in columns if row[0] not in extension_tables]
@@ -600,7 +622,9 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                     "WHERE n.nspname='gmi' "
                     "ORDER BY p.proname, p.oid LIMIT "
                     + (
-                        "74"
+                        "75"
+                        if prepared_rows
+                        else "74"
                         if private_rows
                         else "70"
                         if trial_rows
@@ -632,6 +656,23 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                         if row[4] != permitted or row[5] != permitted:
                             raise BffDatabaseAdmissionError()
                 functions = [row for row in functions if row[0] not in VISUAL_FUNCTIONS]
+            if prepared_rows:
+                prepared_functions = [
+                    row
+                    for row in functions
+                    if row[0] == preparation_visual_catalog.FUNCTION
+                ]
+                permitted = category == "authenticated"
+                if len(prepared_functions) != 1 or any(
+                    row[4] != permitted or row[5] != permitted
+                    for row in prepared_functions
+                ):
+                    raise BffDatabaseAdmissionError()
+                functions = [
+                    row
+                    for row in functions
+                    if row[0] != preparation_visual_catalog.FUNCTION
+                ]
             if trial_rows:
                 trial_functions = [
                     row for row in functions if row[0] in trial_functions_set

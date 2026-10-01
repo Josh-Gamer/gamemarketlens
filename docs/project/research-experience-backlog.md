@@ -21,7 +21,7 @@ Existing completed work is preserved. The author owns local artifact retention.
 | 3 | Eligibility explanations and bounded selected-product support exist; requested base research plus edition-specific pricing needs final implementation/acceptance audit |
 | 4 | Delivered selection focus/scroll to preparation |
 | 5 | Delivered collapse of other search results |
-| 6 | Preparation artwork automatic loading remains open |
+| 6 | [Automatic preparation artwork](preparation-artwork.md) implemented with separate finite identity claims; synthetic PG/HTTP and browser acceptance passed. Production adoption and real-image readback remain open |
 | 7 | Contextual Steam controls exist; pre-generation acquisition/age-gate decision remains open |
 | 8 | Delivered unambiguous optional Steam supplement copy |
 | 9 | Delivered Chinese heading punctuation and Methodology wrapping |

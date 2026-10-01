@@ -119,6 +119,14 @@ Joint generation stores deterministic evidence limits and pending checks in its 
 
 ## Presentation images
 
+[Preparation artwork](../project/preparation-artwork.md) adds one automatic
+image for an already verified private identity with an exact admitted IGDB
+binding. Its separate manifest claim and15-minute memory window do not create
+evidence, model work or a saved report; failures leave generation available.
+This requires the independent r6pv0035 extension. Actual production adoption
+remains dated in the runtime baseline; saved-report permissions below are
+separate and unchanged.
+
 [Saved-report visual delivery](../project/saved-report-visual-live-acceptance.md)
 uses an independently admitted exact IGDB game, owner, canonical hash and finite
 window for private Web display/PDF embedding. Web/PDF have separate durable

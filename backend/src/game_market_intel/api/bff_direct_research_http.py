@@ -588,4 +588,14 @@ def build_direct_research_router(
             name="direct_research_" + operation,
             response_model=None,
         )
+    from game_market_intel.api.bff_preparation_presentation import (
+        build_preparation_presentation_router,
+    )
+
+    router.include_router(
+        build_preparation_presentation_router(
+            expected_origin=expected_origin,
+            borrow_runtime=borrow_runtime,
+        )
+    )
     return router

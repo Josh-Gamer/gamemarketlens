@@ -241,6 +241,36 @@ class PostgresqlAuthenticatedPersistenceUnitOfWork:
             raise ValueError("Private visual configuration unavailable.")
         return result
 
+    def prepared_visual_command(
+        self,
+        trial: UUID,
+        manifest: UUID,
+        digest: str,
+        game: int,
+        claim: UUID,
+        *,
+        consume: bool,
+    ) -> bool:
+        self.bound_saved_visual_queries()
+        assert self._session is not None
+        return (
+            self._session.execute(
+                text(
+                    "SELECT gmi.prepared_identity_visual("
+                    ":trial,:manifest,:digest,:game,:claim,:consume)"
+                ),
+                dict(
+                    trial=trial,
+                    manifest=manifest,
+                    digest=digest,
+                    game=game,
+                    claim=claim,
+                    consume=consume,
+                ),
+            ).scalar_one()
+            is True
+        )
+
     def saved_visual_command(
         self, document: str, use: str, claim: UUID, *, consume: bool
     ) -> bool:

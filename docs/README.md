@@ -8,6 +8,7 @@ Start with the question you want to answer. **Current guides describe supported 
 | How do I generate, read, save and manage a report? | [Report workflow](guides/report-workflow.md), [extension](../webextension/README.md) |
 | How do I run or review it locally? | [Local development](guides/local-development.md), [backend](../backend/README.md), [frontend](../frontend/README.md), [retained local data](guides/legacy/README.md) |
 | Which samples and images are current? | [Sample and screenshot classification](guides/samples-and-screenshots.md) |
+| How do verified games gain preparation artwork? | [Bounded automatic preparation imagery](project/preparation-artwork.md) |
 | How is the application composed? | [Architecture](architecture/overview.md), [reports/sources](architecture/reports-and-sources.md), [identity/data](architecture/identity-and-data.md) |
 | What must an agent or maintainer obey? | [Mandatory AGENTS entry](../AGENTS.md), [contracts by subject](contracts/README.md) |
 | What is actually adopted, and what remains open? | [Current handoff](../PROJECT_HANDOFF.md), [runtime baseline](project/runtime-baseline.md), [complete responsibilities](project/responsibilities.md) |

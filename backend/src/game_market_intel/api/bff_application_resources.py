@@ -62,6 +62,7 @@ from game_market_intel.identity.wikidata_transport import (
     WikidataIdentityClient,
 )
 from game_market_intel.publication.assets import IgdbPresentationAssets
+from game_market_intel.publication.preparation_visual import PreparedVisualDelivery
 from game_market_intel.publication.private_saved_visual import (
     PrivateSavedVisualDelivery,
 )
@@ -120,6 +121,12 @@ from game_market_intel.storage.postgresql.password_revalidation_catalog import (
 )
 from game_market_intel.storage.postgresql.password_revalidation_gateway import (
     PasswordRevalidationGateway,
+)
+from game_market_intel.storage.postgresql.preparation_visual_admission import (
+    PreparedVisualAdmission,
+)
+from game_market_intel.storage.postgresql.preparation_visual_catalog import (
+    has_preparation_visual_schema,
 )
 from game_market_intel.storage.postgresql.research_cost import ResearchCostAdmission
 from game_market_intel.storage.postgresql.research_trial import ResearchTrialAdmission
@@ -302,6 +309,7 @@ class BffApplicationResources:
         self._cost_admission: ResearchCostAdmission | None = None
         self._joint_sources: JointSourceAdmission | None = None
         self._trial: ResearchTrialAdmission | None = None
+        self._prepared_visual: PreparedVisualDelivery | None = None
         self._trial_schema = False
         self._joint_schema = False
         self._itad_schema = False
@@ -586,6 +594,24 @@ class BffApplicationResources:
                     self._factories.private_visual_transport,
                 )
                 owned.own_client(visual)
+                if await await_worker(
+                    lambda: has_preparation_visual_schema(engines[0])
+                ):
+                    self._prepared_visual = PreparedVisualDelivery(
+                        PreparedVisualAdmission(
+                            lambda owner: PostgresqlAuthenticatedPersistenceUnitOfWork(
+                                authenticated,
+                                owner_user_id=owner,
+                                revalidate=revalidate,
+                            ),
+                            trial_config.trial_id,
+                        ),
+                        private_visual_credentials,
+                        self._factories.utc_clock,
+                        self._factories.private_visual_transport,
+                        synthetic=self._factories.joint_synthetic,
+                    )
+                    owned.own_client(self._prepared_visual)
             elif config.saved_visual is not None:
                 from game_market_intel.storage.postgresql.visual_admission import (
                     SavedVisualAdmission,
@@ -684,6 +710,7 @@ class BffApplicationResources:
             raise
         finally:
             self._history = None
+            self._prepared_visual = None
             self._cost_admission = None
             self._joint_sources = None
             self._joint_schema = False
@@ -767,6 +794,7 @@ class BffApplicationResources:
                         JointSteamSupplementRegistry(
                             factories.utc_clock, factories.monotonic_clock
                         ),
+                        artwork=self._prepared_visual,
                     ),
                     self._controlled,
                 )

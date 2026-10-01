@@ -291,6 +291,7 @@ class IgdbPresentationAssets:
     transport: httpx.BaseTransport | None = None
     clock: Callable[[], datetime] = lambda: datetime.now(UTC)
     dispatch_permitted: Callable[[], bool] = lambda: True
+    image_limit: int = field(default=3, kw_only=True)
     _used: bool = False
     _guard: threading.Lock = field(default_factory=threading.Lock)
 
@@ -303,6 +304,8 @@ class IgdbPresentationAssets:
         owner_user_id: UUID | None = None,
         preparation_deadline: float | None = None,
     ) -> AssetBundle:
+        if type(self.image_limit) is not int or not 1 <= self.image_limit <= 3:
+            return AssetBundle(status="No game images: invalid image bound.")
         if self.admission is None or not self.admission.permits(
             game_id,
             canonical_sha256,
@@ -477,7 +480,9 @@ class IgdbPresentationAssets:
                         },
                         content=f"fields {fields}; where id = {game_id}; limit 1;",
                     )
-                    selected = select_candidates(json.loads(raw), game_id)
+                    selected = select_candidates(json.loads(raw), game_id)[
+                        : self.image_limit
+                    ]
                     total = 0
                     with httpx.Client(
                         transport=self.transport,

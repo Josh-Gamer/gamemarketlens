@@ -1,0 +1,182 @@
+"""Finite preparation-only artwork; never evidence or saved-report permission."""
+
+from __future__ import annotations
+
+import threading
+from collections.abc import Callable
+from dataclasses import dataclass
+from datetime import datetime, timedelta
+from uuid import UUID, uuid4
+
+import httpx
+
+from game_market_intel.publication.assets import IgdbPresentationAssets, VisualAdmission
+from game_market_intel.publication.web_images import WebImage, WebPresentation
+from game_market_intel.research_reports.joint_contract import JointIdentityManifest
+from game_market_intel.storage.postgresql.preparation_visual_admission import (
+    PreparedVisualAdmission,
+)
+
+
+def prepared_game_id(manifest: JointIdentityManifest) -> int | None:
+    binding = next((b for b in manifest.scope.bindings if b.stream == "igdb"), None)
+    if binding is None or binding.method not in {"canonical_igdb", "official_cross_id"}:
+        return None
+    game = int(binding.provider_id)
+    return game if game <= 2_147_483_647 else None
+
+
+@dataclass(frozen=True, repr=False)
+class PreparedArtwork:
+    owner: UUID
+    manifest: JointIdentityManifest
+    game: int
+    claim: UUID
+    ends_at: datetime
+    presentation: WebPresentation
+
+
+class PreparedVisualDelivery:
+    """At most eight process-memory images; loss never refills a durable claim."""
+
+    def __init__(
+        self,
+        admission: PreparedVisualAdmission,
+        credentials: Callable[[], tuple[str, str]],
+        clock: Callable[[], datetime],
+        transport: Callable[[], httpx.BaseTransport | None] = lambda: None,
+        *,
+        synthetic: bool = False,
+    ) -> None:
+        self._synthetic = synthetic
+        self.admission, self.credentials = admission, credentials
+        self.clock, self.transport = clock, transport
+        self._guard = threading.Lock()
+        self._cache: dict[tuple[UUID, UUID], PreparedArtwork] = {}
+        self._active: set[tuple[UUID, UUID]] = set()
+        self._cancelled = threading.Event()
+        self._worker = threading.Thread(target=self._expiry, daemon=True)
+        self._worker.start()
+
+    def _prune(self) -> None:
+        now = self.clock()
+        for key, item in tuple(self._cache.items()):
+            if now >= item.ends_at:
+                self._cache.pop(key).presentation.close()
+
+    def _expiry(self) -> None:
+        while not self._cancelled.wait(1):
+            with self._guard:
+                self._prune()
+
+    def prepare(
+        self,
+        owner: UUID,
+        manifest: JointIdentityManifest,
+        cancelled: threading.Event,
+    ) -> PreparedArtwork | None:
+        manifest.require_current(self.clock())
+        game = prepared_game_id(manifest)
+        ends_at = min(manifest.expires_at, manifest.verified_at + timedelta(minutes=15))
+        if game is None or self.clock() >= ends_at or cancelled.is_set():
+            return None
+        key = (owner, manifest.manifest_id)
+        with self._guard:
+            self._prune()
+            if self._cancelled.is_set():
+                return None
+            cached = self._cache.get(key)
+            if cached is not None:
+                return cached if cached.manifest == manifest else None
+            if key in self._active or len(self._active) >= 2:
+                return None
+            self._active.add(key)
+        claim = uuid4()
+        presentation: WebPresentation | None = None
+        try:
+            if not self.admission.check(owner, manifest, game, claim, consume=True):
+                return None
+
+            def current() -> bool:
+                return (
+                    not cancelled.is_set()
+                    and not self._cancelled.is_set()
+                    and self.clock() < ends_at
+                    and self.admission.check(owner, manifest, game, claim)
+                )
+
+            grant = VisualAdmission(
+                game,
+                manifest.scope.sha256,
+                manifest.verified_at,
+                ends_at,
+                "private-preparation-visual-v1",
+                True,
+                False,
+                True,
+                owner,
+                "web",
+            )
+            assets = IgdbPresentationAssets(
+                grant,
+                self.credentials,
+                self.transport(),
+                self.clock,
+                current,
+                image_limit=1,
+            ).prepare(
+                game,
+                manifest.scope.sha256,
+                cancelled,
+                owner_user_id=owner,
+            )
+            if assets.cleanup == "unknown":
+                self.close()
+                return None
+            if not assets.images or assets.cleanup != "confirmed" or not current():
+                return None
+            presentation = WebPresentation(grant, assets, synthetic=self._synthetic)
+            item = PreparedArtwork(owner, manifest, game, claim, ends_at, presentation)
+            with self._guard:
+                if self._cancelled.is_set() or cancelled.is_set():
+                    presentation.close()
+                    return None
+                while len(self._cache) >= 8:
+                    self._cache.pop(next(iter(self._cache))).presentation.close()
+                self._cache[key] = item
+            return item
+        except BaseException:
+            if presentation is not None:
+                presentation.close()
+            raise
+        finally:
+            with self._guard:
+                self._active.discard(key)
+
+    def release(self, item: PreparedArtwork, owner: UUID) -> WebImage | None:
+        if (
+            item.owner != owner
+            or self._cancelled.is_set()
+            or self.clock() >= item.ends_at
+            or not self.admission.check(
+                owner,
+                item.manifest,
+                item.game,
+                item.claim,
+            )
+        ):
+            return None
+        return item.presentation.select(
+            item.game,
+            item.manifest.scope.sha256,
+            self.clock(),
+            owner,
+        )
+
+    def close(self) -> None:
+        self._cancelled.set()
+        with self._guard:
+            for item in self._cache.values():
+                item.presentation.close()
+            self._cache.clear()
+        self._worker.join(timeout=2)

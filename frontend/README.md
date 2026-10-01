@@ -46,16 +46,22 @@ for synthetic browser/PG acceptance and separate production adoption.
 
 ## Private report artwork
 
-`PrivateGameVisual` explicitly posts `{}` to the saved report's `/presentation`
-route with current same-origin/CSRF authority. Initial view, hover, remount and
-language/theme changes do not acquire images. The server independently consumes
-Web and PDF allowances before provider work; a failed attempt or process restart
-does not restore them. The component keeps one attempt per mount and does not
-replay503/unknown outcomes. It clears private Blobs on hard401/logout/account
-change and at the server's finite expiry; public immutable asset caching does
-not apply. See [standard wiring and bounded acceptance](../docs/project/saved-report-visual-live-acceptance.md).
-No browser credential or provider URL is introduced. Automatic cache/permission
-requests and a manual retry button are separately queued follow-up work.
+`PrivateGameVisual` automatically requests the saved report's `/presentation`
+route with current same-origin/CSRF authority. The server releases an admitted
+cached image or consumes its finite acquisition before provider work; failure
+or restart does not restore a claim. Separate Web/PDF permissions and expiry
+remain. Preference changes do not renew acquisition. Current owner checks and
+hard invalidation/finite expiry clear private Blobs; public immutable asset
+caching does not apply. See [automatic saved visuals](../docs/project/security-contract-visual-automation.md)
+and [durable cache](../docs/project/durable-saved-report-visual-cache.md).
+
+`PreparedGameVisual` separately requests one image after a private identity
+with a verified IGDB binding is prepared. Its exact-selection POST has no saved
+report ID and adds no report, evidence or model call. Missing/failed images keep
+Generate available. One durable manifest claim,15-minute expiry and current
+owner/session guards bound every request; hard invalidation clears the Blob.
+See [preparation artwork](../docs/project/preparation-artwork.md) for the
+independent optional database extension and separate adoption evidence.
 
 ## Public startup profile
 

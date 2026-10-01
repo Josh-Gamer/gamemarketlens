@@ -2,6 +2,16 @@
 
 Status: compact historical entries and compatibility navigation. Current adopted facts belong to the [handoff](../../PROJECT_HANDOFF.md), not an append-only production log. Entries record bounded results; historical approvals/windows cannot be inherited.
 
+## October1 — Automatic preparation artwork
+
+[Primary record](../project/preparation-artwork.md): one verified preparation
+image, current owner/session/scope guards, finite15-minute memory and durable
+one-use claim. Independent r6pv0035 preserves SC6 and all existing rows.
+Isolated PG/real synthetic HTTP,13 new backend/152 regression cases,26 frontend
+cases, typing/lint and Chrome320/390/640 passed. Delivery/CI/adoption are next;
+productionr6nv0034/SC6 unchanged. No live provider/model/credential or new report.
+Initial errors and omitted200%/native downloads remain. Backlog continues.
+
 ## October1 — Same-session reading continuity
 
 [Primary record](../project/session-reading-continuity.md): final9976bb797fb48b5b2963728abbacd81d3fc27b4f

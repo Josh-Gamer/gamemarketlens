@@ -1,4 +1,5 @@
 import type { ApplicationProfile } from "./applicationProfile";
+import { isJointSelection, type JointSelection } from "./jointSelection";
 import { validPdfDisposition } from "./presentation/downloadName";
 import { privateImageExpiry } from "./privateImageExpiry";
 import { TransportTrace, TransportValidationError, type TransportDiagnostic } from "./transportDiagnostics";
@@ -120,7 +121,7 @@ function decodeProjection(bytes: Uint8Array): unknown {
 
 /** Bounds header wait, streamed storage, chunk count and decoding work. */
 async function exchange<T>(
-  operation: BffOperation | "presentation" | "pdf" | "artifact",
+  operation: BffOperation | "presentation" | "preparation_presentation" | "pdf" | "artifact",
   url: string, init: RequestInit, permit: RequestPermit, maxBytes: number,
   deadlineMs: number, consume: (response: Response, bytes: Uint8Array) => Promise<BffReply<T>> | BffReply<T>
 ): Promise<BffReply<T>> {
@@ -252,23 +253,37 @@ export class BffTransport {
     }
   }
 
-  async presentation(id: string, permit: RequestPermit, signal?: AbortSignal): Promise<BffReply<{
+  async presentation(id: string, permit: RequestPermit, signal?: AbortSignal) {
+    if (!reportId(id)) throw new Error("A saved report is required.");
+    return this.#image("presentation", `/api/v1/reports/${id}/presentation`, "{}", HISTORY_ERRORS, permit, signal);
+  }
+
+  async preparationPresentation(selection: JointSelection, permit: RequestPermit, signal?: AbortSignal) {
+    if (!isJointSelection(selection)) throw new Error("A verified selection is required.");
+    return this.#image("preparation_presentation", "/api/v1/game-identities/trial/presentation",
+      JSON.stringify(selection), ["invalid_request", "forbidden", "authentication_required",
+        "service_unavailable", "research_rate_limited", "source_unavailable"], permit, signal);
+  }
+
+  async #image(operation: "presentation" | "preparation_presentation", path: string, body: string, errorCodes: readonly string[],
+    permit: RequestPermit, signal?: AbortSignal): Promise<BffReply<{
     bytes: Uint8Array; kind: "artwork" | "cover" | "screenshot"; synthetic: boolean; expiresAt: string; expiresMonotonic: number;
   }>> {
     requireCurrent(permit, signal);
     this.#verifyOrigin();
-    if (!reportId(id) || !csrfToken(permit.csrf)) throw new Error("A saved report and current session are required.");
+    if (!csrfToken(permit.csrf)) throw new Error("A current session is required.");
+    if (new TextEncoder().encode(body).length > CONTROL) throw new Error("Request byte budget exceeded.");
     try {
       const started = performance.now();
-      return await exchange("presentation", `/api/v1/reports/${id}/presentation`, {
-        method: "POST", body: "{}", signal, credentials: "same-origin", redirect: "error", cache: "no-store",
+      return await exchange(operation, path, {
+        method: "POST", body, signal, credentials: "same-origin", redirect: "error", cache: "no-store",
         headers: { Accept: "image/jpeg", "Content-Type": "application/json", "X-GMI-CSRF": permit.csrf }
       }, permit, 3 * 1024 * 1024, 60_000, (response, bytes) => {
         if (response.status >= 400) {
           if (!/^application\/json(?:;\s*charset=utf-8)?$/i.test(response.headers.get("Content-Type") ?? "")) throw new Error("Invalid image error.");
           const value = decodeProjection(bytes);
-          const errorOnly = envelopeGuard((item: unknown): item is never => { void item; return false; }, HISTORY_ERRORS);
-          if (!errorOnly(value) || value.errors.length !== 1) throw new Error("Invalid image error projection.");
+          const errorOnly = envelopeGuard((item: unknown): item is never => { void item; return false; }, errorCodes);
+          if (bytes.byteLength > SMALL || !errorOnly(value) || value.errors.length !== 1) throw new Error("Invalid image error projection.");
           return { ok: false as const, failure: { code: value.errors[0].code, status: response.status, outcomeUncertain: response.status >= 500 } };
         }
         const kind = response.headers.get("X-GML-Image-Kind");

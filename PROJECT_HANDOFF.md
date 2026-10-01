@@ -6,6 +6,17 @@ This is a rolling snapshot, not an append-only history. Start with [AGENTS](AGEN
 
 ## Fresh authority and baseline
 
+[Automatic preparation artwork](docs/project/preparation-artwork.md) implements
+item6 fromd9547d6 oncodex/preparation-artwork. One verified identity receives
+one bounded automatic image; failure leaves report generation available.
+Independent r6pv0035 preserves SC6 and all old rows, adding separate owner/session
+claims. Isolated PG/catalog/actual HTTP,13 new backend and152 regression cases,
+26 frontend cases, typing/lint and Chrome320/390/640 keyboard/focus passed.
+Material delivery/CI/deployment are next. Production remainsr6nv0034/SC6;
+no production credential, migration, live image, report generation or download
+is claimed. Real200% not triggered. Initial failures remain in the primary record.
+Remaining backlog continues; no PR/tag/Release.
+
 [Same-session reading continuity](docs/project/session-reading-continuity.md)
 delivered via codex/session-reading-continuity/FF/main: initial4fdf6e3 and final
 9976bb797fb48b5b2963728abbacd81d3fc27b4f, tree5e5f3b65d1835b496c61cd4fe7202e7fdcee59c6.

@@ -4,7 +4,7 @@ import { JOINT_STREAMS, type JointIdentity } from "../jointReport";
 import { selectionSource, selectionId } from "../jointSelection";
 import { sourceNames } from "../presentation/sourceNames";
 import { sourceFailureLabel } from "../presentation/sourceFailure";
-import { GameVisual } from "./GameVisual";
+import { PreparedGameVisual } from "./PreparedGameVisual";
 import "../styles/research-preparation.css";
 import { UiText } from "../i18n/InterfaceLanguage";
 
@@ -12,7 +12,7 @@ export function ResearchPreparation({ identity, pending, children, sourceControl
   identity: JointIdentity; pending: boolean; children: ReactNode; sourceControls?: ReactNode;
 }) {
   return <div className="gml-preparation">
-    <header className="gml-preparation-header"><GameVisual title={identity.selection.selected_title} compact />
+    <header className="gml-preparation-header"><PreparedGameVisual key={JSON.stringify([identity.selection, identity.verified_at])} identity={identity} />
       <div><p className="gml-kicker"><UiText text={"02 / Prepare your research"} /></p><h3 id={identity.private_access || identity.trial_ends_at ? "trial-preparation-heading" : undefined} tabIndex={-1}>{identity.selection.selected_title}</h3>
         <p className="gml-preparation-verified"><ShieldCheck size={16} aria-hidden="true" /><UiText text={identity.private_access || identity.trial_ends_at ? " Game identity verified" : " Previously verified identity"} /></p>
         <p><UiText text={"Review the scope before starting. Sources are requested here; the server checks each permission and allowance at execution."} /></p>

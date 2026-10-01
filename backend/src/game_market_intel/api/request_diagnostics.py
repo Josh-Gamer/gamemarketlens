@@ -172,6 +172,7 @@ def _operation(path: str) -> str:
     fixed = {
         "/api/v1/game-identities/matches/resolve": "identity_search",
         "/api/v1/game-identities/trial/prepare": "identity_prepare",
+        "/api/v1/game-identities/trial/presentation": "preparation_presentation",
         "/api/v1/reports": "report_list",
         "/api/v1/session": "session",
     }
