@@ -89,4 +89,3 @@ export function PreparedGameVisual({ identity }: { identity: JointIdentity }) {
     {unavailable && <p role="status"><UiText text="Artwork is unavailable. You can still generate your report." /></p>}
   </div>;
 }
-
