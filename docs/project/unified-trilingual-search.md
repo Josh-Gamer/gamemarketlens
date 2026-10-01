@@ -5,6 +5,11 @@ Observation date: 2026-10-01. Base: 5b055ef80aaf97fa6de205385dcddb501485e4dd.
 This is the explicitly approved items15/18 search slice. Delivery and full CI
 receipts belong to the current handoff. It does not certify live search quality.
 
+The later [discovery-priority amendment](research-experience-backlog.md) supersedes
+only this record's Han-only scheduling and alphabetical aggregate ordering:
+all input languages may use one uniquely linked exact IGDB identifier, and
+relevance/base-edition context precedes title ordering. Remaining limits persist.
+
 ## Adopted behavior and boundaries
 
 Research has one name input and no search-language dropdown. Every interface

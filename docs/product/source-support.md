@@ -6,10 +6,14 @@ owns the bounded September26,2026 Hollow Knight observation and failures.
 
 Private search accepts English, Simplified and Traditional names in one box,
 independent of interface language. It queries IGDB and Wikidata when admitted.
-For a Han-script query, a unique verified Wikidata game may supply an already
-recorded Latin-script name for the single IGDB query; ambiguity or a slow response
-keeps the original query. This is name discovery, not proof of a cross-source
-identity. No AI translation, extra query or automatic selection is introduced.
+A unique exact name/alias match to a verified Wikidata game can supply its explicit
+numeric IGDB ID for the single IGDB query. The returned identity is independently
+validated; ambiguous names or IDs do not narrow the query. Otherwise a Han-script
+query may use an unambiguous source-recorded Latin name. A slow source keeps the
+original query. Results prioritize query relevance and base/edition context before
+alphabetical ties. This is discovery, not automatic selection or evidence.
+No AI translation or extra request is introduced. See the
+[discovery/backlog record](../project/research-experience-backlog.md).
 A source disabled by configuration is labelled as not queried, separately from an
 actual outage. Empty keyword results do not prove the game is absent from a source.
 See the [unified-search record](../project/unified-trilingual-search.md).

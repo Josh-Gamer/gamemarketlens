@@ -15,6 +15,10 @@ from typing import Literal, cast
 
 from pydantic import ValidationError
 
+from game_market_intel.identity.discovery_priority import (
+    match_priority,
+    source_identity_request,
+)
 from game_market_intel.identity.game_match_models import (
     GameIdentityMatch,
     GameIdentityMatchCapabilities,
@@ -43,6 +47,8 @@ from game_market_intel.identity.models import (
     IdentityErrorCategory,
     IdentityNamedReference,
     IdentityResolveData,
+    IdentityResolveRequest,
+    IgdbIdIdentityRequest,
     NameIdentityRequest,
 )
 from game_market_intel.identity.service import (
@@ -206,12 +212,12 @@ class GameIdentityMatchService:
                 self._resolve_wikidata(wikidata_request),
                 name="g11a-wikidata-identity",
             )
-        # One IGDB query, still inside the shared deadline and durable allowance.
-        # For Han names, use an already projected source name when unambiguous.
-        # No model translation, extra provider attempt, or automatic selection.
+        # One IGDB query inside the same deadline and durable allowance. Prefer
+        # an exact, source-linked identity over a search window full of updates.
+        # This narrows discovery, never selects a report or merges by name alone.
         tasks["igdb"] = asyncio.create_task(
             self._resolve_igdb_with_names(igdb_request, tasks["wikidata"])
-            if "wikidata" in tasks and _has_han_name(request.game_name)
+            if "wikidata" in tasks
             else self._resolve_igdb(igdb_request),
             name="g11a-igdb-identity",
         )
@@ -289,10 +295,22 @@ class GameIdentityMatchService:
         except TimeoutError:
             # A slow secondary source must not prevent the original IGDB search.
             return await self._resolve_igdb(request)
-        query = _source_name_request(request, wikidata)
+        if wikidata.status == "completed" and isinstance(
+            wikidata.data, WikidataIdentityResolveData
+        ):
+            exact = source_identity_request(
+                request, wikidata.data, wikidata.match_enrichments
+            )
+            if exact is not None:
+                return await self._resolve_igdb(exact)
+        query = (
+            _source_name_request(request, wikidata)
+            if _has_han_name(request.game_name)
+            else request
+        )
         return await self._resolve_igdb(query)
 
-    async def _resolve_igdb(self, request: NameIdentityRequest) -> _ProviderAttempt:
+    async def _resolve_igdb(self, request: IdentityResolveRequest) -> _ProviderAttempt:
         try:
             result = await self._identity_service.resolve(request)
         except IdentityServiceError as exc:
@@ -306,6 +324,15 @@ class GameIdentityMatchService:
                 warning_categories=(),
                 error_category=exc.category,
                 message=_igdb_service_error_message(exc),
+            )
+        if isinstance(request, IgdbIdIdentityRequest):
+            # The aggregate operation remains a user name search. The resolver
+            # has independently checked the exact native ID and its core fields.
+            result = IdentityServiceResult(
+                data=IdentityResolveData(
+                    request_mode="name", candidates=result.data.candidates
+                ),
+                warnings=result.warnings,
             )
         return _successful_attempt("igdb", result)
 
@@ -1223,6 +1250,7 @@ def _match_id(
 def _build_matches(
     aggregation_revision: str,
     records: tuple[ProviderIdentityRecord, ...],
+    requested_name: str,
 ) -> tuple[tuple[GameIdentityMatch, ...], tuple[GameIdentityMatchRelation, ...]]:
     matches: list[GameIdentityMatch] = []
     for spec in _match_specs(records):
@@ -1269,7 +1297,7 @@ def _build_matches(
                 capabilities=capabilities,
             )
         )
-    matches.sort(key=lambda match: _match_order(match, records))
+    matches.sort(key=lambda match: _match_order(match, records, requested_name))
     record_to_match = {
         record_id: match.match_id
         for match in matches
@@ -1334,6 +1362,7 @@ def _build_matches(
 def _match_order(
     match: GameIdentityMatch,
     records: tuple[ProviderIdentityRecord, ...],
+    requested_name: str,
 ) -> tuple[object, ...]:
     by_id = {record.record_id: record for record in records}
     members = [by_id[record_id] for record_id in match.member_record_ids]
@@ -1349,10 +1378,11 @@ def _match_order(
         }[match.match_classification]
         return (
             0,
+            *match_priority(requested_name, match, members),
             classification_rank,
-            title,
-            provider_rank,
             provider_ordinal,
+            provider_rank,
+            title,
             match.match_id,
         )
     classification_rank = 0 if match.match_classification == "unresolved" else 1
@@ -1427,7 +1457,9 @@ def aggregate_game_identity_matches(
             "provider_record_ids": [record.record_id for record in records],
         },
     )
-    matches, relations = _build_matches(aggregation_revision, records)
+    matches, relations = _build_matches(
+        aggregation_revision, records, request.game_name
+    )
     return GameIdentityMatchResolveData(
         aggregation_revision=aggregation_revision,
         requested_name=request.game_name,

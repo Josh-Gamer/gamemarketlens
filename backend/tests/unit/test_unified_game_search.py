@@ -67,9 +67,7 @@ def test_source_name_bridges_han_query_but_preserves_original_and_novel(
             matches._wikidata_candidate("Q102", english, "2014 novel"),
             requested_language=language,
             match_enrichments=(
-                matches._wikidata_enrichment(
-                    "Q101", titles=(query, english), igdb_game_ids=("101",)
-                ),
+                matches._wikidata_enrichment("Q101", titles=(query, english)),
             ),
         )
     )
