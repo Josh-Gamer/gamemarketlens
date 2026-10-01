@@ -11,13 +11,17 @@ import { SessionRevocationDialog } from "./SessionRevocationDialog";
 import styles from "./AccountSessionBoundary.module.css";
 import { UiElement, UiText } from "./i18n/InterfaceLanguage";
 
-export function PrivateWorkspace({ children, label = "Protected report workspace" }: { children: ReactNode; label?: string }) {
+export function PrivateWorkspace({ children, label = "Protected report workspace", preserveReading = false }: {
+  children: ReactNode; label?: string; preserveReading?: boolean;
+}) {
   const account = useAccountSession();
-  return account ? <ConfirmedWorkspace account={account} label={label}>{children}</ConfirmedWorkspace> : children;
+  return account ? <ConfirmedWorkspace account={account} label={label} preserveReading={preserveReading}>{children}</ConfirmedWorkspace> : children;
 }
-function ConfirmedWorkspace({ account, label, children }: { account: AccountSession; label: string; children: ReactNode }) {
+function ConfirmedWorkspace({ account, label, children, preserveReading }: {
+  account: AccountSession; label: string; children: ReactNode; preserveReading: boolean;
+}) {
   const state = useSyncExternalStore(account.subscribe, account.snapshot);
-  return state.session ? <PrivateSessionGate key={state.epoch} account={account} label={label}>{children}</PrivateSessionGate> : null;
+  return state.session ? <PrivateSessionGate key={state.epoch} account={account} label={label} preserveReading={preserveReading}>{children}</PrivateSessionGate> : null;
 }
 
 const AccountContext = createContext<AccountSession | null>(null);

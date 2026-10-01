@@ -2,6 +2,16 @@
 
 Status: compact historical entries and compatibility navigation. Current adopted facts belong to the [handoff](../../PROJECT_HANDOFF.md), not an append-only production log. Entries record bounded results; historical approvals/windows cannot be inherited.
 
+## October1 — Same-session reading continuity
+
+[Primary record](../project/session-reading-continuity.md): same-epoch report
+reading survives checks while controls/actions remain gated; hard clearing and
+account security hiding remain.116 focused tests, protected type/build and
+Chrome320/390/640 keyboard/focus/reflow passed. Initial two waiting failures,
+PDF selector correction and viewport mismatch retained. Full material CI and
+delivery are next; no live generation/download or real200% claim. Schema and
+r6nv0034/SC6 unchanged; remaining backlog continues.
+
 ## October1 — Readable Wikidata date observations
 
 [Primary record](../project/readable-wikidata-dates.md): material57481e664d44ddeb94330ed401f1fed3377a2667

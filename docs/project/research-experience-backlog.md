@@ -35,7 +35,7 @@ Existing completed work is preserved. The author owns local artifact retention.
 | 17 | Optional-alias validation fixed earlier; main-game discovery/relevance is this slice |
 | 18 | Unified name/alias lookup and Chinese generation correction delivered; author now reports Unity report success |
 | 19 | [SC4 adoption](provider-native-adoption.md) is verified; [one native Wikidata Genshin root saved](wikidata-profile-response-bound.md), with IGDB evidence present. Wiki response-bound correction passed material CI and was adopted at r4wb0033/SC5 with independent readback; a fresh native Genshin root now acquired Wikidata (A2/5). [Native saved artwork](native-report-artwork.md#october1-production-adoption) passed material CI and was adopted at r6nv0034/SC6 with independent catalog readback; independent live evidence acceptance remains open |
-| 20 | Preserve visible private content and reading position during same-session background revalidation; initial unknown, logout, revocation, hard expiry and account changes still clear/hide it; writes remain gated |
+| 20 | [Readable same-session checks](session-reading-continuity.md) implemented with disabled actions, focus/scroll preservation and unchanged hard clearing;116 focused tests and320/390/640 browser acceptance passed. Exact delivery/CI receipts belong to the handoff |
 
 A delivered UI language is not a translated report. A selected identity is not
 substantive evidence. The above is not full public/human/Release acceptance.

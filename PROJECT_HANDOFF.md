@@ -6,6 +6,16 @@ This is a rolling snapshot, not an append-only history. Start with [AGENTS](AGEN
 
 ## Fresh authority and baseline
 
+[Same-session reading continuity](docs/project/session-reading-continuity.md)
+implements item20 fromcf0f825 oncodex/session-reading-continuity. Report/research
+content stays readable during ordinary same-session checks; controls remain
+disabled, hard boundaries clear private content, account security stays hidden.
+116 focused cases, protected build/typecheck and synthetic Chrome320/390/640
+keyboard/focus/reflow passed. Material delivery/CI/deployment are next.
+Initial timeout/selector/viewport failures remain in the primary record.
+No schema/provider/credential/migration change; r6nv0034/SC6 remains.
+Account A private readback still awaits the pending login handoff.
+
 [Readable Wikidata dates](docs/project/readable-wikidata-dates.md) delivered as
 57481e664d44ddeb94330ed401f1fed3377a2667, tree1b24d266ab211982f0dbb17071494edb6348bc04.
 [CI36908332156](https://github.com/Josh-Gamer/game-market-intelligence-agent/actions/runs/36908332156)/

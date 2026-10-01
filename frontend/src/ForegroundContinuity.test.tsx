@@ -36,7 +36,8 @@ async function selectedWorkspace(bindSteam = true) {
   accounts.push(account);
   render(<StrictMode><AccountSessionProvider account={account}><App /></AccountSessionProvider></StrictMode>);
   fireEvent.click(screen.getByRole("link", { name: "Research" }));
-  const input = await screen.findByRole<HTMLInputElement>("textbox", { name: "Game name" });
+  const input = await screen.findByLabelText<HTMLInputElement>("Game name");
+  expect(input).toHaveRole("textbox");
   fireEvent.change(input, { target: { value: "Synthetic Lantern" } });
   const search = within(input.form!).getByRole("button", { name: "Search games" });
   await act(async () => { fireEvent.click(search); });
@@ -63,12 +64,12 @@ describe("G18F.1 foreground continuity through the real App and BFF transport", 
     const workspace = input.closest("section[aria-label='Protected report workspace']")!;
     expect(workspace).not.toHaveAttribute("style");
     foreground();
-    expect(workspace).toHaveAttribute("hidden");
-    expect(workspace).toHaveAttribute("inert");
+    expect(workspace).not.toHaveAttribute("hidden");
+    expect(workspace).not.toHaveAttribute("inert");
     expect(workspace).not.toHaveAttribute("style");
-    expect(input).not.toBeVisible();
+    expect(input).toBeVisible(); expect(input).toBeDisabled();
     expect(account.snapshot().status).toBe("checking");
-    expect(screen.queryByRole("region", { name: "Protected report workspace" })).not.toBeInTheDocument();
+    expect(screen.getByRole("region", { name: "Protected report workspace" })).toBeVisible();
     expect(() => account.lease()).toThrow();
     expect(fetcher).toHaveBeenCalledTimes(3);
     expect(fetcher.mock.calls[2][0]).toBe("/api/v1/session");
@@ -91,7 +92,7 @@ describe("G18F.1 foreground continuity through the real App and BFF transport", 
     const epoch = account.snapshot().epoch, lease = account.lease();
     for (let i = 0; i < 12; i++) foreground();
     expect(fetcher).toHaveBeenCalledTimes(3);
-    expect(input.closest("[inert]")).not.toBeNull(); expect(input).not.toBeVisible();
+    expect(input.closest("[inert]")).toBeNull(); expect(input).toBeVisible(); expect(input).toBeDisabled();
     fireEvent.click(input.form!.querySelector("button[type=submit]")!);
     expect(fetcher).toHaveBeenCalledTimes(3);
     const touched = { ...active, session: { ...active.session, last_seen_at: "2026-09-11T01:30:00Z", idle_expires_at: "2026-09-11T02:30:00Z" } };
@@ -147,7 +148,7 @@ describe("G18F.1 foreground continuity through the real App and BFF transport", 
     const evidenceText = inspector.textContent;
     expect(inspector).toBeVisible();
     foreground();
-    expect(heading).not.toBeVisible(); expect(inspector).not.toBeInTheDocument();
+    expect(heading).toBeVisible(); expect(inspector).not.toBeInTheDocument();
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     await act(async () => { fresh.resolve(json(active)); await account.check(); });
     expect(screen.getByLabelText("Game name")).toBe(input);

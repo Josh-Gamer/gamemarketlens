@@ -3,9 +3,9 @@ import type { AccountSession } from "./accountSession";
 import styles from "./AccountSessionBoundary.module.css";
 import { UiText, useUiCopy } from "./i18n/InterfaceLanguage";
 
-/** Only geometry and a same-epoch focus reference survive a soft check. */
-export function PrivateSessionGate({ account, label, children }: {
-  account: AccountSession; label: string; children: ReactNode;
+/** A same-epoch report may remain readable; no operation lease is extended. */
+export function PrivateSessionGate({ account, label, children, preserveReading = false }: {
+  account: AccountSession; label: string; children: ReactNode; preserveReading?: boolean;
 }) {
   const t = useUiCopy();
   const workspace = useRef<HTMLElement>(null);
@@ -30,13 +30,17 @@ export function PrivateSessionGate({ account, label, children }: {
   }), [account, measure]);
   const state = useSyncExternalStore(subscribe, account.snapshot);
   const pending = state.status !== "authenticated";
+  const readable = preserveReading && state.status === "checking" && state.session !== null;
+  const hidden = pending && !readable;
   useLayoutEffect(() => {
     confirmed.current = !pending;
     if (!pending) {
       measure();
       const target = restore.current;
       restore.current = null;
-      if (target?.isConnected && document.activeElement?.id === "account-session-status" &&
+      const active = document.activeElement;
+      if (target?.isConnected && (active?.id === "account-session-status" ||
+          (preserveReading && (active === document.body || active === document.documentElement))) &&
           !target.closest("[hidden], [inert], [aria-hidden='true']") && !target.matches(":disabled")) {
         target.focus({ preventScroll: true });
       }
@@ -45,7 +49,7 @@ export function PrivateSessionGate({ account, label, children }: {
       return () => observer?.disconnect();
     }
     const status = document.getElementById("account-session-status");
-    if (restore.current) status?.focus({ preventScroll: true });
+    if (hidden && restore.current) status?.focus({ preventScroll: true });
     const chosenFocus = (event: FocusEvent) => { if (event.target !== status) restore.current = null; };
     const userChoice = () => { restore.current = null; };
     document.addEventListener("focusin", chosenFocus);
@@ -56,16 +60,23 @@ export function PrivateSessionGate({ account, label, children }: {
       document.removeEventListener("pointerdown", userChoice);
       document.removeEventListener("keydown", userChoice);
     };
-  }, [measure, pending]);
-  return <div className={styles.frame} data-session-layout={pending ? "pending" : "confirmed"}>
+  }, [hidden, measure, pending, preserveReading]);
+  return <div className={styles.frame} data-session-layout={readable ? "revalidating" : pending ? "pending" : "confirmed"}>
     {/* An empty SVG's native height attribute reserves measured geometry without inline styling or private content. */}
-    {pending ? <svg aria-hidden="true" focusable="false" width="1" height={size.current} className={styles.spacer} /> : null}
-    <div hidden={!pending} aria-hidden="true" className={styles.placeholder}><UiText text={"Checking session…"} /></div>
-    <section ref={workspace} aria-label={t(label)} hidden={pending} inert={pending} className={styles.workspace}
+    {hidden ? <svg aria-hidden="true" focusable="false" width="1" height={size.current} className={styles.spacer} /> : null}
+    <div hidden={!hidden} aria-hidden="true" className={styles.placeholder}><UiText text={"Checking session…"} /></div>
+    <section ref={workspace} aria-label={t(label)} hidden={hidden} inert={hidden} className={styles.workspace}
       onClickCapture={(event) => { if (account.snapshot().status !== "authenticated") { event.preventDefault(); event.stopPropagation(); } }}
       onChangeCapture={(event) => { if (account.snapshot().status !== "authenticated") event.stopPropagation(); }}
-      onKeyDownCapture={(event) => { if (account.snapshot().status !== "authenticated") { event.preventDefault(); event.stopPropagation(); } }}
+      onKeyDownCapture={(event) => {
+        if (account.snapshot().status === "authenticated") return;
+        event.stopPropagation();
+        const readingKey = ["Tab", "Escape", "PageUp", "PageDown", "Home", "End", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(event.key) ||
+          ((event.ctrlKey || event.metaKey) && ["a", "c"].includes(event.key.toLowerCase())) ||
+          (event.key === " " && event.target instanceof HTMLElement && !event.target.closest("input, textarea, select, button, a, summary, [role='button'], [role='tab']"));
+        if (!readable || !readingKey) event.preventDefault();
+      }}
       onSubmitCapture={(event) => { if (account.snapshot().status !== "authenticated") { event.preventDefault(); event.stopPropagation(); } }}
-    >{children}</section>
+    >{preserveReading ? <fieldset role="presentation" disabled={pending} className={styles.readingControls}>{children}</fieldset> : children}</section>
   </div>;
 }

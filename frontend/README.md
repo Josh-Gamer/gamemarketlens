@@ -150,9 +150,9 @@ save notices and history; search, binding or capability changes never generate.
 A classified age gate requires explicit **Prepare browser handoff**, manual
 provider handling and separate extension Send. Pairing secrets remain in memory;
 the DOM marker has only its existing bounded non-secret fields. Binding/capability
-changes and hard session invalidation clear old work. Soft checks keep private
-content hidden/inert; queued pairing expiry cannot abort an already consumed and
-submitted request. Real component/workflow tests cover both capabilities.
+changes and hard session invalidation clear old work. Soft checks keep the report
+readable with operations gated; queued pairing expiry cannot abort an already
+consumed and submitted request. Real component/workflow tests cover both capabilities.
 Offline tests do not accept real hosted Send; hosted research stays closed.
 Server configuration remains the final gate.
 
@@ -163,8 +163,9 @@ unavailable states. [R4 account UX](../docs/contracts/identity/r4_account_ux_ses
 keeps the public brand and navigation mounted across them. Confirmed sessions
 show **Signed in** beside the independent Account navigation link. The Account
 page contains sign-out and security controls; session inventory loads only on
-request. Ordinary foreground checks keep the public header stable while the
-existing private-content gate hides/inerts the workspace. A failed check presents
+request. Ordinary foreground checks keep the public header and same-epoch report
+readable while actions are disabled; account security details stay hidden/inert.
+A failed check presents
 one explanation and an explicit retry without claiming the session expired. Session ID/times, manual
 check and rotation are further folded under **Session details / Advanced**.
 Anonymous users see **Sign in**; unavailable checks offer **Retry session check**,
@@ -182,18 +183,20 @@ rotation, relevant page lifecycle events and a minimal peer-tab invalidation
 signal. An uncertain account mutation requires an explicit new check. The
 [G18F.1 correction](../docs/contracts/reports/phase_6g_g18f_1_foreground_continuity.md) separates
 ordinary foreground and explicit session checks from those hard boundaries.
-While checking, one in-memory workspace candidate stays mounted but hidden and
-inert; portals, bridge submission and new private requests are gated. Only a
-fresh strict BFF response with the same session ID, c1, creation and absolute
-expiry restores it. Normal touch fields may advance. Failure, uncertainty or
-changed credentials destroys the candidate permanently.
-R4 retains the last confirmed workspace height in memory using an empty native
-SVG spacer and opaque public placeholder while the private section remains
-`hidden`/`inert` with CSS-owned `display: none`. Same-epoch confirmation restores
-the same subtree. Focus returns with `preventScroll` only if its node is still
-valid and the user has not chosen another focus. Hard invalidation unmounts the
-private tree, dimensions and focus references. Portal confirmations expire at
-every check and require a new explicit confirmation after resumption.
+[Same-session reading continuity](../docs/project/session-reading-continuity.md)
+keeps the report/research candidate visible and accessible while checking. A native
+disabled fieldset blocks forms; capture guards block private click/keyboard actions.
+Scrolling, text selection/copy and keyboard reading remain available. Portals,
+bridge submission and new private requests stay gated. Only a fresh strict BFF
+response with the same session ID, c1, creation and absolute expiry restores
+actions. Normal touch fields may advance. Failure, uncertainty or changed
+credentials destroys the candidate permanently.
+Account security content retains R4's hidden/inert presentation and measured SVG
+spacer. The report needs no replacement placeholder or forced focus move. Focus
+lost through native disabling returns with `preventScroll` only if its node is
+still valid and the user has not chosen another focus. Hard invalidation unmounts
+the private tree, dimensions and focus references. Portal confirmations expire
+at every check and require a new explicit confirmation after resumption.
 
 Already dispatched results and downloads wait for that confirmation within
 their original byte/time limits and original scope. There is no automatic
@@ -209,9 +212,10 @@ Unconsumed pairings still expire while checking. Submitted requests retain
 their original deadline, scope and hard-invalidation rules, including scope
 changes after marker removal.
 A failed or unknown response never starts a replacement pairing automatically
-and does not establish that the server saved nothing. The session gate keeps
-hidden/inert and subtree identity while its CSS Module owns `display: none`.
-This correction has its own acceptance record and delivery gate.
+and does not establish that the server saved nothing. Its original hidden/inert
+presentation is narrowly superseded by the report reading-continuity amendment;
+the pairing/settlement boundaries remain unchanged.
+This correction retains its own historical acceptance record.
 
 Current generation remains separate from history capture. Saved, unavailable,
 uncertain, committed-response-unavailable and conflict capture outcomes remain

@@ -182,7 +182,7 @@ function ApplicationContent({ ready = true, epoch = 0 }: { ready?: boolean; epoc
     {destination === "not-found" && <NotFoundPage />}
     <div className="gml-private-pages" hidden={destination !== "research" && destination !== "recent-reports"}>
     {account ? <PrivateAccessNotice /> : <BackendHealthSummary healthEnvelope={healthEnvelope} status={backendHealthStatus} />}
-    <PrivateWorkspace>
+    <PrivateWorkspace preserveReading>
     {privateVisited ? <UiElement as={LazyWorkspaceBoundary} textProps={["label", "returnLabel"]}
       active={privateActive} boundaryId="saved-capacity" label="Saved reports"
       onReturn={() => { void navigate("/"); }} returnLabel="Home"

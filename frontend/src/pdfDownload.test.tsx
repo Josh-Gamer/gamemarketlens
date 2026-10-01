@@ -64,11 +64,16 @@ async function mountPdf(next: () => Promise<Response>) {
   const artworkStatus = await screen.findByText("No permitted artwork is available. You can request permission again.");
   expect(artworkStatus).toHaveAttribute("role", "status");
   expect(fetcher.mock.calls.filter(([path]) => String(path).endsWith("/presentation"))).toHaveLength(1);
-  return { account, fetcher, button: await screen.findByRole("button", { name: "Download PDF" }) };
+  const header = artworkStatus.closest("header");
+  expect(header).not.toBeNull();
+  return { account, fetcher, button: within(header!).getByRole("button", { name: "Download PDF" }) };
 }
 
 function pdfStatus(message: string) {
-  const result = within(screen.getByRole("region", { name: value.report.research_object.title })).getByText(message);
+  const result = screen.getByText(message);
+  const report = result.closest("section[aria-labelledby]");
+  expect(report).toHaveRole("region");
+  expect(report).toHaveAccessibleName(value.report.research_object.title);
   expect(result).toHaveAttribute("role", "status");
   return result;
 }
@@ -95,9 +100,11 @@ it.each(["origin", "cloudflare"])("%s: debounces report clicks and releases the 
   expect(anchor.download).toBe(`GameMarketLens-${value.report.research_object.title}-English-${date}.pdf`);
   expect(pdfStatus("PDF download requested; check your browser's download list to confirm it was saved.")).toHaveTextContent("download requested");
   expect(fetcher.mock.calls.filter(([path]) => String(path).endsWith("/presentation"))).toHaveLength(1);
-  fireEvent.click(screen.getByText("Advanced downloads · Canonical originals"));
-  expect(screen.getByRole("button", { name: "Download original JSON" })).toBeVisible();
-  expect(screen.getByRole("button", { name: "Download original Markdown" })).toBeVisible();
+  const advanced = screen.getByText("Advanced downloads · Canonical originals");
+  fireEvent.click(advanced);
+  const downloads = within(advanced.closest("details")!);
+  expect(downloads.getByRole("button", { name: "Download original JSON" })).toBeVisible();
+  expect(downloads.getByRole("button", { name: "Download original Markdown" })).toBeVisible();
   act(() => account.dispose()); expect(revoke).toHaveBeenCalledWith("blob:synthetic-pdf");
 });
 

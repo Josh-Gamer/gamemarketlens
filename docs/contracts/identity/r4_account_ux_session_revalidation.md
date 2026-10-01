@@ -1,6 +1,19 @@
 # R4 - Account UX and Layout-Stable Session Revalidation
 
-## Scope and baseline
+## October1 reading-continuity amendment
+
+Current normative amendment: [same-session reading continuity](../../project/session-reading-continuity.md)
+allows the opted-in report/research workspace to remain visible and accessible
+while a previously confirmed same-epoch session is checked. Form controls and
+all private operations remain gated. Account security content keeps the original
+hidden/inert behavior. Initial unknown, logout, revocation, hard expiry, failed
+checks and changed credentials still discard private content through the existing
+session owner. This supersedes only the report workspace's soft-check hiding and
+forced-status-focus behavior below. The original dated implementation and browser
+acceptance remain historical evidence; all other isolation, portal, request,
+deadline and result-release boundaries remain authoritative.
+
+## Original scope and baseline
 
 Approved runtime slice: account presentation, public/private React composition,
 layout-preserving soft checks, necessary confirmation portals, focused regression,

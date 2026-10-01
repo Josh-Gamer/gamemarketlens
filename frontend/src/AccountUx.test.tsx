@@ -134,7 +134,7 @@ describe("R4 account UX through actual AccountSession, BffTransport and App", ()
       "/api/v1/session", "/api/v1/reports", "/api/v1/reports", "/api/v1/session", "/api/v1/reports"
     ]);
   });
-  it.each([false, true])("preserves measured layout and input, and restores focus only without user focus choice (%s)", async (userChoice) => {
+  it.each([false, true])("keeps the same report workspace visible and respects focus choice during a soft check (%s)", async (userChoice) => {
     const fresh = deferred<Response>(), fetcher = vi.fn().mockResolvedValueOnce(json(active)).mockReturnValue(fresh.promise);
     const { account } = setup(fetcher);
     const input = await screen.findByLabelText<HTMLInputElement>("Game name");
@@ -146,21 +146,24 @@ describe("R4 account UX through actual AccountSession, BffTransport and App", ()
     let checking!: Promise<void>;
     act(() => { checking = account.check(); });
     expect(brand()).toBe(heading); expect(heading).toBeVisible(); noAuthorization();
-    expect(input).not.toBeVisible(); expect(workspace).toHaveAttribute("hidden"); expect(workspace).toHaveAttribute("inert");
-    expect(frame.querySelector("svg")).toHaveAttribute("height", "2400");
-    expect(frame.querySelector("svg")).not.toHaveTextContent("Retained draft");
+    expect(input).toBeVisible(); expect(input).toBeDisabled();
+    expect(workspace).not.toHaveAttribute("hidden"); expect(workspace).not.toHaveAttribute("inert");
+    expect(frame).toHaveAttribute("data-session-layout", "revalidating");
+    expect(workspace.getBoundingClientRect().height).toBe(2400);
+    expect(frame.querySelector("svg")).toBeNull();
     expect(screen.getByRole("region", { name: "Account" })).toHaveAttribute("data-session-quiet", "true");
     expect(screen.getByRole("link", { name: "Account" })).toHaveAccessibleDescription("Checking…");
     expect(frame).not.toHaveAttribute("style"); expect(workspace).not.toHaveAttribute("style");
-    expect(document.getElementById("account-session-status")).toHaveFocus();
+    expect(document.getElementById("account-session-status")).not.toHaveFocus();
+    expect(focus).not.toHaveBeenCalled();
     expect(() => account.lease()).toThrow();
     fireEvent.submit(input.form!); expect(fetcher).toHaveBeenCalledTimes(2);
     if (userChoice) { heading.tabIndex = -1; heading.focus(); }
     await act(async () => { fresh.resolve(json(active)); await checking; });
     expect(screen.getByLabelText("Game name")).toBe(input); expect(input).toHaveValue("Retained draft");
-    expect(input).toBeVisible(); expect(frame.querySelector("svg")).toBeNull();
+    expect(input).toBeVisible(); expect(input).toBeEnabled(); expect(frame.querySelector("svg")).toBeNull();
     if (userChoice) { expect(heading).toHaveFocus(); expect(focus).not.toHaveBeenCalled(); }
-    else { expect(input).toHaveFocus(); expect(focus).toHaveBeenCalledWith({ preventScroll: true }); }
+    else { expect(input).toHaveFocus(); expect(focus).not.toHaveBeenCalled(); }
     expect(fetcher).toHaveBeenCalledTimes(2);
   });
   it("hides account details and expires the session portal through a soft check", async () => {
