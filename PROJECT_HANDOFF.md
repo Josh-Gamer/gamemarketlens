@@ -13,7 +13,10 @@ credential closure17:26:43Z and resumed Render dep-dav9fpe7bikc73f9j84g Live
 from ed6af8b (October1,13:27:01EDT,1m30s). No account/report/membership/allowance
 rows changed; full private rows were not read. This receipt is Markdown-only;
 runtime/new layout/real200%/native-download suites are omitted, not passed.
-Other backlog items and independent live generation without IGDB remain open.
+This receipt was delivered through codex/native-artwork-adoption/FF/main as
+ab698375fdd4002600b4edbdfd57c4cebf0c69ad; fresh native refs/direct remote and
+GitHub connector agreed. Live artwork readback awaits account A login.
+Other backlog and independent generation without IGDB remain open.
 
 Native saved-artwork material9cf676d450f715d584b629ee78beedc81dfb393c
 (tree dfbb9e31fbd0a0a226118234761343f77b5aef04) passed CI36896976967/

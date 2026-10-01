@@ -9,7 +9,9 @@ one migration committed17:25:44Z, independent17:26:26Z catalog readback verified
 r6nv0034/gml-security-v6-native-visual and durable visuals; credential process
 closed17:26:43Z. Resumed Render dep-dav9fpe7bikc73f9j84g from ed6af8b Live,1m30s.
 No account/report/membership/allowance row changes or full private-row reads.
-Markdown-only receipt: runtime/native suites omitted, not passed.
+Markdown-only receipt ab69837 delivered via codex/native-artwork-adoption/FF/main;
+native refs/direct remote and connector agreed. Runtime/native suites omitted,
+not passed. Live artwork readback awaits A login.
 Earlier material9cf676d passed CI36896976967/job110486300788 with10135 backend/
 two skips,658-file typing,847-file Ruff and both CLI paths; frontend/extension
 scope-SKIPPED. Exact PG/HTTP/closed-grant/no-image proof and preflight failures
