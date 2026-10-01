@@ -37,10 +37,11 @@ Existing completed work is preserved. The author owns local artifact retention.
 | 19 | [SC4 adoption](provider-native-adoption.md) is verified; [one native Wikidata Genshin root saved](wikidata-profile-response-bound.md), with IGDB evidence present. Wiki response-bound correction passed material CI and was adopted at r4wb0033/SC5 with independent readback; a fresh native Genshin root now acquired Wikidata (A2/5). [Native saved artwork](native-report-artwork.md#october1-production-adoption) passed material CI and was adopted at r6nv0034/SC6 with independent catalog readback; independent live evidence acceptance remains open |
 | 20 | [Readable same-session checks](session-reading-continuity.md) implemented with disabled actions, focus/scroll preservation and unchanged hard clearing;116 focused tests and320/390/640 browser acceptance passed. Exact delivery/CI receipts belong to the handoff |
 
-Item21 (subsequently approved): Library should prefer a verified game cover,
-then verified artwork, then a uniform missing-image icon. Existing reports must
-work without regeneration. [Compact thumbnail distortion](readable-igdb-dates.md)
-is repaired; cover acquisition and final acceptance remain open.
+Item21: [Library cover thumbnails](library-cover-thumbnails.md) implement verified
+cover, then verified artwork, then a uniform missing-image icon. Existing reports
+use admitted cached bytes without regeneration; consumed claims are not refilled.
+Local/offline browser acceptance passed; CI/deployment/live receipts belong to
+the handoff. The earlier [compact distortion fix](readable-igdb-dates.md) is retained.
 
 Item22 (subsequently approved): refresh the browser extension with GameMarketLens
 branding, visual components and English/Simplified/Traditional interface copy.

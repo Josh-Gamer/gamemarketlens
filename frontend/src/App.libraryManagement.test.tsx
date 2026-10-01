@@ -31,6 +31,9 @@ function mount(path: string, authenticated = true) {
     if (path === "/api/v1/auth/capabilities") return Promise.resolve(json({ public_sign_up_enabled: false }));
     if (path === "/api/v1/reports") return Promise.resolve(json({ reports: deleted ? [] : [saved.summary],
       retention: { policy: "per_user_five_explicit_delete", retention_limit: 5, secure_erase_guaranteed: false } }));
+    if (path === `/api/v1/reports/${saved.summary.report_id}/presentation?view=thumbnail`) return Promise.resolve(
+      new Response(JSON.stringify({ data: null, warnings: [], errors: [{ code: "report_not_found" }] }),
+        { status: 404, headers: { "Content-Type": "application/json" } }));
     if (path === "/api/v1/reports/" + saved.summary.report_id && init?.method === "DELETE") {
       deleted = true; return Promise.resolve(json({ operation: "delete", outcome: "completed", report_id: saved.summary.report_id }));
     }
@@ -44,7 +47,8 @@ function mount(path: string, authenticated = true) {
 }
 it("navigates from research, toggles row actions in the library and refreshes capacity after confirmed deletion", async () => {
   const { fetcher } = mount("/research");
-  fireEvent.click(await screen.findByRole("button", { name: "Manage saved reports" }));
+  // The capacity control and Library are both lazy route boundaries.
+  fireEvent.click(await screen.findByRole("button", { name: "Manage saved reports" }, { timeout: 3000 }));
   // Wait for the lazy library before walking its accessible control tree.
   await screen.findByText("Clockwork Orchard", {}, { timeout: 3000 });
   expect(screen.getByRole("button", { name: "Open saved report: Clockwork Orchard" })).toBeVisible();
@@ -65,7 +69,8 @@ it("navigates from research, toggles row actions in the library and refreshes ca
   await screen.findByText("Saved reports: 0/5.");
   expect(await screen.findByText("No recent reports have been saved yet.")).toBeVisible();
   expect(fetcher.mock.calls.filter(([, init]) => init?.method === "DELETE")).toHaveLength(1);
-  expect(fetcher.mock.calls.filter(([path, init]) => String(path).includes(saved.summary.report_id) && init?.method !== "DELETE")).toHaveLength(0);
+  expect(fetcher.mock.calls.filter(([path, init]) => String(path).includes(saved.summary.report_id) && init?.method !== "DELETE").map(([path]) => String(path)))
+    .toEqual([`/api/v1/reports/${saved.summary.report_id}/presentation?view=thumbnail`]);
 });
 it("offers the branded login entry before starting authorization, without collecting a password", async () => {
   const { account } = mount("/account", false);

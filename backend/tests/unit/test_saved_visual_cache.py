@@ -84,6 +84,11 @@ def test_web_cache_and_pdf_have_independent_durable_claims(delivery: Delivery) -
     owner, scenario, secrets, _, _ = delivery
     first, cached = prepare(owner)
     assert len(first.images) == 3 and not cached
+    assert [image.provenance.kind for image in first.images] == [
+        "cover",
+        "artwork",
+        "screenshot",
+    ]
     calls = tuple(scenario.calls)
     second, cached = prepare(owner)
     assert cached and second.images == first.images and second.requests == ()

@@ -76,6 +76,8 @@ def private_presentation(
     detail: OwnedAutomaticReportDetail,
     report: JointReportExport,
     cancelled: threading.Event | None = None,
+    *,
+    thumbnail: bool = False,
 ) -> Response:
     from game_market_intel.api.bff_report_history_http import safe_report_error
 
@@ -115,6 +117,7 @@ def private_presentation(
             presentation,
             visual,
             cancel,
+            thumbnail=thumbnail,
         )
         return response
 
@@ -128,6 +131,8 @@ def _release_presentation(
     presentation: WebPresentation,
     visual: VisualPreparation | None,
     cancelled: threading.Event,
+    *,
+    thumbnail: bool = False,
 ) -> Response:
     from game_market_intel.api.bff_report_history_http import (
         _failure,
@@ -138,7 +143,9 @@ def _release_presentation(
     if game_id is None:
         return safe_report_error(404, "report_not_found")
     digest = hashlib.sha256(detail.report_json_bytes).hexdigest()
-    image = presentation.select(game_id, digest, runtime.pdf_clock(), context.user_id)
+    image = presentation.select(
+        game_id, digest, runtime.pdf_clock(), context.user_id, thumbnail=thumbnail
+    )
     release = runtime.authentication.session.mutation_guard.authorize(
         metadata,
         business_activity=False,

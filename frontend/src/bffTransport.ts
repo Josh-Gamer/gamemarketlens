@@ -253,9 +253,10 @@ export class BffTransport {
     }
   }
 
-  async presentation(id: string, permit: RequestPermit, signal?: AbortSignal) {
-    if (!reportId(id)) throw new Error("A saved report is required.");
-    return this.#image("presentation", `/api/v1/reports/${id}/presentation`, "{}", HISTORY_ERRORS, permit, signal);
+  async presentation(id: string, permit: RequestPermit, signal?: AbortSignal, view: "hero" | "thumbnail" = "hero") {
+    if (!reportId(id) || (view !== "hero" && view !== "thumbnail")) throw new Error("A saved report image is required.");
+    const suffix = view === "thumbnail" ? "?view=thumbnail" : "";
+    return this.#image("presentation", `/api/v1/reports/${id}/presentation${suffix}`, "{}", HISTORY_ERRORS, permit, signal);
   }
 
   async preparationPresentation(selection: JointSelection, permit: RequestPermit, signal?: AbortSignal) {

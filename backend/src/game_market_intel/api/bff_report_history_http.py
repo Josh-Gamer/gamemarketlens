@@ -80,6 +80,7 @@ class _Input:
     report_id: str | None
     artifact_kind: Literal["markdown", "json"] | None
     capacity_check: bool = False
+    thumbnail: bool = False
 
 
 def _metadata(
@@ -89,8 +90,9 @@ def _metadata(
     headers, fields = common.raw_headers(request)
     query = scope.get("query_string", b"")
     capacity_check = operation == "list" and query == b"view=capacity"
+    thumbnail = operation == "presentation" and query == b"view=thumbnail"
     if (
-        (query and not capacity_check)
+        (query and not (capacity_check or thumbnail))
         or scope.get("scheme") != "https"
         or any(name in headers for name in _REJECTED_HEADERS)
     ):
@@ -169,7 +171,7 @@ def _metadata(
         session.mutation_guard.preflight_metadata(metadata)
     ):
         raise common.RejectedRequest(403)
-    return _Input(metadata, length, report_id, kind, capacity_check)
+    return _Input(metadata, length, report_id, kind, capacity_check, thumbnail)
 
 
 def _response(
@@ -292,7 +294,13 @@ def _operation(
             if type(projected.json_export) is not JointReportExport:
                 return safe_report_error(404, "report_not_found")
             return private_presentation(
-                runtime, metadata, context, detail, projected.json_export, cancelled
+                runtime,
+                metadata,
+                context,
+                detail,
+                projected.json_export,
+                cancelled,
+                thumbnail=value.thumbnail,
             )
         assert value.artifact_kind is not None
         markdown = value.artifact_kind == "markdown"

@@ -2,7 +2,7 @@ import { ArrowUpRight, GitBranch } from "lucide-react";
 import type { ReportSummaryPresentation } from "../reportWorkflow";
 import { AUTOMATIC_REPORT_FAMILY_LABELS } from "../automaticReportHistory";
 import { dateLabel } from "../presentation/format";
-import { GameVisual } from "./GameVisual";
+import { PrivateGameVisual } from "./PrivateGameVisual";
 import Button from "./ui/button";
 import "../styles/library.css";
 import { useUiCopy, UiText } from "../i18n/InterfaceLanguage";
@@ -15,7 +15,7 @@ export function LibraryReportRow({ report, selected, disabled, onOpen, onDelete,
 }) {
   const t = useUiCopy();
   return <article className="gml-library-row" data-selected={selected || undefined}>
-    <GameVisual title={report.title} compact />
+    <PrivateGameVisual title={report.title} reportId={report.family === "joint_game_evidence" ? report.id : undefined} enabled compact />
     <div className="gml-library-row-copy">
       <p className="gml-kicker">{report.family === "joint_game_evidence" ? <UiText text={"Joint game evidence · 14 sections"} /> : <UiText text={AUTOMATIC_REPORT_FAMILY_LABELS[report.family]} />}</p>
       <h3>{report.title}</h3>

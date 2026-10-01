@@ -16,7 +16,8 @@ export function GameVisual({ title, src, kind = "artwork", credit, synthetic = f
   const shown = safe && failed !== src;
   return <figure className={["gml-game-visual", "gml-game-visual-" + kind, compact ? "gml-game-visual-compact" : ""].join(" ")}>
     {shown ? <img src={src} alt={t("{value1} · {value2}", { value1: title, value2: t(kind) })} width={kind === "cover" ? 600 : 1200} height={kind === "cover" ? 800 : 675}
-      loading="lazy" onLoad={event => setSmall(event.currentTarget.naturalWidth < 600)} onError={() => setFailed(src ?? null)} /> :
+      loading="lazy" onLoad={event => setSmall(event.currentTarget.naturalWidth < 600)} onError={() => setFailed(src ?? null)} /> : compact ?
+      <div className="gml-game-visual-empty" role="img" aria-label={t("Image unavailable")}><ImageOff aria-hidden="true" /></div> :
       <div className="gml-game-visual-empty"><BrandMark /><span className="gml-game-monogram" aria-hidden="true">{Array.from(title.trim())[0] ?? "G"}</span>
         <span className="gml-game-visual-caption"><ImageOff size={15} aria-hidden="true" /> {failed ? <UiText text={"Image unavailable"} /> : <UiText text={"Research without artwork"} />}</span></div>}
     {shown && <figcaption>{synthetic ? <UiText text={"Synthetic demonstration artwork"} /> : credit ?? <UiText text={"Presentation image"} />}{small ? <UiText text={" · Low resolution source"} /> : ""}</figcaption>}

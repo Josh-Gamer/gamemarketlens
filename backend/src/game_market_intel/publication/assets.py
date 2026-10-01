@@ -198,7 +198,9 @@ class _Candidate:
     height: int
 
 
-def select_candidates(payload: object, game_id: int) -> tuple[_Candidate, ...]:
+def select_candidates(
+    payload: object, game_id: int, *, prefer_cover: bool = False
+) -> tuple[_Candidate, ...]:
     if type(payload) is not list or len(payload) != 1 or type(payload[0]) is not dict:
         raise AssetUnavailable()
     game = payload[0]
@@ -266,8 +268,20 @@ def select_candidates(payload: object, game_id: int) -> tuple[_Candidate, ...]:
         )
         for kind in ("artwork", "cover", "screenshot")
     }
-    # Spend the existing three-image budget on one hero and distinct screenshots.
-    # A portrait cover fills a spare slot only when fewer screenshots are available.
+    # Web reserves a slot for the Library cover without increasing the image budget.
+    if prefer_cover:
+        selected_web: list[_Candidate] = []
+        for candidate in (
+            *ranked["cover"][:1],
+            *ranked["artwork"][:1],
+            *ranked["screenshot"],
+        ):
+            if len(selected_web) == 3:
+                break
+            if all(candidate.image_id != item.image_id for item in selected_web):
+                selected_web.append(candidate)
+        return tuple(selected_web)
+    # PDF keeps one hero and up to two distinct screenshots.
     selected = (ranked["artwork"] or ranked["cover"])[:1]
     for candidate in (*ranked["screenshot"], *ranked["cover"][:1]):
         if len(selected) == 3:
@@ -292,6 +306,7 @@ class IgdbPresentationAssets:
     clock: Callable[[], datetime] = lambda: datetime.now(UTC)
     dispatch_permitted: Callable[[], bool] = lambda: True
     image_limit: int = field(default=3, kw_only=True)
+    prefer_cover: bool = field(default=False, kw_only=True)
     _used: bool = False
     _guard: threading.Lock = field(default_factory=threading.Lock)
 
@@ -304,8 +319,12 @@ class IgdbPresentationAssets:
         owner_user_id: UUID | None = None,
         preparation_deadline: float | None = None,
     ) -> AssetBundle:
-        if type(self.image_limit) is not int or not 1 <= self.image_limit <= 3:
-            return AssetBundle(status="No game images: invalid image bound.")
+        if (
+            type(self.image_limit) is not int
+            or not 1 <= self.image_limit <= 3
+            or type(self.prefer_cover) is not bool
+        ):
+            return AssetBundle(status="No game images: invalid image selection.")
         if self.admission is None or not self.admission.permits(
             game_id,
             canonical_sha256,
@@ -480,9 +499,9 @@ class IgdbPresentationAssets:
                         },
                         content=f"fields {fields}; where id = {game_id}; limit 1;",
                     )
-                    selected = select_candidates(json.loads(raw), game_id)[
-                        : self.image_limit
-                    ]
+                    selected = select_candidates(
+                        json.loads(raw), game_id, prefer_cover=self.prefer_cover
+                    )[: self.image_limit]
                     total = 0
                     with httpx.Client(
                         transport=self.transport,

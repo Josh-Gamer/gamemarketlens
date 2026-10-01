@@ -71,7 +71,13 @@ class WebPresentation:
             )
 
     def select(
-        self, game_id: int, canonical_sha256: str, now: datetime, owner_user_id: UUID
+        self,
+        game_id: int,
+        canonical_sha256: str,
+        now: datetime,
+        owner_user_id: UUID,
+        *,
+        thumbnail: bool = False,
     ) -> WebImage | None:
         with self._lock:
             admission = self._admission
@@ -79,7 +85,12 @@ class WebPresentation:
                 game_id, canonical_sha256, now, owner_user_id
             ):
                 return None
-            for kind in ("artwork", "cover", "screenshot"):
+            kinds = (
+                ("cover", "artwork")
+                if thumbnail
+                else ("artwork", "cover", "screenshot")
+            )
+            for kind in kinds:
                 for item in self._assets.images:
                     p = item.provenance
                     if (

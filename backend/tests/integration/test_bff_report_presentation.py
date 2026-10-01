@@ -245,9 +245,16 @@ def test_image_release_rechecks_authority_after_preparation(
                 canonical_sha256: str,
                 now: datetime,
                 owner_user_id: UUID,
+                *,
+                thumbnail: bool = False,
             ) -> WebImage | None:
                 result = original_select(
-                    self, game_id, canonical_sha256, now, owner_user_id
+                    self,
+                    game_id,
+                    canonical_sha256,
+                    now,
+                    owner_user_id,
+                    thumbnail=thumbnail,
                 )
                 assert result is not None and memory.active == 0
                 if action == "delete":

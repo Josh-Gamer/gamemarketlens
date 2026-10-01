@@ -197,6 +197,7 @@ class VisualPreparation:
             transport=self.owner.transport(),
             clock=self.owner.clock,
             dispatch_permitted=permitted,
+            prefer_cover=self.use == "web",
         )
         self.bundle = adapter.prepare(
             self.game,
