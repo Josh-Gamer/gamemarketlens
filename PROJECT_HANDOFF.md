@@ -26,8 +26,10 @@ committed r6pv0035 at20:53:57Z and independently re-read the exact catalog at
 20:54:43Z. Resumed Render dep-davch98u01pc73e86iqg from238bb49 is Live
 (October1 16:55:01 EDT, 1m23s). Real preparation-image acceptance awaits
 account A login; no new report or download. This docs-only adoption record
-omits new runtime/browser suites; real 200% was not triggered. Its Git delivery
-is next. Remaining backlog continues; no PR/tag/Release.
+omits new runtime/browser suites; real 200% was not triggered. Adoption receipt
+215b8577849eefcd79a97177aa9e256c261a19cc was delivered through
+codex/preparation-artwork-adoption / FF / main. Remaining backlog continues;
+no PR/tag/Release.
 
 [Same-session reading continuity](docs/project/session-reading-continuity.md)
 delivered via codex/session-reading-continuity/FF/main: initial4fdf6e3 and final

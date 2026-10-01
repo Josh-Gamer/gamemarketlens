@@ -18,9 +18,10 @@ The subsequent [production adoption](../project/preparation-artwork.md#october1-
 committed r6pv0035 at20:53:57Z, independently read back at20:54:24Z and closed
 the credential process at20:54:43Z. SC6 and old rows remain unchanged. Render
 dep-davch98u01pc73e86iqg resumed238bb49 successfully (16:55:01 EDT, 1m23s).
-The docs-only adoption record awaits Git delivery; new runtime suites are
-omitted. Live preparation-image acceptance awaits account A login. No new
-report/download/200% claim. Initial failures and remaining backlog persist.
+Docs-only adoption receipt215b8577849eefcd79a97177aa9e256c261a19cc delivered
+via codex/preparation-artwork-adoption / FF / main; new runtime suites omitted.
+Live preparation-image acceptance awaits account A login. No new report,
+download or200% claim. Initial failures and remaining backlog persist.
 
 ## October1 — Same-session reading continuity
 
