@@ -22,12 +22,18 @@ confirmed the visible result. Required local native PNG proof remains separate.
 Fresh native refs/direct remote/GitHub agreed at e47ffb4 with both worktrees clean
 before this compact two-file status correction. No PR/tag/Release specified.
 
-Item15 adds approved search-language logic review and Traditional Chinese search.
-Actual500/600/700 font comparisons were shown in both scripts and themes, with
-320/390/640px preview checks; browser platform-font readback confirmed real faces.
-The author selected400 body,500 buttons/small headings,600 section headings,
-700 page headings. Complete Traditional font sources and regional glyphs remain
-required;267 fixed-copy missing glyphs are not a full coverage boundary.
+Current approved slice on `codex/traditional-interface-search`, based on
+8b9657f: [Traditional UI and real regional typography](docs/project/traditional-interface-typography.md)
+is implemented locally, UNCOMMITTED and NOT DEPLOYED. The reviewed1,372-key catalog,
+regional Source Han CN/TW fonts and actual400/500/600/700 hierarchy have focused
+test, protected-build, strict bundle-loader and final320/390/640px browser proof.
+Full regional-source coverage uses34 bounded WOFF shards; it is not limited to
+fixed UI copy. The author set and confirmed real Chrome200% on the exact test
+page; subsequent agent reflow, keyboard/focus, dialogs, private-session boundary,
+console and loopback-network checks passed. Full suites remain CI-owned,
+not locally passed; material delivery and actual CI are the next required gates.
+Items15 search logic/Traditional search and16 initial-JS optimization are separately
+approved and remain unimplemented; their exact findings are in the same record.
 
 October1 PDF export work was delivered through native feature/FF/main pushes:
 initial material80c9fa7 passed CI36815241169; corrected material

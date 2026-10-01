@@ -63,7 +63,7 @@ describe("automatic-report default App", () => {
     const header = destinations.closest("header")!;
     expect(within(header).getByRole("link", { name: "Account" })).toHaveAttribute("href", "/account");
     expect(Array.from(header.querySelectorAll("a, select, button")).map(element => element.getAttribute("aria-label") ?? element.textContent?.trim()))
-      .toEqual(["GameMarketLens home", "Research", "Library", "Methodology", "Interface language / 界面语言", "Theme", "Account", "Menu"]);
+      .toEqual(["GameMarketLens home", "Research", "Library", "Methodology", "Interface language", "Theme", "Account", "Menu"]);
     expect(screen.queryByRole("button", {
       name: /Advanced tools|Manual research|Custom Analysis|shortlist|legacy|examples/i
     })).not.toBeInTheDocument();

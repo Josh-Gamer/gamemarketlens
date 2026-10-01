@@ -14,14 +14,14 @@
 .gml-root .gml-site-header .gml-language-control select { min-height: 44px; background: var(--gml-night); color: #c2cfd7; font-family: var(--gml-font); font-size: .76rem; border: 0; padding: .45rem .1rem; }
 .gml-root .gml-site-header .gml-language-control select:hover { color: #fff; }
 .gml-root .gml-site-header :is(.gml-main-nav a, .gml-appearance-control, .gml-language-control select) { font: 400 .83rem/1.5 var(--gml-font); }
-:lang(zh-CN) .gml-root .gml-site-header :is(.gml-main-nav a, .gml-appearance-control, .gml-language-control select) { font-size: .86rem; line-height: 1.6; letter-spacing: 0; }
+:lang(zh) .gml-root .gml-site-header :is(.gml-main-nav a, .gml-appearance-control, .gml-language-control select) { font-size: .86rem; font-weight: 500; line-height: 1.6; letter-spacing: 0; }
 .gml-theme-positioner { z-index: 70; }
 .gml-theme-menu { min-width: 12rem; max-width: calc(100vw - 2rem); padding: .4rem; border: 1px solid var(--gml-line); border-radius: .5rem; background: var(--gml-paper-raised); color: var(--gml-ink); box-shadow: 0 12px 32px #0003; font: 400 .88rem/1.5 var(--gml-font); outline: none; }
 .gml-theme-option { display: grid; grid-template-columns: 18px minmax(0,1fr) 16px; align-items: center; gap: .75rem; min-height: 44px; padding: .65rem .75rem; border-radius: .25rem; cursor: pointer; outline: none; }
 .gml-theme-option[data-highlighted] { background: var(--gml-paper-muted); outline: 2px solid var(--gml-focus); outline-offset: -2px; }
 .gml-theme-option[data-checked] { color: var(--gml-cyan-deep); }
 .gml-theme-check { display: flex; align-items: center; justify-content: center; }
-.gml-theme-menu:lang(zh-CN) { line-height: 1.6; }
+.gml-theme-menu:lang(zh) { line-height: 1.6; font-synthesis: none; }
 .gml-compact-brand, .gml-menu-trigger { display: none; }
 .gml-monogram { display: block; width: 100px; height: 34px; color: var(--gml-cyan); }
 .gml-menu-trigger, .gml-menu-close { align-items: center; justify-content: center; gap: .5rem; min-height: 44px; padding: .6rem .7rem; border: 1px solid #647f8b; border-radius: .35rem; background: transparent; color: inherit; font: 600 .88rem/1.4 var(--gml-font); cursor: pointer; }

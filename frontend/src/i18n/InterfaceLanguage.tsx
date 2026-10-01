@@ -1,18 +1,22 @@
 import { createContext, createElement, useContext, useLayoutEffect, useMemo, useState, type ComponentPropsWithRef, type ElementType, type ReactNode } from "react";
 import zhCN from "./zh-CN.json";
+import zhTW from "./zh-TW.json";
 
-export type InterfaceLanguage = "en" | "zh-CN";
+export type InterfaceLanguage = "en" | "zh-CN" | "zh-TW";
 export const LANGUAGE_STORAGE_KEY = "gml.interface-language.v1";
-const translations: Readonly<Record<string, string>> = zhCN;
+const catalogs: Readonly<Record<Exclude<InterfaceLanguage, "en">, Readonly<Record<string, string>>>> = { "zh-CN": zhCN, "zh-TW": zhTW };
 const LanguageContext = createContext<{ language: InterfaceLanguage; setLanguage: (language: InterfaceLanguage) => void }>({ language: "en", setLanguage: () => undefined });
 
 /** Only a public UI preference is persisted; report and session state never enter this store. */
 export function initialInterfaceLanguage(storage: Pick<Storage, "getItem"> | null, browserLanguages: readonly string[]): InterfaceLanguage {
   try {
     const saved = storage?.getItem(LANGUAGE_STORAGE_KEY);
-    if (saved === "en" || saved === "zh-CN") return saved;
+    if (saved === "en" || saved === "zh-CN" || saved === "zh-TW") return saved;
   } catch { /* Storage may be disabled; the language control remains usable. */ }
-  return /^zh(?:-|$)/i.test(browserLanguages[0] ?? "") ? "zh-CN" : "en";
+  const first = (browserLanguages[0] ?? "").toLowerCase();
+  if (!/^zh(?:-|$)/.test(first)) return "en";
+  if (/^zh-hans(?:-|$)/.test(first)) return "zh-CN";
+  return /^zh-(?:hant|tw|hk|mo)(?:-|$)/.test(first) ? "zh-TW" : "zh-CN";
 }
 
 function browserLanguage(): InterfaceLanguage {
@@ -24,7 +28,7 @@ function browserLanguage(): InterfaceLanguage {
 export function InterfaceLanguageProvider({ children, initialLanguage }: { children: ReactNode; initialLanguage?: InterfaceLanguage }) {
   const [language, updateLanguage] = useState<InterfaceLanguage>(() => initialLanguage ?? browserLanguage());
   const value = useMemo(() => ({ language, setLanguage(next: InterfaceLanguage) {
-    if (next !== "en" && next !== "zh-CN") return;
+    if (next !== "en" && next !== "zh-CN" && next !== "zh-TW") return;
     updateLanguage(next);
     try { window.localStorage.setItem(LANGUAGE_STORAGE_KEY, next); } catch { /* In-memory selection still works. */ }
   } }), [language]);
@@ -42,6 +46,7 @@ export function useInterfaceLanguage() { return useContext(LanguageContext); }
 export function translateUi(text: string, language: InterfaceLanguage): string {
   if (language === "en") return text;
   const key = text.replace(/\s+/g, " ").trim();
+  const translations = catalogs[language];
   if (!Object.hasOwn(translations, key)) return text;
   const translated = translations[key];
   const leading = text.match(/^\s*/)?.[0] ?? "";

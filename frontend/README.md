@@ -11,14 +11,17 @@ preserves explicit-root held-data read/delete and compatibility duties.
 See [frontend retirement](../docs/project/legacy-frontend-retirement.md). R6 delivery is tracked in the
 [whole-site record](../docs/project/gamemarketlens-website-redesign.md).
 
-The main interface supports English and Simplified Chinese. Its first language
-follows the browser's first preference; an explicit selection persists separately
-from Light, Dark or Follow system. Self-hosted Latin fonts retain the existing
-English style, while bounded Source Han Sans subsets supply Chinese. The brand
+The main interface supports English, Simplified Chinese and Traditional Chinese.
+Its first language follows the browser's first preference; explicit Hans selects
+Simplified, Hant/TW/HK/MO selects Traditional, and an explicit selection persists
+separately from Light, Dark or Follow system. Self-hosted Latin fonts retain the
+existing English style. Regional Source Han Sans CN/TW variable shards provide
+real Chinese400/500/600/700 weights and complete pinned-source glyph coverage. The brand
 wordmark remains English. The compact menu preserves the same destinations and
 preferences; neither preference repeats research or changes saved originals.
 See the [interface implementation and acceptance record](../docs/project/gamemarketlens-interface-preferences.md)
-and [font provenance](src/assets/fonts/README.md). Structured prices display two
+and [regional typography](../docs/project/traditional-interface-typography.md),
+including [font provenance](src/assets/fonts/README.md). Structured prices display two
 decimals in the site and joint PDF; canonical supplier precision remains intact.
 
 The implemented protected profile wraps the same research/report business owners

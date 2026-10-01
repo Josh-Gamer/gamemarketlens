@@ -76,6 +76,15 @@ def manifest_references(value: object) -> set[str]:
     return {icon["src"][1:] for icon in icons}
 
 
+def is_regional_han_font(name: str) -> bool:
+    return (
+        re.fullmatch(
+            r"assets/gml-han-(?:cn|tw)-vf-[0-9]{2}-[A-Za-z0-9_-]{8,64}\.woff", name
+        )
+        is not None
+    )
+
+
 def validate_presentation_file(name: str, content: bytes) -> None:
     """Validate MIME signatures/dimensions without allocating decoded pixel buffers."""
     if name.endswith(".png"):
@@ -98,7 +107,8 @@ def validate_presentation_file(name: str, content: bytes) -> None:
             ):
                 raise ValueError("Invalid public icon entry.")
     elif name.endswith(".woff"):
-        if not 44 <= len(content) <= 65536 or content[:4] != b"wOFF":
+        maximum = 1024 * 1024 if is_regional_han_font(name) else 65536
+        if not 44 <= len(content) <= maximum or content[:4] != b"wOFF":
             raise ValueError("Invalid public font.")
         length, tables, reserved = struct.unpack_from(">IHH", content, 8)
         if length != len(content) or not 0 < tables <= 64 or reserved != 0:

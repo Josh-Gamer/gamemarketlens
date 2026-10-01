@@ -47,6 +47,7 @@ export function NavigationPanel() {
         <fieldset className="gml-preference-group"><legend><UiText text="Interface language" /></legend>
           <div className="gml-preference-options">
             <label><input type="radio" name="interface-language" checked={language === "zh-CN"} onChange={() => setLanguage("zh-CN")} /><span lang="zh-CN">简体中文</span></label>
+            <label><input type="radio" name="interface-language" checked={language === "zh-TW"} onChange={() => setLanguage("zh-TW")} /><span lang="zh-TW">繁體中文</span></label>
             <label><input type="radio" name="interface-language" checked={language === "en"} onChange={() => setLanguage("en")} /><span lang="en">English</span></label>
           </div>
         </fieldset>

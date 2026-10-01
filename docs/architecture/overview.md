@@ -33,8 +33,10 @@ React language and appearance providers own only public presentation preferences
 Explicitly marked interface copy uses an exact translation catalog; interpolated
 game names and report/source originals are not translated. Preference changes do
 not remount the workspace or authorize private requests. Han fonts are bounded,
-self-hosted subsets; the existing Latin font files and English path wordmark remain
-independent of OS fonts. PDF v5 changes branding and structured price formatting,
+self-hosted CN/TW variable shards covering each pinned regional source cmap,
+with actual400–700 outlines and explicit OS fallback outside that coverage.
+English, Simplified and Traditional UI catalogs preserve exact key/placeholder
+semantics. The existing Latin font files and English path wordmark remain unchanged. PDF v5 changes branding and structured price formatting,
 not canonical originals, source permissions or report admission.
 
 ## Build and deployment boundaries

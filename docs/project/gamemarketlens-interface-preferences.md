@@ -10,7 +10,10 @@ The [September29 v6 PDF/Web follow-up](reader-facing-research-pdf.md) changes
 typed observation prose and display-only precision while retaining this language,
 font, theme and navigation system. Original research is not translated or
 rewritten. The real zoom and other results below belong to this dated interface
-slice; they do not supply unperformed v6 acceptance.
+slice; they do not supply unperformed v6 acceptance. The later
+[Traditional interface and real regional weights](traditional-interface-typography.md)
+replace the two-language browser mapping and static Han weight implementation.
+Its acceptance is separate; none of the dated results below prove that new slice.
 
 - Initial UI follows the browser's first preferred language: Chinese uses simplified Chinese, all others English. Manual selection persists as a public preference. Language changes preserve routing, draft input, selected game, session, report and original exports, without replaying collection or model calls.
 - Source Han Sans (思源黑体) supplies Han and CJK punctuation; existing Latin/numeric fonts remain. Chinese has separate sizing, weight, line height, tracking, paragraph spacing and wrapping. GameMarketLens remains English.

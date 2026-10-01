@@ -2,9 +2,21 @@
 
 Status: compact historical entries and compatibility navigation. Current adopted facts belong to the [handoff](../../PROJECT_HANDOFF.md), not an append-only production log. Entries record bounded results; historical approvals/windows cannot be inherited.
 
+## October1 — Traditional UI and real Han weights, local checkpoint
+
+[Single record](../project/traditional-interface-typography.md): the reviewed
+Traditional catalog and complete regional CN/TW variable-font coverage implement
+the author's400/500/600/700 hierarchy. Focused font/locale/admission tests,
+protected build/loader and final320/390/640px keyboard/reflow/PNG checks passed.
+The author corrected the initially wrong test page and confirmed exact-tab200%;
+subsequent agent in-page keyboard/reflow/dialog/session/console/network checks passed.
+Material Git delivery and full CI remain pending at this checkpoint. Search/item15,
+initial-JS/item16 and report translation remain separate approved open work.
+No source/model calls, real report deletion, PDF export or production mutation.
+
 ## October1 — Methodology Chinese introduction wrapping
 
-[Single record](../project/methodology-chinese-wrap.md): a local Chinese
+[Wrapping record](../project/methodology-chinese-wrap.md): a local Chinese
 paragraph max-width/balanced-wrap rule removes the desktop orphan line.
 Material e47ffb4 delivered native feature/FF/main; CI36817825827 passed9926 backend/
 two skips,629-file typing per platform,787 frontend,129 extension and all gates.

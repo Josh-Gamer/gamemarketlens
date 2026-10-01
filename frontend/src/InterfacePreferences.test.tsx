@@ -26,7 +26,9 @@ beforeEach(() => {
 afterEach(() => { localStorage.clear(); delete document.documentElement.dataset.gmlTheme; });
 const blocked = { getItem() { throw new Error("Storage unavailable"); } };
 it.each([
-  [["zh-CN", "en"], "zh-CN"], [["zh-TW"], "zh-CN"], [["zh-HK"], "zh-CN"],
+  [["zh-CN", "en"], "zh-CN"], [["zh-TW"], "zh-TW"], [["zh-HK"], "zh-TW"],
+  [["zh-MO"], "zh-TW"], [["zh-Hant"], "zh-TW"], [["zh-Hant-TW"], "zh-TW"],
+  [["zh-Hans-HK"], "zh-CN"], [["zh-SG"], "zh-CN"], [["ZH-hANT"], "zh-TW"],
   [["en", "zh-CN"], "en"], [["ja"], "en"], [[], "en"]
 ] as const)("uses only the browser's first preference %j", (languages, expected) => {
   expect(initialInterfaceLanguage(null, languages)).toBe(expected);
@@ -34,6 +36,8 @@ it.each([
 it("uses a valid explicit preference and falls back safely for corrupt or blocked storage", () => {
   expect(initialInterfaceLanguage({ getItem: () => "en" }, ["zh-CN"])).toBe("en");
   expect(initialInterfaceLanguage({ getItem: () => "zh-CN" }, ["en"])).toBe("zh-CN");
+  expect(initialInterfaceLanguage({ getItem: () => "zh-TW" }, ["en"])).toBe("zh-TW");
+  expect(initialInterfaceLanguage(blocked, ["zh-HK"])).toBe("zh-TW");
   expect(initialInterfaceLanguage({ getItem: () => "fr" }, ["zh-CN"])).toBe("zh-CN");
   expect(initialInterfaceLanguage(blocked, ["zh-CN"])).toBe("zh-CN");
   expect(initialAppearance(blocked)).toBe("system");
@@ -65,6 +69,12 @@ it("changes copy without remounting inputs, repeating initialization or changing
   expect(document.documentElement.lang).toBe("zh-CN");
   expect(localStorage.getItem(LANGUAGE_STORAGE_KEY)).toBe("zh-CN");
   expect(document.querySelector(".gml-wordmark")!.innerHTML).toBe(brand);
+  fireEvent.change(screen.getByRole("combobox"), { target: { value: "zh-TW" } });
+  expect(screen.getByRole("textbox")).toBe(input);
+  expect(input).toHaveValue("游戏 Game 2026");
+  expect(initialize).toHaveBeenCalledTimes(1);
+  expect(document.documentElement.lang).toBe("zh-TW");
+  expect(localStorage.getItem(LANGUAGE_STORAGE_KEY)).toBe("zh-TW");
 });
 it("keeps language usable when persistence is denied", () => {
   vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => { throw new Error("Denied"); });
@@ -115,6 +125,9 @@ it("offers compact bilingual/theme choices and returns focus after Escape", asyn
   fireEvent.click(within(dialog).getByRole("radio", { name: "简体中文" }));
   expect(within(dialog).getByRole("link", { name: "研究" })).toBeVisible();
   expect(within(dialog).getByRole("radio", { name: "English" })).toBeVisible();
+  fireEvent.click(within(dialog).getByRole("radio", { name: "繁體中文" }));
+  expect(within(dialog).getByRole("link", { name: "報告庫" })).toBeVisible();
+  expect(document.documentElement.lang).toBe("zh-TW");
   fireEvent.click(within(dialog).getByRole("radio", { name: "深色" }));
   expect(document.documentElement.dataset.gmlTheme).toBe("dark");
   fireEvent.keyDown(dialog, { key: "Escape" });

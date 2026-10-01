@@ -35,9 +35,12 @@ deadlines on private members.
 
 ## Interface preferences
 
-Choose English or 简体中文 in the header, or in Menu on a narrow screen. The
-first visit follows the browser's first preferred language: Chinese selects
-Simplified Chinese; other languages select English. Manual choices are remembered.
+Choose English, 简体中文 or 繁體中文 in the header, or in Menu on a narrow screen.
+The first visit follows the browser's first preferred language: explicit Hans
+selects Simplified Chinese; Hant/TW/HK/MO selects Traditional Chinese; other Chinese
+preferences select Simplified, and other languages select English. Manual choices
+are remembered. Traditional uses regional TW glyphs; both Chinese interfaces use
+actual400/500/600/700 weights for body, controls, section and page headings.
 Theme offers Light, Dark and Follow system; only Follow system follows subsequent
 OS changes. These preferences preserve the current route, draft, selected game and
 report view without starting new research. GameMarketLens remains the English

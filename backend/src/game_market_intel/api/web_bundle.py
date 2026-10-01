@@ -26,6 +26,7 @@ from game_market_intel.api.web_presentation import (
     REPORT_PAGE,
     STABLE_WEB_FILES,
     css_references,
+    is_regional_han_font,
     manifest_references,
     validate_presentation_file,
 )
@@ -34,7 +35,10 @@ WEB_BUNDLE_ROOT = "GMI_WEB_BUNDLE_ROOT"
 WEB_DESCRIPTOR = "gmi-web-bundle.json"
 MAX_FILES = 64
 MAX_FILE_BYTES = 2 * 1024 * 1024
-MAX_TOTAL_BYTES = 8 * 1024 * 1024
+MAX_TOTAL_BYTES = 24 * 1024 * 1024
+MAX_OTHER_BYTES = 8 * 1024 * 1024
+MAX_REGIONAL_FONT_BYTES = 18 * 1024 * 1024
+MAX_REGIONAL_FONT_FILE_BYTES = 1024 * 1024
 MAX_DESCRIPTOR_BYTES = 64 * 1024
 _ASSET = re.compile(r"assets/[A-Za-z0-9_-]+-[A-Za-z0-9_-]{8,64}\.(js|css|svg|png|woff)")
 _MIME = {
@@ -285,7 +289,7 @@ def load_protected_bundle(root: Path) -> Mapping[str, WebFile]:
         ):
             raise _invalid()
         records: dict[str, Any] = {}
-        total = 0
+        total = regional_fonts = other = 0
         for record in data["files"]:
             if (
                 type(record) is not dict
@@ -312,10 +316,18 @@ def load_protected_bundle(root: Path) -> Mapping[str, WebFile]:
                 ):
                     raise _invalid()
             total += record["bytes"]
+            if is_regional_han_font(name):
+                if record["bytes"] > MAX_REGIONAL_FONT_FILE_BYTES:
+                    raise _invalid()
+                regional_fonts += record["bytes"]
+            else:
+                other += record["bytes"]
             records[name] = record
         if (
             list(records) != sorted(records)
             or total > MAX_TOTAL_BYTES
+            or regional_fonts > MAX_REGIONAL_FONT_BYTES
+            or other > MAX_OTHER_BYTES
             or not {"index.html", "gmi-mark.svg"} <= records.keys()
             or names - {WEB_DESCRIPTOR, ".vite/manifest.json"} != records.keys()
         ):

@@ -98,6 +98,10 @@ Installed Vite 7.3.6 and its actual manifest/plugin types were inspected.
 The ordinary protected baseline emitted six public files totalling 733739 bytes,
 largest JS 659066 bytes. Frozen budgets allow 64 public files, 2 MiB per file,
 8 MiB total and 64 KiB descriptor, without changing the original 500 kB warning.
+The approved [regional Han typography amendment](../../project/traditional-interface-typography.md#finite-font-admission)
+supersedes only the total and named regional-WOFF size limits for the complete
+CN/TW variable fonts. Its ordinary-asset budget and every independent admission,
+profile, hash, path, graph and CSP constraint remain binding.
 
 The build-only plugin uses `configResolved.env`, the same build's browser
 profile authority. Missing profile remains local; local/protected are closed

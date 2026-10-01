@@ -3,11 +3,12 @@ import { createHash } from "node:crypto";
 import { readFile, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import type { Manifest, Plugin, ResolvedConfig } from "vite";
-import { STABLE_WEB_FILES, publicWebPath, htmlReferences, cssReferences, manifestReferences } from "./webReferences";
+import { STABLE_WEB_FILES, publicWebPath, isRegionalHanFont, htmlReferences, cssReferences, manifestReferences } from "./webReferences";
 
 export const WEB_DESCRIPTOR = "gmi-web-bundle.json";
 export const WEB_LIMITS = Object.freeze({ files: 64, fileBytes: 2 * 1024 * 1024,
-  totalBytes: 8 * 1024 * 1024, descriptorBytes: 64 * 1024 });
+  totalBytes: 24 * 1024 * 1024, otherBytes: 8 * 1024 * 1024,
+  regionalFontBytes: 18 * 1024 * 1024, fontFileBytes: 1024 * 1024, descriptorBytes: 64 * 1024 });
 
 interface WebFile {
   path: string;
@@ -48,12 +49,17 @@ export function describeWebBundle(
   const primary = manifest["index.html"];
   if (!primary?.file.endsWith(".js")) throw invalid();
   const records = new Map<string, WebFile>();
-  let total = 0;
+  let total = 0, regionalFonts = 0, other = 0;
   for (const name of names) {
     const bytes = files.get(name)!;
     total += bytes.byteLength;
+    const regional = isRegionalHanFont(name);
+    if (regional) regionalFonts += bytes.byteLength;
+    else other += bytes.byteLength;
     if (bytes.byteLength === 0 || bytes.byteLength > WEB_LIMITS.fileBytes ||
-        total > WEB_LIMITS.totalBytes) throw invalid();
+        regional && bytes.byteLength > WEB_LIMITS.fontFileBytes ||
+        total > WEB_LIMITS.totalBytes || regionalFonts > WEB_LIMITS.regionalFontBytes ||
+        other > WEB_LIMITS.otherBytes) throw invalid();
     records.set(name, { path: name, bytes: bytes.byteLength,
       sha256: createHash("sha256").update(bytes).digest("hex"),
       imports: [], dynamic_imports: [] });
