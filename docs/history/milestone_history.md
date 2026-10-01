@@ -24,8 +24,9 @@ After final e4bd495 deployment, actual account A selection loaded the Genshin
 preparation image1920x1080 automatically; Generate enabled and A2/5 unchanged.
 [Private acceptance](../project/preparation-artwork.md#october1-private-browser-acceptance)
 is recorded with its screenshot and initial connection/observation failures.
-This docs-only receipt awaits delivery; new runtime/PDF/download/200% gates
-are omitted. Remaining backlog persists, including raw IGDB release-row prose.
+Receipt a79abb28fbdc96f2ec9c7ffc0da03572d7da5c0e delivered via
+codex/preparation-artwork-acceptance / FF / main; new runtime/PDF/download/200%
+gates omitted. Remaining backlog persists, including raw IGDB release-row prose.
 
 ## October1 — Same-session reading continuity
 

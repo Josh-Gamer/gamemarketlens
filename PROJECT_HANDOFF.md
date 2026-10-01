@@ -32,7 +32,8 @@ then passed: account A remained signed in, 原神 selected the correct main game
 automatically loaded its1920x1080 preparation image and left Generate enabled,
 A2/5 unchanged. No new report/download/model operation; browser logs empty.
 This docs-only receipt omits new runtime/PDF/native-download/200% gates.
-Its Git delivery is next. Remaining work includes Steam access decisions,
+Acceptance receipt a79abb28fbdc96f2ec9c7ffc0da03572d7da5c0e delivered through
+codex/preparation-artwork-acceptance / FF / main. Remaining work includes Steam access decisions,
 base/edition research, report translation and final independent-source proof.
 Existing saved IGDB release-row prose also needs reader-facing formatting.
 No PR/tag/Release.
