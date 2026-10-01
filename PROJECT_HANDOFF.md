@@ -6,16 +6,24 @@ This is a rolling snapshot, not an append-only history. Start with [AGENTS](AGEN
 
 ## Fresh authority and baseline
 
-[Readable IGDB dates and stable compact library visuals](docs/project/readable-igdb-dates.md)
-are implemented from fb06e3c on codex/readable-igdb-dates. Web/PDF v11 keep
-release conditions local to each saved row, exact originals and citations.
-Compact placeholder CSS is component-owned and remains square after lazy loading
-and lineage expansion. The author's newly approved item21 cover-first acquisition
-remains open. Focused backend25 plus PDF4 and export1, frontend28, TypeScript,
-Ruff/format and focused typing passed. Synthetic browser320/390/640 and all26 PDF
-pages passed; no new real200%, native download or private report acceptance.
-Material CI and Git delivery are the next gates. r6pv0035/SC6 unchanged, no new
-credential or migration. Remaining21-item work continues; no PR/tag/Release.
+[Readable IGDB dates, compact visuals and report-title focus](docs/project/readable-igdb-dates.md)
+delivered through codex/readable-igdb-dates / FF / main, final material
+e6ec8613cbe4cbd805452046fb577d8a7a60941c,
+tree43e2b2a42ec6e8d00c8519fe41838ea8e22355d4.
+[CI36934336802](https://github.com/Josh-Gamer/game-market-intelligence-agent/actions/runs/36934336802) /
+job110610939481 passed10164 backend (two existing skips),864 frontend,
+129 extension,860-file Ruff,668-file Linux/win32 typing, guarded CLI and builds.
+Initial HTTP PDF v10 expectations and deferred search-focus failures remain in
+the primary record. Item4 now includes successful root/child/supplement title
+focus, once per report, after confirmation closes; cancellation and reading
+continuity remain. Browser320/390/640 and26-page PDF acceptance passed within
+their recorded scopes. No new real200%, native download or live generation.
+Render dep-davdt8oae00c73dfd4bg is Live at e6ec861 (October1,1m37s).
+Fresh Library loads index-Dk6HoP5z.js, account A remains2/5, expanded lineage
+keeps both visuals square, and console warnings/errors are empty.
+Native refs/direct remote/GitHub agree. r6pv0035/SC6 unchanged; no new credentials
+or migration. The backlog has22 items; cover-first item21 and extension item22
+remain open alongside other recorded work. No PR/tag/Release.
 
 [Automatic preparation artwork](docs/project/preparation-artwork.md) delivered
 through codex/preparation-artwork / FF / main, final material

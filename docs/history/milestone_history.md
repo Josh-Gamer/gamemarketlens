@@ -2,17 +2,20 @@
 
 Status: compact historical entries and compatibility navigation. Current adopted facts belong to the [handoff](../../PROJECT_HANDOFF.md), not an append-only production log. Entries record bounded results; historical approvals/windows cannot be inherited.
 
-## October1 — Readable IGDB dates and compact library visuals
+## October1 — Readable IGDB dates, compact visuals and report-title focus
 
-[Primary record](../project/readable-igdb-dates.md) keeps saved IGDB release rows
-readable in web/PDF v11 and exact originals/citations unchanged. Component-owned
-compact CSS fixes late-loaded giant monograms and stretched library tiles.
-Focused backend25/PDF4/export1 and frontend28, TypeScript, Ruff/format/focused
-typing, measured320/390/640 browser and26-page PDF review passed.
-Material CI/delivery are the next gates; invocation failures remain recorded.
-Schema/source authority unchanged. Item21 cover-first images and other approved
-backlog work remain open. No new native-download/real200%/private acceptance.
-No PR/tag/Release.
+[Primary record](../project/readable-igdb-dates.md): final material
+e6ec8613cbe4cbd805452046fb577d8a7a60941c, tree43e2b2a42ec6e8d00c8519fe41838ea8e22355d4,
+delivered feature / FF / main. CI36934336802/job110610939481 passed10164 backend
+(two skips),864 frontend,129 extension,860-file Ruff,668-file Linux/win32 typing,
+guarded offline CLI and builds. Original failed CI and browser focus restoration
+are preserved with their corrections. Web/PDF v11 retain exact evidence; compact
+library tiles stay square. Item4 now focuses new report titles after successful
+generation and dialog closure without later focus stealing. Synthetic browser
+320/390/640 and26-page PDF review passed. Render dep-davdt8oae00c73dfd4bg is Live
+e6ec861,1m37s; fresh index-Dk6HoP5z.js, A2/5, square expanded thumbnails and clean
+console observed. No live generation, new real200% or native-download acceptance.
+Schema r6pv0035/SC6 unchanged. Remaining22-item work continues; no PR/tag/Release.
 
 ## October1 — Automatic preparation artwork
 
