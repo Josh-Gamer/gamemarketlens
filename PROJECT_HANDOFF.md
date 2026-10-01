@@ -6,16 +6,24 @@ This is a rolling snapshot, not an append-only history. Start with [AGENTS](AGEN
 
 ## Fresh authority and baseline
 
-[Automatic preparation artwork](docs/project/preparation-artwork.md) implements
-item6 fromd9547d6 oncodex/preparation-artwork. One verified identity receives
-one bounded automatic image; failure leaves report generation available.
-Independent r6pv0035 preserves SC6 and all old rows, adding separate owner/session
-claims. Isolated PG/catalog/actual HTTP,13 new backend and152 regression cases,
-26 frontend cases, typing/lint and Chrome320/390/640 keyboard/focus passed.
-Material delivery/CI/deployment are next. Production remainsr6nv0034/SC6;
-no production credential, migration, live image, report generation or download
-is claimed. Real200% not triggered. Initial failures remain in the primary record.
-Remaining backlog continues; no PR/tag/Release.
+[Automatic preparation artwork](docs/project/preparation-artwork.md) delivered
+through codex/preparation-artwork / FF / main, final material
+cc45814ce1f5f468df935e5d79fe967b9f760df4,
+tree d484b2af64703987b14678509f3e2ddf7feccd9b.
+[CI36922713464](https://github.com/Josh-Gamer/game-market-intelligence-agent/actions/runs/36922713464) /
+job110572432371 passed 10,155 backend cases (two existing skips), 852 frontend,
+129 extension, 858-file Ruff, 666-file Linux/win32 typing, guarded offline CLI
+and builds. Initial CI36920981025 failed 16 stale route/revision expectations;
+the exact corrections and original failures remain in the primary record.
+Render dep-davcdi2vcj2c7383jp30 is Live at cc45814 (October1 16:47:04 EDT,
+1m26s). Fresh public Research loads index-DZAoYWbU.js with no console warnings
+or errors. Native refs/direct remote/GitHub agree at the material commit.
+Synthetic PG/HTTP and Chrome 320/390/640 keyboard/focus acceptance passed.
+One verified identity receives one bounded automatic image; failure leaves
+Generate available. Production remains r6nv0034/SC6 until the separately
+rehearsed r6pv0035 migration receives a fresh credential window. No production
+credential, migration, live preparation image, new report or download is
+claimed. Real 200% was not triggered. Remaining backlog continues; no PR/tag/Release.
 
 [Same-session reading continuity](docs/project/session-reading-continuity.md)
 delivered via codex/session-reading-continuity/FF/main: initial4fdf6e3 and final

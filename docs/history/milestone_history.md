@@ -4,13 +4,19 @@ Status: compact historical entries and compatibility navigation. Current adopted
 
 ## October1 — Automatic preparation artwork
 
-[Primary record](../project/preparation-artwork.md): one verified preparation
-image, current owner/session/scope guards, finite15-minute memory and durable
-one-use claim. Independent r6pv0035 preserves SC6 and all existing rows.
-Isolated PG/real synthetic HTTP,13 new backend/152 regression cases,26 frontend
-cases, typing/lint and Chrome320/390/640 passed. Delivery/CI/adoption are next;
-productionr6nv0034/SC6 unchanged. No live provider/model/credential or new report.
-Initial errors and omitted200%/native downloads remain. Backlog continues.
+[Primary record](../project/preparation-artwork.md): final material
+cc45814ce1f5f468df935e5d79fe967b9f760df4 delivered feature / FF / main.
+CI36922713464/job110572432371 passed 10,155 backend (two existing skips),
+852 frontend, 129 extension, 858-file Ruff, 666-file Linux/win32 typing,
+guarded CLI and builds. Initial CI36920981025's 16 inventory failures and
+focused corrections remain recorded. Render dep-davcdi2vcj2c7383jp30 Live
+cc45814 (October1 16:47:04 EDT, 1m26s); fresh public index-DZAoYWbU.js and
+clean console observed. Native refs/direct remote/GitHub agree. Synthetic
+PG/HTTP and Chrome 320/390/640 passed. Separate r6pv0035 preparation claims
+preserve SC6 and old rows; restricted-role migration rehearsal passed.
+Production r6nv0034/SC6 remains until fresh credential adoption. No production
+password, live preparation image, new report or download; real 200% not
+triggered. Initial failures and remaining backlog persist. No PR/tag/Release.
 
 ## October1 — Same-session reading continuity
 
