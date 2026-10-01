@@ -98,7 +98,14 @@ type JointGameType = Literal[
 class JointBinding(Closed):
     stream: Stream
     provider_id: str = Field(min_length=1, max_length=64)
-    method: Literal["canonical_igdb", "official_cross_id", "author_confirmed_candidate"]
+    method: Literal[
+        "canonical_igdb",
+        "canonical_wikidata",
+        "canonical_steam",
+        "official_cross_id",
+        "author_confirmed_candidate",
+    ]
+    selected_title: str | None = Field(default=None, min_length=1, max_length=200)
     evidence_references: tuple[Reference, ...] = Field(min_length=1, max_length=8)
     game_type: JointGameType
     edition: Literal["base_game", "selected_edition"] = "base_game"
@@ -136,11 +143,29 @@ class JointBinding(Closed):
             )
         if self.method == "author_confirmed_candidate" and self.stream != "opencritic":
             raise ValueError("Candidate confirmation is not adopted for this stream.")
-        if (self.stream == "igdb") != (self.method == "canonical_igdb"):
+        canonical_methods = {
+            "canonical_igdb": "igdb",
+            "canonical_wikidata": "wikidata",
+            "canonical_steam": "steam_store",
+        }
+        if self.method in canonical_methods and (
+            self.stream != canonical_methods[self.method]
+        ):
             raise ValueError("Invalid canonical binding method.")
+        if self.selected_title is not None and not self.selected_title.strip():
+            raise ValueError("A source title cannot be blank.")
         if len(set(self.evidence_references)) != len(self.evidence_references):
             raise ValueError("Duplicate binding evidence.")
         return self
+
+    @model_serializer(mode="wrap")
+    def stable_original(
+        self, handler: SerializerFunctionWrapHandler
+    ) -> dict[str, object]:
+        value: dict[str, object] = handler(self)
+        if self.selected_title is None:
+            value.pop("selected_title", None)
+        return value
 
 
 class SourceUseVersion(Closed):
@@ -176,12 +201,6 @@ class BindingExclusion(Closed):
         "not_configured",
     ]
 
-    @model_validator(mode="after")
-    def auxiliary_only(self) -> Self:
-        if self.stream == "igdb":
-            raise ValueError("The main identity cannot be excluded.")
-        return self
-
 
 class JointScope(Closed):
     research_object: ResearchObject
@@ -214,32 +233,78 @@ class JointScope(Closed):
         original = ResearchObjectInput.model_validate(
             selected.model_dump(exclude={"research_object_id"})
         )
-        if (
-            selected.canonical_source != "IGDB"
-            or selected.research_object_id != create_research_object_id(original)
-        ):
+        if selected.canonical_source not in {"IGDB", "Wikidata", "Steam"}:
+            raise ValueError("Unsupported canonical research source.")
+        if selected.research_object_id != create_research_object_id(original):
             raise ValueError("Invalid canonical research identity.")
+        canonical_stream = self.canonical_stream
+        if selected.canonical_source != "IGDB":
+            expected_url = (
+                "https://www.wikidata.org/wiki/" + selected.canonical_source_id
+                if canonical_stream == "wikidata"
+                else "https://store.steampowered.com/app/"
+                + selected.canonical_source_id
+                + "/"
+            )
+            if str(selected.canonical_url) != expected_url:
+                raise ValueError("Canonical source URL differs from its exact ID.")
         requested = tuple(s for s in STREAMS if s in self.requested_streams)
         if self.requested_streams != requested:
             raise ValueError("Requested streams must be unique and canonical.")
         for rows in (self.bindings, self.use_versions, self.binding_exclusions):
-            canonical = tuple(s for s in STREAMS if any(r.stream == s for r in rows))
-            if tuple(r.stream for r in rows) != canonical:
+            ordered = tuple(s for s in STREAMS if any(r.stream == s for r in rows))
+            if tuple(r.stream for r in rows) != ordered:
                 raise ValueError("Scope entries must be unique and canonical.")
         bindings = {b.stream: b for b in self.bindings}
         if any(
-            e.stream in bindings or e.stream not in requested
+            e.stream in bindings
+            or e.stream not in requested
+            or e.stream == canonical_stream
             for e in self.binding_exclusions
         ):
             raise ValueError("Excluded auxiliary binding cannot be used.")
-        igdb = bindings.get("igdb")
-        if igdb is None or igdb.provider_id != selected.canonical_source_id:
+        canonical = bindings.get(canonical_stream)
+        canonical_method = {
+            "igdb": "canonical_igdb",
+            "wikidata": "canonical_wikidata",
+            "steam_store": "canonical_steam",
+        }[canonical_stream]
+        if (
+            canonical is None
+            or canonical.provider_id != selected.canonical_source_id
+            or canonical.method != canonical_method
+            or canonical.selected_title not in (None, selected.title)
+            or any(
+                b.stream != canonical_stream and b.method.startswith("canonical_")
+                for b in self.bindings
+            )
+        ):
             raise ValueError("Canonical identity binding is required.")
+        if canonical_stream != "igdb" and (
+            canonical.game_type != "base_game"
+            or canonical.edition != "base_game"
+            or canonical_stream not in requested
+            or self.steam_edition is not None
+        ):
+            raise ValueError("Neutral entry requires its verified base-game identity.")
+        igdb = bindings.get("igdb")
+        if (
+            canonical_stream != "igdb"
+            and igdb is not None
+            and (
+                igdb.selected_title is None
+                or igdb.game_type not in {"base_game", "unknown"}
+                or igdb.edition != "base_game"
+            )
+        ):
+            raise ValueError(
+                "Auxiliary IGDB requires its own verified base-game title."
+            )
         if all(s in bindings for s in ("steam_store", "steam_reviews")) and (
             bindings["steam_store"].provider_id != bindings["steam_reviews"].provider_id
         ):
             raise ValueError("Steam binding conflict.")
-        if igdb.game_type == "single_game_bundle":
+        if igdb is not None and igdb.game_type == "single_game_bundle":
             from game_market_intel.research_reports.product_bundle import (
                 SingleGameBundleProof,
             )
@@ -271,6 +336,22 @@ class JointScope(Closed):
         if self.steam_edition is None:
             value.pop("steam_edition", None)
         return value
+
+    @property
+    def canonical_stream(self) -> Stream:
+        mapping: dict[str, Stream] = {
+            "IGDB": "igdb",
+            "Wikidata": "wikidata",
+            "Steam": "steam_store",
+        }
+        try:
+            return mapping[self.research_object.canonical_source]
+        except KeyError:
+            raise ValueError("Unsupported canonical game identity.") from None
+
+    @property
+    def canonical_binding(self) -> JointBinding:
+        return next(b for b in self.bindings if b.stream == self.canonical_stream)
 
     @property
     def sha256(self) -> str:
@@ -414,8 +495,7 @@ class SourceOutcome(Closed):
                 utc(stamp)
         rejected_identity = self.reason in {"identity_conflict", "binding_unverified"}
         if rejected_identity and (
-            self.stream == "igdb"
-            or self.disposition != "excluded"
+            self.disposition != "excluded"
             or self.coverage is not None
             or self.retained_count not in (None, 0)
         ):

@@ -19,6 +19,13 @@ describe("closed fourteen-section joint publication", () => {
     expect(isJointRun({ ...result, run_metadata: { ...result.run_metadata, provider_call_count: 1 } })).toBe(false);
     expect(bffReportDetailGuard(saved.summary.report_id)({ ...saved, metadata_version: 1 })).toBe(false);
   });
+  it.each(["", "x".repeat(201), 42, { title: "Invented" }])(
+    "rejects malformed optional source titles %#", (title) => {
+      const value = structuredClone(root);
+      Object.assign(value.descriptor.scope.bindings[0], { selected_title: title });
+      expect(jointSchema(value)).toBe(false);
+    }
+  );
   it.each([
     ["unknown outer field", (v: any) => { v.owner = "invented"; }],
     ["unknown nested field", (v: any) => { v.report.sections[0].extra = true; }],

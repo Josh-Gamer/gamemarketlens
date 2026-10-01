@@ -48,6 +48,13 @@ This supersedes G9B's case-sensitive title comparison only for those joint paths
 exact AppID, canonical URL, edition and all other title checks remain. Legacy
 single-source callers retain the original default.
 
+The October1 [neutral-identity foundation](../../project/research-experience-backlog.md#item19--canonical-identity-foundation)
+adds genuine Wikidata/Steam canonical anchors to the joint report domain and
+collectors. It supersedes the mandatory IGDB anchor below only for that layer;
+private preparation/database/browser entry is not yet adopted. Exact source IDs,
+canonical game verification, substantive evidence, immutable old bytes and all
+source-use/dispatch/session limits remain. Legacy and one-root scopes are unchanged.
+
 ## Original authority and decision
 
 Approved contract only, 2026-09-24 UTC, after the bounded Hollow Knight OpenCritic

@@ -676,11 +676,27 @@
         "method": {
           "enum": [
             "canonical_igdb",
+            "canonical_wikidata",
+            "canonical_steam",
             "official_cross_id",
             "author_confirmed_candidate"
           ],
           "title": "Method",
           "type": "string"
+        },
+        "selected_title": {
+          "anyOf": [
+            {
+              "maxLength": 200,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Selected Title"
         },
         "evidence_references": {
           "items": {

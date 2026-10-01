@@ -2,6 +2,17 @@
 
 Status: compact historical entries and compatibility navigation. Current adopted facts belong to the [handoff](../../PROJECT_HANDOFF.md), not an append-only production log. Entries record bounded results; historical approvals/windows cannot be inherited.
 
+## October1 — Provider-neutral report-domain foundation
+
+[Primary record](../project/research-experience-backlog.md#item19--canonical-identity-foundation):
+canonical Wikidata/Steam collector paths use real IDs, require substantive evidence,
+revalidate the actual main identity and preserve old serialized scopes. Local152
+backend/20 browser-validator checks and focused Ruff/typing passed. Initial fixture,
+typing and optional-field failures are retained. Private preparation/DB/browser
+entry remains IGDB-bound; item19 is not complete. Delivery/CI pending, no migration,
+credentials, source requests, report generation or DOM/CSS change. Item20 added to
+the active backlog. No PR/tag/Release specified.
+
 ## October1 — Source-backed main-game discovery and relevance
 
 [Primary record](../project/research-experience-backlog.md): native

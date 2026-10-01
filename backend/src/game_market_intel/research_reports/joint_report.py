@@ -195,6 +195,11 @@ class JointReportExport(Closed):
         for outcome in self.outcomes:
             if outcome.requested != (outcome.stream in scope.requested_streams):
                 raise ValueError("Requested scope cannot change during acquisition.")
+            if outcome.stream == scope.canonical_stream and outcome.reason in {
+                "identity_conflict",
+                "binding_unverified",
+            }:
+                raise ValueError("Rejected canonical identity cannot publish a report.")
         expected = (
             "limited"
             if len(acquired) == 1

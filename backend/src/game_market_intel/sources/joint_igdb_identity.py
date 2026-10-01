@@ -48,7 +48,8 @@ class JointIgdbIdentityAdapter(IgdbCriticGameProfileAdapter):
                 type(row.get("id")) is int
                 and row["id"] != requested_id
                 or type(row.get("name")) is str
-                and row["name"].casefold() != selected.title.casefold()
+                and row["name"].casefold()
+                != (canonical.selected_title or selected.title).casefold()
                 or legacy
                 and row.get("parent_game") is not None
                 or legacy

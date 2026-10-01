@@ -61,8 +61,9 @@ def require_selected_profile(
         profile.version_parent is not None or profile.version_title is not None
     )
     if (
-        str(value.source_game_id) != selected.canonical_source_id
-        or value.title.casefold() != selected.title.casefold()
+        str(value.source_game_id) != binding.provider_id
+        or value.title.casefold()
+        != (binding.selected_title or selected.title).casefold()
         or (profile.parent_game is not None and not extended)
         or (edition_context and binding.edition != "selected_edition")
         or (

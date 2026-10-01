@@ -119,6 +119,7 @@ class JointCollectorResources:
             one_root.require_scope(scope)
         bindings = {binding.stream: binding for binding in scope.bindings}
         selected = scope.research_object
+        igdb = bindings.get("igdb")
         identity = bindings[stream].provider_id
         steam = bindings.get("steam_store") or bindings.get("steam_reviews")
         if stream == "igdb" and self.igdb_credentials is not None:
@@ -139,7 +140,9 @@ class JointCollectorResources:
                 HttpxSteamStoreTransport(transport=transport),
             ).acquire(
                 int(identity),
-                scope.steam_edition.title if scope.steam_edition else selected.title,
+                scope.steam_edition.title
+                if scope.steam_edition
+                else bindings[stream].selected_title or selected.title,
                 allow_title_case_variants=True,
             )
         if stream == "steam_reviews":
@@ -147,12 +150,14 @@ class JointCollectorResources:
                 HttpxSteamUserReviewsTransport(transport=transport),
             ).collect(int(identity))
         if stream == "opencritic" and self.critic_key is not None:
+            if igdb is None:
+                raise JointMissing("binding_unverified")
             method = bindings[stream].method
             return await OpenCriticCriticSource(
                 self.critic_key(),
                 transport=transport,
             ).acquire(
-                igdb_id=int(selected.canonical_source_id),
+                igdb_id=int(igdb.provider_id),
                 steam_app_id=(
                     int(steam.provider_id)
                     if steam is not None and scope.steam_edition is None
@@ -163,9 +168,7 @@ class JointCollectorResources:
                 expected_id=int(identity),
                 selection_method=(
                     "wikidata_cross_id"
-                    if wikidata_critic_cross_id(
-                        scope.bindings, selected.canonical_source_id
-                    )
+                    if wikidata_critic_cross_id(scope.bindings, igdb.provider_id)
                     else "resolve_from_detail"
                     if one_root is not None
                     else "author_confirmed_candidate"
@@ -173,7 +176,7 @@ class JointCollectorResources:
                     else "official_steam_cross_id"
                 ),
                 allow_missing_game_type=one_root is not None,
-                selected_game_type=bindings["igdb"].game_type,
+                selected_game_type=igdb.game_type,
                 expected_selection_method=(
                     None
                     if one_root is None
@@ -183,6 +186,8 @@ class JointCollectorResources:
                 ),
             )
         if stream == "itad" and self.itad_key is not None and steam is not None:
+            if igdb is None:
+                raise JointMissing("binding_unverified")
             return await ItadPriceSource(
                 self.itad_key(),
                 transport=transport,
@@ -190,7 +195,7 @@ class JointCollectorResources:
                 igdb_id=int(
                     scope.steam_edition.igdb_id
                     if scope.steam_edition is not None
-                    else selected.canonical_source_id
+                    else igdb.provider_id
                 ),
                 steam_app_id=int(steam.provider_id),
                 title=scope.steam_edition.title
@@ -198,7 +203,7 @@ class JointCollectorResources:
                 else selected.title,
                 revision=selected.revision,
                 expected_itad_id=identity,
-                allow_addon=bindings["igdb"].game_type
+                allow_addon=igdb.game_type
                 in {"dlc", "expansion", "standalone_expansion", "episode"},
             )
         raise JointStop("internal_contract")
@@ -437,6 +442,7 @@ class JointGameEvidenceService:
         supplement: PreparedSteamSupplement | None = None,
     ) -> JointReportExport | JointInsufficientResult:
         scope = manifest.scope
+        canonical_stream = scope.canonical_stream
         descriptor = JointDescriptor(
             scope=scope,
             steam_supplement=supplement.provenance if supplement else None,
@@ -472,6 +478,10 @@ class JointGameEvidenceService:
                 reason = exclusions[stream]
             elif stream not in bindings:
                 reason = "binding_absent"
+            elif stream in {"opencritic", "itad"} and "igdb" not in bindings:
+                # These existing typed adapters still require a real IGDB cross-ID.
+                # Never invent one when the canonical identity is another source.
+                reason = "binding_unverified"
             elif stream not in self._resources.configured_streams:
                 reason = "not_configured"
             elif (
@@ -568,6 +578,8 @@ class JointGameEvidenceService:
                                 and scope.steam_edition is None
                                 and str(value.steam_app_id) != steam.provider_id
                             ):
+                                if canonical_stream != "igdb":
+                                    raise JointStop("identity_conflict")
                                 for dependent in scope.bindings:
                                     if (
                                         dependent.stream
@@ -635,7 +647,7 @@ class JointGameEvidenceService:
                         not self._auxiliary_conflicts
                         or error.reason
                         not in {"identity_conflict", "source_permission"}
-                        or stream == "igdb"
+                        or stream == canonical_stream
                         and error.reason == "identity_conflict"
                         or transport.receipt.failure is not None
                     ):
@@ -656,7 +668,8 @@ class JointGameEvidenceService:
                         raise failure from None
                     reason = ordinary_source_failure(
                         failure or error,
-                        auxiliary=self._auxiliary_conflicts and stream != "igdb",
+                        auxiliary=self._auxiliary_conflicts
+                        and stream != canonical_stream,
                         provider_failures=self._auxiliary_conflicts,
                     )
                     if self._source_failure is not None:
@@ -698,17 +711,18 @@ class JointGameEvidenceService:
         # Revalidate the main object before admitting optional sources. A current
         # server-owned preparation can survive a transient main-source outage.
         acquisition_deadline = asyncio.get_running_loop().time() + ACQUISITION_SECONDS
-        first = await guarded_collect("igdb") if self._auxiliary_conflicts else None
+        canonical_first = self._auxiliary_conflicts or canonical_stream != "igdb"
+        first = await guarded_collect(canonical_stream) if canonical_first else None
         if (
-            self._auxiliary_conflicts
+            canonical_first
             and manifest.expires_at <= self._clock()
-            and "igdb" not in verified
+            and canonical_stream not in verified
         ):
             raise JointStop("identity_admission")
         early: dict[Stream, tuple[SourceOutcome, JointCollected | None]] = {}
         if first is not None:
-            early["igdb"] = first
-        canonical = bindings["igdb"]
+            early[canonical_stream] = first
+        canonical = scope.canonical_binding
         if (
             self._auxiliary_conflicts
             and (
@@ -772,8 +786,8 @@ class JointGameEvidenceService:
         execution.check()
         if manifest.expires_at <= self._clock():
             if not (
-                "igdb" in verified
-                if self._auxiliary_conflicts
+                canonical_stream in verified
+                if canonical_first
                 else set(bindings).issubset(verified)
             ):
                 raise JointStop("identity_admission")

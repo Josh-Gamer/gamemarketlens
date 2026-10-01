@@ -6,6 +6,18 @@ This is a rolling snapshot, not an append-only history. Start with [AGENTS](AGEN
 
 ## Fresh authority and baseline
 
+Provider-neutral report foundation is implemented locally on
+codex/provider-neutral-eligibility from01993285ddac664a9742faa3d3c2f3cbab222031.
+The [primary record](docs/project/research-experience-backlog.md#item19--canonical-identity-foundation)
+owns canonical Wikidata/Steam IDs, primary-source revalidation, auxiliary IGDB
+exclusion and preserved old scope bytes. Local152 backend and20 browser-validator
+checks passed; seven-file Ruff/strict typing passed. Initial fixture, typing and
+browser optional-field failures and corrections are retained there. Material CI,
+Git delivery and deployment are pending. Database/BFF/browser entry is still IGDB-
+bound: item19 is not complete. No migration, credentials or live collection.
+The active backlog now includes item20 same-session reading continuity; remaining
+preparation, translation, performance and other unfinished tasks continue.
+
 Discovery priority delivered through native feature/FF/main on
 codex/game-discovery-priority: initial ccba462, corrected material
 `571e65c4e1b9abfc21b0b97a6ba4f23d53380e36`, tree

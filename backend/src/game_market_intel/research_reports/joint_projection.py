@@ -238,9 +238,17 @@ def project_joint_source(
     if stream == "wikidata" and isinstance(value, ProjectedWikidataGameProfile):
         wd = value.structured_projection
         bindings = {b.stream: b for b in scope.bindings}
-        if wd.igdb_game_ids and set(wd.igdb_game_ids) != {
-            selected.canonical_source_id,
-        }:
+        if scope.canonical_stream == "wikidata" and (
+            wd.qid != selected.canonical_source_id
+            or "Q7889" not in {kind.qid for kind in wd.instance_of}
+        ):
+            raise JointStop("identity_conflict")
+        igdb = bindings.get("igdb")
+        if (
+            igdb is not None
+            and wd.igdb_game_ids
+            and set(wd.igdb_game_ids) != {igdb.provider_id}
+        ):
             raise JointStop("identity_conflict")
         steam = bindings.get("steam_store") or bindings.get("steam_reviews")
         if (
@@ -302,8 +310,11 @@ def project_joint_source(
             wikidata=wd,
         )
     if stream == "steam_store" and isinstance(value, SteamStoreProductPageProjectionV1):
+        store_binding = next(b for b in scope.bindings if b.stream == "steam_store")
         expected_title = (
-            scope.steam_edition.title if scope.steam_edition else selected.title
+            scope.steam_edition.title
+            if scope.steam_edition
+            else store_binding.selected_title or selected.title
         )
         if value.validated_title.casefold() != expected_title.casefold():
             raise JointStop("identity_conflict")
@@ -390,9 +401,10 @@ def project_joint_source(
         bindings = {row.stream: row for row in scope.bindings}
         critic_binding = bindings[stream]
         steam = bindings.get("steam_store") or bindings.get("steam_reviews")
-        wiki_critic = wikidata_critic_cross_id(
-            scope.bindings, selected.canonical_source_id
-        )
+        igdb = bindings.get("igdb")
+        if igdb is None:
+            raise JointStop("identity_conflict")
+        wiki_critic = wikidata_critic_cross_id(scope.bindings, igdb.provider_id)
         expected_method = (
             "wikidata_cross_id"
             if wiki_critic
@@ -402,7 +414,7 @@ def project_joint_source(
         )
         missing_type = "opencritic_game_type_not_supplied" in (value.limitation or "")
         if (
-            str(binding.igdb_id) != selected.canonical_source_id
+            str(binding.igdb_id) != igdb.provider_id
             or binding.selection_revision != selected.revision
             or binding.steam_app_id
             != (
@@ -489,9 +501,11 @@ def project_joint_source(
     if stream == "itad" and isinstance(value, ItadSnapshot):
         price_binding = value.binding
         edition = scope.steam_edition
+        igdb = next((b for b in scope.bindings if b.stream == "igdb"), None)
         if (
-            str(price_binding.igdb_id)
-            != (edition.igdb_id if edition else selected.canonical_source_id)
+            igdb is None
+            or str(price_binding.igdb_id)
+            != (edition.igdb_id if edition else igdb.provider_id)
             or price_binding.selection_revision != selected.revision
             or edition is not None
             and (

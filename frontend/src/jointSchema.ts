@@ -82,6 +82,7 @@ function validate(value: unknown, schema: Schema, depth: number): boolean {
         const properties = Object.entries(schema.properties).filter(([key]) =>
           !(!Object.hasOwn(value, key) && (schema === definitions.JointDescriptor && key === "steam_supplement" ||
             schema === definitions.JointScope && ["binding_exclusions", "steam_edition"].includes(key) ||
+            schema === definitions.JointBinding && key === "selected_title" ||
             schema === definitions.WikidataGameProfileProjectionV1 && key === "statement_contexts")));
         return exact(value, properties.map(([key]) => key)) &&
           properties.every(([key, part]) => value[key] !== undefined && validate(value[key], part, depth + 1));

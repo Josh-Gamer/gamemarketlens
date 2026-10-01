@@ -1,8 +1,9 @@
 # Research experience backlog and discovery priority
 
-Role: implementation evidence for the discovery slice, and current remaining-work
-guide for the author's approved nineteen-item backlog. Observation: 2026-10-01.
-Base main: aa84d2b7d924c6b79781174eb4ab73691073f18a.
+Role: implementation evidence for discovery and neutral-identity foundations, and
+current remaining-work guide for the author's approved twenty-item backlog.
+Observation: 2026-10-01. Discovery base: aa84d2b7d924c6b79781174eb4ab73691073f18a;
+neutral-identity base: 01993285ddac664a9742faa3d3c2f3cbab222031.
 Git delivery/CI/deployment receipts belong to the rolling handoff and one ledger entry.
 
 ## Approved continuation and order
@@ -33,7 +34,8 @@ Existing completed work is preserved. The author owns local artifact retention.
 | 16 | Actual initial-JS reduction remains open; preserve validation and workspace state |
 | 17 | Optional-alias validation fixed earlier; main-game discovery/relevance is this slice |
 | 18 | Unified name/alias lookup and Chinese generation correction delivered; author now reports Unity report success |
-| 19 | At least one verified game identity plus one substantive evidence stream, without mandatory IGDB, remains open |
+| 19 | Canonical Wikidata/Steam report-domain and collector support implemented; private preparation, database admission and browser entry remain open |
+| 20 | Preserve visible private content and reading position during same-session background revalidation; initial unknown, logout, revocation, hard expiry and account changes still clear/hide it; writes remain gated |
 
 A delivered UI language is not a translated report. A selected identity is not
 substantive evidence. The above is not full public/human/Release acceptance.
@@ -126,14 +128,77 @@ suites are not locally repeated for this backend-only change. There is no DOM/CS
 font/layout change, so new keyboard/reflow/native-download/real200% acceptance is not
 triggered; their prior receipts are not relabelled as new evidence. Fresh public
 search and deployed status remain to be observed after delivery. No generation,
-deletion, export or user-file retention action was performed in this slice.
+deletion, export or user-file retention action was performed in that slice.
+
+The corrected deployment and all three live Genshin searches subsequently passed;
+exact receipts are in the handoff and discovery ledger entry. The preceding pending
+wording is the pre-delivery checkpoint, not the current discovery status.
+
+## Item19 — canonical identity foundation
+
+The author approved at least one trustworthy verified game identity and one
+substantive evidence stream. This foundation changes the joint domain, projections,
+collector scheduling and generated browser JSON schema. Canonical Wikidata and
+Steam use their genuine QID/AppID, exact source URL and explicit binding method.
+Source-local titles let a genuine auxiliary IGDB record retain its own title.
+No synthetic IGDB identifier, title-only join, new provider or model-based identity
+matching is introduced. Existing IGDB bindings serialize without the added nullable
+title, preserving original scope hashes and stored report bytes.
+
+Collection revalidates the actual canonical source first. An expired preparation
+must pass that revalidation before other sources or model calls; a current verified
+Steam identity can survive Store outage when independently collected Reviews supply
+substantive evidence. Canonical Wiki data must still identify a video game (Q7889).
+A disputed canonical identity stops publication; private auxiliary IGDB conflicts
+are excluded. Identity-only Wiki facts return insufficient evidence without model
+calls. All fourteen sections and source-missing reasons remain. Missing evidence
+is not zero, and unavailable sections do not gain unsupported claims.
+
+This supersedes the joint contract's mandatory-IGDB anchor only within the report
+domain/collector. Private BFF preparation, selection, database functions and browser
+selection remain IGDB-bound until the next integration slice. OpenCritic/ITAD typed
+adapters still need an actual auxiliary IGDB cross-ID; without it they are explicitly
+unverified, never supplied a fabricated ID. Product item19 is NOT COMPLETE and no
+new production eligibility is claimed. Existing r5ic0031/SC3 remains unchanged.
+
+Verification owners: local seven-file Ruff and focused strict mypy, nine affected
+pytest owners (neutral identity, identity, collectors/source matrix, export integrity,
+historical render, one-root, boundaries and Store title), and existing browser joint
+validation. Material CI owns complete backend, both typing platforms, protected CLI
+and the applicable mixed frontend gates. No DOM/CSS, migration, credential or live
+collection changes; native-PG, new 200% and download acceptance are not triggered.
+
+Local152 cases passed, including17 new neutral cases and135 existing regressions.
+Schema equality and old report round-trips pass. Seven-file Ruff/strict mypy pass;
+focused typing needs tests/unit and tests/integration module paths. The first
+focused run passed62 and failed4 new fixtures/assertions: missing explicit P31 in
+an old evidence-only fixture, expected section status, fixture P31 access, and
+Python-versus-JSON strict tuple validation. A rejected prospective edit was followed
+by an accidental unchanged rerun (same4 failures); both are retained as failures.
+Explicit game fixture and correct JSON/status assertions resolved them, followed by
+14/14 and the expanded152 pass. Initial lint/format findings were corrected literally.
+Typing found two reused variable names and missing focused import paths; both were
+resolved without skipping checks or changing runtime dependencies.
+
+Browser joint validation initially passed14 and failed2 saved-original checks:
+its finite validator treated the new optional source title as required. The exact
+optional-field allowlist now preserves absent legacy fields; unknown fields and
+invalid supplied titles remain rejected. The corrected focused file passed20 tests.
+No process overlap/retries/workers/assertions were changed. Prospective insertion
+guards rejected retained-old-text spans before writes; bounded surrounding spans
+were then used. Frontend typecheck and material CI retain their independent gates.
+
+No live generation, deletion or export was performed. The author's deletion was
+independently observed as capacity0/5 during the completed discovery acceptance.
+Full CI and delivery receipts belong to the rolling handoff and one ledger entry.
 
 ## Documentation review
 
-Changed: this primary record, current source-support wording, unified-search
-supersession pointer, docs navigation and compact handoff/ledger.
-Reviewed unchanged: AGENTS/contributor modules, runtime baseline (no schema/member/
-domain adoption), report/extension/PDF guides (no new behavior there), identity and
-source contracts except the exact discovery-order amendment above. No supplier
-support or report-language capability is newly claimed. Public stale-wording audit
-and final native/connector reconciliation remain delivery requirements.
+Discovery changed this record, source-support wording, unified-search pointer,
+docs navigation and handoff/ledger. Neutral foundation changes this record, joint
+contract's bounded supersession pointer, twenty-item navigation and handoff/ledger.
+Reviewed unchanged: AGENTS, runtime baseline (r5ic0031/SC3 unchanged), README,
+architecture, product positioning, report workflow and backend/extension/PDF guides:
+private entry remains IGDB-bound and there is no new public/source or translation
+capability. No stale global IGDB requirement is relabelled as removed from the BFF.
+Public stale-wording and native/connector reconciliation remain delivery checks.
