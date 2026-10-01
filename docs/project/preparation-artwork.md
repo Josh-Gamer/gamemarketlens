@@ -106,21 +106,58 @@ assertions remain. The focused failed-case selection passed18 cases. A preceding
 327-case run reached100% without failures but its final exit field was absent;
 it is not used as the final exit proof. Eight artwork frontend cases and TypeScript
 passed, including newly covered already-expired response rejection before Blob
-creation. Full corrected material CI remains required.
+creation. Corrected CI36922713464 subsequently passed every required gate;
+the handoff owns its complete counts and exact deployed material.
 
 The first material commit included one trailing blank line caught by the staged
 diff check;3565654 removes it. A Render Deploys locator matched two links; the
 fresh navigation snapshot and scoped sidebar link resolved it. These are retained
-verification/locator failures, not omitted gates. Production adoption is still
-unperformed. The exact restricted-role helper rehearsal passed and preserved all
-existing rows; no production password has been requested or received.
+verification/locator failures, not omitted gates. At that implementation checkpoint,
+production adoption was unperformed. The restricted-role helper rehearsal passed
+and preserved all existing rows; no production password had then been received.
+
+## October1 production adoption
+
+The author entered MIGRATE and the existing migration-role password through
+hidden local terminal input, opening one 30-minute process window at20:52:10Z.
+The helper pinned material cc45814 plus only its two-file status correction,
+clean checkout, exact restricted role, database and schema-owner membership.
+Read-only predecessor inspection at20:52:57.332357Z admitted r6nv0034 and SC6;
+no password, full private rows or raw provider body was displayed or retained.
+
+After Render visibly confirmed Suspended, one transactional r6pv0035 upgrade
+committed at20:53:57.188427Z. Independent read-only connection/catalog inspection
+passed at20:54:24.477295Z. SC6's full catalog remains
+78bb579a47d92add353330ad250d679526b267f8174b5c3e40c65452c9817543;
+the separate preparation extension is
+40bb34e9345e169fef0367fb495d4fd61bf757b970527d4a74733fdbdd089f78.
+The migration adds only its claim table/function and revision; existing account,
+report, membership and generation-allowance rows are not changed. Their complete
+contents were not read. The credential process closed at20:54:43.512787Z.
+
+Render resumed from238bb49 as dep-davch98u01pc73e86iqg, displayed October1
+16:55:01 EDT, duration1m23s, Deploy succeeded / Live. Its startup receipt
+was20:56:20.086457Z. The retained actual JPEG screenshot has SHA256
+7379f59d51d26e57def68c13f472d100f06b5485816310e30f880c29d87e2484.
+The live preparation image still needs account A's private browser readback;
+no report generation, deletion, model call or download is claimed here.
+
+A stale retained Neon tab handle failed without mutation; fresh task-tab
+inventory found the existing replacement and preserved it without reading
+secret fields. A guessed frontend component path was absent; a subsequent
+rg file listing located the actual source. These read-only failures do not
+represent passed checks. Earlier product/CI failures remain above.
+
+This adoption documentation changes no runtime code. New backend/frontend,
+native-PG, real200%, PDF and native-download suites are intentionally omitted;
+the material CI and synthetic acceptance remain dated earlier evidence.
 
 ## Documentation review
 
 The frontend guide, source-support guide, docs index and backlog describe the
 new separate preparation authority. Handoff and ledger carry exact delivery.
-AGENTS and runtime baseline retain the actually adopted r6nv0034/SC6 production
-receipt until a fresh migration is verified. Root README, architecture,
+AGENTS and runtime baseline now identify the adopted r6pv0035 extension with
+unchanged SC6; the earlier r6nv0034 receipt remains historical. Root README, architecture,
 positioning, walkthrough and maintained legacy/sample classification were
 reviewed unchanged: their source, report and historical boundaries still hold.
 No PR, tag or Release specification belongs to this slice.

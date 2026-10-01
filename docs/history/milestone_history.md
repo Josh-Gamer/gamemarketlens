@@ -14,9 +14,13 @@ cc45814 (October1 16:47:04 EDT, 1m26s); fresh public index-DZAoYWbU.js and
 clean console observed. Native refs/direct remote/GitHub agree. Synthetic
 PG/HTTP and Chrome 320/390/640 passed. Separate r6pv0035 preparation claims
 preserve SC6 and old rows; restricted-role migration rehearsal passed.
-Production r6nv0034/SC6 remains until fresh credential adoption. No production
-password, live preparation image, new report or download; real 200% not
-triggered. Initial failures and remaining backlog persist. No PR/tag/Release.
+The subsequent [production adoption](../project/preparation-artwork.md#october1-production-adoption)
+committed r6pv0035 at20:53:57Z, independently read back at20:54:24Z and closed
+the credential process at20:54:43Z. SC6 and old rows remain unchanged. Render
+dep-davch98u01pc73e86iqg resumed238bb49 successfully (16:55:01 EDT, 1m23s).
+The docs-only adoption record awaits Git delivery; new runtime suites are
+omitted. Live preparation-image acceptance awaits account A login. No new
+report/download/200% claim. Initial failures and remaining backlog persist.
 
 ## October1 — Same-session reading continuity
 
