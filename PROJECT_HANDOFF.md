@@ -6,24 +6,31 @@ This is a rolling snapshot, not an append-only history. Start with [AGENTS](AGEN
 
 ## Fresh authority and baseline
 
-[Readable IGDB dates, compact visuals and report-title focus](docs/project/readable-igdb-dates.md)
-delivered through codex/readable-igdb-dates / FF / main, final material
-e6ec8613cbe4cbd805452046fb577d8a7a60941c,
-tree43e2b2a42ec6e8d00c8519fe41838ea8e22355d4.
-[CI36934336802](https://github.com/Josh-Gamer/game-market-intelligence-agent/actions/runs/36934336802) /
-job110610939481 passed10164 backend (two existing skips),864 frontend,
-129 extension,860-file Ruff,668-file Linux/win32 typing, guarded CLI and builds.
-Initial HTTP PDF v10 expectations and deferred search-focus failures remain in
-the primary record. Item4 now includes successful root/child/supplement title
-focus, once per report, after confirmation closes; cancellation and reading
-continuity remain. Browser320/390/640 and26-page PDF acceptance passed within
-their recorded scopes. No new real200%, native download or live generation.
-Render dep-davdt8oae00c73dfd4bg is Live at e6ec861 (October1,1m37s).
-Fresh Library loads index-Dk6HoP5z.js, account A remains2/5, expanded lineage
-keeps both visuals square, and console warnings/errors are empty.
-Native refs/direct remote/GitHub agree. r6pv0035/SC6 unchanged; no new credentials
-or migration. The backlog has22 items; cover-first item21 and extension item22
-remain open alongside other recorded work. No PR/tag/Release.
+[Library cover thumbnails](docs/project/library-cover-thumbnails.md) delivered
+through codex/library-covers / FF / main, corrected material
+3c455c08eb50da3778e9221e476f3b8475dc9e6a,
+tree55f8465994b010b7e1c49910d8e7a8a8416ac387.
+[CI36939763391](https://github.com/Josh-Gamer/game-market-intelligence-agent/actions/runs/36939763391) /
+job110628287442 passed10171 backend (two existing skips),868 frontend,
+129 extension,861-file Ruff,669-file Linux/win32 typing, guarded CLI and builds.
+Initial CI36938214771's three preparation failures are retained in the primary
+record; the explicit Library thumbnail variant corrected them without weakening
+their assertions. Cover/artwork/icon priority, fixed3:4 tiles, repeated account
+clearing and EN/CN/TW320/390/640 passed within the recorded synthetic scope.
+Render dep-davemttg1s2s73fk3rp0 is Live at3c455c0 (October1,1m25s).
+The production Library reload reached signed-out state, so old-report image
+acceptance remains pending account A login; no private image result is claimed.
+Native refs/direct remote/GitHub agree. r6pv0035/SC6 unchanged; no new credentials,
+migration, report generation or deletion. No new real200% or native download.
+The22-item backlog continues; items3/7/14/19/20/22 retain their open limits.
+No PR/tag/Release.
+
+The preceding [readable IGDB dates and report-title focus](docs/project/readable-igdb-dates.md)
+checkpoint remains delivered at e6ec8613cbe4cbd805452046fb577d8a7a60941c.
+Its CI36934336802 and deployment passed within the recorded scope. Item4 includes
+successful root/child/supplement title focus after dialog closure; cancellation
+and later reading preserve focus. Library's former square placeholder is
+superseded only by item21's fixed3:4 thumbnail; evidence and PDF v11 remain.
 
 [Automatic preparation artwork](docs/project/preparation-artwork.md) delivered
 through codex/preparation-artwork / FF / main, final material

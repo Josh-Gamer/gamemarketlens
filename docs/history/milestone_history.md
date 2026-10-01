@@ -1,6 +1,22 @@
 # Milestone history
 
-Status: compact historical entries and compatibility navigation. Current adopted facts belong to the [handoff](../../PROJECT_HANDOFF.md), not an append-only production log. Entries record bounded results; historical approvals/windows cannot be inherited.
+Status: bounded historical entries and compatibility navigation. Current adopted facts belong to the [handoff](../../PROJECT_HANDOFF.md), not an append-only production log. Historical approvals/windows cannot be inherited.
+
+## October1 — Library cover thumbnails
+
+[Primary record](../project/library-cover-thumbnails.md): final material
+3c455c08eb50da3778e9221e476f3b8475dc9e6a, tree55f8465994b010b7e1c49910d8e7a8a8416ac387,
+delivered codex/library-covers / FF / main. CI36939763391/job110628287442
+passed10171 backend (two existing skips),868 frontend,129 extension,861-file
+Ruff,669-file Linux/win32 typing, guarded CLI and builds. Initial7f0a2d5
+CI36938214771 failed three preparation tests; Library-specific presentation
+corrected the scope without changing those assertions. Synthetic EN/CN/TW
+320/390/640, fixed48x64 thumbnails, unchanged100x100 ordinary compact control,
+keyboard actions and repeated hard clearing passed. Render dep-davemttg1s2s73fk3rp0
+Live3c455c0,1m25s. Post-deploy Library required account A login; private cover/art
+readback remains unobserved. No generation/deletion, migration or new permission;
+r6pv0035/SC6 unchanged. New real200%/native download not exercised. External
+synthetic artifacts retained, server stopped. Other22-item work remains open.
 
 ## October1 — Readable IGDB dates, compact visuals and report-title focus
 
