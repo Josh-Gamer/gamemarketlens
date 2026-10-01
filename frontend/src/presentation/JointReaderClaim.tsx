@@ -2,6 +2,7 @@ import type { JointClaim, JointReportExport } from "../jointReport";
 import { moneyLabel, percentLabel, scoreLabel } from "./format";
 import { UiText, useUiCopy } from "../i18n/InterfaceLanguage";
 import { wikidataPublication } from "./wikidataPublication";
+import { igdbReleases } from "./igdbReleases";
 
 /** The caller supplies a strictly validated saved report; no JSON guessing. */
 export function JointReaderClaim({ value, claim }: { value: JointReportExport; claim: JointClaim }) {
@@ -16,7 +17,15 @@ export function JointReaderClaim({ value, claim }: { value: JointReportExport; c
     <p><UiText text={"Dates and conditions are recorded by Wikidata, not independently verified. References listed by Wikidata were not independently opened."} /></p>
     <details><summary><UiText text={"Original saved date statement"} /></summary><p>{claim.statement}</p></details>
   </div>;
-  if (fact?.kind === "critic_entry" && fact.stream === "opencritic") {
+  const releases = fact && claim.fact_ids.length === 1 && claim.statement === fact.statement
+    ? igdbReleases(value, fact, copy) : null;
+  if (releases) return <div>
+    <strong><UiText text={"Release dates recorded by IGDB"} /></strong>
+    <ul>{releases.map((row, index) => <li key={index}>{row}</li>)}</ul>
+    <p><UiText text={"Only release fields retained in this observation are shown. Source wording is preserved; these dates were not independently verified."} /></p>
+    <details><summary><UiText text={"Original saved date statement"} /></summary><p>{claim.statement}</p></details>
+  </div>;
+  if (fact?.stream === "opencritic" && fact.kind === "critic_entry") {
     const row = value.critic_evidence?.projection.reviews.find((_, index) => fact.locator === `/reviews/${index}`);
     if (row) return <>
       {row.outlet_name}: {row.snippet}{" "}

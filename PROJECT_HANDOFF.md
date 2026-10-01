@@ -6,6 +6,17 @@ This is a rolling snapshot, not an append-only history. Start with [AGENTS](AGEN
 
 ## Fresh authority and baseline
 
+[Readable IGDB dates and stable compact library visuals](docs/project/readable-igdb-dates.md)
+are implemented from fb06e3c on codex/readable-igdb-dates. Web/PDF v11 keep
+release conditions local to each saved row, exact originals and citations.
+Compact placeholder CSS is component-owned and remains square after lazy loading
+and lineage expansion. The author's newly approved item21 cover-first acquisition
+remains open. Focused backend25 plus PDF4 and export1, frontend28, TypeScript,
+Ruff/format and focused typing passed. Synthetic browser320/390/640 and all26 PDF
+pages passed; no new real200%, native download or private report acceptance.
+Material CI and Git delivery are the next gates. r6pv0035/SC6 unchanged, no new
+credential or migration. Remaining21-item work continues; no PR/tag/Release.
+
 [Automatic preparation artwork](docs/project/preparation-artwork.md) delivered
 through codex/preparation-artwork / FF / main, final material
 cc45814ce1f5f468df935e5d79fe967b9f760df4,

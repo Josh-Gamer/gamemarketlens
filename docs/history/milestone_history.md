@@ -2,6 +2,18 @@
 
 Status: compact historical entries and compatibility navigation. Current adopted facts belong to the [handoff](../../PROJECT_HANDOFF.md), not an append-only production log. Entries record bounded results; historical approvals/windows cannot be inherited.
 
+## October1 — Readable IGDB dates and compact library visuals
+
+[Primary record](../project/readable-igdb-dates.md) keeps saved IGDB release rows
+readable in web/PDF v11 and exact originals/citations unchanged. Component-owned
+compact CSS fixes late-loaded giant monograms and stretched library tiles.
+Focused backend25/PDF4/export1 and frontend28, TypeScript, Ruff/format/focused
+typing, measured320/390/640 browser and26-page PDF review passed.
+Material CI/delivery are the next gates; invocation failures remain recorded.
+Schema/source authority unchanged. Item21 cover-first images and other approved
+backlog work remain open. No new native-download/real200%/private acceptance.
+No PR/tag/Release.
+
 ## October1 — Automatic preparation artwork
 
 [Primary record](../project/preparation-artwork.md): final material

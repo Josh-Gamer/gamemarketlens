@@ -32,7 +32,4 @@ body { margin: 0; min-width: 0; }
 .gml-account-strip[data-account-page="true"] .gml-surface { background: transparent; padding: 2rem 0 0; }
 .gml-account-strip[data-account-page="true"] .gml-button { min-height: 2.75rem; font-size: .85rem; padding: .65rem 1rem; }
 .gml-account-strip[data-account-page="true"] #account-security h2 { font-size: 1.75rem; }
-.gml-library-row .gml-game-visual-empty { min-height: 4.25rem; padding: .4rem; }
-.gml-library-row .gml-game-visual-empty > svg, .gml-library-row .gml-game-visual-caption { display: none; }
-.gml-library-row .gml-game-monogram { position: static; font-size: 2.5rem; line-height: 1.35; margin: auto; color: var(--gml-cyan); }
-@media (max-width: 640px) { .gml-research-stages ol { flex-direction: column; gap: .6rem; } .gml-access-state { padding-block: 2rem 4rem; } .gml-library-row .gml-game-visual-empty { min-height: 3.5rem; } }
+@media (max-width: 640px) { .gml-research-stages ol { flex-direction: column; gap: .6rem; } .gml-access-state { padding-block: 2rem 4rem; } }

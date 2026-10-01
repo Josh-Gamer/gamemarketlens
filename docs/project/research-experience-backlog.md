@@ -1,7 +1,7 @@
 # Research experience backlog and discovery priority
 
 Role: implementation evidence for discovery and neutral-identity foundations, and
-current remaining-work guide for the author's approved twenty-item backlog.
+current remaining-work guide for the author's approved twenty-one-item backlog.
 Observation: 2026-10-01. Discovery base: aa84d2b7d924c6b79781174eb4ab73691073f18a;
 neutral-identity base: 01993285ddac664a9742faa3d3c2f3cbab222031.
 Git delivery/CI/deployment receipts belong to the rolling handoff and one ledger entry.
@@ -26,7 +26,7 @@ Existing completed work is preserved. The author owns local artifact retention.
 | 8 | Delivered unambiguous optional Steam supplement copy |
 | 9 | Delivered Chinese heading punctuation and Methodology wrapping |
 | 10 | Delivered game/language/date filenames without opaque report number |
-| 11 | [Readable player/critic notes, collapsible web limitations and accurate evidence status](reader-evidence-notes.md), plus [date-local Wikidata observations and PDF v10](readable-wikidata-dates.md), implemented and locally checked; exact delivery and acceptance limits belong to the handoff |
+| 11 | [Readable player/critic notes, collapsible web limitations and accurate evidence status](reader-evidence-notes.md), [date-local Wikidata observations](readable-wikidata-dates.md), and [readable IGDB release rows in web/PDF v11](readable-igdb-dates.md) are implemented and locally checked; exact delivery and acceptance limits belong to the handoff |
 | 12 | Delivered bounded PDF screenshots and zero-image handling; prior PDF native-reader acceptance is author-reported, later web-ChatGPT recheck requested |
 | 13 | Delivered Traditional UI and actual regional 400/500/600/700 fonts |
 | 14 | AI-labelled English/Simplified/Traditional report and PDF translations remain open; source references and originals must survive |
@@ -37,7 +37,12 @@ Existing completed work is preserved. The author owns local artifact retention.
 | 19 | [SC4 adoption](provider-native-adoption.md) is verified; [one native Wikidata Genshin root saved](wikidata-profile-response-bound.md), with IGDB evidence present. Wiki response-bound correction passed material CI and was adopted at r4wb0033/SC5 with independent readback; a fresh native Genshin root now acquired Wikidata (A2/5). [Native saved artwork](native-report-artwork.md#october1-production-adoption) passed material CI and was adopted at r6nv0034/SC6 with independent catalog readback; independent live evidence acceptance remains open |
 | 20 | [Readable same-session checks](session-reading-continuity.md) implemented with disabled actions, focus/scroll preservation and unchanged hard clearing;116 focused tests and320/390/640 browser acceptance passed. Exact delivery/CI receipts belong to the handoff |
 
-A delivered UI language is not a translated report. A selected identity is not
+Item21 (subsequently approved): Library should prefer a verified game cover,
+then verified artwork, then a uniform missing-image icon. Existing reports must
+work without regeneration. [Compact thumbnail distortion](readable-igdb-dates.md)
+is repaired; cover acquisition and final acceptance remain open.
+
+A delivered UI language is not a translated report; a selected identity is not
 substantive evidence. The above is not full public/human/Release acceptance.
 
 ## Observation and diagnosis

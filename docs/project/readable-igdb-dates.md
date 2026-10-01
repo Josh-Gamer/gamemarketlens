@@ -1,0 +1,83 @@
+# Readable IGDB dates and stable library thumbnails
+
+Role: implementation and bounded acceptance evidence. Observed October1,2026.
+Approved item11 continuation and the author's subsequent thumbnail-defect report.
+Base: fb06e3c4d1fd371173393a8bb6bd425f03169020.
+The author separately approved item21, cover-first library images; that acquisition
+work remains a subsequent slice, not a claim made by this layout repair.
+
+## Presentation contract
+
+Web and PDF v11 present the first two already-saved IGDB release rows as date,
+source date label, platform, region and release status. Conditions stay on their
+own row. The helper reproduces the canonical projector's exact statement before
+using its typed projection, including80-scalar components and320/640 row budgets.
+Unmatched legacy statements keep their original display. Missing fields are not
+filled from other rows or the broader game profile. Original statements remain
+in a collapsed web disclosure and the exact PDF evidence appendix; original
+JSON/Markdown, claim/fact/source IDs, citations and collected evidence are unchanged.
+Application labels follow EN/CN/TW; source wording is not AI-translated here.
+
+The library defect came from equally specific compact visual declarations in
+eager workspace CSS and later-loaded component CSS. The component now owns the
+complete square compact layout with unambiguous specificity, centered bounded
+monograms and square image sizing. Expanded lineage cannot stretch the visual.
+Workspace CSS no longer supplies competing library overrides. The existing list
+still uses placeholders; cover-first acquisition is explicitly open under item21.
+
+No source request, model call, database migration, permission expansion or new
+credential is introduced. Adopted r6pv0035/SC6 and separate image custody remain.
+This supersedes raw release-row presentation and competing compact CSS only.
+
+## Verification owners and observed results
+
+Changed owners: publication helper/template, claim presentation, UI catalogs,
+compact visual CSS and focused regressions. Exact Setup/editable-interpreter
+preflight passed. Local focused reader/date checks passed25; rich/partial/no-image
+PDF checks passed4; one additional guarded fixture export passed. Ruff/format,
+focused strict typing and TypeScript passed. Frontend date/reader tests passed14;
+library/guidance tests passed14. Complete backend, both typing targets, all
+frontend/extension and builds are material-CI owned, not duplicated locally.
+
+The no-image PDF has26 pages,288960 bytes, SHA256
+8406a5dd058c949f8ae60343cb86bdff63db286dba96130ae46787a2bffc33a3.
+Poppler rendered every page. PNG signature/IHDR/chunk CRC/decoding checks passed;
+all pages were reviewed on three contact sheets and date page3 enlarged.
+Readable row conditions, complete exact appendix and citations remain visible.
+Native download/Save As/desktop-reader acceptance was not rerun.
+
+The external synthetic browser used actual lazy-loaded LibraryReportRow,
+GameVisual, JointReaderClaim and brand styles with a strict saved fixture.
+EN/CN/TW measured320/390/640 CSS widths had no page overflow. Square48px mobile
+visuals stayed square after expanded lineage, keyboard Open, Research/Library
+return, and date Enter/Space toggles. Focus stayed on disclosure summaries.
+Console warnings/errors were empty. The verified JPEG reader-library-640.jpg
+has SHA256 ceea2ced4c9b255d05c7c691c3769e14267338bec0fb7865fc9f47396fd091dc.
+The initial viewport request produced183 CSS px because of existing browser zoom;
+that was excluded, then actual measured widths were used. Emulation was cleared.
+No global typography/breakpoint/navigation change triggers mandatory real200%;
+this is not a new real200% or private/live report acceptance.
+
+## Preserved invocation failures
+
+Read-only guessed filenames and Windows wildcard paths failed before corrected
+file discovery. Literal edit guards rejected several insertion spans before any
+write. Ruff found two new-test wrapping issues, fixed literally. Focused mypy
+first omitted integration-test search roots; supplying both actual test roots
+resolved the import-only invocation failures without changing dependencies.
+A mistakenly capped Vitest command was interrupted and excluded before any result;
+zero attributable residual Node processes were established, and the canonical
+default-worker/default-isolation command passed. No assertion or test timeout was
+weakened. The artifact-export insertion initially failed its literal guard;
+the first PDF checks passed without output files, then the corrected one-case
+export produced the inspected fixture. These attempts are not erased.
+
+## Documentation and delivery
+
+Backlog, workflow, index, handoff and one ledger entry describe this bounded slice.
+AGENTS, root README, architecture, positioning, old sample classification and
+runtime baseline were reviewed unchanged: access, schema, source and historical
+acceptance boundaries still hold. Full remaining21-item completion, including
+Steam decisions, edition pricing and translated report/PDF, is not claimed.
+Delivery uses codex/readable-igdb-dates, material commit / FF main / push, actual
+CI and existing deployment, then a compact two-file correction. No PR/tag/Release.

@@ -89,9 +89,10 @@ research time, PDF export time and template/font versions are separate facts.
 PDF filenames include the game title, actual report language and original UTC
 generation date. Internal report IDs remain inside the report. Current reports
 retain the English label until translated report variants are implemented;
-changing interface language alone does not translate a report. Template v10 adds
-readable Wikidata publication dates with date-local conditions, after v9's
-player/critic notes. Exact originals remain in the evidence appendix. The web
+changing interface language alone does not translate a report. Template v11 adds
+[readable IGDB release rows](../project/readable-igdb-dates.md), retaining each
+row's own platform and conditions. It preserves v10's date-local Wikidata
+observations and v9's player/critic notes. Exact originals remain in the evidence appendix. The web
 reader also offers a collapsed original date statement; unknown conditions and
 unverified references remain explicit. It retains v8 screenshot handling and renders every admitted screenshot within the existing three-image budget, preferring one hero
 and two distinct screenshots when available. Valid cached images are reused;
