@@ -6,27 +6,32 @@ This is a rolling snapshot, not an append-only history. Start with [AGENTS](AGEN
 
 ## Fresh authority and baseline
 
-Unified trilingual search (items15/18) delivered through native feature/FF/main
-on codex/search-language-igdb-recovery: corrected material
-`1d60a5b13b8eff51f1f17c8e45862b78253cbb57`, tree
-`eb62c0ed3aff1729e7c34e2763d74811418864fa`, after initial3b6bdca.
-[CI36830791500](https://github.com/Josh-Gamer/game-market-intelligence-agent/actions/runs/36830791500)/
-job110266672601 passed9967 backend/two skips,631-file Linux/win32 typing,
-812 frontend,129 extension, Ruff, two guarded CLI paths and protected builds.
-The [single record](docs/project/unified-trilingual-search.md) retains initial
-CI36829588063's obsolete-hint assertion failure and its corrected focused test.
-One input accepts English/CN/TW independently of interface language; bounded
-source-provided names improve Han queries without AI translation or extra calls.
-Local320/390/640px, keyboard/focus/state, native PNG and prior user-established
-exact-tab200% in-page checks passed; full suites were CI-owned, not rerun locally.
-Render dep-dav0ub60tbcc73e910ig succeeded at1d60a5b; logs show Live07:45:02Z
-on2026-10-01. No live provider/model search, report creation/deletion or PDF export
-ran. Actual Unity/Chinese-name live acceptance and item17's exact Genshin failure
-remain unverified; its finite-code diagnostic hook is now wired. Item19's
-provider-neutral report entry, item14 translation and item16 initial-JS work
-remain open. Preparation locale admits zh-TW; no DB migration or new source.
-Fresh native refs/direct remote/GitHub agreed at1d60a5b, with both worktrees clean,
+Source-validation correction delivered through native feature/FF/main on
+codex/source-validation-fixes: material
+`198b30dac9db2f4b0ed03dfca969fcead2dd6f1a`, tree
+`050c736e5803c5f4f2df07b5135c57a409c59e6a`, parent2339f11.
+[CI36835094772](https://github.com/Josh-Gamer/game-market-intelligence-agent/actions/runs/36835094772)/
+job110280494830 passed10018 backend/two skips,632-file Linux/win32 typing,
+812-file Ruff and two guarded offline CLI paths. Frontend/extension scope-SKIPPED.
+The [primary record](docs/project/source-validation-correction.md) retains local
+334+4 passes and reproduction/fixture/format/import failures. Chinese Wikidata
+wire-language casing now matches the collector, fixing the observed Unity503
+path. User-triggered Genshin logs identified alternative_name_text; invalid
+optional aliases are omitted with a fixed note while core/shape/ID/cap checks
+remain strict. The exact offending supplier value remains unknown.
+Render dep-dav1fqu0tbcc73e9p2d0 succeeded at198b30d; its logs show service
+Live08:22:36Z on2026-10-01. No new live search, generation/deletion or export ran;
+post-fix real Unity/Genshin acceptance remains unperformed. No UI layout change,
+new browser/200% acceptance, schema migration or provider addition.
+Fresh native refs/direct remote/GitHub agreed at198b30d with both worktrees clean
 before this compact two-file status correction. No PR/tag/Release specified.
+
+Unified trilingual search remains adopted: one English/CN/TW input independent
+of interface language, bounded source-provided names and no AI/extra request.
+Its [record](docs/project/unified-trilingual-search.md) and ledger retain
+1d60a5b/CI36830791500 and prior browser acceptance. The diagnosis above supersedes
+only its item17 unknown-stage status; original live acceptance is not backfilled.
+Item19 provider-neutral entry, item14 translation and item16 initial-JS remain open.
 
 Chinese Methodology wrapping was delivered through native feature/FF/main as
 `e47ffb49e11aba1932106dd13f602eb9e9467bc5`, tree

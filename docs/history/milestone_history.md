@@ -2,6 +2,20 @@
 
 Status: compact historical entries and compatibility navigation. Current adopted facts belong to the [handoff](../../PROJECT_HANDOFF.md), not an append-only production log. Entries record bounded results; historical approvals/windows cannot be inherited.
 
+## October1 — Chinese generation and optional alias validation corrected
+
+[Primary record](../project/source-validation-correction.md): native
+codex/source-validation-fixes/FF/main delivered198b30d. CI36835094772/
+job110280494830 passed10018 backend/two skips,632-file typing per platform,
+Ruff and two guarded CLI paths; frontend/extension scope-SKIPPED.
+Local334+4 cases passed after preserved reproduction/fixture/format/import failures.
+Unity's observed Wikidata language-case internal_contract is corrected.
+Genshin's user-triggered logs locate alternative_name_text; invalid optional
+alias text is omitted with disclosure, while shape/ID/core/caps remain strict.
+Render dep-dav1fqu0tbcc73e9p2d0 succeeded and logs show Live08:22:36Z.
+No new live search/report/delete/export, schema/provider or UI-layout change;
+post-fix real-game acceptance remains unperformed. No PR/tag/Release.
+
 ## October1 — Unified English, Simplified and Traditional search
 
 [Single record](../project/unified-trilingual-search.md): items15/18 remove the
