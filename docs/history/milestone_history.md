@@ -5,11 +5,14 @@ Status: compact historical entries and compatibility navigation. Current adopted
 ## October1 — Native report PDF correction
 
 [Primary record](../project/research-experience-backlog.md#item19--native-publication-correction):
-native QID/AppID no longer impersonates an IGDB image ID. Two actual protected
-HTTP/isolated PDF cases,53 existing cases and eight screenshot cases passed,
-with Ruff/focused typing. Original bytes and owner boundaries remain; complete
-CI/deployment pending. The attempted credential helper closed before receiving
-a password or executing migration. SC3 remains adopted; other backlog work continues.
+Native feature/FF/main delivered f7d15b6; CI36872618209/job110403949795 passed
+10111 backend/two skips,648-file Linux/win32 typing,831-file Ruff and guarded CLI.
+Frontend/extension scope-SKIPPED. Render dep-dav6gt60tbcc73egkn7g succeeded at
+f7d15b6 (October1 10:04:36EDT displayed,1m28s); native/connector refs agreed.
+Two actual protected HTTP/isolated PDF cases,53 existing and eight screenshot
+cases passed locally. Native QID/AppID is never an IGDB image ID; originals and
+owner boundaries remain. The helper closed before password/migration. SC3 remains
+adopted, with native continuation correction and remaining backlog still open.
 
 ## October1 — Native-source private entry
 

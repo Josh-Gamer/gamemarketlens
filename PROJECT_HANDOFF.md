@@ -6,15 +6,20 @@ This is a rolling snapshot, not an append-only history. Start with [AGENTS](AGEN
 
 ## Fresh authority and baseline
 
-Native PDF correction on codex/native-report-publication from001d542 removes
-IGDB integer assumptions for Wikidata/Steam reports and skips unbound IGDB images.
+Native PDF correction delivered through codex/native-report-publication/FF/main as
+f7d15b64eb4a52b58f3dc0511a02f5677da634d7, tree dae785400fcae9525192cd41f55dcfcee4e7e8cb.
+[CI36872618209](https://github.com/Josh-Gamer/game-market-intelligence-agent/actions/runs/36872618209)/
+job110403949795 passed10111 backend/two skips,648-file Linux/win32 typing,
+831-file Ruff and two guarded offline CLI paths; frontend/extension scope-SKIPPED.
+Render Auto-Deploy dep-dav6gt60tbcc73egkn7g succeeded at f7d15b6, displayed
+October1 10:04:36EDT,1m28s. Fresh native refs/direct remote/GitHub agreed;
+both worktrees were clean before this compact correction.
 The [primary record](docs/project/research-experience-backlog.md#item19--native-publication-correction)
-owns the two reproduced failures, corrected actual HTTP/isolated PDF acceptance,
-53 existing and eight screenshot passes, Ruff/typing and9/15-page synthetic PDFs.
-Material CI/deployment remain pending. Production stays SC3; the author's
-13:54:58Z helper attempt closed before password entry or migration because code
-was being corrected. A new handoff waits for verified delivery. Other backlog
-items continue; native images and translations are not claimed. No PR/tag/Release.
+owns reproduced failures, actual protected HTTP/isolated PDF acceptance and local
+regressions. Native QID/AppID no longer enters IGDB image admission. Production
+stays SC3;13:54:58Z helper closed before password entry or migration. A new handoff
+waits for the separately found native same-scope continuation fix. Native images,
+translations and other backlog work remain open. No PR/tag/Release.
 
 Native-source private entry delivered by codex/provider-neutral-entry/FF/main:
 initial ae8462c, corrected material ea3247e4ccd7f64a867905d829f98ae6f7d073c1,
