@@ -30,12 +30,15 @@ from game_market_intel.services.selected_igdb_opencritic_report import (
 from game_market_intel.services.selected_igdb_research_report import (
     SelectedIgdbResearchReportRequest,
 )
+from game_market_intel.sources.opencritic_critic import OpenCriticBinding
 
 
 def opencritic_run_data(
     request: SelectedIgdbResearchReportRequest,
     result: SelectedIgdbOpenCriticResult,
 ) -> tuple[dict[str, Any], IgdbOpenCriticDescriptor]:
+    if not isinstance(result.snapshot.binding, OpenCriticBinding):
+        raise ValueError("Independent critic reports require an IGDB binding.")
     narrative = selected_igdb_research_report_run_data(request, result.narrative)
     report = AutomaticResearchReportExport.model_validate_json(
         result.narrative.report_result.json_export, strict=True
@@ -71,6 +74,10 @@ def opencritic_save_request(
     outer = SelectedIgdbOpenCriticExport.model_validate_json(
         json.dumps(data["json_export"], allow_nan=False), strict=True
     )
+    if not isinstance(
+        outer.critic_evidence.source.projection.binding, OpenCriticBinding
+    ):
+        raise ValueError("Independent critic reports require an IGDB binding.")
     return AutomaticReportHistorySaveRequest(
         operation="research_report_igdb_opencritic_critic_evidence_run",
         rendered_markdown=data["rendered_markdown"],

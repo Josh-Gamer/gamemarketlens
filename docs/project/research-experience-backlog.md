@@ -271,6 +271,13 @@ then exposed assertion timing/disclosure-state assumptions and passed after
 waiting for the actual revised identity. Fixture HMR produced three duplicate-root
 console messages before fresh reload; none recurred during the fresh final entry
 check. Two CDP PNG captures timed out; actual JPEG bytes were retained instead.
+Material ae8462c reached CI36864247721/job110375691337, where complete typing
+found six errors in four legacy IGDB-only DTO/test callers after source bindings
+became unions. Explicit runtime binding checks and test type assertions preserve
+that older boundary. Four-file Ruff/format and focused mypy passed; all30 affected
+discovery/preparation/legacy-report tests passed. Corrected material CI remains
+required. A prewrite exact-edit guard and the resulting temporary missing import
+and long line were corrected before these successful checks.
 Native Steam extension capsule support and pre-generation age-gate choice remain
 item7, not a claimed pass here. No live provider/model generation, report deletion,
 export, production migration or credential use occurred in this implementation.

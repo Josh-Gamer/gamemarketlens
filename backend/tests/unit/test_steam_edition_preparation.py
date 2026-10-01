@@ -18,6 +18,9 @@ from game_market_intel.research_reports.trial_policy import (
     ResearchTrialConfiguration,
     TrialSelection,
 )
+from game_market_intel.services.selected_igdb_research_report import (
+    SelectedIgdbResearchReportRequest,
+)
 from tools.verification.metadata_research_sources import MetadataTransport
 
 if TYPE_CHECKING:
@@ -142,6 +145,7 @@ def test_prepare_edition_is_generic_bounded_and_preserves_main(
         assert saved == []
         return
     result = asyncio.run(BffTrialResearch.prepare(runtime, policy.OWNER, selected))
+    assert isinstance(result.selection, SelectedIgdbResearchReportRequest)
     assert result.selection.igdb_id == 1950
     assert result.selection.selected_title == "Clockwork Orchard"
     assert len(saved) == 1

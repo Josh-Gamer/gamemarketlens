@@ -26,6 +26,7 @@ from game_market_intel.services.selected_igdb_itad_report import SelectedIgdbIta
 from game_market_intel.services.selected_igdb_research_report import (
     SelectedIgdbResearchReportRequest,
 )
+from game_market_intel.sources.itad_projection import ItadBinding
 
 
 def itad_run_data(
@@ -34,6 +35,8 @@ def itad_run_data(
 ) -> tuple[dict[str, Any], IgdbItadPriceSnapshotDescriptor]:
     from game_market_intel.research_reports.models import AutomaticResearchReportExport
 
+    if not isinstance(result.snapshot.binding, ItadBinding):
+        raise ValueError("Independent price reports require an IGDB binding.")
     narrative = selected_igdb_research_report_run_data(request, result.narrative)
     report = AutomaticResearchReportExport.model_validate_json(
         result.narrative.report_result.json_export, strict=True
@@ -68,6 +71,8 @@ def itad_save_request(
     outer = SelectedIgdbItadPriceSnapshotExport.model_validate_json(
         json.dumps(data["json_export"], allow_nan=False), strict=True
     )
+    if not isinstance(outer.price_evidence.source.projection.binding, ItadBinding):
+        raise ValueError("Independent price reports require an IGDB binding.")
     return AutomaticReportHistorySaveRequest(
         operation="research_report_igdb_itad_price_snapshot_run",
         rendered_markdown=data["rendered_markdown"],

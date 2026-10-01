@@ -33,7 +33,7 @@ def discover(
         assert request.url.path == "/game/42"
         return httpx.Response(200, json=detail)
 
-    return asyncio.run(
+    binding = asyncio.run(
         OpenCriticCriticSource(
             SecretStr("SYNTHETIC_PRIVATE_KEY"),
             transport=httpx.MockTransport(reply),
@@ -42,6 +42,8 @@ def discover(
             igdb_id=11, steam_app_id=123456, title="Clockwork Orchard", revision=3
         )
     )
+    assert isinstance(binding, OpenCriticBinding)
+    return binding
 
 
 @pytest.mark.parametrize("field", ["type", "steamId"])
