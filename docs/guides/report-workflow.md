@@ -60,8 +60,11 @@ PDF includes an executive brief, fourteen chapters, complete saved limitations a
 linked source/fact/claim references. It is a derived publication, not a refreshed research result. Export
 creates no new model research, report slot, generation or fee operation. Original
 research time, PDF export time and template/font versions are separate facts.
-PDF filenames include the game title and report ID. Template v8 renders every
-admitted screenshot within the existing three-image budget, preferring one hero
+PDF filenames include the game title, actual report language and original UTC
+generation date. Internal report IDs remain inside the report. Current reports
+retain the English label until translated report variants are implemented;
+changing interface language alone does not translate a report. Template v8
+renders every admitted screenshot within the existing three-image budget, preferring one hero
 and two distinct screenshots when available. Valid cached images are reused;
 export does not force a new collection. [Download and screenshot acceptance](../project/report-export-filenames-screenshots.md)
 records the bounded checks. The v7 cover finding actions retain their body-reading destinations;

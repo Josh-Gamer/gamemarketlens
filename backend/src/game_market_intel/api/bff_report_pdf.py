@@ -123,7 +123,7 @@ def _pdf(
                     "Content-Type": "application/pdf",
                     "Content-Length": str(len(data)),
                     "Content-Disposition": pdf_disposition(
-                        publication.title, report_id
+                        publication.title, report_id, publication.generated_at
                     ),
                 }
             )

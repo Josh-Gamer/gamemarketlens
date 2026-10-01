@@ -127,7 +127,8 @@ def test_http_pdf_and_original_bytes_remain_owned_and_uncached(
             assert response.headers["content-type"] == "application/pdf"
             assert response.headers["content-length"] == str(len(response.content))
             title = joint_original.report.research_object.title
-            named = quote(f"GameMarketLens-{title}-{report_id}.pdf", safe="")
+            date = joint_original.report.generated_at.date().isoformat()
+            named = quote(f"GameMarketLens-{title}-English-{date}.pdf", safe="")
             assert response.headers["content-disposition"] == (
                 f'attachment; filename="GameMarketLens-{report_id}.pdf"; '
                 f"filename*=UTF-8''{named}"

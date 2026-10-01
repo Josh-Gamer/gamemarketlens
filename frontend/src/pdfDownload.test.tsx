@@ -91,7 +91,8 @@ it.each(["origin", "cloudflare"])("%s: debounces report clicks and releases the 
   expect(click).toHaveBeenCalledTimes(1); expect(create).toHaveBeenCalledTimes(1);
   const anchor = click.mock.instances[0];
   if (!(anchor instanceof HTMLAnchorElement)) throw new Error("Expected PDF download anchor");
-  expect(anchor.download).toBe(`GameMarketLens-${value.report.research_object.title}-${id}.pdf`);
+  const date = new Date(value.report.generated_at).toISOString().slice(0, 10);
+  expect(anchor.download).toBe(`GameMarketLens-${value.report.research_object.title}-English-${date}.pdf`);
   expect(pdfStatus("PDF download requested; check your browser's download list to confirm it was saved.")).toHaveTextContent("download requested");
   expect(fetcher.mock.calls.filter(([path]) => String(path).endsWith("/presentation"))).toHaveLength(1);
   fireEvent.click(screen.getByText("Advanced downloads · Canonical originals"));

@@ -62,7 +62,7 @@ export function JointReportResult({ value, saved, capture, enabled = true, idPre
       }
       if (!current()) return;
       if (!detail) { setNote("Saved originals are unavailable. Open the saved report and try again."); return; }
-      const filename = kind === "pdf" ? pdfDownloadName(r.research_object.title, r.report_id) : r.report_id + (kind === "json" ? ".json" : ".md");
+      const filename = kind === "pdf" ? pdfDownloadName(r.research_object.title, r.generated_at) : r.report_id + (kind === "json" ? ".json" : ".md");
       await download.start(kind, filename, "", detail);
     } catch { if (current()) setNote("The original could not be confirmed. No download started."); }
     finally {

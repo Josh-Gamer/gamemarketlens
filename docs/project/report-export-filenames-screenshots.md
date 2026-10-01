@@ -8,11 +8,15 @@ AI-translated report variants are continuing work, not acceptance in this slice.
 
 ## Behavior
 
-PDF downloads include the sanitized game name and immutable report ID:
-GameMarketLens-Clockwork Orchard-report-23a69132fdaa.pdf. Both the browser
-download attribute and protected response support the same portable filename.
-The header retains its old ASCII fallback and adds a bounded UTF-8 filename*;
-the client accepts both deployments while rejecting paths or a mismatched ID.
+PDF downloads use the sanitized game, actual report language and original UTC
+generation date, for example GameMarketLens-Clockwork Orchard-English-2026-09-24.pdf.
+This follows the author's October1 correction removing the internal ID from the
+visible filename. The ID remains inside the report and in the compatibility-only
+ASCII response fallback; UTF-8 filename* and the browser download attribute use
+the readable name. The client accepts both rolling deployments while rejecting
+paths or a mismatched fallback ID. Current reports default to English; interface
+or search language cannot claim a translated report. Simplified/Traditional
+labels are supported by the helper but await actual report translation.
 Names retain English, Simplified and Traditional characters, normalize Unicode,
 drop control/direction/path characters, and cap the title at64 code points.
 Canonical JSON/Markdown names and bytes do not change.
@@ -70,6 +74,20 @@ production-cookie acceptance. No live provider/model request, real report
 generation/deletion, or new private-input copy was performed for PDF acceptance.
 Browser layouts and fonts were unchanged; responsive/real200% and native desktop
 reader interaction were not rerun for filename-only React changes.
+
+After the author approved removing the ID, the filename correction passed22
+backend naming/protected-route cases,35 frontend naming/download cases,
+TypeScript, strict mypy on4 changed roots, Ruff and formatting. One overlong
+test line was corrected before the final lint pass. Date validation, UTC rollover,
+three actual-language labels and compatibility with old responses were covered.
+The rebuilt synthetic Chrome bridge downloaded
+GameMarketLens-Clockwork Orchard-English-2026-09-24.pdf at04:38:16Z on October1
+to the independently resolved Downloads Known Folder:279352 bytes/SHA256
+b4a85477d241af52e9d322f9879a704b11793cde88b7a0e8bbc6dd47b61e55f8.
+These newly created bytes exactly matched the protected HTTP200 response.
+The September24 date is the original generation date, not the October1 download.
+No PDF layout changed in this correction; the51-page render evidence above remains
+applicable. Full corrected-material CI remains required before final delivery.
 
 The author manages retention of the new PDFs/page images; no automatic cleanup
 or disposal is claimed. Task verification files remain outside Git. Documentation
