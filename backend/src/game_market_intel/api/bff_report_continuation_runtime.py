@@ -39,6 +39,7 @@ from game_market_intel.research_reports.controlled_research import (
     ControlledResearchAdmission,
 )
 from game_market_intel.research_reports.joint_contract import JointDescriptor, JointStop
+from game_market_intel.research_reports.joint_selection import selection_for_scope
 from game_market_intel.research_reports.published_results import (
     OPERATION_REPORT_FAMILY,
     AutomaticReportHistoryLineageRequest,
@@ -290,13 +291,7 @@ class BffReportContinuationRuntime:
             return self.direct.controlled_research
         if not isinstance(descriptor, JointDescriptor):
             raise ContinuationUnavailable()
-        from game_market_intel.services.selected_igdb_research_report import (
-            SelectedIgdbResearchReportRequest,
-        )
-
-        request = request_from_regeneration_descriptor(descriptor)
-        if type(request) is not SelectedIgdbResearchReportRequest:
-            raise ContinuationUnavailable()
+        request = selection_for_scope(descriptor.scope)
         try:
             gate = trial.controlled_for_selection(owner, request)
         except JointStop:

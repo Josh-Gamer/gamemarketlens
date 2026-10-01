@@ -6,6 +6,14 @@ This is a rolling snapshot, not an append-only history. Start with [AGENTS](AGEN
 
 ## Fresh authority and baseline
 
+Native same-scope continuation correction on codex/native-report-continuation
+from bc8a3da removes the remaining IGDB-only parent reconstruction.
+The [primary record](docs/project/research-experience-backlog.md#item19--native-same-scope-continuation)
+owns68 focused passes, four-file typing/Ruff, actual isolated PostgreSQL HTTP
+root/child/unchanged-parent/owner/replay verification and retained failures.
+Material CI/deployment are pending. Production remains SC3; no credential use.
+The new migration handoff waits for this verified delivery. Other backlog continues.
+
 Native PDF correction delivered through codex/native-report-publication/FF/main as
 f7d15b64eb4a52b58f3dc0511a02f5677da634d7, tree dae785400fcae9525192cd41f55dcfcee4e7e8cb.
 [CI36872618209](https://github.com/Josh-Gamer/game-market-intelligence-agent/actions/runs/36872618209)/

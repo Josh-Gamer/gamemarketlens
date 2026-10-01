@@ -2,6 +2,15 @@
 
 Status: compact historical entries and compatibility navigation. Current adopted facts belong to the [handoff](../../PROJECT_HANDOFF.md), not an append-only production log. Entries record bounded results; historical approvals/windows cannot be inherited.
 
+## October1 — Native same-scope continuation
+
+[Primary record](../project/research-experience-backlog.md#item19--native-same-scope-continuation):
+actual canonical identities now survive parent reconstruction and admission.
+Local68 regressions, four-file typing/Ruff and isolated PostgreSQL HTTP children,
+unchanged parents, owner/replay/revocation boundaries passed. Earlier fixture
+status/import-root/format failures remain. Material CI/deployment and production
+SC4 adoption remain open; no credentials or live collection.
+
 ## October1 — Native report PDF correction
 
 [Primary record](../project/research-experience-backlog.md#item19--native-publication-correction):

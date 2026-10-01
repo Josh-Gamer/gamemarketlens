@@ -245,6 +245,55 @@ async def verify(resources):
                 ):
                     return await client.post(path, json=body, headers=headers[index])
 
+            async def regenerate(parent_id, source):
+                path = "/api/v1/reports/" + parent_id
+                original = await client.get(path, headers=headers[0])
+                assert original.status_code == 200
+                parent = original.json()["data"]
+                before = len(fixture.requests), len(model.requests)
+                denied = await post(path + "/regeneration-intents", {}, 1)
+                assert denied.status_code == 409, denied.text
+                assert denied.json()["errors"][0]["code"] == "continuation_unavailable"
+                intent = await post(path + "/regeneration-intents", {})
+                assert intent.status_code == 200, intent.text
+                assert before == (len(fixture.requests), len(model.requests))
+                body = dict(
+                    regeneration_intent_id=intent.json()["data"][
+                        "regeneration_intent_id"
+                    ]
+                )
+                run_path = "/api/v1/research-reports/regeneration-intents/run"
+                child = await post(run_path, body)
+                assert child.status_code == 200, child.text
+                data = child.json()["data"]
+                assert data["history_capture"]["status"] == "saved"
+                child_id = data["history_capture"]["report_id"]
+                reopened = await client.get(
+                    "/api/v1/reports/" + child_id, headers=headers[0]
+                )
+                assert reopened.status_code == 200
+                saved = reopened.json()["data"]
+                assert saved["summary"]["parent_report_id"] == parent_id
+                assert saved["summary"]["generation_number"] == 1
+                assert (
+                    saved["json_export"]["descriptor"]
+                    == parent["json_export"]["descriptor"]
+                )
+                assert (
+                    saved["json_export"]["report"]["research_object"][
+                        "canonical_source"
+                    ]
+                    == source
+                )
+                assert child_id != parent_id
+                unchanged = await client.get(path, headers=headers[0])
+                assert unchanged.json()["data"] == parent
+                before = len(fixture.requests), len(model.requests)
+                replay = await post(run_path, body)
+                assert replay.status_code == 409
+                assert before == (len(fixture.requests), len(model.requests))
+                assert not any(s == "igdb" for s, _, _ in fixture.requests)
+
             prepared = await post(
                 PREPARE,
                 dict(
@@ -293,8 +342,11 @@ async def verify(resources):
                 )
             ).status_code == 404
 
-            # Fresh Wiki preparation and each confirmation use the real HTTP
-            # boundary, source permits and owned PostgreSQL manifests.
+            await regenerate(report_id, "Steam")
+
+            # Fresh Wiki preparation and each explicit confirmation retain the
+            # real HTTP boundary, source permits and owned PostgreSQL manifests.
+            # Independent native children consume the same five owner slots.
             fixture.failures.clear()
             fixture.itad.info["appid"] = None
             fixture.critic.detail.pop("steamId", None)
@@ -356,6 +408,7 @@ async def verify(resources):
                 s in {"igdb", "steam_store", "steam_reviews"}
                 for s, _, _ in fixture.requests[before:]
             )
+            await regenerate(data["history_capture"]["report_id"], "Wikidata")
             with runtime.operator_engine.begin() as c:
                 assert c.scalar(
                     text("SELECT gmi.configure_private_research('revoke',:t,:u)"),
@@ -367,7 +420,7 @@ async def verify(resources):
             assert before == (len(fixture.requests), len(model.requests))
     print(
         "Native HTTP/PG: no IGDB credentials/allowance; own-ID collection, expired "
-        "Store recovery, Wiki outage, durable save, cross-owner denial "
-        "and revocation PASS",
+        "Store recovery, Wiki outage, durable save, native same-scope children, "
+        "unchanged parents, cross-owner/replay denial and revocation PASS",
         flush=True,
     )

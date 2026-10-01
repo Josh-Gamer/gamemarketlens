@@ -2,6 +2,10 @@
 
 from __future__ import annotations
 
+from game_market_intel.research_reports.joint_selection import (
+    SelectedNeutralResearchRequest,
+    selection_for_scope,
+)
 from game_market_intel.research_reports.regeneration_descriptors import (
     AutomaticReportRegenerationDescriptor,
     IgdbGameProfileRegenerationDescriptor,
@@ -41,6 +45,7 @@ from game_market_intel.services.steam_browser_handoff import (
 
 type DirectRegenerationRequest = (
     SelectedIgdbResearchReportRequest
+    | SelectedNeutralResearchRequest
     | SelectedWikidataResearchReportRequest
     | SelectedIgdbWikidataResearchReportRequest
     | SelectedIgdbSteamResearchReportRequest
@@ -62,12 +67,7 @@ def request_from_regeneration_descriptor(
     )
 
     if isinstance(descriptor, JointDescriptor):
-        selected = descriptor.scope.research_object
-        return SelectedIgdbResearchReportRequest(
-            igdb_id=int(selected.canonical_source_id),
-            selected_title=selected.title,
-            research_object_revision=selected.revision,
-        )
+        return selection_for_scope(descriptor.scope)
     if isinstance(
         descriptor, (IgdbItadPriceSnapshotDescriptor, IgdbOpenCriticDescriptor)
     ):

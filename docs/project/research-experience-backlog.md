@@ -34,7 +34,7 @@ Existing completed work is preserved. The author owns local artifact retention.
 | 16 | Actual initial-JS reduction remains open; preserve validation and workspace state |
 | 17 | Optional-alias validation fixed earlier; main-game discovery/relevance is this slice |
 | 18 | Unified name/alias lookup and Chinese generation correction delivered; author now reports Unity report success |
-| 19 | Native entry/independent source IDs passed complete CI; native PDF correction is locally verified, with its material CI and production SC4 adoption still open |
+| 19 | Native entry and PDF correction passed complete CI; native same-scope continuation is locally verified, with its material CI and production SC4 adoption still open |
 | 20 | Preserve visible private content and reading position during same-session background revalidation; initial unknown, logout, revocation, hard expiry and account changes still clear/hide it; writes remain gated |
 
 A delivered UI language is not a translated report. A selected identity is not
@@ -330,6 +330,35 @@ the earlier credential helper; its clean-code guard closed before credential ent
 Safe receipt confirms credential_received=false and migration_attempted=false.
 No production credential or migration occurred; the author was told to wait for
 the corrected verified deployment before another handoff.
+
+## Item19 — native same-scope continuation
+
+October1 review reproduced QID conversion failure and AppID-as-IGDB reconstruction
+in saved-report continuations. The shared verified-scope selection function now
+reconstructs the exact canonical provider, ID, title and revision for both parent
+admission and execution. Current owner/session, manifest equality, source grants,
+five shared slots, single-use intents and parent/child scope checks remain.
+No schema, permission, UI, model prompt or provider endpoint changes.
+
+Three identity regressions plus65 existing continuation/intent/API cases passed.
+Four-file strict mypy passed with both test import roots; the first focused
+invocation lacked those roots and reported three missing fixture imports.
+Four-file Ruff/format passed after literal line-wrap corrections. Initial tests
+reproduced the two actual bugs; literal insertion guards rejected ambiguous or
+unchanged-old spans before writes. Complete backend/typing/CLI acceptance remains
+owned by material CI; no frontend/native-download/200% gate is triggered.
+
+Fresh task PostgreSQL18.6 used the existing native HTTP verifier with synthetic
+source/model transports. Both native roots generated a new saved child with the
+same descriptor, correct lineage, unchanged original detail and zero IGDB calls.
+Cross-owner intents and replay return the existing409 continuation_unavailable
+boundary without source/model work; foreign report reads remain404. Revocation
+still denies generation. Initial task PG attempt asserted404 for a continuation
+intent; source inspection confirmed its existing409 contract and the corrected
+assertion also checks the exact public error code. Corrected fresh task PG passed,
+including all-existing-row-preserving migration and four security-profile consumers.
+No production database operation or credential use occurred. Synthetic evidence
+and task containers are retained. Production SC4 and live native entry remain open.
 
 ## Documentation review
 
