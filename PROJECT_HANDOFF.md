@@ -6,6 +6,35 @@ This is a rolling snapshot, not an append-only history. Start with [AGENTS](AGEN
 
 ## Fresh authority and baseline
 
+October1 account-preserving Auth0 issuer migration was delivered through
+`codex/auth0-account-domain-migration`, native feature/FF/main-only. Material
+`e3aa7c8de54ac416a8a28d2226017f15ee43abf1`, tree
+`66d8b89709283605fc4af2575cfad8470fa50fb9`, parent `468bc29`,
+passed [CI36810565210](https://github.com/Josh-Gamer/game-market-intelligence-agent/actions/runs/36810565210)/
+job110204485813:9901 backend/two skips,626-file strict Linux/win32 typing,
+Ruff and both guarded offline CLI paths. Frontend/extension were intentionally
+SKIPPED for this backend-only change. The [single record](docs/project/auth0-account-domain-migration.md)
+owns restricted r5ic0031 transition, separate Management tenant transport,
+124+21 focused checks, five retained synthetic PG attempts and final signed
+new-domain login/owner-isolation/post-write rollback acceptance.
+
+Fresh native fetch/FETCH_HEAD/HEAD/main/origin/main/direct remote and GitHub
+agree at e3aa7c8 with both relevant worktrees clean before this compact two-file
+correction. Resolve its resulting SHA from fresh Git. No remote feature, PR,
+tag or Release. Production schema/configuration cutover remains UNRUN; current
+adopted SC3/r4pa0030 and old identity issuer remain. Fresh private migration
+credentials and a bounded execution window are required; no historical helper
+or credential custody is reused. The Auth0 custom domain is verified.
+
+Read-only Render observation at October1 03:32 UTC showed the preceding UI
+material ac2fa02 Live as dep-dauslf3ncjis73ct71sg. This newly closes that slice's
+deployment observation only; it is not new-domain login or live migration proof.
+Edition/base research, preparation artwork, Steam preflight and approved
+items10–14 (report readability, screenshots, named files and three-language
+report/PDF output) continue. No real report generation or deletion occurred.
+
+## Previous accepted presentation checkpoint
+
 October1 login/library/research presentation was delivered through
 `codex/login-library-research-ux`, native feature/FF/main-only. Corrected material
 `ac2fa027d02d91027355907a20f701db701002f2`, tree

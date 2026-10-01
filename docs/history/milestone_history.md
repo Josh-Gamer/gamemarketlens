@@ -2,6 +2,20 @@
 
 Status: compact historical entries and compatibility navigation. Current adopted facts belong to the [handoff](../../PROJECT_HANDOFF.md), not an append-only production log. Entries record bounded results; historical approvals/windows cannot be inherited.
 
+## October1 — Account-preserving login-domain migration
+
+[Single record](../project/auth0-account-domain-migration.md): additive r5ic0031
+and independent Management transport delivered as e3aa7c8de54ac416a8a28d2226017f15ee43abf1,
+native feature/FF/main-only. [CI36810565210](https://github.com/Josh-Gamer/game-market-intelligence-agent/actions/runs/36810565210)/
+job110204485813 passed9901 backend/two skips,626-file typing per platform, Ruff
+and two guarded offline CLI paths; frontend/extension scope-SKIPPED. Final
+synthetic PG acceptance preserved original accounts/reports and security history,
+rejected wrong-issuer/cross-owner access, and rolled back injected post-write
+failure. Five attempts and all corrected diagnostics remain in the primary record.
+Production cutover UNRUN; old issuer/SC3/r4pa0030 remain. At03:32 UTC Render showed
+the earlier UI ac2fa02 Live (dep-dauslf3ncjis73ct71sg), not migration acceptance.
+Compact two-file status sync only; no PR/tag/Release or real generation/deletion.
+
 ## October1 — Login, library and research presentation
 
 [Single record](../project/login-library-research-ux.md): branded /login, library
