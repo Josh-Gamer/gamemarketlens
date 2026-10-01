@@ -19,6 +19,7 @@
 :lang(zh-CN) .gml-root .gml-hero h1 { font-size: clamp(2.7rem, 4.3vw, 4.6rem); line-height: 1.28; letter-spacing: .015em; margin-block: 1.7rem; }
 :lang(zh-CN) .gml-root .gml-hero-description { max-width: 30em; line-height: 1.75; }
 :lang(zh-CN) .gml-root .gml-page-intro > p:last-child { max-width: 43em; font-size: 1.05rem; }
+:lang(zh-CN) .gml-root .gml-methodology > .gml-page-intro > p:last-child { max-width: 46em; text-wrap: balance; }
 :lang(zh-CN) .gml-root .gml-prose { max-width: 47rem; }
 :lang(zh-CN) .gml-root .gml-main-nav a { font-size: .86rem; letter-spacing: .015em; }
 :lang(zh-CN) .gml-root .gml-session-label { min-inline-size: 5em; }

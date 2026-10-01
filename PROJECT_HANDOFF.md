@@ -6,6 +6,16 @@ This is a rolling snapshot, not an append-only history. Start with [AGENTS](AGEN
 
 ## Fresh authority and baseline
 
+The author's Chinese Methodology orphan-line correction is locally verified on
+`codex/methodology-chinese-wrap`, from pushed e453af4. Only that introduction's
+max-width/wrapping changed; English and global typography remain unchanged.
+[Single record](docs/project/methodology-chinese-wrap.md): typecheck, actual
+320/390/640px reflow, keyboard/focus, network/console and native PNG review passed.
+Material delivery/CI and production observation remain pending at this checkpoint.
+Item15 adds approved search-language logic review and Traditional Chinese search.
+The separate font work will present real500/600/700 visual comparisons before
+adopting weights;267 fixed-copy missing glyphs are not a full coverage boundary.
+
 October1 PDF export work was delivered through native feature/FF/main pushes:
 initial material80c9fa7 passed CI36815241169; corrected material
 `42eea375850c7d9bbf26ed1593efe61782a942aa`, tree

@@ -2,6 +2,15 @@
 
 Status: compact historical entries and compatibility navigation. Current adopted facts belong to the [handoff](../../PROJECT_HANDOFF.md), not an append-only production log. Entries record bounded results; historical approvals/windows cannot be inherited.
 
+## October1 — Methodology Chinese introduction wrapping
+
+[Single record](../project/methodology-chinese-wrap.md): a local Chinese
+paragraph max-width/balanced-wrap rule removes the desktop orphan line.
+Typecheck and actual320/390/640px reflow, keyboard/focus, network/console and
+native PNG review passed. CI/delivery status belongs to the handoff.
+No global font, source, report or account changes; real200% not independently
+verified and not a conditional trigger for this local rule.
+
 ## October1 — Named PDF exports and completed domain adoption
 
 [Export record](../project/report-export-filenames-screenshots.md): UTF-8 PDF names
