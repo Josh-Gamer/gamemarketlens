@@ -18,7 +18,7 @@ The finite operator transition requires exact catalog/configuration, a closed an
 drained ledger, and a separate production authorization.
 
 The [independent revalidation continuation](../docs/contracts/reports/phase_6g_r5_independent_revalidation.md)
-adds r5ir0022, the four optional `GMI_BFF_PASSWORD_REVALIDATION_*` inputs,
+adds r5ir0022 and its four original optional `GMI_BFF_PASSWORD_REVALIDATION_*` inputs,
 an independently admitted function-only LOGIN and atomic V2/required-check adoption.
 Its unconfigured default is disabled; no optional secret is read on an incompatible
 old schema. The current adopted required service is not that unconfigured default.
@@ -28,7 +28,18 @@ task-labelled loopback postgres:18.6 container. This verifier establishes canoni
 offline isolation, checks old active V1 before migration, then exercises exact
 catalogs, concurrent checks, real BFF/source/cost owners and C17 submit.
 
-Run the original guarded session verifier from this workspace:
+The [account-preserving domain migration](../docs/project/auth0-account-domain-migration.md)
+adds the optional `GMI_BFF_PASSWORD_REVALIDATION_TENANT_ISSUER` setting for a
+canonical default Auth0 tenant origin. With a custom identity issuer, Management
+token/API traffic stays on that separately pinned tenant. Explicit r5ic0031
+migrates existing identity bindings and revokes old sessions without changing
+account UUIDs, report originals or SC3. Never run it on a populated database
+without its exact reviewed inventory and quiescence plan. Synthetic acceptance:
+`python -m tools.verification.issuer_cutover_pg --container <fresh-task-container>
+--output <new-absolute-external-directory>`. Production cutover requires the
+record's separate credential window and acceptance.
+
+Run the original guarded session verification from this workspace:
 `python -m tools.verification.research_session_offline --container <task-container> --output <new-absolute-external-directory>`.
 Use a fresh task-labelled loopback postgres:18.6 instance. The launcher establishes
 the offline environment before imports; its real BFF/PG and signed mock OIDC

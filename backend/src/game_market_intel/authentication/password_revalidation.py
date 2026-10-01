@@ -14,10 +14,12 @@ from decimal import Decimal
 from threading import Lock
 from time import monotonic
 from typing import Any, Literal
-from urllib.parse import quote, urlsplit
+from urllib.parse import quote
 
 import httpx
 from pydantic import SecretStr
+
+from game_market_intel.authentication.auth0_domains import auth0_origin
 
 OBSERVATION_SECONDS = 600
 CHECK_SECONDS = 10
@@ -42,22 +44,14 @@ class ManagementConfiguration:
     connection: str
     client_id: str
     client_secret: SecretStr
+    tenant_issuer: str | None = None
 
     def __post_init__(self) -> None:
-        parsed = urlsplit(self.issuer)
+        auth0_origin(self.issuer, tenant=self.tenant_issuer is None)
+        if self.tenant_issuer is not None:
+            auth0_origin(self.tenant_issuer, tenant=True)
         if (
-            parsed.scheme != "https"
-            or parsed.path != "/"
-            or parsed.query
-            or parsed.fragment
-            or parsed.username
-            or parsed.password
-            or parsed.port is not None
-            or not parsed.hostname
-            or parsed.netloc != parsed.hostname
-            or re.fullmatch(r"[a-z0-9-]+(?:\.[a-z0-9-]+)*\.auth0\.com", parsed.hostname)
-            is None
-            or re.fullmatch(r"[A-Za-z0-9_-]{1,128}", self.connection) is None
+            re.fullmatch(r"[A-Za-z0-9_-]{1,128}", self.connection) is None
             or re.fullmatch(r"[A-Za-z0-9_-]{1,128}", self.client_id) is None
             or not isinstance(self.client_secret, SecretStr)
             or not 16 <= len(self.client_secret.get_secret_value()) <= 4096
@@ -65,8 +59,12 @@ class ManagementConfiguration:
             raise ValueError("Password verification configuration invalid.")
 
     @property
+    def management_origin(self) -> str:
+        return self.tenant_issuer if self.tenant_issuer is not None else self.issuer
+
+    @property
     def audience(self) -> str:
-        return self.issuer + "api/v2/"
+        return self.management_origin + "api/v2/"
 
 
 @dataclass(frozen=True, slots=True, repr=False)
@@ -265,7 +263,7 @@ class ManagementPasswordClient:
                 raw = await self._read(
                     client,
                     "POST",
-                    cfg.issuer + "oauth/token",
+                    cfg.management_origin + "oauth/token",
                     json={
                         "grant_type": "client_credentials",
                         "client_id": cfg.client_id,

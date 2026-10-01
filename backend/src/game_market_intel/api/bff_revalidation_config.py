@@ -16,6 +16,7 @@ REVALIDATION_KEYS = (
     "GMI_BFF_PASSWORD_REVALIDATION_CLIENT_SECRET",
     "GMI_BFF_PASSWORD_REVALIDATION_DATABASE_URL",
 )
+REVALIDATION_TENANT_KEY = "GMI_BFF_PASSWORD_REVALIDATION_TENANT_ISSUER"
 
 
 @dataclass(frozen=True, slots=True, repr=False)
@@ -80,6 +81,7 @@ def revalidation_configuration(
             values["GMI_BFF_CONNECTION_NAME"],
             client_id,
             SecretStr(secret),
+            tenant_issuer=source.get(REVALIDATION_TENANT_KEY),
         ),
         SecretStr(url),
     )

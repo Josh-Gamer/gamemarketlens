@@ -38,6 +38,7 @@ from game_market_intel.api.bff_password_config import (
 )
 from game_market_intel.api.bff_revalidation_config import (
     REVALIDATION_KEYS,
+    REVALIDATION_TENANT_KEY,
     PasswordRevalidationConfiguration,
     revalidation_configuration,
 )
@@ -127,6 +128,7 @@ BFF_CONFIGURATION_KEYS = (
     "GMI_BFF_PUBLIC_SIGNUP_ENABLED",
     *PASSWORD_CONFIGURATION_LIMITS,
     *REVALIDATION_KEYS,
+    REVALIDATION_TENANT_KEY,
     "GMI_BFF_RESEARCH_SESSION_POLICY",
     VISUAL_KEY,
 )

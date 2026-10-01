@@ -23,7 +23,8 @@ Start with the question you want to answer. **Current guides describe supported 
 | How do interface language, fonts, themes and compact navigation work? | [Interface preferences and bounded acceptance](project/gamemarketlens-interface-preferences.md) |
 | Where is a past decision, failed gate or original log? | [Short history ledger](history/milestone_history.md), [bounded section indexes](history/records/README.md), [phase context](../PROJECT_PHASE_CONTEXT.md) |
 | Which login, library and research usability changes were checked? | [Presentation acceptance and remaining domain/backend work](project/login-library-research-ux.md) |
-| Where are relocated documents? | [Complete disposition manifest](project/documentation-inventory.csv), [migration and verification](project/documentation-reorganization.md) |
+| How does a login-domain change preserve accounts and reports? | [Issuer migration, independent Management transport and cutover order](project/auth0-account-domain-migration.md) |
+| Where are relocated documents? | [Complete disposition manifest](project/documentation-inventory.csv), [reorganization verification](project/documentation-reorganization.md) |
 
 ## Authority and document roles
 

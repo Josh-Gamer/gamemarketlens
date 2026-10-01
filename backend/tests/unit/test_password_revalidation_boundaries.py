@@ -62,6 +62,15 @@ def test_independent_config_binding_and_secret_redaction() -> None:
     result = revalidation_configuration(source, values)
     assert result is not None
     assert SENTINEL not in repr(result)
+    custom = revalidation_configuration(
+        source
+        | {"GMI_BFF_PASSWORD_REVALIDATION_TENANT_ISSUER": values["GMI_BFF_ISSUER"]},
+        values | {"GMI_BFF_ISSUER": "https://login.synthetic-gmi.example.invalid/"},
+    )
+    assert custom is not None
+    assert custom.management.issuer == "https://login.synthetic-gmi.example.invalid/"
+    assert custom.management.management_origin == values["GMI_BFF_ISSUER"]
+    assert SENTINEL not in repr(custom)
     for key, value in (
         (REVALIDATION_KEYS[0], "enabled"),
         (REVALIDATION_KEYS[1], values["GMI_BFF_CLIENT_ID"]),
