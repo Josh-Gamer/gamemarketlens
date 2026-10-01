@@ -6,6 +6,28 @@ This is a rolling snapshot, not an append-only history. Start with [AGENTS](AGEN
 
 ## Fresh authority and baseline
 
+Unified trilingual search (items15/18) delivered through native feature/FF/main
+on codex/search-language-igdb-recovery: corrected material
+`1d60a5b13b8eff51f1f17c8e45862b78253cbb57`, tree
+`eb62c0ed3aff1729e7c34e2763d74811418864fa`, after initial3b6bdca.
+[CI36830791500](https://github.com/Josh-Gamer/game-market-intelligence-agent/actions/runs/36830791500)/
+job110266672601 passed9967 backend/two skips,631-file Linux/win32 typing,
+812 frontend,129 extension, Ruff, two guarded CLI paths and protected builds.
+The [single record](docs/project/unified-trilingual-search.md) retains initial
+CI36829588063's obsolete-hint assertion failure and its corrected focused test.
+One input accepts English/CN/TW independently of interface language; bounded
+source-provided names improve Han queries without AI translation or extra calls.
+Local320/390/640px, keyboard/focus/state, native PNG and prior user-established
+exact-tab200% in-page checks passed; full suites were CI-owned, not rerun locally.
+Render dep-dav0ub60tbcc73e910ig succeeded at1d60a5b; logs show Live07:45:02Z
+on2026-10-01. No live provider/model search, report creation/deletion or PDF export
+ran. Actual Unity/Chinese-name live acceptance and item17's exact Genshin failure
+remain unverified; its finite-code diagnostic hook is now wired. Item19's
+provider-neutral report entry, item14 translation and item16 initial-JS work
+remain open. Preparation locale admits zh-TW; no DB migration or new source.
+Fresh native refs/direct remote/GitHub agreed at1d60a5b, with both worktrees clean,
+before this compact two-file status correction. No PR/tag/Release specified.
+
 Chinese Methodology wrapping was delivered through native feature/FF/main as
 `e47ffb49e11aba1932106dd13f602eb9e9467bc5`, tree
 `91719483536394c00d6c94ba1940dcafdd9058fd`, parent e453af4.
@@ -43,9 +65,10 @@ resource failures or new console warnings/errors. Live JPEG read-back hash start
 Local native PNG/real-outline proof remains separate. No provider/model call,
 report generation/deletion or PDF export ran. Fresh native refs/direct remote and
 GitHub agreed atf4b4306 before this compact two-file status correction; no PR/tag/Release.
-Items15 search logic/Traditional search,16 initial-JS optimization and report
-translation remain separately approved open work. Current typography stays CN/TW;
-centered Traditional punctuation is regional font design, not a zoom defect.
+At that typography checkpoint, search, initial-JS optimization and report
+translation remained open. The adopted search state is recorded above; item16
+and translation remain open. Current typography stays CN/TW; centered Traditional
+punctuation is regional font design, not a zoom defect.
 
 October1 PDF export work was delivered through native feature/FF/main pushes:
 initial material80c9fa7 passed CI36815241169; corrected material
@@ -82,7 +105,8 @@ gates remain distinct from the new live receipt. Earlier UNRUN cutover wording
 and old-issuer/r4pa0030 current-state claims are superseded only for this adoption.
 
 Edition/base research, preparation artwork, Steam preflight, item11 readability,
-and items13–14 Traditional UI/locale-aligned translated report/PDF continue.
+and item14 locale-aligned translated report/PDF continue. Item13 Traditional UI
+has been delivered as recorded above.
 No PR/tag/Release is specified. The prior private v7 PDFs still require the
 author-requested recheck when this handoff is forwarded to web ChatGPT.
 

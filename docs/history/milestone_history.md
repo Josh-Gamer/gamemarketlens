@@ -2,6 +2,21 @@
 
 Status: compact historical entries and compatibility navigation. Current adopted facts belong to the [handoff](../../PROJECT_HANDOFF.md), not an append-only production log. Entries record bounded results; historical approvals/windows cannot be inherited.
 
+## October1 — Unified English, Simplified and Traditional search
+
+[Single record](../project/unified-trilingual-search.md): items15/18 remove the
+language dropdown, preserve state on interface changes and use bounded source
+names for Han queries without AI or extra requests. Native feature/FF/main on
+codex/search-language-igdb-recovery delivered3b6bdca then corrected1d60a5b.
+Initial CI36829588063 failed one obsolete UI-copy assertion; corrected
+CI36830791500/job110266672601 passed9967 backend/two skips,631-file typing per
+platform,812 frontend,129 extension and all required gates. Local responsive,
+keyboard/state, native PNG and user-established200% in-page acceptance passed.
+Render dep-dav0ub60tbcc73e910ig succeeded; logs show Live1d60a5b07:45:02Z.
+No live provider/model search or private report operation ran. Actual Unity
+acceptance and item17's root cause remain unverified; its safe diagnostic hook
+is wired. Item19 report-entry and item14/16 remain open. No PR/tag/Release.
+
 ## October1 — Traditional UI and real Han weights delivered
 
 [Single record](../project/traditional-interface-typography.md): native feature/FF/main
