@@ -87,7 +87,10 @@ the resolved profile, root base, sorted public files, eager/lazy dependencies,
 byte counts and SHA256 values. A same-build HTML profile marker is also hashed.
 Do not copy or relabel a descriptor onto a pre-existing build.
 
-Budgets are 64 public files, 2 MiB per file, 8 MiB total and 64 KiB descriptor.
+Budgets retain 64 public files, a 2 MiB general member limit and a 64 KiB descriptor.
+The [regional Han amendment](../docs/project/traditional-interface-typography.md#finite-font-admission)
+sets a 24 MiB total, 18 MiB combined named regional fonts and 1 MiB per such WOFF;
+all other members together remain bounded to 8 MiB, with ordinary WOFF at 64 KiB.
 The root HTML, hashed JS/CSS/SVG/font assets, exact brand PNG/ICO aliases and
 closed webmanifest are supported. CSS font/image and HTML/manifest/OG references
 must all belong to the validated dependency graph. Public icon aliases remain
