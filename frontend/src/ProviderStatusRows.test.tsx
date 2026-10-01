@@ -14,15 +14,23 @@ const disabled: ProviderStatus & { message: string } = {
 
 describe("source status meaning", () => {
   it("describes the active joint route instead of the retired profile route", () => {
-    const match = createGameIdentityMatchResolveData().matches[0]!;
-    const { rerender } = render(<CapabilityRows match={match} joint />);
-    expect(screen.getByText("Select this game to verify its IGDB identity and available sources for a joint report.")).toBeVisible();
+    const data = createGameIdentityMatchResolveData();
+    const match = data.matches[0]!;
+    const records = data.provider_records.filter(record => match.member_record_ids.includes(record.record_id));
+    const { rerender } = render(<CapabilityRows match={match} records={records} joint />);
+    expect(screen.getByText("Select to verify this game's source identity. A report requires at least one substantive evidence stream.")).toBeVisible();
     expect(screen.queryByText(match.capabilities.runtime_report_explanation)).not.toBeInTheDocument();
     expect(screen.getByText("Current runtime report supported").closest("div")?.querySelector("strong")).toHaveTextContent("Pending verification");
     const wikiOnly = { ...match, capabilities: { ...match.capabilities,
       source_coverage_available: ["wikidata" as const] } };
-    rerender(<CapabilityRows match={wikiOnly} joint />);
-    expect(screen.getByText("This result can be inspected, but a joint report requires a verified IGDB game. Try another search or select a result containing IGDB.")).toBeVisible();
+    const wikiRecords = records.filter(record => record.provider === "wikidata");
+    rerender(<CapabilityRows match={wikiOnly} records={wikiRecords} joint />);
+    expect(screen.getByText("This result does not yet have a supported, verifiable game identity. A similar title alone is not enough.")).toBeVisible();
+    expect(screen.getByText("Current runtime report supported").closest("div")?.querySelector("strong")).toHaveTextContent("No");
+    rerender(<CapabilityRows match={wikiOnly} records={wikiRecords} canonicalSources={["Wikidata"]} joint />);
+    expect(screen.getByText("Current runtime report supported").closest("div")?.querySelector("strong")).toHaveTextContent("Pending verification");
+    expect(screen.getByText("Report generation ready").closest("div")?.querySelector("strong")).toHaveTextContent("No");
+    rerender(<CapabilityRows match={wikiOnly} canonicalSources={["Wikidata"]} joint />);
     expect(screen.getByText("Current runtime report supported").closest("div")?.querySelector("strong")).toHaveTextContent("No");
   });
 

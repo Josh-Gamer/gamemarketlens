@@ -186,7 +186,8 @@ it.each([false, true])("reviews a native source and blocks conflicted confirmati
   });
   mount();
   await select();
-  fireEvent.click(await screen.findByText("Add a missing source"));
+  await waitFor(() => expect(document.getElementById("trial-preparation-heading")).toHaveFocus());
+  fireEvent.click(screen.getByText("Add a missing source"));
   fireEvent.change(screen.getByRole("textbox", { name: "OpenCritic game ID" }), { target: { value: "42" } });
   fireEvent.click(screen.getByRole("button", { name: "Inspect source record" }));
   await waitFor(() => expect(screen.getByRole("heading", { name: "Confirm the source record" })).toHaveFocus());

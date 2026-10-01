@@ -289,7 +289,16 @@ typing lacked the source import root; adding source/unit/integration roots resol
 that invocation error. No production
 behavior or test assertion was weakened. Manual full-baseline CI36865127289 was
 already dispatched on fe4a6a1 before this failure was known; it is not acceptance
-for this correction. Complete corrected CI remains required.
+for this correction. Corrected0630f17 backend CI36866420754 passed10109 cases
+(two skipped),647-file typing on both platforms and the guarded CLI. Manual full
+CI36866561721/job110385114806 repeated that backend pass, then failed two of830
+frontend tests (828 passed): the capability fixture omitted the now-required
+source records and asserted the retired IGDB-only wording; the source-review
+test interacted before preparation focus established readiness. The correction
+supplies actual fixture records, checks the admitted Wikidata route and rejects
+recordless capability claims, and waits for preparation before input. Both
+owning files passed all15 tests; frontend typecheck passed. No retry, timeout,
+worker or production behavior changed. Corrected full CI remains required.
 Native Steam extension capsule support and pre-generation age-gate choice remain
 item7, not a claimed pass here. No live provider/model generation, report deletion,
 export, production migration or credential use occurred in this implementation.
