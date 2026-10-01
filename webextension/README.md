@@ -19,6 +19,14 @@ cut-aperture G raster exports from the [brand master](../frontend/brand/README.m
 R6 changes presentation and display names without expanding permissions or C17
 capture, pairing, delivery and persistence authority.
 
+The [three-language popup](../docs/project/extension-brand-languages.md) uses the
+first supported browser preference (English, Simplified or Traditional Chinese).
+Its language selector changes this open popup only, preserving the destination
+and current feedback. It neither reads the website language nor stores a
+preference. Check and Send remain explicit, with localized age/login/verification,
+pairing and receipt messages. The popup always requires an English Steam page;
+changing its interface language does not translate or capture that page.
+
 ## Build
 
 From `webextension/`:
@@ -88,7 +96,7 @@ when browser policy prevents extension-management access.
 2. If the exact same-AppID age-check redirect is classified, press **Prepare browser handoff**.
 3. Press **Open Steam page for manual verification** and manually complete every provider step.
 4. On the final English Steam product page, open the extension popup. Popup open alone performs no capture.
-5. Keep **GameMarketLens official website** selected, use pairing recovery, or explicitly enable local targets under **Advanced: local development**, then press **Send current Steam page to GameMarketLens**. Grant only the selected origin if prompted. Opening the popup or changing the selection does not request permission or capture.
+5. Keep **GameMarketLens official website** selected, use pairing recovery, or explicitly enable local targets under **Advanced: local development**, then press **Send Steam page** (or the corresponding localized button). Grant only the selected origin if prompted. Opening the popup or changing the selection does not request permission or capture.
 6. The extension validates the active final-page URL before, during, and after one top-frame capture; builds an inert allowlisted capsule; finds exactly one matching non-secret GMI marker; and posts one token-free message to the exact GMI origin.
 
 ## Fixed security and privacy boundary

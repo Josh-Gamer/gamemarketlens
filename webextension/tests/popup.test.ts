@@ -117,7 +117,7 @@ describe("popup explicit action", () => {
     expect(sendMessage).toHaveBeenCalledWith({ action: "gmi.send-current-steam-page.v1", target: "hosted" });
     expect(permissionContains).toHaveBeenCalledWith({ origins: ["https://gamemarketlens.com/*"] });
     expect(permissionRequest).not.toHaveBeenCalled();
-    expect(status.textContent).toBe("The current Steam page was sent to the exact paired GMI tab.");
+    expect(status.textContent).toBe("GameMarketLens received the Steam page. Return there to generate the report; receiving a page does not generate or save it.");
     expect(button.disabled).toBe(false);
   });
 

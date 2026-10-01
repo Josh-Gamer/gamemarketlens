@@ -5,8 +5,7 @@
   --gmi-ink-muted: #526168;
   --gmi-border: #cbd5d3;
   --gmi-primary: #086a71;
-  --gmi-primary-dark: #173e47;
-  --gmi-accent: #b9844f;
+  --gmi-primary-dark: #102331;
   background: var(--gmi-canvas);
   color: var(--gmi-ink);
   font: 14px/1.45 system-ui, sans-serif;
@@ -19,18 +18,160 @@
 body {
   background: var(--gmi-canvas);
   margin: 0;
-  min-width: 320px;
+  width: 380px;
+  max-width: 100vw;
+  min-width: 0;
 }
 
 main {
-  background: var(--gmi-surface);
-  border: 1px solid var(--gmi-border);
-  border-radius: 12px;
   display: grid;
   gap: 12px;
-  margin: 8px;
   min-width: 0;
-  padding: 16px;
+  padding: 20px;
+}
+
+.popup-header {
+  background: var(--gmi-primary-dark);
+  color: #eff7f7;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+  padding: 16px 20px;
+}
+
+.language-choice {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
+  margin-inline-start: auto;
+}
+
+.language-choice label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.popup-introduction,
+.preparation-steps,
+.preparation-steps section {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+
+.popup-introduction {
+  margin-bottom: 4px;
+}
+
+.eyebrow {
+  color: var(--gmi-primary);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+}
+
+.preparation-steps {
+  background: var(--gmi-surface);
+  border-block: 1px solid var(--gmi-border);
+  gap: 14px;
+  padding: 14px;
+  margin-bottom: 4px;
+}
+
+.preparation-steps p,
+.popup-introduction > p:last-child {
+  color: var(--gmi-ink-muted);
+}
+
+h2 {
+  font-size: 1rem;
+  font-weight: 600;
+  margin: 0;
+}
+
+select {
+  background: var(--gmi-surface);
+  border: 1px solid #8caaa9;
+  border-radius: 4px;
+  color: var(--gmi-ink);
+  font: inherit;
+  min-height: 40px;
+  min-width: 0;
+  max-width: 100%;
+  padding: 8px;
+}
+
+#gmi-target {
+  width: 100%;
+}
+
+label,
+summary {
+  font-weight: 500;
+}
+
+#target-permission,
+#local-setup,
+.privacy-note {
+  font-size: 0.86rem;
+}
+
+#local-setup {
+  border-bottom: 1px solid var(--gmi-border);
+  padding-bottom: 12px;
+}
+
+summary {
+  cursor: pointer;
+  padding-block: 4px;
+}
+
+.local-toggle {
+  align-items: start;
+  display: flex;
+  gap: 8px;
+  margin-block: 12px 8px;
+}
+
+.local-toggle input {
+  accent-color: var(--gmi-primary);
+  flex: none;
+  margin-top: 3px;
+}
+
+.popup-actions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(130px, 100%), 1fr));
+  gap: 8px;
+}
+
+#check-page {
+  background: transparent;
+  color: var(--gmi-primary);
+  border-color: #8caaa9;
+}
+
+button:hover:enabled {
+  filter: brightness(0.94);
+}
+
+button:focus-visible,
+select:focus-visible,
+summary:focus-visible,
+input:focus-visible {
+  outline: 3px solid #b87929;
+  outline-offset: 3px;
+}
+
+[hidden] {
+  display: none;
 }
 
 .brand-lockup {
@@ -42,14 +183,14 @@ main {
 
 .brand-lockup img {
   display: block;
-  flex: 0 0 48px;
-  height: 48px;
+  flex: 0 0 32px;
+  height: 32px;
   pointer-events: none;
-  width: 48px;
+  width: 32px;
 }
 
 .brand-label {
-  color: var(--gmi-ink);
+  color: #eff7f7;
   font-size: 1.1rem;
   font-weight: 700;
   letter-spacing: -0.025em;
@@ -64,8 +205,10 @@ p {
 
 h1 {
   color: var(--gmi-primary-dark);
-  font-size: 1.3rem;
-  line-height: 1.2;
+  font-size: 1.65rem;
+  line-height: 1.25;
+  font-weight: 700;
+  overflow-wrap: anywhere;
 }
 
 main > p {
@@ -79,7 +222,7 @@ button {
   color: #fff;
   cursor: pointer;
   font: inherit;
-  font-weight: 700;
+  font-weight: 500;
   min-height: 44px;
   padding: 10px 14px;
 }
@@ -89,14 +232,25 @@ button:disabled {
   opacity: 0.7;
 }
 
-button:focus-visible {
-  outline: 3px solid var(--gmi-accent);
-  outline-offset: 2px;
+#status {
+  background: #e7efef;
+  border-inline-start: 3px solid #8caaa9;
+  color: var(--gmi-ink);
+  overflow-wrap: anywhere;
+  padding: 12px;
 }
 
-#status {
-  background: var(--gmi-canvas);
-  border-inline-start: 3px solid var(--gmi-accent);
-  overflow-wrap: anywhere;
-  padding: 10px;
+#status[data-tone="success"] {
+  border-color: var(--gmi-primary);
+  background: #ddf0ed;
+}
+
+#status[data-tone="attention"] {
+  border-color: #ae772f;
+  background: #f5edde;
+}
+
+.privacy-note {
+  border-top: 1px solid var(--gmi-border);
+  padding-top: 12px;
 }

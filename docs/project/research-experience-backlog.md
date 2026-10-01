@@ -43,10 +43,11 @@ use admitted cached bytes without regeneration; consumed claims are not refilled
 Local/offline browser acceptance passed; CI/deployment/live receipts belong to
 the handoff. The earlier [compact distortion fix](readable-igdb-dates.md) is retained.
 
-Item22 (subsequently approved): refresh the browser extension with GameMarketLens
-branding, visual components and English/Simplified/Traditional interface copy.
-This remains separate from item7's Steam acquisition and age-verification flow;
-implement adjacent slices but accept each independently. Implementation remains open.
+Item22: [GameMarketLens extension branding and three-language popup](extension-brand-languages.md)
+are implemented with explicit Check/Send, localized outcomes and keyboard focus
+restoration. Local60 tests, builds and synthetic320/390/640 acceptance passed;
+CI/delivery receipts belong to the handoff. Installed Chrome/Edge appearance and
+hosted Send remain unaccepted. Item7's acquisition/age-decision flow stays separate.
 The successful-report focus refinement belongs to item4, not a twenty-third item.
 
 A delivered UI language is not a translated report; a selected identity is not

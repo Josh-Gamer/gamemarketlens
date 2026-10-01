@@ -6,7 +6,7 @@
     <title>GameMarketLens — Steam Page Handoff</title>
   </head>
   <body>
-    <main>
+    <header class="popup-header">
       <div class="brand-lockup">
         <img
           alt=""
@@ -20,21 +20,45 @@
         >
         <p class="brand-label" data-gmi-brand-label>GameMarketLens</p>
       </div>
-      <h1>Steam Page Handoff</h1>
-      <p>Send one user-completed Steam product page to the selected exact paired GameMarketLens target.</p>
-      <label for="gmi-target">GameMarketLens destination</label>
+      <div class="language-choice">
+        <label for="popup-language" data-popup-copy="language">Language</label>
+        <select id="popup-language">
+          <option value="en">English</option>
+          <option value="zh-CN">简体中文</option>
+          <option value="zh-TW">繁體中文</option>
+        </select>
+      </div>
+    </header>
+    <main>
+      <div class="popup-introduction">
+        <p class="eyebrow" data-popup-copy="eyebrow">STEAM PAGE SUPPLEMENT</p>
+        <h1 data-popup-copy="title">Steam Page Handoff</h1>
+        <p data-popup-copy="introduction">Add the current Steam store page to your research.</p>
+      </div>
+      <div class="preparation-steps">
+        <section aria-labelledby="prepare-heading">
+          <h2 id="prepare-heading" data-popup-copy="prepareTitle">1. Prepare in GameMarketLens</h2>
+          <p data-popup-copy="prepareBody">Start a Steam page supplement for this game, and keep that tab open.</p>
+        </section>
+        <section aria-labelledby="steam-heading">
+          <h2 id="steam-heading" data-popup-copy="steamTitle">2. Open the matching Steam page</h2>
+          <p id="steam-language" data-popup-copy="steamBody">Use the English store page. Complete any age check or sign-in yourself, only if Steam asks.</p>
+        </section>
+      </div>
+      <label for="gmi-target" data-popup-copy="destination">GameMarketLens destination</label>
       <select id="gmi-target" aria-describedby="target-permission"></select>
-      <p id="target-permission">The official website is the default. Reuse finds a unique pairing using existing permissions. Receipt, report generation and saving are separate.</p>
+      <p id="target-permission" data-popup-copy="permission">Only the selected destination receives the page. Receiving it does not generate or save a report.</p>
       <details id="local-setup">
-        <summary>Advanced: local development</summary>
-        <label><input id="enable-local-targets" type="checkbox"> Show local GameMarketLens targets</label>
-        <p>Select a local target above, then explicitly Check or Send to grant only that address if needed. Enabling this list grants no permission and sends nothing.</p>
+        <summary data-popup-copy="advanced">Advanced: local development</summary>
+        <label class="local-toggle"><input id="enable-local-targets" type="checkbox"> <span data-popup-copy="local">Show local GameMarketLens targets</span></label>
+        <p data-popup-copy="localHelp">Choose a local address, then Check or Send. Enabling this list grants no permission and sends nothing.</p>
       </details>
-      <p id="steam-language"><strong>Use the English Steam store page.</strong> Select English in Steam’s language menu before checking or sending. The GameMarketLens interface language does not change this requirement.</p>
-      <p lang="zh-CN">请先在 Steam 的语言菜单中选择 English，再检查或发送商品页。网站界面使用中文时，也需要英文 Steam 商品页。</p>
-      <button id="check-page" type="button" aria-describedby="steam-language">Check page readiness</button>
-      <button id="send-page" type="button" aria-describedby="steam-language">Send current Steam page to GameMarketLens</button>
-      <p aria-live="polite" id="status" role="status">No capture has occurred. A ready product page can be sent once. Only complete an age check if Steam actually displays one.</p>
+      <div class="popup-actions">
+        <button id="check-page" type="button" aria-describedby="steam-language" data-popup-copy="check">Check page readiness</button>
+        <button id="send-page" type="button" aria-describedby="steam-language" data-popup-copy="send">Send Steam page</button>
+      </div>
+      <p aria-live="polite" aria-atomic="true" id="status" role="status">Nothing has been captured. Check the page, then send it when ready.</p>
+      <p class="privacy-note" data-popup-copy="privacy">Only supported public product text is sent. No cookies, account details or verification form values are included.</p>
     </main>
     <script type="module" src="/src/popup/main.ts"></script>
   </body>

@@ -5,7 +5,7 @@ Start with the question you want to answer. **Current guides describe supported 
 | Reader / question | Start here |
 | --- | --- |
 | What does GMI do, and what is available? | [Product overview](../README.md), [positioning](product/positioning.md), [sources and limitations](product/source-support.md) |
-| How do I generate, read, save and manage a report? | [Report workflow](guides/report-workflow.md), [extension](../webextension/README.md) |
+| How do I generate, read, save and manage a report? | [Report workflow](guides/report-workflow.md), [extension](../webextension/README.md), [extension branding/language acceptance](project/extension-brand-languages.md) |
 | How do I run or review it locally? | [Local development](guides/local-development.md), [backend](../backend/README.md), [frontend](../frontend/README.md), [retained local data](guides/legacy/README.md) |
 | Which samples and images are current? | [Sample and screenshot classification](guides/samples-and-screenshots.md) |
 | How do verified games gain preparation artwork and Library covers? | [Bounded automatic preparation imagery](project/preparation-artwork.md), [private Library cover thumbnails](project/library-cover-thumbnails.md) |
