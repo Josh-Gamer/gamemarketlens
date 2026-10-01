@@ -9,7 +9,10 @@ body. Complete semantic content, original byte/hash and strict canonical
 integrity, classifications, evidence mappings and saved limitations remain
 mandatory. The linked slice separately records September29 unchanged-original,
 29-page no-image conversion and author reading/native-link acceptance. This history
-and the earlier image aesthetic approval do not supply those v6 observations.
+and the earlier image aesthetic approval do not establish those v6 observations.
+The [September30 cover follow-up](reader-facing-research-pdf.md#september30-cover-navigation-and-metadata-follow-up)
+uses presentation template v7 for body-reading destinations and bounded metadata;
+its required original/native acceptance is separate from every historical PDF.
 
 ## Authority and scope
 

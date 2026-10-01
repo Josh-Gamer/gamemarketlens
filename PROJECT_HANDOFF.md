@@ -6,35 +6,59 @@ This is a rolling snapshot, not an append-only history. Start with [AGENTS](AGEN
 
 ## Fresh authority and baseline
 
-September30 sustained private access is adopted: Neon r4pa0030/SC3, three exact
-existing members, no user cutoff, five manually retained saved reports per owner,
-no cumulative application monetary/generation cap and signup closed. Both identity
-providers and source-local ordinary failures are enabled. The
-[primary record](docs/project/activated-feature-access.md) owns catalog/task-PG,
-implementation, diagnostics, exact live receipts and all retained failures.
+September30 PDFv7 follow-up continues on `codex/pdf-cover-navigation-layout`.
+**October1 real-original structural/page review and user-assisted reader
+acceptance recorded; material Git/CI delivery has not yet run.** The
+[sole follow-up record](docs/project/reader-facing-research-pdf.md#september30-cover-navigation-and-metadata-follow-up)
+owns cover-to-body navigation, measured metadata, R4/R2 corrections, historical
+300-annotation clarification, exact receipts and retained failures.
+Focused89, five-file strict win32 typing/Ruff and six synthetic PDFs/213 pages
+remain accepted on unchanged code. Both actual canonical JSON hashes now match.
+New no-image Wukong31-page/398708-byte and Hades II33-page/445298-byte PDFs passed
+content/navigation checks and all64 rendered pages were inspected. The author
+owns new-output retention/cleanup. The author answered the exact-file reader
+request with "I think there is no problem" and requested another check by web
+ChatGPT after forwarding the final handoff. This is user-assisted acceptance;
+agent Acrobat control and individually observed clicks are not claimed.
+Proceed with direct feature/FF/main-only delivery and actual material CI.
+Keep the downstream recheck explicit; no PR, tag or Release is selected.
 
-Latest runtime95de3e217aab9de2bbe9bc845a1f758ce3f66687 passed material
+Starting and September30T22:22:30Z native fetch/FETCH_HEAD/HEAD/main/origin/main/
+direct remote and GitHub agreed at9a48c50174837be6664260afede6f34395e931db,
+tree7eb0909963defc5b095b171567d6118a801abfbd, parent
+cde355785b1760d5ed1dcdc5a7fa8a9e372004dd, main/origin0/0.
+No MOVED MAIN; primary main clean, assigned worktree has only this slice's changes.
+New-version deployment NOT OBSERVED. Existing runtime evidence below is retained.
+
+September30 sustained private access is adopted: Neon r4pa0030/SC3, three exact
+existing members, no user cutoff, five shared root/child report slots per owner
+with manual retention, no cumulative application monetary/generation cap and
+signup closed. Both identity providers and source-local ordinary failures are
+enabled; sessions remain30m idle/4h absolute. The
+[private-access record](docs/project/activated-feature-access.md) owns catalog/
+task-PG, implementation, exact live receipts and retained failures.
+
+Latest observed runtime95de3e217aab9de2bbe9bc845a1f758ce3f66687 passed material
 CI36751674945:9861 backend/two existing skips,622-file Linux/win32 typing,
 Ruff/format and both offline CLI paths. Frontend/extension were backend-scope
 skips;30d8f58's759 frontend/129 extension/full builds acceptance is retained.
-Render dep-daukglo473hc739nc8vg is Live; startup17:36:49.442843Z. The
+Render dep-daukglo473hc739nc8vg was observed Live with September30
+startup17:36:49.442843Z. The
 [Wikidata context record](docs/project/wikidata-statement-context.md) owns its
 joint-only extension, old-report compatibility and corrected material-size failure.
-New Hades II report-3ea988d24d09 saved/reopened unchanged: six acquired streams,
-47 facts/37 claims,13 retained contexts. Overall coverage remains PARTIAL.
-DLC ITAD title formatting is also fixed: the same Erdtree preparation returned200
-with all six streams after real lookup/info/prices; no new DLC report was saved.
-A now retains5/5 reports, including successful Remake and new Hades II; no current
-report was deleted for these final tests. Earlier failures remain in the records.
+Hades II report-3ea988d24d09 saved/reopened unchanged: six acquired streams,
+47 facts/37 claims,13 retained contexts; coverage PARTIAL. Erdtree preparation
+returned200 with all six streams after real lookup/info/prices; no DLC report
+was saved. A retained5/5 at that dated observation, including Remake and new
+Hades II; this is not a fresh inventory read during the PDF follow-up.
 
-Runtime and evidencecde355785b1760d5ed1dcdc5a7fa8a9e372004dd were delivered
-through codex/activated-feature-access, native feature/FF/main-only. This compact
-two-file correction replaces the stale2a4451a/runtime and2/5 snapshot only;
-resolve its final SHA from fresh Git. No Neon migration was required. Account
-identifiers/credentials stay outside Git. Public rights, custody, omitted native/
-PDF/real200% gates and Release limits remain.
+Runtime/evidencecde355785b1760d5ed1dcdc5a7fa8a9e372004dd and the compact
+correction9a48c50 were delivered through the preceding private-access feature/
+FF/main-only path. No Neon migration was required for that correction. Account
+identifiers/credentials stay outside Git. Public rights, separate old custody,
+omitted native/PDF/real200% gates and Release limits remain.
 
-Earlier paragraphs below preserve dated delivery evidence.
+Paragraphs below preserve dated delivery evidence.
 
 September30 trial-preparation correction continued the author's explicit diagnosis/fix/retry authority from main7809903 on codex/trial-prepare-fix. Diagnostic dd2c896 established OpenCritic binding identity_conflict; corrected material9e531e26709747b36ac1accc4b27ee6d96801369 (tree20ccc6b7f799789e2ec6006698d023b7ec71fad6, parentdd2c896) treats absent optional critic identity as missing coverage while supplied conflicts still stop. Actual CI36649753902/job109680903891 passed9552 backend/two existing skips,582-file Linux/win32 typing, Ruff and both offline CLI paths; unchanged frontend/extension were intentionally skipped. Focused53 and synthetic task-PG passed. The [primary incident record](docs/project/trial-preparation-failure.md) retains earlier failures and exact acceptance limits.
 
@@ -423,8 +447,9 @@ performance comparison, native foreground-switch observation, wider3-nondevelope
 4-game acceptance, native Save As, hosted extension Send and external Auth0
 branding remain separate unaccepted or NOT RUN items. Vite's size advisory remains.
 At that earlier checkpoint, public research/registration were closed; schema
-was r5na0027; the current r6sc0028 adoption is recorded above. Paused identity/vendor/real-owner-ZIP work
-is not resumed. No tag/Release.
+was r5na0027; the then-later r6sc0028 checkpoint remains historical. Current
+r4pa0030/SC3 adoption is recorded above. Paused identity/vendor/real-owner-ZIP work
+is not resumed by this PDF correction. No tag/Release.
 
 ## Previous accepted identity slice
 
@@ -440,9 +465,12 @@ The preceding [joint evidence utility correction](docs/project/r4-joint-evidence
 
 [Primary joint record](docs/project/joint-live-acceptance.md) owns approvals, exact scopes, budgets, repairs, live evidence and all failures. One Hollow Knight root `report-39872cccfe7c` is saved/reopened/downloaded, generation0, A1/5. Technical recovery PASS within this scope; coverage PARTIAL, content LIMITED, original-response evidence INCOMPLETE. First503, timeout/capture failures and counts are retained. Research/global/A are closed, five grants revoked, costs settled; normal logout and RAM/helper exit completed by10:41Z. The browser observer improved same-origin capture, but cross-origin completeness remains NOT FIXED. [All five old A reports](docs/project/report-disposition-2026-09-25.md) remain deleted; no new deletion/restoration occurred.
 
-## Adopted runtime summary
+<a id="adopted-runtime-summary"></a>
+## Historical runtime summary — September28 checkpoint
 
-See [runtime baseline](docs/project/runtime-baseline.md) for the sole current adopted-fact table and linked dated acceptance. At the archived observation:
+The following closed-admission/r6sc0028/A1-of5 facts belong to the September28
+checkpoint. Current private SC3 access is above and in the
+[runtime baseline](docs/project/runtime-baseline.md); this is not current inventory.
 
 - Registration and research/global admission are closed; B is disabled/preserve-data.
 - V2 is30m idle/4h absolute; sensitive auth5m; required independent revalidation600s.
@@ -456,9 +484,10 @@ See [runtime baseline](docs/project/runtime-baseline.md) for the sole current ad
 
 These summaries link their owners; do not append another detailed production receipt chain here.
 
-## Blockers and next candidate
+<a id="blockers-and-next-candidate"></a>
+## Historical joint checkpoint and continuing obligations
 
-The authorized one-root execution has ended; [joint readiness](docs/project/joint-live-readiness.md) retains its original prerequisites, and [joint acceptance](docs/project/joint-live-acceptance.md) states exactly what passed. Do not repeat Generate to reconstruct missing response evidence or erase retained failures. Future live work requires its applicable game/use/quota/capacity/window and separate budgets; prior report deletion or security-day limits grant none.
+The earlier authorized one-root execution ended; [joint readiness](docs/project/joint-live-readiness.md) retains its original prerequisites, and [joint acceptance](docs/project/joint-live-acceptance.md) states exactly what passed. Do not repeat Generate to reconstruct missing response evidence or erase retained failures. Future live work requires its applicable game/use/quota/capacity/window and separate budgets; prior report deletion or security-day limits grant none.
 
 The remaining capture issue is reproducible across origins despite continuous draining; internal tool cause and historic missing events remain unknown. Same-origin capture improvements are task-local and do not constitute a general proof framework. Wider report usefulness and the retained lifecycle/public/human gates remain separate work; no duplicate joint/V2/account-error foundation is scheduled.
 

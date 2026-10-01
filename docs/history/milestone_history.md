@@ -1,6 +1,22 @@
 # Milestone history
 
-Status: compact historical entries and compatibility navigation. Current adopted facts belong to [handoff](../../PROJECT_HANDOFF.md), not an append-only production log. Entries record bounded results; historical approvals/windows cannot be inherited.
+Status: compact historical entries and compatibility navigation. Current adopted facts belong to the [handoff](../../PROJECT_HANDOFF.md), not an append-only production log. Entries record bounded results; historical approvals/windows cannot be inherited.
+
+## September30 — PDF cover navigation and metadata follow-up
+
+[Primary follow-up](../project/reader-facing-research-pdf.md#september30-cover-navigation-and-metadata-follow-up):
+v7 cover actions reach owned complete prose; measured bounded metadata retains
+full Game profile text and qualifications. R4 historical response gaps/R2 SC3
+navigation and the old300-link-annotation terminology are corrected. Focused89,
+five-file strict win32 typing/Ruff and six synthetic PDFs/213 pages passed.
+October1 exact JSON hashes matched; new no-image31/33-page PDFs passed content/
+navigation checks and all64 rendered pages were inspected. The author manages
+new-output custody. The author accepted the exact-file reader request with
+"I think there is no problem" and requested a later web ChatGPT recheck; this is
+user-assisted acceptance, not agent-operated native interaction. Direct delivery
+is still incomplete: local `codex/pdf-cover-navigation-layout` has no commit/push/CI;
+native/GitHub main remains9a48c50, primary clean, no MOVED MAIN. New deployment
+NOT OBSERVED. Independent policy/Release duties remain.
 
 ## September30 private research
 

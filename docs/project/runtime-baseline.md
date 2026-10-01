@@ -37,10 +37,24 @@ Render Auto-Deploy dep-dauhr6uq1p3s738lakv0 (September30 14:34:21Z startup,
 report-f0686e50c977 acquired all six streams, saved and reopened unchanged with
 its image: main11169/own critic8586, labelled edition144024/Steam1462040 for
 Store/Reviews/ITAD. Coverage remains PARTIAL, with46 facts/30 claims. The author
-requested deleting A's four old reports before testing; the library now holds
-only two new test reports,2/5, including the earlier partial result. The primary
+requested deleting A's four old reports before testing; that checkpoint held
+two new test reports,2/5, including the earlier partial result. The primary
 record retains the first unreproduced validation failure, the reproduced/fixed
 Store title-casing defect and exact receipts. No new schema or access change.
+
+The later [Wikidata-context correction](wikidata-statement-context.md) records
+runtime95de3e217aab9de2bbe9bc845a1f758ce3f66687, material CI36751674945 and
+observed Render dep-daukglo473hc739nc8vg Live/startup September30
+17:36:49.442843Z. Its Hades II report retained six streams and13 contexts with
+PARTIAL coverage; A's5/5 is that dated observation, not current inventory.
+Neither the earlier2/5 nor later5/5 enumerates the subsequently supplied PDF
+samples. This documentation correction performs no production read or deletion.
+SC3/r4pa0030, gml-security-v3-private and catalog fingerprint
+f8166d6deb345033e3e32b84e91e75ba63f5a714af8812da10c0f362e3cb0ba4 remain
+as adopted; session limits stay30 minutes idle/four hours absolute. The
+[September30 PDF cover follow-up](reader-facing-research-pdf.md#september30-cover-navigation-and-metadata-follow-up)
+has separate acceptance and deployment status; the September29 PDF record's
+NOT OBSERVED does not undo these later observed deployments.
 
 The following historical [A-only trial](a-only-research-trial.md) was deployed September29 from72125830642d648fcc79e8f57cd25d7541955472 after complete CI36594906889 passed. Forward r4tr0029 / gml-security-v2-trial was independently read back, then one existing-A trial was armed. Render dep-datugead0e5s73ditv9g was Live16:34:31Z with joint_trial startup; readiness204 and final SQL16:35:07.927756Z confirmed armed-without-start. First actual A search starts24 hours; arbitrary verified games and unlimited application monetary/cumulative-generation totals retain five active slots and end-plus-seven-day new-report retention. Public signup and all other owners remain closed. No real trial generation was performed for deployment acceptance. Restoration keeps compatible code/schema; the earlier SC1 observation below is historical.
 

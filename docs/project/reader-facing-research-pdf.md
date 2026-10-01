@@ -1,10 +1,12 @@
 # Reader-facing research PDF projection — Phase 6G / R4–R6
 
 Role: implementation and acceptance record for the explicitly approved
-September29,2026 slice. **Bounded local and real-original acceptance completed.**
-This is the sole detailed owner for this slice. The handoff/ledger own the
-material CI and Git delivery status separately. Dates below are actual observations, not refreshed
-production evidence.
+September29,2026 reader slice and September30 cover follow-up, continued October1.
+**September29 v6 acceptance is retained; v7 real-original structural/page review
+passed October1, and the author accepted the exact-file reader check with
+"I think there is no problem." A later web ChatGPT review is requested.** This is the sole
+detailed PDF owner for these dated scopes. The handoff/ledger own material CI and Git
+status. Observation dates below are historical, not refreshed production evidence.
 
 ## Authority and scope
 
@@ -92,7 +94,7 @@ builds and two formal offline CLI paths. No local complete-suite pass is claimed
 | Task-PG later attempts | Host-clock correction passed42 gates and emitted26 pages. A later run stopped after12 gates with manifest unavailable; cause remains unknown. Paired host/DB observation differed by0.006181s, not proof of causation. Both callers now use task-database clock; a pre-final run passed42 with25 pages |
 | Task-PG final | After the final pagination/import corrections, fresh PG18.6 container gmi-r5-absence-e3dc5371380e passed42 gates, including actual_PG_BFF_PDF_post_render_required_observation_originals_cost_unchanged, and emitted27 pages. Its initial readiness probe saw startup/no response, then readiness succeeded. Exact task containers stopped/removed |
 | Synthetic PDFs/Poppler | All6 final PDFs,147 pages, rendered as verified PNGs and visually inspected page by page. No overlap, clipping, missing glyph or stranded heading found. Earlier141-page acceptance identifies earlier bytes only |
-| Real original conversion | Authorized exact four files matched expected lengths/hashes before/after. Strict JSON and separate Markdown bytes agreed. New private no-image r2:29 pages; all36 claims/46 facts/6 sources, original opinion once,300 internal destinations and18 outlines verified |
+| Real original conversion | Authorized exact four files matched expected lengths/hashes before/after. Strict JSON and separate Markdown bytes agreed. New private no-image r2:29 pages; all36 claims/46 facts/6 sources, original opinion once,300 internal link annotations; destinations validated;18 outlines verified |
 | Browser | Normal protected synthetic entry, keyboard report opening, focus return after Evidence/Escape,320/390/640 CSS-pixel reflow, English/Chinese and light/dark samples passed. Raw Evidence retained full precision and mappings |
 | Native download | Final normal-button Chrome PDF POST200 produced a new Known Folder download matching BFF bytes/hash. Final logout POST200 observed; tab closed during Checking session, so no new final Signed out UI claim. Earlier same-frontend sign-out UI acceptance remains separate. Synthetic bridge is not real-account/TLS acceptance |
 | Native PDF reader | Browser file:// policy denial retained. Author explicitly confirmed final r2 pagination and TOC→chapter, Cxx→Claim index, Fxx→fact appendix jumps, after separate first-version acceptance. Native requirement met by that version-bound human confirmation; no agent-controlled Acrobat PDF observation claimed |
@@ -195,8 +197,8 @@ is29 pages/360243 bytes, SHA256
 604de85a8be47be337140539fff8a73381917931e4cd9275329d86227a44e065.
 Exported2026-09-29T08:51:09.714429Z with template
 gamemarketlens-joint-a4-v6 and unchanged brand/font versions. All36 saved claims,
-46 retained facts and6 sources, original opinion once,300 internal destinations
-and18 outlines were checked; embedded images=0. All29 rendered pages were
+46 retained facts and6 sources, original opinion once,300 internal link annotations;
+destinations validated, and18 outlines checked; embedded images=0. All29 rendered pages were
 visually inspected. Product positioning heading and first paragraph share page5.
 
 The first29-page rendition (360387 bytes, SHA256
@@ -300,8 +302,288 @@ no agent-native PDF acceptance resulted. The author subsequently said manual
 verification had passed and withdrew any need to control Acrobat. No further
 Acrobat action is part of completion.
 
-Only bounded reader presentation and the evidenced current-document corrections
-are accepted here. Engineering, unchanged-original conversion, author reading,
-nondeveloper usefulness and Release are distinct gates. After the approved
-Git envelope finishes, stop; no next slice, production operation, custody action,
-research/image window, real owner ZIP or Release is authorized by this record.
+Only the preceding September29 reader presentation and evidenced document
+corrections are accepted by that completed slice. Engineering, unchanged-original
+conversion, author reading, nondeveloper usefulness and Release remain distinct.
+Its Git envelope does not authorize production operations, custody actions,
+research/image windows, real owner ZIP or Release in the follow-up below.
+
+## September30 cover navigation and metadata follow-up
+
+Role: September30 implementation and diagnostic checkpoint. Real-original and
+version-bound native-reader acceptance were **INCOMPLETE at that checkpoint**;
+the October1 continuation below records their later completion and limits.
+This is the sole follow-up record; handoff and ledger own the current summary.
+The author explicitly required code, isolated synthetic checks and substantive
+documentation first, then a stop if exact canonical inputs/output custody are
+missing. Synthetic success does not authorize material delivery past that gate.
+
+Starting and22:22:30Z readback authority agreed at pushed main
+`9a48c50174837be6664260afede6f34395e931db`, tree
+`7eb0909963defc5b095b171567d6118a801abfbd`, sole parent
+`cde355785b1760d5ed1dcdc5a7fa8a9e372004dd`: native fetch, FETCH_HEAD,
+assigned HEAD, main, origin/main, direct remote and GitHub canonical commit.
+Main/origin ahead-behind0/0; ancestor check passed. The assigned clean detached
+worktree created only `codex/pdf-cover-navigation-layout`; primary main stayed
+clean, no branch contention or unrelated MOVED MAIN. At that checkpoint changes
+were uncommitted; no FF, push, current material CI, status-correction commit,
+remote feature, PR, tag or Release existed. Direct delivery was selected.
+
+### Four corrections and acceptance boundaries
+
+| Problem | Actual implementation or document correction | Verified scope / remaining gate |
+| --- | --- | --- |
+| Cover action reaches Claim index | Renderer has separate reading destinations on the complete block in the claim's owned section, bound after first-line pagination. Consolidated claims can share their actual complete block; incidental references elsewhere cannot supply the target. | Actual action rectangles and owned prose checked, including shared facts, typed merged claims and forced pagination. Cxx still reaches Claim index; Fxx/Sxx still reach fact/source; TOC reaches section. Real-original/native interaction pending. |
+| Metadata overlap, omission and cover budget | Actual one/two/three-column widths,12pt side padding, fixed matching font measurement/drawing, two label rows and up to four value rows determine band/divider height. Longer values show a bounded continuation; every full label/value and full title are in Game profile. The visible release-verification qualification and complete-profile link remain. | Three/six platforms, three-to-four rows,0–3 fields, long bilingual labels/values/title, missing/Unknown and hero/cover/no-image pass. Cover scope and eligible metrics stay visible; compact metrics use the existing17pt value size when needed. No global body/font/brand/hero policy change. Real originals pending. |
+| R4 historical response gap treated as current inventory or active rebuild | Responsibilities separates the missing historical Generate body/history_capture/enum from future separately authorized complete-response work. R2 routes historical SC1/SC2 to adopted SC3; current private access is separated from closed public access. | Documentation semantics reviewed against activated private access, Wikidata and current runtime owners. Later successful reports cannot reconstruct historical response bytes. No regeneration or production read performed. |
+| Old300 measure called destinations | The two preceding v6 statements now read “300 internal link annotations; destinations validated.” | September30 terminology-only correction of September29 evidence. This does not claim300 unique destinations, a new recount or refreshed acceptance of the old HK PDF. |
+
+Template is `gamemarketlens-joint-a4-v7`. Canonical report/fact/claim/source data,
+stable reference IDs, original JSON/Markdown export semantics, image admission,
+time/wait fixes, hash/expiry and worker/resource limits are unchanged. PDF budget
+uses measured scope, metric and finding heights; an explicit Executive-summary
+link remains when a complete cover finding cannot fit. It is not labelled
+“Read complete finding.” No Web layout changed.
+
+### Provided v6 files and missing real inputs
+
+The two explicitly provided PDF files were read locally without alteration.
+Hashes below were measured from actual bytes; page and annotation counts were
+read structurally. Their canonical hashes printed inside the PDFs are expected
+identities only, not proof that the missing canonical JSON bytes were acquired.
+
+| Provided filename | Pages / bytes | Measured PDF SHA-256 | Internal / external / all annotations; top-level bookmarks |
+| --- | --- | --- | --- |
+| GameMarketLens-report-7161cd0995e7.pdf |31 /947161 |d93d115b77714c3860a9db39156f75112a9d1500c383e7cd493e2c0fe17fae7c |308 /50 /358;18 |
+| GameMarketLens-report-f4e3fc495309.pdf |33 /980244 |3d9363c8e554f0912fcdaee2842a9b0c567642429619e57abe8254f4ee021e7f |297 /53 /350;18 |
+
+The Wukong cover action resolves to physical page19 Claim index; Hades II to
+page20 Claim index, reproducing the semantic defect. Exact expected canonical
+SHA-256 values are Wukong
+`d02dab0359f0147fdc8472684a45c6cfe5d761ace5883f70b29c7dd97d85a2c4`
+and Hades II
+`fe7f201b44eae7fd976a60c6f8b2fd8c1f7280aefa19fc76439dce1326ea5efc`.
+Exact local JSON paths, an authorized private output directory outside Git and
+the applicable output-retention decision were requested once and are missing.
+No canonical or corresponding Markdown input was obtained/verified; no private
+v7 PDF/page image was generated. No directory-wide private search, old custody
+reopening, embedded private-image extraction or fallback live request occurred.
+Native-reader help is deferred until the final exact real files exist; old v6
+human acceptance is not v7 acceptance.
+
+### Isolated synthetic final files
+
+The final r2 files are under the task-owned Git-external temporary directory
+`gml-cover-v7-fb749d58568f43c0baa4f35f709c5622/acceptance-v7-r2`.
+All use v7 and have18 top-level bookmarks. Their retained `measurements.json`
+records input identities, full export timestamps, bytes/hashes, link counts and
+sampled memory. The first five use existing strict synthetic fixture projections
+with explicit presentation-boundary metadata/title overrides; their recorded
+canonical SHA identifies the base synthetic fixture, not a private original or
+the post-projection override. The sixth uses the existing legal-maximum fixture.
+Original synthetic images and isolated rendering make no real image requests.
+
+| Final PDF stem | Pages / bytes | Internal / external / total annotations | PDF SHA-256 |
+| --- | --- | --- | --- |
+| three-platform-hero |25 /347624 |296 /38 /334 |0adc130f7a2103dd895630b8553669602f8e3ff8caec89b950254a6dd2fe2e3a |
+| six-platform-cover |20 /254516 |242 /27 /269 |2058434efa15136e105d4539efd7ba31ce6362735265d827a866433a70cd13a4 |
+| long-bilingual-no-image |25 /282919 |300 /37 /337 |03d56e27b7514e7eea2b59f1d3a07988cf5c98f219a09132a71b2b8827b71a13 |
+| three-row-boundary |25 /279352 |296 /37 /333 |c95a5dca6b94e10acb8c5ed666623ee2c918ce9103d3cf7ffd63739b1e92bc24 |
+| four-row-boundary |25 /279388 |296 /37 /333 |52cebd8ad56ce797844e31ed20d79968a7bff892b6f9c34f950d8795bbe8b7be |
+| legal-maximum |93 /2839790 |411 /108 /519 |5a699f54f535853c1632bc9bbab7f3806e2e16e35f100bd80acdcacd44719ef3 |
+
+Exports for the first five are September30T22:13:46.761245,
+22:13:47.964308,22:13:48.930382,22:13:49.933377 and22:13:50.933347Z,
+respectively. Legal-maximum retains its deterministic fixture export timestamp
+September27T07:00:00Z; actual r2 generation was September30 around22:13:52Z.
+Their base synthetic canonical hashes, in the same order, are:
+
+- `7abd737c02eecd482c88b26eb60f0d552c5f3855ee9c5c3f51abe6b743774bd9`
+- `269eb97273a8a40f4113fbe80501742ef7156af980529ce5ba64477416239909`
+- `599e1f121d59c2a99c320fb56ac6cf37ebd15465e350e24f6260a075defdfd8e`
+- `999cc7ce92d3a321555a82b2f80d2d396a5469e907d52858ac9ef2d7adbdc18b`
+- `a0c7fc0ccd24e8759c3c09b9f5b9c2d68c9a4c7a94ba72943a5364e4220bab42`
+- `d3582f72d8772711154f43e31a734a96e9b9ff6d144c641bfa95c702c4fc55d7`
+
+All213 final pages were freshly rendered by native Poppler and visually inspected
+in22 contact sheets; all six covers were additionally inspected at1600px.
+Full-page review also covered the long profile, summary landing and source/
+claim/fact appendix boundaries. No overlap, clipped required text or stranded
+heading was observed within that inspection.241 PNGs (pages, contacts, covers)
+passed signature/IHDR/decoded-dimension checks; the page PNG hash manifest is
+retained. Final PDF lengths/hashes were checked again after rendering, and every
+internal annotation resolves to an existing page and in-page vertical coordinate.
+This structural check and image inspection are separate from unperformed native
+reader interaction and missing real-original page acceptance.
+
+The legal maximum retained300000 publication characters and existing image caps;
+93 pages/2839790 bytes,2.3015s, child peak132227072 bytes,
+parent peak191021056 and parent increment10870784. These are Windows10ms sampled
+RSS observations, not a Linux SLA. No resource threshold or assertion was relaxed.
+
+### Verification and retained failures
+
+Final focused run: **89 passed** across unit cover/PDF/reader/pagination/prices/
+assets/limits/projection and the standard HTTP BFF PDF integration file. The
+HTTP path retains exact original JSON/Markdown bytes, ownership, no-store,
+session guards and unchanged slots/costs. Strict win32 typing and Ruff check/
+format passed for all five changed Python files. Worktree-local editable-install
+and Setup/sibling dependency preflights passed before execution; no dependencies
+were installed/repaired. Offline provider guards remained enabled.
+
+Failures remain diagnostic history: the first three v6 regression cases failed
+as expected; the first correction passed two but lacked a cover finding under
+the expanded note budget. Combining the qualification/profile note and measured
+spacing resolved it. The expanded62-case run had12 failures from a test's wrong
+810pt page-height bound;841.8898pt physical extent corrected that check. Nine of
+the12 long-input reruns then passed, with three requiring exclusion of running
+page furniture from cross-page completeness extraction. A later67-case run had
+one failure because the legitimate partial fixture uses the explicit summary
+fallback; the test now verifies its real destination while the rich fixture still
+requires a finding action. Typing found a reused PageObject/integer local; it was
+renamed. Ruff format/line feedback was corrected by exact edits.
+
+Initial r1 visual review exposed eligible metrics omitted on long metadata.
+Measured compact cover metrics corrected that behavior, metric/qualification
+presence assertions were added, and all six final PDFs were regenerated as r2
+before the89-case final run and fresh image review. Earlier PDFs/page images are
+retained only as diagnostics, not accepted final bytes. Preparation errors
+(wrong distribution/test/config names, an unsupported synthetic theme, external
+helper import context and a shell search glob) were bounded and corrected using
+the existing environment; none initiated live work. Literal-edit old-span
+postconditions also caught additions retaining an old prefix; full readback/diff
+was checked and final spans were corrected. No fuzzy/apply-patch edits were used.
+
+Not run: complete backend/Linux typing/offline CLI suites locally; they belong to
+actual material CI after the missing acceptance gates. Current material CI does
+not exist, and old green CI/docs CI does not count. Frontend/extension full suites,
+Web320/390/640, real Chrome200%, screen reader and hosted Send were not triggered
+by this backend-only PDF change. No task-PG migration or generic SC2-to-SC3/Auth0
+rerun was performed: schema/PG/session owners are unchanged and the affected
+standard HTTP PDF entry was tested. No native PDF interaction, real no-image
+v7 conversion/page review or author usefulness acceptance is claimed. New-version
+deployment is **NOT OBSERVED**; preceding95de3e2 Live evidence remains historical.
+
+### Current-document and custody review
+
+Changed AGENTS, handoff, runtime baseline, responsibilities R2/R4/seven-workstream
+summary, source support, PDF owners, report workflow, docs index and the one
+ledger entry. Current SC3/private access and the dated5-of-5 observation are
+distinguished from old closed/A1-of5/SC1/SC2 checkpoints. Root/backend/frontend/
+extension READMEs, architecture compatibility/current overview, positioning,
+walkthrough, legacy offline sample route, activated access, Wikidata and custody
+owners were reviewed without changes where their current scope or dated history
+remains accurate. The old `docs/sample_report.md` path is absent; the actual
+legacy sample is `docs/guides/legacy/sample_report.md`. This is an affected-entry
+semantic review, not an assertion that the whole archive is stale-free; final
+post-delivery public-authority audit remains part of the unexecuted Git envelope.
+
+No change to r4pa0030/SC3/gml-security-v3-private, three exact members, no cutoff
+or cumulative application cap, five shared root/child slots, manual report
+retention, signup closed or30m idle/4h absolute sessions. Dual identity, source
+failure isolation, game types/edition relationships, Wikidata contexts and strict
+old-original compatibility remain. This agent made zero real provider/model/image
+requests in this slice; it makes no claim about other private users' activity.
+
+Fresh UTC start21:38:27Z and authority checkpoint22:22:30Z on September30 are
+after the September25–September30T16:00Z finite deadlines. Expiry is not verified
+deletion or extension. Old HK download/PDF/receipt October2T16:00Z-or-earlier and
+October3T16:00Z objects retain their separate owners. New private output retention
+is undecided; no such output exists and no unlimited retention was inferred.
+Two Neon groups' unknown terminal states, missing Reviews receipts, unknown
+baseline/final-files deadlines, deleted D1–D4 and long-lived security records
+remain separate; no disposition, requery, restore or condition-C reopening.
+
+Complete A–I, seven workstreams and R1–R8 remain; G17AH is sole34-row/DA,
+G17AG amended-byte regression remains **OMITTED BY USER — NOT PASSED**,
+generic proof scheduled=0. DA/6a/6b/W8, public source-use, cost/unknown/abuse,
+real owner export/full closure/current recovery, notification-loss isolation,
+browser/dependency/extension/performance, applicable3-nondeveloper/4-game Gate2
+and independent Exact Release remain open. The September30 stop awaited exact
+canonical inputs and authorized output/custody. The continuation below resolves
+that input boundary; direct Git delivery still follows required acceptance.
+
+### October1 real-original continuation
+
+Role: exact original conversion, structural and rendered-page evidence. The
+author supplied both downloaded JSON files, authorized a private Git-external
+output directory and explicitly took responsibility for retention and cleanup.
+No agent deadline, reminder, deletion or extension is requested or created;
+this instruction concerns the new local outputs and does not rewrite independent
+old custody objects. The files remain outside Git. Fresh continuation UTC began
+2026-10-01T00:35:37Z. Native fetch/FETCH_HEAD/HEAD/main/origin/main/direct remote
+and GitHub still agreed at9a48c50; main's tree/parent remain the values above.
+
+The actual inputs `report-7161cd0995e7.json` (190038 bytes) and
+`report-f4e3fc495309.json` (218962 bytes) matched the two expected full canonical
+hashes above. Strict JointReportExport validation passed; their embedded outer/
+report Markdown agrees. No separate downloaded Markdown file was supplied or
+claimed verified. Both inputs were byte-identical after export and final checks.
+No private original was copied into Git, transformed or regenerated by a model.
+
+Final no-image files are in the approved directory's
+`PDF-v7-20261001-7161-f4e3` child, with the following exact receipts:
+
+| Report / final filename | Export UTC / pages / bytes | PDF SHA-256 | Internal / external / total annotations; bookmarks |
+| --- | --- | --- | --- |
+| Wukong / GameMarketLens-report-7161cd0995e7-v7-no-images.pdf |2026-10-01T00:38:43.920107Z /31 /398708 |a71cf5670ad456fa23021e2dcb747338dbcc07bd8d2e230b8d5177661626de9b |309 /47 /356;18 |
+| Hades II / GameMarketLens-report-f4e3fc495309-v7-no-images.pdf |2026-10-01T00:38:47.644659Z /33 /445298 |494020d9e94808421a17e92ec410021cd702b35662ccd64dbe56b6d70d38047c |298 /50 /348;18 |
+
+Both use `gamemarketlens-joint-a4-v7` and zero embedded game images. Wukong
+retains38 claims/45 facts/five sources; Hades II retains35/47/six. All projected
+body blocks, fact text, metadata, section limitations, IDs and claim mappings
+were checked in extracted text, and each original analysis opinion occurs once.
+Each internal destination resolves to an existing page/in-page coordinate.
+Internal annotations increase by one in each file for the complete-metadata
+route; external annotations decrease by three in these no-image editions.
+Page counts remain31/33, but byte identity belongs only to the new hashes.
+
+Wukong's actual “Read complete finding” rectangle resolves to its owned
+Executive-summary block on physical page3, top695.7498. Its claim is
+claim-c3d7ddb11261; the text under that anchor contains the complete finding.
+Hades II uses the bounded “Read the complete Executive summary...” entry,
+resolving to page3, top790.8898. The original approved request explicitly allows
+a chapter entry when wording matches and the chapter contains complete findings:
+all three saved highlights' complete owned blocks were verified on that page.
+This entry is not labelled “Read complete finding.” Neither action reaches
+Claim index. Actual C/F/S labelled rectangles checked: Wukong45/44/13,
+Hades II42/42/13; each maps to its correct evidence ID. All14 TOC entries in each
+file resolve to their correct chapter headings. Metadata glyph bounds remain
+inside actual columns and backgrounds; full values remain in Game profile.
+
+Retained diagnostic: the first private-file checker incorrectly required a
+“Read complete finding” action in both files and stopped on Hades II's explicit
+summary fallback after Wukong passed. The existing renderer and PDFs did not
+change. The checker was corrected to enforce the separately allowed fallback's
+actual rectangle, chapter heading and all complete owned highlights, while
+still requiring actual finding actions where rendered; the final check passed.
+The initial Wukong page set and Hades cover diagnostic remain diagnostic files.
+
+Native Poppler freshly rendered all64 final pages at1100px, plus six contact
+sheets and two1800px covers. All72 final PNGs passed signature/IHDR/decoded-size/
+SHA-256 checks. Every page was visually inspected through the six contact sheets;
+both covers, both complete-summary landings, profiles and source/claim/fact
+appendix boundaries were also inspected enlarged. No overlap, clipped required
+content or missing glyph was observed within that review. Final input/PDF hashes
+were rechecked after rendering. Private receipts and PNG manifests remain beside
+the PDFs, under the author's custody.
+
+Only documentation changed after the previous89-case/five-file typing/Ruff
+acceptance; those unchanged-code checks were not redundantly rerun. Real-file
+projection, integrity, navigation, metadata and PNG checks above are additional.
+No task-PG, live provider/model/image, login, production SQL, native download or
+new original research ran. At this pre-delivery acceptance checkpoint, the new
+deployment was NOT OBSERVED and commit/FF/push/material CI had not run. The
+handoff/ledger own subsequent delivery results. Web/native200% and broader gates
+retain the previously recorded applicability and omissions.
+
+The tools cannot operate the native PDF reader. The exact-file interaction
+request identified both final paths, page counts and hash prefixes, and asked
+about cover layout, body entry, TOC and C/F/S jumps. On October1 UTC the author
+answered "I think there is no problem" and asked that the final handoff explicitly
+require another review after it is forwarded to web ChatGPT. This is user-assisted
+acceptance of the two identified v7 files, not an agent-operated Acrobat check
+or a separately recorded click-by-click observation. Old v6 acceptance is not
+substituted. The pre-delivery reader gate is accepted on that user feedback;
+the requested downstream recheck remains a stated handoff obligation, not a
+claim that web ChatGPT has already inspected local files.

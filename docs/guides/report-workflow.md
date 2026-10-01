@@ -59,7 +59,13 @@ images do not disable export. The complete no-image edition retains every chapte
 PDF includes an executive brief, fourteen chapters, complete saved limitations and
 linked source/fact/claim references. It is a derived publication, not a refreshed research result. Export
 creates no new model research, report slot, generation or fee operation. Original
-research time, PDF export time and template/font versions remain distinct.
+research time, PDF export time and template/font versions are separate facts.
+Template v7 gives cover finding actions their own body-reading destinations;
+C/F/S citations still open their claim/fact/source evidence, and contents entries
+open chapters. Metadata uses measured columns and a bounded preview, with full
+values linked in Game profile. Source-listed platforms do not independently
+verify release availability. [The PDF record](../project/reader-facing-research-pdf.md)
+separates v6 acceptance from the required v7 original/native checks.
 
 The server checks current ownership/session before rendering and again before
 returning the file. The private response uses no-store. Wait while preparation is

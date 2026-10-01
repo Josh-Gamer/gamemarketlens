@@ -243,6 +243,7 @@ class _Layout:
         destination: str | None = None,
         after: float = 9,
         keep_after: float = 0,
+        destinations: tuple[str, ...] = (),
     ) -> None:
         rows = _lines(text, WIDTH - indent, size, display)
         leading = size * 1.46
@@ -251,6 +252,10 @@ class _Layout:
             if len(rows) - i <= 2:
                 self.ensure((len(rows) - i) * leading + keep_after)
             self.ensure(leading)
+            if i == 0:
+                # Bind only after the actual first-line pagination decision.
+                for key in destinations:
+                    self.anchor(key)
             self.line(
                 row, M + indent, self.y - size, size, color, display, url, destination
             )
@@ -275,21 +280,35 @@ class _Layout:
             self.line(row, M + inset, self.y - 31 - i * 26, 19, "#FFFFFF", True)
         self.y -= height + 17
 
-    def metric_strip(self, metrics: tuple[Metric, ...], *, dark: bool = False) -> None:
-        if not metrics:
-            return
+    def metric_cards(
+        self, metrics: tuple[Metric, ...], *, compact: bool = False
+    ) -> tuple[list[tuple[int, list[str], list[str], list[str]]], float]:
         cell = WIDTH / len(metrics)
         cards = []
         for metric in metrics:
             size = 29 if len(_lines(metric.value, cell - 28, 29, True)) == 1 else 17
+            if compact:
+                size = 17
             labels = _lines(metric.label, cell - 28, 8.5)
             values = _lines(metric.value, cell - 28, size, True)
             notes = _lines(metric.qualification, cell - 28, 8.5)
             cards.append((size, labels, values, notes))
         height = max(
-            len(labels) * 11 + len(values) * (size + 3) + len(notes) * 11 + 40
+            len(labels) * 11
+            + len(values) * (size + 3)
+            + len(notes) * 11
+            + (28 if compact else 40)
             for size, labels, values, notes in cards
         )
+        return cards, float(height)
+
+    def metric_strip(
+        self, metrics: tuple[Metric, ...], *, dark: bool = False, compact: bool = False
+    ) -> None:
+        if not metrics:
+            return
+        cell = WIDTH / len(metrics)
+        cards, height = self.metric_cards(metrics, compact=compact)
         self.ensure(height + 10)
         for i, (size, labels, values, notes) in enumerate(cards):
             x = M + i * cell
@@ -312,13 +331,18 @@ class _Layout:
                 y -= 11
         self.y -= height + 12
 
-    def block(self, block: TextBlock, *, anchor: bool = False) -> None:
+    def block(self, block: TextBlock, *, section: str | None = None) -> None:
         tail = (25 if block.references else 0) + (24 if block.url else 0)
         label_height = len(_lines(block.label, WIDTH, 9, True)) * 13.14 + 3
         text_height = len(_lines(block.text, WIDTH, 11)) * 16.06 + 10
         self.ensure(min(190, label_height + text_height + tail))
-        # Claim destinations live in the complete index, never at the first
-        # summary or consolidated block that happens to cite them.
+        # Typed blocks can cite claims owned by other chapters. Only the owned
+        # body occurrence supplies a reading target; C/F/S keep their index IDs.
+        destinations = tuple(
+            "reading-" + claim.key
+            for claim in self.p.claims
+            if claim.section == section and claim.key in block.references
+        )
         if block.label:
             self.paragraph(
                 block.label,
@@ -327,8 +351,14 @@ class _Layout:
                 display=True,
                 after=3,
                 keep_after=35,
+                destinations=destinations,
             )
-        self.paragraph(block.text, after=5, keep_after=tail)
+        self.paragraph(
+            block.text,
+            after=5,
+            keep_after=tail,
+            destinations=() if block.label else destinations,
+        )
         if block.references:
             x = M
             self.ensure(18)
@@ -461,22 +491,64 @@ class _Layout:
                 after=8,
             )
         if full_title_below:
-            self.paragraph(self.p.title, size=14, display=True)
-        metadata = [
-            (k, v) for k, v in self.p.metadata if len(_lines(v, WIDTH / 3 - 18, 9)) <= 3
-        ][:3]
+            self.paragraph(
+                "Full game title in Game profile",
+                size=8.5,
+                color=self.accent,
+                destination="game_profile",
+                after=5,
+            )
+        metadata = self.p.metadata[:3]
         if metadata:
-            height = 57
+            cell = WIDTH / len(metadata)
+            text_width = cell - 24
+            cards = []
+            for label, value in metadata:
+                if label.startswith("Source-listed platforms"):
+                    label = "Source-listed platforms"
+                labels = _lines(label or "Unknown field", text_width, 8.5)
+                value_display = _font(value or "Unknown", True) == "GMLDisplay"
+                values = _lines(value or "Unknown", text_width, 9, value_display)
+                # A finite preview preserves room for findings, metrics and scope.
+                # Every full label/value remains in Game profile.
+                labels = labels[:2]
+                if len(values) > 4:
+                    values = values[:3] + ["More in Game profile"]
+                cards.append((labels, values, value_display))
+            label_height = max(len(labels) for labels, _, _ in cards) * 11
+            height = 16 + label_height + max(len(v) for _, v, _ in cards) * 11
             self.rect(M, self.y - height, WIDTH, height, "#EFF5F7")
-            for i, (label, value) in enumerate(metadata):
-                x = M + 12 + i * WIDTH / len(metadata)
-                cell = WIDTH / len(metadata) - 24
+            for i, (labels, values, value_display) in enumerate(cards):
+                x = M + 12 + i * cell
                 if i:
                     self.rect(x - 12, self.y - height + 10, 0.6, height - 20, "#CFDEE4")
-                self.line(label, x, self.y - 14, 8.5, "#536A79")
-                for j, row in enumerate(_lines(value, cell, 9)):
-                    self.line(row, x, self.y - 29 - j * 11, 9, "#172D3D", True)
-            self.y -= height + 17
+                for j, row in enumerate(labels):
+                    self.line(row, x, self.y - 14 - j * 11, 8.5, "#536A79")
+                for j, row in enumerate(values):
+                    self.line(
+                        row,
+                        x,
+                        self.y - 18 - label_height - j * 11,
+                        9,
+                        "#172D3D",
+                        value_display,
+                        destination="game_profile"
+                        if row == "More in Game profile"
+                        else None,
+                    )
+            self.y -= height + 6
+            qualification = (
+                "Releases not independently verified. "
+                if any(k.startswith("Source-listed platforms") for k, _ in metadata)
+                else ""
+            )
+            self.paragraph(
+                qualification + "Complete metadata in Game profile",
+                size=8.5,
+                color=self.accent,
+                destination="game_profile",
+                after=9,
+            )
         self.line("01", M, self.y - 23, 24, self.accent, True)
         self.line("In a nutshell", M + 44, self.y - 23, 24, "#10202F", True)
         self.y -= 36
@@ -493,13 +565,43 @@ class _Layout:
             and len(_lines(metric.value, WIDTH / 2 - 28, 17, True)) == 1
             and len(_lines(metric.qualification, WIDTH / 2 - 28, 8.5)) <= 3
         ][:2]
-        if self.y < 315:
-            brief_metrics = []
-        remaining = self.y - (264 if brief_metrics else 174)
+        coverage_note = (
+            "Coverage is " + self.p.coverage + ". Source availability does not "
+            "establish complete market knowledge. Export adds no research "
+            "and does not refresh facts."
+        )
+        scope_height = (
+            9 * 1.46
+            + 3
+            + sum(
+                len(_lines(text, WIDTH, 8.5)) * 8.5 * 1.46 + after
+                for text, after in (
+                    (self.p.scope, 3),
+                    (coverage_note, 3),
+                    (self.assets.status, 0),
+                )
+            )
+        )
+        scope_top = BOTTOM + scope_height + 2
+        metric_height = (
+            self.metric_cards(tuple(brief_metrics))[1] + 12 if brief_metrics else 0
+        )
+        fallback = (
+            "Read the complete Executive summary in chapter 01 for "
+            "findings with their full qualifications."
+        )
+        fallback_height = len(_lines(fallback, WIDTH, 10)) * 14.6 + 8
+        remaining = self.y - scope_top - 12 - metric_height
+        compact_metrics = bool(brief_metrics) and remaining < fallback_height
+        if compact_metrics:
+            metric_height = (
+                self.metric_cards(tuple(brief_metrics), compact=True)[1] + 12
+            )
+            remaining = self.y - scope_top - 12 - metric_height
         selected = 0
         for finding in self.p.highlights:
-            rows = _lines(finding.text, WIDTH - 16, 11)
-            needed = len(rows) * 16.06 + 26
+            rows = _lines(finding.text, WIDTH - 12, 11)
+            needed = len(rows) * 16.06 + 25.41
             if needed > remaining:
                 continue
             self.rect(M, self.y - needed + 5, 2, needed - 5, self.accent)
@@ -508,33 +610,21 @@ class _Layout:
                 "Read complete finding",
                 size=8.5,
                 color=self.accent,
-                destination=finding.references[0],
+                destination="reading-" + finding.references[0],
                 indent=12,
                 after=9,
             )
             remaining -= needed
             selected += 1
         if not selected:
-            self.paragraph(
-                "Read the complete Executive summary in chapter 01 for "
-                "findings with their full qualifications.",
-                size=10,
-                after=8,
-            )
+            self.paragraph(fallback, size=10, destination="executive_summary", after=8)
         if brief_metrics:
-            self.y = min(self.y, 282)
-            self.metric_strip(tuple(brief_metrics), dark=True)
-        self.y = min(155, self.y)
+            self.y = min(self.y, scope_top + 12 + metric_height)
+            self.metric_strip(tuple(brief_metrics), dark=True, compact=compact_metrics)
+        self.y = min(scope_top, self.y - 12)
         self.paragraph("Scope & limitations", size=9, display=True, after=3)
         self.paragraph(self.p.scope, size=8.5, color="#536A79", after=3)
-        self.paragraph(
-            "Coverage is " + self.p.coverage + ". Source availability does not "
-            "establish complete market knowledge. Export adds no research "
-            "and does not refresh facts.",
-            size=8.5,
-            color="#536A79",
-            after=3,
-        )
+        self.paragraph(coverage_note, size=8.5, color="#536A79", after=3)
         self.paragraph(self.assets.status, size=8.5, color="#536A79", after=0)
         if self.page != 1:
             raise PublicationLimit()
@@ -626,10 +716,11 @@ class _Layout:
                 )
                 self.metric_strip(matching)
             if section.key == "game_profile":
+                self.paragraph(self.p.title, size=14, display=True)
                 for label, value in self.p.metadata:
-                    self.paragraph(label + ": " + value, size=10)
+                    self.paragraph(label + ": " + (value or "Unknown"), size=10)
             for block in section.blocks:
-                self.block(block, anchor=True)
+                self.block(block, section=section.key)
             if section.limitation:
                 self.ensure(55)
                 self.paragraph(
@@ -818,7 +909,11 @@ class _Layout:
         self.cover()
         self.contents()
         self.body()
-        expected = set(self.citations) | {s.key for s in self.p.sections}
+        expected = (
+            set(self.citations)
+            | {s.key for s in self.p.sections}
+            | {"reading-" + block.references[0] for block in self.p.highlights}
+        )
         if not expected <= self.anchors:
             raise ValueError("PDF reference destinations are incomplete.")
         self.canvas.save()

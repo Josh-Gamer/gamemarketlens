@@ -7,7 +7,7 @@ import hashlib
 import io
 import threading
 from dataclasses import replace
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 from uuid import UUID
 
 import pytest
@@ -136,6 +136,38 @@ def test_http_pdf_and_original_bytes_remain_owned_and_uncached(
                 assert response.headers[name] == "no-store"
             pdf = PdfReader(io.BytesIO(response.content))
             assert len(pdf.pages) > 10
+            assert pdf.metadata is not None
+            assert "gamemarketlens-joint-a4-v7" in (pdf.metadata.creator or "")
+            finding_rows: list[float] = []
+
+            def finding_position(
+                text: str, cm: Any, tm: Any, font: Any, size: float
+            ) -> None:
+                label = text.strip()
+                if label == "Read complete finding" or (
+                    case == "partial-cover"
+                    and label.startswith("Read the complete Executive summary")
+                ):
+                    finding_rows.append(float(tm[5]))
+
+            pdf.pages[0].extract_text(visitor_text=finding_position)
+            actions = [
+                ref.get_object()
+                for ref in pdf.pages[0].get("/Annots", [])
+                if "/Dest" in ref.get_object()
+                and any(
+                    abs(float(ref.get_object()["/Rect"][1]) - (y - 2)) < 0.1
+                    for y in finding_rows
+                )
+            ]
+            assert actions
+            for action in actions:
+                destination = action["/Dest"]
+                page = next(
+                    p for p in pdf.pages if p.indirect_reference == destination[0]
+                )
+                assert "Executive summary" in page.extract_text()
+                assert "Owned chapter:" not in page.extract_text()
             assert all(len(page.images) == 0 for page in pdf.pages)
             text = "".join("".join(page.extract_text().split()) for page in pdf.pages)
             for section in joint_original.report.sections:

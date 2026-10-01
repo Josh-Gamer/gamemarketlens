@@ -10,20 +10,26 @@ Adopted capability/security/data duties apply to the exposed demo. Public regist
 
 ## R1–R8: bounded progress and remaining exits
 
-September29 consistency review does not refresh the dated acceptance below.
-The [reader-facing v6 PDF/Web slice](reader-facing-research-pdf.md) is the current
-bounded implementation. Its unchanged-original no-image conversion,29-page review
-and author reading/native-link acceptance are separately recorded for September29.
-Historical PDFv5/visual acceptance is not substituted for those v6 observations;
-material CI/delivery and wider product gates retain their own recorded status. Entitlement inquiry and actual A owner ZIP are paused execution,
-not cancelled responsibility. A–I below retains its original G18F scope.
+September30 navigation correction distinguishes adopted three-member sustained
+private access from closed public signup/arbitrary-user research. The
+[runtime baseline](runtime-baseline.md) and [private-access record](activated-feature-access.md)
+own SC3, five shared root/child slots, manual report retention and no user cutoff
+or application cumulative monetary/generation cap. Supplier/security/cost/unknown
+responsibilities and independent old-object deadlines remain. Dated inventory
+counts are not fresh reads. Subsequent observed deployments do not change the
+older PDF slice's then-NOT OBSERVED status.
+The [PDF record](reader-facing-research-pdf.md) separates September29 v6
+unchanged-original/29-page/author-native acceptance from the September30 v7
+cover follow-up and its unclosed acceptance. Entitlement inquiry and actual A
+owner ZIP remain paused execution, not cancelled responsibility. A–I below
+retains its original G18F scope.
 
 | Group | Accepted within recorded bounds | Unclosed work / acceptance exit |
 | --- | --- | --- |
 | R1 — Research-cost ledger | Durable admission/settlement and GPT-6 migration | Continuing eligibility/quota/window/price-change/abuse policy; unknown usage/holds; global/A same-spend accounting, no default credit |
-| R2 — Schema and platform | Recorded Neon migrations through r6sc0028; frozen gml-security-v1 production readback on September28, preserving the earlier typed-absence adoption and exact catalog guards | Fresh future-state verification, forward repair, actual current recovery and data preservation; no automatic downgrade or old backup reuse |
+| R2 — Schema and platform | Historical SC1/r6sc0028 and SC2/r4tr0029 acceptance retained; current September30 SC3/r4pa0030 and gml-security-v3-private adopted with exact catalog guards, as recorded in [runtime baseline](runtime-baseline.md) and [private access](activated-feature-access.md) | Fresh future-state verification, forward repair, actual current recovery and data preservation; no automatic downgrade or old backup reuse |
 | R3 — Historical real reports | Bounded Hades and subsequent exact originals/receipts | Preserve immutable bytes, missing original captures and limited request evidence; no retrospective fabrication |
-| R4 — Reports, sources and data | Single entry; bounded metadata/Store/Reviews/ITAD/OC; five-slot guard; joint/C17 code; one controlled six-stream HK joint root with partial coverage; operator export/disablement code; [GameMarketLens saved-joint PDF and bounded synthetic acceptance](gamemarketlens-research-pdf.md) | Complete joint generation-response evidence and wider content quality; future source-use/quota/admission; ongoing research; real owner export, full closure, current restore; public-source rights/quality, broader identities/partial/child/browser support |
+| R4 — Reports, sources and data | Single entry; bounded metadata/Store/Reviews/ITAD/OC; five-slot guard; joint/C17 code; historical partial six-stream HK root and later bounded [private reports](activated-feature-access.md); operator export/disablement code; [GameMarketLens saved-joint PDF and bounded synthetic acceptance](gamemarketlens-research-pdf.md) | Missing old Generate body/history_capture or enum is a historical evidence limit: no fabrication or rerun of that original request. Complete response capture in future separately approved runs, wider content quality and other source/data duties are distinct unclosed work; later successful reports do not recover old response bytes. Future source-use/quota/admission; real owner export, full closure, current restore; public-source rights/quality, broader identities/partial/child/browser support |
 | R5 — Identity, entitlement and safety | Bounded registration/recovery; V2/required revalidation/application capacity; paid performance/callback semantics; [typed absence, r5na0027 adoption and one real no-reset first entry](r5-new-account-password-observation.md); [actual Free/base-feature map, configured and actually issued token lifetime86,400s](r5-post-trial-entitlement-and-token-lifetime.md), approved original-A sign-in/logout completed | Exact post-trial Attributes/verification-OTP/recovery/template composition awaits supplier clarification. Full-day token reuse/current cumulative usage remain untested or unread;24/3000 policy retained. Sustainable public onboarding, production notification-loss isolation/no15-minute guarantee, abuse/support/full closure remain open; other offline R4/R6 preparation need not wait |
 | R6 — Candidate and real people | Delivered [whole-site engineering](gamemarketlens-website-redesign.md), bilingual interface/themes and PDFv5; [standard saved-report image wiring](saved-report-visual-live-acceptance.md), bounded synthetic evidence, real Hollow Knight Web in both languages/all themes, one response-receipt/disk-matched28-page PDF with every page inspected, and explicit author visual acceptance; [automatic Web authorization/cache reuse/manual retry and independent security admission](security-contract-visual-automation.md) passed complete CI, r6sc0028 production adoption and a separately approved real automatic-Web/cache/closed-retry check | [Private durable cache](durable-saved-report-visual-cache.md) passed offline and separately approved September29 production adoption: exact Web/PDF bytes survived a fresh service instance with zero provider redispatch; both28-page PDFs were inspected. Four prior admissions remain closed; the author subsequently approved early closure of the consumed Web1/PDF1 admission. [Exact cleanup/readback](saved-visual-cache-cleanup.md) now has real04:40:24Z closed/both-NULL/zero-byte evidence, unchanged claims and released RAM inputs; the post-cutoff tool remains implemented/offline-accepted. Original-main performance comparison, native-reader/other unrun gates and a new-build live cache-use proof remain open. Earlier failed/partial receipts remain historical unknowns. Join seven workstreams into a useful candidate; at least three nondevelopers and four games total for applicable Gate2; A rereading A's report and developer/AI proxies do not count |
 | R7 — Exact Release | Fixed v0.9 remains historical release | Independent executable exact scope/main/tree/versions/build/deployment/evidence IDs+hashes/upgrade/migration/rollback/limitations/tag/Release authorization; repository visibility is separate |
@@ -40,8 +46,8 @@ and applicable Release obligations are retained, not waived by PDF delivery.
 
 | Continuing workstream | Current progress | Still required |
 | --- | --- | --- |
-| Sources and reports | Ten families in code; bounded personal roots; joint/C17 implemented; one real partial HK joint root and separately accepted visual/cache checks | Missing original Generate body/enum and profile/child receipts, wider joint/source-use acceptance, multi-game quality and broader browser support; no rerun to reconstruct missing history |
-| Continuing research/cost | Existing durable ledger and finite historical windows | Fresh policy/eligibility, source quotas/abuse, unknown handling and price changes; no public ongoing allowance |
+| Sources and reports | Ten families in code; bounded personal roots; joint/C17 implemented; historical partial HK root, subsequent private reports and separately dated visual/cache checks | Missing original Generate body/enum and profile/child receipts, wider joint/source-use acceptance, multi-game quality and broader browser support; no rerun to reconstruct missing history |
+| Continuing research/cost | Existing durable ledger; three-member sustained private access supersedes its old trial cutoff/application cumulative cap | Continuing supplier quotas/abuse, unknown handling, accounting and price changes; no public ongoing allowance |
 | Identity/email | Controlled login/registration/recovery, V2/required checks, one no-reset first-entry/relogin and actual86400-second token issuance | Full-day reuse/current cumulative usage untested/unread; exact post-trial composition inquiry paused, not resolved; sustainable public onboarding, notification-loss isolation with no15-minute worst-case guarantee, public policy, support and abuse |
 | Data lifecycle | Export/disablement and custody mechanisms | Real complete owner export, scoped deletion/full closure, Auth0/PG/cost/backup coordination and due-date disposition |
 | Reliability | Paid single-worker performance/readiness/cache adopted | Production capacity/SLA remains unproved, shared-security throttling, recovery/runbooks and finite support |
