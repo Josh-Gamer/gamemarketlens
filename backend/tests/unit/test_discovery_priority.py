@@ -14,7 +14,10 @@ from game_market_intel.identity.game_matches import GameIdentityMatchService
 from game_market_intel.identity.models import NameIdentityRequest
 from game_market_intel.identity.service import IdentityResolverService
 from game_market_intel.identity.transport import IdentityHttpResponse
-from game_market_intel.identity.wikidata import WikidataIdentityService
+from game_market_intel.identity.wikidata import (
+    WikidataIdentityService,
+    WikidataMatchEnrichment,
+)
 
 if TYPE_CHECKING:
     import test_game_identity as igdb
@@ -106,18 +109,60 @@ def test_source_identifier_narrowing_requires_unique_exact_verified_game(
     elif case == "non_game":
         item = replace(item, is_video_game=False, entity_class=None)
     candidates = [matches._wikidata_candidate("Q501", "Synthetic Orbit", "video game")]
+    enrichments: tuple[WikidataMatchEnrichment, ...] = (
+        () if case == "unverified" else (item,)
+    )
     if case == "homonym":
         candidates.append(matches._wikidata_candidate("Q502", "Synthetic Orbit", None))
+        enrichments += (
+            matches._wikidata_enrichment(
+                "Q502", titles=("Synthetic Orbit",), igdb_game_ids=("502",)
+            ),
+        )
     data = matches._wikidata_result(*candidates).data
     query = "Synthetic" if case == "similar" else "Synthetic Orbit"
     assert (
         source_identity_request(
             NameIdentityRequest(mode="name", game_name=query),
             data,
-            () if case == "unverified" else (item,),
+            enrichments,
         )
         is None
     )
+
+
+@pytest.mark.parametrize("enriched_homonym", [False, True])
+def test_non_game_homonym_does_not_hide_verified_game(enriched_homonym: bool) -> None:
+    transport = QueryTransport()
+    transport.games_response = igdb._json_response([igdb._game(501, "Synthetic Orbit")])
+    game = matches._wikidata_enrichment(
+        "Q501", titles=("Synthetic Orbit", "Orbit"), igdb_game_ids=("501",)
+    )
+    person = replace(
+        matches._wikidata_enrichment("Q502", titles=("Orbit",)),
+        is_video_game=False,
+        entity_class=None,
+        instance_of_ids=("Q5",),
+    )
+    wiki = matches._FakeWikidataService(
+        matches._wikidata_result(
+            matches._wikidata_candidate("Q501", "Synthetic Orbit", "video game"),
+            matches._wikidata_candidate("Q502", "Orbit", "monk"),
+            match_enrichments=(game, person) if enriched_homonym else (game,),
+        )
+    )
+    found = asyncio.run(
+        GameIdentityMatchService(
+            IdentityResolverService(transport, igdb._CREDENTIALS),
+            cast(WikidataIdentityService, wiki),
+        ).resolve(GameIdentityMatchResolveRequest(game_name="orbit"))
+    ).data
+    assert len(transport.queries) == 1
+    assert transport.queries[0].startswith("where id = 501;")
+    assert found.matches[0].match_classification == "strong_match"
+    assert len(found.provider_records) == 3  # the other homonym remains separate
+    assert len(found.matches) == 2
+    assert found.metadata.agent_call_count == found.metadata.report_request_count == 0
 
 
 @pytest.mark.parametrize("case", ["wrong_id", "multiple_rows", "invalid_core", "empty"])

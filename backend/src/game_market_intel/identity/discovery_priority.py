@@ -42,13 +42,18 @@ def source_identity_request(
             )
         }
     }
-    # Even an unenriched or non-game homonym prevents implicit query narrowing.
-    if len(exact) != 1:
+    # Narrow a discovery request to a verified game, not every same-name entity.
+    # Other homonyms remain visible; this does not select or merge their records.
+    games = [
+        by_qid[qid]
+        for qid in exact
+        if qid in by_qid
+        and by_qid[qid].is_video_game
+        and by_qid[qid].entity_class == "video game"
+    ]
+    if len(games) != 1:
         return None
-    item = by_qid.get(next(iter(exact)))
-    if item is None or not item.is_video_game or item.entity_class != "video game":
-        return None
-    identifiers = set(item.igdb_game_ids)
+    identifiers = set(games[0].igdb_game_ids)
     if len(identifiers) != 1:
         return None
     identifier = next(iter(identifiers))

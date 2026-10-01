@@ -60,10 +60,12 @@ it is not a guarantee that a finite search window contains the desired base game
 ## Narrow implementation amendment
 
 For every supported input/UI language, wait at most the existing four-second
-source-name allowance for the already-running Wikidata task. One unique exact
-name/alias match must be a structurally verified video game with exactly one
-valid numeric IGDB identifier. An exact homonym, missing enrichment, multiple IDs,
-malformed ID, or merely similar title prevents ID narrowing. If valid, the single
+source-name allowance for the already-running Wikidata task. Among exact name/alias
+matches, exactly one must be a structurally verified video game with exactly one
+valid numeric IGDB identifier. Other same-name entities remain separate and visible;
+they do not suppress this discovery lookup. Multiple verified same-name games,
+no verified game, multiple IDs, a malformed ID, or merely similar title prevents
+ID narrowing. If valid, the single
 IGDB query uses that exact ID instead of fuzzy search. Its existing resolver
 independently validates the returned ID/core shape and revokes the request token.
 The aggregate remains a user name search; the exact-source candidate stays visible
@@ -99,7 +101,25 @@ Ruff format/lint and strict mypy passed over four changed owners. Initial format
 checks found only new-test wrapping plus the adjusted old fixture's wrapping; literal
 corrections resolved them. One prospective exact-edit postcondition rejected an
 insertion span containing its old text before writing; a bounded surrounding span
-was used. No product test failed.
+was used. No product test failed in that initial local gate.
+
+Initial material ccba462 passed CI36839074087/job110293507011: 10045 backend
+tests/two skips, 634-file Linux/win32 typing, 814-file Ruff and guarded offline CLI.
+Render dep-dav21q5g1s2s73d7gts0 was observed Live at ccba462. After the author
+renewed account A's login, live Chinese 原神 search put the main Genshin Impact
+first with a strong Wikidata/IGDB match. Selection prepared its identity and enabled
+Generate; other results collapsed. No report was generated. English genshin still
+returned updates and a disabled Wikidata game: other Genshin homonyms triggered
+the original overly broad ambiguity rule. This is a failed live short-name check,
+not a completed search acceptance.
+
+The correction narrows ambiguity to structurally verified games while preserving
+all other homonym records. Offline regression now covers unknown and verified
+non-game homonyms, and still refuses two verified same-name games. The focused
+four-file gate passed137 cases. An added test initially failed strict typing due
+to an inferred fixed-length tuple; an explicit variadic enrichment annotation
+resolved it. Ruff format/lint and two-file strict mypy passed. Final corrected
+deployment and real short-name acceptance remain to be observed.
 
 Full backend/type/static/CLI gates belong to actual material CI. Frontend/extension
 suites are not locally repeated for this backend-only change. There is no DOM/CSS/
