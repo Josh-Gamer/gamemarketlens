@@ -86,12 +86,47 @@ because the ordinary correction push contains only backend tests and documents.
 The documentation insertion guard first rejected an unchanged old span before
 writing; a bounded replacement resolved it without overwriting other content.
 
+## Follow-up focus correction and item4 extension
+
+Corrected backend CI36931059102/job110600113640 passed10164 cases/two existing
+skips,860-file Ruff/format,668-file Linux/win32 typing and guarded offline CLI.
+Full dispatch CI36931477357/job110602648470 passed the backend gates again, but
+failed one of863 frontend cases (862 passed): a deferred search-heading callback
+could steal focus after preparation. Build/extension steps did not run. The
+callback now returns effect cleanup so changing the selected phase cancels it;
+a timer-order regression preserves preparation focus without generating a report.
+
+The author then explicitly approved report-title focus after successful generation.
+This expands item4's workflow transitions and keeps the backlog at22 items. Roots,
+same-scope children and Steam-supplement callbacks share the successful-result
+owner. A report ID is revealed once, only while active/current, with24px title
+scroll clearance. Failed or insufficient results do not reveal a new report.
+No image, language or ordinary account check restarts the transition.
+
+Initial real-browser child acceptance exposed dialog focus restoration after the
+title's layout effect, despite the unit test passing. The owner now waits for the
+existing dialog-exited callback before revealing the child. Cancellation still
+returns to its opener. Final focused workspace/preparation/supplement tests passed22
+and TypeScript passed; an earlier three-file search/workspace pass covered46 cases.
+Synthetic real Chrome used actual components and a fixture-only workflow at measured
+320/390/640 CSS widths, with EN/CN/TW: root and child title focus,24px clearance,
+Tab navigation, chapter navigation, cancel return and no horizontal overflow passed.
+Language changes preserved chapter focus; unrelated redraw preserved its button.
+Console warnings/errors were empty. No live report, model or source call occurred.
+The final640 JPEG signature was checked; the earlier failed-focus screenshot was
+replaced. Temporary viewport overrides were cleared. This does not claim new
+real200% or native-download acceptance. Two browser invocation errors (an unsupported
+heading-level locator filter and fractional viewport width) were corrected using
+the observed unique ID and integer dimensions, without changing product behavior.
+A documentation insertion was rejected before write by the literal guard; the
+replacement used a bounded whole paragraph.
+
 ## Documentation and delivery
 
-The backlog, workflow, index, handoff and one ledger entry cover this bounded slice.
+The backlog, workflow, index, handoff and one ledger entry describe this bounded work.
 AGENTS, root README, architecture, positioning, old sample classification and
 runtime baseline were reviewed unchanged: access, schema, source and historical
-acceptance boundaries still hold. Full remaining21-item completion, including
+acceptance boundaries still hold. Full remaining22-item completion, including
 Steam decisions, edition pricing and translated report/PDF, is not claimed.
 Delivery uses codex/readable-igdb-dates, material commit / FF main / push, actual
 CI and existing deployment, then a compact two-file correction. No PR/tag/Release.

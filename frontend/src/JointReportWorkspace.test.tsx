@@ -51,7 +51,7 @@ it("generates once, exposes fourteen sections, keyboard navigation and exact ori
     return Promise.resolve(json({ result: jointRun(value), history_capture: { status: "saved",
       report_id: id, detail_path: "/api/v1/reports/" + id } }));
   }));
-  mount(<GameResearchWorkspace active />);
+  const account = mount(<GameResearchWorkspace active />);
   const gameName = await screen.findByRole("textbox", { name: "Game name" });
   const stages = screen.getByRole("list", { name: "Research steps" });
   expect(within(stages).getByText(/Find the game/)).toHaveAttribute("aria-current", "step");
@@ -65,11 +65,20 @@ it("generates once, exposes fourteen sections, keyboard navigation and exact ori
   expect(within(stages).getByText(/Read the evidence/)).toHaveAttribute("aria-current", "step");
   const contents = await screen.findByRole("navigation", { name: "Joint report contents" });
   expect(within(contents).getAllByRole("link")).toHaveLength(14);
+  const reportTitle = screen.getByRole("heading", { name: value.report.research_object.title, level: 2 });
+  expect(reportTitle).toHaveFocus();
+  expect(vi.mocked(HTMLElement.prototype.scrollIntoView).mock.instances.at(-1)).toBe(reportTitle);
+  expect(HTMLElement.prototype.scrollIntoView).toHaveBeenLastCalledWith({ block: "start", behavior: "instant" });
   expect(screen.getByRole("region", { name: "Professional critic evaluation" })).toBeVisible();
   expect(screen.getByRole("region", { name: "Pricing and promotions" })).toBeVisible();
   const pricingLink = within(contents).getByRole("link", { name: "Pricing and promotions" });
   fireEvent.click(pricingLink);
-  expect(screen.getByRole("region", { name: "Pricing and promotions" })).toHaveFocus();
+  const pricing = screen.getByRole("region", { name: "Pricing and promotions" });
+  expect(pricing).toHaveFocus();
+  const revealCount = vi.mocked(HTMLElement.prototype.scrollIntoView).mock.calls.length;
+  await act(async () => account.check());
+  expect(pricing).toHaveFocus();
+  expect(vi.mocked(HTMLElement.prototype.scrollIntoView).mock.calls).toHaveLength(revealCount);
   fireEvent.keyDown(screen.getByRole("tab", { name: "Report" }), { key: "ArrowRight" });
   expect(screen.getByRole("tab", { name: "Evidence" })).toHaveFocus();
   expect(screen.getByRole("heading", { name: "Source → Fact → Claim" })).toBeVisible();
@@ -106,6 +115,9 @@ it("reopens immutable history and creates a partial child with the same scope", 
   fireEvent.click(within(dialog).getByRole("button", { name: "Confirm new report" }));
   await waitFor(() => expect(screen.getAllByRole("navigation", { name: "Joint report contents" })).toHaveLength(2));
   expect(screen.getByText("partial coverage")).toBeVisible();
+  const childTitle = document.getElementById("joint-child-heading");
+  await waitFor(() => expect(childTitle).toHaveFocus());
+  expect(vi.mocked(HTMLElement.prototype.scrollIntoView).mock.instances.at(-1)).toBe(childTitle);
   expect(JSON.stringify(saved)).toBe(original);
   expect(paths.filter((p) => p.endsWith("/regeneration-intents/run"))).toHaveLength(1);
 });

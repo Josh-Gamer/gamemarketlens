@@ -1,7 +1,7 @@
 # Research experience backlog and discovery priority
 
 Role: implementation evidence for discovery and neutral-identity foundations, and
-current remaining-work guide for the author's approved twenty-one-item backlog.
+current remaining-work guide for the author's approved twenty-two-item backlog.
 Observation: 2026-10-01. Discovery base: aa84d2b7d924c6b79781174eb4ab73691073f18a;
 neutral-identity base: 01993285ddac664a9742faa3d3c2f3cbab222031.
 Git delivery/CI/deployment receipts belong to the rolling handoff and one ledger entry.
@@ -19,7 +19,7 @@ Existing completed work is preserved. The author owns local artifact retention.
 | 1 | Delivered GML login branding and account-preserving custom-domain migration |
 | 2 | Delivered Library manage/delete mode; Research retains Library navigation |
 | 3 | Eligibility explanations and bounded selected-product support exist; requested base research plus edition-specific pricing needs final implementation/acceptance audit |
-| 4 | Delivered selection focus/scroll to preparation |
+| 4 | Workflow transitions: selection focuses preparation; successful root, child or Steam-supplement generation focuses the new report title once. The report-title extension is implemented and locally/browser checked; delivery receipts belong to the handoff |
 | 5 | Delivered collapse of other search results |
 | 6 | [Automatic preparation artwork](preparation-artwork.md#october1-private-browser-acceptance) delivered and adopted at r6pv0035/SC6. Full CI, synthetic PG/HTTP/browser checks and real account A Genshin preparation image passed;1920x1080 image loaded automatically with Generate enabled and A2/5 unchanged |
 | 7 | Contextual Steam controls exist; pre-generation acquisition/age-gate decision remains open |
@@ -41,6 +41,12 @@ Item21 (subsequently approved): Library should prefer a verified game cover,
 then verified artwork, then a uniform missing-image icon. Existing reports must
 work without regeneration. [Compact thumbnail distortion](readable-igdb-dates.md)
 is repaired; cover acquisition and final acceptance remain open.
+
+Item22 (subsequently approved): refresh the browser extension with GameMarketLens
+branding, visual components and English/Simplified/Traditional interface copy.
+This remains separate from item7's Steam acquisition and age-verification flow;
+implement adjacent slices but accept each independently. Implementation remains open.
+The successful-report focus refinement belongs to item4, not a twenty-third item.
 
 A delivered UI language is not a translated report; a selected identity is not
 substantive evidence. The above is not full public/human/Release acceptance.

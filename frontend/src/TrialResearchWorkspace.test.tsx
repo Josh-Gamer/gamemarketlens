@@ -121,7 +121,29 @@ it("prepares the chosen game once, focuses the review and makes no generation re
   expect(HTMLElement.prototype.scrollIntoView).toHaveBeenCalledWith({ block: "start", behavior: "instant" });
   expect(requests.some(r => r.path.includes("available-sources") || r.path.includes("/research-reports/"))).toBe(false);
 });
-it("prepares ongoing private access without a trial cutoff", async () => {
+it("keeps preparation focus when delayed search focus is drained after selection", async () => {
+  let complete!: (value: Response) => void;
+  const requests = wire(new Promise<Response>(resolve => { complete = resolve; }));
+  mount();
+  const name = await screen.findByRole("textbox", { name: "Game name" });
+  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+  try {
+    fireEvent.change(name, { target: { value: "Synthetic Lantern" } });
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Search games" })));
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Select Synthetic Lantern" })));
+    await act(async () => complete(json(fixture().identity)));
+    const heading = screen.getByRole("heading", { name: "Synthetic Lantern", level: 3 });
+    expect(heading).toHaveFocus();
+    await act(async () => vi.advanceTimersByTime(1));
+    expect(heading).toHaveFocus();
+    expect(screen.getByRole("button", { name: "Generate report" })).toBeEnabled();
+    expect(requests.filter(request => request.path.endsWith("/trial/prepare"))).toHaveLength(1);
+    expect(requests.some(request => request.path.includes("/research-reports/"))).toBe(false);
+  } finally {
+    vi.useRealTimers();
+  }
+});
+it("prepares sustained private access without a trial cutoff", async () => {
   const requests = wire(Promise.resolve(json(fixture(true).identity)), true);
   mount();
   await select();

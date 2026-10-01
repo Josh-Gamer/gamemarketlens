@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import Button from "./components/ui/button";
 import { Card } from "./components/ui/surface";
 import { Dialog, DialogTitle, DialogContent, DialogActions } from "./components/ui/dialog";
@@ -27,16 +27,28 @@ export function JointReportWorkspace({ identity, parent, active = true, onReport
   const sameScopeUnavailable = parent?.value.json_export.schema_version === "selected_joint_game_evidence_v1" &&
     !!parent.value.json_export.descriptor.steam_supplement;
   const [confirm, setConfirm] = useState(false);
+  const [confirmationClosing, setConfirmationClosing] = useState(false);
   const [reply, setReply] = useState<WorkflowReply<JointRunData | JointInsufficient> | null>(null);
   const [completed, setCompleted] = useState<{ data: JointRunData; capture?: ReportCapture } | null>(null);
   const request = useRef<AbortController | null>(null);
   const alive = useRef(true);
+  const revealedReport = useRef<string | null>(null);
+  useLayoutEffect(() => {
+    if (!completed || !active || pending || supplementBusy || confirmationClosing || !workflow.current()) return;
+    const reportId = completed.data.run_metadata.report_id;
+    if (revealedReport.current === reportId) return;
+    const heading = document.getElementById(parent ? "joint-child-heading" : "joint-current-heading");
+    if (!heading?.isConnected || heading.closest("[hidden], [inert]")) return;
+    revealedReport.current = reportId;
+    heading.scrollIntoView({ block: "start", behavior: "instant" });
+    heading.focus({ preventScroll: true });
+  }, [completed, active, pending, supplementBusy, confirmationClosing, parent, workflow]);
   useEffect(() => {
     onReportAvailableChange?.(completed !== null);
   }, [completed, onReportAvailableChange]);
   useEffect(() => {
     alive.current = true;
-    const cancel = () => { request.current?.abort(); request.current = null; setPending(false); setConfirm(false); };
+    const cancel = () => { request.current?.abort(); request.current = null; setPending(false); setConfirm(false); setConfirmationClosing(false); };
     const unregister = workflow.onInvalidation(() => { cancel(); setReply(null); setCompleted(null); });
     if (!active) cancel();
     return () => { alive.current = false; cancel(); unregister(); };
@@ -45,7 +57,9 @@ export function JointReportWorkspace({ identity, parent, active = true, onReport
     if (pending || supplementBusy || nativeBusy || sameScopeUnavailable || request.current || !active || !workflow.canGenerate() || (!identity && !parent)) return;
     const controller = new AbortController();
     request.current = controller;
-    setPending(true); setConfirm(false); setReply(null);
+    setPending(true);
+    if (confirm) setConfirmationClosing(true);
+    setConfirm(false); setReply(null);
     const current = () => alive.current && !controller.signal.aborted && request.current === controller && workflow.inFlight();
     try {
       let next: WorkflowReply<JointRunData | JointInsufficient>;
@@ -97,7 +111,8 @@ export function JointReportWorkspace({ identity, parent, active = true, onReport
         if (next.data && "json_export" in next.data) setCompleted({ data: next.data, capture: next.capture });
       }} />}
     <SessionConfirmation open={confirm} onInvalidate={() => setConfirm(false)}>
-      <Dialog open={confirm && active} onClose={() => setConfirm(false)} aria-labelledby="joint-confirm-heading">
+      <Dialog open={confirm && active} onClose={() => setConfirm(false)} aria-labelledby="joint-confirm-heading"
+        slotProps={{ transition: { onExited: () => setConfirmationClosing(false) } }}>
         <DialogTitle id="joint-confirm-heading"><UiText text={"Generate a fresh report?"} /></DialogTitle>
         <DialogContent><UiText text={"This uses a new admitted source and model allowance and saves a separate child report. Your parent report remains unchanged."} /></DialogContent>
         <DialogActions><Button onClick={() => setConfirm(false)}><UiText text={"Cancel"} /></Button>

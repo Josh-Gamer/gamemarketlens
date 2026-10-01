@@ -401,14 +401,15 @@ export function GameResearchWorkspace({
     reportRequestRevision.current += 1; reportControllerRef.current?.abort();
     manualScopeActionRevision.current += 1;
   }
-  function queueFocus(target: () => HTMLElement | null): void {
+  function queueFocus(target: () => HTMLElement | null): () => void {
     const revisions = [requestRevision.current, reportRequestRevision.current, selectionRevision.current, bindingRevision.current];
-    globalThis.setTimeout(() => {
+    const timer = globalThis.setTimeout(() => {
       if (!alive.current || !activeWorkspace.current || !workflowCurrent() ||
           revisions.some((value, index) => value !== [requestRevision.current, reportRequestRevision.current, selectionRevision.current, bindingRevision.current][index])) return;
       const element = target();
       if (element?.isConnected && !element.closest("[hidden]")) element.focus();
     }, 0);
+    return () => globalThis.clearTimeout(timer);
   }
   useEffect(() => {
     alive.current = true;
@@ -421,11 +422,12 @@ export function GameResearchWorkspace({
     setState("idle"); setReportState("idle");
   }, [active]);
   useEffect(() => {
+    // A new preparation must cancel search focus that has not run yet.
     if (active && workflowCurrent() && result && !jointIdentity &&
-        (state === "completed" || state === "failed" && chosenMatchId !== null)) queueFocus(() => resultsHeading.current);
+        (state === "completed" || state === "failed" && chosenMatchId !== null)) return queueFocus(() => resultsHeading.current);
   }, [active, result, state, jointIdentity]);
   useEffect(() => {
-    if (active && workflowCurrent() && selected) queueFocus(() => selectedHeading.current);
+    if (active && workflowCurrent() && selected) return queueFocus(() => selectedHeading.current);
   }, [active, selected]);
   useLayoutEffect(() => {
     if (!jointIdentity || !activeWorkspace.current || !workflowCurrent()) return;
