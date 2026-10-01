@@ -1,0 +1,1069 @@
+[
+  {
+    "projection": {
+      "statement_contexts": [
+        {
+          "statement_id": "Q42$synthetic-early",
+          "rank": "normal",
+          "mainsnak": {
+            "property_id": "P577",
+            "snaktype": "value",
+            "datatype": "time",
+            "value": {
+              "after": 0,
+              "before": 0,
+              "calendarmodel": "http://www.wikidata.org/entity/Q1985727",
+              "display": "2024-03",
+              "precision": 10,
+              "source_time": "+2024-03-00T00:00:00Z",
+              "timezone": 0
+            }
+          },
+          "qualifiers": [
+            {
+              "property_id": "P400",
+              "snaktype": "value",
+              "datatype": "wikibase-item",
+              "value": {
+                "entity_url": "https://www.wikidata.org/wiki/Q102",
+                "label": null,
+                "label_language": null,
+                "qid": "Q102"
+              }
+            },
+            {
+              "property_id": "P3831",
+              "snaktype": "value",
+              "datatype": "wikibase-item",
+              "value": {
+                "entity_url": "https://www.wikidata.org/wiki/Q900",
+                "label": null,
+                "label_language": null,
+                "qid": "Q900"
+              }
+            }
+          ],
+          "references": [
+            {
+              "reference_hash": "synthetic-reference",
+              "snaks": [
+                {
+                  "property_id": "P854",
+                  "snaktype": "value",
+                  "datatype": "url",
+                  "value": "https://example.test/release"
+                },
+                {
+                  "property_id": "P813",
+                  "snaktype": "value",
+                  "datatype": "time",
+                  "value": {
+                    "after": 0,
+                    "before": 0,
+                    "calendarmodel": "http://www.wikidata.org/entity/Q1985727",
+                    "display": "2024-03",
+                    "precision": 10,
+                    "source_time": "+2024-03-00T00:00:00Z",
+                    "timezone": 0
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "statement_id": "Q42$synthetic-full",
+          "rank": "normal",
+          "mainsnak": {
+            "property_id": "P577",
+            "snaktype": "value",
+            "datatype": "time",
+            "value": {
+              "after": 0,
+              "before": 0,
+              "calendarmodel": "http://www.wikidata.org/entity/Q1985727",
+              "display": "2025-04",
+              "precision": 10,
+              "source_time": "+2025-04-00T00:00:00Z",
+              "timezone": 0
+            }
+          },
+          "qualifiers": [
+            {
+              "property_id": "P400",
+              "snaktype": "value",
+              "datatype": "wikibase-item",
+              "value": {
+                "entity_url": "https://www.wikidata.org/wiki/Q102",
+                "label": null,
+                "label_language": null,
+                "qid": "Q102"
+              }
+            },
+            {
+              "property_id": "P3831",
+              "snaktype": "value",
+              "datatype": "wikibase-item",
+              "value": {
+                "entity_url": "https://www.wikidata.org/wiki/Q901",
+                "label": null,
+                "label_language": null,
+                "qid": "Q901"
+              }
+            }
+          ],
+          "references": [
+            {
+              "reference_hash": "synthetic-reference",
+              "snaks": [
+                {
+                  "property_id": "P854",
+                  "snaktype": "value",
+                  "datatype": "url",
+                  "value": "https://example.test/release"
+                },
+                {
+                  "property_id": "P813",
+                  "snaktype": "value",
+                  "datatype": "time",
+                  "value": {
+                    "after": 0,
+                    "before": 0,
+                    "calendarmodel": "http://www.wikidata.org/entity/Q1985727",
+                    "display": "2025-04",
+                    "precision": 10,
+                    "source_time": "+2025-04-00T00:00:00Z",
+                    "timezone": 0
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "aliases": [],
+      "canonical_title": "Clockwork Orchard",
+      "canonical_title_language": "en",
+      "canonical_url": "https://www.wikidata.org/wiki/Q42",
+      "description": "synthetic video game",
+      "description_language": "en",
+      "developers": [],
+      "game_modes": [],
+      "genres": [],
+      "igdb_game_ids": [],
+      "instance_of": [],
+      "official_websites": [],
+      "platforms": [],
+      "projection_limitations": [
+        {
+          "code": "linked_item_labels_unavailable",
+          "detail": "Linked-item labels were unavailable for 3 requested QIDs."
+        }
+      ],
+      "publication_dates": [
+        {
+          "after": 0,
+          "before": 0,
+          "calendarmodel": "http://www.wikidata.org/entity/Q1985727",
+          "display": "2024-03",
+          "precision": 10,
+          "source_time": "+2024-03-00T00:00:00Z",
+          "timezone": 0
+        },
+        {
+          "after": 0,
+          "before": 0,
+          "calendarmodel": "http://www.wikidata.org/entity/Q1985727",
+          "display": "2025-04",
+          "precision": 10,
+          "source_time": "+2025-04-00T00:00:00Z",
+          "timezone": 0
+        }
+      ],
+      "publishers": [],
+      "qid": "Q42",
+      "schema_version": "wikidata_game_profile_source_v1",
+      "series": [],
+      "steam_application_ids": [],
+      "titles": []
+    },
+    "fact": {
+      "fact_id": "fact-8e49d503a87f",
+      "source_id": "src-1ef2b8b99608",
+      "stream": "wikidata",
+      "kind": "metadata",
+      "section_id": "game_profile",
+      "locator": "json:wikidata_game_profile_source_v1#/statement_contexts",
+      "statement": "Wikidata publication date values are 2024-03, 2025-04. Wikidata statement context (references were not independently fetched): P577 = 2024-03 (precision 10) [normal]; conditions: platform [P400]: Q102; role [P3831]: Q900; Reference 1: reference URL [P854]: https://example.test/release; retrieved [P813]: 2024-03 (precision 10). P577 = 2025-04 (precision 10) [normal]; conditions: platform [P400]: Q102; role [P3831]: Q901; Reference 1: reference URL [P854]: https://example.test/release; retrieved [P813]: 2025-04 (precision 10).",
+      "language": null,
+      "polarity": null,
+      "model_eligible": true
+    },
+    "claim": {
+      "claim_id": "claim-d028879b8384",
+      "section_id": "game_profile",
+      "statement": "Wikidata publication date values are 2024-03, 2025-04. Wikidata statement context (references were not independently fetched): P577 = 2024-03 (precision 10) [normal]; conditions: platform [P400]: Q102; role [P3831]: Q900; Reference 1: reference URL [P854]: https://example.test/release; retrieved [P813]: 2024-03 (precision 10). P577 = 2025-04 (precision 10) [normal]; conditions: platform [P400]: Q102; role [P3831]: Q901; Reference 1: reference URL [P854]: https://example.test/release; retrieved [P813]: 2025-04 (precision 10).",
+      "fact_ids": [
+        "fact-8e49d503a87f"
+      ],
+      "classification": "observation"
+    }
+  },
+  {
+    "projection": {
+      "statement_contexts": [
+        {
+          "statement_id": "Q42$synthetic-early",
+          "rank": "normal",
+          "mainsnak": {
+            "property_id": "P577",
+            "snaktype": "value",
+            "datatype": "time",
+            "value": {
+              "after": 0,
+              "before": 0,
+              "calendarmodel": "http://www.wikidata.org/entity/Q1985727",
+              "display": "2024-03",
+              "precision": 10,
+              "source_time": "+2024-03-00T00:00:00Z",
+              "timezone": 0
+            }
+          },
+          "qualifiers": [
+            {
+              "property_id": "P400",
+              "snaktype": "value",
+              "datatype": "wikibase-item",
+              "value": {
+                "entity_url": "https://www.wikidata.org/wiki/Q102",
+                "label": null,
+                "label_language": null,
+                "qid": "Q102"
+              }
+            },
+            {
+              "property_id": "P3831",
+              "snaktype": "value",
+              "datatype": "wikibase-item",
+              "value": {
+                "entity_url": "https://www.wikidata.org/wiki/Q900",
+                "label": null,
+                "label_language": null,
+                "qid": "Q900"
+              }
+            }
+          ],
+          "references": [
+            {
+              "reference_hash": "synthetic-reference",
+              "snaks": [
+                {
+                  "property_id": "P854",
+                  "snaktype": "value",
+                  "datatype": "url",
+                  "value": "https://example.test/release"
+                },
+                {
+                  "property_id": "P813",
+                  "snaktype": "value",
+                  "datatype": "time",
+                  "value": {
+                    "after": 0,
+                    "before": 0,
+                    "calendarmodel": "http://www.wikidata.org/entity/Q1985727",
+                    "display": "2024-03",
+                    "precision": 10,
+                    "source_time": "+2024-03-00T00:00:00Z",
+                    "timezone": 0
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "statement_id": "Q42$synthetic-full",
+          "rank": "normal",
+          "mainsnak": {
+            "property_id": "P577",
+            "snaktype": "value",
+            "datatype": "time",
+            "value": {
+              "after": 0,
+              "before": 0,
+              "calendarmodel": "http://www.wikidata.org/entity/Q1985727",
+              "display": "2025-04",
+              "precision": 10,
+              "source_time": "+2025-04-00T00:00:00Z",
+              "timezone": 0
+            }
+          },
+          "qualifiers": [
+            {
+              "property_id": "P400",
+              "snaktype": "value",
+              "datatype": "wikibase-item",
+              "value": {
+                "entity_url": "https://www.wikidata.org/wiki/Q102",
+                "label": null,
+                "label_language": null,
+                "qid": "Q102"
+              }
+            },
+            {
+              "property_id": "P3831",
+              "snaktype": "value",
+              "datatype": "wikibase-item",
+              "value": {
+                "entity_url": "https://www.wikidata.org/wiki/Q901",
+                "label": null,
+                "label_language": null,
+                "qid": "Q901"
+              }
+            }
+          ],
+          "references": [
+            {
+              "reference_hash": "synthetic-reference",
+              "snaks": [
+                {
+                  "property_id": "P854",
+                  "snaktype": "value",
+                  "datatype": "url",
+                  "value": "https://example.test/release"
+                },
+                {
+                  "property_id": "P813",
+                  "snaktype": "value",
+                  "datatype": "time",
+                  "value": {
+                    "after": 0,
+                    "before": 0,
+                    "calendarmodel": "http://www.wikidata.org/entity/Q1985727",
+                    "display": "2025-04",
+                    "precision": 10,
+                    "source_time": "+2025-04-00T00:00:00Z",
+                    "timezone": 0
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "statement_id": "Q42$synthetic-early",
+          "rank": "normal",
+          "mainsnak": {
+            "property_id": "P577",
+            "snaktype": "value",
+            "datatype": "time",
+            "value": {
+              "after": 0,
+              "before": 0,
+              "calendarmodel": "http://www.wikidata.org/entity/Q1985727",
+              "display": "2024-03",
+              "precision": 10,
+              "source_time": "+2024-03-00T00:00:00Z",
+              "timezone": 0
+            }
+          },
+          "qualifiers": [
+            {
+              "property_id": "P400",
+              "snaktype": "value",
+              "datatype": "wikibase-item",
+              "value": {
+                "entity_url": "https://www.wikidata.org/wiki/Q102",
+                "label": null,
+                "label_language": null,
+                "qid": "Q102"
+              }
+            },
+            {
+              "property_id": "P3831",
+              "snaktype": "value",
+              "datatype": "wikibase-item",
+              "value": {
+                "entity_url": "https://www.wikidata.org/wiki/Q900",
+                "label": null,
+                "label_language": null,
+                "qid": "Q900"
+              }
+            }
+          ],
+          "references": [
+            {
+              "reference_hash": "synthetic-reference",
+              "snaks": [
+                {
+                  "property_id": "P854",
+                  "snaktype": "value",
+                  "datatype": "url",
+                  "value": "https://example.test/release"
+                },
+                {
+                  "property_id": "P813",
+                  "snaktype": "value",
+                  "datatype": "time",
+                  "value": {
+                    "after": 0,
+                    "before": 0,
+                    "calendarmodel": "http://www.wikidata.org/entity/Q1985727",
+                    "display": "2024-03",
+                    "precision": 10,
+                    "source_time": "+2024-03-00T00:00:00Z",
+                    "timezone": 0
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "statement_id": "Q42$synthetic-full",
+          "rank": "normal",
+          "mainsnak": {
+            "property_id": "P577",
+            "snaktype": "value",
+            "datatype": "time",
+            "value": {
+              "after": 0,
+              "before": 0,
+              "calendarmodel": "http://www.wikidata.org/entity/Q1985727",
+              "display": "2025-04",
+              "precision": 10,
+              "source_time": "+2025-04-00T00:00:00Z",
+              "timezone": 0
+            }
+          },
+          "qualifiers": [
+            {
+              "property_id": "P400",
+              "snaktype": "value",
+              "datatype": "wikibase-item",
+              "value": {
+                "entity_url": "https://www.wikidata.org/wiki/Q102",
+                "label": null,
+                "label_language": null,
+                "qid": "Q102"
+              }
+            },
+            {
+              "property_id": "P3831",
+              "snaktype": "value",
+              "datatype": "wikibase-item",
+              "value": {
+                "entity_url": "https://www.wikidata.org/wiki/Q901",
+                "label": null,
+                "label_language": null,
+                "qid": "Q901"
+              }
+            }
+          ],
+          "references": [
+            {
+              "reference_hash": "synthetic-reference",
+              "snaks": [
+                {
+                  "property_id": "P854",
+                  "snaktype": "value",
+                  "datatype": "url",
+                  "value": "https://example.test/release"
+                },
+                {
+                  "property_id": "P813",
+                  "snaktype": "value",
+                  "datatype": "time",
+                  "value": {
+                    "after": 0,
+                    "before": 0,
+                    "calendarmodel": "http://www.wikidata.org/entity/Q1985727",
+                    "display": "2025-04",
+                    "precision": 10,
+                    "source_time": "+2025-04-00T00:00:00Z",
+                    "timezone": 0
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "statement_id": "Q42$synthetic-early",
+          "rank": "normal",
+          "mainsnak": {
+            "property_id": "P577",
+            "snaktype": "value",
+            "datatype": "time",
+            "value": {
+              "after": 0,
+              "before": 0,
+              "calendarmodel": "http://www.wikidata.org/entity/Q1985727",
+              "display": "2024-03",
+              "precision": 10,
+              "source_time": "+2024-03-00T00:00:00Z",
+              "timezone": 0
+            }
+          },
+          "qualifiers": [
+            {
+              "property_id": "P400",
+              "snaktype": "value",
+              "datatype": "wikibase-item",
+              "value": {
+                "entity_url": "https://www.wikidata.org/wiki/Q102",
+                "label": null,
+                "label_language": null,
+                "qid": "Q102"
+              }
+            },
+            {
+              "property_id": "P3831",
+              "snaktype": "value",
+              "datatype": "wikibase-item",
+              "value": {
+                "entity_url": "https://www.wikidata.org/wiki/Q900",
+                "label": null,
+                "label_language": null,
+                "qid": "Q900"
+              }
+            }
+          ],
+          "references": [
+            {
+              "reference_hash": "synthetic-reference",
+              "snaks": [
+                {
+                  "property_id": "P854",
+                  "snaktype": "value",
+                  "datatype": "url",
+                  "value": "https://example.test/release"
+                },
+                {
+                  "property_id": "P813",
+                  "snaktype": "value",
+                  "datatype": "time",
+                  "value": {
+                    "after": 0,
+                    "before": 0,
+                    "calendarmodel": "http://www.wikidata.org/entity/Q1985727",
+                    "display": "2024-03",
+                    "precision": 10,
+                    "source_time": "+2024-03-00T00:00:00Z",
+                    "timezone": 0
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "statement_id": "Q42$synthetic-full",
+          "rank": "normal",
+          "mainsnak": {
+            "property_id": "P577",
+            "snaktype": "value",
+            "datatype": "time",
+            "value": {
+              "after": 0,
+              "before": 0,
+              "calendarmodel": "http://www.wikidata.org/entity/Q1985727",
+              "display": "2025-04",
+              "precision": 10,
+              "source_time": "+2025-04-00T00:00:00Z",
+              "timezone": 0
+            }
+          },
+          "qualifiers": [
+            {
+              "property_id": "P400",
+              "snaktype": "value",
+              "datatype": "wikibase-item",
+              "value": {
+                "entity_url": "https://www.wikidata.org/wiki/Q102",
+                "label": null,
+                "label_language": null,
+                "qid": "Q102"
+              }
+            },
+            {
+              "property_id": "P3831",
+              "snaktype": "value",
+              "datatype": "wikibase-item",
+              "value": {
+                "entity_url": "https://www.wikidata.org/wiki/Q901",
+                "label": null,
+                "label_language": null,
+                "qid": "Q901"
+              }
+            }
+          ],
+          "references": [
+            {
+              "reference_hash": "synthetic-reference",
+              "snaks": [
+                {
+                  "property_id": "P854",
+                  "snaktype": "value",
+                  "datatype": "url",
+                  "value": "https://example.test/release"
+                },
+                {
+                  "property_id": "P813",
+                  "snaktype": "value",
+                  "datatype": "time",
+                  "value": {
+                    "after": 0,
+                    "before": 0,
+                    "calendarmodel": "http://www.wikidata.org/entity/Q1985727",
+                    "display": "2025-04",
+                    "precision": 10,
+                    "source_time": "+2025-04-00T00:00:00Z",
+                    "timezone": 0
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "statement_id": "Q42$synthetic-early",
+          "rank": "normal",
+          "mainsnak": {
+            "property_id": "P577",
+            "snaktype": "value",
+            "datatype": "time",
+            "value": {
+              "after": 0,
+              "before": 0,
+              "calendarmodel": "http://www.wikidata.org/entity/Q1985727",
+              "display": "2024-03",
+              "precision": 10,
+              "source_time": "+2024-03-00T00:00:00Z",
+              "timezone": 0
+            }
+          },
+          "qualifiers": [
+            {
+              "property_id": "P400",
+              "snaktype": "value",
+              "datatype": "wikibase-item",
+              "value": {
+                "entity_url": "https://www.wikidata.org/wiki/Q102",
+                "label": null,
+                "label_language": null,
+                "qid": "Q102"
+              }
+            },
+            {
+              "property_id": "P3831",
+              "snaktype": "value",
+              "datatype": "wikibase-item",
+              "value": {
+                "entity_url": "https://www.wikidata.org/wiki/Q900",
+                "label": null,
+                "label_language": null,
+                "qid": "Q900"
+              }
+            }
+          ],
+          "references": [
+            {
+              "reference_hash": "synthetic-reference",
+              "snaks": [
+                {
+                  "property_id": "P854",
+                  "snaktype": "value",
+                  "datatype": "url",
+                  "value": "https://example.test/release"
+                },
+                {
+                  "property_id": "P813",
+                  "snaktype": "value",
+                  "datatype": "time",
+                  "value": {
+                    "after": 0,
+                    "before": 0,
+                    "calendarmodel": "http://www.wikidata.org/entity/Q1985727",
+                    "display": "2024-03",
+                    "precision": 10,
+                    "source_time": "+2024-03-00T00:00:00Z",
+                    "timezone": 0
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "statement_id": "Q42$synthetic-full",
+          "rank": "normal",
+          "mainsnak": {
+            "property_id": "P577",
+            "snaktype": "value",
+            "datatype": "time",
+            "value": {
+              "after": 0,
+              "before": 0,
+              "calendarmodel": "http://www.wikidata.org/entity/Q1985727",
+              "display": "2025-04",
+              "precision": 10,
+              "source_time": "+2025-04-00T00:00:00Z",
+              "timezone": 0
+            }
+          },
+          "qualifiers": [
+            {
+              "property_id": "P400",
+              "snaktype": "value",
+              "datatype": "wikibase-item",
+              "value": {
+                "entity_url": "https://www.wikidata.org/wiki/Q102",
+                "label": null,
+                "label_language": null,
+                "qid": "Q102"
+              }
+            },
+            {
+              "property_id": "P3831",
+              "snaktype": "value",
+              "datatype": "wikibase-item",
+              "value": {
+                "entity_url": "https://www.wikidata.org/wiki/Q901",
+                "label": null,
+                "label_language": null,
+                "qid": "Q901"
+              }
+            }
+          ],
+          "references": [
+            {
+              "reference_hash": "synthetic-reference",
+              "snaks": [
+                {
+                  "property_id": "P854",
+                  "snaktype": "value",
+                  "datatype": "url",
+                  "value": "https://example.test/release"
+                },
+                {
+                  "property_id": "P813",
+                  "snaktype": "value",
+                  "datatype": "time",
+                  "value": {
+                    "after": 0,
+                    "before": 0,
+                    "calendarmodel": "http://www.wikidata.org/entity/Q1985727",
+                    "display": "2025-04",
+                    "precision": 10,
+                    "source_time": "+2025-04-00T00:00:00Z",
+                    "timezone": 0
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "statement_id": "Q42$synthetic-early",
+          "rank": "normal",
+          "mainsnak": {
+            "property_id": "P577",
+            "snaktype": "value",
+            "datatype": "time",
+            "value": {
+              "after": 0,
+              "before": 0,
+              "calendarmodel": "http://www.wikidata.org/entity/Q1985727",
+              "display": "2024-03",
+              "precision": 10,
+              "source_time": "+2024-03-00T00:00:00Z",
+              "timezone": 0
+            }
+          },
+          "qualifiers": [
+            {
+              "property_id": "P400",
+              "snaktype": "value",
+              "datatype": "wikibase-item",
+              "value": {
+                "entity_url": "https://www.wikidata.org/wiki/Q102",
+                "label": null,
+                "label_language": null,
+                "qid": "Q102"
+              }
+            },
+            {
+              "property_id": "P3831",
+              "snaktype": "value",
+              "datatype": "wikibase-item",
+              "value": {
+                "entity_url": "https://www.wikidata.org/wiki/Q900",
+                "label": null,
+                "label_language": null,
+                "qid": "Q900"
+              }
+            }
+          ],
+          "references": [
+            {
+              "reference_hash": "synthetic-reference",
+              "snaks": [
+                {
+                  "property_id": "P854",
+                  "snaktype": "value",
+                  "datatype": "url",
+                  "value": "https://example.test/release"
+                },
+                {
+                  "property_id": "P813",
+                  "snaktype": "value",
+                  "datatype": "time",
+                  "value": {
+                    "after": 0,
+                    "before": 0,
+                    "calendarmodel": "http://www.wikidata.org/entity/Q1985727",
+                    "display": "2024-03",
+                    "precision": 10,
+                    "source_time": "+2024-03-00T00:00:00Z",
+                    "timezone": 0
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "statement_id": "Q42$synthetic-full",
+          "rank": "normal",
+          "mainsnak": {
+            "property_id": "P577",
+            "snaktype": "value",
+            "datatype": "time",
+            "value": {
+              "after": 0,
+              "before": 0,
+              "calendarmodel": "http://www.wikidata.org/entity/Q1985727",
+              "display": "2025-04",
+              "precision": 10,
+              "source_time": "+2025-04-00T00:00:00Z",
+              "timezone": 0
+            }
+          },
+          "qualifiers": [
+            {
+              "property_id": "P400",
+              "snaktype": "value",
+              "datatype": "wikibase-item",
+              "value": {
+                "entity_url": "https://www.wikidata.org/wiki/Q102",
+                "label": null,
+                "label_language": null,
+                "qid": "Q102"
+              }
+            },
+            {
+              "property_id": "P3831",
+              "snaktype": "value",
+              "datatype": "wikibase-item",
+              "value": {
+                "entity_url": "https://www.wikidata.org/wiki/Q901",
+                "label": null,
+                "label_language": null,
+                "qid": "Q901"
+              }
+            }
+          ],
+          "references": [
+            {
+              "reference_hash": "synthetic-reference",
+              "snaks": [
+                {
+                  "property_id": "P854",
+                  "snaktype": "value",
+                  "datatype": "url",
+                  "value": "https://example.test/release"
+                },
+                {
+                  "property_id": "P813",
+                  "snaktype": "value",
+                  "datatype": "time",
+                  "value": {
+                    "after": 0,
+                    "before": 0,
+                    "calendarmodel": "http://www.wikidata.org/entity/Q1985727",
+                    "display": "2025-04",
+                    "precision": 10,
+                    "source_time": "+2025-04-00T00:00:00Z",
+                    "timezone": 0
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "aliases": [],
+      "canonical_title": "Clockwork Orchard",
+      "canonical_title_language": "en",
+      "canonical_url": "https://www.wikidata.org/wiki/Q42",
+      "description": "synthetic video game",
+      "description_language": "en",
+      "developers": [],
+      "game_modes": [],
+      "genres": [],
+      "igdb_game_ids": [],
+      "instance_of": [],
+      "official_websites": [],
+      "platforms": [],
+      "projection_limitations": [
+        {
+          "code": "statement_context_content_bound",
+          "detail": "Some statement context was omitted by the declared support or size boundary.",
+          "property_id": "P577"
+        },
+        {
+          "code": "linked_item_labels_unavailable",
+          "detail": "Linked-item labels were unavailable for 3 requested QIDs."
+        }
+      ],
+      "publication_dates": [
+        {
+          "after": 0,
+          "before": 0,
+          "calendarmodel": "http://www.wikidata.org/entity/Q1985727",
+          "display": "2024-03",
+          "precision": 10,
+          "source_time": "+2024-03-00T00:00:00Z",
+          "timezone": 0
+        },
+        {
+          "after": 0,
+          "before": 0,
+          "calendarmodel": "http://www.wikidata.org/entity/Q1985727",
+          "display": "2025-04",
+          "precision": 10,
+          "source_time": "+2025-04-00T00:00:00Z",
+          "timezone": 0
+        },
+        {
+          "after": 0,
+          "before": 0,
+          "calendarmodel": "http://www.wikidata.org/entity/Q1985727",
+          "display": "2024-03",
+          "precision": 10,
+          "source_time": "+2024-03-00T00:00:00Z",
+          "timezone": 0
+        },
+        {
+          "after": 0,
+          "before": 0,
+          "calendarmodel": "http://www.wikidata.org/entity/Q1985727",
+          "display": "2025-04",
+          "precision": 10,
+          "source_time": "+2025-04-00T00:00:00Z",
+          "timezone": 0
+        },
+        {
+          "after": 0,
+          "before": 0,
+          "calendarmodel": "http://www.wikidata.org/entity/Q1985727",
+          "display": "2024-03",
+          "precision": 10,
+          "source_time": "+2024-03-00T00:00:00Z",
+          "timezone": 0
+        },
+        {
+          "after": 0,
+          "before": 0,
+          "calendarmodel": "http://www.wikidata.org/entity/Q1985727",
+          "display": "2025-04",
+          "precision": 10,
+          "source_time": "+2025-04-00T00:00:00Z",
+          "timezone": 0
+        },
+        {
+          "after": 0,
+          "before": 0,
+          "calendarmodel": "http://www.wikidata.org/entity/Q1985727",
+          "display": "2024-03",
+          "precision": 10,
+          "source_time": "+2024-03-00T00:00:00Z",
+          "timezone": 0
+        },
+        {
+          "after": 0,
+          "before": 0,
+          "calendarmodel": "http://www.wikidata.org/entity/Q1985727",
+          "display": "2025-04",
+          "precision": 10,
+          "source_time": "+2025-04-00T00:00:00Z",
+          "timezone": 0
+        },
+        {
+          "after": 0,
+          "before": 0,
+          "calendarmodel": "http://www.wikidata.org/entity/Q1985727",
+          "display": "2024-03",
+          "precision": 10,
+          "source_time": "+2024-03-00T00:00:00Z",
+          "timezone": 0
+        },
+        {
+          "after": 0,
+          "before": 0,
+          "calendarmodel": "http://www.wikidata.org/entity/Q1985727",
+          "display": "2025-04",
+          "precision": 10,
+          "source_time": "+2025-04-00T00:00:00Z",
+          "timezone": 0
+        },
+        {
+          "after": 0,
+          "before": 0,
+          "calendarmodel": "http://www.wikidata.org/entity/Q1985727",
+          "display": "2024-03",
+          "precision": 10,
+          "source_time": "+2024-03-00T00:00:00Z",
+          "timezone": 0
+        },
+        {
+          "after": 0,
+          "before": 0,
+          "calendarmodel": "http://www.wikidata.org/entity/Q1985727",
+          "display": "2025-04",
+          "precision": 10,
+          "source_time": "+2025-04-00T00:00:00Z",
+          "timezone": 0
+        }
+      ],
+      "publishers": [],
+      "qid": "Q42",
+      "schema_version": "wikidata_game_profile_source_v1",
+      "series": [],
+      "steam_application_ids": [],
+      "titles": []
+    },
+    "fact": {
+      "fact_id": "fact-798c9a7aef1e",
+      "source_id": "src-177ebab790e9",
+      "stream": "wikidata",
+      "kind": "metadata",
+      "section_id": "game_profile",
+      "locator": "json:wikidata_game_profile_source_v1#/statement_contexts",
+      "statement": "Wikidata publication date values are 2024-03, 2025-04, 2024-03, 2025-04, 2024-03, 2025-04, 2024-03, 2025-04, 2024-03, 2025-04, 2024-03, 2025-04. Wikidata statement context (references were not independently fetched): P577 = 2024-03 (precision 10) [normal]; conditions: platform [P400]: Q102; role [P3831]: Q900; Reference 1: reference URL [P854]: https://example.test/release; retrieved [P813]: 2024-03 (precision 10). P577 = 2025-04 (precision 10) [normal]; conditions: platform [P400]: Q102; role [P3831]: Q901; Reference 1: reference URL [P854]: https://example.test/release; retrieved [P813]: 2025-04 (precision 10). P577 = 2024-03 (precision 10) [normal]; conditions: platform [P400]: Q102; role [P3831]: Q900; Reference 1: reference URL [P854]: https://example.test/release; retrieved [P813]: 2024-03 (precision 10). P577 = 2025-04 (precision 10) [normal]; conditions: platform [P400]: Q102; role [P3831]: Q901; Reference 1: reference URL [P854]: https://example.test/release; retrieved [P813]: 2025-04 (precision 10). P577 = 2024-03 (precision 10) [normal]; conditions: platform [P400]: Q102; role [P3831]: Q900; Reference 1: reference URL [P854]: https://example.test/release; retrieved [P813]: 2024-03 (precision 10). P577 = 2025-04 (precision 10) [normal]; conditions: platform [P400]: Q102; role [P3831]: Q901; Reference 1: reference URL [P854]: https://example.test/release; retrieved [P813]: 2025-04 (precision 10). P577 = 2024-03 (precision 10) [normal]; conditions: platform [P400]: Q102; role [P3831]: Q900; Reference 1: reference URL [P854]: https://example.test/release; retrieved [P813]: 2024-03 (precision 10). P577 = 2025-04 (precision 10) [normal]; conditions: platform [P400]: Q102; role [P3831]: Q901; Reference 1: reference URL [P854]: https://example.test/release; retrieved [P813]: 2025-04 (precision 10). P577 = 2024-03 (precision 10) [normal]; conditions: platform [P400]: Q102; role [P3831]: Q900; Reference 1: reference URL [P854]: https://example.test/release; retrieved [P813]: 2024-03 (precision 10). P577 = 2025-04 (precision 10) [normal]; conditions: platform [P400]: Q102; role [P3831]: Q901; Reference 1: reference URL [P854]: https://example.test/release; retrieved [P813]: 2025-04 (precision 10).",
+      "language": null,
+      "polarity": null,
+      "model_eligible": true
+    },
+    "claim": {
+      "claim_id": "claim-c4109d810741",
+      "section_id": "game_profile",
+      "statement": "Wikidata publication date values are 2024-03, 2025-04, 2024-03, 2025-04, 2024-03, 2025-04, 2024-03, 2025-04, 2024-03, 2025-04, 2024-03, 2025-04. Wikidata statement context (references were not independently fetched): P577 = 2024-03 (precision 10) [normal]; conditions: platform [P400]: Q102; role [P3831]: Q900; Reference 1: reference URL [P854]: https://example.test/release; retrieved [P813]: 2024-03 (precision 10). P577 = 2025-04 (precision 10) [normal]; conditions: platform [P400]: Q102; role [P3831]: Q901; Reference 1: reference URL [P854]: https://example.test/release; retrieved [P813]: 2025-04 (precision 10). P577 = 2024-03 (precision 10) [normal]; conditions: platform [P400]: Q102; role [P3831]: Q900; Reference 1: reference URL [P854]: https://example.test/release; retrieved [P813]: 2024-03 (precision 10). P577 = 2025-04 (precision 10) [normal]; conditions: platform [P400]: Q102; role [P3831]: Q901; Reference 1: reference URL [P854]: https://example.test/release; retrieved [P813]: 2025-04 (precision 10). P577 = 2024-03 (precision 10) [normal]; conditions: platform [P400]: Q102; role [P3831]: Q900; Reference 1: reference URL [P854]: https://example.test/release; retrieved [P813]: 2024-03 (precision 10). P577 = 2025-04 (precision 10) [normal]; conditions: platform [P400]: Q102; role [P3831]: Q901; Reference 1: reference URL [P854]: https://example.test/release; retrieved [P813]: 2025-04 (precision 10). P577 = 2024-03 (precision 10) [normal]; conditions: platform [P400]: Q102; role [P3831]: Q900; Reference 1: reference URL [P854]: https://example.test/release; retrieved [P813]: 2024-03 (precision 10). P577 = 2025-04 (precision 10) [normal]; conditions: platform [P400]: Q102; role [P3831]: Q901; Reference 1: reference URL [P854]: https://example.test/release; retrieved [P813]: 2025-04 (precision 10). P577 = 2024-03 (precision 10) [normal]; conditions: platform [P400]: Q102; role [P3831]: Q900; Reference 1: reference URL [P854]: https://example.test/release; retrieved [P813]: 2024-03 (precision 10). P577 = 2025-04 (precision 10) [normal]; conditions: platform [P400]: Q102; role [P3831]: Q901; Reference 1: reference URL [P854]: https://example.test/release; retrieved [P813]: 2025-04 (precision 10).",
+      "fact_ids": [
+        "fact-798c9a7aef1e"
+      ],
+      "classification": "observation"
+    }
+  }
+]

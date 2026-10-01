@@ -26,7 +26,7 @@ Existing completed work is preserved. The author owns local artifact retention.
 | 8 | Delivered unambiguous optional Steam supplement copy |
 | 9 | Delivered Chinese heading punctuation and Methodology wrapping |
 | 10 | Delivered game/language/date filenames without opaque report number |
-| 11 | [Readable player/critic notes, collapsible web limitations and accurate evidence status](reader-evidence-notes.md) implemented and locally checked; readable Wikidata observations remain open |
+| 11 | [Readable player/critic notes, collapsible web limitations and accurate evidence status](reader-evidence-notes.md), plus [date-local Wikidata observations and PDF v10](readable-wikidata-dates.md), implemented and locally checked; exact delivery and acceptance limits belong to the handoff |
 | 12 | Delivered bounded PDF screenshots and zero-image handling; prior PDF native-reader acceptance is author-reported, later web-ChatGPT recheck requested |
 | 13 | Delivered Traditional UI and actual regional 400/500/600/700 fonts |
 | 14 | AI-labelled English/Simplified/Traditional report and PDF translations remain open; source references and originals must survive |

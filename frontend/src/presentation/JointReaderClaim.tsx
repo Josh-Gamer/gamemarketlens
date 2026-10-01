@@ -1,11 +1,21 @@
 import type { JointClaim, JointReportExport } from "../jointReport";
 import { moneyLabel, percentLabel, scoreLabel } from "./format";
-import { UiText } from "../i18n/InterfaceLanguage";
+import { UiText, useUiCopy } from "../i18n/InterfaceLanguage";
+import { wikidataPublication } from "./wikidataPublication";
 
 /** The caller supplies a strictly validated saved report; no JSON guessing. */
 export function JointReaderClaim({ value, claim }: { value: JointReportExport; claim: JointClaim }) {
+  const copy = useUiCopy();
   if (claim.classification === "analysis_inference") return <>{claim.statement}</>;
   const fact = value.report.structured_facts.find(row => row.fact_id === claim.fact_ids[0]);
+  const dates = fact && claim.fact_ids.length === 1 && claim.statement === fact.statement
+    ? wikidataPublication(value, fact, copy) : null;
+  if (dates) return <div>
+    <strong><UiText text={"Publication dates recorded by Wikidata"} /></strong>
+    <ul>{dates.map((row, index) => <li key={index}>{row}</li>)}</ul>
+    <p><UiText text={"Dates and conditions are recorded by Wikidata, not independently verified. References listed by Wikidata were not independently opened."} /></p>
+    <details><summary><UiText text={"Original saved date statement"} /></summary><p>{claim.statement}</p></details>
+  </div>;
   if (fact?.kind === "critic_entry" && fact.stream === "opencritic") {
     const row = value.critic_evidence?.projection.reviews.find((_, index) => fact.locator === `/reviews/${index}`);
     if (row) return <>

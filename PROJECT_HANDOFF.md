@@ -6,6 +6,17 @@ This is a rolling snapshot, not an append-only history. Start with [AGENTS](AGEN
 
 ## Fresh authority and baseline
 
+[Readable Wikidata dates](docs/project/readable-wikidata-dates.md) implements the
+remaining reported date-observation issue in item11 from513959e on
+codex/readable-wikidata. Web/PDF v10 use typed date-local conditions and preserve
+complete originals. Focused date/reader/PDF/HTTP checks,12 frontend cases,
+typecheck/build, Ruff and focused typing passed; synthetic26-page no-image PDF
+and measured320/390/640 keyboard/reflow acceptance passed. Material CI,
+delivery and deployed readback are next. Native download/Save As and real200%
+are not newly claimed. Canonical schema and adopted r6nv0034/SC6 remain.
+The primary record retains initial failures and exact acceptance limits.
+Other backlog items continue; no PR/tag/Release.
+
 [Deferred research entry](docs/project/deferred-research-entry.md) delivered as
 fcbcec8abd26a585b5df313e93cb405485ab9985, tree06068027df960bcd3f0cd7079e04381afae645b8.
 [CI36902576862](https://github.com/Josh-Gamer/game-market-intelligence-agent/actions/runs/36902576862)/

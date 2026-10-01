@@ -8,9 +8,9 @@ it.each(["en", "zh-CN"] as const)("projects typed summaries without changing ori
   const value = jointFixture();
   const before = JSON.stringify(value);
   const { container } = render(<InterfaceLanguageProvider initialLanguage={language}>
-    {value.report.report_claims.map(claim => <p key={claim.claim_id}>
+    {value.report.report_claims.map(claim => <div key={claim.claim_id}>
       <JointReaderClaim value={value} claim={claim} />
-    </p>)}
+    </div>)}
   </InterfaceLanguageProvider>);
   for (const fact of value.report.structured_facts) {
     if (["critic_entry", "offer"].includes(fact.kind)) expect(container.textContent).not.toContain(fact.statement);

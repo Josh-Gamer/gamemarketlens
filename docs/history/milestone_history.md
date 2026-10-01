@@ -2,6 +2,16 @@
 
 Status: compact historical entries and compatibility navigation. Current adopted facts belong to the [handoff](../../PROJECT_HANDOFF.md), not an append-only production log. Entries record bounded results; historical approvals/windows cannot be inherited.
 
+## October1 — Readable Wikidata date observations
+
+[Primary record](../project/readable-wikidata-dates.md): exact-owned date-local
+web/PDF v10 presentation with original preservation and explicit unknowns.
+Focused backend/PDF/HTTP and12 frontend checks, type/build/lint and synthetic
+26-page PDF passed; Chrome320/390/640 keyboard/reflow passed. Initial fixture,
+typing and tool failures are retained. Full CI/delivery/readback are next;
+native download/Save As and real200% not claimed. No canonical schema, source
+permission or r6nv0034/SC6 change; other backlog work continues.
+
 ## October1 — Deferred research entry and native-artwork readback
 
 [Primary record](../project/deferred-research-entry.md): material fcbcec8abd26a585b5df313e93cb405485ab9985

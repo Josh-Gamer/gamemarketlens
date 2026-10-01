@@ -25,9 +25,11 @@ counts, source permissions and publication limits remain. No model or provider
 request is introduced. This supersedes only the earlier raw-note reading-body
 presentation; it does not supersede original preservation or evidence contracts.
 
-Readable Wikidata profile observations and AI-labelled translated report/PDF
-variants remain open. Translating interface explanation copy is not report
-translation. This is not full item11, public, native-reader or Release acceptance.
+[Readable Wikidata publication dates](readable-wikidata-dates.md) subsequently
+address the reported date-observation presentation and introduce PDF v10.
+AI-labelled translated report/PDF variants remain open. Translating interface
+explanation copy is not report translation. The bounded evidence here is not
+public, native-reader or Release acceptance.
 
 ## Verification
 

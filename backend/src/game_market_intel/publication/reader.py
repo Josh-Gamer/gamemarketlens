@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from decimal import ROUND_HALF_UP, Decimal, localcontext
 
+from game_market_intel.publication.wikidata import publication_dates
 from game_market_intel.research_reports.joint_contract import JointFact
 from game_market_intel.research_reports.joint_report import JointReportExport
 from game_market_intel.sources.itad_projection import ItadOffer
@@ -133,6 +134,8 @@ def offer_exact(offer: ItadOffer) -> str:
 def reader_text(
     value: JointReportExport, fact: JointFact, *, exact: bool = False
 ) -> str:
+    if dates := publication_dates(value, fact):
+        return fact.statement if exact else dates
     if row := critic_owner(value, fact):
         return (
             f"{row.outlet_name}: "
