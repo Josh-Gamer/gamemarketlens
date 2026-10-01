@@ -2,19 +2,18 @@
 
 Status: compact historical entries and compatibility navigation. Current adopted facts belong to the [handoff](../../PROJECT_HANDOFF.md), not an append-only production log. Entries record bounded results; historical approvals/windows cannot be inherited.
 
-## October1 — Native saved-report artwork
+## October1 — Native saved-report artwork adoption
 
-[Primary record](../project/native-report-artwork.md): verified native IGDB bindings
-enable Web/PDF artwork without changing originals, ownership or image custody.
-Material9cf676d (tree dfbb9e31fbd0a0a226118234761343f77b5aef04) delivered FF/main.
-CI36896976967/job110486300788 passed10135 backend/two skips,658-file Linux/win32
-typing,847-file Ruff and both offline CLI paths; frontend/extension scope-SKIPPED.
-Render dep-dav99jad0e5s73ain12g Live at9cf676d,1m24s. Production remains SC5.
-The fresh helper passed restricted-role SC5-to-SC6 review/migration/readback with
-unchanged rows; initial absent-container failure retained and corrected.
-Local247+22 regressions and actual PG/HTTP owner/cache/revocation/no-image/original
-checks passed. The cap's native Genshin follow-up acquired Wikidata, A2/5.
-Native artwork adoption, independent live evidence and other backlog remain open.
+[Primary receipt](../project/native-report-artwork.md#october1-production-adoption):
+one migration committed17:25:44Z, independent17:26:26Z catalog readback verified
+r6nv0034/gml-security-v6-native-visual and durable visuals; credential process
+closed17:26:43Z. Resumed Render dep-dav9fpe7bikc73f9j84g from ed6af8b Live,1m30s.
+No account/report/membership/allowance row changes or full private-row reads.
+Markdown-only receipt: runtime/native suites omitted, not passed.
+Earlier material9cf676d passed CI36896976967/job110486300788 with10135 backend/
+two skips,658-file typing,847-file Ruff and both CLI paths; frontend/extension
+scope-SKIPPED. Exact PG/HTTP/closed-grant/no-image proof and preflight failures
+remain in the primary record. Independent live evidence and other backlog remain open.
 
 ## October1 — Production Wikidata response-bound adoption — preceding receipt
 

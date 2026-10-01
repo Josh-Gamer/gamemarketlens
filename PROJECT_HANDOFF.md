@@ -6,22 +6,22 @@ This is a rolling snapshot, not an append-only history. Start with [AGENTS](AGEN
 
 ## Fresh authority and baseline
 
-Native saved artwork is delivered as9cf676d450f715d584b629ee78beedc81dfb393c
-(tree dfbb9e31fbd0a0a226118234761343f77b5aef04) through the direct FF/main path.
-[Primary record](docs/project/native-report-artwork.md) owns r6nv0034/SC6, the frozen
-catalog and restricted PG/HTTP acceptance. CI36896976967/job110486300788 passed
-10135 backend/two existing skips,658-file Linux/win32 typing,847-file Ruff and
-two guarded offline CLI paths; frontend/extension scope-SKIPPED. Render
-dep-dav99jad0e5s73ain12g is Live at9cf676d (October1,13:13:49EDT,1m24s).
-Fresh native refs/direct remote and GitHub connector agree. Production still uses
-r4wb0033/SC5: a fresh credential window is required for adoption. The exact helper
-passed restricted-role migration/readback with unchanged rows after correcting
-an initially uncreated synthetic container; no production SQL or credentials used.
+Production native saved-artwork adoption is complete at r6nv0034/SC6.
+The [primary receipt](docs/project/native-report-artwork.md#october1-production-adoption)
+records one17:25:44Z migration, independent17:26:26Z exact-catalog readback,
+credential closure17:26:43Z and resumed Render dep-dav9fpe7bikc73f9j84g Live
+from ed6af8b (October1,13:27:01EDT,1m30s). No account/report/membership/allowance
+rows changed; full private rows were not read. This receipt is Markdown-only;
+runtime/new layout/real200%/native-download suites are omitted, not passed.
+Other backlog items and independent live generation without IGDB remain open.
 
-The SC5 [live follow-up](docs/project/wikidata-profile-response-bound.md#post-adoption-live-follow-up)
-saved native Wikidata Genshin with Wikidata acquired, IGDB and OpenCritic present,
-A2/5. Independent live generation without IGDB is not claimed. Other backlog work
-continues. New layout/real200% and native-download gates omitted, not passed.
+Native saved-artwork material9cf676d450f715d584b629ee78beedc81dfb393c
+(tree dfbb9e31fbd0a0a226118234761343f77b5aef04) passed CI36896976967/
+job110486300788:10135 backend/two existing skips,658-file Linux/win32 typing,
+847-file Ruff and two guarded offline CLI paths; frontend/extension scope-SKIPPED.
+The [primary record](docs/project/native-report-artwork.md) retains restricted
+PG/HTTP acceptance and the corrected absent-container preflight failure.
+The earlier SC5 Genshin run acquired Wikidata with IGDB/OpenCritic present, A2/5.
 No PR/tag/Release.
 
 Production provider-native identity adoption is complete at r4ni0032/SC4.
