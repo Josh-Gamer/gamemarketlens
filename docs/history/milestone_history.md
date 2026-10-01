@@ -5,11 +5,14 @@ Status: compact historical entries and compatibility navigation. Current adopted
 ## October1 — Native same-scope continuation
 
 [Primary record](../project/research-experience-backlog.md#item19--native-same-scope-continuation):
-actual canonical identities now survive parent reconstruction and admission.
-Local68 regressions, four-file typing/Ruff and isolated PostgreSQL HTTP children,
-unchanged parents, owner/replay/revocation boundaries passed. Earlier fixture
-status/import-root/format failures remain. Material CI/deployment and production
-SC4 adoption remain open; no credentials or live collection.
+native feature/FF/main delivered62a5e27; CI36875021480/job110412105801 passed
+10114 backend/two skips,649-file Linux/win32 typing,832-file Ruff and guarded CLI.
+Frontend/extension scope-SKIPPED. Render dep-dav6pkm417fc7384k8g0 succeeded at
+62a5e27 (October1 10:23:14EDT displayed,1m27s).
+Native/connector refs agreed. Local68 regressions and isolated PostgreSQL HTTP
+children, unchanged parents and owner/replay/revocation boundaries passed.
+Earlier fixture/import-root/format failures remain. Production SC4 adoption is
+still open; no credentials or live collection. Other backlog work continues.
 
 ## October1 — Native report PDF correction
 

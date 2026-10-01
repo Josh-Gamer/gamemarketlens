@@ -6,13 +6,20 @@ This is a rolling snapshot, not an append-only history. Start with [AGENTS](AGEN
 
 ## Fresh authority and baseline
 
-Native same-scope continuation correction on codex/native-report-continuation
-from bc8a3da removes the remaining IGDB-only parent reconstruction.
-The [primary record](docs/project/research-experience-backlog.md#item19--native-same-scope-continuation)
-owns68 focused passes, four-file typing/Ruff, actual isolated PostgreSQL HTTP
-root/child/unchanged-parent/owner/replay verification and retained failures.
-Material CI/deployment are pending. Production remains SC3; no credential use.
-The new migration handoff waits for this verified delivery. Other backlog continues.
+Native same-scope continuation delivered through codex/native-report-continuation/
+FF/main as62a5e277ce7d51435e600b73b7b27be56f9839bb,
+tree e8483168db55f14efe1406026654053cbabdc582.
+[CI36875021480](https://github.com/Josh-Gamer/game-market-intelligence-agent/actions/runs/36875021480)/
+job110412105801 passed10114 backend/two skips,649-file Linux/win32 typing,
+832-file Ruff and two guarded offline CLI paths; frontend/extension scope-SKIPPED.
+Render Auto-Deploy dep-dav6pkm417fc7384k8g0 succeeded at62a5e27, displayed
+October1 10:23:14EDT,1m27s.
+Fresh native refs/direct remote/GitHub agreed at62a5e27 and both worktrees were
+clean before this compact correction. The [primary record](docs/project/research-experience-backlog.md#item19--native-same-scope-continuation)
+owns68 focused passes, actual isolated PostgreSQL HTTP children/unchanged parents/
+owner/replay checks and retained failures. Production remains SC3; no credential
+use. The new migration handoff follows this verified delivery. Backlog continues.
+No PR/tag/Release.
 
 Native PDF correction delivered through codex/native-report-publication/FF/main as
 f7d15b64eb4a52b58f3dc0511a02f5677da634d7, tree dae785400fcae9525192cd41f55dcfcee4e7e8cb.
