@@ -11,8 +11,7 @@ import { AccountControls, PrivateWorkspace, useAccountSession } from "./AccountS
 import { useSyncExternalStore } from "react";
 import type { AccountSession } from "./accountSession";
 import { EnvelopeMessages } from "./EnvelopeMessages";
-import { SavedReportCapacity } from "./SavedReportCapacity";
-import { GameResearchWorkspace } from "./GameMatchTechnicalPreviewWorkspace";
+// Research and capacity own the report validators; load them only on private routes.
 import {
   LazyWorkspaceBoundary,
   type NavigationFocusRequest,
@@ -37,6 +36,8 @@ function destinationFor(path: string): AppDestination {
 }
 
 const RecentReportsEntry = lazy(() => import("./lazy/RecentReportsEntry"));
+const ResearchEntry = lazy(() => import("./lazy/ResearchEntry"));
+const CapacityEntry = lazy(() => import("./lazy/CapacityEntry"));
 
 function BackendHealthSummary({
   healthEnvelope,
@@ -91,7 +92,11 @@ function ApplicationContent({ ready = true, epoch = 0 }: { ready?: boolean; epoc
   useEffect(() => { setManagingReports(false); }, [location.pathname, epoch]);
   const [recentReportsVisited, setRecentReportsVisited] =
     useState(destination === "recent-reports");
+  const [researchVisited, setResearchVisited] = useState(destination === "research");
   if (destination === "recent-reports" && !recentReportsVisited) setRecentReportsVisited(true);
+  if (destination === "research" && !researchVisited) setResearchVisited(true);
+  const privateVisited = researchVisited || recentReportsVisited;
+  const privateActive = destination === "research" || destination === "recent-reports";
   useEffect(() => {
     const changed = priorEpoch.current !== epoch;
     priorEpoch.current = epoch;
@@ -130,6 +135,7 @@ function ApplicationContent({ ready = true, epoch = 0 }: { ready?: boolean; epoc
     // Reset navigation before committing a new private subtree or its initialization effects.
     setRenderedEpoch(epoch);
     setRecentReportsVisited(destination === "recent-reports");
+    setResearchVisited(destination === "research");
     setNavigationAnnouncement("Research a game is open."); setDestinationFocusRequest(null);
   }
 
@@ -177,10 +183,15 @@ function ApplicationContent({ ready = true, epoch = 0 }: { ready?: boolean; epoc
     <div className="gml-private-pages" hidden={destination !== "research" && destination !== "recent-reports"}>
     {account ? <PrivateAccessNotice /> : <BackendHealthSummary healthEnvelope={healthEnvelope} status={backendHealthStatus} />}
     <PrivateWorkspace>
-    <SavedReportCapacity managing={libraryManagement} onManage={() => {
-      if (location.pathname === "/library") setManagingReports(value => !value);
-      else openRecentReports();
-    }} />
+    {privateVisited ? <UiElement as={LazyWorkspaceBoundary} textProps={["label", "returnLabel"]}
+      active={privateActive} boundaryId="saved-capacity" label="Saved reports"
+      onReturn={() => { void navigate("/"); }} returnLabel="Home"
+    >
+      <CapacityEntry managing={libraryManagement} onManage={() => {
+        if (location.pathname === "/library") setManagingReports(value => !value);
+        else openRecentReports();
+      }} />
+    </UiElement> : null}
     <section aria-labelledby="research-heading" className={shellStyles.primaryRoute} hidden={destination !== "research"}>
       <header className="gml-research-intro">
         <p className="gml-kicker"><UiText text={"The research workspace"} /></p>
@@ -189,7 +200,12 @@ function ApplicationContent({ ready = true, epoch = 0 }: { ready?: boolean; epoc
       </header>
     </section>
 
-    <GameResearchWorkspace active={destination === "research"} />
+    {researchVisited ? <UiElement as={LazyWorkspaceBoundary} textProps={["label", "returnLabel"]}
+      active={destination === "research"} boundaryId="research" label="Research"
+      onReturn={openRecentReports} returnLabel="Recent reports"
+    >
+      <ResearchEntry active={destination === "research"} />
+    </UiElement> : null}
 
     <UiElement as={"nav"} textProps={["aria-label"]}
       aria-label="Recent reports navigation"

@@ -90,7 +90,7 @@ describe("automatic-report default App", () => {
     const { fetchMock, saved } = installFetch();
     render(<App />);
     await screen.findByText("Backend available");
-    const gameName = screen.getByLabelText("Game name");
+    const gameName = await screen.findByLabelText("Game name");
     const destinations = within(screen.getByRole("navigation", { name: "Product destinations" }));
     const recentReports = destinations.getByRole("link", { name: "Library" });
     fireEvent.change(gameName, { target: { value: "Synthetic Lantern" } });
@@ -141,7 +141,7 @@ describe("automatic-report default App", () => {
     installFetch();
     render(<App />);
     await screen.findByText("Backend available");
-    fireEvent.click(screen.getByText("Can't find the right game?"));
+    fireEvent.click(await screen.findByText("Can't find the right game?"));
     expect(screen.getByText(/Try another known game name or alias, or refine the platform or edition hints/))
       .toBeVisible();
     expect(screen.queryByRole("button", { name: /Manual research/i })).not.toBeInTheDocument();

@@ -2,6 +2,18 @@
 
 Status: compact historical entries and compatibility navigation. Current adopted facts belong to the [handoff](../../PROJECT_HANDOFF.md), not an append-only production log. Entries record bounded results; historical approvals/windows cannot be inherited.
 
+## October1 — Deferred research entry and native-artwork readback
+
+[Primary record](../project/deferred-research-entry.md): protected initial JS
+946.97kB/gzip295.21kB,19.3%/15.9% below baseline; draft/report retention and
+honest lazy-error return. Typecheck/build,12 focused regressions and320/390/640
+CSS-pixel browser acceptance passed; final type-only test correction passed its
+affected test. Initial failures remain recorded. Full suites are material-CI-owned;
+real200% and native download not claimed. Delivery/CI/deployment are next.
+After author login, existing native Genshin artwork automatically loaded1920x1080,
+read-only A2/5; [receipt](../project/native-report-artwork.md#october1-production-adoption).
+No report generated/deleted/downloaded, no new credential use or Release.
+
 ## October1 — Native saved-report artwork adoption
 
 [Primary receipt](../project/native-report-artwork.md#october1-production-adoption):

@@ -6,16 +6,21 @@ This is a rolling snapshot, not an append-only history. Start with [AGENTS](AGEN
 
 ## Fresh authority and baseline
 
+[Deferred research entry](docs/project/deferred-research-entry.md) implements
+item16 from b6ff95c on codex/lazy-research-entry: protected initial JS946.97kB/
+gzip295.21kB (19.3%/15.9% reduction), preserved drafts/reports and three-language
+load-error recovery. Typecheck/build,12 focused tests and320/390/640 CSS-pixel
+browser acceptance passed; final new-test type correction passed its focused test.
+Complete suites remain material-CI-owned. Real200% not independently verified and
+not triggered; native download/PDF suites omitted. The primary record retains
+initial test/type/command failures. Delivery/CI/deployment are the next gates.
+
 Production native saved-artwork adoption is complete at r6nv0034/SC6.
 The [primary receipt](docs/project/native-report-artwork.md#october1-production-adoption)
-records one17:25:44Z migration, independent17:26:26Z exact-catalog readback,
-credential closure17:26:43Z and resumed Render dep-dav9fpe7bikc73f9j84g Live
-from ed6af8b (October1,13:27:01EDT,1m30s). No account/report/membership/allowance
-rows changed; full private rows were not read. This receipt is Markdown-only;
-runtime/new layout/real200%/native-download suites are omitted, not passed.
-This receipt was delivered through codex/native-artwork-adoption/FF/main as
-ab698375fdd4002600b4edbdfd57c4cebf0c69ad; fresh native refs/direct remote and
-GitHub connector agreed. Live artwork readback awaits account A login.
+owns the single migration, independent catalog readback, closed credential process
+and successful resume. After the author's login, account A's latest existing
+Genshin report automatically displayed its complete1920x1080 image, remaining
+read-only at2/5 saved reports. No generation/deletion/download occurred.
 Other backlog and independent generation without IGDB remain open.
 
 Native saved-artwork material9cf676d450f715d584b629ee78beedc81dfb393c

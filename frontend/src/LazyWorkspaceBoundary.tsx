@@ -85,7 +85,7 @@ function WorkspaceLoadError({
 
   return <Card className={cardStyles.panel} component="section" role="alert">
     <Typography component="h2" id={`${boundaryId}-load-error`} ref={heading} tabIndex={-1} variant="h2"><UiText text={"This workspace could not be loaded"} /></Typography>
-    <Typography component="p"><UiText text={"The primary research workspace is still available. No backend or provider request was sent by this loading failure."} /></Typography>
+    <Typography component="p"><UiText text={"No backend or provider request was sent by this loading failure. You can open another page or reload to try again."} /></Typography>
     <Button
       className={[buttonStyles.button, buttonStyles.secondary].join(" ")}
       onClick={onReturn}

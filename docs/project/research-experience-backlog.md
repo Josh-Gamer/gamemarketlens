@@ -31,7 +31,7 @@ Existing completed work is preserved. The author owns local artifact retention.
 | 13 | Delivered Traditional UI and actual regional 400/500/600/700 fonts |
 | 14 | AI-labelled English/Simplified/Traditional report and PDF translations remain open; source references and originals must survive |
 | 15 | Unified three-language input delivered; discovery priority is this slice |
-| 16 | Actual initial-JS reduction remains open; preserve validation and workspace state |
+| 16 | [Deferred research entry](deferred-research-entry.md) reduces protected initial JS19.3% (gzip15.9%); draft/report preservation, focused tests and browser reflow passed. Full CI/deployment receipts belong to the handoff |
 | 17 | Optional-alias validation fixed earlier; main-game discovery/relevance is this slice |
 | 18 | Unified name/alias lookup and Chinese generation correction delivered; author now reports Unity report success |
 | 19 | [SC4 adoption](provider-native-adoption.md) is verified; [one native Wikidata Genshin root saved](wikidata-profile-response-bound.md), with IGDB evidence present. Wiki response-bound correction passed material CI and was adopted at r4wb0033/SC5 with independent readback; a fresh native Genshin root now acquired Wikidata (A2/5). [Native saved artwork](native-report-artwork.md#october1-production-adoption) passed material CI and was adopted at r6nv0034/SC6 with independent catalog readback; independent live evidence acceptance remains open |

@@ -81,8 +81,16 @@ independent live generation without IGDB and the remaining backlog stay open.
 After resume, the existing browser first reported session unavailable; one normal
 session recheck then reported signed out. The normal login route reached the
 branded credential page and was handed to the author. Post-adoption real artwork
-acceptance is therefore pending login, not passed; no report was generated,
-deleted or downloaded for this receipt.
+acceptance was pending login at that checkpoint; no report was generated,
+deleted or downloaded for that receipt.
+
+After the author renewed account A's login, normal Library navigation opened its
+latest saved Genshin root (16:45:17Z save). The reader automatically displayed its
+IGDB promotional image; DOM image readback confirmed complete1920x1080 pixels and
+the screenshot visually confirmed the artwork. The report remained read-only and
+capacity stayed2/5. No generation, deletion or download occurred. This closes the
+post-adoption saved-artwork readback, not preparation-image or without-IGDB-evidence
+acceptance. The task-owned screenshot uses its actual JPEG byte format.
 This Markdown-only receipt omits runtime suites, new layout/real200% and native
 PDF download gates; none is claimed passed. The current public workflow's
 old blanket native no-image sentence was aligned with the verified-binding rule.
