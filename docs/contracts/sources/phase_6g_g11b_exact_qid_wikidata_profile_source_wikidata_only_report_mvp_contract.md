@@ -4,6 +4,9 @@ Current applicability: the separately authorized [private joint statement-contex
 extension](../../project/wikidata-statement-context.md) supersedes only joint
 collection's qualifier/reference omission. This legacy profile contract and its
 identity/transport/call boundaries otherwise remain.
+The [Wikidata response-bound amendment](../../project/wikidata-profile-response-bound.md)
+supersedes only the primary response byte ceiling; joint permits still follow
+their independently admitted schema.
 
 ## Classification, baseline, and authority
 

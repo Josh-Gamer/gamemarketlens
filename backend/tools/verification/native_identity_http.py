@@ -45,7 +45,7 @@ from tools.verification.r6_browser_contract import ORIGIN
 from tools.verification.research_trial_http import PREPARE, TrialFixtures
 
 
-async def verify(resources):
+async def verify(resources, *, wikidata_bytes=0):
     admin, runtime, url, roles, receiver, checker, owners = resources
 
     def clock():
@@ -201,7 +201,12 @@ async def verify(resources):
                 "Cookie": "__Host-gmi_session=" + token.wire_token,
             }
         )
-    fixture, model, elapsed = TrialFixtures(), JointSdkMock(), [0.0]
+    from tools.verification.wikidata_response_fixtures import LargeWikidataFixtures
+
+    fixture = (
+        LargeWikidataFixtures(wikidata_bytes) if wikidata_bytes else TrialFixtures()
+    )
+    model, elapsed = JointSdkMock(), [0.0]
 
     def deny(_request):
         raise AssertionError("Unexpected live/authentication request.")
@@ -397,7 +402,7 @@ async def verify(resources):
                 )
                 assert len(model.requests) == calls
             before = len(fixture.requests)
-            fixture.failures = {"wikidata": 503}
+            fixture.failures = {} if wikidata_bytes else {"wikidata": 503}
             response = await post(GENERATE, dict(selection=native))
             assert response.status_code == 200, response.text
             data = response.json()["data"]
@@ -408,7 +413,28 @@ async def verify(resources):
                 s in {"igdb", "steam_store", "steam_reviews"}
                 for s, _, _ in fixture.requests[before:]
             )
+            if wikidata_bytes:
+                exported = data["result"]["json_export"]
+                assert exported["wikidata_projection"] is not None
+                assert exported["outcomes"][1]["disposition"] == "acquired"
+                assert len(json.dumps(exported["wikidata_projection"])) < 32000
             await regenerate(data["history_capture"]["report_id"], "Wikidata")
+            if wikidata_bytes:
+                with admin.connect() as c:
+                    receipts = c.execute(
+                        text(
+                            "SELECT request_key,maximum_bytes,received_bytes,completed,"
+                            "response_observed FROM gmi.joint_source_permits "
+                            "WHERE stream='wikidata' ORDER BY request_key,permit_id"
+                        )
+                    ).all()
+                entities = [row for row in receipts if row[0] == "entity"]
+                assert len(entities) == 2
+                assert all(
+                    tuple(row[1:]) == (1572864, wikidata_bytes, True, True)
+                    for row in entities
+                )
+                assert all(row[1] == 262144 for row in receipts if row[0] == "labels")
             with runtime.operator_engine.begin() as c:
                 assert c.scalar(
                     text("SELECT gmi.configure_private_research('revoke',:t,:u)"),
@@ -420,7 +446,7 @@ async def verify(resources):
             assert before == (len(fixture.requests), len(model.requests))
     print(
         "Native HTTP/PG: no IGDB credentials/allowance; own-ID collection, expired "
-        "Store recovery, Wiki outage, durable save, native same-scope children, "
+        "Store recovery, Wiki response policy, save, native same-scope children, "
         "unchanged parents, cross-owner/replay denial and revocation PASS",
         flush=True,
     )

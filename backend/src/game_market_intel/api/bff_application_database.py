@@ -268,6 +268,10 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                 VISUAL_TABLE,
                 admit_visual_catalog,
             )
+            from game_market_intel.storage.postgresql.wikidata_response_catalog import (
+                WIKIDATA_SECURITY_CONTRACT,
+                admit_wikidata_catalog,
+            )
 
             private_rows = any(row[0] == "private_research_members" for row in tables)
             trial_tables = PRIVATE_TABLES if private_rows else TRIAL_TABLES
@@ -288,7 +292,10 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                         latest_security_profile,
                     )
 
-                    if latest_security_profile(connection) == NATIVE_SECURITY_CONTRACT:
+                    profile = latest_security_profile(connection)
+                    if profile == WIKIDATA_SECURITY_CONTRACT:
+                        admit_wikidata_catalog(connection)
+                    elif profile == NATIVE_SECURITY_CONTRACT:
                         admit_native_catalog(connection)
                     else:
                         admit_private_catalog(connection)
@@ -436,12 +443,17 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                         TRIAL_SECURITY_CONTRACT,
                         PRIVATE_SECURITY_CONTRACT,
                         NATIVE_SECURITY_CONTRACT,
+                        WIKIDATA_SECURITY_CONTRACT,
                     }
                 )
                 or private_rows
                 != (
                     admitted_profile
-                    in {PRIVATE_SECURITY_CONTRACT, NATIVE_SECURITY_CONTRACT}
+                    in {
+                        PRIVATE_SECURITY_CONTRACT,
+                        NATIVE_SECURITY_CONTRACT,
+                        WIKIDATA_SECURITY_CONTRACT,
+                    }
                 )
             ):
                 raise BffDatabaseAdmissionError()
@@ -596,6 +608,7 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                 TRIAL_SECURITY_CONTRACT,
                 PRIVATE_SECURITY_CONTRACT,
                 NATIVE_SECURITY_CONTRACT,
+                WIKIDATA_SECURITY_CONTRACT,
             }:
                 marker = [row for row in functions if row[0] == SECURITY_FUNCTION]
                 if len(marker) != 1 or marker[0][4] or marker[0][5]:

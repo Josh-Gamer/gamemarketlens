@@ -69,6 +69,12 @@ conditions. References are not independently fetched or counted as another
 supplier. The [context record](../project/wikidata-statement-context.md) owns
 compatibility, bounds and current verification status; legacy profile callers
 retain their prior projection.
+The exact-QID game-profile receiver has a 1.5 MiB ceiling while retained projection
+content remains bounded to 32,000 bytes. Joint requests use the independently
+admitted schema's permit: SC4 retains 512 KiB; the SC5 successor admits 1.5 MiB.
+Linked-label and other provider bounds remain unchanged. The
+[response-bound record](../project/wikidata-profile-response-bound.md) separates
+synthetic verification from production adoption.
 The [private-access record](../project/activated-feature-access.md) separates
 synthetic acceptance from actual deployment and supplier quality.
 

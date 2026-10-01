@@ -16,6 +16,10 @@ The r4ni0032/SC4 migration changes exact admitted function bodies and the securi
 marker, preserving existing data and grants; it is never run at application
 startup. [Native-entry acceptance](../project/research-experience-backlog.md#item19--native-entry-and-independent-collection)
 and the runtime baseline distinguish local verification from production adoption.
+The [Wikidata response successor](../project/wikidata-profile-response-bound.md)
+adds a fixed server-admitted byte ceiling to source-ready responses. Code deployed
+before migration retains the old permit; the forward SC5 migration preserves
+existing rows and widens only the exact Wikidata entity response.
 
 [Published result unions](../../backend/src/game_market_intel/research_reports/published_results.py) reject unknown families/schemas. Owner-scoped publication commits immutable canonical JSON/Markdown, metadata and lineage. Root/child share five active protected slots; one concurrent fifth-slot winner does not imply eviction. Canonical originals, a generated response, a saved UI label, download request and actual disk bytes are separate evidence points.
 

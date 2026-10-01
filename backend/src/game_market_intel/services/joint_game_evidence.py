@@ -545,6 +545,12 @@ class JointGameEvidenceService:
                     ), None
                 if source_admission.get("outcome") != "source_ready":
                     raise JointStop("use_policy")
+                # Old admitted schemas retain their 512 KiB permit.
+                wiki_bytes = source_admission.get(
+                    "wikidata_entity_response_bytes", 524288
+                )
+                if type(wiki_bytes) is not int or wiki_bytes not in (524288, 1572864):
+                    raise JointStop("internal_contract")
                 started = self._clock()
                 underlying = (
                     self._resources.transport_factory(stream)
@@ -560,6 +566,7 @@ class JointGameEvidenceService:
                     provider_locks[provider],
                     execution=execution,
                     isolate_provider_failures=self._auxiliary_conflicts,
+                    wikidata_entity_response_bytes=wiki_bytes,
                     transport=underlying,
                     clock=self._clock,
                 )

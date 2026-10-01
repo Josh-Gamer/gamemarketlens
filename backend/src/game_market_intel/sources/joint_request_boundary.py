@@ -19,7 +19,13 @@ def request_boundary(
     stream: Stream,
     scope: JointScope,
     request: httpx.Request,
+    *,
+    wikidata_entity_response_bytes: int = 524288,
 ) -> tuple[str, int]:
+    if type(wikidata_entity_response_bytes) is not int or (
+        wikidata_entity_response_bytes not in (524288, 1572864)
+    ):
+        raise JointStop("internal_contract")
     bindings = {binding.stream: binding for binding in scope.bindings}
     binding = bindings.get(stream)
     url = request.url
@@ -102,7 +108,7 @@ def request_boundary(
                 params["props"] == "labels|descriptions|aliases|claims"
                 and params["ids"] == binding.provider_id
             ):
-                return "entity", 524288
+                return "entity", wikidata_entity_response_bytes
     elif stream == "steam_store":
         if (
             endpoint

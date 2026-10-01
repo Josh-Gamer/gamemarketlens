@@ -2,6 +2,18 @@
 
 Status: compact historical entries and compatibility navigation. Current adopted facts belong to the [handoff](../../PROJECT_HANDOFF.md), not an append-only production log. Entries record bounded results; historical approvals/windows cannot be inherited.
 
+## October1 — Bounded Wikidata game-profile response
+
+[Primary record](../project/wikidata-profile-response-bound.md): 512 KiB rejects the
+observed Genshin response; implement a1.5 MiB primary ceiling while retaining
+32,000-byte projection and other source bounds. Forward r4wb0033/SC5 changes
+one constraint/five bodies; old SC4 dispatch remains compatible. Isolated PG18.6
+row preservation, restricted profiles and large-response native root/child HTTP
+passed;192 focused tests,654-file win32 typing and Ruff passed. Initial fixture,
+test API, typing/import and formatting failures are retained. Material CI,
+deployment and production adoption remain pending; no new live report or visual
+acceptance. Other backlog work continues. No PR/tag/Release.
+
 ## October1 — Readable saved evidence notes
 
 [Primary record](../project/reader-evidence-notes.md): native feature/FF/main

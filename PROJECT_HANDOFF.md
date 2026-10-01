@@ -6,26 +6,24 @@ This is a rolling snapshot, not an append-only history. Start with [AGENTS](AGEN
 
 ## Fresh authority and baseline
 
-Readable evidence notes delivered through codex/reader-evidence-notes/FF/main:
-initial d2e3234, corrected material c27532f76952f05ff539592429c523ba65fd764b,
-tree746905d97577cfe5208af8e49d70a71aeb11def9.
-[CI36885883930](https://github.com/Josh-Gamer/game-market-intelligence-agent/actions/runs/36885883930)/
-job110448937440 passed10117 backend/two skips,651-file Linux/win32 typing,
-834 frontend,129 extension,834-file Ruff, guarded CLI and builds/loader.
-Render Auto-Deploy dep-dav81glg1s2s73dgm020 was observed Live October1
-15:51Z at c27532f, duration1m37s. Fresh native/connector refs agreed and both
-worktrees were clean before this correction. The [primary record](docs/project/reader-evidence-notes.md)
-retains the initial CI edition-attribution failure, corrected19 frontend/3 backend
-cases, visible edition scope, collapsed originals and synthetic browser/PDF checks.
-Native download and real200% were not renewed. Wikidata readability/response
-bounds, translation and other backlog work continue. No PR/tag/Release.
+Wikidata response compatibility is the current coherent slice on
+codex/wikidata-response-bound from ea235b0. The [primary record](docs/project/wikidata-profile-response-bound.md)
+owns the 1.5 MiB primary response ceiling, unchanged32,000-byte projection,
+SC4-compatible dispatch and forward r4wb0033/SC5 migration. Isolated PG18.6 preserved
+all existing rows; restricted SC4/SC5 consumers and native large-response
+root/child HTTP flows passed.192 focused tests,654-file win32 typing and Ruff pass.
+Material CI/deployment and production migration/readback are not yet observed;
+production remains SC4. No fresh live generation, visual/200% or native download.
+Readable notes were delivered at c27532f with CI36885883930 and Render
+dep-dav81glg1s2s73dgm020 Live15:51Z; their failures/limits remain in their
+[record](docs/project/reader-evidence-notes.md). Other backlog work continues.
 
 Production provider-native identity adoption is complete at r4ni0032/SC4.
 The [primary receipt](docs/project/provider-native-adoption.md) owns the single
 14:34:40Z commit, independent14:35:38Z catalog readback, closed credential process,
 retained helper failures and resumed Render dep-dav6vo17lnhs73b5lgbg Live14:37:41Z
 from c9860e0. Private membership/capacity and account bindings are unchanged.
-Real native-source generation awaits ordinary A sign-in. The docs-only adoption
+A native Wikidata Genshin root subsequently saved; the [response-bound record](docs/project/wikidata-profile-response-bound.md) retains partial coverage, image404 and live acceptance limits. The docs-only adoption
 receipt was delivered via codex/native-source-adoption/FF/main as42887d35488153cc130e9e53b13ff58d03bb1dc4; fresh native/connector authority agreed.
 New runtime/visual/download suites are omitted for Markdown-only edits.
 The earlier pre-adoption SC3 statements below are historical checkpoints;

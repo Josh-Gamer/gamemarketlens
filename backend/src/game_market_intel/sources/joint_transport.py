@@ -51,10 +51,12 @@ class JointSourceTransport(httpx.AsyncBaseTransport):
         *,
         execution: JointExecution,
         isolate_provider_failures: bool = False,
+        wikidata_entity_response_bytes: int = 524288,
         transport: httpx.AsyncBaseTransport | None = None,
         clock: Callable[[], datetime] = lambda: datetime.now(UTC),
     ) -> None:
         self._isolate_provider_failures = isolate_provider_failures
+        self._wikidata_entity_response_bytes = wikidata_entity_response_bytes
         self._execution = execution
         self._admission, self._run, self._grant = admission, run, grant
         self._stream, self._scope = stream, scope
@@ -74,7 +76,12 @@ class JointSourceTransport(httpx.AsyncBaseTransport):
 
     async def handle_async_request(self, request: httpx.Request) -> httpx.Response:
         try:
-            key, maximum = request_boundary(self._stream, self._scope, request)
+            key, maximum = request_boundary(
+                self._stream,
+                self._scope,
+                request,
+                wikidata_entity_response_bytes=self._wikidata_entity_response_bytes,
+            )
             request.headers["Accept-Encoding"] = "identity"
             if self._closed:
                 raise JointStop("internal_contract")

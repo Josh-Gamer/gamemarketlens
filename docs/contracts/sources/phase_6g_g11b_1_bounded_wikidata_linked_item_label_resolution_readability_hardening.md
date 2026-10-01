@@ -2,6 +2,10 @@
 
 ## Classification, baseline, and authority
 
+Current applicability: the [response-bound amendment](../../project/wikidata-profile-response-bound.md)
+supersedes only the primary response ceiling. Linked-label bounds, call counts
+and identity/projection checks remain.
+
 This is a `backend/report-source bounded runtime hardening / G11B linked-item
 readability correction / G11C prerequisite / zero new primary user story / no API
 operation or public schema change` slice.

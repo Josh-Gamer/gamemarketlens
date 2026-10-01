@@ -113,8 +113,19 @@ def arm_research_trial(session: Session, document: TrialArmDocument) -> None:
         from game_market_intel.storage.postgresql.native_identity_catalog import (
             admit_native_catalog,
         )
+        from game_market_intel.storage.postgresql.security_contract import (
+            latest_security_profile,
+        )
+        from game_market_intel.storage.postgresql.wikidata_response_catalog import (
+            WIKIDATA_SECURITY_CONTRACT,
+            admit_wikidata_catalog,
+        )
 
-        admit_native_catalog(session.connection())
+        connection = session.connection()
+        if latest_security_profile(connection) == WIKIDATA_SECURITY_CONTRACT:
+            admit_wikidata_catalog(connection)
+        else:
+            admit_native_catalog(connection)
         checked: TrialArmDocument = NativeArmDocument.model_validate_json(
             document.model_dump_json()
         )
