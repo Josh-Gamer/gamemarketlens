@@ -93,6 +93,7 @@ def prepared(
         canonical(case) if original is None else original,
         exported_at=datetime.now(UTC),
     )
+    assert publication.igdb_id is not None
     if case == "bilingual-no-image":
         return publication, AssetBundle(status="No game images: brand-only edition.")
     portrait = case == "partial-cover"

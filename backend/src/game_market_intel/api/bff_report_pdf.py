@@ -63,7 +63,7 @@ def _pdf(
                 exported_at=runtime.pdf_clock(),
             )
             visual = None
-            if runtime.saved_visual is not None:
+            if runtime.saved_visual is not None and publication.igdb_id is not None:
                 visual = visual_scope.enter_context(
                     runtime.saved_visual.lease(
                         "pdf",

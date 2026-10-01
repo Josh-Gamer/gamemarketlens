@@ -2,6 +2,15 @@
 
 Status: compact historical entries and compatibility navigation. Current adopted facts belong to the [handoff](../../PROJECT_HANDOFF.md), not an append-only production log. Entries record bounded results; historical approvals/windows cannot be inherited.
 
+## October1 — Native report PDF correction
+
+[Primary record](../project/research-experience-backlog.md#item19--native-publication-correction):
+native QID/AppID no longer impersonates an IGDB image ID. Two actual protected
+HTTP/isolated PDF cases,53 existing cases and eight screenshot cases passed,
+with Ruff/focused typing. Original bytes and owner boundaries remain; complete
+CI/deployment pending. The attempted credential helper closed before receiving
+a password or executing migration. SC3 remains adopted; other backlog work continues.
+
 ## October1 — Native-source private entry
 
 [Primary record](../project/research-experience-backlog.md#item19--native-entry-and-independent-collection):

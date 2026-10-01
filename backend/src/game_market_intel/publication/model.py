@@ -109,7 +109,7 @@ class Publication(Closed):
     claims: tuple[PublicationClaim, ...]
     title: str
     report_id: str
-    igdb_id: int
+    igdb_id: int | None
     canonical_sha256: str
     generated_at: str
     exported_at: str
@@ -485,7 +485,11 @@ def from_joint(canonical: bytes, *, exported_at: datetime) -> Publication:
         ),
         title=r.research_object.title,
         report_id=r.report_id,
-        igdb_id=int(r.research_object.canonical_source_id),
+        igdb_id=(
+            int(r.research_object.canonical_source_id)
+            if r.research_object.canonical_source == "IGDB"
+            else None
+        ),
         canonical_sha256=hashlib.sha256(canonical).hexdigest(),
         generated_at=r.generated_at.isoformat(),
         exported_at=exported_at.isoformat(),

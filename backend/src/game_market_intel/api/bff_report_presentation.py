@@ -78,6 +78,9 @@ def private_presentation(
 ) -> Response:
     from game_market_intel.api.bff_report_history_http import safe_report_error
 
+    # This image capability is IGDB-specific; native IDs cannot alias its IDs.
+    if report.report.research_object.canonical_source != "IGDB":
+        return safe_report_error(404, "report_not_found")
     cancel = cancelled if cancelled is not None else threading.Event()
     with ExitStack() as scope:
         visual = None

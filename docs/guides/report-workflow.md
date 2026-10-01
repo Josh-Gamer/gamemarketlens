@@ -70,6 +70,8 @@ Pending checks are questions tied to saved gaps, not completed research or autom
 Reopen a confirmed saved current joint report before exporting. Full and partial
 coverage both support PDF. Missing sources, insufficient evidence and absent game
 images do not disable export. The complete no-image edition retains every chapter.
+Wikidata/Steam canonical reports use that edition: their native IDs do not grant
+access to the separately scoped IGDB image pipeline.
 PDF includes an executive brief, fourteen chapters, complete saved limitations and
 linked source/fact/claim references. It is a derived publication, not a refreshed research result. Export
 creates no new model research, report slot, generation or fee operation. Original

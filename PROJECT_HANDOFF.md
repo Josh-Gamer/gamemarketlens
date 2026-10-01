@@ -6,6 +6,16 @@ This is a rolling snapshot, not an append-only history. Start with [AGENTS](AGEN
 
 ## Fresh authority and baseline
 
+Native PDF correction on codex/native-report-publication from001d542 removes
+IGDB integer assumptions for Wikidata/Steam reports and skips unbound IGDB images.
+The [primary record](docs/project/research-experience-backlog.md#item19--native-publication-correction)
+owns the two reproduced failures, corrected actual HTTP/isolated PDF acceptance,
+53 existing and eight screenshot passes, Ruff/typing and9/15-page synthetic PDFs.
+Material CI/deployment remain pending. Production stays SC3; the author's
+13:54:58Z helper attempt closed before password entry or migration because code
+was being corrected. A new handoff waits for verified delivery. Other backlog
+items continue; native images and translations are not claimed. No PR/tag/Release.
+
 Native-source private entry delivered by codex/provider-neutral-entry/FF/main:
 initial ae8462c, corrected material ea3247e4ccd7f64a867905d829f98ae6f7d073c1,
 tree1c5082a58ac9c642f454a4a663ce97ab60e53b93.

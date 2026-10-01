@@ -59,6 +59,7 @@ def test_selection_skips_duplicates_and_supports_screenshot_only_games() -> None
 @pytest.mark.parametrize("with_images", [False, True])
 def test_pdf_renders_every_admitted_screenshot_or_no_images(with_images: bool) -> None:
     publication, empty = prepared("bilingual-no-image")
+    assert publication.igdb_id is not None
     scenario = VisualScenario(game_id=publication.igdb_id, screenshot_count=5)
     assets = (
         scenario.provider(publication.canonical_sha256, UUID(int=1)).prepare(

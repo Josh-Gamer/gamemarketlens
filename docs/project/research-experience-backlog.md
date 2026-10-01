@@ -34,7 +34,7 @@ Existing completed work is preserved. The author owns local artifact retention.
 | 16 | Actual initial-JS reduction remains open; preserve validation and workspace state |
 | 17 | Optional-alias validation fixed earlier; main-game discovery/relevance is this slice |
 | 18 | Unified name/alias lookup and Chinese generation correction delivered; author now reports Unity report success |
-| 19 | Native Wikidata/Steam entry, independent source IDs, explicit missing-source confirmation and SC4 migration implemented and locally verified; material CI and production adoption remain open |
+| 19 | Native entry/independent source IDs passed complete CI; native PDF correction is locally verified, with its material CI and production SC4 adoption still open |
 | 20 | Preserve visible private content and reading position during same-session background revalidation; initial unknown, logout, revocation, hard expiry and account changes still clear/hide it; writes remain gated |
 
 A delivered UI language is not a translated report. A selected identity is not
@@ -302,6 +302,34 @@ worker or production behavior changed. Corrected full CI remains required.
 Native Steam extension capsule support and pre-generation age-gate choice remain
 item7, not a claimed pass here. No live provider/model generation, report deletion,
 export, production migration or credential use occurred in this implementation.
+
+## Item19 — native publication correction
+
+October1 pre-adoption review found that the PDF projection and saved-image route
+still treated every canonical source ID as an IGDB integer. Two new synthetic
+regressions reproduced the Wikidata QID conversion failure and Steam AppID
+misclassification before correction. Native reports now project no IGDB image
+identity, skip the separately scoped IGDB image grant/provider, and export the
+complete branded no-image PDF. The Web image endpoint returns its ordinary
+unavailable response without using a native ID for an IGDB lookup. Canonical
+JSON/Markdown, source/fact/claim IDs and existing IGDB images remain unchanged.
+No new image-source permission, migration or model/provider request is introduced.
+
+Local feedback:53 existing PDF/projection/protected-image cases passed; the two
+new native cases then passed after fixing their test visual double's missing
+close lifecycle. Eight screenshot regressions passed. Final native cases include
+actual protected HTTP, isolated rendering, all chapters/facts, unchanged originals,
+foreign-owner denial and a trap against IGDB image admission. Synthetic Wikidata
+and Steam PDFs contain9 and15 pages; Poppler cover/body previews were inspected.
+Eight-file Ruff/format and six-file strict mypy passed. Initial typing ran from
+the wrong import root, then exposed an implicit test NOW re-export; both invocation
+and explicit import were corrected. Literal-edit guards rejected insertion spans
+before writing. Complete material CI remains required. No frontend layout/typography
+changes, native download or new200% acceptance. At13:54:58Z the author attempted
+the earlier credential helper; its clean-code guard closed before credential entry.
+Safe receipt confirms credential_received=false and migration_attempted=false.
+No production credential or migration occurred; the author was told to wait for
+the corrected verified deployment before another handoff.
 
 ## Documentation review
 

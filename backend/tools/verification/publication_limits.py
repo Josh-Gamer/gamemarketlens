@@ -154,6 +154,7 @@ def main():
     assert args.output.is_absolute() and not args.output.exists()
     args.output.mkdir()
     publication = legal_maximum()
+    assert publication.igdb_id is not None
     assets = large_assets(publication.igdb_id)
     data, result = measured(publication, assets)
     result.update(

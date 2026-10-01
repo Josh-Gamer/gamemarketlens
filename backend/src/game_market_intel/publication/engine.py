@@ -75,7 +75,7 @@ class PdfEngine:
         assets = AssetBundle()
         if prepare_assets is not None:
             assets = prepare_assets()
-        elif self.assets is not None:
+        elif self.assets is not None and publication.igdb_id is not None:
             assets = self.assets.prepare(
                 publication.igdb_id,
                 publication.canonical_sha256,
