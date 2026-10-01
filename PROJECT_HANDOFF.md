@@ -6,22 +6,25 @@ This is a rolling snapshot, not an append-only history. Start with [AGENTS](AGEN
 
 ## Fresh authority and baseline
 
-Native-source private entry is implemented on codex/provider-neutral-entry from
-b560739. The [primary record](docs/project/research-experience-backlog.md#item19--native-entry-and-independent-collection)
-owns closed Wikidata/Steam selections, independent OC/ITAD records, explicit
-inspection/confirmation, r4ni0032/SC4 and all retained failures.
-Local final24 affected backend cases, earlier59 and201 overlapping focused cases,
-48 frontend validators/selections and8 workspace cases passed. Ruff48 Python
-files, focused source/test typing and frontend typecheck passed. Task PG18.6
-migration/catalog plus real ASGI/session/PG synthetic acceptance passed; every
-existing data row was preserved. Browser CN320/TW390/EN640, keyboard/focus,
-conflict/cancel and exact-ID entry passed within the offline React fixture.
-Actual JPEG evidence retained; PNG attempts failed; real200%/downloads not run.
-Material CI/native delivery remain pending. Production stays r5ic0031/SC3;
-no production credential, migration or live generation occurred. SC4 adoption
-needs a fresh credential window after code delivery. The backlog continues;
-item7 native extension/age-gate, images, report readability/translation and other
-open items are not marked complete. No PR/tag/Release.
+Native-source private entry delivered by codex/provider-neutral-entry/FF/main:
+initial ae8462c, corrected material ea3247e4ccd7f64a867905d829f98ae6f7d073c1,
+tree1c5082a58ac9c642f454a4a663ce97ab60e53b93.
+[CI36868761406](https://github.com/Josh-Gamer/game-market-intelligence-agent/actions/runs/36868761406)/
+job110390832146 passed10109 backend/two skips,647-file Linux/win32 typing,
+830 frontend,129 extension, Ruff830 files, guarded CLI and all builds/loader.
+Duplicate queued manual36868860421 was cancelled before starting; not acceptance.
+Render Auto-Deploy dep-dav63lu417fc7383f1og succeeded at ea3247e on October1,
+displayed09:36:24EDT with duration1m42s. Fresh native refs/direct remote/GitHub
+agreed at ea3247e with both worktrees clean before this compact correction.
+The [primary record](docs/project/research-experience-backlog.md#item19--native-entry-and-independent-collection)
+owns exact Wikidata/Steam entry, independent OC/ITAD confirmation, r4ni0032/SC4,
+local focused checks, task PG18.6 row-preserving migration/real HTTP fixtures,
+browser CN320/TW390/EN640/focus/conflicts and all prior CI/fixture failures.
+Actual JPEGs retained; failed PNG attempts and omitted200%/downloads remain.
+Production database stays r5ic0031/SC3; no credential, migration or live generation
+occurred. SC4 adoption needs a fresh credential window. Item19 remains open until
+that adoption/real entry; item7, images, reader/translation and other backlog work
+continue. No PR/tag/Release contract was supplied.
 
 Provider-neutral report foundation delivered through native feature/FF/main on
 codex/provider-neutral-eligibility as7a55dda69c838cdfa7605358004189ac97acc019,

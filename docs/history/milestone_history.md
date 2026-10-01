@@ -5,14 +5,17 @@ Status: compact historical entries and compatibility navigation. Current adopted
 ## October1 — Native-source private entry
 
 [Primary record](../project/research-experience-backlog.md#item19--native-entry-and-independent-collection):
-Wikidata/Steam preparation, exact OC/ITAD record confirmation, independent native
-collection and r4ni0032/SC4 migration implemented. Local final24 affected backend,
-earlier59/201 overlapping cases,48 frontend validators/selections,8 workspace,
-Ruff/type checks and task PG18.6 migration/catalog/actual HTTP checks passed.
-Synthetic Chrome320/390/640 and focus/conflict/cancel passed; retained JPEGs are
-not PNG/200%/download evidence. Primary record preserves initial failures.
-Existing DB rows retained. Production SC3 unchanged; material CI/delivery and
-fresh-window adoption pending. No live generation, credentials or PR/tag/Release.
+native feature/FF/main delivered ae8462c through corrected ea3247e. Complete
+CI36868761406/job110390832146 passed10109 backend/two skips,647-file typing,
+830 frontend,129 extension, Ruff and CLI/builds/loader. Duplicate queued manual
+36868860421 cancelled; earlier typing/backend/frontend failures remain recorded.
+Render dep-dav63lu417fc7383f1og Auto-Deploy succeeded at ea3247e (October1,
+09:36:24EDT displayed,1m42s). Native refs/direct remote/GitHub agreed.
+Local PG18.6 preserved existing rows and verified actual HTTP with synthetic
+sources; Chrome320/390/640/focus/conflict/cancel passed. JPEGs are not PNG,
+real200% or native download proof. SC4 code is delivered; production stays SC3
+pending fresh-window migration and real entry. No credentials/live generation
+or PR/tag/Release. The remaining backlog continues.
 
 ## October1 — Provider-neutral report-domain foundation
 
