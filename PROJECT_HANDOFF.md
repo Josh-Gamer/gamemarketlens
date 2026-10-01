@@ -6,17 +6,23 @@ This is a rolling snapshot, not an append-only history. Start with [AGENTS](AGEN
 
 ## Fresh authority and baseline
 
-Provider-neutral report foundation is implemented locally on
-codex/provider-neutral-eligibility from01993285ddac664a9742faa3d3c2f3cbab222031.
+Provider-neutral report foundation delivered through native feature/FF/main on
+codex/provider-neutral-eligibility as7a55dda69c838cdfa7605358004189ac97acc019,
+tree66b6dd72c67e772be34a90ddd475083421742439, parent0199328.
+[CI36845670545](https://github.com/Josh-Gamer/game-market-intelligence-agent/actions/runs/36845670545)/
+job110315091907 passed10064 backend/two skips,635-file Linux/win32 typing,
+816 frontend,129 extension, Ruff, two guarded offline CLI paths and all protected
+builds/loader. Local152 backend/20 browser-validator checks also passed.
 The [primary record](docs/project/research-experience-backlog.md#item19--canonical-identity-foundation)
-owns canonical Wikidata/Steam IDs, primary-source revalidation, auxiliary IGDB
-exclusion and preserved old scope bytes. Local152 backend and20 browser-validator
-checks passed; seven-file Ruff/strict typing passed. Initial fixture, typing and
-browser optional-field failures and corrections are retained there. Material CI,
-Git delivery and deployment are pending. Database/BFF/browser entry is still IGDB-
-bound: item19 is not complete. No migration, credentials or live collection.
-The active backlog now includes item20 same-session reading continuity; remaining
-preparation, translation, performance and other unfinished tasks continue.
+owns actual Wikidata/Steam IDs, canonical revalidation, auxiliary IGDB exclusion,
+preserved old scope bytes and initial fixture/typing/optional-field failures.
+Render dep-dav30be417fc73fuupp0 built7a55dda and logged Live2026-10-01T10:05:58Z.
+Fresh native refs/direct remote/GitHub agreed at7a55dda; both worktrees were clean
+before this compact status correction. Database/BFF/browser entry is still IGDB-
+bound: item19 is not complete. No migration, credentials or live collection;
+native-PG, new200% and downloads were not triggered. No PR/tag/Release specified.
+The active backlog includes item20 same-session reading continuity; preparation,
+translation, performance and other unfinished tasks continue.
 
 Discovery priority delivered through native feature/FF/main on
 codex/game-discovery-priority: initial ccba462, corrected material

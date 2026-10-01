@@ -5,13 +5,16 @@ Status: compact historical entries and compatibility navigation. Current adopted
 ## October1 — Provider-neutral report-domain foundation
 
 [Primary record](../project/research-experience-backlog.md#item19--canonical-identity-foundation):
-canonical Wikidata/Steam collector paths use real IDs, require substantive evidence,
-revalidate the actual main identity and preserve old serialized scopes. Local152
-backend/20 browser-validator checks and focused Ruff/typing passed. Initial fixture,
-typing and optional-field failures are retained. Private preparation/DB/browser
-entry remains IGDB-bound; item19 is not complete. Delivery/CI pending, no migration,
-credentials, source requests, report generation or DOM/CSS change. Item20 added to
-the active backlog. No PR/tag/Release specified.
+native codex/provider-neutral-eligibility/FF/main delivered7a55dda.
+CI36845670545/job110315091907 passed10064 backend/two skips,635-file typing,
+816 frontend,129 extension, Ruff, two offline CLI paths and builds/loader.
+Render dep-dav30be417fc73fuupp0 logged Live10:05:58Z at7a55dda. Local152 backend/
+20 validator checks passed; initial fixture/typing/optional-field failures remain.
+Canonical Wikidata/Steam collectors use actual IDs and substantive evidence,
+revalidate the main identity and preserve old scope bytes. Private preparation/
+DB/browser entry remains IGDB-bound; item19 is not complete. No migration,
+credentials, source requests, generation or DOM/CSS change; new native-PG/200%/
+download gates not triggered. Item20 added. No PR/tag/Release specified.
 
 ## October1 — Source-backed main-game discovery and relevance
 
