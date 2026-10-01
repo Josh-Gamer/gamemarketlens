@@ -117,7 +117,7 @@ class TrialSelection(Closed):
 
     igdb_id: int = Field(strict=True, gt=0, le=9_007_199_254_740_991)
     selected_title: str = Field(min_length=1, max_length=180)
-    language: Literal["en", "zh-CN"]
+    language: Literal["en", "zh-CN", "zh-TW"]
     wikidata_qid: str | None = Field(default=None, pattern=r"^Q[1-9][0-9]*$")
 
 

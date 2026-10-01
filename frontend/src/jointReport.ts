@@ -34,7 +34,7 @@ export interface JointScope {
   research_object: ResearchObject; requested_streams: JointStream[]; bindings: JointBinding[];
   use_versions: { stream: JointStream; version: string; storage: boolean; model_text: boolean;
     model_metrics: boolean; display: boolean; export: boolean; retention_until: string | null }[];
-  locale: "en" | "zh-CN"; country: "US"; currency: "USD"; price_platform: "Windows";
+  locale: "en" | "zh-CN" | "zh-TW"; country: "US"; currency: "USD"; price_platform: "Windows";
   shops: [61, 35]; review_strata: string; critic_policy: string; limits_version: string;
 }
 export interface JointOutcome {

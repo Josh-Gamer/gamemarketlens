@@ -429,7 +429,7 @@
   "Can't find the right game?": "沒有找到目標遊戲？",
   "Use only the entered title as analyst-supplied Manual research scope. This sends no request and does not create an automatic-report selection.": "僅將輸入的標題作為分析者提供的手動研究範圍。這不會發出請求，也不會建立自動報告選擇。",
   "Use entered title for Manual research": "將輸入標題用於手動研究",
-  "Try another game name or refine the language, platform, or edition hints. An automatic report requires a supported match and your explicit selection.": "請嘗試其他遊戲名稱，或調整語言、平台及版本提示。自動報告需要受支援的匹配結果和你的明確選擇。",
+  "Try another known game name or alias, or refine the platform or edition hints. A report requires a supported match and your explicit selection.": "請嘗試其他已知遊戲名稱或別名，或調整平台及版本提示。產生報告需要受支援的匹配結果和你的明確選擇。",
   "Previous completed result remains reviewable while this new request is pending.": "新請求等待期間，仍可查看上一次已完成的結果。",
   "Game search messages": "遊戲搜尋訊息",
   "Unified game identity matches": "統一遊戲身分匹配",
@@ -1370,5 +1370,10 @@
   "This game type or edition is not supported by the current research scope. You can inspect the search result, but cannot generate a report for it.": "目前研究範圍暫不支援此遊戲類型或版本。可以查看搜尋結果，但不能為它產生報告。",
   "Select this game to verify its IGDB identity and available sources for a joint report.": "選擇此遊戲後，將驗證其 IGDB 身分及可用於聯合報告的來源。",
   "Select to verify that this product contains one game and its own add-ons. Multi-game collections cannot generate reports.": "選擇後將驗證此產品是否僅包含一個遊戲本體及其追加內容。包含多個獨立遊戲的合集不能產生報告。",
-  "This result can be inspected, but a joint report requires a verified IGDB game. Try another search or select a result containing IGDB.": "可以查看此搜尋結果；產生聯合報告還需要可驗證的 IGDB 遊戲身分。請調整搜尋詞，或選擇包含 IGDB 的結果。"
+  "This result can be inspected, but a joint report requires a verified IGDB game. Try another search or select a result containing IGDB.": "可以查看此搜尋結果；產生聯合報告還需要可驗證的 IGDB 遊戲身分。請調整搜尋詞，或選擇包含 IGDB 的結果。",
+  "Search with an English, Simplified Chinese or Traditional Chinese game name. The interface language does not restrict your search. Results depend on the names and aliases available from each source.": "支援輸入英文、簡體中文或繁體中文遊戲名稱，不受介面語言限制。搜尋結果取決於各來源收錄的名稱與別名。",
+  "No matches for this search term. This does not mean the source has no record of the game. Try another known name or alias.": "此搜尋詞未命中結果，不代表該來源沒有收錄這款遊戲。可嘗試遊戲的其他名稱或別名。",
+  "This source returned data that could not be validated. This is a source-processing problem, not a restriction on this game. Results from other sources remain visible.": "此來源回傳的資料未通過驗證，屬於資料處理問題，不代表這款遊戲不受支援。其他來源的結果仍可查看。",
+  "Found {count} identity records.": "找到 {count} 筆身分記錄。",
+  "The high-precision identity description indicates a non-game work.": "此項目描述的是小說、電影等非遊戲作品，請選擇遊戲項目。"
 }

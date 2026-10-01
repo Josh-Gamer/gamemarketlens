@@ -55,7 +55,11 @@ One aggregate request:
 
 1. acquires a one-active-request process guard;
 2. creates one request-scoped task for each current provider service;
-3. invokes each service at most once, concurrently, with no retry or pagination;
+3. invokes each service at most once with no retry or pagination; English/non-Han
+   queries run concurrently. The October1 [unified-search amendment](../../project/unified-trilingual-search.md)
+   allows a Han-name IGDB task to wait at most four seconds for a unique verified
+   Wikidata game's existing Latin-script name, then use it for that single query;
+   ambiguity, failure or a slow response keeps the original input;
 4. applies a fixed 21-second aggregate deadline;
 5. cancels and awaits unfinished tasks;
 6. propagates outer cancellation after canceling and awaiting both tasks;

@@ -58,6 +58,14 @@ function candidate(
 }
 
 describe("rankGameIdentityCandidates status boundary", () => {
+  it("does not treat a language code inside a title as language metadata", () => {
+    const lower = candidate(100, "released");
+    const higher = { ...candidate(200, "released"), localized_titles: ["Garden"] };
+    const ranked = rankGameIdentityCandidates({ ...request, language: "en" }, [higher, lower], 1);
+    expect(ranked.map(item => item.source_game_id)).toEqual([100, 200]);
+    expect(ranked.flatMap(item => item.match_reasons).join(" ")).not.toContain("Language hint");
+  });
+
   it("uses the source game ID tie-break when only entity status differs", () => {
     const ranked = rankGameIdentityCandidates(request, [
       candidate(300, "released"),

@@ -44,12 +44,11 @@
   align-items: start;
   display: grid;
   gap: 16px;
-  grid-template-columns: minmax(0, 1fr) minmax(20rem, 24rem);
+  grid-template-columns: minmax(0, 1fr);
   min-width: 0;
 }
 
-.searchField,
-.languageField {
+.searchField {
   align-content: start;
   display: grid;
   gap: 8px;

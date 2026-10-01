@@ -25,6 +25,7 @@ function searchFixture(kind: string, edition = false) {
 }
 async function search(kind: string, edition = false, chinese = false, steam?: string) {
   const data = searchFixture(kind, edition);
+  data.matches.requested_language = chinese ? "zh-Hans" : "en";
   if (steam !== undefined) data.matches.provider_records.find(row => row.provider === "igdb")!
     .external_identifiers.push({ source: "Steam", uid: steam, name: null });
   workflow.resolveGameIdentityMatches.mockResolvedValue({

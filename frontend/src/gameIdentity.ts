@@ -543,7 +543,6 @@ export function rankGameIdentityCandidates(
     let title = 0;
     let platformMatch = false;
     let regionMatch = false;
-    let languageMatch = false;
     let releaseMatch = false;
     if (request.mode === "name") {
       const [rank, reason] = titleRank(request.game_name, candidate);
@@ -552,7 +551,6 @@ export function rankGameIdentityCandidates(
       platformMatch = containsHint(request.platform, candidate.platforms);
       regionMatch = containsHint(request.region, candidate.release_context.releases
         .flatMap((release) => release.region ? [release.region] : []));
-      languageMatch = containsHint(request.language, candidate.localized_titles);
       releaseMatch = containsHint(request.release_or_edition, [
         candidate.version_or_parent_context.version_title ?? "",
         candidate.version_or_parent_context.version_parent?.name ?? "",
@@ -561,7 +559,6 @@ export function rankGameIdentityCandidates(
       ]);
       if (platformMatch) reasons.push("Platform hint matches provider identity metadata.");
       if (regionMatch) reasons.push("Region hint matches provider release metadata.");
-      if (languageMatch) reasons.push("Language hint matches localized-title metadata.");
       if (releaseMatch) reasons.push("Release or edition hint matches provider identity metadata.");
     } else reasons.push("Exact IGDB ID requested; confirmation is still required.");
     const entityRank = localEntityRank(candidate);
@@ -575,7 +572,7 @@ export function rankGameIdentityCandidates(
         ambiguity_notes: [...candidate.ambiguity_notes]
       },
       key: [
-        title, platformMatch ? 0 : 1, regionMatch || languageMatch ? 0 : 1,
+        title, platformMatch ? 0 : 1, regionMatch ? 0 : 1,
         releaseMatch ? 0 : 1, entityRank, candidate.source_game_id
       ]
     };

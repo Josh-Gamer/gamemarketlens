@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { ApiEnvelope } from "./types";
 import type { SelectedWikidataAutomaticResearchReportRunData } from "./automaticResearchReport";
+import { InterfaceLanguageProvider, useInterfaceLanguage, type InterfaceLanguage } from "./i18n/InterfaceLanguage";
 import type { GameIdentityMatchResolveData } from "./gameIdentityMatches";
 import {
   createAutomaticResearchReportRunData,
@@ -43,7 +44,7 @@ function envelope(data: GameIdentityMatchResolveData): ApiEnvelope<GameIdentityM
 }
 
 function createGameIdentityMatchResolveData(
-  requestedLanguage: "en" | "zh-Hans" = "en"
+  requestedLanguage: "en" | "zh-Hans" | "zh-Hant" = "en"
 ): GameIdentityMatchResolveData {
   const data = createGameIdentityMatchResolveFixture();
   data.requested_language = requestedLanguage;
@@ -328,24 +329,11 @@ describe("GameMatchTechnicalPreviewWorkspace", { timeout: 15_000 }, () => {
       .toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /generate|continue/i }))
       .not.toBeInTheDocument();
-    const language = screen.getByRole("combobox", {
-      name: "Search & metadata language"
-    });
-    expect(language).toHaveValue("en");
-    expect(within(language).getAllByRole("option")).toHaveLength(2);
-    expect(within(language).getByRole("option", { name: "English" }))
-      .toHaveValue("en");
-    expect(within(language).getByRole("option", {
-      name: "简体中文 (Simplified Chinese)"
-    })).toHaveValue("zh-Hans");
-    expect(screen.queryByLabelText("Preferred language")).not.toBeInTheDocument();
-    expect(screen.getByText(/Set the interface language separately in the header/))
+    expect(screen.queryByRole("combobox")).not.toBeInTheDocument();
+    expect(screen.getByText(/The interface language does not restrict your search/))
       .toBeInTheDocument();
-    expect(screen.getByText(/Generated reports remain in English/))
-      .toBeInTheDocument();
-    expect(screen.getByText(/Steam review sampling stays fixed to English and Simplified Chinese/))
-      .toBeInTheDocument();
-    expect(language).toHaveAttribute("aria-describedby", "game-match-language-helper");
+    expect(screen.getByRole("textbox", { name: "Game name" }))
+      .toHaveAttribute("aria-describedby", "game-match-name-helper");
     const advanced = screen.getByText("Advanced search hints").parentElement as HTMLDetailsElement;
     expect(within(advanced).getByLabelText("Platform")).toBeInTheDocument();
     expect(within(advanced).getByLabelText("Region")).toBeInTheDocument();
@@ -358,69 +346,77 @@ describe("GameMatchTechnicalPreviewWorkspace", { timeout: 15_000 }, () => {
     expect(resolveGameIdentityMatchesMock).not.toHaveBeenCalled();
   });
 
-  it("keeps exact canonical language ownership request-free until the next explicit search", async () => {
+  it("keeps the query, selection and report when only the interface language changes", async () => {
     resolveGameIdentityMatchesMock
       .mockResolvedValueOnce(envelope(createGameIdentityMatchResolveData("en")))
       .mockResolvedValueOnce(envelope(createGameIdentityMatchResolveData("zh-Hans")));
     runIgdbWikidataGameProfileResearchReportMock.mockResolvedValue({
-      data: createSelectedIgdbWikidataResearchReportRunData(),
-      warnings: [],
-      errors: []
+      data: createSelectedIgdbWikidataResearchReportRunData(), warnings: [], errors: []
     });
-    const localStorageSpy = vi.spyOn(window.localStorage, "setItem");
+    function ChangeLanguage() {
+      const { setLanguage } = useInterfaceLanguage();
+      return <button onClick={() => setLanguage("zh-CN")}>Switch UI</button>;
+    }
     const sessionStorageSpy = vi.spyOn(window.sessionStorage, "setItem");
     const pushStateSpy = vi.spyOn(window.history, "pushState");
     const replaceStateSpy = vi.spyOn(window.history, "replaceState");
     const startingUrl = window.location.href;
     const startingHistoryLength = window.history.length;
-    render(<GameMatchTechnicalPreviewWorkspace active />);
+    const { container } = render(<InterfaceLanguageProvider initialLanguage="en">
+      <ChangeLanguage /><GameMatchTechnicalPreviewWorkspace active />
+    </InterfaceLanguageProvider>);
     enterRequiredInput();
-
+    const input = screen.getByLabelText("Game name");
     fireEvent.click(screen.getByRole("button", { name: "Search games" }));
     fireEvent.click(await screen.findByRole("button", { name: "Select Synthetic Lantern" }));
     fireEvent.click(screen.getByRole("button", { name: "Generate profile report" }));
-    await screen.findByRole("heading", { name: "Combined IGDB + Wikidata conflict-aware report" });
-    const searchCallsBeforeChange = resolveGameIdentityMatchesMock.mock.calls.length;
-    const reportCallsBeforeChange = runIgdbWikidataGameProfileResearchReportMock.mock.calls.length;
+    const report = await screen.findByRole("heading", { name: "Combined IGDB + Wikidata conflict-aware report" });
 
-    fireEvent.change(screen.getByRole("combobox", {
-      name: "Search & metadata language"
-    }), { target: { value: "zh-Hans" } });
-
-    expect(resolveGameIdentityMatchesMock).toHaveBeenCalledTimes(searchCallsBeforeChange);
-    expect(runIgdbWikidataGameProfileResearchReportMock)
-      .toHaveBeenCalledTimes(reportCallsBeforeChange);
-    expect(screen.getByText("Search inputs changed. Search games again."))
-      .toBeInTheDocument();
-    expect(screen.queryByRole("heading", { name: "Selected game identity" }))
-      .not.toBeInTheDocument();
-    expect(screen.queryByRole("heading", { name: "Unified game identity matches" }))
-      .not.toBeInTheDocument();
-    expect(screen.queryByRole("heading", { name: "Combined IGDB + Wikidata conflict-aware report" }))
-      .not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Switch UI" }));
+    expect(resolveGameIdentityMatchesMock).toHaveBeenCalledTimes(1);
+    expect(runIgdbWikidataGameProfileResearchReportMock).toHaveBeenCalledTimes(1);
+    expect(input).toHaveValue("Synthetic Lantern");
+    expect(report).toBeInTheDocument();
+    expect(container.querySelector("#selected-game-identity-heading")).toBeInTheDocument();
     expect(window.location.href).toBe(startingUrl);
     expect(window.history.length).toBe(startingHistoryLength);
     expect(pushStateSpy).not.toHaveBeenCalled();
     expect(replaceStateSpy).not.toHaveBeenCalled();
-    expect(localStorageSpy).not.toHaveBeenCalled();
     expect(sessionStorageSpy).not.toHaveBeenCalled();
 
-    fireEvent.click(screen.getByRole("button", { name: "Search games" }));
+    fireEvent.submit(container.querySelector("form")!);
+    await waitFor(() => expect(resolveGameIdentityMatchesMock).toHaveBeenCalledTimes(2));
     expect(resolveGameIdentityMatchesMock.mock.calls[1]![0]).toEqual({
-      game_name: "Synthetic Lantern",
-      language: "zh-Hans"
+      game_name: "Synthetic Lantern", language: "zh-Hans"
     });
-    fireEvent.click(await screen.findByRole("button", { name: "Select Synthetic Lantern" }));
-    fireEvent.click(screen.getByRole("button", { name: "Generate profile report" }));
-    await waitFor(() => expect(runIgdbWikidataGameProfileResearchReportMock)
-      .toHaveBeenCalledTimes(2));
-    expect(runIgdbWikidataGameProfileResearchReportMock.mock.calls[1]![0])
-      .toMatchObject({ requestedLanguage: "zh-Hans" });
+    expect(runIgdbWikidataGameProfileResearchReportMock).toHaveBeenCalledTimes(1);
+    expect(screen.queryByRole("combobox")).not.toBeInTheDocument();
+  });
 
-    fireEvent.click(screen.getByRole("button", { name: "Change game" }));
-    fireEvent.click(screen.getByRole("button", { name: "Clear game research" }));
-    expect(screen.getByRole("combobox", { name: "Search & metadata language" }))
-      .toHaveValue("en");
+  it.each((["en", "zh-CN", "zh-TW"] as InterfaceLanguage[]).flatMap(language =>
+    ["Synthetic Lantern", "合成灯笼", "合成燈籠"].map(query => ({ language, query }))
+  ))("searches $query from the $language interface without a language filter or model call", async ({ language, query }) => {
+    const preferred = language === "zh-CN" ? "zh-Hans" : language === "zh-TW" ? "zh-Hant" : "en";
+    const data = createGameIdentityMatchResolveData(preferred);
+    data.requested_name = query;
+    resolveGameIdentityMatchesMock.mockResolvedValue(envelope(data));
+    const { container } = render(<InterfaceLanguageProvider initialLanguage={language}>
+      <GameMatchTechnicalPreviewWorkspace active />
+    </InterfaceLanguageProvider>);
+    const input = container.querySelector("#game-match-name")!;
+    fireEvent.change(input, { target: { value: query } });
+    expect(resolveGameIdentityMatchesMock).not.toHaveBeenCalled();
+    expect(screen.queryByRole("combobox")).not.toBeInTheDocument();
+    fireEvent.submit(container.querySelector("form")!);
+    await waitFor(() => expect(resolveGameIdentityMatchesMock).toHaveBeenCalledTimes(1));
+    expect(resolveGameIdentityMatchesMock.mock.calls[0]![0]).toEqual({
+      game_name: query, language: preferred
+    });
+    await waitFor(() => expect(container.querySelector("#game-match-select-" + data.matches[0]!.match_id)).toBeInTheDocument());
+    expect(input).toHaveValue(query);
+    expect(runIgdbGameProfileResearchReportMock).not.toHaveBeenCalled();
+    expect(runIgdbWikidataGameProfileResearchReportMock).not.toHaveBeenCalled();
+    expect(runWikidataGameProfileResearchReportMock).not.toHaveBeenCalled();
   });
 
   it("shows provider progress, preserves original records, and owns volatile selection focus", async () => {
@@ -643,7 +639,7 @@ describe("GameMatchTechnicalPreviewWorkspace", { timeout: 15_000 }, () => {
       )).toBeInTheDocument();
       await waitFor(() => expect(resolveButton).toHaveFocus());
       expect(screen.getByLabelText("Game name")).toHaveValue("Synthetic Lantern");
-      expect(screen.getByLabelText("Search & metadata language")).toHaveValue("en");
+      expect(screen.queryByRole("combobox")).not.toBeInTheDocument();
       expect(screen.queryByRole("heading", { name: "Selected game identity" }))
         .not.toBeInTheDocument();
       expect(screen.queryByRole("heading", {

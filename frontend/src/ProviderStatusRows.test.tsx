@@ -35,6 +35,20 @@ describe("source status meaning", () => {
     expect(screen.queryByText(disabled.message)).not.toBeInTheDocument();
   });
 
+  it.each(["zh-CN", "zh-TW"] as const)("distinguishes empty matches from processing failure in %s", language => {
+    const { rerender } = render(<InterfaceLanguageProvider initialLanguage={language}>
+      <ProviderStatusRows statuses={[{ ...disabled, status: "empty", error_category: null }]} />
+    </InterfaceLanguageProvider>);
+    const empty = "No matches for this search term. This does not mean the source has no record of the game. Try another known name or alias.";
+    const invalid = "This source returned data that could not be validated. This is a source-processing problem, not a restriction on this game. Results from other sources remain visible.";
+    expect(screen.getByText(translateUi(empty, language))).toBeVisible();
+    rerender(<InterfaceLanguageProvider initialLanguage={language}>
+      <ProviderStatusRows statuses={[{ ...disabled, status: "failed", error_category: "identity_response_invalid" }]} />
+    </InterfaceLanguageProvider>);
+    expect(screen.getByText(translateUi(invalid, language))).toBeVisible();
+    expect(screen.queryByText(translateUi(empty, language))).not.toBeInTheDocument();
+  });
+
   it("preserves an actual provider failure and its explanation", () => {
     render(<ProviderStatusRows statuses={[{
       ...disabled, error_category: "identity_upstream",

@@ -690,7 +690,8 @@ def _rank_key_and_notes(
         region_match = _contains_hint(
             request.region, cast(Iterable[str], region_values)
         )
-        language_match = _contains_hint(request.language, candidate.localized_titles)
+        # Localized titles carry no language tags; matching "en" inside a title
+        # such as "Garden" is not evidence of a language preference.
         release_values = [
             candidate.version_or_parent_context.version_title or "",
             candidate.version_or_parent_context.version_parent.name
@@ -706,15 +707,13 @@ def _rank_key_and_notes(
             reasons.append("Platform hint matches provider identity metadata.")
         if region_match:
             reasons.append("Region hint matches provider release metadata.")
-        if language_match:
-            reasons.append("Language hint matches localized-title metadata.")
         if release_match:
             reasons.append(
                 "Release or edition hint matches provider identity metadata."
             )
     else:
         title_rank = 0
-        platform_match = region_match = language_match = release_match = False
+        platform_match = region_match = release_match = False
         reasons.append("Exact IGDB ID requested; confirmation is still required.")
     if candidate.entity_class not in {"main/base game", "unknown"}:
         ambiguity.append(
@@ -734,7 +733,7 @@ def _rank_key_and_notes(
     key = (
         title_rank,
         0 if platform_match else 1,
-        0 if region_match or language_match else 1,
+        0 if region_match else 1,
         0 if release_match else 1,
         entity_rank,
         candidate.source_game_id,

@@ -4,8 +4,15 @@ Status: current capability/evidence interpretation. [Joint acceptance](../projec
 owns the bounded September26,2026 Hollow Knight observation and failures.
 [Runtime baseline](../project/runtime-baseline.md) owns adopted access/schema/session/platform facts.
 
-Private search queries IGDB and Wikidata when admitted. A source disabled by
-configuration is labelled as not queried, separately from an actual outage.
+Private search accepts English, Simplified and Traditional names in one box,
+independent of interface language. It queries IGDB and Wikidata when admitted.
+For a Han-script query, a unique verified Wikidata game may supply an already
+recorded Latin-script name for the single IGDB query; ambiguity or a slow response
+keeps the original query. This is name discovery, not proof of a cross-source
+identity. No AI translation, extra query or automatic selection is introduced.
+A source disabled by configuration is labelled as not queried, separately from an
+actual outage. Empty keyword results do not prove the game is absent from a source.
+See the [unified-search record](../project/unified-trilingual-search.md).
 Private joint reports require one verified canonical IGDB product: base games,
 remakes, remasters, ports, expanded games, standalone expansions, or separately
 identified DLCs, expansions, episodes and editions. The selected ID/type/edition

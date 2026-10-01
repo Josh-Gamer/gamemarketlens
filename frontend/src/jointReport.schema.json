@@ -1153,7 +1153,8 @@
         "locale": {
           "enum": [
             "en",
-            "zh-CN"
+            "zh-CN",
+            "zh-TW"
           ],
           "title": "Locale",
           "type": "string"

@@ -128,6 +128,11 @@ class BffTrialResearch:
                     transport,
                     self.keys.igdb() if self.keys.configured("igdb") else None,
                     adapter=adapter,
+                    projection_error_observer=(
+                        self.observation.identity_projection_rejected
+                        if self.observation is not None
+                        else None
+                    ),
                     clock=self.monotonic,
                     utc_clock=lambda: self.clock().timestamp(),
                 ),

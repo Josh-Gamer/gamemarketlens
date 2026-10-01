@@ -190,7 +190,7 @@ class JointScope(Closed):
     binding_exclusions: tuple[BindingExclusion, ...] = Field(default=(), max_length=5)
     steam_edition: SteamEdition | None = None
     use_versions: tuple[SourceUseVersion, ...] = Field(max_length=6)
-    locale: Literal["en", "zh-CN"]
+    locale: Literal["en", "zh-CN", "zh-TW"]
     country: Literal["US"] = "US"
     currency: Literal["USD"] = "USD"
     price_platform: Literal["Windows"] = "Windows"

@@ -49,7 +49,7 @@ import { StatusChip } from "./components/StatusChip";
 import styles from "./GameMatchTechnicalPreviewWorkspace.module.css";
 import buttonStyles from "./styles/shared/button.module.css";
 import cardStyles from "./styles/shared/card.module.css";
-import { useUiCopy, UiElement, UiText, type UiMessage } from "./i18n/InterfaceLanguage";
+import { useInterfaceLanguage, useUiCopy, UiElement, UiText, type UiMessage } from "./i18n/InterfaceLanguage";
 
 type SearchState = "idle" | "pending" | "completed" | "failed" | "canceled";
 type ReportState = "idle" | "pending" | "completed" | "failed";
@@ -129,7 +129,13 @@ export function ProviderStatusRows({
           {!searching && status.message ? <span><UiText text={
             status.status === "unavailable" && status.error_category === "identity_configuration"
               ? "This source was not queried. Other available sources can still be used."
-              : status.message
+              : status.status === "empty"
+                ? "No matches for this search term. This does not mean the source has no record of the game. Try another known name or alias."
+                : status.error_category === "identity_response_invalid"
+                  ? "This source returned data that could not be validated. This is a source-processing problem, not a restriction on this game. Results from other sources remain visible."
+                  : status.status === "completed"
+                    ? t("Found {count} identity records.", { count: status.record_count })
+                    : status.message
           } /></span> : null}
         </dd>
       </div>)}
@@ -336,6 +342,7 @@ export function GameResearchWorkspace({
   onDiagnosticsChange = () => undefined,
   onUseManualResearch
 }: GameResearchWorkspaceProps) {
+  const { language: interfaceLanguage } = useInterfaceLanguage();
   const t = useUiCopy();
   const { kind: workflowKind, current: workflowCurrent, canGenerate, onInvalidation, resolveGameIdentityMatches, runIgdbGameProfileResearchReport,
     runItadPriceSnapshot, runAvailableReport, runWikidataGameProfileResearchReport, runIgdbWikidataGameProfileResearchReport, prepareTrial } = useReportWorkflow();
@@ -472,14 +479,12 @@ export function GameResearchWorkspace({
     };
   }
 
-  function updateLanguage(event: ChangeEvent<HTMLSelectElement>): void {
-    invalidateForInputEdit();
-    setValues((current) => ({ ...current, language: event.target.value }));
-  }
-
   async function submit(event: FormEvent<HTMLFormElement>): Promise<void> {
     event.preventDefault();
-    const validation = validateGameIdentityMatchInput(values);
+    const requestValues = { ...values, language: interfaceLanguage === "zh-CN"
+      ? "zh-Hans" : interfaceLanguage === "zh-TW" ? "zh-Hant" : "en" };
+    setValues(requestValues);
+    const validation = validateGameIdentityMatchInput(requestValues);
     setInputErrors(validation.errors);
     if (!validation.request) {
       requestRevision.current += 1;
@@ -589,8 +594,8 @@ export function GameResearchWorkspace({
   }
 
   async function prepareTrialSelection(id: number, title: string, language: string, qid: string | null = null): Promise<void> {
-    const locale = language === "zh-Hans" ? "zh-CN" : language;
-    if (locale !== "en" && locale !== "zh-CN") return;
+    const locale = language === "zh-Hans" ? "zh-CN" : language === "zh-Hant" ? "zh-TW" : language;
+    if (locale !== "en" && locale !== "zh-CN" && locale !== "zh-TW") return;
     controllerRef.current?.abort();
     const controller = new AbortController();
     controllerRef.current = controller;
@@ -1105,29 +1110,14 @@ export function GameResearchWorkspace({
           <div className={styles.searchField}>
             <label htmlFor="game-match-name"><UiText text={"Game name"} /></label>
             <input
-              aria-describedby={inputErrors.gameName ? "game-match-name-error" : undefined}
+              aria-describedby={["game-match-name-helper", inputErrors.gameName ? "game-match-name-error" : null].filter(Boolean).join(" ")}
               aria-invalid={Boolean(inputErrors.gameName)}
               id="game-match-name"
               onChange={updateValue("gameName")}
               value={values.gameName}
             />
+            <p className={styles.fieldHelper} id="game-match-name-helper"><UiText text={"Search with an English, Simplified Chinese or Traditional Chinese game name. The interface language does not restrict your search. Results depend on the names and aliases available from each source."} /></p>
             {inputErrors.gameName ? <p className={styles.fieldError} id="game-match-name-error"><UiText text={inputErrors.gameName} /></p> : null}
-          </div>
-
-          <div className={styles.languageField}>
-            <label htmlFor="game-match-language"><UiText text={"Search & metadata language"} /></label>
-            <select
-              aria-describedby={["game-match-language-helper", inputErrors.language ? "game-match-language-error" : null].filter(Boolean).join(" ")}
-              aria-invalid={Boolean(inputErrors.language)}
-              id="game-match-language"
-              onChange={updateLanguage}
-              value={values.language}
-            >
-              <option value="en"><UiText text={"English"} /></option>
-              <option value="zh-Hans"><UiText text={"简体中文 (Simplified Chinese)"} /></option>
-            </select>
-            <p className={styles.fieldHelper} id="game-match-language-helper"><UiText text={"Controls preferred identity labels and profile metadata. Set the interface language separately in the header. Generated reports remain in English; Steam review sampling stays fixed to English and Simplified Chinese. Language does not select nationality, residence, region, market, or representativeness."} /></p>
-            {inputErrors.language ? <p className={styles.fieldError} id="game-match-language-error"><UiText text={inputErrors.language} /></p> : null}
           </div>
         </div>
 
@@ -1161,7 +1151,7 @@ export function GameResearchWorkspace({
           {onUseManualResearch ? <>
             <Typography component="p"><UiText text={"Use only the entered title as analyst-supplied Manual research scope. This sends no request and does not create an automatic-report selection."} /></Typography>
             <Button disabled={!values.gameName.trim()} onClick={useEnteredTitleForManualResearch} type="button"><UiText text={"Use entered title for Manual research"} /></Button>
-          </> : <Typography component="p"><UiText text={"Try another game name or refine the language, platform, or edition hints. An automatic report requires a supported match and your explicit selection."} /></Typography>}
+          </> : <Typography component="p"><UiText text={"Try another known game name or alias, or refine the platform or edition hints. A report requires a supported match and your explicit selection."} /></Typography>}
         </details>
       </UiElement>
     </Card>

@@ -9,7 +9,7 @@ export interface TrialSearch {
 export interface TrialSelection {
   igdb_id: number;
   selected_title: string;
-  language: "en" | "zh-CN";
+  language: "en" | "zh-CN" | "zh-TW";
   wikidata_qid?: string | null;
 }
 export function isTrialSearch(value: unknown, input: GameIdentityMatchResolveRequest): value is TrialSearch {

@@ -63,6 +63,7 @@ from game_market_intel.identity.wikidata_models import (
 )
 
 AGGREGATE_OVERALL_TIMEOUT_SECONDS = 21.0
+SOURCE_NAME_WAIT_SECONDS = 4.0
 _WIKIDATA_EXTERNAL_IDENTIFIER_SYSTEM = "wikidata"
 _IGDB_EXTERNAL_IDENTIFIER_SYSTEM = "igdb"
 
@@ -83,13 +84,17 @@ _LIKELY_NON_GAME_PHRASES = (
     "television series",
     "television program",
 )
-_ZH_HANS_LIKELY_GAME_PHRASES = (
+_CHINESE_LIKELY_GAME_PHRASES = (
     "电子游戏",
     "视频游戏",
     "计算机游戏",
     "电脑游戏",
+    "電子遊戲",
+    "視頻遊戲",
+    "計算機遊戲",
+    "電腦遊戲",
 )
-_ZH_HANS_LIKELY_NON_GAME_PHRASES = (
+_CHINESE_LIKELY_NON_GAME_PHRASES = (
     "电影",
     "小说",
     "歌曲",
@@ -98,6 +103,13 @@ _ZH_HANS_LIKELY_NON_GAME_PHRASES = (
     "电视电影",
     "电视节目",
     "虚构人物",
+    "電影",
+    "小說",
+    "音樂專輯",
+    "電視劇",
+    "電視電影",
+    "電視節目",
+    "虛構人物",
 )
 _GAMEPLAY_PERSON_PHRASES = (
     "first person",
@@ -188,17 +200,21 @@ class GameIdentityMatchService:
         self, request: GameIdentityMatchResolveRequest
     ) -> GameIdentityMatchServiceResult:
         igdb_request, wikidata_request = request.provider_requests()
-        tasks: dict[ProviderName, asyncio.Task[_ProviderAttempt]] = {
-            "igdb": asyncio.create_task(
-                self._resolve_igdb(igdb_request),
-                name="g11a-igdb-identity",
-            ),
-        }
+        tasks: dict[ProviderName, asyncio.Task[_ProviderAttempt]] = {}
         if not self._igdb_only:
             tasks["wikidata"] = asyncio.create_task(
                 self._resolve_wikidata(wikidata_request),
                 name="g11a-wikidata-identity",
             )
+        # One IGDB query, still inside the shared deadline and durable allowance.
+        # For Han names, use an already projected source name when unambiguous.
+        # No model translation, extra provider attempt, or automatic selection.
+        tasks["igdb"] = asyncio.create_task(
+            self._resolve_igdb_with_names(igdb_request, tasks["wikidata"])
+            if "wikidata" in tasks and _has_han_name(request.game_name)
+            else self._resolve_igdb(igdb_request),
+            name="g11a-igdb-identity",
+        )
         pending: set[asyncio.Task[_ProviderAttempt]] = set()
         try:
             _, pending = await asyncio.wait(
@@ -261,6 +277,21 @@ class GameIdentityMatchService:
             warnings=_aggregate_warnings(data.provider_statuses, len(data.matches)),
         )
 
+    async def _resolve_igdb_with_names(
+        self,
+        request: NameIdentityRequest,
+        wikidata_task: asyncio.Task[_ProviderAttempt],
+    ) -> _ProviderAttempt:
+        try:
+            wikidata = await asyncio.wait_for(
+                asyncio.shield(wikidata_task), timeout=SOURCE_NAME_WAIT_SECONDS
+            )
+        except TimeoutError:
+            # A slow secondary source must not prevent the original IGDB search.
+            return await self._resolve_igdb(request)
+        query = _source_name_request(request, wikidata)
+        return await self._resolve_igdb(query)
+
     async def _resolve_igdb(self, request: NameIdentityRequest) -> _ProviderAttempt:
         try:
             result = await self._identity_service.resolve(request)
@@ -295,6 +326,47 @@ class GameIdentityMatchService:
                 ),
             )
         return _successful_attempt("wikidata", result)
+
+
+def _has_han_name(value: str) -> bool:
+    return any("CJK UNIFIED IDEOGRAPH" in unicodedata.name(char, "") for char in value)
+
+
+def _source_name_request(
+    request: NameIdentityRequest, attempt: _ProviderAttempt
+) -> NameIdentityRequest:
+    if attempt.status != "completed":
+        return request
+    games = [
+        item
+        for item in attempt.match_enrichments
+        if item.is_video_game and item.entity_class == "video game"
+    ]
+    # Never choose the first of several games, nor use a novel's title as a game.
+    if len(games) != 1 or not isinstance(attempt.data, WikidataIdentityResolveData):
+        return request
+    # An unenriched game/unknown candidate is still an alternative, not absence.
+    if any(
+        candidate.wikidata_id != games[0].wikidata_id
+        and classify_wikidata_game_likeness(
+            candidate.description, requested_language=attempt.data.requested_language
+        )[0]
+        != "likely_non_game"
+        for candidate in attempt.data.candidates
+    ):
+        return request
+    for title in games[0].titles:
+        if _has_han_name(title) or not any(
+            "LATIN" in unicodedata.name(char, "") for char in title
+        ):
+            continue
+        try:
+            return NameIdentityRequest.model_validate(
+                {**request.model_dump(), "game_name": title}
+            )
+        except ValidationError:
+            continue
+    return request
 
 
 def _successful_attempt(
@@ -549,13 +621,12 @@ def classify_wikidata_game_likeness(
         )
         for phrase in _LIKELY_NON_GAME_PHRASES
     )
-    if requested_language == "zh-Hans":
-        game = game or any(
-            phrase in normalized for phrase in _ZH_HANS_LIKELY_GAME_PHRASES
-        )
-        non_game = non_game or any(
-            phrase in normalized for phrase in _ZH_HANS_LIKELY_NON_GAME_PHRASES
-        )
+    # Search may return a fallback-language description. Recognize only the
+    # explicit game/non-game phrases, independently of the presentation language.
+    game = game or any(phrase in normalized for phrase in _CHINESE_LIKELY_GAME_PHRASES)
+    non_game = non_game or any(
+        phrase in normalized for phrase in _CHINESE_LIKELY_NON_GAME_PHRASES
+    )
     if game and not non_game:
         return "likely_game", "wikidata_high_precision_game_phrase"
     if non_game and not game:
