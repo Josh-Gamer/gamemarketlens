@@ -156,4 +156,45 @@ For clarity, the two database regressions are (1) missing native Steam request
 admission and (2) lost provider-independent allowance/shared-lock behavior.
 Selection displaying Searching is a separate frontend state error. Contextual
 plugin help is the associated item24 interaction refinement. None was dropped
-or replaced by changing that categorization; these remain items24/26, not27.
+or replaced by that categorization; all remain within items24/26, not27.
+
+## October2 real-account follow-through
+
+After final deployment32857d8 reached Live (dep-davv2ahpmdkc73afmjlg,1m59s),
+account A completed the following hosted checks without generating/deleting a
+report. Saved inventory stayed3/5.
+
+- Undertale search returned the exact Wiki/IGDB match. Selection retained completed
+  provider statuses and announced verification; it did not display Searching.
+  Re-entering the already-bound391540 store URL returned Already linked.
+  Extension instructions stayed collapsed beneath automatic-reading guidance.
+- A separate Steam-native identity request, without an existing selection, really
+  exercised the restored server permit. It verified Undertale391540 at
+  18:29:15.753318Z and prepared Steam Store/Reviews/ITAD. Missing IGDB/Wikidata and
+  unverified OpenCritic remained explicit. This is independent of the UI shortcut.
+- Spaced Simplified33 号远征队, unspaced33号远征队, English with trailing spaces,
+  and Traditional33號遠征隊 all returned WikidataQ126462072 and IGDB305152.
+  Spaced Simplified, English and Traditional selections prepared all six source
+  associations, including Wikidata/OpenCritic. Repeated search completed normally.
+  Source display language can differ; matching relies on exact native IDs.
+- Successful selection focused the preparation title. Expedition33 artwork was
+  nonblack but remained a264x352 cover in the456x256.5 frame. Item25's wide-image
+  exit therefore remains open.
+
+The duplicate-link native1920x799 PNG passed signature/IHDR/chunk inventory,
+disk SHA256 and visual inspection:
+b48806d137b88b733c5bc7a1c5f36c962cc5ff2eef013bdec033c7a96e1beee8.
+The ordinary browser capture was JPEG and was correctly renamed before recording;
+one initial3s CDP capture timed out, then its bounded follow-up succeeded.
+Two later15s CDP captures of the separate native preparation timed out. Its
+visible DOM success is retained; no second PNG proof is claimed. A rapid automated
+fill/click initially left the input-changed state; the separately submitted
+stable form completed, without a reported service fault. Neither observation was
+silently relabelled as a successful first attempt.
+
+This closes the reported item24/26 interaction and cross-language association
+cases within the tested games and private account. Full report generation,
+installed extension Send, PDF, all supplier failure modes and whole-application
+correctness are not newly accepted by these checks. Earlier restricted-PG
+provider-independence/shared-lock and recovery preservation evidence remains the
+behavioral proof for those database rules.

@@ -18,7 +18,10 @@ retained-row/receipt preservation, rollback and independent unknown-ack readback
 no production SQL during that rehearsal. Later author-approved adoption committed
 r8da0037/SC8 at17:51:44Z; independent17:52:44Z readback matched the frozen catalog.
 Credential closed17:53:31Z; resumed Render dep-davuv6bncjis73fro2q0 Live75e1677,
-1m22s. No account/report/member/usage/recovery DML; real-account acceptance open.
+1m22s. No account/report/member/usage/recovery DML. Hosted A accepted Undertale
+selection, duplicate-link acknowledgement and independent Steam391540 verification.
+Four Expedition33 query forms agree on exact Wiki/IGDB IDs and preparation restores
+Wikidata/OpenCritic. A3/5 unchanged; item25 portrait fallback still open.
 Current source/schema guidance and adoption receipt were delivered feature/FF/main
 at77e282a162516412b46ec19010eda5908df1dea9. No report generation/deletion or new
 item27; runtime suites were not repeated for this documentation follow-up.

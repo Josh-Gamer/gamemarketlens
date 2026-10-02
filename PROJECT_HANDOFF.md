@@ -32,8 +32,15 @@ The author's fresh17:47:11Z window authorized SC8 adoption. Migration committed
 unchanged saved/preparation image catalogs. Credential process closed17:53:31Z.
 Resumed Render dep-davuv6bncjis73fro2q0 is Live at75e1677,1m22s.
 Production is now r8da0037/SC8; accounts/reports/members/usage/recovery rows
-received no DML. Real-account acceptance remains open. No live reports generated
-or deleted. Adoption receipt and affected current-source/schema guidance were
+received no DML. Hosted account A acceptance now passed Undertale selection state,
+duplicate-link acknowledgement and a separate Steam-native391540 server request.
+Four Expedition33 query forms (spaced/unspaced Simplified, English, Traditional)
+agree on WikiQ126462072/IGDB305152; Chinese/English/Traditional preparation includes
+all six source associations. No service fault, report generation/deletion or slot
+change occurred (A3/5). Item25 still shows a nonblack portrait fallback.
+Final32857d8 deployment dep-davv2ahpmdkc73afmjlg is Live,1m59s.
+Actual screenshots/limits belong to the primary record.
+Adoption receipt and affected current-source/schema guidance were
 delivered feature/FF/main at77e282a162516412b46ec19010eda5908df1dea9.
 This docs-only follow-up does not refresh runtime CI or live tests; db0e5e8
 remains the verified runtime material.

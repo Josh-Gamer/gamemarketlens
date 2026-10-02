@@ -81,7 +81,9 @@ correction](discovery-alias-native-regression.md) restores Steam verification,
 acknowledges an already-linked AppID without another request, and makes extension
 help contextual to actual store access. Local focused/PG/browser checks and full
 material CI passed. SC8 production migration and independent catalog readback
-passed October2; real-account acceptance remains open.
+passed October2. Hosted account A then verified Undertale selection states,
+the already-linked shortcut and an independent Steam-native391540 request;
+contextual plugin help remained collapsed. This follow-up generated no reports.
 
 Item25: [Wide preparation artwork](preparation-wide-images.md) now uses a16:9
 frame and visible source caption, retaining full imagery and the centered brand
@@ -107,10 +109,13 @@ spacing correction passed a real-account spaced-query readback.26A now adds a
 [bounded source-derived alias lookup](discovery-alias-native-regression.md), with
 exact cross-ID merging and local regression/PG acceptance. The same correction
 restores native permissions overwritten by SC7 and separates selection verification
-from searching. Complete CI and SC8 production adoption/readback passed; live
-reverse association remains open. These Undertale follow-ups belong to24/26,
-not a new27. Items14 and25 retain their
-separate status in the handoff.
+from searching. Complete CI and SC8 production adoption/readback passed. Hosted
+account A's spaced/unspaced Simplified, English and Traditional Expedition33
+queries now agree on WikidataQ126462072/IGDB305152; selected Chinese/English/
+Traditional results include Wikidata/OpenCritic association, with repeat searches
+completing normally. The reported26A/B/C cases are accepted within this evidence;
+original failure/cleanup unknowns remain retained. Undertale follow-ups stay in
+24/26, not27. Items14 and25 retain their separate open status in the handoff.
 
 A delivered UI language is not a translated report; a selected identity is not
 substantive evidence. The above is not full public/human/Release acceptance.
