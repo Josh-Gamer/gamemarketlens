@@ -310,8 +310,10 @@ def project_joint_source(
         return JointCollected(
             source,
             facts,
-            bool(projection.projection_limitations)
-            or bool(parent and parent.structured_projection.projection_limitations),
+            len(projection.projection_limitations) > 1
+            or bool(
+                parent and len(parent.structured_projection.projection_limitations) > 1
+            ),
             limitations[:12],
             igdb=projection,
             edition_base=parent.structured_projection if parent is not None else None,
