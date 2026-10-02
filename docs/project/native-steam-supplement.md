@@ -81,6 +81,12 @@ because report format, export and file naming do not change.
 - Initial Ruff wrapping/import errors were corrected literally. Focused mypy
   initially lacked three integration roots and rejected dynamic replacement
   kwargs; explicit typed replacements and the actual imported roots passed.
+- Material CI36947171107/job110651819371 stopped at complete typing: one old
+  edition-consumer test accessed igdb_id on the now-native union. An explicit
+  legacy-type assertion preserved all its original assertions. Review also
+  restored verified Steam-edition title priority before the native binding-title
+  fallback. Corrected43 focused cases, eight-root typing and affected Ruff passed;
+  the corrected material CI owns complete acceptance. Other CI stages were skipped.
 - Narrowing the shared pairing marker broke legacy TypeScript callers. The marker
   retained its legacy type; only the capture predicate accepts the two fields
   it actually checks. Corrected typecheck and all67 focused tests passed.

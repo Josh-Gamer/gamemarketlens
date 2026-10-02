@@ -14,7 +14,10 @@ from game_market_intel.services.joint_steam_supplement import (
     JointSupplementPairing,
     PreparedSteamSupplement,
 )
-from game_market_intel.services.steam_browser_handoff import SteamBrowserHandoffError
+from game_market_intel.services.steam_browser_handoff import (
+    SteamBrowserHandoffBeginRequest,
+    SteamBrowserHandoffError,
+)
 
 if TYPE_CHECKING:
     import test_joint_steam_supplement as supplement
@@ -64,6 +67,7 @@ def test_browser_capsule_uses_edition_title_but_retains_main_selection(
         )
         pair = registry.act(scope, action)
         assert isinstance(pair, JointSupplementPairing)
+        assert isinstance(pair.research_object, SteamBrowserHandoffBeginRequest)
         assert pair.research_object.igdb_id == 1950
         assert pair.research_object.selected_title == "Clockwork Orchard"
         assert pair.research_object.steam_expected_title == edition.TITLE

@@ -109,7 +109,11 @@ class JointSteamSupplementRegistry:
             or request.research_object_revision != selected.revision
             or str(request.steam_app_id) != binding.provider_id
             or request.steam_expected_title
-            != (binding.selected_title or selected.title)
+            != (
+                scope.steam_edition.title
+                if scope.steam_edition
+                else binding.selected_title or selected.title
+            )
         ):
             raise SteamBrowserHandoffError(
                 "source_identity_mismatch",
