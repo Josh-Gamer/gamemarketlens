@@ -7,8 +7,15 @@ from datetime import datetime
 from typing import Literal, Self
 from uuid import UUID
 
-from pydantic import Field, field_validator, model_validator
+from pydantic import (
+    Field,
+    SerializerFunctionWrapHandler,
+    field_validator,
+    model_serializer,
+    model_validator,
+)
 
+from game_market_intel.research_reports.edition_subjects import edition_base_note
 from game_market_intel.research_reports.joint_contract import (
     FACT_CAPS,
     JOINT_SECTIONS,
@@ -154,8 +161,18 @@ class JointReportExport(Closed):
     critic_evidence: JointCriticEvidence | None
     pricing: ItadSnapshot | None
     igdb_projection: IgdbGameProfileProjectionV1 | None
+    edition_base_projection: IgdbGameProfileProjectionV1 | None = None
     wikidata_projection: WikidataGameProfileProjectionV1 | None
     markdown: str = Field(min_length=1, max_length=1_048_576)
+
+    @model_serializer(mode="wrap")
+    def stable_original(
+        self, handler: SerializerFunctionWrapHandler
+    ) -> dict[str, object]:
+        value: dict[str, object] = handler(self)
+        if self.edition_base_projection is None:
+            value.pop("edition_base_projection", None)
+        return value
 
     @model_validator(mode="after")
     def consistent(self) -> Self:
@@ -307,6 +324,9 @@ def render_joint_markdown(
                 "",
             ]
         )
+        note = edition_base_note(value, section)
+        if note is not None:
+            lines.extend([plain(note), ""])
         for key in section.claim_ids:
             claim = claims[key]
             lines.append(
@@ -340,6 +360,7 @@ def render_joint_markdown(
                             b.game_type == "single_game_bundle"
                             if _legacy_price_wording
                             else b.stream == "igdb"
+                            and value.descriptor.scope.base_for("itad") is None
                             and b.game_type not in {"base_game", "unknown"}
                             for b in value.descriptor.scope.bindings
                         ),

@@ -4,11 +4,15 @@ from __future__ import annotations
 
 from collections.abc import Iterable
 
+from game_market_intel.research_reports.edition_base import EditionBase
 from game_market_intel.research_reports.joint_contract import JointBinding
 
 
 def wikidata_critic_cross_id(
-    bindings: Iterable[JointBinding], igdb_id: str | None
+    bindings: Iterable[JointBinding],
+    igdb_id: str | None,
+    *,
+    base: EditionBase | None = None,
 ) -> bool:
     rows = {binding.stream: binding for binding in bindings}
     wiki, critic = rows.get("wikidata"), rows.get("opencritic")
@@ -24,12 +28,25 @@ def wikidata_critic_cross_id(
     if igdb_id is None:
         return False
     edge = f"wikidata:{wiki.provider_id}/igdb:{igdb_id}"
+    prefix = base.evidence_references if base is not None else ()
     return (
         wiki.method == critic.method == "official_cross_id"
+        and (
+            base is None
+            or (
+                igdb_id == str(base.igdb_id)
+                and wiki.selected_title == critic.selected_title == base.title
+                and set(prefix).issubset(wiki.evidence_references)
+            )
+        )
         and (
             edge in wiki.evidence_references
             or f"igdb:{igdb_id}/wikidata:{wiki.provider_id}" in wiki.evidence_references
         )
         and critic.evidence_references
-        == (edge, f"wikidata:{wiki.provider_id}/opencritic:{critic.provider_id}")
+        == (
+            *prefix,
+            edge,
+            f"wikidata:{wiki.provider_id}/opencritic:{critic.provider_id}",
+        )
     )

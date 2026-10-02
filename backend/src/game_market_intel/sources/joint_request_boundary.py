@@ -13,6 +13,7 @@ from game_market_intel.research_reports.joint_contract import (
     Stream,
 )
 from game_market_intel.sources.igdb_critic_identity import IgdbCriticGameProfileAdapter
+from game_market_intel.sources.igdb_edition_profile import BASE_PROFILE_FIELDS
 
 
 def request_boundary(
@@ -50,14 +51,14 @@ def request_boundary(
         if endpoint in endpoints and not params:
             key, cap = endpoints[endpoint]
             if key == "games":
-                expected = (
-                    IgdbCriticGameProfileAdapter()
-                    .build_query(
-                        int(binding.provider_id),
-                    )
-                    .encode("utf-8")
+                query = IgdbCriticGameProfileAdapter().build_query(
+                    int(binding.provider_id)
                 )
-                if request.content != expected:
+                if scope.edition_base is not None:
+                    query = query.replace(
+                        "fields ", "fields " + BASE_PROFILE_FIELDS + ",", 1
+                    )
+                if request.content != query.encode("utf-8"):
                     raise JointStop("identity_conflict")
             elif key == "validate":
                 if request.content:

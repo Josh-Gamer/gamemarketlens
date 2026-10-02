@@ -3,10 +3,14 @@
 from __future__ import annotations
 
 import json
+from datetime import datetime
 from typing import TYPE_CHECKING
 
 from game_market_intel.research_reports.joint_projection import project_joint_source
+from game_market_intel.sources.igdb_critic_identity import CriticBoundIgdbProfile
+from game_market_intel.sources.igdb_edition_profile import EditionBoundIgdbProfile
 from game_market_intel.sources.igdb_game_profile import (
+    IgdbGameProfileProjectionV1,
     IgdbProjectionScopeEvent,
     ProjectedIgdbGameProfile,
 )
@@ -14,6 +18,37 @@ from game_market_intel.sources.wikidata_game_profile import ProjectedWikidataGam
 
 if TYPE_CHECKING:
     from game_market_intel.research_reports.joint_report import JointReportExport
+
+
+def _igdb_original(
+    profile: IgdbGameProfileProjectionV1,
+    retrieved_at: datetime,
+    parent: IgdbGameProfileProjectionV1 | None = None,
+) -> CriticBoundIgdbProfile:
+    selected = CriticBoundIgdbProfile(
+        source_game_id=profile.source_game_id,
+        title=profile.canonical_title,
+        canonical_url=profile.canonical_url,
+        retrieved_at=retrieved_at,
+        content_text=json.dumps(profile.canonical_dict(), ensure_ascii=False),
+        structured_projection=profile,
+        # Joint facts exclude legacy limitation drafts, while retaining disclosures.
+        limitation_events=(IgdbProjectionScopeEvent(),),
+        steam_app_id=None,
+    )
+    if parent is None:
+        return selected
+    return EditionBoundIgdbProfile(
+        source_game_id=selected.source_game_id,
+        title=selected.title,
+        canonical_url=selected.canonical_url,
+        retrieved_at=selected.retrieved_at,
+        content_text=selected.content_text,
+        structured_projection=selected.structured_projection,
+        limitation_events=selected.limitation_events,
+        steam_app_id=None,
+        base_profile=_igdb_original(parent, retrieved_at),
+    )
 
 
 def validate_metadata_originals(value: JointReportExport) -> None:
@@ -25,20 +60,14 @@ def validate_metadata_originals(value: JointReportExport) -> None:
         ("wikidata" in sources) != (wd is not None)
     ):
         raise ValueError("Missing typed joint metadata projection.")
+    parent = value.edition_base_projection
+    expected_parent = (
+        igdb is not None and value.descriptor.scope.edition_base is not None
+    )
+    if expected_parent != (parent is not None):
+        raise ValueError("Missing or unbound base-game metadata projection.")
     if igdb is not None:
-        projections.append(
-            ProjectedIgdbGameProfile(
-                source_game_id=igdb.source_game_id,
-                title=igdb.canonical_title,
-                canonical_url=igdb.canonical_url,
-                retrieved_at=sources["igdb"].retrieved_at,
-                content_text=json.dumps(igdb.canonical_dict(), ensure_ascii=False),
-                structured_projection=igdb,
-                # Joint facts exclude the old one-source/truncation limitation drafts.
-                # Retained projection_limitations remain the source of disclosures.
-                limitation_events=(IgdbProjectionScopeEvent(),),
-            )
-        )
+        projections.append(_igdb_original(igdb, sources["igdb"].retrieved_at, parent))
     if wd is not None:
         projections.append(
             ProjectedWikidataGameProfile(

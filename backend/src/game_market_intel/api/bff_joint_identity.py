@@ -12,6 +12,7 @@ from pydantic import (
     model_serializer,
 )
 
+from game_market_intel.research_reports.edition_base import EditionBase
 from game_market_intel.research_reports.joint_contract import (
     BindingExclusion,
     JointBinding,
@@ -45,6 +46,7 @@ class JointIdentityData(Closed):
     report_generated: Literal[False] = False
     steam_candidate: JointSteamCandidate | None = None
     steam_edition: SteamEdition | None = None
+    edition_base: EditionBase | None = None
 
     _utc = field_validator("verified_at", "expires_at")(utc)
 
@@ -55,4 +57,6 @@ class JointIdentityData(Closed):
         value: dict[str, object] = handler(self)
         if self.steam_edition is None:
             value.pop("steam_edition", None)
+        if self.edition_base is None:
+            value.pop("edition_base", None)
         return value

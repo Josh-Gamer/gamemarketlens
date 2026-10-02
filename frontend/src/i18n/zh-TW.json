@@ -1468,5 +1468,8 @@
   "View extension steps": "查看擴充功能操作步驟",
   "Continue with available sources": "使用現有來源繼續",
   "Return to research to select this game and prepare a page supplement": "返回研究頁，選擇這款遊戲並準備頁面補充",
-  "Steam page access and optional supplement": "Steam 頁面存取與選用補充"
+  "Steam page access and optional supplement": "Steam 頁面存取與選用補充",
+  "Selected edition: {edition}. Verified base game: {base}. Shared evidence is labelled by game; a base-game price is not this edition’s price.": "所選版本：{edition}；已核實的遊戲本體：{base}。共用資料會註明對應遊戲；本體價格不代表此版本的價格。",
+  "Selected edition: {edition}. Verified base game: {base}. This chapter includes base-game evidence; it does not establish edition-exclusive features or prices.": "所選版本：{edition}；已核實的遊戲本體：{base}。本章包含遊戲本體的資料，不能據此確認版本專屬內容或價格。",
+  "Prices below are for the base game {base}. No verified price for {edition} is available.": "以下價格屬於遊戲本體 {base}，尚無經過核實的 {edition} 價格。"
 }

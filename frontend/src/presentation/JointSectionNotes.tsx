@@ -3,8 +3,9 @@ import { UiText } from "../i18n/InterfaceLanguage";
 import { editionNote, sectionNotes } from "./sectionNotes";
 
 export function SectionNotes({ value, section }: { value: JointReportExport; section: JointSection }) {
-  if (!section.limitation) return null;
   const notes = sectionNotes(value, section), edition = editionNote(value, section);
+  if (!section.limitation) return edition
+    ? <p className="gml-status-banner"><UiText text={edition.text} values={edition.values} /></p> : null;
   return <>{edition && <p className="gml-status-banner"><UiText text={edition.text} values={edition.values} /></p>}
     <details className="gml-report-limitation">
     <summary><UiText text="Evidence limits and checks" /></summary>

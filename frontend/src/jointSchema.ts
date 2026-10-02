@@ -81,7 +81,8 @@ function validate(value: unknown, schema: Schema, depth: number): boolean {
         // Optional additions preserve previously saved canonical artifact bytes.
         const properties = Object.entries(schema.properties).filter(([key]) =>
           !(!Object.hasOwn(value, key) && (schema === definitions.JointDescriptor && key === "steam_supplement" ||
-            schema === definitions.JointScope && ["binding_exclusions", "steam_edition"].includes(key) ||
+            schema === definitions.JointScope && ["binding_exclusions", "steam_edition", "edition_base"].includes(key) ||
+            schema === contract && key === "edition_base_projection" ||
             schema === definitions.JointBinding && key === "selected_title" ||
             schema === definitions.WikidataGameProfileProjectionV1 && key === "statement_contexts")));
         return exact(value, properties.map(([key]) => key)) &&

@@ -10,6 +10,8 @@ import { snapshot as criticSnapshot, type CriticSelection,
   OPINION_PREFIX } from "./opencriticEvidence";
 import { exact, integer, jointOutcomesSchema, jointSchema, jointSteamBindingSchema, object, same, stamp, text } from "./jointSchema";
 import { supplementEvidenceValid, type SteamSupplementProvenance } from "./jointSteamSupplement";
+import { baseFor, baseReferences, editionBaseOriginal, editionBaseProof, editionBaseScope,
+  subjectIgdbId, type EditionBase } from "./editionBase";
 
 export const JOINT_OPERATION = "research_report_joint_game_evidence_run" as const;
 export const JOINT_STREAMS = ["igdb", "wikidata", "steam_store", "steam_reviews", "opencritic", "itad"] as const;
@@ -35,6 +37,7 @@ export interface SteamEdition {
 export interface JointScope {
   binding_exclusions?: BindingExclusion[];
   steam_edition?: SteamEdition | null;
+  edition_base?: EditionBase | null;
   research_object: ResearchObject; requested_streams: JointStream[]; bindings: JointBinding[];
   use_versions: { stream: JointStream; version: string; storage: boolean; model_text: boolean;
     model_metrics: boolean; display: boolean; export: boolean; retention_until: string | null }[];
@@ -85,6 +88,7 @@ export interface JointReportExport {
   critic_evidence: { projection: JointCritics; selection: CriticSelection } | null;
   pricing: JointPrices | null;
   igdb_projection: Record<string, unknown> | null; wikidata_projection: Record<string, unknown> | null;
+  edition_base_projection?: Record<string, unknown> | null;
   markdown: string;
 }
 export interface JointRunData {
@@ -105,6 +109,7 @@ export interface JointIdentity {
   trial_ends_at?: string | null;
   private_access?: boolean;
   steam_edition?: SteamEdition | null;
+  edition_base?: EditionBase | null;
   steam_candidate?: { title: string; binding: JointBinding; source_url: string } | null;
 }
 export interface JointInsufficient {
@@ -123,6 +128,7 @@ export function isJointIdentity(value: unknown): value is JointIdentity {
   const fields = ["operation", "selection", "requested_streams", "verified_at", "expires_at", "fresh_source_requests", "report_generated"];
   if (object(value) && Object.hasOwn(value, "steam_candidate")) fields.push("steam_candidate");
   if (object(value) && Object.hasOwn(value, "steam_edition")) fields.push("steam_edition");
+  if (object(value) && Object.hasOwn(value, "edition_base")) fields.push("edition_base");
   if (object(value) && Object.hasOwn(value, "bound_streams")) fields.push("bound_streams");
   if (object(value) && Object.hasOwn(value, "trial_ends_at")) fields.push("trial_ends_at");
   if (object(value) && Object.hasOwn(value, "private_access")) fields.push("private_access");
@@ -134,6 +140,16 @@ export function isJointIdentity(value: unknown): value is JointIdentity {
       !stamp(value.verified_at) || !stamp(value.expires_at)) return false;
   const candidate = value.steam_candidate;
   const edition = value.steam_edition;
+  const base = value.edition_base, boundStreams = value.bound_streams;
+  const candidateRefs = object(candidate) && object(candidate.binding) ? candidate.binding.evidence_references : null;
+  if (base != null && (
+    value.private_access !== true || edition != null || selectionSource(value.selection) !== "IGDB" ||
+    !editionBaseProof(base, selectionId(value.selection)) ||
+    !Array.isArray(boundStreams) || !base.inherited_streams.every(stream => boundStreams.includes(stream)) ||
+    base.inherited_streams.includes("steam_store") && (!object(candidate) || !object(candidate.binding) ||
+      candidate.title !== base.title || candidate.binding.selected_title !== base.title ||
+      !Array.isArray(candidateRefs) ||
+      !baseReferences(base).every(ref => candidateRefs.includes(ref))))) return false;
   if (edition != null && (
     value.private_access !== true || !object(candidate) ||
     selectionSource(value.selection) !== "IGDB" || !editionProofValid(edition, selectionId(value.selection)) ||
@@ -191,10 +207,14 @@ function wikidataCriticBinding(scope: JointScope): boolean {
   const wiki = scope.bindings.find(b => b.stream === "wikidata");
   const critic = scope.bindings.find(b => b.stream === "opencritic");
   if (!wiki || !critic || wiki.method !== "official_cross_id" || critic.method !== "official_cross_id") return false;
-  const edge = "wikidata:" + wiki.provider_id + "/igdb:" + scope.research_object.canonical_source_id;
-  const reverse = "igdb:" + scope.research_object.canonical_source_id + "/wikidata:" + wiki.provider_id;
-  return (wiki.evidence_references.includes(edge) || wiki.evidence_references.includes(reverse)) &&
-    same(critic.evidence_references, [edge, "wikidata:" + wiki.provider_id + "/opencritic:" + critic.provider_id]);
+  const base = baseFor(scope, "opencritic"), id = subjectIgdbId(scope, "opencritic");
+  const prefix = base ? baseReferences(base) : [];
+  const edge = "wikidata:" + wiki.provider_id + "/igdb:" + id;
+  const reverse = "igdb:" + id + "/wikidata:" + wiki.provider_id;
+  return (!base || wiki.selected_title === base.title && critic.selected_title === base.title &&
+    prefix.every(ref => wiki.evidence_references.includes(ref))) &&
+    (wiki.evidence_references.includes(edge) || wiki.evidence_references.includes(reverse)) &&
+    same(critic.evidence_references, [...prefix, edge, "wikidata:" + wiki.provider_id + "/opencritic:" + critic.provider_id]);
 }
 function bundleProofValid(id: string, steam: string, refs: string[], base?: string): boolean {
   const prefix = "igdb:" + id;
@@ -235,7 +255,8 @@ function steamEditionValid(scope: JointScope): boolean {
 export function isJointReport(value: unknown): value is JointReportExport {
   if (!jointSchema(value)) return false;
   const v = value as JointReportExport, r = v.report, scope = v.descriptor.scope;
-  if (!supplementEvidenceValid(v) || !singleGameBundleValid(scope) || !steamEditionValid(scope)) return false;
+  if (!supplementEvidenceValid(v) || !singleGameBundleValid(scope) || !steamEditionValid(scope) ||
+      !editionBaseScope(scope) || !editionBaseOriginal(v)) return false;
   const facts = new Map(r.structured_facts.map((f) => [f.fact_id, f]));
   const sources = new Map(r.source_records.map((s) => [s.source_id, s]));
   const claims = new Map(r.report_claims.map((c) => [c.claim_id, c]));
@@ -302,10 +323,11 @@ export function isJointReport(value: unknown): value is JointReportExport {
       scope.bindings.some(b => b.stream === "steam_store" || b.stream === "steam_reviews") &&
       scope.bindings.find(b => b.stream === "itad")?.method !== "author_confirmed_candidate";
     if ((legacy ? !priceSnapshot(p) || !("igdb_id" in p.binding) ||
-        p.binding.igdb_id !== Number(scope.steam_edition?.igdb_id ?? scope.research_object.canonical_source_id) :
+        p.binding.igdb_id !== Number(scope.steam_edition?.igdb_id ?? subjectIgdbId(scope, "itad")) :
         !nativePriceSnapshot(p, scope)) || offers.length !== p.offers.length ||
         (scope.steam_edition != null && (p.title.toLocaleLowerCase() !== scope.steam_edition.title.toLocaleLowerCase() ||
           p.binding.steam_app_id !== scope.steam_edition.steam_app_id)) ||
+        (baseFor(scope, "itad") !== null && p.title.toLocaleLowerCase() !== scope.edition_base!.title.toLocaleLowerCase()) ||
         p.binding.selection_revision !== scope.research_object.revision ||
         p.binding.itad_id !== scope.bindings.find((b) => b.stream === "itad")?.provider_id ||
         !offers.every((f, i) => {
@@ -322,11 +344,12 @@ export function isJointReport(value: unknown): value is JointReportExport {
     const opinions = r.report_claims.filter((c) => c.classification === "analysis_inference");
     const legacy = scope.research_object.canonical_source === "IGDB";
     if ((legacy ? !criticSnapshot(projection, true) || !("igdb_id" in projection.binding) ||
-        projection.binding.igdb_id !== Number(scope.research_object.canonical_source_id) ||
+        projection.binding.igdb_id !== Number(subjectIgdbId(scope, "opencritic")) ||
         ((projection.binding.selection_method === "wikidata_cross_id") !== wikidataCriticBinding(scope)) :
         !nativeCriticSnapshot(projection, scope)) ||
         !unique([...selection.high, ...selection.low]) ||
         !unique(selection.opinion_fact_ids) ||
+        (baseFor(scope, "opencritic") !== null && projection.title.toLocaleLowerCase() !== scope.edition_base!.title.toLocaleLowerCase()) ||
         projection.binding.selection_revision !== scope.research_object.revision ||
         (scope.steam_edition != null && projection.binding.steam_app_id !== null) ||
         String(projection.binding.opencritic_game_id) !== scope.bindings.find((b) => b.stream === "opencritic")?.provider_id ||

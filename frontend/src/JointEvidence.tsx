@@ -90,7 +90,7 @@ export function JointPrices({ value }: { value: JointReportExport }) {
     <p><UiText text={"ITAD catalog mapping · US · selected Windows product · Steam 61 / GOG 35. Quotes preserve supplier precision and affiliate URLs. No currency conversion or price ranking. Catalog mapping does not independently verify equivalent shop SKUs or editions."} /></p>
     <p><UiText text={"Retrieved: "} />{p.retrieved_at}<UiText text={". Reopening does not refresh prices. Quotes are not checkout guarantees."} /></p>
     <div className={styles.metrics}>{p.offers.map((o) => <article className={styles.offer} key={o.shop.id}>
-      <h4>{o.shop.name}</h4><p className={styles.price}><UiText text={moneyLabel(o.price.amount, o.price.currency)} /></p>
+      <h4>{o.shop.name}{value.descriptor.scope.edition_base && " · " + p.title}</h4><p className={styles.price}><UiText text={moneyLabel(o.price.amount, o.price.currency)} /></p>
       <p><UiText text={"Prices are rounded to two decimals for display. Original supplier precision is retained in the JSON export."} /></p>
       <dl><dt><UiText text={"Regular price"} /></dt><dd><UiText text={moneyLabel(o.regular.amount, o.regular.currency)} /></dd>
         <dt><UiText text={"Supplier discount"} /></dt><dd><UiText text={percentLabel(o.cut)} /></dd><dt><UiText text={"Supplier timestamp"} /></dt><dd>{o.timestamp}</dd>

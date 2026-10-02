@@ -1,4 +1,5 @@
 import type { JointReportExport, JointSection } from "../jointReport";
+import { baseFor } from "../editionBase";
 
 export type ReaderNote = { text: string; values?: Record<string, string | number> };
 export function sectionStatus(section: JointSection): string {
@@ -11,7 +12,20 @@ export function sectionStatus(section: JointSection): string {
 
 /** Edition attribution remains visible even when detailed limits are collapsed. */
 export function editionNote(value: JointReportExport, section: JointSection): ReaderNote | null {
-  const edition = value.descriptor.scope.steam_edition;
+  const scope = value.descriptor.scope, base = scope.edition_base;
+  if (base) {
+    if (section.section_id === "pricing_and_promotions" && baseFor(scope, "itad") && value.pricing) return {
+      text: "Prices below are for the base game {base}. No verified price for {edition} is available.",
+      values: { base: base.title, edition: value.report.research_object.title },
+    };
+    if (section.section_id === "executive_summary" || value.report.structured_facts.some(fact =>
+      section.fact_ids.includes(fact.fact_id) && (baseFor(scope, fact.stream) ||
+        fact.stream === "igdb" && fact.locator.startsWith("/edition_base/")))) return {
+      text: "Selected edition: {edition}. Verified base game: {base}. This chapter includes base-game evidence; it does not establish edition-exclusive features or prices.",
+      values: { base: base.title, edition: value.report.research_object.title },
+    };
+  }
+  const edition = scope.steam_edition;
   if (!edition || !["executive_summary", "product_positioning", "core_experience_and_differentiation",
     "strengths", "weaknesses_and_player_pain_points", "player_feedback_themes", "pricing_and_promotions"].includes(section.section_id)) return null;
   return {

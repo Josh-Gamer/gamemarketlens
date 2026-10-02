@@ -19,6 +19,7 @@ from game_market_intel.identity.wikidata_transport import (
     WikidataTransportTimeoutError,
     WikidataTransportUpstreamError,
 )
+from game_market_intel.research_reports.edition_bindings import label_base
 from game_market_intel.research_reports.joint_contract import (
     JointBinding,
     JointMissing,
@@ -106,10 +107,19 @@ async def _selected_wikidata_binding(
             raise JointMissing("binding_unverified")
         raise JointStop("identity_conflict")
     row = rows[0]
-    igdb = scope.research_object.canonical_source_id
+    base = scope.base_for("wikidata")
+    if (
+        base is None
+        and existing is None
+        and scope.edition_base is not None
+        and row.igdb_game_ids == (str(scope.edition_base.igdb_id),)
+    ):
+        base = scope.edition_base
+    igdb = str(base.igdb_id) if base else scope.research_object.canonical_source_id
     steam = (
         None
         if scope.steam_edition is not None
+        or igdb != scope.subject_igdb_id("steam_store")
         else next(
             (b.provider_id for b in scope.bindings if b.stream == "steam_store"), None
         )
@@ -156,6 +166,8 @@ async def _selected_wikidata_binding(
         platform="provider_native",
         region="provider_native",
     )
+    if base is not None:
+        wiki_binding = label_base(wiki_binding, base)
     result: tuple[JointBinding, ...] = () if existing is not None else (wiki_binding,)
     critic_id = opencritic_id(payload, qid) if discover_critic else None
     if critic_id is not None and row.igdb_game_ids == (igdb,):
@@ -173,4 +185,9 @@ async def _selected_wikidata_binding(
                 region="provider_native",
             ),
         )
-    return result
+    return tuple(
+        label_base(binding, base)
+        if base is not None and binding.stream == "opencritic"
+        else binding
+        for binding in result
+    )

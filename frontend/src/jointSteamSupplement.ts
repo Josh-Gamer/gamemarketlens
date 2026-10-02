@@ -2,6 +2,7 @@ import type { JointIdentity, JointReportExport } from "./jointReport";
 import type { SteamBrowserCaptureMessage } from "./steamBrowserHandoff";
 import { exact, same, stamp } from "./jointSchema";
 import { steamAppIdFromInput } from "./steamCandidates";
+import { baseFor } from "./editionBase";
 
 export interface SteamSupplementProvenance {
   input_version: 1; method: "user_supplied_steam_store_capsule";
@@ -41,14 +42,17 @@ export function supplementSubmission(pairing: JointSupplementPairing, capture: S
 export function supplementEvidenceValid(value: JointReportExport): boolean {
   const supplement = value.descriptor.steam_supplement;
   const source = value.report.source_records.find(row => row.stream === "steam_store");
-  if (supplement === undefined) return source?.attribution !== "Steam Store — user-supplied public product page";
+  const base = baseFor(value.descriptor.scope, "steam_store");
+  const attribution = ("Steam Store — user-supplied public product page" +
+    (base ? " — base game: " + base.title : "")).slice(0, 200);
+  if (supplement === undefined) return source?.attribution !== attribution;
   if (!supplement || !value.descriptor.scope.requested_streams.includes("steam_store") ||
       !/^https:\/\/store\.steampowered\.com\/app\/[1-9][0-9]{0,9}(?:\/[A-Za-z0-9_-]+)?\/$/.test(supplement.page_url) ||
       supplement.page_url.length > 2048 ||
       steamAppIdFromInput(supplement.page_url) !== supplement.steam_app_id ||
       value.descriptor.scope.bindings.find(row => row.stream === "steam_store")?.provider_id !== String(supplement.steam_app_id) ||
       source?.content_sha256 !== supplement.content_sha256 || source.retrieved_at !== supplement.received_at ||
-      source.attribution !== "Steam Store — user-supplied public product page" ||
+      source.attribution !== attribution ||
       source.provider_source_id !== String(supplement.steam_app_id)) return false;
   const outcome = value.outcomes.find(row => row.stream === "steam_store");
   return outcome?.disposition === "acquired" && outcome.attempt_count === 0 &&

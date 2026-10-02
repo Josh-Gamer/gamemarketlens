@@ -244,8 +244,11 @@ class BffTrialResearch:
             edition_reason = "binding_unverified"
             edition_exclusions: tuple[BindingExclusion, ...] = ()
             related = selected_adapter.steam_edition if selected_adapter else None
+            edition_base = selected_adapter.edition_base if selected_adapter else None
+            base_candidate = selected_adapter.version_base if selected_adapter else None
             if (
                 related is not None
+                and edition_base is None
                 and candidate.entity_class != "bundle"
                 and not any(
                     e.source.casefold() == "steam" for e in candidate.external_ids
@@ -323,6 +326,8 @@ class BffTrialResearch:
                 now=self.clock(),
                 bundle_proof=bundle_proof,
                 steam_edition=steam_edition,
+                edition_base=edition_base,
+                base_candidate=base_candidate,
                 binding_exclusions=edition_exclusions,
                 use_versions=tuple(
                     use.with_deadline(window.retention_until)
@@ -395,6 +400,8 @@ class BffTrialResearch:
                 now=self.clock(),
                 bundle_proof=bundle_proof,
                 steam_edition=steam_edition,
+                edition_base=edition_base,
+                base_candidate=base_candidate,
                 use_versions=scope.use_versions,
                 additional_bindings=(*wiki, *additional),
                 binding_exclusions=tuple(failed.values()),
@@ -431,12 +438,13 @@ class BffTrialResearch:
                 trial_ends_at=None if window.private_access else window.ends_at,
                 private_access=window.private_access,
                 steam_edition=steam_edition,
+                edition_base=scope.edition_base,
                 steam_candidate=(
                     JointSteamCandidate(
                         title=(
                             steam_edition.title
                             if steam_edition is not None
-                            else selected.selected_title
+                            else steam.selected_title or selected.selected_title
                         ),
                         binding=steam,
                         source_url=(

@@ -1468,5 +1468,8 @@
   "View extension steps": "查看扩展操作步骤",
   "Continue with available sources": "使用现有来源继续",
   "Return to research to select this game and prepare a page supplement": "返回研究页，选择这款游戏并准备页面补充",
-  "Steam page access and optional supplement": "Steam 页面访问与可选补充"
+  "Steam page access and optional supplement": "Steam 页面访问与可选补充",
+  "Selected edition: {edition}. Verified base game: {base}. Shared evidence is labelled by game; a base-game price is not this edition’s price.": "所选版本：{edition}；已核实的游戏本体：{base}。共用资料会注明对应游戏；本体价格不代表此版本的价格。",
+  "Selected edition: {edition}. Verified base game: {base}. This chapter includes base-game evidence; it does not establish edition-exclusive features or prices.": "所选版本：{edition}；已核实的游戏本体：{base}。本章包含游戏本体的资料，不能据此确认版本专属内容或价格。",
+  "Prices below are for the base game {base}. No verified price for {edition} is available.": "以下价格属于游戏本体 {base}，尚无经过核实的 {edition} 价格。"
 }

@@ -32,9 +32,14 @@ responses do not call the model or consume a saved-report slot. Database adoptio
 and dated live evidence remain owned by the runtime baseline.
 IGDB selection also supports remakes, remasters, ports, expanded games,
 standalone expansions, separately identified DLCs, expansions, episodes and
-editions. The selected ID/type/edition is preserved; parent/base-game evidence is
-not inherited. A verified single-Steam
-product containing one base game plus its own DLCs may generate a product report;
+editions. The selected ID/type/edition is preserved. An explicit, independently
+revalidated IGDB version_parent can supply separately labelled base-game metadata
+and auxiliary source identities. Each inherited binding retains the exact parent
+relationship; a distinct verified edition identity keeps its own evidence.
+Web, Markdown and PDF identify both subjects. Base prices never establish a
+Deluxe price; concrete edition purchase options are not yet collected by this
+path. See [edition/base research](../project/edition-base-research.md).
+A verified single-Steam product containing one base game plus its own DLCs may generate a product report;
 multi-game collections remain inspection-only. When a selected game lacks its own
 Steam ID, a unique, explicitly related product of that form may supply labelled
 Steam Store/Reviews and ITAD evidence while the main game remains unchanged.
@@ -45,8 +50,9 @@ verified critic binding skips redundant title search; detail collection still
 checks supplied IDs, title and the selected product type. Private add-on selection
 also accepts exact-ID Wikidata DLC/expansion entities and ITAD DLC products;
 OpenCritic types must match the selected base/remake/remaster/add-on category.
-Price wording identifies a selected product for derivative types. No parent
-identity or multi-game package is substituted. Missing or ambiguous relations remain
+Price wording identifies the actual subject for derivative types. A verified
+version parent never replaces the selected identity, and no multi-game package
+is substituted. Missing or ambiguous relations remain
 missing coverage. Source availability and evidence sufficiency
 are verified after selection, not guaranteed by search. Joint direct Store and
 C17 inputs compare verified product titles ignoring capitalization only, preserving

@@ -56,6 +56,7 @@ from game_market_intel.services.research_report_execution import (
     ResearchReportSyncExecutor,
 )
 from game_market_intel.sources.igdb_critic_identity import CriticBoundIgdbProfile
+from game_market_intel.sources.igdb_edition_profile import EditionBoundIgdbProfile
 from game_market_intel.sources.igdb_game_profile import (
     IgdbGameProfileSourceError,
     IgdbGameProfileSourceService,
@@ -164,17 +165,25 @@ class JointCollectorResources:
             native_edge(scope, stream)
         if stream == "opencritic" and self.critic_key is not None:
             method = bindings[stream].method
+            base_subject = scope.base_for(stream)
             wiki_critic = wikidata_critic_cross_id(
-                scope.bindings, igdb.provider_id if igdb is not None else None
+                scope.bindings,
+                scope.subject_igdb_id("opencritic"),
+                base=scope.base_for("opencritic"),
             )
             return await OpenCriticCriticSource(
                 self.critic_key(),
                 transport=transport,
             ).acquire(
-                igdb_id=int(igdb.provider_id) if legacy and igdb is not None else None,
+                igdb_id=int(scope.subject_igdb_id(stream) or "")
+                if legacy and igdb is not None
+                else None,
                 steam_app_id=(
                     int(steam.provider_id)
-                    if steam is not None and scope.steam_edition is None
+                    if steam is not None
+                    and scope.steam_edition is None
+                    and scope.subject_igdb_id(stream)
+                    == scope.subject_igdb_id(steam.stream)
                     else None
                 ),
                 title=bindings[stream].selected_title or selected.title,
@@ -190,7 +199,9 @@ class JointCollectorResources:
                     else "official_steam_cross_id"
                 ),
                 allow_missing_game_type=one_root is not None,
-                selected_game_type=igdb.game_type
+                selected_game_type=base_subject.game_type
+                if base_subject is not None
+                else igdb.game_type
                 if legacy and igdb is not None
                 else "base_game",
                 native_wikidata_id=bindings["wikidata"].provider_id
@@ -212,7 +223,7 @@ class JointCollectorResources:
                 igdb_id=int(
                     scope.steam_edition.igdb_id
                     if scope.steam_edition is not None
-                    else igdb.provider_id
+                    else scope.subject_igdb_id(stream) or ""
                 )
                 if legacy and igdb is not None
                 else None,
@@ -601,10 +612,17 @@ class JointGameEvidenceService:
                             steam = bindings.get("steam_store") or bindings.get(
                                 "steam_reviews"
                             )
+                            steam_profile = (
+                                value.base_profile
+                                if isinstance(value, EditionBoundIgdbProfile)
+                                and steam is not None
+                                and scope.base_for(steam.stream) is not None
+                                else value
+                            )
                             if (
                                 steam is not None
                                 and scope.steam_edition is None
-                                and str(value.steam_app_id) != steam.provider_id
+                                and str(steam_profile.steam_app_id) != steam.provider_id
                             ):
                                 if canonical_stream != "igdb":
                                     raise JointStop("identity_conflict")
@@ -628,7 +646,8 @@ class JointGameEvidenceService:
                                             )
                                             and not wikidata_critic_cross_id(
                                                 scope.bindings,
-                                                scope.research_object.canonical_source_id,
+                                                scope.subject_igdb_id("opencritic"),
+                                                base=scope.base_for("opencritic"),
                                             )
                                         )
                                         or (
@@ -641,7 +660,7 @@ class JointGameEvidenceService:
                                     ):
                                         exclusions[dependent.stream] = (
                                             "binding_unverified"
-                                            if value.steam_app_id is None
+                                            if steam_profile.steam_app_id is None
                                             else "identity_conflict"
                                         )
                         collected = project_joint_source(
@@ -659,7 +678,14 @@ class JointGameEvidenceService:
                                         "attribution": (
                                             "Steam Store — user-supplied "
                                             "public product page"
-                                        ),
+                                            + (
+                                                " — base game: "
+                                                + scope.edition_base.title
+                                                if scope.base_for("steam_store")
+                                                and scope.edition_base is not None
+                                                else ""
+                                            )
+                                        )[:200],
                                     }
                                 ),
                                 limitations=(
@@ -779,7 +805,8 @@ class JointGameEvidenceService:
                             dependent.stream == "opencritic"
                             and not wikidata_critic_cross_id(
                                 scope.bindings,
-                                scope.research_object.canonical_source_id,
+                                scope.subject_igdb_id("opencritic"),
+                                base=scope.base_for("opencritic"),
                             )
                         )
                         or (

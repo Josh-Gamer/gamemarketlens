@@ -46,7 +46,13 @@ from tools.verification.research_trial_http import PREPARE, TrialFixtures
 
 
 async def verify(
-    resources, *, wikidata_bytes=0, visuals=False, preparation=False, supplement=False
+    resources,
+    *,
+    wikidata_bytes=0,
+    visuals=False,
+    preparation=False,
+    supplement=False,
+    edition=False,
 ):
     admin, runtime, url, roles, receiver, checker, owners = resources
 
@@ -220,6 +226,10 @@ async def verify(
         if wikidata_bytes or supplement
         else TrialFixtures()
     )
+    if edition:
+        from tools.verification.edition_base_http import EditionFixtures
+
+        fixture = EditionFixtures()
     model = JointSdkMock()
     elapsed = [0.0]
     from game_market_intel.identity.transport import HttpxIgdbIdentityTransport
@@ -275,6 +285,14 @@ async def verify(
                     traceback.print_exception,
                 ):
                     return await client.post(path, json=body, headers=headers[index])
+
+            if edition:
+                from tools.verification.edition_base_http import (
+                    verify as verify_edition,
+                )
+
+                await verify_edition(client, post, headers, fixture, model)
+                return
 
             if supplement:
                 from tools.verification.native_supplement_http import verify as capsule

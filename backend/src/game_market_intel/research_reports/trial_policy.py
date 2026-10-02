@@ -10,6 +10,8 @@ from pydantic import AnyHttpUrl, Field, field_validator, model_validator
 
 from game_market_intel.identity.models import IdentityCandidate
 from game_market_intel.research_reports.critic_cross_id import wikidata_critic_cross_id
+from game_market_intel.research_reports.edition_base import BASE_STREAMS, EditionBase
+from game_market_intel.research_reports.edition_bindings import source_ids
 from game_market_intel.research_reports.ids import create_research_object_id
 from game_market_intel.research_reports.joint_contract import (
     STREAMS,
@@ -133,6 +135,8 @@ def trial_scope(
     binding_exclusions: tuple[BindingExclusion, ...] = (),
     bundle_proof: SingleGameBundleProof | None = None,
     steam_edition: SteamEdition | None = None,
+    edition_base: EditionBase | None = None,
+    base_candidate: IdentityCandidate | None = None,
 ) -> JointScope:
     """Project verified IDs only; similar names and client-supplied IDs grant nothing.
 
@@ -174,6 +178,16 @@ def trial_scope(
         context.parent_game is not None and game_type in {"base_game", "unknown"}
     ):
         raise TrialSelectionUnsupported("edition_context")
+    if edition_base is not None and (
+        not window.private_access
+        or game_type != "version"
+        or edition_base.selected_igdb_id != selection.igdb_id
+        or context.version_parent is None
+        or context.version_parent.source_game_id != edition_base.igdb_id
+        or context.version_parent.name != edition_base.title
+        or steam_edition is not None
+    ):
+        raise JointStop("identity_conflict")
     exclusions = {e.stream: e for e in binding_exclusions}
     if exclusions and not window.private_access:
         raise JointStop("identity_admission")
@@ -200,7 +214,10 @@ def trial_scope(
         ("steam", ("steam_store", "steam_reviews")),
         ("wikidata", ("wikidata",)),
     ):
-        ids = external.get(source, set())
+        ids, inherited = source_ids(candidate, base_candidate, edition_base, source)
+        subject_id = (
+            edition_base.igdb_id if inherited and edition_base else selection.igdb_id
+        )
         if len(ids) > 1:
             if not window.private_access:
                 raise JointStop("identity_conflict")
@@ -218,10 +235,16 @@ def trial_scope(
                         {
                             "stream": stream,
                             "provider_id": identity,
+                            "selected_title": edition_base.title
+                            if inherited and edition_base
+                            else None,
                             "method": "official_cross_id",
                             "evidence_references": (
-                                f"igdb:{selection.igdb_id}/{source}:{identity}",
-                            ),
+                                edition_base.evidence_references
+                                if inherited and edition_base
+                                else ()
+                            )
+                            + (f"igdb:{subject_id}/{source}:{identity}",),
                             "game_type": "unknown",
                             "platform": "provider_native",
                             "region": "US" if source == "steam" else "provider_native",
@@ -252,6 +275,14 @@ def trial_scope(
         )
     present = {binding.stream for binding in bindings}
     for binding in additional_bindings:
+        binding_base = (
+            edition_base
+            if edition_base is not None
+            and set(edition_base.evidence_references).issubset(
+                binding.evidence_references
+            )
+            else None
+        )
         if (
             binding.stream not in {"itad", "opencritic", "wikidata"}
             or binding.stream in present
@@ -264,7 +295,11 @@ def trial_scope(
                 and not (
                     window.private_access
                     and wikidata_critic_cross_id(
-                        (*bindings, binding), str(selection.igdb_id)
+                        (*bindings, binding),
+                        str(
+                            binding_base.igdb_id if binding_base else selection.igdb_id
+                        ),
+                        base=binding_base,
                     )
                 )
             )
@@ -272,6 +307,23 @@ def trial_scope(
             raise JointStop("identity_conflict")
         present.add(binding.stream)
         bindings.append(binding)
+    if edition_base is not None:
+        edition_base = EditionBase.model_validate(
+            {
+                **edition_base.model_dump(),
+                "inherited_streams": tuple(
+                    stream
+                    for stream in BASE_STREAMS
+                    if any(
+                        b.stream == stream
+                        and set(edition_base.evidence_references).issubset(
+                            b.evidence_references
+                        )
+                        for b in bindings
+                    )
+                ),
+            }
+        )
     versions: dict[Stream, SourceUseVersion] = {}
     for version in use_versions:
         if (
@@ -304,5 +356,6 @@ def trial_scope(
         ),
         binding_exclusions=tuple(exclusions[s] for s in STREAMS if s in exclusions),
         steam_edition=steam_edition,
+        edition_base=edition_base,
         locale=selection.language,
     )

@@ -16,7 +16,11 @@ from pydantic import (
     model_validator,
 )
 
-from game_market_intel.research_reports.models import ResearchObject, SectionStatus
+from game_market_intel.research_reports.edition_base import EditionBase
+from game_market_intel.research_reports.models import (
+    ResearchObject,
+    SectionStatus,
+)
 from game_market_intel.research_reports.steam_edition import SteamEdition
 from game_market_intel.research_reports.steam_supplement import SteamSupplement
 from game_market_intel.sources.itad_projection import Closed, safe_url
@@ -211,6 +215,7 @@ class JointScope(Closed):
     bindings: tuple[JointBinding, ...] = Field(min_length=1, max_length=6)
     binding_exclusions: tuple[BindingExclusion, ...] = Field(default=(), max_length=5)
     steam_edition: SteamEdition | None = None
+    edition_base: EditionBase | None = None
     use_versions: tuple[SourceUseVersion, ...] = Field(max_length=6)
     locale: Literal["en", "zh-CN", "zh-TW"]
     country: Literal["US"] = "US"
@@ -327,6 +332,37 @@ class JointScope(Closed):
                 for stream in ("steam_store", "steam_reviews")
             ):
                 raise ValueError("Steam edition must contain the selected game.")
+        if self.edition_base is not None:
+            base = self.edition_base
+            if (
+                canonical_stream != "igdb"
+                or canonical.game_type != "version"
+                or canonical.edition != "selected_edition"
+                or str(base.selected_igdb_id) != selected.canonical_source_id
+                or self.steam_edition is not None
+                or any(
+                    stream not in bindings
+                    or bindings[stream].selected_title != base.title
+                    or not set(base.evidence_references).issubset(
+                        bindings[stream].evidence_references
+                    )
+                    for stream in base.inherited_streams
+                )
+                or any(
+                    (stream in base.inherited_streams)
+                    != set(base.evidence_references).issubset(
+                        binding.evidence_references
+                    )
+                    for stream, binding in bindings.items()
+                    if stream != "igdb"
+                )
+                or all(s in bindings for s in ("steam_store", "steam_reviews"))
+                and (
+                    ("steam_store" in base.inherited_streams)
+                    != ("steam_reviews" in base.inherited_streams)
+                )
+            ):
+                raise ValueError("Edition/base subjects differ from their bindings.")
         return self
 
     @model_serializer(mode="wrap")
@@ -338,6 +374,8 @@ class JointScope(Closed):
             value.pop("binding_exclusions", None)
         if self.steam_edition is None:
             value.pop("steam_edition", None)
+        if self.edition_base is None:
+            value.pop("edition_base", None)
         return value
 
     @property
@@ -355,6 +393,16 @@ class JointScope(Closed):
     @property
     def canonical_binding(self) -> JointBinding:
         return next(b for b in self.bindings if b.stream == self.canonical_stream)
+
+    def base_for(self, stream: Stream) -> EditionBase | None:
+        base = self.edition_base
+        return base if base is not None and stream in base.inherited_streams else None
+
+    def subject_igdb_id(self, stream: Stream) -> str | None:
+        base = self.base_for(stream)
+        if base is not None:
+            return str(base.igdb_id)
+        return next((b.provider_id for b in self.bindings if b.stream == "igdb"), None)
 
     @property
     def sha256(self) -> str:

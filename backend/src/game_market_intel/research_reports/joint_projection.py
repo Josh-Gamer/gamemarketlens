@@ -42,6 +42,10 @@ from game_market_intel.services.selected_igdb_research_report import (
 from game_market_intel.services.selected_wikidata_research_report import (
     build_wikidata_validated_material,
 )
+from game_market_intel.sources.igdb_edition_profile import (
+    EditionBoundIgdbProfile,
+    validate_base_profile,
+)
 from game_market_intel.sources.igdb_game_profile import (
     IgdbGameProfileProjectionV1,
     ProjectedIgdbGameProfile,
@@ -75,6 +79,7 @@ class JointCollected:
     critic: OpenCriticSnapshot | None = None
     prices: ItadSnapshot | None = None
     igdb: IgdbGameProfileProjectionV1 | None = None
+    edition_base: IgdbGameProfileProjectionV1 | None = None
     wikidata: WikidataGameProfileProjectionV1 | None = None
 
 
@@ -92,6 +97,9 @@ def _source(
     if provider_id != binding.provider_id:
         raise JointStop("identity_conflict")
     content = digest(payload)
+    base = scope.base_for(stream)
+    if base is not None:
+        attribution = (attribution + " — base game: " + base.title)[:200]
     return JointSourceRecord(
         source_id="src-" + digest([scope.sha256, stream, content])[:12],
         stream=stream,
@@ -181,6 +189,54 @@ def _metadata_facts(
     return tuple(facts[: FACT_CAPS[source.stream]])
 
 
+def _igdb_facts(
+    source: JointSourceRecord,
+    value: ProjectedIgdbGameProfile,
+    use: SourceUseVersion,
+    *,
+    revision: int,
+    subject: str | None = None,
+) -> tuple[JointFact, ...]:
+    _, material = build_igdb_validated_material(value, revision=revision)
+    projection = value.structured_projection
+    facts = _metadata_facts(
+        source,
+        IgdbStructuredFactProjector().project(material),
+        use,
+    )
+    text_rows: tuple[tuple[str, str | None, JointSectionId], ...] = (
+        ("summary", projection.summary, "product_positioning"),
+        ("storyline", projection.storyline, "core_experience_and_differentiation"),
+    )
+    text_facts = tuple(
+        _fact(
+            source,
+            "metadata_text",
+            section,
+            "/" + name,
+            text[:4000],
+            use.model_text and safe_critic_text(text[:4000], 4000),
+        )
+        for name, text, section in text_rows
+        if text is not None and text.strip()
+    )
+    facts = (*facts[: 12 - len(text_facts)], *text_facts)
+    if subject is None:
+        return facts
+    prefix = f"Base game — {subject}: "
+    return tuple(
+        _fact(
+            source,
+            fact.kind,
+            fact.section_id,
+            "/edition_base/" + fact.locator,
+            prefix + fact.statement[: 4000 - len(prefix)],
+            fact.model_eligible and safe_critic_text(prefix + fact.statement, 4200),
+        )
+        for fact in facts
+    )
+
+
 def project_joint_source(
     scope: JointScope,
     stream: Stream,
@@ -200,49 +256,65 @@ def project_joint_source(
     if stream == "igdb" and isinstance(value, ProjectedIgdbGameProfile):
         projection = value.structured_projection
         require_selected_profile(scope, value)
-        _, material = build_igdb_validated_material(value, revision=selected.revision)
+        base = scope.edition_base
+        parent = (
+            value.base_profile if isinstance(value, EditionBoundIgdbProfile) else None
+        )
+        if (base is None) != (parent is None):
+            raise JointStop("identity_conflict")
+        if base is not None and parent is not None:
+            if projection.version_parent != (base.igdb_id, base.title):
+                raise JointStop("identity_conflict")
+            validate_base_profile(base, parent)
         source = _source(
             scope,
             stream,
             str(value.source_game_id),
             value.canonical_url,
-            "IGDB — third-party metadata",
+            "IGDB — selected edition and verified base-game metadata"
+            if parent is not None
+            else "IGDB — third-party metadata",
             value.retrieved_at,
-            projection.canonical_dict(),
+            {
+                "selected": projection.canonical_dict(),
+                "edition_base": parent.structured_projection.canonical_dict(),
+            }
+            if parent is not None
+            else projection.canonical_dict(),
             synthetic,
         )
-        facts = _metadata_facts(
-            source,
-            IgdbStructuredFactProjector().project(material),
-            use,
-        )
+        facts = _igdb_facts(source, value, use, revision=selected.revision)
         limitations = tuple(
             json.dumps(event, ensure_ascii=False, sort_keys=True)[:500]
             for event in projection.projection_limitations
         )
-        text_rows: tuple[tuple[str, str | None, JointSectionId], ...] = (
-            ("summary", projection.summary, "product_positioning"),
-            ("storyline", projection.storyline, "core_experience_and_differentiation"),
-        )
-        text_facts = tuple(
-            _fact(
+        if parent is not None:
+            base_facts = _igdb_facts(
                 source,
-                "metadata_text",
-                section,
-                "/" + name,
-                text[:4000],
-                use.model_text and safe_critic_text(text[:4000], 4000),
+                parent,
+                use,
+                revision=selected.revision,
+                subject=parent.title,
             )
-            for name, text, section in text_rows
-            if text is not None and text.strip()
-        )
-        facts = (*facts[: 12 - len(text_facts)], *text_facts)
+            # Reserve space for both subjects within the existing stream budget.
+            facts = (*facts[:6], *base_facts[:6], *facts[6:], *base_facts[6:])[:12]
+            limitations = (
+                "Base-game information is labelled separately "
+                "from the selected edition.",
+                *limitations,
+                *(
+                    json.dumps(event, ensure_ascii=False, sort_keys=True)[:500]
+                    for event in parent.structured_projection.projection_limitations
+                ),
+            )
         return JointCollected(
             source,
             facts,
-            len(limitations) > 1,
+            bool(projection.projection_limitations)
+            or bool(parent and parent.structured_projection.projection_limitations),
             limitations[:12],
             igdb=projection,
+            edition_base=parent.structured_projection if parent is not None else None,
         )
     if stream == "wikidata" and isinstance(value, ProjectedWikidataGameProfile):
         wd = value.structured_projection
@@ -256,13 +328,14 @@ def project_joint_source(
         if (
             igdb is not None
             and wd.igdb_game_ids
-            and set(wd.igdb_game_ids) != {igdb.provider_id}
+            and set(wd.igdb_game_ids) != {scope.subject_igdb_id("wikidata")}
         ):
             raise JointStop("identity_conflict")
         steam = bindings.get("steam_store") or bindings.get("steam_reviews")
         if (
             steam
             and scope.steam_edition is None
+            and scope.subject_igdb_id("wikidata") == scope.subject_igdb_id(steam.stream)
             and wd.steam_application_ids
             and set(wd.steam_application_ids)
             != {
@@ -415,7 +488,7 @@ def project_joint_source(
         if legacy:
             if igdb is None or not isinstance(binding, OpenCriticBinding):
                 raise JointStop("identity_conflict")
-            if str(binding.igdb_id) != igdb.provider_id:
+            if str(binding.igdb_id) != scope.subject_igdb_id("opencritic"):
                 raise JointStop("identity_conflict")
         else:
             edge = native_edge(scope, "opencritic")
@@ -430,7 +503,9 @@ def project_joint_source(
             ):
                 raise JointStop("identity_conflict")
         wiki_critic = wikidata_critic_cross_id(
-            scope.bindings, igdb.provider_id if igdb is not None else None
+            scope.bindings,
+            scope.subject_igdb_id("opencritic"),
+            base=scope.base_for("opencritic"),
         )
         expected_method = (
             "wikidata_cross_id"
@@ -446,7 +521,9 @@ def project_joint_source(
             or binding.steam_app_id
             != (
                 int(steam.provider_id)
-                if steam is not None and scope.steam_edition is None
+                if steam is not None
+                and scope.steam_edition is None
+                and scope.subject_igdb_id(stream) == scope.subject_igdb_id(steam.stream)
                 else None
             )
             or binding.selection_method != expected_method
@@ -541,7 +618,7 @@ def project_joint_source(
             if igdb is None or not isinstance(price_binding, ItadBinding):
                 raise JointStop("identity_conflict")
             if str(price_binding.igdb_id) != (
-                edition.igdb_id if edition else igdb.provider_id
+                edition.igdb_id if edition else scope.subject_igdb_id("itad")
             ):
                 raise JointStop("identity_conflict")
         else:

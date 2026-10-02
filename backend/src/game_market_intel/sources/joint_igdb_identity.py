@@ -13,6 +13,11 @@ from game_market_intel.sources.igdb_critic_identity import (
     CriticBoundIgdbProfile,
     IgdbCriticGameProfileAdapter,
 )
+from game_market_intel.sources.igdb_edition_profile import (
+    BASE_PROFILE_FIELDS,
+    EditionBoundIgdbProfile,
+    split_edition_profile,
+)
 from game_market_intel.sources.igdb_game_profile import ProjectedIgdbGameProfile
 
 
@@ -24,6 +29,12 @@ class JointIgdbIdentityAdapter(IgdbCriticGameProfileAdapter):
     def __init__(self, scope: JointScope, *, auxiliary_conflicts: bool = False) -> None:
         self.scope = scope
         self.auxiliary_conflicts = auxiliary_conflicts
+
+    def build_query(self, igdb_id: int) -> str:
+        query = super().build_query(igdb_id)
+        if self.scope.edition_base is not None:
+            query = query.replace("fields ", "fields " + BASE_PROFILE_FIELDS + ",", 1)
+        return query
 
     def validate_profile(self, profile: ProjectedIgdbGameProfile) -> None:
         canonical = next(b for b in self.scope.bindings if b.stream == "igdb")
@@ -41,6 +52,14 @@ class JointIgdbIdentityAdapter(IgdbCriticGameProfileAdapter):
         selected = self.scope.research_object
         canonical = next(b for b in self.scope.bindings if b.stream == "igdb")
         legacy = canonical.game_type in {"base_game", "unknown"}
+        base_profile = None
+        if self.scope.edition_base is not None:
+            payload, base_profile = split_edition_profile(
+                payload,
+                requested_id,
+                self.scope.edition_base,
+                retrieved_at=retrieved_at,
+            )
         if type(payload) is list and len(payload) == 1 and type(payload[0]) is dict:
             row = payload[0]
             game_type = row.get("game_type")
@@ -69,11 +88,30 @@ class JointIgdbIdentityAdapter(IgdbCriticGameProfileAdapter):
             ),
             None,
         )
+        steam_profile = (
+            base_profile
+            if steam is not None
+            and self.scope.base_for(steam.stream) is not None
+            and base_profile is not None
+            else projected
+        )
         if (
             not self.auxiliary_conflicts
             and steam is not None
-            and projected.steam_app_id is not None
-            and str(projected.steam_app_id) != steam.provider_id
+            and steam_profile.steam_app_id is not None
+            and str(steam_profile.steam_app_id) != steam.provider_id
         ):
             raise JointStop("identity_conflict")
+        if base_profile is not None:
+            return EditionBoundIgdbProfile(
+                source_game_id=projected.source_game_id,
+                title=projected.title,
+                canonical_url=projected.canonical_url,
+                retrieved_at=projected.retrieved_at,
+                content_text=projected.content_text,
+                structured_projection=projected.structured_projection,
+                limitation_events=projected.limitation_events,
+                steam_app_id=projected.steam_app_id,
+                base_profile=base_profile,
+            )
         return projected

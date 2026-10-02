@@ -180,6 +180,22 @@ def synthesize_joint(
                     if descriptor.scope.steam_edition is not None
                     else {}
                 ),
+                **(
+                    {
+                        "edition_base": descriptor.scope.edition_base.model_dump(
+                            mode="json"
+                        ),
+                        "base_scope": (
+                            "The selected edition stays the report subject. Facts "
+                            "in inherited_streams describe the separately verified "
+                            "base game; IGDB /edition_base/ locators also describe "
+                            "that base. Do not attribute shared reviews or base "
+                            "prices to an edition-specific purchase product."
+                        ),
+                    }
+                    if descriptor.scope.edition_base is not None
+                    else {}
+                ),
                 "facts": [fact.model_dump(mode="json") for fact in eligible],
                 "outcomes": [outcome.model_dump(mode="json") for outcome in outcomes],
             },
@@ -328,6 +344,9 @@ def synthesize_joint(
         critic_evidence=critic,
         pricing=next((s.prices for s in collected if s.prices is not None), None),
         igdb_projection=next((s.igdb for s in collected if s.igdb is not None), None),
+        edition_base_projection=next(
+            (s.edition_base for s in collected if s.edition_base is not None), None
+        ),
         wikidata_projection=next(
             (s.wikidata for s in collected if s.wikidata is not None), None
         ),
@@ -343,6 +362,7 @@ def synthesize_joint(
         critic_evidence=critic,
         pricing=draft.pricing,
         igdb_projection=draft.igdb_projection,
+        edition_base_projection=draft.edition_base_projection,
         wikidata_projection=draft.wikidata_projection,
         markdown=markdown,
     )

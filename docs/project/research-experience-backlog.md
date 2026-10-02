@@ -2,7 +2,7 @@
 
 Role: implementation evidence for discovery and neutral-identity foundations, and
 current remaining-work guide for the author's approved twenty-two-item backlog.
-Observation: 2026-10-01. Discovery base: aa84d2b7d924c6b79781174eb4ab73691073f18a;
+Observation: 2026-10-02. Discovery base: aa84d2b7d924c6b79781174eb4ab73691073f18a;
 neutral-identity base: 01993285ddac664a9742faa3d3c2f3cbab222031.
 Git delivery/CI/deployment receipts belong to the rolling handoff and one ledger entry.
 
@@ -18,8 +18,8 @@ Existing completed work is preserved. The author owns local artifact retention.
 | --- | --- |
 | 1 | Delivered GML login branding and account-preserving custom-domain migration |
 | 2 | Delivered Library manage/delete mode; Research retains Library navigation |
-| 3 | Eligibility explanations and bounded selected-product support exist; requested base research plus edition-specific pricing needs final implementation/acceptance audit |
-| 4 | Workflow transitions: selection focuses preparation; successful root, child or Steam-supplement generation focuses the new report title once. The report-title extension is implemented and locally/browser checked; delivery receipts belong to the handoff |
+| 3 | [Verified edition/base research](edition-base-research.md) now retains the selected version and explicitly attributed base evidence through preparation, collection, saved children, web and PDF. Local/PG acceptance passed; concrete edition purchase-option pricing and live edition acceptance remain open |
+| 4 | Delivered selection-to-preparation and successful-generation-to-title focus. [October2 live acceptance](private-account-acceptance-october2.md) confirmed account A's new Steam-native Hollow Knight root focused its H2; reopening Genshin also focused its title. Child/supplement focus retains synthetic acceptance |
 | 5 | Delivered collapse of other search results |
 | 6 | [Automatic preparation artwork](preparation-artwork.md#october1-private-browser-acceptance) delivered and adopted at r6pv0035/SC6. Full CI, synthetic PG/HTTP/browser checks and real account A Genshin preparation image passed;1920x1080 image loaded automatically with Generate enabled and A2/5 unchanged |
 | 7 | Contextual Steam controls and [source-native supplements](native-steam-supplement.md) support verified IGDB, Wikidata and Steam identities; native/legacy tests and restricted PG save/readback passed. [Pre-generation age decisions](steam-access-choice.md) now stop before model/save, close the attempt and offer extension steps, fresh explicit continuation or cancel; local/PG/browser checks passed. Hosted Send remains open |
@@ -27,21 +27,24 @@ Existing completed work is preserved. The author owns local artifact retention.
 | 9 | Delivered Chinese heading punctuation and Methodology wrapping |
 | 10 | Delivered game/language/date filenames without opaque report number |
 | 11 | [Readable player/critic notes, collapsible web limitations and accurate evidence status](reader-evidence-notes.md), [date-local Wikidata observations](readable-wikidata-dates.md), and [readable IGDB release rows in web/PDF v11](readable-igdb-dates.md) are implemented and locally checked; exact delivery and acceptance limits belong to the handoff |
-| 12 | Delivered bounded PDF screenshots and zero-image handling; prior PDF native-reader acceptance is author-reported, later web-ChatGPT recheck requested |
+| 12 | Delivered bounded screenshots and zero-image handling. [October2 live acceptance](private-account-acceptance-october2.md) downloaded one19-page zero-image Hollow Knight PDF; disk bytes/hash and all rendered pages passed. Native Save As/reader interaction and response-receipt hash were not accepted by that check |
 | 13 | Delivered Traditional UI and actual regional 400/500/600/700 fonts |
 | 14 | AI-labelled English/Simplified/Traditional report and PDF translations remain open; source references and originals must survive |
 | 15 | Unified three-language input delivered; discovery priority is this slice |
 | 16 | [Deferred research entry](deferred-research-entry.md) reduces protected initial JS19.3% (gzip15.9%); draft/report preservation, focused tests and browser reflow passed. Full CI/deployment receipts belong to the handoff |
 | 17 | Optional-alias validation fixed earlier; main-game discovery/relevance is this slice |
 | 18 | Unified name/alias lookup and Chinese generation correction delivered; author now reports Unity report success |
-| 19 | [SC4 adoption](provider-native-adoption.md) is verified; [one native Wikidata Genshin root saved](wikidata-profile-response-bound.md), with IGDB evidence present. Wiki response-bound correction passed material CI and was adopted at r4wb0033/SC5 with independent readback; a fresh native Genshin root now acquired Wikidata (A2/5). [Native saved artwork](native-report-artwork.md#october1-production-adoption) passed material CI and was adopted at r6nv0034/SC6 with independent catalog readback; independent live evidence acceptance remains open |
+| 19 | [SC4 adoption](provider-native-adoption.md) is verified; [one native Wikidata Genshin root saved](wikidata-profile-response-bound.md), with IGDB evidence present. Wiki response-bound correction passed material CI and was adopted at r4wb0033/SC5 with independent readback; a fresh native Genshin root now acquired Wikidata (A2/5). [Native saved artwork](native-report-artwork.md#october1-production-adoption) passed material CI and was adopted at r6nv0034/SC6 with independent catalog readback; [October2 independent Steam-native root](private-account-acceptance-october2.md) generated and saved without IGDB/Wikidata evidence, with Store/Reviews/ITAD and explicit missing chapters. Its image404/fallback remains recorded |
 | 20 | [Readable same-session checks](session-reading-continuity.md) implemented with disabled actions, focus/scroll preservation and unchanged hard clearing;116 focused tests and320/390/640 browser acceptance passed. Exact delivery/CI receipts belong to the handoff |
 
 Item21: [Library cover thumbnails](library-cover-thumbnails.md) implement verified
 cover, then verified artwork, then a uniform missing-image icon. Existing reports
 use admitted cached bytes without regeneration; consumed claims are not refilled.
-Local/offline browser acceptance passed; CI/deployment/live receipts belong to
-the handoff. The earlier [compact distortion fix](readable-igdb-dates.md) is retained.
+Local/offline browser acceptance passed. [October2 private readback](private-account-acceptance-october2.md)
+confirmed both existing Genshin tiles used cached artwork, kept68x90.6625 CSS-pixel
+bounds during lineage expansion and reopened correctly. A new-cover cache miss
+was not tested. CI/deployment receipts belong to the handoff. The earlier
+[compact distortion fix](readable-igdb-dates.md) is retained.
 
 Item22: [GameMarketLens extension branding and three-language popup](extension-brand-languages.md)
 are implemented with explicit Check/Send, localized outcomes and keyboard focus

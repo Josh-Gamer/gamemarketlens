@@ -17,6 +17,7 @@ export function ReportHeader({ value, saved, headingId, children, reportId, enab
       <h2 id={headingId} tabIndex={-1}>{r.research_object.title}</h2>
       <div className="gml-report-meta"><span><CalendarDays size={15} aria-hidden="true" /> {dateLabel(r.generated_at)}</span><span><FileText size={15} aria-hidden="true" /><UiText text={" 14 sections"} /></span><span><Layers3 size={15} aria-hidden="true" /> <UiText text="{coverage} coverage" values={{ coverage: t(value.coverage) }} /></span></div>
       <p className="gml-report-provenance">{r.provider_metadata.provider === "mock" ? <UiText text={"Synthetic demonstration — invented sources and model response."} /> : <UiText text={"Evidence-backed report from the admitted sources."} />}</p>
+      {value.descriptor.scope.edition_base && <p className="gml-status-banner"><UiText text={"Selected edition: {edition}. Verified base game: {base}. Shared evidence is labelled by game; a base-game price is not this edition’s price."} values={{ edition: r.research_object.title, base: value.descriptor.scope.edition_base.title }} /></p>}
       {children}
     </div>
   </header>;

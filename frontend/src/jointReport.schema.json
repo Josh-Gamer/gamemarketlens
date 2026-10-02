@@ -88,6 +88,72 @@
       "title": "CriticSelection",
       "type": "object"
     },
+    "EditionBase": {
+      "additionalProperties": false,
+      "description": "One proved parent; stream labels never authorize additional collection.",
+      "properties": {
+        "selected_igdb_id": {
+          "maximum": 9007199254740991,
+          "minimum": 1,
+          "title": "Selected Igdb Id",
+          "type": "integer"
+        },
+        "igdb_id": {
+          "maximum": 9007199254740991,
+          "minimum": 1,
+          "title": "Igdb Id",
+          "type": "integer"
+        },
+        "title": {
+          "maxLength": 180,
+          "minLength": 1,
+          "title": "Title",
+          "type": "string"
+        },
+        "canonical_url": {
+          "maxLength": 500,
+          "minLength": 1,
+          "title": "Canonical Url",
+          "type": "string"
+        },
+        "game_type": {
+          "enum": [
+            "base_game",
+            "remake",
+            "remaster",
+            "port",
+            "expanded_game"
+          ],
+          "title": "Game Type",
+          "type": "string"
+        },
+        "inherited_streams": {
+          "default": [],
+          "items": {
+            "enum": [
+              "wikidata",
+              "steam_store",
+              "steam_reviews",
+              "opencritic",
+              "itad"
+            ],
+            "type": "string"
+          },
+          "maxItems": 5,
+          "title": "Inherited Streams",
+          "type": "array"
+        }
+      },
+      "required": [
+        "selected_igdb_id",
+        "igdb_id",
+        "title",
+        "canonical_url",
+        "game_type"
+      ],
+      "title": "EditionBase",
+      "type": "object"
+    },
     "IgdbGameProfileProjectionV1": {
       "description": "Typed form of the exact canonical ``igdb_game_profile_source_v1`` body.",
       "properties": {
@@ -1159,6 +1225,17 @@
           "anyOf": [
             {
               "$ref": "#/$defs/SteamEdition"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "edition_base": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EditionBase"
             },
             {
               "type": "null"
@@ -3110,6 +3187,17 @@
           "type": "null"
         }
       ]
+    },
+    "edition_base_projection": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/IgdbGameProfileProjectionV1"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
     },
     "wikidata_projection": {
       "anyOf": [

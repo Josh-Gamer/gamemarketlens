@@ -14,6 +14,7 @@ from game_market_intel.authentication.business_session import (
     SessionAuthorizationRequired,
 )
 from game_market_intel.research_reports.critic_cross_id import wikidata_critic_cross_id
+from game_market_intel.research_reports.edition_bindings import inherit_subject
 from game_market_intel.research_reports.joint_contract import (
     BindingExclusion,
     JointBinding,
@@ -252,9 +253,15 @@ async def discover_bindings(
     # native bindings remain usable without this discovery path.
     if steam is None:
         return (), 0, ()
+    base_subject = scope.base_for(steam.stream)
     source_title = (
-        igdb.selected_title if igdb is not None else steam.selected_title
+        steam.selected_title
+        if base_subject is not None
+        else igdb.selected_title
+        if igdb is not None
+        else steam.selected_title
     ) or scope.research_object.title
+    source_igdb_id = scope.subject_igdb_id(steam.stream)
     uses = {u.stream: u for u in permissions.use_versions}
     selected = scope.research_object
     bindings: list[JointBinding] = []
@@ -262,9 +269,24 @@ async def discover_bindings(
     count = 0
     # The exact Wiki chain already identifies the selected game's critic entry.
     # Collection still validates its detail; a second search must not shadow it.
+    critic_base = (
+        scope.edition_base
+        if scope.edition_base is not None
+        and any(
+            binding.stream == "opencritic"
+            and set(scope.edition_base.evidence_references).issubset(
+                binding.evidence_references
+            )
+            for binding in verified_bindings
+        )
+        else scope.base_for("opencritic")
+    )
     own_critic = wikidata_critic_cross_id(
         (*scope.bindings, *verified_bindings),
-        igdb.provider_id if igdb is not None else None,
+        str(critic_base.igdb_id)
+        if critic_base is not None
+        else scope.subject_igdb_id("opencritic"),
+        base=critic_base,
     )
     providers: tuple[DiscoveryProvider, ...] = (
         ("itad",)
@@ -300,11 +322,13 @@ async def discover_bindings(
                         if observation is not None
                         else None,
                     ).discover_binding(
-                        igdb_id=int(igdb.provider_id) if igdb is not None else None,
+                        igdb_id=int(source_igdb_id) if source_igdb_id else None,
                         steam_app_id=int(steam.provider_id),
                         title=source_title,
                         revision=selected.revision,
-                        selected_game_type=igdb.game_type
+                        selected_game_type=base_subject.game_type
+                        if base_subject is not None
+                        else igdb.game_type
                         if igdb is not None
                         else "base_game",
                     )
@@ -317,7 +341,7 @@ async def discover_bindings(
                         igdb_id=int(
                             scope.steam_edition.igdb_id
                             if scope.steam_edition is not None
-                            else igdb.provider_id
+                            else source_igdb_id or ""
                         )
                         if igdb is not None
                         else None,
@@ -336,22 +360,21 @@ async def discover_bindings(
                     identity = price.binding.itad_id
                 else:
                     raise JointStop("source_permission")
-                bindings.append(
-                    JointBinding(
-                        stream=provider,
-                        provider_id=identity,
-                        selected_title=source_title
-                        if scope.research_object.canonical_source != "IGDB"
-                        else None,
-                        method="official_cross_id",
-                        evidence_references=(
-                            f"steam:{steam.provider_id}/{provider}:{identity}",
-                        ),
-                        game_type="base_game",
-                        platform="provider_native",
-                        region="US" if provider == "itad" else "provider_native",
-                    )
+                binding = JointBinding(
+                    stream=provider,
+                    provider_id=identity,
+                    selected_title=source_title
+                    if scope.research_object.canonical_source != "IGDB"
+                    else None,
+                    method="official_cross_id",
+                    evidence_references=(
+                        f"steam:{steam.provider_id}/{provider}:{identity}",
+                    ),
+                    game_type="base_game",
+                    platform="provider_native",
+                    region="US" if provider == "itad" else "provider_native",
                 )
+                bindings.append(inherit_subject(scope, binding, steam.stream))
             except (
                 JointMissing,
                 OpenCriticSourceError,

@@ -21,11 +21,12 @@ from game_market_intel.publication.reader import (
     rounded,
 )
 from game_market_intel.publication.visual_identity import bound_visual_game_id
+from game_market_intel.research_reports.edition_subjects import edition_base_note
 from game_market_intel.research_reports.joint_contract import JOINT_SECTIONS
 from game_market_intel.research_reports.joint_report import JointReportExport
 from game_market_intel.sources.itad_projection import Closed, safe_url
 
-TEMPLATE_VERSION = "gamemarketlens-joint-a4-v11"
+TEMPLATE_VERSION = "gamemarketlens-joint-a4-v12"
 MAX_CANONICAL_BYTES = 1_048_576
 MAX_PUBLICATION_CHARACTERS = 300_000
 MAX_PAGES = 240
@@ -106,8 +107,8 @@ class PublicationClaim(Closed):
 
 
 class Publication(Closed):
-    template_version: Literal["gamemarketlens-joint-a4-v11"] = (
-        "gamemarketlens-joint-a4-v11"
+    template_version: Literal["gamemarketlens-joint-a4-v12"] = (
+        "gamemarketlens-joint-a4-v12"
     )
     claims: tuple[PublicationClaim, ...]
     title: str
@@ -406,6 +407,9 @@ def from_joint(canonical: bytes, *, exported_at: datetime) -> Publication:
                     "approval rate.",
                 )
             )
+        note = edition_base_note(value, section)
+        if note is not None:
+            content.insert(0, TextBlock(label="Research scope", text=note))
         sections.append(
             PublicationSection(
                 key=section.section_id,
@@ -435,7 +439,11 @@ def from_joint(canonical: bytes, *, exported_at: datetime) -> Publication:
     ):
         metrics.append(
             Metric(
-                label="Top Critic Average",
+                label=(
+                    "Base-game Top Critic Average"
+                    if value.descriptor.scope.base_for("opencritic")
+                    else "Top Critic Average"
+                ),
                 value=rounded(value.critic_evidence.projection.top_critic_average),
                 qualification="/ 100 · mixed platforms · denominator unknown · rounded",
             )
@@ -444,7 +452,12 @@ def from_joint(canonical: bytes, *, exported_at: datetime) -> Publication:
         offer = value.pricing.offers[0]
         metrics.append(
             Metric(
-                label=offer.shop.name + " dated offer",
+                label=offer.shop.name
+                + (
+                    " base-game dated offer"
+                    if value.descriptor.scope.base_for("itad")
+                    else " dated offer"
+                ),
                 value=_money_label(offer.price.amount, offer.price.currency),
                 qualification="US · "
                 + offer.timestamp.isoformat()
@@ -500,7 +513,15 @@ def from_joint(canonical: bytes, *, exported_at: datetime) -> Publication:
         + ", ".join(scope.requested_streams)
         + "; locale: "
         + scope.locale
-        + "; base-game scope. Supported catalog: five provider groups, six streams.",
+        + (
+            f"; selected edition: {r.research_object.title}; "
+            f"verified base game: {scope.edition_base.title}. "
+            "Shared evidence is labelled by subject. Base-game prices do not "
+            "establish the selected edition's price."
+            if scope.edition_base is not None
+            else "; selected-game scope."
+        )
+        + " Supported catalog: five provider groups, six streams.",
         metadata=tuple(metadata),
         highlights=tuple(highlights),
         metrics=tuple(metrics),
