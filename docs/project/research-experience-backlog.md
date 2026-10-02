@@ -79,8 +79,9 @@ rolling handoff; synthetic checks do not establish hosted Check/Send.
 The Undertale follow-up remains item24: [native permission and interaction
 correction](discovery-alias-native-regression.md) restores Steam verification,
 acknowledges an already-linked AppID without another request, and makes extension
-help contextual to actual store access. Local focused/PG/browser checks passed;
-complete CI, production adoption and real-account acceptance remain separate.
+help contextual to actual store access. Local focused/PG/browser checks and full
+material CI passed. SC8 production migration and independent catalog readback
+passed October2; real-account acceptance remains open.
 
 Item25: [Wide preparation artwork](preparation-wide-images.md) now uses a16:9
 frame and visible source caption, retaining full imagery and the centered brand
@@ -106,8 +107,9 @@ spacing correction passed a real-account spaced-query readback.26A now adds a
 [bounded source-derived alias lookup](discovery-alias-native-regression.md), with
 exact cross-ID merging and local regression/PG acceptance. The same correction
 restores native permissions overwritten by SC7 and separates selection verification
-from searching. Complete CI, SC8 adoption and live reverse association remain open.
-These Undertale follow-ups belong to24/26, not a new27. Items14 and25 retain their
+from searching. Complete CI and SC8 production adoption/readback passed; live
+reverse association remains open. These Undertale follow-ups belong to24/26,
+not a new27. Items14 and25 retain their
 separate status in the handoff.
 
 A delivered UI language is not a translated report; a selected identity is not

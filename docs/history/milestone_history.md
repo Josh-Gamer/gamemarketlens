@@ -5,7 +5,7 @@ Status: bounded historical entries with compatibility navigation. Current adopte
 ## October2 — Alias lookup and native permission composition (items24/26)
 
 [Primary record](../project/discovery-alias-native-regression.md) preserves the
-Undertale diagnostic and SC7 regression audit. Proposed SC8 restores native Steam
+Undertale diagnostic and SC7 regression audit. Adopted SC8 restores native Steam
 and provider-independent admission while preserving recovery receipts, and adds
 one bounded source-derived Wikidata fallback. Selection/Steam/plugin states are
 corrected in three languages. Local focused/typing/lint, restricted PG and
@@ -15,8 +15,12 @@ two existing skips,936 frontend,162 extension, complete lint/typing/CLI/builds.
 Render dep-davuk4dg1s2s7385onbg Live17:31:23Z October2,1m29s.
 The exact operator helper separately passed restricted-role migration,
 retained-row/receipt preservation, rollback and independent unknown-ack readback;
-no production SQL. Production r7dr0036/SC7 adoption and live acceptance pending.
-No report generation/deletion; no new item27.
+no production SQL during that rehearsal. Later author-approved adoption committed
+r8da0037/SC8 at17:51:44Z; independent17:52:44Z readback matched the frozen catalog.
+Credential closed17:53:31Z; resumed Render dep-davuv6bncjis73fro2q0 Live75e1677,
+1m22s. No account/report/member/usage/recovery DML; real-account acceptance open.
+Current source/schema guidance now records adoption. No report generation/deletion
+or new item27; runtime suites were not repeated for this documentation follow-up.
 
 ## October2 — Artwork category compatibility follow-up (item25)
 

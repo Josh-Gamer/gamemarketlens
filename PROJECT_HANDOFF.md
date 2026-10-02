@@ -9,7 +9,7 @@ This is a rolling snapshot, not an append-only history. Start with [AGENTS](AGEN
 [Items24/26 alias/native correction](docs/project/discovery-alias-native-regression.md)
 starts from07c300cd7e217334dfe33894b0df7f98c8d13025 on
 codex/discovery-alias-fallback. SC7 rebuilt discovery SQL from a pre-native base,
-losing Steam permission and independent-source admission. Proposed r8da0037/SC8
+losing Steam permission and independent-source admission. Adopted r8da0037/SC8
 restores them, preserves recovery history/usage, and permits one bounded
 source-derived Wikidata fallback with exact cross-ID matching. Selection has its
 own verification state; duplicate bound Steam inputs make no request, and plugin
@@ -27,8 +27,14 @@ The exact external adoption helper passed a fresh restricted-role SC7-to-SC8
 rehearsal, retained-row/usage/recovery-receipt comparison, injected post-DDL
 rollback, independent readback after simulated lost acknowledgement, and
 repeat-migration denial. Native refs/direct remote/connector agree at material.
-Production adoption and live acceptance remain pending a fresh credential
-window; production remains r7dr0036/SC7. No live reports generated or deleted.
+The author's fresh17:47:11Z window authorized SC8 adoption. Migration committed
+17:51:44.962716Z; independent17:52:44.822776Z catalog readback passed, including
+unchanged saved/preparation image catalogs. Credential process closed17:53:31Z.
+Resumed Render dep-davuv6bncjis73fro2q0 is Live at75e1677,1m22s.
+Production is now r8da0037/SC8; accounts/reports/members/usage/recovery rows
+received no DML. Real-account acceptance remains open. No live reports generated
+or deleted. Adoption receipt and affected current-source/schema guidance are
+synchronized; this docs-only follow-up does not refresh runtime CI or live tests.
 This remains items24/26, not27. Item14 draft and item25 wide-image exit remain open.
 
 [Item25 category compatibility](docs/project/preparation-wide-images.md#october2-category-compatibility-follow-up)

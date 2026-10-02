@@ -68,8 +68,8 @@ The successor is r8da0037 / gml-security-v8-discovery-alias. Its frozen reviewed
 catalog SHA256 is
 80f3889b4ed616c05e46c5c1f347d9458ac9bb2ba903e38df084ab177357a183.
 Runtime enables alias lookup only after exact SC8 admission. Existing SC7 startup
-remains supported until separately authorized adoption. No production SQL or
-credential window was used in this implementation/acceptance slice.
+remains supported. No production SQL or credential window was used during the
+implementation checkpoint; the later explicit adoption is recorded below.
 
 ## Undertale interaction corrections
 
@@ -129,5 +129,31 @@ and no speculative page request is added merely to decide which controls to show
 Future discovery-permission migrations must be reviewed against the latest adopted
 native and recovery semantics together. The restricted13-stage behavioral replay
 and the no-IGDB native case are the regression evidence; catalog equality alone
-cannot replace them. Item25 wide-image and item14 translation acceptance remain
-open and separate.
+cannot replace them. Wide-image acceptance (item25) and translation (item14)
+remain separate open work.
+
+## October2 production adoption
+
+The author opened a fresh30-minute migration window at17:47:11.969724Z and
+explicitly authorized the short service suspension. The exact reviewed helper
+was first rehearsed under the equivalent restricted migration principal:
+post-DDL rejection rolled back to SC7 with all old rows identical; the successful
+transaction preserved usage and recovery receipts; a simulated lost local
+acknowledgement was resolved by independent readback, and replay was denied.
+The production helper contains no recovery-release or quota-reset operation.
+
+Production predecessor review passed at17:49:54.474882Z with exact SC7 catalog.
+Render confirmed Suspended before the single migration command. The transaction
+committed at17:51:44.962716Z; an independent connection read back r8da0037/SC8 at
+17:52:44.822776Z with the exact frozen fingerprint above. Durable saved-artwork
+and preparation-artwork catalogs also passed admission. This function-only
+migration issued no account, report, membership, quota or recovery-receipt DML;
+full private rows and raw provider bodies were not inspected in production.
+The helper closed and released its credential at17:53:31.460183Z.
+Service resumption and real-account acceptance are recorded in the handoff.
+
+For clarity, the two database regressions are (1) missing native Steam request
+admission and (2) lost provider-independent allowance/shared-lock behavior.
+Selection displaying Searching is a separate frontend state error. Contextual
+plugin help is the associated item24 interaction refinement. None was dropped
+or replaced by changing that categorization; these remain items24/26, not27.

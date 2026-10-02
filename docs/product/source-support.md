@@ -12,7 +12,12 @@ validated; ambiguous names or IDs do not narrow the query. Otherwise a Han-scrip
 query may use an unambiguous source-recorded Latin name. A slow source keeps the
 original query. Results prioritize query relevance and base/edition context before
 alphabetical ties. This is discovery, not automatic selection or evidence.
-No AI translation or extra request is introduced. See the
+Under the admitted SC8 profile, a successful empty Wikidata result may use one
+unambiguous IGDB main-game Latin title for one bounded English Wikidata lookup.
+The original deadline and usage accounting remain; exact cross-source IDs are
+still required to merge this fallback, with no title-only association or retry.
+Search makes no model call. See the
+[alias/native correction](../project/discovery-alias-native-regression.md) and
 [discovery/backlog record](../project/research-experience-backlog.md).
 A source disabled by configuration is labelled as not queried, separately from an
 actual outage. Empty keyword results do not prove the game is absent from a source.
