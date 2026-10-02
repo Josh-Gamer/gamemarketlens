@@ -8,9 +8,13 @@ Status: bounded historical entries with compatibility navigation. Current adopte
 A's fresh search/selection displays a nonblack cover in the wide frame,3/5 reports
 unchanged. Shared metadata projection now supports transitional artwork_type.name
 alongside image_type.name, with explicit logo veto and strict validation.81 focused
-regressions plus9 PDF metadata/image cases and two-file lint/format/typing passed;
-material CI/deployment/fresh wide-image readback pending. No schema/provider request
-or custody expansion.
+regressions plus9 PDF metadata/image cases and two-file lint/format/typing passed.
+Material588f3035cb348ef4df07fbef7a9578fdb2ee2a47,treed10d09bdf25ed438ee9e8874921ad71cad05463c,
+delivered feature/FF/main. CI37027248464/job110904912449 passed10433 backend,
+two existing skips,699-file Linux/win32 typing,901-file Ruff/format and CLI.
+Frontend/extension scope-skipped. Render dep-davsulivcj2c738ls330 Live at588f303
+observed October2 15:40Z,1m27s. Fresh wide-image readback pending; no schema,
+provider request or custody expansion.
 
 ## October2 — Artwork categories and black-image defense (item25)
 

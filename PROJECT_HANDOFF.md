@@ -11,9 +11,14 @@ starts at pushed d49467fa065f7f898942fbec4d701a7524b6f4ec. Fresh account A searc
 and selection now shows a nonblack264x352 cover fully contained in the wide frame;
 A3/5 unchanged, no report generation/deletion. Wide key-art selection remains open.
 The same metadata query now supports documented transitional artwork categories,
-with either explicit logo classification excluded.81 focused regressions and
-two-file Ruff/format/typing passed. Material CI/deployment/fresh imagery are pending;
-request, byte, custody and r7dr0036/SC7 limits are unchanged.
+with either explicit logo classification excluded.90 focused regressions and
+two-file Ruff/format/typing passed. Material588f3035cb348ef4df07fbef7a9578fdb2ee2a47,
+treed10d09bdf25ed438ee9e8874921ad71cad05463c,delivered feature/FF/main.
+CI37027248464/job110904912449 passed10433 backend/two existing skips,
+699-file Linux/win32 typing,901-file Ruff/format and guarded offline CLI.
+Frontend/extension scope-skipped. Render Auto-Deploy dep-davsulivcj2c738ls330
+is Live at588f303,observed October2 15:40Z,duration1m27s. Fresh wide-image
+readback remains open; request, byte, custody and r7dr0036/SC7 limits are unchanged.
 
 [Item25 black-image correction](docs/project/preparation-wide-images.md#october2-black-image-correction)
 selects classified key art ahead of unclassified artwork, excludes standalone
@@ -26,9 +31,10 @@ CI37023094782/job110890829025 passed10421 backend/two existing skips,
 699-file Linux/win32 typing,901-file Ruff/format and two guarded CLI paths.
 Frontend/extension scope-skipped; no new frontend acceptance claimed.
 Render Auto-Deploy dep-davse80ae00c73dugkdg reached Live at e65c210,
-observed October2 15:03Z,duration1m50s. Fresh image readback is waiting for account
-A login after the deployed restart; the safe login page is retained. No report
-was generated/deleted. Native refs/direct remote/connector agreed at the material.
+observed October2 15:03Z,duration1m50s. Subsequent account A readback confirmed
+nonblack portrait fallback as recorded above; fresh wide-image acceptance remains
+open. No report was generated/deleted. Native refs/direct remote/connector agreed
+at the material.
 Image request/byte/custody limits and r7dr0036/SC7 are unchanged; all remaining
 26-item exits, including exact live image acceptance, retain their actual status.
 
