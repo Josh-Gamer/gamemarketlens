@@ -19,8 +19,9 @@ no production SQL during that rehearsal. Later author-approved adoption committe
 r8da0037/SC8 at17:51:44Z; independent17:52:44Z readback matched the frozen catalog.
 Credential closed17:53:31Z; resumed Render dep-davuv6bncjis73fro2q0 Live75e1677,
 1m22s. No account/report/member/usage/recovery DML; real-account acceptance open.
-Current source/schema guidance now records adoption. No report generation/deletion
-or new item27; runtime suites were not repeated for this documentation follow-up.
+Current source/schema guidance and adoption receipt were delivered feature/FF/main
+at77e282a162516412b46ec19010eda5908df1dea9. No report generation/deletion or new
+item27; runtime suites were not repeated for this documentation follow-up.
 
 ## October2 — Artwork category compatibility follow-up (item25)
 

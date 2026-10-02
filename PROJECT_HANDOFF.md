@@ -33,8 +33,10 @@ unchanged saved/preparation image catalogs. Credential process closed17:53:31Z.
 Resumed Render dep-davuv6bncjis73fro2q0 is Live at75e1677,1m22s.
 Production is now r8da0037/SC8; accounts/reports/members/usage/recovery rows
 received no DML. Real-account acceptance remains open. No live reports generated
-or deleted. Adoption receipt and affected current-source/schema guidance are
-synchronized; this docs-only follow-up does not refresh runtime CI or live tests.
+or deleted. Adoption receipt and affected current-source/schema guidance were
+delivered feature/FF/main at77e282a162516412b46ec19010eda5908df1dea9.
+This docs-only follow-up does not refresh runtime CI or live tests; db0e5e8
+remains the verified runtime material.
 This remains items24/26, not27. Item14 draft and item25 wide-image exit remain open.
 
 [Item25 category compatibility](docs/project/preparation-wide-images.md#october2-category-compatibility-follow-up)
