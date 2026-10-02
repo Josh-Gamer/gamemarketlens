@@ -6,6 +6,15 @@ This is a rolling snapshot, not an append-only history. Start with [AGENTS](AGEN
 
 ## Fresh authority and baseline
 
+[Item25 wide preparation artwork](docs/project/preparation-wide-images.md) now
+uses a16:9 full-image frame, wider desktop column and visible source caption.
+English/Simplified/Traditional320/390/640, loading/missing/portrait states and
+keyboard checks passed in the actual component with synthetic data. Final native
+PNG evidence was byte-verified after correcting compositor clipping. Real200%
+was not independently verified; this scoped fit change does not trigger it.
+Material CI/deployment and real-account readback remain open. Item14's seven-file
+draft is safely preserved separately; item26 recovery/hardening remains active.
+
 [Item26 search consistency and recovery](docs/project/search-consistency-recovery.md)
 tracks26A alias/source consistency,26B prevention, and26C existing live recovery.
 26B material5754cc3f1937153eb2fe4bf18e2b8ba0501f77d7,

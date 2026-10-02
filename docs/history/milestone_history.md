@@ -2,6 +2,15 @@
 
 Status: bounded historical entries with compatibility navigation. Current adopted facts belong to the [handoff](../../PROJECT_HANDOFF.md), not an append-only production log. Historical approvals/windows cannot be inherited.
 
+## October2 — Wide preparation artwork (item25)
+
+[Primary record](../project/preparation-wide-images.md): scoped16:9 contain,
+wider desktop image and visible caption passed local three-language320/390/640
+reflow, availability/portrait states and keyboard checks. Final native PNGs were
+verified after correcting a clipped compositor capture. Full applicable material
+CI, deployment and real-account readback remain open; no image permission/request
+or Library changes. Item14 drafts and item26 recovery/hardening remain open.
+
 ## October2 — Interrupted search prevention (item26B)
 
 [Primary record](../project/search-consistency-recovery.md):

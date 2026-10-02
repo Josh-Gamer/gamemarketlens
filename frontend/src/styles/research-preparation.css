@@ -1,5 +1,10 @@
 .gml-preparation { margin-bottom: 1rem; }
-.gml-preparation-header { display: grid; grid-template-columns: minmax(10rem, .65fr) minmax(0, 1.5fr); gap: 2rem; align-items: start; }
+.gml-preparation-header { display: grid; grid-template-columns: minmax(14rem, .8fr) minmax(0, 1.2fr); gap: 2.5rem; align-items: start; }
+.gml-preparation-visual { min-width: 0; }
+.gml-preparation-visual .gml-game-visual.gml-game-visual-compact { aspect-ratio: auto; }
+.gml-preparation-visual .gml-game-visual.gml-game-visual-compact > img { height: auto; max-height: none; aspect-ratio: 16 / 9; object-fit: contain; }
+.gml-preparation-visual .gml-game-visual.gml-game-visual-compact .gml-game-visual-empty { height: auto; aspect-ratio: 16 / 9; }
+.gml-preparation-visual .gml-game-visual.gml-game-visual-compact > figcaption { display: block; }
 .gml-preparation-header h3 { font-size: clamp(1.8rem, 3vw, 2.5rem); margin: .4rem 0 .8rem; }
 .gml-preparation-verified { display: flex; align-items: center; gap: .5rem; color: var(--gml-cyan-deep); font-size: .85rem; }
 .gml-preparation-header details { font-size: .82rem; }
