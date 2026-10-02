@@ -21,11 +21,22 @@ Vampire Crawlers Steam3265700 displayed complete artwork, collapsed inner steps
 and working exact-link inspection/cancel focus; A3/5 unchanged, no generation.
 Installed Check then failed on Steam's identical desktop/hidden responsive
 title pair. The existing parser allows that pair; plugin readiness did not.
-The scoped readiness correction passed29 tests/typecheck/build; the author
-reloaded and a fresh pair is waiting. Corrected CI and Check/Send remain open.
-Actual manual confirmation and
-age handling remain separate gates. No production SQL/schema/permission change;
-r6pv0035/SC6 and source/capture limits remain.
+Correction c4681b8bffdb65157bee4bc48ae80a6dd6c78b32,
+tree28036eaf35618c396cb242fc14e4f73cf704c897, is delivered through the same FF path.
+CI36987204907/job110774840512 passed10307 backend/two existing skips,933 frontend,
+162 extension,888-file Ruff,689-file Linux/win32 typing, guarded CLI and builds.
+Render dep-davnabojo6nc738pf1f0 is Live at c4681b8 (observed October2).
+After the author reloaded, installed Chrome Check/Send succeeded; independent
+GML readback confirmed receipt without report generation/save, A3/5 unchanged.
+Native PNG steam-live-received.png (1555x1565) has SHA256
+c28bf8db89d40f2ef64924252df7ec842a746cc7ecca7190dc4a9f88fffd9b3a;
+it remains in the external gml-steam-workflow-c55530ee-f922-4efa-ab86-d10f08ec1a8e
+acceptance directory. Receipt does not establish capsule report publication.
+Actual new manual-binding confirmation and age handling remain separate gates.
+No production SQL/schema/permission change; r6pv0035/SC6 and source/capture limits remain.
+Item14 now uses one author-selected report language at generation, defaulting to
+the UI language; web/PDF translations must be labelled and retain original evidence.
+Implementation and acceptance of that report-language slice remain open.
 Backlog receipt routing6672c629e59acd85bb598f6625d47b8df9bf903e is pushed;
 docs-only CI36984025105 passed without rerunning material suites.
 
@@ -43,7 +54,8 @@ No generation/deletion/model call. Prior expiry/failures remain recorded.
 at636dc29 with full CI36966492994. The author confirmed installed Chrome width
 and all three languages. Hosted A3/5 showed120x160 tiles, centered fallback,
 stable lineage and cached Genshin artwork. Missing-image404, fresh-cover cache
-miss, Edge appearance and hosted Send remain separate open checks.
+miss and Edge appearance remain open; installed Chrome Send receipt is now
+confirmed above, while capsule report publication remains open.
 
 [Edition/base foundation](docs/project/edition-base-research.md) remains corrected
 at ed17485, covered by subsequent full CI. Selected/base evidence survives
@@ -53,13 +65,13 @@ Concrete edition purchase offers and live edition acceptance remain open.
 already confirmed an independent Steam-native Hollow Knight root, title focus,
 and a19-page zero-image PDF with disk hash/all-page rendering; its404 remains.
 [Steam age decisions](docs/project/steam-access-choice.md) and native supplements
-remain delivered, with hosted age/Send acceptance open. Full public, native Save As
+remain delivered, with hosted age/capsule-publication acceptance open. Full public, native Save As
 and real200% acceptance are not implied. Item14 translations and the other
 [25-item exits](docs/project/research-experience-backlog.md) remain active.
 
 Fresh native fetch/FETCH_HEAD/HEAD/main/origin/main/direct remote and GitHub
-agreed at6672c629e59acd85bb598f6625d47b8df9bf903e before the hosted-acceptance
-follow-up, with both worktrees clean. No PR/tag/Release belongs to this slice.
+agreed atc4681b8bffdb65157bee4bc48ae80a6dd6c78b32 before this compact status
+correction, with both worktrees clean. No PR/tag/Release belongs to this slice.
 
 [Automatic preparation artwork](docs/project/preparation-artwork.md) delivered
 through codex/preparation-artwork / FF / main, final material

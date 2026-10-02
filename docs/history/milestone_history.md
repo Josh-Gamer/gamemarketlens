@@ -14,10 +14,16 @@ collapsed extension steps, aligned controls and full artwork passed local
 unit/HTTP/restricted-PG and EN/CN/TW320/390/640 checks. After session expiry and
 author login, God of War Steam1593500/Reviews/ITAD and Vampire Crawlers full
 artwork/collapsed steps/exact-link inspection were observed, A3/5 unchanged.
-Installed Check failed on identical desktop/responsive titles. The readiness
-correction passed29 tests/typecheck/build; the author reloaded and a new pair
-is waiting. Corrected CI/Check/Send remain open. No new manual confirmation,
-generation or production SQL/permission change.
+Installed Check initially failed on identical desktop/responsive titles.
+Correction c4681b8bffdb65157bee4bc48ae80a6dd6c78b32,
+tree28036eaf35618c396cb242fc14e4f73cf704c897, passed full CI36987204907/
+job110774840512:10307 backend/two existing skips,933 frontend,162 extension,
+Ruff/typing/CLI/builds. Render dep-davnabojo6nc738pf1f0 is Live at that correction.
+Author-reloaded Chrome Check/Send and independent GML receipt passed; no report
+generation/save. Actual new manual confirmation, age handling and capsule report
+publication remain open. No production SQL/permission change. Item14's next slice
+uses one language chosen at generation, default UI, with labelled translations
+and retained originals.
 Backlog receipt routing6672c62 and docs-only CI36984025105 are delivered.
 Item22 installed Chrome three-language and item23 real God of War2018 preparation
 are confirmed separately; remaining25-item exits are active.
