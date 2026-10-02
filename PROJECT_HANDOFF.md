@@ -6,6 +6,15 @@ This is a rolling snapshot, not an append-only history. Start with [AGENTS](AGEN
 
 ## Fresh authority and baseline
 
+[Item25 category compatibility](docs/project/preparation-wide-images.md#october2-category-compatibility-follow-up)
+starts at pushed d49467fa065f7f898942fbec4d701a7524b6f4ec. Fresh account A search
+and selection now shows a nonblack264x352 cover fully contained in the wide frame;
+A3/5 unchanged, no report generation/deletion. Wide key-art selection remains open.
+The same metadata query now supports documented transitional artwork categories,
+with either explicit logo classification excluded.81 focused regressions and
+two-file Ruff/format/typing passed. Material CI/deployment/fresh imagery are pending;
+request, byte, custody and r7dr0036/SC7 limits are unchanged.
+
 [Item25 black-image correction](docs/project/preparation-wide-images.md#october2-black-image-correction)
 selects classified key art ahead of unclassified artwork, excludes standalone
 logos and rejects all-black decoded files. Real Expedition33 wide geometry passed

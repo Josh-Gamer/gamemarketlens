@@ -92,8 +92,42 @@ def test_malformed_category_does_not_weaken_metadata_boundary(category: object) 
         )
 
 
+@pytest.mark.parametrize("current", [None, "Artwork", "Unrecognized transitional type"])
+def test_legacy_specific_category_keeps_wide_artwork(current: str | None) -> None:
+    artwork = asset(1, current)
+    artwork["artwork_type"] = {"id": 102, "name": "Key art with logo"}
+    cover = {**asset(2), "width": 400, "height": 600}
+    selected = select_candidates([{"id": 1, "artworks": [artwork], "cover": cover}], 1)
+    assert [(item.kind, item.asset_id) for item in selected] == [
+        ("artwork", 1),
+        ("cover", 2),
+    ]
+
+
+@pytest.mark.parametrize("logo_field", ["image_type", "artwork_type"])
+@pytest.mark.parametrize(
+    "logo", ["Game logo (black)", "Game logo (white)", "Game logo (color)"]
+)
+def test_either_explicit_logo_category_vetoes_conflicting_keyart(
+    logo_field: str, logo: str
+) -> None:
+    row = asset(1, "Key art with logo")
+    row["artwork_type"] = {"id": 102, "name": "Key art without logo"}
+    row[logo_field] = {"id": 103, "name": logo}
+    cover = {**asset(2), "width": 400, "height": 600}
+    selected = select_candidates([{"id": 1, "artworks": [row], "cover": cover}], 1)
+    assert [(item.kind, item.asset_id) for item in selected] == [("cover", 2)]
+
+
+def test_malformed_legacy_category_is_not_hidden_by_valid_current_category() -> None:
+    row = asset(1, "Key art with logo")
+    row["artwork_type"] = {"id": 1, "name": 7}
+    with pytest.raises(AssetUnavailable):
+        select_candidates([{"id": 1, "artworks": [row]}], 1)
+
+
 def pixels(color: str, *, feature: bool = False) -> bytes:
-    image = Image.new("RGB", (800, 450), color)
+    image: Image.Image = Image.new("RGB", (800, 450), color)
     if feature:
         image.paste("white", (200, 100, 400, 300))
     out = io.BytesIO()
@@ -116,7 +150,10 @@ def test_dark_but_nonblank_art_is_not_rejected(color: str, feature: bool) -> Non
 
 
 @pytest.mark.parametrize("blank", [False, True])
-def test_one_metadata_and_one_cdn_request_with_cleanup(blank: bool) -> None:
+@pytest.mark.parametrize("category_field", ["image_type", "artwork_type"])
+def test_one_metadata_and_one_cdn_request_with_cleanup(
+    blank: bool, category_field: str
+) -> None:
     scenario = VisualScenario()
     fetched: list[str] = []
 
@@ -124,10 +161,10 @@ def test_one_metadata_and_one_cdn_request_with_cleanup(blank: bool) -> None:
         response = scenario.wire(request)
         if request.url.host == "api.igdb.com":
             assert "artworks.image_type.name" in request.content.decode()
-            assert "artwork_type" not in request.content.decode()
+            assert "artworks.artwork_type.name" in request.content.decode()
             body = response.json()
             artwork = body[0]["artworks"][0]
-            artwork["image_type"] = {"id": 101, "name": "Key art with logo"}
+            artwork[category_field] = {"id": 101, "name": "Key art with logo"}
             body[0]["artworks"].insert(0, asset(99, "Game logo (black)"))
             return httpx.Response(200, json=body)
         if request.url.host == "images.igdb.com":

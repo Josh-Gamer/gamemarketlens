@@ -94,4 +94,39 @@ local suites are not rerun for this backend-only selection change. Deployment
 and fresh same-game hosted image acceptance are pending at this checkpoint.
 No schema, access, credentials, quota, evidence or report-slot changes occur.
 The7 entry-document review found unchanged public workflow/supplier boundaries;
-only this primary record, backlog and compact handoff/ledger need updates.
+this record, backlog and compact handoff/ledger were the affected documents.
+
+## October2 category compatibility follow-up
+
+Starting pushed d49467fa065f7f898942fbec4d701a7524b6f4ec, following full
+CI37023094782 and Live deployments of e65c210 and its d49467f status correction.
+The author signed account A back in. Fresh spaced-Chinese search and selection
+completed without service failure; the image was no longer black. It delivered
+a264x352 cover, fully contained in the456x256.5 frame with a visible low-resolution
+caption. No reports were generated/deleted; the visible inventory remained3/5.
+Native1920x799 PNG signature/IHDR/chunks/visual review passed, SHA256
+6a91bacb76d2f47fd1d64b5147215f81de33db31c59fba19d94cac57ffd0dacb.
+The earlier screenshot clipped the top of the frame; keyboard scrolling produced
+the complete replacement. This proves nonblack cover fallback, not wide key-art
+selection. The public IGDB page still showed a1256x720 key-art image.
+
+The same bounded metadata query now also expands the documented deprecated
+artwork_type.name, supporting transitional records whose recognized category is
+not supplied by image_type.name. Either explicit logo classification vetoes a
+conflicting key-art label. Both expanded category objects retain strict validation;
+unknown categories without a recognized companion remain omitted. No numeric
+supplier enums or game-specific asset IDs are guessed. The exact current upstream
+category combination is not captured, so its role in the live fallback remains
+an inference to verify after deployment. All-black defense, original query/image
+budgets and SC7 remain unchanged; no legacy-only request or retry is added.
+
+Local81 focused image/preparation/Library cases, two-file Ruff/format and strict
+mypy passed. The initial formatter found one wrapped call; its literal correction
+passed. A prospective insertion was refused before write because its old span
+remained. Read-only connector argument/path probes were corrected, with no change
+to stored or remote state. Complete material CI and fresh wide-image readback
+remain open. Local complete suites are NOT RERUN, CI-owned; no frontend, native
+PDF or real200% acceptance is newly claimed by this backend-only follow-up.
+Documentation review keeps the seven public entry points unchanged because the
+workflow, source permissions and schema are unchanged; this primary record,
+backlog and compact handoff/ledger hold the actual implementation/acceptance.

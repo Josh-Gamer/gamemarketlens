@@ -2,9 +2,19 @@
 
 Status: bounded historical entries with compatibility navigation. Current adopted facts belong to the [handoff](../../PROJECT_HANDOFF.md), not an append-only production log. Historical approvals/windows cannot be inherited.
 
+## October2 — Artwork category compatibility follow-up (item25)
+
+[Compatibility record](../project/preparation-wide-images.md#october2-category-compatibility-follow-up):
+A's fresh search/selection displays a nonblack cover in the wide frame,3/5 reports
+unchanged. Shared metadata projection now supports transitional artwork_type.name
+alongside image_type.name, with explicit logo veto and strict validation.81 focused
+regressions plus9 PDF metadata/image cases and two-file lint/format/typing passed;
+material CI/deployment/fresh wide-image readback pending. No schema/provider request
+or custody expansion.
+
 ## October2 — Artwork categories and black-image defense (item25)
 
-[Primary record](../project/preparation-wide-images.md#october2-black-image-correction):
+[Initial correction](../project/preparation-wide-images.md#october2-black-image-correction):
 real Expedition33 returned a loaded pure-black JPEG despite correct wide geometry;
 the user confirmed it. Shared selection now ranks key art, excludes explicit
 logos/unknown types and rejects all-black decoded bytes.78 focused regressions

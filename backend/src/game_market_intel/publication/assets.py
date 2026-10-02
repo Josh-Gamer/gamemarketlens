@@ -201,10 +201,9 @@ class _Candidate:
     artwork_priority: int = 2
 
 
-def _artwork_priority(value: object) -> int | None:
-    # Missing historical classification is a last-choice artwork, not a logo.
+def _artwork_category(value: object) -> str | None:
     if value is None:
-        return 2
+        return None
     if (
         type(value) is not dict
         or set(value) != {"id", "name"}
@@ -214,11 +213,27 @@ def _artwork_priority(value: object) -> int | None:
         or not 1 <= len(value["name"]) <= 100
     ):
         raise AssetUnavailable()
-    return {
+    return value["name"].strip().casefold()
+
+
+def _artwork_priority(current: object, legacy: object) -> int | None:
+    categories = (_artwork_category(current), _artwork_category(legacy))
+    if any(
+        name in {"game logo (black)", "game logo (white)", "game logo (color)", "logo"}
+        for name in categories
+    ):
+        return None
+    # Transitional records may still carry the specific artwork classification
+    # only in artwork_type. Either explicit logo classification vetoes selection.
+    priorities = {
         "key art with logo": 0,
         "key art without logo": 0,
         "concept art": 1,
-    }.get(value["name"].strip().casefold())
+    }
+    recognized = [priorities[name] for name in categories if name in priorities]
+    if recognized:
+        return min(recognized)
+    return 2 if categories == (None, None) else None
 
 
 def select_candidates(
@@ -252,7 +267,7 @@ def select_candidates(
                 "image_id",
                 "width",
                 "height",
-                *({"image_type"} if kind == "artwork" else set()),
+                *({"image_type", "artwork_type"} if kind == "artwork" else set()),
             }:
                 raise AssetUnavailable()
             identifier, image_id = row.get("id"), row.get("image_id")
@@ -269,7 +284,9 @@ def select_candidates(
             ):
                 raise AssetUnavailable()
             artwork_priority = (
-                _artwork_priority(row.get("image_type")) if kind == "artwork" else 2
+                _artwork_priority(row.get("image_type"), row.get("artwork_type"))
+                if kind == "artwork"
+                else 2
             )
             if artwork_priority is None:
                 continue
@@ -520,7 +537,7 @@ class IgdbPresentationAssets:
                         for name in ("artworks", "cover", "screenshots")
                         for part in ("id", "image_id", "width", "height")
                     )
-                    fields += ",artworks.image_type.name"
+                    fields += ",artworks.image_type.name,artworks.artwork_type.name"
                     raw = read(
                         api,
                         "POST",
