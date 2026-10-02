@@ -171,7 +171,8 @@ export function snapshotWithBinding<B extends Pick<CriticBinding,
     value.coverage !== (value.limitation || value.reviews.length < 2 ? "partial" : "available")) return false;
   const reviews = value.reviews;
   const url = new URL(value.canonical_url);
-  const parts = url.pathname.split("/");
+  const path = url.pathname.endsWith("/") ? url.pathname.slice(0, -1) : url.pathname;
+  const parts = path.split("/");
   return ["opencritic.com", "www.opencritic.com"].includes(url.hostname) && !url.search && !url.hash &&
     parts.slice(0, 3).join("/") === "/game/" + value.binding.opencritic_game_id &&
     (parts.length === 3 || (parts.length === 4 && !!parts[3] && ![".", ".."].includes(parts[3]) && !parts[3].includes("%"))) &&

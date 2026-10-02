@@ -814,7 +814,25 @@ describe("GameMatchTechnicalPreviewWorkspace", { timeout: 15_000 }, () => {
     expect(screen.getByText(/Search inputs changed/)).toBeInTheDocument();
   });
 
-  it("renders possible, single-source, and unresolved capability truth without report actions", async () => {
+  it.each([
+    ["en", "Search games", "This result has unresolved identity or version conflicts and cannot be selected. Choose another verified game result."],
+    ["zh-CN", "搜索游戏", "此结果的游戏身份或版本关系存在冲突，暂不可研究。请选择其他已核验的游戏结果。"],
+    ["zh-TW", "搜尋遊戲", "此結果的遊戲身分或版本關係存在衝突，暫不可研究。請選擇其他已核驗的遊戲結果。"]
+  ] as const)("explains blocked matches without an impossible resolution instruction in %s", async (language, search, explanation) => {
+    resolveGameIdentityMatchesMock.mockResolvedValue(envelope(unresolvedData()));
+    render(<InterfaceLanguageProvider initialLanguage={language}>
+      <GameMatchTechnicalPreviewWorkspace active />
+    </InterfaceLanguageProvider>);
+    fireEvent.change(document.getElementById("game-match-name")!, { target: { value: "Synthetic Lantern" } });
+    fireEvent.click(screen.getByRole("button", { name: search }));
+    expect((await screen.findAllByText(explanation)).length).toBeGreaterThan(0);
+    expect(screen.queryByText(/Resolve the deterministic/)).not.toBeInTheDocument();
+    expect(document.querySelector('[id^="game-match-select-"]')).toBeNull();
+    expect(runIgdbGameProfileResearchReportMock).not.toHaveBeenCalled();
+    expect(runWikidataGameProfileResearchReportMock).not.toHaveBeenCalled();
+  });
+
+  it("preserves possible, single-source, and unresolved capability truth without report actions", async () => {
     const possible = createGameIdentityMatchResolveData();
     possible.matches[0]!.match_classification = "possible_match";
     possible.matches[0]!.match_reason_codes = ["unique_exact_title_or_alias"];

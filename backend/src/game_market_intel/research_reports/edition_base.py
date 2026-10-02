@@ -44,7 +44,8 @@ class EditionBase(Closed):
     def igdb_url(cls, value: str) -> str:
         if (
             re.fullmatch(
-                r"https://www\.igdb\.com/games/[a-z0-9]+(?:-[a-z0-9]+)*/?", value
+                r"https://www\.igdb\.com/games/[a-z0-9](?:[a-z0-9-]{0,198}[a-z0-9])?/?",
+                value,
             )
             is None
         ):

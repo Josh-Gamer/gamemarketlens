@@ -17,7 +17,7 @@ export function editionBaseProof(value: unknown, selected: string): value is Edi
   return integer(value.selected_igdb_id, 1) && String(value.selected_igdb_id) === selected &&
     integer(value.igdb_id, 1) && value.igdb_id !== value.selected_igdb_id &&
     text(value.title, 180) && value.title === value.title.trim() && !/[\u0000-\u001f\u007f]/.test(value.title) &&
-    text(value.canonical_url, 500) && /^https:\/\/www\.igdb\.com\/games\/[a-z0-9]+(?:-[a-z0-9]+)*\/?$/.test(value.canonical_url) &&
+    text(value.canonical_url, 500) && /^https:\/\/www\.igdb\.com\/games\/[a-z0-9](?:[a-z0-9-]{0,198}[a-z0-9])?\/?$/.test(value.canonical_url) &&
     ["base_game", "remake", "remaster", "port", "expanded_game"].includes(String(value.game_type)) &&
     Array.isArray(inherited) &&
     same(inherited, inheritedStreams.filter(stream => inherited.includes(stream)));

@@ -1,6 +1,6 @@
 export const IDENTITY_INFORMATION_URL = "https://www.igdb.com/" as const;
 const IDENTITY_ENTITY_URL_PATTERN =
-  /^https:\/\/www\.igdb\.com\/games\/[a-z0-9]+(?:-[a-z0-9]+)*$/;
+  /^https:\/\/www\.igdb\.com\/games\/[a-z0-9](?:[a-z0-9-]{0,198}[a-z0-9])?$/;
 export const IDENTITY_MAX_FINAL_CANDIDATES = 5;
 export const IDENTITY_MAX_LIST_ITEMS = 12;
 export const IDENTITY_MAX_NAME_SCALARS = 120;

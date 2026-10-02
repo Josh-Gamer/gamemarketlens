@@ -137,7 +137,16 @@ describe("rankGameIdentityCandidates status boundary", () => {
       identity_provenance: { ...supported.identity_provenance, entity_url: null }
     }), request)).toBe(true);
 
+    expect(isGameIdentityResolveData(responseFor({
+      ...supported,
+      identity_provenance: { ...supported.identity_provenance,
+        entity_url: "https://www.igdb.com/games/synthetic-same--1" }
+    }), request)).toBe(true);
+
     for (const entity_url of [
+      "https://www.igdb.com/games/bad-",
+      "https://www.igdb.com/games/-bad",
+      "https://www.igdb.com/games/" + "a".repeat(201),
       "http://www.igdb.com/games/synthetic-same",
       "https://igdb.com/games/synthetic-same",
       "https://www.igdb.com/games/synthetic-same/",

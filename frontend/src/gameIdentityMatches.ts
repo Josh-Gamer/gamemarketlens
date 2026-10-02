@@ -266,7 +266,7 @@ const AGGREGATION_ID = /^agr-[0-9a-f]{12}$/;
 const IGDB_CANDIDATE_ID = /^idc-[0-9a-f]{12}$/;
 const WIKIDATA_CANDIDATE_ID = /^wdc-[0-9a-f]{12}$/;
 const QID = /^Q[1-9]\d*$/;
-const IGDB_URL = /^https:\/\/www\.igdb\.com\/games\/[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const IGDB_URL = /^https:\/\/www\.igdb\.com\/games\/[a-z0-9](?:[a-z0-9-]{0,198}[a-z0-9])?$/;
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);

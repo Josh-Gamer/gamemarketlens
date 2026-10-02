@@ -27,7 +27,15 @@ function identity(): JointIdentity {
   };
 }
 
-it("decodes the backend edition/base export without relabelling inherited subjects", () => {
+it("accepts a verified parent URL with repeated slug separators in preparation", () => {
+  const value = identity();
+  value.edition_base!.canonical_url = "https://www.igdb.com/games/clockwork-orchard--1";
+  expect(isJointIdentity(value)).toBe(true);
+  value.edition_base!.canonical_url += "?foreign=1";
+  expect(isJointIdentity(value)).toBe(false);
+});
+
+it("decodes the saved edition/base export without relabelling inherited subjects", () => {
   const value = jointFixture(original);
   expect(bffReportDetailGuard(value.report.report_id)(jointDetail(value))).toBe(true);
   expect(value.report.research_object.canonical_source_id).toBe("200");

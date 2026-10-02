@@ -45,7 +45,7 @@ IGDB_FIELDS = (
     "release_dates.status.name,external_games.uid,external_games.name,"
     "external_games.external_game_source.name"
 )
-_LINKABLE_IGDB_SLUG = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*", re.ASCII)
+_LINKABLE_IGDB_SLUG = re.compile(r"[a-z0-9](?:[a-z0-9-]{0,198}[a-z0-9])?", re.ASCII)
 
 _RECEIVE_ARRAY_CAP = 32
 _EXTERNAL_GAMES_RECEIVE_CAP = 64

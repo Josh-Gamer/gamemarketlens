@@ -1154,7 +1154,8 @@ def _capabilities(
     elif classification == "unresolved":
         select_code = "unresolved_match_not_selectable"
         select_text = (
-            "Resolve the deterministic conflict or ambiguity before selection."
+            "This result has unresolved identity or version conflicts and cannot "
+            "be selected. Choose another verified game result."
         )
     elif likeness == "likely_non_game":
         select_code = "likely_non_game_not_selectable"

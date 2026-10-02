@@ -287,7 +287,7 @@ def _canonical_url(value: Any, game_id: int) -> str:
         raise _invalid()
     url = safe_url(value)
     split = urlsplit(url)
-    parts = split.path.split("/")
+    parts = split.path.removesuffix("/").split("/")
     if (
         split.hostname not in {"opencritic.com", "www.opencritic.com"}
         or split.query

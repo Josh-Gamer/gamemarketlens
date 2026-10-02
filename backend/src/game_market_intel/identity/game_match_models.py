@@ -200,7 +200,9 @@ class IgdbRecordProvenance(StrictGameMatchModel):
     entity_url: (
         Annotated[
             str,
-            Field(pattern=r"^https://www\.igdb\.com/games/[a-z0-9]+(?:-[a-z0-9]+)*$"),
+            Field(
+                pattern=r"^https://www\.igdb\.com/games/[a-z0-9](?:[a-z0-9-]{0,198}[a-z0-9])?$"
+            ),
         ]
         | None
     ) = None

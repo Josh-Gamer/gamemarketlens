@@ -1,7 +1,7 @@
 # Research experience backlog and discovery priority
 
 Role: implementation evidence for discovery and neutral-identity foundations, and
-current remaining-work guide for the author's approved twenty-two-item backlog.
+current remaining-work guide for the author's approved twenty-three-item backlog.
 Observation: 2026-10-02. Discovery base: aa84d2b7d924c6b79781174eb4ab73691073f18a;
 neutral-identity base: 01993285ddac664a9742faa3d3c2f3cbab222031.
 Git delivery/CI/deployment receipts belong to the rolling handoff and one ledger entry.
@@ -56,7 +56,15 @@ Chrome popup width; the [layout correction](popup-library-layout.md) removes its
 viewport-dependent width constraint. The author reloaded and confirmed normal
 Chrome popup width. Installed language/Edge appearance and hosted Send remain
 unaccepted. Item7's acquisition/age-decision flow stays separate.
-The successful-report focus refinement belongs to item4, not a twenty-third item.
+The successful-report focus refinement belongs to item4.
+
+Item23: [Source identity URL compatibility and conflict guidance](source-identity-resolution.md)
+repairs legitimate IGDB repeated-hyphen addresses and OpenCritic trailing slashes,
+with cross-source URL regression coverage. Unavailable results explain the reason
+and direct users to another verified game, in all three UI languages. Local
+identity/source/UI tests and keyboard/reflow checks passed. Material CI and live
+God of War selection receipts belong to the handoff; neither implementation alone
+nor synthetic verification establishes deployed acceptance.
 
 A delivered UI language is not a translated report; a selected identity is not
 substantive evidence. The above is not full public/human/Release acceptance.

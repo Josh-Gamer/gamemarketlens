@@ -128,7 +128,21 @@ describe("provider-neutral game match contract", () => {
     expect(isGameIdentityMatchResolveData(data)).toBe(false);
   });
 
-  it("rejects record loss, duplication, and fabricated relation endpoints", () => {
+  it("preserves repeated-hyphen IGDB links through aggregate validation", () => {
+    const data = createGameIdentityMatchResolveData();
+    const record = data.provider_records.find(item => item.provider === "igdb")!;
+    const url = "https://www.igdb.com/games/synthetic-lantern--1";
+    record.entity_url = url;
+    record.provenance.entity_url = url;
+    expect(isGameIdentityMatchResolveData(data)).toBe(true);
+    expect(buildSelectedGameIdentity(data, data.matches[0]!, 1).igdbId).toBe(101);
+    for (const suffix of ["-bad", "bad-", "bad/path", "bad%2fpath", "bad?x=1", "a".repeat(201)]) {
+      record.entity_url = record.provenance.entity_url = "https://www.igdb.com/games/" + suffix;
+      expect(isGameIdentityMatchResolveData(data)).toBe(false);
+    }
+  });
+
+  it("rejects lost records, duplicates, and fabricated relation endpoints", () => {
     const missing = createGameIdentityMatchResolveData();
     missing.provider_records.pop();
     expect(isGameIdentityMatchResolveData(missing)).toBe(false);

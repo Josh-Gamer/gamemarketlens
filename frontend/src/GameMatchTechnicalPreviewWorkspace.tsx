@@ -173,13 +173,28 @@ export function OriginalProviderRecord({ record }: { record: ProviderIdentityRec
         href={record.entity_url}
         rel="noreferrer"
         target="_blank"
-      >{record.entity_url}</a> : "No strict candidate URL supplied"}</dd></div>
+      >{record.entity_url}</a> : <UiText text={"No strict candidate URL supplied"} />}</dd></div>
       <div><dt><UiText text={"Trust boundary"} /></dt><dd><UiText text={"Identity-provider discovery material only; not accepted evidence, source-truth verification, or provider-wide quality validation."} /></dd></div>
     </dl>
   </Card>;
 }
 
-function jointRecordSupported(record: ProviderIdentityRecord, sources: readonly CanonicalSource[] = ["IGDB"]): boolean {
+function identitySelectionExplanation(match: GameIdentityMatch): string {
+  switch (match.capabilities.identity_selectability_reason_code) {
+    case "unresolved_match_not_selectable":
+      return "This result has unresolved identity or version conflicts and cannot be selected. Choose another verified game result.";
+    case "likely_non_game_not_selectable":
+      return "This source record describes a non-game item and cannot be used for research. Choose a game result instead.";
+    case "uncertain_identity_not_selectable":
+      return "This source record does not establish a game identity. Choose another verified game result.";
+    default:
+      return match.capabilities.identity_selectability_explanation;
+  }
+}
+
+function jointRecordSupported(
+  record: ProviderIdentityRecord, sources: readonly CanonicalSource[] = ["IGDB"]
+): boolean {
   if (record.provider === "wikidata") return sources.includes("Wikidata") &&
     record.game_likeness === "likely_game" && nativeId("Wikidata", String(record.provider_record_id));
   if (record.provider !== "igdb" || !sources.includes("IGDB")) return false;
@@ -213,7 +228,7 @@ export function CapabilityRows({ match, joint = false, records, canonicalSources
   return <dl className={styles.capabilities}>
     <div><dt><UiText text={joint ? "Identity match resolved" : "Identity selectable"} /></dt><dd>
       <strong><UiText text={capabilityLabel(capability.identity_selectable)} /></strong>
-      <span><UiText text={joint ? "An identified search result still needs to meet the research requirements below." : capability.identity_selectability_explanation} /></span>
+      <span><UiText text={joint ? "An identified search result still needs to meet the research requirements below." : identitySelectionExplanation(match)} /></span>
     </dd></div>
     <div><dt><UiText text={"Current runtime report supported"} /></dt><dd>
       <strong><UiText text={joint && supported ? "Pending verification" : capabilityLabel(supported)} /></strong>
@@ -251,7 +266,7 @@ function MatchCard({
   const eligible = records.some(record => jointRecordSupported(record, canonicalSources));
   const unsupported = joint && !eligible && records.find(record => record.provider === "igdb" && !jointRecordSupported(record, canonicalSources));
   const selectionReason = !match.capabilities.identity_selectable
-    ? match.capabilities.identity_selectability_explanation
+    ? identitySelectionExplanation(match)
     : joint && !eligible && !unsupported
       ? canonicalSources.includes("Wikidata")
         ? "This result does not yet have a supported, verifiable game identity. A similar title alone is not enough."
