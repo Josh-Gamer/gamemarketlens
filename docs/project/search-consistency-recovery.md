@@ -172,6 +172,13 @@ incorrectly invoked the marker under schema-owner. Each correction preceded a
 fresh database run. The final helper checks the frozen marker definition via
 catalog access and does not expand EXECUTE. Initial lint/import/tuple wrapping
 and no-write literal-edit precondition failures were corrected.
+Material CI37007689735/job110839725551 failed three parametrizations of the
+base-profile metadata test because its table-query bound still asserted LIMIT40
+instead of the implemented LIMIT42. The remaining10,347 backend cases passed,
+with two existing skips; Ruff and both complete typing targets passed. CLI was
+skipped after the failure. The exact table-bound assertion was updated, retaining
+all readonly, privilege, column and function checks; its complete affected file
+passed59 cases locally with Ruff/format. Corrected material CI is still required.
 External catalogs and fixtures remain in
 gml-discovery-recovery-e734b02a-4b38-4151-b617-a1c28bc53aec; unrelated containers
 and earlier custody objects were not removed.
