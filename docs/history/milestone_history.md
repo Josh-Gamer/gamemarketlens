@@ -8,8 +8,12 @@ Status: bounded historical entries with compatibility navigation. Current adopte
 fresh Expedition33 acceptance still used a nonblack portrait cover. Preparation
 now selects admitted artwork, otherwise wide screenshot, otherwise cover, keeping
 one image fetch and no retry/refill.86 focused tests and three-file lint/format/
-typing passed. Complete material CI, delivery and fresh hosted acceptance are
-open. Default publication/Library selection, SC8 and image custody are unchanged.
+typing passed. Materiald0c28e5e5e231c65deacdf0965a8b5d237f87d44,
+treee3e4a6664a43f846d31ebccfc377f34215788dc9,delivered feature/FF/main.
+CI37050437628/job110982206708 passed10473 backend/two existing skips,
+704-file Linux/win32 typing,910-file lint/format and two guarded CLI paths.
+Frontend/extension scope-skipped. Auto-deployment and fresh hosted acceptance
+are open. Default publication/Library selection, SC8 and custody are unchanged.
 
 ## October2 — Alias lookup and native permission composition (items24/26)
 

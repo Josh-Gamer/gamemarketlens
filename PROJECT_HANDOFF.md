@@ -11,9 +11,14 @@ starts at f6072981d1edc6f09565efa7f3d6798f24136f33 on
 codex/preparation-wide-fallback. Preparation chooses one admitted artwork, then
 wide screenshot, then cover without extra requests or a failed-image retry.
 Default report/PDF/Library policy and SC8/custody are unchanged.86 focused
-regressions and three-file Ruff/format/strict typing passed. Complete material
-CI, Git delivery and fresh hosted wide-image readback are open; earlier local
-invocation/lint failures and remaining item14 work retain their primary records.
+regressions and three-file Ruff/format/strict typing passed. Material
+d0c28e5e5e231c65deacdf0965a8b5d237f87d44,tree
+e3e4a6664a43f846d31ebccfc377f34215788dc9,delivered feature/FF/main.
+CI37050437628/job110982206708 passed10473 backend/two existing skips,
+704-file Linux/win32 typing,910-file Ruff/format and two guarded CLI paths
+with zero provider calls. Frontend/extension were scope-skipped, not reaccepted.
+Native refs and connector agree at material. Auto-deployment and fresh hosted
+wide-image readback are open; local failures and item14 retain their records.
 
 [Items24/26 alias/native correction](docs/project/discovery-alias-native-regression.md)
 starts from07c300cd7e217334dfe33894b0df7f98c8d13025 on
