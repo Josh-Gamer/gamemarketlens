@@ -6,50 +6,46 @@ This is a rolling snapshot, not an append-only history. Start with [AGENTS](AGEN
 
 ## Fresh authority and baseline
 
-[Popup/Library layout correction](docs/project/popup-library-layout.md) delivered
-through codex/popup-library-layout / FF / main at
-636dc29ba20508c7bb5306c90ce306c3f67d0441,
-tree0b32734b0f89387316b2c28dc837e255c0281ba6.
-[Full CI36966492994](https://github.com/Josh-Gamer/game-market-intelligence-agent/actions/runs/36966492994) /
-job110711271794 passed10248 backend/two existing skips,902 frontend,155 extension,
-881-file Ruff,684-file Linux/win32 typing, guarded CLI and protected builds.
-Render Auto-Deploy dep-davjn1ojo6nc738lv600 reached Live at636dc29 on October2.
-The author reloaded the extension and confirmed normal installed Chrome width.
-Hosted account A retained3/5 reports; all tiles measured120x160, missing icon
-centered, lineage expansion stable, cached Genshin artwork loaded. Native PNG
-was validated and reviewed. Missing-image404 warnings remain in the primary record.
-Local320/390/640 keyboard/reflow and39 focused tests passed; desktop cover width
-is120px, mobile84px. No new report or deletion in this layout check. Fresh-cover
-cache-miss acquisition, installed language/Edge checks and hosted Send remain open.
+[Item23 source identity compatibility](docs/project/source-identity-resolution.md)
+delivered through codex/source-identity-resolution / FF / main at
+14f287fbe1799990b53bd28f066197659029748d,
+tree7f2b668986ebb4e1ae4b989c00420cc24044efaf.
+[Full CI36971477294](https://github.com/Josh-Gamer/game-market-intelligence-agent/actions/runs/36971477294) /
+job110726170789 passed10292 backend/two existing skips,927 frontend,155 extension,
+883-file Ruff,686-file Linux/win32 typing, guarded CLI and protected builds.
+Render Auto-Deploy dep-davkkoojo6nc738mpbq0 reached Live at14f287f on October2,
+duration1m29s. IGDB repeated internal hyphens survive discovery/selection/edition
+references; OpenCritic accepts one terminal slash. Exact IDs, source hosts and
+unsafe-path exclusions remain. Unavailable matches have actionable EN/CN/TW copy.
+Local identity/source regressions and320/390/640 keyboard/reflow passed.
+The pre-fix God of War failure and bounded cross-source audit remain in the
+primary record. Post-deploy account A session was expired; the GML login page is
+preserved for user handoff. Real repaired God of War selection is NOT YET ACCEPTED.
+No report generation, deletion, model call, database migration or permission change
+was performed in this slice. Schema r6pv0035/SC6 and source/capture limits remain.
 
-[Edition/base evidence foundation](docs/project/edition-base-research.md) delivered
-9018dcfc2f6fc24ecd67d516f950d19ed3c125cd, corrected by
-ed17485dfea164fff6599c404d3c2e9c64c97b15 (treecd1574e2bacbf05405567082007a71e1cd2aaaf2).
-The original full CI failed an unchanged completeness assertion; the correction
-and79 passing local cases are retained. Corrected backend CI36965464844 passed;
-the full636dc29 CI above also covers that corrected material. Explicit parent
-proofs retain separate selected/base subjects through collection, originals,
-children, web and PDF v12. Restricted PG and local web/PDF checks passed.
-Concrete edition offers and live edition acceptance remain open; item3 is partial.
+[Popup/Library correction](docs/project/popup-library-layout.md) remains delivered
+at636dc29 with full CI36966492994. The author confirmed installed Chrome width;
+hosted A3/5 showed120x160 tiles, centered fallback, stable lineage and cached
+Genshin artwork. Missing-image404, fresh-cover cache miss, installed language/Edge
+appearance and hosted Send remain separate open checks.
 
+[Edition/base foundation](docs/project/edition-base-research.md) remains corrected
+at ed17485, covered by subsequent full CI. Selected/base evidence survives
+preparation, originals, children, web/PDF v12 and restricted PG verification.
+Concrete edition purchase offers and live edition acceptance remain open.
 [October2 private acceptance](docs/project/private-account-acceptance-october2.md)
-confirmed one independent Steam-native Hollow Knight root without IGDB/Wikidata,
-generation/reopen title focus and one19-page zero-image PDF download with known
-folder bytes/hash/all-page rendering. Account A moved2/5 to3/5 in that earlier
-check; its image404 is retained. Child/supplement focus remains synthetic.
+already confirmed an independent Steam-native Hollow Knight root, title focus,
+and a19-page zero-image PDF with disk hash/all-page rendering; its404 remains.
+[Steam age decisions](docs/project/steam-access-choice.md) and native supplements
+remain delivered, with hosted age/Send acceptance open. Full public, native Save As
+and real200% acceptance are not implied. Item14 translations and the other
+[23-item exits](docs/project/research-experience-backlog.md) remain active.
 
-[Pre-generation Steam age decisions](docs/project/steam-access-choice.md) retain
-delivered967a3e6/full CI36956123952 and native supplements8b76756. Age choices
-precede model/save; a new explicit continuation rechecks authority. Hosted
-age/Send acceptance is still open. Schema r6pv0035/SC6, permissions and capture
-protocol are unchanged. No production SQL in either current slice; full public,
-native Save As and real200% acceptance are not implied. Item14 translations and
-the other22-item exits remain active.
-
-Evidence8855ee464d8e154e3eac50c213fb5154ecbc374a was pushed. Fresh native
-fetch/FETCH_HEAD/HEAD/main/origin/main/direct remote and GitHub agreed there,
-both worktrees clean, before this compact two-file correction. Resolve its
-eventual SHA from fresh Git; no PR/tag/Release.
+Fresh native fetch/FETCH_HEAD/HEAD/main/origin/main/direct remote and GitHub agreed
+at14f287f, with both worktrees clean, before this compact two-file correction.
+Resolve its eventual SHA from fresh Git. No PR/tag/Release; delivery was authorized,
+but no executable tag or Release contract was part of this slice.
 
 [Automatic preparation artwork](docs/project/preparation-artwork.md) delivered
 through codex/preparation-artwork / FF / main, final material

@@ -1,6 +1,19 @@
 # Milestone history
 
-Status: bounded historical entries and compatibility navigation. Current adopted facts belong to the [handoff](../../PROJECT_HANDOFF.md), not an append-only production log. Historical approvals/windows cannot be inherited.
+Status: bounded historical entries with compatibility navigation. Current adopted facts belong to the [handoff](../../PROJECT_HANDOFF.md), not an append-only production log. Historical approvals/windows cannot be inherited.
+
+## October2 — Source identity URLs and unavailable-result guidance
+
+[Primary record](../project/source-identity-resolution.md): material14f287fbe1799990b53bd28f066197659029748d,
+tree7f2b668986ebb4e1ae4b989c00420cc24044efaf, feature/FF/main.
+CI36971477294/job110726170789 passed10292 backend/two existing skips,927 frontend,
+155 extension,883-file Ruff,686-file Linux/win32 typing, CLI/builds. Render
+dep-davkkoojo6nc738mpbq0 Live at that material. IGDB repeated-hyphen and OpenCritic
+terminal-slash compatibility passed offline regression; blocked-result EN/CN/TW
+guidance passed keyboard/reflow. Real God of War reselection awaits account A
+login after session expiry. Original diagnostic and reproduced failure remain
+in the primary record. No generation/deletion or production SQL; r6pv0035/SC6
+unchanged. All23-item goal remains active.
 
 ## October2 — Popup width and Library cover scale
 
