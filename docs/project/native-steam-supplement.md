@@ -86,7 +86,12 @@ because report format, export and file naming do not change.
   legacy-type assertion preserved all its original assertions. Review also
   restored verified Steam-edition title priority before the native binding-title
   fallback. Corrected43 focused cases, eight-root typing and affected Ruff passed;
-  the corrected material CI owns complete acceptance. Other CI stages were skipped.
+  full acceptance belongs to corrected material CI; the failed run skipped later stages.
+- The first corrective pytest/mypy feedback used default temporary paths instead
+  of explicit external paths. Although its assertions passed, that invocation
+  did not satisfy the temporary-artifact boundary. A fresh GUID directory outside
+  every registered worktree passed UTF-8/file/directory probes; the explicit
+  external basetemp/cache rerun passed all43 cases and eight-root typing.
 - Narrowing the shared pairing marker broke legacy TypeScript callers. The marker
   retained its legacy type; only the capture predicate accepts the two fields
   it actually checks. Corrected typecheck and all67 focused tests passed.
