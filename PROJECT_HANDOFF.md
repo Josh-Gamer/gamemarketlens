@@ -8,12 +8,18 @@ This is a rolling snapshot, not an append-only history. Start with [AGENTS](AGEN
 
 [Item25 wide preparation artwork](docs/project/preparation-wide-images.md) now
 uses a16:9 full-image frame, wider desktop column and visible source caption.
-English/Simplified/Traditional320/390/640, loading/missing/portrait states and
-keyboard checks passed in the actual component with synthetic data. Final native
-PNG evidence was byte-verified after correcting compositor clipping. Real200%
-was not independently verified; this scoped fit change does not trigger it.
-Material CI/deployment and real-account readback remain open. Item14's seven-file
-draft is safely preserved separately; item26 recovery/hardening remains active.
+English/Simplified/Traditional320/390/640, availability/portrait and keyboard
+checks passed with synthetic data; final native PNGs were byte-verified.
+Material7200460fd7c863dc623caea75263d5da7d67f66f,
+tree75d705c416d94ac9391ed7587a466fa3da07b24c, delivered feature/FF/main.
+CI36999030738/job110812220537 passed10318 backend/two existing skips,933 frontend,
+162 extension,890-file Ruff,691-file Linux/win32 typing, guarded CLI/builds.
+Render had not started an automatic build after CI success; one explicit
+Dashboard deployment dep-davp7sp42hec73dleb9g reached Live at7200460
+on October2, observed11:24Z, duration1m24s. No service settings were changed.
+Real-account preparation readback remains open. Real200% was not independently
+verified and is not triggered by this scoped fit change. Item14's seven-file
+draft is preserved separately; item26 recovery/hardening remains active.
 
 [Item26 search consistency and recovery](docs/project/search-consistency-recovery.md)
 tracks26A alias/source consistency,26B prevention, and26C existing live recovery.

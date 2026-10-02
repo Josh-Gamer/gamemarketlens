@@ -5,11 +5,16 @@ Status: bounded historical entries with compatibility navigation. Current adopte
 ## October2 — Wide preparation artwork (item25)
 
 [Primary record](../project/preparation-wide-images.md): scoped16:9 contain,
-wider desktop image and visible caption passed local three-language320/390/640
-reflow, availability/portrait states and keyboard checks. Final native PNGs were
-verified after correcting a clipped compositor capture. Full applicable material
-CI, deployment and real-account readback remain open; no image permission/request
-or Library changes. Item14 drafts and item26 recovery/hardening remain open.
+wider desktop image and caption; local three-language320/390/640, availability,
+portrait and keyboard checks passed with verified native PNG evidence.
+Material7200460fd7c863dc623caea75263d5da7d67f66f,
+tree75d705c416d94ac9391ed7587a466fa3da07b24c, feature/FF/main.
+CI36999030738/job110812220537 passed10318 backend/two existing skips,933 frontend,
+162 extension,890-file Ruff,691-file Linux/win32 typing, CLI/builds.
+After no automatic build appeared, explicit Dashboard deployment
+dep-davp7sp42hec73dleb9g reached Live at7200460, observed October2 11:24Z,
+duration1m24s. No settings, schema, image allowance or Library changes.
+Real-account readback, item14 and item26 recovery/hardening remain open.
 
 ## October2 — Interrupted search prevention (item26B)
 
