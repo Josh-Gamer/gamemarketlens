@@ -10,9 +10,18 @@ This is a rolling snapshot, not an append-only history. Start with [AGENTS](AGEN
 selects classified key art ahead of unclassified artwork, excludes standalone
 logos and rejects all-black decoded files. Real Expedition33 wide geometry passed
 but its delivered JPEG was pure black, independently confirmed by the user.
-78 local focused cases,two-file Ruff/format and strict typing passed. Material CI,
-deployment and fresh hosted imagery remain pending. Image request/byte/custody
-limits, report inventory and r7dr0036/SC7 are unchanged; other26-item exits remain open.
+78 local focused cases,two-file Ruff/format and strict typing passed.
+Material e65c210d254062603224ca17a21702e711f22824,treeb43810ac694bc4ee60af436b3fe851dc98a8cfc3,
+delivered feature/FF/main on codex/preparation-artwork-types.
+CI37023094782/job110890829025 passed10421 backend/two existing skips,
+699-file Linux/win32 typing,901-file Ruff/format and two guarded CLI paths.
+Frontend/extension scope-skipped; no new frontend acceptance claimed.
+Render Auto-Deploy dep-davse80ae00c73dugkdg reached Live at e65c210,
+observed October2 15:03Z,duration1m50s. Fresh image readback is waiting for account
+A login after the deployed restart; the safe login page is retained. No report
+was generated/deleted. Native refs/direct remote/connector agreed at the material.
+Image request/byte/custody limits and r7dr0036/SC7 are unchanged; all remaining
+26-item exits, including exact live image acceptance, retain their actual status.
 
 [Item26A query spacing](docs/project/search-consistency-recovery.md#october2-query-spacing-correction-26a-first-part)
 normalizes Han/decimal spacing while retaining English boundaries and original

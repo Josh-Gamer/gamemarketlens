@@ -8,8 +8,16 @@ Status: bounded historical entries with compatibility navigation. Current adopte
 real Expedition33 returned a loaded pure-black JPEG despite correct wide geometry;
 the user confirmed it. Shared selection now ranks key art, excludes explicit
 logos/unknown types and rejects all-black decoded bytes.78 focused regressions
-and two-file lint/format/typing passed; full material CI/deployment/live acceptance
-are pending. Request/byte/custody limits and schema remain unchanged.
+and two-file lint/format/typing passed. Materiale65c210d254062603224ca17a21702e711f22824,
+treeb43810ac694bc4ee60af436b3fe851dc98a8cfc3,delivered feature/FF/main.
+CI37023094782/job110890829025 passed10421 backend/two existing skips,
+699-file Linux/win32 typing,901-file Ruff/format and guarded offline CLI;
+frontend/extension scope-skipped. Render Auto-Deploydep-davse80ae00c73dugkdg
+reached Live at e65c210,observed15:03Z,duration1m50s. Fresh hosted imagery awaits
+account A login after restart; no report generation/deletion. Native material
+refs/direct remote/connector agree. Request/byte/custody limits and SC7 unchanged.
+A post-push unquoted PowerShell tree-ref probe failed; the quoted native probe
+resolved the recorded tree without repeating the successful push.
 
 ## October2 — Query spacing consistency (item26A, first part)
 
