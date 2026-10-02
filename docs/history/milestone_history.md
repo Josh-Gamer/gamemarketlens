@@ -14,8 +14,13 @@ metadata assertions remain retained; corrected affected file59/59.
 Render dep-davqmnqvcj2c738imi0g Auto-Deploy Live at1544237, observed13:03Z.
 Restricted PostgreSQL and the external operator rehearsal proved unchanged old
 rows/usage, exact control restoration, denied runtime recovery, rollback and
-independent readback after lost commit acknowledgement. No production SQL or
-credentials used; adoption/current quarantine,26A and other26-item exits open.
+independent readback after lost commit acknowledgement. The later authorized
+production migration committed13:22Z and exact failed-operation recovery13:27Z;
+independent readbacks passed with old evidence/control/usage preserved and token
+cleanup still unknown. Credential process closed13:30Z. Resumed Render
+dep-davr43mgekts73f557bg from980a3c5 is Live. One post-login "33 号远征队" search
+completed without SERVICE_UNAVAILABLE but returned zero records; A3/5 unchanged.
+26A and other26-item exits remain open; detailed adoption belongs to the primary record.
 
 ## October2 — Wide preparation artwork (item25)
 

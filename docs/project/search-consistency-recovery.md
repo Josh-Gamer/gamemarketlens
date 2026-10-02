@@ -204,5 +204,69 @@ This primary record owns detail; handoff/ledger own compact delivery status.
 Runtime baseline stays r6pv0035/SC6 until actual adoption. Source-support,
 public limits, AGENTS, PDF and extension guides remain accurate and unchanged.
 Item14's seven-file draft is separately preserved.
-Delivery was authorized, but no executable tag or Release contract was part of
-this slice.
+Git delivery was authorized; no executable tag or Release specification applies.
+
+## October2 production recovery adoption
+
+Role: bounded live migration/recovery evidence, observed2026-10-02. This
+supersedes the earlier pending26C adoption status only.26A and the remaining
+backlog exits stay open. Corrected material1544237 passed full CI37009643152;
+the docs-only980a3c5 deployment was independently observed Live before cutover.
+
+The fresh migration-role credential process began13:16:43.938085Z with a
+30-minute maximum. Read-only preflight verified the exact role, membership,
+r6pv0035/SC6 and existing native/preparation/durable-image catalogs. Render
+service srv-daj0dkm7bikc73aac6g0 was suspended at13:20Z. One transactional
+r7dr0036/SC7 migration committed13:22:05.330230Z; independent catalog readback
+passed13:23:26.923193Z with the frozen SHA above. No account, report or
+membership rows were selected or modified; no provider/model requests were made
+by this procedure.
+
+Minimal inventory found one eligible closed failed operation, admitted
+09:51:34.077434Z, with three completed permits. Its timing is consistent with
+the retained09:51:33.789554Z request; that is correlation, not an original
+request-to-operation trace. The operator associated the author's later blocked
+diagnostic fc97d3cd-3050-4107-85aa-5166fe70f5d4 with the recovery decision.
+After reviewing this actual record, the author explicitly approved releasing
+only its quarantine while retaining token_cleanup_unproven.
+
+One recovery committed13:27:58.776527Z. Independent readback13:29:35.421859Z
+confirmed the append-only receipt recorded at13:27:58.538630Z, identical original
+snapshot SHA and absence from pending quarantine. The locked cost-control row
+was restored byte-for-byte, including admission and usage; no allowance was
+reset. The original operation/permit rows remain unchanged. No claim is made
+that an unknown token was revoked. Full private rows were not exported.
+
+The credential process closed13:30:21.527969Z. Render resume triggered
+dep-davr43mgekts73f557bg from980a3c5 at13:30:54Z; its dashboard reported
+Deploy succeeded / Live, duration1m27s. Native PNG evidence of suspension and
+resume was saved outside the repository and verified by signature. The
+migration, minimal-review and recovery/readback receipts likewise remain
+external; they contain no credential or provider-response body.
+After the author's account A sign-in, one real search for "33 号远征队"
+completed normally, observed by13:47Z: both sources returned no match and the
+result region announced zero records, without SERVICE_UNAVAILABLE. This proves
+post-recovery admission and terminal handling for that query, not26A language
+consistency. A remained3/5; no report was generated or deleted. Native
+search-restored.png is268537 bytes, SHA256
+7af8be9f7c4a6a8f9d551d33bc543c13468ad770eb8c59401b236f8997e5aa9b,
+in the same external adoption directory.
+
+The helper also passed restricted synthetic rollback and lost-commit-acknowledgement
+cases before this window: independent readback confirms a committed decision
+without replay. Production recovery was attempted once; no failed production SQL or
+out-of-catalog permissions were needed. Earlier CI, helper and browser failures
+remain historical evidence.
+
+The user-facing phrase "permanently retain the failure" meant that this recovery
+does not erase or rewrite the original audit evidence. The implementation is
+append-only with no automatic deletion. It does not establish a new universal
+retention period, retain credentials, occupy report slots or keep the operational
+block active. Future audit disposition requires its own defined custody decision.
+
+Unfinished permits after abrupt process termination and genuinely unknown
+upstream outcomes still refuse automatic release. Browser-disconnect cleanup,
+exact recovery review, replay protection and preserved usage are hardened;
+unconditional self-healing, token-revocation proof and full public acceptance
+are not claimed. The next product slice remains26A's bounded cross-language
+source association, followed by other unfinished approved items.

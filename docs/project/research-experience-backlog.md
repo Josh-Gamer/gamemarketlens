@@ -89,10 +89,12 @@ returned different source associations; a later exact diagnostic shows a durable
 search block after a disconnected token-stage request.26A tracks alias/cross-ID
 consistency;26B tracks interruption-safe cleanup and actionable errors;26C tracks
 recovery of the existing live block while preserving failure records.26B is
-deployed. Local26C now has restricted PostgreSQL recovery with immutable failure
-history, exact review and preserved usage; material CI/adoption/live readback
-remain open.26A language consistency is not yet implemented. Items14 and25 retain
-their separate implementation and acceptance status in the handoff.
+deployed.26C passed material CI and adopted r7dr0036/SC7. One specifically approved
+failed operation was recovered with original evidence, control and usage preserved;
+independent database readback and one post-resume search completed normally.
+The spaced Chinese query returned zero matches, so26A language consistency remains
+unimplemented. Items14 and25 retain their
+separate implementation and acceptance status in the handoff.
 
 A delivered UI language is not a translated report; a selected identity is not
 substantive evidence. The above is not full public/human/Release acceptance.

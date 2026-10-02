@@ -44,8 +44,15 @@ r7dr0036/SC7 supplies exact operator-only recovery without erasing history/usage
 Restricted PostgreSQL proved two-account recovery, runtime denial and unchanged
 old rows; the external operator rehearsal also passed rollback, exact admission
 restoration and lost-commit-acknowledgement readback without replay.
-Production remains r6pv0035/SC6: no live SQL or credentials used yet.26A and26C
-live recovery remain open; unfinished permits still block automatic release.
+October2 production adopted r7dr0036/SC7 at13:22Z with independent catalog
+readback. After explicit author acknowledgement, one closed failed operation was
+recovered;13:29Z readback confirmed preserved original evidence/control/usage.
+Unknown token cleanup remains recorded. The fresh credential process closed13:30Z.
+Resumed Render dep-davr43mgekts73f557bg from980a3c5 is Live, duration1m27s.
+After A login, one "33 号远征队" search completed without SERVICE_UNAVAILABLE,
+returning zero records; A3/5 unchanged.26A alias/source consistency remains open.
+Unfinished permits still block automatic release. This bounded adoption receipt
+is being delivered; no runtime code or model/report generation was added.
 Item14's seven-file draft is preserved; item25 real-account readback remains open.
 
 [Items24/25 Steam completion and preparation visuals](docs/project/steam-identity-completion.md)
