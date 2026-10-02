@@ -128,5 +128,38 @@ to stored or remote state. Complete material CI and fresh wide-image readback
 remain open. Local complete suites are NOT RERUN, CI-owned; no frontend, native
 PDF or real200% acceptance is newly claimed by this backend-only follow-up.
 Documentation review keeps the seven public entry points unchanged because the
-workflow, source permissions and schema are unchanged; this primary record,
+workflow, source permissions and schema are unchanged; the primary record,
 backlog and compact handoff/ledger hold the actual implementation/acceptance.
+
+## October2 wide-image fallback follow-up
+
+Starting pushed f6072981d1edc6f09565efa7f3d6798f24136f33. Full material CI
+and deployment of the category compatibility change passed, but fresh account A
+still received the nonblack264x352 portrait cover for Expedition33. The actual
+upstream category combination remains unknown; no new provider request or raw
+response capture was performed to guess it.
+
+Preparation now selects one admitted artwork, otherwise one admitted wide
+screenshot, otherwise the cover, from the existing bounded metadata response.
+The screenshot retains its original kind and source caption. Exact game binding,
+category/logo and all-black checks, byte/dimension limits, one-image preparation
+budget, cache/claim behavior and token cleanup remain unchanged. A failed selected
+image does not trigger another CDN request. Report/PDF and Library selection
+defaults are unchanged. Invalid single-image policy combinations stop before
+credentials. No schema, permission, account, report or quota change is required.
+
+Local86 focused preparation/publication/Library cases and three-file Ruff/format
+and strict mypy passed. New cases cover artwork/screenshot/cover/absent candidates,
+CDN failure without retry, repeated preparation without refilling its claim and
+invalid configuration before credentials. An initial interpreter probe used the
+wrong distribution name; the corrected existing distribution/editable-install
+preflight passed, with no dependency repair. Initial Ruff line lengths/formatting
+were corrected with exact edits. A read-only guessed ledger path did not exist;
+the actual indexed ledger was read. Complete local suites are NOT RERUN: material
+backend/Linux+win32 typing/CLI CI owns them. No frontend/CSS changes or new real200%
+claim. Fresh deployed wide-image acceptance remains open at this checkpoint.
+
+The seven required public entry documents were reviewed; workflow, supplier and
+custody boundaries remain accurate. This primary record, item25 backlog and the
+compact handoff/ledger are the affected documents. Items24/26 accepted cases and
+item14's separate translation requirements retain their existing status.

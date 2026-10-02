@@ -237,7 +237,11 @@ def _artwork_priority(current: object, legacy: object) -> int | None:
 
 
 def select_candidates(
-    payload: object, game_id: int, *, prefer_cover: bool = False
+    payload: object,
+    game_id: int,
+    *,
+    prefer_cover: bool = False,
+    single_wide_hero: bool = False,
 ) -> tuple[_Candidate, ...]:
     if type(payload) is not list or len(payload) != 1 or type(payload[0]) is not dict:
         raise AssetUnavailable()
@@ -319,7 +323,10 @@ def select_candidates(
         )
         for kind in ("artwork", "cover", "screenshot")
     }
-    # Web reserves a slot for the Library cover without increasing the image budget.
+    # Preparation chooses one admitted wide image before a portrait fallback.
+    if single_wide_hero:
+        return tuple((ranked["artwork"] or ranked["screenshot"] or ranked["cover"])[:1])
+    # Library reserves a cover slot within the existing image budget.
     if prefer_cover:
         selected_web: list[_Candidate] = []
         for candidate in (
@@ -358,6 +365,7 @@ class IgdbPresentationAssets:
     dispatch_permitted: Callable[[], bool] = lambda: True
     image_limit: int = field(default=3, kw_only=True)
     prefer_cover: bool = field(default=False, kw_only=True)
+    single_wide_hero: bool = field(default=False, kw_only=True)
     _used: bool = False
     _guard: threading.Lock = field(default_factory=threading.Lock)
 
@@ -374,6 +382,9 @@ class IgdbPresentationAssets:
             type(self.image_limit) is not int
             or not 1 <= self.image_limit <= 3
             or type(self.prefer_cover) is not bool
+            or type(self.single_wide_hero) is not bool
+            or self.single_wide_hero
+            and (self.image_limit != 1 or self.prefer_cover)
         ):
             return AssetBundle(status="No game images: invalid image selection.")
         if self.admission is None or not self.admission.permits(
@@ -552,7 +563,10 @@ class IgdbPresentationAssets:
                         content=f"fields {fields}; where id = {game_id}; limit 1;",
                     )
                     selected = select_candidates(
-                        json.loads(raw), game_id, prefer_cover=self.prefer_cover
+                        json.loads(raw),
+                        game_id,
+                        prefer_cover=self.prefer_cover,
+                        single_wide_hero=self.single_wide_hero,
                     )[: self.image_limit]
                     total = 0
                     with httpx.Client(

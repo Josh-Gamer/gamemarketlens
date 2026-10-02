@@ -6,6 +6,15 @@ This is a rolling snapshot, not an append-only history. Start with [AGENTS](AGEN
 
 ## Fresh authority and baseline
 
+[Item25 wide fallback](docs/project/preparation-wide-images.md#october2-wide-image-fallback-follow-up)
+starts at f6072981d1edc6f09565efa7f3d6798f24136f33 on
+codex/preparation-wide-fallback. Preparation chooses one admitted artwork, then
+wide screenshot, then cover without extra requests or a failed-image retry.
+Default report/PDF/Library policy and SC8/custody are unchanged.86 focused
+regressions and three-file Ruff/format/strict typing passed. Complete material
+CI, Git delivery and fresh hosted wide-image readback are open; earlier local
+invocation/lint failures and remaining item14 work retain their primary records.
+
 [Items24/26 alias/native correction](docs/project/discovery-alias-native-regression.md)
 starts from07c300cd7e217334dfe33894b0df7f98c8d13025 on
 codex/discovery-alias-fallback. SC7 rebuilt discovery SQL from a pre-native base,

@@ -124,6 +124,7 @@ class PreparedVisualDelivery:
                 self.clock,
                 current,
                 image_limit=1,
+                single_wide_hero=True,
             ).prepare(
                 game,
                 manifest.scope.sha256,

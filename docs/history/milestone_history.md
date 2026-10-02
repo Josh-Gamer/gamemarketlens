@@ -2,6 +2,15 @@
 
 Status: bounded historical entries with compatibility navigation. Current adopted facts belong to the [handoff](../../PROJECT_HANDOFF.md), not an append-only production log. Historical approvals/windows cannot be inherited.
 
+## October2 — Single wide preparation fallback (item25)
+
+[Primary record](../project/preparation-wide-images.md#october2-wide-image-fallback-follow-up):
+fresh Expedition33 acceptance still used a nonblack portrait cover. Preparation
+now selects admitted artwork, otherwise wide screenshot, otherwise cover, keeping
+one image fetch and no retry/refill.86 focused tests and three-file lint/format/
+typing passed. Complete material CI, delivery and fresh hosted acceptance are
+open. Default publication/Library selection, SC8 and image custody are unchanged.
+
 ## October2 — Alias lookup and native permission composition (items24/26)
 
 [Primary record](../project/discovery-alias-native-regression.md) preserves the

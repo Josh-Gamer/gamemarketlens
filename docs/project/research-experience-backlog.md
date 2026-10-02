@@ -90,8 +90,10 @@ frame and visible source caption, retaining full imagery and the centered brand
 SVG. Three-language320/390/640 reflow, loading/missing states and keyboard checks
 passed. Real Expedition33 readback found a loaded all-black image, confirmed by
 the user; the first correction restored a nonblack, fully contained portrait
-cover in real account A. A follow-up supports both current and transitional
-artwork category fields to recover wide key art. The earlier square-frame
+cover in real account A. Both current and transitional artwork category fields
+are supported; a further preparation-only fallback now chooses an admitted wide
+screenshot before a portrait cover, preserving one image request.86 focused
+regressions and three-file lint/format/typing passed. The earlier square-frame
 acceptance remains historical; material CI/deployment and fresh wide-image
 acceptance belong to the handoff.
 
