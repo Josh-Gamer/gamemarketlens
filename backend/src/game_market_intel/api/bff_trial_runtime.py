@@ -11,7 +11,7 @@ from typing import TYPE_CHECKING
 from uuid import UUID
 
 from game_market_intel.api.bff_bundle_identity import SingleGameBundleAdapter
-from game_market_intel.api.bff_http_common import await_worker
+from game_market_intel.api.bff_http_common import await_owned, await_worker
 from game_market_intel.api.bff_joint_config import JointKeySource
 from game_market_intel.api.bff_joint_identity import (
     JointIdentityData,
@@ -155,6 +155,14 @@ class BffTrialResearch:
             await transport.close()
 
     async def search(
+        self, owner: UUID, request: GameIdentityMatchResolveRequest
+    ) -> TrialSearchData:
+        # Once admitted, a browser disconnect must not abandon token issuance
+        # or durable completion. Drain the existing bounded operation; discard
+        # its result on cancellation. Provider timeouts and uncertainty still fail.
+        return await await_owned(lambda: self._search_owned(owner, request))
+
+    async def _search_owned(
         self, owner: UUID, request: GameIdentityMatchResolveRequest
     ) -> TrialSearchData:
         self.require_owner(owner)

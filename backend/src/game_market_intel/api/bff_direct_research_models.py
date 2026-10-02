@@ -381,6 +381,7 @@ type ResearchErrorCode = Literal[
     "continuation_unavailable",
     "research_cost_unavailable",
     "research_attempt_uncertain",
+    "search_recovery_required",
     "report_capacity_full",
     "itad_identity_mismatch",
     "itad_unavailable",
@@ -422,6 +423,11 @@ _ERROR_MESSAGES: dict[ResearchErrorCode, str] = {
     "forbidden": "The research request was not authorized.",
     "authentication_required": "An active application session is required.",
     "service_unavailable": "The research service is unavailable.",
+    "search_recovery_required": (
+        "A source request did not finish safely. Game search requires operator "
+        "recovery; repeated searches will not resolve this. Share the diagnostic "
+        "ID with the site operator."
+    ),
     "research_cost_unavailable": (
         "Research cannot start because its allowance or cost service is unavailable."
     ),

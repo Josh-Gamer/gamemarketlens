@@ -441,10 +441,12 @@ async def _operation(
                 partial(_publish, runtime, context, prepared)
             )
         except Exception as error:
-            return _service_failure(error)
+            return _service_failure(error, operation=operation)
 
 
-def _service_failure(error: Exception) -> Response:
+def _service_failure(
+    error: Exception, *, operation: ResearchOperation | None = None
+) -> Response:
     diagnostic_research_failure(error)
     from game_market_intel.research_reports.cost_policy import (
         ResearchCostUnavailable,
@@ -455,8 +457,11 @@ def _service_failure(error: Exception) -> Response:
 
     if isinstance(error, TrialSelectionUnsupported):
         return safe_research_error(409, "selection_not_supported")
-    if isinstance(error, JointStop) and error.reason == "identity_conflict":
-        return safe_research_error(409, "source_identity_mismatch")
+    if isinstance(error, JointStop):
+        if error.reason == "identity_conflict":
+            return safe_research_error(409, "source_identity_mismatch")
+        if operation == "search" and error.reason == "dispatch_unknown":
+            return safe_research_error(503, "search_recovery_required")
     if isinstance(error, common.RejectedRequest):
         return safe_research_error(error.status, "invalid_request")
     if isinstance(error, SteamBrowserHandoffError):
@@ -591,7 +596,7 @@ def build_direct_research_router(
                     else "service_unavailable",
                 )
             except Exception as error:
-                return _service_failure(error)
+                return _service_failure(error, operation=operation)
 
         return handle
 

@@ -836,6 +836,7 @@
   "The research request was not authorized.": "此研究请求未获授权。",
   "An active application session is required.": "需要有效的应用会话。",
   "The research service is unavailable.": "研究服务暂不可用。",
+  "A source request did not finish safely. Game search requires operator recovery; repeated searches will not resolve this. Share the diagnostic ID with the site operator.": "来源请求未能确认完成，游戏搜索已暂停。重复搜索无法恢复，请将诊断编号提供给网站维护者。",
   "Research cannot start because its allowance or cost service is unavailable.": "额度或费用服务不可用，无法开始研究。",
   "Saved reports: 5/5. Delete a saved report before creating a new one.": "已保存报告：5/5。请先删除一份已保存报告，再创建新报告。",
   "The research attempt started, but its result or cost is uncertain. A new attempt may incur additional cost.": "研究已开始，但结果或费用尚不确定。再次尝试可能产生额外费用。",

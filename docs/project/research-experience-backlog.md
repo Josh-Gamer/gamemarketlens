@@ -1,7 +1,7 @@
 # Research experience backlog and discovery priority
 
 Role: implementation evidence for discovery and neutral-identity foundations, and
-current remaining-work guide for the author's approved twenty-five-item backlog.
+current remaining-work guide for the author's approved twenty-six-item backlog.
 Observation: 2026-10-02. Discovery base: aa84d2b7d924c6b79781174eb4ab73691073f18a;
 neutral-identity base: 01993285ddac664a9742faa3d3c2f3cbab222031.
 Git delivery/CI/deployment receipts belong to the rolling handoff and one ledger entry.
@@ -81,6 +81,15 @@ Item25: [Preparation image fit and placeholder](steam-identity-completion.md)
 show the full artwork with contain and a centered, larger brand SVG. Three-language
 320/390/640 reflow and keyboard checks passed. The rolling handoff owns the
 current live acceptance receipt; this local check does not establish it.
+
+Item26: [Cross-language identity consistency and interrupted-search recovery](search-consistency-recovery.md)
+tracks the author's approved Expedition33 case. Chinese and English discovery
+returned different source associations; a later exact diagnostic shows a durable
+search block after a disconnected token-stage request.26A tracks alias/cross-ID
+consistency;26B tracks interruption-safe cleanup and actionable errors;26C tracks
+recovery of the existing live block while preserving failure records. Local26B
+prevention passed24 focused cases; deployment, remaining repairs and live language
+acceptance remain open. Existing items14/25 continue in progress.
 
 A delivered UI language is not a translated report; a selected identity is not
 substantive evidence. The above is not full public/human/Release acceptance.

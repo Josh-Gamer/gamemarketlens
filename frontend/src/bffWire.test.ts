@@ -96,6 +96,7 @@ describe("actual protected report contracts", () => {
     expect(guard({ data: null, warnings: [], errors: [age] })).toBe(true);
     for (const [code, message] of [
       ["research_cost_unavailable", "Research cannot start because its allowance or cost service is unavailable."],
+      ["search_recovery_required", "A source request did not finish safely. Game search requires operator recovery; repeated searches will not resolve this. Share the diagnostic ID with the site operator."],
       ["research_attempt_uncertain", "The research attempt started, but its result or cost is uncertain. A new attempt may incur additional cost."],
       ["report_capacity_full", "Saved reports: 5/5. Delete a saved report before creating a new one."]
     ]) {

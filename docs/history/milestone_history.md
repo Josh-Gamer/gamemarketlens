@@ -2,6 +2,15 @@
 
 Status: bounded historical entries with compatibility navigation. Current adopted facts belong to the [handoff](../../PROJECT_HANDOFF.md), not an append-only production log. Historical approvals/windows cannot be inherited.
 
+## October2 — Interrupted search prevention (item26B)
+
+[Primary record](../project/search-consistency-recovery.md): local bounded-search
+ownership and actionable three-language errors passed28 backend/30 frontend cases,
+Ruff/format, focused typing and frontend TypeScript. Full material CI/deployment
+remain pending. Exact failed-token/disconnected-request evidence is retained;
+26A source consistency and26C production recovery remain open. No database,
+credential, quota or permission changes; items14/25 drafts remain preserved.
+
 ## October2 — Steam identity completion and preparation visuals
 
 [Primary record](../project/steam-identity-completion.md): material151f8dc0200d29b130308a89a0d662d30899876c,

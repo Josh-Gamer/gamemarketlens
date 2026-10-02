@@ -6,6 +6,16 @@ This is a rolling snapshot, not an append-only history. Start with [AGENTS](AGEN
 
 ## Fresh authority and baseline
 
+[Item26 search consistency and recovery](docs/project/search-consistency-recovery.md)
+is tracked as26A alias/source consistency,26B interrupted-search prevention,
+and26C existing live recovery. The exact October2 diagnostic shows a durable
+block after a disconnected token-stage request. Local26B now drains an admitted
+bounded search before cancellation and returns actionable three-language recovery
+errors. All28 focused backend cases,30 frontend cases, five-file Ruff/format/typing
+and frontend TypeScript passed. Material CI/deployment remain pending; existing
+failed receipts are untouched. Items14/25 unpublished drafts are preserved locally.
+No schema, credential, permission or production recovery action occurred.
+
 [Items24/25 Steam completion and preparation visuals](docs/project/steam-identity-completion.md)
 delivered through codex/steam-identity-completion / FF / main:
 material151f8dc0200d29b130308a89a0d662d30899876c,
@@ -67,7 +77,7 @@ and a19-page zero-image PDF with disk hash/all-page rendering; its404 remains.
 [Steam age decisions](docs/project/steam-access-choice.md) and native supplements
 remain delivered, with hosted age/capsule-publication acceptance open. Full public, native Save As
 and real200% acceptance are not implied. Item14 translations and the other
-[25-item exits](docs/project/research-experience-backlog.md) remain active.
+[26-item exits](docs/project/research-experience-backlog.md) remain active.
 
 Fresh native fetch/FETCH_HEAD/HEAD/main/origin/main/direct remote and GitHub
 agreed atc4681b8bffdb65157bee4bc48ae80a6dd6c78b32 before this compact status
