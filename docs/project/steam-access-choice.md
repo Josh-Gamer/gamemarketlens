@@ -1,7 +1,14 @@
 # Steam access choice before report generation
 
 Role: implementation evidence for approved item7; local verification complete.
-Observed October1,2026 EDT (October2 UTC). Material CI and delivery pending.
+Observed October1,2026 EDT (October2 UTC). Material7a11fcc was pushed; CI36953667859
+failed complete typing on one pre-existing private-source test helper's newly
+expanded return union. Its default path now explicitly asserts report/insufficient
+results. Focused50 tests, three-root strict typing and format/lint passed after
+that correction. One focused typing command first omitted the src search root,
+producing182 import-derived errors; the corrected command includes src plus unit
+and integration paths, without ignores or dependency changes. Corrected complete
+CI and deployment remain pending; Git receipts belong to the handoff.
 
 ## Approved behavior
 
