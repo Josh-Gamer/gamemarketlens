@@ -51,8 +51,12 @@ Unknown token cleanup remains recorded. The fresh credential process closed13:30
 Resumed Render dep-davr43mgekts73f557bg from980a3c5 is Live, duration1m27s.
 After A login, one "33 号远征队" search completed without SERVICE_UNAVAILABLE,
 returning zero records; A3/5 unchanged.26A alias/source consistency remains open.
-Unfinished permits still block automatic release. This bounded adoption receipt
-is being delivered; no runtime code or model/report generation was added.
+Unfinished permits still block automatic release. Adoption receipt
+b10dd529c4769669a2e945eab83bf21ee0e2d3ab delivered feature/FF/main;
+tree4d306f49b673fb99a003771ce9df9a75ca496739.
+Docs-only CI37015605607/job110865587524 passed; runtime gates were omitted.
+No runtime code or model/report generation was added. Public static review found
+only accurate scoped/historical limitations; no unrelated guide changes were needed.
 Item14's seven-file draft is preserved; item25 real-account readback remains open.
 
 [Items24/25 Steam completion and preparation visuals](docs/project/steam-identity-completion.md)

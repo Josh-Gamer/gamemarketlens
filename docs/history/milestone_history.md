@@ -20,7 +20,10 @@ independent readbacks passed with old evidence/control/usage preserved and token
 cleanup still unknown. Credential process closed13:30Z. Resumed Render
 dep-davr43mgekts73f557bg from980a3c5 is Live. One post-login "33 号远征队" search
 completed without SERVICE_UNAVAILABLE but returned zero records; A3/5 unchanged.
-26A and other26-item exits remain open; detailed adoption belongs to the primary record.
+Adoption receipt b10dd529c4769669a2e945eab83bf21ee0e2d3ab,
+tree4d306f49b673fb99a003771ce9df9a75ca496739, delivered feature/FF/main.
+Docs-only CI37015605607/job110865587524 passed; runtime gates omitted.
+26A and other26-item exits remain open; the primary record owns detailed adoption.
 
 ## October2 — Wide preparation artwork (item25)
 
