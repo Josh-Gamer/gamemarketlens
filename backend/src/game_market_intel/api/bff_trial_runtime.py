@@ -112,6 +112,7 @@ class BffTrialResearch:
     observation: BffResearchObservation | None
     supplements: JointSteamSupplementRegistry
     artwork: PreparedVisualDelivery | None = None
+    discovery_alias_enabled: bool = False
 
     def require_owner(self, owner: UUID) -> None:
         if (
@@ -175,6 +176,17 @@ class BffTrialResearch:
                     TrialWikidataIdentityClient(transport, self.wikidata_identity)
                 ),
                 igdb_only=not window.private_access,
+                wikidata_alias_service=(
+                    WikidataIdentityService(
+                        TrialWikidataIdentityClient(
+                            transport,
+                            self.wikidata_identity,
+                            search_stage="wikidata:alias_search",
+                        )
+                    )
+                    if self.discovery_alias_enabled and window.private_access
+                    else None
+                ),
             ).resolve(request)
         permissions = (
             await await_worker(partial(self.admission.permissions, owner))

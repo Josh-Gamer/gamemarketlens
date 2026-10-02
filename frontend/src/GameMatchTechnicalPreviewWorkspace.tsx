@@ -53,7 +53,7 @@ import buttonStyles from "./styles/shared/button.module.css";
 import cardStyles from "./styles/shared/card.module.css";
 import { useInterfaceLanguage, useUiCopy, UiElement, UiText, type UiMessage } from "./i18n/InterfaceLanguage";
 
-type SearchState = "idle" | "pending" | "completed" | "failed" | "canceled";
+type SearchState = "idle" | "pending" | "verifying" | "completed" | "failed" | "canceled";
 type ReportState = "idle" | "pending" | "completed" | "failed";
 type VisibleResultFamily = "profile" | "steam";
 
@@ -374,6 +374,7 @@ export function GameResearchWorkspace({
   const [values, setValues] = useState<GameIdentityMatchInputValues>(INITIAL_VALUES);
   const [inputErrors, setInputErrors] = useState<GameIdentityMatchInputErrors>({});
   const [state, setState] = useState<SearchState>("idle");
+  const identityBusy = state === "pending" || state === "verifying";
   const [jointIdentity, setJointIdentity] = useState<JointIdentity | null>(null);
   const [dynamicSelection, setDynamicSelection] = useState(false);
   const [canonicalSources, setCanonicalSources] = useState<CanonicalSource[]>(["IGDB"]);
@@ -509,6 +510,7 @@ export function GameResearchWorkspace({
 
   async function submit(event: FormEvent<HTMLFormElement>): Promise<void> {
     event.preventDefault();
+    if (identityBusy) return;
     const requestValues = { ...values, language: interfaceLanguage === "zh-CN"
       ? "zh-Hans" : interfaceLanguage === "zh-TW" ? "zh-Hant" : "en" };
     setValues(requestValues);
@@ -584,7 +586,8 @@ export function GameResearchWorkspace({
     clearReport(true);
     clearSteamState();
     setState("canceled");
-    setAnnouncement("Game search canceled. The prior result remains reviewable.");
+    setAnnouncement(state === "verifying" ? "Game verification canceled. Search results remain available." :
+      "Game search canceled. The prior result remains reviewable.");
     queueFocus(() => resolveButton.current);
   }
 
@@ -605,7 +608,7 @@ export function GameResearchWorkspace({
   }
 
   function selectMatch(match: GameIdentityMatch, trigger: HTMLButtonElement): void {
-    if (!result || state === "pending" || !workflowCurrent() || !activeWorkspace.current) return;
+    if (!result || identityBusy || !workflowCurrent() || !activeWorkspace.current) return;
     lastSelectButton.current = trigger;
     selectionRevision.current += 1;
     const next = buildSelectedGameIdentity(result, match, selectionRevision.current);
@@ -634,7 +637,7 @@ export function GameResearchWorkspace({
     controllerRef.current = controller;
     const revision = ++requestRevision.current;
     setSelected(null);
-    setState("pending");
+    setState("verifying");
     setAnnouncement("Verifying the selected game and its source bindings.");
     try {
       const reply = await prepareTrial(input, controller.signal);
@@ -1175,9 +1178,9 @@ export function GameResearchWorkspace({
           </div>
         </details>
         <div className={styles.actions}>
-          <Button className={[buttonStyles.button, buttonStyles.primary].join(" ")} disabled={state === "pending"} ref={resolveButton} type="submit" variant="contained"><UiText text={"Search games"} /></Button>
-          {state === "pending" ? <Button className={[buttonStyles.button, buttonStyles.secondary].join(" ")} onClick={cancel} type="button"><UiText text={"Cancel game search"} /></Button> : null}
-          <Button className={[buttonStyles.button, buttonStyles.secondary].join(" ")} disabled={state === "pending"} hidden={Boolean(selected)} onClick={clearPreview} type="button"><UiText text={"Clear game research"} /></Button>
+          <Button className={[buttonStyles.button, buttonStyles.primary].join(" ")} disabled={identityBusy} ref={resolveButton} type="submit" variant="contained"><UiText text={"Search games"} /></Button>
+          {identityBusy ? <Button className={[buttonStyles.button, buttonStyles.secondary].join(" ")} onClick={cancel} type="button"><UiText text={state === "verifying" ? "Cancel game verification" : "Cancel game search"} /></Button> : null}
+          <Button className={[buttonStyles.button, buttonStyles.secondary].join(" ")} disabled={identityBusy} hidden={Boolean(selected)} onClick={clearPreview} type="button"><UiText text={"Clear game research"} /></Button>
         </div>
         <details className={styles.hints}>
           <summary><UiText text={"Can't find the right game?"} /></summary>
@@ -1188,7 +1191,7 @@ export function GameResearchWorkspace({
         </details>
       </UiElement>
       {dynamicSelection && <NativeGameEntry sources={canonicalSources} title={values.gameName} language={interfaceLanguage}
-        disabled={state === "pending" || !active || !workflowCurrent()} onPrepare={input => {
+        disabled={identityBusy || !active || !workflowCurrent()} onPrepare={input => {
           clearReport(true); clearSteamState(); setChosenMatchId(null);
           void prepareTrialSelection(input);
         }} />}
@@ -1210,12 +1213,12 @@ export function GameResearchWorkspace({
         <StatusChip label={t("{value1} original records retained", { value1: result.provider_records.length })} tone="neutral" />
       </div>
       {chosenMatch && <MatchCard data={result} key={chosenMatch.match_id} match={chosenMatch}
-        disabled={state === "pending"} joint={dynamicSelection} canonicalSources={canonicalSources} onSelect={selectMatch} />}
+        disabled={identityBusy} joint={dynamicSelection} canonicalSources={canonicalSources} onSelect={selectMatch} />}
       <details key={chosenMatch ? `alternatives-${chosenMatch.match_id}` : "all-results"} open={chosenMatch ? undefined : true}
         hidden={!!chosenMatch && primaryMatches.length + secondaryMatches.length === 0}>
         <summary hidden={!chosenMatch}><UiText text={"Other search results ({count})"} values={{ count: primaryMatches.length + secondaryMatches.length }} /></summary>
       {primaryMatches.length ? <div className={styles.matchList}>
-        {primaryMatches.map((match) => <MatchCard data={result} key={match.match_id} match={match} disabled={state === "pending"} joint={dynamicSelection} canonicalSources={canonicalSources} onSelect={selectMatch} />)}
+        {primaryMatches.map((match) => <MatchCard data={result} key={match.match_id} match={match} disabled={identityBusy} joint={dynamicSelection} canonicalSources={canonicalSources} onSelect={selectMatch} />)}
       </div> : <Typography component="p"><UiText text={"No identity-selectable matches are available."} /></Typography>}
       <section aria-labelledby="game-match-secondary-heading" className={styles.secondary}>
         <div className={styles.resultHeading}>
@@ -1223,7 +1226,7 @@ export function GameResearchWorkspace({
           <StatusChip label={String(secondaryMatches.length)} tone="neutral" />
         </div>
         {secondaryMatches.length ? <div className={styles.matchList}>
-          {secondaryMatches.map((match) => <MatchCard data={result} key={match.match_id} match={match} disabled={state === "pending"} joint={dynamicSelection} canonicalSources={canonicalSources} onSelect={selectMatch} />)}
+          {secondaryMatches.map((match) => <MatchCard data={result} key={match.match_id} match={match} disabled={identityBusy} joint={dynamicSelection} canonicalSources={canonicalSources} onSelect={selectMatch} />)}
         </div> : <Typography component="p"><UiText text={"No secondary results."} /></Typography>}
       </section>
       </details>

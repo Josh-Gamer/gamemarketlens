@@ -6,6 +6,21 @@ This is a rolling snapshot, not an append-only history. Start with [AGENTS](AGEN
 
 ## Fresh authority and baseline
 
+[Items24/26 alias/native correction](docs/project/discovery-alias-native-regression.md)
+starts from07c300cd7e217334dfe33894b0df7f98c8d13025 on
+codex/discovery-alias-fallback. SC7 rebuilt discovery SQL from a pre-native base,
+losing Steam permission and independent-source admission. Proposed r8da0037/SC8
+restores them, preserves recovery history/usage, and permits one bounded
+source-derived Wikidata fallback with exact cross-ID matching. Selection has its
+own verification state; duplicate bound Steam inputs make no request, and plugin
+help follows actual collection status. Focused regressions,34-file Ruff/format,
+six-file typing, TypeScript, restricted-PG retained-row/profile/13-stage/native
+independence checks, and three-language320/390/640 browser/keyboard checks passed.
+Earlier failed drafts/tests are retained in the primary record. Material
+commit/complete CI/deployment/production adoption and live acceptance are pending.
+Production remains r7dr0036/SC7; no live reports were generated or deleted.
+This remains items24/26, not27. Item14 draft and item25 wide-image exit remain open.
+
 [Item25 category compatibility](docs/project/preparation-wide-images.md#october2-category-compatibility-follow-up)
 starts at pushed d49467fa065f7f898942fbec4d701a7524b6f4ec. Fresh account A search
 and selection now shows a nonblack264x352 cover fully contained in the wide frame;

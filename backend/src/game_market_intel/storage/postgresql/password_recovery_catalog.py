@@ -162,7 +162,10 @@ def password_catalog_snapshot(
         )
 
         revision = security_profile(connection, revision)
-    if revision == "gml-security-v7-discovery-recovery":
+    if revision in {
+        "gml-security-v7-discovery-recovery",
+        "gml-security-v8-discovery-alias",
+    }:
         from game_market_intel.storage.postgresql.discovery_recovery_catalog import (
             recovery_catalog_snapshot,
         )
@@ -269,6 +272,10 @@ def admit_password_catalog(
         )
 
         revision = security_profile(connection, revision)
+    from game_market_intel.storage.postgresql.discovery_alias_catalog import (
+        ALIAS_CATALOG_SHA256,
+        ALIAS_SECURITY_CONTRACT,
+    )
     from game_market_intel.storage.postgresql.discovery_recovery_catalog import (
         RECOVERY_CATALOG_SHA256,
         RECOVERY_SECURITY_CONTRACT,
@@ -307,6 +314,7 @@ def admit_password_catalog(
     )
 
     expected = {
+        ALIAS_SECURITY_CONTRACT: ALIAS_CATALOG_SHA256,
         RECOVERY_SECURITY_CONTRACT: RECOVERY_CATALOG_SHA256,
         NATIVE_VISUAL_SECURITY_CONTRACT: NATIVE_VISUAL_CATALOG_SHA256,
         WIKIDATA_SECURITY_CONTRACT: WIKIDATA_CATALOG_SHA256,

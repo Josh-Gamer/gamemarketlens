@@ -21,6 +21,9 @@ from game_market_intel.identity.discovery_recovery import (
     DiscoveryRecoverySnapshot,
     review_discovery_recovery,
 )
+from game_market_intel.storage.postgresql.discovery_alias_catalog import (
+    admit_alias_catalog,
+)
 from game_market_intel.storage.postgresql.discovery_recovery_catalog import (
     admit_recovery_catalog,
 )
@@ -50,16 +53,17 @@ def _access(connection: Connection) -> Iterator[None]:
         connection.execute(text("SET LOCAL ROLE gmi_schema_owner"))
         connection.execute(text("SET LOCAL lock_timeout='3s'"))
         connection.execute(text("SET LOCAL statement_timeout='10s'"))
-        if (
-            connection.scalar(
-                text("SELECT version_num FROM public.gmi_alembic_version")
-            )
-            != "r7dr0036"
-        ):
+        revision = connection.scalar(
+            text("SELECT version_num FROM public.gmi_alembic_version")
+        )
+        if revision not in {"r7dr0036", "r8da0037"}:
             raise ValueError("Discovery recovery schema is incompatible.")
         # The frozen catalog includes the marker definition. The migration
         # principal can inspect it but deliberately cannot execute that function.
-        admit_recovery_catalog(connection)
+        if revision == "r8da0037":
+            admit_alias_catalog(connection)
+        else:
+            admit_recovery_catalog(connection)
         yield
 
 

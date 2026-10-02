@@ -18,6 +18,7 @@ from game_market_intel.identity.transport import (
 )
 from game_market_intel.identity.wikidata_transport import (
     WikidataHttpResponse,
+    WikidataTransportTimeoutError,
     WikidataTransportUpstreamError,
 )
 from game_market_intel.research_reports.joint_contract import JointStop, OutcomeReason
@@ -29,6 +30,7 @@ _CAPS: dict[str, int] = {
     "games": 524288,
     "revoke": 1024,
     "wikidata:search": 131072,
+    "wikidata:alias_search": 131072,
     "wikidata:match_enrichment": 1572864,
 }
 
@@ -105,7 +107,13 @@ class TrialIdentityTransport:
                     maximum_bytes=_CAPS[stage],
                 )
             )
-            if result.get("outcome") != "permitted":
+            if result == {"outcome": "optional_timeout"} and stage in {
+                "wikidata:alias_search",
+                "wikidata:match_enrichment",
+            }:
+                # No HTTP dispatch or permit was created; retain other sources.
+                raise WikidataTransportTimeoutError
+            elif result.get("outcome") != "permitted":
                 raise JointStop("internal_contract")
             self.requests += 1
             if stage == "token":

@@ -13,6 +13,10 @@ from game_market_intel.storage.postgresql.account_disablement_catalog import (
     DISABLEMENT_TABLES,
     admit_disablement_catalog,
 )
+from game_market_intel.storage.postgresql.discovery_alias_catalog import (
+    ALIAS_SECURITY_CONTRACT,
+    admit_alias_catalog,
+)
 from game_market_intel.storage.postgresql.discovery_recovery_catalog import (
     RECOVERY_SECURITY_CONTRACT,
     admit_recovery_catalog,
@@ -300,7 +304,9 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                     )
 
                     profile = latest_security_profile(connection)
-                    if profile == RECOVERY_SECURITY_CONTRACT:
+                    if profile == ALIAS_SECURITY_CONTRACT:
+                        admit_alias_catalog(connection)
+                    elif profile == RECOVERY_SECURITY_CONTRACT:
                         admit_recovery_catalog(connection)
                     elif profile == "gml-security-v6-native-visual":
                         from game_market_intel.storage.postgresql import (
@@ -321,7 +327,8 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
             if recovery_rows:
                 if (
                     not private_rows
-                    or profile != RECOVERY_SECURITY_CONTRACT
+                    or profile
+                    not in {RECOVERY_SECURITY_CONTRACT, ALIAS_SECURITY_CONTRACT}
                     or len(recovery_rows) != 1
                     or tuple(recovery_rows[0][1:5])
                     != ("r", True, True, "gmi_schema_owner")
@@ -345,7 +352,11 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                 if (
                     not private_rows
                     or profile
-                    not in {"gml-security-v6-native-visual", RECOVERY_SECURITY_CONTRACT}
+                    not in {
+                        "gml-security-v6-native-visual",
+                        RECOVERY_SECURITY_CONTRACT,
+                        ALIAS_SECURITY_CONTRACT,
+                    }
                     or len(prepared_rows) != 1
                     or tuple(prepared_rows[0][1:5])
                     != ("r", True, True, "gmi_schema_owner")
@@ -492,6 +503,7 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                         TRIAL_SECURITY_CONTRACT,
                         PRIVATE_SECURITY_CONTRACT,
                         NATIVE_SECURITY_CONTRACT,
+                        ALIAS_SECURITY_CONTRACT,
                         RECOVERY_SECURITY_CONTRACT,
                         "gml-security-v6-native-visual",
                         WIKIDATA_SECURITY_CONTRACT,
@@ -503,6 +515,7 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                     in {
                         PRIVATE_SECURITY_CONTRACT,
                         NATIVE_SECURITY_CONTRACT,
+                        ALIAS_SECURITY_CONTRACT,
                         RECOVERY_SECURITY_CONTRACT,
                         "gml-security-v6-native-visual",
                         WIKIDATA_SECURITY_CONTRACT,
@@ -671,6 +684,7 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                 WIKIDATA_SECURITY_CONTRACT,
                 "gml-security-v6-native-visual",
                 RECOVERY_SECURITY_CONTRACT,
+                ALIAS_SECURITY_CONTRACT,
             }:
                 marker = [row for row in functions if row[0] == SECURITY_FUNCTION]
                 if len(marker) != 1 or marker[0][4] or marker[0][5]:

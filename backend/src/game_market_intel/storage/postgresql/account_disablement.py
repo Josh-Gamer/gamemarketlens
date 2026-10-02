@@ -25,6 +25,9 @@ from game_market_intel.storage.postgresql.account_export import (
     Connection,
     remote_connection,
 )
+from game_market_intel.storage.postgresql.discovery_alias_catalog import (
+    ALIAS_CATALOG_SHA256,
+)
 from game_market_intel.storage.postgresql.discovery_recovery_catalog import (
     RECOVERY_CATALOG_SHA256,
     RECOVERY_CATALOG_SQL,
@@ -98,8 +101,10 @@ def _password_catalog(connection: Connection, revision: str) -> None:
     native = revision == "gml-security-v4-native"
     visual = revision == "gml-security-v6-native-visual"
     discovery_recovery = revision == "gml-security-v7-discovery-recovery"
+    discovery_alias = revision == "gml-security-v8-discovery-alias"
     private = (
-        discovery_recovery
+        discovery_alias
+        or discovery_recovery
         or visual
         or wikidata
         or native
@@ -229,7 +234,7 @@ def _password_catalog(connection: Connection, revision: str) -> None:
         if private_row is None:
             raise DisablementError("denied")
         snapshot = {"base": snapshot, "private": next(iter(private_row.values()))}
-        if discovery_recovery:
+        if discovery_recovery or discovery_alias:
             from game_market_intel.storage.postgresql.discovery_recovery_schema import (
                 RECOVERY_TABLE,
             )
@@ -250,7 +255,9 @@ def _password_catalog(connection: Connection, revision: str) -> None:
             if recovery_row is None:
                 raise DisablementError("denied")
             snapshot = {"base": snapshot, "recovery": next(iter(recovery_row.values()))}
-            expected = RECOVERY_CATALOG_SHA256
+            expected = (
+                ALIAS_CATALOG_SHA256 if discovery_alias else RECOVERY_CATALOG_SHA256
+            )
         elif visual:
             from game_market_intel.storage.postgresql.native_visual_catalog import (
                 NATIVE_VISUAL_CATALOG_SHA256,
@@ -401,6 +408,7 @@ def admit_operator(connection: Connection, request: DisablementRequest) -> None:
         "gml-security-v5-wikidata",
         "gml-security-v6-native-visual",
         "gml-security-v7-discovery-recovery",
+        "gml-security-v8-discovery-alias",
     }:
         _password_catalog(connection, revision)
     elif revision in {REVISION, "r4it0016"}:

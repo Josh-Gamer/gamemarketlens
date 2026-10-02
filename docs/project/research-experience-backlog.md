@@ -76,6 +76,11 @@ completion preserves independent evidence. Conflicts remain visible; extension
 page-content steps start collapsed. Local unit/HTTP/PG/browser checks passed.
 Material CI/deployment receipts and current hosted acceptance belong to the
 rolling handoff; synthetic checks do not establish hosted Check/Send.
+The Undertale follow-up remains item24: [native permission and interaction
+correction](discovery-alias-native-regression.md) restores Steam verification,
+acknowledges an already-linked AppID without another request, and makes extension
+help contextual to actual store access. Local focused/PG/browser checks passed;
+complete CI, production adoption and real-account acceptance remain separate.
 
 Item25: [Wide preparation artwork](preparation-wide-images.md) now uses a16:9
 frame and visible source caption, retaining full imagery and the centered brand
@@ -96,10 +101,14 @@ recovery of the existing live block while preserving failure records.26B is
 deployed.26C passed material CI and adopted r7dr0036/SC7. One specifically approved
 failed operation was recovered with original evidence, control and usage preserved;
 independent database readback and one post-resume search completed normally.
-The spaced Chinese query returned zero matches; the unspaced query returned the
-IGDB game.26A now has a locally verified query-spacing correction, with delivery
-and live readback pending; reverse source association remains unimplemented.
-Items14 and25 retain their separate status in the handoff.
+The earlier spaced Chinese query returned zero matches; the later deployed
+spacing correction passed a real-account spaced-query readback.26A now adds a
+[bounded source-derived alias lookup](discovery-alias-native-regression.md), with
+exact cross-ID merging and local regression/PG acceptance. The same correction
+restores native permissions overwritten by SC7 and separates selection verification
+from searching. Complete CI, SC8 adoption and live reverse association remain open.
+These Undertale follow-ups belong to24/26, not a new27. Items14 and25 retain their
+separate status in the handoff.
 
 A delivered UI language is not a translated report; a selected identity is not
 substantive evidence. The above is not full public/human/Release acceptance.

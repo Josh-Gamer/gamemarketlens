@@ -43,7 +43,7 @@ afterEach(() => vi.useRealTimers());
 function mount(currentIdentity = identity) {
   const result = vi.fn(), busy = vi.fn();
   const view = render(<JointSteamSupplementPanel identity={currentIdentity} active locked={false} previousReportId={null} onBusy={busy} onResult={result} onIdentityConfirmed={vi.fn()} />);
-  fireEvent.click(screen.getByText("Add page content through the extension"));
+  fireEvent.click(screen.getByText("Need help reading the Steam page?"));
   return { ...view, result, busy };
 }
 async function prepare() {

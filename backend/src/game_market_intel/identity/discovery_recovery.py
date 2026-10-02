@@ -16,14 +16,16 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 Microseconds = Annotated[int, Field(ge=0, le=9_000_000_000_000_000)]
 Digest = Annotated[str, Field(pattern=r"^[0-9a-f]{64}$")]
 Residual = Literal["no_token_dispatched", "token_cleanup_unproven"]
-Provider = Literal["igdb", "wikidata", "opencritic", "itad"]
+Provider = Literal["igdb", "wikidata", "steam", "opencritic", "itad"]
 RequestKey = Literal[
     "token",
     "validate",
     "games",
     "revoke",
     "wikidata:search",
+    "wikidata:alias_search",
     "wikidata:match_enrichment",
+    "steam:store",
     "opencritic:search",
     "opencritic:detail",
     "itad:lookup",
@@ -36,7 +38,9 @@ _CAPS: dict[RequestKey, tuple[Provider, int]] = {
     "games": ("igdb", 524288),
     "revoke": ("igdb", 1024),
     "wikidata:search": ("wikidata", 131072),
+    "wikidata:alias_search": ("wikidata", 131072),
     "wikidata:match_enrichment": ("wikidata", 1572864),
+    "steam:store": ("steam", 1048576),
     "opencritic:search": ("opencritic", 65536),
     "opencritic:detail": ("opencritic", 262144),
     "itad:lookup": ("itad", 65536),

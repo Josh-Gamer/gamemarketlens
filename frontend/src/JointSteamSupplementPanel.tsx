@@ -10,10 +10,10 @@ import { steamAppIdFromInput } from "./steamCandidates";
 import styles from "./SteamCandidates.module.css";
 import { UiElement, UiText } from "./i18n/InterfaceLanguage";
 
-export function JointSteamSupplementPanel({ identity, active, locked, previousReportId, onBusy, onResult, onIdentityConfirmed, showSupplement = false }: {
+export function JointSteamSupplementPanel({ identity, active, locked, previousReportId, onBusy, onResult, onIdentityConfirmed, showSupplement = false, storeCollected = false }: {
   identity: JointIdentity; active: boolean; locked: boolean; previousReportId: string | null;
   onBusy: (busy: boolean) => void; onResult: (reply: WorkflowReply<JointGenerationData>) => void;
-  onIdentityConfirmed?: (value: JointIdentity) => void; showSupplement?: boolean;
+  onIdentityConfirmed?: (value: JointIdentity) => void; showSupplement?: boolean; storeCollected?: boolean;
 }) {
   const workflow = useReportWorkflow();
   const [confirmed, setConfirmed] = useState(!!identity.steam_candidate);
@@ -141,11 +141,12 @@ export function JointSteamSupplementPanel({ identity, active, locked, previousRe
     {onIdentityConfirmed && <SteamIdentityReview identity={identity} active={active}
       locked={locked || stage !== "idle"} onBusy={setManualBusy} onConfirmed={onIdentityConfirmed} />}
     </details>
-    <details className={styles.supplementDetails} open={supplementExpanded || busy || stage === "waiting" || stage === "received"}
+    {candidate && !showSupplement && !storeCollected && <p><UiText text={"Generate normally to try reading the Steam store page automatically. The extension is optional if page access needs help."} /></p>}
+    {!storeCollected && <details className={styles.supplementDetails} open={supplementExpanded || busy || stage === "waiting" || stage === "received"}
       onToggle={event => setSupplementExpanded(event.currentTarget.open)}>
     <summary aria-disabled={busy || stage === "waiting" || stage === "received"} onClick={event => {
       if (busy || stage === "waiting" || stage === "received") event.preventDefault();
-    }}><UiText text={"Add page content through the extension"} /></summary>
+    }}><UiText text={showSupplement ? "Add page content through the extension" : "Need help reading the Steam page?"} /></summary>
     <UiElement as={"section"} className={styles.supplement} textProps={["aria-label"]} aria-label="Optional Steam store page supplement">
     <h4><UiText text={"Optional Steam store page supplement"} /></h4>
     <p><UiText text={"You can skip the store-page supplement and generate from other available sources. This does not guarantee access to Steam Store content. An age check or another access failure leaves that content missing; Steam Reviews are a separate source."} /></p>
@@ -160,7 +161,7 @@ export function JointSteamSupplementPanel({ identity, active, locked, previousRe
     {stage === "received" && <Button variant="contained" disabled={!available} onClick={() => void act("generate")}><UiText text={"Generate new report with supplement"} /></Button>}
     <p role="status">{stage === "preparing" ? <UiText text={"Preparing supplement…"} /> : stage === "generating" ? <UiText text={"Report generating… Saving is not yet confirmed."} /> : <UiText text={note} />}</p>
     </UiElement>
-    </details>
+    </details>}
     {marker && active && !locked && <div hidden id="gmi-steam-page-handoff-marker"
       data-handoff-protocol="gmi_steam_page_handoff_v1" data-capture-protocol={marker.capture_protocol}
       data-pairing-id={marker.pairing_id} data-bridge-nonce={marker.bridge_nonce}

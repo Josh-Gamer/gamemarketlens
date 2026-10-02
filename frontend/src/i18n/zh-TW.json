@@ -1495,5 +1495,10 @@
   "Confirm Steam relationship": "確認 Steam 關聯",
   "Relationship confirmed by you. Evidence:": "由你確認的關聯。依據：",
   "No Steam identity is linked yet. Add a store link below to verify it.": "尚未關聯 Steam 身分。可在下方補充商店連結並核驗。",
-  "Add page content through the extension": "透過擴充功能補充頁面內容"
+  "Add page content through the extension": "透過擴充功能補充頁面內容",
+  "Cancel game verification": "取消遊戲核驗",
+  "Game verification canceled. Search results remain available.": "遊戲核驗已取消，仍可查看搜尋結果。",
+  "This Steam AppID is already linked to the selected game. No further verification is needed.": "此 Steam AppID 已與所選遊戲關聯，無需重複核驗。",
+  "Need help reading the Steam page?": "Steam 頁面讀取需要協助？",
+  "Generate normally to try reading the Steam store page automatically. The extension is optional if page access needs help.": "直接產生報告即可嘗試自動讀取 Steam 商店頁面。只有頁面讀取需要協助時，才需考慮擴充功能補充。"
 }

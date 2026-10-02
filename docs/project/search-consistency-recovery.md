@@ -26,6 +26,14 @@ consistency;26B is interruption prevention and actionable errors;26C is recovery
 of the existing production block and readback. Recovery preserves original failed
 receipts and the diagnostic ID. Removing failure history is not acceptance.
 
+## Later composition correction
+
+The [SC8 alias/native regression record](discovery-alias-native-regression.md)
+owns the bounded26A fallback and the later Undertale discovery-permission
+regression. It preserves the recovery below while restoring native behavior
+lost by SC7 composition. Selection/search UI state also belongs to26; manual
+Steam and optional extension interactions belong to24. No item27 is added.
+
 ## Exact live failure evidence
 
 The filtered existing Render Application logs for request

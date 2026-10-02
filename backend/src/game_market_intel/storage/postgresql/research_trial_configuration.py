@@ -123,7 +123,11 @@ def arm_research_trial(session: Session, document: TrialArmDocument) -> None:
 
         connection = session.connection()
         profile = latest_security_profile(connection)
-        if profile == "gml-security-v7-discovery-recovery":
+        if profile == "gml-security-v8-discovery-alias":
+            from game_market_intel.storage.postgresql import discovery_alias_catalog
+
+            discovery_alias_catalog.admit_alias_catalog(connection)
+        elif profile == "gml-security-v7-discovery-recovery":
             from game_market_intel.storage.postgresql import discovery_recovery_catalog
 
             discovery_recovery_catalog.admit_recovery_catalog(connection)

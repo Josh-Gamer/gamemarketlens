@@ -32,6 +32,16 @@ an exact OpenCritic game ID or ITAD game UUID. Read the linked record and confir
 that it describes the selected game; a conflicting verified ID cannot be
 overridden. Finish or cancel this review before generating. No report is generated
 by inspecting or confirming a source.
+
+Steam links are reviewed in **View Steam identity**. An already-linked AppID
+needs no duplicate verification; another ID requires an explicit relationship
+review and cannot overwrite a conflicting verified ID. You can normally generate
+to try automatic store-page reading. **Need help reading the Steam page?** keeps
+the optional extension instructions collapsed. An actual page-access decision
+offers those steps, while successfully collected Store content hides the
+redundant supplement entry. A game name alone cannot establish whether a page
+will require an age check.
+
 Retired legacy generation screens do not reopen. See the
 [private-access record](../project/activated-feature-access.md) and
 [native-entry acceptance](../project/research-experience-backlog.md#item19--native-entry-and-independent-collection)

@@ -311,6 +311,7 @@ class BffApplicationResources:
         self._trial: ResearchTrialAdmission | None = None
         self._prepared_visual: PreparedVisualDelivery | None = None
         self._trial_schema = False
+        self._discovery_alias_schema = False
         self._joint_schema = False
         self._itad_schema = False
         self._opencritic_schema = False
@@ -375,6 +376,7 @@ class BffApplicationResources:
                         "gml-security-v5-wikidata",
                         "gml-security-v6-native-visual",
                         "gml-security-v7-discovery-recovery",
+                        "gml-security-v8-discovery-alias",
                     }
                     else admitted_profile
                 )
@@ -386,7 +388,11 @@ class BffApplicationResources:
                         "gml-security-v5-wikidata",
                         "gml-security-v6-native-visual",
                         "gml-security-v7-discovery-recovery",
+                        "gml-security-v8-discovery-alias",
                     }
+                    self._discovery_alias_schema = (
+                        admitted_profile == "gml-security-v8-discovery-alias"
+                    )
                     self._itad_schema = admitted_revision in {
                         "r4it0016",
                         "r5ps0017",
@@ -797,6 +803,7 @@ class BffApplicationResources:
                             factories.utc_clock, factories.monotonic_clock
                         ),
                         artwork=self._prepared_visual,
+                        discovery_alias_enabled=self._discovery_alias_schema,
                     ),
                     self._controlled,
                 )

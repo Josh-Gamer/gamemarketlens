@@ -19,6 +19,7 @@ export function SteamIdentityReview({ identity, active, locked, onBusy, onConfir
   const [input, setInput] = useState("");
   const [review, setReview] = useState<NativeReview | null>(null);
   const [confirmed, setConfirmed] = useState(false);
+  const [alreadyLinked, setAlreadyLinked] = useState(false);
   const [pending, setPending] = useState(false);
   const [errors, setErrors] = useState<ApiError[]>([]);
   const request = useRef<AbortController | null>(null);
@@ -29,7 +30,7 @@ export function SteamIdentityReview({ identity, active, locked, onBusy, onConfir
   useEffect(() => {
     const clear = () => {
       request.current?.abort(); request.current = null; restore.current = false;
-      setPending(false); setReview(null); setConfirmed(false); setErrors([]);
+      setPending(false); setReview(null); setConfirmed(false); setAlreadyLinked(false); setErrors([]);
     };
     const unregister = workflow.onInvalidation(clear);
     if (!active || locked) clear();
@@ -43,6 +44,10 @@ export function SteamIdentityReview({ identity, active, locked, onBusy, onConfir
   const disabled = !active || locked || pending || !workflow.current();
   async function run(confirming: boolean) {
     if (disabled || request.current || !appId || confirming && (!review || review.conflict || !confirmed)) return;
+    if (!confirming && String(appId) === identity.steam_candidate?.binding.provider_id) {
+      setAlreadyLinked(true); setErrors([]); return;
+    }
+    setAlreadyLinked(false);
     const controller = new AbortController(); request.current = controller;
     const current = () => request.current === controller && !controller.signal.aborted && workflow.current();
     setPending(true); setErrors([]);
@@ -66,11 +71,12 @@ export function SteamIdentityReview({ identity, active, locked, onBusy, onConfir
     <p><UiText text={"Enter a Steam link or AppID to read its game details. Review and confirm the relationship before it is added. Existing verified IDs are not replaced by this check."} /></p>
     <form className={styles.manual} onSubmit={event => { event.preventDefault(); void run(false); }}>
       <UiElement as={TextField} textProps={["label"]} label="Steam AppID or store link" value={input}
-        disabled={disabled || review !== null} onChange={event => { setInput(event.target.value); setErrors([]); }} fullWidth />
+        disabled={disabled || review !== null} onChange={event => { setInput(event.target.value); setAlreadyLinked(false); setErrors([]); }} fullWidth />
       <Button ref={inspect} type="submit" disabled={disabled || review !== null || !appId}><UiText text={"Verify Steam input"} /></Button>
     </form>
     {input.trim() && !appId && <p role="status"><UiText text={"Enter a valid Steam AppID or an HTTPS Steam store app link."} /></p>}
-    {review && <section aria-labelledby={prefix + "-review"} className={styles.candidate}>
+    {alreadyLinked ? <p role="status"><UiText text={"This Steam AppID is already linked to the selected game. No further verification is needed."} /></p> : null}
+    {review ? <section aria-labelledby={prefix + "-review"} className={styles.candidate}>
       <h5 id={prefix + "-review"} ref={heading} tabIndex={-1}><UiText text={"Confirm the source record"} /></h5>
       <p><UiText text={"Selected game: {title}"} values={{ title: identity.selection.selected_title }} /></p>
       <p><a href={review.record.source_url} target="_blank" rel="noopener noreferrer">{review.record.title}</a> · Steam AppID {review.record.provider_id}</p>
@@ -81,7 +87,7 @@ export function SteamIdentityReview({ identity, active, locked, onBusy, onConfir
         <Button disabled={disabled || !confirmed || review.conflict !== null} onClick={() => void run(true)}><UiText text={"Confirm Steam relationship"} /></Button>
         <Button disabled={pending} onClick={() => { restore.current = true; setReview(null); setConfirmed(false); setErrors([]); }}><UiText text={"Cancel"} /></Button>
       </div>
-    </section>}
+    </section> : null}
     {pending && <p role="status"><UiText text={"Verifying source record…"} /></p>}
     <UiElement as={EnvelopeMessages} textProps={["label"]} label="Source verification messages" errors={errors} warnings={[]} />
   </details>;

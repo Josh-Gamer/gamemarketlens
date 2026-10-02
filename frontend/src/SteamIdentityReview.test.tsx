@@ -91,10 +91,40 @@ it("keeps page-content instructions collapsed until the user opens them", () => 
     previousReportId={null} onBusy={vi.fn()} onResult={vi.fn()} />);
   expect(screen.getByText(/You can skip the store-page supplement/)).not.toBeVisible();
   expect(screen.queryByRole("button", { name: "Find Steam candidates", hidden: true })).not.toBeInTheDocument();
-  fireEvent.click(screen.getByText("Add page content through the extension"));
+  fireEvent.click(screen.getByText("Need help reading the Steam page?"));
   expect(screen.getByText(/You can skip the store-page supplement/)).toBeVisible();
 });
-it("accepts only exact Steam record responses for the selected game and requested ID", () => {
+it("acknowledges an already linked AppID without a request and still verifies another ID", async () => {
+  const binding = jointFixture().descriptor.scope.bindings.find(row => row.stream === "steam_store")!;
+  const linked: JointIdentity = { ...identity, steam_candidate: {
+    title: "Undertale", source_url: "https://store.steampowered.com/app/391540/",
+    binding: { ...binding, provider_id: "391540" },
+  } };
+  render(<SteamIdentityReview identity={linked} active locked={false} onBusy={vi.fn()} onConfirmed={vi.fn()} />);
+  fireEvent.click(screen.getByText("Verify another Steam link"));
+  const input = screen.getByRole("textbox", { name: "Steam AppID or store link" });
+  fireEvent.change(input, { target: { value: "https://store.steampowered.com/app/391540/Undertale/" } });
+  fireEvent.click(screen.getByRole("button", { name: "Verify Steam input" }));
+  expect(screen.getByRole("status")).toHaveTextContent("already linked");
+  expect(mocks.workflow.inspectNativeSource).not.toHaveBeenCalled();
+  expect(mocks.workflow.confirmNativeSource).not.toHaveBeenCalled();
+  fireEvent.change(input, { target: { value: "123456" } });
+  expect(screen.queryByText(/already linked/)).not.toBeInTheDocument();
+  fireEvent.click(screen.getByRole("button", { name: "Verify Steam input" }));
+  await screen.findByRole("heading", { name: "Confirm the source record" });
+  expect(mocks.workflow.inspectNativeSource).toHaveBeenCalledWith(linked, "steam_store", "123456", expect.any(AbortSignal));
+});
+it("offers extension steps after actual access failure and hides them after collection", () => {
+  const view = render(<JointSteamSupplementPanel identity={identity} active locked={false}
+    previousReportId={null} onBusy={vi.fn()} onResult={vi.fn()} showSupplement />);
+  expect(screen.getByText("Add page content through the extension")).toBeVisible();
+  expect(screen.getByRole("button", { name: "Supplement Steam store page" })).toBeVisible();
+  view.rerender(<JointSteamSupplementPanel identity={identity} active locked={false}
+    previousReportId={null} onBusy={vi.fn()} onResult={vi.fn()} storeCollected />);
+  expect(screen.queryByText("Add page content through the extension")).not.toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: "Supplement Steam store page", hidden: true })).not.toBeInTheDocument();
+});
+it("validates exact Steam record responses for the selected game and requested ID", () => {
   expect(nativeReviewGuard(identity, "steam_store", "123456")(review)).toBe(true);
   expect(nativeReviewGuard(identity, "steam_store", "999")(review)).toBe(false);
   for (const update of [

@@ -143,6 +143,7 @@ export function JointReportWorkspace({ identity, parent, active = true, onReport
       <JointSteamSupplementPanel key={JSON.stringify(identity.selection)}
         identity={identity} active={active} locked={pending || nativeBusy}
         onIdentityConfirmed={!completed ? onIdentityChange : undefined} showSupplement={!!access}
+        storeCollected={!access && completed?.data.json_export.outcomes.some(row => row.stream === "steam_store" && row.disposition === "acquired")}
         previousReportId={completed?.data.run_metadata.report_id ?? null}
         onBusy={setSupplementBusy} onResult={next => {
           setReply(next);

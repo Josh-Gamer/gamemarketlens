@@ -9,7 +9,7 @@ import re
 import threading
 import unicodedata
 from collections import defaultdict
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import UTC, datetime
 from typing import Literal, cast
 
@@ -160,6 +160,7 @@ class _ProviderAttempt:
     error_category: IdentityErrorCategory | None
     message: str
     match_enrichments: tuple[WikidataMatchEnrichment, ...] = ()
+    source_name_lookup: bool = False
 
 
 @dataclass(frozen=True)
@@ -182,9 +183,11 @@ class GameIdentityMatchService:
         wikidata_identity_service: WikidataIdentityService,
         *,
         igdb_only: bool = False,
+        wikidata_alias_service: WikidataIdentityService | None = None,
     ) -> None:
         self._identity_service = identity_service
         self._wikidata_identity_service = wikidata_identity_service
+        self._wikidata_alias_service = wikidata_alias_service
         self._igdb_only = igdb_only
         self._active_guard = threading.Lock()
 
@@ -206,6 +209,7 @@ class GameIdentityMatchService:
         self, request: GameIdentityMatchResolveRequest
     ) -> GameIdentityMatchServiceResult:
         igdb_request, wikidata_request = request.provider_requests()
+        deadline = asyncio.get_running_loop().time() + AGGREGATE_OVERALL_TIMEOUT_SECONDS
         tasks: dict[ProviderName, asyncio.Task[_ProviderAttempt]] = {}
         if not self._igdb_only:
             tasks["wikidata"] = asyncio.create_task(
@@ -250,6 +254,9 @@ class GameIdentityMatchService:
                     attempts[provider] = _canceled_attempt(provider)
                 else:
                     attempts[provider] = task.result()
+            attempts["wikidata"] = await self._resolve_wikidata_alias(
+                wikidata_request, attempts["wikidata"], attempts["igdb"], deadline
+            )
         except asyncio.CancelledError:
             for task in tasks.values():
                 if not task.done():
@@ -336,11 +343,70 @@ class GameIdentityMatchService:
             )
         return _successful_attempt("igdb", result)
 
+    async def _resolve_wikidata_alias(
+        self,
+        request: WikidataIdentityResolveRequest,
+        wikidata: _ProviderAttempt,
+        igdb: _ProviderAttempt,
+        deadline: float,
+    ) -> _ProviderAttempt:
+        service = self._wikidata_alias_service
+        if (
+            service is None
+            or self._igdb_only
+            or wikidata.status != "empty"
+            or not isinstance(wikidata.data, WikidataIdentityResolveData)
+            or wikidata.data.candidates
+            or any(c != "identity_no_matches" for c in wikidata.warning_categories)
+            or wikidata.match_enrichments
+            or igdb.status != "completed"
+            or igdb.warning_categories
+            or not isinstance(igdb.data, IdentityResolveData)
+            or len(igdb.data.candidates) != 1
+        ):
+            return wikidata
+        candidate = igdb.data.candidates[0]
+        context = candidate.version_or_parent_context
+        title = candidate.canonical_title
+        if (
+            candidate.entity_class not in {"main/base game", "unknown"}
+            or context.version_parent is not None
+            or context.parent_game is not None
+            or context.version_title is not None
+            or _has_han_name(title)
+            or not any("LATIN" in unicodedata.name(char, "") for char in title)
+            or title.casefold().strip() == request.game_name.casefold().strip()
+        ):
+            return wikidata
+        try:
+            alias = WikidataIdentityResolveRequest(
+                game_name=title, language=request.language
+            )
+        except ValidationError:
+            return wikidata
+        remaining = deadline - asyncio.get_running_loop().time()
+        if remaining <= 0:
+            return wikidata
+        # One source-derived name under the original deadline and operation.
+        # Matching still needs independent exact IDs; the name proves no link.
+        try:
+            result = await asyncio.wait_for(
+                self._resolve_wikidata(alias, service=service), timeout=remaining
+            )
+            return replace(result, source_name_lookup=True)
+        except TimeoutError:
+            return replace(_timeout_attempt("wikidata"), source_name_lookup=True)
+
     async def _resolve_wikidata(
-        self, request: WikidataIdentityResolveRequest
+        self,
+        request: WikidataIdentityResolveRequest,
+        *,
+        service: WikidataIdentityService | None = None,
     ) -> _ProviderAttempt:
         try:
-            result = await self._wikidata_identity_service.resolve_for_matching(request)
+            result = await (
+                service if service is not None else self._wikidata_identity_service
+            ).resolve_for_matching(request)
         except WikidataIdentityServiceError as exc:
             return _ProviderAttempt(
                 provider="wikidata",
@@ -832,6 +898,8 @@ def _add_reason(
 
 def _match_specs(
     records: tuple[ProviderIdentityRecord, ...],
+    *,
+    exact_links_only: bool = False,
 ) -> list[_MatchSpec]:
     wikidata = [record for record in records if record.provider == "wikidata"]
     igdb = [record for record in records if record.provider == "igdb"]
@@ -1005,7 +1073,11 @@ def _match_specs(
     title_pair_reasons: dict[tuple[str, str], str] = {}
     for igdb_record in candidate_igdb:
         for wikidata_record in candidate_wikidata:
-            edge_reason = _title_edge_reason(igdb_record, wikidata_record)
+            edge_reason = (
+                None
+                if exact_links_only
+                else _title_edge_reason(igdb_record, wikidata_record)
+            )
             if (
                 hard_conflict_reasons[igdb_record.record_id]
                 or hard_conflict_reasons[wikidata_record.record_id]
@@ -1252,9 +1324,11 @@ def _build_matches(
     aggregation_revision: str,
     records: tuple[ProviderIdentityRecord, ...],
     requested_name: str,
+    *,
+    exact_links_only: bool = False,
 ) -> tuple[tuple[GameIdentityMatch, ...], tuple[GameIdentityMatchRelation, ...]]:
     matches: list[GameIdentityMatch] = []
-    for spec in _match_specs(records):
+    for spec in _match_specs(records, exact_links_only=exact_links_only):
         members = tuple(
             sorted(
                 spec.members,
@@ -1456,10 +1530,18 @@ def aggregate_game_identity_matches(
                 for status in statuses
             ],
             "provider_record_ids": [record.record_id for record in records],
+            **(
+                {"source_name_lookup": True}
+                if wikidata_attempt.source_name_lookup
+                else {}
+            ),
         },
     )
     matches, relations = _build_matches(
-        aggregation_revision, records, request.game_name
+        aggregation_revision,
+        records,
+        request.game_name,
+        exact_links_only=wikidata_attempt.source_name_lookup,
     )
     return GameIdentityMatchResolveData(
         aggregation_revision=aggregation_revision,

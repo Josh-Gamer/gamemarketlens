@@ -2,6 +2,16 @@
 
 Status: bounded historical entries with compatibility navigation. Current adopted facts belong to the [handoff](../../PROJECT_HANDOFF.md), not an append-only production log. Historical approvals/windows cannot be inherited.
 
+## October2 — Alias lookup and native permission composition (items24/26)
+
+[Primary record](../project/discovery-alias-native-regression.md) preserves the
+Undertale diagnostic and SC7 regression audit. Proposed SC8 restores native Steam
+and provider-independent admission while preserving recovery receipts, and adds
+one bounded source-derived Wikidata fallback. Selection/Steam/plugin states are
+corrected in three languages. Local focused/typing/lint, restricted PG and
+320/390/640 keyboard/browser checks passed; complete CI/adoption/live acceptance
+remain pending. No report generation/deletion; no new item27.
+
 ## October2 — Artwork category compatibility follow-up (item25)
 
 [Compatibility record](../project/preparation-wide-images.md#october2-category-compatibility-follow-up):

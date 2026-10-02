@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { GameResearchWorkspace } from "./GameMatchTechnicalPreviewWorkspace";
 import { createGameIdentityMatchResolveData } from "./test/gameIdentityMatchFixture";
@@ -17,7 +17,7 @@ function searchFixture(kind: string, edition = false) {
   const record = data.provider_records.find(row => row.provider === "igdb")!;
   record.entity_class = kind;
   record.provider_relation_context = {
-    parent_game: { provider_record_id: 99, name: "Original Game" },
+    parent_game: kind === "main/base game" && !edition ? null : { provider_record_id: 99, name: "Original Game" },
     version_title: edition ? "Deluxe" : null,
     version_parent: edition ? { provider_record_id: 99, name: "Original Game" } : null
   };
@@ -49,6 +49,27 @@ beforeEach(() => {
   }] });
 });
 describe("private selected product scope", () => {
+  it("preserves completed search status while verifying and cancels only verification", async () => {
+    let finish!: (value: unknown) => void;
+    workflow.prepareTrial.mockReturnValue(new Promise(resolve => { finish = resolve; }));
+    const select = await search("main/base game");
+    expect(select).toBeEnabled();
+    fireEvent.click(select);
+    await waitFor(() => expect(workflow.prepareTrial).toHaveBeenCalledTimes(1));
+    expect(screen.getByText("Verifying the selected game and its source bindings.")).toBeVisible();
+    expect(screen.getByText("Provider status")).toBeVisible();
+    expect(screen.queryByText("Current provider status")).not.toBeInTheDocument();
+    expect(screen.queryByText(/Previous completed result remains reviewable/)).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Search games" })).toBeDisabled();
+    expect(screen.queryByRole("button", { name: "Cancel game search" })).not.toBeInTheDocument();
+    const signal = workflow.prepareTrial.mock.calls[0]![1] as AbortSignal;
+    fireEvent.click(screen.getByRole("button", { name: "Cancel game verification" }));
+    expect(signal.aborted).toBe(true);
+    await act(async () => finish({ data: null, errors: [], warnings: [] }));
+    expect(screen.getByText("Game verification canceled. Search results remain available.")).toBeVisible();
+    expect(workflow.resolveGameIdentityMatches).toHaveBeenCalledTimes(1);
+    expect(screen.getByRole("button", { name: "Select Synthetic Lantern" })).toBeEnabled();
+  });
   it("explains a disabled bundle beside its control in Chinese", async () => {
     const select = await search("bundle", false, true);
     expect(select).toBeDisabled();
