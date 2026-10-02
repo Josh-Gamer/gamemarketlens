@@ -3,19 +3,22 @@
 from __future__ import annotations
 
 import re
-import unicodedata
 
 from game_market_intel.identity.game_match_models import (
     GameIdentityMatch,
     ProviderIdentityRecord,
 )
-from game_market_intel.identity.models import IgdbIdIdentityRequest, NameIdentityRequest
+from game_market_intel.identity.models import (
+    IgdbIdIdentityRequest,
+    NameIdentityRequest,
+)
+from game_market_intel.identity.name_normalization import discovery_search_name
 from game_market_intel.identity.wikidata import WikidataMatchEnrichment
 from game_market_intel.identity.wikidata_models import WikidataIdentityResolveData
 
 
 def normalized_name(value: str) -> str:
-    return " ".join(unicodedata.normalize("NFKC", value).casefold().split())
+    return discovery_search_name(value).casefold()
 
 
 def source_identity_request(

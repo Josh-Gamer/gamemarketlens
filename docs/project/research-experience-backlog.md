@@ -92,9 +92,10 @@ recovery of the existing live block while preserving failure records.26B is
 deployed.26C passed material CI and adopted r7dr0036/SC7. One specifically approved
 failed operation was recovered with original evidence, control and usage preserved;
 independent database readback and one post-resume search completed normally.
-The spaced Chinese query returned zero matches, so26A language consistency remains
-unimplemented. Items14 and25 retain their
-separate implementation and acceptance status in the handoff.
+The spaced Chinese query returned zero matches; the unspaced query returned the
+IGDB game.26A now has a locally verified query-spacing correction, with delivery
+and live readback pending; reverse source association remains unimplemented.
+Items14 and25 retain their separate status in the handoff.
 
 A delivered UI language is not a translated report; a selected identity is not
 substantive evidence. The above is not full public/human/Release acceptance.

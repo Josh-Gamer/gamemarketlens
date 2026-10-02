@@ -268,5 +268,40 @@ Unfinished permits after abrupt process termination and genuinely unknown
 upstream outcomes still refuse automatic release. Browser-disconnect cleanup,
 exact recovery review, replay protection and preserved usage are hardened;
 unconditional self-healing, token-revocation proof and full public acceptance
-are not claimed. The next product slice remains26A's bounded cross-language
-source association, followed by other unfinished approved items.
+are not claimed.26A's bounded cross-language source association and the other
+unfinished approved items continue separately.
+
+## October2 query spacing correction (26A, first part)
+
+The post-recovery follow-up reproduced a second bounded result: "33号远征队"
+returned IGDB305152, its English title and both Chinese aliases, while Wikidata
+remained empty. The preceding spaced query had returned zero results. Neither
+attempt generated/deleted a report or used a model; A stayed3/5. This establishes
+the query-spacing issue separately from missing cross-source association.
+
+Provider queries now normalize ordinary/full-width spacing at Han/Han and
+Han/decimal boundaries, plus bounded Unicode compatibility forms. English word
+boundaries and separated numeric tokens remain distinct. Compatibility expansion
+cannot invalidate the existing120-scalar/480-byte name limit. The aggregate keeps
+the original validated request and supplier titles/aliases unchanged. Discovery
+ranking and exact verified source-ID narrowing use the same normalized query
+form; this does not introduce a title-only merge or additional source request.
+
+Local143 focused cases passed across spacing, discovery priority and game
+aggregation. Four-file Ruff format/lint and focused strict typing passed.
+The first interpreter metadata probe used an incorrect distribution name; reading
+pyproject and rerunning with the declared name confirmed the exact worktree
+editable install. No dependency repair occurred. Two read-only rg commands used
+Windows wildcard paths that were unsupported; exact paths resolved the reads.
+The unrelated legacy sample path was resolved through the disposition manifest.
+
+Full backend, Linux/win32 typing and guarded CLI are CI-owned and not rerun
+locally. There is no layout, input-control, provider permission, schema or report
+change; new native-download/200% gates are omitted for this query-only slice.
+Material delivery/CI and post-deployment search readback are pending.
+Source-name fallback and consistent Wikidata/OpenCritic association remain open.
+The existing single-use provider permits must not be bypassed by an unaccounted
+second request. The preserved item14 draft remains separate.
+AGENTS, README, architecture/positioning/workflow compatibility guides and the
+relocated legacy sample were reviewed without changes: their source, evidence,
+private-access and report limits remain accurate. Runtime baseline remains SC7.

@@ -6,6 +6,13 @@ This is a rolling snapshot, not an append-only history. Start with [AGENTS](AGEN
 
 ## Fresh authority and baseline
 
+[Item26A query spacing](docs/project/search-consistency-recovery.md#october2-query-spacing-correction-26a-first-part)
+now has a scoped local correction: normalize Han/decimal query spacing, retain
+English word boundaries and original request/source text.143 focused regressions,
+four-file Ruff/format and strict typing passed. Material CI/delivery and hosted
+readback are pending. Missing reverse source association remains open; no added
+provider request, schema change or model call. Current production is r7dr0036/SC7.
+
 [Item25 wide preparation artwork](docs/project/preparation-wide-images.md) now
 uses a16:9 full-image frame, wider desktop column and visible source caption.
 English/Simplified/Traditional320/390/640, availability/portrait and keyboard

@@ -19,7 +19,10 @@ from game_market_intel.identity.models import (
     NameIdentityRequest,
     normalize_bounded_text,
 )
-from game_market_intel.identity.wikidata_models import WikidataIdentityResolveRequest
+from game_market_intel.identity.name_normalization import discovery_search_name
+from game_market_intel.identity.wikidata_models import (
+    WikidataIdentityResolveRequest,
+)
 
 ProviderEntityClass = EntityClass | Literal["video game"]
 
@@ -91,17 +94,18 @@ class GameIdentityMatchResolveRequest(StrictGameMatchModel):
     def provider_requests(
         self,
     ) -> tuple[NameIdentityRequest, WikidataIdentityResolveRequest]:
+        search_name = discovery_search_name(self.game_name)
         return (
             NameIdentityRequest(
                 mode="name",
-                game_name=self.game_name,
+                game_name=search_name,
                 language=self.language,
                 platform=self.platform,
                 region=self.region,
                 release_or_edition=self.release_or_edition,
             ),
             WikidataIdentityResolveRequest(
-                game_name=self.game_name,
+                game_name=search_name,
                 language=self.language,
             ),
         )

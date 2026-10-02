@@ -2,7 +2,15 @@
 
 Status: bounded historical entries with compatibility navigation. Current adopted facts belong to the [handoff](../../PROJECT_HANDOFF.md), not an append-only production log. Historical approvals/windows cannot be inherited.
 
-## October2 — Restricted discovery recovery (item26C)
+## October2 — Query spacing consistency (item26A, first part)
+
+[Primary record](../project/search-consistency-recovery.md#october2-query-spacing-correction-26a-first-part):
+localized spacing normalization retains original requests/source text and English
+word boundaries.143 focused cases plus four-file Ruff/format/typing passed.
+Material CI, delivery and hosted readback pending; reverse source association and
+other26-item exits remain open. No schema or provider-allowance changes.
+
+## October2 — Restricted discovery recovery and adoption (item26C)
 
 [Primary record](../project/search-consistency-recovery.md): r7dr0036/SC7 code
 delivered e44f9bb then corrected1544237e91e5b49fc67124782413a3ab7839e206,
