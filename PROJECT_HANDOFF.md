@@ -17,8 +17,18 @@ help follows actual collection status. Focused regressions,34-file Ruff/format,
 six-file typing, TypeScript, restricted-PG retained-row/profile/13-stage/native
 independence checks, and three-language320/390/640 browser/keyboard checks passed.
 Earlier failed drafts/tests are retained in the primary record. Material
-commit/complete CI/deployment/production adoption and live acceptance are pending.
-Production remains r7dr0036/SC7; no live reports were generated or deleted.
+db0e5e819dd0b344e7e1a533bc5f6fd519200464,tree
+d3fc5d69d6140dfcce8804963996653f488d3ff6,delivered feature/FF/main.
+CI37040141726/job110947958878 passed10463 backend/two existing skips,
+936 frontend,162 extension,703-file Linux/win32 typing,909-file Ruff/format,
+guarded CLI and protected/frontend/extension builds. Render Auto-Deploy
+dep-davuk4dg1s2s7385onbg reached Live at17:31:23Z October2,1m29s.
+The exact external adoption helper passed a fresh restricted-role SC7-to-SC8
+rehearsal, retained-row/usage/recovery-receipt comparison, injected post-DDL
+rollback, independent readback after simulated lost acknowledgement, and
+repeat-migration denial. Native refs/direct remote/connector agree at material.
+Production adoption and live acceptance remain pending a fresh credential
+window; production remains r7dr0036/SC7. No live reports generated or deleted.
 This remains items24/26, not27. Item14 draft and item25 wide-image exit remain open.
 
 [Item25 category compatibility](docs/project/preparation-wide-images.md#october2-category-compatibility-follow-up)

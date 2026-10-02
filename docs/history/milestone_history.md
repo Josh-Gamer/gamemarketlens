@@ -9,8 +9,14 @@ Undertale diagnostic and SC7 regression audit. Proposed SC8 restores native Stea
 and provider-independent admission while preserving recovery receipts, and adds
 one bounded source-derived Wikidata fallback. Selection/Steam/plugin states are
 corrected in three languages. Local focused/typing/lint, restricted PG and
-320/390/640 keyboard/browser checks passed; complete CI/adoption/live acceptance
-remain pending. No report generation/deletion; no new item27.
+320/390/640 keyboard/browser checks passed. Materialdb0e5e819dd0b344e7e1a533bc5f6fd519200464
+delivered feature/FF/main. CI37040141726/job110947958878 passed10463 backend,
+two existing skips,936 frontend,162 extension, complete lint/typing/CLI/builds.
+Render dep-davuk4dg1s2s7385onbg Live17:31:23Z October2,1m29s.
+The exact operator helper separately passed restricted-role migration,
+retained-row/receipt preservation, rollback and independent unknown-ack readback;
+no production SQL. Production r7dr0036/SC7 adoption and live acceptance pending.
+No report generation/deletion; no new item27.
 
 ## October2 — Artwork category compatibility follow-up (item25)
 
