@@ -23,9 +23,11 @@ metadata is marked unknown. Existing type/version/platform/year/publisher
 details are displayed when present. Manual AppID or exact HTTPS Steam store URL
 input remains available and is validated before binding.
 
-Protected joint mode already admits one exact source-bound identity. Its explicit
-Find action displays only that admitted Steam mapping, with its IGDB source URL
-and cross-ID evidence references. Manual input must agree with that binding;
+Protected joint mode admits one exact source-bound identity. Its contextual
+Find action displays only that admitted Steam mapping, with its verified source
+URL and cross-ID evidence references. The approved [native supplement amendment](../../project/native-steam-supplement.md)
+extends the closed selection to Wikidata and Steam as well as IGDB, preserving
+exact source ID, title and revision. Manual input must agree with the binding;
 C17 cannot create a new provider grant or silently replace a configured identity.
 No Steam search or model discovery occurs inside Generate.
 

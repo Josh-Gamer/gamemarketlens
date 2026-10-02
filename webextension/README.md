@@ -58,8 +58,10 @@ is rejected before capture; diagnostic code cannot post fixtures to the hosted a
 ## C17 optional joint-report flow
 
 [C17](../docs/contracts/sources/phase_6g_c17_steam_candidates.md) keeps direct reports usable without
-this extension. Explicitly find/confirm a Steam candidate in GMI, then choose
-Supplement Steam store page only when desired. Open that exact product page.
+this extension. A [verified IGDB, Wikidata or Steam identity](../docs/project/native-steam-supplement.md)
+can use its admitted Steam mapping; a similar title alone cannot establish it.
+Review that mapping when needed, then choose Supplement Steam store page only
+when desired. Open that exact product page.
 Use Check page readiness or Send once: normal body is ready, a visible age form
 requires the user's manual action, and login/verification/errors/wrong games
 are separate outcomes. No verification form is read or operated automatically.

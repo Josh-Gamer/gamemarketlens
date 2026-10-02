@@ -8,17 +8,16 @@ export interface SteamSupplementProvenance {
   relationship: "new_input_scope_root"; steam_app_id: number; page_url: string;
   received_at: string; content_sha256: string; previous_report_id: string | null;
 }
-export interface SupplementSelection {
-  handoff_stage: "begin"; igdb_id: number; selected_title: string; steam_app_id: number;
-  steam_expected_title: string; research_object_revision: number;
-}
+export type SupplementSelection = JointIdentity["selection"] & {
+  handoff_stage: "begin"; steam_app_id: number; steam_expected_title: string;
+};
 export interface JointSupplementPairing {
   operation: "joint_steam_supplement_pairing";
   pairing_id: string; pairing_token: string; bridge_nonce: string; expires_at: string;
   capture_protocol: "steam_store_browser_parser_capsule_v1"; research_object: SupplementSelection;
 }
 export function supplementSelection(identity: JointIdentity): SupplementSelection {
-  if (!identity.steam_candidate || !("igdb_id" in identity.selection)) throw new Error("No admitted legacy Steam handoff binding.");
+  if (!identity.steam_candidate) throw new Error("No admitted Steam handoff binding.");
   return { ...identity.selection, handoff_stage: "begin",
     steam_app_id: Number(identity.steam_candidate.binding.provider_id),
     steam_expected_title: identity.steam_candidate.title };

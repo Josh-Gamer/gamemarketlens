@@ -45,7 +45,9 @@ from tools.verification.r6_browser_contract import ORIGIN
 from tools.verification.research_trial_http import PREPARE, TrialFixtures
 
 
-async def verify(resources, *, wikidata_bytes=0, visuals=False, preparation=False):
+async def verify(
+    resources, *, wikidata_bytes=0, visuals=False, preparation=False, supplement=False
+):
     admin, runtime, url, roles, receiver, checker, owners = resources
 
     def clock():
@@ -214,7 +216,9 @@ async def verify(resources, *, wikidata_bytes=0, visuals=False, preparation=Fals
     from tools.verification.wikidata_response_fixtures import LargeWikidataFixtures
 
     fixture = (
-        LargeWikidataFixtures(wikidata_bytes) if wikidata_bytes else TrialFixtures()
+        LargeWikidataFixtures(wikidata_bytes or 8192)
+        if wikidata_bytes or supplement
+        else TrialFixtures()
     )
     model = JointSdkMock()
     elapsed = [0.0]
@@ -222,6 +226,7 @@ async def verify(resources, *, wikidata_bytes=0, visuals=False, preparation=Fals
     from tools.verification.publication_asset_scenario import VisualScenario
 
     visual_scenario = VisualScenario(game_id=1950)
+    from tools.verification.native_supplement_http import NativeSupplementWiki
 
     def deny(_request):
         raise AssertionError("Unexpected live/authentication request.")
@@ -231,7 +236,9 @@ async def verify(resources, *, wikidata_bytes=0, visuals=False, preparation=Fals
         factories=BffApplicationFactories(
             oidc_transport=lambda: httpx.MockTransport(deny),
             management_transport=lambda: httpx.MockTransport(deny),
-            wikidata_identity=partial(Wiki, "igdb" if visuals else "name_only"),
+            wikidata_identity=NativeSupplementWiki
+            if supplement
+            else partial(Wiki, "igdb" if visuals else "name_only"),
             igdb_transport=lambda: HttpxIgdbIdentityTransport(
                 transport=fixture.transport("igdb")
             ),
@@ -268,6 +275,12 @@ async def verify(resources, *, wikidata_bytes=0, visuals=False, preparation=Fals
                     traceback.print_exception,
                 ):
                     return await client.post(path, json=body, headers=headers[index])
+
+            if supplement:
+                from tools.verification.native_supplement_http import verify as capsule
+
+                await capsule(admin, client, post, headers, fixture, model)
+                return
 
             if preparation:
                 from tools.verification.preparation_visual_http import verify as prepare

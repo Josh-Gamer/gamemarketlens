@@ -45,7 +45,9 @@ function withinTextBound(value: string, scalars: number, bytes: number): boolean
 
 export function isSteamBrowserCaptureMessage(
   value: unknown,
-  pairing: SteamBrowserPairingMarker
+  pairing: Omit<SteamBrowserPairingMarker, "selected"> & {
+    selected: Pick<SelectedIgdbSteamAutomaticReportResearchObject, "steamAppId" | "researchObjectRevision">;
+  }
 ): value is SteamBrowserCaptureMessage {
   if (!isRecord(value) || Object.keys(value).length !== exactKeys.length ||
       !exactKeys.every((key) => Object.hasOwn(value, key))) return false;

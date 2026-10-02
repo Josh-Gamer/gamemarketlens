@@ -21,11 +21,11 @@ const identity: JointIdentity = {
     source_url: "https://www.igdb.com/games/clockwork-orchard",
     binding: value.descriptor.scope.bindings.find(row => row.stream === "steam_store")! }
 };
-function pair() {
+function pair(currentIdentity = identity) {
   return { operation: "joint_steam_supplement_pairing" as const, pairing_id: "A".repeat(22),
     pairing_token: "T".repeat(43), bridge_nonce: "B".repeat(22),
     capture_protocol: "steam_store_browser_parser_capsule_v1" as const,
-    expires_at: new Date(Date.now() + 60000).toISOString(), research_object: supplementSelection(identity) };
+    expires_at: new Date(Date.now() + 60000).toISOString(), research_object: supplementSelection(currentIdentity) };
 }
 const reply = (data: unknown) => ({ data, warnings: [], errors: [] });
 let invalidate: () => void;
@@ -38,9 +38,9 @@ beforeEach(() => {
   mocks.workflow.cancelJointSteamSupplement.mockResolvedValue(reply({ cancelled: true }));
 });
 afterEach(() => vi.useRealTimers());
-function mount() {
+function mount(currentIdentity = identity) {
   const result = vi.fn(), busy = vi.fn();
-  const view = render(<JointSteamSupplementPanel identity={identity} active locked={false} previousReportId={null} onBusy={busy} onResult={result} />);
+  const view = render(<JointSteamSupplementPanel identity={currentIdentity} active locked={false} previousReportId={null} onBusy={busy} onResult={result} />);
   return { ...view, result, busy };
 }
 async function prepare() {
@@ -151,4 +151,23 @@ it("rejects a wrong page identity and leaves the pair ready for explicit recover
   receive();
   expect(screen.getByText(/GameMarketLens received the page/)).toBeVisible();
   post.mockRestore();
+});
+it.each(["Wikidata", "Steam"] as const)("receives a %s pairing without requiring an IGDB identity", async source => {
+  const native: JointIdentity = { ...identity, selection: { canonical_source: source,
+    canonical_source_id: source === "Wikidata" ? "Q42" : "123456",
+    selected_title: source === "Wikidata" ? "发条果园" : identity.selection.selected_title,
+    research_object_revision: 1 } };
+  mocks.workflow.beginJointSteamSupplement.mockResolvedValue(reply(pair(native)));
+  mount(native); await prepare();
+  expect(mocks.workflow.beginJointSteamSupplement.mock.calls[0][0]).toEqual(native);
+  expect(supplementSelection(native)).not.toHaveProperty("igdb_id");
+  receive({ steam_app_id: 999 });
+  expect(screen.queryByText(/GameMarketLens received the page/)).not.toBeInTheDocument();
+  receive();
+  expect(screen.getByText(/GameMarketLens received the page/)).toBeVisible();
+  expect(mocks.workflow.runJointSteamSupplement).not.toHaveBeenCalled();
+  mocks.workflow.runJointSteamSupplement.mockResolvedValue(reply(null));
+  fireEvent.click(screen.getByRole("button", { name: "Generate new report with supplement" }));
+  await screen.findByText(/No report was saved/);
+  expect(mocks.workflow.runJointSteamSupplement.mock.calls[0][0]).toEqual(native);
 });

@@ -22,7 +22,7 @@ Existing completed work is preserved. The author owns local artifact retention.
 | 4 | Workflow transitions: selection focuses preparation; successful root, child or Steam-supplement generation focuses the new report title once. The report-title extension is implemented and locally/browser checked; delivery receipts belong to the handoff |
 | 5 | Delivered collapse of other search results |
 | 6 | [Automatic preparation artwork](preparation-artwork.md#october1-private-browser-acceptance) delivered and adopted at r6pv0035/SC6. Full CI, synthetic PG/HTTP/browser checks and real account A Genshin preparation image passed;1920x1080 image loaded automatically with Generate enabled and A2/5 unchanged |
-| 7 | Contextual Steam controls exist; pre-generation acquisition/age-gate decision remains open |
+| 7 | Contextual Steam controls and [source-native supplements](native-steam-supplement.md) support verified IGDB, Wikidata and Steam identities; native/legacy tests and restricted PG save/readback passed. Pre-generation acquisition/age-gate decision and hosted Send remain open |
 | 8 | Delivered unambiguous optional Steam supplement copy |
 | 9 | Delivered Chinese heading punctuation and Methodology wrapping |
 | 10 | Delivered game/language/date filenames without opaque report number |

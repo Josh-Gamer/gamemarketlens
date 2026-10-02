@@ -104,7 +104,7 @@ export function JointReportWorkspace({ identity, parent, active = true, onReport
         <JointCoverage outcomes={insufficient.outcomes} />
       </UiElement>}
     </Card>
-    {identity && "igdb_id" in identity.selection && !identity.trial_ends_at && <JointSteamSupplementPanel key={identity.selection.igdb_id + ":" + identity.selection.research_object_revision}
+    {identity && !identity.trial_ends_at && <JointSteamSupplementPanel key={JSON.stringify(identity.selection)}
       identity={identity} active={active} locked={pending || nativeBusy} previousReportId={completed?.data.run_metadata.report_id ?? null}
       onBusy={setSupplementBusy} onResult={next => {
         setReply(next);
