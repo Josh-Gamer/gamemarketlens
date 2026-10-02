@@ -2,6 +2,22 @@
 
 Status: bounded historical entries and compatibility navigation. Current adopted facts belong to the [handoff](../../PROJECT_HANDOFF.md), not an append-only production log. Historical approvals/windows cannot be inherited.
 
+## October1 — Extension branding and three-language popup
+
+[Primary record](../project/extension-brand-languages.md): material
+dec4515eaf97fe8998b2aa26d8615ada6ae16f00, tree51df425e38180b78aa2bfac1b9b4559efe4ba5f4,
+delivered codex/extension-brand-languages / FF / main. CI36943086907/job110638872617
+passed10171 backend/two existing skips,868 frontend,155 extension,669-file
+Linux/win32 typing, guarded CLI and builds. Render dep-davf8m0473hc73f33lv0
+Live dec4515,1m27s (October1 EDT; CI ended October2 UTC). Local60 and synthetic
+EN/CN/TW320/390/640 keyboard/focus passed; initial focus failures are retained.
+Installed Chrome/Edge appearance and hosted Send await user update/reload;
+no real200% claim. The external labelled PNG fixture is retained and its server
+stopped. Protocol, permissions and r6pv0035/SC6 unchanged; no provider/model
+request, migration or report operation. Connector read first used an invalid
+parameter name, then succeeded with commit_sha; native Git independently agreed.
+Other22-item work and account A private acceptance remain open.
+
 ## October1 — Library cover thumbnails
 
 [Primary record](../project/library-cover-thumbnails.md): final material
