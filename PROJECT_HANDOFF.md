@@ -17,8 +17,15 @@ e3e4a6664a43f846d31ebccfc377f34215788dc9,delivered feature/FF/main.
 CI37050437628/job110982206708 passed10473 backend/two existing skips,
 704-file Linux/win32 typing,910-file Ruff/format and two guarded CLI paths
 with zero provider calls. Frontend/extension were scope-skipped, not reaccepted.
-Native refs and connector agree at material. Auto-deployment and fresh hosted
-wide-image readback are open; local failures and item14 retain their records.
+Native refs and connector agree at material. Render deployments
+dep-davvug0jo6nc7394u4fg and dep-db0015mq1p3s73drlpf0 reached Live.
+Fresh account A Expedition33 acceptance passed: nonblack1280x720 screenshot,
+456x256.5 contain frame, visible caption, all six bindings and unchanged3/5
+capacity, without generation/deletion. Native1920x799 PNG was byte/structure/
+visual/hash checked in the primary record. Item25's reported image case is
+accepted; no new PDF/Library or real200% claim. This Markdown evidence update
+omits runtime reruns. Item14's local translation prototype is preserved separately
+at stashf7e255b60d980ac3c4ca39e1990eb03981e8b818; it is not delivered.
 
 [Items24/26 alias/native correction](docs/project/discovery-alias-native-regression.md)
 starts from07c300cd7e217334dfe33894b0df7f98c8d13025 on

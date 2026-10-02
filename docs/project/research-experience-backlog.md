@@ -93,9 +93,13 @@ the user; the first correction restored a nonblack, fully contained portrait
 cover in real account A. Both current and transitional artwork category fields
 are supported; a further preparation-only fallback now chooses an admitted wide
 screenshot before a portrait cover, preserving one image request.86 focused
-regressions and three-file lint/format/typing passed. The earlier square-frame
-acceptance remains historical; material CI/deployment and fresh wide-image
-acceptance belong to the handoff.
+regressions and three-file lint/format/typing passed. Complete material CI and
+both deployments passed. Fresh account A Expedition33 preparation now shows a
+complete nonblack1280x720 screenshot in the456x256.5 wide frame, with caption;
+all six bindings and3/5 saved capacity remain, without generation/deletion.
+The reported item25 image case is accepted; the earlier square-frame evidence
+remains historical. Exact deployment/native-PNG evidence belongs to the primary
+record and handoff.
 
 Item26: [Cross-language identity consistency and interrupted-search recovery](search-consistency-recovery.md)
 tracks the author's approved Expedition33 case. Chinese and English discovery
@@ -117,7 +121,8 @@ queries now agree on WikidataQ126462072/IGDB305152; selected Chinese/English/
 Traditional results include Wikidata/OpenCritic association, with repeat searches
 completing normally. The reported26A/B/C cases are accepted within this evidence;
 original failure/cleanup unknowns remain retained. Undertale follow-ups stay in
-24/26, not27. Items14 and25 retain their separate open status in the handoff.
+24/26, not27. Item25's reported wide-image case is accepted as recorded above;
+item14 and other remaining exits retain their actual status in the handoff.
 
 A delivered UI language is not a translated report; a selected identity is not
 substantive evidence. The above is not full public/human/Release acceptance.

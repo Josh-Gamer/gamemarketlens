@@ -12,8 +12,12 @@ typing passed. Materiald0c28e5e5e231c65deacdf0965a8b5d237f87d44,
 treee3e4a6664a43f846d31ebccfc377f34215788dc9,delivered feature/FF/main.
 CI37050437628/job110982206708 passed10473 backend/two existing skips,
 704-file Linux/win32 typing,910-file lint/format and two guarded CLI paths.
-Frontend/extension scope-skipped. Auto-deployment and fresh hosted acceptance
-are open. Default publication/Library selection, SC8 and custody are unchanged.
+Frontend/extension scope-skipped. Both Render deployments reached Live. Fresh
+account A Expedition33 acceptance passed: full nonblack1280x720 screenshot in a
+456x256.5 wide frame, caption, all six bindings, unchanged3/5 capacity and no
+report generation/deletion. Native PNG structure/hash/visual evidence is in the
+primary record. This Markdown acceptance update omits runtime reruns. Default
+publication/Library selection, SC8 and custody are unchanged; item14 remains open.
 
 ## October2 — Alias lookup and native permission composition (items24/26)
 

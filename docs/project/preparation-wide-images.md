@@ -159,7 +159,40 @@ the actual indexed ledger was read. Complete local suites are NOT RERUN: materia
 backend/Linux+win32 typing/CLI CI owns them. No frontend/CSS changes or new real200%
 claim. Fresh deployed wide-image acceptance remains open at this checkpoint.
 
-The seven required public entry documents were reviewed; workflow, supplier and
-custody boundaries remain accurate. This primary record, item25 backlog and the
-compact handoff/ledger are the affected documents. Items24/26 accepted cases and
-item14's separate translation requirements retain their existing status.
+The required public entry documents and their relocated guides were reviewed;
+workflow, supplier and custody boundaries remain accurate. This primary record,
+item25 backlog and the compact handoff/ledger hold the affected evidence.
+
+### October2 hosted wide-image acceptance
+
+Runtime material d0c28e5e5e231c65deacdf0965a8b5d237f87d44 passed complete
+CI37050437628/job110982206708:10473 backend tests/two existing skips,
+704-file Linux/win32 typing,910-file lint/format and both guarded CLI paths.
+Frontend/extension were scope-skipped. Render deployments
+ dep-davvug0jo6nc7394u4fg (material,1m53s) and
+ dep-db0015mq1p3s73drlpf0 (status3c329802,1m38s) both reached Live.
+
+After the author signed account A back in, a fresh unspaced Simplified search
+returned the same Wikidata/IGDB Expedition33 identity. Selection kept completed
+source statuses and showed its separate verification state. The preparation
+image loaded as an actual1280x720 game screenshot in a456x256.5 CSS-pixel
+contain frame, with a visible IGDB caption. The full nonblack scene is visible
+without cropping or the earlier portrait-only fallback. All six source
+associations were present; saved capacity remained3/5. No report was generated
+or deleted, no model was called, and no extra source/debug fetch was performed.
+This accepts item25's reported preparation-image case, not unrelated PDF or
+Library policy and not every upstream game's media availability.
+
+The same-tab native1920x799 PNG passed signature,13-byte IHDR, bounded149-chunk
+inventory, terminal IEND and visual inspection;599506 bytes, SHA256
+be0a882c2001245780aa14f292e24efd4df9e019cfdd1b86e993fe7be9a32401.
+A separately verified JPEG was shown to the author; screenshots remain in the
+external task evidence directory. One screenshot-save binding was absent and
+one unscoped heading locator was ambiguous; neither changed product state.
+The exact region-scoped keyboard action and direct evidence path resolved them.
+A connector parameter probe and the relocated sample-guide path were corrected;
+neither was a product failure or an acceptance pass. Real200% was not reverified
+or required by this backend-only selection follow-up. Runtime suites were not
+repeated for this Markdown evidence update; the above material CI remains owner.
+Items24/26 accepted cases and all remaining26-item exits, including item14,
+retain their actual status.
