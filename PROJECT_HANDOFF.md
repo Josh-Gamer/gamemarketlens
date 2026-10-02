@@ -7,14 +7,22 @@ This is a rolling snapshot, not an append-only history. Start with [AGENTS](AGEN
 ## Fresh authority and baseline
 
 [Item26 search consistency and recovery](docs/project/search-consistency-recovery.md)
-is tracked as26A alias/source consistency,26B interrupted-search prevention,
-and26C existing live recovery. The exact October2 diagnostic shows a durable
-block after a disconnected token-stage request. Local26B now drains an admitted
-bounded search before cancellation and returns actionable three-language recovery
-errors. All28 focused backend cases,30 frontend cases, five-file Ruff/format/typing
-and frontend TypeScript passed. Material CI/deployment remain pending; existing
-failed receipts are untouched. Items14/25 unpublished drafts are preserved locally.
-No schema, credential, permission or production recovery action occurred.
+tracks26A alias/source consistency,26B prevention, and26C existing live recovery.
+26B material5754cc3f1937153eb2fe4bf18e2b8ba0501f77d7,
+treebccc3e0fe0e54e4bda244d9e9da0730ff6061f45, delivered feature/FF/main.
+CI36995957661/job110802595578 passed10318 backend/two existing skips,933 frontend,
+162 extension,890-file Ruff,691-file Linux/win32 typing, guarded CLI and builds.
+Render dep-davol8avcj2c738g78tg Auto-Deploy is Live at5754cc3, observed
+October2 10:45Z. Admitted searches now finish bounded cleanup before delivering
+caller cancellation, with actionable English/Simplified/Traditional recovery errors.
+The exact earlier disconnected-token diagnostic and failed receipts remain intact.
+26A and26C are open: deployment is prevention, not recovery of the existing block.
+The author additionally requested post-fix hardening against persistent failures;
+review timeout, repeated cancellation, process termination, account/provider
+isolation and explicit recovery without erasing receipts or resetting allowance.
+Items14/25 unpublished drafts are preserved locally. No schema, credential,
+permission or production recovery action occurred. Native fresh fetch, HEAD/main/
+origin/main/FETCH_HEAD/direct remote and GitHub agreed at5754cc3 before correction.
 
 [Items24/25 Steam completion and preparation visuals](docs/project/steam-identity-completion.md)
 delivered through codex/steam-identity-completion / FF / main:
@@ -79,9 +87,9 @@ remain delivered, with hosted age/capsule-publication acceptance open. Full publ
 and real200% acceptance are not implied. Item14 translations and the other
 [26-item exits](docs/project/research-experience-backlog.md) remain active.
 
-Fresh native fetch/FETCH_HEAD/HEAD/main/origin/main/direct remote and GitHub
-agreed atc4681b8bffdb65157bee4bc48ae80a6dd6c78b32 before this compact status
-correction, with both worktrees clean. No PR/tag/Release belongs to this slice.
+Before the earlier Steam status correction, native fetch/FETCH_HEAD/HEAD/main/
+origin/main/direct remote and GitHub agreed atc4681b8bffdb65157bee4bc48ae80a6dd6c78b32,
+with both worktrees clean. No PR/tag/Release belonged to that slice.
 
 [Automatic preparation artwork](docs/project/preparation-artwork.md) delivered
 through codex/preparation-artwork / FF / main, final material

@@ -4,12 +4,16 @@ Status: bounded historical entries with compatibility navigation. Current adopte
 
 ## October2 — Interrupted search prevention (item26B)
 
-[Primary record](../project/search-consistency-recovery.md): local bounded-search
-ownership and actionable three-language errors passed28 backend/30 frontend cases,
-Ruff/format, focused typing and frontend TypeScript. Full material CI/deployment
-remain pending. Exact failed-token/disconnected-request evidence is retained;
-26A source consistency and26C production recovery remain open. No database,
-credential, quota or permission changes; items14/25 drafts remain preserved.
+[Primary record](../project/search-consistency-recovery.md):
+material5754cc3f1937153eb2fe4bf18e2b8ba0501f77d7,
+treebccc3e0fe0e54e4bda244d9e9da0730ff6061f45, feature/FF/main.
+CI36995957661/job110802595578 passed10318 backend/two existing skips,933 frontend,
+162 extension,890-file Ruff,691-file Linux/win32 typing, guarded CLI/builds.
+Render dep-davol8avcj2c738g78tg is Live at5754cc3, observed October2 10:45Z.
+Owned cancellation and three-language recovery errors are deployed; existing
+failed receipts and uncertainty remain.26A source consistency,26C live recovery
+and the author's additional persistent-failure hardening review remain open.
+No database, credential, quota or permission changes; items14/25 drafts preserved.
 
 ## October2 — Steam identity completion and preparation visuals
 
