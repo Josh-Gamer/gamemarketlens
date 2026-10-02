@@ -6,43 +6,50 @@ This is a rolling snapshot, not an append-only history. Start with [AGENTS](AGEN
 
 ## Fresh authority and baseline
 
-[Pre-generation Steam age decision](docs/project/steam-access-choice.md)
-delivered through codex/steam-access-choice / FF / main. Final material
-967a3e647b13ecc35711b6b099cbe124de36a84e,
-tree9f9c3e6a32f6d916096183e74a96f0408892073a.
-[Full CI36956123952](https://github.com/Josh-Gamer/game-market-intelligence-agent/actions/runs/36956123952) /
-job110679343595 passed10209 backend (two existing skips),884 frontend,
-155 extension,869-file Ruff,674-file Linux/win32 typing, guarded CLI and builds.
-Initial typing and full-CI source-confirmation failures, their corrections and
-unchanged local nine-test result remain in the primary record. The corrected
-17-test feedback and final complete CI passed without weakening assertions.
-Render dep-davhj98ae00c73dj10ug is Live at967a3e6 (October1 EDT,October2 UTC,1m27s).
-The public research page loaded its signed-out shell and index-XjFrZEgu.js with
-no captured console warning/error; this is not private generation acceptance.
-Local188 backend/93 frontend, focused strict typing, restricted synthetic PG/HTTP
-root/child/C17 and EN/CN/TW320/390/640 keyboard/focus checks passed.
-An actual Store age gate now offers supplement, continue without Store, or cancel
-before model/save. Fresh continuation rechecks authority; Reviews stay independent.
-Item7 builds on delivered source-native supplements8b76756. Schema r6pv0035/SC6,
-permissions and capture protocol remain unchanged; production SQL/live IO:0.
-Native refs/direct remote/GitHub agree. Hosted age-choice/Send and private cover
-readback await existing account/extension handoffs. Real200% and native downloads
-were not newly accepted. Other22-item work continues. No PR/tag/Release.
+[Popup/Library layout correction](docs/project/popup-library-layout.md) delivered
+through codex/popup-library-layout / FF / main at
+636dc29ba20508c7bb5306c90ce306c3f67d0441,
+tree0b32734b0f89387316b2c28dc837e255c0281ba6.
+[Full CI36966492994](https://github.com/Josh-Gamer/game-market-intelligence-agent/actions/runs/36966492994) /
+job110711271794 passed10248 backend/two existing skips,902 frontend,155 extension,
+881-file Ruff,684-file Linux/win32 typing, guarded CLI and protected builds.
+Render Auto-Deploy dep-davjn1ojo6nc738lv600 reached Live at636dc29 on October2.
+The author reloaded the extension and confirmed normal installed Chrome width.
+Hosted account A retained3/5 reports; all tiles measured120x160, missing icon
+centered, lineage expansion stable, cached Genshin artwork loaded. Native PNG
+was validated and reviewed. Missing-image404 warnings remain in the primary record.
+Local320/390/640 keyboard/reflow and39 focused tests passed; desktop cover width
+is120px, mobile84px. No new report or deletion in this layout check. Fresh-cover
+cache-miss acquisition, installed language/Edge checks and hosted Send remain open.
 
-[Extension branding and three-language popup](docs/project/extension-brand-languages.md)
-remain delivered atdec4515eaf97fe8998b2aa26d8615ada6ae16f00, full CI36943086907
-passed and Render dep-davf8m0473hc73f33lv0 was Live. The built package still awaits
-user update/reload; installed appearance and hosted Send remain unaccepted.
+[Edition/base evidence foundation](docs/project/edition-base-research.md) delivered
+9018dcfc2f6fc24ecd67d516f950d19ed3c125cd, corrected by
+ed17485dfea164fff6599c404d3c2e9c64c97b15 (treecd1574e2bacbf05405567082007a71e1cd2aaaf2).
+The original full CI failed an unchanged completeness assertion; the correction
+and79 passing local cases are retained. Corrected backend CI36965464844 passed;
+the full636dc29 CI above also covers that corrected material. Explicit parent
+proofs retain separate selected/base subjects through collection, originals,
+children, web and PDF v12. Restricted PG and local web/PDF checks passed.
+Concrete edition offers and live edition acceptance remain open; item3 is partial.
 
-[Library cover thumbnails](docs/project/library-cover-thumbnails.md) remain
-delivered at3c455c08eb50da3778e9221e476f3b8475dc9e6a, CI36939763391 passed,
-Render dep-davemttg1s2s73fk3rp0 Live. Cover/artwork/icon priority and fixed3:4
-tiles passed synthetic acceptance; old-report private image readback remains
-pending account A login. No report generation/deletion occurred.
-[Report-title focus](docs/project/readable-igdb-dates.md) remains item4 at
-e6ec8613cbe4cbd805452046fb577d8a7a60941c; CI36934336802 and deployment passed.
-Successful root/child/supplement generation focuses the title after dialog
-closure; cancellation and later reading preserve focus. PDF v11 remains.
+[October2 private acceptance](docs/project/private-account-acceptance-october2.md)
+confirmed one independent Steam-native Hollow Knight root without IGDB/Wikidata,
+generation/reopen title focus and one19-page zero-image PDF download with known
+folder bytes/hash/all-page rendering. Account A moved2/5 to3/5 in that earlier
+check; its image404 is retained. Child/supplement focus remains synthetic.
+
+[Pre-generation Steam age decisions](docs/project/steam-access-choice.md) retain
+delivered967a3e6/full CI36956123952 and native supplements8b76756. Age choices
+precede model/save; a new explicit continuation rechecks authority. Hosted
+age/Send acceptance is still open. Schema r6pv0035/SC6, permissions and capture
+protocol are unchanged. No production SQL in either current slice; full public,
+native Save As and real200% acceptance are not implied. Item14 translations and
+the other22-item exits remain active.
+
+Evidence8855ee464d8e154e3eac50c213fb5154ecbc374a was pushed. Fresh native
+fetch/FETCH_HEAD/HEAD/main/origin/main/direct remote and GitHub agreed there,
+both worktrees clean, before this compact two-file correction. Resolve its
+eventual SHA from fresh Git; no PR/tag/Release.
 
 [Automatic preparation artwork](docs/project/preparation-artwork.md) delivered
 through codex/preparation-artwork / FF / main, final material

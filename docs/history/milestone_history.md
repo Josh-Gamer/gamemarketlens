@@ -2,6 +2,30 @@
 
 Status: bounded historical entries and compatibility navigation. Current adopted facts belong to the [handoff](../../PROJECT_HANDOFF.md), not an append-only production log. Historical approvals/windows cannot be inherited.
 
+## October2 — Popup width and Library cover scale
+
+[Primary record](../project/popup-library-layout.md): material636dc29ba20508c7bb5306c90ce306c3f67d0441,
+tree0b32734b0f89387316b2c28dc837e255c0281ba6, feature/FF/main.
+CI36966492994/job110711271794 passed10248 backend/two existing skips,902 frontend,
+155 extension,881-file Ruff,684-file Linux/win32 typing, CLI/builds. Render
+dep-davjn1ojo6nc738lv600 Live at that material. Author reload confirmed Chrome
+popup width; account A's3/5 tiles measured120x160 with centered fallback and stable
+lineage.39 local tests/reflow passed. Missing-image404, fresh-cover miss, installed
+language/Edge and hosted Send limits remain recorded. No generation/deletion.
+Evidence8855ee4 and subsequent compact status correction use the same delivery path.
+
+## October2 — Verified edition/base research foundation
+
+[Primary record](../project/edition-base-research.md): material9018dcf corrected
+by ed17485dfea164fff6599c404d3c2e9c64c97b15, treecd1574e2bacbf05405567082007a71e1cd2aaaf2.
+Initial CI36964646270 failed a preserved completeness assertion;79 local cases
+and corrected backend CI36965464844 passed. Later full636dc29 CI above covers
+the corrected tree. Explicit parent provenance now survives preparation, six
+streams, saved children, web and PDF v12; restricted PG/local browser/PDF passed.
+Concrete edition offers/live edition acceptance remain open. Separate private
+acceptance confirmed native Steam root/title focus/zero-image PDF; it did not
+prove edition pricing. Schema r6pv0035/SC6 unchanged; no production SQL or Release.
+
 ## October1 — Pre-generation Steam age decision
 
 [Primary record](../project/steam-access-choice.md): material967a3e647b13ecc35711b6b099cbe124de36a84e,
