@@ -374,6 +374,7 @@ class BffApplicationResources:
                         "gml-security-v4-native",
                         "gml-security-v5-wikidata",
                         "gml-security-v6-native-visual",
+                        "gml-security-v7-discovery-recovery",
                     }
                     else admitted_profile
                 )
@@ -384,6 +385,7 @@ class BffApplicationResources:
                         "gml-security-v4-native",
                         "gml-security-v5-wikidata",
                         "gml-security-v6-native-visual",
+                        "gml-security-v7-discovery-recovery",
                     }
                     self._itad_schema = admitted_revision in {
                         "r4it0016",

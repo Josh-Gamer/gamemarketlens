@@ -13,6 +13,10 @@ from game_market_intel.storage.postgresql.account_disablement_catalog import (
     DISABLEMENT_TABLES,
     admit_disablement_catalog,
 )
+from game_market_intel.storage.postgresql.discovery_recovery_catalog import (
+    RECOVERY_SECURITY_CONTRACT,
+    admit_recovery_catalog,
+)
 from game_market_intel.storage.postgresql.password_recovery_catalog import (
     ALL_FUNCTIONS,
     ALL_TABLES,
@@ -243,9 +247,12 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                     "'DELETE,TRUNCATE,TRIGGER') "
                     "FROM pg_catalog.pg_class c JOIN pg_catalog.pg_namespace n "
                     "ON n.oid=c.relnamespace WHERE n.nspname='gmi' "
-                    "AND c.relkind IN ('r','p','v','m','f') ORDER BY c.relname LIMIT 40"
+                    "AND c.relkind IN ('r','p','v','m','f') ORDER BY c.relname LIMIT 42"
                 )
             ).all()
+            from game_market_intel.storage.postgresql.discovery_recovery_schema import (
+                RECOVERY_TABLE,
+            )
             from game_market_intel.storage.postgresql.native_identity_catalog import (
                 NATIVE_SECURITY_CONTRACT,
                 admit_native_catalog,
@@ -293,7 +300,9 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                     )
 
                     profile = latest_security_profile(connection)
-                    if profile == "gml-security-v6-native-visual":
+                    if profile == RECOVERY_SECURITY_CONTRACT:
+                        admit_recovery_catalog(connection)
+                    elif profile == "gml-security-v6-native-visual":
                         from game_market_intel.storage.postgresql import (
                             native_visual_catalog,
                         )
@@ -308,6 +317,19 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                 else:
                     admit_trial_catalog(connection)
                 tables = [row for row in tables if row[0] not in trial_tables]
+            recovery_rows = [row for row in tables if row[0] == RECOVERY_TABLE]
+            if recovery_rows:
+                if (
+                    not private_rows
+                    or profile != RECOVERY_SECURITY_CONTRACT
+                    or len(recovery_rows) != 1
+                    or tuple(recovery_rows[0][1:5])
+                    != ("r", True, True, "gmi_schema_owner")
+                    or recovery_rows[0][5]
+                    or recovery_rows[0][6]
+                ):
+                    raise BffDatabaseAdmissionError()
+                tables = [row for row in tables if row[0] != RECOVERY_TABLE]
             visual_rows = [row for row in tables if row[0] == VISUAL_TABLE]
             if visual_rows:
                 admit_visual_catalog(connection, application_inventory=True)
@@ -322,7 +344,8 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
             if prepared_rows:
                 if (
                     not private_rows
-                    or profile != "gml-security-v6-native-visual"
+                    or profile
+                    not in {"gml-security-v6-native-visual", RECOVERY_SECURITY_CONTRACT}
                     or len(prepared_rows) != 1
                     or tuple(prepared_rows[0][1:5])
                     != ("r", True, True, "gmi_schema_owner")
@@ -469,6 +492,7 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                         TRIAL_SECURITY_CONTRACT,
                         PRIVATE_SECURITY_CONTRACT,
                         NATIVE_SECURITY_CONTRACT,
+                        RECOVERY_SECURITY_CONTRACT,
                         "gml-security-v6-native-visual",
                         WIKIDATA_SECURITY_CONTRACT,
                     }
@@ -479,6 +503,7 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                     in {
                         PRIVATE_SECURITY_CONTRACT,
                         NATIVE_SECURITY_CONTRACT,
+                        RECOVERY_SECURITY_CONTRACT,
                         "gml-security-v6-native-visual",
                         WIKIDATA_SECURITY_CONTRACT,
                     }
@@ -558,7 +583,7 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                     "ON coll.oid=a.attcollation "
                     "WHERE n.nspname='gmi' AND c.relkind='r' AND a.attnum>0 "
                     "AND NOT a.attisdropped ORDER BY c.relname,a.attnum LIMIT "
-                    + ("377" if prepared_rows else "371")
+                    + ("383" if recovery_rows else "377" if prepared_rows else "371")
                 )
             ).all()
             required_columns = {
@@ -602,6 +627,7 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                 | (ABSENCE_TABLES if absence else set())
                 | ({VISUAL_TABLE} if visual_rows else set())
                 | ({preparation_visual_catalog.TABLE} if prepared_rows else set())
+                | ({RECOVERY_TABLE} if recovery_rows else set())
                 | (trial_tables if trial_rows else set())
             )
             old_columns = [row for row in columns if row[0] not in extension_tables]
@@ -622,7 +648,9 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                     "WHERE n.nspname='gmi' "
                     "ORDER BY p.proname, p.oid LIMIT "
                     + (
-                        "75"
+                        "78"
+                        if recovery_rows
+                        else "75"
                         if prepared_rows
                         else "74"
                         if private_rows
@@ -642,11 +670,26 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                 NATIVE_SECURITY_CONTRACT,
                 WIKIDATA_SECURITY_CONTRACT,
                 "gml-security-v6-native-visual",
+                RECOVERY_SECURITY_CONTRACT,
             }:
                 marker = [row for row in functions if row[0] == SECURITY_FUNCTION]
                 if len(marker) != 1 or marker[0][4] or marker[0][5]:
                     raise BffDatabaseAdmissionError()
                 functions = [row for row in functions if row[0] != SECURITY_FUNCTION]
+            if recovery_rows:
+                recovery_names = {
+                    "inspect_discovery_recovery",
+                    "pending_discovery_recovery",
+                    "recover_discovery_operation",
+                }
+                recovery_functions = [
+                    row for row in functions if row[0] in recovery_names
+                ]
+                if len(recovery_functions) != 3 or any(
+                    row[4] or row[5] for row in recovery_functions
+                ):
+                    raise BffDatabaseAdmissionError()
+                functions = [row for row in functions if row[0] not in recovery_names]
             if visual_rows:
                 for row in functions:
                     if row[0] in VISUAL_FUNCTIONS:

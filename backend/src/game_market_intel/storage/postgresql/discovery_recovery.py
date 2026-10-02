@@ -1,0 +1,138 @@
+"""Restricted operator recovery; callers own commit and service quiescence.
+
+No credential collection, provider requests, automatic retries or flag resets.
+"""
+
+from __future__ import annotations
+
+import json
+from collections.abc import Iterator
+from contextlib import contextmanager
+from typing import Literal
+from uuid import UUID
+
+from pydantic import TypeAdapter
+from sqlalchemy import text
+from sqlalchemy.engine import Connection
+
+from game_market_intel.identity.discovery_recovery import (
+    DiscoveryRecoveryDecision,
+    DiscoveryRecoveryReview,
+    DiscoveryRecoverySnapshot,
+    review_discovery_recovery,
+)
+from game_market_intel.storage.postgresql.discovery_recovery_catalog import (
+    admit_recovery_catalog,
+)
+
+
+@contextmanager
+def _access(connection: Connection) -> Iterator[None]:
+    # A caught validation error must not leave a recoverable write to commit.
+    with connection.begin_nested():
+        flags = connection.execute(
+            text(
+                "SELECT rolcanlogin,rolsuper,rolcreatedb,rolcreaterole,"
+                "rolreplication,rolbypassrls FROM pg_roles WHERE rolname=session_user"
+            )
+        ).one()
+        memberships = connection.execute(
+            text(
+                "SELECT r.rolname,m.inherit_option,m.set_option,m.admin_option "
+                "FROM pg_auth_members m JOIN pg_roles r ON r.oid=m.roleid "
+                "WHERE m.member=(SELECT oid FROM pg_roles WHERE rolname=session_user)"
+            )
+        ).all()
+        if tuple(flags) != (True, False, False, False, False, False) or [
+            tuple(row) for row in memberships
+        ] != [("gmi_schema_owner", False, True, False)]:
+            raise ValueError("Discovery recovery requires the migration principal.")
+        connection.execute(text("SET LOCAL ROLE gmi_schema_owner"))
+        connection.execute(text("SET LOCAL lock_timeout='3s'"))
+        connection.execute(text("SET LOCAL statement_timeout='10s'"))
+        if (
+            connection.scalar(
+                text("SELECT version_num FROM public.gmi_alembic_version")
+            )
+            != "r7dr0036"
+        ):
+            raise ValueError("Discovery recovery schema is incompatible.")
+        # The frozen catalog includes the marker definition. The migration
+        # principal can inspect it but deliberately cannot execute that function.
+        admit_recovery_catalog(connection)
+        yield
+
+
+def _identity(value: UUID) -> None:
+    if type(value) is not UUID or value.int == 0:
+        raise ValueError("Discovery recovery identity is unavailable.")
+
+
+def pending_discovery_recoveries(
+    connection: Connection, trial_id: UUID
+) -> tuple[UUID, ...]:
+    """Return at most twenty operation IDs, without credentials or provider text."""
+    _identity(trial_id)
+    with _access(connection):
+        raw = connection.scalar(
+            text("SELECT gmi.pending_discovery_recovery(:trial)"), {"trial": trial_id}
+        )
+        result = TypeAdapter(tuple[UUID, ...]).validate_json(
+            json.dumps(raw), strict=True
+        )
+        if len(result) > 20 or len(set(result)) != len(result):
+            raise ValueError("Discovery recovery inventory is incompatible.")
+        for operation in result:
+            _identity(operation)
+        return result
+
+
+def review_discovery_operation(
+    connection: Connection, operation_id: UUID
+) -> DiscoveryRecoveryReview:
+    """Read the bounded projection and use database time for the review window."""
+    _identity(operation_id)
+    with _access(connection):
+        raw = connection.scalar(
+            text("SELECT gmi.inspect_discovery_recovery(:operation)"),
+            {"operation": operation_id},
+        )
+        snapshot = DiscoveryRecoverySnapshot.model_validate_json(json.dumps(raw))
+        if snapshot.operation_id != operation_id:
+            raise ValueError("Discovery recovery operation differs.")
+        now = connection.scalar(
+            text("SELECT floor(extract(epoch FROM clock_timestamp())*1000000)::bigint")
+        )
+        if type(now) is not int:
+            raise ValueError("Discovery recovery clock is unavailable.")
+        return review_discovery_recovery(snapshot, observed_at_us=now)
+
+
+def recover_discovery_operation(
+    connection: Connection,
+    decision: DiscoveryRecoveryDecision,
+    *,
+    service_quiesced: bool,
+) -> Literal["recorded", "already_recorded"]:
+    """Recheck under database locks; do not commit or restore service here."""
+    if service_quiesced is not True:
+        raise ValueError("Discovery recovery requires service quiescence.")
+    # Revalidate even if the caller used model_construct or an unchecked copy.
+    validated = DiscoveryRecoveryDecision.model_validate_json(
+        decision.model_dump_json()
+    )
+    with _access(connection):
+        raw = connection.scalar(
+            text("SELECT gmi.recover_discovery_operation(CAST(:d AS jsonb),:c)"),
+            {
+                "d": validated.model_dump_json(),
+                "c": validated.review.snapshot.canonical_json,
+            },
+        )
+        for outcome in ("recorded", "already_recorded"):
+            if raw == {
+                "outcome": outcome,
+                "operation_id": str(validated.review.snapshot.operation_id),
+            }:
+                return outcome
+        raise ValueError("Discovery recovery response is incompatible.")

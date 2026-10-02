@@ -31,13 +31,16 @@ Render dep-davol8avcj2c738g78tg Auto-Deploy is Live at5754cc3, observed
 October2 10:45Z. Admitted searches now finish bounded cleanup before delivering
 caller cancellation, with actionable English/Simplified/Traditional recovery errors.
 The exact earlier disconnected-token diagnostic and failed receipts remain intact.
-26A and26C are open: deployment is prevention, not recovery of the existing block.
-The author additionally requested post-fix hardening against persistent failures;
-review timeout, repeated cancellation, process termination, account/provider
-isolation and explicit recovery without erasing receipts or resetting allowance.
-Items14/25 unpublished drafts are preserved locally. No schema, credential,
-permission or production recovery action occurred. Native fresh fetch, HEAD/main/
-origin/main/FETCH_HEAD/direct remote and GitHub agreed at5754cc3 before correction.
+26A and26C remain open. A local r7dr0036/SC7 successor now provides bounded
+operator-only recovery with append-only receipts, five-minute review, exact
+snapshot/replay checks and preserved unknown token cleanup. Restricted PostgreSQL
+proved unchanged historical rows/usage, denied runtime access and resumed searches
+for two synthetic accounts.95 focused tests,28-file Ruff/format and focused typing
+passed; failures and exact catalog are in the primary record. Material CI,
+delivery and production adoption are pending. No live SQL/credentials were used.
+Abrupt termination with unfinished permits remains blocked; no automatic release
+is claimed. Item14's seven-file draft is preserved separately; item25 delivery and
+remaining real-account readback are recorded above.
 
 [Items24/25 Steam completion and preparation visuals](docs/project/steam-identity-completion.md)
 delivered through codex/steam-identity-completion / FF / main:

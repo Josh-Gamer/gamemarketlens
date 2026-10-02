@@ -25,6 +25,10 @@ from game_market_intel.storage.postgresql.account_export import (
     Connection,
     remote_connection,
 )
+from game_market_intel.storage.postgresql.discovery_recovery_catalog import (
+    RECOVERY_CATALOG_SHA256,
+    RECOVERY_CATALOG_SQL,
+)
 from game_market_intel.storage.postgresql.password_recovery_catalog import (
     _JOINT_SQL,
     _R1_SQL,
@@ -93,7 +97,14 @@ def _password_catalog(connection: Connection, revision: str) -> None:
     wikidata = revision == "gml-security-v5-wikidata"
     native = revision == "gml-security-v4-native"
     visual = revision == "gml-security-v6-native-visual"
-    private = visual or wikidata or native or revision == "gml-security-v3-private"
+    discovery_recovery = revision == "gml-security-v7-discovery-recovery"
+    private = (
+        discovery_recovery
+        or visual
+        or wikidata
+        or native
+        or revision == "gml-security-v3-private"
+    )
     if trial or private:
         revision = "gml-security-v1"
     if revision in {
@@ -218,7 +229,29 @@ def _password_catalog(connection: Connection, revision: str) -> None:
         if private_row is None:
             raise DisablementError("denied")
         snapshot = {"base": snapshot, "private": next(iter(private_row.values()))}
-        if visual:
+        if discovery_recovery:
+            from game_market_intel.storage.postgresql.discovery_recovery_schema import (
+                RECOVERY_TABLE,
+            )
+
+            recovery_row = connection.execute(
+                RECOVERY_CATALOG_SQL.replace(":tables", "%(tables)s").replace(
+                    ":functions", "%(functions)s"
+                ),
+                {
+                    "tables": [RECOVERY_TABLE],
+                    "functions": [
+                        "inspect_discovery_recovery",
+                        "pending_discovery_recovery",
+                        "recover_discovery_operation",
+                    ],
+                },
+            ).fetchone()
+            if recovery_row is None:
+                raise DisablementError("denied")
+            snapshot = {"base": snapshot, "recovery": next(iter(recovery_row.values()))}
+            expected = RECOVERY_CATALOG_SHA256
+        elif visual:
             from game_market_intel.storage.postgresql.native_visual_catalog import (
                 NATIVE_VISUAL_CATALOG_SHA256,
             )
@@ -367,6 +400,7 @@ def admit_operator(connection: Connection, request: DisablementRequest) -> None:
         "gml-security-v4-native",
         "gml-security-v5-wikidata",
         "gml-security-v6-native-visual",
+        "gml-security-v7-discovery-recovery",
     }:
         _password_catalog(connection, revision)
     elif revision in {REVISION, "r4it0016"}:

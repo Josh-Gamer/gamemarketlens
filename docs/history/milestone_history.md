@@ -2,6 +2,15 @@
 
 Status: bounded historical entries with compatibility navigation. Current adopted facts belong to the [handoff](../../PROJECT_HANDOFF.md), not an append-only production log. Historical approvals/windows cannot be inherited.
 
+## October2 — Restricted discovery recovery (item26C)
+
+[Primary record](../project/search-consistency-recovery.md): local r7dr0036/SC7
+adds bounded operator recovery and preserved uncertainty/history/usage. Actual
+restricted PostgreSQL proved two-account recovery and denied all runtime families.
+95 focused cases,28-file Ruff/format and focused typing passed; initial failures
+are retained. Material CI/delivery/adoption are pending; production quarantine,
+26A and other26-item exits remain open. No live SQL or credentials used.
+
 ## October2 — Wide preparation artwork (item25)
 
 [Primary record](../project/preparation-wide-images.md): scoped16:9 contain,

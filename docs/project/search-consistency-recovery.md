@@ -98,5 +98,104 @@ No production state or credentials were changed. Official Twitch revocation requ
 the exact token; its app-registration documentation confirms that a new secret
 invalidates the previous secret but does not establish revocation of every previously
 issued app token. Do not infer that an unknown token was revoked by rotation.
-References inspected October2: https://dev.twitch.tv/docs/authentication/revoke-tokens/
+References inspected on October2: https://dev.twitch.tv/docs/authentication/revoke-tokens/
 and https://dev.twitch.tv/docs/authentication/register-app/.
+
+## October2 operator recovery and persistence hardening
+
+Role: implementation and synthetic verification, not production recovery.
+This supersedes only the earlier26B pending-delivery status: material5754cc3
+passed complete CI36995957661 and deployed through dep-davol8avcj2c738g78tg.
+The existing production quarantine remains unresolved. This successor started
+from pushed aa87e05031e0ded26bac99b35d1392cdcd7c306a without new credentials,
+tokens, provider responses or private rows being read.
+
+### Exact recovery and preserved uncertainty
+
+Append-only r7dr0036 follows r6pv0035 with profile
+gml-security-v7-discovery-recovery. One receipt table and three bounded functions
+list pending operation IDs, inspect a minimal receipt and recover the reviewed
+operation. The receipt keeps operation/diagnostic identity, minimal snapshot,
+SHA256, acknowledged residual and database time. No token, session proof,
+provider body or report text is stored. This is durable security evidence;
+report deletion and task credential expiry do not delete or extend it.
+
+Only the existing restricted migration principal can use these functions under
+schema-owner. Web/auth/pre-auth/operator/receiver/checker have no execution or
+table access. Forced RLS remains; the function owner has SELECT/INSERT only.
+The operator helper admits the frozen catalog and leaves commit to its caller.
+There is no runtime recovery endpoint, automatic grant or scheduled clearing.
+
+Recovery requires service quiescence, disabled global admission, no active/held
+cost operation, no unclosed discovery operation or unfinished source permit in
+the trial, and an exact closed failed record with completed dispatch receipts
+beyond its cleanup window. Review/confirmation expires after five minutes.
+Locks recheck the snapshot; exact replay is readback. Changed diagnostic,
+snapshot, residual or later active operations refuse. One receipt exempts only
+that operation in discovery admission and private-member configuration.
+
+Observed revoke bytes do not prove successful token revocation. Every token
+dispatch retains token_cleanup_unproven and requires explicit acknowledgement.
+Elapsed time, secret rotation and restart are not revocation evidence. Recovery
+does not reset used requests/bytes, rewrite failed/completed flags, grant members,
+alter accounts/reports or open public access. Unfinished operations remain blocked.
+
+### Local acceptance and failures
+
+Changed owners: pure review, restricted PostgreSQL migration/functions, frozen
+profile admissions and migration-graph tests. The repository verifier
+tools.verification.discovery_recovery_pg uses fresh labelled PostgreSQL18.6,
+offline provider/model guards and real restricted synthetic roles.
+Reviewed catalog SHA256:
+cea7802490046650e2920726de39a79e01a1e7abfa91c140af28887e4dfb62b2.
+One table, six columns, thirteen constraints, one index, one forced-RLS policy,
+three functions. Existing catalog changes are only the version marker, three
+password-adoption marker checks and two exact recovery predicates; existing
+privileges remain unchanged.
+
+Final restricted-operator-catalog-flow passed: all pre-migration rows survive;
+application/password/operator consumers admit SC7; two synthetic accounts share
+quarantine then resume after one receipt; all old rows and occupied8192 bytes/
+one request remain identical; pending IDs disappear after recovery; wrong-trial,
+malformed, expired, understated, different-replay and active decisions refuse;
+all six runtime families remain denied. Production SQL/provider/model calls:0.
+Recovery rules and ten migration-graph files passed95 pytest cases. Ruff/format
+passed28 changed Python files. Focused strict typing passed tracked20 and new5
+file groups. Complete backend/platform typing/CLI/builds are CI-owned and
+NOT RERUN locally. No layout, browser/PDF/extension behavior changes;
+native browser/download/real200% are NOT RUN for this database slice.
+
+Retained synthetic failures: restricted-flow expected a result where the adapter
+correctly raises JointStop; restricted-flow-corrected attempted a forbidden role
+switch instead of using real runtime principals; restricted-operator-flow
+incorrectly invoked the marker under schema-owner. Each correction preceded a
+fresh database run. The final helper checks the frozen marker definition via
+catalog access and does not expand EXECUTE. Initial lint/import/tuple wrapping
+and no-write literal-edit precondition failures were corrected.
+External catalogs and fixtures remain in
+gml-discovery-recovery-e734b02a-4b38-4151-b617-a1c28bc53aec; unrelated containers
+and earlier custody objects were not removed.
+
+### Production procedure and remaining work
+
+After material CI/deployment, prepare a fresh bounded credential process.
+Inspect only pending IDs and minimal projections for the exact private trial.
+Match timestamps to retained diagnostics, keeping unproved mappings unknown.
+Quiesce service; verify disabled admission, drained work and unchanged catalog.
+Present the eligible operation and residual for explicit recovery, commit once,
+verify the receipt and preserved usage, resume, then test an explicit search.
+No old credential process or approval window may be reused.
+
+Browser-disconnect prevention is deployed. Repeated cancellation, real cleanup
+uncertainty, stale confirmation, shared quarantine and replay have regressions.
+Abrupt termination with unfinished permits, genuine upstream uncertainty,
+concurrent live recovery and the production language matrix remain open; no
+automatic release is implied.26A,26C production readback and remaining26-item
+exits are not complete.
+
+This primary record owns detail; handoff/ledger own compact delivery status.
+Runtime baseline stays r6pv0035/SC6 until actual adoption. Source-support,
+public limits, AGENTS, PDF and extension guides remain accurate and unchanged.
+Item14's seven-file draft is separately preserved.
+Delivery was authorized, but no executable tag or Release contract was part of
+this slice.

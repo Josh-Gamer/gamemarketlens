@@ -88,9 +88,11 @@ tracks the author's approved Expedition33 case. Chinese and English discovery
 returned different source associations; a later exact diagnostic shows a durable
 search block after a disconnected token-stage request.26A tracks alias/cross-ID
 consistency;26B tracks interruption-safe cleanup and actionable errors;26C tracks
-recovery of the existing live block while preserving failure records. Local26B
-prevention passed24 focused cases; deployment, remaining repairs and live language
-acceptance remain open. Existing items14/25 continue in progress.
+recovery of the existing live block while preserving failure records.26B is
+deployed. Local26C now has restricted PostgreSQL recovery with immutable failure
+history, exact review and preserved usage; material CI/adoption/live readback
+remain open.26A language consistency is not yet implemented. Items14 and25 retain
+their separate implementation and acceptance status in the handoff.
 
 A delivered UI language is not a translated report; a selected identity is not
 substantive evidence. The above is not full public/human/Release acceptance.

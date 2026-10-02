@@ -35,6 +35,7 @@ SECURITY_PROFILES = frozenset(
         "gml-security-v4-native",
         "gml-security-v5-wikidata",
         "gml-security-v6-native-visual",
+        "gml-security-v7-discovery-recovery",
     }
 )
 LEGACY_PROFILES = frozenset(

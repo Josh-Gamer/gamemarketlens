@@ -51,6 +51,7 @@ def admit_disablement_catalog(connection: Connection) -> None:
         "gml-security-v4-native",
         "gml-security-v5-wikidata",
         "gml-security-v6-native-visual",
+        "gml-security-v7-discovery-recovery",
     }:
         from game_market_intel.storage.postgresql.password_recovery_catalog import (
             admit_password_catalog,
