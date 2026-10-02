@@ -2,6 +2,22 @@
 
 Status: bounded historical entries and compatibility navigation. Current adopted facts belong to the [handoff](../../PROJECT_HANDOFF.md), not an append-only production log. Historical approvals/windows cannot be inherited.
 
+## October1 — Pre-generation Steam age decision
+
+[Primary record](../project/steam-access-choice.md): material967a3e647b13ecc35711b6b099cbe124de36a84e,
+tree9f9c3e6a32f6d916096183e74a96f0408892073a, codex/steam-access-choice / FF / main.
+Full CI36956123952/job110679343595 passed10209 backend/two existing skips,
+884 frontend,155 extension,869-file Ruff,674-file Linux/win32 typing, CLI/builds.
+Render dep-davhj98ae00c73dj10ug Live967a3e6,1m27s (October1 EDT,October2 UTC).
+Prior typing/source-confirmation CI failures remain recorded; assertions and
+wait budgets were preserved. Local188/93, restricted synthetic PG/HTTP root/child/
+C17 and EN/CN/TW320/390/640 focus/reflow passed. Signed-out hosted shell loaded
+without captured console warnings/errors. Age choices precede model/save and
+fresh continuation rechecks authority. r6pv0035/SC6, permissions and protocol
+unchanged; no production SQL/live provider/model call. Hosted age/Send/private
+cover acceptance awaits existing handoffs; real200%/native downloads not rerun.
+Other22-item work continues. No PR/tag/Release.
+
 ## October1 — Source-native Steam supplements
 
 [Primary record](../project/native-steam-supplement.md): material

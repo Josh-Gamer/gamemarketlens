@@ -6,27 +6,28 @@ This is a rolling snapshot, not an append-only history. Start with [AGENTS](AGEN
 
 ## Fresh authority and baseline
 
-[Source-native Steam supplements](docs/project/native-steam-supplement.md)
-delivered through codex/native-steam-supplement / FF / main. Final material
-8b767560b59be92b0a3e939dc5a99309988bb518,
-tree d998917364f08f95c99645eeb0e1fd86b8d45916.
-[Full CI36947694996](https://github.com/Josh-Gamer/game-market-intelligence-agent/actions/runs/36947694996) /
-job110654900368 passed10196 backend (two existing skips),870 frontend,
-155 extension,866-file Ruff,672-file Linux/win32 typing, guarded CLI and builds.
-Initial93ba789 failed complete typing; the corrected edition test/title priority
-and external-temp rerun are retained in the primary record. Backend-only
-CI36947612900 also passed; the full dispatch supplies its omitted frontend gates.
-Render dep-davg510jo6nc738io28g is Live at8b76756 (October1 EDT,1m24s).
-Receipt4dd0a46dd749f6c364595e92fa3694c0b1eedfdf records the temp-boundary correction.
-Local43 backend/67 frontend, strict focused typing, synthetic restricted PG/HTTP
-for Steam and Wikidata, and EN/CN/TW320/390/640 keyboard/focus checks passed.
-An admitted native identity can supplement without inventing IGDB authority.
-No model starts on receipt; originals remain unchanged and Reviews independent.
-Real200%, native downloads and hosted extension Send were not newly accepted.
-Schema r6pv0035/SC6, permissions and capture protocol are unchanged; no migration
-or live provider/model call. Native refs/direct remote/GitHub agree.
-Item7's pre-generation age decision remains next; other22-item work continues.
-No PR/tag/Release.
+[Pre-generation Steam age decision](docs/project/steam-access-choice.md)
+delivered through codex/steam-access-choice / FF / main. Final material
+967a3e647b13ecc35711b6b099cbe124de36a84e,
+tree9f9c3e6a32f6d916096183e74a96f0408892073a.
+[Full CI36956123952](https://github.com/Josh-Gamer/game-market-intelligence-agent/actions/runs/36956123952) /
+job110679343595 passed10209 backend (two existing skips),884 frontend,
+155 extension,869-file Ruff,674-file Linux/win32 typing, guarded CLI and builds.
+Initial typing and full-CI source-confirmation failures, their corrections and
+unchanged local nine-test result remain in the primary record. The corrected
+17-test feedback and final complete CI passed without weakening assertions.
+Render dep-davhj98ae00c73dj10ug is Live at967a3e6 (October1 EDT,October2 UTC,1m27s).
+The public research page loaded its signed-out shell and index-XjFrZEgu.js with
+no captured console warning/error; this is not private generation acceptance.
+Local188 backend/93 frontend, focused strict typing, restricted synthetic PG/HTTP
+root/child/C17 and EN/CN/TW320/390/640 keyboard/focus checks passed.
+An actual Store age gate now offers supplement, continue without Store, or cancel
+before model/save. Fresh continuation rechecks authority; Reviews stay independent.
+Item7 builds on delivered source-native supplements8b76756. Schema r6pv0035/SC6,
+permissions and capture protocol remain unchanged; production SQL/live IO:0.
+Native refs/direct remote/GitHub agree. Hosted age-choice/Send and private cover
+readback await existing account/extension handoffs. Real200% and native downloads
+were not newly accepted. Other22-item work continues. No PR/tag/Release.
 
 [Extension branding and three-language popup](docs/project/extension-brand-languages.md)
 remain delivered atdec4515eaf97fe8998b2aa26d8615ada6ae16f00, full CI36943086907
