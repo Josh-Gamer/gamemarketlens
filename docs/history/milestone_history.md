@@ -16,8 +16,10 @@ Frontend/extension scope-skipped. Both Render deployments reached Live. Fresh
 account A Expedition33 acceptance passed: full nonblack1280x720 screenshot in a
 456x256.5 wide frame, caption, all six bindings, unchanged3/5 capacity and no
 report generation/deletion. Native PNG structure/hash/visual evidence is in the
-primary record. This Markdown acceptance update omits runtime reruns. Default
-publication/Library selection, SC8 and custody are unchanged; item14 remains open.
+primary record. Markdown evidence material32e7500f3b999e2c6c4b113fd515646ec6976e5c,
+tree6f0aafe2b4a8f82b155749e8756f589b955dfd15,delivered feature/FF/main;
+native refs/direct remote and connector agree. Runtime reruns were omitted.
+Default publication/Library selection, SC8 and custody remain; item14 stays open.
 
 ## October2 — Alias lookup and native permission composition (items24/26)
 

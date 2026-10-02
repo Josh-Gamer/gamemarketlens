@@ -24,8 +24,11 @@ Fresh account A Expedition33 acceptance passed: nonblack1280x720 screenshot,
 capacity, without generation/deletion. Native1920x799 PNG was byte/structure/
 visual/hash checked in the primary record. Item25's reported image case is
 accepted; no new PDF/Library or real200% claim. This Markdown evidence update
-omits runtime reruns. Item14's local translation prototype is preserved separately
-at stashf7e255b60d980ac3c4ca39e1990eb03981e8b818; it is not delivered.
+omits runtime reruns. Evidence material32e7500f3b999e2c6c4b113fd515646ec6976e5c,
+tree6f0aafe2b4a8f82b155749e8756f589b955dfd15,delivered feature/FF/main;
+fresh native refs/direct remote and connector agree. Item14's local translation
+prototype remains preserved at stashf7e255b60d980ac3c4ca39e1990eb03981e8b818;
+it is not delivered. All other unaccepted backlog exits remain active.
 
 [Items24/26 alias/native correction](docs/project/discovery-alias-native-regression.md)
 starts from07c300cd7e217334dfe33894b0df7f98c8d13025 on
