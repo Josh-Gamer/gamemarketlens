@@ -73,12 +73,14 @@ Item24: [Steam identity completion and explicit extension steps](steam-identity-
 replace the protected redisplay-only Find action with exact-ID inspection and
 separate confirmation for a missing binding. Automatic verified Wikidata Steam
 completion preserves independent evidence. Conflicts remain visible; extension
-page-content steps start collapsed. Local unit/HTTP/PG/browser checks passed;
-material CI, deployment and hosted extension/manual-input acceptance remain open.
+page-content steps start collapsed. Local unit/HTTP/PG/browser checks passed.
+Material CI/deployment receipts and current hosted acceptance belong to the
+rolling handoff; synthetic checks do not establish hosted Check/Send.
 
 Item25: [Preparation image fit and placeholder](steam-identity-completion.md)
 show the full artwork with contain and a centered, larger brand SVG. Three-language
-320/390/640 reflow and keyboard checks passed; live acceptance remains open.
+320/390/640 reflow and keyboard checks passed. The rolling handoff owns the
+current live acceptance receipt; this local check does not establish it.
 
 A delivered UI language is not a translated report; a selected identity is not
 substantive evidence. The above is not full public/human/Release acceptance.
