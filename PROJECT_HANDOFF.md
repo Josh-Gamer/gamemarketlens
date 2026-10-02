@@ -6,23 +6,32 @@ This is a rolling snapshot, not an append-only history. Start with [AGENTS](AGEN
 
 ## Fresh authority and baseline
 
-[Extension branding and three-language popup](docs/project/extension-brand-languages.md)
-delivered through codex/extension-brand-languages / FF / main, material
-dec4515eaf97fe8998b2aa26d8615ada6ae16f00,
-tree51df425e38180b78aa2bfac1b9b4559efe4ba5f4.
-[CI36943086907](https://github.com/Josh-Gamer/game-market-intelligence-agent/actions/runs/36943086907) /
-job110638872617 passed10171 backend (two existing skips),868 frontend,
-155 extension,669-file Linux/win32 typing, guarded CLI and builds.
-Render dep-davf8m0473hc73f33lv0 is Live atdec4515 (October1 EDT,1m27s).
-Local60 focused tests and synthetic EN/CN/TW320/390/640 keyboard/focus passed;
-the corrected browser-focus failure is retained in the primary record.
-The built unpacked extension awaits user update/reload: installed Chrome/Edge
-appearance and hosted Send remain unaccepted. Website deployment does not
-replace the installed package. Real200% was not independently verified.
-Native refs/direct remote/GitHub agree. r6pv0035/SC6, permissions and capture
-protocol remain unchanged; no provider/model call, migration or new credential.
-The22-item backlog continues; items3/7/14/19/20 and native22 retain open limits.
+[Source-native Steam supplements](docs/project/native-steam-supplement.md)
+delivered through codex/native-steam-supplement / FF / main. Final material
+8b767560b59be92b0a3e939dc5a99309988bb518,
+tree d998917364f08f95c99645eeb0e1fd86b8d45916.
+[Full CI36947694996](https://github.com/Josh-Gamer/game-market-intelligence-agent/actions/runs/36947694996) /
+job110654900368 passed10196 backend (two existing skips),870 frontend,
+155 extension,866-file Ruff,672-file Linux/win32 typing, guarded CLI and builds.
+Initial93ba789 failed complete typing; the corrected edition test/title priority
+and external-temp rerun are retained in the primary record. Backend-only
+CI36947612900 also passed; the full dispatch supplies its omitted frontend gates.
+Render dep-davg510jo6nc738io28g is Live at8b76756 (October1 EDT,1m24s).
+Receipt4dd0a46dd749f6c364595e92fa3694c0b1eedfdf records the temp-boundary correction.
+Local43 backend/67 frontend, strict focused typing, synthetic restricted PG/HTTP
+for Steam and Wikidata, and EN/CN/TW320/390/640 keyboard/focus checks passed.
+An admitted native identity can supplement without inventing IGDB authority.
+No model starts on receipt; originals remain unchanged and Reviews independent.
+Real200%, native downloads and hosted extension Send were not newly accepted.
+Schema r6pv0035/SC6, permissions and capture protocol are unchanged; no migration
+or live provider/model call. Native refs/direct remote/GitHub agree.
+Item7's pre-generation age decision remains next; other22-item work continues.
 No PR/tag/Release.
+
+[Extension branding and three-language popup](docs/project/extension-brand-languages.md)
+remain delivered atdec4515eaf97fe8998b2aa26d8615ada6ae16f00, full CI36943086907
+passed and Render dep-davf8m0473hc73f33lv0 was Live. The built package still awaits
+user update/reload; installed appearance and hosted Send remain unaccepted.
 
 [Library cover thumbnails](docs/project/library-cover-thumbnails.md) remain
 delivered at3c455c08eb50da3778e9221e476f3b8475dc9e6a, CI36939763391 passed,

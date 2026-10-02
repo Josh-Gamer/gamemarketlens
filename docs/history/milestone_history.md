@@ -2,9 +2,27 @@
 
 Status: bounded historical entries and compatibility navigation. Current adopted facts belong to the [handoff](../../PROJECT_HANDOFF.md), not an append-only production log. Historical approvals/windows cannot be inherited.
 
+## October1 — Source-native Steam supplements
+
+[Primary record](../project/native-steam-supplement.md): material
+8b767560b59be92b0a3e939dc5a99309988bb518, tree d998917364f08f95c99645eeb0e1fd86b8d45916,
+delivered codex/native-steam-supplement / FF / main. Full manual CI36947694996 /
+job110654900368 passed10196 backend/two existing skips,870 frontend,155 extension,
+866-file Ruff,672-file Linux/win32 typing, guarded CLI and builds. Initial
+CI36947171107 failed one old union expectation; corrected CI36947612900 passed
+backend, with full dispatch supplying frontend/extension acceptance. Render
+dep-davg510jo6nc738io28g Live8b76756,1m24s (October1 EDT,October2 UTC).
+Receipt4dd0a46 records the corrected external-temp boundary. Local43/67, restricted
+synthetic PG/HTTP Steam+Wikidata, and EN/CN/TW320/390/640 keyboard/focus passed.
+No fabricated IGDB identity; zero-IO pairing, single-use capsule and immutable
+originals retained. Initial failures remain recorded. No new real200%, native
+download, installed Send, production SQL or live-provider/model acceptance.
+r6pv0035/SC6 and permissions unchanged. Item7 age choice and other22-item work
+continue; pending account/extension handoffs are unchanged. No PR/tag/Release.
+
 ## October1 — Extension branding and three-language popup
 
-[Primary record](../project/extension-brand-languages.md): material
+[Primary record](../project/extension-brand-languages.md): prior material
 dec4515eaf97fe8998b2aa26d8615ada6ae16f00, tree51df425e38180b78aa2bfac1b9b4559efe4ba5f4,
 delivered codex/extension-brand-languages / FF / main. CI36943086907/job110638872617
 passed10171 backend/two existing skips,868 frontend,155 extension,669-file
