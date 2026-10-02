@@ -20,6 +20,7 @@
 .gml-game-visual.gml-game-visual-compact > img { width: 100%; height: 100%; aspect-ratio: 1; object-fit: cover; }
 .gml-game-visual.gml-game-visual-thumbnail,
 .gml-game-visual.gml-game-visual-thumbnail > img { aspect-ratio: 3 / 4; }
-.gml-game-visual.gml-game-visual-thumbnail .gml-game-visual-empty > svg { display: block; width: 1.5rem; height: 1.5rem; }
+.gml-game-visual.gml-game-visual-thumbnail .gml-game-visual-empty { place-content: center; }
+.gml-game-visual.gml-game-visual-thumbnail .gml-game-visual-empty > svg { display: block; width: 2rem; height: 2rem; }
 .gml-game-visual.gml-game-visual-thumbnail.gml-game-visual-cover > img { object-fit: contain; }
 @media (max-width: 640px) { .gml-game-visual-empty { min-height: 12rem; } .gml-game-monogram { font-size: 11rem; } }
