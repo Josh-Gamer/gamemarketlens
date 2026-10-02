@@ -101,8 +101,43 @@ A3/5 unchanged. No report generation/deletion/model call accompanied that check.
 The earlier expired session and pre-fix failures remain historical facts.
 
 Item24 affects end-to-end plugin acceptance; it does not undo item22's visual
-acceptance. Hosted Check/Send, actual age handling and real manual-Steam review
-remain separate live gates. This local record does not claim them passed.
+acceptance. Hosted Check/Send, actual age handling and real manual-Steam
+confirmation remain separate live gates.
+
+## October2 hosted inspection and extension follow-up
+
+After material151f8dc deployment, the author completed account A login.
+God of War2018 automatically linked Steam1593500, Reviews and ITAD, with all
+six identity streams matched. Its1920x1080 image used contain. A separate
+Vampire Crawlers preparation linked Steam3265700 and showed the complete
+1920x1080 artwork. The outer Steam section and its identity/review/extension
+details initially stayed closed; opening the outer section preserved inner
+collapse. The exact Steam link inspection returned the correct source title
+and AppID with a separate unchecked confirmation. Cancellation restored focus
+to Verify Steam input. No new manual relationship was confirmed in this check.
+
+The real English Steam page and a hosted pairing were prepared. The author
+reported Check failed: Required product details could not be read. Public DOM
+inspection found two identical59-character apphub_AppName nodes, desktop
+appHubAppName and hidden appHubAppName_responsive. Readiness required exactly
+one title even though the existing bounded backend parser accepts two equal
+titles and capture already preserves both. The pair was explicitly cancelled;
+no Send success, generated report or saved report was claimed, A3/5 unchanged.
+
+The correction accepts one or two equal nonempty public titles with at least
+one visible title. It retains rejection for conflicts, empty copies, more than
+two titles, hidden-only titles, bad identity URLs, verification and language.
+29 affected readiness/capture tests, typecheck and production build passed;
+serialized desktop/responsive checks and preservation of both inert titles are
+covered. The author explicitly reloaded the existing installed package, and a
+fresh hosted pairing was prepared. Corrected material CI and installed
+Check/Send receipts belong to the rolling handoff; no success is inferred here.
+
+Native PNG steam-live-pairing.png is1555x2845 with verified signature/IHDR/IEND,
+SHA-256 e4db6eeac5d90feee1aa56130b8739d762b921f77c321fd69653f99d758c9f51.
+It shows complete artwork and the prepared pairing, not successful receipt.
+The external saved bytes were visually inspected. The page content was English,
+public and already accessible; no age/login form was completed or bypassed.
 
 ## Documentation review
 

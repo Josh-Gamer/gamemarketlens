@@ -7,13 +7,27 @@ This is a rolling snapshot, not an append-only history. Start with [AGENTS](AGEN
 ## Fresh authority and baseline
 
 [Items24/25 Steam completion and preparation visuals](docs/project/steam-identity-completion.md)
-are implemented on codex/steam-identity-completion from
-fd8a540a9701d0108e84bdc2d2138928ff544519. Exact Steam inspection/explicit confirmation,
-independent Wikidata Steam cross-ID completion, collapsed extension steps, aligned
-controls and complete artwork passed focused tests, restricted task-PG and
-three-language320/390/640 browser checks. Material CI/deployment and hosted
-manual-input/Check/Send acceptance are pending. No production SQL, schema or
-permission change; r6pv0035/SC6 and source/capture limits remain.
+delivered through codex/steam-identity-completion / FF / main:
+material151f8dc0200d29b130308a89a0d662d30899876c,
+tree7c66ddf01683dd86d066ff54179d6a613be5a8b2.
+CI36982138473/job110758809511 passed10307 backend/two existing skips,933 frontend,
+155 extension,888-file Ruff,689-file Linux/win32 typing, guarded CLI and builds.
+Render dep-davmg55g1s2s73fr8t90 deployed151f8dc successfully and became Live at
+October2 08:16:56Z. Local focused/restricted-PG and EN/CN/TW320/390/640 checks
+passed; exact Steam review, independent Wiki cross-ID completion, collapsed
+extension steps, aligned controls and complete artwork are implemented.
+After account A login, God of War2018 linked Steam1593500/Reviews/ITAD.
+Vampire Crawlers Steam3265700 displayed complete artwork, collapsed inner steps
+and working exact-link inspection/cancel focus; A3/5 unchanged, no generation.
+Installed Check then failed on Steam's identical desktop/hidden responsive
+title pair. The existing parser allows that pair; plugin readiness did not.
+The scoped readiness correction passed29 tests/typecheck/build; the author
+reloaded and a fresh pair is waiting. Corrected CI and Check/Send remain open.
+Actual manual confirmation and
+age handling remain separate gates. No production SQL/schema/permission change;
+r6pv0035/SC6 and source/capture limits remain.
+Backlog receipt routing6672c629e59acd85bb598f6625d47b8df9bf903e is pushed;
+docs-only CI36984025105 passed without rerunning material suites.
 
 [Item23 source identity compatibility](docs/project/source-identity-resolution.md)
 remains delivered at14f287fbe1799990b53bd28f066197659029748d,
@@ -43,9 +57,9 @@ remain delivered, with hosted age/Send acceptance open. Full public, native Save
 and real200% acceptance are not implied. Item14 translations and the other
 [25-item exits](docs/project/research-experience-backlog.md) remain active.
 
-At this slice's start, fresh native fetch/FETCH_HEAD/HEAD/main/origin/main/direct
-remote and GitHub agreed atfd8a540 with the assigned worktree clean. Reconcile
-again before delivery. No PR/tag/Release is part of this direct-delivery slice.
+Fresh native fetch/FETCH_HEAD/HEAD/main/origin/main/direct remote and GitHub
+agreed at6672c629e59acd85bb598f6625d47b8df9bf903e before the hosted-acceptance
+follow-up, with both worktrees clean. No PR/tag/Release belongs to this slice.
 
 [Automatic preparation artwork](docs/project/preparation-artwork.md) delivered
 through codex/preparation-artwork / FF / main, final material

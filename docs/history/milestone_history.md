@@ -4,14 +4,23 @@ Status: bounded historical entries with compatibility navigation. Current adopte
 
 ## October2 — Steam identity completion and preparation visuals
 
-[Primary record](../project/steam-identity-completion.md): items24/25 implemented
-from fd8a540; local focused/unit/HTTP/restricted-PG and EN/CN/TW320/390/640 checks
-passed. Exact Steam review creates a separately confirmed revision; verified Wiki
-cross-IDs complete missing Steam mapping. Extension steps are explicit and
-collapsed, controls aligned, artwork complete and placeholder centered. Material
-CI/deployment/live acceptance pending. No production SQL/permission change.
-Item22 installed Chrome three-language acceptance and item23 real God of War2018
-preparation now confirmed; hosted Send and other25-item exits remain open.
+[Primary record](../project/steam-identity-completion.md): material151f8dc0200d29b130308a89a0d662d30899876c,
+tree7c66ddf01683dd86d066ff54179d6a613be5a8b2, feature/FF/main.
+CI36982138473/job110758809511 passed10307 backend/two existing skips,933 frontend,
+155 extension,888-file Ruff,689-file Linux/win32 typing, guarded CLI/builds.
+Render dep-davmg55g1s2s73fr8t90 Live at151f8dc, October2 08:16:56Z.
+Exact Steam review/confirmed revision, independent Wiki cross-ID completion,
+collapsed extension steps, aligned controls and full artwork passed local
+unit/HTTP/restricted-PG and EN/CN/TW320/390/640 checks. After session expiry and
+author login, God of War Steam1593500/Reviews/ITAD and Vampire Crawlers full
+artwork/collapsed steps/exact-link inspection were observed, A3/5 unchanged.
+Installed Check failed on identical desktop/responsive titles. The readiness
+correction passed29 tests/typecheck/build; the author reloaded and a new pair
+is waiting. Corrected CI/Check/Send remain open. No new manual confirmation,
+generation or production SQL/permission change.
+Backlog receipt routing6672c62 and docs-only CI36984025105 are delivered.
+Item22 installed Chrome three-language and item23 real God of War2018 preparation
+are confirmed separately; remaining25-item exits are active.
 
 ## October2 — Source identity URLs and unavailable-result guidance
 

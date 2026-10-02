@@ -43,6 +43,28 @@ describe("actual Steam page readiness", () => {
       .replace('property="og:url"', 'property="Og:UrL"'));
     expect(inspectCurrentSteamPage()).toEqual({ ok: true, appId: 123456, pageUrl: url });
   });
+  it.each(["desktop", "responsive"])("accepts identical desktop/responsive titles with %s visible", visibleTitle => {
+    const desktop = '<div id="appHubAppName" class="apphub_AppName"' +
+      (visibleTitle === "desktop" ? "" : ' style="display:none"') + '>Clockwork Orchard</div>';
+    const responsive = '<div id="appHubAppName_responsive" class="apphub_AppName"' +
+      (visibleTitle === "responsive" ? "" : ' style="display:none"') + '>Clockwork Orchard</div>';
+    install(html.replace('<div class="apphub_AppName">Clockwork Orchard</div>', desktop + responsive));
+    const serialized = new Function("return (" + inspectCurrentSteamPage.toString() + ")")() as typeof inspectCurrentSteamPage;
+    expect(serialized()).toEqual({ ok: true, appId: 123456, pageUrl: url });
+  });
+  it.each([
+    '<div class="apphub_AppName" hidden>Other Game</div>',
+    '<div class="apphub_AppName" hidden> </div>',
+    '<div class="apphub_AppName">Clockwork Orchard</div><div class="apphub_AppName" hidden>Clockwork Orchard</div>'
+  ])("refuses conflicting, empty or excessive responsive title copies", duplicate => {
+    install(html.replace("</body>", duplicate + "</body>"));
+    expect(inspectCurrentSteamPage()).toEqual({ ok: false, code: "capture_structure_unavailable" });
+  });
+  it("requires at least one title to be visible", () => {
+    install(html.replace('<div class="apphub_AppName">Clockwork Orchard</div>',
+      '<div class="apphub_AppName" hidden>Clockwork Orchard</div><div class="apphub_AppName" hidden>Clockwork Orchard</div>'));
+    expect(inspectCurrentSteamPage()).toEqual({ ok: false, code: "capture_structure_unavailable" });
+  });
   it("does not infer an age gate from a URL or a hidden old form", () => {
     install(html, new URL("/agecheck/app/123456/", url).href);
     expect(inspectCurrentSteamPage()).toEqual({ ok: false, code: "capture_structure_unavailable" });

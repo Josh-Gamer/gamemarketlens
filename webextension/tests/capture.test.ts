@@ -41,6 +41,25 @@ describe("parser-preserving capsule", () => {
     expect(first.page_html).not.toContain("bad.example");
   });
 
+  it("preserves both identical responsive titles for the bounded backend parser", () => {
+    installDom(`<!doctype html><html lang="en"><head>
+      <link rel="canonical" href="https://store.steampowered.com/app/1145360/synthetic-quest/">
+      <meta property="og:url" content="https://store.steampowered.com/app/1145360/synthetic-quest/">
+    </head><body>
+      <div id="appHubAppName" class="apphub_AppName">Synthetic Quest</div>
+      <div id="appHubAppName_responsive" class="apphub_AppName" style="display:none">Synthetic Quest</div>
+      <div class="game_description_snippet">Bounded synthetic short copy.</div>
+      <div id="game_area_description"><h2>About This Game</h2><p>Build mechanical gardens.</p></div>
+    </body></html>`);
+    const serialized = new Function("return (" + captureCurrentSteamPage.toString() + ")")() as typeof captureCurrentSteamPage;
+    const capture = serialized();
+    expect(capture.ok).toBe(true);
+    if (!capture.ok) return;
+    expect(capture.page_html.match(/<div class="apphub_AppName">Synthetic Quest<\/div>/g)).toHaveLength(2);
+    expect(capture.page_html).not.toContain("responsive");
+    expect(capture.page_html).not.toContain("style=");
+  });
+
   it("rejoins the strictly anchored current Steam split About layout", () => {
     installDom(`<!doctype html><html lang="en"><head>
       <link rel="canonical" href="https://store.steampowered.com/app/1145360/synthetic-quest/">

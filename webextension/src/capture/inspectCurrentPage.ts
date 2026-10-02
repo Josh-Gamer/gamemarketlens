@@ -60,8 +60,12 @@ export function inspectCurrentSteamPage(): PageCheck {
       const nodes = document.querySelectorAll(selector);
       return nodes.length === 1 ? nodes[0] : null;
     };
-    const title = one(".apphub_AppName"), short = one(".game_description_snippet"), about = one("#game_area_description");
-    if (!title || !short || !about || !publicText(title).trim() || !publicText(short).trim())
+    const titles = Array.from(document.querySelectorAll(".apphub_AppName")).map(title => publicText(title).trim());
+    const short = one(".game_description_snippet"), about = one("#game_area_description");
+    // Steam keeps desktop and responsive titles in the same document. The
+    // existing capsule parser accepts at most two identical, nonempty titles.
+    if (titles.length < 1 || titles.length > 2 || titles.some(title => !title || title !== titles[0]) ||
+        !short || !about || !publicText(short).trim())
       return fail("capture_structure_unavailable");
     if (!substantive(about)) {
       // The existing capsule parser accepts this one bounded split-About layout.
