@@ -131,5 +131,18 @@ a browser handle was undefined, and read-only evaluation did not expose performa
 fresh state/correct handles and CDP events replaced those unsupported observations.
 A PDF verifier initially ran outside the backend tools import root. One changed-file
 Ruff command incorrectly stripped a relative untracked path; --full-name corrected
-that invocation. Missing-path documentation searches were rerun against discovered
-owners. These are retained preparation failures, not passed acceptance runs.
+that invocation. Missing-path documentation searches were rerun against actual file owners.
+These remain preparation failures, not passed acceptance runs.
+
+Material9018dcf failed CI36964646270/job110705630609:10247 backend cases passed,
+one failed and two existing cases skipped; full Ruff and Linux/win32 typing
+passed. The unchanged six-stream guidance assertion caught an IGDB coverage
+regression: the always-present bounded-source notice was counted as truncation.
+Both selected and base projections now preserve the established more-than-one
+limitation rule. All79 guidance/edition report cases passed after correction,
+with the original complete-coverage assertion retained. Initial local feedback
+required a line wrap; a malformed cache option then stopped before collection.
+The corrected command used a fresh external root. A prospective documentation
+edit containing its old span was rejected before writing. Corrected material
+ed17485 was delivered; complete corrected CI is still required. No failed build
+was deployed.
