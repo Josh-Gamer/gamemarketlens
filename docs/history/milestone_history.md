@@ -2,9 +2,18 @@
 
 Status: bounded historical entries with compatibility navigation. Current adopted facts belong to the [handoff](../../PROJECT_HANDOFF.md), not an append-only production log. Historical approvals/windows cannot be inherited.
 
+## October2 — Artwork categories and black-image defense (item25)
+
+[Primary record](../project/preparation-wide-images.md#october2-black-image-correction):
+real Expedition33 returned a loaded pure-black JPEG despite correct wide geometry;
+the user confirmed it. Shared selection now ranks key art, excludes explicit
+logos/unknown types and rejects all-black decoded bytes.78 focused regressions
+and two-file lint/format/typing passed; full material CI/deployment/live acceptance
+are pending. Request/byte/custody limits and schema remain unchanged.
+
 ## October2 — Query spacing consistency (item26A, first part)
 
-[Primary record](../project/search-consistency-recovery.md#october2-query-spacing-correction-26a-first-part):
+[Spacing record](../project/search-consistency-recovery.md#october2-query-spacing-correction-26a-first-part):
 spacing normalization retains original input/source text and English boundaries.
 Material c25c2d2b4dd65d4c5bf1c9b7b6275e8fe8e236ed,
 tree ef3c790f4ce2d482be5aa3643b96e27ab9460d17, delivered feature/FF/main.

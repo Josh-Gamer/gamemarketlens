@@ -6,6 +6,14 @@ This is a rolling snapshot, not an append-only history. Start with [AGENTS](AGEN
 
 ## Fresh authority and baseline
 
+[Item25 black-image correction](docs/project/preparation-wide-images.md#october2-black-image-correction)
+selects classified key art ahead of unclassified artwork, excludes standalone
+logos and rejects all-black decoded files. Real Expedition33 wide geometry passed
+but its delivered JPEG was pure black, independently confirmed by the user.
+78 local focused cases,two-file Ruff/format and strict typing passed. Material CI,
+deployment and fresh hosted imagery remain pending. Image request/byte/custody
+limits, report inventory and r7dr0036/SC7 are unchanged; other26-item exits remain open.
+
 [Item26A query spacing](docs/project/search-consistency-recovery.md#october2-query-spacing-correction-26a-first-part)
 normalizes Han/decimal spacing while retaining English boundaries and original
 request/source text. Material c25c2d2b4dd65d4c5bf1c9b7b6275e8fe8e236ed,

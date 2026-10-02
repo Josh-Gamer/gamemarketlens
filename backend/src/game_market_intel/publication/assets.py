@@ -153,6 +153,8 @@ def safe_image(
                     clean.paste(oriented, mask=oriented.getchannel("A"))
                 else:
                     clean.paste(oriented.convert("RGB"))
+                if clean.getbbox() is None:
+                    raise AssetUnavailable()
                 out = io.BytesIO()
                 clean.save(out, format="JPEG", quality=88, optimize=False)
                 result = out.getvalue()
@@ -196,6 +198,27 @@ class _Candidate:
     image_id: str
     width: int
     height: int
+    artwork_priority: int = 2
+
+
+def _artwork_priority(value: object) -> int | None:
+    # Missing historical classification is a last-choice artwork, not a logo.
+    if value is None:
+        return 2
+    if (
+        type(value) is not dict
+        or set(value) != {"id", "name"}
+        or type(value["id"]) is not int
+        or value["id"] <= 0
+        or type(value["name"]) is not str
+        or not 1 <= len(value["name"]) <= 100
+    ):
+        raise AssetUnavailable()
+    return {
+        "key art with logo": 0,
+        "key art without logo": 0,
+        "concept art": 1,
+    }.get(value["name"].strip().casefold())
 
 
 def select_candidates(
@@ -229,6 +252,7 @@ def select_candidates(
                 "image_id",
                 "width",
                 "height",
+                *({"image_type"} if kind == "artwork" else set()),
             }:
                 raise AssetUnavailable()
             identifier, image_id = row.get("id"), row.get("image_id")
@@ -244,6 +268,11 @@ def select_candidates(
                 or not 1 <= h <= 100_000
             ):
                 raise AssetUnavailable()
+            artwork_priority = (
+                _artwork_priority(row.get("image_type")) if kind == "artwork" else 2
+            )
+            if artwork_priority is None:
+                continue
             if kind == "cover" and w >= 200 and h > w:
                 candidates.append(_Candidate("cover", identifier, image_id, w, h))
             if (
@@ -259,12 +288,17 @@ def select_candidates(
                         image_id,
                         w,
                         h,
+                        artwork_priority,
                     )
                 )
     ranked = {
         kind: sorted(
             (c for c in candidates if c.kind == kind),
-            key=lambda c: (-min(c.width * c.height, 8_000_000), c.asset_id),
+            key=lambda c: (
+                c.artwork_priority,
+                -min(c.width * c.height, 8_000_000),
+                c.asset_id,
+            ),
         )
         for kind in ("artwork", "cover", "screenshot")
     }
@@ -486,6 +520,7 @@ class IgdbPresentationAssets:
                         for name in ("artworks", "cover", "screenshots")
                         for part in ("id", "image_id", "width", "height")
                     )
+                    fields += ",artworks.image_type.name"
                     raw = read(
                         api,
                         "POST",

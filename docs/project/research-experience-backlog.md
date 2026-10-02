@@ -80,8 +80,10 @@ rolling handoff; synthetic checks do not establish hosted Check/Send.
 Item25: [Wide preparation artwork](preparation-wide-images.md) now uses a16:9
 frame and visible source caption, retaining full imagery and the centered brand
 SVG. Three-language320/390/640 reflow, loading/missing states and keyboard checks
-passed. The earlier square-frame acceptance remains historical; current material
-CI, deployment and real-account wide-image readback belong to the handoff.
+passed. Real Expedition33 readback found a loaded all-black image, confirmed by
+the user; the correction adds artwork category selection and all-black byte
+rejection. The earlier square-frame acceptance remains historical; current
+material CI, deployment and real-image acceptance belong to the handoff.
 
 Item26: [Cross-language identity consistency and interrupted-search recovery](search-consistency-recovery.md)
 tracks the author's approved Expedition33 case. Chinese and English discovery
