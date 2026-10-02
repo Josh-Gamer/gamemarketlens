@@ -24,7 +24,9 @@ Four Expedition33 query forms agree on exact Wiki/IGDB IDs and preparation resto
 Wikidata/OpenCritic. A3/5 unchanged; item25 portrait fallback still open.
 Current source/schema guidance and adoption receipt were delivered feature/FF/main
 at77e282a162516412b46ec19010eda5908df1dea9. No report generation/deletion or new
-item27; runtime suites were not repeated for this documentation follow-up.
+item27. Hosted acceptance documentation delivered feature/FF/main at
+aafbe6e365566926d15d048c0784a601a6dedc0c; native refs/direct remote/connector agree.
+Runtime suites were not repeated for these documentation-only changes.
 
 ## October2 — Artwork category compatibility follow-up (item25)
 

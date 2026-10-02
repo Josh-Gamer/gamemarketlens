@@ -42,8 +42,11 @@ Final32857d8 deployment dep-davv2ahpmdkc73afmjlg is Live,1m59s.
 Actual screenshots/limits belong to the primary record.
 Adoption receipt and affected current-source/schema guidance were
 delivered feature/FF/main at77e282a162516412b46ec19010eda5908df1dea9.
-This docs-only follow-up does not refresh runtime CI or live tests; db0e5e8
-remains the verified runtime material.
+Hosted acceptance records were delivered feature/FF/main at
+aafbe6e365566926d15d048c0784a601a6dedc0c,treec851c8e4645b8a882d8dc247a06358be3e2a830c.
+Native refs/direct remote and connector agree. This docs-only delivery adds the
+actual observations above; runtime suites were not repeated and db0e5e8 remains
+the verified runtime material.
 This remains items24/26, not27. Item14 draft and item25 wide-image exit remain open.
 
 [Item25 category compatibility](docs/project/preparation-wide-images.md#october2-category-compatibility-follow-up)
