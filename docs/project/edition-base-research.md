@@ -144,5 +144,10 @@ with the original complete-coverage assertion retained. Initial local feedback
 required a line wrap; a malformed cache option then stopped before collection.
 The corrected command used a fresh external root. A prospective documentation
 edit containing its old span was rejected before writing. Corrected material
-ed17485 was delivered; complete corrected CI is still required. No failed build
-was deployed.
+ed17485 was delivered and backend CI36965464844/job110708141781 passed10248
+cases/two existing skips,881-file Ruff and684-file Linux/win32 typing. Its
+frontend/extension steps were skipped. Subsequent mixed material636dc29 includes
+that exact correction; full CI36966492994/job110711271794 passed the same10248
+backend cases,902 frontend and155 extension tests, typing, CLI and builds.
+No failed build was deployed. Item3's concrete purchase-option pricing and
+live edition acceptance remain open.

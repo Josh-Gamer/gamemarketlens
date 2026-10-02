@@ -12,8 +12,8 @@ acceptance defects in existing items21/22, not a new backlog item.
 
 The popup body now requests400px with a percentage maximum instead of100vw.
 The previous viewport maximum can feed Chrome's intrinsic popup autosizing;
-the change removes that dependency. Actual installed-popup recovery still needs
-a fresh user reload and observation; ordinary-page width alone cannot prove it.
+the change removes that dependency. Ordinary-page width alone did not prove
+installed recovery; the later user reload confirmation is recorded below.
 
 Library thumbnail columns increase from68 to120 CSS pixels on desktop and
 48 to84 below the existing640px breakpoint. The3:4 cover shape, contain behavior,
@@ -53,9 +53,32 @@ library-desktop.png:1100x1100,f94962469d8b956e5072c501ac7643619e546a619c5440b516
 popup-400.png:400x1080,3ea85fcaf2e1ee75c2e5de3da9163dafad9153e0d01391ccfdefb6422e0988ea.
 All were visually reviewed. Their controls/outcomes are synthetic, not hosted Send proof.
 
-The author was asked to reload the refreshed installed extension. Prior denied
-extension-manager access was not retried or bypassed. Fresh native acceptance,
-hosted Send and a Library cover cache miss remain open. Public guide review found
+The author reloaded the refreshed extension and explicitly confirmed its width
+was normal. This is user-reported installed Chrome width acceptance; installed
+three-language/Edge appearance and hosted Send are not implied. Prior denied
+extension-manager access was not retried or bypassed.
+
+Material636dc29 passed full CI36966492994/job110711271794:10248 backend cases/two
+existing skips,902 frontend,155 extension,881-file Ruff,684-file Linux/win32
+typing, guarded CLI and both builds. Render Auto-Deploy
+dep-davjn1ojo6nc738lv600 reached Live at that exact material on October2.
+
+After the author renewed account A's login, the hosted Library showed3/5 saved
+reports. At1536 CSS-pixel viewport, all three tiles measured120x160; the missing
+icon's horizontal center delta was zero and vertical delta below0.001px.
+Expanding/collapsing lineage preserved dimensions and caused no horizontal
+overflow. Genshin's two existing1920px cached artwork fallbacks loaded; this was
+not a fresh cover acquisition. Hollow Knight still showed its explicit missing
+image. Two presentation404 warnings remained observable around the deployment/
+Library transitions (request65ea2156-556f-49cf-9a6f-984bcfc19e5e and
+64915633-f985-4f3b-8c65-69eabc5a3a6c); they were not recorded as a clean console
+or as repaired source acquisition. No report was generated or deleted.
+
+library-account-a.png was captured natively and validated like the synthetic
+PNGs:1920x1850, SHA256 c6331cc43a880d9fc1de13ce6dcb2ef0dae4d23842b3d73405cb181211abcc8b.
+Visual review confirmed larger tiles and centered fallback. The two local fixture
+servers/tabs were stopped and temporary IAB viewport reset. User tabs were preserved.
+A new-cover cache miss and hosted Send remain open. Public guide review found
 no dimension-specific contradiction; the moved sample guide was located under
 docs/guides/legacy after a missing-path read. Delivery receipts belong to the
 handoff and ledger. No PR/tag/Release.

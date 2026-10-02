@@ -44,16 +44,18 @@ Local/offline browser acceptance passed. [October2 private readback](private-acc
 confirmed cached artwork and reopening. The author's later size/centering rejection
 led to the [popup/Library layout correction](popup-library-layout.md):120px desktop
 and84px mobile covers with a centered missing icon. Local reflow/keyboard checks
-passed; hosted appearance and a new-cover cache miss remain open. CI/deployment
-receipts belong to the handoff; the earlier compact distortion fix is retained.
+passed. Hosted account A confirmed120x160 tiles, centered fallback and stable
+lineage expansion with3/5 saved reports; existing cached artwork loaded. A
+new-cover cache miss remains open. CI/deployment receipts belong to the handoff.
 
 Item22: [GameMarketLens extension branding and three-language popup](extension-brand-languages.md)
 are implemented with explicit Check/Send, localized outcomes and keyboard focus
 restoration. Local60 tests, builds and synthetic320/390/640 acceptance passed;
 CI/delivery receipts belong to the handoff. The author rejected the installed
 Chrome popup width; the [layout correction](popup-library-layout.md) removes its
-viewport-dependent width constraint. Fresh installed appearance and hosted Send
-remain unaccepted. Item7's acquisition/age-decision flow stays separate.
+viewport-dependent width constraint. The author reloaded and confirmed normal
+Chrome popup width. Installed language/Edge appearance and hosted Send remain
+unaccepted. Item7's acquisition/age-decision flow stays separate.
 The successful-report focus refinement belongs to item4, not a twenty-third item.
 
 A delivered UI language is not a translated report; a selected identity is not
