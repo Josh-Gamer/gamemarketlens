@@ -7,11 +7,20 @@ This is a rolling snapshot, not an append-only history. Start with [AGENTS](AGEN
 ## Fresh authority and baseline
 
 [Item26A query spacing](docs/project/search-consistency-recovery.md#october2-query-spacing-correction-26a-first-part)
-now has a scoped local correction: normalize Han/decimal query spacing, retain
-English word boundaries and original request/source text.143 focused regressions,
-four-file Ruff/format and strict typing passed. Material CI/delivery and hosted
-readback are pending. Missing reverse source association remains open; no added
-provider request, schema change or model call. Current production is r7dr0036/SC7.
+normalizes Han/decimal spacing while retaining English boundaries and original
+request/source text. Material c25c2d2b4dd65d4c5bf1c9b7b6275e8fe8e236ed,
+tree ef3c790f4ce2d482be5aa3643b96e27ab9460d17, delivered feature/FF/main.
+CI37017611045/job110872251054 passed10399 backend/two existing skips,
+698-file Linux/win32 typing, Ruff/format and two guarded CLI paths; local143
+focused cases passed. Frontend/extension were scope-skipped, not reaccepted.
+Render Auto-Deploy dep-davrnqdg1s2s7381em0g succeeded at c25c2d2.
+October2 live A search "33 号远征队" now returned the same IGDB305152 game
+as the unspaced query, without SERVICE_UNAVAILABLE. Original input retained;
+A3/5 unchanged, no reports generated/deleted. Native PNG identity readback:
+0930109cb29bdae809a581c694b24de766aa43bbd22cef4dfdc41d4c4b0a6f51.
+Reverse Wikidata/OpenCritic association remains open. No added provider request,
+schema change or model call; production remains r7dr0036/SC7. Native refs,
+direct remote and connector agreed at the material before status correction.
 
 [Item25 wide preparation artwork](docs/project/preparation-wide-images.md) now
 uses a16:9 full-image frame, wider desktop column and visible source caption.

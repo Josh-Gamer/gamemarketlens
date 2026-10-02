@@ -5,10 +5,16 @@ Status: bounded historical entries with compatibility navigation. Current adopte
 ## October2 — Query spacing consistency (item26A, first part)
 
 [Primary record](../project/search-consistency-recovery.md#october2-query-spacing-correction-26a-first-part):
-localized spacing normalization retains original requests/source text and English
-word boundaries.143 focused cases plus four-file Ruff/format/typing passed.
-Material CI, delivery and hosted readback pending; reverse source association and
-other26-item exits remain open. No schema or provider-allowance changes.
+spacing normalization retains original input/source text and English boundaries.
+Material c25c2d2b4dd65d4c5bf1c9b7b6275e8fe8e236ed,
+tree ef3c790f4ce2d482be5aa3643b96e27ab9460d17, delivered feature/FF/main.
+CI37017611045/job110872251054 passed10399 backend/two existing skips,
+698-file Linux/win32 typing, Ruff/format and guarded CLI; local143 passed.
+Frontend/extension scope-skipped. Render dep-davrnqdg1s2s7381em0g succeeded.
+Live A search "33 号远征队" returned IGDB305152, matching the unspaced result,
+with original input retained and no service error. A3/5 unchanged; no generation
+or deletion. Native PNG retained externally. Reverse source association and other
+26-item exits remain open; schema r7dr0036/SC7 and provider allowances unchanged.
 
 ## October2 — Restricted discovery recovery and adoption (item26C)
 
