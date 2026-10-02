@@ -4,12 +4,18 @@ Status: bounded historical entries with compatibility navigation. Current adopte
 
 ## October2 — Restricted discovery recovery (item26C)
 
-[Primary record](../project/search-consistency-recovery.md): local r7dr0036/SC7
-adds bounded operator recovery and preserved uncertainty/history/usage. Actual
-restricted PostgreSQL proved two-account recovery and denied all runtime families.
-95 focused cases,28-file Ruff/format and focused typing passed; initial failures
-are retained. Material CI/delivery/adoption are pending; production quarantine,
-26A and other26-item exits remain open. No live SQL or credentials used.
+[Primary record](../project/search-consistency-recovery.md): r7dr0036/SC7 code
+delivered e44f9bb then corrected1544237e91e5b49fc67124782413a3ab7839e206,
+tree7c7bb10af669ec4bc82bf5777bf107312362b22c, feature/FF/main.
+CI37009643152/job110846030023 passed10350 backend/two existing skips,
+898-file Ruff,696-file Linux/win32 typing and two guarded CLI paths;
+frontend/extension scope-skipped. Failed CI37007689735 and its three stale
+metadata assertions remain retained; corrected affected file59/59.
+Render dep-davqmnqvcj2c738imi0g Auto-Deploy Live at1544237, observed13:03Z.
+Restricted PostgreSQL and the external operator rehearsal proved unchanged old
+rows/usage, exact control restoration, denied runtime recovery, rollback and
+independent readback after lost commit acknowledgement. No production SQL or
+credentials used; adoption/current quarantine,26A and other26-item exits open.
 
 ## October2 — Wide preparation artwork (item25)
 

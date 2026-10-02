@@ -31,16 +31,22 @@ Render dep-davol8avcj2c738g78tg Auto-Deploy is Live at5754cc3, observed
 October2 10:45Z. Admitted searches now finish bounded cleanup before delivering
 caller cancellation, with actionable English/Simplified/Traditional recovery errors.
 The exact earlier disconnected-token diagnostic and failed receipts remain intact.
-26A and26C remain open. A local r7dr0036/SC7 successor now provides bounded
-operator-only recovery with append-only receipts, five-minute review, exact
-snapshot/replay checks and preserved unknown token cleanup. Restricted PostgreSQL
-proved unchanged historical rows/usage, denied runtime access and resumed searches
-for two synthetic accounts.95 focused tests,28-file Ruff/format and focused typing
-passed; failures and exact catalog are in the primary record. Material CI,
-delivery and production adoption are pending. No live SQL/credentials were used.
-Abrupt termination with unfinished permits remains blocked; no automatic release
-is claimed. Item14's seven-file draft is preserved separately; item25 delivery and
-remaining real-account readback are recorded above.
+26C recovery code delivered as e44f9bb24a00d2bd1f73925fc0c4f466c1459caa,
+corrected material1544237e91e5b49fc67124782413a3ab7839e206,
+tree7c7bb10af669ec4bc82bf5777bf107312362b22c, feature/FF/main.
+CI37009643152/job110846030023 passed10350 backend/two existing skips,
+898-file Ruff,696-file Linux/win32 typing and two guarded CLI paths.
+Frontend/extension were scope-skipped, not reaccepted. Initial CI37007689735's
+three stale metadata-bound assertions remain failed history; corrected file59/59.
+Render Auto-Deploy dep-davqmnqvcj2c738imi0g is Live at1544237, observed
+October2 13:03Z. Native refs/direct remote and GitHub agreed at that material.
+r7dr0036/SC7 supplies exact operator-only recovery without erasing history/usage.
+Restricted PostgreSQL proved two-account recovery, runtime denial and unchanged
+old rows; the external operator rehearsal also passed rollback, exact admission
+restoration and lost-commit-acknowledgement readback without replay.
+Production remains r6pv0035/SC6: no live SQL or credentials used yet.26A and26C
+live recovery remain open; unfinished permits still block automatic release.
+Item14's seven-file draft is preserved; item25 real-account readback remains open.
 
 [Items24/25 Steam completion and preparation visuals](docs/project/steam-identity-completion.md)
 delivered through codex/steam-identity-completion / FF / main:
