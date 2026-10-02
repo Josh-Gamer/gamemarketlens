@@ -558,9 +558,18 @@ def _project_external_ids(value: Any) -> tuple[IdentityExternalId, ...]:
         if key in seen:
             continue
         seen.add(key)
-        if len(result) < MAX_EXTERNAL_IDS:
-            result.append(IdentityExternalId(source=source, uid=uid, name=name))
-    return tuple(result)
+        result.append(IdentityExternalId(source=source, uid=uid, name=name))
+    # Preserve every relevant identity edge before trimming display-only IDs.
+    # A late contradictory Steam/Wikidata ID must not disappear at the cap.
+    critical = [
+        item for item in result if item.source.casefold() in {"steam", "wikidata"}
+    ]
+    if len(critical) > MAX_EXTERNAL_IDS:
+        raise IgdbProjectionError
+    other = [
+        item for item in result if item.source.casefold() not in {"steam", "wikidata"}
+    ]
+    return tuple((*critical, *other)[:MAX_EXTERNAL_IDS])
 
 
 def _project_entity_class(

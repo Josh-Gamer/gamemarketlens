@@ -320,7 +320,7 @@ export function createReportWorkflow(account: AccountSession | null) {
         action: "review_source", stage: "inspect", selection: identity.selection, provider, provider_id: id,
       }, signal),
     confirmNativeSource: (identity: JointIdentity, record: NativeRecord, signal?: AbortSignal) =>
-      research("prepareTrial", confirmedIdentityGuard(identity, record.provider), {
+      research("prepareTrial", confirmedIdentityGuard(identity, record), {
         action: "review_source", stage: "confirm", selection: identity.selection,
         provider: record.provider, provider_id: record.provider_id, record,
       }, signal),

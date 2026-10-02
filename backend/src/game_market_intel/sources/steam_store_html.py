@@ -476,7 +476,7 @@ def project_steam_store_html(
     source_text: str,
     *,
     steam_app_id: int,
-    expected_title: str,
+    expected_title: str | None,
     retrieved_at: datetime,
     allow_title_case_variants: bool = False,
 ) -> SteamStoreProductPageProjectionV1:
@@ -541,9 +541,14 @@ def project_steam_store_html(
         raise SteamStoreHtmlProjectionError(
             "source_structure_changed", "The Steam Store display title was missing."
         )
+    # Exact-ID inspection learns the source's own title. It does not establish
+    # a relationship to the selected game; explicit review owns that decision.
+    source_title = (
+        expected_title if expected_title is not None else parser.title_values[0]
+    )
     validated_titles = tuple(
         _validate_title(
-            value, expected_title, allow_case_variants=allow_title_case_variants
+            value, source_title, allow_case_variants=allow_title_case_variants
         )
         for value in parser.title_values
     )

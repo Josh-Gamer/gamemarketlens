@@ -48,8 +48,11 @@ from game_market_intel.research_reports.joint_projection import (
 )
 from game_market_intel.research_reports.joint_report import JointReportExport
 from game_market_intel.research_reports.joint_selection import selection_for_scope
-from game_market_intel.research_reports.joint_synthesis import synthesize_joint
+from game_market_intel.research_reports.joint_synthesis import (
+    synthesize_joint,
+)
 from game_market_intel.research_reports.providers.openai_provider import OpenAIClient
+from game_market_intel.research_reports.steam_cross_id import wikidata_steam_cross_id
 from game_market_intel.services.joint_execution import JointExecution
 from game_market_intel.services.joint_steam_supplement import PreparedSteamSupplement
 from game_market_intel.services.research_report_execution import (
@@ -623,6 +626,18 @@ class JointGameEvidenceService:
                                 steam is not None
                                 and scope.steam_edition is None
                                 and str(steam_profile.steam_app_id) != steam.provider_id
+                                and not (
+                                    steam_profile.steam_app_id is None
+                                    and (
+                                        has_provider_confirmation(scope, steam)
+                                        or steam.method == "canonical_steam"
+                                        or wikidata_steam_cross_id(
+                                            scope.bindings,
+                                            scope.subject_igdb_id(steam.stream),
+                                            base=scope.base_for(steam.stream),
+                                        )
+                                    )
+                                )
                             ):
                                 if canonical_stream != "igdb":
                                     raise JointStop("identity_conflict")
@@ -791,6 +806,10 @@ class JointGameEvidenceService:
             and (
                 canonical.game_type not in {"base_game", "unknown"}
                 or scope.steam_edition is not None
+                or any(
+                    b.stream == "steam_store" and has_provider_confirmation(scope, b)
+                    for b in scope.bindings
+                )
             )
             and "steam_store" in bindings
         ):

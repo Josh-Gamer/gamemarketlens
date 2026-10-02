@@ -14,7 +14,10 @@ from game_market_intel.authentication.business_session import (
     SessionAuthorizationRequired,
 )
 from game_market_intel.research_reports.critic_cross_id import wikidata_critic_cross_id
-from game_market_intel.research_reports.edition_bindings import inherit_subject
+from game_market_intel.research_reports.edition_bindings import (
+    inherit_subject,
+    label_base,
+)
 from game_market_intel.research_reports.joint_contract import (
     BindingExclusion,
     JointBinding,
@@ -245,7 +248,11 @@ async def discover_bindings(
     verified_bindings: tuple[JointBinding, ...] = (),
 ) -> tuple[tuple[JointBinding, ...], int, tuple[BindingExclusion, ...]]:
     steam = next(
-        (b for b in scope.bindings if b.stream in {"steam_store", "steam_reviews"}),
+        (
+            b
+            for b in (*scope.bindings, *verified_bindings)
+            if b.stream in {"steam_store", "steam_reviews"}
+        ),
         None,
     )
     igdb = next((b for b in scope.bindings if b.stream == "igdb"), None)
@@ -253,15 +260,24 @@ async def discover_bindings(
     # native bindings remain usable without this discovery path.
     if steam is None:
         return (), 0, ()
-    base_subject = scope.base_for(steam.stream)
+    base_subject = (
+        scope.edition_base
+        if scope.edition_base is not None
+        and set(scope.edition_base.evidence_references).issubset(
+            steam.evidence_references
+        )
+        else scope.base_for(steam.stream)
+    )
     source_title = (
         steam.selected_title
-        if base_subject is not None
-        else igdb.selected_title
-        if igdb is not None
-        else steam.selected_title
-    ) or scope.research_object.title
-    source_igdb_id = scope.subject_igdb_id(steam.stream)
+        or (igdb.selected_title if igdb is not None else None)
+        or scope.research_object.title
+    )
+    source_igdb_id = (
+        str(base_subject.igdb_id)
+        if base_subject
+        else scope.subject_igdb_id(steam.stream)
+    )
     uses = {u.stream: u for u in permissions.use_versions}
     selected = scope.research_object
     bindings: list[JointBinding] = []
@@ -296,7 +312,9 @@ async def discover_bindings(
     for provider in providers:
         use = uses.get(provider)
         if (
-            provider not in permissions.providers
+            provider not in scope.requested_streams
+            or any(b.stream == provider for b in scope.bindings)
+            or provider not in permissions.providers
             or provider not in resources.configured_streams
             or use is None
             or not all((use.storage, use.display, use.export))
@@ -374,7 +392,11 @@ async def discover_bindings(
                     platform="provider_native",
                     region="US" if provider == "itad" else "provider_native",
                 )
-                bindings.append(inherit_subject(scope, binding, steam.stream))
+                bindings.append(
+                    label_base(binding, base_subject)
+                    if base_subject is not None
+                    else inherit_subject(scope, binding, steam.stream)
+                )
             except (
                 JointMissing,
                 OpenCriticSourceError,

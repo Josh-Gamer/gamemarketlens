@@ -1,7 +1,13 @@
 .panel { display: grid; gap: 1.25rem; align-items: start; padding: clamp(1.25rem, 3vw, 2rem); margin-block: 2rem; overflow-wrap: anywhere; background: var(--gml-paper-muted); border-block: 1px solid var(--gml-line); }
 .panel > h3, .panel > h4, .panel > p, .supplement > h4, .supplement > p { margin: 0; }
 .panel > button, .supplement > button { justify-self: start; }
-.manual { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: .75rem; max-width: 52rem; padding-block: .5rem; }
+.manual { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: .75rem; max-width: 52rem; padding-block: 1rem; }
+.manual input, .manual > button { box-sizing: border-box; min-height: 3.25rem; }
+.manual > button { margin: 0; padding-block: .65rem; }
+.identityReview, .supplementDetails { padding-block: .5rem; }
+.identityReview > p { margin-block: 1rem .5rem; }
+.supplementDetails > summary { margin-bottom: .75rem; }
+.actions { display: flex; flex-wrap: wrap; gap: .75rem; }
 .supplement { display: grid; gap: 1rem; border-top: 1px solid var(--gml-line); padding-top: 1.75rem; margin-top: .5rem; }
 .supplement > p:empty { display: none; }
 @media (max-width: 640px) { .manual { grid-template-columns: 1fr; gap: .8rem; } .manual > button { justify-self: start; } .panel { margin-block: 1.5rem; } }

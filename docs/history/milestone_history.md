@@ -2,6 +2,17 @@
 
 Status: bounded historical entries with compatibility navigation. Current adopted facts belong to the [handoff](../../PROJECT_HANDOFF.md), not an append-only production log. Historical approvals/windows cannot be inherited.
 
+## October2 — Steam identity completion and preparation visuals
+
+[Primary record](../project/steam-identity-completion.md): items24/25 implemented
+from fd8a540; local focused/unit/HTTP/restricted-PG and EN/CN/TW320/390/640 checks
+passed. Exact Steam review creates a separately confirmed revision; verified Wiki
+cross-IDs complete missing Steam mapping. Extension steps are explicit and
+collapsed, controls aligned, artwork complete and placeholder centered. Material
+CI/deployment/live acceptance pending. No production SQL/permission change.
+Item22 installed Chrome three-language acceptance and item23 real God of War2018
+preparation now confirmed; hosted Send and other25-item exits remain open.
+
 ## October2 — Source identity URLs and unavailable-result guidance
 
 [Primary record](../project/source-identity-resolution.md): material14f287fbe1799990b53bd28f066197659029748d,

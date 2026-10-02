@@ -148,6 +148,8 @@ class JointBinding(Closed):
         if self.method == "author_confirmed_candidate" and self.stream not in {
             "opencritic",
             "itad",
+            "steam_store",
+            "steam_reviews",
         }:
             raise ValueError("Candidate confirmation is not adopted for this stream.")
         canonical_methods = {

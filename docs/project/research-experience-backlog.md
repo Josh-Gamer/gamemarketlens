@@ -1,7 +1,7 @@
 # Research experience backlog and discovery priority
 
 Role: implementation evidence for discovery and neutral-identity foundations, and
-current remaining-work guide for the author's approved twenty-three-item backlog.
+current remaining-work guide for the author's approved twenty-five-item backlog.
 Observation: 2026-10-02. Discovery base: aa84d2b7d924c6b79781174eb4ab73691073f18a;
 neutral-identity base: 01993285ddac664a9742faa3d3c2f3cbab222031.
 Git delivery/CI/deployment receipts belong to the rolling handoff and one ledger entry.
@@ -54,8 +54,9 @@ restoration. Local60 tests, builds and synthetic320/390/640 acceptance passed;
 CI/delivery receipts belong to the handoff. The author rejected the installed
 Chrome popup width; the [layout correction](popup-library-layout.md) removes its
 viewport-dependent width constraint. The author reloaded and confirmed normal
-Chrome popup width. Installed language/Edge appearance and hosted Send remain
-unaccepted. Item7's acquisition/age-decision flow stays separate.
+Chrome popup width and all three installed languages. Edge appearance and hosted
+Send remain unaccepted. Item24 affects the website-to-extension acceptance path;
+it does not undo those installed Chrome visual checks.
 The successful-report focus refinement belongs to item4.
 
 Item23: [Source identity URL compatibility and conflict guidance](source-identity-resolution.md)
@@ -64,7 +65,20 @@ with cross-source URL regression coverage. Unavailable results explain the reaso
 and direct users to another verified game, in all three UI languages. Local
 identity/source/UI tests and keyboard/reflow checks passed. Material CI and live
 God of War selection receipts belong to the handoff; neither implementation alone
-nor synthetic verification establishes deployed acceptance.
+nor synthetic verification establishes deployed acceptance. The
+[October2 follow-up](steam-identity-completion.md#adjacent-acceptance-boundaries)
+accepted real God of War2018 preparation after account A login, without generation.
+
+Item24: [Steam identity completion and explicit extension steps](steam-identity-completion.md)
+replace the protected redisplay-only Find action with exact-ID inspection and
+separate confirmation for a missing binding. Automatic verified Wikidata Steam
+completion preserves independent evidence. Conflicts remain visible; extension
+page-content steps start collapsed. Local unit/HTTP/PG/browser checks passed;
+material CI, deployment and hosted extension/manual-input acceptance remain open.
+
+Item25: [Preparation image fit and placeholder](steam-identity-completion.md)
+show the full artwork with contain and a centered, larger brand SVG. Three-language
+320/390/640 reflow and keyboard checks passed; live acceptance remains open.
 
 A delivered UI language is not a translated report; a selected identity is not
 substantive evidence. The above is not full public/human/Release acceptance.

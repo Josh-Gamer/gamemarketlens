@@ -6,29 +6,30 @@ This is a rolling snapshot, not an append-only history. Start with [AGENTS](AGEN
 
 ## Fresh authority and baseline
 
+[Items24/25 Steam completion and preparation visuals](docs/project/steam-identity-completion.md)
+are implemented on codex/steam-identity-completion from
+fd8a540a9701d0108e84bdc2d2138928ff544519. Exact Steam inspection/explicit confirmation,
+independent Wikidata Steam cross-ID completion, collapsed extension steps, aligned
+controls and complete artwork passed focused tests, restricted task-PG and
+three-language320/390/640 browser checks. Material CI/deployment and hosted
+manual-input/Check/Send acceptance are pending. No production SQL, schema or
+permission change; r6pv0035/SC6 and source/capture limits remain.
+
 [Item23 source identity compatibility](docs/project/source-identity-resolution.md)
-delivered through codex/source-identity-resolution / FF / main at
-14f287fbe1799990b53bd28f066197659029748d,
+remains delivered at14f287fbe1799990b53bd28f066197659029748d,
 tree7f2b668986ebb4e1ae4b989c00420cc24044efaf.
-[Full CI36971477294](https://github.com/Josh-Gamer/game-market-intelligence-agent/actions/runs/36971477294) /
-job110726170789 passed10292 backend/two existing skips,927 frontend,155 extension,
-883-file Ruff,686-file Linux/win32 typing, guarded CLI and protected builds.
-Render Auto-Deploy dep-davkkoojo6nc738mpbq0 reached Live at14f287f on October2,
-duration1m29s. IGDB repeated internal hyphens survive discovery/selection/edition
-references; OpenCritic accepts one terminal slash. Exact IDs, source hosts and
-unsafe-path exclusions remain. Unavailable matches have actionable EN/CN/TW copy.
-Local identity/source regressions and320/390/640 keyboard/reflow passed.
-The pre-fix God of War failure and bounded cross-source audit remain in the
-primary record. Post-deploy account A session was expired; the GML login page is
-preserved for user handoff. Real repaired God of War selection is NOT YET ACCEPTED.
-No report generation, deletion, model call, database migration or permission change
-was performed in this slice. Schema r6pv0035/SC6 and source/capture limits remain.
+CI36971477294/job110726170789 passed10292 backend/two existing skips,927 frontend,
+155 extension,883-file Ruff,686-file Linux/win32 typing, CLI/builds.
+Render dep-davkkoojo6nc738mpbq0 reached Live at14f287f.
+October2 post-login God of War2018 preparation was accepted at06:25:17.589345Z,
+WikiQ18345138/IGDB19560, artwork loaded and Generate enabled; A3/5 unchanged.
+No generation/deletion/model call. Prior expiry/failures remain recorded.
 
 [Popup/Library correction](docs/project/popup-library-layout.md) remains delivered
-at636dc29 with full CI36966492994. The author confirmed installed Chrome width;
-hosted A3/5 showed120x160 tiles, centered fallback, stable lineage and cached
-Genshin artwork. Missing-image404, fresh-cover cache miss, installed language/Edge
-appearance and hosted Send remain separate open checks.
+at636dc29 with full CI36966492994. The author confirmed installed Chrome width
+and all three languages. Hosted A3/5 showed120x160 tiles, centered fallback,
+stable lineage and cached Genshin artwork. Missing-image404, fresh-cover cache
+miss, Edge appearance and hosted Send remain separate open checks.
 
 [Edition/base foundation](docs/project/edition-base-research.md) remains corrected
 at ed17485, covered by subsequent full CI. Selected/base evidence survives
@@ -40,12 +41,11 @@ and a19-page zero-image PDF with disk hash/all-page rendering; its404 remains.
 [Steam age decisions](docs/project/steam-access-choice.md) and native supplements
 remain delivered, with hosted age/Send acceptance open. Full public, native Save As
 and real200% acceptance are not implied. Item14 translations and the other
-[23-item exits](docs/project/research-experience-backlog.md) remain active.
+[25-item exits](docs/project/research-experience-backlog.md) remain active.
 
-Fresh native fetch/FETCH_HEAD/HEAD/main/origin/main/direct remote and GitHub agreed
-at14f287f, with both worktrees clean, before this compact two-file correction.
-Resolve its eventual SHA from fresh Git. No PR/tag/Release; delivery was authorized,
-but no executable tag or Release contract was part of this slice.
+At this slice's start, fresh native fetch/FETCH_HEAD/HEAD/main/origin/main/direct
+remote and GitHub agreed atfd8a540 with the assigned worktree clean. Reconcile
+again before delivery. No PR/tag/Release is part of this direct-delivery slice.
 
 [Automatic preparation artwork](docs/project/preparation-artwork.md) delivered
 through codex/preparation-artwork / FF / main, final material

@@ -16,7 +16,7 @@ export function NativeSourcePanel({ identity, active, locked, onBusy, onConfirme
   const workflow = useReportWorkflow(), prefix = useId();
   const available = (["opencritic", "itad"] as const).filter(source =>
     identity.requested_streams.includes(source) && !identity.bound_streams?.includes(source));
-  const [provider, setProvider] = useState<ReviewProvider>(available[0] ?? "opencritic");
+  const [provider, setProvider] = useState<Exclude<ReviewProvider, "steam_store">>(available[0] ?? "opencritic");
   const [input, setInput] = useState("");
   const [review, setReview] = useState<NativeReview | null>(null);
   const [confirmed, setConfirmed] = useState(false);

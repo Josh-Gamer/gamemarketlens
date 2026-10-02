@@ -141,7 +141,9 @@ export function JointReportWorkspace({ identity, parent, active = true, onReport
         if (supplementBusy) event.preventDefault();
       }}><UiText text={"Steam page access and optional supplement"} /></summary>
       <JointSteamSupplementPanel key={JSON.stringify(identity.selection)}
-        identity={identity} active={active} locked={pending || nativeBusy} previousReportId={completed?.data.run_metadata.report_id ?? null}
+        identity={identity} active={active} locked={pending || nativeBusy}
+        onIdentityConfirmed={!completed ? onIdentityChange : undefined} showSupplement={!!access}
+        previousReportId={completed?.data.run_metadata.report_id ?? null}
         onBusy={setSupplementBusy} onResult={next => {
           setReply(next);
           if (next.data && "json_export" in next.data) setCompleted({ data: next.data, capture: next.capture });

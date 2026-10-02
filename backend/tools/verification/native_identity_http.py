@@ -53,6 +53,7 @@ async def verify(
     preparation=False,
     supplement=False,
     edition=False,
+    steam_review=False,
 ):
     admin, runtime, url, roles, receiver, checker, owners = resources
 
@@ -223,7 +224,7 @@ async def verify(
 
     fixture = (
         LargeWikidataFixtures(wikidata_bytes or 8192)
-        if wikidata_bytes or supplement
+        if wikidata_bytes or supplement or steam_review
         else TrialFixtures()
     )
     if edition:
@@ -285,6 +286,12 @@ async def verify(
                     traceback.print_exception,
                 ):
                     return await client.post(path, json=body, headers=headers[index])
+
+            if steam_review:
+                from tools.verification.steam_identity_http import verify as review
+
+                await review(client, post, headers, fixture, model)
+                return
 
             if edition:
                 from tools.verification.edition_base_http import (

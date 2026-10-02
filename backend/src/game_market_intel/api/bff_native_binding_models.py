@@ -16,7 +16,7 @@ class NativeBindingRequest(Closed):
     action: Literal["review_source"]
     stage: Literal["inspect", "confirm"]
     selection: JointSelection
-    provider: Literal["opencritic", "itad"]
+    provider: Literal["opencritic", "itad", "steam_store"]
     provider_id: str = Field(min_length=1, max_length=36)
     record: NativeGameRecord | None = None
 
@@ -24,10 +24,9 @@ class NativeBindingRequest(Closed):
     def exact_request(self) -> Self:
         if self.provider == "itad":
             valid_uuid(self.provider_id)
-        elif (
-            re.fullmatch(r"[1-9][0-9]{0,9}", self.provider_id) is None
-            or int(self.provider_id) > 2_147_483_647
-        ):
+        elif re.fullmatch(r"[1-9][0-9]{0,9}", self.provider_id) is None or int(
+            self.provider_id
+        ) > (4_294_967_295 if self.provider == "steam_store" else 2_147_483_647):
             raise ValueError("Source ID is invalid.")
         if self.stage == "inspect":
             if self.record is not None:

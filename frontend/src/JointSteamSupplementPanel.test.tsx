@@ -28,23 +28,26 @@ function pair(currentIdentity = identity) {
     expires_at: new Date(Date.now() + 60000).toISOString(), research_object: supplementSelection(currentIdentity) };
 }
 const reply = (data: unknown) => ({ data, warnings: [], errors: [] });
-let invalidate: () => void;
+const invalidations = new Set<() => void>();
+const invalidate = () => invalidations.forEach(fn => fn());
 beforeEach(() => {
+  invalidations.clear();
   vi.resetAllMocks();
   mocks.workflow.canGenerate.mockReturnValue(true); mocks.workflow.current.mockReturnValue(true);
   mocks.workflow.inFlight.mockReturnValue(true);
-  mocks.workflow.onInvalidation.mockImplementation(fn => { invalidate = fn; return () => undefined; });
+  mocks.workflow.onInvalidation.mockImplementation(fn => { invalidations.add(fn); return () => invalidations.delete(fn); });
   mocks.workflow.beginJointSteamSupplement.mockImplementation(async () => reply(pair()));
   mocks.workflow.cancelJointSteamSupplement.mockResolvedValue(reply({ cancelled: true }));
 });
 afterEach(() => vi.useRealTimers());
 function mount(currentIdentity = identity) {
   const result = vi.fn(), busy = vi.fn();
-  const view = render(<JointSteamSupplementPanel identity={currentIdentity} active locked={false} previousReportId={null} onBusy={busy} onResult={result} />);
+  const view = render(<JointSteamSupplementPanel identity={currentIdentity} active locked={false} previousReportId={null} onBusy={busy} onResult={result} onIdentityConfirmed={vi.fn()} />);
+  fireEvent.click(screen.getByText("Add page content through the extension"));
   return { ...view, result, busy };
 }
 async function prepare() {
-  expect(screen.getByRole("button", { name: "Find Steam candidates" })).not.toBeVisible();
+  expect(screen.queryByRole("button", { name: "Find Steam candidates", hidden: true })).not.toBeInTheDocument();
   fireEvent.click(screen.getByRole("button", { name: "Supplement Steam store page" }));
   await screen.findByText("Waiting for your explicit Send. No model task is running.");
   await act(async () => undefined);
@@ -114,6 +117,7 @@ it("cancels despite full report capacity and prevents changing identity while wa
   const view = mount(); await prepare();
   expect(view.busy).toHaveBeenLastCalledWith(true);
   fireEvent.click(screen.getByText("Review Steam identity"));
+  fireEvent.click(screen.getByText("Verify another Steam link"));
   expect(screen.getByRole("textbox", { name: "Steam AppID or store link" })).toBeDisabled();
   mocks.workflow.canGenerate.mockReturnValue(false);
   fireEvent.click(screen.getByRole("button", { name: "Cancel supplement" }));

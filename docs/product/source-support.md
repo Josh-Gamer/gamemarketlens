@@ -65,8 +65,15 @@ Exclusions are saved and shown; missing evidence is never invented.
 OpenCritic and ITAD can collect by their own verified IDs without an IGDB request.
 ITAD info/prices use its game UUID; a Steam AppID is optional. An exact missing
 source record can be inspected and explicitly confirmed for the selected base
-game. Confirmation re-reads the record and rejects identity drift or conflicting
-Steam IDs before saving a new owned selection revision. An independently confirmed
+game. This includes a missing Steam identity: the exact English public product
+page is inspected, then separately confirmed; an age gate remains a user handoff.
+Confirmation re-reads the record and rejects identity drift or conflicting
+Steam IDs before saving a new owned selection revision. A freshly verified
+Wikidata same-game IGDB/Steam cross-ID can also complete a missing IGDB Steam
+relationship. Missing IGDB data alone does not discard independently verified
+Steam evidence; contradictory IDs remain conflicts. The
+[Steam completion record](../project/steam-identity-completion.md) owns these
+bounded changes and their local/live acceptance distinction. An independently confirmed
 record does not inherit an unrelated missing Steam relationship. This does not
 authorize new suppliers, free-form URLs or model-based identity guessing.
 New private joint Wikidata collection preserves bounded statement-local

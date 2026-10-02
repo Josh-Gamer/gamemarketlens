@@ -1484,5 +1484,15 @@
   "Steam page access and optional supplement": "Steam 頁面存取與選用補充",
   "Selected edition: {edition}. Verified base game: {base}. Shared evidence is labelled by game; a base-game price is not this edition’s price.": "所選版本：{edition}；已核實的遊戲本體：{base}。共用資料會註明對應遊戲；本體價格不代表此版本的價格。",
   "Selected edition: {edition}. Verified base game: {base}. This chapter includes base-game evidence; it does not establish edition-exclusive features or prices.": "所選版本：{edition}；已核實的遊戲本體：{base}。本章包含遊戲本體的資料，不能據此確認版本專屬內容或價格。",
-  "Prices below are for the base game {base}. No verified price for {edition} is available.": "以下價格屬於遊戲本體 {base}，尚無經過核實的 {edition} 價格。"
+  "Prices below are for the base game {base}. No verified price for {edition} is available.": "以下價格屬於遊戲本體 {base}，尚無經過核實的 {edition} 價格。",
+  "Verify another Steam link": "核驗其他 Steam 連結",
+  "Add a Steam identity": "補充 Steam 身分",
+  "Enter a Steam link or AppID to read its game details. Review and confirm the relationship before it is added. Existing verified IDs are not replaced by this check.": "輸入 Steam 連結或 AppID，先核驗遊戲詳情，再確認關聯。核驗不會取代既有的已驗證編號。",
+  "Verify Steam input": "核驗 Steam 輸入",
+  "Enter a valid Steam AppID or an HTTPS Steam store app link.": "請輸入有效的 Steam AppID 或 HTTPS Steam 商店遊戲連結。",
+  "This Steam AppID conflicts with the existing verified identity. Keep the current binding or return to search and select the correct game.": "此 Steam AppID 與既有的已驗證身分衝突。請保留目前關聯，或返回搜尋並選擇正確遊戲。",
+  "Confirm Steam relationship": "確認 Steam 關聯",
+  "Relationship confirmed by you. Evidence:": "由你確認的關聯。依據：",
+  "No Steam identity is linked yet. Add a store link below to verify it.": "尚未關聯 Steam 身分。可在下方補充商店連結並核驗。",
+  "Add page content through the extension": "透過擴充功能補充頁面內容"
 }

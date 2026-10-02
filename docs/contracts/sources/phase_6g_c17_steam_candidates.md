@@ -29,6 +29,14 @@ URL and cross-ID evidence references. The approved [native supplement amendment]
 extends the closed selection to Wikidata and Steam as well as IGDB, preserving
 exact source ID, title and revision. Manual input must agree with the binding;
 C17 cannot create a new provider grant or silently replace a configured identity.
+The approved [item24 amendment](../../project/steam-identity-completion.md)
+supersedes only the protected Find redisplay and manual-must-already-match
+restriction above: the protected UI shows existing verified identity directly;
+an explicit exact Steam page inspection and separate relationship confirmation
+may add a missing binding in a new owned revision. It re-reads the page, retains
+source accounting and rejects drift or contrary verified IDs. Page-content
+supplement remains a separate collapsed action. Legacy discovery and all other
+C17 identity, pairing, access, permission and persistence constraints remain.
 No Steam search or model discovery occurs inside Generate.
 
 ## Direct generation and optional supplement

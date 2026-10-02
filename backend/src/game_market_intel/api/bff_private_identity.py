@@ -26,6 +26,7 @@ from game_market_intel.research_reports.joint_contract import (
     JointScope,
     JointStop,
     OutcomeReason,
+    Stream,
 )
 
 
@@ -89,7 +90,10 @@ async def _selected_wikidata_binding(
     if existing is not None:
         if existing.provider_id != qid:
             raise JointStop("identity_conflict")
-        if not discover_critic:
+        if not discover_critic and (
+            not auxiliary_conflicts
+            or any(b.stream == "steam_store" for b in scope.bindings)
+        ):
             return ()
     # Client-supplied QIDs are hints only. Never promote a name match into a binding.
     async with asyncio.timeout(8):
@@ -169,8 +173,39 @@ async def _selected_wikidata_binding(
     if base is not None:
         wiki_binding = label_base(wiki_binding, base)
     result: tuple[JointBinding, ...] = () if existing is not None else (wiki_binding,)
+    if (
+        auxiliary_conflicts
+        and steam is None
+        and scope.steam_edition is None
+        and row.igdb_game_ids == (igdb,)
+        and len(row.steam_application_ids) == 1
+        and not any(
+            e.stream in {"steam_store", "steam_reviews"}
+            and e.reason == "identity_conflict"
+            for e in scope.binding_exclusions
+        )
+        and not any(b.stream == "steam_store" for b in scope.bindings)
+    ):
+        app_id = row.steam_application_ids[0]
+        steam_streams: tuple[Stream, ...] = ("steam_store", "steam_reviews")
+        result += tuple(
+            JointBinding(
+                stream=stream,
+                provider_id=app_id,
+                selected_title=base.title if base else scope.research_object.title,
+                method="official_cross_id",
+                evidence_references=(
+                    f"wikidata:{qid}/igdb:{igdb}",
+                    f"wikidata:{qid}/steam:{app_id}",
+                ),
+                game_type="unknown",
+                platform="provider_native",
+                region="US",
+            )
+            for stream in steam_streams
+        )
     critic_id = opencritic_id(payload, qid) if discover_critic else None
-    if critic_id is not None and row.igdb_game_ids == (igdb,):
+    if row.igdb_game_ids == (igdb,) and critic_id is not None:
         result += (
             JointBinding(
                 stream="opencritic",
@@ -187,7 +222,8 @@ async def _selected_wikidata_binding(
         )
     return tuple(
         label_base(binding, base)
-        if base is not None and binding.stream == "opencritic"
+        if base is not None
+        and binding.stream in {"opencritic", "steam_store", "steam_reviews"}
         else binding
         for binding in result
     )

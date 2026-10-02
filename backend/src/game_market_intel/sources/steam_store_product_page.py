@@ -8,7 +8,10 @@ from dataclasses import dataclass
 from datetime import UTC, datetime
 from typing import Literal
 
-from game_market_intel.identity.models import normalize_bounded_text
+from game_market_intel.identity.models import (
+    normalize_bounded_text,
+)
+from game_market_intel.sources.native_game_record import NativeGameRecord
 from game_market_intel.sources.steam_store_html import (
     TITLE_BYTES,
     TITLE_SCALARS,
@@ -67,10 +70,39 @@ class SteamStoreProductPageService:
         self._utc_clock = utc_clock
         self._active_guard = threading.Lock()
 
+    async def inspect_record(self, steam_app_id: int) -> NativeGameRecord:
+        """Read the exact source identity without claiming a cross-game match."""
+        projection = await self._acquire(steam_app_id, None)
+        return NativeGameRecord(
+            provider="steam_store",
+            provider_id=str(steam_app_id),
+            title=projection.validated_title,
+            source_url=f"https://store.steampowered.com/app/{steam_app_id}/",
+            steam_app_id=steam_app_id,
+            game_type="unknown",
+        )
+
     async def acquire(
         self,
         steam_app_id: int,
         expected_title: str,
+        *,
+        allow_title_case_variants: bool = False,
+    ) -> SteamStoreProductPageProjectionV1:
+        if expected_title is None:
+            raise SteamStoreProductPageError(
+                "research_report_input", "A confirmed Steam title is required.", 400
+            )
+        return await self._acquire(
+            steam_app_id,
+            expected_title,
+            allow_title_case_variants=allow_title_case_variants,
+        )
+
+    async def _acquire(
+        self,
+        steam_app_id: int,
+        expected_title: str | None,
         *,
         allow_title_case_variants: bool = False,
     ) -> SteamStoreProductPageProjectionV1:
@@ -81,11 +113,15 @@ class SteamStoreProductPageService:
                 400,
             )
         try:
-            normalized_title = normalize_bounded_text(
-                expected_title,
-                minimum_scalars=1,
-                maximum_scalars=TITLE_SCALARS,
-                maximum_bytes=TITLE_BYTES,
+            normalized_title = (
+                normalize_bounded_text(
+                    expected_title,
+                    minimum_scalars=1,
+                    maximum_scalars=TITLE_SCALARS,
+                    maximum_bytes=TITLE_BYTES,
+                )
+                if expected_title is not None
+                else None
             )
         except ValueError:
             raise SteamStoreProductPageError(

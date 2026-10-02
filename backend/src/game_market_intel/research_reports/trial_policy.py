@@ -29,7 +29,10 @@ from game_market_intel.research_reports.models import (
 )
 from game_market_intel.research_reports.product_bundle import SingleGameBundleProof
 from game_market_intel.research_reports.selected_game_scope import private_game_type
-from game_market_intel.research_reports.steam_edition import SteamEdition
+from game_market_intel.research_reports.steam_cross_id import wikidata_steam_cross_id
+from game_market_intel.research_reports.steam_edition import (
+    SteamEdition,
+)
 from game_market_intel.sources.itad_projection import Closed
 
 TRIAL_VERSION: Literal["a-only-research-trial-v1"] = "a-only-research-trial-v1"
@@ -284,7 +287,23 @@ def trial_scope(
             else None
         )
         if (
-            binding.stream not in {"itad", "opencritic", "wikidata"}
+            binding.stream
+            not in {"itad", "opencritic", "wikidata", "steam_store", "steam_reviews"}
+            or (
+                binding.stream in {"steam_store", "steam_reviews"}
+                and (
+                    not window.private_access
+                    or steam_edition is not None
+                    or binding.stream in exclusions
+                    or not wikidata_steam_cross_id(
+                        (*bindings, *additional_bindings),
+                        str(
+                            binding_base.igdb_id if binding_base else selection.igdb_id
+                        ),
+                        base=binding_base,
+                    )
+                )
+            )
             or binding.stream in present
             or binding.method != "official_cross_id"
             or (binding.stream == "wikidata" and not window.private_access)

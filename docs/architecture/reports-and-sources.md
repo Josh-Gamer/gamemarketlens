@@ -10,7 +10,13 @@ The private native-source profile adds exact Wikidata/Steam canonical selections
 without encoding their IDs as IGDB IDs. Every collector retains its own provider
 ID. Bounded source-record review rechecks the account, reads one supplier record,
 and requires explicit confirmation before creating a new owned manifest revision;
-it never generates evidence or a report by itself. Native critic/price projections
+it never generates evidence or a report by itself. Exact Steam record review can
+complete a missing base-game binding after a separate author confirmation and
+supplier re-read; it does not overwrite a conflicting verified AppID. Automatic
+completion can retain a verified Wikidata IGDB/Steam chain when IGDB omits Steam.
+The [Steam completion record](../project/steam-identity-completion.md) preserves
+source accounting, owner/revision checks and independent evidence provenance.
+Native critic/price projections
 have closed discriminated bindings, while saved legacy bindings keep their bytes.
 The r4ni0032/SC4 migration changes exact admitted function bodies and the security
 marker, preserving existing data and grants; it is never run at application
