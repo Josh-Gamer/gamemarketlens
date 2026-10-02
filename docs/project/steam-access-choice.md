@@ -7,8 +7,19 @@ expanded return union. Its default path now explicitly asserts report/insufficie
 results. Focused50 tests, three-root strict typing and format/lint passed after
 that correction. One focused typing command first omitted the src search root,
 producing182 import-derived errors; the corrected command includes src plus unit
-and integration paths, without ignores or dependency changes. Corrected complete
-CI and deployment remain pending; Git receipts belong to the handoff.
+and integration paths, without ignores or dependency changes. Automatic corrected
+CI36954056391 passed its backend gates but excluded frontend/extension scope.
+Explicit full CI36954096772 passed10209 backend tests (two existing skips), both
+strict typing platforms and guarded CLI, then failed one of884 frontend cases:
+the conflicted native-source confirmation heading was absent at its wait deadline.
+The unchanged owning file passed nine tests locally; the exact CI cause remains
+unproven. Inspection found an unhandled artwork route in its fixture and repeated
+whole-page role queries. The fixture now returns the normal unavailable-image
+response; confirmation queries are scoped and mounted controls reused. The
+conflict path also asserts that only inspection was dispatched. Assertions,
+runner settings and wait budgets remain intact. Seventeen affected tests across
+two files and frontend typecheck passed after this correction. Corrected full CI
+and deployment remain pending; Git receipts belong to the handoff.
 
 ## Approved behavior
 

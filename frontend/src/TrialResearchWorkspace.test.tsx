@@ -1,5 +1,5 @@
 /** @vitest-environment-options {"url":"https://127.0.0.1:8443/"} */
-import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import { AccountSession } from "./accountSession";
 import { AccountSessionBoundary } from "./AccountSessionBoundary";
@@ -87,6 +87,10 @@ function wire(prepared: Promise<Response>, privateAccess = false, alternatives =
       policy: "per_user_five_explicit_delete", retention_limit: 5, secure_erase_guaranteed: false
     } }));
     if (path === "/api/v1/game-identities/matches/resolve") return Promise.resolve(json(data.search));
+    if (path === "/api/v1/game-identities/trial/presentation") return Promise.resolve(new Response(
+      JSON.stringify({ data: null, warnings: [], errors: [{ code: "source_unavailable" }] }),
+      { status: 404, headers: { "Content-Type": "application/json" } }
+    ));
     expect(path).toBe("/api/v1/game-identities/trial/prepare");
     const body = init?.body ? JSON.parse(String(init.body)) : null;
     if (body?.action === "review_source" && sourceReply) return Promise.resolve(sourceReply(body));
@@ -209,21 +213,30 @@ it.each([false, true])("reviews a native source and blocks conflicted confirmati
   mount();
   await select();
   await waitFor(() => expect(document.getElementById("trial-preparation-heading")).toHaveFocus());
-  fireEvent.click(screen.getByText("Add a missing source"));
-  fireEvent.change(screen.getByRole("textbox", { name: "OpenCritic game ID" }), { target: { value: "42" } });
-  fireEvent.click(screen.getByRole("button", { name: "Inspect source record" }));
-  await waitFor(() => expect(screen.getByRole("heading", { name: "Confirm the source record" })).toHaveFocus());
-  expect(screen.getByRole("button", { name: "Generate report" })).toBeDisabled();
-  expect(screen.getByRole("button", { name: "Confirm source" })).toBeDisabled();
+  const generate = screen.getByRole("button", { name: "Generate report" });
+  const summary = screen.getByText("Add a missing source");
+  const source = within(summary.closest("details")!);
+  fireEvent.click(summary);
+  fireEvent.change(source.getByRole("textbox", { name: "OpenCritic game ID" }), { target: { value: "42" } });
+  const inspect = source.getByRole("button", { name: "Inspect source record" });
+  expect(inspect).toBeEnabled();
+  fireEvent.click(inspect);
+  const confirmation = await source.findByRole("heading", { name: "Confirm the source record" });
+  await waitFor(() => expect(confirmation).toHaveFocus());
+  expect(generate).toBeDisabled();
+  expect(source.getByRole("button", { name: "Confirm source" })).toBeDisabled();
   if (conflict) {
-    expect(screen.getByRole("alert")).toHaveTextContent("conflicts with a verified source ID");
+    expect(source.getByRole("alert")).toHaveTextContent("conflicts with a verified source ID");
     expect(screen.queryByRole("checkbox")).not.toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
-    await waitFor(() => expect(screen.getByRole("button", { name: "Inspect source record" })).toHaveFocus());
+    expect(requests.filter(r => (r.body as { action?: string })?.action === "review_source").map(r => r.body)).toEqual([
+      { action: "review_source", stage: "inspect", selection: data.identity.selection, provider: "opencritic", provider_id: "42" }
+    ]);
+    fireEvent.click(source.getByRole("button", { name: "Cancel" }));
+    await waitFor(() => expect(inspect).toHaveFocus());
   } else {
-    fireEvent.click(screen.getByRole("checkbox", { name: "I checked the source page and confirm that this record describes the selected game." }));
-    fireEvent.click(screen.getByRole("button", { name: "Confirm source" }));
-    await waitFor(() => expect(screen.queryByRole("heading", { name: "Confirm the source record" })).not.toBeInTheDocument());
+    fireEvent.click(source.getByRole("checkbox", { name: "I checked the source page and confirm that this record describes the selected game." }));
+    fireEvent.click(source.getByRole("button", { name: "Confirm source" }));
+    await waitFor(() => expect(source.queryByRole("heading", { name: "Confirm the source record" })).not.toBeInTheDocument());
     await waitFor(() => expect(screen.getByLabelText("IsThereAnyDeal game UUID")).toBeInTheDocument());
     const summary = screen.getByText("Add a missing source");
     if (!summary.closest("details")?.open) fireEvent.click(summary);
@@ -233,7 +246,7 @@ it.each([false, true])("reviews a native source and blocks conflicted confirmati
       { action: "review_source", stage: "confirm", selection: data.identity.selection, provider: "opencritic", provider_id: "42", record }
     ]);
   }
-  await waitFor(() => expect(screen.getByRole("button", { name: "Generate report" })).toBeEnabled());
+  await waitFor(() => expect(generate).toBeEnabled());
   expect(requests.some(r => r.path.includes("/research-reports/"))).toBe(false);
 });
 it("rejects preparation for a different game", async () => {
