@@ -33,6 +33,17 @@ No Steam search or model discovery occurs inside Generate.
 
 ## Direct generation and optional supplement
 
+The approved [item7 age-decision amendment](../../project/steam-access-choice.md)
+changes only private joint roots and same-scope children. An actual admitted Store
+age gate returns a closed non-report response before model dispatch. The attempt
+closes and releases undispatched holds before the user chooses extension steps,
+continuation with available evidence, or cancellation. Continue is a fresh
+authorized attempt, including identity, session, source and capacity checks; it
+cannot reuse an expired run or claimed child intent. Store requests are reused
+within an attempt. A later explicit attempt makes its own admitted requests.
+Reviews stay independent, missing coverage remains explicit, and no verification
+is automated. Historical one-root and legacy execution retain their behavior.
+
 R4 direct generation and its substantive-evidence threshold remain authoritative.
 A missing/age-gated Store stream does not disable independently qualified Steam
 Reviews. Reports may proceed with other substantive evidence without an extension.

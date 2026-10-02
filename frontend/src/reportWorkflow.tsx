@@ -4,6 +4,7 @@ import { TRANSPORT_MESSAGES } from "./transportDiagnostics";
 import type { ApiError } from "./types";
 import { isJointIdentity, isJointInsufficient, isJointRun,
   type JointIdentity, type JointInsufficient, type JointRunData, type JointScope } from "./jointReport";
+import { isJointSteamAccessRequired, type JointGenerationData, type JointSteamAccessRequired, type SteamAccessDecision } from "./jointSteamAccess";
 import { exact, same } from "./jointSchema";
 import { isTrialSearch, trialSelectionMatches, type TrialSearch, type TrialSelection } from "./trialResearch";
 import { selectedJoint, type SelectedJointResearchObject } from "./jointSelection";
@@ -211,8 +212,8 @@ export function createReportWorkflow(account: AccountSession | null) {
   async function generateJoint(
     operation: "available" | "runIntent", body: unknown, selected: SelectedJointResearchObject,
     signal?: AbortSignal, scope?: JointScope, parentId?: string,
-    supplement?: { appId: number; pageUrl: string; previous: string | null }
-  ): Promise<WorkflowReply<JointRunData | JointInsufficient>> {
+    supplement?: { appId: number; pageUrl: string; previous: string | null }, steamAppId?: number
+  ): Promise<WorkflowReply<JointGenerationData>> {
     const reportGuard = (value: unknown): value is JointRunData => isJointRun(value, selected) &&
       (!scope || same(value.json_export.descriptor.scope, scope)) &&
       value.run_metadata.report_id !== parentId &&
@@ -221,8 +222,8 @@ export function createReportWorkflow(account: AccountSession | null) {
         value.json_export.descriptor.steam_supplement.previous_report_id === supplement.previous &&
         value.run_metadata.report_id !== supplement.previous : !value.json_export.descriptor.steam_supplement);
     const generated = generationGuard(reportGuard);
-    const guard = (value: unknown): value is JointInsufficient | { result: JointRunData; history_capture: HistoryCapture } =>
-      isJointInsufficient(value) || generated(value);
+    const guard = (value: unknown): value is JointInsufficient | JointSteamAccessRequired | { result: JointRunData; history_capture: HistoryCapture } =>
+      isJointInsufficient(value) || (!supplement && isJointSteamAccessRequired(value, selected, steamAppId)) || generated(value);
     const reply = await request(operation, researchEnvelopeGuard(guard), body, signal);
     if (!reply.ok) return present(reply);
     if ("status" in reply.data) return { data: reply.data, warnings: [], errors: [] };
@@ -338,18 +339,22 @@ export function createReportWorkflow(account: AccountSession | null) {
         handoff: supplementSubmission(pairing, capture), previous_report_id: previous } },
       selectedJoint(identity.selection),
       signal, undefined, undefined, { appId: pairing.research_object.steam_app_id, pageUrl: capture.page_url, previous }),
-    runJointReport: (identity: JointIdentity, signal?: AbortSignal) => generateJoint("available",
-      { selection: identity.selection }, selectedJoint(identity.selection), signal),
+    runJointReport: (identity: JointIdentity, signal?: AbortSignal, decision?: SteamAccessDecision) => generateJoint("available",
+      { selection: identity.selection, ...(decision ? { steam_access_decision: decision } : {}) },
+      selectedJoint(identity.selection), signal, undefined, undefined, undefined,
+      identity.steam_candidate ? Number(identity.steam_candidate.binding.provider_id) : undefined),
 
-    runJointContinuation: (parent: BffReportDetail, intent: string, signal?: AbortSignal) => {
+    runJointContinuation: (parent: BffReportDetail, intent: string, signal?: AbortSignal, decision?: SteamAccessDecision) => {
       if (parent.json_export.schema_version !== "selected_joint_game_evidence_v1") throw new Error("Joint parent required.");
       const scope = parent.json_export.descriptor.scope, selected = scope.research_object;
       if (!["IGDB", "Wikidata", "Steam"].includes(selected.canonical_source)) throw new Error("Unsupported joint identity.");
-      return generateJoint("runIntent", { regeneration_intent_id: intent }, {
+      const steam = scope.bindings.find(binding => binding.stream === "steam_store");
+      return generateJoint("runIntent", { regeneration_intent_id: intent,
+        ...(decision ? { steam_access_decision: decision } : {}) }, {
         provider: selected.canonical_source.toLowerCase() as SelectedJointResearchObject["provider"],
         sourceGameId: selected.canonical_source_id,
         title: selected.title, selectionRevision: selected.revision
-      }, signal, scope, parent.summary.report_id);
+      }, signal, scope, parent.summary.report_id, undefined, steam ? Number(steam.provider_id) : undefined);
     },
     runIgdbGameProfileResearchReport: async (selected: SelectedAutomaticReportResearchObject, signal?: AbortSignal) =>
       account ? generate("igdb", (value): value is Extract<SelectedReportCore, { operation: "research_report_igdb_game_profile_run" }> =>

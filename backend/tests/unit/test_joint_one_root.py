@@ -128,11 +128,13 @@ class Case:
 
     def generate(self) -> JointReportExport | JointInsufficientResult:
         with authorization_scope(proof()):
-            return asyncio.run(
+            result = asyncio.run(
                 self.service.generate(
                     self.run, self.manifest, self.grants, self.model, "synthetic-model"
                 )
             )
+        assert isinstance(result, (JointReportExport, JointInsufficientResult))
+        return result
 
 
 @pytest.mark.parametrize("method", ["author_confirmed_candidate", "official_cross_id"])

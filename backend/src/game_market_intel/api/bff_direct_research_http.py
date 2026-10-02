@@ -71,6 +71,10 @@ from game_market_intel.identity.game_matches import (
     GameIdentityMatchServiceError,
     GameIdentityMatchServiceResult,
 )
+from game_market_intel.research_reports.joint_access import (
+    JointSteamAccessRequired,
+    SteamAccessDecision,
+)
 from game_market_intel.research_reports.joint_contract import JointStop
 from game_market_intel.research_reports.joint_selection import (
     NeutralTrialSelection,
@@ -144,6 +148,7 @@ type BorrowRuntime = Callable[[], AbstractAsyncContextManager[BffDirectResearchR
 
 
 class _SupplementOptions(TypedDict, total=False):
+    steam_access_decision: SteamAccessDecision
     steam_supplement: PreparedSteamSupplement
 
 
@@ -252,13 +257,19 @@ async def _operation(
     bind_session(context)
     using_available = operation == "available"
     supplement_action = None
+    steam_access_decision = None
     if using_available:
         assert type(request) is AvailableReportRequest
         supplement_action = request.steam_supplement
+        steam_access_decision = request.steam_access_decision
         operation, request = available_report_target(
             request,
             runtime.controlled_research.config if runtime.controlled_research else None,
         )
+        if steam_access_decision is not None and (
+            operation != "joint_game_evidence" or supplement_action is not None
+        ):
+            raise common.RejectedRequest()
     flow: Literal["control", "search", "generation"] = (
         "control"
         if supplement_action is not None
@@ -356,6 +367,10 @@ async def _operation(
                     supplement_options: _SupplementOptions = {}
                     if supplement is not None:
                         supplement_options["steam_supplement"] = supplement
+                    if steam_access_decision is not None:
+                        supplement_options["steam_access_decision"] = (
+                            steam_access_decision
+                        )
                     generated = await runtime.generate(
                         operation,
                         cast(DirectRequest, request),
@@ -364,7 +379,9 @@ async def _operation(
                         available_sources=using_available,
                         **supplement_options,
                     )
-                    if isinstance(generated, JointInsufficientData):
+                    if isinstance(
+                        generated, (JointInsufficientData, JointSteamAccessRequired)
+                    ):
                         body = encode_envelope(
                             ResearchEnvelope(data=generated),
                             MAX_GENERATION_RESPONSE_BYTES,

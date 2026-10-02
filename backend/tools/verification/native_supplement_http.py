@@ -8,6 +8,7 @@ from game_market_intel.identity.wikidata_transport import WikidataHttpResponse
 from tests.unit.test_private_research_identity import Wiki
 from tools.verification.opencritic_pg_flow import GENERATE, ledger
 from tools.verification.research_trial_http import PREPARE
+from tools.verification.steam_access_http import child_choice, root_choice
 
 
 class NativeSupplementWiki(Wiki):
@@ -28,7 +29,7 @@ class NativeSupplementWiki(Wiki):
         )
 
 
-async def verify(admin, client, post, headers, fixture, model):
+async def verify(admin, client, post, headers, fixture, model, owner):
     for source, source_id in (("Steam", "123456"), ("Wikidata", "Q42")):
         fixture.store.case = "ok"
         prepared = await post(
@@ -47,7 +48,9 @@ async def verify(admin, client, post, headers, fixture, model):
         candidate = identity["steam_candidate"]
         assert candidate["binding"]["provider_id"] == "123456"
         fixture.store.case = "age"
-        root = await post(GENERATE, dict(selection=selection))
+        root = await root_choice(
+            admin, client, post, headers, fixture, model, selection, owner
+        )
         assert root.status_code == 200, root.text
         data = root.json()["data"]
         assert data["history_capture"]["status"] == "saved"
@@ -55,6 +58,8 @@ async def verify(admin, client, post, headers, fixture, model):
         original = await client.get("/api/v1/reports/" + root_id, headers=headers[0])
         assert original.status_code == 200
         original_body = original.json()["data"]
+        if source == "Steam":
+            await child_choice(admin, client, post, headers, fixture, model, root_id)
         originals = {}
         for kind, artifact in original_body["artifacts"].items():
             response = await client.get(artifact["download_path"], headers=headers[0])

@@ -1461,5 +1461,12 @@
   "reference URL": "參考連結",
   "import URL": "匯入連結",
   "series ordinal": "系列序號",
-  "IGDB numeric ID": "IGDB 數字 ID"
+  "IGDB numeric ID": "IGDB 數字 ID",
+  "Steam requires an age check": "Steam 需要年齡驗證",
+  "Steam Store content could not be read. No model has run and no report has been saved for this attempt.": "暫時無法讀取 Steam 商店內容。本次嘗試尚未呼叫模型，也未產生或儲存報告。",
+  "You can complete Steam’s age check yourself and send the public product page with the extension, or continue using other available sources. The report will identify any missing Store content; Steam Reviews remain a separate source.": "你可以自行完成 Steam 年齡驗證，再透過擴充功能傳送公開商品頁面；也可以使用其他可用來源繼續產生報告。報告會註明缺少的商店內容，Steam 玩家評論仍作為獨立來源處理。",
+  "View extension steps": "查看擴充功能操作步驟",
+  "Continue with available sources": "使用現有來源繼續",
+  "Return to research to select this game and prepare a page supplement": "返回研究頁，選擇這款遊戲並準備頁面補充",
+  "Steam page access and optional supplement": "Steam 頁面存取與選用補充"
 }

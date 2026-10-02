@@ -27,6 +27,7 @@ from game_market_intel.api.research_report_examples import (
     projected_success_envelope_size,
 )
 from game_market_intel.identity.game_match_models import GameIdentityMatchResolveData
+from game_market_intel.research_reports.joint_access import JointSteamAccessRequired
 from game_market_intel.research_reports.joint_contract import SourceOutcome
 from game_market_intel.research_reports.joint_report import (
     JointReportExport,
@@ -485,6 +486,7 @@ class ResearchEnvelope(_Closed):
         | JointIdentityData
         | NativeBindingReview
         | JointInsufficientData
+        | JointSteamAccessRequired
         | JointSupplementPairing
         | JointSupplementCancelled
         | None

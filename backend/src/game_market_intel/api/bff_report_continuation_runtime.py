@@ -38,6 +38,10 @@ from game_market_intel.api.report_history import automatic_report_history_save_r
 from game_market_intel.research_reports.controlled_research import (
     ControlledResearchAdmission,
 )
+from game_market_intel.research_reports.joint_access import (
+    JointSteamAccessRequired,
+    SteamAccessDecision,
+)
 from game_market_intel.research_reports.joint_contract import JointDescriptor, JointStop
 from game_market_intel.research_reports.joint_selection import selection_for_scope
 from game_market_intel.research_reports.published_results import (
@@ -331,8 +335,11 @@ class BffReportContinuationRuntime:
             )
 
     async def generate_direct(
-        self, flow: OwnedContinuationFlow
-    ) -> PreparedDirectReport | JointInsufficientData:
+        self,
+        flow: OwnedContinuationFlow,
+        *,
+        steam_access_decision: SteamAccessDecision | None = None,
+    ) -> PreparedDirectReport | JointInsufficientData | JointSteamAccessRequired:
         self.require_available()
         binding = flow.binding
         if (
@@ -368,6 +375,10 @@ class BffReportContinuationRuntime:
             raise ContinuationUnavailable()
 
         descriptor = binding.regeneration_descriptor
+        if steam_access_decision is not None and not isinstance(
+            descriptor, JointDescriptor
+        ):
+            raise ContinuationUnavailable()
         prepared = await self.direct.generate(
             _DIRECT_FAMILIES[binding.generation_operation],
             request,
@@ -382,8 +393,9 @@ class BffReportContinuationRuntime:
                 if type(descriptor) is IgdbOpenCriticDescriptor
                 else None
             ),
+            steam_access_decision=steam_access_decision,
         )
-        if isinstance(prepared, JointInsufficientData):
+        if isinstance(prepared, (JointInsufficientData, JointSteamAccessRequired)):
             return prepared
         return self.prepare_child(prepared, binding)
 

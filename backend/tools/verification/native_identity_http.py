@@ -279,7 +279,7 @@ async def verify(
             if supplement:
                 from tools.verification.native_supplement_http import verify as capsule
 
-                await capsule(admin, client, post, headers, fixture, model)
+                await capsule(admin, client, post, headers, fixture, model, owners[0])
                 return
 
             if preparation:

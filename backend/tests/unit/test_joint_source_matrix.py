@@ -98,6 +98,7 @@ def run_fixture(
                 "synthetic-model",
             )
         )
+    assert isinstance(value, (JointReportExport, JointInsufficientResult))
     return value, admission, model
 
 

@@ -47,6 +47,10 @@ from game_market_intel.research_reports.controlled_research import (
     ControlledResearchAdmission,
     ControlledResearchConfiguration,
 )
+from game_market_intel.research_reports.joint_access import (
+    JointSteamAccessRequired,
+    SteamAccessDecision,
+)
 from game_market_intel.research_reports.joint_configuration import (
     FAMILY,
     JointConfiguration,
@@ -531,11 +535,17 @@ class BffTrialResearch:
         owner: UUID,
         selected: JointSelection,
         supplement: PreparedSteamSupplement | None = None,
-    ) -> PreparedDirectReport | JointInsufficientData:
+        *,
+        steam_access_decision: SteamAccessDecision | None = None,
+    ) -> PreparedDirectReport | JointInsufficientData | JointSteamAccessRequired:
         child = await self.direct(owner, selected)
         try:
             return await child.generate(
-                FAMILY, selected, owner=owner, steam_supplement=supplement
+                FAMILY,
+                selected,
+                owner=owner,
+                steam_supplement=supplement,
+                steam_access_decision=steam_access_decision,
             )
         finally:
             await child.aclose(clear_supplements=False)

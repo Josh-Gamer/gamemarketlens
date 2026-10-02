@@ -17,6 +17,10 @@ from game_market_intel.api.bff_joint_identity import (
     JointIdentityData,
     JointSteamCandidate,
 )
+from game_market_intel.research_reports.joint_access import (
+    JointSteamAccessRequired,
+    SteamAccessDecision,
+)
 from game_market_intel.research_reports.joint_configuration import JointConfiguration
 from game_market_intel.research_reports.joint_contract import JointStop
 from game_market_intel.research_reports.joint_publication import joint_run_metadata
@@ -95,7 +99,9 @@ class BffJointResearch:
         client: OpenAIClient,
         model: str,
         supplement: PreparedSteamSupplement | None = None,
-    ) -> PreparedDirectReport | JointInsufficientData:
+        *,
+        steam_access_decision: SteamAccessDecision | None = None,
+    ) -> PreparedDirectReport | JointInsufficientData | JointSteamAccessRequired:
         from game_market_intel.api.bff_direct_research_runtime import (
             PreparedDirectReport,
         )
@@ -120,6 +126,13 @@ class BffJointResearch:
             )
             if supplement is not None:
                 raise JointStop("identity_admission")
+        private_access = bool(
+            config.trial_window and config.trial_window.private_access
+        )
+        if steam_access_decision is not None and (
+            not private_access or supplement is not None
+        ):
+            raise JointStop("identity_admission")
         run = JointRun(
             operation.owner,
             operation.operation_id,
@@ -133,7 +146,12 @@ class BffJointResearch:
             client,
             model,
             supplement=supplement,
+            require_steam_access_choice=(
+                private_access and steam_access_decision is None and supplement is None
+            ),
         )
+        if isinstance(value, JointSteamAccessRequired):
+            return value
         if isinstance(value, JointInsufficientResult):
             return JointInsufficientData(outcomes=value.outcomes)
         result = JointResult(

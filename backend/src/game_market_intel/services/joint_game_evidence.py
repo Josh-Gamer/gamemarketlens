@@ -19,6 +19,7 @@ from game_market_intel.authentication.business_session import (
 from game_market_intel.identity.service import IdentityCredentials
 from game_market_intel.identity.transport import HttpxIgdbIdentityTransport
 from game_market_intel.research_reports.critic_cross_id import wikidata_critic_cross_id
+from game_market_intel.research_reports.joint_access import JointSteamAccessRequired
 from game_market_intel.research_reports.joint_configuration import (
     JointOneRootAuthorization,
 )
@@ -46,6 +47,7 @@ from game_market_intel.research_reports.joint_projection import (
     project_joint_source,
 )
 from game_market_intel.research_reports.joint_report import JointReportExport
+from game_market_intel.research_reports.joint_selection import selection_for_scope
 from game_market_intel.research_reports.joint_synthesis import synthesize_joint
 from game_market_intel.research_reports.providers.openai_provider import OpenAIClient
 from game_market_intel.services.joint_execution import JointExecution
@@ -399,7 +401,9 @@ class JointGameEvidenceService:
         client: OpenAIClient,
         model: str,
         supplement: PreparedSteamSupplement | None = None,
-    ) -> JointReportExport | JointInsufficientResult:
+        *,
+        require_steam_access_choice: bool = False,
+    ) -> JointReportExport | JointInsufficientResult | JointSteamAccessRequired:
         now = self.require_session_budget(run.owner)
         if self._one_root is not None:
             self._one_root.require_run(
@@ -439,6 +443,7 @@ class JointGameEvidenceService:
                     model,
                     execution,
                     supplement,
+                    require_steam_access_choice=require_steam_access_choice,
                 )
         except TimeoutError:
             raise JointStop("deadline") from None
@@ -458,7 +463,9 @@ class JointGameEvidenceService:
         model: str,
         execution: JointExecution,
         supplement: PreparedSteamSupplement | None = None,
-    ) -> JointReportExport | JointInsufficientResult:
+        *,
+        require_steam_access_choice: bool = False,
+    ) -> JointReportExport | JointInsufficientResult | JointSteamAccessRequired:
         scope = manifest.scope
         canonical_stream = scope.canonical_stream
         descriptor = JointDescriptor(
@@ -783,6 +790,20 @@ class JointGameEvidenceService:
                         )
                     ):
                         exclusions[dependent.stream] = "identity_conflict"
+        if (
+            require_steam_access_choice
+            and self._auxiliary_conflicts
+            and supplement is None
+        ):
+            if "steam_store" not in early:
+                early["steam_store"] = await guarded_collect("steam_store")
+            if early["steam_store"][0].reason == "age_gate":
+                # This attempt closes before the user decides. A later explicit
+                # continuation rechecks identity, source permissions and access.
+                return JointSteamAccessRequired(
+                    selection=selection_for_scope(scope),
+                    steam_app_id=int(bindings["steam_store"].provider_id),
+                )
         pending_streams = [stream for stream in STREAMS if stream not in early]
         tasks = [
             asyncio.create_task(guarded_collect(stream)) for stream in pending_streams

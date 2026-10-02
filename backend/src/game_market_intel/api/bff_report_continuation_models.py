@@ -14,6 +14,7 @@ from game_market_intel.api.report_regeneration import (
     RegenerationBrowserBeginRequest,
     RegenerationIntentRunRequest,
 )
+from game_market_intel.research_reports.joint_access import SteamAccessDecision
 from game_market_intel.services.steam_browser_handoff import (
     SteamBrowserHandoffBeginRequest,
     SteamBrowserHandoffCancelRequest,
@@ -29,6 +30,14 @@ type BrowserRequest = (
     | SteamBrowserHandoffCancelRequest
     | RegenerationBrowserBeginRequest
 )
+
+
+class BffRegenerationRunRequest(RegenerationIntentRunRequest):
+    """Private BFF decision; legacy continuation inputs remain unchanged."""
+
+    steam_access_decision: SteamAccessDecision | None = None
+
+
 type ContinuationRequest = BrowserRequest | RegenerationIntentRunRequest | EmptyRequest
 
 
@@ -65,7 +74,12 @@ def continuation_request(body: bytes, route: ContinuationRoute) -> ContinuationR
         if route == "create":
             return EmptyRequest.model_validate_json(body, strict=True)
         if route == "run":
-            return RegenerationIntentRunRequest.model_validate_json(body, strict=True)
+            model = (
+                BffRegenerationRunRequest
+                if "steam_access_decision" in value
+                else RegenerationIntentRunRequest
+            )
+            return model.model_validate_json(body, strict=True)
         if route == "initial":
             return _INITIAL.validate_json(body, strict=True)
         if route == "regeneration":

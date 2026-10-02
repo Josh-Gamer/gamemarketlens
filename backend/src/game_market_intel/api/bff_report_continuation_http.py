@@ -22,6 +22,7 @@ from game_market_intel.api.bff_direct_research_models import (
 from game_market_intel.api.bff_report_continuation_models import (
     MAX_CONTROL_BYTES,
     MAX_SUBMIT_BYTES,
+    BffRegenerationRunRequest,
     ContinuationRequest,
     ContinuationRoute,
     continuation_request,
@@ -59,6 +60,7 @@ from game_market_intel.api.report_regeneration import (
     regeneration_intent_data,
 )
 from game_market_intel.authentication.business_session import bind_session
+from game_market_intel.research_reports.joint_access import JointSteamAccessRequired
 from game_market_intel.services.owned_report_continuations import (
     ContinuationUnavailable,
 )
@@ -292,7 +294,15 @@ async def _execute_owned(
             if binding is not None:
                 await common.await_worker(partial(runtime.check_parent, owner, binding))
             if submission is None:
-                prepared = await runtime.generate_direct(flow)
+                if (
+                    isinstance(selected, BffRegenerationRunRequest)
+                    and selected.steam_access_decision is not None
+                ):
+                    prepared = await runtime.generate_direct(
+                        flow, steam_access_decision=selected.steam_access_decision
+                    )
+                else:
+                    prepared = await runtime.generate_direct(flow)
             else:
                 assert isinstance(selected, SteamBrowserHandoffSubmitRequest)
                 prepared = await runtime.generate_browser(
@@ -301,7 +311,7 @@ async def _execute_owned(
             completed = await completion_authorization(direct, value.metadata, context)
             if isinstance(completed, Response):
                 return completed
-            if isinstance(prepared, JointInsufficientData):
+            if isinstance(prepared, (JointInsufficientData, JointSteamAccessRequired)):
                 return Response(
                     encode_envelope(
                         ResearchEnvelope(data=prepared),

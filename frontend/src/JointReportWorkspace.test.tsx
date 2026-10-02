@@ -5,6 +5,7 @@ import { AccountSession } from "./accountSession";
 import { AccountSessionBoundary } from "./AccountSessionBoundary";
 import { BffTransport } from "./bffTransport";
 import { JointReportWorkspace } from "./JointReportWorkspace";
+import { protectedReportSummary } from "./reportWorkflow";
 import { GameResearchWorkspace } from "./GameMatchTechnicalPreviewWorkspace";
 import { RecentReportsWorkspace } from "./RecentReportsWorkspace";
 import { JOINT_OPERATION, type JointIdentity } from "./jointReport";
@@ -120,6 +121,97 @@ it("reopens immutable history and creates a partial child with the same scope", 
   expect(vi.mocked(HTMLElement.prototype.scrollIntoView).mock.instances.at(-1)).toBe(childTitle);
   expect(JSON.stringify(saved)).toBe(original);
   expect(paths.filter((p) => p.endsWith("/regeneration-intents/run"))).toHaveLength(1);
+});
+
+it("asks before generating, opens supplement steps, cancels without IO and continues only explicitly", async () => {
+  const active = session(), bodies: Record<string, unknown>[] = [];
+  const steam = value.descriptor.scope.bindings.find(binding => binding.stream === "steam_store")!;
+  const selected: JointIdentity = { ...identity, steam_candidate: { title: identity.selection.selected_title,
+    binding: steam, source_url: "https://store.steampowered.com/app/" + steam.provider_id + "/" } };
+  const choice = { operation: JOINT_OPERATION, status: "steam_access_required", selection: selected.selection,
+    steam_app_id: Number(steam.provider_id), reason: "age_gate", provider_call_count: 0, report_generated: false };
+  vi.stubGlobal("fetch", vi.fn((input: RequestInfo | URL, init?: RequestInit) => {
+    const path = String(input);
+    if (path === "/api/v1/session") return Promise.resolve(json(active));
+    if (path === "/api/v1/reports") return Promise.resolve(json({ reports: [], retention }));
+    expect(path).toBe("/api/v1/research-reports/available-sources");
+    const body = JSON.parse(String(init?.body)); bodies.push(body);
+    if (!body.steam_access_decision) return Promise.resolve(json(choice));
+    expect(body).toEqual({ selection: selected.selection, steam_access_decision: "continue_without_store" });
+    return Promise.resolve(json({ result: jointRun(value), history_capture: { status: "saved",
+      report_id: id, detail_path: "/api/v1/reports/" + id } }));
+  }));
+  mount(<JointReportWorkspace identity={selected} />);
+  const generate = await screen.findByRole("button", { name: "Generate report" });
+  await waitFor(() => expect(generate).toBeEnabled());
+  const disclosure = screen.getByText("Steam page access and optional supplement").closest("details")!;
+  expect(disclosure.open).toBe(false);
+  fireEvent.click(generate);
+  const heading = await screen.findByRole("heading", { name: "Steam requires an age check" });
+  await waitFor(() => expect(heading).toHaveFocus());
+  expect(bodies).toHaveLength(1);
+  expect(generate).toBeDisabled();
+  expect(screen.queryByRole("navigation", { name: "Joint report contents" })).not.toBeInTheDocument();
+  fireEvent.click(screen.getByRole("button", { name: "View extension steps" }));
+  expect(disclosure.open).toBe(true);
+  expect(disclosure.querySelector("summary")).toHaveFocus();
+  expect(bodies).toHaveLength(1);
+  expect(document.getElementById("gmi-steam-page-handoff-marker")).toBeNull();
+  fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+  expect(generate).toHaveFocus();
+  expect(generate).toBeEnabled();
+  expect(bodies).toHaveLength(1);
+  fireEvent.click(generate);
+  await screen.findByRole("heading", { name: "Steam requires an age check" });
+  fireEvent.click(screen.getByRole("button", { name: "Continue with available sources" }));
+  const reportTitle = await screen.findByRole("heading", { name: value.report.research_object.title, level: 2 });
+  await waitFor(() => expect(reportTitle).toHaveFocus());
+  expect(bodies).toHaveLength(3);
+  expect(screen.queryByRole("heading", { name: "Steam requires an age check" })).not.toBeInTheDocument();
+});
+
+it("closes the child confirmation before focusing the choice and uses a fresh intent to continue", async () => {
+  const active = session(), child = jointFixture(childFixture), original = JSON.stringify(saved);
+  const steam = value.descriptor.scope.bindings.find(binding => binding.stream === "steam_store")!;
+  let intents = 0;
+  const bodies: Record<string, unknown>[] = [];
+  vi.stubGlobal("fetch", vi.fn((input: RequestInfo | URL, init?: RequestInit) => {
+    const path = String(input);
+    if (path === "/api/v1/session") return Promise.resolve(json(active));
+    if (path === "/api/v1/reports") return Promise.resolve(json({ reports: [saved.summary], retention }));
+    if (path.endsWith("/regeneration-intents")) {
+      intents++;
+      return Promise.resolve(json({ operation: "research_report_regeneration_intent_create",
+        regeneration_intent_id: (intents === 1 ? "A" : "B").repeat(43), parent_report_id: id,
+        generation_operation: JOINT_OPERATION, report_family: "joint_game_evidence", execution_kind: "direct",
+        expires_at: new Date(Date.now() + 60000).toISOString(),
+        research_object: { research_object_id: saved.summary.research_object_id, title: saved.summary.research_object_title } }));
+    }
+    expect(path).toBe("/api/v1/research-reports/regeneration-intents/run");
+    const body = JSON.parse(String(init?.body)); bodies.push(body);
+    if (bodies.length === 1) return Promise.resolve(json({ operation: JOINT_OPERATION,
+      status: "steam_access_required", selection: identity.selection, steam_app_id: Number(steam.provider_id),
+      reason: "age_gate", provider_call_count: 0, report_generated: false }));
+    expect(body).toEqual({ regeneration_intent_id: "B".repeat(43), steam_access_decision: "continue_without_store" });
+    return Promise.resolve(json({ result: jointRun(child), history_capture: { status: "saved",
+      report_id: child.report.report_id, detail_path: "/api/v1/reports/" + child.report.report_id } }));
+  }));
+  mount(<JointReportWorkspace parent={{ kind: "protected", value: saved, summary: protectedReportSummary(saved.summary) }} />);
+  const generate = await screen.findByRole("button", { name: "Create same-scope report" });
+  await waitFor(() => expect(generate).toBeEnabled());
+  fireEvent.click(generate);
+  const dialog = await screen.findByRole("dialog", { name: "Generate a fresh report?" });
+  fireEvent.click(within(dialog).getByRole("button", { name: "Confirm new report" }));
+  const heading = await screen.findByRole("heading", { name: "Steam requires an age check" });
+  await waitFor(() => expect(heading).toHaveFocus());
+  expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  expect(screen.getByRole("link", { name: "Return to research to select this game and prepare a page supplement" })).toHaveAttribute("href", "/research");
+  expect(intents).toBe(1);
+  fireEvent.click(screen.getByRole("button", { name: "Continue with available sources" }));
+  await waitFor(() => expect(document.getElementById("joint-child-heading")).toHaveFocus());
+  expect(intents).toBe(2);
+  expect(bodies).toHaveLength(2);
+  expect(JSON.stringify(saved)).toBe(original);
 });
 
 it("keeps insufficient evidence separate, reports 503, and removes private state on 401", async () => {

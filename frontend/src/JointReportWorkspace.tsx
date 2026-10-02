@@ -3,7 +3,9 @@ import Button from "./components/ui/button";
 import { Card } from "./components/ui/surface";
 import { Dialog, DialogTitle, DialogContent, DialogActions } from "./components/ui/dialog";
 import { useReportWorkflow, type ReportHistoryDetail, type WorkflowReply, type ReportCapture } from "./reportWorkflow";
-import type { JointIdentity, JointRunData, JointInsufficient } from "./jointReport";
+import type { JointIdentity, JointRunData } from "./jointReport";
+import type { JointGenerationData, SteamAccessDecision } from "./jointSteamAccess";
+import { SteamAccessChoice } from "./SteamAccessChoice";
 import { JointCoverage } from "./JointEvidence";
 import { SessionConfirmation } from "./SessionConfirmation";
 import { JointReportResult } from "./JointReportResult";
@@ -28,7 +30,12 @@ export function JointReportWorkspace({ identity, parent, active = true, onReport
     !!parent.value.json_export.descriptor.steam_supplement;
   const [confirm, setConfirm] = useState(false);
   const [confirmationClosing, setConfirmationClosing] = useState(false);
-  const [reply, setReply] = useState<WorkflowReply<JointRunData | JointInsufficient> | null>(null);
+  const [reply, setReply] = useState<WorkflowReply<JointGenerationData> | null>(null);
+  const [supplementOpen, setSupplementOpen] = useState(!identity?.steam_candidate);
+  const generateButton = useRef<HTMLButtonElement | null>(null);
+  const supplementDetails = useRef<HTMLDetailsElement | null>(null);
+  const restoreGenerate = useRef(false);
+  const revealSupplement = useRef(false);
   const [completed, setCompleted] = useState<{ data: JointRunData; capture?: ReportCapture } | null>(null);
   const request = useRef<AbortController | null>(null);
   const alive = useRef(true);
@@ -53,8 +60,19 @@ export function JointReportWorkspace({ identity, parent, active = true, onReport
     if (!active) cancel();
     return () => { alive.current = false; cancel(); unregister(); };
   }, [active, identity, parent, workflow]);
-  async function generate() {
-    if (pending || supplementBusy || nativeBusy || sameScopeUnavailable || request.current || !active || !workflow.canGenerate() || (!identity && !parent)) return;
+  useLayoutEffect(() => {
+    if (!active || pending || supplementBusy || !workflow.current()) return;
+    if (restoreGenerate.current && !reply) {
+      restoreGenerate.current = false; generateButton.current?.focus();
+    }
+    if (revealSupplement.current && supplementOpen) {
+      revealSupplement.current = false;
+      supplementDetails.current?.scrollIntoView({ block: "start", behavior: "instant" });
+      supplementDetails.current?.querySelector("summary")?.focus({ preventScroll: true });
+    }
+  }, [active, pending, supplementBusy, reply, supplementOpen, workflow]);
+  async function generate(decision?: SteamAccessDecision) {
+    if (pending || supplementBusy || nativeBusy || sameScopeUnavailable || request.current || !active || !workflow.canGenerate() || (!identity && !parent) || (access && !decision)) return;
     const controller = new AbortController();
     request.current = controller;
     setPending(true);
@@ -62,13 +80,13 @@ export function JointReportWorkspace({ identity, parent, active = true, onReport
     setConfirm(false); setReply(null);
     const current = () => alive.current && !controller.signal.aborted && request.current === controller && workflow.inFlight();
     try {
-      let next: WorkflowReply<JointRunData | JointInsufficient>;
+      let next: WorkflowReply<JointGenerationData>;
       if (parent) {
         const intent = await workflow.createReportRegenerationIntent(parent, controller.signal);
         if (!current()) return;
         if (!intent.data) { setReply({ ...intent, data: null }); return; }
-        next = await workflow.runJointContinuation(parent.value, intent.data.regeneration_intent_id, controller.signal);
-      } else next = await workflow.runJointReport(identity!, controller.signal);
+        next = await workflow.runJointContinuation(parent.value, intent.data.regeneration_intent_id, controller.signal, decision);
+      } else next = await workflow.runJointReport(identity!, controller.signal, decision);
       if (!current()) return;
       setReply(next);
       if (next.data && "json_export" in next.data) setCompleted({ data: next.data, capture: next.capture });
@@ -78,14 +96,16 @@ export function JointReportWorkspace({ identity, parent, active = true, onReport
       }] });
     } finally { if (current()) { request.current = null; setPending(false); } }
   }
-  const insufficient = reply?.data && "status" in reply.data ? reply.data : null;
+  const status = reply?.data && "status" in reply.data ? reply.data : null;
+  const insufficient = status?.status === "insufficient_evidence" ? status : null;
+  const access = status?.status === "steam_access_required" ? status : null;
   return <section aria-label={t(parent ? "Joint same-scope report" : "Joint game research")}>
     <Card component="section" className={styles.result}>
       {identity ? <ResearchPreparation identity={identity} pending={pending} sourceControls={
         onIdentityChange && !completed ? <NativeSourcePanel identity={identity} active={active} locked={pending || supplementBusy}
           onBusy={setNativeBusy} onConfirmed={onIdentityChange} /> : undefined
       }>
-        <Button variant="contained" disabled={!active || pending || supplementBusy || nativeBusy || !workflow.canGenerate()} onClick={() => void generate()}>
+        <Button ref={generateButton} variant="contained" disabled={!active || pending || supplementBusy || nativeBusy || !!access || !workflow.canGenerate()} onClick={() => void generate()}>
           {pending ? <UiText text={"Generating report…"} /> : <UiText text={"Generate report"} />}
         </Button>
       </ResearchPreparation> : <>
@@ -93,7 +113,7 @@ export function JointReportWorkspace({ identity, parent, active = true, onReport
         <p><UiText text={"The saved parent stays unchanged. Bindings, requested streams, permissions, limits and report family remain the same."} /></p>
         <p><UiText text={"A fresh run uses admitted source and model allowances and can occupy one of your five saved slots."} /></p>
         {sameScopeUnavailable && <p><UiText text={"This report includes one-time browser input. Select the game and explicitly prepare a new supplement to create another report."} /></p>}
-        <Button variant="contained" disabled={!active || pending || supplementBusy || sameScopeUnavailable || !workflow.canGenerate()} onClick={() => setConfirm(true)}>
+        <Button ref={generateButton} variant="contained" disabled={!active || pending || supplementBusy || sameScopeUnavailable || !!access || !workflow.canGenerate()} onClick={() => setConfirm(true)}>
           {pending ? <UiText text={"Generating report…"} /> : <UiText text={"Create same-scope report"} />}
         </Button>
         <p role="status">{pending ? <UiText text={"Collecting bounded evidence and preparing one joint report…"} /> : ""}</p>
@@ -103,13 +123,30 @@ export function JointReportWorkspace({ identity, parent, active = true, onReport
         <h4><UiText text={"Insufficient evidence"} /></h4><p><UiText text={"No substantive evidence was acquired. Model calls: 0. No report was published or saved."} /></p>
         <JointCoverage outcomes={insufficient.outcomes} />
       </UiElement>}
+      {access && <SteamAccessChoice access={access}
+        enabled={active && !pending && !supplementBusy && !nativeBusy && !confirmationClosing && workflow.canGenerate()}
+        onContinue={() => void generate("continue_without_store")}
+        onCancel={() => { restoreGenerate.current = true; setReply(null); }}
+        onSupplement={identity?.steam_candidate ? () => {
+          if (supplementDetails.current?.open) {
+            supplementDetails.current.scrollIntoView({ block: "start", behavior: "instant" });
+            supplementDetails.current.querySelector("summary")?.focus({ preventScroll: true });
+          } else { revealSupplement.current = true; setSupplementOpen(true); }
+        } : undefined} />}
     </Card>
-    {identity && !identity.trial_ends_at && <JointSteamSupplementPanel key={JSON.stringify(identity.selection)}
-      identity={identity} active={active} locked={pending || nativeBusy} previousReportId={completed?.data.run_metadata.report_id ?? null}
-      onBusy={setSupplementBusy} onResult={next => {
-        setReply(next);
-        if (next.data && "json_export" in next.data) setCompleted({ data: next.data, capture: next.capture });
-      }} />}
+    {identity && !identity.trial_ends_at && <details ref={supplementDetails}
+      open={supplementOpen || supplementBusy}
+      onToggle={event => setSupplementOpen(event.currentTarget.open)}>
+      <summary aria-disabled={supplementBusy} onClick={event => {
+        if (supplementBusy) event.preventDefault();
+      }}><UiText text={"Steam page access and optional supplement"} /></summary>
+      <JointSteamSupplementPanel key={JSON.stringify(identity.selection)}
+        identity={identity} active={active} locked={pending || nativeBusy} previousReportId={completed?.data.run_metadata.report_id ?? null}
+        onBusy={setSupplementBusy} onResult={next => {
+          setReply(next);
+          if (next.data && "json_export" in next.data) setCompleted({ data: next.data, capture: next.capture });
+        }} />
+    </details>}
     <SessionConfirmation open={confirm} onInvalidate={() => setConfirm(false)}>
       <Dialog open={confirm && active} onClose={() => setConfirm(false)} aria-labelledby="joint-confirm-heading"
         slotProps={{ transition: { onExited: () => setConfirmationClosing(false) } }}>
@@ -122,7 +159,7 @@ export function JointReportWorkspace({ identity, parent, active = true, onReport
     {completed && <JointReportResult key={completed.data.run_metadata.report_id}
       value={completed.data.json_export} capture={completed.capture} enabled={active && !pending}
       idPrefix={parent ? "joint-child" : "joint-current"} before={
-        (insufficient || (reply && reply.errors.length > 0)) ?
+        (insufficient || access || (reply && reply.errors.length > 0)) ?
           <p><UiText text={"Previous successful report — the latest attempt did not produce a new report."} /></p> : undefined
       } />}
   </section>;

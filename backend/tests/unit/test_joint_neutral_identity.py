@@ -198,6 +198,7 @@ def run_neutral(
                 "synthetic-model",
             )
         )
+    assert isinstance(result, (JointReportExport, JointInsufficientResult))
     return result, admission, model
 
 

@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import Button from "./components/ui/button";
 import TextField from "./components/ui/input";
-import type { JointIdentity, JointInsufficient, JointRunData } from "./jointReport";
+import type { JointIdentity } from "./jointReport";
+import type { JointGenerationData } from "./jointSteamAccess";
 import type { JointSupplementPairing } from "./jointSteamSupplement";
 import { useReportWorkflow, type WorkflowReply } from "./reportWorkflow";
 import { isSteamBrowserCaptureMessage, type SteamBrowserCaptureMessage } from "./steamBrowserHandoff";
@@ -11,7 +12,7 @@ import { UiElement, UiText } from "./i18n/InterfaceLanguage";
 
 export function JointSteamSupplementPanel({ identity, active, locked, previousReportId, onBusy, onResult }: {
   identity: JointIdentity; active: boolean; locked: boolean; previousReportId: string | null;
-  onBusy: (busy: boolean) => void; onResult: (reply: WorkflowReply<JointRunData | JointInsufficient>) => void;
+  onBusy: (busy: boolean) => void; onResult: (reply: WorkflowReply<JointGenerationData>) => void;
 }) {
   const workflow = useReportWorkflow();
   const [discovered, setDiscovered] = useState(!!identity.steam_candidate);

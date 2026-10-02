@@ -8,6 +8,7 @@ from game_market_intel.api.bff_direct_research_models import DirectFamily
 from game_market_intel.research_reports.controlled_research import (
     ControlledResearchConfiguration,
 )
+from game_market_intel.research_reports.joint_access import SteamAccessDecision
 from game_market_intel.research_reports.joint_selection import (
     SelectedNeutralResearchRequest,
 )
@@ -37,6 +38,7 @@ class AvailableReportRequest(BaseModel):
         extra="forbid", frozen=True, strict=True, hide_input_in_errors=True
     )
     selection: AvailableSelection
+    steam_access_decision: SteamAccessDecision | None = None
     steam_supplement: JointSupplementAction | None = None
 
 
