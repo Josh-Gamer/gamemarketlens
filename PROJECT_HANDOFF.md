@@ -6,22 +6,22 @@ This is a rolling snapshot, not an append-only history. Start with [AGENTS](AGEN
 
 ## Fresh authority and baseline
 
-[Item14 ten-game findings](docs/project/report-language-translations.md#ten-game-findings-and-candidatequantity-correction--october3)
-records all ten first attempts: nine originals saved, eight translations saved,
-274 PDF pages and242 forward/return pairs inspected. Undertale generation,
-Hollow Knight translation and No Man's Sky quantity loss remain preserved failures.
-The author permits diagnostic retries and selective test cleanup; A is5/5 with
-three preceding007 copies and both saved failure samples. Candidate-band inputs,
-quantity protection, finite diagnostics and PDF v15 copy corrections are implemented;
-214 distinct focused cases,20-file Ruff/format,23-file typing and58 synthetic PDF
-pages passed. Material c50a890e42cc2e0714e242c159112982ebac7b7c was delivered
-feature/FF/main with fresh native and connector agreement. CI37123662378/
-job111204572857 passed10736 backend/two existing skips,744-file Linux/win32
-zero-error typing,959-file format/lint and both guarded CLI paths. Unchanged
-frontend/extension were scope-skipped. Render dep-db0fj2mq1p3s73e9qfsg succeeded
-at c50a890,1m28s. Corrected live retries remain open. SC10/schema/policy and the
-separate item27 frontend draft are unchanged.
-Other source-identity, moderation-placeholder and display findings remain tracked.
+[Item14 corrected live acceptance](docs/project/report-language-translations.md#corrected-three-case-live-acceptance--october3)
+records one successful corrected attempt each for Hollow Knight translation,
+Undertale generation/translation and No Man's Sky same-scope generation/translation.
+All independently reopened;107 PDF pages,1119 destinations and86 forward/return
+pairs passed. New No Man's Sky retains18 quintillion and$60; the earlier wrong
+translation remains saved. Historical Undertale/Hollow Knight rejected values
+remain unknown. A is5/5 after authorized selective test cleanup: two007 samples,
+Hollow Knight and both No Man's Sky versions. Original failures and usage remain.
+Material c50a890 passed CI37123662378/job111204572857:10736 backend/two existing
+skips,744-file dual-platform typing,959-file format/lint and two guarded CLI paths.
+Status8ac5049 passed docs CI37124259245 and deployed Live as
+dep-db0fkutg1s2s738llqlg. This evidence-only continuation records those observations;
+its Git delivery is not yet recorded. Runtime gates are intentionally not rerun.
+Remaining findings include PDF x% and web score templates, metadata labels,
+source-identity conflicts, a moderation placeholder and image-state explanations.
+SC10/r10jr0039/provider limits and the separate item27 draft are unchanged.
 Native reader/Save As/real200% remain NOT RUN; the28-item Goal is active.
 
 [Previous repeated007 checkpoint](docs/project/report-language-translations.md#repeated007-acceptance-currency-and-metadata-correction--october3)

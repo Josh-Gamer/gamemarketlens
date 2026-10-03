@@ -2,9 +2,22 @@
 
 Status: bounded historical entries with compatibility navigation. The [handoff](../../PROJECT_HANDOFF.md) owns current adopted facts. Historical approvals/windows cannot be inherited.
 
+## October3 — Corrected failure cases passed live once (item14)
+
+[Live record](../project/report-language-translations.md#corrected-three-case-live-acceptance--october3)
+preserves original failure evidence and exact unknowns. On deployed8ac5049,
+Hollow Knight translation-only retry, Undertale new CN report and No Man's Sky
+new TW child each passed once and independently reopened.107 PDF pages,
+1119 destinations and86 translation pairs passed; quantity18 quintillion and
+currency$60 are retained. Exact cleanup leaves A5/5 with both No Man's Sky versions.
+PDF percent/web score templates, labels, source conflicts, moderation text and
+image explanations remain open. This evidence-only continuation has not yet
+recorded Git delivery; no runtime suites were rerun. Native/real200% remain
+NOT RUN; SC10 and the item27 draft are unchanged.
+
 ## October3 — Ten-game failure records and PDF v15 correction (item14)
 
-[Primary record](../project/report-language-translations.md#ten-game-findings-and-candidatequantity-correction--october3)
+[Earlier record](../project/report-language-translations.md#ten-game-findings-and-candidatequantity-correction--october3)
 records ten attempts,274 inspected PDF pages and242 valid translation pairs.
 Undertale generation, Hollow Knight translation and No Man's Sky magnitude loss
 are preserved failures. Exact rejected output is unknown; retry authorization

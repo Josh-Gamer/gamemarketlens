@@ -887,7 +887,84 @@ valid destinations. SHA-256: CN
 4f6397b7bac1ae05ba5e8ce51aeb0eddc619fd568cb844a21416893ac4e618f9; TW
 2f08f249328f3e4df6ca6e24c57ea08cc60f813677b82ae72ddd5f1fb96243e8.
 Complete backend/Linux/win32 typing/guarded CLI remain actual material-CI-owned,
-not locally rerun. Deployment, corrected failure retries and real v15 export
-remain open. Native reader/Save As and real200% remain NOT RUN. Review of entry/
-public architecture/positioning/workflow/legacy sample found no new public claim
-to change; implementation detail and live limits are retained in this record.
+not locally rerun. At that pre-delivery checkpoint, deployment, corrected failure
+retries and real v15 export were open. Native reader/Save As and real200% were
+NOT RUN. Review of entry/public architecture/positioning/workflow/legacy sample
+found no new public claim to change; this record retains implementation and limits.
+
+### Corrected three-case live acceptance — October3
+
+Status: dated implementation and live acceptance evidence. This section supersedes
+only the pending CI/deployment/retry status above; original failures, exact unknowns,
+other findings and independent acceptance boundaries remain preserved.
+
+Material c50a890e42cc2e0714e242c159112982ebac7b7c passed CI37123662378,
+job111204572857:10736 backend cases, two existing skips,744-file strict typing
+on Linux and win32,959-file format/lint and both guarded CLI paths. Unchanged
+frontend/extension were correctly scope-skipped. Render dep-db0fj2mq1p3s73e9qfsg
+succeeded at c50a890; status8ac50496b4a5e07bc0ec1c82004810a39de0a655 passed
+docs-only CI37124259245 and deployed Live as dep-db0fkutg1s2s738llqlg.
+All three following operations ran on that deployed correction, once each:
+
+| Game / operation | Independently reopened result | PDF pages / valid destinations / pairs |
+| --- | --- | --- |
+| Hollow Knight / existing report translation only | report-2652754a63b6 saved Simplified Chinese; no source recollection or new report | 37 / 407 / 33 |
+| Undertale / new generation with Simplified Chinese | report-706c5b56128e saved13:09:16.652381Z; six streams collected and translation saved | 35 / 358 / 27 |
+| No Man's Sky / new same-scope child with Traditional Chinese | report-fd4c9cb3eabf saved13:20:52.241078Z; parent report-f68c7e68384d retained; six streams collected and translation saved | 35 / 354 / 26 |
+
+The three downloaded PDFs contain107 pages,1119 valid internal destinations and
+86 valid forward/return translation pairs. Every page was visually inspected;
+no clipping, overlap or glyph loss was observed. Undertale began13:09:00.934646Z;
+the new No Man's Sky began13:20:34.917588Z. Hollow Knight exported13:00:14.405157Z.
+Native download bytes/hash and v15 template were verified. SHA-256:
+
+- Hollow Knight,544712 bytes:
+  f9a2655f129b196b8f321e42386633f8fe9e3eba0a38da72c57f04fb235edb12.
+- Undertale,630438 bytes:
+  a985959b97a0dc84b9b478b20c2578d5c54247ec172fa2cd7631e25f6dcf3a93.
+- New No Man's Sky,1021266 bytes:
+  585cf889e4cb2253134c23095a97d3ea4700d59589a7f4121ad732218f69f93f.
+
+New No Man's Sky body pages3/5 retain the exact magnitude18 quintillion,
+matching original F09 on page23; its currency$60 is retained. The protected phrase
+is restored verbatim rather than converted into a guessed localized quantity.
+The original38-page incorrect translation remains immutable and saved for comparison.
+Hollow Knight and Undertale passing once do not identify the exact historical
+rejected values or prove future model reliability. Original diagnoses and settled
+usage remain; no unknown dispatch was replayed or rewritten as success.
+
+The reopened native PNGs were checked for signature, dimensions, complete chunks,
+decode, hash and actual visible content. The quantity screenshot is1920x799,
+467257 bytes, SHA-256
+8d42ba8d759bb154427bca027010c0babcff15be7697c115d8124b7d7faedd0f.
+PDFs, screenshots, safe diagnostics and the individual acceptance manifest remain
+outside Git in the task evidence directory.
+
+Authorized exact-UI cleanup removed prior disposable007 trial report-33b049690e7d,
+then the accepted Undertale test report after its PDF export and independent reopen.
+Each deletion was independently confirmed at4/5. Final A inventory is5/5:
+baseline007 report-2a62555edd2d, currency-sample007 report-adde916231ab,
+Hollow Knight report-2652754a63b6, original No Man's Sky report-f68c7e68384d,
+and new child report-fd4c9cb3eabf. Downloaded evidence, failures and accounting remain.
+
+New display finding: Undertale PDF page12 still shows87 x%; the exact x% format
+belongs in its original appendix, but its reader score needs a bounded correction.
+Other numeric denominator formats now passed live. Parallel web score templates,
+Hades technical labels, source-binding conflicts, excluded-image retry and the
+moderation placeholder remain open as listed above.
+
+Hollow Knight web artwork was visible while its PDF used the brand fallback
+and generic inactive-image copy. Code review found separate web/PDF preparations,
+a one-hour first-acquisition window and independent cached bytes. A first PDF
+export over one hour after saving is consistent with that contract, not proof of
+lost image bytes. The actual image-claim row was not read; exact timing causation
+remains unconfirmed. Do not expand image permission or reuse web custody implicitly.
+The generic fallback explanation remains a usability follow-up.
+
+This continuation changes evidence documentation only. Runtime suites are
+intentionally not rerun for these records; the material CI above owns code
+acceptance. Native reader/Save As and real Chrome200% remain NOT RUN. Schema
+r10jr0039, SC10, provider limits and the separate item27 draft are unchanged.
+Public/architecture/legacy sample review requires no new capability claim.
+The28-item Goal remains active; these three corrected paths passed once, while
+the remaining findings still require concentrated follow-through.
