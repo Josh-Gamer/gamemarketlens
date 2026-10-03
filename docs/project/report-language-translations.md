@@ -1061,9 +1061,20 @@ read-only lookups used absent old paths, then resolved through repository invent
 
 ### Concentrated artwork availability correction — October3
 
-Status: bounded implementation/offline evidence; material CI/deployment have not
-yet been observed at this checkpoint. This supersedes only the reader's former
-manual retry-after-confirmed-denial wording. Validated presentation404 with
+Status: bounded implementation/offline evidence with a diagnosed material-CI
+failure. Initial material261a3dbc90a76e53aeadd753d72e39ce86e6c105 was pushed;
+CI37133087640/job111231955369 passed format/lint and dual-platform typing but
+failed two HTTP PDF cases (10768 passed, two existing skips). Those cases still
+asserted template v16 after the v17 change; the lifecycle wrapper obscured the
+inner assertion. The scoped correction updates that exact version and adds
+positive/negative reader-message checks without weakening ownership, cache or
+original-byte assertions. All five HTTP PDF cases and file format/lint/strict
+typing pass locally. A focused typing invocation initially omitted src from
+MYPYPATH; the corrected src/unit/integration roots passed without source changes.
+Frontend/extension CI was skipped after the backend failure, so a full-baseline
+workflow_dispatch on the corrected material is required before acceptance.
+No deployment or complete corrected CI pass is claimed here. This supersedes
+only the reader's former manual retry-after-confirmed-denial wording. Validated presentation404 with
 report_not_found retains a bounded account-local unavailable outcome and offers
 no permission-renewal action. Remount does not replay that request; hard account
 invalidation clears it. Temporary/unvalidated failures retain explicit manual

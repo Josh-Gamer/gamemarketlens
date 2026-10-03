@@ -142,7 +142,7 @@ def test_http_pdf_and_original_bytes_remain_owned_and_uncached(
             pdf = PdfReader(io.BytesIO(response.content))
             assert len(pdf.pages) > 10
             assert pdf.metadata is not None
-            assert "gamemarketlens-joint-a4-v16" in (pdf.metadata.creator or "")
+            assert "gamemarketlens-joint-a4-v17" in (pdf.metadata.creator or "")
             finding_rows: list[float] = []
 
             def finding_position(
@@ -175,6 +175,12 @@ def test_http_pdf_and_original_bytes_remain_owned_and_uncached(
                 assert "Owned chapter:" not in page.extract_text()
             assert all(len(page.images) == 0 for page in pdf.pages)
             text = "".join("".join(page.extract_text().split()) for page in pdf.pages)
+            image_notice = (
+                "No game images are available for this report. "
+                "The complete text report is retained."
+            )
+            assert "".join(image_notice.split()) in text
+            assert "presentationaccessisnotactive" not in text
             for section in joint_original.report.sections:
                 assert "".join(section.title.split()) in text
                 if section.limitation:
