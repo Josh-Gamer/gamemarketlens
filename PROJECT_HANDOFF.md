@@ -46,7 +46,10 @@ claim is made. The active Goal has27 items. Item27 account-page/login-menu UX
 is planned; item14 keeps priority. The new Denshattack Deluxe report is routed to
 [item3](docs/project/edition-base-research.md#denshattack-deluxe-selection-gap--october3-utc--october2-local):
 the bundle/AppID selection gap and concrete edition purchase prices remain open,
-linked to item24 manual completion. No extra item28 or runtime repair is claimed.
+linked to item24 manual completion. This adds no item28 and claims no runtime repair.
+The evidence/backlog update688d3ff9c5fe9c8fbfcd2cdb24cfd1bdd4cab220 is now
+pushed by feature/FF/main with native and connector reconciliation. Runtime
+suites were not repeated for these documentation-only changes.
 
 [Item25 wide fallback](docs/project/preparation-wide-images.md#october2-wide-image-fallback-follow-up)
 is accepted for the reported Expedition33 case: nonblack1280x720 wide image,

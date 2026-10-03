@@ -28,7 +28,10 @@ No production credentials or SQL were used; SC9/policy adoption, real linguistic
 quality and native PDF remain open. Planned item27 is registered. The author's
 Denshattack Deluxe bundle/AppID selection gap is added to the existing item3
 purchase-product exit, linked to item24; no item28 or code fix is implied.
-Earlier failures/unrun gates and exact evidence remain in the primary records.
+The primary records retain exact evidence and every earlier failed/unrun gate.
+Evidence/backlog update688d3ff9c5fe9c8fbfcd2cdb24cfd1bdd4cab220 delivered by
+feature/FF/main; native refs/direct remote and connector reconciled. Runtime
+suites were omitted for this documentation-only update.
 
 ## October2 — Single wide preparation fallback (item25)
 
