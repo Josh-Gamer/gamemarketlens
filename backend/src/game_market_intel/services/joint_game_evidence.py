@@ -190,6 +190,9 @@ class JointCollectorResources:
                     else None
                 ),
                 title=bindings[stream].selected_title or selected.title,
+                alternate_title=selected.title
+                if wiki_critic and base_subject is None
+                else None,
                 revision=selected.revision,
                 expected_id=int(identity),
                 selection_method=(

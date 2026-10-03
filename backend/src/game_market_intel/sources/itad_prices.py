@@ -214,6 +214,7 @@ class ItadPriceSource:
         revision: int,
         expected_itad_id: str | None = None,
         allow_addon: bool = False,
+        alternate_title: str | None = None,
     ) -> ItadSnapshot:
         if (
             steam_app_id is not None
@@ -307,13 +308,21 @@ class ItadPriceSource:
                         ("game", "dlc") if allow_addon else ("game",)
                     ):
                         raise ItadSourceError("itad_identity_mismatch")
-                    if type(info.get("title")) is not str or _title(
-                        info["title"]
-                    ) != _title(title):
+                    # One verified source-local title may supplement the original.
+                    # Lookup and detail must still name the same exact title.
+                    titles = {_title(title)}
+                    if alternate_title is not None:
+                        if not 1 <= len(alternate_title) <= 180:
+                            raise ItadSourceError("itad_identity_mismatch")
+                        titles.add(_title(alternate_title))
+                    if (
+                        type(info.get("title")) is not str
+                        or _title(info["title"]) not in titles
+                    ):
                         raise ItadSourceError("itad_identity_mismatch")
                     if game is not None and (
                         type(game.get("title")) is not str
-                        or _title(game["title"]) != _title(title)
+                        or _title(game["title"]) != _title(info["title"])
                     ):
                         raise ItadSourceError("itad_identity_mismatch")
                     canonical_url = safe_url(as_object(info["urls"])["game"])

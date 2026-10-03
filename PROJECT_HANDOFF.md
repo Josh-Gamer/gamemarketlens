@@ -6,6 +6,15 @@ This is a rolling snapshot, not an append-only history. Start with [AGENTS](AGEN
 
 ## Fresh authority and baseline
 
+[Verified source-title correction](docs/project/report-language-translations.md#concentrated-verified-source-title-correction--october3)
+retains an exact cross-ID-proven Wikidata English label for own-critic checks and
+same-subject price discovery; the actual verified price title survives collection.
+It preserves ID/type/edition checks and adds no request, fuzzy match or schema
+change.82/194 focused case groups and seven-file lint/types passed; corrected
+authoring/verification failures are retained. Complete material CI, deployment
+and live regression are unobserved. Multiple-IGDB-ID handling, item27 and needed
+user acceptance remain open; the new ten-game batch is held.
+
 [IGDB field-label correction](docs/project/report-language-translations.md#concentrated-igdb-field-label-correction--october3)
 adds exact-template, projection-bound labels to Web/PDF v18 while preserving
 source values, saved originals and edition-base scope. Focused backend37/55-case

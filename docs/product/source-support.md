@@ -51,8 +51,14 @@ Steam Store/Reviews and ITAD evidence while the main game remains unchanged.
 This bounded relationship rule uses provider IDs and composition, not title
 similarity or a per-game exception. Its own OpenCritic entry may be bound through
 an independently verified Wikidata cross-ID with or without Steam. An already
-verified critic binding skips redundant title search; detail collection still
-checks supplied IDs, title and the selected product type. Private add-on selection
+verified critic binding skips redundant title search. Its freshly verified Wikidata
+English label and the selected title can each satisfy the exact critic-name check;
+IDs and product type still have to agree. For the same non-inherited Steam subject,
+price discovery may use that single verified label alongside the original name.
+ITAD lookup/detail must agree with each other and all UUID/AppID/type checks remain.
+The verified price title survives collection and saved-report readback. This adds
+no fuzzy matching, Roman-numeral conversion, provider call or automatic retry.
+Private add-on selection
 also accepts exact-ID Wikidata DLC/expansion entities and ITAD DLC products;
 OpenCritic types must match the selected base/remake/remaster/add-on category.
 Price wording identifies the actual subject for derivative types. A verified

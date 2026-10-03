@@ -2,6 +2,16 @@
 
 Status: bounded historical entries with compatibility navigation. The [handoff](../../PROJECT_HANDOFF.md) owns current adopted facts. Historical approvals/windows cannot be inherited.
 
+## October3 — Preserve verified source titles across identity checks
+
+[Primary record](../project/report-language-translations.md#concentrated-verified-source-title-correction--october3)
+records one exact cross-ID-proven label beside the canonical title, strict price
+lookup/detail agreement and stored source-title continuity.82/194 focused case
+groups plus seven-file lint/types passed; original test/path/format failures and
+corrections remain recorded. No new provider request, schema or permission change.
+Material CI/deployment/live acceptance are unobserved; multi-ID correction and
+needed user acceptance remain before the new batch. Item27 draft stays separate.
+
 ## October3 — Localize exact IGDB report field labels
 
 [Primary record](../project/report-language-translations.md#concentrated-igdb-field-label-correction--october3)

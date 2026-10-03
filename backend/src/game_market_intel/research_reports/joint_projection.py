@@ -517,6 +517,9 @@ def project_joint_source(
             else "official_steam_cross_id"
         )
         missing_type = "opencritic_game_type_not_supplied" in (value.limitation or "")
+        accepted_titles = {(critic_binding.selected_title or selected.title).casefold()}
+        if wiki_critic and scope.base_for("opencritic") is None:
+            accepted_titles.add(selected.title.casefold())
         if (
             str(binding.opencritic_game_id) != critic_binding.provider_id
             or binding.selection_revision != selected.revision
@@ -529,8 +532,7 @@ def project_joint_source(
                 else None
             )
             or binding.selection_method != expected_method
-            or value.title.casefold()
-            != (critic_binding.selected_title or selected.title).casefold()
+            or value.title.casefold() not in accepted_titles
             or (
                 missing_type
                 and not wiki_critic

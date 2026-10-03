@@ -1196,4 +1196,49 @@ not change. Complete applicable suites/builds belong to material CI, NOT RERUN
 locally. Native PDF reader/Save As, real Chrome200% and hosted v18 export are
 NOT RUN; this slice changes no CSS/global typography/zoom-sensitive navigation.
 The separate item27 draft remains excluded. Source-binding corrections and
-needed author-assisted acceptance precede the next ten-game batch.
+needed author-assisted acceptance are required before the next ten-game batch.
+
+## Concentrated verified source-title correction — October3
+
+Status: implementation evidence and narrow identity-title rule clarification.
+The known Baldur's Gate III/3 path lost the freshly verified Wikidata English
+label after exact IGDB/QID/OpenCritic IDs had already established the relationship.
+The original failed private supplier values were not retained; the code-path
+finding does not recover those responses or prove all historic failures share it.
+
+Private IGDB preparation now retains the validated English label (at most180
+characters) on the already proven own-critic binding. Collection accepts that
+label or the canonical selected title, with identical checks in final joint
+projection. Base-game inherited evidence continues to use only the base title.
+A non-inherited Steam subject may pass this one exact, cross-ID-proven label to
+ITAD alongside its original title. The ITAD lookup and detail titles must agree
+with one another; IDs, UUID, AppID and type remain strict. The actual verified
+price title is stored in the existing binding so later collection does not fall
+back to the different IGDB spelling. Source originals remain unchanged.
+
+This narrowly supersedes canonical-title-only comparison for this already
+verified chain. It adds no name-only relationship, fuzzy/AI search, numeral
+conversion, new request, retry, changed quota, schema or permission. Missing
+cross-ID proof and different edition/type/ID still reject before evidence reads.
+Wikidata multiple-IGDB-ID handling is a separate remaining correction.
+
+Local focused selection:82 source-title/critic/diagnostic/price-typography cases
+and194 acquisition/edition/projection cases passed. Sixteen new cases cover
+fresh labels, both exact catalog spellings through preparation/collection/saved
+roundtrip and conflicting identifiers, type, title or absent proof. Seven-file
+Ruff format/lint and strict typing passed. Initial new-file formatting was
+corrected with literal edits. Four new test assertions incorrectly expected a
+null success reason; the contract requires a reason enum. They now assert acquired
+disposition and positive retained evidence. The first focused mypy call lacked
+the integration-test module search path and one repeated dictionary lookup did
+not narrow Optional[int]; both were corrected without relaxing types or tests.
+Several exact-edit helper guards rejected unchanged old spans before writing;
+no alternate write mechanism was used.
+
+All HTTP/model inputs were synthetic; no new live research was performed.
+Complete backend suites and both typing platforms are CI-owned, NOT RERUN locally.
+Frontend, PDF/native/real200% acceptance is unchanged by this backend-only slice.
+No production database operation is needed. Item27 draft remains separate.
+Material CI/deployment and live regression for this correction are not yet
+observed. Remaining known fixes and needed user acceptance still precede the new
+ten-game batch.

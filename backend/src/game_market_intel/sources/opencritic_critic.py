@@ -673,6 +673,7 @@ def project_opencritic(
     allow_missing_game_type: bool = False,
     selected_game_type: str = "base_game",
     native_wikidata_id: str | None = None,
+    alternate_title: str | None = None,
 ) -> OpenCriticSnapshot:
     game = _field("detail_shape", detail, _object)
     supplier_steam = game.get("steamId")
@@ -725,7 +726,12 @@ def project_opencritic(
         "wikidata_cross_id",
     }:
         raise _identity("selection_method", "string")
-    if _field("name", game.get("name"), _name).casefold() != _name(title).casefold():
+    titles = {_name(title).casefold()}
+    if alternate_title is not None:
+        if selection_method != "wikidata_cross_id":
+            raise _identity("selection_method", "string")
+        titles.add(_name(alternate_title).casefold())
+    if _field("name", game.get("name"), _name).casefold() not in titles:
         raise _identity("name", _kind(game.get("name")))
     pages = (("high", reviews), ("low", low_reviews if low_reviews is not None else []))
     projected: list[OpenCriticReview] = []
@@ -1100,6 +1106,7 @@ class OpenCriticCriticSource:
         expected_selection_method: OpenCriticSelectionMethod | None = None,
         selected_game_type: str = "base_game",
         native_wikidata_id: str | None = None,
+        alternate_title: str | None = None,
     ) -> OpenCriticSnapshot:
         if expected_selection_method is not None and (
             selection_method != "resolve_from_detail"
@@ -1154,6 +1161,10 @@ class OpenCriticCriticSource:
             raise _identity()
         _int(revision, positive=True)
         title = _name(title)
+        if alternate_title is not None and (
+            selection_method != "wikidata_cross_id" or expected_id is None
+        ):
+            raise _identity("selection_method", "string")
         if expected_id is not None:
             _int(expected_id, positive=True)
         deadline = self._clock() + 18.0
@@ -1231,6 +1242,7 @@ class OpenCriticCriticSource:
                         allow_missing_game_type=allow_missing_game_type,
                         selected_game_type=selected_game_type,
                         native_wikidata_id=native_wikidata_id,
+                        alternate_title=alternate_title,
                         retrieved_at=self._utc_clock(),
                     )
                     pages: list[Any] = [[], []]
@@ -1271,6 +1283,7 @@ class OpenCriticCriticSource:
                         allow_missing_game_type=allow_missing_game_type,
                         selected_game_type=selected_game_type,
                         native_wikidata_id=native_wikidata_id,
+                        alternate_title=alternate_title,
                         retrieved_at=self._utc_clock(),
                     )
         except OpenCriticSourceError as error:

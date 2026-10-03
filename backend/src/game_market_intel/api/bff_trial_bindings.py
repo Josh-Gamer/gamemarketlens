@@ -304,9 +304,24 @@ async def discover_bindings(
         else scope.subject_igdb_id("opencritic"),
         base=critic_base,
     )
+    # Keep one verified source-local title alongside the selected title.
+    # Base-game critic labels must never supply an edition price identity.
+    title_binding = next(
+        (b for b in (*scope.bindings, *verified_bindings) if b.stream == "opencritic"),
+        None,
+    )
+    alternate_title = (
+        title_binding.selected_title
+        if own_critic
+        and title_binding is not None
+        and base_subject is None
+        and critic_base is None
+        and scope.steam_edition is None
+        else None
+    )
     providers: tuple[DiscoveryProvider, ...] = (
         ("itad",)
-        if scope.steam_edition is not None or own_critic
+        if own_critic or scope.steam_edition is not None
         else ("opencritic", "itad")
     )
     for provider in providers:
@@ -351,6 +366,7 @@ async def discover_bindings(
                         else "base_game",
                     )
                     identity = str(critic.opencritic_game_id)
+                    verified_title = source_title
                 elif provider == "itad" and resources.itad_key is not None:
                     price = await ItadPriceSource(
                         resources.itad_key(),
@@ -368,6 +384,7 @@ async def discover_bindings(
                         if scope.steam_edition is not None
                         else source_title,
                         revision=selected.revision,
+                        alternate_title=alternate_title,
                         allow_addon=any(
                             b.stream == "igdb"
                             and b.game_type
@@ -376,13 +393,15 @@ async def discover_bindings(
                         ),
                     )
                     identity = price.binding.itad_id
+                    verified_title = price.title
                 else:
                     raise JointStop("source_permission")
                 binding = JointBinding(
                     stream=provider,
                     provider_id=identity,
-                    selected_title=source_title
+                    selected_title=verified_title
                     if scope.research_object.canonical_source != "IGDB"
+                    or verified_title != selected.title
                     else None,
                     method="official_cross_id",
                     evidence_references=(

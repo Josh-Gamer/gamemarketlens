@@ -204,12 +204,23 @@ async def _selected_wikidata_binding(
             )
             for stream in steam_streams
         )
+    # The exact cross-IDs establish identity; a validated English label supplies
+    # only the source-local title. It cannot create or override a relationship.
+    labels = payload["entities"][qid].get("labels", {})
+    label = labels.get("en") if type(labels) is dict else None
+    english = label.get("value") if type(label) is dict else None
+    source_title = (
+        english
+        if type(english) is str and english in row.titles and len(english) <= 180
+        else scope.research_object.title
+    )
     critic_id = opencritic_id(payload, qid) if discover_critic else None
-    if row.igdb_game_ids == (igdb,) and critic_id is not None:
+    if critic_id is not None and row.igdb_game_ids == (igdb,):
         result += (
             JointBinding(
                 stream="opencritic",
                 provider_id=critic_id,
+                selected_title=source_title,
                 method="official_cross_id",
                 evidence_references=(
                     f"wikidata:{qid}/igdb:{igdb}",
