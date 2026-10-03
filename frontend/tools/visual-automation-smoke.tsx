@@ -47,13 +47,14 @@ class FixtureTransport extends BffTransport {
     requireCurrent(permit, signal); ++requests; notify();
     await new Promise(resolve => setTimeout(resolve, 200)); requireCurrent(permit, signal);
     if (mode !== "approved" || (used.has(id) && !cache.has(id))) return {
-      ok: false as const, failure: { code: "image_unavailable", status: mode === "unknown" ? 503 : 404, outcomeUncertain: mode === "unknown" }
+      ok: false as const, failure: { code: mode === "unknown" ? "service_unavailable" : "report_not_found", status: mode === "unknown" ? 503 : 404, outcomeUncertain: mode === "unknown" }
     };
     let bytes = cache.get(id);
     if (bytes) ++hits;
     else { bytes = artwork(); used.add(id); cache.set(id, bytes); ++preparations; }
     notify();
-    return { ok: true as const, data: { bytes, kind: "artwork" as const, synthetic: true, expiresAt: cutoff }, warnings: [] };
+    return { ok: true as const, data: { bytes, kind: "artwork" as const, synthetic: true, expiresAt: cutoff,
+      expiresMonotonic: performance.now() + Math.max(0, Date.parse(cutoff) - Date.now()) }, warnings: [] };
   }
 }
 const account = new AccountSession(new FixtureTransport({ kind: "protected", origin: "https://synthetic.example.invalid" }));

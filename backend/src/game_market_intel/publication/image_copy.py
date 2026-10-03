@@ -6,8 +6,8 @@ from game_market_intel.research_reports.report_language import ReportLanguage
 
 COPY: dict[str, tuple[str, str]] = {
     "No game images: presentation access is not active.": (
-        "无游戏图片：图片展示权限尚未启用。",
-        "無遊戲圖片：圖片展示權限尚未啟用。",
+        "无游戏图片：此报告暂无可用图片，完整文字报告仍保留。",
+        "無遊戲圖片：此報告暫無可用圖片，完整文字報告仍保留。",
     ),
     "No game images: invalid image selection.": (
         "无游戏图片：图片选择无效。",
@@ -41,6 +41,13 @@ COPY: dict[str, tuple[str, str]] = {
 
 
 def image_status(language: ReportLanguage | None, status: str) -> str:
-    if language in (None, "en") or status not in COPY:
+    if language in (None, "en"):
+        if status == "No game images: presentation access is not active.":
+            return (
+                "No game images are available for this report. "
+                "The complete text report is retained."
+            )
+        return status
+    if status not in COPY:
         return status
     return COPY[status][0 if language == "zh-CN" else 1]

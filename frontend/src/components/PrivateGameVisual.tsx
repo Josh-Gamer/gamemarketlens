@@ -3,7 +3,7 @@ import { useAccountSession } from "../AccountSessionBoundary";
 import { requireCurrent } from "../bffTransport";
 import { TRANSPORT_MESSAGES } from "../transportDiagnostics";
 import { RequestReference } from "./RequestReference";
-import { canRequestPresentation, notePresentationAttempt } from "../presentationAttempts";
+import { canRequestPresentation, notePresentationAttempt, presentationOutcome } from "../presentationAttempts";
 import { GameVisual } from "./GameVisual";
 import Button from "./ui/button";
 import { UiText, UiElement } from "../i18n/InterfaceLanguage";
@@ -18,7 +18,7 @@ export function PrivateGameVisual({ title, reportId, enabled, compact = false }:
   const session = useSyncExternalStore(account?.subscribe ?? noSubscription, account?.snapshot ?? noSession);
   const [resource, setResource] = useState<ImageResource | null>(null);
   const [busy, setBusy] = useState(false);
-  const [attempted, setAttempted] = useState(false);
+  const [unavailable, setUnavailable] = useState(false);
   const expiry = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [note, setNote] = useState("");
   const [requestId, setRequestId] = useState<string>();
@@ -28,7 +28,7 @@ export function PrivateGameVisual({ title, reportId, enabled, compact = false }:
     const clear = () => {
       pending.current?.abort(); pending.current = null;
       if (expiry.current) clearTimeout(expiry.current);
-      expiry.current = null; setAttempted(false);
+      expiry.current = null; setUnavailable(false);
       if (objectUrl.current) URL.revokeObjectURL(objectUrl.current);
       objectUrl.current = null; setResource(null); setBusy(false); setNote(""); setRequestId(undefined);
     };
@@ -40,7 +40,7 @@ export function PrivateGameVisual({ title, reportId, enabled, compact = false }:
     if (!account || !reportId || !attemptKey || !enabled || pending.current || objectUrl.current) return;
     const controller = new AbortController();
     const epoch = account.snapshot().epoch;
-    pending.current = controller; setBusy(true); setAttempted(true); setNote(""); setRequestId(undefined);
+    pending.current = controller; setBusy(true); setUnavailable(false); setNote(""); setRequestId(undefined);
     notePresentationAttempt(account, attemptKey, "pending");
     try {
       const permit = account.lease();
@@ -48,17 +48,18 @@ export function PrivateGameVisual({ title, reportId, enabled, compact = false }:
       requireCurrent(permit, controller.signal);
       if (pending.current !== controller) return;
       if (!result.ok) {
-        notePresentationAttempt(account, attemptKey, "failed");
+        const absent = result.failure.status === 404 && result.failure.code === "report_not_found";
+        notePresentationAttempt(account, attemptKey, absent ? "unavailable" : "failed");
+        setUnavailable(absent);
         setRequestId(result.failure.diagnostic?.requestId);
-        setNote(TRANSPORT_MESSAGES[result.failure.code] ?? (result.failure.status === null || result.failure.status >= 500
-          ? "Artwork availability could not be confirmed. You can retry manually."
-          : "No permitted artwork is available. You can request permission again."));
+        setNote(absent ? "No permitted artwork is available. The complete report remains readable."
+          : TRANSPORT_MESSAGES[result.failure.code] ?? "Artwork availability could not be confirmed. You can retry manually.");
         return;
       }
       const { bytes, kind, synthetic, expiresMonotonic } = result.data;
       if (expiresMonotonic <= performance.now()) {
         notePresentationAttempt(account, attemptKey, "failed");
-        setNote("Artwork permission has expired. You can request permission again.");
+        setNote("This image display has expired. You can check whether artwork is still available.");
         return;
       }
       const url = URL.createObjectURL(new Blob([Uint8Array.from(bytes).buffer], { type: "image/jpeg" }));
@@ -69,7 +70,7 @@ export function PrivateGameVisual({ title, reportId, enabled, compact = false }:
         if (objectUrl.current === url) {
           URL.revokeObjectURL(url); objectUrl.current = null; setResource(null);
           notePresentationAttempt(account, attemptKey, "failed");
-          setNote("Artwork permission has expired. You can request permission again.");
+          setNote("This image display has expired. You can check whether artwork is still available.");
         }
       }, Math.max(0, expiresMonotonic - performance.now()));
     } catch {
@@ -89,13 +90,18 @@ export function PrivateGameVisual({ title, reportId, enabled, compact = false }:
       if (!current || !enabled || !account || !reportId || !attemptKey || pending.current ||
           objectUrl.current || account.snapshot().status !== "authenticated") return;
       if (canRequestPresentation(account, attemptKey)) void load();
-      else { setAttempted(true); setNote("Artwork availability could not be confirmed. You can retry manually."); }
+      else {
+        const absent = presentationOutcome(account, attemptKey) === "unavailable";
+        setUnavailable(absent);
+        setNote(absent ? "No permitted artwork is available. The complete report remains readable."
+          : "Artwork availability could not be confirmed. You can retry manually.");
+      }
     });
     return () => { current = false; };
   }, [account, reportId, attemptKey, enabled, load, session?.status, session?.epoch]);
   return <div className={compact ? "gml-private-visual gml-private-visual-compact" : "gml-private-visual"} aria-busy={busy || undefined}>
     <UiElement as={GameVisual} textProps={["credit"]} title={title} compact={compact} thumbnail={compact} src={enabled ? resource?.url : undefined} kind={resource?.kind} synthetic={resource?.synthetic} credit="IGDB presentation image · research coverage unchanged" />
-    {!compact && account && reportId && !resource && <Button variant="ghost" size="small" disabled={!enabled || busy} onClick={() => void load()}>{busy ? <UiText text={"Loading permitted artwork…"} /> : <UiText text={attempted ? "Retry artwork permission" : "Request artwork permission"} />}</Button>}
+    {!compact && account && reportId && !resource && !unavailable && <Button variant="ghost" size="small" disabled={!enabled || busy} focusableWhenDisabled={enabled && busy} onClick={() => void load()}>{busy ? <UiText text={"Loading permitted artwork…"} /> : <UiText text="Check artwork availability" />}</Button>}
     {!compact && note && <p role="status"><UiText text={note} /><RequestReference id={requestId} /></p>}
   </div>;
 }

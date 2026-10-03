@@ -1056,5 +1056,63 @@ notice case. Public guides/architecture and the relocated sample retain their
 scope; no source endpoint, request cap, schema, security profile, storage or
 translation configuration changes. SC10/r10jr0039 and item27 draft remain intact.
 Technical metadata labels, exact binding diagnosis and image-state messages are
-still open. Required focused checks passed with no failed gate; initial read-only
-lookups of two old paths were absent and resolved through repository inventory.
+still open. Required focused checks passed with no failed gate. Two initial
+read-only lookups used absent old paths, then resolved through repository inventory.
+
+### Concentrated artwork availability correction — October3
+
+Status: bounded implementation/offline evidence; material CI/deployment have not
+yet been observed at this checkpoint. This supersedes only the reader's former
+manual retry-after-confirmed-denial wording. Validated presentation404 with
+report_not_found retains a bounded account-local unavailable outcome and offers
+no permission-renewal action. Remount does not replay that request; hard account
+invalidation clears it. Temporary/unvalidated failures retain explicit manual
+availability checks without automatic retry. Expired browser display does not
+imply that supplier permission or the durable display cutoff renewed.
+
+English, Simplified and Traditional Chinese messages explain availability rather
+than guessing permission configuration. PDF v17 maps the existing internal
+no-image default to a complete-text-retained reader explanation; internal asset
+status, original report and appendix data remain unchanged. Provider requests,
+admission, acquisition limits, custody, cache schema and SC10/r10jr0039 are unchanged.
+
+Local verification:36 distinct image/thumbnail/expiry tests and frontend typing
+passed. The24-case owner reran after keyboard inspection exposed focus loss when
+a retry button became natively disabled; Base UI's focusable-disabled mode now
+preserves focus while the pending guard still prevents duplicate dispatch.
+Backend71 publication cases and six-file format/lint/strict typing passed.
+Initial test authoring used an unscoped button query and unmounted the account
+boundary instead of only the route; both fixtures were corrected with retained
+invalidation assertions. An89-character test line and omitted integration-helper
+typing path were corrected. A later Vitest invocation rejected an unsupported
+minWorkers flag before collection; it was removed, process preflight confirmed
+zero residual workers and the canonical unchanged-default command passed24 cases.
+No retry/worker/assertion policy was weakened.
+
+Both CN/TW PDF fixtures rendered29 pages; all58 were visually inspected, with772
+valid destinations and no observed clipping/overlap or replacement-glyph flag.
+CN410249 bytes SHA-256:
+64b1850014a92f31272d3740e47df10e89fbd8730378c869218fefd5b70cbec4;
+TW421522 bytes:
+1ce78e4da0a8b33a9467d11d4362c68f65c98e92addb1b0c0376945bd7e4cbdf.
+Synthetic fixture originals remain English where expected; the separate technical
+metadata localization finding is not closed.
+
+The existing synthetic UI fixture verified confirmed absence, uncertain503,
+route remount, explicit Enter retry and retained focus in three languages.
+Known absence and uncertain-state remounts made no new request.320/390/640 CSS-pixel
+reflow showed no horizontal overflow or clipped controls; viewport override reset.
+Console warnings/errors were empty. CDP observation around a synthetic request
+had zero network request events; the fake transport called no live provider.
+Native PNG800x1063,119395 bytes, SHA-256:
+a5f611d9eaa659529764b156db302e78dddf4f5de88d0f09de0729b855aa6c86.
+Signature, dimensions and pixels were inspected. Native PDF reader/Save As and
+real Chrome200% remain NOT RUN; no CSS/global typography changed. Hosted v17
+export remains unverified. Task artifacts stay outside Git.
+
+Actual material CI owns complete backend, dual-platform typing, CLI and mixed
+frontend/extension suites/builds, NOT RERUN locally. Required public guides,
+architecture and sample were reviewed; source-support alone needs the reader
+clarification. The separate item27 draft is excluded. New ten-game testing waits
+for remaining metadata/binding fixes and any needed author-assisted acceptance
+after independent checks; the28-item Goal remains active.

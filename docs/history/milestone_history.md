@@ -2,6 +2,16 @@
 
 Status: bounded historical entries with compatibility navigation. The [handoff](../../PROJECT_HANDOFF.md) owns current adopted facts. Historical approvals/windows cannot be inherited.
 
+## October3 — Explain artwork availability without renewal promises
+
+[Primary record](../project/report-language-translations.md#concentrated-artwork-availability-correction--october3)
+records confirmed404 absence, manual checks for uncertain failures, account-bound
+remount behavior, focus preservation and PDF v17 reader copy.36 frontend/71 backend
+focused cases, affected types/lint,58 PDF pages/772 destinations and three-language
+keyboard/reflow checks passed. Material CI/delivery are unobserved here. Native
+PDF/real200% and hosted export are NOT RUN. Image limits, SC10 and item27 draft
+remain unchanged. Remaining labels/bindings and user acceptance precede new tests.
+
 ## October3 — Exclude supplier moderation notices from player samples
 
 [Primary record](../project/report-language-translations.md#concentrated-steam-moderation-placeholder-correction--october3)

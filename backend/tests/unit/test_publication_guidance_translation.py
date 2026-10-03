@@ -154,8 +154,14 @@ def test_copy_parameters_and_unknown_image_status_are_preserved() -> None:
             field for _, field, _, _ in Formatter().parse(variants[0]) if field
         } == {field for _, field, _, _ in Formatter().parse(variants[1]) if field}
     for original, variants in IMAGE_COPY.items():
-        assert image_status(None, original) == original
-        assert image_status("en", original) == original
+        english = (
+            "No game images are available for this report. "
+            "The complete text report is retained."
+            if original == "No game images: presentation access is not active."
+            else original
+        )
+        assert image_status(None, original) == english
+        assert image_status("en", original) == english
         assert image_status("zh-CN", original) == variants[0]
         assert image_status("zh-TW", original) == variants[1]
     unknown = "Unrecognized saved image status."

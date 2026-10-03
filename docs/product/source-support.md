@@ -161,8 +161,13 @@ Earlier missing receipts, native-reader/performance/human gates and wider public
 source-use rights remain open. Future preparation needs its own finite authority;
 cache loss, process restart or failure never automatically refills a consumed use.
 The [automatic visual follow-up](../project/security-contract-visual-automation.md)
-requests existing Web permission on report open, validates each cached release
-and offers manual retry after denial/failure. Its separately approved September28
+requests existing Web permission on report open and validates each cached release.
+The current reader distinguishes confirmed unavailable artwork from a temporary
+failure: confirmed absence has no permission-renewal button; uncertain failures
+and expired browser displays offer an explicit availability check without
+promising renewed access. PDF exports retain the complete text and describe absent
+artwork without assuming the cause. These display changes do not extend any
+admission, acquisition allowance or cache cutoff. Its separately approved September28
 Web-only window proved real automatic display, zero-provider cache reuse and
 closed automatic/manual denial, then closed the fourth admission and removed the
 selector. These bounded observations grant no supplier rights, renewable budget

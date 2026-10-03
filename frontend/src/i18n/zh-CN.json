@@ -1041,6 +1041,8 @@
   "Loading permitted artwork…": "正在加载获准图片…",
   "Load permitted artwork": "加载获准图片",
   "Request artwork permission": "申请图片权限",
+  "Check artwork availability": "检查图片是否可用",
+  "This image display has expired. You can check whether artwork is still available.": "本次图片展示已到期，可以检查图片是否仍然可用。",
   "Retry artwork permission": "重试图片权限申请",
   "Artwork availability could not be confirmed. You can retry manually.": "暂时无法确认图片是否可用，你可以手动重试。",
   "No permitted artwork is available. You can request permission again.": "暂无可用的获准图片，你可以重新申请权限。",

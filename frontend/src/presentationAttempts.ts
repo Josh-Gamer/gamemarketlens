@@ -1,6 +1,6 @@
 import type { AccountSession } from "./accountSession";
 
-type Outcome = "pending" | "failed" | "ready";
+type Outcome = "pending" | "failed" | "unavailable" | "ready";
 const attempts = new WeakMap<AccountSession, Map<string, Outcome>>();
 function state(account: AccountSession): Map<string, Outcome> {
   let value = attempts.get(account);
@@ -15,6 +15,10 @@ function state(account: AccountSession): Map<string, Outcome> {
 export function canRequestPresentation(account: AccountSession, report: string): boolean {
   const value = state(account), outcome = value.get(report);
   return outcome === "ready" || (outcome === undefined && value.size < 128);
+}
+/** A validated unavailable response must keep its meaning after a route remount. */
+export function presentationOutcome(account: AccountSession, report: string): Outcome | undefined {
+  return state(account).get(report);
 }
 export function notePresentationAttempt(account: AccountSession, report: string, outcome: Outcome): void {
   const value = state(account);

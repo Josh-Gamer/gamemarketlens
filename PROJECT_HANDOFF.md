@@ -6,6 +6,16 @@ This is a rolling snapshot, not an append-only history. Start with [AGENTS](AGEN
 
 ## Fresh authority and baseline
 
+[Artwork availability correction](docs/project/report-language-translations.md#concentrated-artwork-availability-correction--october3)
+distinguishes confirmed absence from temporary failure, preserves keyboard retry
+focus and removes permission-renewal promises in Web/PDF v17.36 focused frontend
+and71 backend cases, affected typing/lint,58 PDF pages/772 destinations and
+three-language keyboard/reflow acceptance passed. Initial fixture/typing/command
+feedback is retained. Material CI and delivery are unobserved at this checkpoint.
+No image authority, schema, SC10 or saved originals change. Hosted v17 export,
+native PDF/real200% and remaining labels/bindings remain open; item27 draft is
+excluded. New ten-game testing waits for known fixes and needed user acceptance.
+
 [Steam moderation-placeholder correction](docs/project/report-language-translations.md#concentrated-steam-moderation-placeholder-correction--october3)
 excludes the exact observed supplier hidden-review notice from new player samples,
 records omission counts and retains ordinary moderation discussion.128 source and
