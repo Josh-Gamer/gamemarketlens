@@ -12,8 +12,14 @@ older failure cause remain unknown. No retry or other four generations occurred.
 Protected per-unit tokens retain exact numbers/URLs before unchanged final checks;
 one request, v1 storage, r10jr0039/SC10 and old presentations are preserved.
 70 focused tests, seven-file Ruff/format and ten-file strict typing passed.
-Initial format/import-context feedback is retained. Material CI/delivery/deployment
-and the five real PDF acceptance remain open; item27 draft is separate.
+Initial format/import-context feedback and the first CI's single stale prompt-hash
+failure are retained. Materialf3f4c2e plus35209a0 delivered through native feature/FF/main;
+CI37107231865/job111158034402 passed10664/two skips,739-file dual-platform typing
+and guarded CLI. Render dep-db0b7ilg1s2s738ht7v0 is Live at35209a0.
+The author subsequently authorized repeated A login and007 translation retries.
+The33-page fallback PDF has no observed visual defects and324 valid destinations;
+it does not pass Chinese/native acceptance. Five-PDF acceptance remains open;
+item27 draft stays separate.
 
 ## October3 — Saved translation retry and PDF body correction (item14)
 

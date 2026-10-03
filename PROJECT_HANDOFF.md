@@ -35,11 +35,16 @@ Normal login and all four deletions completed; independent capacity confirmed0/5
 New007 original saved at1/5, but translation failed after known settlement with
 the exact numeric_anchor diagnostic. The affected value is unknown; no retry
 occurred and the other four are unstarted. This does not identify the older failure.
-The bounded protected-anchor correction retains final numeric/URL/source checks,
-one request and v1 saved compatibility.70 focused cases, seven-file Ruff/format
-and ten-file strict typing passed; omitted-import and formatting feedback remain
-in the primary record. Material delivery/CI/deployment remain pending. No schema,
-policy, source or retry authority changes. Real five-PDF acceptance remains open.
+The protected-anchor correction keeps final numeric/URL/source checks, one request
+and v1 compatibility. Materialf3f4c2e and hash-baseline follow-up35209a0b5b8449f40cd8875c7d3350b5e2f254cc
+were delivered feature/FF/main; native refs/direct remote and connector agree.
+CI37107231865/job111158034402 passed10664 backend/two existing skips,739-file
+Linux/win32 typing, Ruff/format and both guarded CLI paths. Unchanged frontend/
+extension were scope-skipped. Render dep-db0b7ilg1s2s738ht7v0 is Live at35209a0.
+The first CI's omitted prompt-hash baseline failure and its exact correction
+remain in the primary record. No schema or policy changes. The author now
+explicitly authorizes repeated A login and007 translation retries to diagnose
+problems; these have not yet resumed. Five-PDF/native acceptance remains open.
 r10jr0039/SC10 now changes only the actual joint predicate and security markers.
 Restricted PG migration/rollback, startup, six-stream recovery and negative/
 independent-quota checks passed;180 focused tests,26-file Ruff/format and13-file
