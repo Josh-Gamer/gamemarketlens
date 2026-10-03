@@ -15,6 +15,7 @@ from starlette.responses import Response
 from game_market_intel.api import bff_http_common as common
 from game_market_intel.api.bff_report_history_models import MAX_DETAIL_RESPONSE_BYTES
 from game_market_intel.api.bff_report_history_runtime import BffReportHistoryRuntime
+from game_market_intel.api.request_diagnostics import diagnostic_translation_failure
 from game_market_intel.authentication.business_session import (
     SessionAuthorizationRequired,
     bind_session,
@@ -116,8 +117,12 @@ def _translation(
                     prior_attempt=prior_attempt,
                     cancelled=cancelled.is_set,
                 )
-            except TranslationExecutionFailed:
-                # Reconcile persisted status, never replay an uncertain request.
+            except TranslationExecutionFailed as error:
+                diagnostic_translation_failure(
+                    error,
+                    progress=error.attempt.progress if error.attempt else None,
+                )
+                # Reconcile persisted status; this never repeats the model request.
                 view = translation.service.read(context.user_id, report_id)
         if cancelled.is_set():
             return safe_report_error(503, "service_unavailable")
@@ -139,7 +144,8 @@ def _translation(
         return safe_report_error(401, "authentication_required", clear=True)
     except PersistenceNotFoundError:
         return safe_report_error(404, "report_not_found")
-    except Exception:
+    except Exception as error:
+        diagnostic_translation_failure(error)
         return safe_report_error(503, "service_unavailable")
 
 

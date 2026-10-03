@@ -140,8 +140,90 @@ def diagnostic_result_failure(error: Exception) -> None:
     )
 
 
+def diagnostic_translation_failure(
+    error: Exception, *, progress: str | None = None
+) -> None:
+    """Classify a bounded exception chain without retaining its private content."""
+    trace = _current.get()
+    if trace is None:
+        return
+    reasons = {
+        "Translation output differs from its original units.": "unit_set",
+        "Translation changed a numeric source anchor.": "numeric_anchor",
+        "Translation changed a source link.": "source_link",
+        "Translation no longer matches its original.": "source_hash",
+        "Translation must cover exactly the permitted reader units.": "coverage",
+        "Translation must be nonempty plain reader text.": "plain_text",
+        "Invalid translation coverage or bounds.": "coverage_bounds",
+        "Translation has too many reader units.": "unit_limit",
+        "Translation input exceeds its bounded request.": "input_limit",
+        "Eligible translation requires an admitted model client.": "model_missing",
+    }
+    phases = {
+        "execute": "translation_execution",
+        "translate_joint_report": "translation_validation",
+        "validate_sources": "source_validation",
+        "_parse": "model_output",
+        "command": "translation_storage",
+        "artifact_bytes": "artifact_binding",
+        "reader_view": "translation_readback",
+    }
+    known_progress = {
+        "reserved",
+        "dispatched",
+        "settled",
+        "completed",
+        "failed_before_dispatch",
+        "failed_after_settlement",
+        "uncertain",
+    }
+    phase, reason = "translation_execution", "unclassified"
+    current: BaseException | None = error
+    visited: set[int] = set()
+    for _ in range(8):
+        if current is None or id(current) in visited:
+            break
+        visited.add(id(current))
+        frame = current.__traceback__
+        while frame is not None:
+            phase = phases.get(frame.tb_frame.f_code.co_name, phase)
+            frame = frame.tb_next
+        if isinstance(current, ValidationError):
+            for issue in current.errors(
+                include_input=False, include_url=False, include_context=False
+            ):
+                code = issue.get("type")
+                if code in {
+                    "too_long",
+                    "too_short",
+                    "string_too_long",
+                    "string_too_short",
+                    "missing",
+                    "extra_forbidden",
+                    "literal_error",
+                    "string_pattern_mismatch",
+                    "value_error",
+                }:
+                    reason = "schema_" + str(code)
+        elif type(current) is ValueError and len(current.args) == 1:
+            message = current.args[0]
+            if type(message) is str:
+                reason = reasons.get(message, reason)
+        # Suppressed provider exceptions still retain an in-process context.
+        # Never serialize that context, message, input, path or traceback.
+        current = current.__cause__ or current.__context__
+    trace.emit(
+        "translation_failed",
+        validation_phase=phase,
+        reason=reason,
+        progress=progress
+        if type(progress) is str and progress in known_progress
+        else "unknown",
+    )
+
+
 def diagnostic_research_failure(error: Exception) -> None:
-    """Cover admission/composition failures without serializing private inputs."""
+    """Classify admission/composition failures using content-free labels."""
     trace = _current.get()
     if trace is None:
         return
@@ -180,6 +262,8 @@ def _operation(path: str) -> str:
         return fixed[path]
     if re.fullmatch(r"/api/v1/reports/report-[0-9a-f]{12}/presentation", path):
         return "report_presentation"
+    if re.fullmatch(r"/api/v1/reports/report-[0-9a-f]{12}/translation", path):
+        return "report_translation"
     if re.fullmatch(r"/api/v1/reports/report-[0-9a-f]{12}/pdf", path):
         return "report_pdf"
     if path.startswith("/api/v1/research-reports/"):

@@ -2,9 +2,20 @@
 
 Status: bounded historical entries with compatibility navigation. Current adopted facts belong to the [handoff](../../PROJECT_HANDOFF.md), not an append-only production log. Historical approvals/windows cannot be inherited.
 
+## October3 — Translation failure diagnosis (item14)
+
+[Primary record](../project/report-language-translations.md#renewed-generation-and-translation-failure--october3)
+records the freshly approved007 original saved/reopened at4/5, followed by
+failed_after_settlement in the independent third translation request. Exact
+failure cause is unknown; no retry occurred. Content-free finite diagnostics
+preserve unchanged originals, status, accounting and retry semantics.
+57 focused tests and four-file Ruff/format/typing passed. Full material CI and
+delivery are pending; no schema/policy/migration or item27 draft is included.
+Original JSON/fallback-English PDF reached disk; translated/native PDF remains open.
+
 ## October3 — Joint recovery admission follow-up (item26)
 
-[Primary record](../project/joint-discovery-recovery.md) preserves the single
+[Recovery record](../project/joint-discovery-recovery.md) preserves the single
 authorized007 report failure: joint admission ignored an existing exact discovery
 recovery receipt. No provider/model dispatch or new report; refreshed A3/5.
 SC10 successor passed restricted PG migration/rollback, retained-row/catalog,

@@ -524,9 +524,62 @@ Chinese selected by default. JPEG browser screenshots were saved, decoded and
 reviewed externally. Native CDP screenshots timed out at3 and10 seconds; no new
 native PNG acceptance is claimed.
 
-The separately approved single generation failed at IGDB admission with
+The first separately approved generation failed at IGDB admission with
 dispatch_unknown before provider/model dispatch. No new report/translation was
 saved; refreshed capacity remained3/5. No automatic retry occurred. Exact
 diagnostic, cause and item26 correction are in
-[joint discovery recovery](joint-discovery-recovery.md). Real third-call quality
-and PDF body/original-appendix navigation remain unaccepted.
+[joint discovery recovery](joint-discovery-recovery.md).
+
+### Renewed generation and translation failure — October3
+
+After SC10 adoption and explicit fresh author approval, one renewed007 First
+Light Simplified Chinese generation passed admission. At the Steam age-access
+decision, the existing-sources continuation completed the same approved workflow.
+The original report saved successfully and independently reopened in Library;
+capacity is now4/5. Generation focused joint-current-heading and reopening focused
+saved-joint-heading. Five streams acquired evidence; Steam Store remained missing.
+This is the real report-generation exit for the earlier SC10 blocker, not a claim
+of complete source coverage.
+
+The independent translation request ended failed_after_settlement. A read-only
+status response confirmed a known failure and explicit-retry eligibility; reopening
+did not retry it. Original research and accounting remain preserved. No safe
+failure reason was recorded in the deployed translation path and the model output
+was not retained. The exact cause is unknown; schema, anchor and storage failures
+are possibilities, not findings. Offline inspection of this one approved original
+found31 eligible units,7466 UTF-8 input bytes and951 characters in the longest unit,
+below the existing input limits; it stopped before any model request.
+
+Browser-triggered downloads reached the resolved Windows Downloads Known Folder.
+The original JSON is187517 bytes, SHA-256
+6946bc7923ac8a7e09befaaa9a788f2639bc3fcfc2e2bf0aaca58166ae96010b;
+the original-English fallback PDF is1059206 bytes, SHA-256
+05901b01e2202d4d0d49fbc327ef774d89c7e893964fb5d1118e7793b904d7f8.
+An accessibility-index click intended to expand downloads triggered that PDF;
+the later semantic control opened the intended original-download section.
+This establishes actual bytes, not native Save As or translated-PDF acceptance.
+The failed-translation JPEG was signature-checked, decoded and visually reviewed
+at1521x633, SHA-256
+841c09ce85f3419c9a1f128260a96e87aa4ef1e498ee5249af98598918492fdc.
+Private exports and images remain in author-controlled external task custody.
+
+The follow-up adds content-free translation diagnostics at the existing HTTP
+boundary. A bounded exception-chain walk emits only finite phase/reason/progress
+labels and the existing request correlation. Suppressed exception context is
+examined in memory but never logged; private text, cookies, model output, source
+input, report/owner IDs, paths and stack traces are excluded. Unknown causes
+stay unclassified.
+No prompt, validation, model policy, request count, database schema or retry
+semantics change; r10jr0039/SC10 and its catalog remain the adopted boundary.
+
+Local verification:57 focused diagnostic, translation, accounting and HTTP cases
+passed; four changed Python files passed Ruff/format and strict typing. The HTTP
+regression confirms one failure event, unchanged status responses, no replay on
+reopen, closed client and exact retained original bytes. Privacy cases include
+suppressed contexts, schema inputs, exception cycles and non-string arguments.
+Full backend/Linux/win32 typing/CLI remain actual-material-CI-owned, not repeated
+locally. No new UI geometry or database migration requires native200% or task-PG
+for this diagnostic slice; item14's real language/PDF gates remain open.
+AGENTS, README, architecture/positioning/workflow guides and relocated legacy
+sample were reviewed without changes because supported behavior is unchanged.
+A separately approved translation-only retry is required for further live work.

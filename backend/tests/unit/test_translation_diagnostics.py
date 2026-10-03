@@ -1,0 +1,112 @@
+"""Content-free translation diagnostics preserve request/receipt boundaries."""
+
+from __future__ import annotations
+
+import asyncio
+import json
+
+import pytest
+from pydantic import ValidationError
+from starlette.types import Message, Receive, Scope, Send
+
+from game_market_intel.api.request_diagnostics import (
+    RequestDiagnostics,
+    diagnostic_translation_failure,
+)
+from game_market_intel.research_reports.report_language import ModelReportTranslation
+
+PRIVATE = "PRIVATE_ORIGINAL_MODEL_OUTPUT_COOKIE"
+REQUEST_ID = "11111111-1111-4111-8111-111111111111"
+
+
+def observe(error: Exception, progress: str | None) -> dict[str, object]:
+    lines: list[str] = []
+    sent: list[Message] = []
+
+    async def app(scope: Scope, receive: Receive, send: Send) -> None:
+        await asyncio.to_thread(
+            diagnostic_translation_failure, error, progress=progress
+        )
+        await send({"type": "http.response.start", "status": 200, "headers": []})
+        await send({"type": "http.response.body", "body": b"unchanged"})
+
+    async def receive() -> Message:
+        raise AssertionError("Diagnostics must not read request content.")
+
+    async def send(message: Message) -> None:
+        sent.append(message)
+
+    scope: Scope = {
+        "type": "http",
+        "method": "POST",
+        "path": "/api/v1/reports/report-abcdef123456/translation",
+        "query_string": PRIVATE.encode(),
+        "headers": [
+            (b"x-gml-request-id", REQUEST_ID.encode()),
+            (b"cookie", PRIVATE.encode()),
+        ],
+    }
+    asyncio.run(RequestDiagnostics(app, lines.append)(scope, receive, send))
+    rows: list[dict[str, object]] = [json.loads(line) for line in lines]
+    assert [row["event"] for row in rows] == [
+        "request_started",
+        "translation_failed",
+        "request_finished",
+    ]
+    assert all(row["request_id"] == REQUEST_ID for row in rows)
+    assert all(row["operation"] == "report_translation" for row in rows)
+    assert sent[-1]["body"] == b"unchanged"
+    assert PRIVATE not in "".join(lines) and "abcdef123456" not in "".join(lines)
+    assert "traceback" not in "".join(lines)
+    return rows[1]
+
+
+@pytest.mark.parametrize(
+    ("message", "reason"),
+    [
+        ("Translation changed a numeric source anchor.", "numeric_anchor"),
+        ("Translation changed a source link.", "source_link"),
+        ("Translation output differs from its original units.", "unit_set"),
+        ("Translation no longer matches its original.", "source_hash"),
+        ("Translation input exceeds its bounded request.", "input_limit"),
+    ],
+)
+def test_suppressed_context_keeps_only_finite_reason(message: str, reason: str) -> None:
+    def validate_sources() -> None:
+        raise ValueError(message)
+
+    try:
+        try:
+            validate_sources()
+        except ValueError:
+            raise RuntimeError(PRIVATE) from None
+    except RuntimeError as error:
+        row = observe(error, "failed_after_settlement")
+    assert row["reason"] == reason
+    assert row["validation_phase"] == "source_validation"
+    assert row["progress"] == "failed_after_settlement"
+
+
+def test_schema_error_never_logs_input_or_exception_context() -> None:
+    try:
+        ModelReportTranslation.model_validate({"unit_id": PRIVATE, "text": PRIVATE})
+    except ValidationError as error:
+        row = observe(error, "failed_after_settlement")
+    assert row["reason"] == "schema_string_pattern_mismatch"
+
+
+def test_unknown_exception_cycle_and_unknown_progress_remain_bounded() -> None:
+    error = RuntimeError(PRIVATE)
+    error.__context__ = error
+    row = observe(error, PRIVATE)
+    assert row["reason"] == "unclassified"
+    assert row["progress"] == "unknown"
+
+
+def test_nonstring_exception_arguments_are_never_formatted() -> None:
+    class PrivateObject:
+        def __str__(self) -> str:
+            raise AssertionError("Diagnostic must not format arbitrary objects.")
+
+    row = observe(ValueError(PrivateObject()), None)
+    assert row["reason"] == "unclassified"

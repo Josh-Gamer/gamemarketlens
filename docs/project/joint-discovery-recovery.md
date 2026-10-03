@@ -108,4 +108,9 @@ report, membership, recovery, usage or policy DML; full private-row equality was
 not queried in production. Existing failure and token-cleanup unknown remain.
 Credentials closed05:01:56.049939Z. Resumed Render
 dep-db08oo8u01pc739b1iug reached Live at69bddf7, displayed1m28s.
-Renewed report/translation/native-PDF acceptance remains open.
+A later explicitly approved renewed007 generation saved successfully and
+independently reopened, with capacity4/5. This accepts the bounded report-admission
+recovery exit. Its separate third translation request failed after settlement;
+[translation evidence](report-language-translations.md#renewed-generation-and-translation-failure--october3)
+retains that unknown cause and open language/native-PDF gates. No automatic retry,
+new recovery acknowledgement or change to the original failure/unknown was made.

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import hashlib
+import json
 import threading
 from collections.abc import Callable
 from dataclasses import replace
@@ -12,11 +13,13 @@ from uuid import UUID
 
 import pytest
 from cryptography.hazmat.primitives.asymmetric import rsa
+from fastapi import FastAPI
 
 from game_market_intel.api.bff_report_history_runtime import BffReportHistoryRuntime
 from game_market_intel.api.bff_report_translation_runtime import (
     BffReportTranslationRuntime,
 )
+from game_market_intel.api.request_diagnostics import RequestDiagnostics
 from game_market_intel.publication.engine import PdfEngine
 from game_market_intel.publication.model import Publication
 from game_market_intel.research_reports.joint_report import JointReportExport
@@ -33,6 +36,7 @@ from game_market_intel.research_reports.report_translation_record import (
 from game_market_intel.research_reports.translation_attempt import TranslationAttempt
 from game_market_intel.services.owned_report_translation import (
     OwnedReportTranslationService,
+    TranslationExecutionFailed,
     TranslationView,
 )
 from game_market_intel.storage.persistence_errors import PersistenceNotFoundError
@@ -266,6 +270,82 @@ def test_explicit_translation_reopen_pdf_and_original_downloads(
             assert denied.status_code == 404 and memory.clients == 1
 
     asyncio.run(run())
+
+
+def test_failed_translation_emits_safe_reason_without_replay(
+    key: rsa.RSAPrivateKey,
+    monkeypatch: pytest.MonkeyPatch,
+    declared_report: JointReportExport,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    class DiagnosedMemory(TranslationMemory):
+        def app_for(self, transport: ProtocolTransport) -> FastAPI:
+            app = super().app_for(transport)
+            app.add_middleware(RequestDiagnostics)
+            return app
+
+    async def run() -> None:
+        memory = DiagnosedMemory()
+        provider = ProtocolTransport(key, memory)
+
+        def fail(
+            owner: UUID,
+            report_id: str,
+            **kwargs: Any,
+        ) -> TranslationView:
+            memory.translation.calls += 1
+            view = memory.translation.read(owner, report_id)
+            memory.translation.receipt = TranslationAttempt(
+                attempt_id=UUID(int=111),
+                binding=TranslationBinding.for_original(owner, view.original),
+                created_at=NOW,
+                updated_at=NOW,
+                progress="failed_after_settlement",
+                dispatched_at=NOW,
+                settled_usd_nano=7,
+            )
+            try:
+                raise ValueError("Translation changed a numeric source anchor.")
+            except ValueError:
+                raise TranslationExecutionFailed(memory.translation.receipt) from None
+
+        monkeypatch.setattr(memory.translation, "execute", fail)
+        async with report_client(memory, provider) as client:
+            owner, csrf = await signed_in(client, provider)
+            detail = memory.add(owner, saved_joint(owner, declared_report))
+            path = f"{BASE}/{detail.report.report_id}"
+            failed = await client.post(
+                path + "/translation",
+                headers={**SAME_ORIGIN, "X-GMI-CSRF": csrf},
+                json={},
+            )
+            assert failed.status_code == 200
+            secure(failed)
+            data = failed.json()["data"]
+            assert data["state"] == "failed_after_settlement"
+            assert data["retry_allowed"] is True and data["report"] is None
+            reopened = await client.get(path + "/translation", headers=SAME_ORIGIN)
+            assert reopened.content == failed.content
+            original = await client.get(path + "/artifacts/json", headers=SAME_ORIGIN)
+            assert original.content == detail.report_json_bytes
+            assert memory.clients == memory.closed == memory.translation.calls == 1
+            assert memory.translation.saved is None
+
+    asyncio.run(run())
+    events = [
+        json.loads(line)
+        for line in capsys.readouterr().err.splitlines()
+        if line.startswith("{")
+    ]
+    failures = [row for row in events if row.get("event") == "translation_failed"]
+    assert len(failures) == 1
+    assert failures[0]["reason"] == "numeric_anchor"
+    assert failures[0]["progress"] == "failed_after_settlement"
+    assert failures[0]["operation"] == "report_translation"
+    assert all(
+        key not in failures[0]
+        for key in ("message", "traceback", "report_id", "owner_user_id", "input")
+    )
 
 
 @pytest.mark.parametrize("action", ["revoke", "delete", "credential"])

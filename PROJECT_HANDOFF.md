@@ -9,8 +9,11 @@ This is a rolling snapshot, not an append-only history. Start with [AGENTS](AGEN
 [Item26 joint recovery](docs/project/joint-discovery-recovery.md) addresses the
 October3 item14 acceptance failure: searches honored the exact approved recovery
 receipt, but report acquisition still blocked on the preserved failed row.
-The one authorized007 generation stopped before provider/model dispatch; no report
-was added, refreshed A3/5 remains, and no automatic retry occurred.
+The first authorized007 generation stopped before provider/model dispatch; no report
+was added then. After SC10 adoption, a fresh explicitly approved generation saved
+its original and independently reopened, A4/5. The third translation request
+failed_after_settlement; no retry occurred. Details and current diagnostic work
+are in [item14](docs/project/report-language-translations.md).
 r10jr0039/SC10 now changes only the actual joint predicate and security markers.
 Restricted PG migration/rollback, startup, six-stream recovery and negative/
 independent-quota checks passed;180 focused tests,26-file Ruff/format and13-file
@@ -25,7 +28,8 @@ unchanged-row/accounting/policy rehearsal. Its task container stopped.
 Production SC10 migration committed05:00:14.994018Z and independent readback
 05:01:20.167710Z passed with unchanged accounting/translation policy. Credential
 process closed05:01:56.049939Z. Resumed Render dep-db08oo8u01pc739b1iug
-is Live at69bddf7,1m28s; renewed report/native-PDF acceptance is open.
+is Live at69bddf7,1m28s; the later renewed report passed as noted above,
+while translation/native-PDF acceptance remains open.
 The adoption receipt246b7acca20febb220467be4821b0b5699b07745 was delivered
 feature/FF/main with native/connector reconciliation; runtime bytes are unchanged.
 Item27 frontend draft remains separate and unshipped.
@@ -33,7 +37,7 @@ The active Goal continues against28 approved items; item28 adds eight exact
 author-owned long-term test identities and product-limit exemptions, with
 authentication, isolation and supplier limits retained. No item28 account or
 exemption is active. Private identity mappings remain outside public Git.
-The Goal UI's older27-item text cannot be edited through the available status tool.
+The author has updated the active Goal objective to28 items.
 
 [Item14 report language](docs/project/report-language-translations.md) resumed
 from preserved draft at40122c1a7ee98ec12d91b214b9ddc37c0ad2f5f5 on
@@ -72,9 +76,14 @@ configuration rollback, independent readback, replay denial, retained-row/
 source-function/accounting and profile checks. Its first synthetic-ceiling
 failure and corrected second rehearsal are preserved in the primary record.
 The later SC9 production receipt supersedes that rehearsal's pending adoption.
-Real translation quality/native PDF remain open after the blocked attempt above;
-no native Save As or real200% claim is made. Item27 account/login-menu work has
-a preserved local draft; item14 and its item26 blocker keep priority.
+Real translation quality/native PDF remain open after the renewed generation's
+third-call failure. Its exact cause was not logged and remains unknown.
+Content-free diagnostics now have57 focused tests and four-file Ruff/format/
+strict-typing acceptance; material delivery/CI/deployment remain pending.
+No prompt/schema/policy/retry change or database migration is included.
+Original JSON and fallback-English PDF downloads reached disk; this does not
+accept translated PDF, native Save As or real200%.
+Item27 account/login-menu work retains its separate unshipped draft.
 The new Denshattack Deluxe report is routed to
 [item3](docs/project/edition-base-research.md#denshattack-deluxe-selection-gap--october3-utc--october2-local):
 the bundle/AppID selection gap and concrete edition purchase prices remain open,
