@@ -6,6 +6,13 @@ This is a rolling snapshot, not an append-only history. Start with [AGENTS](AGEN
 
 ## Fresh authority and baseline
 
+[Steam moderation-placeholder correction](docs/project/report-language-translations.md#concentrated-steam-moderation-placeholder-correction--october3)
+excludes the exact observed supplier hidden-review notice from new player samples,
+records omission counts and retains ordinary moderation discussion.128 source and
+218 contract/API tests plus focused lint/typing passed. Material CI/delivery and
+deployment remain open at this checkpoint. Saved originals and schema/SC10 remain
+unchanged; the new ten-game batch waits for remaining labels/bindings/image fixes.
+
 [Score presentation correction](docs/project/report-language-translations.md#concentrated-score-presentation-correction--october3)
 implements one bounded formatter across all three retained web critic paths and
 PDF v16 percent scores, retaining exact originals and unknown scales.44 focused

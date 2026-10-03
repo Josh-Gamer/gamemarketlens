@@ -125,7 +125,12 @@ whitespace-token Unicode-alphanumeric predicate. `schinese` requires either:
 - the unchanged English whitespace-token predicate.
 
 No language detector, tokenizer, NLP library, or Simplified/Traditional
-reclassification is used.
+reclassification is introduced. The October3 correction excludes the exact
+observed Steam moderation notice as not meaningful player text, in the existing
+unsafe/not-meaningful omission bucket. Matching uses normalized whitespace and
+case, optionally removing one balanced italic BBCode wrapper; it does not remove
+reviews merely discussing moderation. Original received counts, provider order,
+sample caps and previously saved reports remain unchanged.
 
 Dedupe is source-stratum-local and exact: NFC, CRLF/CR to LF, Python edge strip,
 Unicode whitespace collapse to one ASCII space, Unicode casefold, then UTF-8

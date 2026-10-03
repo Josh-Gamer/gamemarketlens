@@ -2,6 +2,14 @@
 
 Status: bounded historical entries with compatibility navigation. The [handoff](../../PROJECT_HANDOFF.md) owns current adopted facts. Historical approvals/windows cannot be inherited.
 
+## October3 — Exclude supplier moderation notices from player samples
+
+[Primary record](../project/report-language-translations.md#concentrated-steam-moderation-placeholder-correction--october3)
+records the confirmed Stardew F18 placeholder and a narrow exact-text filter.
+346 focused source/contract/API tests and affected lint/types passed; material
+CI/delivery/deployment remain open. Counts, ordinary reviews and old originals
+are preserved; no new live run. Labels, bindings and image messages remain open.
+
 ## October3 — Bounded web/PDF score-format correction (item14)
 
 [Primary record](../project/report-language-translations.md#concentrated-score-presentation-correction--october3)

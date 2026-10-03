@@ -1021,5 +1021,40 @@ and real Chrome200% remain NOT RUN; this slice changes no CSS or global typograp
 
 Reviewed AGENTS, current handoff, README, maintained architecture/positioning/
 workflow guides and relocated legacy sample. No public capability or contract
-change is needed for this display correction. SC10/r10jr0039, source permissions,
+change is needed for that display correction. SC10/r10jr0039, source permissions,
 private image custody and the separate item27 draft are unchanged.
+
+### Concentrated Steam moderation-placeholder correction — October3
+
+Status: bounded implementation/offline evidence; material CI and deployment are
+not yet observed at this checkpoint. This addresses the saved Stardew Valley
+F18/page26 finding without rereading provider responses or starting the deferred
+ten-game batch. The inspected existing PDF contains Steam's full English hidden-
+review notice inside italic BBCode in a schinese/positive slot, with no claim
+citation. The old predicate accepted any sufficiently meaningful text, including
+this supplier message. It is not evidence of the hidden player's opinion.
+
+New projections reject only that exact normalized notice, bare or with one
+balanced italic wrapper, across both languages/polarities. The existing unsafe/
+not-meaningful bucket records each exclusion; received counts and eligible sample
+ordering remain intact. Ordinary player discussion or longer quotes with commentary
+are not keyword-filtered. A notice-only response remains collected with zero
+eligible items, not a provider outage. Saved originals, old report counts and
+translations are immutable. No hidden text is inferred or recovered.
+
+Local verification:128 source tests plus218 contract/substage/report-API tests
+passed; two-file Ruff format/lint and strict typing passed. New cases cover all
+four strata, whitespace/case/wrapper normalization, next eligible sample selection,
+count conservation, ordinary moderation discussion and notice-only collection.
+Offline source transports were synthetic; no new source/model request or report.
+Actual material CI owns complete backend, Linux/win32 typing and guarded CLI.
+Frontend/native/browser/PDF reruns are not applicable to this source predicate;
+existing score-v16 acceptance and its exact omitted gates remain separate.
+
+The source contract now explicitly describes the existing omission bucket's
+notice case. Public guides/architecture and the relocated sample retain their
+scope; no source endpoint, request cap, schema, security profile, storage or
+translation configuration changes. SC10/r10jr0039 and item27 draft remain intact.
+Technical metadata labels, exact binding diagnosis and image-state messages are
+still open. Required focused checks passed with no failed gate; initial read-only
+lookups of two old paths were absent and resolved through repository inventory.

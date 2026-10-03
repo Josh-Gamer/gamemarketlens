@@ -274,6 +274,70 @@ def test_projection_uses_ordered_unique_eligible_items_and_count_only_metadata()
     assert "private-provider-id" not in projection.canonical_content_text()
 
 
+_MODERATION_NOTICE = (
+    "This review has been automatically flagged for containing potentially harmful "
+    "content and the review text has been hidden as a result."
+)
+
+
+@pytest.mark.parametrize("language", ["english", "schinese"])
+@pytest.mark.parametrize("polarity", ["positive", "negative"])
+@pytest.mark.parametrize("form", ["plain", "italic", "spaced_upper"])
+def test_moderation_notice_is_not_player_evidence_or_a_sample_slot(
+    language: SteamReviewLanguage, polarity: SteamReviewPolarity, form: str
+) -> None:
+    notice = _MODERATION_NOTICE
+    if form == "italic":
+        notice = f"[i]{notice}[/i]"
+    elif form == "spaced_upper":
+        notice = "  [I] " + notice.upper().replace(" ", "  ") + " [/I]  "
+    texts = [_lawful_text(language, index) for index in range(5)]
+    projection = project_steam_user_review_response(
+        _response(
+            [
+                _item(text, language=language, voted_up=polarity == "positive")
+                for text in [notice, *texts]
+            ]
+        ),
+        steam_app_id=1145360,
+        language=language,
+        polarity=polarity,
+        retrieved_at=datetime(2026, 10, 3, tzinfo=UTC),
+    )
+    counts = projection.counts
+    assert counts.received_count == 6
+    assert counts.unsafe_omitted_count == 1
+    assert counts.eligible_count == 5
+    assert counts.projected_count == 4
+    assert counts.segment_bound_omitted_count == 1
+    assert counts.duplicate_omitted_count == 0
+    assert counts.short_omitted_count == counts.overlong_omitted_count == 0
+    assert counts.language_or_polarity_mismatch_omitted_count == 0
+    assert [item.text for item in projection.items] == texts[:4]
+    assert "automatically flagged" not in projection.canonical_content_text().lower()
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "The moderation system hid my review, but the farming controls feel great.",
+        "I saw this message: " + _MODERATION_NOTICE + " The combat is still fun.",
+        "[i]" + _MODERATION_NOTICE + "[/i] I disagree with this moderation result.",
+    ],
+)
+def test_moderation_discussion_is_not_keyword_filtered(text: str) -> None:
+    projection = project_steam_user_review_response(
+        _response([_item(text)]),
+        steam_app_id=1145360,
+        language="english",
+        polarity="positive",
+        retrieved_at=datetime(2026, 10, 3, tzinfo=UTC),
+    )
+    assert projection.counts.unsafe_omitted_count == 0
+    assert projection.counts.projected_count == 1
+    assert projection.items[0].text == text
+
+
 @pytest.mark.parametrize(
     "text,eligible",
     [
@@ -970,7 +1034,9 @@ def test_projection_contract_is_distinct_after_valid_response(
 
 
 @pytest.mark.anyio
-@pytest.mark.parametrize("mode", ["empty", "short", "overlong", "unsafe", "duplicate"])
+@pytest.mark.parametrize(
+    "mode", ["empty", "short", "overlong", "unsafe", "moderation", "duplicate"]
+)
 async def test_legal_empty_or_ineligible_pairs_remain_collected(mode: str) -> None:
     class _LegalTransport:
         async def fetch_reviews(
@@ -992,6 +1058,9 @@ async def test_legal_empty_or_ineligible_pairs_remain_collected(mode: str) -> No
                     _item("word " * 170, language=language, voted_up=voted_up)
                 ],
                 "unsafe": [_item("🙂" * 20, language=language, voted_up=voted_up)],
+                "moderation": [
+                    _item(_MODERATION_NOTICE, language=language, voted_up=voted_up)
+                ],
                 "duplicate": [
                     _item(meaningful, language=language, voted_up=voted_up),
                     _item(meaningful, language=language, voted_up=voted_up),

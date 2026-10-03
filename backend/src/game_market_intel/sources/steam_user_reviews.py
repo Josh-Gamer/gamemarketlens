@@ -43,6 +43,12 @@ STEAM_REVIEWS_HEADERS = {
     "Accept-Encoding": "identity",
     "User-Agent": STEAM_REVIEWS_USER_AGENT,
 }
+# Observed supplier notice, not player-authored feedback. Do not keyword-filter
+# ordinary reviews that discuss moderation or quote this notice with commentary.
+_MODERATION_PLACEHOLDER = (
+    "this review has been automatically flagged for containing potentially harmful "
+    "content and the review text has been hidden as a result."
+)
 STEAM_REVIEWS_TIMEOUT = httpx.Timeout(10.0)
 
 SteamReviewLanguage = Literal["english", "schinese"]
@@ -915,8 +921,17 @@ def _dedupe_text(value: str) -> str:
     return _UNICODE_WHITESPACE.sub(" ", _normalize_review_text(value)).casefold()
 
 
+def _is_moderation_placeholder(value: str) -> bool:
+    notice = _dedupe_text(value)
+    if notice.startswith("[i]") and notice.endswith("[/i]"):
+        notice = notice[3:-4].strip()
+    return notice == _MODERATION_PLACEHOLDER
+
+
 def _safe_meaningful(value: str, language: SteamReviewLanguage) -> bool:
     if any(unicodedata.category(character) in {"Cc", "Cs"} for character in value):
+        return False
+    if _is_moderation_placeholder(value):
         return False
     without_urls = _URL.sub("", value)
     alphanumeric = [character for character in without_urls if character.isalnum()]
