@@ -29,14 +29,24 @@ failed16 backend cases; its full typing/lint passed and later suites were skippe
 The primary record preserves causes and the47-case/12-file local correction pass.
 Corrected push CI37089306388 passed10637 backend cases/two existing skips,
 734-file Linux/win32 typing,946-file Ruff/format and both guarded CLI paths.
-Frontend/extension were scope-skipped. Full workflow_dispatch37089376119 is
-running on the same exact material to cover those remaining gates.
-Complete CI, deployment, SC9/policy adoption, real translation quality and native
-PDF acceptance remain pending. No live translation, native Save As or real200%
-claim is made. The author expanded the backlog and active Goal to27 items;
-[item27](docs/project/research-experience-backlog.md) covers account-page redesign,
-readable login wording and confirmed quick sign-in/out menus. Item14 retains
-priority; item27 is planned, not implemented.
+Frontend/extension were scope-skipped in that push run. Full workflow_dispatch
+37089376119/job111107340404 now passed on the exact same material:10637 backend/
+two skips,973 frontend,162 extension,734-file Linux/win32 typing,946-file lint/
+format, both guarded CLI paths and all frontend/extension/protected builds.
+Render Auto-Deploy dep-db06iluq1p3s73e2iok0 was observed Live at309013f,
+duration1m28s. Status-commit deployment dep-db06ip7r12us7394nb2g was in progress;
+later Chrome tab acquisition timed out twice, so its completion is unverified.
+The exact external adoption helper passed restricted SC8-to-SC9 migration and
+configuration rollback, independent readback, replay denial, retained-row/
+source-function/accounting and profile checks. Its first synthetic-ceiling
+failure and corrected second rehearsal are preserved in the primary record.
+No production credential window or SC9/policy adoption has occurred.
+Real translation quality/native PDF remain open; no native Save As or real200%
+claim is made. The active Goal has27 items. Item27 account-page/login-menu UX
+is planned; item14 keeps priority. The new Denshattack Deluxe report is routed to
+[item3](docs/project/edition-base-research.md#denshattack-deluxe-selection-gap--october3-utc--october2-local):
+the bundle/AppID selection gap and concrete edition purchase prices remain open,
+linked to item24 manual completion. No extra item28 or runtime repair is claimed.
 
 [Item25 wide fallback](docs/project/preparation-wide-images.md#october2-wide-image-fallback-follow-up)
 is accepted for the reported Expedition33 case: nonblack1280x720 wide image,

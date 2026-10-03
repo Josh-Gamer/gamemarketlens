@@ -149,5 +149,38 @@ cases/two existing skips,881-file Ruff and684-file Linux/win32 typing. Its
 frontend/extension steps were skipped. Subsequent mixed material636dc29 includes
 that exact correction; full CI36966492994/job110711271794 passed the same10248
 backend cases,902 frontend and155 extension tests, typing, CLI and builds.
-No failed build was deployed. Item3's concrete purchase-option pricing and
-live edition acceptance remain open.
+No failed build was deployed. Concrete purchase-option prices and live edition
+acceptance remain open for item3.
+
+## Denshattack Deluxe selection gap — October3 UTC / October2 local
+
+The author reported that IGDB410845, Denshattack: Digital Deluxe Edition,
+is identifiable but its research button is disabled, while the base game is
+selectable. The current frontend explicitly requires a bundle record to contain
+one valid Steam app ID before selection. The manual Steam review exists only
+after preparation and parses app IDs/app URLs. Consequently it cannot recover
+a disabled bundle result or represent a Steam bundle/package purchase product.
+
+The [official Digital Deluxe Edition page](https://store.steampowered.com/bundle/79451/Digital_Deluxe_Edition/)
+lists Denshattack, its Seasonal Skin Pack and Soundtrack. The
+[base game page](https://store.steampowered.com/app/2524850/Denshattack/)
+has app2524850; bundle79451 is a separate typed purchase identity. These public
+observations establish the product distinction, not an adopted application
+binding or a captured regional price. No live report or private provider data
+was generated or changed by this investigation.
+
+This remains item3, linked to item24's identity-completion flow, not item28.
+Steps1/2 above did not complete purchase-option pricing. Their explicit
+version-parent implementation does not yet cover this bundle entrance.
+The next implementation must allow an identified edition to enter a clearly
+labelled verification flow before report admission; inspect a typed Steam
+app/package/bundle link; verify one base game and its own add-ons, including
+soundtracks/skins where the source establishes their relationship; and retain
+the selected edition and its purchase product separately from base evidence.
+Missing purchase prices remain explicit. A base price or base review is never
+relabeled as edition-specific, and a manually supplied URL is a candidate,
+not proof of the relationship. Multi-game or conflicting bundles remain blocked
+with an actionable explanation. Acceptance must cover this reported example,
+a package edition, manual completion, missing prices and rejected multi-game/
+conflicting candidates through saved web/PDF output. These changes are pending;
+the existing disabled result has not been repaired by this documentation.

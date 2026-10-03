@@ -18,7 +18,7 @@ Existing completed work is preserved. The author owns local artifact retention.
 | --- | --- |
 | 1 | Delivered GML login branding and account-preserving custom-domain migration |
 | 2 | Delivered Library manage/delete mode; Research retains Library navigation |
-| 3 | [Verified edition/base research](edition-base-research.md) now retains the selected version and explicitly attributed base evidence through preparation, collection, saved children, web and PDF. Local/PG acceptance passed; concrete edition purchase-option pricing and live edition acceptance remain open |
+| 3 | [Verified edition/base research](edition-base-research.md) retains the selected version and attributed base evidence through preparation, collection, saved children, web and PDF. Local/PG acceptance passed; purchase-option pricing and live edition acceptance remain open. The reported Denshattack Deluxe case also requires a selectable edition-verification path and distinct Steam app/package/bundle identities; manual AppID entry alone does not cover it |
 | 4 | Delivered selection-to-preparation and successful-generation-to-title focus. [October2 live acceptance](private-account-acceptance-october2.md) confirmed account A's new Steam-native Hollow Knight root focused its H2; reopening Genshin also focused its title. Child/supplement focus retains synthetic acceptance |
 | 5 | Delivered collapse of other search results |
 | 6 | [Automatic preparation artwork](preparation-artwork.md#october1-private-browser-acceptance) delivered and adopted at r6pv0035/SC6. Full CI, synthetic PG/HTTP/browser checks and real account A Genshin preparation image passed;1920x1080 image loaded automatically with Generate enabled and A2/5 unchanged |

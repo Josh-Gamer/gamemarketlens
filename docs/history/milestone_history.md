@@ -16,11 +16,19 @@ refs/direct remote and connector agree. Initial CI37088108999 failed16 backend
 cases; local correction passed47 cases and12-file lint/types. Push CI37089306388
 passed10637 backend/two skips,734-file Linux/win32 typing,946-file lint/format and
 two guarded CLI paths; frontend/extension scope-skipped. Full same-material
-workflow_dispatch37089376119 is running for the remaining complete acceptance.
-Production remains SC8 without a translation policy. Complete CI, deployment,
-SC9 adoption, real linguistic quality and native PDF remain open. Planned item27
-account/login-menu UX is registered; item14 keeps priority.
-Earlier failed/unrun gates and exact local evidence remain in the primary record.
+workflow_dispatch37089376119/job111107340404 subsequently passed all gates:
+10637 backend/two skips,973 frontend,162 extension,734-file typing,946-file
+lint/format, guarded CLI and protected/frontend/extension builds. Render
+dep-db06iluq1p3s73e2iok0 reached Live at309013f,1m28s; the0b6504e deployment was
+still in progress at last observation, with subsequent Chrome timeouts.
+The exact external adoption helper passed its corrected second restricted-PG
+rehearsal: migration/configuration rollback, independent readback, replay denial,
+unchanged old rows/source functions/accounting and all capability profiles.
+No production credentials or SQL were used; SC9/policy adoption, real linguistic
+quality and native PDF remain open. Planned item27 is registered. The author's
+Denshattack Deluxe bundle/AppID selection gap is added to the existing item3
+purchase-product exit, linked to item24; no item28 or code fix is implied.
+Earlier failures/unrun gates and exact evidence remain in the primary records.
 
 ## October2 — Single wide preparation fallback (item25)
 

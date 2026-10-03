@@ -433,6 +433,39 @@ corrected CI remains required; backend-only push classification alone cannot
 satisfy the previously skipped frontend/extension acceptance, so the existing
 full workflow_dispatch is required on the corrected material.
 
-Material CI and Git receipts are tracked in the rolling handoff and short ledger.
+Material CI and Git receipts are owned by the rolling handoff and short ledger.
 Production adoption of r9rt0038/SC9 and its finite third-call policy, real linguistic
 quality, native PDF acceptance and the other backlog exits remain separate gates.
+
+### Complete CI and external adoption rehearsal
+
+October3 UTC / October2 local: full workflow_dispatch37089376119,
+job111107340404 passed on corrected material309013fd1664f25240a866a7940ebbe9e3e59414:
+10637 backend cases with two existing skips,734-file Linux/win32 typing,
+946-file Ruff/format,973 frontend and162 extension tests, both guarded offline
+CLI paths, frontend/extension typing and production builds, and protected bundle
+loader validation. This supersedes the pending complete-CI statement above;
+the earlier failed run remains retained.
+
+The external task-owned SC9 helper separates a restricted migration login from
+the existing operator login. It validates the unchanged complete-CI backend,
+exact SC8 predecessor and PostgreSQL18.6, migrates transactionally, independently
+reads SC9 and unchanged source-function digests, then configures only the bounded
+translation policy and independently reads it back. It retains existing research
+accounting, enables no research membership and performs no provider/model call.
+Migration and configuration each refuse automatic replay after an attempted
+mutation. Credentials are accepted privately only inside a fresh30-minute process,
+with a hard cutoff; no credential window has been opened by this rehearsal.
+
+Fresh isolated restricted-PG rehearsal2 passed injected post-DDL rollback,
+injected post-configuration rollback, independent readback after ignored commit
+acknowledgements, replay denial, all prior SC8 rows unchanged, existing source
+functions/accounting unchanged, and application/password/operator catalog
+admission. Helper SHA-256:
+92ce908e47f5326f18d4ac1c2d7dfd85421c9874e77c059d78d456823eeebebc.
+Rehearsal1 failed because the helper selected the512 output bound from a
+synthetic-data flag even though that fixture models gpt-6-luna. The corrected
+helper selects32768 from the actual model, matching the SQL contract; production
+SQL/policy bytes did not change. Both task containers stopped; synthetic volumes
+and failed evidence remain. Production adoption and real translation/PDF checks
+are still pending.
