@@ -11,9 +11,10 @@ new TW child each passed once and independently reopened.107 PDF pages,
 1119 destinations and86 translation pairs passed; quantity18 quintillion and
 currency$60 are retained. Exact cleanup leaves A5/5 with both No Man's Sky versions.
 PDF percent/web score templates, labels, source conflicts, moderation text and
-image explanations remain open. This evidence-only continuation has not yet
-recorded Git delivery; no runtime suites were rerun. Native/real200% remain
-NOT RUN; SC10 and the item27 draft are unchanged.
+image explanations remain open. Evidence continuation ea241b3 was delivered
+feature/FF/main with fresh native/connector agreement. Docs-only CI37126845357/
+job111213767706 passed; runtime suites were intentionally scope-skipped.
+Native/real200% remain NOT RUN; SC10 and the item27 draft are unchanged.
 
 ## October3 — Ten-game failure records and PDF v15 correction (item14)
 

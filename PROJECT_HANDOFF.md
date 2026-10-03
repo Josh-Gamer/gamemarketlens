@@ -17,8 +17,10 @@ Hollow Knight and both No Man's Sky versions. Original failures and usage remain
 Material c50a890 passed CI37123662378/job111204572857:10736 backend/two existing
 skips,744-file dual-platform typing,959-file format/lint and two guarded CLI paths.
 Status8ac5049 passed docs CI37124259245 and deployed Live as
-dep-db0fkutg1s2s738llqlg. This evidence-only continuation records those observations;
-its Git delivery is not yet recorded. Runtime gates are intentionally not rerun.
+dep-db0fkutg1s2s738llqlg. Evidence continuation
+ea241b3706f8c52370afb46b0ff795f693a26778 was delivered feature/FF/main with
+fresh native/connector agreement. Docs-only CI37126845357/job111213767706
+passed; runtime gates were intentionally scope-skipped, not rerun.
 Remaining findings include PDF x% and web score templates, metadata labels,
 source-identity conflicts, a moderation placeholder and image-state explanations.
 SC10/r10jr0039/provider limits and the separate item27 draft are unchanged.
