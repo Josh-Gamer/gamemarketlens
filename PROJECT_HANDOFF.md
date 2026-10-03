@@ -9,9 +9,15 @@ This is a rolling snapshot, not an append-only history. Start with [AGENTS](AGEN
 [Steam moderation-placeholder correction](docs/project/report-language-translations.md#concentrated-steam-moderation-placeholder-correction--october3)
 excludes the exact observed supplier hidden-review notice from new player samples,
 records omission counts and retains ordinary moderation discussion.128 source and
-218 contract/API tests plus focused lint/typing passed. Material CI/delivery and
-deployment remain open at this checkpoint. Saved originals and schema/SC10 remain
-unchanged; the new ten-game batch waits for remaining labels/bindings/image fixes.
+218 contract/API tests plus focused lint/typing passed. Material
+10582a602e3378552248692af2ad1874ccd92880 was delivered feature/FF/main; fresh native
+refs/direct remote and connector agree. CI37130343523/job111224037054 passed10766
+backend/two existing skips,744-file dual-platform typing, format/lint and two
+guarded offline CLI paths. Unchanged frontend/extension gates were scope-skipped.
+Render dep-db0haj8jo6nc739kttb0 is Live at10582a6. Saved originals and schema/SC10
+remain unchanged; no new live collection was run. The new ten-game batch waits
+for remaining labels/bindings/image fixes and any necessary author-assisted
+acceptance after independent verification.
 
 [Score presentation correction](docs/project/report-language-translations.md#concentrated-score-presentation-correction--october3)
 implements one bounded formatter across all three retained web critic paths and

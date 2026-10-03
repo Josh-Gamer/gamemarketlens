@@ -6,9 +6,13 @@ Status: bounded historical entries with compatibility navigation. The [handoff](
 
 [Primary record](../project/report-language-translations.md#concentrated-steam-moderation-placeholder-correction--october3)
 records the confirmed Stardew F18 placeholder and a narrow exact-text filter.
-346 focused source/contract/API tests and affected lint/types passed; material
-CI/delivery/deployment remain open. Counts, ordinary reviews and old originals
-are preserved; no new live run. Labels, bindings and image messages remain open.
+346 focused source/contract/API tests and affected lint/types passed. Material
+10582a6 was delivered feature/FF/main with fresh native/connector agreement.
+CI37130343523/job111224037054 passed10766 backend/two existing skips, full
+dual-platform typing/lint and two guarded CLI paths; unchanged frontend/extension
+were scope-skipped. Render dep-db0haj8jo6nc739kttb0 is Live at10582a6.
+Counts, ordinary reviews and old originals are preserved; no new live run.
+Labels, bindings and image messages remain open before the next ten-game batch.
 
 ## October3 — Bounded web/PDF score-format correction (item14)
 
