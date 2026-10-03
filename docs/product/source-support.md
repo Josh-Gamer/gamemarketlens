@@ -35,6 +35,12 @@ checks. Names or similar titles alone are insufficient. At least one substantive
 evidence stream is required before a report can be published; identity-only
 responses do not call the model or consume a saved-report slot. Database adoption
 and dated live evidence remain owned by the runtime baseline.
+When Wikidata lists separate IGDB IDs for a main game and an edition, a complete
+official statement-local ID/URL map can disambiguate the main game. The selected
+record must independently match its ID, URL, type and reverse identifiers.
+All alternatives remain inspectable; incomplete maps and conflicts stay unbound.
+Native Wikidata preparation uses the existing one-record IGDB verification limit.
+See the [qualified-pair correction](../project/report-language-translations.md#concentrated-qualified-igdb-pair-correction--october3).
 IGDB selection also supports remakes, remasters, ports, expanded games,
 standalone expansions, separately identified DLCs, expansions, episodes and
 editions. The selected ID/type/edition is preserved. An explicit, independently

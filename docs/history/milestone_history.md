@@ -2,6 +2,17 @@
 
 Status: bounded historical entries with compatibility navigation. The [handoff](../../PROJECT_HANDOFF.md) owns current adopted facts. Historical approvals/windows cannot be inherited.
 
+## October3 — Preserve qualified Wikidata IGDB pairs
+
+[Primary record](../project/report-language-translations.md#concentrated-qualified-igdb-pair-correction--october3)
+records complete official ID/URL proof, preserved alternatives, independent
+type/reverse-ID checks and collection/readback validation.25 new cases,56-case
+preparation and ten-file regression groups plus nine-file lint/types passed;
+corrected authoring and proof-completeness failures are retained. Existing request
+bounds, schema and permissions remain. Material CI/deployment/live acceptance
+are unobserved; PDF title alignment and necessary user acceptance precede the new
+batch. Item27 draft remains separate.
+
 ## October3 — Preserve verified source titles across identity checks
 
 [Primary record](../project/report-language-translations.md#concentrated-verified-source-title-correction--october3)

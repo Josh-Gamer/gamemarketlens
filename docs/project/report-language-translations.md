@@ -1240,5 +1240,60 @@ Complete backend suites and both typing platforms are CI-owned, NOT RERUN locall
 Frontend, PDF/native/real200% acceptance is unchanged by this backend-only slice.
 No production database operation is needed. Item27 draft remains separate.
 Material CI/deployment and live regression for this correction are not yet
-observed. Remaining known fixes and needed user acceptance still precede the new
+observed. The remaining known fixes and needed user acceptance precede the new
 ten-game batch.
+
+## Concentrated qualified IGDB-pair correction — October3
+
+Status: implementation evidence and narrow current identity-rule amendment.
+A Wikidata game can carry separate official IGDB identifiers for its main game
+and collector edition. Flattening those statement-local pairs lost the distinction
+and rejected both. The historical private response was not retained; this
+correction does not recover it or assert a successful live rerun.
+
+The existing bounded typed statement contexts now retain P5794 rows, including
+unqualified rows, ahead of unrelated optional context. All projected numeric IDs
+remain unchanged. A multi-ID exception requires a complete injective set of
+P5794 URL-slug/P9043 numeric pairs, without property limitations, missing members,
+extra qualifiers or unsafe values. An exact conservative English-label slug
+selects only a candidate already in that official set. Actual selection requires
+matching numeric ID and canonical IGDB URL, a main-game/unknown type without
+parent/version context, and agreement with any reverse QID. Other provider
+records remain separate and inspectable. One-to-many QIDs and conflicting types
+still reject; singleton and existing remake-parent rules remain unchanged.
+
+Search revision hashing includes this ephemeral proof. IGDB preparation rechecks
+the exact pair; native Wikidata entry uses its existing single bounded IGDB-ID
+read and retains the canonical URL in an existing evidence-reference field.
+This previously excluded native-entry case can therefore make that one admitted
+request; there is no new endpoint, increased call budget or automatic retry.
+Collection validates fresh statement pairs and the fresh IGDB URL again, including
+saved-scope roundtrips. Missing proof in an old scope remains missing. No schema,
+database adoption, permission, raw response retention or saved-original rewrite
+is introduced. This explicitly narrows only the blanket multiple-ID exclusion
+in the P9043/pair-relative contract; all independent constraints remain.
+
+Twenty-five new synthetic cases cover complete/partial/unsafe mappings,
+unqualified extra statements, search and separate editions, fresh preparation,
+wrong URLs/types/reverse IDs, both canonical-source collection paths and saved
+JSON roundtrips. A56-case preparation group and a ten-file source/identity/
+edition/collection regression group passed. All nine affected files passed
+Ruff format/lint and focused strict typing. Full backend suites and both typing
+platforms remain material-CI-owned, NOT RERUN locally.
+
+Authoring failures were preserved and corrected: three long lines and four
+format findings; two nonexistent candidate URL attributes; six fixture-import/
+Any typing findings; an unused import and later long lines. The initial focused
+run exposed three failures: unqualified P5794 contexts were being dropped
+(real proof-completeness gap, fixed); one synthetic URL differed from the existing
+fixture scope (fixture corrected); and a canonical-source conflict correctly
+hard-stopped rather than producing the test's expected auxiliary exclusion
+(assertion corrected to the required hard stop). The56-case rerun passed with
+no retries, weaker checks or worker changes. Exact-edit guards rejected unchanged
+anchors before writing; read-only missing-file/wildcard path probes were corrected.
+
+No live provider/model/account call was made. Backend-only changes do not alter
+frontend, PDF/native or real200% acceptance. Material CI, hosted deployment and
+live regression are not yet observed. The new user-reported PDF chapter-title
+vertical alignment, item27 draft and needed user acceptance remain open.
+The new ten-game batch stays held until known fixes are resolved.

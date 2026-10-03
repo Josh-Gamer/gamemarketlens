@@ -8,7 +8,12 @@ Durable joint manifest/grants/runs/permits live under [joint_registry.py](../../
 
 The private native-source profile adds exact Wikidata/Steam canonical selections
 without encoding their IDs as IGDB IDs. Every collector retains its own provider
-ID. Bounded source-record review rechecks the account, reads one supplier record,
+ID. Complete statement-local Wikidata IGDB numeric-ID/URL pairs can distinguish
+a main-game record from separately retained edition IDs. Candidate choice never
+replaces fresh ID/URL/type/reverse-QID validation; collection rechecks the same
+proof and preserves conflicts. See the
+[qualified-pair amendment](../project/report-language-translations.md#concentrated-qualified-igdb-pair-correction--october3).
+Bounded source-record review rechecks the account, reads one supplier record,
 and requires explicit confirmation before creating a new owned manifest revision;
 it never generates evidence or a report by itself. Exact Steam record review can
 complete a missing base-game binding after a separate author confirmation and

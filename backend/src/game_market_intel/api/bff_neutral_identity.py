@@ -52,6 +52,7 @@ from game_market_intel.sources.steam_store_product_page import (
     SteamStoreProductPageService,
 )
 from game_market_intel.sources.steam_store_transport import HttpxSteamStoreTransport
+from game_market_intel.sources.wikidata_igdb_links import exact_igdb_link
 from game_market_intel.storage.postgresql.research_trial import TrialPermissions
 
 if TYPE_CHECKING:
@@ -159,10 +160,16 @@ async def wiki_bindings(
             )
             for stream in ("steam_store", "steam_reviews")
         )
-    if len(row.igdb_game_ids) > 1:
+    identity = (
+        row.igdb_game_ids[0]
+        if len(row.igdb_game_ids) == 1
+        else row.igdb_primary_pair[0]
+        if row.igdb_primary_pair is not None
+        else None
+    )
+    if len(row.igdb_game_ids) > 1 and identity is None:
         exclusions.append(BindingExclusion(stream="igdb", reason="identity_conflict"))
-    elif len(row.igdb_game_ids) == 1 and admitted(runtime, permissions, "igdb"):
-        identity = row.igdb_game_ids[0]
+    elif identity is not None and admitted(runtime, permissions, "igdb"):
         try:
             async with runtime.identity(owner) as (resolver, igdb_transport):
                 found = await resolver.resolve(
@@ -179,6 +186,12 @@ async def wiki_bindings(
             game_type = private_game_type(candidate)
             if (
                 candidate.source_game_id != int(identity)
+                or not exact_igdb_link(
+                    row.igdb_game_ids,
+                    row.igdb_primary_pair,
+                    identity,
+                    candidate.identity_provenance.entity_url or "",
+                )
                 or game_type is None
                 or game_type not in {"base_game", "unknown"}
                 or candidate.version_or_parent_context.parent_game is not None
@@ -192,7 +205,14 @@ async def wiki_bindings(
                     provider_id=identity,
                     selected_title=candidate.canonical_title,
                     method="official_cross_id",
-                    evidence_references=(f"wikidata:{qid}/igdb:{identity}",),
+                    evidence_references=(
+                        (
+                            f"wikidata:{qid}/igdb:{identity}",
+                            candidate.identity_provenance.entity_url or "",
+                        )
+                        if len(row.igdb_game_ids) > 1
+                        else (f"wikidata:{qid}/igdb:{identity}",)
+                    ),
                     game_type=game_type,
                     platform="provider_native",
                     region="provider_native",

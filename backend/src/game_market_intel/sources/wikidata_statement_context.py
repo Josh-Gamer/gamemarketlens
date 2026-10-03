@@ -147,8 +147,12 @@ def retain_statement_contexts(
         min(CONTEXT_BYTES, wd.WIKIDATA_GAME_PROFILE_CONTENT_BYTES - base_bytes - 2000),
     )
     used = 0
-    # Publication conditions get first call on the optional context budget.
-    properties = ("P577", *(p for p in wd._PROPERTY_TYPES if p != "P577"))
+    # Publication and exact identity pairs get first call on the same budget.
+    properties = (
+        "P577",
+        "P5794",
+        *(p for p in wd._PROPERTY_TYPES if p not in {"P577", "P5794"}),
+    )
     for prop in properties:
         statements = wd._ranked_statements(
             claims,
@@ -159,7 +163,11 @@ def retain_statement_contexts(
             else frozenset(),
         )
         for statement in statements:
-            if not statement.get("qualifiers") and not statement.get("references"):
+            if (
+                prop != "P5794"
+                and not statement.get("qualifiers")
+                and not statement.get("references")
+            ):
                 continue
             if len(rows) == CONTEXT_CAP:
                 _event(events, "statement_context_count_bound", prop)

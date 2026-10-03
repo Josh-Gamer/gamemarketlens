@@ -67,6 +67,7 @@ from game_market_intel.identity.wikidata_models import (
     WikidataIdentityResolveData,
     WikidataIdentityResolveRequest,
 )
+from game_market_intel.sources.wikidata_igdb_links import IgdbPair
 
 AGGREGATE_OVERALL_TIMEOUT_SECONDS = 21.0
 SOURCE_NAME_WAIT_SECONDS = 4.0
@@ -900,6 +901,7 @@ def _match_specs(
     records: tuple[ProviderIdentityRecord, ...],
     *,
     exact_links_only: bool = False,
+    wikidata_pairs: dict[str, IgdbPair] | None = None,
 ) -> list[_MatchSpec]:
     wikidata = [record for record in records if record.provider == "wikidata"]
     igdb = [record for record in records if record.provider == "igdb"]
@@ -910,6 +912,21 @@ def _match_specs(
     hard_conflict_reasons: dict[str, set[str]] = defaultdict(set)
     matched: set[str] = set()
     specs: list[_MatchSpec] = []
+    resolved: dict[str, str] = {}
+    for wiki in wikidata:
+        pair = (wikidata_pairs or {}).get(wiki.provider_record_id)
+        if pair is None or len(_igdb_game_ids(wiki)) < 2:
+            continue
+        member = igdb_by_id.get(pair[0])
+        if (
+            pair[0] in _igdb_game_ids(wiki)
+            and member is not None
+            and member.entity_url is not None
+            and member.entity_url.removesuffix("/") == pair[1]
+            and member.entity_class in {"main/base game", "unknown"}
+            and not _has_distinct_relation_context(member)
+        ):
+            resolved[wiki.record_id] = pair[0]
 
     for igdb_record in igdb:
         qids = _wikidata_qids(igdb_record)
@@ -924,13 +941,19 @@ def _match_specs(
             )
         for qid in qids:
             wikidata_member = wikidata_by_qid.get(qid)
-            if wikidata_member is not None:
+            if wikidata_member is not None and (
+                wikidata_member.record_id not in resolved
+                or resolved[wikidata_member.record_id]
+                == str(igdb_record.provider_record_id)
+            ):
                 identifier_pair_reasons[
                     (igdb_record.record_id, wikidata_member.record_id)
                 ].add("exact_shared_wikidata_identifier")
 
     for wikidata_record in wikidata:
         igdb_ids = _igdb_game_ids(wikidata_record)
+        if wikidata_record.record_id in resolved:
+            igdb_ids = (resolved[wikidata_record.record_id],)
         if len(igdb_ids) > 1:
             _add_reason(
                 ambiguity_reasons,
@@ -1326,9 +1349,12 @@ def _build_matches(
     requested_name: str,
     *,
     exact_links_only: bool = False,
+    wikidata_pairs: dict[str, IgdbPair] | None = None,
 ) -> tuple[tuple[GameIdentityMatch, ...], tuple[GameIdentityMatchRelation, ...]]:
     matches: list[GameIdentityMatch] = []
-    for spec in _match_specs(records, exact_links_only=exact_links_only):
+    for spec in _match_specs(
+        records, exact_links_only=exact_links_only, wikidata_pairs=wikidata_pairs
+    ):
         members = tuple(
             sorted(
                 spec.members,
@@ -1520,6 +1546,11 @@ def aggregate_game_identity_matches(
             message=igdb_attempt.message,
         ),
     )
+    wikidata_pairs = {
+        row.wikidata_id: row.igdb_primary_pair
+        for row in wikidata_attempt.match_enrichments
+        if row.igdb_primary_pair is not None
+    }
     aggregation_revision = _stable_id(
         "agr",
         {
@@ -1530,6 +1561,7 @@ def aggregate_game_identity_matches(
                 for status in statuses
             ],
             "provider_record_ids": [record.record_id for record in records],
+            **({"qualified_igdb_pairs": wikidata_pairs} if wikidata_pairs else {}),
             **(
                 {"source_name_lookup": True}
                 if wikidata_attempt.source_name_lookup
@@ -1542,6 +1574,7 @@ def aggregate_game_identity_matches(
         records,
         request.game_name,
         exact_links_only=wikidata_attempt.source_name_lookup,
+        wikidata_pairs=wikidata_pairs,
     )
     return GameIdentityMatchResolveData(
         aggregation_revision=aggregation_revision,

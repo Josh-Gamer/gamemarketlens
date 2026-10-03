@@ -46,6 +46,7 @@ from game_market_intel.sources.wikidata_game_profile import (
     WikidataGameProfileProjectionStage,
     project_wikidata_game_profile,
 )
+from game_market_intel.sources.wikidata_igdb_links import IgdbPair, primary_igdb_pair
 
 SEARCH_TIMEOUT_SECONDS = 5.0
 OVERALL_TIMEOUT_SECONDS = 6.0
@@ -180,6 +181,7 @@ class WikidataMatchEnrichment:
     igdb_game_ids: tuple[str, ...]
     steam_application_ids: tuple[str, ...] = ()
     instance_of_ids: tuple[str, ...] = ()
+    igdb_primary_pair: IgdbPair | None = None
 
 
 @dataclass(frozen=True)
@@ -505,6 +507,9 @@ def _match_enrichment_from_profile(
         igdb_game_ids=igdb_game_ids,
         steam_application_ids=projection.steam_application_ids,
         instance_of_ids=tuple(sorted(instance_of)),
+        igdb_primary_pair=primary_igdb_pair(
+            projection, raw_labels.get("en", {}).get("value")
+        ),
     )
 
 
@@ -567,6 +572,7 @@ def _match_enrichment_projections(
                 qid,
                 requested_language,
                 retrieved_at=retrieved_at,
+                include_statement_contexts=True,
             )
         except WikidataGameProfileProjectionError as exc:
             stage = exc.stage or "exact_qid_projection_unclassified"

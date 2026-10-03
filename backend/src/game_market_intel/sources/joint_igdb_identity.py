@@ -80,6 +80,13 @@ class JointIgdbIdentityAdapter(IgdbCriticGameProfileAdapter):
             ):
                 raise JointStop("identity_conflict")
         projected = super().project(payload, requested_id, retrieved_at=retrieved_at)
+        proved_urls = {
+            ref.removesuffix("/")
+            for ref in canonical.evidence_references
+            if ref.startswith("https://www.igdb.com/games/")
+        }
+        if proved_urls and proved_urls != {projected.canonical_url.removesuffix("/")}:
+            raise JointStop("identity_conflict")
         steam = next(
             (
                 binding

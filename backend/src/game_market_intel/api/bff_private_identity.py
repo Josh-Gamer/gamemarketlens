@@ -28,6 +28,7 @@ from game_market_intel.research_reports.joint_contract import (
     OutcomeReason,
     Stream,
 )
+from game_market_intel.sources.wikidata_igdb_links import exact_igdb_link
 
 
 async def selected_wikidata_binding(
@@ -116,10 +117,21 @@ async def _selected_wikidata_binding(
         base is None
         and existing is None
         and scope.edition_base is not None
-        and row.igdb_game_ids == (str(scope.edition_base.igdb_id),)
+        and exact_igdb_link(
+            row.igdb_game_ids,
+            row.igdb_primary_pair,
+            str(scope.edition_base.igdb_id),
+            scope.edition_base.canonical_url,
+        )
     ):
         base = scope.edition_base
     igdb = str(base.igdb_id) if base else scope.research_object.canonical_source_id
+    exact_igdb = exact_igdb_link(
+        row.igdb_game_ids,
+        row.igdb_primary_pair,
+        igdb,
+        base.canonical_url if base else str(scope.research_object.canonical_url),
+    )
     steam = (
         None
         if scope.steam_edition is not None
@@ -141,7 +153,7 @@ async def _selected_wikidata_binding(
     if (
         not supported_entity
         or row.igdb_game_ids
-        and row.igdb_game_ids != (igdb,)
+        and not exact_igdb
         or row.steam_application_ids
         and steam is not None
         and row.steam_application_ids != (steam,)
@@ -149,11 +161,7 @@ async def _selected_wikidata_binding(
         if auxiliary_conflicts:
             raise JointMissing("identity_conflict")
         raise JointStop("identity_conflict")
-    if not (
-        row.igdb_game_ids == (igdb,)
-        or steam is not None
-        and row.steam_application_ids == (steam,)
-    ):
+    if not (exact_igdb or steam is not None and row.steam_application_ids == (steam,)):
         if auxiliary_conflicts:
             raise JointMissing("binding_unverified")
         raise JointStop("identity_conflict")
@@ -163,7 +171,7 @@ async def _selected_wikidata_binding(
         method="official_cross_id",
         evidence_references=(
             (f"wikidata:{qid}/igdb:{igdb}",)
-            if row.igdb_game_ids == (igdb,)
+            if exact_igdb
             else (f"wikidata:{qid}/steam:{steam}", f"igdb:{igdb}/steam:{steam}")
         ),
         game_type="unknown",
@@ -177,7 +185,7 @@ async def _selected_wikidata_binding(
         auxiliary_conflicts
         and steam is None
         and scope.steam_edition is None
-        and row.igdb_game_ids == (igdb,)
+        and exact_igdb
         and len(row.steam_application_ids) == 1
         and not any(
             e.stream in {"steam_store", "steam_reviews"}
@@ -215,7 +223,7 @@ async def _selected_wikidata_binding(
         else scope.research_object.title
     )
     critic_id = opencritic_id(payload, qid) if discover_critic else None
-    if critic_id is not None and row.igdb_game_ids == (igdb,):
+    if critic_id is not None and exact_igdb:
         result += (
             JointBinding(
                 stream="opencritic",

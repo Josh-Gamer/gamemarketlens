@@ -2,6 +2,15 @@
 
 ## 1. Status and scope
 
+Current narrow amendment (October3,2026): the
+[qualified IGDB-pair correction](../../project/report-language-translations.md#concentrated-qualified-igdb-pair-correction--october3)
+supersedes only section5's blanket multiple-numeric-ID ambiguity for a complete
+statement-local numeric-ID/URL map whose selected main-game pair is independently
+verified. It retains all alternative IDs and records, rejects incomplete mappings,
+and preserves one-to-many QID, version, type and parent constraints. Its native
+Wikidata path uses the existing bounded exact-ID read, not a larger budget.
+The original slice's dated evidence and other constraints below remain unchanged.
+
 This explicitly user-approved backend runtime correction starts from clean
 pushed `main` `f7cb5578033dc619c1ade06a963dc196c7aec03f`, tree
 `5c58cb316124951cf82b594a2f1a3f72306b7fe6`, sole parent

@@ -6,6 +6,16 @@ This is a rolling snapshot, not an append-only history. Start with [AGENTS](AGEN
 
 ## Fresh authority and baseline
 
+[Qualified IGDB-pair correction](docs/project/report-language-translations.md#concentrated-qualified-igdb-pair-correction--october3)
+preserves all Wikidata IDs while requiring complete official ID/URL pairs and
+fresh type/reverse-ID checks to distinguish the main game from editions.
+Native entry retains its one admitted IGDB read; no schema or permission change.
+Twenty-five new cases, a56-case group and a ten-file regression group plus
+nine-file lint/types passed. Failures and corrections remain in the primary record.
+Material CI/deployment/live regression are not yet observed. The user-reported
+PDF title vertical alignment, item27 draft and needed user acceptance remain
+open; no new ten-game batch has started.
+
 [Verified source-title correction](docs/project/report-language-translations.md#concentrated-verified-source-title-correction--october3)
 retains an exact cross-ID-proven Wikidata English label for own-critic checks and
 same-subject price discovery; the actual verified price title survives collection.

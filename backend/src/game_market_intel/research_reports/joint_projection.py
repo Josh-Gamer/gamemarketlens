@@ -66,6 +66,7 @@ from game_market_intel.sources.wikidata_game_profile import (
     ProjectedWikidataGameProfile,
     WikidataGameProfileProjectionV1,
 )
+from game_market_intel.sources.wikidata_igdb_links import qualified_igdb_pairs
 
 
 @dataclass(frozen=True)
@@ -332,7 +333,26 @@ def project_joint_source(
             and wd.igdb_game_ids
             and set(wd.igdb_game_ids) != {scope.subject_igdb_id("wikidata")}
         ):
-            raise JointStop("identity_conflict")
+            base = scope.base_for("wikidata")
+            subject_url = (
+                base.canonical_url
+                if base is not None
+                else str(selected.canonical_url)
+                if scope.canonical_stream == "igdb"
+                else next(
+                    (
+                        ref
+                        for ref in igdb.evidence_references
+                        if ref.startswith("https://www.igdb.com/games/")
+                    ),
+                    "",
+                )
+            )
+            if (
+                scope.subject_igdb_id("wikidata"),
+                subject_url.removesuffix("/"),
+            ) not in qualified_igdb_pairs(wd):
+                raise JointStop("identity_conflict")
         steam = bindings.get("steam_store") or bindings.get("steam_reviews")
         if (
             steam
