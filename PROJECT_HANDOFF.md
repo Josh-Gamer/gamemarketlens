@@ -22,12 +22,21 @@ PDFs were visually inspected. Final migration-graph review retained all37
 predecessors and added the exact38th edge; all63 cases in its ten test files
 passed. Complete suites remain CI-owned. The primary record preserves earlier
 failures, source limits and unrun native/real-language gates.
-Material commit, complete CI, deployment, production adoption, real translation
-quality and native PDF acceptance remain pending. This snapshot makes no live
-translation, native Save As or real200% claim. The author expanded the backlog
-and active Goal to27 items; [item27](docs/project/research-experience-backlog.md)
-covers account-page redesign, readable login wording and confirmed quick
-sign-in/out menus. Item14 retains priority; item27 is planned, not implemented.
+Material47ba2850a5eeae51facc651cb5865531ddafb908 and correction
+309013fd1664f25240a866a7940ebbe9e3e59414 were delivered feature/FF/main;
+native refs/direct remote and connector agree at309013f. Initial CI37088108999
+failed16 backend cases; its full typing/lint passed and later suites were skipped.
+The primary record preserves causes and the47-case/12-file local correction pass.
+Corrected push CI37089306388 passed10637 backend cases/two existing skips,
+734-file Linux/win32 typing,946-file Ruff/format and both guarded CLI paths.
+Frontend/extension were scope-skipped. Full workflow_dispatch37089376119 is
+running on the same exact material to cover those remaining gates.
+Complete CI, deployment, SC9/policy adoption, real translation quality and native
+PDF acceptance remain pending. No live translation, native Save As or real200%
+claim is made. The author expanded the backlog and active Goal to27 items;
+[item27](docs/project/research-experience-backlog.md) covers account-page redesign,
+readable login wording and confirmed quick sign-in/out menus. Item14 retains
+priority; item27 is planned, not implemented.
 
 [Item25 wide fallback](docs/project/preparation-wide-images.md#october2-wide-image-fallback-follow-up)
 is accepted for the reported Expedition33 case: nonblack1280x720 wide image,

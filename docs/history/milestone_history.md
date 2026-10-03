@@ -10,10 +10,16 @@ retry and conservative unknown holds; PDF v12 links translated body and original
 appendix both ways. Restricted PG, focused regressions/lint/types, three-language
 320/390/640 keyboard/focus checks and58 rendered synthetic pages passed. Final
 ten-file migration-graph review passed63 cases with all predecessors preserved.
-Started delivery from40122c1 on codex/report-language-delivery. Material CI and
-Git delivery remain pending; production stays SC8 without a translation policy.
-Real linguistic quality/native PDF and separately approved SC9 adoption remain
-open. The author added planned item27 account/login-menu UX; item14 keeps priority.
+Delivered47ba285 then correction309013fd1664f25240a866a7940ebbe9e3e59414
+(tree87626adc5ed973e6f6ae02569db80152778b23aa) by feature/FF/main; native
+refs/direct remote and connector agree. Initial CI37088108999 failed16 backend
+cases; local correction passed47 cases and12-file lint/types. Push CI37089306388
+passed10637 backend/two skips,734-file Linux/win32 typing,946-file lint/format and
+two guarded CLI paths; frontend/extension scope-skipped. Full same-material
+workflow_dispatch37089376119 is running for the remaining complete acceptance.
+Production remains SC8 without a translation policy. Complete CI, deployment,
+SC9 adoption, real linguistic quality and native PDF remain open. Planned item27
+account/login-menu UX is registered; item14 keeps priority.
 Earlier failed/unrun gates and exact local evidence remain in the primary record.
 
 ## October2 — Single wide preparation fallback (item25)
