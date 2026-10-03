@@ -16,8 +16,12 @@ passed10637 backend/two existing skips,736-file Linux/win32 typing,951-file
 Ruff/format and two guarded CLI paths; frontend/extension were scope-skipped.
 Render dep-db08ilff3r2c73aqte8g reached Live,1m21s. Exact external helper passed
 restricted migration/rollback, independent readback, replay denial and unchanged
-rows/accounting/policy. Its task container stopped; production SC10 adoption
-still awaits fresh credentials. Earlier local failures remain in the primary record.
+rows/accounting/policy. Its task container stopped. Fresh-window production SC10
+migration committed05:00:14.994018Z; independent readback05:01:20.167710Z passed
+with exact five-function changes and unchanged accounting/translation policy.
+Credentials closed05:01:56.049939Z; resumed Render dep-db08oo8u01pc739b1iug
+is Live at69bddf7,1m28s. Renewed report/translation/native-PDF acceptance is open.
+Earlier local failures remain in the primary record.
 The same receipt update records completed SC9/third-call policy adoption and
 closed credentials; real translation/PDF acceptance remains open.
 Item28's eight author-owned test identities/product exemptions are registered,

@@ -1,7 +1,7 @@
 # Joint acquisition after acknowledged discovery recovery
 
 Role: item26 implementation/evidence record. Observation: October3, 2026 UTC.
-Production remains r9rt0038/SC9 until a separately verified adoption.
+Production r10jr0039/SC10 was independently verified October3 as recorded below.
 This extends [discovery recovery](search-consistency-recovery.md); its exact
 acknowledgement, token-cleanup uncertainty and custody rules remain.
 
@@ -74,7 +74,38 @@ paths; native Git full-name output fixed the invocation.
 
 Full backend/Linux/win32 typing/CLI are CI-owned and not duplicated locally.
 New UI/native200%/download gates do not apply to this database fix; item14 native
-PDF gates remain separate. No production SC10 migration or renewed report request
-is claimed. AGENTS, public README, architecture/positioning/workflow compatibility
+PDF gates remain separate. The later SC10 adoption below supersedes pending
+migration only; no renewed report request is claimed. AGENTS, public README, architecture/positioning/workflow compatibility
 guides and relocated legacy sample were reviewed; their source/private-access
-limits remain accurate. Actual schema adoption stays in runtime-baseline.
+limits remain accurate; runtime-baseline indexes actual adoption.
+
+## October3 production adoption
+
+Material72eea2e56e832b86acd34d9690bcc8358335e595 passed CI37097411918/
+job111130058366:10637 backend/two existing skips,736-file Linux/win32 typing,
+951-file Ruff/format and two guarded CLI paths. Unchanged frontend/extension
+were scope-skipped. Native Git and connector reconciled material and status
+69bddf7b883460e4fab8932e5b98bee44c4a7889. Status CI37098117333 passed.
+Material Render dep-db08ilff3r2c73aqte8g reached Live04:50:47Z.
+Status deployment dep-db08ldbtqb8s73865dng was separately observed Live.
+
+Exact external helper SHA256
+e3d3909ea214a15378feb722108365c9fdb93a914d22c08149e9f27120041882
+passed restricted migration/rollback, independent readback, replay denial,
+unchanged rows/accounting/translation policy and startup-profile rehearsal.
+Task21d27a92-dc5a-4732-b8be-8726c732a6da stopped; synthetic receipts retained.
+No production row contents or credentials enter this record.
+
+The author supplied fresh credentials in a30-minute process04:56:07.519754Z.
+Read-only preflight confirmed exactSC9. Render was explicitly suspended;
+quiesced preflight04:59:13.462362Z refreshed the in-process comparisons.
+One migration committed05:00:14.994018Z. New-connection readback05:01:20.167710Z
+confirmed r10jr0039 and frozen catalog
+d18dc573903ffbfefbecd08d7c61edc3a6fe45c0a4e7035b08285e3dfc6f9066,
+exactly the five anticipated changed functions, unchanged other functions,
+and unchanged accounting/translation policy. The migration performs no account,
+report, membership, recovery, usage or policy DML; full private-row equality was
+not queried in production. Existing failure and token-cleanup unknown remain.
+Credentials closed05:01:56.049939Z. Resumed Render
+dep-db08oo8u01pc739b1iug reached Live at69bddf7, displayed1m28s.
+Renewed report/translation/native-PDF acceptance remains open.

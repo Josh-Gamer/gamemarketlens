@@ -22,7 +22,10 @@ were scope-skipped. Render dep-db08ilff3r2c73aqte8g reached Live at72eea2e,1m21s
 Exact external helper e3d3909ea214a15378feb722108365c9fdb93a914d22c08149e9f27120041882
 passed restricted migration/rollback, independent readback, replay denial and
 unchanged-row/accounting/policy rehearsal. Its task container stopped.
-Production database stays SC9 pending fresh credentials/adoption.
+Production SC10 migration committed05:00:14.994018Z and independent readback
+05:01:20.167710Z passed with unchanged accounting/translation policy. Credential
+process closed05:01:56.049939Z. Resumed Render dep-db08oo8u01pc739b1iug
+is Live at69bddf7,1m28s; renewed report/native-PDF acceptance remains open.
 Item27 frontend draft remains separate and unshipped.
 The active Goal continues against28 approved items; item28 adds eight exact
 author-owned long-term test identities and product-limit exemptions, with

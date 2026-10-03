@@ -128,7 +128,8 @@ did not honor the already approved exact recovery receipt. The
 [joint recovery follow-up](joint-discovery-recovery.md) records the one failed
 generation, unchanged A3/5, SC10 correction and restricted-PG regression.
 This report-acquisition exit is reopened; successful search acceptance above
-remains valid. Production SC10 adoption and renewed generation are not accepted.
+remains valid. Production SC10 adoption and independent readback passed October3;
+renewed report generation and translation acceptance remain open.
 
 Item27: Account page and quick sign-in/out menu, approved October2. This is
 planned implementation, not a developed or accepted capability. The account page
