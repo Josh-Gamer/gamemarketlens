@@ -685,5 +685,22 @@ would remain a substring; larger unique spans passed. Full backend,
 Linux/win32 typing and CLI remain material-CI-owned. No frontend geometry or
 database change creates a new200%/task-PG gate for this repair; item14's real
 translation quality and native PDF gates remain open.
-AGENTS, README, architecture/positioning/workflow guides and relocated legacy
-sample were reviewed without changes because their public behavior is unchanged.
+Review of AGENTS, README, architecture/positioning/workflow guides and the
+relocated legacy sample found no public-behavior update needed.
+
+The first material CI37106651686/job111156387644 failed one prompt-asset hash
+check, with10663 passed/two existing skips; full typing/lint/format passed and
+CLI was skipped after failure. The reviewed v1 prompt changed, but its pinned
+SHA-256 expectation was omitted from the initial edit. Only that expected digest
+was corrected to8cd0c5b2458455abfc195dcc9957205c1210b36c176525998c15345903b739f5;
+asset enumeration and byte hashing remain mandatory. The exact affected test
+and file Ruff/format passed locally. Corrected material CI remains required.
+
+The new007 original-fallback PDF downloaded normally:33 pages,1037059 bytes,
+SHA-2564815e882206c0b8b143ea4056e3e2c7e7865821f63c87a1ef35e96a6ba6df852,
+template v13. All33 rendered pages were visually reviewed without observed
+clipping, overlap or missing glyphs;324 internal destinations resolve. This is
+original fallback, not Chinese translation or native PDF-reader acceptance.
+Its exact downloaded JSON was checked offline:26 permitted units/21 anchors,
+8377 expanded payload bytes,1145 longest masked characters and exact one-pass
+round trips; provider/model calls0. Both files remain outside the repository.

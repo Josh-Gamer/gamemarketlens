@@ -2400,7 +2400,7 @@ def test_report_synthesizer_prompt_assets_and_internal_schema_are_aligned() -> N
             "8a6ddef0de208458016b4afa8c8b3d1c3c9ff97eca1bc21356dc84f2d9d375cf"
         ),
         "joint_report_translation_v1.txt": (
-            "30fe2633e219651596ed90a210312c21abe63b058abdbd8637ed641c8913fd82"
+            "8cd0c5b2458455abfc195dcc9957205c1210b36c176525998c15345903b739f5"
         ),
     }
     assert {
