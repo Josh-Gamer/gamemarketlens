@@ -2,10 +2,20 @@
 
 Status: bounded historical entries with compatibility navigation. The [handoff](../../PROJECT_HANDOFF.md) owns current adopted facts. Historical approvals/windows cannot be inherited.
 
+## October3 — Localize exact IGDB report field labels
+
+[Primary record](../project/report-language-translations.md#concentrated-igdb-field-label-correction--october3)
+records Web/PDF v18 exact owner-template matching, retained provider values and
+originals, base-game scope and deterministic rather than AI-labelled display.
+Backend37/55-case groups,24 frontend cases, affected lint/types and58 PDF pages/
+752 destinations passed, with three-language keyboard/reflow evidence.
+Material CI/delivery and hosted v18 are unobserved; native PDF/real200% NOT RUN.
+Known bindings and needed user acceptance precede new tests; item27 stays separate.
+
 ## October3 — Explain artwork availability without renewal promises
 
 [Primary record](../project/report-language-translations.md#concentrated-artwork-availability-correction--october3)
-records confirmed404 absence, manual checks for uncertain failures, account-bound
+covers confirmed404 absence, manual checks for uncertain failures, account-bound
 remount behavior, focus preservation and PDF v17 reader copy.36 frontend/71 backend
 focused cases, affected types/lint,58 PDF pages/772 destinations and three-language
 keyboard/reflow checks passed. Corrected material60f1ceb was delivered feature/FF/

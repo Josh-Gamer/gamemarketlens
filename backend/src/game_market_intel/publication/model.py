@@ -12,6 +12,7 @@ from pydantic import Field, model_validator
 
 from game_market_intel.publication.copy import chapter_title, publication_text
 from game_market_intel.publication.evidence_copy import evidence_text
+from game_market_intel.publication.igdb_metadata import metadata_items as igdb_metadata
 from game_market_intel.publication.notes import reader_notes
 from game_market_intel.publication.reader import (
     critic_exact,
@@ -34,7 +35,7 @@ from game_market_intel.research_reports.report_language import (
 )
 from game_market_intel.sources.itad_projection import Closed, safe_url
 
-TEMPLATE_VERSION = "gamemarketlens-joint-a4-v17"
+TEMPLATE_VERSION = "gamemarketlens-joint-a4-v18"
 MAX_CANONICAL_BYTES = 1_048_576
 MAX_PUBLICATION_CHARACTERS = 300_000
 MAX_PAGES = 240
@@ -119,8 +120,8 @@ class PublicationClaim(Closed):
 
 
 class Publication(Closed):
-    template_version: Literal["gamemarketlens-joint-a4-v17"] = (
-        "gamemarketlens-joint-a4-v17"
+    template_version: Literal["gamemarketlens-joint-a4-v18"] = (
+        "gamemarketlens-joint-a4-v18"
     )
     claims: tuple[PublicationClaim, ...]
     title: str
@@ -424,8 +425,18 @@ def from_joint(
     language = value.presentation.language if value.presentation else None
     facts = {f.fact_id: f for f in r.structured_facts}
     claims = {c.claim_id: c for c in r.report_claims}
+    # Exact application-owned metadata templates use deterministic field labels.
+    # Saved translations and canonical evidence remain untouched; these displayed
+    # fields must not be mislabelled as AI translation or reopen a provider request.
+    metadata_units = {
+        f.fact_id for f in r.structured_facts if igdb_metadata(value, f) is not None
+    }
     translations = (
-        {row.unit_id: row.text for row in value.presentation.translations}
+        {
+            row.unit_id: row.text
+            for row in value.presentation.translations
+            if row.unit_id not in metadata_units
+        }
         if value.presentation
         else {}
     )

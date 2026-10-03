@@ -1,8 +1,9 @@
 import type { JointClaim, JointReportExport } from "../jointReport";
 import { moneyLabel, originalScoreLabel, percentLabel, scoreLabel } from "./format";
-import { UiText, useUiCopy } from "../i18n/InterfaceLanguage";
+import { formatUi, UiText, useUiCopy } from "../i18n/InterfaceLanguage";
 import { wikidataPublication } from "./wikidataPublication";
 import { igdbReleases } from "./igdbReleases";
+import { igdbMetadata } from "./igdbMetadata";
 import { SavedTranslation } from "./SavedTranslation";
 
 /** The caller supplies a strictly validated saved report; no JSON guessing. */
@@ -11,6 +12,15 @@ export function JointReaderClaim({ value, claim }: { value: JointReportExport; c
   if (claim.classification === "analysis_inference") return <SavedTranslation value={value}
     unitId={claim.claim_id} original={claim.statement} />;
   const fact = value.report.structured_facts.find(row => row.fact_id === claim.fact_ids[0]);
+  const reportCopy: typeof copy = (text, values) => value.presentation
+    ? formatUi(text, value.presentation.language, values) : copy(text, values);
+  const metadata = fact && claim.fact_ids.length === 1 && claim.statement === fact.statement
+    ? igdbMetadata(value, fact, reportCopy) : null;
+  if (metadata) return <div lang={value.presentation?.language}>
+    <ul>{metadata.map((row, index) => <li key={index}>{row}</li>)}</ul>
+    <p>{reportCopy("IGDB-listed fields; source values are preserved. Read the exact saved statement and limitations in Evidence.")}</p>
+    <details><summary>{reportCopy("Read original text")}</summary><p>{fact!.statement}</p></details>
+  </div>;
   if (fact && fact.kind !== "critic_entry" && value.presentation &&
       (value.presentation.translations.some(row => row.unit_id === fact.fact_id) ||
        value.presentation.untranslated_unit_ids.includes(fact.fact_id))) return <SavedTranslation

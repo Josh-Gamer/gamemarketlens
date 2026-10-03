@@ -1132,4 +1132,68 @@ frontend/extension suites/builds, NOT RERUN locally. Required public guides,
 architecture and sample were reviewed; source-support alone needs the reader
 clarification. The separate item27 draft is excluded. New ten-game testing waits
 for remaining metadata/binding fixes and any needed author-assisted acceptance
-after independent checks; the28-item Goal remains active.
+after independent verification; the28-item Goal remains active.
+
+### Concentrated IGDB field-label correction — October3
+
+Status: bounded implementation and offline evidence; material CI and delivery
+are not observed at this checkpoint. The preceding artwork correction is now
+Live at60f1ceb/dep-db0igtrtqb8s738evfj0 after full CI37135157441 passed10770
+backend/two existing skips,994 frontend and162 extension cases plus all builds.
+Its two failed stale-fixture baselines above remain historical failures.
+
+Web and PDF v18 replace only exact application-owned IGDB metadata statements
+with readable field labels: platforms, genres, game type, release status, themes,
+game modes and player perspectives. The reader reconstructs the projector's
+80-codepoint component, eight-item and600/260-character bounds and compares the
+whole saved statement, stream, kind, locator and projection. Different prose,
+unknown shape and absent projection remain on the existing path. Edition-base
+metadata retains its explicit base-game scope. No fuzzy prose replacement,
+provider alias inference or additional translation request is introduced.
+
+Saved report language governs the labels. Source values preserve the provider's
+wording and a visible note explains that distinction. This does not claim that
+every provider value is Chinese. Canonical report/translation bytes remain
+unchanged; the PDF appendix retains exact facts and their body claim links.
+Deterministic field labels are not labelled AI translation. The template advances
+to v18 so an older rendered publication cannot be mistaken for this presentation.
+
+Focused acceptance:17 new backend cases match the real projector across all
+three languages, Unicode/truncation, wrong ownership and edition-base boundaries.
+The initial37-case projector/evidence group passed; the later55-case publication/
+guidance/PDF/HTTP group also passed. Ten new frontend cases plus14 existing reader/
+release cases passed with canonical worker settings. Eight-file Ruff format/lint,
+strict typing and frontend TypeScript passed. During authoring, a test's dynamic
+dataclass kwargs produced seven typing errors, a fixture omitted its required
+translation version and one line exceeded Ruff's limit; all were corrected and
+the applicable checks passed without weaker assertions, retries or worker changes.
+
+CN/TW PDF fixtures each contain29 pages/376 valid internal destinations.
+All58 pages were visually inspected; no clipping, overlap, invalid destination
+or replacement-glyph flag was observed. CN408646 bytes SHA-256:
+9db76137b47b5016e8d93710be90f1df537c26214e3260591b33169467901e59.
+TW419972 bytes:
+df598fdd7ea7e408714c8f6c3d98facb373c581d94ddadfec7584f619b8f4bb7.
+The ten removed translation destinations belong to five deterministic field
+units per report; fact/claim evidence links and exact appendix originals remain.
+
+A synthetic-only fixture checked English/CN/TW, normal/base-game scope and
+320/390/640 CSS-pixel reflow without page overflow. Enter opens/closes original
+disclosures and retains summary focus. No provider/model/account call is present.
+No warning/error occurred during this fixture's observation window; earlier HMR
+logs belonged to the preceding fixture. The first screenshot helper returned JPEG
+despite its filename. Native long-frame capture then repeated compositor content;
+an immediate resize capture showed stale paint. Those were not accepted.
+A separate settled viewport/native PNG capture passed signature/IHDR/chunk and
+visual checks:390x844,95881 bytes, SHA-256:
+d2c86c3624241bff91f4da312a0bd695fd3af69e9e04c3c9a40aecd30b1f968a.
+No JPEG conversion or stitched evidence was used. Artifacts remain outside Git.
+
+Public workflow wording is updated; README, architecture, positioning, walkthrough
+and relocated sample guidance were reviewed and retain their valid boundaries.
+Source acquisition, identity rules, schema, SC10/r10jr0039 and saved records do
+not change. Complete applicable suites/builds belong to material CI, NOT RERUN
+locally. Native PDF reader/Save As, real Chrome200% and hosted v18 export are
+NOT RUN; this slice changes no CSS/global typography/zoom-sensitive navigation.
+The separate item27 draft remains excluded. Source-binding corrections and
+needed author-assisted acceptance precede the next ten-game batch.

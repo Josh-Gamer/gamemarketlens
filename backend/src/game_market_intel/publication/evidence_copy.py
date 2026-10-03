@@ -39,6 +39,21 @@ COPY: dict[str, tuple[str, str, str]] = {
     "genres": ("Genres", "类型", "類型"),
     "series": ("Series", "系列", "系列"),
     "game_modes": ("Game modes", "游戏模式", "遊戲模式"),
+    "themes": ("Themes", "主题", "主題"),
+    "player_perspectives": ("Player perspectives", "玩家视角", "玩家視角"),
+    "game_type": ("Game type", "游戏类型", "遊戲類型"),
+    "game_status": ("Release status", "发行状态", "發行狀態"),
+    "base_metadata": (
+        "Base-game metadata: {title}",
+        "游戏本体资料：{title}",
+        "遊戲本體資料：{title}",
+    ),
+    "igdb_metadata_note": (
+        "IGDB-listed fields; source values are preserved. "
+        "Read the exact saved statement and limitations in the evidence appendix.",
+        "以上为 IGDB 所列资料，字段值保留来源用语。原始表述和局限见证据附录。",
+        "以上為 IGDB 所列資料，欄位值保留來源用語。原始表述和局限見證據附錄。",
+    ),
     "unresolved_item": (
         "Unresolved item {qid}",
         "未解析条目 {qid}",

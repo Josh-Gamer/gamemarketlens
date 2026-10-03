@@ -6,6 +6,16 @@ This is a rolling snapshot, not an append-only history. Start with [AGENTS](AGEN
 
 ## Fresh authority and baseline
 
+[IGDB field-label correction](docs/project/report-language-translations.md#concentrated-igdb-field-label-correction--october3)
+adds exact-template, projection-bound labels to Web/PDF v18 while preserving
+source values, saved originals and edition-base scope. Focused backend37/55-case
+groups,24 frontend cases, affected lint/types,58 PDF pages/752 destinations and
+three-language keyboard/reflow checks passed. Authoring and screenshot failures
+are retained with corrections. Material CI/delivery remain unobserved here.
+Schema/SC10 and item27 draft remain unchanged. Native PDF/real200% and hosted
+v18 export are NOT RUN. Remaining binding fixes and needed user acceptance
+precede the new ten-game batch.
+
 [Artwork availability correction](docs/project/report-language-translations.md#concentrated-artwork-availability-correction--october3)
 distinguishes confirmed absence from temporary failure, preserves keyboard retry
 focus and removes permission-renewal promises in Web/PDF v17.36 focused frontend

@@ -80,9 +80,13 @@ A known failure offers **Retry translation** without repeating research. An unkn
 request outcome offers a status check and blocks another translation request.
 
 Saved web and PDF editions keep the chosen language. **Read original text** opens
-the exact original beside a web translation. AI labels and source citations remain;
-text without model-use permission stays untranslated. A translation does not add
-evidence or remove an insufficient-evidence status. Reopening, exporting and
+the exact original beside a web translation. AI translation labels and source
+citations remain; text without model-use permission stays untranslated. Application-owned IGDB
+field labels (such as game type, game modes and player perspectives) use the
+report language when the saved statement exactly matches the retained source
+projection. Source values keep their original wording; the original statement
+remains available, and these fixed labels are not presented as AI translation.
+A translation does not add evidence or remove an insufficient-evidence status. Reopening, exporting and
 changing interface language never call the model. Same-scope children keep the
 parent's language; choosing another language requires a new explicit report.
 

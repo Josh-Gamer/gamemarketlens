@@ -7,6 +7,7 @@ from decimal import ROUND_HALF_UP, Decimal, localcontext
 
 from game_market_intel.publication.evidence_copy import evidence_text
 from game_market_intel.publication.igdb import release_dates
+from game_market_intel.publication.igdb_metadata import metadata_items as igdb_metadata
 from game_market_intel.publication.wikidata import publication_dates
 from game_market_intel.publication.wikidata_metadata import metadata_items
 from game_market_intel.research_reports.joint_contract import JointFact
@@ -177,6 +178,8 @@ def reader_text(
     value: JointReportExport, fact: JointFact, *, exact: bool = False
 ) -> str:
     language = value.presentation.language if value.presentation and not exact else None
+    if metadata := igdb_metadata(value, fact, language=language):
+        return fact.statement if exact else metadata
     dates = publication_dates(value, fact, language=language) or release_dates(
         value, fact, language=language
     )
