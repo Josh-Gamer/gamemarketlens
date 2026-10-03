@@ -11,9 +11,13 @@ retains an exact cross-ID-proven Wikidata English label for own-critic checks an
 same-subject price discovery; the actual verified price title survives collection.
 It preserves ID/type/edition checks and adds no request, fuzzy match or schema
 change.82/194 focused case groups and seven-file lint/types passed; corrected
-authoring/verification failures are retained. Complete material CI, deployment
-and live regression are unobserved. Multiple-IGDB-ID handling, item27 and needed
-user acceptance remain open; the new ten-game batch is held.
+authoring/verification failures are retained. Material7b915ba02a8253b6408816ab8aa1b5f4ff0e0b98
+was delivered feature/FF/main; native and connector refs agree. Complete backend
+CI37138827531/job111248835385 passed10803 tests/two existing skips,748-file
+dual-platform typing, lint and guarded CLI; frontend/extension are scope-skipped,
+not newly passed. Render dep-db0jbb8473hc7387ua90 is Live at7b915ba.
+Live regression, multiple-IGDB-ID handling, item27 and needed user acceptance
+remain open; the new ten-game batch is held.
 
 [IGDB field-label correction](docs/project/report-language-translations.md#concentrated-igdb-field-label-correction--october3)
 adds exact-template, projection-bound labels to Web/PDF v18 while preserving

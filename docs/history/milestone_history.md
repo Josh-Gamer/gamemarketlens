@@ -9,8 +9,12 @@ records one exact cross-ID-proven label beside the canonical title, strict price
 lookup/detail agreement and stored source-title continuity.82/194 focused case
 groups plus seven-file lint/types passed; original test/path/format failures and
 corrections remain recorded. No new provider request, schema or permission change.
-Material CI/deployment/live acceptance are unobserved; multi-ID correction and
-needed user acceptance remain before the new batch. Item27 draft stays separate.
+Material7b915ba02a8253b6408816ab8aa1b5f4ff0e0b98 was delivered feature/FF/main;
+fresh native/connector refs agree. CI37138827531/job111248835385 passed10803 backend
+tests/two existing skips,748-file dual-platform typing, lint and guarded CLI.
+Frontend/extension are scope-skipped. Render dep-db0jbb8473hc7387ua90 is Live.
+Live acceptance, multi-ID correction and needed user acceptance remain before
+the new batch. Item27 draft stays separate.
 
 ## October3 — Localize exact IGDB report field labels
 
