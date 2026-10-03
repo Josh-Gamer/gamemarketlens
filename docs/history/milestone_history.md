@@ -8,7 +8,11 @@ Status: bounded historical entries with compatibility navigation. The [handoff](
 records shared original-score templates and PDF v16 percent support without
 inferred denominators or changed originals.44 frontend/78 backend focused cases,
 affected lint/types,58 PDF pages/772 valid destinations and local browser
-keyboard/reflow checks passed. Material CI/delivery/deployment remain open.
+keyboard/reflow checks passed. Material e831c8e was delivered feature/FF/main
+with fresh native/connector agreement. CI37128983491/job111220081213 passed10750
+backend/two existing skips, full dual-platform typing/lint, two CLI paths,
+989 frontend and162 extension tests plus builds. Render dep-db0h16g473hc7385akog
+is Live at e831c8e; live v16 export is not yet checked.
 The author defers the next ten-game batch until known defects are addressed;
 labels, bindings, image messages and moderation text remain open.
 Native/real200% are NOT RUN; SC10 and the item27 draft remain unchanged.

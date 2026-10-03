@@ -10,9 +10,14 @@ This is a rolling snapshot, not an append-only history. Start with [AGENTS](AGEN
 implements one bounded formatter across all three retained web critic paths and
 PDF v16 percent scores, retaining exact originals and unknown scales.44 focused
 frontend and78 backend tests, affected typing/lint,58 rendered PDF pages with772
-valid destinations and keyboard/reflow browser checks passed. Material CI,
-delivery and deployment remain open at this checkpoint. Real Chrome200% and
-native PDF reader/Save As are NOT RUN; no CSS/global typography changed.
+valid destinations and keyboard/reflow browser checks passed. Material
+e831c8e9b849f077478557942936774ae3c54993 was delivered feature/FF/main;
+fresh native refs/direct remote and connector agree. CI37128983491/job111220081213
+passed10750 backend/two existing skips,744-file dual-platform typing,959-file
+format/lint, two guarded CLI paths,82 frontend files/989 tests,15 extension
+files/162 tests and protected/extension builds. Render dep-db0h16g473hc7385akog
+is Live at e831c8e. Real Chrome200% and native PDF reader/Save As are NOT RUN;
+no CSS/global typography changed. Live v16 export remains unverified.
 The latest user order is to finish known defects before the next ten-game batch.
 Technical metadata labels, binding conflicts, moderation placeholders and image
 messages remain open; targeted checks continue. SC10/r10jr0039 and the separate
