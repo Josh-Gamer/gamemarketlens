@@ -12,9 +12,17 @@ centers titles, multiline blocks and numbers by embedded font metrics in v19.
 reports retain83 pages/1213 valid destinations and identical body positions;
 all63 affected headings including long-title samples passed visual/ink-bound
 checks. Corrected temp-verifier failure and receipts remain in the primary record.
-Material CI/deployment, hosted export and native reader acceptance remain open.
-No browser layout, saved original, translation, schema or provider call changes.
-Item27 draft stays separate; known fixes and needed acceptance precede new tests.
+Material9315a223170239a9ea3a18a00abbdd3057b58300 was delivered feature/FF/main;
+fresh native and connector refs agree. CI37142365070/job111259273278 passed10828
+backend tests/two existing skips,750-file dual-platform typing, lint and guarded
+CLI; frontend/extension were scope-skipped. Render dep-db0k78oae00c73en9ghg is Live.
+AccountA's existing007 root exported v19 through Chrome into the resolved Windows
+Downloads folder:1168712 bytes,34 pages,395 valid destinations (144 body-to-appendix,
+76 reverse),16 visually centered headings and no replacement glyph. SHA256
+33f5fa6317c2192ecbb0cd95eaab03d703030691ea657f872f17141f2e53d131; private local
+PNG/link receipts remain in the task's heading-v19 temp directory. Native reader/
+Save As and real200% remain NOT RUN. No new generation, translation or deletion;
+capacity stays5/5. Item27 draft and needed acceptance precede the new test batch.
 
 [Qualified IGDB-pair correction](docs/project/report-language-translations.md#concentrated-qualified-igdb-pair-correction--october3)
 preserves all Wikidata IDs while requiring complete official ID/URL pairs and
@@ -26,8 +34,8 @@ Materialb72e8adbb1578978ab60672f47215c1f36f8c762 was delivered feature/FF/main;
 fresh native and connector refs agree. CI37141263520/job111256016135 passed10828
 backend tests/two existing skips,750-file dual-platform typing, lint and guarded
 CLI. Frontend/extension were scope-skipped. Render dep-db0ju18473hc7388jid0 is Live.
-Live regression, PDF title vertical alignment, item27 draft and needed user
-acceptance remain open; no new ten-game batch has started.
+Live identity regression, item27 draft and needed user acceptance remain open;
+PDF title alignment is verified above. No new ten-game batch has started.
 
 [Verified source-title correction](docs/project/report-language-translations.md#concentrated-verified-source-title-correction--october3)
 retains an exact cross-ID-proven Wikidata English label for own-critic checks and

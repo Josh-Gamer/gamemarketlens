@@ -9,8 +9,15 @@ records v19 font-metric centering for CJK/English and multiline/appendix heading
 44 existing focused cases plus five-file lint/types passed;83 report pages retain
 1213 destinations/body coordinates, and63 rendered headers passed visual and
 independent ink-bound review. Synthetic receipts and corrected temp-import failure
-remain outside/in the primary record respectively. CI/deployment/hosted/native
-acceptance are unobserved; no new research is started and item27 stays separate.
+remain outside/in the primary record respectively. Material9315a223170239a9ea3a18a00abbdd3057b58300
+was delivered feature/FF/main with fresh native/connector agreement.
+CI37142365070/job111259273278 passed10828 backend tests/two existing skips,
+750-file dual-platform typing, lint and guarded CLI; frontend/extension were
+scope-skipped. Render dep-db0k78oae00c73en9ghg is Live. Chrome re-exported the saved
+007 root as v19:1168712 bytes,34 pages,395 valid destinations,16 visually centered
+headings; SHA25633f5fa6317c2192ecbb0cd95eaab03d703030691ea657f872f17141f2e53d131.
+No generation/translation/deletion occurred and capacity remains5/5. Native PDF
+reader/Save As and real200% remain NOT RUN; item27 stays separate and new tests wait.
 
 ## October3 — Preserve qualified Wikidata IGDB pairs
 
