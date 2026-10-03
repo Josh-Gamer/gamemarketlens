@@ -14,8 +14,16 @@ was added, refreshed A3/5 remains, and no automatic retry occurred.
 r10jr0039/SC10 now changes only the actual joint predicate and security markers.
 Restricted PG migration/rollback, startup, six-stream recovery and negative/
 independent-quota checks passed;180 focused tests,26-file Ruff/format and13-file
-typing passed. Complete CI, delivery and production adoption are not yet claimed.
-Production stays SC9. Item27 frontend draft remains separate and unshipped.
+typing passed. Material72eea2e56e832b86acd34d9690bcc8358335e595 was delivered
+feature/FF/main; fresh native refs/direct remote and connector agree. CI37097411918/
+job111130058366 passed10637 backend/two existing skips,736-file Linux/win32 typing,
+951-file Ruff/format and both guarded CLI paths; unchanged frontend/extension
+were scope-skipped. Render dep-db08ilff3r2c73aqte8g reached Live at72eea2e,1m21s.
+Exact external helper e3d3909ea214a15378feb722108365c9fdb93a914d22c08149e9f27120041882
+passed restricted migration/rollback, independent readback, replay denial and
+unchanged-row/accounting/policy rehearsal. Its task container stopped.
+Production database stays SC9 pending fresh credentials/adoption.
+Item27 frontend draft remains separate and unshipped.
 The active Goal continues against28 approved items; item28 adds eight exact
 author-owned long-term test identities and product-limit exemptions, with
 authentication, isolation and supplier limits retained. No item28 account or

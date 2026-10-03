@@ -9,8 +9,15 @@ authorized007 report failure: joint admission ignored an existing exact discover
 recovery receipt. No provider/model dispatch or new report; refreshed A3/5.
 SC10 successor passed restricted PG migration/rollback, retained-row/catalog,
 startup, six-stream recovery, future-failure/unfinished-permit and independent
-quota checks.180 focused tests,26-file Ruff/format and13-file typing passed;
-full CI/delivery/live adoption remain pending. Earlier local failures are retained.
+quota checks.180 focused tests,26-file Ruff/format and13-file typing passed.
+Delivered72eea2e56e832b86acd34d9690bcc8358335e595 by feature/FF/main; native
+refs/direct remote and connector reconciled. CI37097411918/job111130058366
+passed10637 backend/two existing skips,736-file Linux/win32 typing,951-file
+Ruff/format and two guarded CLI paths; frontend/extension were scope-skipped.
+Render dep-db08ilff3r2c73aqte8g reached Live,1m21s. Exact external helper passed
+restricted migration/rollback, independent readback, replay denial and unchanged
+rows/accounting/policy. Its task container stopped; production SC10 adoption
+still awaits fresh credentials. Earlier local failures remain in the primary record.
 The same receipt update records completed SC9/third-call policy adoption and
 closed credentials; real translation/PDF acceptance remains open.
 Item28's eight author-owned test identities/product exemptions are registered,
