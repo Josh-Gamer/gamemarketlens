@@ -14,8 +14,13 @@ The author permits diagnostic retries and selective test cleanup; A is5/5 with
 three preceding007 copies and both saved failure samples. Candidate-band inputs,
 quantity protection, finite diagnostics and PDF v15 copy corrections are implemented;
 214 distinct focused cases,20-file Ruff/format,23-file typing and58 synthetic PDF
-pages passed. Complete material CI, deployment and corrected live retries remain
-open. SC10/schema/policy and the separate item27 frontend draft are unchanged.
+pages passed. Material c50a890e42cc2e0714e242c159112982ebac7b7c was delivered
+feature/FF/main with fresh native and connector agreement. CI37123662378/
+job111204572857 passed10736 backend/two existing skips,744-file Linux/win32
+zero-error typing,959-file format/lint and both guarded CLI paths. Unchanged
+frontend/extension were scope-skipped. Render dep-db0fj2mq1p3s73e9qfsg succeeded
+at c50a890,1m28s. Corrected live retries remain open. SC10/schema/policy and the
+separate item27 frontend draft are unchanged.
 Other source-identity, moderation-placeholder and display findings remain tracked.
 Native reader/Save As/real200% remain NOT RUN; the28-item Goal is active.
 

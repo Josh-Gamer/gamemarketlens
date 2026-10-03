@@ -12,8 +12,13 @@ does not erase that uncertainty. New candidate-band inputs, quantity protection
 and finite diagnostics retain strict guards. PDF v15 corrects score-slot and
 saved-image copy.214 focused cases,20-file lint/format,23-file typing and58 fixture
 pages passed; failed feedback and other findings remain in the record.
-Material delivery/CI/deployment/live retries are still open. A5/5 retains failure
-samples; SC10 and the item27 draft are unchanged. Native/real200% are NOT RUN.
+Material c50a890 was delivered feature/FF/main; native refs/direct remote and
+connector agree. CI37123662378/job111204572857 passed10736 backend/two existing
+skips,744-file dual-platform typing,959-file format/lint and both guarded CLI
+paths; unchanged frontend/extension were scope-skipped. Render
+ dep-db0fj2mq1p3s73e9qfsg succeeded at c50a890,1m28s. Live retries remain open.
+A5/5 retains failure samples; SC10 and the item27 draft are unchanged.
+Native/real200% are NOT RUN.
 
 ## October3 — Repeated007 findings and PDF v14 (item14)
 
