@@ -10,9 +10,13 @@ This is a rolling snapshot, not an append-only history. Start with [AGENTS](AGEN
 distinguishes confirmed absence from temporary failure, preserves keyboard retry
 focus and removes permission-renewal promises in Web/PDF v17.36 focused frontend
 and71 backend cases, affected typing/lint,58 PDF pages/772 destinations and
-three-language keyboard/reflow acceptance passed. Initial fixture/typing/command
-feedback is retained. Material CI and delivery are unobserved at this checkpoint.
-No image authority, schema, SC10 or saved originals change. Hosted v17 export,
+three-language keyboard/reflow acceptance passed. Fixture/typing/command failures
+and their exact corrections are retained in the primary record. Corrected material
+60f1ceb9d55af10ca48f0da7dbc250eacdbc199d passed full CI37135157441/job111238095174:
+10770 backend/two existing skips,994 frontend and162 extension tests, dual-platform
+typing, lint, guarded CLI paths and all builds. Fresh native/connector refs agree;
+Render dep-db0igtrtqb8s738evfj0 is Live at60f1ceb. No image authority, schema, SC10
+or saved originals change. Hosted v17 export,
 native PDF/real200% and remaining labels/bindings remain open; item27 draft is
 excluded. New ten-game testing waits for known fixes and needed user acceptance.
 

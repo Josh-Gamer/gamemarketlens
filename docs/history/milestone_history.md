@@ -8,8 +8,12 @@ Status: bounded historical entries with compatibility navigation. The [handoff](
 records confirmed404 absence, manual checks for uncertain failures, account-bound
 remount behavior, focus preservation and PDF v17 reader copy.36 frontend/71 backend
 focused cases, affected types/lint,58 PDF pages/772 destinations and three-language
-keyboard/reflow checks passed. Material CI/delivery are unobserved here. Native
-PDF/real200% and hosted export are NOT RUN. Image limits, SC10 and item27 draft
+keyboard/reflow checks passed. Corrected material60f1ceb was delivered feature/FF/
+main with fresh native/connector agreement. CI37135157441/job111238095174 passed
+10770 backend/two existing skips,994 frontend/162 extension cases, full typing,
+lint, CLI paths and builds; earlier failed fixture baselines remain documented.
+Render dep-db0igtrtqb8s738evfj0 is Live at60f1ceb. Native PDF/real200% and hosted
+export are NOT RUN. Image limits, SC10 and item27 draft
 remain unchanged. Remaining labels/bindings and user acceptance precede new tests.
 
 ## October3 — Exclude supplier moderation notices from player samples
