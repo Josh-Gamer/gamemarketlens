@@ -2,6 +2,19 @@
 
 Status: bounded historical entries with compatibility navigation. Current adopted facts belong to the [handoff](../../PROJECT_HANDOFF.md), not an append-only production log. Historical approvals/windows cannot be inherited.
 
+## October3 — Five-game acceptance and protected translation anchors (item14)
+
+[Primary record](../project/report-language-translations.md#five-game-acceptance-and-protected-translation-anchors--october3)
+records normal saved-sign-in A login and four explicitly approved old-report
+deletions, independently confirmed0/5. New007 saved at1/5; translation failed
+with source_validation/numeric_anchor after settlement. The affected value and
+older failure cause remain unknown. No retry or other four generations occurred.
+Protected per-unit tokens retain exact numbers/URLs before unchanged final checks;
+one request, v1 storage, r10jr0039/SC10 and old presentations are preserved.
+70 focused tests, seven-file Ruff/format and ten-file strict typing passed.
+Initial format/import-context feedback is retained. Material CI/delivery/deployment
+and the five real PDF acceptance remain open; item27 draft is separate.
+
 ## October3 — Saved translation retry and PDF body correction (item14)
 
 [Primary record](../project/report-language-translations.md#approved-translation-retry-and-pdf-body-correction--october3)

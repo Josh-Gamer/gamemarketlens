@@ -627,5 +627,63 @@ Temp write/read/delete and child-directory cleanup probes passed before pytest.
 Full backend/Linux/win32 typing/CLI are material-CI-owned. No frontend runtime or
 database change is included. Corrected live PDF, complete visual review and
 native reader/Save As acceptance remain open. Required real200% item14
-acceptance is not inferred from these PDF checks. Existing private downloads and
+acceptance is not inferred from these PDF checks. Existing private exports and
 rendered pages remain in author-controlled external custody.
+
+### Five-game acceptance and protected translation anchors — October3
+
+The author explicitly authorized normal saved-credential login as A, deletion of
+the four existing saved reports, and five replacement reports for PDF inspection.
+The selected games/languages are007 First Light and God of War in Simplified
+Chinese, Expedition33 in Traditional Chinese, Undertale in English, and Vampire
+Crawlers in Simplified Chinese. This does not authorize automatic failed/unknown
+model retries or deletion of the new reports.
+
+Normal login succeeded without reading a password. The four named old records
+were deleted once each through their confirmation dialogs; Library and capacity
+independently showed0/5. An external1920x799 native PNG was signature/IHDR/chunk
+checked, decoded and visually reviewed, SHA-256
+b8f49e65cbfc3207534a57cdf51a629cac771455e58622a0e04cbe50be402b23.
+This is saved-report deletion, not erasure of downloaded files, separate backups,
+cost, recovery or security history.
+
+The new007 original saved after its explicit existing-sources continuation of
+the Steam age-access decision. Capacity is1/5. Automatic translation failed
+after settlement. Safe diagnostic at2026-10-03T07:09:15.665988Z identified
+source_validation / numeric_anchor, request4fcb2cd9-d4aa-4a66-ae91-606937b67aec.
+The output violated the existing exact numeric multiset; the affected unit/value
+was not retained and is unknown. This identifies the new failure category, not
+the first earlier failure's cause. No retry was submitted. The other four
+replacement reports have not yet been generated.
+
+This bounded v1 transport correction masks numeric/date/score/version spans and
+whole URLs with per-unit tokens before the same single model request. A source
+value map supplies context only from already-permitted units. Exact token
+multiplicity is required before one-pass restoration; literal source marker
+prefixes are escaped to avoid recursive interpretation. The unchanged final
+numeric/URL, source hash, unit coverage, plain-text and saved-size validation
+still runs. Unknown, altered, missing or repeated tokens fail explicitly, with
+a finite content-free protected_anchor diagnostic. Restored source text never
+becomes instructions or a new evidence source.
+
+The existing v1 presentation/storage contract and prompt family remain compatible;
+only its packaged instruction and in-memory request construction are refined.
+No migration, model-policy increase, new dispatch, source collection, retry or
+change to r10jr0039/SC10 is part of this repair. Old successful presentations
+remain readable and are not rewritten. Input admission counts the expanded
+payload against the existing byte bound.
+
+Local verification:70 focused language, service, anchor, diagnostic and HTTP
+regressions passed, including malformed/foreign tokens, leading zeros, repeated
+scores, source-like token text, retained originals, permissions and no replay.
+Seven changed Python files passed Ruff/format. Two initial focused typing
+commands omitted three integration helper modules; resolving the complete
+ten-file import context passed strict typing without source/dependency changes.
+Initial formatting feedback identified two wrapped lists; exact edits corrected
+them. Prospective exact-edit attempts stopped before writing where the old span
+would remain a substring; larger unique spans passed. Full backend,
+Linux/win32 typing and CLI remain material-CI-owned. No frontend geometry or
+database change creates a new200%/task-PG gate for this repair; item14's real
+translation quality and native PDF gates remain open.
+AGENTS, README, architecture/positioning/workflow guides and relocated legacy
+sample were reviewed without changes because their public behavior is unchanged.

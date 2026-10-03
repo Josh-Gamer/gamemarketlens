@@ -20,6 +20,7 @@ from game_market_intel.research_reports.report_language import (
     ReportTranslation,
     translation_sources,
 )
+from game_market_intel.research_reports.translation_anchors import protect_translation
 from game_market_intel.sources.itad_projection import Closed
 
 TRANSLATION_PROMPT_VERSION = "joint-report-translation-v1"
@@ -71,12 +72,20 @@ def translate_joint_report(
             untranslated_unit_ids=missing,
             coverage="partial" if missing else "complete",
         )
+    protected = {key: protect_translation(unit) for key, unit in allowed.items()}
     payload = json.dumps(
         {
             "report_language": language,
             "translation_units": [
-                {"unit_id": unit.unit_id, "original": unit.original}
-                for unit in allowed.values()
+                {
+                    "unit_id": key,
+                    "original": unit.original,
+                    "protected_anchors": [
+                        {"token": token, "value": value}
+                        for token, value in unit.anchors
+                    ],
+                }
+                for key, unit in protected.items()
             ],
         },
         ensure_ascii=False,
@@ -106,7 +115,7 @@ def translate_joint_report(
             ReportTranslation(
                 unit_id=row.unit_id,
                 original_sha256=allowed[row.unit_id].sha256,
-                text=row.text,
+                text=protected[row.unit_id].restore(row.text),
             )
             for row in translated.translations
         ),

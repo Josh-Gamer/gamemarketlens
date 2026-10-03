@@ -150,6 +150,7 @@ def diagnostic_translation_failure(
     reasons = {
         "Translation output differs from its original units.": "unit_set",
         "Translation changed a numeric source anchor.": "numeric_anchor",
+        "Translation changed protected source anchors.": "protected_anchor",
         "Translation changed a source link.": "source_link",
         "Translation no longer matches its original.": "source_hash",
         "Translation must cover exactly the permitted reader units.": "coverage",

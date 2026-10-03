@@ -22,6 +22,8 @@ TRANSLATION_VERSION: Literal["joint-report-translation-v1"] = (
     "joint-report-translation-v1"
 )
 MAX_TRANSLATION_CHARACTERS = 120_000
+NUMERIC_ANCHOR_PATTERN = r"[0-9]+(?:[.,:/-][0-9]+)*"
+SOURCE_LINK_PATTERN = r"https?://[^\s<>\"']+"
 # Translation does not include typed offers/metrics, IDs, URLs or source locators.
 NARRATIVE_KINDS = frozenset(
     {"metadata", "metadata_text", "store_text", "player_text", "critic_entry"}
@@ -113,11 +115,11 @@ class JointReportPresentation(Closed):
 
 
 def _numbers(text: str) -> Counter[str]:
-    return Counter(re.findall(r"[0-9]+(?:[.,:/-][0-9]+)*", text))
+    return Counter(re.findall(NUMERIC_ANCHOR_PATTERN, text))
 
 
 def _links(text: str) -> Counter[str]:
-    return Counter(re.findall(r"https?://[^\s<>\"']+", text))
+    return Counter(re.findall(SOURCE_LINK_PATTERN, text))
 
 
 def translation_sources(
