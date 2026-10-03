@@ -12,8 +12,16 @@ receipt, but report acquisition still blocked on the preserved failed row.
 The first authorized007 generation stopped before provider/model dispatch; no report
 was added then. After SC10 adoption, a fresh explicitly approved generation saved
 its original and independently reopened, A4/5. The third translation request
-failed_after_settlement; no retry occurred. Details and current diagnostic work
-are in [item14](docs/project/report-language-translations.md).
+failed_after_settlement; no retry occurred. The bounded diagnostic follow-up is
+recorded in [item14](docs/project/report-language-translations.md).
+Material7f8f79e513f6440f637e3e3c18f76d27e8c15f42 and receipt74337821e053ae1ced18ef67a75ab391c89d26ec
+were delivered feature/FF/main; native refs/direct remote and connector agree.
+CI37101258531/job111141075225 passed10646 backend/two existing skips,
+737-file Linux/win32 typing,952-file format/lint and guarded CLI checks.
+Unchanged frontend/extension were scope-skipped. Render dep-db09julg1s2s738gl5k0
+reached Live at7f8f79e. Diagnostics exclude content and leave schema, policy and
+retry semantics unchanged; the actual translation cause remains unknown.
+Further live translation requires one explicit retry approval.
 r10jr0039/SC10 now changes only the actual joint predicate and security markers.
 Restricted PG migration/rollback, startup, six-stream recovery and negative/
 independent-quota checks passed;180 focused tests,26-file Ruff/format and13-file

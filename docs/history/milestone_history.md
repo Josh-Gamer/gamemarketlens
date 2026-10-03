@@ -9,9 +9,14 @@ records the freshly approved007 original saved/reopened at4/5, followed by
 failed_after_settlement in the independent third translation request. Exact
 failure cause is unknown; no retry occurred. Content-free finite diagnostics
 preserve unchanged originals, status, accounting and retry semantics.
-57 focused tests and four-file Ruff/format/typing passed. Full material CI and
-delivery are pending; no schema/policy/migration or item27 draft is included.
-Original JSON/fallback-English PDF reached disk; translated/native PDF remains open.
+57 focused tests and four-file Ruff/format/typing passed. Material7f8f79e and
+receipt7433782 were delivered feature/FF/main with native/connector agreement.
+CI37101258531/job111141075225 passed10646 backend/two existing skips,
+737-file Linux/win32 typing,952-file format/lint and guarded CLI checks;
+unchanged frontend/extension were scope-skipped. Render dep-db09julg1s2s738gl5k0
+reached Live at7f8f79e. No schema/policy/migration or item27 draft is included.
+Original JSON/fallback-English PDF reached disk; translated/native PDF and
+separately approved translation-only retry remain open.
 
 ## October3 — Joint recovery admission follow-up (item26)
 
