@@ -14,10 +14,20 @@ from game_market_intel.research_reports.report_language import (
 
 _PREFIX = "[[GML_ANCHOR_"
 _TOKEN = re.compile(r"\[\[GML_ANCHOR_[^\]\n]*\]\]")
-# Whole URLs precede numeric matches. Literal marker prefixes are escaped too,
-# so source text resembling our transport syntax round-trips without recursion.
+# Keep the source currency attached to its amount, without inferring which dollar
+# or converting it. This transport rule affects new attempts, not saved v1 reads.
+_CURRENCY = (
+    r"(?:(?:US|CA|AU|NZ|HK|SG|NT|R|C|A)?[$£€¥₩₹₽₺₪฿₫₴₱₦₡₲₵₸]"
+    r"|(?<![A-Za-z])(?:USD|EUR|GBP|JPY|CNY|RMB|TWD|HKD|KRW|INR|CAD|AUD|NZD"
+    r"|SGD|BRL|MXN|CHF|SEK|NOK|DKK|PLN|TRY|RUB|ZAR)(?![A-Za-z]))"
+)
+_SPACE = r"[ \u00a0\u202f]*"
+_AMOUNT = rf"[+−-]?{NUMERIC_ANCHOR_PATTERN}"
+_MONEY = rf"(?:{_CURRENCY}{_SPACE}{_AMOUNT}|{_AMOUNT}{_SPACE}{_CURRENCY})"
+# Whole URLs precede currency amounts and numbers. Literal marker prefixes are
+# escaped too, so source text resembling transport syntax round-trips once.
 _SOURCE = re.compile(
-    f"{SOURCE_LINK_PATTERN}|{NUMERIC_ANCHOR_PATTERN}|{re.escape(_PREFIX)}"
+    f"{SOURCE_LINK_PATTERN}|{_MONEY}|{NUMERIC_ANCHOR_PATTERN}|{re.escape(_PREFIX)}"
 )
 
 

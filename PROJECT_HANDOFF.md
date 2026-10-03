@@ -6,45 +6,30 @@ This is a rolling snapshot, not an append-only history. Start with [AGENTS](AGEN
 
 ## Fresh authority and baseline
 
-[Item26 joint recovery](docs/project/joint-discovery-recovery.md) addresses the
-October3 item14 acceptance failure: searches honored the exact approved recovery
-receipt, but report acquisition still blocked on the preserved failed row.
-The first authorized007 generation stopped before provider/model dispatch; no report
-was added then. After SC10 adoption, a fresh explicitly approved generation saved
-its original and independently reopened, A4/5. The third translation request
-failed_after_settlement. Its cause remains unknown after content-free diagnostics
-were delivered and passed full CI. The author then approved exactly one retry:
-Chinese translation saved and independently reopened, preserving A4/5.
-[Item14](docs/project/report-language-translations.md#approved-translation-retry-and-pdf-body-correction--october3)
-records that consumed approval and the downloaded37-page PDF. Visual inspection
-found unselected English critic excerpts leaking into Chinese body rows.
-The PDF v13 correction preserves exact originals in the appendix, with localized
-body notices, numeric metadata and evidence links.60 existing focused cases,
-two corrected new cases and the affected nine-case file passed; eight-file
-Ruff/format/typing passed. The fixture-construction failure is retained.
-Material36773b11420921ba10041e30ce9f248b236dc22f was delivered feature/FF/main;
-fresh native refs/direct remote and connector agree. CI37104283531/
-job111149676231 passed10648 backend/two existing skips,737-file Linux/win32
-typing, Ruff/format and both guarded CLI paths; unchanged frontend/extension
-were scope-skipped. Render dep-db0ad05g1s2s738h9670 is Live at36773b1,1m25s.
-Corrected real/native PDF acceptance remains open. No new model/source call,
-schema, policy or migration was included in this correction.
-The author authorized saved-sign-in A login, deletion of its four old reports
-and five replacements:007, God of War, Expedition33, Undertale and Vampire Crawlers.
-Normal login and all four deletions completed; independent capacity confirmed0/5.
-New007 original saved at1/5, but translation failed after known settlement with
-the exact numeric_anchor diagnostic. The affected value is unknown; no retry
-occurred and the other four are unstarted. This does not identify the older failure.
-The protected-anchor correction keeps final numeric/URL/source checks, one request
-and v1 compatibility. Materialf3f4c2e and hash-baseline follow-up35209a0b5b8449f40cd8875c7d3350b5e2f254cc
-were delivered feature/FF/main; native refs/direct remote and connector agree.
-CI37107231865/job111158034402 passed10664 backend/two existing skips,739-file
-Linux/win32 typing, Ruff/format and both guarded CLI paths. Unchanged frontend/
-extension were scope-skipped. Render dep-db0b7ilg1s2s738ht7v0 is Live at35209a0.
-The first CI's omitted prompt-hash baseline failure and its exact correction
-remain in the primary record. No schema or policy changes. The author now
-explicitly authorizes repeated A login and007 translation retries to diagnose
-problems; these have not yet resumed. Five-PDF/native acceptance remains open.
+[Item14 repeated007 acceptance](docs/project/report-language-translations.md#repeated007-acceptance-currency-and-metadata-correction--october3)
+records the completed baseline retry and all five additionally authorized007
+full generations. All five automatically translated without retries; all179
+PDF pages were inspected with170 valid forward/return pairs. Trial2 lost a
+currency symbol and trial3 leaked English Wikidata context into the Chinese body.
+The author authorized selective test cleanup: trials1/4/5 were deleted and
+independent Library/capacity confirmed A3/5, retaining baseline and anomaly2/3.
+Exports/audits remain. The author now authorizes ten distinct generated/translated
+games after corrections; that batch and the original other four are unstarted.
+PDF v14 uses exact saved metadata-owner matching and appendix context notices;
+new translation requests protect currency and amount together. Old v1 reports
+remain readable and immutable. No schema, policy or migration changes SC10.
+111 distinct focused tests, ten-file Ruff/format/strict typing and all64 CN/TW
+fixture pages passed; each PDF has416 valid destinations. Initial fixture/type/
+probe feedback is preserved. Complete backend/dual-platform typing/CLI remain
+material-CI-owned. Material delivery, live v14 export and ten-game acceptance
+remain pending. Native reader/Save As and real200% are NOT RUN here.
+A stale Library count after same-scope generation remains an item27 follow-up;
+the separate frontend draft is excluded. Earlier v13 and protected-anchor CI,
+deployment and failure evidence remain in the primary record.
+[Item26 joint recovery](docs/project/joint-discovery-recovery.md) records the
+previous acquisition block and exact approved recovery; it is not erased by
+later successful reports. The first older translation failure remains unknown;
+the later numeric_anchor failure identifies a category, not the altered value.
 r10jr0039/SC10 now changes only the actual joint predicate and security markers.
 Restricted PG migration/rollback, startup, six-stream recovery and negative/
 independent-quota checks passed;180 focused tests,26-file Ruff/format and13-file

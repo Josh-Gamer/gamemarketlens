@@ -1,6 +1,19 @@
 # Milestone history
 
-Status: bounded historical entries with compatibility navigation. Current adopted facts belong to the [handoff](../../PROJECT_HANDOFF.md), not an append-only production log. Historical approvals/windows cannot be inherited.
+Status: bounded historical entries with compatibility navigation. The [handoff](../../PROJECT_HANDOFF.md) owns current adopted facts. Historical approvals/windows cannot be inherited.
+
+## October3 — Repeated007 findings and PDF v14 (item14)
+
+[Primary record](../project/report-language-translations.md#repeated007-acceptance-currency-and-metadata-correction--october3)
+records the completed baseline retry and five extra007 reports/translations,
+179 reviewed pages and170 valid forward/return pairs. Selective cleanup leaves
+A3/5 with both anomaly samples. New request anchors preserve currency; exact
+saved metadata-owner matching localizes PDF body labels while retaining full
+appendix context.111 focused tests, ten-file lint/format/typing and64 synthetic
+PDF pages passed; failed fixture/type/probe feedback is preserved. Material CI,
+deployment, live v14 export and the newly authorized ten-game batch are pending.
+SC10/schema/policy and the separate item27 frontend draft are unchanged.
+Native reader/Save As/real200% acceptance is not inferred from rendered pages.
 
 ## October3 — Five-game acceptance and protected translation anchors (item14)
 

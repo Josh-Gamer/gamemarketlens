@@ -117,3 +117,45 @@ def test_even_an_anchorless_unit_rejects_invented_transport_tokens() -> None:
     protected = protect_translation(source("Text."))
     with pytest.raises(ValueError, match="protected source anchors"):
         protected.restore("Text [[GML_ANCHOR_unknown]]")
+
+
+@pytest.mark.parametrize(
+    "amount",
+    [
+        "$70",
+        "US$70",
+        "R$ 70",
+        "€69.99",
+        "69,99 €",
+        "£ 70",
+        "¥70",
+        "₹70",
+        "₩70,000",
+        "USD 70",
+        "70 USD",
+        "NT$70",
+        "70\u00a0EUR",
+        "CHF\u202f70.50",
+        "$-70.00",
+        "70 CAD",
+    ],
+)
+def test_currency_and_amount_are_one_required_source_anchor(amount: str) -> None:
+    original = source(f"Not worth {amount}; see https://example.org/?price=$70.")
+    protected = protect_translation(original)
+    assert [value for _, value in protected.anchors] == [
+        amount,
+        "https://example.org/?price=$70.",
+    ]
+    token = protected.anchors[0][0]
+    url = protected.anchors[1][0]
+    translated = protected.restore(f"价格{token}；参见 {url}")
+    assert translated == f"价格{amount}；参见 https://example.org/?price=$70."
+    validate(original, translated)
+    with pytest.raises(ValueError, match="protected source anchors"):
+        protected.restore(f"价格70；参见 {url}")
+
+
+def test_old_saved_v1_translation_without_currency_still_validates() -> None:
+    # New transport protection cannot make a previously accepted report unreadable.
+    validate(source("Not worth $70."), "不值70。")

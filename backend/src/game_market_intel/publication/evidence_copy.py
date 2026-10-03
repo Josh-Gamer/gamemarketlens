@@ -19,6 +19,31 @@ COPY: dict[str, tuple[str, str, str]] = {
         "本条摘录未翻译；请通过证据链接查看附录原文。",
         "本則摘錄未翻譯；請透過證據連結查看附錄原文。",
     ),
+    "original_metadata_in_appendix": (
+        "Read the retained metadata and its conditions in the evidence appendix.",
+        "请通过证据链接查看附录中的来源信息及其适用条件。",
+        "請透過證據連結查看附錄中的來源資訊及其適用條件。",
+    ),
+    "metadata_context_note": (
+        "Source-listed items; labels are preserved as supplied. "
+        "Applicable conditions and reference details remain in the original "
+        "evidence appendix. These references were not independently opened.",
+        "以上为来源所列条目，名称保留来源用语。适用条件和参考资料详情见证据链接中的"
+        "附录原文；这些参考资料未经独立打开核验。",
+        "以上為來源所列條目，名稱保留來源用語。適用條件和參考資料詳情見證據連結中的"
+        "附錄原文；這些參考資料未經獨立開啟核驗。",
+    ),
+    "developers": ("Developers", "开发商", "開發商"),
+    "publishers": ("Publishers", "发行商", "發行商"),
+    "platforms": ("Platforms", "平台", "平台"),
+    "genres": ("Genres", "类型", "類型"),
+    "series": ("Series", "系列", "系列"),
+    "game_modes": ("Game modes", "游戏模式", "遊戲模式"),
+    "unresolved_item": (
+        "Unresolved item {qid}",
+        "未解析条目 {qid}",
+        "未解析條目 {qid}",
+    ),
     "critic_detail": (
         "Original numeric verdict: {score} {scale}; "
         "normalized score: {normalized} / 100 "

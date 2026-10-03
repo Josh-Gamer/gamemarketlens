@@ -703,4 +703,86 @@ clipping, overlap or missing glyphs;324 internal destinations resolve. This is
 original fallback, not Chinese translation or native PDF-reader acceptance.
 Its exact downloaded JSON was checked offline:26 permitted units/21 anchors,
 8377 expanded payload bytes,1145 longest masked characters and exact one-pass
-round trips; provider/model calls0. Both files remain outside the repository.
+round trips; provider/model calls0. These two files remain outside Git.
+
+### Repeated007 acceptance, currency and metadata correction — October3
+
+This dated continuation supersedes only the earlier unconsumed-retry and
+no-new-report-cleanup limits. The author explicitly approved repeated A login,
+007 translation retries, five additional full007 generations, and agent-selected
+cleanup of test reports. Later the author authorized ten distinct games after
+corrections, each with generation, translation and PDF bug-finding. The ten-game
+batch has not started. No supplier/accounting or unknown-request hold is waived.
+
+The baseline007 translation-only retry succeeded and independently reopened.
+Its35-page Chinese PDF has408 valid internal destinations,34 forward/return
+translation pairs,1178354 bytes and SHA-256
+5e7aafc1e0a76abb3972b8be62367bbff94819f440a0a0a2ace09a52de33a341.
+The prior numeric_anchor failure remains a known category with unknown exact
+value; the older first failure is not retrospectively explained by this success.
+
+All five subsequent full007 reports saved and automatically translated into
+Simplified Chinese without translation retries. Each used normal UI confirmation
+and the explicit existing-sources continuation for Steam age access. These five
+requested attempts are complete, not permission to recreate them as extra tests.
+All179 pages were visually inspected;170 forward and170 return annotations
+resolve to their expected destinations. External receipts retain report IDs,
+UTC research/save times, native downloads and individual annotation coordinates.
+
+| Trial | Pages | Valid internal links | Translation pairs | PDF SHA-256 |
+| --- | --- | --- | --- | --- |
+| 1 | 36 | 428 | 38 | eebaeddf98aaf34db007a96c06b3acaf65c632652330c00e30a70ad98dcec6e8 |
+| 2 | 34 | 363 | 29 | 695e3b68f14e18c911cc34a9ff8b79c977443213eb737c8873c0e8ad31dc12b3 |
+| 3 | 38 | 448 | 39 | d40e5ab17259a2aa5ca50c27936f29d31f1e3352f77c9fbf2d4f1818610cc81c |
+| 4 | 37 | 431 | 36 | b03f4e9629946095d31ecae803d24435202863f9df51c2155bda2624ce892df1 |
+| 5 | 34 | 358 | 28 | a50a5fe7d1e97525f7b6f12464b39f3b11293bf62ff9d30eebe237add8a71a08 |
+
+Trial2 preserved the number70 but lost its dollar symbol in a translated player
+excerpt; trial3 exposed English Wikidata platform statement context in the
+Chinese body. These are actual failures, not waived by successful model status.
+No clipping, overlapping content or missing glyphs was observed in these PDFs.
+Linguistic quality, including colloquial player language, remains separately
+reviewable; exact-anchor validation cannot prove faithful translation.
+
+Reviewed disposable trials1,4,5 were deleted through normal confirmation dialogs.
+Independent Library/capacity checks confirmed3/5: baseline plus anomaly trials2/3
+remain. Downloads, audit/accounting/recovery records and unrelated data remain.
+A transient stale Library count after same-scope generation corrected on navigation;
+this separate item27 follow-up is still open, not fixed by PDF work.
+
+The correction protects currency and amount together in new translation requests,
+including symbol-prefix/suffix, supported currency codes and nonbreaking spaces.
+Whole URLs retain precedence and exact protected-token multiplicity still applies.
+Old saved v1 translations remain readable and immutable; this does not silently
+repair the retained trial2 translation or infer a dollar currency jurisdiction.
+
+PDF v14 recognizes four deterministic Wikidata metadata owners only after exact
+full-statement, kind, stream and locator equality against the saved projection.
+Chinese body labels show developers/publishers, platforms, genres/series and game
+modes with source-provided names or explicit unresolved item IDs. A localized note
+points to complete qualifier/reference context in the original appendix; references
+are not presented as independently read. Unknown statement shapes receive an
+appendix notice. Exact appendix text, English/fallback behavior and existing
+bidirectional translated-unit links are preserved. There is no new model call
+for export, schema migration, policy increase or change to r10jr0039/SC10.
+
+Local verification accepted111 distinct focused tests:75 initially passed while
+three new metadata tests failed because the fixture only contained date context.
+The corrected fixture adds all four owners with qualifiers and references; all
+three then passed. Another33 PDF/version/interface cases passed. Ten affected
+Python files passed Ruff/format and strict typing. Initial typing reused one name
+for incompatible fixture types; a test-local rename fixed it. An initial interpreter
+probe used the wrong distribution name; the corrected exact editable/worktree
+probe passed without dependency changes. All failed feedback is retained.
+
+Both corrected CN/TW fixture PDFs have32 pages and416 valid internal destinations.
+All64 pages were visually reviewed without observed clipping/overlap/glyph loss.
+Their synthetic translation text is not real-language acceptance. SHA-256:
+CN69f7b5acbf3514f15920726351849eabefb9dbe50d6508b965c54f6b49736061;
+TWcfb80dc09cb27b2370f239acaecfbe7cc3e358201c678cb97dca930bcc6a36f3.
+Temp probes passed; receipts, downloaded PDFs and rendered pages stay outside Git.
+Complete backend/Linux/win32 typing/CLI remain material-CI-owned; corrected real
+v14 export and the ten-game batch remain open. Native reader/Save As and real200%
+acceptance are NOT RUN here and are not inferred from page renders. The separate
+item27 frontend draft is excluded from this slice. Review of public guides and
+relocated legacy sample found no additional public-behavior wording to change.

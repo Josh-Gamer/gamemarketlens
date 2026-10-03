@@ -7,6 +7,7 @@ from decimal import ROUND_HALF_UP, Decimal, localcontext
 from game_market_intel.publication.evidence_copy import evidence_text
 from game_market_intel.publication.igdb import release_dates
 from game_market_intel.publication.wikidata import publication_dates
+from game_market_intel.publication.wikidata_metadata import metadata_items
 from game_market_intel.research_reports.joint_contract import JointFact
 from game_market_intel.research_reports.joint_report import JointReportExport
 from game_market_intel.research_reports.report_language import ReportLanguage
@@ -171,6 +172,14 @@ def reader_text(
     )
     if dates:
         return fact.statement if exact else dates
+    if language in ("zh-CN", "zh-TW") and (
+        fact.stream == "wikidata"
+        and fact.kind == "metadata"
+        and fact.locator == "json:wikidata_game_profile_source_v1#/statement_contexts"
+    ):
+        return metadata_items(value, fact, language=language) or evidence_text(
+            language, "original_metadata_in_appendix"
+        )
     if row := critic_owner(value, fact):
         return (
             f"{row.outlet_name}: "
