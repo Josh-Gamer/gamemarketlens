@@ -72,15 +72,15 @@ it("navigates from research, toggles row actions in the library and refreshes ca
   expect(fetcher.mock.calls.filter(([path, init]) => String(path).includes(saved.summary.report_id) && init?.method !== "DELETE").map(([path]) => String(path)))
     .toEqual([`/api/v1/reports/${saved.summary.report_id}/presentation?view=thumbnail`]);
 });
-it("offers the branded login entry before starting authorization, without collecting a password", async () => {
+it("starts authorization once through the branded login route from one deliberate click, without collecting a password", async () => {
   const { account } = mount("/account", false);
   const authorization = vi.spyOn(account, "startAuthorization").mockResolvedValue(undefined);
-  fireEvent.click(await screen.findByRole("button", { name: "Sign in" }));
+  const signIn = await screen.findByRole("button", { name: "Sign in" });
+  expect(authorization).not.toHaveBeenCalled();
+  fireEvent.click(signIn);
   expect(window.location.pathname).toBe("/login");
   expect(screen.getByRole("heading", { name: "Sign in to GameMarketLens" })).toBeVisible();
-  expect(authorization).not.toHaveBeenCalled();
   expect(document.querySelector('input[type="password"]')).toBeNull();
-  fireEvent.click(screen.getByRole("button", { name: "Sign in" }));
-  expect(authorization).toHaveBeenCalledOnce();
+  await waitFor(() => expect(authorization).toHaveBeenCalledOnce());
   expect(authorization.mock.calls[0][0]).toBe("signIn");
 });

@@ -1,8 +1,9 @@
 # Account page and one-click login — item27
 
 Role: bounded implementation and acceptance record. Observation date: October3,
-2026. Local implementation is ready for the remaining acceptance gates; no
-material commit, CI, deployment or hosted acceptance is claimed here yet.
+2026. Initial material fdb2f39 was delivered through native feature/FF/main.
+Its complete CI found one obsolete two-click assertion; the correction and
+remaining CI/deployment/hosted gates are recorded below.
 The [28-item backlog](research-experience-backlog.md) owns approved scope.
 
 ## Behavior and ownership
@@ -151,5 +152,29 @@ Native direct feature/FF/main delivery, actual CI, existing deployment readback
 and hosted one-click login/current-login confirmation/cancellation/logout remain
 to be observed, followed by compact handoff/ledger status. No new ten-game report
 batch has begun. Item27 acceptance remains open; all28 items remain in scope.
-The first staged whitespace gate found trailing blank lines in this record and
-AccountPresentation.test.tsx; both were removed before committing.
+The first staged whitespace gate rejected trailing blank lines in this record
+and AccountPresentation.test.tsx; both were removed before committing.
+
+## Material CI assertion correction
+
+Initial CI37152462638/job111288973181 on fdb2f39 passed10828 backend cases with
+two existing skips,750-file dual-platform typing, lint, guarded offline CLI and
+frontend typing. The complete frontend run passed1021/1022 cases and failed the
+old App.libraryManagement expectation that one click stops at /login before a
+second click authorizes. This was missed in the focused selection; it contradicts
+the author's explicitly approved one-click behavior, not a new runtime failure.
+The assertion now proves no automatic authorization before a click, one request
+after the click, the branded route/heading and no local password input. The
+library deletion/capacity regression is retained. Two affected files passed9
+cases in11.27s with unchanged defaults, workers, retries and waiting budgets.
+Production bytes and accepted browser/200% views are unchanged. Corrected full
+material CI remains mandatory; blocked builds/extension steps were not passes.
+
+Delivery inspection retained bounded tool failures: an old CI tab was absent,
+two initial GitHub/Render navigations exceeded the tool wait but subsequently
+loaded the expected pages, one failed binding left no variable and was replaced
+with the observed tab ID, and a live CI UI query timed out. Connector job state
+provided independent progress. A read of the user's ephemeral side thread is
+unsupported; its subsequent main-thread Goal edit directly confirms the new
+27→28→3→14 priority. A retained-span documentation anchor was rejected before
+writing and corrected. No credentials, reports or production controls changed.
