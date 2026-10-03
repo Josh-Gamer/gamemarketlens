@@ -4,22 +4,20 @@ Status: bounded historical entries with compatibility navigation. The [handoff](
 
 ## October3 — Account page and one-click login delivery and follow-up
 
-[Primary record](../project/account-login-experience.md) retains item27 ownership,
-focused/browser evidence and initial fdb2f39 CI's obsolete two-click assertion.
-Corrected97d3a84 delivered feature/FF/main; CI37153214262/job111291174377 passed10828
-backend/two existing skips,1022 frontend,162 extension, typing/lint/CLI/builds.
-Author-established Chrome200% in-page acceptance passed. Render
-dep-db0msvuq1p3s73ei5v1g is Live21:08:39Z. Hosted A passed one-click account/header
-login, saved-credential relogin, current logout, cancellation/Escape/focus and
-readable login records. External hosted-receipts-v2 preserves transient unknowns
-and the excluded capture; final account/menu readback passed. No reports changed.
-Subsequent author feedback keeps item27 open: unrecorded device labels, local
-time, dropdown movement, duplicated login records and sign-out scope received a
-bounded frontend correction. It passes47 focused cases, typing, menu/header
-geometry,18 reflows and renewed real200% acceptance; follow-up CI/deployment/
-hosted gates remain open. The revised active28-item Goal orders
-27→28→3→14, with complete present/future public-product exemptions in item28.
-No item28 exemption or new ten-game generation has started.
+[Primary record](../project/account-login-experience.md) retains initial fdb2f39's
+obsolete two-click CI failure and corrected97d3a84 acceptance. Follow-upc4e6d99
+and final centering1bee76734bda3e512ee6ecf7a47dad62fd2577e9 were delivered
+feature/FF/main. Final CI37157772345/job111304678343 passed10828 backend/two
+existing skips,1026 frontend,162 extension and all typing/lint/CLI/build gates.
+Render dep-db0o188ae00c73er9tdg is Live. Renewed author-established real200%
+and36 final reflows passed. Hosted A logout/one-click Auth0/saved-login passed;
+42 home and26 account elements stayed fixed during the relevant menu checks.
+The final external receipt retains transient failures and excludes unsuccessful
+hosted screenshot exports; no hosted PNG/new hosted200% proof is asserted.
+Frozen-tree offline PNG/200% remain valid. No reports changed. Item27's UI scope
+is accepted; native PDF gates and the rest of28 remain open. Current order is
+27→28→14 phase one→3→14 phase two. Item28's exact eight-account present/future
+product-limit exemption is not yet implemented; no new ten-game batch started.
 
 ## October3 — Center PDF chapter titles and numbers
 

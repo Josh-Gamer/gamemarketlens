@@ -7,37 +7,34 @@ This is a rolling snapshot, not an append-only history. Start with [AGENTS](AGEN
 ## Fresh authority and baseline
 
 [Item27 account/login implementation](docs/project/account-login-experience.md)
-was delivered feature/FF/main as corrected97d3a84fa059cabd9d1b498eec0f9e3a5a46cfa4.
-Initial fdb2f39 CI failed one obsolete two-click assertion; the primary record
-preserves that failure and the focused9-case correction. Corrected CI37153214262/
-job111291174377 passed10828 backend/two existing skips,1022 frontend,162 extension,
-dual-platform750-file typing, lint, guarded CLI and production builds/loader.
-Three-language light/dark320/390/640 and keyboard/error checks passed; the author
-set/confirmed actual Chrome200%, followed by successful in-page acceptance.
-Render dep-db0msvuq1p3s73ei5v1g is Live at97d3a84 (October3 21:08:39Z).
-AccountA passed account/header one-click Auth0 entry, two saved-credential logins,
-current-login logout, Cancel/Escape/focus return and readable requested records.
-Unknown browser/OS remained unknown; collapsed technical IDs and no overflow/
-console warnings/errors were observed. No report generation/deletion occurred.
-The external3199-byte account27-hosted-receipts-v2.json has SHA256
-59a4f07deef1da06a2f0b172047cdfbcfd52852d65d088f992d219fa768a46fc;
-it retains a tool timeout, one lost menu and an excluded unexpected-home capture
-without invented causes; final account/menu/route/focus readback passed.
-These critical flows passed; item27 remains open for the author's subsequent
-missing-device/local-time, menu-shift, duplicate-record and sign-out clarity
-feedback. The follow-up now passes47 focused cases, typing, three-language
-four-state header geometry,18 light/dark reflows and renewed real Chrome200%
-keyboard/dialog acceptance. Materialc4e6d9939d8c4240a601b7ee30d12be8c598e88a
-was delivered; CI37156702197/job111301454323 passed10828 backend/two skips,1026
-frontend,162 extension and all typing/lint/CLI/build/loader gates. The author's
-later English-label centering correction preserves button geometry and passed
-36 reflows plus renewed real200% keyboard/focus acceptance. Final centering CI,
-deployment and hosted readback remain required. Native PDF gates are separate.
-The author directly updated the actual active Goal to all28 exits with priority
-27→28→14 phase one (known PDF/translation defects)→3→14 phase two (ten games):
-eight designated accounts must be exempt from all present/future public-product
-limits, retaining security, isolation, real accounting and supplier hard limits.
-That item28 policy is not yet implemented; the new ten-game batch remains held.
+is delivered and functionally accepted within its UI scope. Final material
+1bee76734bda3e512ee6ecf7a47dad62fd2577e9 centers the stable-width status label
+after c4e6d99's local-time, deduplicated-login and nonmodal-menu corrections.
+CI37157772345/job111304678343 passed10828 backend/two existing skips,1026
+frontend,162 extension,750-file dual-platform typing, lint, CLI and all builds.
+Render dep-db0o188ae00c73er9tdg was observed Live on October3 at that exact SHA.
+Author-established real Chrome200%, three languages, themes, keyboard/focus and
+36 final reflow cases passed on the frozen UI. Hosted A passed current logout,
+header one-click Auth0 entry and saved-credential relogin; Cancel/Escape restored
+focus. Home42 elements and Chinese account26 elements retained their exact
+positions/sizes across the relevant account/theme menu checks. Current login is
+not duplicated; missing device labels are omitted; local zone/offset is explicit.
+No report generation/deletion, other-login revocation or credential rotation.
+The external53597-byte account27-final-hosted-receipts.json has SHA256
+888f8e3ef1021b3f0570c539e20a1b8e874778d010c5fcad5fd890aeced3b36f.
+It preserves transient menu/selector failures and excluded screenshot attempts:
+three native PNG calls timed out and persisted JPEG readbacks appeared blank.
+No hosted PNG or new hosted200% pass is claimed; frozen-tree offline native PNG
+and author-established200% remain valid. Earlier failures remain in the primary
+record; native PDF gates are separate and remain open.
+
+The actual active Goal orders all28 exits as27→28→14 phase one (known PDF/
+translation defects)→3→14 phase two (ten games), then every remaining acceptance.
+Item28 must exempt exactly eight designated accounts from every present/future
+public-product limit while preserving authentication, isolation, accounting and
+supplier/service hard limits. Implementation is next; new ten-game tests wait.
+A request for the five new account addresses or the existing list location is
+pending; independent implementation need not wait. Public signup remains closed.
 
 [PDF heading alignment](docs/project/report-language-translations.md#pdf-chapter-title-alignment-correction--october3)
 centers titles, multiline blocks and numbers by embedded font metrics in v19.
