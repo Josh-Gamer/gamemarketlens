@@ -12,9 +12,12 @@ fresh type/reverse-ID checks to distinguish the main game from editions.
 Native entry retains its one admitted IGDB read; no schema or permission change.
 Twenty-five new cases, a56-case group and a ten-file regression group plus
 nine-file lint/types passed. Failures and corrections remain in the primary record.
-Material CI/deployment/live regression are not yet observed. The user-reported
-PDF title vertical alignment, item27 draft and needed user acceptance remain
-open; no new ten-game batch has started.
+Materialb72e8adbb1578978ab60672f47215c1f36f8c762 was delivered feature/FF/main;
+fresh native and connector refs agree. CI37141263520/job111256016135 passed10828
+backend tests/two existing skips,750-file dual-platform typing, lint and guarded
+CLI. Frontend/extension were scope-skipped. Render dep-db0ju18473hc7388jid0 is Live.
+Live regression, PDF title vertical alignment, item27 draft and needed user
+acceptance remain open; no new ten-game batch has started.
 
 [Verified source-title correction](docs/project/report-language-translations.md#concentrated-verified-source-title-correction--october3)
 retains an exact cross-ID-proven Wikidata English label for own-critic checks and

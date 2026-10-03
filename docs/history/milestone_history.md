@@ -9,9 +9,12 @@ records complete official ID/URL proof, preserved alternatives, independent
 type/reverse-ID checks and collection/readback validation.25 new cases,56-case
 preparation and ten-file regression groups plus nine-file lint/types passed;
 corrected authoring and proof-completeness failures are retained. Existing request
-bounds, schema and permissions remain. Material CI/deployment/live acceptance
-are unobserved; PDF title alignment and necessary user acceptance precede the new
-batch. Item27 draft remains separate.
+bounds, schema and permissions remain. Materialb72e8adbb1578978ab60672f47215c1f36f8c762
+was delivered feature/FF/main with fresh native/connector agreement.
+CI37141263520/job111256016135 passed10828 backend tests/two existing skips,
+750-file dual-platform typing, lint and guarded CLI. Frontend/extension were
+scope-skipped. Render dep-db0ju18473hc7388jid0 is Live. Live regression, PDF title
+alignment and necessary user acceptance precede the new batch; item27 stays separate.
 
 ## October3 — Preserve verified source titles across identity checks
 
