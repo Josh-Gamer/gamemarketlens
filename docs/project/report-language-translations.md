@@ -781,8 +781,113 @@ Their synthetic translation text is not real-language acceptance. SHA-256:
 CN69f7b5acbf3514f15920726351849eabefb9dbe50d6508b965c54f6b49736061;
 TWcfb80dc09cb27b2370f239acaecfbe7cc3e358201c678cb97dca930bcc6a36f3.
 Temp probes passed; receipts, downloaded PDFs and rendered pages stay outside Git.
-Complete backend/Linux/win32 typing/CLI remain material-CI-owned; corrected real
-v14 export and the ten-game batch remain open. Native reader/Save As and real200%
-acceptance are NOT RUN here and are not inferred from page renders. The separate
-item27 frontend draft is excluded from this slice. Review of public guides and
-relocated legacy sample found no additional public-behavior wording to change.
+At that checkpoint, complete backend/Linux/win32 typing/CLI were material-CI-owned;
+the real v14 export and ten-game batch were still open. Native reader/Save As and
+real200% acceptance were NOT RUN. The separate item27 frontend draft was excluded.
+Public guides and the relocated legacy sample needed no additional wording.
+
+### Ten-game findings and candidate/quantity correction — October3
+
+Status: implementation and dated live test evidence; corrected live acceptance
+remains open. This continuation supersedes the earlier unstarted ten-game status.
+The author authorized normal repeated A login, agent-selected test cleanup, and
+new generation/translation attempts for unresolved failures. Unknown dispatches
+remain held; no automatic provider/model replay or accounting reset is permitted.
+
+The ten distinct first attempts completed at material baa0dc1, deployed status
+1c0f072. Nine originals saved; eight translations saved. Seven had no new blocking
+generation/translation defect, one accepted translation was semantically wrong,
+one translation was rejected, and one generation was rejected before saving.
+The eight exported PDFs total274 visually inspected pages,2979 valid internal
+destinations and242 valid forward/return translation pairs. No clipping, overlap
+or missing glyph was observed. These checks do not prove every translated claim.
+
+| Game / report language | First-attempt outcome | PDF pages / pairs |
+| --- | --- | --- |
+| God of War / Simplified Chinese | Saved, translated, reopened; age-access continuation used | 36 / 31 |
+| Expedition33 / Traditional Chinese | Spaced Chinese alias matched six streams; saved and translated | 34 / 25 |
+| Undertale / Simplified Chinese | Critic selection rejected after extraction settled; no saved report | Not produced |
+| Vampire Crawlers / Simplified Chinese | Saved and translated; Steam store acquired without plugin | 34 / 26 |
+| Hades / Traditional Chinese | Saved and translated; technical metadata labels remain a follow-up | 38 / 36 |
+| Hollow Knight / Simplified Chinese | Original saved; translation rejected after settlement | Not exported |
+| Stardew Valley / Traditional Chinese | Native Wikidata route saved/translated; IGDB conflict excluded | 32 / 25 |
+| Baldur's Gate3 / Simplified Chinese | Saved/translated; ITAD and OpenCritic identity conflicts excluded | 26 / 27 |
+| Cyberpunk2077 / Simplified Chinese | Saved and translated; age-access continuation used | 36 / 35 |
+| No Man's Sky / Traditional Chinese | Saved/reopened translation loses a quantity magnitude | 38 / 37 |
+
+Failures remain separate records rather than being overwritten by later success:
+
+- Undertale request f86c4ad1-1f90-41f9-8b97-d89f79054351 began10:39:08.366561Z.
+  Extraction settled10:39:22.746024Z; critic_selection /
+  critic_candidate_mismatch failed10:39:22.863602Z. No synthesis or translation
+  dispatch was observed. The exact invalid ID versus band is unknown because
+  rejected model content is not retained.
+- Hollow Knight report-2652754a63b6 saved11:19:09.402018Z. Translation request
+  e4d5d6f9-1e0e-45d8-9075-cf9f352699de failed11:19:31.881399Z with
+  source_validation / numeric_anchor / failed_after_settlement. The original
+  and failure independently reopened. Exact differing digits remain unknown.
+- No Man's Sky report-f68c7e68384d saved12:02:33.006414Z. Its38-page PDF,
+  SHA-256 ad75dd21a51dbc51ed8747c7ac24f6afb3cf75e079bc7f00de4bfd15a51f94c0,
+  has419 valid internal links and37 translation pairs. Original F09 on page26
+  says18 quintillion planets; translated pages3/5 say18 planets. The numeric
+  multiset was unchanged, so its old guard missed the magnitude loss.
+
+All three remain open for corrected live verification; no retry has yet been
+submitted. The seven reviewed disposable reports were deleted through exact UI
+confirmation and independent inventory/capacity checks. A is5/5: three preceding
+007 copies, the Hollow Knight failure and No Man's Sky semantic-failure sample.
+Downloaded files, safe diagnostics and audit/accounting/recovery history remain.
+The external ten-game acceptance manifest owns individual hashes, IDs, timing
+and review details; it contains no credentials or raw rejected model output.
+
+The concentrated correction supplies extraction with the exact high/low critic
+candidate fact IDs accepted by the existing strict guard. Ineligible excerpts,
+missing scores and opposite bands remain rejected; two finite diagnostics now
+separate ineligible candidates from supplier-band mismatch. This fixes a missing
+input constraint but does not claim the exact historical Undertale error is known.
+
+New translation requests protect explicit magnitude phrases together with digits
+and currencies, including18 quintillion, million/billion and Chinese scale words.
+Those phrases are restored verbatim, without conversion or guessed quantities.
+New digits outside protected tokens and numeric-token concatenation receive
+distinct content-free diagnostics. Exact token multiplicity and final source,
+URL, numeric, permission and storage guards still run. Saved v1 presentations
+remain readable and immutable; the accepted No Man's Sky translation is not
+silently rewritten. A separately authorized new report can verify its correction.
+Prompt-asset digest is updated to the reviewed v1 bytes. No additional model call,
+migration, policy increase or change to r10jr0039/SC10 is included.
+
+PDF v15 removes only recognized supplier score-slot placeholders from reader
+copy, preserving supplied denominators and exact score-format metadata in the
+appendix. It never treats score_base as a denominator. Saved-image application
+captions now have Simplified/Traditional Chinese copy. The parallel web score
+display and item27 frontend draft are not changed by this backend slice.
+
+Other findings stay explicitly open: Hades technical IGDB labels; Stardew base/
+collector identity collisions and misleading retry-image UI after known IGDB
+exclusion; a Steam moderation placeholder retained as uncited player text; and
+Baldur ITAD/OpenCritic identity conflicts. The latter require actual binding
+comparison before calling them false positives. No guard has been bypassed.
+
+Local verification accepted214 distinct focused cases across generation,
+translation, diagnostics, PDF projection and HTTP export.20 Python files passed
+Ruff/format and23 files passed strict typing. The initial new score-copy fixture
+picked a9-point row instead of its intended4/5 row, failing18 assertions; selecting
+the matching synthetic row fixed all18 without changing expected behavior.
+Initial typing had one heterogeneous fixture-map inference error and omitted
+three helper modules; a later test-only invocation also omitted the source root.
+Correct typed-map context and the full affected-file invocation passed.
+Path-prefix and89-character formatting mistakes were corrected. Two exact-edit
+insertions wrote intended bytes but retained the old substring; immediate read/
+diff and a bounded reorder verified the final literals. A PDF inspector first
+received an old v14 fixture and correctly refused it; current v15 fixtures passed.
+
+All58 pages of current CN/TW synthetic PDFs were visually reviewed, each with386
+valid destinations. SHA-256: CN
+4f6397b7bac1ae05ba5e8ce51aeb0eddc619fd568cb844a21416893ac4e618f9; TW
+2f08f249328f3e4df6ca6e24c57ea08cc60f813677b82ae72ddd5f1fb96243e8.
+Complete backend/Linux/win32 typing/guarded CLI remain actual material-CI-owned,
+not locally rerun. Deployment, corrected failure retries and real v15 export
+remain open. Native reader/Save As and real200% remain NOT RUN. Review of entry/
+public architecture/positioning/workflow/legacy sample found no new public claim
+to change; implementation detail and live limits are retained in this record.

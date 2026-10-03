@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from decimal import ROUND_HALF_UP, Decimal, localcontext
 
 from game_market_intel.publication.evidence_copy import evidence_text
@@ -90,6 +91,14 @@ def critic_text(
         or row.score_format_name
         or evidence_text(language, "scale_unknown")
     )
+    # Supplier x placeholders describe the verdict slot, not another score.
+    # Only recognized numeric templates lose that slot; exact metadata remains
+    # in critic_exact(), and score_base is never used as a denominator.
+    placeholder = re.fullmatch(
+        r"x(?:\.(?:x+|5))?\s*(/\s*\d+(?:\.\d+)?(?:\s+stars)?)", scale
+    )
+    if placeholder is not None and row.original_numeric_score is not None:
+        scale = placeholder[1]
     if not eligible or row.snippet is None:
         excerpt = evidence_text(language, "no_excerpt")
     elif translated_excerpt is not None:

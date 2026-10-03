@@ -95,13 +95,28 @@ def test_missing_repeated_raw_or_foreign_tokens_are_rejected(fault: str) -> None
         protected.restore(malformed)
 
 
-@pytest.mark.parametrize("extra", [" 999", " https://evil.example/new"])
-def test_extra_unmasked_anchors_still_fail_the_existing_validator(extra: str) -> None:
+def test_extra_unmasked_digits_fail_before_restoration() -> None:
+    protected = protect_translation(source("Score 7/10."))
+    with pytest.raises(ValueError, match="digits outside protected anchors"):
+        protected.restore(protected.original + " 999")
+
+
+def test_extra_unmasked_link_still_fails_the_existing_validator() -> None:
     original = source("Score 7/10.")
     protected = protect_translation(original)
-    restored = protected.restore(protected.original + extra)
-    with pytest.raises(ValueError, match="source (anchor|link)"):
+    restored = protected.restore(protected.original + " https://evil.example/new")
+    with pytest.raises(ValueError, match="source link"):
         validate(original, restored)
+
+
+@pytest.mark.parametrize("separator", ["", "-", "/", "."])
+def test_joined_numeric_tokens_have_a_distinct_boundary_failure(
+    separator: str,
+) -> None:
+    protected = protect_translation(source("Versions 2 and 3."))
+    first, second = [token for token, _ in protected.anchors]
+    with pytest.raises(ValueError, match="numeric anchor boundaries"):
+        protected.restore(f"版本{first}{separator}{second}")
 
 
 def test_linguistic_reordering_preserves_each_source_anchor() -> None:

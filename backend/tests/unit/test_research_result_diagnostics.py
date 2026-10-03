@@ -25,6 +25,14 @@ REFERENCE = "11111111-1111-4111-8111-111111111111"
             "critic_candidate_mismatch",
         ),
         ("Critic original was changed.", "critic_original_mismatch"),
+        (
+            "Critic quote selection has an ineligible candidate.",
+            "critic_ineligible",
+        ),
+        (
+            "Critic quote selection is outside its supplier band.",
+            "critic_band_mismatch",
+        ),
         ("Critic opinion failed its bounded trust filter.", "critic_opinion_filter"),
         (PRIVATE, "unclassified"),
     ],

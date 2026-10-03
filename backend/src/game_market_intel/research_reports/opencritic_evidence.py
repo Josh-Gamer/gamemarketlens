@@ -106,11 +106,10 @@ def validate_selection(
     if len(set(selected)) != len(selected):
         raise ValueError("Critic quote selection is duplicated.")
     for band, ids in (("high", selection.high), ("low", selection.low)):
-        if any(
-            key not in candidates or snapshot.reviews[candidates[key]].band != band
-            for key in ids
-        ):
-            raise ValueError("Critic quote selection is outside its candidates.")
+        if any(key not in candidates for key in ids):
+            raise ValueError("Critic quote selection has an ineligible candidate.")
+        if any(snapshot.reviews[candidates[key]].band != band for key in ids):
+            raise ValueError("Critic quote selection is outside its supplier band.")
     if (
         len(set(selection.opinion_fact_ids)) != len(selection.opinion_fact_ids)
         or not set(selection.opinion_fact_ids).issubset(selected)

@@ -2,10 +2,23 @@
 
 Status: bounded historical entries with compatibility navigation. The [handoff](../../PROJECT_HANDOFF.md) owns current adopted facts. Historical approvals/windows cannot be inherited.
 
+## October3 — Ten-game failure records and PDF v15 correction (item14)
+
+[Primary record](../project/report-language-translations.md#ten-game-findings-and-candidatequantity-correction--october3)
+records ten attempts,274 inspected PDF pages and242 valid translation pairs.
+Undertale generation, Hollow Knight translation and No Man's Sky magnitude loss
+are preserved failures. Exact rejected output is unknown; retry authorization
+does not erase that uncertainty. New candidate-band inputs, quantity protection
+and finite diagnostics retain strict guards. PDF v15 corrects score-slot and
+saved-image copy.214 focused cases,20-file lint/format,23-file typing and58 fixture
+pages passed; failed feedback and other findings remain in the record.
+Material delivery/CI/deployment/live retries are still open. A5/5 retains failure
+samples; SC10 and the item27 draft are unchanged. Native/real200% are NOT RUN.
+
 ## October3 — Repeated007 findings and PDF v14 (item14)
 
-[Primary record](../project/report-language-translations.md#repeated007-acceptance-currency-and-metadata-correction--october3)
-records the completed baseline retry and five extra007 reports/translations,
+[Previous record](../project/report-language-translations.md#repeated007-acceptance-currency-and-metadata-correction--october3)
+recorded the completed baseline retry and five extra007 reports/translations,
 179 reviewed pages and170 valid forward/return pairs. Selective cleanup leaves
 A3/5 with both anomaly samples. New request anchors preserve currency; exact
 saved metadata-owner matching localizes PDF body labels while retaining full

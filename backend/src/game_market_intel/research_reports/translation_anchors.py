@@ -23,12 +23,20 @@ _CURRENCY = (
 )
 _SPACE = r"[ \u00a0\u202f]*"
 _AMOUNT = rf"[+−-]?{NUMERIC_ANCHOR_PATTERN}"
-_MONEY = rf"(?:{_CURRENCY}{_SPACE}{_AMOUNT}|{_AMOUNT}{_SPACE}{_CURRENCY})"
-# Whole URLs precede currency amounts and numbers. Literal marker prefixes are
-# escaped too, so source text resembling transport syntax round-trips once.
-_SOURCE = re.compile(
-    f"{SOURCE_LINK_PATTERN}|{_MONEY}|{NUMERIC_ANCHOR_PATTERN}|{re.escape(_PREFIX)}"
+# A bare digit counter cannot detect "18 quintillion" becoming "18". Keep
+# explicit magnitudes verbatim; never infer a scale or expand it into digits.
+_SCALE_WORD = (
+    r"(?i:hundred|thousand|million|billion|trillion|quadrillion|quintillion"
+    r"|sextillion|septillion)"
 )
+_MAGNITUDE = (
+    rf"(?:{_SCALE_WORD}(?: +{_SCALE_WORD})*(?![A-Za-z])|万亿|萬億|[十百千万亿萬億兆京])"
+)
+_QUANTITY = rf"{_AMOUNT}(?:{_SPACE}{_MAGNITUDE})?"
+_MONEY = rf"(?:{_CURRENCY}{_SPACE}{_QUANTITY}|{_QUANTITY}{_SPACE}{_CURRENCY})"
+# Whole URLs precede currency amounts and quantities. Literal marker prefixes
+# are escaped too, so source text resembling transport syntax round-trips once.
+_SOURCE = re.compile(f"{SOURCE_LINK_PATTERN}|{_MONEY}|{_QUANTITY}|{re.escape(_PREFIX)}")
 
 
 @dataclass(frozen=True, slots=True)
@@ -43,8 +51,16 @@ class ProtectedTranslation:
             _PREFIX in _TOKEN.sub("", translated)
         ):
             raise ValueError("Translation changed protected source anchors.")
+        if re.search(r"[0-9]", _TOKEN.sub("", translated)):
+            raise ValueError("Translation added digits outside protected anchors.")
         # One substitution pass: restored source text is never interpreted again.
-        return _TOKEN.sub(lambda match: values[match.group()], translated)
+        restored = _TOKEN.sub(lambda match: values[match.group()], translated)
+        original = _TOKEN.sub(lambda match: values[match.group()], self.original)
+        if Counter(re.findall(NUMERIC_ANCHOR_PATTERN, restored)) != Counter(
+            re.findall(NUMERIC_ANCHOR_PATTERN, original)
+        ):
+            raise ValueError("Translation changed numeric anchor boundaries.")
+        return restored
 
 
 def protect_translation(source: TranslationSource) -> ProtectedTranslation:

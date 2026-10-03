@@ -104,7 +104,7 @@ def test_localized_numeric_chapters_preserve_values_and_complete_originals(
         )
     if case == "reader-boundaries":
         assert "92.9 / 100" in body and "90.9 / 100" in body and "96.7%" in body
-        assert "4 x / 5" in body and "4 / 20" not in body
+        assert "4 / 5" in body and "4 / 20" not in body
     for offer in saved.pricing.offers:
         block = next(b for b in prices.blocks if b.url == offer.url)
         assert "USD 89.12" in block.text and "USD 100.00" in block.text

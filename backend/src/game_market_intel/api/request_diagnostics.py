@@ -85,6 +85,8 @@ _RESULT_REASONS = {
     "Critic selection has no retained entry.": "critic_entry_absent",
     "Critic quote selection is duplicated.": "critic_duplicate",
     "Critic quote selection is outside its candidates.": "critic_candidate_mismatch",
+    "Critic quote selection has an ineligible candidate.": "critic_ineligible",
+    "Critic quote selection is outside its supplier band.": "critic_band_mismatch",
     "Critic opinion references are invalid.": "critic_opinion_references",
     "Critic opinion failed its bounded trust filter.": "critic_opinion_filter",
 }
@@ -150,6 +152,8 @@ def diagnostic_translation_failure(
     reasons = {
         "Translation output differs from its original units.": "unit_set",
         "Translation changed a numeric source anchor.": "numeric_anchor",
+        "Translation added digits outside protected anchors.": "unprotected_digits",
+        "Translation changed numeric anchor boundaries.": "numeric_boundary",
         "Translation changed protected source anchors.": "protected_anchor",
         "Translation changed a source link.": "source_link",
         "Translation no longer matches its original.": "source_hash",

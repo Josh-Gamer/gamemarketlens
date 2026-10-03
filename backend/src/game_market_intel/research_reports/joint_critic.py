@@ -10,6 +10,7 @@ from pydantic import model_validator
 from game_market_intel.research_reports.joint_contract import JointFact
 from game_market_intel.research_reports.opencritic_evidence import (
     CriticSelection,
+    quote_candidates,
     quote_id,
     validate_selection,
 )
@@ -28,6 +29,40 @@ def entry_json(snapshot: OpenCriticSnapshot, ordinal: int) -> str:
     )
 
 
+def _entry_quote_ids(
+    snapshot: OpenCriticSnapshot, facts: tuple[JointFact, ...]
+) -> dict[str, str]:
+    mapped: dict[str, str] = {}
+    for fact in facts:
+        if fact.kind != "critic_entry":
+            continue
+        for ordinal in range(len(snapshot.reviews)):
+            if fact.locator == f"/reviews/{ordinal}":
+                if fact.statement != entry_json(snapshot, ordinal):
+                    raise ValueError("Critic original was changed.")
+                mapped[fact.fact_id] = quote_id(snapshot, ordinal)
+                break
+        else:
+            raise ValueError("Critic entry has no original.")
+    return mapped
+
+
+def joint_critic_candidates(
+    snapshot: OpenCriticSnapshot, facts: tuple[JointFact, ...]
+) -> dict[str, tuple[str, ...]]:
+    """Expose exactly the validator's eligible IDs and supplier score bands."""
+    mapped = _entry_quote_ids(snapshot, facts)
+    candidates = quote_candidates(snapshot)
+    return {
+        band: tuple(
+            key
+            for key, quote in mapped.items()
+            if quote in candidates and snapshot.reviews[candidates[quote]].band == band
+        )
+        for band in ("high", "low")
+    }
+
+
 class JointCriticEvidence(Closed):
     projection: OpenCriticSnapshot
     selection: CriticSelection
@@ -42,17 +77,7 @@ class JointCriticEvidence(Closed):
         return self
 
     def validate_facts(self, facts: tuple[JointFact, ...]) -> None:
-        entries = {fact.fact_id: fact for fact in facts if fact.kind == "critic_entry"}
-        mapped: dict[str, str] = {}
-        for key, fact in entries.items():
-            for ordinal in range(len(self.projection.reviews)):
-                if fact.locator == f"/reviews/{ordinal}":
-                    if fact.statement != entry_json(self.projection, ordinal):
-                        raise ValueError("Critic original was changed.")
-                    mapped[key] = quote_id(self.projection, ordinal)
-                    break
-            else:
-                raise ValueError("Critic entry has no original.")
+        mapped = _entry_quote_ids(self.projection, facts)
         selection = self.selection
         try:
             old_ids = CriticSelection(

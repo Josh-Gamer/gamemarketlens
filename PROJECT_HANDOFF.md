@@ -6,8 +6,21 @@ This is a rolling snapshot, not an append-only history. Start with [AGENTS](AGEN
 
 ## Fresh authority and baseline
 
-[Item14 repeated007 acceptance](docs/project/report-language-translations.md#repeated007-acceptance-currency-and-metadata-correction--october3)
-records the completed baseline retry and all five additionally authorized007
+[Item14 ten-game findings](docs/project/report-language-translations.md#ten-game-findings-and-candidatequantity-correction--october3)
+records all ten first attempts: nine originals saved, eight translations saved,
+274 PDF pages and242 forward/return pairs inspected. Undertale generation,
+Hollow Knight translation and No Man's Sky quantity loss remain preserved failures.
+The author permits diagnostic retries and selective test cleanup; A is5/5 with
+three preceding007 copies and both saved failure samples. Candidate-band inputs,
+quantity protection, finite diagnostics and PDF v15 copy corrections are implemented;
+214 distinct focused cases,20-file Ruff/format,23-file typing and58 synthetic PDF
+pages passed. Complete material CI, deployment and corrected live retries remain
+open. SC10/schema/policy and the separate item27 frontend draft are unchanged.
+Other source-identity, moderation-placeholder and display findings remain tracked.
+Native reader/Save As/real200% remain NOT RUN; the28-item Goal is active.
+
+[Previous repeated007 checkpoint](docs/project/report-language-translations.md#repeated007-acceptance-currency-and-metadata-correction--october3)
+recorded the completed baseline retry and all five additionally authorized007
 full generations. All five automatically translated without retries; all179
 PDF pages were inspected with170 valid forward/return pairs. Trial2 lost a
 currency symbol and trial3 leaked English Wikidata context into the Chinese body.

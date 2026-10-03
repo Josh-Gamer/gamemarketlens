@@ -65,6 +65,8 @@ def observe(error: Exception, progress: str | None) -> dict[str, object]:
     ("message", "reason"),
     [
         ("Translation changed a numeric source anchor.", "numeric_anchor"),
+        ("Translation added digits outside protected anchors.", "unprotected_digits"),
+        ("Translation changed numeric anchor boundaries.", "numeric_boundary"),
         ("Translation changed protected source anchors.", "protected_anchor"),
         ("Translation changed a source link.", "source_link"),
         ("Translation output differs from its original units.", "unit_set"),
