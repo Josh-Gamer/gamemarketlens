@@ -133,7 +133,28 @@ accepting this bounded report-acquisition recovery exit. Search acceptance above
 remains valid. Its third translation request failed after settlement; item14
 owns the retained failure, safe diagnostics and remaining translation/PDF gates.
 
-Item27: Account page and quick sign-in/out menu, approved October2. The
+Item14 follow-up, October3: the author reported raw ISO timestamps, repeated
+missing-author notices and untranslated critic rows in the PDF. These remain
+item14, with no item29. Phase one fixes known PDF/translation defects and performs
+targeted acceptance before the later broad test batch. Dates need a readable,
+explicitly zoned format; missing-personal-author attribution belongs once at the
+critic section introduction. Every body excerpt intended for translation must
+have its corresponding translated text; missing rows cannot count as complete.
+
+Read-only diagnosis found translation_sources currently selects cited narrative
+facts, whereas _critic_blocks renders every retained critic review. Unselected
+rows therefore reach critic_text without a translated excerpt and receive the
+fallback notice. This is a translation/publication coverage mismatch; the supplied
+screenshots do not establish a failed model request for these rows. The correction
+must cover input selection, output correspondence, body insertion and PDF export,
+preserve source permissions, original evidence and both navigation directions,
+and honestly expose a partial result if completion fails. Timestamp formatting
+currently calls isoformat/str in several reader paths, and critic_detail embeds
+the author notice per row. Code inspection is not saved-report/live acceptance.
+Phase two is the already-authorized new ten-game generation/translation/PDF
+regression batch, including007, after known defects and edition work pass.
+
+Item27: Account page and quick sign-in/out menu was approved October2. The
 [account/login implementation record](account-login-experience.md) tracks the
 corrected initial delivery's successful CI/deployment/hosted flows and the
 subsequent layout/clarity refinement. Current login appears once, other-login
@@ -171,7 +192,8 @@ action with an accurate name, never mislabeled as signing in again.
 Acceptance includes English/Simplified/Traditional, light/dark, keyboard/focus,
 320/390/640 reflow, applicable real200%, unavailable/checking states and real
 sign-in/out confirmation. The author's current Goal orders completion as
-27→28→3→14, with the new ten-game report batch held until known fixes pass.
+27→28→14 phase one→3→14 phase two, then every remaining28-item acceptance gate.
+The new ten-game report batch stays held until known defects and edition work pass.
 
 Item28: Eight author-owned long-term test accounts with independent product-limit
 exemptions, explicitly handed off October3. Verify the three existing issuer/subject

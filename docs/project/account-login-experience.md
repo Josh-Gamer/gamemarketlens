@@ -254,4 +254,24 @@ architecture, positioning and walkthrough were reviewed without a new schema,
 provider, collection or public-access claim. docs/sample_report.md is absent;
 the current report guide owns the account workflow. Full follow-up material CI,
 deployment and hosted readback remain required. Item28 and the new ten-game batch
-remain held until this item27 follow-up completes.
+remain on hold pending completion of this item27 follow-up.
+
+Follow-up materialc4e6d9939d8c4240a601b7ee30d12be8c598e88a was delivered
+feature/FF/main. CI37156702197/job111301454323 passed10828 backend/two existing
+skips,1026 frontend/86 files,162 extension/15 files,750-file dual-platform typing,
+lint, guarded CLI and all build/loader gates. No retries or skipped assertion.
+This supersedes only the preceding pending follow-up CI state.
+
+While that run completed, the author observed the short English Signed in label
+looked left-heavy within the reserved longest-label width. One CSS text-align
+correction centers it without changing the112.8px button width, arrow or navigation
+position. The author renewed Chrome200% confirmation after the preview returned
+to a wider display. At768 CSS pixels, menu open/close retained geometry, keyboard
+sign-out opened its dialog with Cancel focused, and Escape restored the trigger.
+All36 three-language/four-state/320-390-640 reflow cases passed; temporary viewport
+overrides were cleared. The11253-byte external account27-centered-label-receipts.json
+has SHA2568f2ba1d036ad4d129525a4f7370514bb77b32fc4259a57e66352dd5585357925.
+The277050-byte native1920x799 centered-label PNG has SHA256
+4eaceea1fb0bb951f3cb9cc8091c6a59a0bdc5ff6023eca45e7faf9bf8d533f2.
+No unit suite repeats for this CSS-only adjustment; its material CI and final
+hosted acceptance remain required. Latest actual status is in the handoff.

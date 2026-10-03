@@ -27,9 +27,14 @@ These critical flows passed; item27 remains open for the author's subsequent
 missing-device/local-time, menu-shift, duplicate-record and sign-out clarity
 feedback. The follow-up now passes47 focused cases, typing, three-language
 four-state header geometry,18 light/dark reflows and renewed real Chrome200%
-keyboard/dialog acceptance. Its own material CI/deployment/hosted readback remain
-required. Native PDF gates are separate.
-The author updated the active Goal to all28 exits with priority27→28→3→14:
+keyboard/dialog acceptance. Materialc4e6d9939d8c4240a601b7ee30d12be8c598e88a
+was delivered; CI37156702197/job111301454323 passed10828 backend/two skips,1026
+frontend,162 extension and all typing/lint/CLI/build/loader gates. The author's
+later English-label centering correction preserves button geometry and passed
+36 reflows plus renewed real200% keyboard/focus acceptance. Final centering CI,
+deployment and hosted readback remain required. Native PDF gates are separate.
+The author directly updated the actual active Goal to all28 exits with priority
+27→28→14 phase one (known PDF/translation defects)→3→14 phase two (ten games):
 eight designated accounts must be exempt from all present/future public-product
 limits, retaining security, isolation, real accounting and supplier hard limits.
 That item28 policy is not yet implemented; the new ten-game batch remains held.

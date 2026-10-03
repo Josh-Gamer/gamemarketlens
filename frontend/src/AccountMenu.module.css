@@ -15,7 +15,7 @@
   cursor: pointer;
 }
 .trigger > svg { flex: 0 0 auto; }
-.labelStack { display: grid; }
+.labelStack { display: grid; text-align: center; }
 .labelStack > span { grid-area: 1 / 1; white-space: nowrap; }
 .labelSizer { visibility: hidden; }
 .trigger[data-state="authenticated"] { color: #b1e7df; }
