@@ -22,8 +22,17 @@ The PDF v13 correction preserves exact originals in the appendix, with localized
 body notices, numeric metadata and evidence links.60 existing focused cases,
 two corrected new cases and the affected nine-case file passed; eight-file
 Ruff/format/typing passed. The fixture-construction failure is retained.
-Material delivery/full CI/deployment and corrected real/native PDF acceptance
-remain pending. No new model/source call, schema, policy or migration is included.
+Material36773b11420921ba10041e30ce9f248b236dc22f was delivered feature/FF/main;
+fresh native refs/direct remote and connector agree. CI37104283531/
+job111149676231 passed10648 backend/two existing skips,737-file Linux/win32
+typing, Ruff/format and both guarded CLI paths; unchanged frontend/extension
+were scope-skipped. Render dep-db0ad05g1s2s738h9670 is Live at36773b1,1m25s.
+Corrected real/native PDF acceptance remains open. No new model/source call,
+schema, policy or migration was included in this correction.
+The author now authorizes using A's saved sign-in through the normal login page,
+deleting A's four existing saved reports and generating five replacements for
+PDF acceptance:007, God of War, Expedition33, Undertale and Vampire Crawlers.
+That live acceptance is not yet executed; no failure/unknown request auto-retry.
 r10jr0039/SC10 now changes only the actual joint predicate and security markers.
 Restricted PG migration/rollback, startup, six-stream recovery and negative/
 independent-quota checks passed;180 focused tests,26-file Ruff/format and13-file
@@ -54,8 +63,9 @@ from preserved draft at40122c1a7ee98ec12d91b214b9ddc37c0ad2f5f5 on
 codex/report-language-delivery. One chosen language defaults to the interface;
 original research saves before an independent third translation call. Bound
 immutable presentation, known-failure explicit retry and unknown-usage holds
-preserve originals, source permissions and accounting. PDF v12 has translated
-body text and exact originals with bidirectional appendix links.
+preserve originals, source permissions and accounting. The initial PDF v12 added
+translated body text and exact originals with bidirectional appendix links;
+the later v13 correction above controls untranslated retained critic excerpts.
 Additive r9rt0038/SC9 and the independent third-call policy were adopted October3;
 fresh independent catalog/policy readbacks passed. Existing accounts, reports,
 members and recovery records received no DML. Credential process closed03:37:45Z.

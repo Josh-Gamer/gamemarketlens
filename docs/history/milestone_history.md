@@ -11,8 +11,13 @@ A37-page Chinese PDF reached disk but exposed unselected English critic excerpts
 in the body. PDF v13 keeps those originals in the appendix with body evidence
 links and numeric metadata.60 existing focused cases, two corrected regressions,
 the affected nine-case file and eight-file Ruff/format/typing passed; original
-fixture/format/preflight errors are retained. Material CI/delivery/deployment and
-corrected real/native PDF remain open. No further model/source request occurred.
+fixture/format/preflight errors are retained. Material36773b1 was delivered by
+feature/FF/main with native/connector reconciliation. CI37104283531 passed10648
+backend/two existing skips,737-file Linux/win32 typing, Ruff/format and both
+guarded CLI paths; unchanged frontend/extension were scope-skipped. Render
+dep-db0ad05g1s2s738h9670 reached Live,1m25s. Corrected real/native PDF remains open.
+No further model/source request occurred in this correction. The author next
+approved A's four-report cleanup and five-game PDF acceptance, not yet executed.
 The item27 backlog also records the author's one-click /login transition refinement.
 
 ## October3 — Translation failure diagnosis (item14)
