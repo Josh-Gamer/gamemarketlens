@@ -14,6 +14,11 @@ COPY: dict[str, tuple[str, str, str]] = {
         "未保留可作为事实引用的摘录。",
         "未保留可作為事實引用的摘錄。",
     ),
+    "original_excerpt_in_appendix": (
+        "This excerpt is untranslated; read the original in the evidence appendix.",
+        "本条摘录未翻译；请通过证据链接查看附录原文。",
+        "本則摘錄未翻譯；請透過證據連結查看附錄原文。",
+    ),
     "critic_detail": (
         "Original numeric verdict: {score} {scale}; "
         "normalized score: {normalized} / 100 "

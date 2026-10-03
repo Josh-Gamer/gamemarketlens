@@ -2,6 +2,19 @@
 
 Status: bounded historical entries with compatibility navigation. Current adopted facts belong to the [handoff](../../PROJECT_HANDOFF.md), not an append-only production log. Historical approvals/windows cannot be inherited.
 
+## October3 — Saved translation retry and PDF body correction (item14)
+
+[Primary record](../project/report-language-translations.md#approved-translation-retry-and-pdf-body-correction--october3)
+records one explicitly approved successful translation-only retry, Chinese
+reload/reopen and unchanged A4/5. The first failure's exact cause remains unknown.
+A37-page Chinese PDF reached disk but exposed unselected English critic excerpts
+in the body. PDF v13 keeps those originals in the appendix with body evidence
+links and numeric metadata.60 existing focused cases, two corrected regressions,
+the affected nine-case file and eight-file Ruff/format/typing passed; original
+fixture/format/preflight errors are retained. Material CI/delivery/deployment and
+corrected real/native PDF remain open. No further model/source request occurred.
+The item27 backlog also records the author's one-click /login transition refinement.
+
 ## October3 — Translation failure diagnosis (item14)
 
 [Primary record](../project/report-language-translations.md#renewed-generation-and-translation-failure--october3)

@@ -65,6 +65,13 @@ def canonical(case: str) -> bytes:
         fixtures.failures["opencritic"] = 503
     if case == "critic-without-excerpt":
         fixtures.critic.high[0]["snippet"] = None
+    if case == "critic-unselected":
+        fixtures.critic.high.extend(
+            (
+                fixtures.critic.review(5, 85, "The routes offer several detours."),
+                fixtures.critic.review(6, 80, "An untranslated retained excerpt."),
+            )
+        )
     if case == "reader-boundaries":
         fixtures.critic.high[0].update(
             score=80,

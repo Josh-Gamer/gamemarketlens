@@ -121,9 +121,11 @@ research time, PDF export time and template/font versions are separate facts.
 PDF filenames include the game title, actual report language and original UTC
 generation date. Internal report IDs remain inside the report. Legacy reports and
 reports without a saved translation retain the original English edition; changing
-interface language alone does not translate them. Template v12 uses translated
+interface language alone does not translate them. Template v13 uses translated
 body text with exact originals in a rear appendix. Each translated passage links
-to its original, which links back to every body occurrence. Original notes and
+to its original, which links back to every body occurrence. Untranslated retained
+critic excerpts stay in the appendix; Chinese body rows keep their scores and
+evidence links with an explicit untranslated notice. Original notes and
 attribution remain inspectable. It retains v11's
 [readable IGDB release rows](../project/readable-igdb-dates.md), including each
 row's own platform and conditions. It preserves v10's date-local Wikidata

@@ -34,7 +34,7 @@ from game_market_intel.research_reports.report_language import (
 )
 from game_market_intel.sources.itad_projection import Closed, safe_url
 
-TEMPLATE_VERSION = "gamemarketlens-joint-a4-v12"
+TEMPLATE_VERSION = "gamemarketlens-joint-a4-v13"
 MAX_CANONICAL_BYTES = 1_048_576
 MAX_PUBLICATION_CHARACTERS = 300_000
 MAX_PAGES = 240
@@ -119,8 +119,8 @@ class PublicationClaim(Closed):
 
 
 class Publication(Closed):
-    template_version: Literal["gamemarketlens-joint-a4-v12"] = (
-        "gamemarketlens-joint-a4-v12"
+    template_version: Literal["gamemarketlens-joint-a4-v13"] = (
+        "gamemarketlens-joint-a4-v13"
     )
     claims: tuple[PublicationClaim, ...]
     title: str

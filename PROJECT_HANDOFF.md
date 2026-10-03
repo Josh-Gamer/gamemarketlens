@@ -12,16 +12,18 @@ receipt, but report acquisition still blocked on the preserved failed row.
 The first authorized007 generation stopped before provider/model dispatch; no report
 was added then. After SC10 adoption, a fresh explicitly approved generation saved
 its original and independently reopened, A4/5. The third translation request
-failed_after_settlement; no retry occurred. The bounded diagnostic follow-up is
-recorded in [item14](docs/project/report-language-translations.md).
-Material7f8f79e513f6440f637e3e3c18f76d27e8c15f42 and receipt74337821e053ae1ced18ef67a75ab391c89d26ec
-were delivered feature/FF/main; native refs/direct remote and connector agree.
-CI37101258531/job111141075225 passed10646 backend/two existing skips,
-737-file Linux/win32 typing,952-file format/lint and guarded CLI checks.
-Unchanged frontend/extension were scope-skipped. Render dep-db09julg1s2s738gl5k0
-reached Live at7f8f79e. Diagnostics exclude content and leave schema, policy and
-retry semantics unchanged; the actual translation cause remains unknown.
-Further live translation requires one explicit retry approval.
+failed_after_settlement. Its cause remains unknown after content-free diagnostics
+were delivered and passed full CI. The author then approved exactly one retry:
+Chinese translation saved and independently reopened, preserving A4/5.
+[Item14](docs/project/report-language-translations.md#approved-translation-retry-and-pdf-body-correction--october3)
+records that consumed approval and the downloaded37-page PDF. Visual inspection
+found unselected English critic excerpts leaking into Chinese body rows.
+The PDF v13 correction preserves exact originals in the appendix, with localized
+body notices, numeric metadata and evidence links.60 existing focused cases,
+two corrected new cases and the affected nine-case file passed; eight-file
+Ruff/format/typing passed. The fixture-construction failure is retained.
+Material delivery/full CI/deployment and corrected real/native PDF acceptance
+remain pending. No new model/source call, schema, policy or migration is included.
 r10jr0039/SC10 now changes only the actual joint predicate and security markers.
 Restricted PG migration/rollback, startup, six-stream recovery and negative/
 independent-quota checks passed;180 focused tests,26-file Ruff/format and13-file
@@ -84,13 +86,13 @@ configuration rollback, independent readback, replay denial, retained-row/
 source-function/accounting and profile checks. Its first synthetic-ceiling
 failure and corrected second rehearsal are preserved in the primary record.
 The later SC9 production receipt supersedes that rehearsal's pending adoption.
-Real translation quality/native PDF remain open after the renewed generation's
-third-call failure. Its exact cause was not logged and remains unknown.
-Content-free diagnostics passed57 focused tests and four-file Ruff/format/
-strict typing; complete CI, delivery and deployment are recorded above.
-No prompt/schema/policy/retry change or database migration is included.
-Original JSON and fallback-English PDF downloads reached disk; this does not
-accept translated PDF, native Save As or real200%.
+The separately approved translation-only retry now saved Chinese presentation
+and passed reload/reopen. The first failure's cause remains unknown.
+Content-free diagnostics passed57 focused tests, four-file Ruff/format/typing
+and complete material CI; final e14a1f3 deployment was observed Live.
+Original JSON, fallback-English and Chinese PDF downloads reached disk.
+The Chinese PDF exposed the v13 body correction above; native Save As,
+reader interaction, final translation-quality and real200% gates remain open.
 Item27 account/login-menu work retains its separate unshipped draft.
 The new Denshattack Deluxe report is routed to
 [item3](docs/project/edition-base-research.md#denshattack-deluxe-selection-gap--october3-utc--october2-local):

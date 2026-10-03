@@ -29,7 +29,7 @@ Existing completed work is preserved. The author owns local artifact retention.
 | 11 | [Readable player/critic notes, collapsible web limitations and accurate evidence status](reader-evidence-notes.md), [date-local Wikidata observations](readable-wikidata-dates.md), and [readable IGDB release rows in web/PDF v11](readable-igdb-dates.md) are implemented and locally checked; exact delivery and acceptance limits belong to the handoff |
 | 12 | Delivered bounded screenshots and zero-image handling. [October2 live acceptance](private-account-acceptance-october2.md) downloaded one19-page zero-image Hollow Knight PDF; disk bytes/hash and all rendered pages passed. Native Save As/reader interaction and response-receipt hash were not accepted by that check |
 | 13 | Delivered Traditional UI and actual regional 400/500/600/700 fonts |
-| 14 | [One-language report generation and saved AI translation](report-language-translations.md) implement the independent third request, immutable originals, explicit failure recovery and PDF body/appendix return links. Complete CI and SC9 production adoption/readback passed. A freshly approved007 original saved and reopened at4/5; its independent translation failed after settlement. Safe diagnostics preserve the explicit translation-only recovery boundary; real translation quality and native PDF acceptance remain open |
+| 14 | [One-language report generation and saved AI translation](report-language-translations.md) implement the independent third request, immutable originals, explicit failure recovery and PDF body/appendix return links. Complete CI and SC9 production adoption/readback passed. A freshly approved007 original saved and reopened at4/5; its independent translation failed after settlement. One subsequently approved translation-only retry saved Chinese presentation and passed reload/reopen. PDF v13 corrects untranslated critic excerpts leaking into the body; original failure cause remains unknown, and final translation-quality/native PDF acceptance remains open |
 | 15 | Unified three-language input delivered; discovery priority is this slice |
 | 16 | [Deferred research entry](deferred-research-entry.md) reduces protected initial JS19.3% (gzip15.9%); draft/report preservation, focused tests and browser reflow passed. Full CI/deployment receipts belong to the handoff |
 | 17 | Optional-alias validation fixed earlier; main-game discovery/relevance is this slice |
@@ -146,6 +146,11 @@ The header's Signed in/Signed out status becomes a keyboard-accessible dropdown.
 Signed in offers account management and Sign out; Sign out opens a specific
 confirmation before the existing authenticated mutation. Signed out offers Sign
 in through the existing secure authorization flow, with account help available.
+October3 refinement: keep /login reachable from site login controls as a transition
+route. One deliberate Sign in click continues to the secure provider without a
+second click; direct /login access remains useful. Show redirect progress and
+recoverable errors, never an automatic retry loop. Guard against duplicate starts,
+route changes and stale login observations. This belongs to item27, not a new item.
 Checking/unavailable states stay distinct from signed out, with safe disabled
 actions or a deliberate retry. Preserve CSRF, observation/epoch fencing,
 cross-tab invalidation, sensitive-action reauthentication and private-state

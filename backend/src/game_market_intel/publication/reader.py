@@ -89,11 +89,14 @@ def critic_text(
         or row.score_format_name
         or evidence_text(language, "scale_unknown")
     )
-    excerpt = (
-        (translated_excerpt if translated_excerpt is not None else row.snippet)
-        if eligible and row.snippet is not None
-        else evidence_text(language, "no_excerpt")
-    )
+    if not eligible or row.snippet is None:
+        excerpt = evidence_text(language, "no_excerpt")
+    elif translated_excerpt is not None:
+        excerpt = translated_excerpt
+    elif language in ("zh-CN", "zh-TW"):
+        excerpt = evidence_text(language, "original_excerpt_in_appendix")
+    else:
+        excerpt = row.snippet
     return (
         excerpt
         + "\n"

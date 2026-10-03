@@ -586,4 +586,46 @@ locally. No new UI geometry or database migration requires native200% or task-PG
 for this diagnostic slice; item14's real language/PDF gates remain open.
 AGENTS, README, architecture/positioning/workflow guides and relocated legacy
 sample were reviewed without changes because supported behavior is unchanged.
-A separately approved translation-only retry is required for further live work.
+At that checkpoint, a separately approved translation-only retry was required.
+
+### Approved translation retry and PDF body correction — October3
+
+The author subsequently approved exactly one translation-only retry. It was
+submitted once at06:18:46Z against the saved007 Simplified Chinese report, without
+supplier collection or new report creation. The Chinese presentation appeared,
+and an independent reload/reopen retained38 original-text disclosures with no
+retry control. A remains4/5. This consumes that one retry approval. Its success
+does not identify the first failure's cause, which remains unknown.
+
+The Chinese PDF download reached the resolved Windows Downloads Known Folder
+at06:22:04Z:1207989 bytes,37 pages, SHA-256
+9d99e7376fa0082997bac879aac7176f4daea184e13c27942d74ec3bc83e54fa.
+All pages were rendered externally; visual inspection of pages1,3,11,12 found
+readable Chinese but also unselected English critic excerpts in the body.
+This rejected PDF is retained as evidence, not accepted as the corrected output.
+
+PDF v13 keeps those untranslated excerpts in their exact evidence-appendix
+entries. Chinese body rows retain outlet attribution, scores, dates, platforms
+and existing evidence links, with a localized untranslated notice. They are not
+labelled AI translations. Saved translations and their bidirectional original
+links remain unchanged, as do English/fallback rendering, canonical bytes,
+model-unit selection, schema, accounting and r10jr0039/SC10. This correction
+requires neither another model request nor a migration.
+
+Focused verification initially passed60 cases and failed the two new Chinese
+regressions: the shared fake model selected every retained fact, so the fixture
+contained no untranslated excerpt. The corrected fixture explicitly leaves one
+eligible retained excerpt unselected. Both cases then passed, proving the exact
+original appears once in the PDF appendix and a real body annotation targets its
+page/coordinate. The complete affected nine-case file also passed. Eight changed
+Python files passed strict typing and Ruff/format; the initial89-character test
+assertion was wrapped without changing its meaning. An initial interpreter probe
+used the wrong distribution name; the corrected read-only probe obtains the name
+from pyproject and passed exact editable/worktree checks without dependency repair.
+Temp write/read/delete and child-directory cleanup probes passed before pytest.
+
+Full backend/Linux/win32 typing/CLI are material-CI-owned. No frontend runtime or
+database change is included. Corrected live PDF, complete visual review and
+native reader/Save As acceptance remain open. Required real200% item14
+acceptance is not inferred from these PDF checks. Existing private downloads and
+rendered pages remain in author-controlled external custody.

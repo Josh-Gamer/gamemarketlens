@@ -7,8 +7,11 @@ import io
 import json
 from pathlib import Path
 from string import Formatter
+from types import SimpleNamespace
+from typing import TYPE_CHECKING
 
 import pytest
+from pydantic import BaseModel
 from pypdf import PdfReader
 
 from game_market_intel.publication.evidence_copy import COPY, evidence_text
@@ -16,6 +19,7 @@ from game_market_intel.publication.model import Metric, from_joint
 from game_market_intel.publication.reader import critic_exact, rounded
 from game_market_intel.publication.renderer import _Layout, render_pdf
 from game_market_intel.research_reports.joint_report import JointReportExport
+from game_market_intel.research_reports.joint_synthesis import JointExtractionContent
 from game_market_intel.research_reports.report_language import (
     JointReportPresentation,
     ReportLanguage,
@@ -23,6 +27,11 @@ from game_market_intel.research_reports.report_language import (
     translation_sources,
 )
 from tools.verification.publication_fixtures import NOW, canonical
+
+if TYPE_CHECKING:
+    from test_joint_game_evidence import Model
+else:
+    from tests.unit.test_joint_game_evidence import Model
 
 
 def localized(
@@ -139,6 +148,107 @@ def test_localized_numeric_chapters_preserve_values_and_complete_originals(
     for block in result.outcomes:
         assert "".join(block.text.split()) in text
     assert saved.model_dump_json().encode() == raw
+
+
+@pytest.mark.parametrize("language", ["zh-CN", "zh-TW"])
+def test_unselected_critic_excerpt_is_appendix_only_with_a_real_body_link(
+    language: ReportLanguage, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    parse_all = Model.parse
+
+    def select_subset(
+        self: Model,
+        *,
+        model: str,
+        instructions: str,
+        input: str,
+        text_format: type[BaseModel],
+        store: bool,
+    ) -> SimpleNamespace:
+        result = parse_all(
+            self,
+            model=model,
+            instructions=instructions,
+            input=input,
+            text_format=text_format,
+            store=store,
+        )
+        if isinstance(result.output_parsed, JointExtractionContent):
+            selected = tuple(
+                f["fact_id"]
+                for f in json.loads(input)["facts"]
+                if "An untranslated retained excerpt." not in f["statement"]
+            )
+            result.output_parsed = result.output_parsed.model_copy(
+                update={"selected_fact_ids": selected}
+            )
+        return result
+
+    monkeypatch.setattr(Model, "parse", select_subset)
+    raw, presentation = localized(canonical("critic-unselected"), language)
+    saved = JointReportExport.model_validate_json(raw)
+    result = from_joint(raw, exported_at=NOW, presentation=presentation)
+    baseline = from_joint(raw, exported_at=NOW)
+    translated_ids = {t.unit_id for t in presentation.translations}
+    cited_ids = {key for c in saved.report.report_claims for key in c.fact_ids}
+    unselected = [
+        fact
+        for fact in saved.report.structured_facts
+        if fact.kind == "critic_entry" and fact.fact_id not in cited_ids
+    ]
+    assert len(unselected) == 1
+    fact = unselected[0]
+    assert fact.fact_id not in translated_ids
+    assert saved.critic_evidence is not None
+    row = saved.critic_evidence.projection.reviews[int(fact.locator.rsplit("/", 1)[1])]
+    assert row.snippet == "An untranslated retained excerpt."
+    body = [b for section in result.sections for b in section.blocks]
+    block = next(b for b in body if b.url == row.external_url)
+    assert evidence_text(language, "original_excerpt_in_appendix") in block.text
+    assert block.original_reference is None
+    assert fact.fact_id in block.references
+    assert str(row.original_numeric_score) in block.text
+    assert rounded(row.normalized_score) + " / 100" in block.text
+    assert all(row.snippet not in b.text for b in body)
+    assert any(row.snippet in b.text for s in baseline.sections for b in s.blocks)
+    appendix = next(f for f in result.facts if f.key == fact.fact_id)
+    assert (
+        appendix.text == next(f for f in baseline.facts if f.key == fact.fact_id).text
+    )
+    assert row.snippet in appendix.text and not appendix.translation_claims
+    anchors: dict[str, tuple[int, float]] = {}
+    draw_anchor = _Layout.anchor
+
+    def record(
+        self: _Layout, key: str, title: str | None = None, level: int = 0
+    ) -> None:
+        if key not in self.anchors:
+            anchors[key] = (self.page - 1, self.y + 15)
+        draw_anchor(self, key, title, level)
+
+    monkeypatch.setattr(_Layout, "anchor", record)
+    data = render_pdf(result)
+    (tmp_path / f"unselected-critic-{language}.pdf").write_bytes(data)
+    reader = PdfReader(io.BytesIO(data))
+    pages = {
+        p.indirect_reference.idnum: index
+        for index, p in enumerate(reader.pages)
+        if p.indirect_reference is not None
+    }
+    compact = "".join("".join(p.extract_text().split()) for p in reader.pages)
+    assert compact.count("".join(row.snippet.split())) == 1
+    target_page, target_y = anchors[fact.fact_id]
+    source_page = anchors["sources"][0]
+    assert target_page >= source_page
+    assert any(
+        index < source_page
+        and pages[destination[0].idnum] == target_page
+        and abs(float(destination[3]) - target_y) < 0.01
+        for index, page in enumerate(reader.pages)
+        for ref in page.get("/Annots", [])
+        if (destination := ref.get_object().get("/Dest")) is not None
+    )
+    assert raw == saved.model_dump_json().encode()
 
 
 @pytest.mark.parametrize("language", ["zh-CN", "zh-TW"])

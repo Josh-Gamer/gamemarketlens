@@ -58,6 +58,6 @@ def test_edition_pdf_without_images_keeps_subject_notes_and_chapters() -> None:
     assert (
         "No verified price for Clockwork Orchard: Deluxe Edition is available." in text
     )
-    assert "gamemarketlens-joint-a4-v12" in text
+    assert "gamemarketlens-joint-a4-v13" in text
     for section in publication.sections:
         assert section.title in text
