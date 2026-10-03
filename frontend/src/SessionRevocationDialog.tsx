@@ -35,7 +35,8 @@ export function SessionRevocationDialog({ account, restoreFocus }: {
           <summary><UiText text="Selected login details" /></summary>
           <dl className={styles.summary}><div><dt><UiText text="Login record ID" /></dt><dd>{item.target_session_id}</dd></div></dl>
         </details> : null}
-        <p><UiText text={"This does not sign out your identity provider or delete reports or downloaded files."} /></p>
+        <p><UiText text="Saved reports and downloaded files are kept when you sign out." /></p>
+        <p><UiText text="After signing out, you may be able to sign in again without entering your password." /></p>
         {item?.recent_authentication ? <p><UiText text={"Confirm only if this is the action you chose."} /></p>
           : <p><UiText text="Sign in again to verify this action. After returning, you'll confirm it yourself. Starting sign-in clears unsaved work." /></p>}
         {item ? <p><UiText text={"This confirmation expires at "} /><AccountTime value={item.expires_at} /><UiText text={". The server checks the deadline."} /></p> : null}

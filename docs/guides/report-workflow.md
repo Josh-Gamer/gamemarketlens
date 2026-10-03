@@ -198,13 +198,17 @@ and new action; browser Back/Forward does not replay it. The application never
 collects a password. Login-domain adoption and existing account bindings retain
 their separate migration acceptance.
 
-**Account** groups the current login and its UTC deadlines, login protection
-guidance, and records loaded only on request. Technical IDs and credential
-replacement are in collapsed **Technical details**. The menu's **Sign out**
-opens a confirmation: it ends the current GameMarketLens login and clears
-unsaved work, while saved reports/downloads and the separate identity-provider
-login remain. Ending another login and signing out everywhere have distinct
-confirmations; sensitive actions retain their separate reauthentication.
+**Account** shows the current login once, with timestamps in the viewing device's
+time zone and explicit offsets. Original UTC timestamps remain in the time
+elements' diagnostic titles. Technical IDs and credential replacement stay in
+collapsed **Technical details**. **Sign out** ends this browser's GameMarketLens
+login after confirmation; saved reports and downloads remain. The next sign-in
+may not require entering a password again.
+**Other login management** is folded by default. Records load only on request
+and omit the current login already shown above. Missing browser/OS families are
+not displayed or inferred. Ending another login and signing out everywhere have
+distinct confirmations; the latter includes this browser. Sensitive actions
+retain their existing reauthentication.
 The [item27 record](../project/account-login-experience.md) distinguishes
 implementation from completed browser and hosted acceptance.
 

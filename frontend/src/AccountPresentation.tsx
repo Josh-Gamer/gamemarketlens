@@ -1,6 +1,6 @@
 import type { AccountOperation } from "./accountSession";
 import type { InventorySummary } from "./bffWire";
-import { useInterfaceLanguage } from "./i18n/InterfaceLanguage";
+import { UiText, useInterfaceLanguage, useUiCopy } from "./i18n/InterfaceLanguage";
 
 export function browserName(family: InventorySummary["browser_family"]): string {
   if (family === null) return "Unknown browser";
@@ -12,15 +12,32 @@ export function operatingSystemName(family: InventorySummary["operating_system_f
   return { windows: "Windows", macos: "macOS", linux: "Linux", ios: "iOS", android: "Android", other: "Other operating system" }[family];
 }
 
-/** Display an observed timestamp without inventing device-local activity. */
+/** Format the observed instant in the viewing device's zone; never change the deadline. */
+export function formatAccountTime(value: string, language: string, timeZone?: string): string {
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? value : new Intl.DateTimeFormat(language, {
+    year: "numeric", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit",
+    hourCycle: "h23", timeZone, timeZoneName: "shortOffset"
+  }).format(date);
+}
+
 export function AccountTime({ value }: { value: string }) {
   const { language } = useInterfaceLanguage();
-  const date = new Date(value);
-  const text = Number.isNaN(date.getTime()) ? value : new Intl.DateTimeFormat(language, {
-    year: "numeric", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit",
-    hourCycle: "h23", timeZone: "UTC", timeZoneName: "short"
-  }).format(date);
-  return <time dateTime={value}>{text}</time>;
+  return <time dateTime={value} title={value}>{formatAccountTime(value, language)}</time>;
+}
+
+export function AccountTimeZone() {
+  return <><UiText text="Times use this device's time zone:" /> {Intl.DateTimeFormat().resolvedOptions().timeZone}</>;
+}
+
+/** Missing stored families are absence of collection, not a failed browser diagnosis. */
+export function LoginBrowserDetails({ item }: { item: InventorySummary }) {
+  const t = useUiCopy();
+  const names = [
+    item.browser_family === null ? null : browserName(item.browser_family),
+    item.operating_system_family === null ? null : operatingSystemName(item.operating_system_family)
+  ].filter((name): name is string => name !== null);
+  return names.length ? <span>{names.map(name => t(name)).join(" / ")}</span> : null;
 }
 
 export const accountActions: Record<AccountOperation, { title: string; description: string; action: string }> = {

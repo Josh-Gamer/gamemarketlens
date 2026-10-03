@@ -135,8 +135,13 @@ owns the retained failure, safe diagnostics and remaining translation/PDF gates.
 
 Item27: Account page and quick sign-in/out menu, approved October2. The
 [account/login implementation record](account-login-experience.md) tracks the
-local changes, completed author-established200% checks and remaining CI,
-deployment and hosted acceptance.
+corrected initial delivery's successful CI/deployment/hosted flows and the
+subsequent layout/clarity refinement. Current login appears once, other-login
+management is folded, missing browser/OS fields are omitted, device-local times
+carry explicit offsets, and both menus and status checks preserve page geometry.
+The refinement passed47 focused cases and renewed author-established200%/
+three-language reflow checks; its own material CI/deployment/hosted readback remain
+required.
 The account page removes duplicated headings, reduces unused space and groups
 current login, other login records and help into readable GML sections.
 User-facing "session" wording will describe login state or login records; technical
@@ -165,8 +170,8 @@ revocations stay distinct. Credential rotation remains an advanced technical
 action with an accurate name, never mislabeled as signing in again.
 Acceptance includes English/Simplified/Traditional, light/dark, keyboard/focus,
 320/390/640 reflow, applicable real200%, unavailable/checking states and real
-sign-in/out confirmation. Item14 retains priority; item27 runtime code is a
-separate coherent slice after current language delivery.
+sign-in/out confirmation. The author's current Goal orders completion as
+27→28→3→14, with the new ten-game report batch held until known fixes pass.
 
 Item28: Eight author-owned long-term test accounts with independent product-limit
 exemptions, explicitly handed off October3. Verify the three existing issuer/subject

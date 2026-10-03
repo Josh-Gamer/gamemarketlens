@@ -16,7 +16,7 @@ export function AppearanceControl({ expanded = false }: { expanded?: boolean }) 
         onChange={() => setAppearance(value)} /><Icon size={20} aria-hidden="true" /><UiText text={label} />
     </label>)}</div>
   </fieldset>;
-  return <CSPProvider disableStyleElements><Menu.Root>
+  return <CSPProvider disableStyleElements><Menu.Root modal={false}>
     <Menu.Trigger className="gml-appearance-control" title={`${t("Theme")}: ${t(options.find(item => item.value === appearance)!.label)}`}>
       <SunMoon size={18} aria-hidden="true" /><UiText text="Theme" /><ChevronDown size={14} aria-hidden="true" />
     </Menu.Trigger>

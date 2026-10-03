@@ -7,16 +7,32 @@ This is a rolling snapshot, not an append-only history. Start with [AGENTS](AGEN
 ## Fresh authority and baseline
 
 [Item27 account/login implementation](docs/project/account-login-experience.md)
-is on codex/account-login-experience from7eeebdc, with no material delivery yet.
-Readable login cards/UTC dates, collapsed technical IDs, header menus and a
-one-click /login transition preserve existing security/controller ownership.
-Focused36/15/21/15-case groups and affected typing passed after recorded
-corrections; three-language light/dark320/390/640 reflow and keyboard/error
-checks passed on an offline synthetic preview. Following the author's explicit
-Chrome200% confirmation, three-language in-page reflow, keyboard/focus, long
-reauthentication content and one-click synthetic sign-in recovery also passed.
-CI, deployment and hosted login/logout acceptance remain open. No new ten-game
-batch has started; all28 items remain in scope.
+was delivered feature/FF/main as corrected97d3a84fa059cabd9d1b498eec0f9e3a5a46cfa4.
+Initial fdb2f39 CI failed one obsolete two-click assertion; the primary record
+preserves that failure and the focused9-case correction. Corrected CI37153214262/
+job111291174377 passed10828 backend/two existing skips,1022 frontend,162 extension,
+dual-platform750-file typing, lint, guarded CLI and production builds/loader.
+Three-language light/dark320/390/640 and keyboard/error checks passed; the author
+set/confirmed actual Chrome200%, followed by successful in-page acceptance.
+Render dep-db0msvuq1p3s73ei5v1g is Live at97d3a84 (October3 21:08:39Z).
+AccountA passed account/header one-click Auth0 entry, two saved-credential logins,
+current-login logout, Cancel/Escape/focus return and readable requested records.
+Unknown browser/OS remained unknown; collapsed technical IDs and no overflow/
+console warnings/errors were observed. No report generation/deletion occurred.
+The external3199-byte account27-hosted-receipts-v2.json has SHA256
+59a4f07deef1da06a2f0b172047cdfbcfd52852d65d088f992d219fa768a46fc;
+it retains a tool timeout, one lost menu and an excluded unexpected-home capture
+without invented causes; final account/menu/route/focus readback passed.
+These critical flows passed; item27 remains open for the author's subsequent
+missing-device/local-time, menu-shift, duplicate-record and sign-out clarity
+feedback. The follow-up now passes47 focused cases, typing, three-language
+four-state header geometry,18 light/dark reflows and renewed real Chrome200%
+keyboard/dialog acceptance. Its own material CI/deployment/hosted readback remain
+required. Native PDF gates are separate.
+The author updated the active Goal to all28 exits with priority27→28→3→14:
+eight designated accounts must be exempt from all present/future public-product
+limits, retaining security, isolation, real accounting and supplier hard limits.
+That item28 policy is not yet implemented; the new ten-game batch remains held.
 
 [PDF heading alignment](docs/project/report-language-translations.md#pdf-chapter-title-alignment-correction--october3)
 centers titles, multiline blocks and numbers by embedded font metrics in v19.

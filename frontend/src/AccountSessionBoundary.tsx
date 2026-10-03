@@ -148,7 +148,7 @@ function AccountPanel({ account, expanded = false, statusOnly = false, onOpen, o
             if (onOpen) onOpen();
             else setSecurityOpen(open => !open);
           }}><UiText text={"Account & security"} /></Button>}
-        <Button type="button" disabled={!authenticated || state.busy} onClick={(event) => openConfirmation("logout", event.currentTarget)}><UiText text={"Sign out"} /></Button>
+        {!expanded && !securityOpen ? <Button type="button" disabled={!authenticated || state.busy} onClick={(event) => openConfirmation("logout", event.currentTarget)}><UiText text={"Sign out"} /></Button> : null}
       </div> : !statusOnly && state.status === "anonymous" ? <div className={styles.actions}>
         <Button type="button" variant="contained" disabled={state.busy}
           onClick={() => {
@@ -197,7 +197,7 @@ function AccountPanel({ account, expanded = false, statusOnly = false, onOpen, o
       <DialogTitle id="session-confirmation-title"><UiText text={accountActions[pending?.operation ?? "logout"].title} /></DialogTitle>
       <DialogContent>
         <p><UiText text={accountActions[pending?.operation ?? "logout"].description} /></p>
-        <p><UiText text="Your separate identity-provider login will stay signed in." /></p>
+        <p><UiText text="After signing out, you may be able to sign in again without entering your password." /></p>
         {pending?.operation !== "logout" ? <p><UiText text="Saved reports and downloaded files are kept when you sign out." /></p> : null}
       </DialogContent>
       <DialogActions>

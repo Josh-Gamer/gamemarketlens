@@ -75,11 +75,13 @@ describe("account boundary with actual session transport", () => {
     render(<AccountSessionBoundary account={account}><p>Private report</p></AccountSessionBoundary>);
     await screen.findByText("Private report");
     openSecurity();
+    fireEvent.click(screen.getByText("Other login management"));
     fireEvent.click(screen.getByRole("button", { name: "Show or refresh logins" }));
     await act(async () => { await account.mutate("rotate"); });
     await act(async () => { pending.resolve(response({ sessions: [{ ...summary, is_current: true, browser_family: "chrome", operating_system_family: "windows" }] })); });
     expect(screen.queryByText("chrome / windows")).not.toBeInTheDocument();
     openSecurity();
+    fireEvent.click(screen.getByText("Other login management"));
     expect(screen.getByRole("button", { name: "Show or refresh logins" })).toBeEnabled();
   });
   it("suspends private work on pagehide and performs a fresh bootstrap on bfcache restore", async () => {

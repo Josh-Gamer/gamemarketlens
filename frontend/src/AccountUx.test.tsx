@@ -102,8 +102,12 @@ describe("R4 account UX through actual AccountSession, BffTransport and App", ()
     await openSecurity(); expect(fetcher).toHaveBeenCalledTimes(1);
     expect(screen.getByText(active.session.session_id)).not.toBeVisible();
     expect(screen.getByRole("button", { name: "Replace login credentials", hidden: true })).not.toBeVisible();
+    expect(screen.getByRole("button", { name: "Sign out everywhere", hidden: true })).not.toBeVisible();
+    fireEvent.click(screen.getByText("Other login management"));
     fireEvent.click(screen.getByRole("button", { name: "Show or refresh logins" }));
-    expect(await screen.findByText("Firefox / Linux")).toBeVisible();
+    const otherRecord = await screen.findByText("Firefox / Linux");
+    expect(otherRecord).toBeVisible();
+    expect(screen.queryByText("Chrome / Windows")).not.toBeInTheDocument();
     for (const label of ["End this login", "Sign out everywhere"]) {
       fireEvent.click(screen.getByRole("button", { name: label }));
       const dialog = screen.getByRole("dialog");

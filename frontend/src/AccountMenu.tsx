@@ -50,7 +50,7 @@ export function AccountMenu({ account, onSignIn }: { account: AccountSession; on
     } else document.getElementById("account-session-status")?.focus({ preventScroll: true });
   }
   return <>
-    <CSPProvider disableStyleElements><Menu.Root open={open} onOpenChange={next => {
+    <CSPProvider disableStyleElements><Menu.Root modal={false} open={open} onOpenChange={next => {
       if (!next) { setMenu(null); return; }
       const current = account.snapshot();
       if (current.status === "checking" || current.busy || current.epoch !== state.epoch ||
@@ -60,7 +60,11 @@ export function AccountMenu({ account, onSignIn }: { account: AccountSession; on
     }}>
       <Menu.Trigger ref={trigger} className={styles.trigger} disabled={state.status === "checking" || state.busy}
         data-state={state.status} aria-label={t(label)}>
-        <span id="header-account-state"><UiText text={label} /></span><ChevronDown size={14} aria-hidden="true" />
+        <span className={styles.labelStack}>
+          {["Signed in", "Signed out", "Checking…", "Unavailable"].map(text =>
+            <span key={text} className={styles.labelSizer} aria-hidden="true"><UiText text={text} /></span>)}
+          <span id="header-account-state"><UiText text={label} /></span>
+        </span><ChevronDown size={14} aria-hidden="true" />
       </Menu.Trigger>
       <Menu.Portal><Menu.Positioner className={styles.positioner} align="end" sideOffset={8}>
         <Menu.Popup className={styles.menu} aria-label={t("Account menu")}
@@ -90,7 +94,7 @@ export function AccountMenu({ account, onSignIn }: { account: AccountSession; on
       onClose={() => { if (!account.snapshot().busy) setConfirmation(null); }}>
       <DialogTitle id="header-signout-title"><UiText text="Sign out of GameMarketLens?" /></DialogTitle>
       <DialogContent><p><UiText text="You'll leave GameMarketLens in this browser and clear unsaved work. Saved reports and downloaded files will remain." /></p>
-        <p><UiText text="Your separate identity-provider login will stay signed in." /></p></DialogContent>
+        <p><UiText text="After signing out, you may be able to sign in again without entering your password." /></p></DialogContent>
       <DialogActions>
         <Button type="button" disabled={state.busy} onClick={() => setConfirmation(null)}><UiText text="Cancel" /></Button>
         <Button type="button" disabled={state.busy} onClick={() => {

@@ -2,23 +2,32 @@
 
 Role: bounded implementation and acceptance record. Observation date: October3,
 2026. Initial material fdb2f39 was delivered through native feature/FF/main.
-Its complete CI found one obsolete two-click assertion; the correction and
-remaining CI/deployment/hosted gates are recorded below.
+Its obsolete two-click assertion was corrected in97d3a84; complete CI, deployment
+and hosted critical flows passed. The subsequent layout/clarity follow-up and
+its distinct acceptance gates are recorded below.
 The [28-item backlog](research-experience-backlog.md) owns approved scope.
 
 ## Behavior and ownership
 
-The account page groups current login, expiry guidance and explicitly requested
-login records. Dates use the selected locale with UTC; browser/OS names are
-presentation labels for observed server families. Unknown values remain unknown.
-Technical identifiers and credential replacement stay in collapsed details.
-No location, device name, account entitlement or usage value is inferred.
+The account page presents the current login once, with expiry guidance and a
+single ordinary Sign out action. Other login management is folded by default;
+requested records omit that same current login. Sign out everywhere stays inside
+this less-common management section and explicitly includes the current browser.
+Dates use the selected locale and viewing device's zone with an offset; original
+UTC instants remain in datetime/title attributes. No stored deadline changes.
+Browser/OS labels appear only for already-recorded families; absent fields are
+not shown or inferred. No new client metadata is collected. Technical identifiers
+and credential replacement stay collapsed. No location, device name, account
+entitlement or usage value is inferred. This follow-up supersedes only the first
+delivery's UTC-only display, duplicate record, unknown labels and action layout.
 
-The header login-state control opens a Base UI menu. Signed-in users can open
-Account or request current-login sign-out; a separate confirmation explains
-unsaved-work clearing, preserved saved reports/downloads and the independent
-identity-provider login. Other-login, all-login and advanced credential
-replacement actions have distinct copy. Checking disables actions; unavailable
+The header login-state control opens a nonmodal Base UI menu. Its translated
+labels share a grid-sized footprint across all four states, preventing navigation
+movement during checks. Both account and theme menus leave page scrolling alone.
+Signed-in users can open Account or request current-login sign-out; confirmation
+explains unsaved-work clearing, preserved reports/downloads and the practical
+possibility of signing in again without entering a password. Other-login,
+all-login and advanced credential replacement actions have distinct copy. Checking disables actions; unavailable
 offers a deliberate status check and does not claim the user is signed out.
 
 One deliberate Sign in click visits the existing /login route and starts the
@@ -177,4 +186,72 @@ with the observed tab ID, and a live CI UI query timed out. Connector job state
 provided independent progress. A read of the user's ephemeral side thread is
 unsupported; its subsequent main-thread Goal edit directly confirms the new
 27→28→3→14 priority. A retained-span documentation anchor was rejected before
-writing and corrected. No credentials, reports or production controls changed.
+writing and corrected. That inspection changed no credentials, reports or
+production controls.
+
+## Corrected initial delivery and layout follow-up — October3
+
+Corrected97d3a84 CI37153214262/job111291174377 passed10828 backend cases/two
+existing skips,1022 frontend cases,162 extension cases,750-file dual-platform
+typing, lint, guarded CLI and production builds/loader. Existing Render deployment
+dep-db0msvuq1p3s73ei5v1g became Live at that SHA on October3 21:08:39Z.
+Hosted accountA passed one-click account/header Auth0 entry, two authorized
+saved-credential logins, current-login sign-out, Cancel/Escape/focus return and
+requested records. No report generation/deletion occurred. The external3199-byte
+account27-hosted-receipts-v2.json has SHA256
+59a4f07deef1da06a2f0b172047cdfbcfd52852d65d088f992d219fa768a46fc.
+It retains a tool timeout, lost menu and excluded unexpected-home capture;
+their causes remain unknown. These passes supersede the earlier pending initial
+delivery gates, not the author's subsequent feedback.
+
+The author then reported whole-page shifts in both account and theme menus,
+status-label width changes, repeated current-login records, unclear sign-out
+choices, UTC-only dates and unknown browser/OS labels. Both HTTP entry points
+currently supply SafeBrowserClientMetadata(None, None): this is absent metadata
+collection, not proven browser-recognition failure. This presentation correction
+collects nothing new and hides absent families. The installed Base UI modal menu
+default locked body scrolling: the hosted hero moved7.5 CSS pixels while client
+width changed3041→3072. Both menu roots now opt out of modal scroll locking.
+Authentication checks and confirmation dialogs retain their existing boundaries.
+
+Five affected frontend files passed47 focused cases in16.07s; final TypeScript
+build and whitespace checks passed. The first typecheck caught passing t directly
+to Array.map; an explicit unary callback corrected TS2345. Existing workers,
+isolation, retries and time budgets were unchanged. No local full suite was
+substituted for mandatory material CI.
+
+Offline UI acceptance measured eight page regions before/open/after both desktop
+menus: navigation, hero text/actions and footer retained their positions/widths.
+English/Simplified/Traditional all four header states had identical geometry;
+the Simplified delayed check transition also passed. All18 light/dark reflow
+cases at320/390/640 CSS pixels passed without horizontal clipping, including
+expanded other-login management. After renewed author confirmation of actual
+Chrome200%, the account menu and three-language dialogs passed enlarged layout,
+keyboard, Cancel focus and Escape return checks. This is not native PDF200%
+acceptance. Temporary viewport overrides were cleared; user zoom was preserved.
+The29982-byte account27-followup-offline-receipts.json in the existing external
+account27 temp directory has SHA256
+21272949c5444a9a7e7b72840caa38bdb9d08205c606a8dcc6f24b4e43bc72e6.
+Native PNG receipts include the211818-byte1920x799 Simplified enlarged dialog,
+SHA256d21e0504f33b81c5c36e2def1eab02a57a14961d7b3642f8e3ee16e8a48136ad.
+
+Retained follow-up tool failures: a mapped-file write failed with unchanged
+preimage verified against HEAD plus the one prior exact import edit; after two
+seconds the first identical retry succeeded. Retained-anchor edits rejected
+before writing, absent guessed stylesheet/source paths, and unsupported read-only
+Intl/checkVisibility probes were corrected using exact paths and DOM geometry.
+An initial menu locator used the aria-label instead of its trigger-derived
+accessible name. A pre-render geometry read was excluded. English delayed-check
+waiting timed out and is not claimed as a successful live transition; deterministic
+four-state comparisons passed separately. A split mouse sequence did not open a
+dialog, cause unproven; a complete keyboard sequence passed. A resumed fixture
+URL omitted /dist and safely showed configuration failure without API dispatch;
+the exact fixture path passed. Earlier dialog probes read focus before settling;
+subsequent explicit reads confirmed Cancel/取消. No failure was relabelled passed.
+
+The guide and backlog align this approved refinement within item27. Entry/public
+architecture, positioning and walkthrough were reviewed without a new schema,
+provider, collection or public-access claim. docs/sample_report.md is absent;
+the current report guide owns the account workflow. Full follow-up material CI,
+deployment and hosted readback remain required. Item28 and the new ten-game batch
+remain held until this item27 follow-up completes.

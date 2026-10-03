@@ -7,19 +7,18 @@
 .unavailableToolbar > button { flex: 0 0 auto; }
 .statusTitle { display: block; font-weight: 650; font-size: .9rem; line-height: 1.5; }
 .statusDetail { display: block; margin-block-start: .2rem; color: var(--gml-muted); font-size: .84rem; line-height: 1.6; }
-.securityGrid { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 1.25rem; margin-block-start: 1.5rem; }
+.securityGrid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; margin-block-start: 1.5rem; }
 .security, .loginInventory { padding: clamp(1.1rem, 2.3vw, 1.8rem); background: var(--gml-paper-raised); border: 1px solid var(--gml-line); border-radius: .65rem; min-inline-size: 0; }
 .security h2, .loginInventory h2 { margin: .4rem 0 1rem; font-size: 1.3rem; line-height: 1.4; }
 .security p, .loginInventory p { max-inline-size: 65ch; }
 .eyebrow { margin: 0; color: var(--gml-muted); font-size: .75rem; font-weight: 650; }
 .hint { color: var(--gml-muted); font-size: .85rem; }
-.loginInventory { grid-column: 1 / -1; }
+.loginInventory > summary { cursor: pointer; font-size: 1rem; font-weight: 650; padding-block: .25rem; }
 .sectionHeading, .allLogins { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; }
 .sectionHeading h2 { margin-block-end: 0; }
 .allLogins { margin-block-start: 1.5rem; padding-block-start: 1.5rem; border-block-start: 1px solid var(--gml-line); }
 .allLogins p { margin: .4rem 0 0; color: var(--gml-muted); font-size: .9rem; }
 .advanced { margin-block: 1.25rem 0; border-block-start: 1px solid var(--gml-line); }
-@media (max-width: 760px) { .securityGrid { grid-template-columns: minmax(0, 1fr); } }
 .advanced > summary { cursor: pointer; padding-block: .75rem; font-weight: 700; }
 .frame { position: relative; min-inline-size: 0; }
 .workspace { display: flow-root; min-inline-size: 0; }

@@ -2,14 +2,24 @@
 
 Status: bounded historical entries with compatibility navigation. The [handoff](../../PROJECT_HANDOFF.md) owns current adopted facts. Historical approvals/windows cannot be inherited.
 
-## October3 — Account page and one-click login acceptance
+## October3 — Account page and one-click login delivery and follow-up
 
 [Primary record](../project/account-login-experience.md) retains item27 ownership,
-corrected local failures, focused test groups, typing and synthetic three-language
-keyboard/reflow evidence. Header menus and readable login records are implemented
-locally; author-established real Chrome200% in-page acceptance passed for three
-languages, keyboard/focus and sign-in recovery. CI/deployment/hosted acceptance
-remain open. No report generation or deletion; the new ten-game batch remains held.
+focused/browser evidence and initial fdb2f39 CI's obsolete two-click assertion.
+Corrected97d3a84 delivered feature/FF/main; CI37153214262/job111291174377 passed10828
+backend/two existing skips,1022 frontend,162 extension, typing/lint/CLI/builds.
+Author-established Chrome200% in-page acceptance passed. Render
+dep-db0msvuq1p3s73ei5v1g is Live21:08:39Z. Hosted A passed one-click account/header
+login, saved-credential relogin, current logout, cancellation/Escape/focus and
+readable login records. External hosted-receipts-v2 preserves transient unknowns
+and the excluded capture; final account/menu readback passed. No reports changed.
+Subsequent author feedback keeps item27 open: unrecorded device labels, local
+time, dropdown movement, duplicated login records and sign-out scope received a
+bounded frontend correction. It passes47 focused cases, typing, menu/header
+geometry,18 reflows and renewed real200% acceptance; follow-up CI/deployment/
+hosted gates remain open. The revised active28-item Goal orders
+27→28→3→14, with complete present/future public-product exemptions in item28.
+No item28 exemption or new ten-game generation has started.
 
 ## October3 — Center PDF chapter titles and numbers
 

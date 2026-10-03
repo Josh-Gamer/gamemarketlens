@@ -44,7 +44,7 @@ describe("header account menu", () => {
     setup(fetcher);
     const { trigger, dialog } = await openLogout();
     expect(dialog).toHaveTextContent("Saved reports and downloaded files will remain.");
-    expect(dialog).toHaveTextContent("Your separate identity-provider login will stay signed in.");
+    expect(dialog).toHaveTextContent("After signing out, you may be able to sign in again without entering your password.");
     expect(document.body).not.toHaveTextContent(session.session_id);
     expect(document.body).not.toHaveTextContent(active.csrf_token);
     fireEvent.click(within(dialog).getByRole("button", { name: "Cancel" }));
