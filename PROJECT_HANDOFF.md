@@ -11,8 +11,12 @@ adds exact-template, projection-bound labels to Web/PDF v18 while preserving
 source values, saved originals and edition-base scope. Focused backend37/55-case
 groups,24 frontend cases, affected lint/types,58 PDF pages/752 destinations and
 three-language keyboard/reflow checks passed. Authoring and screenshot failures
-are retained with corrections. Material CI/delivery remain unobserved here.
-Schema/SC10 and item27 draft remain unchanged. Native PDF/real200% and hosted
+are retained with corrections. Material7446077a343ce6d70ebd48769c176e4b72126898
+was delivered feature/FF/main; fresh native and connector refs agree. Complete
+CI37136945798/job111243293596 passed10787 backend/two existing skips,1004 frontend,
+162 extension tests,747-file dual-platform typing, lint, guarded CLI and all builds.
+Render dep-db0ivartqb8s738fgbig is Live at7446077. Schema/SC10 and item27 draft
+remain unchanged. Native PDF/real200% and hosted
 v18 export are NOT RUN. Remaining binding fixes and needed user acceptance
 precede the new ten-game batch.
 

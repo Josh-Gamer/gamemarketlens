@@ -9,8 +9,12 @@ records Web/PDF v18 exact owner-template matching, retained provider values and
 originals, base-game scope and deterministic rather than AI-labelled display.
 Backend37/55-case groups,24 frontend cases, affected lint/types and58 PDF pages/
 752 destinations passed, with three-language keyboard/reflow evidence.
-Material CI/delivery and hosted v18 are unobserved; native PDF/real200% NOT RUN.
-Known bindings and needed user acceptance precede new tests; item27 stays separate.
+Material7446077 was delivered feature/FF/main with fresh native/connector agreement.
+CI37136945798/job111243293596 passed10787 backend/two existing skips,1004 frontend/
+162 extension tests, dual-platform typing, lint, CLI and builds. Render
+ dep-db0ivartqb8s738fgbig is Live at7446077. Hosted v18 export and native PDF/real200%
+remain NOT RUN. Known bindings and needed user acceptance precede new tests;
+item27 stays separate.
 
 ## October3 — Explain artwork availability without renewal promises
 
