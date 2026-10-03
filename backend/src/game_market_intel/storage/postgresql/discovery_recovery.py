@@ -61,9 +61,9 @@ def _access(connection: Connection) -> Iterator[None]:
         # The frozen catalog includes the marker definition. The migration
         # principal can inspect it but deliberately cannot execute that function.
         if revision == "r9rt0038":
-            from .report_translation_catalog import admit_translation_catalog
+            from game_market_intel.storage.postgresql import report_translation_catalog
 
-            admit_translation_catalog(connection)
+            report_translation_catalog.admit_translation_catalog(connection)
         elif revision == "r8da0037":
             admit_alias_catalog(connection)
         else:

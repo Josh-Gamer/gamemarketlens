@@ -25,11 +25,14 @@ from game_market_intel.sources.itad_projection import Closed
 TRANSLATION_PROMPT_VERSION = "joint-report-translation-v1"
 TRANSLATION_INPUT_BYTES = 262_144
 
-TRANSLATION_INSTRUCTIONS = (
-    files("game_market_intel.research_reports.providers.prompts")
-    .joinpath("joint_report_translation_v1.txt")
-    .read_text(encoding="utf-8")
-)
+
+def translation_instructions() -> str:
+    """Load the packaged prompt only for an explicit translation attempt."""
+    return (
+        files("game_market_intel.research_reports.providers.prompts")
+        .joinpath("joint_report_translation_v1.txt")
+        .read_text(encoding="utf-8")
+    )
 
 
 class JointTranslationContent(Closed):
@@ -83,11 +86,12 @@ def translate_joint_report(
         raise ValueError("Translation input exceeds its bounded request.")
     if client is None:
         raise ValueError("Eligible translation requires an admitted model client.")
+    instructions = translation_instructions()
     before_stage()
     translated = _parse(
         client,
         model=model,
-        instructions=TRANSLATION_INSTRUCTIONS,
+        instructions=instructions,
         input_text=payload,
         text_format=JointTranslationContent,
         expected_type=JointTranslationContent,

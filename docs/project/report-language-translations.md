@@ -412,6 +412,27 @@ and ten-file Ruff/format passed; no runtime SQL changed. The author added accoun
 page/login-menu item27 to the backlog and Goal; it is planned separately and does
 not expand this translation implementation.
 
-Material CI and Git receipts belong to the rolling handoff and short ledger.
+### First material CI correction
+
+October3 02:05 UTC: material47ba285 CI37088108999 failed16 of10638 backend
+cases (10620 passed, two existing skips);734-file Linux/win32 typing and
+Ruff/format passed. Frontend, extension and CLI steps were skipped after failure,
+not accepted. The failures exposed import-time prompt-file IO, a relative
+PostgreSQL import rejected by the architecture boundary, and stale exact route,
+catalog-limit and packaged-prompt inventories. Prompt loading now occurs only
+inside an explicit eligible translation, before the dispatch callback; the
+PostgreSQL import is absolute. Tests explicitly include the two translation
+methods, bounded46-table inventory and actual prompt SHA-256. Existing disabled
+factory, exact route difference, hash and import-resource assertions remain.
+
+All16 failed cases plus translation/accounting regressions passed locally:
+47 cases,12-file Ruff/format and strict typing, with fresh external temp/cache.
+The added prompt-unavailable case proves zero model requests and no dispatch
+callback. SQL, prompt bytes, frontend and extension bytes are unchanged. Complete
+corrected CI remains required; backend-only push classification alone cannot
+satisfy the previously skipped frontend/extension acceptance, so the existing
+full workflow_dispatch is required on the corrected material.
+
+Material CI and Git receipts are tracked in the rolling handoff and short ledger.
 Production adoption of r9rt0038/SC9 and its finite third-call policy, real linguistic
 quality, native PDF acceptance and the other backlog exits remain separate gates.
