@@ -1071,9 +1071,15 @@ positive/negative reader-message checks without weakening ownership, cache or
 original-byte assertions. All five HTTP PDF cases and file format/lint/strict
 typing pass locally. A focused typing invocation initially omitted src from
 MYPYPATH; the corrected src/unit/integration roots passed without source changes.
-Frontend/extension CI was skipped after the backend failure, so a full-baseline
-workflow_dispatch on the corrected material is required before acceptance.
-No deployment or complete corrected CI pass is claimed here. This supersedes
+Frontend/extension CI was skipped after the backend failure. Correction574f2be
+passed backend-only CI37133765345. Full-baseline dispatch37133871694 then passed
+10770 backend cases/two existing skips, typing/lint and both offline CLI paths,
+but five of994 frontend cases stopped at the PDF-download fixture's old artwork
+message (989 passed); later builds/extension gates were skipped. The shared
+fixture now expects confirmed unavailability, also asserting no retry button,
+while retaining all original download/cache/account checks. All13 PDF-download
+cases and frontend typing pass locally. A complete corrected CI pass remains
+required; these failed runs are not accepted. This supersedes
 only the reader's former manual retry-after-confirmed-denial wording. Validated presentation404 with
 report_not_found retains a bounded account-local unavailable outcome and offers
 no permission-renewal action. Remount does not replay that request; hard account

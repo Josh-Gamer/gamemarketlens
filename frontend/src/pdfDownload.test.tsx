@@ -62,8 +62,9 @@ async function mountPdf(next: () => Promise<Response>) {
   vi.stubGlobal("fetch", fetcher);
   const account = new AccountSession(transport()); accounts.push(account); await account.check();
   render(<AccountSessionBoundary account={account}><JointReportResult value={value} saved={saved} /></AccountSessionBoundary>);
-  const artworkStatus = await screen.findByText("No permitted artwork is available. You can request permission again.");
+  const artworkStatus = await screen.findByText("No permitted artwork is available. The complete report remains readable.");
   expect(artworkStatus).toHaveAttribute("role", "status");
+  expect(screen.queryByRole("button", { name: "Check artwork availability" })).not.toBeInTheDocument();
   expect(fetcher.mock.calls.filter(([path]) => String(path).endsWith("/presentation"))).toHaveLength(1);
   const header = artworkStatus.closest("header");
   expect(header).not.toBeNull();
