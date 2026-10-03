@@ -45,18 +45,18 @@ COPY: dict[str, tuple[str, str, str]] = {
         "未解析條目 {qid}",
     ),
     "critic_detail": (
-        "Original numeric verdict: {score} {scale}; "
+        "Original numeric verdict: {verdict}; "
         "normalized score: {normalized} / 100 "
         "(display rounded to one decimal). Published: "
         "{published}. Platforms: {platforms}. "
         "Original language: {review_language}. Individual "
         "author not present in the saved "
         "projection; outlet attribution retained.",
-        "原始评分：{score} {scale}；标准化评分：{normalized} "
+        "原始评分：{verdict}；标准化评分：{normalized} "
         "/ 100（显示值四舍五入至一位小数）。"
         "发布日期：{published}。平台：{platforms}。原文语言：{review_language}。"
         "已保存资料中无个人作者信息；保留媒体署名。",
-        "原始評分：{score} {scale}；標準化評分：{normalized} "
+        "原始評分：{verdict}；標準化評分：{normalized} "
         "/ 100（顯示值四捨五入至一位小數）。"
         "發布日期：{published}。平台：{platforms}。原文語言：{review_language}。"
         "已儲存資料中無個人作者資訊；保留媒體署名。",

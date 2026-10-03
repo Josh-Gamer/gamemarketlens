@@ -1,9 +1,12 @@
 import type { CriticEvidence, CriticQuoteFact } from "./opencriticEvidence";
 import styles from "./OpenCriticEvidence.module.css";
-import { UiElement, UiText } from "./i18n/InterfaceLanguage";
+import { UiElement, UiText, useUiCopy } from "./i18n/InterfaceLanguage";
+import { originalScoreLabel } from "./presentation/format";
 
 export function OpenCriticEvidence({ evidence }: { evidence: CriticEvidence }) {
-  const { source, selection, facts, claims } = evidence, snapshot = source.projection;
+  const t = useUiCopy();
+  const { source, selection, facts, claims } = evidence;
+  const snapshot = source.projection;
   const quotations = facts.filter((f): f is CriticQuoteFact => f.classification === "quotation");
   const opinion = claims.find((c) => c.classification === "analysis_inference");
   const quote = (id: string) => quotations.find((f) => f.fact_id === id)!;
@@ -29,14 +32,14 @@ export function OpenCriticEvidence({ evidence }: { evidence: CriticEvidence }) {
       {selection[band].length === 0 && <p><UiText text={"No qualifying excerpt was selected from this bounded page."} /></p>}
       <div className={styles.quotes}>{selection[band].map((id) => {
         const fact = quote(id), row = snapshot.reviews[Number(fact.pointer.split("/")[2])];
-        const original = row.original_numeric_score === null ? "Not supplied" :
+        const original = row.original_numeric_score === null ? null :
           row.score_decimals === null ? row.original_numeric_score :
           Number(row.original_numeric_score).toFixed(row.score_decimals);
         return <article className={styles.quote} key={id}>
           <h5>{row.outlet_name}</h5>
           <p><UiText text={"Normalized score: "} />{row.normalized_score ?? <UiText text={"Not supplied"} />}/100.
-            {" "}<UiText text={"Original numeric verdict calculated using supplier base: "} />{original}
-            {" "}({row.score_format_short_name ?? <UiText text={"Scale not supplied"} />}).</p>
+            {" "}<UiText text={"Original numeric verdict calculated using supplier base: "} />{originalScoreLabel(
+              original, row.score_format_short_name ?? row.score_format_name, t("Not supplied"), t("Scale not supplied"))}.</p>
           <p><UiText text={"Published: "} />{row.published_date ?? <UiText text={"Not supplied"} />}<UiText text={" · Platforms: "} />{row.platforms?.join(", ") || <UiText text={"Not supplied"} />}.
             {" "}<UiText text={"Excerpt language: "} />{row.language ?? <UiText text={"Not supplied"} />}.</p>
           <blockquote cite={row.external_url}>{fact.quote}</blockquote>

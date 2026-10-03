@@ -91,14 +91,16 @@ def critic_text(
         or row.score_format_name
         or evidence_text(language, "scale_unknown")
     )
-    # Supplier x placeholders describe the verdict slot, not another score.
-    # Only recognized numeric templates lose that slot; exact metadata remains
-    # in critic_exact(), and score_base is never used as a denominator.
+    # Recognize only complete supplier verdict templates; metadata is unchanged.
+    # score_base remains a conversion factor, never an inferred denominator.
     placeholder = re.fullmatch(
-        r"x(?:\.(?:x+|5))?\s*(/\s*\d+(?:\.\d+)?(?:\s+stars)?)", scale
+        r"x(?:\.(?:x+|5))?\s*(/\s*\d+(?:\.\d+)?(?:\s+stars)?|%)", scale
     )
+    verdict = shown(row.original_numeric_score, language=language) + " " + scale
     if placeholder is not None and row.original_numeric_score is not None:
-        scale = placeholder[1]
+        suffix = placeholder[1]
+        separator = "" if suffix == "%" else " "
+        verdict = str(row.original_numeric_score) + separator + suffix
     if not eligible or row.snippet is None:
         excerpt = evidence_text(language, "no_excerpt")
     elif translated_excerpt is not None:
@@ -113,8 +115,7 @@ def critic_text(
         + evidence_text(
             language,
             "critic_detail",
-            score=shown(row.original_numeric_score, language=language),
-            scale=scale,
+            verdict=verdict,
             normalized=rounded(row.normalized_score, language=language),
             published=shown(row.published_date, language=language),
             platforms=", ".join(row.platforms or ())

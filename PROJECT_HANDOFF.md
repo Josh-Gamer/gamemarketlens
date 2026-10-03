@@ -6,6 +6,18 @@ This is a rolling snapshot, not an append-only history. Start with [AGENTS](AGEN
 
 ## Fresh authority and baseline
 
+[Score presentation correction](docs/project/report-language-translations.md#concentrated-score-presentation-correction--october3)
+implements one bounded formatter across all three retained web critic paths and
+PDF v16 percent scores, retaining exact originals and unknown scales.44 focused
+frontend and78 backend tests, affected typing/lint,58 rendered PDF pages with772
+valid destinations and keyboard/reflow browser checks passed. Material CI,
+delivery and deployment remain open at this checkpoint. Real Chrome200% and
+native PDF reader/Save As are NOT RUN; no CSS/global typography changed.
+The latest user order is to finish known defects before the next ten-game batch.
+Technical metadata labels, binding conflicts, moderation placeholders and image
+messages remain open; targeted checks continue. SC10/r10jr0039 and the separate
+item27 draft are unchanged. The28-item Goal remains active.
+
 [Item14 corrected live acceptance](docs/project/report-language-translations.md#corrected-three-case-live-acceptance--october3)
 records one successful corrected attempt each for Hollow Knight translation,
 Undertale generation/translation and No Man's Sky same-scope generation/translation.

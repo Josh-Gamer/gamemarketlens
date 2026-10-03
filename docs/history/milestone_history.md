@@ -2,6 +2,17 @@
 
 Status: bounded historical entries with compatibility navigation. The [handoff](../../PROJECT_HANDOFF.md) owns current adopted facts. Historical approvals/windows cannot be inherited.
 
+## October3 — Bounded web/PDF score-format correction (item14)
+
+[Primary record](../project/report-language-translations.md#concentrated-score-presentation-correction--october3)
+records shared original-score templates and PDF v16 percent support without
+inferred denominators or changed originals.44 frontend/78 backend focused cases,
+affected lint/types,58 PDF pages/772 valid destinations and local browser
+keyboard/reflow checks passed. Material CI/delivery/deployment remain open.
+The author defers the next ten-game batch until known defects are addressed;
+labels, bindings, image messages and moderation text remain open.
+Native/real200% are NOT RUN; SC10 and the item27 draft remain unchanged.
+
 ## October3 — Corrected failure cases passed live once (item14)
 
 [Live record](../project/report-language-translations.md#corrected-three-case-live-acceptance--october3)

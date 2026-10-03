@@ -1,7 +1,7 @@
 import type { JointReportExport, JointOutcome, JointFact } from "./jointReport";
 import type { CriticReview } from "./opencriticEvidence";
 import type { PriceOffer } from "./itadPriceSnapshot";
-import { moneyLabel, percentLabel, scoreLabel } from "./presentation/format";
+import { moneyLabel, originalScoreLabel, percentLabel, scoreLabel } from "./presentation/format";
 import { sourceNames } from "./presentation/sourceNames";
 import { sourceFailureLabel } from "./presentation/sourceFailure";
 import { SavedTranslation } from "./presentation/SavedTranslation";
@@ -76,7 +76,8 @@ export function JointCritic({ value }: { value: JointReportExport }) {
         return <blockquote key={id}>
           <SavedTranslation value={value} unitId={id} original={row.snippet ?? ""} originalLanguage={row.language} />
           <cite><a href={row.external_url} target="_blank" rel="noopener noreferrer">{row.outlet_name}</a></cite>
-          <p><UiText text={"Score: "} />{row.original_numeric_score ?? <UiText text={"Unknown"} />} {row.score_format_short_name ?? row.score_format_name ?? ""}<UiText text={"; normalized: "} /><UiText text={scoreLabel(row.normalized_score)} /> · {row.published_date ?? <UiText text={"Date unknown"} />} · {row.platforms?.join(", ") ?? <UiText text={"Platforms unknown"} />}</p>
+          <p><UiText text={"Score: "} />{originalScoreLabel(row.original_numeric_score,
+            row.score_format_short_name ?? row.score_format_name, t("Unknown"), t("Scale unknown"))}<UiText text={"; normalized: "} /><UiText text={scoreLabel(row.normalized_score)} /> · {row.published_date ?? <UiText text={"Date unknown"} />} · {row.platforms?.join(", ") ?? <UiText text={"Platforms unknown"} />}</p>
           <p><UiText text={"Fact: "} />{id}</p>
         </blockquote>;
       })}

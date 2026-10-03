@@ -11,6 +11,16 @@ export function decimalLabel(value: string | null | undefined, places = 1): stri
   const sign = parts[1] && scaled !== 0n ? "-" : "";
   return sign + (places ? all.slice(0, -places) + "." + all.slice(-places) : all);
 }
+/** Apply only known supplier verdict slots; never derive a scale from score_base. */
+export function originalScoreLabel(
+  value: string | null | undefined, format: string | null | undefined,
+  unknownScore = "Unknown", unknownScale = "Scale unknown"
+): string {
+  const scale = format || unknownScale;
+  const slot = /^x(?:\.(?:x+|5))?\s*(\/\s*\d+(?:\.\d+)?(?:\s+stars)?|%)$/.exec(scale);
+  if (value != null && slot) return value + (slot[1] === "%" ? "" : " ") + slot[1];
+  return (value ?? unknownScore) + " " + scale;
+}
 export function scoreLabel(value: string | null | undefined): string {
   return value == null ? "Unknown" : decimalLabel(value, 1) === "Unknown" ? "Unknown" : decimalLabel(value, 1) + " / 100";
 }

@@ -88,8 +88,19 @@ def canonical(case: str) -> bytes:
             averageScore=90.88088235294117,
             percentRecommended=96.66666666666667,
         )
+    if case == "reader-percent":
+        fixtures.critic.high[0].update(
+            score=87,
+            ScoreFormat={
+                "isNumeric": True,
+                "base": 1,
+                "numDecimals": 0,
+                "name": "Percentage",
+                "shortName": "x%",
+            },
+        )
     exported, _, _ = run_fixture(fixtures)
-    assert isinstance(exported, JointReportExport)
+    assert isinstance(exported, JointReportExport), "Synthetic report must validate"
     return exported.model_dump_json().encode("utf-8")
 
 

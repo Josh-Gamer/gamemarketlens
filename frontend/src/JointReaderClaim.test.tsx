@@ -38,7 +38,8 @@ it("uses the original score format and a bounded fallback without parsing prose"
     <JointReaderClaim value={value} claim={claim} />
   </InterfaceLanguageProvider>;
   const { container, rerender } = render(wrap());
-  expect(container.textContent).toContain("4 x / 5");
+  expect(container.textContent).toContain("4 / 5");
+  expect(container.textContent).not.toContain("4 x / 5");
   expect(container.textContent).not.toContain("4 / 20");
   fact.locator = "/reviews/999";
   rerender(wrap());

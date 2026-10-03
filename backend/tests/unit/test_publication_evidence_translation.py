@@ -63,7 +63,9 @@ def localized(
 
 
 @pytest.mark.parametrize("language", ["zh-CN", "zh-TW"])
-@pytest.mark.parametrize("case", ["reader-boundaries", "critic-without-excerpt"])
+@pytest.mark.parametrize(
+    "case", ["reader-boundaries", "reader-percent", "critic-without-excerpt"]
+)
 def test_localized_numeric_chapters_preserve_values_and_complete_originals(
     language: ReportLanguage,
     case: str,
@@ -105,6 +107,9 @@ def test_localized_numeric_chapters_preserve_values_and_complete_originals(
     if case == "reader-boundaries":
         assert "92.9 / 100" in body and "90.9 / 100" in body and "96.7%" in body
         assert "4 / 5" in body and "4 / 20" not in body
+    if case == "reader-percent":
+        assert "87%" in body and "87 x%" not in body and "87 / 1;" not in body
+        assert any("short format: x%." in fact.text for fact in result.facts)
     for offer in saved.pricing.offers:
         block = next(b for b in prices.blocks if b.url == offer.url)
         assert "USD 89.12" in block.text and "USD 100.00" in block.text

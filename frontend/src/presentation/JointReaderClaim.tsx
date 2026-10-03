@@ -1,5 +1,5 @@
 import type { JointClaim, JointReportExport } from "../jointReport";
-import { moneyLabel, percentLabel, scoreLabel } from "./format";
+import { moneyLabel, originalScoreLabel, percentLabel, scoreLabel } from "./format";
 import { UiText, useUiCopy } from "../i18n/InterfaceLanguage";
 import { wikidataPublication } from "./wikidataPublication";
 import { igdbReleases } from "./igdbReleases";
@@ -36,7 +36,8 @@ export function JointReaderClaim({ value, claim }: { value: JointReportExport; c
     if (row) return <>
       {row.outlet_name}: <SavedTranslation value={value} unitId={fact.fact_id}
         original={row.snippet ?? ""} originalLanguage={row.language} />{" "}
-      <UiText text={"Score: "} />{row.original_numeric_score ?? <UiText text={"Unknown"} />} {row.score_format_short_name ?? row.score_format_name ?? <UiText text={"Scale unknown"} />}
+      <UiText text={"Score: "} />{originalScoreLabel(row.original_numeric_score,
+        row.score_format_short_name ?? row.score_format_name, copy("Unknown"), copy("Scale unknown"))}
       <UiText text={"; normalized: "} /><UiText text={scoreLabel(row.normalized_score)} /> · {row.published_date ?? <UiText text={"Date unknown"} />} · {row.platforms?.join(", ") ?? <UiText text={"Platforms unknown"} />}
       {" · "}<UiText text={"Original language: "} />{row.language ?? <UiText text={"Unknown"} />}.{" "}
       <UiText text={"High/low are score order, not sentiment. See the critic chapter for the complete sample and qualifications."} />

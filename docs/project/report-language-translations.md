@@ -968,3 +968,58 @@ r10jr0039, SC10, provider limits and the separate item27 draft are unchanged.
 Public/architecture/legacy sample review requires no new capability claim.
 The28-item Goal remains active; these three corrected paths passed once, while
 the remaining findings still require concentrated follow-through.
+
+### Concentrated score presentation correction — October3
+
+Status: implementation and bounded offline/browser evidence; material CI and
+deployment are not yet observed at this checkpoint. The author's latest steering
+requires resolving known defects before the newly authorized ten-game batch.
+Targeted checks remain permitted. This section corrects only the score-template
+finding above; technical-label localization, binding conflicts, image-state
+explanations and moderation-placeholder filtering remain open.
+
+All three retained web critic paths now share an original-verdict formatter.
+Known complete supplier templates such as x / 5, x.x / 10 and x% replace only
+their placeholder with the exact stored numeric value. Thus87 x% becomes87% and
+4 x / 5 becomes4 / 5. Missing scores and unknown formats retain their uncertainty;
+score_base never supplies an inferred denominator. The original projections,
+canonical JSON/Markdown and exact PDF appendix metadata remain unchanged.
+PDF template v16 adds the same percent-slot handling to the existing bounded
+denominator correction; no translation/model/source request behavior changes.
+
+Verification ownership was fixed before execution: local focused feedback covers
+the formatter, three web consumers and publication readers/exports; actual material
+CI owns the complete backend, both strict typing targets, CLI, frontend suite and
+build. Setup, exact worktree editable-interpreter and Vitest process preflight
+passed. Frontend four files/44 tests and typecheck passed. Backend78 focused cases,
+nine-file Ruff/format and eleven-file strict typing passed. No required test failed.
+No dependencies, worker settings, retry policy or assertions were weakened.
+
+Both v16 CN/TW percent fixtures rendered29 pages. All58 pages were visually
+inspected without observed clipping/overlap/glyph loss. Each PDF has386 valid
+internal destinations and no replacement-glyph flag. CN410037 bytes SHA-256:
+840fa1b6c4085be77bdfe14f472944da524c9a29402f99f2eadae88c1e99d5e8;
+TW421220 bytes:
+d052a3f7859ae036fe1ae89486dabd1fb4ce77cd09c09defa0b671d5d54c7287.
+The87% body retains the exact x% supplier field in its original appendix.
+
+The existing local synthetic language page generated, completed translation,
+closed and reopened through real UI controls.9.5 / 10 remains correct before/
+after reopening and changing interface languages; no new translation was triggered.
+Keyboard directory navigation focused the critic section; original-text disclosure
+opened with Enter and retained visible focus.320/390/640 CSS-pixel widths showed
+no horizontal overflow and readable wrapping. Temporary viewport override was reset.
+Console warning/error collection was empty. The fixture uses fake transports only.
+Native CDP PNG644x835,78104 bytes, SHA-256:
+9cbeeb5834c36e2b28a462b28499ee35360ffa85f3558daab3bc2ab576fe23b3.
+Signature/dimensions/decoded pixels were inspected; task artifacts remain outside Git.
+Initial browser label selection did not match, so the observed combobox role was
+used. A DOM-only performance API probe was unavailable and made no request; a
+Promise-filesystem method mismatch was corrected for screenshot persistence.
+These tool errors do not constitute network acceptance. Native PDF reader/Save As
+and real Chrome200% remain NOT RUN; this slice changes no CSS or global typography.
+
+Reviewed AGENTS, current handoff, README, maintained architecture/positioning/
+workflow guides and relocated legacy sample. No public capability or contract
+change is needed for this display correction. SC10/r10jr0039, source permissions,
+private image custody and the separate item27 draft are unchanged.

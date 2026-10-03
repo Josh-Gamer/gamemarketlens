@@ -1,7 +1,20 @@
 import { describe, expect, it } from "vitest";
-import { decimalLabel, moneyLabel, percentLabel, scoreLabel } from "./format";
+import { decimalLabel, moneyLabel, originalScoreLabel, percentLabel, scoreLabel } from "./format";
 
-describe("canonical-value display boundaries", () => {
+describe("canonical-value and supplier-format display boundaries", () => {
+  it.each([
+    ["87", "x%", "87%"], ["87.50", "x.x %", "87.50%"],
+    ["4", "x.5/5 stars", "4 /5 stars"], ["4", "x / 5", "4 / 5"],
+    ["9.1", "x.x/10.0", "9.1 /10.0"], ["0", "x%", "0%"],
+    ["4", "Custom x label", "4 Custom x label"], ["4", "x + 5", "4 x + 5"],
+    ["4", "x / 10 points", "4 x / 10 points"], [null, "x%", "Unknown x%"],
+    ["4", null, "4 Scale unknown"], [null, null, "Unknown Scale unknown"]
+  ])("keeps the verdict and exact units for %s / %s", (score, format, expected) => {
+    expect(originalScoreLabel(score, format)).toBe(expected);
+  });
+  it("localizes absent values without inventing a score or scale", () => {
+    expect(originalScoreLabel(null, null, "未知", "评分量表未知")).toBe("未知 评分量表未知");
+  });
   it("keeps unknowns distinct from a measured zero", () => {
     expect(scoreLabel(null)).toBe("Unknown");
     expect(percentLabel(undefined)).toBe("Unknown");
