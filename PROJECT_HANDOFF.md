@@ -25,7 +25,9 @@ unchanged-row/accounting/policy rehearsal. Its task container stopped.
 Production SC10 migration committed05:00:14.994018Z and independent readback
 05:01:20.167710Z passed with unchanged accounting/translation policy. Credential
 process closed05:01:56.049939Z. Resumed Render dep-db08oo8u01pc739b1iug
-is Live at69bddf7,1m28s; renewed report/native-PDF acceptance remains open.
+is Live at69bddf7,1m28s; renewed report/native-PDF acceptance is open.
+The adoption receipt246b7acca20febb220467be4821b0b5699b07745 was delivered
+feature/FF/main with native/connector reconciliation; runtime bytes are unchanged.
 Item27 frontend draft remains separate and unshipped.
 The active Goal continues against28 approved items; item28 adds eight exact
 author-owned long-term test identities and product-limit exemptions, with

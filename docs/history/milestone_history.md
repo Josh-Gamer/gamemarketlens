@@ -21,7 +21,9 @@ migration committed05:00:14.994018Z; independent readback05:01:20.167710Z passed
 with exact five-function changes and unchanged accounting/translation policy.
 Credentials closed05:01:56.049939Z; resumed Render dep-db08oo8u01pc739b1iug
 is Live at69bddf7,1m28s. Renewed report/translation/native-PDF acceptance is open.
-Earlier local failures remain in the primary record.
+Earlier local failures stay in the primary record. Adoption receipt
+246b7acca20febb220467be4821b0b5699b07745 delivered feature/FF/main with
+native/connector reconciliation; no runtime suites were repeated for the docs.
 The same receipt update records completed SC9/third-call policy adoption and
 closed credentials; real translation/PDF acceptance remains open.
 Item28's eight author-owned test identities/product exemptions are registered,
