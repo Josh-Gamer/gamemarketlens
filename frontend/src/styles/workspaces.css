@@ -26,10 +26,5 @@ body { margin: 0; min-width: 0; }
 .gml-access-state > svg { color: var(--gml-cyan-deep); margin-bottom: 1.5rem; }
 .gml-access-state h1 { font-size: clamp(2rem, 4.5vw, 3.5rem); margin: 1rem 0; }
 .gml-access-state > p:not(.gml-kicker) { color: var(--gml-muted); margin-bottom: 1.75rem; }
-.gml-account-strip[data-account-page="true"] { background: var(--gml-paper); border: 0; padding-bottom: 5rem; }
-.gml-account-strip[data-account-page="true"] > section { max-width: 1300px; }
-.gml-account-strip[data-account-page="true"] #account-security { margin-top: 1.5rem; border-top: 1px solid var(--gml-line); }
-.gml-account-strip[data-account-page="true"] .gml-surface { background: transparent; padding: 2rem 0 0; }
-.gml-account-strip[data-account-page="true"] .gml-button { min-height: 2.75rem; font-size: .85rem; padding: .65rem 1rem; }
-.gml-account-strip[data-account-page="true"] #account-security h2 { font-size: 1.75rem; }
+/* Account-page layout is owned by site-frame.css and AccountSessionBoundary.module.css. */
 @media (max-width: 640px) { .gml-research-stages ol { flex-direction: column; gap: .6rem; } .gml-access-state { padding-block: 2rem 4rem; } }

@@ -133,10 +133,12 @@ accepting this bounded report-acquisition recovery exit. Search acceptance above
 remains valid. Its third translation request failed after settlement; item14
 owns the retained failure, safe diagnostics and remaining translation/PDF gates.
 
-Item27: Account page and quick sign-in/out menu, approved October2. This is
-planned implementation, not a developed or accepted capability. The account page
-will remove duplicated headings, reduce unused space and group current login,
-other login records and help into readable sections consistent with the GML brand.
+Item27: Account page and quick sign-in/out menu, approved October2. The
+[account/login implementation record](account-login-experience.md) tracks the
+local changes, completed author-established200% checks and remaining CI,
+deployment and hosted acceptance.
+The account page removes duplicated headings, reduces unused space and groups
+current login, other login records and help into readable GML sections.
 User-facing "session" wording will describe login state or login records; technical
 session identifiers belong in a default-collapsed diagnostic section. Render
 dates in the selected locale with an explicit timezone; do not invent device,

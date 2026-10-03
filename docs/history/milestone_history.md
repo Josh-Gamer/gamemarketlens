@@ -2,6 +2,15 @@
 
 Status: bounded historical entries with compatibility navigation. The [handoff](../../PROJECT_HANDOFF.md) owns current adopted facts. Historical approvals/windows cannot be inherited.
 
+## October3 — Account page and one-click login acceptance
+
+[Primary record](../project/account-login-experience.md) retains item27 ownership,
+corrected local failures, focused test groups, typing and synthetic three-language
+keyboard/reflow evidence. Header menus and readable login records are implemented
+locally; author-established real Chrome200% in-page acceptance passed for three
+languages, keyboard/focus and sign-in recovery. CI/deployment/hosted acceptance
+remain open. No report generation or deletion; the new ten-game batch remains held.
+
 ## October3 — Center PDF chapter titles and numbers
 
 [Primary record](../project/report-language-translations.md#pdf-chapter-title-alignment-correction--october3)

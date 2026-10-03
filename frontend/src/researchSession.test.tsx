@@ -142,6 +142,8 @@ describe("R5 purpose-bound recent authentication", () => {
     render(<SessionRevocationDialog account={account} restoreFocus={restore} />);
     const cancel = await screen.findByRole("button", { name: "Cancel" });
     await waitFor(() => expect(cancel).toHaveFocus());
+    expect(screen.getByText(target)).not.toBeVisible();
+    fireEvent.click(screen.getByText("Selected login details"));
     expect(screen.getByText(target)).toBeVisible(); expect(fetcher).toHaveBeenCalledTimes(2);
     fireEvent.click(cancel);
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
@@ -201,7 +203,7 @@ describe("R5 purpose-bound recent authentication", () => {
     });
     const account = await setup(fetcher);
     render(<AccountSessionBoundary account={account}><p>Private fixture</p></AccountSessionBoundary>);
-    fireEvent.click(await screen.findByRole("button", { name: "Confirm revocation" }));
+    fireEvent.click(await screen.findByRole("button", { name: "End this login" }));
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
     await waitFor(() => expect(document.getElementById("account-session-status")).toHaveFocus());
     expect(screen.queryByText("Private fixture")).not.toBeInTheDocument();

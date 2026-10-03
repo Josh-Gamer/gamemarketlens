@@ -76,7 +76,7 @@ export function MethodologyPage() {
   </article>;
 }
 export function AccountPageIntro({ login = false }: { login?: boolean }) {
-  return <header className="gml-page-intro gml-page-width"><p className="gml-kicker"><UiText text={"Your workspace"} /></p><h1 id="page-heading" tabIndex={-1}><UiText text={login ? "Sign in to GameMarketLens" : "Account & security"} /></h1><p><UiText text={login ? "Continue to your saved research. The secure sign-in page will verify your identity." : "Review your current access and manage application sessions. Research eligibility and saved-report capacity are separate from signing in."} /></p></header>;
+  return <header className="gml-page-intro gml-page-width gml-account-intro"><p className="gml-kicker"><UiText text="Your workspace" /></p><h1 id="page-heading" tabIndex={-1}><UiText text={login ? "Sign in to GameMarketLens" : "Account & security"} /></h1><p><UiText text={login ? "Continue to your saved research. The secure sign-in page will verify your identity." : "Manage your GameMarketLens logins and account access in one place."} /></p></header>;
 }
 export function NotFoundPage() {
   return <section className="gml-page-intro gml-page-width"><p className="gml-kicker"><UiText text={"Page unavailable"} /></p><h1 id="page-heading" tabIndex={-1}><UiText text={"This page is not here."} /></h1><p><UiText text={"Use the main navigation to return to your research workspace."} /></p><Link className={buttonVariants({variant:"default"})} to="/"><UiText text={"Return to overview "} /><ArrowRight aria-hidden="true" /></Link></section>;

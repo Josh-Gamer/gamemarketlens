@@ -23,12 +23,16 @@
 .gml-account-strip:has(> [data-session-quiet="true"]) { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
 .gml-account-strip #account-session-status { font-size: .8rem; margin: 0; }
 .gml-account-strip .gml-button { min-height: 2.2rem; padding-block: .35rem; font-size: .78rem; }
-.gml-account-strip[data-account-page="true"] { padding-block: 1.5rem; }
+.gml-account-strip[data-account-page="true"] { padding-block: .5rem 3rem; border: 0; background: transparent; }
 .gml-account-strip[data-account-page="true"] > section { max-width: 1100px; }
+.gml-account-strip[data-account-page="true"] #account-session-status { font-size: .95rem; }
+.gml-account-strip[data-account-page="true"] .gml-button { min-height: 44px; font-size: .88rem; }
 .gml-page-width { max-width: 1300px; margin-inline: auto; padding-inline: clamp(1.2rem, 4vw, 4rem); }
 .gml-page-intro { padding-top: 3.7rem; padding-bottom: 2.8rem; }
 .gml-page-intro h1 { margin: .8rem 0 1.5rem; }
 .gml-page-intro > p:last-child { max-width: 62ch; font-size: 1.1rem; color: var(--gml-muted); }
+.gml-account-intro { max-width: 1100px; padding: 2.5rem clamp(1.2rem, 4vw, 3rem) 1rem; }
+.gml-account-intro h1 { font-size: clamp(2rem, 4vw, 3rem); margin-block: .65rem 1rem; }
 .gml-kicker { display: flex; align-items: center; gap: .6rem; text-transform: uppercase; font-size: .69rem; letter-spacing: .15em; font-weight: 650; }
 .gml-kicker > span { width: .45rem; height: .45rem; background: var(--gml-cyan); border-radius: 50%; }
 .gml-hero { display: grid; grid-template-columns: 1.03fr 1fr; background: var(--gml-night); color: #edf5f2; min-height: 610px; }

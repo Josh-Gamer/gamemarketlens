@@ -1,9 +1,9 @@
-import { useEffect, useSyncExternalStore, type ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
 import { NavLink, Link, useLocation } from "react-router";
 import { ArrowUpRight, BookOpen, Library, Search, UserRound } from "lucide-react";
 import { BrandWordmark, BrandMonogram } from "./BrandMark";
 import { useAccountSession } from "../AccountSessionBoundary";
-import type { AccountSession } from "../accountSession";
+import { AccountMenu } from "../AccountMenu";
 import "../styles/site-frame.css";
 import { UiElement, UiText } from "../i18n/InterfaceLanguage";
 import { LanguageSwitcher } from "../i18n/LanguageSwitcher";
@@ -11,19 +11,12 @@ import { AppearanceControl } from "../appearance/AppearanceControl";
 import { NavigationPanel } from "./NavigationPanel";
 import "../styles/navigation.css";
 
-function HeaderSessionStatus() {
+function HeaderSessionStatus({ onSignIn }: { onSignIn?: () => void }) {
   const account = useAccountSession();
-  return account ? <SessionDestination account={account} /> : null;
-}
-function SessionDestination({ account }: { account: AccountSession }) {
-  const state = useSyncExternalStore(account.subscribe, account.snapshot);
-  const label = state.status === "authenticated" ? "Signed in"
-    : state.status === "anonymous" ? "Signed out"
-      : state.status === "checking" ? "Checking…" : "Unavailable";
-  return <span className="gml-session-label" id="header-account-state" data-state={state.status}><UiText text={label} /></span>;
+  return account ? <AccountMenu account={account} onSignIn={onSignIn} /> : null;
 }
 
-export function SiteFrame({ children, account, accountIntro }: { children: ReactNode; account: ReactNode; accountIntro?: ReactNode }) {
+export function SiteFrame({ children, account, accountIntro, onSignIn }: { children: ReactNode; account: ReactNode; accountIntro?: ReactNode; onSignIn?: () => void }) {
   const location = useLocation();
   useEffect(() => {
     const target = document.getElementById("page-heading") ??
@@ -45,7 +38,7 @@ export function SiteFrame({ children, account, accountIntro }: { children: React
         <div className="gml-main-nav gml-account-nav">
           <UiElement as={NavLink} textProps={["aria-label"]} to="/account" aria-label="Account" aria-describedby="header-account-state"><UserRound aria-hidden="true" /><span><UiText text="Account" /></span></UiElement>
         </div>
-        <div className="gml-header-actions"><HeaderSessionStatus /><NavigationPanel /></div>
+        <div className="gml-header-actions"><HeaderSessionStatus onSignIn={onSignIn} /><NavigationPanel /></div>
       </div>
     </header>
     <main id="main-content" tabIndex={-1}>

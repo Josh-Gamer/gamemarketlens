@@ -6,6 +6,18 @@ This is a rolling snapshot, not an append-only history. Start with [AGENTS](AGEN
 
 ## Fresh authority and baseline
 
+[Item27 account/login implementation](docs/project/account-login-experience.md)
+is on codex/account-login-experience from7eeebdc, with no material delivery yet.
+Readable login cards/UTC dates, collapsed technical IDs, header menus and a
+one-click /login transition preserve existing security/controller ownership.
+Focused36/15/21/15-case groups and affected typing passed after recorded
+corrections; three-language light/dark320/390/640 reflow and keyboard/error
+checks passed on an offline synthetic preview. Following the author's explicit
+Chrome200% confirmation, three-language in-page reflow, keyboard/focus, long
+reauthentication content and one-click synthetic sign-in recovery also passed.
+CI, deployment and hosted login/logout acceptance remain open. No new ten-game
+batch has started; all28 items remain in scope.
+
 [PDF heading alignment](docs/project/report-language-translations.md#pdf-chapter-title-alignment-correction--october3)
 centers titles, multiline blocks and numbers by embedded font metrics in v19.
 44 focused cases and five-file lint/types passed. Three-language before/after

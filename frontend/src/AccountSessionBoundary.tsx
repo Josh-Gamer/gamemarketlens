@@ -1,6 +1,8 @@
 import { createContext, useContext, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import Button from "./components/ui/button";
-import { Card, Typography } from "./components/ui/surface";
+import { AccountSecurityPanel } from "./AccountSecurityPanel";
+import { accountActions } from "./AccountPresentation";
+import { accountNotice } from "./accountNotices";
 import { Dialog, DialogActions, DialogContent, DialogTitle } from "./components/ui/dialog";
 import { PortalSessionContext } from "./components/ui/privacy";
 import { AccountSession, type AccountOperation } from "./accountSession";
@@ -56,7 +58,8 @@ function AccountPanel({ account, expanded = false, statusOnly = false, onOpen, o
     confirmation.observation === state.observation && state.status === "authenticated";
   function openConfirmation(operation: AccountOperation, target: HTMLElement, id?: string) {
     const current = account.snapshot();
-    if (!mounted.current || current.epoch !== state.epoch || current.status !== "authenticated" || current.busy) return;
+    if (!mounted.current || current.epoch !== state.epoch || current.observation !== state.observation ||
+        current.status !== "authenticated" || current.busy) return;
     restoreFocus.current = { epoch: current.epoch, target };
     if (current.revocationEnabled && (operation === "revokeOther" || operation === "revokeAll")) {
       void account.revocationIntent("create", operation === "revokeOther" ? "revoke_other" : "revoke_all", id);
@@ -101,7 +104,7 @@ function AccountPanel({ account, expanded = false, statusOnly = false, onOpen, o
       const result = await account.inventory();
       if (!mounted.current || !lease.current() || revision !== inventoryRevision.current) return;
       if (result.ok) setInventory({ epoch: state.epoch, data: result.data });
-      else setInventoryError("Your session list could not be confirmed. You can explicitly refresh it.");
+      else setInventoryError("Login records could not be loaded. Please try refreshing the list.");
     } catch { /* Epoch invalidation deliberately discards late outcomes. */ }
     finally {
       if (mounted.current && lease.current() && revision === inventoryRevision.current) {
@@ -114,8 +117,10 @@ function AccountPanel({ account, expanded = false, statusOnly = false, onOpen, o
   const summary = state.session;
   const display = authenticated ? "authenticated" : summary ? "revalidating"
     : state.status === "checking" ? (state.busy || state.epoch > 1 ? "hard-transition" : "initial-check") : state.status;
-  const statusText = authenticated ? "Signed in" : state.status === "checking" ? "Checking session…"
-    : state.status === "anonymous" ? "Signed out" : "Session unavailable";
+  const statusText = state.busy && state.note === "Starting secure sign-in. The outcome is not yet confirmed."
+    ? "Opening secure sign-in…"
+    : authenticated ? "Signed in" : state.status === "checking" ? "Checking login status…"
+      : state.status === "anonymous" ? "Signed out" : "Login status unavailable";
   const ordinaryConfirmation = !state.note || state.note === "Current session confirmed." || Boolean(state.revocationIntent);
   const unavailableNotice = state.status === "unavailable" || retrying;
   const genericUnavailableNote = !state.note || [
@@ -124,17 +129,17 @@ function AccountPanel({ account, expanded = false, statusOnly = false, onOpen, o
     "Access could not be confirmed. Check your session before continuing.",
   ].includes(state.note);
   const unavailableDetail = genericUnavailableNote || retrying
-    ? "We couldn't confirm your session. This doesn't mean it has expired."
-    : `${state.note} This doesn't mean your session has expired.`;
+    ? "We couldn't confirm your login status. This doesn't mean your login has expired."
+    : accountNotice(state.note);
   const quiet = statusOnly && ((state.status === "checking" && !retrying) ||
     (authenticated && ordinaryConfirmation) || (state.status === "anonymous" &&
       (!state.note || state.note === "Sign in to continue.")));
-  return <UiElement as={"section"} textProps={["aria-label"]} aria-label="Account" className={styles.panel} data-session-display={display} data-session-quiet={quiet}>
+  return <UiElement as={"section"} textProps={["aria-label"]} aria-label="Account" className={styles.panel} data-account-controls={!statusOnly} data-session-display={display} data-session-quiet={quiet}>
     <div className={`${styles.toolbar}${unavailableNotice ? ` ${styles.unavailableToolbar}` : ""}`}>
       <p id="account-session-status" role="status" aria-live="polite" tabIndex={-1}>
         <span className={unavailableNotice ? styles.statusTitle : undefined}><UiText text={statusText} /></span>
         {unavailableNotice ? <span className={styles.statusDetail}><UiText text={unavailableDetail} /></span>
-          : state.status === "anonymous" && state.note ? <span><br /><UiText text={state.note} /></span> : null}
+          : state.status === "anonymous" && state.note ? <span><br /><UiText text={accountNotice(state.note)} /></span> : null}
       </p>
       {!statusOnly && summary ? <div className={styles.actions}>
         {!expanded && <Button type="button" disabled={!authenticated || state.busy} aria-expanded={onOpen ? undefined : securityOpen} aria-controls={onOpen ? undefined : "account-security"}
@@ -162,7 +167,7 @@ function AccountPanel({ account, expanded = false, statusOnly = false, onOpen, o
             if (account.snapshot().status !== "unavailable") return;
             setRetrying(true);
             void account.check().finally(() => { if (mounted.current) setRetrying(false); });
-          }}><UiText text={"Retry session check"} /></Button> : null}
+          }}><UiText text={"Check login status"} /></Button> : null}
     </div>
     {!statusOnly && state.status === "anonymous" ? <>
       <p>{publicSignup === "enabled" ? <UiText text={"Create account opens the secure identity page for password setup and email verification."} /> : publicSignup === "disabled" ? <UiText text={"Self-service registration is not available."} /> : publicSignup === "unavailable" ? <UiText text={"Registration status is temporarily unavailable. Sign in is still available."} /> : <UiText text={"Checking registration availability."} />}</p>
@@ -172,51 +177,29 @@ function AccountPanel({ account, expanded = false, statusOnly = false, onOpen, o
         <p><UiText text={"If a verification email has not arrived, check your spam folder and use the options offered on that identity page. GameMarketLens cannot confirm that an email was sent."} /></p>
         <p><UiText text={"If you return here without access, the flow may be incomplete or expired. Start a new flow; an old verification link or callback cannot sign you in here."} /></p>
         <p>{publicSignup === "enabled" ? <UiText text={"For first activation, choose Create account again, then use your existing identity account on the secure page if you already registered. Switching from Sign in to registration on that page does not activate your GameMarketLens account."} /> : <UiText text={"If your identity account was prepared for you but has never opened GameMarketLens, ask the author for the controlled activation path. Ordinary Sign in cannot create your first GameMarketLens binding."} />}</p>
-        <p><UiText text={"For password recovery, choose Sign in and use the password recovery option on the identity page. After resetting, return here and begin a new sign-in. Resetting the provider password does not guarantee that existing GameMarketLens sessions are revoked."} /></p>
+        <p><UiText text={"To reset your password, choose Sign in and use password recovery on the secure login page. Then return here and sign in again. A password reset does not necessarily end your other GameMarketLens logins."} /></p>
         <p><UiText text={"Account activation starts an empty personal report space, with up to five saved reports. It does not grant research access, model credit or source permissions. Research availability is controlled separately."} /></p>
       </details>
     </> : null}
     <div id="account-security" hidden={!expanded && !securityOpen}>
-      {(expanded || securityOpen) && summary ? <UiElement as={PrivateWorkspace} textProps={["label"]} label="Account security details"><Card className={styles.security}>
-      <Typography component="h2" variant="h2"><UiText text={"Account & security"} /></Typography>
-      <p><UiText text={"Manage application sessions. These actions do not sign out your identity provider or delete downloaded files."} /></p>
-      <p>{state.sessionPolicy === "r5-research-idle1800-absolute14400-v2" ? <UiText text={"This research session has a 30-minute inactivity limit and a fixed limit of up to 4 hours after authentication. Session checks do not extend it."} /> : <UiText text={"This session uses the existing short authentication policy. The expiry times below apply."} />}</p>
-      <div className={styles.actions}>
-        <Button type="button" disabled={!authenticated || state.busy || inventoryBusy} onClick={() => void loadSessions()}><UiText text={"Show or refresh my sessions"} /></Button>
-        <Button type="button" disabled={!authenticated || state.busy} onClick={(event) => openConfirmation("revokeAll", event.currentTarget)}><UiText text={"Revoke all my sessions"} /></Button>
-      </div>
-      <details className={styles.advanced}>
-        <summary><UiText text={"Session details / Advanced"} /></summary>
-        <dl className={styles.summary}>
-          <div><dt><UiText text={"Session ID"} /></dt><dd>{summary.session_id}</dd></div>
-          <div><dt><UiText text={"Created"} /></dt><dd><time dateTime={summary.created_at}>{summary.created_at}</time></dd></div>
-          <div><dt><UiText text={"Last seen"} /></dt><dd><time dateTime={summary.last_seen_at}>{summary.last_seen_at}</time></dd></div>
-          <div><dt><UiText text={"Idle expiry"} /></dt><dd><time dateTime={summary.idle_expires_at}>{summary.idle_expires_at}</time></dd></div>
-          <div><dt><UiText text={"Absolute expiry"} /></dt><dd><time dateTime={summary.absolute_expires_at}>{summary.absolute_expires_at}</time></dd></div>
-        </dl>
-        <div className={styles.actions}>
-          <Button type="button" disabled={!authenticated || state.busy} onClick={() => { if (account.snapshot().status === "authenticated") void account.check(); }}><UiText text={"Check session again"} /></Button>
-          <Button type="button" disabled={!authenticated || state.busy} onClick={(event) => openConfirmation("rotate", event.currentTarget)}><UiText text={"Rotate current session"} /></Button>
-        </div>
-      </details>
-      {inventoryError ? <p role="alert"><UiText text={inventoryError} /></p> : null}
-      {inventory?.epoch === state.epoch ? <ul className={styles.sessions}>{inventory.data.sessions.map((item) =>
-        <li key={item.session_id}>
-          <strong>{item.is_current ? <UiText text={"Current session"} /> : <UiText text={"Other session"} />}</strong>
-          <span>{item.browser_family ?? <UiText text={"Unknown browser"} />} / {item.operating_system_family ?? <UiText text={"Unknown operating system"} />}</span>
-          <span><UiText text={"Last seen: "} /><time dateTime={item.last_seen_at}>{item.last_seen_at}</time></span>
-          <span><UiText text={"Created: "} /><time dateTime={item.created_at}>{item.created_at}</time></span>
-          <span><UiText text={"Idle expiry: "} /><time dateTime={item.idle_expires_at}>{item.idle_expires_at}</time></span>
-          <span><UiText text={"Absolute expiry: "} /><time dateTime={item.absolute_expires_at}>{item.absolute_expires_at}</time></span>
-          {!item.is_current ? <Button type="button" disabled={state.busy} onClick={(event) => openConfirmation("revokeOther", event.currentTarget, item.session_id)}><UiText text={"Revoke this other session"} /></Button> : null}
-        </li>)}</ul> : null}
-      </Card></UiElement> : null}
+      {(expanded || securityOpen) && summary ? <UiElement as={PrivateWorkspace} textProps={["label"]} label="Account security details">
+        <AccountSecurityPanel summary={summary}
+          researchPolicy={state.sessionPolicy === "r5-research-idle1800-absolute14400-v2"}
+          disabled={!authenticated || state.busy} inventoryBusy={inventoryBusy}
+          inventory={inventory?.epoch === state.epoch ? inventory.data : null} inventoryError={inventoryError}
+          onLoad={() => void loadSessions()} onConfirm={openConfirmation}
+          onCheck={() => { if (account.snapshot().status === "authenticated") void account.check(); }} />
+      </UiElement> : null}
     </div>
     {authenticated ? <Dialog open={Boolean(pending)} disableRestoreFocus
       slotProps={{ transition: { onExited: finishConfirmationExit } }}
       onClose={() => !account.snapshot().busy && setConfirmation(null)} aria-labelledby="session-confirmation-title">
-      <DialogTitle id="session-confirmation-title"><UiText text={"Confirm session action"} /></DialogTitle>
-      <DialogContent><p>{pending?.operation === "rotate" ? <UiText text={"Replace this session's credentials. Unsaved work in this tab will be cleared. The session row may stay the same."} /> : pending?.operation === "revokeAll" ? <UiText text={"Revoke all your application sessions, including this one. Unsaved work will be cleared and you will need to sign in again."} /> : pending?.operation === "revokeOther" ? <UiText text={"Revoke the selected other application session. This does not sign out the identity provider. Current work will be cleared while the session is checked again."} /> : <UiText text={"Sign out this application session and clear unsaved work. This does not sign out the identity provider or delete files you already saved."} />}</p></DialogContent>
+      <DialogTitle id="session-confirmation-title"><UiText text={accountActions[pending?.operation ?? "logout"].title} /></DialogTitle>
+      <DialogContent>
+        <p><UiText text={accountActions[pending?.operation ?? "logout"].description} /></p>
+        <p><UiText text="Your separate identity-provider login will stay signed in." /></p>
+        {pending?.operation !== "logout" ? <p><UiText text="Saved reports and downloaded files are kept when you sign out." /></p> : null}
+      </DialogContent>
       <DialogActions>
         <Button type="button" disabled={state.busy} onClick={() => setConfirmation(null)}><UiText text={"Cancel"} /></Button>
         <Button type="button" disabled={state.busy} onClick={() => {
@@ -224,7 +207,7 @@ function AccountPanel({ account, expanded = false, statusOnly = false, onOpen, o
           if (!pending || current.epoch !== pending.epoch || current.observation !== pending.observation ||
               current.status !== "authenticated" || current.busy) return;
           setConfirmation(null); void account.mutate(pending.operation, pending.id);
-        }}><UiText text={"Confirm session action"} /></Button>
+        }}><UiText text={accountActions[pending?.operation ?? "logout"].action} /></Button>
       </DialogActions>
     </Dialog> : null}
     <SessionRevocationDialog account={account} restoreFocus={finishConfirmationExit} />

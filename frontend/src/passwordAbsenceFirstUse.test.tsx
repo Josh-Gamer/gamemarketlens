@@ -1,5 +1,5 @@
 /** @vitest-environment-options {"url":"https://127.0.0.1:8443/"} */
-import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import App from "./App";
 import { AccountSessionProvider } from "./AccountSessionBoundary";
@@ -40,10 +40,11 @@ describe("R5 absent-history first-use presentation", () => {
       throw new Error("Unexpected request " + url);
     });
     const account = mount(fetcher);
-    expect(screen.getByRole("link", { name: "Library" })).toBeVisible();
+    const library = within(screen.getByRole("navigation", { name: "Product destinations" })).getByRole("link", { name: "Library" });
+    expect(library).toBeVisible();
     await waitFor(() => expect(account.snapshot().status).toBe("authenticated"));
     expect(document.body).not.toHaveTextContent(/reset.*password|wrong password|last_password_reset/i);
-    fireEvent.click(screen.getByRole("link", { name: "Library" }));
+    fireEvent.click(library);
     await act(async () => { await vi.dynamicImportSettled(); });
     await screen.findByRole("heading", { name: "Recent reports" });
     expect(fetcher.mock.calls.every(([url]) =>
@@ -58,15 +59,15 @@ describe("R5 absent-history first-use presentation", () => {
       data: null, warnings: [], errors: [{ code: "service_unavailable" }]
     }), { status: 503, headers: { "Content-Type": "application/json" } }));
     const account = mount(fetcher);
-    await screen.findByRole("button", { name: "Retry session check" });
+    await screen.findByRole("button", { name: "Check login status" });
     expect(account.snapshot().status).toBe("unavailable");
     expect(screen.queryByLabelText("Game name")).not.toBeInTheDocument();
     expect(document.body).not.toHaveTextContent(/wrong password|never.*reset|last_password_reset|account exists/i);
     await act(async () => { await Promise.resolve(); });
     expect(fetcher).toHaveBeenCalledTimes(1);
-    fireEvent.click(screen.getByRole("button", { name: "Retry session check" }));
+    fireEvent.click(screen.getByRole("button", { name: "Check login status" }));
     await waitFor(() => expect(fetcher).toHaveBeenCalledTimes(2));
-    await screen.findByRole("button", { name: "Retry session check" });
+    await screen.findByRole("button", { name: "Check login status" });
     expect(account.snapshot().status).toBe("unavailable");
     expect(screen.queryByLabelText("Game name")).not.toBeInTheDocument();
   });

@@ -31,10 +31,10 @@ afterEach(() => { accounts.forEach(account => account.dispose()); accounts.lengt
 describe("R5 account error controls through actual transport", () => {
   it.each([
     [200, "anonymous", "Sign in to continue.", "Sign in"],
-    [401, "anonymous", "Your session is no longer available.", "Sign in"],
-    [403, "unavailable", "This action is not available.", "Retry session check"],
-    [429, "unavailable", "Too many requests.", "Retry session check"],
-    [503, "unavailable", "We couldn't confirm your session. This doesn't mean it has expired.", "Retry session check"],
+    [401, "anonymous", "Your GameMarketLens login is no longer available.", "Sign in"],
+    [403, "unavailable", "This action is not available.", "Check login status"],
+    [429, "unavailable", "Too many requests.", "Check login status"],
+    [503, "unavailable", "We couldn't confirm your login status. This doesn't mean your login has expired.", "Check login status"],
   ])("renders bootstrap %i with an explicit next step and no replay", async (status, expected, note, action) => {
     const fetcher = vi.fn(async (url: string) => url === "/api/v1/auth/capabilities"
       ? json({ public_sign_up_enabled: false })
@@ -75,7 +75,7 @@ describe("R5 account error controls through actual transport", () => {
     expect(document.body).not.toHaveTextContent("PRIVATE-PROVIDER");
     expect(document.querySelector("script")).toBeNull();
     expect(fetcher).toHaveBeenCalledTimes(1);
-    expect(screen.getByRole("button", { name: "Retry session check" })).toBeEnabled();
+    expect(screen.getByRole("button", { name: "Check login status" })).toBeEnabled();
   });
 
   it("an explicit Retry checks session after an uncertain logout without repeating it", async () => {
@@ -90,7 +90,7 @@ describe("R5 account error controls through actual transport", () => {
     await act(async () => { await account.mutate("logout"); });
     expect(screen.getByRole("status")).toHaveTextContent("uncertain");
     expect(document.body).not.toHaveTextContent("PRIVATE-LOST-RESPONSE");
-    fireEvent.click(screen.getByRole("button", { name: "Retry session check" }));
+    fireEvent.click(screen.getByRole("button", { name: "Check login status" }));
     await waitFor(() => expect(account.snapshot().status).toBe("anonymous"));
     expect(fetcher.mock.calls.filter(([url]) => url === "/api/v1/auth/logout")).toHaveLength(1);
     expect(fetcher.mock.calls.filter(([url]) => url === "/api/v1/session")).toHaveLength(2);

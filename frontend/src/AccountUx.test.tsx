@@ -37,7 +37,7 @@ async function openSecurity(advanced = false) {
   expect(await screen.findByRole("region", { name: "Account security details" })).toBeVisible();
   expect(window.location.pathname).toBe("/account");
   expect(screen.getByRole("link", { name: "Account" })).toHaveAttribute("aria-current", "page");
-  if (advanced) fireEvent.click(screen.getByText("Session details / Advanced"));
+  if (advanced) fireEvent.click(screen.getByText("Technical details"));
 }
 
 describe("R4 account UX through actual AccountSession, BffTransport and App", () => {
@@ -69,10 +69,10 @@ describe("R4 account UX through actual AccountSession, BffTransport and App", ()
   it("offers one bounded retry on unavailable, without authorization or a private query", async () => {
     const pending = deferred<Response>(), fetcher = vi.fn().mockRejectedValueOnce(new TypeError("offline")).mockReturnValue(pending.promise);
     const { account } = setup(fetcher);
-    const retry = await screen.findByRole("button", { name: "Retry session check" });
+    const retry = await screen.findByRole("button", { name: "Check login status" });
     expect(screen.getByRole("link", { name: "Account" })).toHaveAccessibleDescription("Unavailable");
     expect(brand()).toBeVisible(); noAuthorization();
-    expect(screen.getAllByText("We couldn't confirm your session. This doesn't mean it has expired.")).toHaveLength(1);
+    expect(screen.getAllByText("We couldn't confirm your login status. This doesn't mean your login has expired.")).toHaveLength(1);
     expect(screen.queryByText("Your session could not be confirmed. Check again when ready.")).not.toBeInTheDocument();
     expect(screen.queryByLabelText("Game name")).not.toBeInTheDocument();
     fireEvent.click(retry); fireEvent.click(retry);
@@ -80,7 +80,11 @@ describe("R4 account UX through actual AccountSession, BffTransport and App", ()
     expect(retry).toBeInTheDocument(); expect(retry).toBeDisabled();
     noAuthorization(); expect(fetcher).toHaveBeenCalledTimes(2);
     await act(async () => { pending.resolve(json(active)); await account.check(); });
-    expect(await screen.findByLabelText("Game name")).toBeVisible();
+    expect(account.snapshot().status).toBe("authenticated");
+    const workspace = await screen.findByRole("region", { name: "Protected report workspace" });
+    // Observe the real lazy boundary before querying its deferred input.
+    await act(async () => { await vi.dynamicImportSettled(); });
+    expect(await within(workspace).findByLabelText("Game name")).toBeVisible();
     expect(fetcher).toHaveBeenCalledTimes(2);
   });
   it("folds technical values and only fetches inventory on an explicit request, retaining management confirmations", async () => {
@@ -91,26 +95,26 @@ describe("R4 account UX through actual AccountSession, BffTransport and App", ()
     setup(fetcher); await screen.findByLabelText("Game name"); noAuthorization();
     expect(screen.getByRole("link", { name: "Account" })).toHaveAccessibleDescription("Signed in");
     expect(screen.queryByText(active.session.session_id)).not.toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Check session again" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Check login status" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Account & security" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Sign out" })).not.toBeInTheDocument();
     expect(screen.getByRole("region", { name: "Account" })).toHaveAttribute("data-session-quiet", "true");
     await openSecurity(); expect(fetcher).toHaveBeenCalledTimes(1);
     expect(screen.getByText(active.session.session_id)).not.toBeVisible();
-    expect(screen.getByRole("button", { name: "Rotate current session" })).not.toBeVisible();
-    fireEvent.click(screen.getByRole("button", { name: "Show or refresh my sessions" }));
-    expect(await screen.findByText("firefox / linux")).toBeVisible();
-    for (const label of ["Revoke this other session", "Revoke all my sessions"]) {
+    expect(screen.getByRole("button", { name: "Replace login credentials", hidden: true })).not.toBeVisible();
+    fireEvent.click(screen.getByRole("button", { name: "Show or refresh logins" }));
+    expect(await screen.findByText("Firefox / Linux")).toBeVisible();
+    for (const label of ["End this login", "Sign out everywhere"]) {
       fireEvent.click(screen.getByRole("button", { name: label }));
       const dialog = screen.getByRole("dialog");
-      expect(dialog).toHaveTextContent(/application session/);
+      expect(dialog).toHaveTextContent(/login/);
       fireEvent.click(within(dialog).getByRole("button", { name: "Cancel" }));
       await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
     }
     expect(fetcher).toHaveBeenCalledTimes(2);
-    fireEvent.click(screen.getByText("Session details / Advanced"));
+    fireEvent.click(screen.getByText("Technical details"));
     expect(screen.getByText(active.session.session_id)).toBeVisible();
-    expect(screen.getByRole("button", { name: "Rotate current session" })).toBeEnabled();
+    expect(screen.getByRole("button", { name: "Replace login credentials" })).toBeEnabled();
   });
   it("clears history navigation before a changed credential can initialize a replacement private tree", async () => {
     const fresh = deferred<Response>();
@@ -172,7 +176,7 @@ describe("R4 account UX through actual AccountSession, BffTransport and App", ()
     await openSecurity(true);
     const details = screen.getByRole("region", { name: "Account security details" });
     fireEvent.click(screen.getByRole("button", { name: "Sign out" }));
-    const confirm = within(screen.getByRole("dialog")).getByRole("button", { name: "Confirm session action" });
+    const confirm = within(screen.getByRole("dialog")).getByRole("button", { name: "Sign out of GameMarketLens" });
     let checking!: Promise<void>; act(() => { checking = account.check(); });
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument(); expect(details).not.toBeVisible();
     expect(document.getElementById("account-session-status")).toHaveFocus();

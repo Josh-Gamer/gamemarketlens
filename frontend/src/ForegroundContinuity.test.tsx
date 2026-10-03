@@ -36,6 +36,7 @@ async function selectedWorkspace(bindSteam = true) {
   accounts.push(account);
   render(<StrictMode><AccountSessionProvider account={account}><App /></AccountSessionProvider></StrictMode>);
   fireEvent.click(screen.getByRole("link", { name: "Research" }));
+  await act(async () => { await vi.dynamicImportSettled(); });
   const input = await screen.findByLabelText<HTMLInputElement>("Game name");
   expect(input).toHaveRole("textbox");
   fireEvent.change(input, { target: { value: "Synthetic Lantern" } });
@@ -101,8 +102,8 @@ describe("G18F.1 foreground continuity through the real App and BFF transport", 
     expect(lease.current()).toBe(true); expect(cleanup).not.toHaveBeenCalled();
     fetcher.mockResolvedValueOnce(json(touched));
     fireEvent.click(screen.getByRole("link", { name: "Account" }));
-    fireEvent.click(screen.getByText("Session details / Advanced"));
-    fireEvent.click(screen.getByRole("button", { name: "Check session again" }));
+    fireEvent.click(screen.getByText("Technical details"));
+    fireEvent.click(screen.getByRole("button", { name: "Check login status" }));
     await act(async () => { await account.check(); });
     expect(account.snapshot().epoch).toBe(epoch);
     fireEvent.click(screen.getByRole("link", { name: "Research" }));

@@ -64,7 +64,7 @@ export function PrivateSessionGate({ account, label, children, preserveReading =
   return <div className={styles.frame} data-session-layout={readable ? "revalidating" : pending ? "pending" : "confirmed"}>
     {/* An empty SVG's native height attribute reserves measured geometry without inline styling or private content. */}
     {hidden ? <svg aria-hidden="true" focusable="false" width="1" height={size.current} className={styles.spacer} /> : null}
-    <div hidden={!hidden} aria-hidden="true" className={styles.placeholder}><UiText text={"Checking session…"} /></div>
+    <div hidden={!hidden} aria-hidden="true" className={styles.placeholder}><UiText text={"Checking login status…"} /></div>
     <section ref={workspace} aria-label={t(label)} hidden={hidden} inert={hidden} className={styles.workspace}
       onClickCapture={(event) => { if (account.snapshot().status !== "authenticated") { event.preventDefault(); event.stopPropagation(); } }}
       onChangeCapture={(event) => { if (account.snapshot().status !== "authenticated") event.stopPropagation(); }}

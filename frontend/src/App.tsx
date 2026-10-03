@@ -10,6 +10,7 @@ import { getHealth } from "./api";
 import { AccountControls, PrivateWorkspace, useAccountSession } from "./AccountSessionBoundary";
 import { useSyncExternalStore } from "react";
 import type { AccountSession } from "./accountSession";
+import { useSignInNavigation } from "./useSignInNavigation";
 import { EnvelopeMessages } from "./EnvelopeMessages";
 // Research and capacity own the report validators; load them only on private routes.
 import {
@@ -79,6 +80,7 @@ function ProtectedApp({ account }: { account: AccountSession }) {
 }
 function ApplicationContent({ ready = true, epoch = 0 }: { ready?: boolean; epoch?: number }) {
   const account = useAccountSession();
+  const signIn = useSignInNavigation(account);
   const location = useLocation();
   const navigate = useNavigate();
   const priorEpoch = useRef(epoch);
@@ -171,10 +173,10 @@ function ApplicationContent({ ready = true, epoch = 0 }: { ready?: boolean; epoc
     });
   }
 
-  return <SiteFrame
+  return <SiteFrame onSignIn={signIn}
     account={<AccountControls expanded={destination === "account"}
       statusOnly={destination !== "account" && destination !== "login"}
-      onSignIn={destination === "account" ? () => { void navigate("/login"); } : undefined} />}
+      onSignIn={signIn} />}
     accountIntro={destination === "account" || destination === "login" ? <AccountPageIntro login={destination === "login"} /> : undefined}
   >
     {destination === "overview" && <OverviewPage />}

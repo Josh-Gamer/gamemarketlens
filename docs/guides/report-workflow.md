@@ -188,11 +188,25 @@ Identity matching does not prove Store content was acquired. **Add page content 
 
 For a first local extension target, use **Advanced: local development**, enable local targets and select the exact address before Check/Send. The formal package and the offline acceptance package have separate permissions and content boundaries. See the [extension workspace](../../webextension/README.md). GameMarketLens received means acknowledgement; Generate with supplement and confirmed Save are separate actions.
 
-## Sessions and errors
+## Login, account access and errors
 
-The branded **/login** entry starts the existing hosted identity flow; the
-application does not collect a password. Login-domain adoption and preservation
-of existing account bindings require their separate migration acceptance.
+The header login status opens an account menu. **Sign in** from that menu or
+Account visits **/login** and continues to the existing secure identity page
+with one deliberate click. Opening **/login** directly does not start a request
+until Sign in is clicked. A failed attempt requires an explicit status check
+and new action; browser Back/Forward does not replay it. The application never
+collects a password. Login-domain adoption and existing account bindings retain
+their separate migration acceptance.
+
+**Account** groups the current login and its UTC deadlines, login protection
+guidance, and records loaded only on request. Technical IDs and credential
+replacement are in collapsed **Technical details**. The menu's **Sign out**
+opens a confirmation: it ends the current GameMarketLens login and clears
+unsaved work, while saved reports/downloads and the separate identity-provider
+login remain. Ending another login and signing out everywhere have distinct
+confirmations; sensitive actions retain their separate reauthentication.
+The [item27 record](../project/account-login-experience.md) distinguishes
+implementation from completed browser and hosted acceptance.
 
 Ordinary background checks may temporarily hide private content while retaining same-epoch layout. Hard invalidation clears private state. Sign in and Retry are explicit; failed authentication does not replay a research operation. Sensitive confirmation can preserve the ordinary session while requiring fresh purpose-bound authentication. The [runtime baseline](../project/runtime-baseline.md) owns adopted timing and error facts.
 
