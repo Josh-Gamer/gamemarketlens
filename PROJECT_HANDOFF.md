@@ -86,8 +86,8 @@ failure and corrected second rehearsal are preserved in the primary record.
 The later SC9 production receipt supersedes that rehearsal's pending adoption.
 Real translation quality/native PDF remain open after the renewed generation's
 third-call failure. Its exact cause was not logged and remains unknown.
-Content-free diagnostics now have57 focused tests and four-file Ruff/format/
-strict-typing acceptance; material delivery/CI/deployment remain pending.
+Content-free diagnostics passed57 focused tests and four-file Ruff/format/
+strict typing; complete CI, delivery and deployment are recorded above.
 No prompt/schema/policy/retry change or database migration is included.
 Original JSON and fallback-English PDF downloads reached disk; this does not
 accept translated PDF, native Save As or real200%.
