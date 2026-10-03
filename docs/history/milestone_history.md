@@ -10,8 +10,11 @@ records the completed baseline retry and five extra007 reports/translations,
 A3/5 with both anomaly samples. New request anchors preserve currency; exact
 saved metadata-owner matching localizes PDF body labels while retaining full
 appendix context.111 focused tests, ten-file lint/format/typing and64 synthetic
-PDF pages passed; failed fixture/type/probe feedback is preserved. Material CI,
-deployment, live v14 export and the newly authorized ten-game batch are pending.
+PDF pages passed; failed fixture/type/probe feedback is preserved. Material baa0dc1
+was delivered feature/FF/main with native/connector agreement. CI37114446119/
+job111178401902 passed10684/two existing skips,741-file dual-platform typing,
+956-file format, lint and guarded CLI. Render dep-db0d2r3m8hqs73cve4ng is Live,
+1m25s. Live v14 export and the newly authorized ten-game batch remain open.
 SC10/schema/policy and the separate item27 frontend draft are unchanged.
 Native reader/Save As/real200% acceptance is not inferred from rendered pages.
 

@@ -20,9 +20,13 @@ new translation requests protect currency and amount together. Old v1 reports
 remain readable and immutable. No schema, policy or migration changes SC10.
 111 distinct focused tests, ten-file Ruff/format/strict typing and all64 CN/TW
 fixture pages passed; each PDF has416 valid destinations. Initial fixture/type/
-probe feedback is preserved. Complete backend/dual-platform typing/CLI remain
-material-CI-owned. Material delivery, live v14 export and ten-game acceptance
-remain pending. Native reader/Save As and real200% are NOT RUN here.
+probe feedback is preserved. Material baa0dc1edc19a36625f0314a0cd6668fe46066a7
+was delivered feature/FF/main with fresh native and connector reconciliation.
+CI37114446119/job111178401902 passed10684 backend/two existing skips,
+741-file Linux/win32 typing,956-file formatting, lint and both guarded CLI paths.
+Unchanged frontend/extension were scope-skipped. Render dep-db0d2r3m8hqs73cve4ng
+is Live at baa0dc1,1m25s. Live v14 export and ten-game acceptance remain open;
+native reader/Save As and real200% are NOT RUN here.
 A stale Library count after same-scope generation remains an item27 follow-up;
 the separate frontend draft is excluded. Earlier v13 and protected-anchor CI,
 deployment and failure evidence remain in the primary record.
