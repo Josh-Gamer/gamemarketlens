@@ -6,6 +6,16 @@ This is a rolling snapshot, not an append-only history. Start with [AGENTS](AGEN
 
 ## Fresh authority and baseline
 
+[PDF heading alignment](docs/project/report-language-translations.md#pdf-chapter-title-alignment-correction--october3)
+centers titles, multiline blocks and numbers by embedded font metrics in v19.
+44 focused cases and five-file lint/types passed. Three-language before/after
+reports retain83 pages/1213 valid destinations and identical body positions;
+all63 affected headings including long-title samples passed visual/ink-bound
+checks. Corrected temp-verifier failure and receipts remain in the primary record.
+Material CI/deployment, hosted export and native reader acceptance remain open.
+No browser layout, saved original, translation, schema or provider call changes.
+Item27 draft stays separate; known fixes and needed acceptance precede new tests.
+
 [Qualified IGDB-pair correction](docs/project/report-language-translations.md#concentrated-qualified-igdb-pair-correction--october3)
 preserves all Wikidata IDs while requiring complete official ID/URL pairs and
 fresh type/reverse-ID checks to distinguish the main game from editions.

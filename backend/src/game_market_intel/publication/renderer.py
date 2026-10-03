@@ -291,11 +291,19 @@ class _Layout:
         self.anchor(key, title, level)
         self.rect(M, self.y - height, WIDTH, height, "#10202F")
         self.rect(M, self.y - height, 4, height, self.accent)
+        center = self.y - height / 2
         if number:
-            self.line(number, M + 16, self.y - 42, 33, "#74D4E4", True)
+            ascent, descent = pdfmetrics.getAscentDescent(_font(number, True), 33)
+            self.line(
+                number, M + 16, center - (ascent + descent) / 2, 33, "#74D4E4", True
+            )
             self.rect(M + 65, self.y - height + 13, 0.6, height - 26, "#395461")
+        # Center the complete text block using the actual embedded fallback font.
+        ascent = pdfmetrics.getAscent(_font(rows[0], True), 19)
+        descent = pdfmetrics.getDescent(_font(rows[-1], True), 19)
+        baseline = center + ((len(rows) - 1) * 26 - ascent - descent) / 2
         for i, row in enumerate(rows):
-            self.line(row, M + inset, self.y - 31 - i * 26, 19, "#FFFFFF", True)
+            self.line(row, M + inset, baseline - i * 26, 19, "#FFFFFF", True)
         self.y -= height + 17
 
     def metric_cards(

@@ -1296,4 +1296,56 @@ No live provider/model/account call was made. Backend-only changes do not alter
 frontend, PDF/native or real200% acceptance. Material CI, hosted deployment and
 live regression are not yet observed. The new user-reported PDF chapter-title
 vertical alignment, item27 draft and needed user acceptance remain open.
-The new ten-game batch stays held until known fixes are resolved.
+That new ten-game batch stays held until known fixes are resolved.
+
+## PDF chapter-title alignment correction — October3
+
+Status: implementation and focused presentation evidence for the author's PDF
+screenshot. The dark chapter bands positioned19pt title baselines and33pt numbers
+with unrelated fixed offsets. CJK fallback glyphs consequently sat visibly high.
+The renderer now uses each actual embedded font's ascent/descent and a common
+band center. Multiline titles center as one block; numbers center beside that
+block, and unnumbered appendix headings use the same calculation. Band dimensions,
+line spacing, reserved pagination space and body flow remain unchanged.
+
+The template advances from v18 to v19 to distinguish regenerated presentation.
+This changes derived export only: saved research, translations, fonts, source
+content, account data, publication authorization and model/provider calls do not
+change. Previously downloaded files remain their old bytes; a fresh export can
+use the new layout without regenerating or retranslating research.
+
+Verification:44 existing publication/translation/edition/HTTP-PDF cases passed;
+five-file Ruff format/lint and focused strict typing passed. Three before/after
+synthetic full reports cover English/CN/TW:27/28/28 pages,397/408/408 valid internal
+destinations. Non-heading body text/coordinates, page counts and link counts are
+identical to their baseline; no replacement character was found. Poppler rendered
+all83 final report pages and four additional long-title specimen pages to PNG.
+All63 affected chapter/appendix/specimen headers were visually reviewed in exact
+rendered crops, plus the complete Chinese page containing chapters10–12.
+An independent outline-bound measurement checked117 title/number blocks:
+maximum ink-center deviation1.976pt, with more than8pt of vertical padding and
+no clipping. Long English three-line and Chinese two-line samples passed.
+
+Final synthetic PDF receipts, SHA-256:
+
+- English312050 bytes:129b29370596badf6a41e3e71988cff7dac3f46a2f0cfe2de7afab83034ecf82.
+- CN393320 bytes:0c979536045a5542fd6f981b6da00de128db3f28ae535036b5c0b8a8d067cba9.
+- TW403478 bytes:2c665ec4b0895ba4f5b0d521391f8921de8b15ee2dada8f59b798ab7f349712f.
+- Four-page long-title specimen:b835244ee9d3aa35c6499d9b9f354f7d22d840c32276d528175fa04b0ac0b942.
+
+PNG signature/IHDR/chunk CRC/dimensions and hashes were independently checked;
+artifacts and synthetic before/after position records remain outside Git. The
+initial external verifier could not import its test-helper module from the temp
+directory; it was corrected to use the same explicit fixed timestamp, then
+passed. Read-only missing-path/wildcard probes and a console-only Unicode display
+issue did not modify repository inputs or enter visual evidence. No required
+test failure remains, no new behavior-mirroring unit test was added, and complete
+applicable suites remain material-CI-owned rather than rerun locally.
+
+Current guides, README, architecture, positioning, walkthrough and synthetic sample
+boundaries were reviewed: this alignment needs no workflow/contract rewrite.
+Native PDF reader/Save As, hosted v19 export and real Chrome200% are NOT RUN.
+This PDF-only change does not change browser layout or global Web typography.
+Material CI/deployment are not yet observed. Necessary user-assisted acceptance
+will be batched after known fixes; item27 draft remains separate and the next
+ten-game live batch is still held.

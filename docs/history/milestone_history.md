@@ -2,6 +2,16 @@
 
 Status: bounded historical entries with compatibility navigation. The [handoff](../../PROJECT_HANDOFF.md) owns current adopted facts. Historical approvals/windows cannot be inherited.
 
+## October3 — Center PDF chapter titles and numbers
+
+[Primary record](../project/report-language-translations.md#pdf-chapter-title-alignment-correction--october3)
+records v19 font-metric centering for CJK/English and multiline/appendix headings.
+44 existing focused cases plus five-file lint/types passed;83 report pages retain
+1213 destinations/body coordinates, and63 rendered headers passed visual and
+independent ink-bound review. Synthetic receipts and corrected temp-import failure
+remain outside/in the primary record respectively. CI/deployment/hosted/native
+acceptance are unobserved; no new research is started and item27 stays separate.
+
 ## October3 — Preserve qualified Wikidata IGDB pairs
 
 [Primary record](../project/report-language-translations.md#concentrated-qualified-igdb-pair-correction--october3)
