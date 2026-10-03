@@ -37,6 +37,6 @@ for (const use of ["pdf", "presentation"] as const) {
     const result = await transport[use](id, permit());
     expect(result.ok).toBe(pass);
     expect(fetcher).toHaveBeenCalledTimes(1);
-    if (result.ok) expect(Array.from(use === "pdf" ? result.data as Uint8Array : (result.data as { bytes: Uint8Array }).bytes)).toEqual(Array.from(bytes));
+    if (result.ok) expect(Array.from(result.data.bytes)).toEqual(Array.from(bytes));
   });
 }

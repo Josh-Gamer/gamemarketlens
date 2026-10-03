@@ -1,0 +1,417 @@
+# Report language and source-bound translations
+
+Role: current implementation work for approved backlog item14.
+Started October2,2026 from ccdf386aa582206bf1546f01595f0dd1f25ab8b6.
+The preserved draft resumed on codex/report-language-delivery at reconciled
+pushed main40122c1a7ee98ec12d91b214b9ddc37c0ad2f5f5 after item25 live acceptance.
+This is not deployed acceptance or a source/model permission expansion.
+
+## Author-selected behavior
+
+Choose one report language before Generate: English, Simplified Chinese or
+Traditional Chinese. Default to the current interface language until the author
+makes an explicit selection. Saved web/PDF use the chosen report language.
+Interface changes, reopening and export never translate or call a model.
+Same-scope children retain the parent's report language. A different language
+requires a new explicit root; original reports and downloads remain unchanged.
+
+Reader translations are labelled AI translation, linked to exact original text
+and existing evidence references. Originals remain accessible. Translations are
+presentation, never additional facts, source agreement or support for a chapter.
+Numeric/date/URL anchors are checked; correspondence checks do not prove linguistic
+quality. Unsupported sections retain evidence-insufficient status. Text without
+model-use permission remains original with an explicit untranslated disclosure.
+
+## Implementation boundaries
+
+An additive optional presentation and descriptor language preserve old canonical
+serialization when absent. Strict projection validates exact translation-unit IDs,
+original text hashes, permission, complete allowed coverage, bounds and anchors.
+Repeated claims reuse one fact translation; critic excerpts keep outlet attribution
+and their exact typed entry. Quotes, facts, source IDs, classifications and source
+outcomes are not replaced or translated into new evidence.
+
+The author selected a separate third translation call on October2. Preserve
+the first two research stages. Translate only their completed reader units;
+no automatic retry, tools, browsing or hidden calls. Durable translation failure
+and explicit translation-only recovery must preserve completed research.
+Review output capacity and accounting before activating this path: the existing
+two-stage policy and6144 synthesis ceiling do not authorize a third dispatch.
+Any revised finite policy needs exact migration, settlement and restricted-PG
+validation before production adoption. The local SC9 implementation below
+supersedes this initial no-SQL draft; production remains on SC8 without a
+translation policy or third-call adoption.
+
+For PDF, the author proposed translated body text with originals in a rear
+appendix and bidirectional internal links. Use one original entry per text unit,
+with a return link to each body occurrence, preserving attribution and citations.
+The web reader keeps in-place original disclosures. The October2 local prototype
+now implements that navigation; it is not native/live PDF acceptance.
+
+### Durable execution decision, partially implemented
+
+Persist the completed research through the existing owner-authorized publication
+before dispatching the independent translation. A separately bound translation
+attempt must identify that immutable report, its canonical hash, requested
+language, prompt/model/policy, and exact source units. Translation-only recovery
+uses those saved units and no supplier calls; opening or exporting never starts it.
+This avoids retaining completed research only in the process during the third
+call. The browser may initiate that one translation as part of the original
+Generate action, after confirmed publication and a fresh authenticated/CSRF gate.
+A reopened incomplete attempt needs an explicit user action.
+
+Successful saved presentation is immutable. Failure, known settlement and unknown
+usage remain distinct. No unknown dispatch or commit may be retried automatically,
+and no presentation failure may overwrite original evidence, source use or cost.
+A new language requires a new root. Same-scope children keep the chosen language.
+Report deletion and account lifecycle must govern the bound presentation too.
+The selected design needs a separately reviewed, restricted-PG-tested additive
+store/admission; it must not replace the current source/locking functions.
+The source-bound saved artifact contract now validates owner, report, language,
+exact canonical bytes and ordered source-unit digests on both write and read.
+It can project a reader view without replacing canonical downloads. The original
+report may be saved and reopened before translation; a missing presentation is
+explicitly disclosed and does not trigger another request. Protected generation
+now carries the chosen language through ordinary and Steam-supplement roots;
+continuations obtain it from the saved parent, never the request. Historical
+execution scopes reject the new option. The later HTTP/storage checkpoint below
+supersedes the initial unwired draft: local third-call admission and persistence
+are now connected. Interrupted-attempt operations and final acceptance remain open.
+
+A pure attempt-receipt contract now distinguishes reserved, dispatched, settled,
+completed, failed-before-dispatch, failed-after-known-settlement and uncertain.
+Terminal receipts cannot be reopened; only known failures may authorize a new
+explicit attempt. An interruption keeps any known amount and dispatch time.
+This contract does not prove a database commit or authorize a model call.
+
+## Verification ownership
+
+Local: exact-worktree Setup/interpreter checks; focused source-correspondence,
+legacy byte compatibility, request/continuation, model fake-transport, source
+permission, web/PDF parity and filename tests; affected lint/types.
+Browser: generation-language controls, preserved selection, report language,
+original/translation access, focus/keyboard and320/390/640 reflow; actual200%
+where applicable. PDF uses native bytes and all-page visual inspection.
+CI: complete material backend/typing/CLI/frontend/extension checks and builds.
+Restricted task-PG checks cover any changed publication/policy storage behavior.
+Live generation, PDF, installation or production migration are not inferred
+from static/synthetic checks. Remaining26-item work remains active.
+
+## Current state
+
+October2 local implementation: optional source-bound presentation and language,
+a versioned one-attempt prompt, an opt-in cost ceiling that leaves all current and
+historic two-stage policies unchanged, PDF appendix return links, and a web reader
+with saved-language copy plus original disclosures. Typed IGDB/Wikidata release
+contexts retain deterministic formatting instead of being sent as model prose.
+Server validation checks source digests; the client additionally rejects graph,
+permission, numeric/URL, coverage, bounds and control-character drift.
+
+| Local evidence | Actual result and limits |
+| --- | --- |
+| Cost/domain |207 focused tests passed. Initial normal/refusal fixtures omitted SDK cache_write_tokens; corrected to explicit0. No production third-stage authorization |
+| Translation service |32 focused tests passed; one dispatch, no provider retry, disallowed units omitted and originals unchanged. Initial collection import and four long lines corrected |
+| PDF projection |16 focused publication/reader/projection cases passed. The27-page synthetic PDF was rendered by Poppler, all27 pages visually inspected, with no clipping, overlap, missing glyph or stranded heading found. Actual PDF destination coordinates and every original/return target passed; no native-reader or real translation quality claim |
+| Types/lint |Earlier10-file and subsequent7-file strict mypy subsets passed. Initial two test typing errors and format-only issues were corrected. Final combined affected checks remain due |
+| Web reader |TypeScript build/typecheck passed. Canonical focused Vitest:6 files,47 tests passed, zero attributable Vitest processes before launch; no worker/retry/assertion changes. Three saved languages, original disclosure, UI-language changes, reopen without requests, hostile plain text and existing date readers covered |
+| Latest backend |44 focused language/service/export-integrity cases passed after typed-date exclusion and schema regeneration. Generated frontend schema matches the backend contract |
+| Bound artifact |46 focused artifact/language/service cases passed, including owner/report/language/source-byte substitution, bounded read/write and pending original compatibility;18-file combined lint/format/typing passed |
+| Generation language |52 focused backend generation/Steam-choice/ingress/API cases passed.19 subsequent protected-history/API cases passed, including exact original downloads and other-owner denial while translation is absent.9 affected files pass Ruff, format and strict typing |
+| Language controls |44 cases across three focused frontend files passed, including all default languages, explicit-choice persistence, mismatched response rejection and existing title focus/supplement behavior. Earlier25 reader/guidance cases and the latest TypeScript check also passed |
+| Attempt recovery |43 focused receipt-transition cases passed. No terminal/unknown receipt becomes retry authority; known billed usage survives interruption. Two-file lint/format/typing passed after corrections. This is domain evidence, not restricted-PG concurrency or crash recovery |
+| Remaining gates |Durable translation execution, finite policy/admission, restricted PG, further continuation/supplement language regressions, full PDF copy localization, complete material CI, browser/focus/reflow/real200%, live one-language generation and native PDF acceptance remain open |
+
+The synthetic PDF and test temporary directory remain repository-external and
+contain invented fixtures only. Exact edit preconditions stopped prospective
+insertions before write where an old span would have remained; larger surrounding
+literal context resolved those edits. A new-file newline precondition likewise
+stopped before creating a file; the explicit LF terminator resolved it. Failed
+read-path/glob commands are not product test failures or successful verification.
+Generation wiring initially had three import-order errors and new-test long-line
+errors; exact edits corrected them and the nine-file lint/format/typing check
+passed. Receipt code had long-line/format errors and one redundant test cast.
+A too-short replacement guard stopped the cast removal after its import was
+removed, producing an undefined-name draft; the wider exact edit resolved it.
+The language control's flex basis was corrected during review to avoid column-
+height expansion; actual browser layout remains pending.
+
+### Additive storage and execution checkpoint
+
+October2 draft r9rt0038/SC9 adds three RLS-protected translation tables and four
+bounded functions. It seeds no policy or permission and preserves every existing
+row and source function. Original publication precedes the third call. Translation
+uses short committed transactions and model IO holds no SQL lock. Report/account
+removal deletes derived prose while retaining cost/attempt receipts.
+
+Task-only PostgreSQL18.6 passed migration rollback, preserved rows/source functions,
+restricted application/password/operator profile admission, one concurrent winner,
+one dispatch, idempotent known settlement, immutable translation, owner isolation,
+original bytes, report deletion and explicit retry fencing. Real service/fake
+transport checks passed lock acquisition during model IO, settlement before
+correspondence rejection, cancellation and read-only reopen. Zero real model/
+provider calls and no production SQL. Draft catalog:
+bc86def0be3f140fec73422cc1b5a5beb39fd4aea55f5b6bc695ba8c02165715.
+
+Earlier task-PG failures remain evidence: restricted marker execution was replaced
+by catalog inspection; the synthetic Luna output fixture used the wrong ceiling;
+the fixture omitted its explicit research switch and later exceeded five reports.
+Policy SELECT was narrowed to its granted column. A service proof field typo was
+corrected. The first full SC9 admission run rejected two missed capability checks;
+after correction a fresh cluster passed every restricted-login consumer.
+Temporary restricted-session diagnostics were diagnosis only, not login evidence.
+Failed containers/volumes remain task-local. A54-case cost/provider/service rerun
+and affected strict typing passed; latest four-file lint/format also passed.
+
+### HTTP, reader and inactive-policy checkpoint
+
+October2 follow-up connects owner-authorized GET/POST translation routes, a
+request-owned model client, SC9 application resources and PDF projection from
+saved translation bytes. GET, reopen and PDF never instantiate the model client.
+POST rechecks session/report ownership before releasing a result; original
+JSON/Markdown and the PDF canonical hash remain bound to the saved original.
+The focused HTTP/runtime boundary checks passed18 cases. The first draft failed
+because a fixture invoked a synchronous PDF fixture inside an existing event
+loop; moving fixture preparation outside that loop fixed it. Route manifest
+expectation17 became19 with the two new bounded operations. Strict test typing
+needed the repository's source/unit/integration import paths, not a dependency
+repair.
+
+The authenticated frontend now starts one independent translation after confirmed
+joint publication (including child and supplement paths), displays the original
+while pending, reads saved state on reopen, and offers explicit known-failure
+retry with the prior attempt ID. Unknown responses only offer status inspection.
+Account invalidation/report deletion drop late private results. Translation does
+not replace canonical originals used by artifact/PDF access checks or take focus
+from the report title. Three-language notices and actual exported-language PDF
+filenames are wired; the server's validated filename handles completion between
+reader load and download. Legacy fallback names remain supported.
+
+Latest54 focused cases across the reader, workflow, translation store and PDF
+download passed, plus16 private-cache cases, TypeScript,33 focused backend
+PDF/translation/name cases, eight-file Ruff/format and seven-file strict typing.
+A format-only draft failure was corrected by an exact edit. TypeScript found the
+old PDF byte-array assertion in the generic private-cache test after PDF results
+gained a validated filename; it now checks the same exact bytes through the
+shared bytes field. All cache rejection assertions remain.
+
+Translation inspect no longer requires current model-accounting/configuration
+rows. Fresh task-PG10 passes empty-policy reads, disabled-policy saved reads,
+restricted migration/rollback, all SC9 application/password/operator consumers,
+preserved SC8 data/source functions and the prior service/concurrency cases.
+The reviewed current draft catalog supersedes the preceding draft fingerprint:
+60555f3daf2c8c7766eb4221613280d46f0aa30abaf61d31716962c8749f3858.
+The preliminary rolled-back catalog probe first failed because raw driver SQL
+interpreted PostgreSQL percent syntax as placeholders; SQLAlchemy text execution
+corrected that diagnostic. No production operation or raw provider call occurred.
+Task clusters9/10 are stopped with volumes retained.
+
+Account lifecycle edges, interrupted-attempt operational recovery, the remaining
+structured PDF copy, and combined acceptance remain due. Unknown attempts
+currently retain money and an active slot; this unresolved operational behavior
+is not ready for adoption. Complete CI/browser/native/live gates remain open.
+
+### PDF navigation, sample notes and mixed-language wrapping checkpoint
+
+October2 local follow-up adds explicit en/zh-CN/zh-TW application copy for the
+fourteen chapter titles, contents, evidence states, navigation, appendix headings,
+metadata labels, publication notices and source-sample notes. Only application
+templates are localized; provider names, IDs, original facts, source limitations,
+canonical bytes and saved translation bindings are not passed through a general
+text replacement. Counts retain their typed evidence ownership. Missing or pending
+translations still use the original PDF; these labels do not authorize translation.
+
+The33 existing PDF/translation cases passed before the final wrapping change.
+The latest17 focused translation/navigation, sample-note and pagination cases pass,
+including separate Simplified/Traditional count and unknown-denominator checks.
+Six-file Ruff, format and strict mypy pass. Initial E501/import-order findings
+were corrected by exact edits; a mistyped renderer test path collected no tests
+and was corrected to the actual PDF test module. Exact-edit precondition rejections
+made no writes. Two distinct renderer writes encountered confirmed Windows mapped
+file contention; same-target read-back/full-diff review preceded the identical
+successful retry. No process/permission repair or copy-back was used.
+
+A27-page synthetic Chinese PDF was rendered by Poppler and all pages visually
+reviewed. That review found premature wrapping at an early Latin space before a
+Chinese passage. Character-boundary wrapping fixes it while tests retain all
+characters and maximum line width. The latest rendered27 pages have valid PNG
+signatures/IHDR/CRC and703x994 dimensions. Only pages3/27 differ from the reviewed
+prior render; both were re-inspected, without clipping or overlapping text.
+Latest PDF SHA-256:
+a2150192c043d593c89a520aa93461f309bf717f9e7e0eb434b59b4b01b48f93.
+This is offline layout evidence, not linguistic model quality, browser download,
+native Save As, real200%, live report or whole-item acceptance. Synthetic files
+remain in the existing task-owned temporary root.
+
+The cost contract explicitly requires possibly dispatched work to keep money and
+execution occupancy. No timeout-based release or automatic retry was added.
+Interrupted-attempt recovery still needs a bounded operational design with actual
+unknowns retained. Pricing/critic structured presentation, claim labels and scope
+copy still need complete localization before item14 delivery. Their originals
+must remain exact in the appendix.
+
+### Known-stage recovery and date-language checkpoint
+
+October2 follow-up adds one append-only recovery table and an operator-only
+function. After translation admission is closed, an exact attempt ID, prior stage
+and update timestamp can close a reserved or known-settled stage. The shared
+global/owner lock order fences late dispatch/publication. Reserved money is
+released once; settled money is unchanged. The original report is untouched.
+The recovery receipt retains the previous stage, time, reservation and settlement.
+Repeated exact execution returns that receipt without another release. Runtime,
+password receiver and checker principals cannot perform recovery or rewrite its
+audit. There is no HTTP recovery endpoint or timeout-based clearing.
+
+Operational use requires applicable operator authority: close translation
+admission with the unchanged policy, inspect only the chosen attempt's minimal
+stage/time/counters, submit that exact reviewed tuple, independently read back the
+receipt and both counters, then restore the prior admission setting. A changed
+stage/time requires new inspection. Never infer unsent status from elapsed time.
+Dispatched/uncertain attempts are deliberately ineligible: their money and active
+slot remain held under the existing cost contract. This implementation does not
+supply external usage reconciliation or authorize an exception for unknown usage.
+
+A rolled-back diagnostic on task-PG10 produced the expected catalog; no diagnostic
+SQL remained committed. Fresh task-PG11 then passed the real restricted migration,
+rollback, all application/password/operator admissions, preserved SC8 rows/source
+functions, prior execution matrix and new recovery cases. The current draft
+fingerprint supersedes the preceding local fingerprint:
+fe315258f57620769d47fddad5bd76119e851359730b36b0b59d081b7171ca15.
+The additive projection has4 tables,30 columns,65 constraints,7 indexes,8 policies
+and5 functions. Recovery checks include stale review, admission-open denial,
+restricted-role denial, exactly-once release, retained billed usage, append-only
+audit, late-worker fencing and continued rejection of unknown recovery/retry.
+Zero real model/provider calls or production SQL. Seven-file lint/format and
+five-file strict typing passed after one test-format correction.
+
+The related HTTP/attempt/cost focused66 cases passed, including denial of private
+result release after session, credential or report-access changes. This is not a
+complete account-lifecycle PostgreSQL acceptance; those cases remain due.
+
+IGDB/Wikidata date readers now localize only their application labels for the
+selected saved report language. Date precision, per-date conditions, row bounds,
+source values, unresolved IDs and unknown-versus-explicit-no-value remain distinct.
+Matching still uses exact saved statements; evidence appendices retain the original
+bytes. The33 date/translation focused cases passed, including six new Simplified/
+Traditional and original-preservation cases. Five-file lint/format/strict typing
+passed after exact line-length/format corrections. No assertion was relaxed.
+No new full-page/native PDF acceptance is claimed for these date changes.
+Typed critic/price, claim/scope and remaining presentation copy still need completion.
+Exact-edit guard rejections made no writes; a PowerShell brace-path read failed
+before execution and was corrected with explicit paths.
+
+### Typed reader, lifecycle and complete layout checkpoint
+
+October2 local follow-up (October3 UTC) completes the typed critic/price
+presentation, claim qualifiers, selected/base edition labels and scope copy.
+Exact amounts, score scales, unknown denominators, dates, source identities and
+canonical bytes remain unchanged. Unselected critic metadata and source limits
+remain in the original appendix. A review found chapter metric placement depended
+on an English label; explicit critic/price kinds now keep metrics in their own
+chapters in all languages, including edition-base attribution.
+
+The initial41 focused PDF/date/reader cases passed; the metric-kind correction
+then passed20 affected cases. Eight-file Ruff/format and five-file strict typing
+passed. These are local feedback, not material CI acceptance.
+
+Fresh task-PG14 passed the full restricted translation matrix, including account
+disablement during known model usage, settlement without publication, old-session
+read/retry denial and retained original report bytes. A controlled synthetic
+deleted-status transition removed derived translation bytes while keeping billed
+usage and receipts. This covers the additive lifecycle hooks; it is not a complete
+account-erasure workflow or separate deletion-during-I/O test. PG12 first exposed
+an overbroad fixture query; PG13 then exposed a test assumption that one owner's
+counters equal global counters. Queries now target the two exact fixture reports,
+and recovery asserts owner deltas plus unchanged other-owner counters separately
+from global totals. No runtime permission or assertion was weakened. PG12/13/14
+containers are stopped after label verification; task-owned volumes are retained.
+Catalog fingerprint and additive counts remain unchanged from the preceding
+checkpoint. Zero production SQL and zero real model/provider calls.
+
+Application-generated chapter guidance now uses saved typed counts, dates,
+coverage, source scope and edition ownership in the chosen language. Unknown
+counts stay distinct from zero; quote age is measured at saved retrieval, never
+reopening. Unsupported chapters retain insufficient evidence. Unknown/custom
+notes have an explicit untranslated notice with the exact original in the
+appendix. Notes have individual forward/return PDF targets. Known application
+image statuses are localized by an exact closed map; unknown statuses remain
+unchanged. Source strings are not used as translation dictionary keys.
+
+The latest26 focused guidance/notes/evidence/navigation cases pass. Six-file
+lint/format and strict mypy pass. Initial failures were a nonexistent synthetic
+theme name, a test variable type collision and import formatting; corrected
+without weakening checks. New Simplified/Traditional tests assert original-note
+retention, typed numeric/temporal bounds and both PDF anchor directions.
+
+Earlier52 rendered pages identified remaining English application guidance.
+After correction, all58 pages of the latest two29-page synthetic PDFs were
+rendered with Poppler and visually inspected: no clipping, overlap or missing
+glyphs observed. PNG signatures, decoding, dimensions and hashes were verified;
+manifests remain in the task-owned pdf-guidance-review directory.
+Latest Simplified PDF SHA-256:
+74b9ad6a5175de0bfdfca3e37d3252ec46d4edd8daa97e3b3e6fdab0ba030308.
+Latest Traditional PDF SHA-256:
+22feabf2abf58d848edeb7fe99675b17f309dab54494795a0516d1f815bb0837.
+Synthetic translation prefixes deliberately preserve fixture text; this is layout
+and source-correspondence evidence, not real model linguistic quality. No browser
+download, native Save As, real200% or live translated report is claimed.
+
+The specific pending critic/price/guidance/layout work and task-PG lifecycle hooks
+listed above are superseded by this checkpoint. The later browser/final-review
+checkpoint below owns the remaining local acceptance. One-language generation
+with a separate third call remains the author's choice.
+
+### Browser and final local review checkpoint
+
+October2 local date, October3 01:44 UTC: the production web components passed the
+repository-owned synthetic language harness. Interface defaults follow English,
+Simplified or Traditional; an explicit choice survives an interface change.
+Generation focuses the report title; finishing the separate translation preserves
+the user's current focus. Originals remain readable during translation, and
+keyboard disclosures retain their exact text. Reopening and changing interface
+language preserve the saved report language without another request.
+
+Known failure permits one explicit translation-only retry. Unknown completion
+offers a read-only status check, with no retry or second POST. All three preparation
+and saved-reader languages passed320/390/640 CSS-pixel reflow without horizontal
+overflow or clipped controls. Selects/buttons retain44px height. TOC focus,
+citation-dialog containment and Escape focus restoration passed. Console warnings
+and errors were empty. The initial local-only network trace was complete; the
+later retained trace was truncated, so complete transport capture is not claimed.
+The harness overrides every transport and performs no provider, model or database
+IO. Synthetic fixtures cannot establish real translation quality.
+
+The320x900 Simplified reader PNG was signature/IHDR/chunk-CRC/exact-end/decoded
+and visually checked; SHA-256:
+d66dc6f11275b2a975f2a35330e6b15e6bee2002f33ec8778e9b32724c829a71.
+Structured browser checks remain in the external task-owned browser-language
+directory. This scope changes no global scaling, breakpoint, sticky navigation or
+dialog geometry; real200% was not independently established and is not claimed.
+Native PDF Save As, reader interaction and live acceptance remain open.
+
+The final26 affected PDF cases passed again with a verified fresh external
+basetemp. All73 changed Python files passed Ruff/format, and the67 affected
+source/test targets passed strict mypy with a fresh verified cache. The harness
+also passed standalone strict TypeScript. Complete suites are NOT RERUN locally;
+actual material CI owns them. Combined review corrected a long deferred import
+and imported TABLES from its schema owner rather than an implicit re-export;
+SQL bytes/catalog are unchanged. Earlier mypy invocations lacked test import
+context or mixed standalone verifier tools with canonical src/tests targets;
+they failed, and the corrected67-target invocation passed. A repeated preflight
+initially used the wrong distribution name and marker location; correcting those
+read-only targets confirmed exact editable/Setup authority without any repair.
+
+Current guides now describe chosen report language, separate saved translation,
+unchanged originals and PDF appendix navigation. AGENTS, runtime/source limits,
+architecture overview, positioning and historical samples were reviewed without
+change because adoption/public scope and their stated boundaries are unchanged.
+This checkpoint supersedes earlier local browser/type/layout pending statements.
+Final graph review found ten existing test owners still pinned to the37-node
+SC8 migration graph. They now assert the exact38-node graph and new SC9-to-SC8
+edge, while retaining every predecessor and immutable hash check. All63 cases
+and ten-file Ruff/format passed; no runtime SQL changed. The author added account
+page/login-menu item27 to the backlog and Goal; it is planned separately and does
+not expand this translation implementation.
+
+Material CI and Git receipts belong to the rolling handoff and short ledger.
+Production adoption of r9rt0038/SC9 and its finite third-call policy, real linguistic
+quality, native PDF acceptance and the other backlog exits remain separate gates.

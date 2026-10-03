@@ -931,6 +931,17 @@
         "scope": {
           "$ref": "#/$defs/JointScope"
         },
+        "report_language": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ReportLanguage"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
         "steam_supplement": {
           "anyOf": [
             {
@@ -1178,6 +1189,52 @@
         "markdown"
       ],
       "title": "JointReport",
+      "type": "object"
+    },
+    "JointReportPresentation": {
+      "additionalProperties": false,
+      "properties": {
+        "version": {
+          "const": "joint-report-translation-v1",
+          "default": "joint-report-translation-v1",
+          "title": "Version",
+          "type": "string"
+        },
+        "language": {
+          "$ref": "#/$defs/ReportLanguage"
+        },
+        "translations": {
+          "items": {
+            "$ref": "#/$defs/ReportTranslation"
+          },
+          "maxItems": 64,
+          "title": "Translations",
+          "type": "array"
+        },
+        "untranslated_unit_ids": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 64,
+          "title": "Untranslated Unit Ids",
+          "type": "array"
+        },
+        "coverage": {
+          "enum": [
+            "complete",
+            "partial"
+          ],
+          "title": "Coverage",
+          "type": "string"
+        }
+      },
+      "required": [
+        "language",
+        "translations",
+        "untranslated_unit_ids",
+        "coverage"
+      ],
+      "title": "JointReportPresentation",
       "type": "object"
     },
     "JointScope": {
@@ -2172,6 +2229,42 @@
         "excluded_review_count"
       ],
       "title": "OpenCriticSnapshot",
+      "type": "object"
+    },
+    "ReportLanguage": {
+      "enum": [
+        "en",
+        "zh-CN",
+        "zh-TW"
+      ],
+      "type": "string"
+    },
+    "ReportTranslation": {
+      "additionalProperties": false,
+      "properties": {
+        "unit_id": {
+          "pattern": "^(fact|claim)-[0-9a-f]{12}$",
+          "title": "Unit Id",
+          "type": "string"
+        },
+        "original_sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Original Sha256",
+          "type": "string"
+        },
+        "text": {
+          "maxLength": 12000,
+          "minLength": 1,
+          "title": "Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "unit_id",
+        "original_sha256",
+        "text"
+      ],
+      "title": "ReportTranslation",
       "type": "object"
     },
     "ResearchObject": {
@@ -3208,6 +3301,17 @@
           "type": "null"
         }
       ]
+    },
+    "presentation": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/JointReportPresentation"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
     },
     "markdown": {
       "maxLength": 1048576,

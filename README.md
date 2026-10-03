@@ -21,6 +21,13 @@ Search a game, explicitly confirm its identity and available source bindings, th
 
 A generated response and a saved report are different states. Recent reports reopens owner-scoped immutable originals. Same-scope regeneration creates a linked child; changed inputs create a new root. Canonical JSON and Markdown downloads preserve the saved bytes.
 
+The private joint workflow supports choosing one English, Simplified Chinese or
+Traditional Chinese report edition. An independently admitted third model request
+creates a saved AI translation; web disclosures and PDF appendix links preserve
+the exact originals. Reopening and export never start translation. Its dedicated
+admission and actual acceptance are recorded in
+[report language](docs/project/report-language-translations.md) and the runtime baseline.
+
 Protected roots and children share **five active slots across applicable families**.
 There is no automatic eviction. In the explicitly authorized
 [private-access profile](docs/project/activated-feature-access.md), reports remain

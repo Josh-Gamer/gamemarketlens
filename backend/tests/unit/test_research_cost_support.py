@@ -40,7 +40,7 @@ class SyntheticCostAdmission(ResearchCostAdmission):
 
     def reserve(self, owner: UUID, model: str) -> ResearchCostOperation:
         with self.lock:
-            risk = self.policy.reserve("extraction") + self.policy.reserve("synthesis")
+            risk = sum(self.policy.reserve(stage) for stage in self.policy.stages)
             if (
                 not self.enabled
                 or owner not in self.eligible
@@ -52,7 +52,7 @@ class SyntheticCostAdmission(ResearchCostAdmission):
             operation = ResearchCostOperation(uuid4(), owner, self.policy)
             self.operations[operation.operation_id] = (
                 operation,
-                {"extraction": "reserved", "synthesis": "reserved"},
+                {stage: "reserved" for stage in self.policy.stages},
             )
             self.held += risk
             return operation
@@ -61,9 +61,10 @@ class SyntheticCostAdmission(ResearchCostAdmission):
         with self.lock:
             receipt, states = self.operations[operation.operation_id]
             assert receipt == operation
-            if not self.enabled or states[stage] != "reserved":
+            if not self.enabled or states.get(stage) != "reserved":
                 raise ResearchCostUnavailable()
-            if stage == "synthesis" and states["extraction"] != "settled":
+            before = operation.policy.stages[: operation.policy.stages.index(stage)]
+            if any(states[prior] != "settled" for prior in before):
                 raise ResearchCostUnavailable()
             states[stage] = "dispatched"
 
@@ -81,7 +82,7 @@ class SyntheticCostAdmission(ResearchCostAdmission):
     def close(self, operation: ResearchCostOperation) -> None:
         with self.lock:
             _, states = self.operations[operation.operation_id]
-            for stage in ("extraction", "synthesis"):
+            for stage in operation.policy.stages:
                 if states[stage] == "reserved":
                     states[stage] = "released"
                     self.held -= self.policy.reserve(stage)

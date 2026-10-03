@@ -31,6 +31,16 @@ existing rows and widens only the exact Wikidata entity response.
 
 Same-scope regeneration retains bindings/source set/locale/platform/region/use version and parent/root. New input scope requires a new root. C17's optional Store capsule does not turn a synthetic acknowledgement into production persistence. Report-artifact download and account export are separate data-rights operations.
 
+[Saved report translation](../project/report-language-translations.md) is a separate
+presentation step after canonical publication. Owner/report/canonical/source-unit
+digests, language, model, prompt and finite policy bind one immutable translated
+artifact. GET, PDF export and reopening are read-only; an explicit known-failure
+retry does not recollect sources. Unknown dispatch/commit keeps its admission
+hold and cannot be retried automatically. Additive SC9 preserves SC8 source
+functions, independent allowances and serialization. Runtime adoption is separate
+from schema availability; startup never migrates or seeds translation permission.
+Lifecycle hooks remove derived text while preserving required cost and audit receipts.
+
 [Private presentation persistence](../project/durable-saved-report-visual-cache.md)
 uses the independent forced-RLS visual admission table, separate Web/PDF bytes and
 a fixed display cutoff. Standard protected resources validate the exact visual

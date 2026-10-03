@@ -1,0 +1,113 @@
+"""One independent translation attempt over a completed, immutable report."""
+
+from __future__ import annotations
+
+import json
+from collections.abc import Callable
+from importlib.resources import files
+
+from pydantic import Field
+
+from game_market_intel.research_reports.joint_report import JointReportExport
+from game_market_intel.research_reports.providers.openai_provider import (
+    OpenAIClient,
+    _parse,
+)
+from game_market_intel.research_reports.report_language import (
+    JointReportPresentation,
+    ModelReportTranslation,
+    ReportLanguage,
+    ReportTranslation,
+    translation_sources,
+)
+from game_market_intel.sources.itad_projection import Closed
+
+TRANSLATION_PROMPT_VERSION = "joint-report-translation-v1"
+TRANSLATION_INPUT_BYTES = 262_144
+
+TRANSLATION_INSTRUCTIONS = (
+    files("game_market_intel.research_reports.providers.prompts")
+    .joinpath("joint_report_translation_v1.txt")
+    .read_text(encoding="utf-8")
+)
+
+
+class JointTranslationContent(Closed):
+    translations: tuple[ModelReportTranslation, ...] = Field(max_length=64)
+
+
+def translate_joint_report(
+    original: JointReportExport,
+    language: ReportLanguage,
+    *,
+    client: OpenAIClient | None,
+    model: str,
+    before_stage: Callable[[], None],
+) -> JointReportPresentation:
+    """Return presentation only; failure cannot mutate the retained research.
+
+    Admission, durable recovery and accounting belong to the operation owner.
+    This function neither publishes a report nor retries a provider request.
+    """
+    if language not in ("en", "zh-CN", "zh-TW"):
+        raise ValueError("Unsupported report language.")
+    original = JointReportExport.model_validate_json(original.model_dump_json())
+    units = translation_sources(
+        original.report.structured_facts,
+        original.report.report_claims,
+        original.critic_evidence,
+    )
+    if len(units) > 64:
+        raise ValueError("Translation has too many reader units.")
+    allowed = {unit.unit_id: unit for unit in units if unit.model_eligible}
+    missing = tuple(unit.unit_id for unit in units if not unit.model_eligible)
+    if not allowed:
+        return JointReportPresentation(
+            language=language,
+            translations=(),
+            untranslated_unit_ids=missing,
+            coverage="partial" if missing else "complete",
+        )
+    payload = json.dumps(
+        {
+            "report_language": language,
+            "translation_units": [
+                {"unit_id": unit.unit_id, "original": unit.original}
+                for unit in allowed.values()
+            ],
+        },
+        ensure_ascii=False,
+        separators=(",", ":"),
+    )
+    if len(payload.encode("utf-8")) > TRANSLATION_INPUT_BYTES:
+        raise ValueError("Translation input exceeds its bounded request.")
+    if client is None:
+        raise ValueError("Eligible translation requires an admitted model client.")
+    before_stage()
+    translated = _parse(
+        client,
+        model=model,
+        instructions=TRANSLATION_INSTRUCTIONS,
+        input_text=payload,
+        text_format=JointTranslationContent,
+        expected_type=JointTranslationContent,
+        stage="joint translation",
+    )
+    ids = tuple(row.unit_id for row in translated.translations)
+    if len(set(ids)) != len(ids) or set(ids) != allowed.keys():
+        raise ValueError("Translation output differs from its original units.")
+    result = JointReportPresentation(
+        language=language,
+        translations=tuple(
+            ReportTranslation(
+                unit_id=row.unit_id,
+                original_sha256=allowed[row.unit_id].sha256,
+                text=row.text,
+            )
+            for row in translated.translations
+        ),
+        untranslated_unit_ids=missing,
+        coverage="partial" if missing else "complete",
+    )
+    result.validate_sources(units)
+    return result

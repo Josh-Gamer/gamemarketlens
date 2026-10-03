@@ -4,10 +4,12 @@ from __future__ import annotations
 
 from decimal import ROUND_HALF_UP, Decimal, localcontext
 
+from game_market_intel.publication.evidence_copy import evidence_text
 from game_market_intel.publication.igdb import release_dates
 from game_market_intel.publication.wikidata import publication_dates
 from game_market_intel.research_reports.joint_contract import JointFact
 from game_market_intel.research_reports.joint_report import JointReportExport
+from game_market_intel.research_reports.report_language import ReportLanguage
 from game_market_intel.sources.itad_projection import ItadOffer
 from game_market_intel.sources.opencritic_critic import OpenCriticReview
 
@@ -27,13 +29,15 @@ METRICS = {
 }
 
 
-def shown(value: object | None) -> str:
-    return "Unknown" if value is None else str(value)
+def shown(value: object | None, *, language: ReportLanguage | None = None) -> str:
+    return evidence_text(language, "unknown") if value is None else str(value)
 
 
-def rounded(value: Decimal | None, places: int = 1) -> str:
+def rounded(
+    value: Decimal | None, places: int = 1, *, language: ReportLanguage | None = None
+) -> str:
     if value is None:
-        return "Unknown"
+        return evidence_text(language, "unknown")
     with localcontext() as context:
         context.prec = 40
         return format(
@@ -71,23 +75,39 @@ def offer_owner(value: JointReportExport, fact: JointFact) -> ItadOffer | None:
     )
 
 
-def critic_text(row: OpenCriticReview, *, eligible: bool) -> str:
-    scale = row.score_format_short_name or row.score_format_name or "scale unknown"
+def critic_text(
+    row: OpenCriticReview,
+    *,
+    eligible: bool,
+    translated_excerpt: str | None = None,
+    language: ReportLanguage | None = None,
+) -> str:
+    if translated_excerpt is not None and (not eligible or row.snippet is None):
+        raise ValueError("Translation requires its retained critic excerpt.")
+    scale = (
+        row.score_format_short_name
+        or row.score_format_name
+        or evidence_text(language, "scale_unknown")
+    )
+    excerpt = (
+        (translated_excerpt if translated_excerpt is not None else row.snippet)
+        if eligible and row.snippet is not None
+        else evidence_text(language, "no_excerpt")
+    )
     return (
-        (
-            row.snippet
-            if eligible and row.snippet is not None
-            else "No eligible excerpt retained as a fact."
-        )
+        excerpt
         + "\n"
-        + f"Original numeric verdict: {shown(row.original_numeric_score)} {scale}; "
-        f"normalized score: {rounded(row.normalized_score)} / 100 "
-        "(display rounded to one decimal). "
-        f"Published: {shown(row.published_date)}. "
-        f"Platforms: {', '.join(row.platforms or ()) or 'Unknown'}. "
-        f"Original language: {shown(row.language)}. "
-        "Individual author not present in the saved projection; "
-        "outlet attribution retained."
+        + evidence_text(
+            language,
+            "critic_detail",
+            score=shown(row.original_numeric_score, language=language),
+            scale=scale,
+            normalized=rounded(row.normalized_score, language=language),
+            published=shown(row.published_date, language=language),
+            platforms=", ".join(row.platforms or ())
+            or evidence_text(language, "unknown"),
+            review_language=shown(row.language, language=language),
+        )
     )
 
 
@@ -106,15 +126,22 @@ def critic_exact(row: OpenCriticReview) -> str:
     )
 
 
-def offer_text(offer: ItadOffer) -> str:
-    return (
-        f"Country: US. Offer: {offer.price.currency} {rounded(offer.price.amount, 2)}; "
-        f"regular: {offer.regular.currency} {rounded(offer.regular.amount, 2)}; "
-        f"supplier discount: {offer.cut}%; voucher: None.\n"
-        f"DRM: {', '.join(d.name for d in offer.drm) or 'Unspecified'}. "
-        f"Platforms: {', '.join(p.name for p in offer.platforms)}.\n"
-        f"Supplier observed: {offer.timestamp.isoformat()}. "
-        f"Expiry: {offer.expiry.isoformat() if offer.expiry else 'Unknown'}."
+def offer_text(offer: ItadOffer, *, language: ReportLanguage | None = None) -> str:
+    return evidence_text(
+        language,
+        "offer_detail",
+        currency=offer.price.currency,
+        price=rounded(offer.price.amount, 2),
+        regular_currency=offer.regular.currency,
+        regular=rounded(offer.regular.amount, 2),
+        discount=str(offer.cut),
+        drm=", ".join(d.name for d in offer.drm)
+        or evidence_text(language, "unspecified"),
+        platforms=", ".join(p.name for p in offer.platforms),
+        observed=offer.timestamp.isoformat(),
+        expiry=offer.expiry.isoformat()
+        if offer.expiry
+        else evidence_text(language, "unknown"),
     )
 
 
@@ -135,21 +162,23 @@ def offer_exact(offer: ItadOffer) -> str:
 def reader_text(
     value: JointReportExport, fact: JointFact, *, exact: bool = False
 ) -> str:
-    dates = publication_dates(value, fact) or release_dates(value, fact)
+    language = value.presentation.language if value.presentation and not exact else None
+    dates = publication_dates(value, fact, language=language) or release_dates(
+        value, fact, language=language
+    )
     if dates:
         return fact.statement if exact else dates
     if row := critic_owner(value, fact):
         return (
             f"{row.outlet_name}: "
-            + critic_text(row, eligible=True)
+            + critic_text(row, eligible=True, language=language)
             + ("\nExact stored critic data: " + critic_exact(row) if exact else "")
         )
     if offer := offer_owner(value, fact):
         return (
             f"{offer.shop.name}: "
-            + offer_text(offer)
-            + " Dated US / USD / Windows offer; no checkout guarantee. "
-            "Display rounded to two decimals; see Pricing for terms and limitations."
+            + offer_text(offer, language=language)
+            + evidence_text(language, "offer_note")
             + ("\nExact stored offer data: " + offer_exact(offer) if exact else "")
         )
     if (
@@ -159,19 +188,23 @@ def reader_text(
     ):
         metric = METRICS.get(fact.locator)
         if metric:
-            name, label, unit = metric
+            name, _, unit = metric
             number: Decimal | None = getattr(value.critic_evidence.projection, name)
-            display = rounded(number) + (unit if number is not None else "")
+            display = rounded(number, language=language) + (
+                unit if number is not None else ""
+            )
             return (
                 fact.statement
                 if exact
-                else f"OpenCritic {label}: {display}; denominator unknown; "
-                "mixed-platform aggregate. Display rounded to one decimal."
+                else evidence_text(
+                    language,
+                    "metric_detail",
+                    label=evidence_text(language, name),
+                    display=display,
+                )
             )
     if fact.kind in STRUCTURED_KINDS:
-        return (
-            "Reader presentation is limited for this saved structured observation. "
-            f"Retained ID: {fact.fact_id}; locator: {fact.locator}. "
-            "Inspect this fact in Evidence and the canonical JSON/Markdown originals."
+        return evidence_text(
+            language, "structured_limit", fact=fact.fact_id, locator=fact.locator
         )
     return fact.statement

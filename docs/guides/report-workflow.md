@@ -65,9 +65,31 @@ actual400/500/600/700 weights for body, controls, section and page headings.
 Theme offers Light, Dark and Follow system; only Follow system follows subsequent
 OS changes. These preferences preserve the current route, draft, selected game and
 report view without starting new research. GameMarketLens remains the English
-brand. Report prose, evidence originals and canonical exports retain their original
-language; the PDF remains a light research edition. Structured price displays use
-two decimals, while original supplier precision stays in canonical JSON.
+brand. Interface changes do not translate a saved report. Evidence originals and
+canonical exports retain their original language; the PDF remains a light research
+edition. Structured price displays use two decimals, while original supplier
+precision stays in canonical JSON.
+
+## Report language
+
+Before generating a private joint report, choose English, Simplified Chinese or
+Traditional Chinese. The default follows the interface until you choose explicitly.
+The original report is saved first; its translation uses a separate third model
+request. The report remains readable while translation is running or unavailable.
+A known failure offers **Retry translation** without repeating research. An unknown
+request outcome offers a status check and blocks another translation request.
+
+Saved web and PDF editions keep the chosen language. **Read original text** opens
+the exact original beside a web translation. AI labels and source citations remain;
+text without model-use permission stays untranslated. A translation does not add
+evidence or remove an insufficient-evidence status. Reopening, exporting and
+changing interface language never call the model. Same-scope children keep the
+parent's language; choosing another language requires a new explicit report.
+
+This feature requires the separately admitted translation profile and finite model
+policy. The [implementation and acceptance record](../project/report-language-translations.md)
+and [runtime baseline](../project/runtime-baseline.md) distinguish implemented
+behavior from current production adoption.
 
 ## Joint evidence notes
 
@@ -97,10 +119,13 @@ linked source/fact/claim references. It is a derived publication, not a refreshe
 creates no new model research, report slot, generation or fee operation. Original
 research time, PDF export time and template/font versions are separate facts.
 PDF filenames include the game title, actual report language and original UTC
-generation date. Internal report IDs remain inside the report. Current reports
-retain the English label until translated report variants are implemented;
-changing interface language alone does not translate a report. Template v11 adds
-[readable IGDB release rows](../project/readable-igdb-dates.md), retaining each
+generation date. Internal report IDs remain inside the report. Legacy reports and
+reports without a saved translation retain the original English edition; changing
+interface language alone does not translate them. Template v12 uses translated
+body text with exact originals in a rear appendix. Each translated passage links
+to its original, which links back to every body occurrence. Original notes and
+attribution remain inspectable. It retains v11's
+[readable IGDB release rows](../project/readable-igdb-dates.md), including each
 row's own platform and conditions. It preserves v10's date-local Wikidata
 observations and v9's player/critic notes. Exact originals remain in the evidence appendix. The web
 reader also offers a collapsed original date statement; unknown conditions and

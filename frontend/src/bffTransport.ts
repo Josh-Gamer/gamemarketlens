@@ -58,6 +58,8 @@ const specs = {
   reports: ["GET", "/api/v1/reports", CONTROL, 0, false],
   reportCapacity: ["GET", "/api/v1/reports?view=capacity", CONTROL, 0, false],
   detail: ["GET", "/api/v1/reports/", REPORT, 0, false],
+  reportTranslation: ["GET", "/api/v1/reports/", REPORT, 0, false],
+  translateReport: ["POST", "/api/v1/reports/", REPORT, 1024, false],
   deleteReport: ["DELETE", "/api/v1/reports/", SMALL, 1024, false],
   createIntent: ["POST", "/api/v1/reports/", CONTROL, CONTROL, false],
   search: ["POST", "/api/v1/game-identities/matches/resolve", 524_288, CONTROL, false],
@@ -84,9 +86,11 @@ function operationPath(operation: BffOperation, id?: string): string {
     if (!uuid(id)) throw new Error("Invalid session identifier.");
     return base + id;
   }
-  if (["detail", "deleteReport", "createIntent"].includes(operation)) {
+  if (["detail", "deleteReport", "createIntent", "reportTranslation", "translateReport"].includes(operation)) {
     if (!reportId(id)) throw new Error("Invalid report identifier.");
-    return base + id + (operation === "createIntent" ? "/regeneration-intents" : "");
+    const suffix = operation === "createIntent" ? "/regeneration-intents"
+      : operation === "reportTranslation" || operation === "translateReport" ? "/translation" : "";
+    return base + id + suffix;
   }
   if (id !== undefined) throw new Error("Unexpected request identifier.");
   return base;
@@ -309,7 +313,7 @@ export class BffTransport {
 
   async pdf(
     id: string, permit: RequestPermit, signal?: AbortSignal
-  ): Promise<BffReply<Uint8Array>> {
+  ): Promise<BffReply<{ bytes: Uint8Array; filename: string | null }>> {
     requireCurrent(permit, signal);
     this.#verifyOrigin();
     if (!reportId(id) || !csrfToken(permit.csrf)) throw new Error("A saved report and current session are required.");
@@ -317,7 +321,7 @@ export class BffTransport {
       return await exchange("pdf", `/api/v1/reports/${id}/pdf`, {
         method: "POST", body: "{}", signal, credentials: "same-origin", redirect: "error", cache: "no-store",
         headers: { Accept: "application/pdf", "Content-Type": "application/json", "X-GMI-CSRF": permit.csrf }
-      }, permit, REPORT, 60_000, (response, bytes): BffReply<Uint8Array> => {
+      }, permit, REPORT, 60_000, (response, bytes): BffReply<{ bytes: Uint8Array; filename: string | null }> => {
         if (response.status >= 400) {
           if (bytes.byteLength > SMALL || !/^application\/json(?:;\s*charset=utf-8)?$/i.test(response.headers.get("Content-Type") ?? "")) throw new Error("Invalid PDF error.");
           const value = decodeProjection(bytes);
@@ -325,14 +329,17 @@ export class BffTransport {
           if (!errorOnly(value)) throw new Error("Invalid PDF error projection.");
           return { ok: false, failure: { code: value.errors[0].code, status: response.status, outcomeUncertain: false } };
         }
+        const disposition = response.headers.get("Content-Disposition");
         if (response.status !== 200 || response.headers.get("Content-Type") !== "application/pdf" ||
             response.headers.get("Content-Length") !== String(bytes.byteLength) ||
-            !validPdfDisposition(response.headers.get("Content-Disposition"), id) ||
+            !validPdfDisposition(disposition, id) ||
             new TextDecoder().decode(bytes.slice(0, 5)) !== "%PDF-" ||
             !privateResponseCache(response.headers)) {
           throw new Error("Invalid private PDF response.");
         }
-        return { ok: true, data: bytes, warnings: [] };
+        const extended = disposition!.split("; filename*=UTF-8''")[1];
+        const filename = extended === undefined ? null : decodeURIComponent(extended);
+        return { ok: true, data: { bytes, filename }, warnings: [] };
       });
     } catch (error) {
       requireCurrent(permit, signal);

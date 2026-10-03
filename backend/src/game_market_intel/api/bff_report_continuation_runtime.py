@@ -394,6 +394,11 @@ class BffReportContinuationRuntime:
                 else None
             ),
             steam_access_decision=steam_access_decision,
+            report_language=(
+                descriptor.report_language
+                if isinstance(descriptor, JointDescriptor)
+                else None
+            ),
         )
         if isinstance(prepared, (JointInsufficientData, JointSteamAccessRequired)):
             return prepared

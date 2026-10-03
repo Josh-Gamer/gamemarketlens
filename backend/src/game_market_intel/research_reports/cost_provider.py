@@ -22,10 +22,7 @@ from game_market_intel.research_reports.providers.openai_provider import (
     OpenAIClient,
     OpenAIParsedResponse,
 )
-from game_market_intel.storage.postgresql.research_cost import (
-    ResearchCostAdmission,
-    ResearchCostOperation,
-)
+from game_market_intel.storage.postgresql.research_cost import ResearchCostOperation
 
 _EXTRACTORS = frozenset(
     {
@@ -44,8 +41,17 @@ class _CreateResponses(Protocol):
     def create(self, **kwargs: Any) -> object: ...
 
 
+class ModelCostAdmission(Protocol):
+    """The selected operation owner must confirm each durable cost transition."""
+
+    def dispatch(self, operation: ResearchCostOperation, stage: CostStage) -> None: ...
+    def settle(
+        self, operation: ResearchCostOperation, stage: CostStage, amount: int
+    ) -> None: ...
+
+
 class CostBoundOpenAIClient:
-    """One fixed extraction and synthesis permit, with no client-owned retry.
+    """Fixed research permits and an optional translation, without owned retries.
 
     Ordinary local/offline/legacy clients still use their existing parse method.
     Cloud uses create -> usage settlement -> the SDK's same structured parser,
@@ -55,7 +61,7 @@ class CostBoundOpenAIClient:
     def __init__(
         self,
         client: OpenAIClient,
-        admission: ResearchCostAdmission,
+        admission: ModelCostAdmission,
         operation: ResearchCostOperation,
         *,
         on_settlement: Callable[[CostStage, dict[str, Any], int], None] | None = None,
@@ -118,6 +124,8 @@ class CostBoundOpenAIClient:
             stage = "extraction"
         elif name in ("ReportFactSelectionPlan", "JointSynthesisContent"):
             stage = "synthesis"
+        elif name == "JointTranslationContent":
+            stage = "translation"
         else:
             raise ResearchCostUnavailable()
         operation = self._operation

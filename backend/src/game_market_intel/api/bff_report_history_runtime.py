@@ -15,6 +15,9 @@ from game_market_intel.api.bff_auth_runtime import (
     BffAuthenticationRuntime,
     build_bff_authentication_runtime,
 )
+from game_market_intel.api.bff_report_translation_runtime import (
+    BffReportTranslationRuntime,
+)
 from game_market_intel.authentication.auth_mutation_security import (
     AuthMutationHmacKeyring,
 )
@@ -53,6 +56,7 @@ class BffReportHistoryRuntime:
     config: BffAuthenticationHttpConfig
     authentication: BffAuthenticationRuntime
     reports: OwnedAutomaticReportHistoryService
+    translation: BffReportTranslationRuntime | None
     pdf: PdfEngine
     web_presentation: WebPresentation | None
     saved_visual: (
@@ -118,6 +122,7 @@ async def build_report_history_bff_runtime(
     transport: httpx.AsyncBaseTransport | None = None,
     presentation_assets: IgdbPresentationAssets | None = None,
     web_presentation: WebPresentation | None = None,
+    translation: BffReportTranslationRuntime | None = None,
     saved_visual: (
         visual_module.SavedVisualDelivery
         | private_saved_visual.PrivateSavedVisualDelivery
@@ -169,6 +174,7 @@ async def build_report_history_bff_runtime(
                 ),
             ),
             ("pdf", PdfEngine(presentation_assets)),
+            ("translation", translation),
             ("web_presentation", web_presentation),
             ("saved_visual", saved_visual),
             ("pdf_clock", clock),

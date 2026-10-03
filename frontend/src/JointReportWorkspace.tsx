@@ -13,8 +13,10 @@ import { JointSteamSupplementPanel } from "./JointSteamSupplementPanel";
 import { NativeSourcePanel } from "./NativeSourcePanel";
 import { EnvelopeMessages } from "./EnvelopeMessages";
 import { ResearchPreparation } from "./components/ResearchPreparation";
+import { ReportLanguageChoice } from "./components/ReportLanguageChoice";
+import { REPORT_LANGUAGE_NAMES, type ReportLanguage } from "./reportLanguage";
 import styles from "./JointReportResult.module.css";
-import { UiElement, UiText, useUiCopy } from "./i18n/InterfaceLanguage";
+import { UiElement, UiText, useInterfaceLanguage, useUiCopy } from "./i18n/InterfaceLanguage";
 
 export function JointReportWorkspace({ identity, parent, active = true, onReportAvailableChange, onIdentityChange }: {
   identity?: JointIdentity; parent?: Extract<ReportHistoryDetail, { kind: "protected" }>; active?: boolean;
@@ -22,6 +24,11 @@ export function JointReportWorkspace({ identity, parent, active = true, onReport
   onReportAvailableChange?: (available: boolean) => void;
 }) {
   const t = useUiCopy();
+  const { language: interfaceLanguage } = useInterfaceLanguage();
+  const [chosenLanguage, setChosenLanguage] = useState<ReportLanguage>();
+  const parentLanguage = parent?.value.json_export.schema_version === "selected_joint_game_evidence_v1"
+    ? parent.value.json_export.descriptor.report_language ?? undefined : undefined;
+  const reportLanguage = parent ? parentLanguage : identity?.private_access ? chosenLanguage ?? interfaceLanguage : undefined;
   const workflow = useReportWorkflow();
   const [pending, setPending] = useState(false);
   const [supplementBusy, setSupplementBusy] = useState(false);
@@ -75,6 +82,7 @@ export function JointReportWorkspace({ identity, parent, active = true, onReport
     if (pending || supplementBusy || nativeBusy || sameScopeUnavailable || request.current || !active || !workflow.canGenerate() || (!identity && !parent) || (access && !decision)) return;
     const controller = new AbortController();
     request.current = controller;
+    if (reportLanguage) setChosenLanguage(reportLanguage);
     setPending(true);
     if (confirm) setConfirmationClosing(true);
     setConfirm(false); setReply(null);
@@ -86,7 +94,7 @@ export function JointReportWorkspace({ identity, parent, active = true, onReport
         if (!current()) return;
         if (!intent.data) { setReply({ ...intent, data: null }); return; }
         next = await workflow.runJointContinuation(parent.value, intent.data.regeneration_intent_id, controller.signal, decision);
-      } else next = await workflow.runJointReport(identity!, controller.signal, decision);
+      } else next = await workflow.runJointReport(identity!, controller.signal, decision, reportLanguage);
       if (!current()) return;
       setReply(next);
       if (next.data && "json_export" in next.data) setCompleted({ data: next.data, capture: next.capture });
@@ -105,12 +113,17 @@ export function JointReportWorkspace({ identity, parent, active = true, onReport
         onIdentityChange && !completed ? <NativeSourcePanel identity={identity} active={active} locked={pending || supplementBusy}
           onBusy={setNativeBusy} onConfirmed={onIdentityChange} /> : undefined
       }>
+        {identity.private_access && reportLanguage && <ReportLanguageChoice value={reportLanguage}
+          disabled={!active || pending || supplementBusy || nativeBusy || !!access || !workflow.canGenerate()}
+          onChange={setChosenLanguage} />}
         <Button ref={generateButton} variant="contained" disabled={!active || pending || supplementBusy || nativeBusy || !!access || !workflow.canGenerate()} onClick={() => void generate()}>
           {pending ? <UiText text={"Generating report…"} /> : <UiText text={"Generate report"} />}
         </Button>
       </ResearchPreparation> : <>
         <p className="gml-kicker"><UiText text={"A new edition of this research"} /></p><h3><UiText text={"Create a new report for this scope"} /></h3>
         <p><UiText text={"The saved parent stays unchanged. Bindings, requested streams, permissions, limits and report family remain the same."} /></p>
+        {parentLanguage && <p><UiText text="Report language: {language}. Same-scope reports keep this language."
+          values={{ language: REPORT_LANGUAGE_NAMES[parentLanguage] }} /></p>}
         <p><UiText text={"A fresh run uses admitted source and model allowances and can occupy one of your five saved slots."} /></p>
         {sameScopeUnavailable && <p><UiText text={"This report includes one-time browser input. Select the game and explicitly prepare a new supplement to create another report."} /></p>}
         <Button ref={generateButton} variant="contained" disabled={!active || pending || supplementBusy || sameScopeUnavailable || !!access || !workflow.canGenerate()} onClick={() => setConfirm(true)}>
@@ -141,7 +154,7 @@ export function JointReportWorkspace({ identity, parent, active = true, onReport
         if (supplementBusy) event.preventDefault();
       }}><UiText text={"Steam page access and optional supplement"} /></summary>
       <JointSteamSupplementPanel key={JSON.stringify(identity.selection)}
-        identity={identity} active={active} locked={pending || nativeBusy}
+        identity={identity} active={active} locked={pending || nativeBusy} reportLanguage={reportLanguage}
         onIdentityConfirmed={!completed ? onIdentityChange : undefined} showSupplement={!!access}
         storeCollected={!access && completed?.data.json_export.outcomes.some(row => row.stream === "steam_store" && row.disposition === "acquired")}
         previousReportId={completed?.data.run_metadata.report_id ?? null}

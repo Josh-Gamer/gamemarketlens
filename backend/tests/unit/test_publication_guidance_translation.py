@@ -1,0 +1,162 @@
+"""Localized limits retain saved counts, temporal scope, originals and PDF links."""
+
+from __future__ import annotations
+
+import io
+from datetime import timedelta
+from pathlib import Path
+from string import Formatter
+
+import pytest
+from pypdf import PdfReader
+from test_publication_evidence_translation import localized
+
+from game_market_intel.publication.assets import AssetBundle
+from game_market_intel.publication.guidance import localized_guidance
+from game_market_intel.publication.guidance_copy import COPY, guidance_text
+from game_market_intel.publication.image_copy import COPY as IMAGE_COPY
+from game_market_intel.publication.image_copy import image_status
+from game_market_intel.publication.model import from_joint
+from game_market_intel.publication.notes import reader_notes
+from game_market_intel.publication.renderer import _Layout
+from game_market_intel.research_reports.joint_report import JointReportExport
+from game_market_intel.research_reports.report_language import ReportLanguage
+from tools.verification.publication_fixtures import NOW, canonical
+
+
+@pytest.mark.parametrize("language", ["zh-CN", "zh-TW"])
+def test_guidance_preserves_scope_counts_time_and_exact_appendix(
+    language: ReportLanguage, tmp_path: Path
+) -> None:
+    raw, presentation = localized(canonical("reader-boundaries"), language)
+    saved = JointReportExport.model_validate_json(raw)
+    value = saved.model_copy(update={"presentation": presentation})
+    result = from_joint(raw, exported_at=NOW, presentation=presentation)
+    lookup = {s.section_id: s for s in value.report.sections}
+    notes = {
+        s.section_id: reader_notes(value, s)
+        for s in value.report.sections
+        if s.limitation
+    }
+    for key in (
+        "game_profile",
+        "product_positioning",
+        "pricing_and_promotions",
+        "agent_summary_and_next_checks",
+        "evidence_and_limitations",
+    ):
+        assert notes[key]
+    assert any("4000" in n for n in notes["product_positioning"])
+    assert any("61 / 35" in n for n in notes["pricing_and_promotions"])
+    assert value.pricing is not None
+    for offer in value.pricing.offers:
+        assert any(
+            offer.timestamp.isoformat() in n and str(offer.shop.id) in n
+            for n in notes["pricing_and_promotions"]
+        )
+    assert any("amountInt" in n for n in notes["pricing_and_promotions"])
+    for outcome in value.outcomes:
+        row = next(
+            n
+            for n in notes["evidence_and_limitations"]
+            if n.startswith(outcome.stream + "：")
+        )
+        assert outcome.reason in row
+        for count in (
+            outcome.received_count,
+            outcome.excluded_count,
+            outcome.retained_count,
+        ):
+            assert ("未知" if count is None else str(count)) in row
+    custom = lookup["competitor_comparison"].model_copy(
+        update={"limitation": "An unknown retained limitation.", "claim_ids": ()}
+    )
+    assert reader_notes(value, custom) == (guidance_text(language, "untranslated"),)
+    unsupported = custom.model_copy(
+        update={
+            "limitation": "No qualifying evidence supports this section. "
+            "No outside facts or cross-source substitution were used."
+        }
+    )
+    assert reader_notes(value, unsupported) == (guidance_text(language, "unsupported"),)
+    assets = AssetBundle()
+    layout = _Layout(result, assets, "ocean")
+    data = layout.finish()
+    (tmp_path / f"guidance-{language}.pdf").write_bytes(data)
+    assert assets.status == AssetBundle().status
+    assert layout.image_status == image_status(language, assets.status)
+    for section in result.sections:
+        if section.reader_notes and section.limitation:
+            assert "note-reading-" + section.key in layout.anchors
+            assert "note-original-" + section.key in layout.anchors
+    pdf = PdfReader(io.BytesIO(data))
+    text = "".join("".join(p.extract_text().split()) for p in pdf.pages)
+    for original_section in saved.report.sections:
+        if original_section.limitation:
+            assert "".join(original_section.limitation.split()) in text
+    assert "返回章" in text
+    assert "无游戏图片" in text if language == "zh-CN" else "無遊戲圖片" in text
+    assert "No game images: presentation access" not in text
+    assert saved.model_dump_json().encode() == raw
+
+
+@pytest.mark.parametrize("language", ["zh-CN", "zh-TW"])
+def test_guidance_unknown_is_not_zero_and_stale_is_saved_time(
+    language: ReportLanguage,
+) -> None:
+    raw, presentation = localized(canonical("reader-boundaries"), language)
+    value = JointReportExport.model_validate_json(raw).model_copy(
+        update={"presentation": presentation}
+    )
+    counts = next(
+        s for s in value.report.sections if s.section_id == "evidence_and_limitations"
+    )
+    outcomes = list(value.outcomes)
+    outcomes[0] = outcomes[0].model_copy(
+        update={"received_count": None, "excluded_count": 0, "retained_count": 1}
+    )
+    changed = value.model_copy(update={"outcomes": tuple(outcomes)})
+    rows = localized_guidance(changed, counts)
+    assert any("收到 未知" in r and "排除 0" in r and "保留 1" in r for r in rows)
+    assert changed.pricing
+    pricing = changed.pricing.model_copy(
+        update={
+            "offers": tuple(
+                offer.model_copy(
+                    update={
+                        "timestamp": changed.pricing.retrieved_at - timedelta(days=8)
+                    }
+                )
+                for offer in changed.pricing.offers
+            )
+        }
+    )
+    changed = changed.model_copy(update={"pricing": pricing})
+    checks = next(
+        s
+        for s in changed.report.sections
+        if s.section_id == "agent_summary_and_next_checks"
+    )
+    assert guidance_text(language, "stale") in localized_guidance(changed, checks)
+    prices = next(
+        s for s in changed.report.sections if s.section_id == "pricing_and_promotions"
+    )
+    assert any("8" in row for row in localized_guidance(changed, prices))
+    assert (
+        localized_guidance(value.model_copy(update={"presentation": None}), prices)
+        == ()
+    )
+
+
+def test_copy_parameters_and_unknown_image_status_are_preserved() -> None:
+    for variants in COPY.values():
+        assert {
+            field for _, field, _, _ in Formatter().parse(variants[0]) if field
+        } == {field for _, field, _, _ in Formatter().parse(variants[1]) if field}
+    for original, variants in IMAGE_COPY.items():
+        assert image_status(None, original) == original
+        assert image_status("en", original) == original
+        assert image_status("zh-CN", original) == variants[0]
+        assert image_status("zh-TW", original) == variants[1]
+    unknown = "Unrecognized saved image status."
+    assert image_status("zh-CN", unknown) == unknown

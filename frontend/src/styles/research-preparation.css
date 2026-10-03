@@ -19,7 +19,7 @@
 .gml-preparation-run p { font-size: .85rem; max-width: 65ch; }
 .gml-preparation-output { display: flex; align-items: center; gap: .5rem; font-weight: 650; }
 .gml-preparation-retention { color: var(--gml-muted); }
-.gml-preparation-action { flex-shrink: 0; }
+.gml-preparation-action { flex: 0 1 auto; min-width: 0; }
 .gml-research-progress { display: flex; gap: 1rem; padding: 1.2rem; background: var(--gml-paper-muted); border-left: 3px solid var(--gml-cyan-deep); }
 .gml-research-progress > span { width: .65rem; height: .65rem; flex-shrink: 0; border-radius: 50%; background: var(--gml-cyan-deep); margin-top: .5rem; }
 .gml-research-progress p { margin-bottom: 0; font-size: .85rem; }

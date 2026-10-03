@@ -4,8 +4,10 @@ from __future__ import annotations
 
 from datetime import UTC, datetime
 
+from game_market_intel.publication.copy import publication_text
 from game_market_intel.research_reports.joint_contract import JointFact
 from game_market_intel.research_reports.joint_report import JointReportExport
+from game_market_intel.research_reports.report_language import ReportLanguage
 
 NOTE = (
     "Only release fields retained in this observation are shown. "
@@ -14,7 +16,9 @@ NOTE = (
 )
 
 
-def release_dates(value: JointReportExport, fact: JointFact) -> str | None:
+def release_dates(
+    value: JointReportExport, fact: JointFact, *, language: ReportLanguage | None = None
+) -> str | None:
     projection = value.igdb_projection
     if (
         fact.stream != "igdb"
@@ -43,13 +47,18 @@ def release_dates(value: JointReportExport, fact: JointFact) -> str | None:
             if text is not None:
                 shown = text if len(text) <= 80 else text[:79] + "…"
                 components.append(
-                    (f"row {index} {label} {shown}", f"{display_label}: {shown}")
+                    (
+                        f"row {index} {label} {shown}",
+                        f"{publication_text(language, display_label)}: {shown}",
+                    )
                 )
         if not components:
             components.append(
                 (
                     f"row {index} has no populated bounded release fields",
-                    "Release date and conditions were not retained.",
+                    publication_text(
+                        language, "Release date and conditions were not retained."
+                    ),
                 )
             )
         represented: list[str] = []
@@ -64,4 +73,10 @@ def release_dates(value: JointReportExport, fact: JointFact) -> str | None:
     expected = "IGDB reports release context: " + "; ".join(canonical) + "."
     if fact.statement != expected:
         return None
-    return "\n".join(("Release dates recorded by IGDB", *readable, NOTE))
+    return "\n".join(
+        (
+            publication_text(language, "Release dates recorded by IGDB"),
+            *readable,
+            publication_text(language, NOTE),
+        )
+    )

@@ -9,6 +9,7 @@ from contextlib import AbstractAsyncContextManager
 from dataclasses import dataclass, replace
 from functools import partial
 from typing import Literal
+from uuid import UUID
 
 from fastapi import APIRouter, Request
 from starlette.requests import ClientDisconnect
@@ -60,6 +61,8 @@ REPORT_HISTORY_OPERATIONS = (
     ("DELETE", "/api/v1/reports/{report_id}"),
     ("POST", "/api/v1/reports/{report_id}/pdf"),
     ("POST", "/api/v1/reports/{report_id}/presentation"),
+    ("GET", "/api/v1/reports/{report_id}/translation"),
+    ("POST", "/api/v1/reports/{report_id}/translation"),
 )
 _REJECTED_HEADERS = (
     b"range",
@@ -69,7 +72,16 @@ _REJECTED_HEADERS = (
     b"if-modified-since",
     b"if-unmodified-since",
 )
-type Operation = Literal["list", "read", "artifact", "delete", "pdf", "presentation"]
+type Operation = Literal[
+    "list",
+    "read",
+    "artifact",
+    "delete",
+    "pdf",
+    "presentation",
+    "translation_read",
+    "translation_execute",
+]
 type BorrowRuntime = Callable[[], AbstractAsyncContextManager[BffReportHistoryRuntime]]
 
 
@@ -135,6 +147,8 @@ def _metadata(
         expected_path += "/pdf"
     if operation == "presentation":
         expected_path += "/presentation"
+    if operation in ("translation_read", "translation_execute"):
+        expected_path += "/translation"
     if path != expected_path:
         raise common.RejectedRequest()
     length = common.content_length(headers)
@@ -152,7 +166,7 @@ def _metadata(
         expected_origin, origin=origin, referer=referer, sec_fetch_site=site
     ):
         raise common.RejectedRequest(403)
-    if operation not in ("delete", "pdf", "presentation") and (
+    if operation not in ("delete", "pdf", "presentation", "translation_execute") and (
         b"content-type" in headers or length not in (None, 0)
     ):
         raise common.RejectedRequest()
@@ -167,7 +181,7 @@ def _metadata(
         session_cookie=cookies.get(common.SESSION_COOKIE_NAME),
         correlation_id=session.correlation_id(),
     )
-    if operation in ("delete", "pdf", "presentation") and not (
+    if operation in ("delete", "pdf", "presentation", "translation_execute") and not (
         session.mutation_guard.preflight_metadata(metadata)
     ):
         raise common.RejectedRequest(403)
@@ -359,11 +373,43 @@ def build_report_history_router(
                         return safe_report_error(503, "service_unavailable")
                     runtime.require_available()
                     value = _metadata(request, runtime, operation)
-                    await common.bounded_body(
+                    body = await common.bounded_body(
                         request,
                         value.content_length,
-                        mutation=operation in ("delete", "pdf", "presentation"),
+                        mutation=operation
+                        in (
+                            "delete",
+                            "pdf",
+                            "presentation",
+                            "translation_execute",
+                        ),
+                        fields=(
+                            frozenset({"prior_attempt"})
+                            if operation == "translation_execute"
+                            else None
+                        ),
                     )
+                    if operation in ("translation_read", "translation_execute"):
+                        from game_market_intel.api.bff_report_translation import (
+                            translation_request,
+                        )
+
+                        prior = body.get("prior_attempt")
+                        try:
+                            parsed_prior = UUID(prior) if prior is not None else None
+                            if parsed_prior is not None and str(parsed_prior) != prior:
+                                raise ValueError
+                        except ValueError:
+                            raise common.RejectedRequest() from None
+                        assert value.report_id is not None
+                        return await translation_request(
+                            request,
+                            runtime,
+                            value.metadata,
+                            value.report_id,
+                            execute=operation == "translation_execute",
+                            prior_attempt=parsed_prior,
+                        )
                     if operation == "pdf":
                         from game_market_intel.api.bff_report_pdf import download_pdf
 
@@ -402,6 +448,8 @@ def build_report_history_router(
         "delete",
         "pdf",
         "presentation",
+        "translation_read",
+        "translation_execute",
     )
     for (method, path), operation in zip(REPORT_HISTORY_OPERATIONS, names, strict=True):
         router.add_api_route(

@@ -2,6 +2,20 @@
 
 Status: bounded historical entries with compatibility navigation. Current adopted facts belong to the [handoff](../../PROJECT_HANDOFF.md), not an append-only production log. Historical approvals/windows cannot be inherited.
 
+## October2 — Saved report language and PDF originals (item14)
+
+[Primary record](../project/report-language-translations.md): chosen report
+language, independent third translation, immutable originals, explicit known
+retry and conservative unknown holds; PDF v12 links translated body and original
+appendix both ways. Restricted PG, focused regressions/lint/types, three-language
+320/390/640 keyboard/focus checks and58 rendered synthetic pages passed. Final
+ten-file migration-graph review passed63 cases with all predecessors preserved.
+Started delivery from40122c1 on codex/report-language-delivery. Material CI and
+Git delivery remain pending; production stays SC8 without a translation policy.
+Real linguistic quality/native PDF and separately approved SC9 adoption remain
+open. The author added planned item27 account/login-menu UX; item14 keeps priority.
+Earlier failed/unrun gates and exact local evidence remain in the primary record.
+
 ## October2 — Single wide preparation fallback (item25)
 
 [Primary record](../project/preparation-wide-images.md#october2-wide-image-fallback-follow-up):

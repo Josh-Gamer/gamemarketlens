@@ -175,6 +175,7 @@ def admit_cost_catalog(connection: Connection) -> None:
         "gml-security-v6-native-visual",
         "gml-security-v7-discovery-recovery",
         "gml-security-v8-discovery-alias",
+        "gml-security-v9-report-translation",
     }:
         from game_market_intel.storage.postgresql.password_recovery_catalog import (
             admit_password_catalog,

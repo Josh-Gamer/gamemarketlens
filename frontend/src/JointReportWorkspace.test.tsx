@@ -11,6 +11,8 @@ import { RecentReportsWorkspace } from "./RecentReportsWorkspace";
 import { JOINT_OPERATION, type JointIdentity } from "./jointReport";
 import { jointDetail, jointFixture, jointRun } from "./test/jointFixture";
 import childFixture from "./test/joint-child.json";
+import { InterfaceLanguageProvider, formatUi } from "./i18n/InterfaceLanguage";
+import { LanguageSwitcher } from "./i18n/LanguageSwitcher";
 
 const accounts: AccountSession[] = [];
 afterEach(() => { act(() => accounts.forEach((a) => a.dispose())); accounts.length = 0; vi.restoreAllMocks(); });
@@ -212,6 +214,79 @@ it("closes the child confirmation before focusing the choice and uses a fresh in
   expect(intents).toBe(2);
   expect(bodies).toHaveLength(2);
   expect(JSON.stringify(saved)).toBe(original);
+});
+
+it.each(["en", "zh-CN", "zh-TW"] as const)("defaults a private report to %s and sends one explicit language", async language => {
+  const active = session(), requested: Record<string, unknown>[] = [], translated = jointFixture();
+  const translationRequests: RequestInit[] = [];
+  translated.descriptor.report_language = language;
+  vi.stubGlobal("fetch", vi.fn((input: RequestInfo | URL, init?: RequestInit) => {
+    const path = String(input);
+    if (path === "/api/v1/session") return Promise.resolve(json(active));
+    if (path === "/api/v1/reports") return Promise.resolve(json({ reports: [], retention }));
+    if (path === "/api/v1/reports/" + id + "/translation") {
+      translationRequests.push(init!);
+      return Promise.resolve(json({ report_id: id, language, state: "failed_before_dispatch",
+        attempt_id: "00000000-0000-0000-0000-000000000001", retry_allowed: true, report: null }));
+    }
+    expect(path).toBe("/api/v1/research-reports/available-sources");
+    requested.push(JSON.parse(String(init?.body)));
+    return Promise.resolve(json({ result: jointRun(translated), history_capture: { status: "saved",
+      report_id: id, detail_path: "/api/v1/reports/" + id } }));
+  }));
+  mount(<InterfaceLanguageProvider initialLanguage={language}><JointReportWorkspace
+    identity={{ ...identity, private_access: true }} /></InterfaceLanguageProvider>);
+  const choice = await screen.findByRole("combobox", { name: formatUi("Report language", language) });
+  await waitFor(() => expect(choice).toBeEnabled());
+  expect(choice).toHaveValue(language);
+  expect(requested).toHaveLength(0);
+  fireEvent.click(screen.getByRole("button", { name: formatUi("Generate report", language) }));
+  await screen.findByRole("heading", { name: value.report.research_object.title, level: 2 });
+  expect(requested).toEqual([{ selection: identity.selection, report_language: language }]);
+  await screen.findByRole("button", { name: formatUi("Retry translation", language) });
+  expect(translationRequests).toHaveLength(1);
+  expect(translationRequests[0].method).toBe("POST");
+  expect(JSON.parse(String(translationRequests[0].body))).toEqual({ prior_attempt: null });
+  expect(screen.getByRole("heading", { name: value.report.research_object.title, level: 2 })).toHaveFocus();
+});
+
+it("follows interface language until a report choice is explicit, then preserves it", async () => {
+  const active = session();
+  vi.stubGlobal("fetch", vi.fn((input: RequestInfo | URL) => {
+    if (String(input) === "/api/v1/session") return Promise.resolve(json(active));
+    expect(String(input)).toBe("/api/v1/reports");
+    return Promise.resolve(json({ reports: [], retention }));
+  }));
+  mount(<InterfaceLanguageProvider initialLanguage="zh-CN"><LanguageSwitcher /><JointReportWorkspace
+    identity={{ ...identity, private_access: true }} /></InterfaceLanguageProvider>);
+  const report = await screen.findByRole("combobox", { name: "报告语言" });
+  await waitFor(() => expect(report).toBeEnabled());
+  fireEvent.change(screen.getByRole("combobox", { name: formatUi("Interface language", "zh-CN") }), { target: { value: "zh-TW" } });
+  expect(report).toHaveValue("zh-TW");
+  fireEvent.change(report, { target: { value: "en" } });
+  fireEvent.change(screen.getByRole("combobox", { name: formatUi("Interface language", "zh-TW") }), { target: { value: "zh-CN" } });
+  expect(report).toHaveValue("en");
+  expect(screen.getByRole("button", { name: "生成报告" })).toBeEnabled();
+});
+
+it("refuses a generation response that silently changed the requested report language", async () => {
+  const active = session(), wrong = jointFixture();
+  wrong.descriptor.report_language = "zh-TW";
+  vi.stubGlobal("fetch", vi.fn((input: RequestInfo | URL, init?: RequestInit) => {
+    const path = String(input);
+    if (path === "/api/v1/session") return Promise.resolve(json(active));
+    if (path === "/api/v1/reports") return Promise.resolve(json({ reports: [], retention }));
+    expect(JSON.parse(String(init?.body)).report_language).toBe("en");
+    return Promise.resolve(json({ result: jointRun(wrong), history_capture: { status: "saved",
+      report_id: id, detail_path: "/api/v1/reports/" + id } }));
+  }));
+  mount(<InterfaceLanguageProvider initialLanguage="en"><JointReportWorkspace
+    identity={{ ...identity, private_access: true }} /></InterfaceLanguageProvider>);
+  const generate = await screen.findByRole("button", { name: "Generate report" });
+  await waitFor(() => expect(generate).toBeEnabled());
+  fireEvent.click(generate);
+  await screen.findByRole("alert");
+  expect(screen.queryByRole("heading", { name: value.report.research_object.title, level: 2 })).not.toBeInTheDocument();
 });
 
 it("keeps insufficient evidence separate, reports 503, and removes private state on 401", async () => {

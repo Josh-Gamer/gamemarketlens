@@ -6,29 +6,40 @@ This is a rolling snapshot, not an append-only history. Start with [AGENTS](AGEN
 
 ## Fresh authority and baseline
 
+[Item14 report language](docs/project/report-language-translations.md) resumed
+from preserved draft at40122c1a7ee98ec12d91b214b9ddc37c0ad2f5f5 on
+codex/report-language-delivery. One chosen language defaults to the interface;
+original research saves before an independent third translation call. Bound
+immutable presentation, known-failure explicit retry and unknown-usage holds
+preserve originals, source permissions and accounting. PDF v12 has translated
+body text and exact originals with bidirectional appendix links.
+Additive r9rt0038/SC9 is implemented and restricted-PG tested; no policy is
+seeded. Production is still r8da0037/SC8, with no third-call adoption.
+Focused backend/frontend regressions, task-PG migration/rollback/admission/
+execution/recovery/lifecycle checks, affected lint/types and three-language
+320/390/640 browser/keyboard/focus checks passed. All58 pages of two synthetic
+PDFs were visually inspected. Final migration-graph review retained all37
+predecessors and added the exact38th edge; all63 cases in its ten test files
+passed. Complete suites remain CI-owned. The primary record preserves earlier
+failures, source limits and unrun native/real-language gates.
+Material commit, complete CI, deployment, production adoption, real translation
+quality and native PDF acceptance remain pending. This snapshot makes no live
+translation, native Save As or real200% claim. The author expanded the backlog
+and active Goal to27 items; [item27](docs/project/research-experience-backlog.md)
+covers account-page redesign, readable login wording and confirmed quick
+sign-in/out menus. Item14 retains priority; item27 is planned, not implemented.
+
 [Item25 wide fallback](docs/project/preparation-wide-images.md#october2-wide-image-fallback-follow-up)
-starts at f6072981d1edc6f09565efa7f3d6798f24136f33 on
-codex/preparation-wide-fallback. Preparation chooses one admitted artwork, then
-wide screenshot, then cover without extra requests or a failed-image retry.
-Default report/PDF/Library policy and SC8/custody are unchanged.86 focused
-regressions and three-file Ruff/format/strict typing passed. Material
-d0c28e5e5e231c65deacdf0965a8b5d237f87d44,tree
-e3e4a6664a43f846d31ebccfc377f34215788dc9,delivered feature/FF/main.
-CI37050437628/job110982206708 passed10473 backend/two existing skips,
-704-file Linux/win32 typing,910-file Ruff/format and two guarded CLI paths
-with zero provider calls. Frontend/extension were scope-skipped, not reaccepted.
-Native refs and connector agree at material. Render deployments
-dep-davvug0jo6nc7394u4fg and dep-db0015mq1p3s73drlpf0 reached Live.
-Fresh account A Expedition33 acceptance passed: nonblack1280x720 screenshot,
-456x256.5 contain frame, visible caption, all six bindings and unchanged3/5
-capacity, without generation/deletion. Native1920x799 PNG was byte/structure/
-visual/hash checked in the primary record. Item25's reported image case is
-accepted; no new PDF/Library or real200% claim. This Markdown evidence update
-omits runtime reruns. Evidence material32e7500f3b999e2c6c4b113fd515646ec6976e5c,
-tree6f0aafe2b4a8f82b155749e8756f589b955dfd15,delivered feature/FF/main;
-fresh native refs/direct remote and connector agree. Item14's local translation
-prototype remains preserved at stashf7e255b60d980ac3c4ca39e1990eb03981e8b818;
-it is not delivered. All other unaccepted backlog exits remain active.
+is accepted for the reported Expedition33 case: nonblack1280x720 wide image,
+456x256.5 contain frame, caption, six bindings and unchanged3/5 capacity, with
+no generation/deletion. Materiald0c28e5, CI37050437628, two Live deployments and
+evidence material32e7500 retain their exact receipts in the primary record and
+ledger. Default report/PDF/Library policy and custody remain unchanged.
+
+## Preceding dated checkpoints
+
+The following entries retain their observation-time limits. Later item14/item25
+facts above and the current backlog supersede their earlier pending statements.
 
 [Items24/26 alias/native correction](docs/project/discovery-alias-native-regression.md)
 starts from07c300cd7e217334dfe33894b0df7f98c8d13025 on

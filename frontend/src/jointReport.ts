@@ -2,6 +2,7 @@
 import type { AutomaticResearchReportExport, AutomaticReportProviderMetadata,
   AutomaticReportSectionStatus } from "./automaticResearchReport";
 import { isPriceUrl, snapshot as priceSnapshot } from "./itadPriceSnapshot";
+import { reportPresentationValid, type JointReportPresentation, type ReportLanguage } from "./reportLanguage";
 import { canonicalScopeValid, canonicalStream, nativePriceSnapshot, nativeCriticSnapshot,
   type JointPrices, type JointCritics } from "./jointNativeEvidence";
 import { isJointSelection, selectionSource, selectionId, type JointSelection,
@@ -83,12 +84,14 @@ export interface JointReportExport {
   schema_version: "selected_joint_game_evidence_v1"; family: "joint_game_evidence";
   descriptor: { descriptor_version: 1; operation: typeof JOINT_OPERATION; report_family: "joint_game_evidence";
     outer_schema: "selected_joint_game_evidence_v1"; scope: JointScope;
+    report_language?: ReportLanguage | null;
     steam_supplement?: SteamSupplementProvenance };
   report: JointReport; outcomes: JointOutcome[]; coverage: "complete" | "partial" | "limited";
   critic_evidence: { projection: JointCritics; selection: CriticSelection } | null;
   pricing: JointPrices | null;
   igdb_projection: Record<string, unknown> | null; wikidata_projection: Record<string, unknown> | null;
   edition_base_projection?: Record<string, unknown> | null;
+  presentation?: JointReportPresentation | null;
   markdown: string;
 }
 export interface JointRunData {
@@ -370,7 +373,7 @@ export function isJointReport(value: unknown): value is JointReportExport {
       } catch { return false; }
     }
   }
-  return true;
+  return reportPresentationValid(v);
 }
 export function isJointRun(value: unknown, selected?: SelectedJointResearchObject): value is JointRunData {
   if (!exact(value, ["operation", "rendered_markdown", "json_export", "run_metadata"]) ||

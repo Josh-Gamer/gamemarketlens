@@ -28,10 +28,15 @@ def pdf_filename(
     return f"GameMarketLens-{label}-{languages[language]}-{date}.pdf"
 
 
-def pdf_disposition(title: str, report_id: str, generated_at: str) -> str:
+def pdf_disposition(
+    title: str,
+    report_id: str,
+    generated_at: str,
+    language: Literal["en", "zh-CN", "zh-TW"] = "en",
+) -> str:
     if re.fullmatch(r"report-[0-9a-f]{12}", report_id) is None:
         raise ValueError("Invalid report identifier.")
-    filename = pdf_filename(title, generated_at)
+    filename = pdf_filename(title, generated_at, language)
     return (
         f'attachment; filename="GameMarketLens-{report_id}.pdf"; '
         f"filename*=UTF-8''{quote(filename, safe='')}"

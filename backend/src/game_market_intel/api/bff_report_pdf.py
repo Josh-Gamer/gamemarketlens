@@ -57,10 +57,20 @@ def _pdf(
         projected = report_detail(detail, context.user_id, report_id)
         if type(projected.json_export) is not JointReportExport:
             return safe_report_error(422, "pdf_unsupported")
+        presentation = None
+        if (
+            runtime.translation is not None
+            and projected.json_export.descriptor.report_language is not None
+        ):
+            translated = runtime.translation.service.read(context.user_id, report_id)
+            if translated.original != detail.report_json_bytes:
+                raise ValueError("PDF translation original is unavailable.")
+            presentation = translated.report.presentation
         with runtime.pdf.lease(cancelled), ExitStack() as visual_scope:
             publication = from_joint(
                 detail.report_json_bytes,
                 exported_at=runtime.pdf_clock(),
+                presentation=presentation,
             )
             visual = None
             if runtime.saved_visual is not None and publication.igdb_id is not None:
@@ -123,7 +133,10 @@ def _pdf(
                     "Content-Type": "application/pdf",
                     "Content-Length": str(len(data)),
                     "Content-Disposition": pdf_disposition(
-                        publication.title, report_id, publication.generated_at
+                        publication.title,
+                        report_id,
+                        publication.generated_at,
+                        publication.report_language or "en",
                     ),
                 }
             )

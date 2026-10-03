@@ -37,6 +37,10 @@ from game_market_intel.research_reports.models import (
     ResearchObject,
     ResearchReportProviderMetadata,
 )
+from game_market_intel.research_reports.report_language import (
+    JointReportPresentation,
+    translation_sources,
+)
 from game_market_intel.sources.igdb_game_profile import IgdbGameProfileProjectionV1
 from game_market_intel.sources.itad_projection import Closed, ItadSnapshot
 from game_market_intel.sources.wikidata_game_profile import (
@@ -163,6 +167,7 @@ class JointReportExport(Closed):
     igdb_projection: IgdbGameProfileProjectionV1 | None
     edition_base_projection: IgdbGameProfileProjectionV1 | None = None
     wikidata_projection: WikidataGameProfileProjectionV1 | None
+    presentation: JointReportPresentation | None = None
     markdown: str = Field(min_length=1, max_length=1_048_576)
 
     @model_serializer(mode="wrap")
@@ -172,12 +177,28 @@ class JointReportExport(Closed):
         value: dict[str, object] = handler(self)
         if self.edition_base_projection is None:
             value.pop("edition_base_projection", None)
+        if self.presentation is None:
+            value.pop("presentation", None)
         return value
 
     @model_validator(mode="after")
     def consistent(self) -> Self:
         if tuple(o.stream for o in self.outcomes) != STREAMS:
             raise ValueError("Joint source outcomes must cover six unique streams.")
+        language = self.descriptor.report_language
+        if language is None:
+            if self.presentation is not None:
+                raise ValueError("Report translation requires an explicit language.")
+        elif self.presentation is not None and self.presentation.language != language:
+            raise ValueError("Report language differs from its saved presentation.")
+        if self.presentation is not None:
+            self.presentation.validate_sources(
+                translation_sources(
+                    self.report.structured_facts,
+                    self.report.report_claims,
+                    self.critic_evidence,
+                )
+            )
         scope = self.descriptor.scope
         if self.report.research_object != scope.research_object:
             raise ValueError("Joint report scope mismatch.")

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import Button from "./components/ui/button";
 import { Card } from "./components/ui/surface";
 import { useReportDownload, useReportWorkflow, type ReportCapture } from "./reportWorkflow";
@@ -15,12 +15,47 @@ import { EvidenceExplorer, EvidenceDrawer, FactCitations } from "./components/Ev
 import { ReportHeader } from "./components/ReportHeader";
 import { Download } from "lucide-react";
 import styles from "./JointReportResult.module.css";
-import { useUiCopy, UiElement, UiText } from "./i18n/InterfaceLanguage";
+import { useUiCopy, UiElement, UiText, UiLanguageScope } from "./i18n/InterfaceLanguage";
+import { REPORT_LANGUAGE_NAMES } from "./reportLanguage";
 
-export function JointReportResult({ value, saved, capture, enabled = true, idPrefix = "joint", before }: {
+type JointReportResultProps = {
   value: JointReportExport; saved?: BffReportDetail; capture?: ReportCapture;
   enabled?: boolean; idPrefix?: string; before?: ReactNode;
-}) {
+};
+export function JointReportResult(props: JointReportResultProps) {
+  const workflow = useReportWorkflow(), store = workflow.translations;
+  useSyncExternalStore(store.subscribe, store.snapshot);
+  const original = props.value;
+  const savedId = props.saved?.summary.report_id ??
+    (props.capture?.kind === "protected" && props.capture.value.status === "saved" ? props.capture.value.report_id : null);
+  const available = props.enabled !== false && workflow.kind === "protected" &&
+    savedId === original.report.report_id && !!original.descriptor.report_language && !original.presentation;
+  useEffect(() => { if (available) store.ensure(original); }, [available, original, store]);
+  const entry = available ? store.get(original) : undefined;
+  const value = entry?.data?.report ?? original;
+  const notice = !entry ? undefined : <div className="gml-status-banner">
+    <p role="status"><UiText text={entry.busy === "execute"
+      ? "Your original report is saved. Translating it in a separate model request…"
+      : entry.busy === "read" ? "Checking the saved translation…"
+      : entry.failure ? "The translation status could not be confirmed. Check its saved status before trying again."
+      : entry.data?.state === "uncertain" ? "The translation request outcome is unknown. The original remains available; another model request is blocked."
+      : entry.data?.retry_allowed ? "Translation failed. Your original report is saved. You can retry translation separately."
+      : entry.data?.state === "pending" ? "Your original report is saved. Translation has not started."
+      : entry.data?.state === "completed" ? ""
+      : "Translation is still being processed. You can check its saved status."} /></p>
+    {!entry.busy && (entry.failure || entry.data && ["reserved", "dispatched", "settled", "uncertain"].includes(entry.data.state)) &&
+      <Button onClick={() => void store.read(original)}><UiText text="Check translation status" /></Button>}
+    {!entry.busy && !entry.failure && (entry.data?.state === "pending" || entry.data?.retry_allowed) &&
+      <Button onClick={() => void store.execute(original)}><UiText text={entry.data.retry_allowed ? "Retry translation" : "Translate saved report"} /></Button>}
+    {entry.failure && <RequestReference id={entry.failure.diagnostic?.requestId} />}
+  </div>;
+  return <UiLanguageScope language={original.descriptor.report_language}>
+    <JointReportBody {...props} value={value} originalValue={original}
+      translationNotice={entry?.data?.state === "completed" && !entry.failure ? undefined : notice} />
+  </UiLanguageScope>;
+}
+function JointReportBody({ value, originalValue = value, translationNotice, saved, capture, enabled = true, idPrefix = "joint", before }:
+  JointReportResultProps & { originalValue?: JointReportExport; translationNotice?: ReactNode }) {
   const t = useUiCopy();
   const [tab, setTab] = useState("report");
   const [factId, setFactId] = useState<string | null>(null);
@@ -53,18 +88,19 @@ export function JointReportResult({ value, saved, capture, enabled = true, idPre
       if (!detail && capture?.kind === "protected" && capture.value.status === "saved") {
         const reply = await workflow.readReport(capture.value.report_id, controller.signal);
         if (!current()) return;
-        if (reply.data?.kind === "protected" && same(reply.data.value.json_export, value)) detail = reply.data.value;
+        if (reply.data?.kind === "protected" && same(reply.data.value.json_export, originalValue)) detail = reply.data.value;
       }
       if (!current()) return;
       if (!detail) { setNote("Saved originals are unavailable. Open the saved report and try again."); return; }
-      const filename = kind === "pdf" ? pdfDownloadName(r.research_object.title, r.generated_at) : r.report_id + (kind === "json" ? ".json" : ".md");
+      const filename = kind === "pdf" ? pdfDownloadName(r.research_object.title, r.generated_at, value.presentation?.language ?? "en") : r.report_id + (kind === "json" ? ".json" : ".md");
       await download.start(kind, filename, "", detail);
     } catch { if (current()) setNote("The original could not be confirmed. No download started."); }
     finally {
       if (pendingRead.current === controller) { pendingRead.current = null; setReadingOriginal(false); }
     }
   }
-  return <Card component="section" className={styles.result} aria-labelledby={idPrefix + "-heading"}>
+  const sectionTitle = (title: string) => value.presentation ? t(title) : title;
+  return <Card component="section" className={styles.result} aria-labelledby={idPrefix + "-heading"} lang={value.presentation?.language}>
     <ReportHeader value={value} saved={!!saved} headingId={idPrefix + "-heading"} enabled={enabled}
       reportId={saved?.summary.report_id ?? (capture?.kind === "protected" && capture.value.status === "saved" ? capture.value.report_id : undefined)}>
       <div className={styles.actions}><Button variant="contained" disabled={!enabled || !download.protectedMode || readingOriginal || download.busy}
@@ -74,6 +110,14 @@ export function JointReportResult({ value, saved, capture, enabled = true, idPre
       {!download.protectedMode && <p><UiText text={"PDF export is available when you reopen a confirmed saved joint report in your account."} /></p>}
     </ReportHeader>
     {before}
+    {translationNotice}
+    {!translationNotice && value.descriptor.report_language && !value.presentation && <p className="gml-status-banner">
+      <UiText text={"Translation is not available yet. Showing the saved original text. Reopening this report does not start another model request."} />
+    </p>}
+    {value.presentation && <p className="gml-status-banner">
+      <UiText text={"Report language: {language}. Saved AI translations retain their original text and citations. Reopening or changing the interface language does not translate again."}
+        values={{ language: REPORT_LANGUAGE_NAMES[value.presentation.language] }} />
+    </p>}
     {value.descriptor.steam_supplement && <p><UiText text={"Browser supplement received: "} />{value.descriptor.steam_supplement.received_at}<UiText text={". Input scope: a new report root with a user-supplied Steam store page."} />{value.descriptor.steam_supplement.previous_report_id &&
         " Previous report retained: " + value.descriptor.steam_supplement.previous_report_id + "."}
       {" "}<UiText text={"This is not a same-scope regeneration."} /></p>}
@@ -99,12 +143,12 @@ export function JointReportResult({ value, saved, capture, enabled = true, idPre
           <ol>{r.sections.map((s) => <li key={s.section_id}>
             <a href={"#" + idPrefix + "-" + s.section_id} onClick={(event) => {
               event.preventDefault(); jump(idPrefix + "-" + s.section_id);
-            }}>{s.title}</a> <span><UiText text={sectionStatus(s)} /></span>
+            }}>{sectionTitle(s.title)}</a> <span><UiText text={sectionStatus(s)} /></span>
           </li>)}</ol>
         </UiElement>
         <div className="gml-report-body">{r.sections.map((s, index) => <section key={s.section_id} className={styles.section}
-          id={idPrefix + "-" + s.section_id} tabIndex={-1} aria-label={s.title}>
-          <div className="gml-report-section-heading"><span aria-hidden="true">{String(index + 1).padStart(2, "0")}</span><h3>{s.title}</h3></div><p className="gml-report-status"><UiText text={sectionStatus(s)} /></p>
+          id={idPrefix + "-" + s.section_id} tabIndex={-1} aria-label={sectionTitle(s.title)}>
+          <div className="gml-report-section-heading"><span aria-hidden="true">{String(index + 1).padStart(2, "0")}</span><h3>{sectionTitle(s.title)}</h3></div><p className="gml-report-status"><UiText text={sectionStatus(s)} /></p>
           <SectionNotes value={value} section={s} />
           {s.section_id === "professional_critic_evaluation" ? <JointCritic value={value} /> :
             s.section_id === "pricing_and_promotions" ? <JointPrices value={value} /> :
@@ -124,8 +168,8 @@ export function JointReportResult({ value, saved, capture, enabled = true, idPre
         <summary><UiText text={"Saved limitations and next checks"} /></summary>
         <p><UiText text={"These notes are part of the saved report. They do not add game facts or change coverage."} /></p>
         {r.sections.filter((s) => s.limitation).map((s) => <section key={s.section_id}
-          className={styles.section} aria-label={t("Saved note: {value1}", { value1: s.title })}>
-          <h4>{s.title}</h4><p><UiText text={sectionStatus(s)} /></p><p>{s.limitation}</p>
+          className={styles.section} aria-label={t("Saved note: {value1}", { value1: sectionTitle(s.title) })}>
+          <h4>{sectionTitle(s.title)}</h4><p><UiText text={sectionStatus(s)} /></p><p>{s.limitation}</p>
         </section>)}
         </details>
         <h3><UiText text={"Source → Fact → Claim"} /></h3>

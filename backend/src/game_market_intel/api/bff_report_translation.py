@@ -1,0 +1,187 @@
+"""Explicit third-call translation and read-only status, with release revalidation."""
+
+from __future__ import annotations
+
+import asyncio
+import json
+import threading
+from functools import partial
+from typing import Literal
+from uuid import UUID
+
+from fastapi import Request
+from starlette.responses import Response
+
+from game_market_intel.api import bff_http_common as common
+from game_market_intel.api.bff_report_history_models import MAX_DETAIL_RESPONSE_BYTES
+from game_market_intel.api.bff_report_history_runtime import BffReportHistoryRuntime
+from game_market_intel.authentication.business_session import (
+    SessionAuthorizationRequired,
+    bind_session,
+)
+from game_market_intel.authentication.current_session import (
+    CurrentSessionResolution,
+    SafeAuthenticatedSessionContext,
+)
+from game_market_intel.authentication.mutation_guard import (
+    SessionMutationAuthorizationResult,
+    SessionMutationRequestMetadata,
+)
+from game_market_intel.services.owned_report_translation import (
+    TranslationExecutionFailed,
+    TranslationView,
+)
+from game_market_intel.storage.persistence_errors import PersistenceNotFoundError
+
+
+def response(view: TranslationView) -> Response:
+    attempt = view.attempt
+    language = view.report.descriptor.report_language
+    state = attempt.progress if attempt else "pending" if language else "not_requested"
+    data = {
+        "report_id": view.report.report.report_id,
+        "language": language,
+        "state": state,
+        "attempt_id": str(attempt.attempt_id) if attempt else None,
+        "retry_allowed": bool(attempt and attempt.allows_explicit_retry),
+        "report": view.report.model_dump(mode="json") if view.saved else None,
+    }
+    body = json.dumps(
+        {"data": data, "warnings": [], "errors": []},
+        ensure_ascii=True,
+        allow_nan=False,
+        separators=(",", ":"),
+    ).encode("utf-8")
+    if len(body) > MAX_DETAIL_RESPONSE_BYTES:
+        raise ValueError("Translation response is unavailable.")
+    return Response(
+        body, media_type="application/json", headers=dict(common.SECURITY_HEADERS)
+    )
+
+
+def _translation(
+    runtime: BffReportHistoryRuntime,
+    metadata: SessionMutationRequestMetadata,
+    report_id: str,
+    action: Literal["read", "execute"],
+    prior_attempt: UUID | None,
+    cancelled: threading.Event,
+) -> Response:
+    from game_market_intel.api.bff_report_history_http import (
+        _failure,
+        safe_report_error,
+    )
+
+    session = runtime.authentication.session
+
+    def authorize(activity: bool) -> SafeAuthenticatedSessionContext | Response:
+        if action == "execute":
+            result = session.mutation_guard.authorize(
+                metadata, business_activity=activity
+            )
+            if type(result) is not SessionMutationAuthorizationResult:
+                raise ValueError("Translation authorization is unavailable.")
+            if result.outcome != "authorized":
+                return _failure(result.outcome, result.cookie_disposition)
+            context = result.context
+        else:
+            resolution = session.current_session.resolve(
+                metadata.session_cookie,
+                correlation_id=metadata.correlation_id,
+                business_activity=activity,
+            )
+            if type(resolution) is not CurrentSessionResolution:
+                raise ValueError("Translation authentication is unavailable.")
+            if resolution.outcome != "authenticated":
+                return _failure(resolution.outcome, resolution.cookie_disposition)
+            context = resolution.context
+        if type(context) is not SafeAuthenticatedSessionContext:
+            raise ValueError("Translation authentication is unavailable.")
+        bind_session(context)
+        return context
+
+    try:
+        context = authorize(True)
+        if isinstance(context, Response):
+            return context
+        translation = runtime.translation
+        if translation is None or cancelled.is_set():
+            return safe_report_error(503, "service_unavailable")
+        view = translation.service.read(context.user_id, report_id)
+        if action == "execute":
+            try:
+                view = translation.execute(
+                    context.user_id,
+                    report_id,
+                    prior_attempt=prior_attempt,
+                    cancelled=cancelled.is_set,
+                )
+            except TranslationExecutionFailed:
+                # Reconcile persisted status, never replay an uncertain request.
+                view = translation.service.read(context.user_id, report_id)
+        if cancelled.is_set():
+            return safe_report_error(503, "service_unavailable")
+        current = authorize(False)
+        if isinstance(current, Response):
+            return current
+        if (
+            current.user_id != context.user_id
+            or current.session_id != context.session_id
+            or current.credential_digest != context.credential_digest
+            or current.policy_version != context.policy_version
+        ):
+            return safe_report_error(401, "authentication_required", clear=True)
+        final = translation.service.read(current.user_id, report_id)
+        if final.original != view.original or cancelled.is_set():
+            return safe_report_error(503, "service_unavailable")
+        return response(final)
+    except SessionAuthorizationRequired:
+        return safe_report_error(401, "authentication_required", clear=True)
+    except PersistenceNotFoundError:
+        return safe_report_error(404, "report_not_found")
+    except Exception:
+        return safe_report_error(503, "service_unavailable")
+
+
+async def translation_request(
+    request: Request,
+    runtime: BffReportHistoryRuntime,
+    metadata: SessionMutationRequestMetadata,
+    report_id: str,
+    *,
+    execute: bool,
+    prior_attempt: UUID | None,
+) -> Response:
+    cancelled = threading.Event()
+    task = asyncio.create_task(
+        common.await_worker(
+            partial(
+                _translation,
+                runtime,
+                metadata,
+                report_id,
+                "execute" if execute else "read",
+                prior_attempt,
+                cancelled,
+            )
+        )
+    )
+
+    async def observe_disconnect() -> None:
+        while not task.done():
+            if await request.is_disconnected():
+                cancelled.set()
+                return
+            await asyncio.sleep(0.05)
+
+    watcher = asyncio.create_task(observe_disconnect())
+    try:
+        return await asyncio.shield(task)
+    except asyncio.CancelledError:
+        cancelled.set()
+        await common.await_owned(lambda: task, check_cancelled=False)
+        raise
+    finally:
+        cancelled.set()
+        watcher.cancel()
+        await asyncio.gather(watcher, return_exceptions=True)

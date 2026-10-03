@@ -56,11 +56,15 @@ def _access(connection: Connection) -> Iterator[None]:
         revision = connection.scalar(
             text("SELECT version_num FROM public.gmi_alembic_version")
         )
-        if revision not in {"r7dr0036", "r8da0037"}:
+        if revision not in {"r7dr0036", "r8da0037", "r9rt0038"}:
             raise ValueError("Discovery recovery schema is incompatible.")
         # The frozen catalog includes the marker definition. The migration
         # principal can inspect it but deliberately cannot execute that function.
-        if revision == "r8da0037":
+        if revision == "r9rt0038":
+            from .report_translation_catalog import admit_translation_catalog
+
+            admit_translation_catalog(connection)
+        elif revision == "r8da0037":
             admit_alias_catalog(connection)
         else:
             admit_recovery_catalog(connection)

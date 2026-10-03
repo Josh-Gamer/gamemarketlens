@@ -42,6 +42,13 @@ export function InterfaceLanguageProvider({ children, initialLanguage }: { child
 
 export function useInterfaceLanguage() { return useContext(LanguageContext); }
 
+/** Saved report copy uses its chosen language without changing UI preference or document language. */
+export function UiLanguageScope({ language, children }: { language?: InterfaceLanguage | null; children: ReactNode }) {
+  const parent = useInterfaceLanguage();
+  const value = useMemo(() => language ? { ...parent, language } : parent, [language, parent]);
+  return <LanguageContext.Provider value={value}>{children}</LanguageContext.Provider>;
+}
+
 /** Translate explicitly marked application copy only. Never pass report prose or source originals here. */
 export function translateUi(text: string, language: InterfaceLanguage): string {
   if (language === "en") return text;

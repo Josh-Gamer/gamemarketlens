@@ -10,6 +10,8 @@ from urllib.parse import parse_qsl, urlsplit
 
 from pydantic import Field, model_validator
 
+from game_market_intel.publication.copy import chapter_title, publication_text
+from game_market_intel.publication.evidence_copy import evidence_text
 from game_market_intel.publication.notes import reader_notes
 from game_market_intel.publication.reader import (
     critic_exact,
@@ -19,11 +21,17 @@ from game_market_intel.publication.reader import (
     offer_text,
     reader_text,
     rounded,
+    shown,
 )
+from game_market_intel.publication.translation import validate_translation_navigation
 from game_market_intel.publication.visual_identity import bound_visual_game_id
 from game_market_intel.research_reports.edition_subjects import edition_base_note
 from game_market_intel.research_reports.joint_contract import JOINT_SECTIONS
 from game_market_intel.research_reports.joint_report import JointReportExport
+from game_market_intel.research_reports.report_language import (
+    JointReportPresentation,
+    ReportLanguage,
+)
 from game_market_intel.sources.itad_projection import Closed, safe_url
 
 TEMPLATE_VERSION = "gamemarketlens-joint-a4-v12"
@@ -63,6 +71,7 @@ class TextBlock(Closed):
     text: str = Field(min_length=1, max_length=12_000)
     label: str = Field(default="", max_length=300)
     references: tuple[str, ...] = ()
+    original_reference: str | None = None
     url: str | None = None
 
 
@@ -89,10 +98,12 @@ class PublicationFact(Closed):
     locator: str
     text: str
     qualifications: str
+    translation_claims: tuple[str, ...] = ()
     claims: tuple[str, ...]
 
 
 class Metric(Closed):
+    kind: Literal["critic", "price"]
     label: str
     value: str
     qualification: str
@@ -102,6 +113,7 @@ class PublicationClaim(Closed):
     key: str
     section: str
     classification: str
+    original_text: str | None = Field(default=None, min_length=1, max_length=12_000)
     facts: tuple[str, ...]
     sources: tuple[str, ...]
 
@@ -115,6 +127,7 @@ class Publication(Closed):
     report_id: str
     igdb_id: int | None
     canonical_sha256: str
+    report_language: ReportLanguage | None = None
     generated_at: str
     exported_at: str
     synthetic: bool
@@ -184,11 +197,8 @@ class Publication(Closed):
                 raise ValueError("Publication contains an unknown reference.")
             if block.url:
                 public_link(block.url)
+        validate_translation_navigation(self)
         return self
-
-
-def _shown(value: object | None) -> str:
-    return "Unknown" if value is None else str(value)
 
 
 def _money_label(amount: Decimal, currency: str) -> str:
@@ -216,11 +226,14 @@ def _references(value: JointReportExport, *fact_ids: str) -> tuple[str, ...]:
     )
 
 
-def _critic_blocks(value: JointReportExport) -> list[TextBlock]:
+def _critic_blocks(
+    value: JointReportExport, translations: dict[str, str]
+) -> list[TextBlock]:
     evidence = value.critic_evidence
     if evidence is None:
         return []
     p, selected = evidence.projection, evidence.selection
+    language = value.presentation.language if value.presentation else None
     critic_source = next(
         s.source_id for s in value.report.source_records if s.stream == "opencritic"
     )
@@ -229,34 +242,37 @@ def _critic_blocks(value: JointReportExport) -> list[TextBlock]:
     )
     result = [
         TextBlock(
-            label="Professional critics / mixed-platform aggregates",
-            text=(
-                f"Top Critic Average: {rounded(p.top_critic_average)} / 100. "
-                "All numeric review average: "
-                f"{rounded(p.all_numeric_review_average)} / 100. "
-                f"Critics recommend: {rounded(p.critics_recommend_percent)}%. "
-                "Display rounded to one decimal; exact stored metrics are in "
-                "the evidence appendix. "
-                f"All / Top Critic reviews: {_shown(p.all_review_count)} / "
-                f"{_shown(p.top_critic_review_count)}. "
-                "Numeric-score and recommendation denominators are unknown. "
-                "These metrics do not measure player sentiment, sales "
-                "or commercial success."
+            label=evidence_text(language, "critic_heading"),
+            text=evidence_text(
+                language,
+                "critic_summary",
+                top=rounded(p.top_critic_average, language=language),
+                all_average=rounded(p.all_numeric_review_average, language=language),
+                recommend=rounded(p.critics_recommend_percent, language=language),
+                all_count=shown(p.all_review_count, language=language),
+                top_count=shown(p.top_critic_review_count, language=language),
             ),
             references=_references(value, *metric_ids) or (critic_source,),
         ),
         TextBlock(
-            label="Sample and dates",
-            text=(
-                f"Retrieved: {p.retrieved_at.isoformat()}; supplier update: "
-                f"{_shown(p.provider_updated_at)}. Returned / retained / excluded: "
-                f"{p.returned_review_count} / {len(p.reviews)} / "
-                f"{p.excluded_review_count}. Source-listed game platforms: "
-                f"{', '.join(p.game_platforms or ()) or 'Unknown'}. "
-                "First score-descending and score-ascending pages only; "
-                "one per outlet. High/low means score order, not sentiment. "
-                "Not a representative sample; no full article was read. "
-                + (p.limitation or "")
+            label=evidence_text(language, "sample_heading"),
+            text=evidence_text(
+                language,
+                "critic_sample",
+                retrieved=p.retrieved_at.isoformat(),
+                updated=shown(p.provider_updated_at, language=language),
+                returned=str(p.returned_review_count),
+                retained=str(len(p.reviews)),
+                excluded=str(p.excluded_review_count),
+                platforms=", ".join(p.game_platforms or ())
+                or evidence_text(language, "unknown"),
+            )
+            + (
+                publication_text(
+                    language, "Original saved note: see Sources & evidence."
+                )
+                if p.limitation and language in ("zh-CN", "zh-TW")
+                else p.limitation or ""
             ),
             references=(critic_source,),
         ),
@@ -268,23 +284,39 @@ def _critic_blocks(value: JointReportExport) -> list[TextBlock]:
     }
     for i, row in enumerate(p.reviews):
         key = entry_facts.get(f"/reviews/{i}")
-        band = (
-            "Selected higher-score excerpt"
+        band = evidence_text(
+            language,
+            "higher"
             if key in selected.high
-            else "Selected lower-score excerpt"
+            else "lower"
             if key in selected.low
-            else "Retained evidence; not selected as an excerpt"
+            else "unselected",
         )
         result.append(
             TextBlock(
-                label=f"{row.outlet_name} / observation / {band}",
-                text=critic_text(row, eligible=key is not None)
+                label=row.outlet_name
+                + " / "
+                + evidence_text(language, "observation")
+                + " / "
+                + band,
+                text=critic_text(
+                    row,
+                    eligible=key is not None,
+                    translated_excerpt=translations.get(key) if key else None,
+                    language=language,
+                )
                 + (
                     "\nExact retained source metadata: " + critic_exact(row)
+                    if key is None and language in (None, "en")
+                    else "\n"
+                    + publication_text(
+                        language, "Original saved note: see Sources & evidence."
+                    )
                     if key is None
                     else ""
                 ),
                 references=_references(value, key) if key else (critic_source,),
+                original_reference=key if key in translations else None,
                 url=public_link(row.external_url),
             )
         )
@@ -296,17 +328,12 @@ def _price_blocks(value: JointReportExport) -> list[TextBlock]:
     p = value.pricing
     if p is None:
         return []
+    language = value.presentation.language if value.presentation else None
     result = [
         TextBlock(
-            label="Dated offers / US · USD · Windows base game",
-            text=(
-                "ITAD catalog mapping does not independently verify "
-                "equivalent shop SKUs "
-                "or editions. No currency conversion, ranking "
-                "or current checkout guarantee. "
-                f"Retrieval: {p.retrieved_at.isoformat()}. "
-                "PDF export does not refresh prices. Prices are rounded to two "
-                "decimals for display; the JSON export retains supplier precision."
+            label=evidence_text(language, "price_heading"),
+            text=evidence_text(
+                language, "price_scope", retrieved=p.retrieved_at.isoformat()
             ),
         )
     ]
@@ -319,35 +346,89 @@ def _price_blocks(value: JointReportExport) -> list[TextBlock]:
         stale = p.retrieved_at - offer.timestamp > timedelta(days=7)
         result.append(
             TextBlock(
-                label=offer.shop.name + " / observation",
-                text=offer_text(offer)
+                label=offer.shop.name + " / " + evidence_text(language, "observation"),
+                text=offer_text(offer, language=language)
                 + "\n"
-                + (
-                    "Quote is more than seven days older than retrieval; freshness "
-                    "is not independently verified."
-                    if stale
-                    else ""
-                ),
+                + (evidence_text(language, "stale_offer") if stale else ""),
                 references=_references(value, price_facts[f"/offers/{i}"]),
                 url=public_link(offer.url),
             )
         )
     result.extend(
-        TextBlock(label="Excluded offer", text=f"Shop {r.shop_id}: {r.reason}")
+        TextBlock(
+            label=evidence_text(language, "excluded_offer"),
+            text=evidence_text(
+                language,
+                "shop_reason",
+                shop=str(r.shop_id),
+                reason=evidence_text(language, r.reason),
+            ),
+        )
         for r in p.omissions
     )
     return result
 
 
-def from_joint(canonical: bytes, *, exported_at: datetime) -> Publication:
+def _critic_appendix(value: JointReportExport) -> tuple[TextBlock, ...]:
+    """Keep exact unselected metadata and source notes out of translated prose."""
+    evidence = value.critic_evidence
+    if not evidence or not value.presentation or value.presentation.language == "en":
+        return ()
+    source = next(
+        s.source_id for s in value.report.source_records if s.stream == "opencritic"
+    )
+    owned = {
+        fact.locator
+        for fact in value.report.structured_facts
+        if critic_owner(value, fact) is not None
+    }
+    result = [
+        TextBlock(
+            label=row.outlet_name + " / exact retained source metadata",
+            text=critic_exact(row),
+            references=(source,),
+            url=public_link(row.external_url),
+        )
+        for i, row in enumerate(evidence.projection.reviews)
+        if f"/reviews/{i}" not in owned
+    ]
+    if evidence.projection.limitation:
+        result.append(
+            TextBlock(
+                label="OpenCritic / original saved limitation",
+                text=evidence.projection.limitation,
+                references=(source,),
+            )
+        )
+    return tuple(result)
+
+
+def from_joint(
+    canonical: bytes,
+    *,
+    exported_at: datetime,
+    presentation: JointReportPresentation | None = None,
+) -> Publication:
     if not 1 <= len(canonical) <= MAX_CANONICAL_BYTES:
         raise PublicationLimit()
     if exported_at.utcoffset() != timedelta(0):
         raise ValueError("PDF export time must be UTC.")
     value = JointReportExport.model_validate_json(canonical, strict=True)
+    if presentation is not None:
+        if value.presentation is not None:
+            raise ValueError("Canonical report already has a presentation.")
+        value = JointReportExport.model_validate_json(
+            value.model_copy(update={"presentation": presentation}).model_dump_json()
+        )
     r = value.report
+    language = value.presentation.language if value.presentation else None
     facts = {f.fact_id: f for f in r.structured_facts}
     claims = {c.claim_id: c for c in r.report_claims}
+    translations = (
+        {row.unit_id: row.text for row in value.presentation.translations}
+        if value.presentation
+        else {}
+    )
     blocks: dict[str, TextBlock] = {}
     for claim in r.report_claims:
         # Integrity has already bound observations to their exact typed originals.
@@ -359,14 +440,49 @@ def from_joint(canonical: bytes, *, exported_at: datetime) -> Publication:
         qualifiers = tuple(
             dict.fromkeys(
                 f"{facts[key].language} / {facts[key].polarity}"
+                if language in (None, "en")
+                else " / ".join(
+                    (
+                        publication_text(
+                            language,
+                            {
+                                "english": "English",
+                                "schinese": "Simplified Chinese",
+                                "en": "English",
+                                "zh-CN": "Simplified Chinese",
+                            }.get(facts[key].language or "", "Unknown"),
+                        ),
+                        publication_text(language, facts[key].polarity or "Unknown"),
+                    )
+                )
                 for key in claim.fact_ids
                 if facts[key].kind == "player_text"
             )
         )
+        unit = (
+            claim.claim_id
+            if claim.classification == "analysis_inference"
+            else claim.fact_ids[0]
+        )
+        translated = translations.get(unit)
+        if translated is not None:
+            row = critic_owner(value, facts[claim.fact_ids[0]])
+            text = (
+                row.outlet_name
+                + ": "
+                + critic_text(
+                    row, eligible=True, translated_excerpt=translated, language=language
+                )
+                if row is not None and claim.classification != "analysis_inference"
+                else translated
+            )
         blocks[claim.claim_id] = TextBlock(
             text=text,
-            label=" / ".join((claim.classification.replace("_", " "), *qualifiers)),
+            label=" / ".join(
+                (evidence_text(language, claim.classification), *qualifiers)
+            ),
             references=(claim.claim_id, *claim.fact_ids),
+            original_reference=unit if translated is not None else None,
         )
     sections = []
     for section in r.sections:
@@ -393,27 +509,37 @@ def from_joint(canonical: bytes, *, exported_at: datetime) -> Publication:
             if not consolidated:
                 content.append(blocks[key])
         if section.section_id == "professional_critic_evaluation":
-            content = _critic_blocks(value) + content
+            content = _critic_blocks(value, translations) + content
         if section.section_id == "pricing_and_promotions":
             content = _price_blocks(value) + content
         if section.section_id == "player_feedback_themes":
             content.append(
                 TextBlock(
-                    label="Bounded player evidence",
-                    text="English / Simplified Chinese and positive / negative "
-                    "strata remain separate. First 20 candidates and at most "
-                    "four retained per stratum. Selected claims and retained "
-                    "evidence are distinct; this sample is not an overall "
-                    "approval rate.",
+                    label=evidence_text(language, "player_heading"),
+                    text=evidence_text(language, "player_scope"),
                 )
             )
         note = edition_base_note(value, section)
         if note is not None:
-            content.insert(0, TextBlock(label="Research scope", text=note))
+            base = value.descriptor.scope.edition_base
+            assert base is not None
+            note = evidence_text(
+                language,
+                "edition_prices"
+                if section.section_id == "pricing_and_promotions"
+                and value.descriptor.scope.base_for("itad") is not None
+                and value.pricing is not None
+                else "edition_chapter",
+                selected=r.research_object.title,
+                base=base.title,
+            )
+            content.insert(
+                0, TextBlock(label=evidence_text(language, "scope_heading"), text=note)
+            )
         sections.append(
             PublicationSection(
                 key=section.section_id,
-                title=section.title,
+                title=chapter_title(language, section.section_id, section.title),
                 status=section.status,
                 blocks=tuple(content),
                 limitation=section.limitation,
@@ -439,29 +565,33 @@ def from_joint(canonical: bytes, *, exported_at: datetime) -> Publication:
     ):
         metrics.append(
             Metric(
-                label=(
-                    "Base-game Top Critic Average"
+                kind="critic",
+                label=evidence_text(
+                    language,
+                    "base_top_critic"
                     if value.descriptor.scope.base_for("opencritic")
-                    else "Top Critic Average"
+                    else "top_critic_average",
                 ),
                 value=rounded(value.critic_evidence.projection.top_critic_average),
-                qualification="/ 100 · mixed platforms · denominator unknown · rounded",
+                qualification=evidence_text(language, "metric_scope"),
             )
         )
     if value.pricing:
         offer = value.pricing.offers[0]
         metrics.append(
             Metric(
+                kind="price",
                 label=offer.shop.name
-                + (
-                    " base-game dated offer"
+                + evidence_text(
+                    language,
+                    "base_dated_offer"
                     if value.descriptor.scope.base_for("itad")
-                    else " dated offer"
+                    else "dated_offer",
                 ),
                 value=_money_label(offer.price.amount, offer.price.currency),
-                qualification="US · "
-                + offer.timestamp.isoformat()
-                + " · not a checkout guarantee",
+                qualification=evidence_text(
+                    language, "checkout_note", observed=offer.timestamp.isoformat()
+                ),
             )
         )
     metadata: list[tuple[str, str]] = []
@@ -493,6 +623,9 @@ def from_joint(canonical: bytes, *, exported_at: datetime) -> Publication:
                 key=claim.claim_id,
                 section=claim.section_id,
                 classification=claim.classification,
+                original_text=(
+                    claim.statement if claim.claim_id in translations else None
+                ),
                 facts=claim.fact_ids,
                 sources=tuple(
                     dict.fromkeys(facts[key].source_id for key in claim.fact_ids)
@@ -504,24 +637,29 @@ def from_joint(canonical: bytes, *, exported_at: datetime) -> Publication:
         report_id=r.report_id,
         igdb_id=bound_visual_game_id(value),
         canonical_sha256=hashlib.sha256(canonical).hexdigest(),
+        report_language=value.presentation.language if value.presentation else None,
         generated_at=r.generated_at.isoformat(),
         exported_at=exported_at.isoformat(),
         synthetic=r.provider_metadata.provider == "mock"
         or any(s.synthetic for s in r.source_records),
         coverage=value.coverage,
-        scope="Requested streams: "
-        + ", ".join(scope.requested_streams)
-        + "; locale: "
-        + scope.locale
-        + (
-            f"; selected edition: {r.research_object.title}; "
-            f"verified base game: {scope.edition_base.title}. "
-            "Shared evidence is labelled by subject. Base-game prices do not "
-            "establish the selected edition's price."
-            if scope.edition_base is not None
-            else "; selected-game scope."
+        scope=evidence_text(
+            language,
+            "requested_streams",
+            streams=", ".join(scope.requested_streams),
+            locale=scope.locale,
         )
-        + " Supported catalog: five provider groups, six streams.",
+        + (
+            evidence_text(
+                language,
+                "edition_scope",
+                selected=r.research_object.title,
+                base=scope.edition_base.title,
+            )
+            if scope.edition_base is not None
+            else evidence_text(language, "selected_scope")
+        )
+        + evidence_text(language, "catalog_scope"),
         metadata=tuple(metadata),
         highlights=tuple(highlights),
         metrics=tuple(metrics),
@@ -547,6 +685,13 @@ def from_joint(canonical: bytes, *, exported_at: datetime) -> Publication:
                 qualifications=" / ".join(
                     x for x in (f.kind, f.language, f.polarity) if x
                 ),
+                translation_claims=tuple(
+                    c.claim_id
+                    for c in claims.values()
+                    if f.fact_id in translations
+                    and c.classification != "analysis_inference"
+                    and c.fact_ids == (f.fact_id,)
+                ),
                 claims=tuple(
                     c.claim_id for c in claims.values() if f.fact_id in c.fact_ids
                 ),
@@ -563,7 +708,8 @@ def from_joint(canonical: bytes, *, exported_at: datetime) -> Publication:
                 text=o.reason.replace("_", " ") + ". " + " ".join(o.limitations),
             )
             for o in value.outcomes
-        ),
+        )
+        + _critic_appendix(value),
     )
     # Validation bounds the complete projection without trimming any statement.
     return publication

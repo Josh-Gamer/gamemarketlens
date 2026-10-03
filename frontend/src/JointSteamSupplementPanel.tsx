@@ -3,6 +3,7 @@ import Button from "./components/ui/button";
 import { SteamIdentityReview } from "./SteamIdentityReview";
 import type { JointIdentity } from "./jointReport";
 import type { JointGenerationData } from "./jointSteamAccess";
+import type { ReportLanguage } from "./reportLanguage";
 import type { JointSupplementPairing } from "./jointSteamSupplement";
 import { useReportWorkflow, type WorkflowReply } from "./reportWorkflow";
 import { isSteamBrowserCaptureMessage, type SteamBrowserCaptureMessage } from "./steamBrowserHandoff";
@@ -10,8 +11,9 @@ import { steamAppIdFromInput } from "./steamCandidates";
 import styles from "./SteamCandidates.module.css";
 import { UiElement, UiText } from "./i18n/InterfaceLanguage";
 
-export function JointSteamSupplementPanel({ identity, active, locked, previousReportId, onBusy, onResult, onIdentityConfirmed, showSupplement = false, storeCollected = false }: {
+export function JointSteamSupplementPanel({ identity, active, locked, previousReportId, onBusy, onResult, onIdentityConfirmed, showSupplement = false, storeCollected = false, reportLanguage }: {
   identity: JointIdentity; active: boolean; locked: boolean; previousReportId: string | null;
+  reportLanguage?: ReportLanguage;
   onBusy: (busy: boolean) => void; onResult: (reply: WorkflowReply<JointGenerationData>) => void;
   onIdentityConfirmed?: (value: JointIdentity) => void; showSupplement?: boolean; storeCollected?: boolean;
 }) {
@@ -112,7 +114,7 @@ export function JointSteamSupplementPanel({ identity, active, locked, previousRe
           "Local supplement cleared. Server cancellation was not confirmed; the old pairing will not be replayed."); actionButton.current?.focus(); }
       } else {
         pair.current = null; capture.current = null; setMarker(null);
-        const reply = await workflow.runJointSteamSupplement(identity, pairing!, page!, prior.current, controller.signal);
+        const reply = await workflow.runJointSteamSupplement(identity, pairing!, page!, prior.current, controller.signal, reportLanguage);
         if (!current()) return;
         onResult(reply);
         const saved = !!reply.data && "json_export" in reply.data && reply.capture?.kind === "protected" && reply.capture.value.status === "saved";

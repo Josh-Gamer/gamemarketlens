@@ -67,6 +67,7 @@ from game_market_intel.research_reports.joint_selection import (
     SelectedNeutralResearchRequest,
 )
 from game_market_intel.research_reports.providers.openai_provider import OpenAIClient
+from game_market_intel.research_reports.report_language import ReportLanguage
 from game_market_intel.research_reports.steam_edition import SteamEdition
 from game_market_intel.research_reports.trial_policy import (
     ResearchTrialConfiguration,
@@ -565,6 +566,7 @@ class BffTrialResearch:
         supplement: PreparedSteamSupplement | None = None,
         *,
         steam_access_decision: SteamAccessDecision | None = None,
+        report_language: ReportLanguage | None = None,
     ) -> PreparedDirectReport | JointInsufficientData | JointSteamAccessRequired:
         child = await self.direct(owner, selected)
         try:
@@ -574,6 +576,7 @@ class BffTrialResearch:
                 owner=owner,
                 steam_supplement=supplement,
                 steam_access_decision=steam_access_decision,
+                report_language=report_language,
             )
         finally:
             await child.aclose(clear_supplements=False)

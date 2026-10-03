@@ -12,6 +12,7 @@ from game_market_intel.research_reports.joint_access import SteamAccessDecision
 from game_market_intel.research_reports.joint_selection import (
     SelectedNeutralResearchRequest,
 )
+from game_market_intel.research_reports.report_language import ReportLanguage
 from game_market_intel.services.joint_steam_supplement import JointSupplementAction
 from game_market_intel.services.selected_igdb_research_report import (
     SelectedIgdbResearchReportRequest,
@@ -40,6 +41,7 @@ class AvailableReportRequest(BaseModel):
     selection: AvailableSelection
     steam_access_decision: SteamAccessDecision | None = None
     steam_supplement: JointSupplementAction | None = None
+    report_language: ReportLanguage | None = None
 
 
 def available_report_target(

@@ -27,7 +27,7 @@ LUNA_PRICING: Literal["openai-direct-gpt6-luna-standard-2026-09-23-v1"] = (
 LUNA_SHORT_RATES = (100, 10, 125, 500)
 LUNA_LONG_RATES = (200, 20, 250, 750)
 STAGES = ("extraction", "synthesis")
-type CostStage = Literal["extraction", "synthesis"]
+type CostStage = Literal["extraction", "synthesis", "translation"]
 
 
 class ResearchCostUnavailable(RuntimeError):
@@ -71,6 +71,9 @@ class ResearchCostPolicy(BaseModel):
     input_ceiling: int = Field(gt=0, le=LUNA_CONTEXT)
     extraction_output: int = Field(ge=16, le=32_768)
     synthesis_output: int = Field(ge=16, le=32_768)
+    translation_output: int | None = Field(
+        default=None, ge=16, le=32_768, exclude_if=lambda value: value is None
+    )
     request_bytes: int = Field(ge=1024, le=4_194_304)
     input_rate: int = Field(gt=0, le=1_000_000)
     cached_input_rate: int = Field(ge=0, le=1_000_000)
@@ -84,7 +87,12 @@ class ResearchCostPolicy(BaseModel):
             self.model == "synthetic-model"
             and self.synthetic
             and self.input_ceiling == 4096
-            and max(self.extraction_output, self.synthesis_output) <= 512
+            and max(
+                self.extraction_output,
+                self.synthesis_output,
+                self.translation_output or 0,
+            )
+            <= 512
         ) or (
             self.model == "gpt-4.1-mini-2025-04-14" and self.input_ceiling == 1_047_576
         )
@@ -104,7 +112,12 @@ class ResearchCostPolicy(BaseModel):
             supported = False
         if not supported or self.cached_input_rate > self.input_rate:
             raise ValueError("Unsupported cost policy.")
-        total_reserve = sum(self.reserve(stage) for stage in STAGES)
+        if self.translation_output is not None and self.model not in {
+            LUNA_MODEL,
+            "synthetic-model",
+        }:
+            raise ValueError("Translation requires a current execution policy.")
+        total_reserve = sum(self.reserve(stage) for stage in self.stages)
         if total_reserve > MAX_MONEY:
             raise ValueError("Cost policy exceeds the accounting range.")
         return self
@@ -116,10 +129,20 @@ class ResearchCostPolicy(BaseModel):
         ):
             raise ResearchCostUnavailable()
 
+    @property
+    def stages(self) -> tuple[CostStage, ...]:
+        """An absent translation ceiling preserves the original two permits."""
+        if self.translation_output is None:
+            return ("extraction", "synthesis")
+        return ("extraction", "synthesis", "translation")
+
     def output_limit(self, stage: str) -> int:
         """Application stage cap, independently smaller than model capacity."""
-        if stage not in STAGES:
+        if stage not in self.stages:
             raise ResearchCostUnavailable()
+        if stage == "translation":
+            assert self.translation_output is not None
+            return self.translation_output
         return (
             self.extraction_output if stage == "extraction" else self.synthesis_output
         )

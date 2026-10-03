@@ -312,6 +312,7 @@ class BffApplicationResources:
         self._prepared_visual: PreparedVisualDelivery | None = None
         self._trial_schema = False
         self._discovery_alias_schema = False
+        self._translation_schema = False
         self._joint_schema = False
         self._itad_schema = False
         self._opencritic_schema = False
@@ -377,6 +378,7 @@ class BffApplicationResources:
                         "gml-security-v6-native-visual",
                         "gml-security-v7-discovery-recovery",
                         "gml-security-v8-discovery-alias",
+                        "gml-security-v9-report-translation",
                     }
                     else admitted_profile
                 )
@@ -389,9 +391,14 @@ class BffApplicationResources:
                         "gml-security-v6-native-visual",
                         "gml-security-v7-discovery-recovery",
                         "gml-security-v8-discovery-alias",
+                        "gml-security-v9-report-translation",
                     }
-                    self._discovery_alias_schema = (
-                        admitted_profile == "gml-security-v8-discovery-alias"
+                    self._discovery_alias_schema = admitted_profile in {
+                        "gml-security-v8-discovery-alias",
+                        "gml-security-v9-report-translation",
+                    }
+                    self._translation_schema = (
+                        admitted_profile == "gml-security-v9-report-translation"
                     )
                     self._itad_schema = admitted_revision in {
                         "r4it0016",
@@ -667,6 +674,39 @@ class BffApplicationResources:
                     self._factories.utc_clock,
                 )
                 owned.own_client(visual)
+            translation = None
+            if self._translation_schema:
+                from game_market_intel.api.bff_report_translation_runtime import (
+                    BffReportTranslationRuntime,
+                )
+                from game_market_intel.services.owned_report_translation import (
+                    OwnedReportTranslationService,
+                )
+
+                def translation_client() -> OpenAIClient:
+                    if (
+                        self._controlled is None
+                        or self._controlled.config.mode != "joint_trial"
+                        or config.research.openai_api_key is None
+                    ):
+                        raise RuntimeError("Translation execution is unavailable.")
+                    observation = self._observation
+                    return (
+                        _create_model_client(config.research, observation.model_request)
+                        if observation is not None
+                        and self._factories.model_client is _create_model_client
+                        else self._factories.model_client(config.research)
+                    )
+
+                translation = BffReportTranslationRuntime(
+                    OwnedReportTranslationService(
+                        lambda owner: PostgresqlAuthenticatedPersistenceUnitOfWork(
+                            authenticated, owner_user_id=owner, revalidate=revalidate
+                        ),
+                        clock=self._factories.utc_clock,
+                    ),
+                    translation_client,
+                )
             runtime = await build_report_history_bff_runtime(
                 replace(config.http, password_candidate=password_active),
                 token_codec=ApplicationSessionTokenCodec(config.session_keys),
@@ -697,6 +737,7 @@ class BffApplicationResources:
                 presentation_assets=self._factories.presentation_assets,
                 web_presentation=self._factories.web_presentation,
                 saved_visual=visual,
+                translation=translation,
                 transport=transport,
             )
             owned.own(runtime.aclose)
@@ -722,6 +763,7 @@ class BffApplicationResources:
             self._cost_admission = None
             self._joint_sources = None
             self._joint_schema = False
+            self._translation_schema = False
             self._password_gateway = None
             self._itad_schema = False
             self._opencritic_schema = False

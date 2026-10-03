@@ -20,7 +20,8 @@ afterEach(() => { act(() => accounts.forEach((a) => a.dispose())); accounts.leng
 it("requests only the fixed CSRF-protected PDF operation and preserves exact bytes", async () => {
   const fetcher = vi.fn().mockResolvedValue(new Response(bytes, { headers })); vi.stubGlobal("fetch", fetcher);
   const result = await transport().pdf(id, permit());
-  expect(result.ok && Array.from(result.data)).toEqual(Array.from(bytes));
+  expect(result.ok && Array.from(result.data.bytes)).toEqual(Array.from(bytes));
+  expect(result.ok && result.data.filename).toBeNull();
   expect(fetcher).toHaveBeenCalledTimes(1);
   expect(fetcher.mock.calls[0]).toMatchObject([`/api/v1/reports/${id}/pdf`, {
     method: "POST", body: "{}", credentials: "same-origin", cache: "no-store", redirect: "error",
@@ -108,7 +109,24 @@ it.each(["origin", "cloudflare"])("%s: debounces report clicks and releases the 
   act(() => account.dispose()); expect(revoke).toHaveBeenCalledWith("blob:synthetic-pdf");
 });
 
-it("aborts pending PDF on invalidation and never creates a Blob from the old response", async () => {
+it("uses the actual exported language when translation completes after the visible report loaded", async () => {
+  const date = new Date(value.report.generated_at).toISOString().slice(0, 10);
+  const name = `GameMarketLens-${value.report.research_object.title}-繁體中文-${date}.pdf`;
+  const replyHeaders = { ...headers, "Content-Disposition": headers["Content-Disposition"] +
+    "; filename*=UTF-8''" + encodeURIComponent(name) };
+  const create = vi.fn(() => "blob:actual-language");
+  Object.defineProperty(URL, "createObjectURL", { configurable: true, value: create });
+  Object.defineProperty(URL, "revokeObjectURL", { configurable: true, value: vi.fn() });
+  const click = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => undefined);
+  const { button } = await mountPdf(async () => new Response(bytes, { headers: replyHeaders }));
+  fireEvent.click(button);
+  await waitFor(() => expect(click).toHaveBeenCalledTimes(1));
+  const anchor = click.mock.instances[0];
+  expect(anchor).toBeInstanceOf(HTMLAnchorElement);
+  expect((anchor as HTMLAnchorElement).download).toBe(name);
+});
+
+it("aborts pending PDF on invalidation without creating a Blob from the old response", async () => {
   let done!: (r: Response) => void;
   const create = vi.fn(); Object.defineProperty(URL, "createObjectURL", { configurable: true, value: create });
   const { account, fetcher, button } = await mountPdf(() => new Promise<Response>((r) => { done = r; }));

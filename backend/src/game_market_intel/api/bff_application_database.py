@@ -47,6 +47,16 @@ from game_market_intel.storage.postgresql.password_revalidation_catalog import (
 from game_market_intel.storage.postgresql.report_family_catalog import (
     admit_report_family_catalog,
 )
+from game_market_intel.storage.postgresql.report_translation_catalog import (
+    FUNCTIONS as TRANSLATION_FUNCTIONS,
+)
+from game_market_intel.storage.postgresql.report_translation_catalog import (
+    TRANSLATION_SECURITY_CONTRACT,
+    admit_translation_catalog,
+)
+from game_market_intel.storage.postgresql.report_translation_schema import (
+    TABLES as TRANSLATION_TABLES,
+)
 from game_market_intel.storage.postgresql.research_cost_catalog import (
     COST_FUNCTIONS,
     COST_TABLES,
@@ -251,7 +261,7 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                     "'DELETE,TRUNCATE,TRIGGER') "
                     "FROM pg_catalog.pg_class c JOIN pg_catalog.pg_namespace n "
                     "ON n.oid=c.relnamespace WHERE n.nspname='gmi' "
-                    "AND c.relkind IN ('r','p','v','m','f') ORDER BY c.relname LIMIT 42"
+                    "AND c.relkind IN ('r','p','v','m','f') ORDER BY c.relname LIMIT 46"
                 )
             ).all()
             from game_market_intel.storage.postgresql.discovery_recovery_schema import (
@@ -304,7 +314,9 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                     )
 
                     profile = latest_security_profile(connection)
-                    if profile == ALIAS_SECURITY_CONTRACT:
+                    if profile == TRANSLATION_SECURITY_CONTRACT:
+                        admit_translation_catalog(connection)
+                    elif profile == ALIAS_SECURITY_CONTRACT:
                         admit_alias_catalog(connection)
                     elif profile == RECOVERY_SECURITY_CONTRACT:
                         admit_recovery_catalog(connection)
@@ -328,7 +340,11 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                 if (
                     not private_rows
                     or profile
-                    not in {RECOVERY_SECURITY_CONTRACT, ALIAS_SECURITY_CONTRACT}
+                    not in {
+                        RECOVERY_SECURITY_CONTRACT,
+                        ALIAS_SECURITY_CONTRACT,
+                        TRANSLATION_SECURITY_CONTRACT,
+                    }
                     or len(recovery_rows) != 1
                     or tuple(recovery_rows[0][1:5])
                     != ("r", True, True, "gmi_schema_owner")
@@ -337,6 +353,25 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                 ):
                     raise BffDatabaseAdmissionError()
                 tables = [row for row in tables if row[0] != RECOVERY_TABLE]
+            translation_rows = [row for row in tables if row[0] in TRANSLATION_TABLES]
+            if translation_rows:
+                if (
+                    not private_rows
+                    or profile != TRANSLATION_SECURITY_CONTRACT
+                    or len(translation_rows) != len(TRANSLATION_TABLES)
+                    or any(
+                        tuple(row[1:5]) != ("r", True, True, "gmi_schema_owner")
+                        or row[5]
+                        != (
+                            category == "authenticated"
+                            and row[0] == "report_translation_control"
+                        )
+                        or row[6]
+                        for row in translation_rows
+                    )
+                ):
+                    raise BffDatabaseAdmissionError()
+                tables = [row for row in tables if row[0] not in TRANSLATION_TABLES]
             visual_rows = [row for row in tables if row[0] == VISUAL_TABLE]
             if visual_rows:
                 admit_visual_catalog(connection, application_inventory=True)
@@ -356,6 +391,7 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                         "gml-security-v6-native-visual",
                         RECOVERY_SECURITY_CONTRACT,
                         ALIAS_SECURITY_CONTRACT,
+                        TRANSLATION_SECURITY_CONTRACT,
                     }
                     or len(prepared_rows) != 1
                     or tuple(prepared_rows[0][1:5])
@@ -501,6 +537,7 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                     admitted_profile
                     in {
                         TRIAL_SECURITY_CONTRACT,
+                        TRANSLATION_SECURITY_CONTRACT,
                         PRIVATE_SECURITY_CONTRACT,
                         NATIVE_SECURITY_CONTRACT,
                         ALIAS_SECURITY_CONTRACT,
@@ -513,6 +550,7 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                 != (
                     admitted_profile
                     in {
+                        TRANSLATION_SECURITY_CONTRACT,
                         PRIVATE_SECURITY_CONTRACT,
                         NATIVE_SECURITY_CONTRACT,
                         ALIAS_SECURITY_CONTRACT,
@@ -596,7 +634,15 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                     "ON coll.oid=a.attcollation "
                     "WHERE n.nspname='gmi' AND c.relkind='r' AND a.attnum>0 "
                     "AND NOT a.attisdropped ORDER BY c.relname,a.attnum LIMIT "
-                    + ("383" if recovery_rows else "377" if prepared_rows else "371")
+                    + (
+                        "413"
+                        if translation_rows
+                        else "383"
+                        if recovery_rows
+                        else "377"
+                        if prepared_rows
+                        else "371"
+                    )
                 )
             ).all()
             required_columns = {
@@ -641,6 +687,7 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                 | ({VISUAL_TABLE} if visual_rows else set())
                 | ({preparation_visual_catalog.TABLE} if prepared_rows else set())
                 | ({RECOVERY_TABLE} if recovery_rows else set())
+                | (set(TRANSLATION_TABLES) if translation_rows else set())
                 | (trial_tables if trial_rows else set())
             )
             old_columns = [row for row in columns if row[0] not in extension_tables]
@@ -661,7 +708,9 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                     "WHERE n.nspname='gmi' "
                     "ORDER BY p.proname, p.oid LIMIT "
                     + (
-                        "78"
+                        "83"
+                        if translation_rows
+                        else "78"
                         if recovery_rows
                         else "75"
                         if prepared_rows
@@ -685,11 +734,28 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                 "gml-security-v6-native-visual",
                 RECOVERY_SECURITY_CONTRACT,
                 ALIAS_SECURITY_CONTRACT,
+                TRANSLATION_SECURITY_CONTRACT,
             }:
                 marker = [row for row in functions if row[0] == SECURITY_FUNCTION]
                 if len(marker) != 1 or marker[0][4] or marker[0][5]:
                     raise BffDatabaseAdmissionError()
                 functions = [row for row in functions if row[0] != SECURITY_FUNCTION]
+            if translation_rows:
+                translation_functions = [
+                    row for row in functions if row[0] in TRANSLATION_FUNCTIONS
+                ]
+                if len(translation_functions) != len(TRANSLATION_FUNCTIONS):
+                    raise BffDatabaseAdmissionError()
+                for row in translation_functions:
+                    permitted = category == "authenticated" and row[0] in {
+                        "report_translation_command",
+                        "read_report_translation",
+                    }
+                    if row[4] != permitted or row[5] != permitted:
+                        raise BffDatabaseAdmissionError()
+                functions = [
+                    row for row in functions if row[0] not in TRANSLATION_FUNCTIONS
+                ]
             if recovery_rows:
                 recovery_names = {
                     "inspect_discovery_recovery",

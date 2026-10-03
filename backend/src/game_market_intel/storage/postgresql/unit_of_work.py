@@ -58,6 +58,9 @@ from game_market_intel.storage.postgresql.pre_auth_resolver import (
 from game_market_intel.storage.postgresql.report_history_repositories import (
     PostgresqlAutomaticReportRepository,
 )
+from game_market_intel.storage.postgresql.report_translation import (
+    PostgresqlReportTranslationRepository,
+)
 from game_market_intel.storage.postgresql.research_cost import (
     PostgresqlResearchCostRepository,
 )
@@ -332,6 +335,14 @@ class PostgresqlAuthenticatedPersistenceUnitOfWork:
         self._assert_repository_active()
         assert self._session is not None
         return PostgresqlResearchCostRepository(
+            self._session, self._owner_user_id, self._assert_repository_active
+        )
+
+    @property
+    def report_translation(self) -> PostgresqlReportTranslationRepository:
+        self._assert_repository_active()
+        assert self._session is not None
+        return PostgresqlReportTranslationRepository(
             self._session, self._owner_user_id, self._assert_repository_active
         )
 

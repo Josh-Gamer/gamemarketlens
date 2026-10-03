@@ -1,0 +1,5 @@
+.translation { min-width: 0; overflow-wrap: anywhere; }
+.translation > p { margin-block: .3rem .6rem; white-space: pre-line; }
+.translation details { margin-block: .35rem .8rem; border-inline-start: 2px solid var(--gml-line); padding-inline-start: .8rem; }
+.translation details p { white-space: pre-line; }
+.notice { display: block; line-height: 1.5; color: var(--gml-muted); }

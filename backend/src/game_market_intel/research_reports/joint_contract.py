@@ -21,6 +21,7 @@ from game_market_intel.research_reports.models import (
     ResearchObject,
     SectionStatus,
 )
+from game_market_intel.research_reports.report_language import ReportLanguage
 from game_market_intel.research_reports.steam_edition import SteamEdition
 from game_market_intel.research_reports.steam_supplement import SteamSupplement
 from game_market_intel.sources.itad_projection import Closed, safe_url
@@ -442,6 +443,7 @@ class JointDescriptor(Closed):
         "selected_joint_game_evidence_v1"
     )
     scope: JointScope
+    report_language: ReportLanguage | None = None
     steam_supplement: SteamSupplement | None = None
 
     @model_serializer(mode="wrap")
@@ -451,6 +453,8 @@ class JointDescriptor(Closed):
         value: dict[str, object] = handler(self)
         if self.steam_supplement is None:
             value.pop("steam_supplement", None)
+        if self.report_language is None:
+            value.pop("report_language", None)
         return value
 
     @model_validator(mode="after")

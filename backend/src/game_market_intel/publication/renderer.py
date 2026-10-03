@@ -7,6 +7,7 @@ import io
 import json
 from pathlib import Path
 from typing import Any
+from unicodedata import east_asian_width
 
 from PIL import Image
 from reportlab.lib.colors import HexColor  # type: ignore[import-untyped]
@@ -16,6 +17,8 @@ from reportlab.pdfbase.ttfonts import TTFont  # type: ignore[import-untyped]
 from reportlab.pdfgen.canvas import Canvas  # type: ignore[import-untyped]
 
 from game_market_intel.publication.assets import AssetBundle, SafeImage
+from game_market_intel.publication.copy import publication_text
+from game_market_intel.publication.image_copy import image_status
 from game_market_intel.publication.model import (
     MAX_PAGES,
     MAX_PDF_BYTES,
@@ -24,6 +27,7 @@ from game_market_intel.publication.model import (
     PublicationLimit,
     TextBlock,
 )
+from game_market_intel.publication.translation import translation_label
 from game_market_intel.publication.wordmark import draw_wordmark
 from game_market_intel.publication.world_pattern import page_margins, world_map
 
@@ -72,7 +76,17 @@ def _lines(text: str, width: float, size: float, display: bool = False) -> list[
                 widths[char] = float(pdfmetrics.stringWidth(char, font, size))
             cw = widths[char]
             if used + cw > width and current:
-                cut = last_space + 1 if last_space > 0 else len(current)
+                # CJK has valid character boundaries; an early Latin space must
+                # not force an almost-empty line before a long Chinese passage.
+                wide_boundary = any(
+                    east_asian_width(boundary) in {"W", "F"}
+                    for boundary in (current[-1], char)
+                )
+                cut = (
+                    last_space + 1
+                    if last_space > 0 and not wide_boundary
+                    else len(current)
+                )
                 result.append(current[:cut].rstrip())
                 current = current[cut:].lstrip()
                 used = float(pdfmetrics.stringWidth(current, font, size))
@@ -90,6 +104,7 @@ class _Layout:
         self, publication: Publication, assets: AssetBundle, theme: str
     ) -> None:
         self.p, self.assets = publication, assets
+        self.image_status = image_status(publication.report_language, assets.status)
         self.font_version = _fonts()
         if theme not in TOKENS["themes"]:
             raise ValueError("Unknown controlled PDF theme.")
@@ -123,6 +138,9 @@ class _Layout:
             **{c.key: f"C{i:02d}" for i, c in enumerate(publication.claims, 1)},
         }
         self.anchors: set[str] = set()
+
+    def copy(self, english: str, **values: str) -> str:
+        return publication_text(self.p.report_language, english, **values)
 
     def color(self, value: str) -> None:
         self.canvas.setFillColor(HexColor(value))
@@ -207,7 +225,7 @@ class _Layout:
             self.rect(M, H - 4, 62, 4, self.accent)
             self.brand_mark(M, H - 35, 20, TOKENS["accent"])
             draw_wordmark(self.canvas, M + 27, H - 30.5, 11, "#10202F")
-            self.line("JOINT RESEARCH", W - 137, H - 31, 8.5, "#536A79")
+            self.line(self.copy("JOINT RESEARCH"), W - 137, H - 31, 8.5, "#536A79")
             self.rect(M, H - 44, WIDTH, 0.6, "#CFDEE4")
         self.rect(M, 43, WIDTH - 43, 0.6, "#CFDEE4")
         footer = (
@@ -215,7 +233,7 @@ class _Layout:
             if self.p.synthetic
             else "Derived from saved research"
         )
-        self.line(footer, M, 27, 8.5, "#536A79")
+        self.line(self.copy(footer), M, 27, 8.5, "#536A79")
         self.line(
             "gamemarketlens.com",
             M + 210,
@@ -332,7 +350,11 @@ class _Layout:
         self.y -= height + 12
 
     def block(self, block: TextBlock, *, section: str | None = None) -> None:
-        tail = (25 if block.references else 0) + (24 if block.url else 0)
+        tail = (
+            (25 if block.references else 0)
+            + (24 if block.url else 0)
+            + (24 if block.original_reference else 0)
+        )
         label_height = len(_lines(block.label, WIDTH, 9, True)) * 13.14 + 3
         text_height = len(_lines(block.text, WIDTH, 11)) * 16.06 + 10
         self.ensure(min(190, label_height + text_height + tail))
@@ -341,7 +363,17 @@ class _Layout:
         destinations = tuple(
             "reading-" + claim.key
             for claim in self.p.claims
-            if claim.section == section and claim.key in block.references
+            if claim.section == section
+            and claim.key in block.references
+            and (
+                block.original_reference is None
+                or block.original_reference
+                == (
+                    claim.key
+                    if claim.classification == "analysis_inference"
+                    else claim.facts[0]
+                )
+            )
         )
         if block.label:
             self.paragraph(
@@ -359,6 +391,14 @@ class _Layout:
             keep_after=tail,
             destinations=() if block.label else destinations,
         )
+        if block.original_reference:
+            self.paragraph(
+                translation_label(self.p.report_language, "original"),
+                size=9,
+                color=self.accent,
+                destination=block.original_reference,
+                after=5,
+            )
         if block.references:
             x = M
             self.ensure(18)
@@ -374,7 +414,7 @@ class _Layout:
             self.y -= 18
         if block.url:
             self.paragraph(
-                "Original source",
+                self.copy("Original source"),
                 size=9,
                 color=self.accent,
                 url=block.url,
@@ -400,7 +440,7 @@ class _Layout:
 
     def cover(self) -> None:
         self.new_page(cover=True)
-        self.anchor("executive-brief", "Executive brief")
+        self.anchor("executive-brief", self.copy("Executive brief"))
         hero_bottom = H - 350
         self.rect(0, hero_bottom, W, 350, "#10202F")
         hero = next(
@@ -449,8 +489,8 @@ class _Layout:
         self.rect(0, H - 54, W, 54, "#10202F")
         self.brand_mark(M, H - 43, 32, TOKENS["accent_light"])
         draw_wordmark(self.canvas, M + 42, H - 36, 18, "#FFFFFF")
-        self.line("RESEARCH EDITION", W - 140, H - 31, 8.5, "#B9D4DE")
-        self.line("GAME / MARKET / EVIDENCE", M, H - 95, 9, "#74D4E4")
+        self.line(self.copy("RESEARCH EDITION"), W - 140, H - 31, 8.5, "#B9D4DE")
+        self.line(self.copy("GAME / MARKET / EVIDENCE"), M, H - 95, 9, "#74D4E4")
         title_width = WIDTH - 210
         title_size = 37 if hero else 33
         title_rows = _lines(self.p.title, title_width, title_size, True)
@@ -467,14 +507,17 @@ class _Layout:
             )
         self.rect(M, hero_bottom + 61, 48, 3, "#74D4E4")
         self.line(
-            "Joint game evidence / " + self.p.coverage + " coverage",
+            self.copy(
+                "Joint game evidence / {coverage} coverage",
+                coverage=self.copy(self.p.coverage),
+            ),
             M,
             hero_bottom + 38,
             10,
             "#FFFFFF",
         )
         self.line(
-            "Original research: " + self.p.generated_at,
+            self.copy("Original research: {time}", time=self.p.generated_at),
             M,
             hero_bottom + 19,
             8.5,
@@ -484,7 +527,9 @@ class _Layout:
         self.y = hero_bottom - 14
         if self.p.synthetic:
             self.paragraph(
-                "SYNTHETIC DEMONSTRATION / invented research and test visuals",
+                self.copy(
+                    "SYNTHETIC DEMONSTRATION / invented research and test visuals"
+                ),
                 size=8.5,
                 color="#865519",
                 display=True,
@@ -492,7 +537,7 @@ class _Layout:
             )
         if full_title_below:
             self.paragraph(
-                "Full game title in Game profile",
+                self.copy("Full game title in Game profile"),
                 size=8.5,
                 color=self.accent,
                 destination="game_profile",
@@ -506,14 +551,15 @@ class _Layout:
             for label, value in metadata:
                 if label.startswith("Source-listed platforms"):
                     label = "Source-listed platforms"
-                labels = _lines(label or "Unknown field", text_width, 8.5)
-                value_display = _font(value or "Unknown", True) == "GMLDisplay"
-                values = _lines(value or "Unknown", text_width, 9, value_display)
+                labels = _lines(self.copy(label or "Unknown field"), text_width, 8.5)
+                shown_value = value or self.copy("Unknown")
+                value_display = _font(shown_value, True) == "GMLDisplay"
+                values = _lines(shown_value, text_width, 9, value_display)
                 # A finite preview preserves room for findings, metrics and scope.
                 # Every full label/value remains in Game profile.
                 labels = labels[:2]
                 if len(values) > 4:
-                    values = values[:3] + ["More in Game profile"]
+                    values = values[:3] + [self.copy("More in Game profile")]
                 cards.append((labels, values, value_display))
             label_height = max(len(labels) for labels, _, _ in cards) * 11
             height = 16 + label_height + max(len(v) for _, v, _ in cards) * 11
@@ -533,27 +579,30 @@ class _Layout:
                         "#172D3D",
                         value_display,
                         destination="game_profile"
-                        if row == "More in Game profile"
+                        if row == self.copy("More in Game profile")
                         else None,
                     )
             self.y -= height + 6
             qualification = (
-                "Releases not independently verified. "
+                self.copy("Releases not independently verified. ")
                 if any(k.startswith("Source-listed platforms") for k, _ in metadata)
                 else ""
             )
             self.paragraph(
-                qualification + "Complete metadata in Game profile",
+                qualification + self.copy("Complete metadata in Game profile"),
                 size=8.5,
                 color=self.accent,
                 destination="game_profile",
                 after=9,
             )
         self.line("01", M, self.y - 23, 24, self.accent, True)
-        self.line("In a nutshell", M + 44, self.y - 23, 24, "#10202F", True)
+        self.line(self.copy("In a nutshell"), M + 44, self.y - 23, 24, "#10202F", True)
         self.y -= 36
         self.paragraph(
-            "Selected highlights. Complete findings and qualifications in chapter 01.",
+            self.copy(
+                "Selected highlights. Complete findings and qualifications "
+                "in chapter 01."
+            ),
             size=8.5,
             color="#536A79",
             after=9,
@@ -565,10 +614,11 @@ class _Layout:
             and len(_lines(metric.value, WIDTH / 2 - 28, 17, True)) == 1
             and len(_lines(metric.qualification, WIDTH / 2 - 28, 8.5)) <= 3
         ][:2]
-        coverage_note = (
-            "Coverage is " + self.p.coverage + ". Source availability does not "
+        coverage_note = self.copy(
+            "Coverage is {coverage}. Source availability does not "
             "establish complete market knowledge. Export adds no research "
-            "and does not refresh facts."
+            "and does not refresh facts.",
+            coverage=self.copy(self.p.coverage),
         )
         scope_height = (
             9 * 1.46
@@ -578,7 +628,7 @@ class _Layout:
                 for text, after in (
                     (self.p.scope, 3),
                     (coverage_note, 3),
-                    (self.assets.status, 0),
+                    (self.image_status, 0),
                 )
             )
         )
@@ -586,7 +636,7 @@ class _Layout:
         metric_height = (
             self.metric_cards(tuple(brief_metrics))[1] + 12 if brief_metrics else 0
         )
-        fallback = (
+        fallback = self.copy(
             "Read the complete Executive summary in chapter 01 for "
             "findings with their full qualifications."
         )
@@ -607,7 +657,7 @@ class _Layout:
             self.rect(M, self.y - needed + 5, 2, needed - 5, self.accent)
             self.paragraph(finding.text, indent=12, after=4)
             self.paragraph(
-                "Read complete finding",
+                self.copy("Read complete finding"),
                 size=8.5,
                 color=self.accent,
                 destination="reading-" + finding.references[0],
@@ -622,20 +672,22 @@ class _Layout:
             self.y = min(self.y, scope_top + 12 + metric_height)
             self.metric_strip(tuple(brief_metrics), dark=True, compact=compact_metrics)
         self.y = min(scope_top, self.y - 12)
-        self.paragraph("Scope & limitations", size=9, display=True, after=3)
+        self.paragraph(self.copy("Scope & limitations"), size=9, display=True, after=3)
         self.paragraph(self.p.scope, size=8.5, color="#536A79", after=3)
         self.paragraph(coverage_note, size=8.5, color="#536A79", after=3)
-        self.paragraph(self.assets.status, size=8.5, color="#536A79", after=0)
+        self.paragraph(self.image_status, size=8.5, color="#536A79", after=0)
         if self.page != 1:
             raise PublicationLimit()
 
     def contents(self) -> None:
         self.new_page()
-        self.anchor("contents", "The research at a glance")
-        self.line("THE RESEARCH AT A GLANCE", M, self.y - 10, 9, self.accent, True)
-        self.line("Inside the report", M, self.y - 54, 34, "#10202F", True)
+        self.anchor("contents", self.copy("The research at a glance"))
         self.line(
-            "14 chapters / saved evidence / explicit limitations",
+            self.copy("THE RESEARCH AT A GLANCE"), M, self.y - 10, 9, self.accent, True
+        )
+        self.line(self.copy("Inside the report"), M, self.y - 54, 34, "#10202F", True)
+        self.line(
+            self.copy("14 chapters / saved evidence / explicit limitations"),
             M,
             self.y - 79,
             10,
@@ -671,9 +723,11 @@ class _Layout:
                 )
             status_y = top - 22 - len(rows) * 14
             self.line(
-                "Evidence available"
-                if section.status == "available"
-                else "See limitations",
+                self.copy(
+                    "Evidence available"
+                    if section.status == "available"
+                    else "See limitations"
+                ),
                 x + 40,
                 status_y,
                 8.5,
@@ -682,28 +736,51 @@ class _Layout:
             )
         self.y = start - 7 * 73 - 5
         self.paragraph(
-            "Sources & evidence appendix",
+            self.copy("Sources & evidence appendix"),
             size=11,
             color=self.accent,
             destination="sources",
             after=7,
         )
         self.paragraph(
-            "Publication details & visual provenance",
+            self.copy("Publication details & visual provenance"),
             size=11,
             color=self.accent,
             destination="publication",
             after=7,
         )
 
+    def translation_return(self, key: str) -> None:
+        claim = next(claim for claim in self.p.claims if claim.key == key)
+        section = next(row for row in self.p.sections if row.key == claim.section)
+        self.paragraph(
+            translation_label(self.p.report_language, "return") + " / " + section.title,
+            size=9,
+            color=self.accent,
+            destination="reading-" + key,
+            after=7,
+        )
+
     def body(self) -> None:
         self.new_page()
+        if self.p.report_language is not None:
+            self.paragraph(
+                translation_label(self.p.report_language, "notice"),
+                size=10,
+                color="#536A79",
+                after=16,
+            )
         for i, section in enumerate(self.p.sections, 1):
             self.heading(section.title, key=section.key, number=f"{i:02d}")
             self.paragraph(
-                "Evidence available"
+                self.copy("Evidence available")
                 if section.status == "available"
-                else "Status: " + section.status.replace("_", " "),
+                else self.copy("Status: ")
+                + (
+                    section.status.replace("_", " ")
+                    if self.p.report_language in (None, "en")
+                    else self.copy(section.status)
+                ),
                 size=9,
                 color="#536A79",
                 after=9,
@@ -715,33 +792,37 @@ class _Layout:
                 matching = tuple(
                     metric
                     for metric in self.p.metrics
-                    if (metric.label == "Top Critic Average")
+                    if (metric.kind == "critic")
                     == (section.key == "professional_critic_evaluation")
                 )
                 self.metric_strip(matching)
             if section.key == "game_profile":
                 self.paragraph(self.p.title, size=14, display=True)
                 for label, value in self.p.metadata:
-                    self.paragraph(label + ": " + (value or "Unknown"), size=10)
+                    self.paragraph(
+                        self.copy(label) + ": " + (value or self.copy("Unknown")),
+                        size=10,
+                    )
             for block in section.blocks:
                 self.block(block, section=section.key)
             if section.limitation:
                 self.ensure(55)
                 self.paragraph(
-                    "Evidence limits and checks",
+                    self.copy("Evidence limits and checks"),
                     size=9,
                     color="#865519",
                     display=True,
                     after=4,
                 )
                 if section.reader_notes:
+                    self.anchor("note-reading-" + section.key)
                     for note in section.reader_notes:
                         self.paragraph(note, size=10, color="#536A79", after=7)
                     self.paragraph(
-                        "Original saved note: see Sources & evidence.",
+                        self.copy("Original saved note: see Sources & evidence."),
                         size=9,
                         color=self.accent,
-                        destination="sources",
+                        destination="note-original-" + section.key,
                         after=16,
                     )
                 else:
@@ -759,8 +840,11 @@ class _Layout:
                     self.picture(shot, M, self.y - 198, WIDTH, 198)
                     self.y -= 207
                     self.paragraph(
-                        f"Screenshot {index} / presentation asset; "
-                        "not additional market evidence.",
+                        self.copy(
+                            "Screenshot {index} / presentation asset; "
+                            "not additional market evidence.",
+                            index=str(index),
+                        ),
                         size=8.5,
                         color="#536A79",
                         after=16,
@@ -770,12 +854,15 @@ class _Layout:
         if self.y < TOP - 180:
             self.new_page()
 
-        self.heading("Sources & evidence", key="sources")
+        self.heading(self.copy("Sources & evidence"), key="sources")
         self.paragraph(
-            "All retained facts are listed below. Claim IDs identify cited facts; "
-            "evidence-only entries were retained without becoming a selected claim. "
-            "This appendix is a public presentation of evidence, "
-            "not an internal execution trace.",
+            self.copy(
+                "All retained facts are listed below. Claim IDs identify cited facts; "
+                "evidence-only entries were retained without becoming "
+                "a selected claim. "
+                "This appendix is a public presentation of evidence, "
+                "not an internal execution trace."
+            ),
             size=10,
         )
         for source in self.p.sources:
@@ -789,7 +876,7 @@ class _Layout:
             )
             self.paragraph(source.key, size=8.5, color="#536A79", after=4)
             self.paragraph(
-                source.scope + "; retrieved " + source.retrieved_at,
+                source.scope + self.copy("; retrieved ") + source.retrieved_at,
                 size=9,
                 color="#536A79",
                 after=4,
@@ -797,26 +884,42 @@ class _Layout:
             self.paragraph(
                 source.url, size=8.5, color=self.accent, url=source.url, after=13
             )
-        self.paragraph("Saved source outcomes", size=14, display=True, keep_after=70)
+        self.paragraph(
+            self.copy("Saved source outcomes"), size=14, display=True, keep_after=70
+        )
         for block in self.p.outcomes:
             self.block(block)
         for section in self.p.sections:
             if section.reader_notes and section.limitation:
+                self.ensure(80)
+                self.anchor("note-original-" + section.key)
                 self.paragraph(
-                    "Original saved note / " + section.title,
+                    self.copy("Original saved note / ") + section.title,
                     size=11,
                     display=True,
                     keep_after=45,
                 )
-                self.paragraph(section.limitation, size=10, color="#536A79", after=14)
+                self.paragraph(section.limitation, size=10, color="#536A79", after=7)
+                self.paragraph(
+                    self.copy("Return to chapter note"),
+                    size=9,
+                    color=self.accent,
+                    destination="note-reading-" + section.key,
+                    after=14,
+                )
         self.paragraph(
-            "Claim index / original ownership", size=14, display=True, keep_after=70
+            self.copy("Claim index / original ownership"),
+            size=14,
+            display=True,
+            keep_after=70,
         )
         self.paragraph(
-            "Each saved claim retains its ID, classification, chapter and exact "
-            "fact/source mapping. Structured observations use reader projections; "
-            "their exact fields follow below. Original claim strings remain in "
-            "the canonical JSON and Evidence view.",
+            self.copy(
+                "Each saved claim retains its ID, classification, chapter and exact "
+                "fact/source mapping. Structured observations use reader projections; "
+                "their exact fields follow below. Original claim strings remain in "
+                "the canonical JSON and Evidence view."
+            ),
             size=10,
         )
         for claim in self.p.claims:
@@ -829,12 +932,27 @@ class _Layout:
                 after=4,
             )
             self.paragraph(
-                "Owned chapter: " + claim.section.replace("_", " "),
+                self.copy("Owned chapter: ")
+                + next(
+                    section.title
+                    for section in self.p.sections
+                    if section.key == claim.section
+                ),
                 size=9,
                 color=self.accent,
                 destination=claim.section,
                 after=4,
             )
+            if claim.original_text is not None:
+                self.paragraph(
+                    translation_label(self.p.report_language, "appendix"),
+                    size=9,
+                    display=True,
+                    after=4,
+                    keep_after=40,
+                )
+                self.paragraph(claim.original_text, size=10, keep_after=25)
+                self.translation_return(claim.key)
             for key in (*claim.facts, *claim.sources):
                 self.paragraph(
                     f"[{self.citations[key]}] {key}",
@@ -844,16 +962,15 @@ class _Layout:
                     after=3,
                 )
         for fact in self.p.facts:
-            claim_mapping = (
-                ", ".join(f"[{self.citations[key]}] {key}" for key in fact.claims)
-                or "Evidence only; not selected as a claim"
-            )
+            claim_mapping = ", ".join(
+                f"[{self.citations[key]}] {key}" for key in fact.claims
+            ) or self.copy("Evidence only; not selected as a claim")
             tail_height = sum(
                 len(_lines(text, WIDTH, 8.5)) * 12.41 + after
                 for text, after in (
-                    ("Locator: " + fact.locator, 4),
-                    ("Claims: " + claim_mapping, 4),
-                    ("Source: " + fact.source, 13),
+                    (self.copy("Locator: ") + fact.locator, 4),
+                    (self.copy("Claims: ") + claim_mapping, 4),
+                    (self.copy("Source: ") + fact.source, 13),
                 )
             )
             self.ensure(
@@ -869,23 +986,28 @@ class _Layout:
             )
             self.paragraph(fact.text, size=10, after=5, keep_after=tail_height)
             self.paragraph(
-                "Locator: " + fact.locator, size=8.5, color="#536A79", after=4
-            )
-            self.paragraph(
-                "Claims: " + claim_mapping,
+                self.copy("Locator: ") + fact.locator,
                 size=8.5,
                 color="#536A79",
                 after=4,
             )
             self.paragraph(
-                "Source: " + fact.source,
+                self.copy("Claims: ") + claim_mapping,
+                size=8.5,
+                color="#536A79",
+                after=4,
+            )
+            self.paragraph(
+                self.copy("Source: ") + fact.source,
                 size=8.5,
                 color=self.accent,
                 destination=fact.source,
                 after=13,
             )
+            for key in fact.translation_claims:
+                self.translation_return(key)
         self.new_page()
-        self.heading("Publication & provenance", key="publication")
+        self.heading(self.copy("Publication & provenance"), key="publication")
         for label, value in (
             ("Original research", self.p.generated_at),
             ("PDF exported", self.p.exported_at),
@@ -894,16 +1016,20 @@ class _Layout:
             ("Fonts", self.font_version),
             ("Canonical JSON SHA-256", self.p.canonical_sha256),
         ):
-            self.paragraph(f"{label}: {value}", size=9, color="#536A79", after=7)
+            self.paragraph(
+                f"{self.copy(label)}: {value}", size=9, color="#536A79", after=7
+            )
         self.paragraph(
-            "The canonical JSON and Markdown remain the immutable originals. "
-            "Export time does not refresh research, price quotes, source rights "
-            "or report acceptance. No new model research call, report slot or fee "
-            "operation is created; rendering and optional image requests still "
-            "consume computing/network resources.",
+            self.copy(
+                "The canonical JSON and Markdown remain the immutable originals. "
+                "Export time does not refresh research, price quotes, source rights "
+                "or report acceptance. No new model research call, report slot or fee "
+                "operation is created; rendering and optional image requests still "
+                "consume computing/network resources."
+            ),
             size=10,
         )
-        self.paragraph(self.assets.status, size=10)
+        self.paragraph(self.image_status, size=10)
         for asset in self.assets.images:
             p = asset.provenance
             self.paragraph(
@@ -920,11 +1046,13 @@ class _Layout:
             )
             self.paragraph(p.source_url, size=8.5, color=self.accent, url=p.source_url)
         self.paragraph(
-            "Image availability is separate from six-stream research coverage. "
-            "IGDB is the retrieval service; it is not asserted to own all image "
-            "copyrights. Images are held only for this export unless separately "
-            "retained. Later exports may receive different assets; future "
-            "recovery of unsaved image bytes is not promised.",
+            self.copy(
+                "Image availability is separate from six-stream research coverage. "
+                "IGDB is the retrieval service; it is not asserted to own all image "
+                "copyrights. Images are held only for this export unless separately "
+                "retained. Later exports may receive different assets; future "
+                "recovery of unsaved image bytes is not promised."
+            ),
             size=9,
             color="#536A79",
         )

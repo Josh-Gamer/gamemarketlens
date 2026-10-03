@@ -2,6 +2,8 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalS
 import { downloadText } from "./downloadText";
 import { TRANSPORT_MESSAGES } from "./transportDiagnostics";
 import type { ApiError } from "./types";
+import type { ReportLanguage } from "./reportLanguage";
+import { createTranslationStore } from "./savedReportTranslation";
 import { isJointIdentity, isJointInsufficient, isJointRun,
   type JointIdentity, type JointInsufficient, type JointRunData, type JointScope } from "./jointReport";
 import { isJointSteamAccessRequired, type JointGenerationData, type JointSteamAccessRequired, type SteamAccessDecision } from "./jointSteamAccess";
@@ -131,6 +133,9 @@ export function createReportWorkflow(account: AccountSession | null) {
   };
   const invalidateCapacity = () => { ++historyRevision; historyPending = null; setCapacity({ status: "unknown", count: null }); };
   account?.cleanupOnInvalidation(invalidateCapacity);
+  const translations = createTranslationStore(
+    (operation, guard, body, id) => request(operation, guard, body, undefined, id), current);
+  account?.cleanupOnInvalidation(translations.clear);
   async function listReports(signal?: AbortSignal, passiveCapacity = false): Promise<WorkflowReply<ReportHistoryList>> {
     if (!account) return mapReply(await localHistory.listAutomaticReportHistory(signal),
       (value) => ({ reports: value.reports.map(localReportSummary), cleanupPending: value.cleanup_pending }));
@@ -212,9 +217,11 @@ export function createReportWorkflow(account: AccountSession | null) {
   async function generateJoint(
     operation: "available" | "runIntent", body: unknown, selected: SelectedJointResearchObject,
     signal?: AbortSignal, scope?: JointScope, parentId?: string,
-    supplement?: { appId: number; pageUrl: string; previous: string | null }, steamAppId?: number
+    supplement?: { appId: number; pageUrl: string; previous: string | null }, steamAppId?: number,
+    reportLanguage?: ReportLanguage
   ): Promise<WorkflowReply<JointGenerationData>> {
     const reportGuard = (value: unknown): value is JointRunData => isJointRun(value, selected) &&
+      (value.json_export.descriptor.report_language ?? undefined) === reportLanguage &&
       (!scope || same(value.json_export.descriptor.scope, scope)) &&
       value.run_metadata.report_id !== parentId &&
       (supplement ? value.json_export.descriptor.steam_supplement?.steam_app_id === supplement.appId &&
@@ -231,6 +238,8 @@ export function createReportWorkflow(account: AccountSession | null) {
       { category: "report_publication_response_unavailable", message: "Joint report saving was not confirmed.", field: null }
     ] };
     invalidateCapacity(); refreshCapacity(true);
+    // The saved original is already available while its independent translation runs.
+    translations.afterGeneration(reply.data.result.json_export);
     return { data: reply.data.result, capture: { kind: "protected", value: reply.data.history_capture },
       warnings: [], errors: [] };
   }
@@ -261,7 +270,7 @@ export function createReportWorkflow(account: AccountSession | null) {
   const regenerationPairingBody = (pairing: regeneration.ReportRegenerationBrowserPublicPairing, token: string) =>
     ({ ...pairing.research_object, pairing_id: pairing.pairing_id, pairing_token: token, bridge_nonce: pairing.bridge_nonce });
   return {
-    kind, current, inFlight, canGenerate, capacityStore, ensureCapacity, refreshCapacity,
+    kind, current, inFlight, canGenerate, capacityStore, ensureCapacity, refreshCapacity, translations,
     onInvalidation: (cleanup: () => void) => account?.cleanupOnInvalidation(cleanup) ?? (() => undefined),
     createReportRegenerationIntent: async (parent: ReportHistoryDetail, signal?: AbortSignal) => {
       if (!account && parent.kind === "local") return regeneration.createReportRegenerationIntent(parent.value, signal);
@@ -305,7 +314,7 @@ export function createReportWorkflow(account: AccountSession | null) {
       invalidateCapacity();
       const reply = mapReply(present(await request("deleteReport", envelopeGuard(bffReportDeletedGuard(id), HISTORY_ERRORS), {}, signal, id)),
         (value) => ({ id: value.report_id, cleanupPending: false }));
-      if (reply.data) refreshCapacity(true);
+      if (reply.data) { translations.remove(id); refreshCapacity(true); }
       return reply;
     },
     resolveGameIdentityMatches: async (input: GameIdentityMatchResolveRequest, signal?: AbortSignal) =>
@@ -334,15 +343,16 @@ export function createReportWorkflow(account: AccountSession | null) {
         handoff: { ...pairing.research_object, handoff_stage: "cancel", pairing_id: pairing.pairing_id,
           pairing_token: pairing.pairing_token, bridge_nonce: pairing.bridge_nonce, cancel_reason: "user_cancelled" } } }, signal),
     runJointSteamSupplement: (identity: JointIdentity, pairing: JointSupplementPairing,
-      capture: SteamBrowserCaptureMessage, previous: string | null, signal?: AbortSignal) => generateJoint("available",
-      { selection: identity.selection, steam_supplement: {
+      capture: SteamBrowserCaptureMessage, previous: string | null, signal?: AbortSignal, reportLanguage?: ReportLanguage) => generateJoint("available",
+      { selection: identity.selection, ...(reportLanguage ? { report_language: reportLanguage } : {}), steam_supplement: {
         handoff: supplementSubmission(pairing, capture), previous_report_id: previous } },
       selectedJoint(identity.selection),
-      signal, undefined, undefined, { appId: pairing.research_object.steam_app_id, pageUrl: capture.page_url, previous }),
-    runJointReport: (identity: JointIdentity, signal?: AbortSignal, decision?: SteamAccessDecision) => generateJoint("available",
-      { selection: identity.selection, ...(decision ? { steam_access_decision: decision } : {}) },
+      signal, undefined, undefined, { appId: pairing.research_object.steam_app_id, pageUrl: capture.page_url, previous }, undefined, reportLanguage),
+    runJointReport: (identity: JointIdentity, signal?: AbortSignal, decision?: SteamAccessDecision, reportLanguage?: ReportLanguage) => generateJoint("available",
+      { selection: identity.selection, ...(decision ? { steam_access_decision: decision } : {}),
+        ...(reportLanguage ? { report_language: reportLanguage } : {}) },
       selectedJoint(identity.selection), signal, undefined, undefined, undefined,
-      identity.steam_candidate ? Number(identity.steam_candidate.binding.provider_id) : undefined),
+      identity.steam_candidate ? Number(identity.steam_candidate.binding.provider_id) : undefined, reportLanguage),
 
     runJointContinuation: (parent: BffReportDetail, intent: string, signal?: AbortSignal, decision?: SteamAccessDecision) => {
       if (parent.json_export.schema_version !== "selected_joint_game_evidence_v1") throw new Error("Joint parent required.");
@@ -354,7 +364,8 @@ export function createReportWorkflow(account: AccountSession | null) {
         provider: selected.canonical_source.toLowerCase() as SelectedJointResearchObject["provider"],
         sourceGameId: selected.canonical_source_id,
         title: selected.title, selectionRevision: selected.revision
-      }, signal, scope, parent.summary.report_id, undefined, steam ? Number(steam.provider_id) : undefined);
+      }, signal, scope, parent.summary.report_id, undefined, steam ? Number(steam.provider_id) : undefined,
+      parent.json_export.descriptor.report_language ?? undefined);
     },
     runIgdbGameProfileResearchReport: async (selected: SelectedAutomaticReportResearchObject, signal?: AbortSignal) =>
       account ? generate("igdb", (value): value is Extract<SelectedReportCore, { operation: "research_report_igdb_game_profile_run" }> =>
@@ -502,6 +513,7 @@ export function useReportDownload(identity: object, enabled = true) {
     try {
       requireCurrent(permit, controller.signal);
       let blob: Blob;
+      let downloadFilename = filename;
       if (kind === "pdf") {
         if (!saved) return;
         const reply = await account.transport.pdf(saved.summary.report_id, permit, controller.signal);
@@ -517,7 +529,8 @@ export function useReportDownload(identity: object, enabled = true) {
           setRequestId(reply.failure.diagnostic?.requestId);
           setNote(TRANSPORT_MESSAGES[reply.failure.code] ?? notes[reply.failure.code] ?? "PDF preparation failed. No PDF download was started. You can explicitly try again."); return;
         }
-        blob = new Blob([Uint8Array.from(reply.data).buffer], { type: mime });
+        blob = new Blob([Uint8Array.from(reply.data.bytes).buffer], { type: mime });
+        downloadFilename = reply.data.filename ?? filename;
       } else if (saved) {
         const artifact = saved.artifacts[kind];
         const reply = await account.transport.artifact({
@@ -535,7 +548,7 @@ export function useReportDownload(identity: object, enabled = true) {
       } else blob = new Blob([contents], { type: mime });
       requireCurrent(permit, controller.signal);
       url = URL.createObjectURL(blob);
-      link = document.createElement("a"); link.href = url; link.download = filename;
+      link = document.createElement("a"); link.href = url; link.download = downloadFilename;
       document.body.append(link);
       requireCurrent(permit, controller.signal);
       link.click(); link.remove(); link = null;

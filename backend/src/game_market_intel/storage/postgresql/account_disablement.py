@@ -101,7 +101,8 @@ def _password_catalog(connection: Connection, revision: str) -> None:
     native = revision == "gml-security-v4-native"
     visual = revision == "gml-security-v6-native-visual"
     discovery_recovery = revision == "gml-security-v7-discovery-recovery"
-    discovery_alias = revision == "gml-security-v8-discovery-alias"
+    translation = revision == "gml-security-v9-report-translation"
+    discovery_alias = translation or revision == "gml-security-v8-discovery-alias"
     private = (
         discovery_alias
         or discovery_recovery
@@ -296,6 +297,40 @@ def _password_catalog(connection: Connection, revision: str) -> None:
             raise DisablementError("denied")
         snapshot = {"base": snapshot, "trial": next(iter(trial_row.values()))}
         expected = TRIAL_CATALOG_SHA256
+    if translation:
+        from game_market_intel.storage.postgresql.report_translation_catalog import (
+            ALL_TRIGGERS_SQL,
+            FUNCTIONS,
+            TRANSLATION_CATALOG_SHA256,
+            TRANSLATION_CATALOG_SQL,
+            TRIGGERS_SQL,
+        )
+        from game_market_intel.storage.postgresql.report_translation_schema import (
+            TABLES,
+        )
+
+        projections: dict[str, Any] = {}
+        queries: tuple[tuple[str, str, dict[str, Any] | None], ...] = (
+            (
+                "translation",
+                TRANSLATION_CATALOG_SQL,
+                {"tables": list(TABLES), "functions": list(FUNCTIONS)},
+            ),
+            ("retention_triggers", TRIGGERS_SQL, None),
+            ("all_triggers", ALL_TRIGGERS_SQL, None),
+        )
+        for key, query, parameters in queries:
+            result = connection.execute(
+                query.replace(":tables", "%(tables)s").replace(
+                    ":functions", "%(functions)s"
+                ),
+                parameters,
+            ).fetchone()
+            if result is None:
+                raise DisablementError("denied")
+            projections[key] = next(iter(result.values()))
+        snapshot = {"base": snapshot, **projections}
+        expected = TRANSLATION_CATALOG_SHA256
     if catalog_fingerprint(snapshot) != expected:
         raise DisablementError("denied")
 
@@ -409,6 +444,7 @@ def admit_operator(connection: Connection, request: DisablementRequest) -> None:
         "gml-security-v6-native-visual",
         "gml-security-v7-discovery-recovery",
         "gml-security-v8-discovery-alias",
+        "gml-security-v9-report-translation",
     }:
         _password_catalog(connection, revision)
     elif revision in {REVISION, "r4it0016"}:

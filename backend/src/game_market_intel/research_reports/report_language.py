@@ -1,0 +1,180 @@
+"""Closed, source-bound report-language presentation; original evidence is immutable."""
+
+from __future__ import annotations
+
+import hashlib
+import re
+from collections import Counter
+from dataclasses import dataclass
+from typing import TYPE_CHECKING, Literal, Self
+
+from pydantic import Field, field_validator, model_validator
+
+from game_market_intel.sources.itad_projection import Closed
+
+if TYPE_CHECKING:
+    from game_market_intel.research_reports.joint_contract import JointClaim, JointFact
+    from game_market_intel.research_reports.joint_critic import JointCriticEvidence
+
+type ReportLanguage = Literal["en", "zh-CN", "zh-TW"]
+
+TRANSLATION_VERSION: Literal["joint-report-translation-v1"] = (
+    "joint-report-translation-v1"
+)
+MAX_TRANSLATION_CHARACTERS = 120_000
+# Translation does not include typed offers/metrics, IDs, URLs or source locators.
+NARRATIVE_KINDS = frozenset(
+    {"metadata", "metadata_text", "store_text", "player_text", "critic_entry"}
+)
+
+
+def text_digest(text: str) -> str:
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+@dataclass(frozen=True, slots=True)
+class TranslationSource:
+    unit_id: str
+    original: str
+    fact_ids: tuple[str, ...]
+    model_eligible: bool
+
+    @property
+    def sha256(self) -> str:
+        return text_digest(self.original)
+
+
+class ReportTranslation(Closed):
+    unit_id: str = Field(pattern=r"^(fact|claim)-[0-9a-f]{12}$")
+    original_sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
+    text: str = Field(min_length=1, max_length=12_000, repr=False)
+
+    @field_validator("text")
+    @classmethod
+    def plain_text(cls, value: str) -> str:
+        if value != value.strip() or any(
+            (ord(char) < 32 and char != "\n")
+            or 127 <= ord(char) <= 159
+            or "\u202a" <= char <= "\u202e"
+            or "\u2066" <= char <= "\u2069"
+            for char in value
+        ):
+            raise ValueError("Translation must be nonempty plain reader text.")
+        return value
+
+
+class ModelReportTranslation(Closed):
+    """Model output carries text and existing IDs; the server binds source hashes."""
+
+    unit_id: str = Field(pattern=r"^(fact|claim)-[0-9a-f]{12}$")
+    text: str = Field(min_length=1, max_length=12_000, repr=False)
+
+
+class JointReportPresentation(Closed):
+    version: Literal["joint-report-translation-v1"] = TRANSLATION_VERSION
+    language: ReportLanguage
+    translations: tuple[ReportTranslation, ...] = Field(max_length=64)
+    untranslated_unit_ids: tuple[str, ...] = Field(max_length=64)
+    coverage: Literal["complete", "partial"]
+
+    @model_validator(mode="after")
+    def bounded_unique(self) -> Self:
+        keys = tuple(row.unit_id for row in self.translations)
+        missing = self.untranslated_unit_ids
+        if (
+            len(keys) != len(set(keys))
+            or len(missing) != len(set(missing))
+            or set(keys) & set(missing)
+            or self.coverage != ("partial" if missing else "complete")
+            or sum(len(row.text) for row in self.translations)
+            > MAX_TRANSLATION_CHARACTERS
+        ):
+            raise ValueError("Invalid translation coverage or bounds.")
+        return self
+
+    def validate_sources(self, sources: tuple[TranslationSource, ...]) -> None:
+        """Check correspondence, without claiming linguistic-quality assurance."""
+        eligible = {row.unit_id: row for row in sources if row.model_eligible}
+        missing = tuple(row.unit_id for row in sources if not row.model_eligible)
+        translated_ids = {row.unit_id for row in self.translations}
+        if translated_ids != eligible.keys() or self.untranslated_unit_ids != missing:
+            raise ValueError(
+                "Translation must cover exactly the permitted reader units."
+            )
+        for row in self.translations:
+            source = eligible[row.unit_id]
+            if row.original_sha256 != source.sha256:
+                raise ValueError("Translation no longer matches its original.")
+            # Dates, scores and numeric qualifications are not rewritten as words.
+            if _numbers(row.text) != _numbers(source.original):
+                raise ValueError("Translation changed a numeric source anchor.")
+            if _links(row.text) != _links(source.original):
+                raise ValueError("Translation changed a source link.")
+
+
+def _numbers(text: str) -> Counter[str]:
+    return Counter(re.findall(r"[0-9]+(?:[.,:/-][0-9]+)*", text))
+
+
+def _links(text: str) -> Counter[str]:
+    return Counter(re.findall(r"https?://[^\s<>\"']+", text))
+
+
+def translation_sources(
+    facts: tuple[JointFact, ...],
+    claims: tuple[JointClaim, ...],
+    critic: JointCriticEvidence | None,
+) -> tuple[TranslationSource, ...]:
+    """Deduplicate repeated claims; credit a critic excerpt to its saved entry."""
+    cited = {key for claim in claims for key in claim.fact_ids}
+    units: list[TranslationSource] = []
+    for fact in facts:
+        if fact.fact_id not in cited or fact.kind not in NARRATIVE_KINDS:
+            continue
+        # These typed dates already have a deterministic reader with qualifiers.
+        # Keep their values and structure; localize only its application labels.
+        if fact.kind == "metadata" and (
+            fact.stream == "igdb"
+            and fact.locator == "json:igdb_game_profile_source_v1#/release_dates"
+            or fact.stream == "wikidata"
+            and fact.locator
+            in {
+                "json:wikidata_game_profile_source_v1#/publication_dates",
+                "json:wikidata_game_profile_source_v1#/statement_contexts",
+            }
+        ):
+            continue
+        original = fact.statement
+        if fact.kind == "critic_entry":
+            row = (
+                next(
+                    (
+                        item
+                        for ordinal, item in enumerate(critic.projection.reviews)
+                        if fact.locator == f"/reviews/{ordinal}"
+                    ),
+                    None,
+                )
+                if critic
+                else None
+            )
+            if row is None or row.snippet is None:
+                raise ValueError("Critic translation has no saved excerpt.")
+            original = row.snippet
+        units.append(
+            TranslationSource(
+                fact.fact_id, original, (fact.fact_id,), fact.model_eligible
+            )
+        )
+    by_id = {fact.fact_id: fact for fact in facts}
+    for claim in claims:
+        if claim.classification == "analysis_inference":
+            units.append(
+                TranslationSource(
+                    claim.claim_id,
+                    claim.statement,
+                    claim.fact_ids,
+                    all(by_id[key].model_eligible for key in claim.fact_ids),
+                )
+            )
+    return tuple(units)

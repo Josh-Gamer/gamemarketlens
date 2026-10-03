@@ -3,12 +3,18 @@ import { moneyLabel, percentLabel, scoreLabel } from "./format";
 import { UiText, useUiCopy } from "../i18n/InterfaceLanguage";
 import { wikidataPublication } from "./wikidataPublication";
 import { igdbReleases } from "./igdbReleases";
+import { SavedTranslation } from "./SavedTranslation";
 
 /** The caller supplies a strictly validated saved report; no JSON guessing. */
 export function JointReaderClaim({ value, claim }: { value: JointReportExport; claim: JointClaim }) {
   const copy = useUiCopy();
-  if (claim.classification === "analysis_inference") return <>{claim.statement}</>;
+  if (claim.classification === "analysis_inference") return <SavedTranslation value={value}
+    unitId={claim.claim_id} original={claim.statement} />;
   const fact = value.report.structured_facts.find(row => row.fact_id === claim.fact_ids[0]);
+  if (fact && fact.kind !== "critic_entry" && value.presentation &&
+      (value.presentation.translations.some(row => row.unit_id === fact.fact_id) ||
+       value.presentation.untranslated_unit_ids.includes(fact.fact_id))) return <SavedTranslation
+    value={value} unitId={fact.fact_id} original={fact.statement} originalLanguage={fact.language} />;
   const dates = fact && claim.fact_ids.length === 1 && claim.statement === fact.statement
     ? wikidataPublication(value, fact, copy) : null;
   if (dates) return <div>
@@ -28,7 +34,8 @@ export function JointReaderClaim({ value, claim }: { value: JointReportExport; c
   if (fact?.stream === "opencritic" && fact.kind === "critic_entry") {
     const row = value.critic_evidence?.projection.reviews.find((_, index) => fact.locator === `/reviews/${index}`);
     if (row) return <>
-      {row.outlet_name}: {row.snippet}{" "}
+      {row.outlet_name}: <SavedTranslation value={value} unitId={fact.fact_id}
+        original={row.snippet ?? ""} originalLanguage={row.language} />{" "}
       <UiText text={"Score: "} />{row.original_numeric_score ?? <UiText text={"Unknown"} />} {row.score_format_short_name ?? row.score_format_name ?? <UiText text={"Scale unknown"} />}
       <UiText text={"; normalized: "} /><UiText text={scoreLabel(row.normalized_score)} /> · {row.published_date ?? <UiText text={"Date unknown"} />} · {row.platforms?.join(", ") ?? <UiText text={"Platforms unknown"} />}
       {" · "}<UiText text={"Original language: "} />{row.language ?? <UiText text={"Unknown"} />}.{" "}

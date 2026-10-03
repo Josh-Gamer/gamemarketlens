@@ -49,6 +49,31 @@ else:
 PATH = "/api/v1/research-reports/available-sources"
 
 
+@pytest.mark.parametrize("family", ["igdb", "wikidata", "combined"])
+def test_report_language_cannot_activate_other_report_families(
+    key: rsa.RSAPrivateKey, family: DirectFamily
+) -> None:
+    async def run() -> None:
+        memory, sources, model = DirectMemory(), SyntheticSources(), SyntheticModel()
+        provider = ProtocolTransport(key, memory)
+        async with direct_client(memory, provider, sources, model) as client:
+            _, csrf = await signed_in(client, provider)
+            response = await client.post(
+                PATH,
+                headers=dict(SAME_ORIGIN, **{"X-GMI-CSRF": csrf}),
+                json={
+                    "selection": selected_request(family),
+                    "report_language": "zh-CN",
+                },
+            )
+            secure(response)
+            assert response.status_code == 400
+            assert not sources.calls and not model.calls
+            assert not memory.publications and not model.costs.operations
+
+    asyncio.run(run())
+
+
 class ConfiguredCosts(SyntheticCostAdmission):
     def for_execution(self, context: ControlledResearchExecution) -> ConfiguredCosts:
         assert context.family == "igdb_itad_price_snapshot"

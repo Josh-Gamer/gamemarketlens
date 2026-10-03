@@ -4,6 +4,7 @@ import type { PriceOffer } from "./itadPriceSnapshot";
 import { moneyLabel, percentLabel, scoreLabel } from "./presentation/format";
 import { sourceNames } from "./presentation/sourceNames";
 import { sourceFailureLabel } from "./presentation/sourceFailure";
+import { SavedTranslation } from "./presentation/SavedTranslation";
 import styles from "./JointReportResult.module.css";
 import "./styles/source-coverage.css";
 import { useUiCopy, UiElement, UiText } from "./i18n/InterfaceLanguage";
@@ -73,13 +74,18 @@ export function JointCritic({ value }: { value: JointReportExport }) {
         const fact = value.report.structured_facts.find((f) => f.fact_id === id)!;
         const row = p.reviews[Number(fact.locator.split("/")[2])];
         return <blockquote key={id}>
-          <p>{row.snippet}</p><cite><a href={row.external_url} target="_blank" rel="noopener noreferrer">{row.outlet_name}</a></cite>
+          <SavedTranslation value={value} unitId={id} original={row.snippet ?? ""} originalLanguage={row.language} />
+          <cite><a href={row.external_url} target="_blank" rel="noopener noreferrer">{row.outlet_name}</a></cite>
           <p><UiText text={"Score: "} />{row.original_numeric_score ?? <UiText text={"Unknown"} />} {row.score_format_short_name ?? row.score_format_name ?? ""}<UiText text={"; normalized: "} /><UiText text={scoreLabel(row.normalized_score)} /> · {row.published_date ?? <UiText text={"Date unknown"} />} · {row.platforms?.join(", ") ?? <UiText text={"Platforms unknown"} />}</p>
           <p><UiText text={"Fact: "} />{id}</p>
         </blockquote>;
       })}
     </section>)}
-    {e.selection.opinion && <p><strong><UiText text={"Agent opinion based only on the selected excerpts: "} /></strong>{e.selection.opinion}</p>}
+    {e.selection.opinion && (() => {
+      const claim = value.report.report_claims.find(row => row.classification === "analysis_inference");
+      return claim && value.presentation ? <SavedTranslation value={value} unitId={claim.claim_id}
+        original={claim.statement} /> : <p><strong><UiText text={"Agent opinion based only on the selected excerpts: "} /></strong>{e.selection.opinion}</p>;
+    })()}
     {p.limitation && <p>{p.limitation}</p>}
   </>;
 }

@@ -85,6 +85,7 @@ from game_market_intel.research_reports.regeneration_descriptors import (
 from game_market_intel.research_reports.report_history_validation import (
     prepare_automatic_report_publication,
 )
+from game_market_intel.research_reports.report_language import ReportLanguage
 from game_market_intel.research_reports.trial_policy import TrialSelection
 from game_market_intel.services.joint_steam_supplement import PreparedSteamSupplement
 from game_market_intel.services.owned_report_continuations import (
@@ -282,8 +283,25 @@ class BffDirectResearchRuntime:
         available_sources: bool = False,
         steam_supplement: PreparedSteamSupplement | None = None,
         steam_access_decision: SteamAccessDecision | None = None,
+        report_language: ReportLanguage | None = None,
     ) -> PreparedDirectReport | JointInsufficientData | JointSteamAccessRequired:
         self.require_available()
+        if report_language is not None and (
+            family != "joint_game_evidence"
+            or (
+                self._trial is not None
+                and self._trial.configuration.version != "private-research-v2"
+            )
+            or (
+                self._trial is None
+                and (
+                    self._joint is None
+                    or self._joint.configuration.trial_window is None
+                    or not self._joint.configuration.trial_window.private_access
+                )
+            )
+        ):
+            raise ResearchCostUnavailable()
         if steam_access_decision is not None and (
             family != "joint_game_evidence" or steam_supplement is not None
         ):
@@ -310,6 +328,7 @@ class BffDirectResearchRuntime:
                 request,
                 steam_supplement,
                 steam_access_decision=steam_access_decision,
+                report_language=report_language,
             )
         if steam_supplement is not None and family != "joint_game_evidence":
             raise ResearchCostUnavailable()
@@ -379,6 +398,7 @@ class BffDirectResearchRuntime:
                 available_sources=available_sources,
                 steam_supplement=steam_supplement,
                 steam_access_decision=steam_access_decision,
+                report_language=report_language,
             )
 
     async def _generate(
@@ -391,6 +411,7 @@ class BffDirectResearchRuntime:
         available_sources: bool = False,
         steam_supplement: PreparedSteamSupplement | None = None,
         steam_access_decision: SteamAccessDecision | None = None,
+        report_language: ReportLanguage | None = None,
     ) -> PreparedDirectReport | JointInsufficientData | JointSteamAccessRequired:
         self.require_available()
         if (steam_supplement is not None or steam_access_decision is not None) and (
@@ -420,6 +441,7 @@ class BffDirectResearchRuntime:
                 self._settings.research_report_openai_model,
                 supplement=steam_supplement,
                 steam_access_decision=steam_access_decision,
+                report_language=report_language,
             )
         warnings: tuple[ResearchWarning, ...] = ()
         descriptor: AutomaticReportRegenerationDescriptor

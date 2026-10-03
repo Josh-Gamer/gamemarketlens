@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from game_market_intel.publication.copy import publication_text
+from game_market_intel.publication.guidance import localized_guidance
 from game_market_intel.research_reports.joint_contract import JointSection
 from game_market_intel.research_reports.joint_report import JointReportExport
 
@@ -9,6 +11,11 @@ from game_market_intel.research_reports.joint_report import JointReportExport
 def reader_notes(value: JointReportExport, section: JointSection) -> tuple[str, ...]:
     if not section.limitation:
         return ()
+    report_language = value.presentation.language if value.presentation else None
+
+    def copy(english: str, **values: str) -> str:
+        return publication_text(report_language, english, **values)
+
     if section.section_id == "player_feedback_themes":
         facts = tuple(
             fact
@@ -16,7 +23,7 @@ def reader_notes(value: JointReportExport, section: JointSection) -> tuple[str, 
             if fact.stream == "steam_reviews" and fact.kind == "player_text"
         )
         if not facts:
-            return ()
+            return localized_guidance(value, section)
         cited = {key for claim in value.report.report_claims for key in claim.fact_ids}
         counts = []
         for language, label in (
@@ -30,43 +37,72 @@ def reader_notes(value: JointReportExport, section: JointSection) -> tuple[str, 
                     if fact.language == language and fact.polarity == polarity
                 )
                 counts.append(
-                    f"{label} {polarity}: {len(rows)} retained, "
-                    f"{sum(fact.fact_id in cited for fact in rows)} cited."
+                    copy(
+                        "{review_language} {polarity}: "
+                        "{retained} retained, {cited} cited.",
+                        review_language=copy(label),
+                        polarity=copy(polarity),
+                        retained=str(len(rows)),
+                        cited=str(sum(fact.fact_id in cited for fact in rows)),
+                    ),
                 )
         edition = value.descriptor.scope.steam_edition
         attribution: tuple[str, ...] = ()
         if edition:
             attribution = (
-                f"Research subject: {value.report.research_object.title}. "
-                f"Steam edition: {edition.title}. Store information, player reviews "
-                "and prices describe this edition; available media reviews describe "
-                "the selected game.",
+                copy(
+                    "Research subject: {title}. Steam edition: {edition}. "
+                    "Store information, player reviews and prices describe this "
+                    "edition; available media reviews describe the selected game.",
+                    title=value.report.research_object.title,
+                    edition=edition.title,
+                ),
             )
         return (
             *attribution,
-            "This is a small, selected Steam review sample, not an overall approval "
-            "rate or a representative player survey.",
+            copy(
+                "This is a small, selected Steam review sample, not an overall "
+                "approval rate or a representative player survey."
+            ),
             *counts,
-            "Only the first page of each language and rating group is considered: "
-            "up to 20 reviews received and 4 retained per group. Missing groups do "
-            "not mean that no players hold that view.",
-            "Review language does not establish a player's nationality or market. "
-            "Selected quotations may omit other retained views.",
+            copy(
+                "Only the first page of each language and rating group is considered: "
+                "up to 20 reviews received and 4 retained per group. Missing groups do "
+                "not mean that no players hold that view."
+            ),
+            copy(
+                "Review language does not establish a player's nationality or market. "
+                "Selected quotations may omit other retained views."
+            ),
         )
     if section.section_id == "professional_critic_evaluation" and value.critic_evidence:
         p = value.critic_evidence.projection
         return (
-            f"Media review sample: {p.returned_review_count} received, "
-            f"{p.excluded_review_count} excluded, {len(p.reviews)} retained.",
-            "The first 10 rows of each score-ordered page are inspected. Up to 5 "
-            "reviews per score group and 10 outlets are retained; up to 3 excerpts "
-            "per group are selected.",
-            "Higher and lower groups describe score order, not positive and negative "
-            "sentiment. Media reviews across platforms do not establish player "
-            "satisfaction or sales.",
-            "Average scores use a 100-point scale; recommendations use a percentage. "
-            "Their denominators are unknown, and the listed review count cannot "
-            "substitute for them.",
-            f"Source update: {p.provider_updated_at or 'Unknown'}.",
+            copy(
+                "Media review sample: {received} received, {excluded} excluded, "
+                "{retained} retained.",
+                received=str(p.returned_review_count),
+                excluded=str(p.excluded_review_count),
+                retained=str(len(p.reviews)),
+            ),
+            copy(
+                "The first 10 rows of each score-ordered page are inspected. Up to 5 "
+                "reviews per score group and 10 outlets are retained; up to 3 "
+                "excerpts per group are selected."
+            ),
+            copy(
+                "Higher and lower groups describe score order, not positive and "
+                "negative sentiment. Media reviews across platforms do not "
+                "establish player satisfaction or sales."
+            ),
+            copy(
+                "Average scores use a 100-point scale; recommendations use a "
+                "percentage. Their denominators are unknown, and the listed review "
+                "count cannot substitute for them."
+            ),
+            copy(
+                "Source update: {time}.",
+                time=str(p.provider_updated_at or copy("Unknown")),
+            ),
         )
-    return ()
+    return localized_guidance(value, section)

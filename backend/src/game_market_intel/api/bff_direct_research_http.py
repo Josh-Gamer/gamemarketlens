@@ -80,6 +80,7 @@ from game_market_intel.research_reports.joint_selection import (
     NeutralTrialSelection,
     SelectedNeutralResearchRequest,
 )
+from game_market_intel.research_reports.report_language import ReportLanguage
 from game_market_intel.research_reports.trial_policy import (
     TrialSelection,
     TrialSelectionUnsupported,
@@ -150,6 +151,7 @@ type BorrowRuntime = Callable[[], AbstractAsyncContextManager[BffDirectResearchR
 class _SupplementOptions(TypedDict, total=False):
     steam_access_decision: SteamAccessDecision
     steam_supplement: PreparedSteamSupplement
+    report_language: ReportLanguage
 
 
 DIRECT_RESEARCH_OPERATIONS = (
@@ -258,14 +260,24 @@ async def _operation(
     using_available = operation == "available"
     supplement_action = None
     steam_access_decision = None
+    report_language = None
     if using_available:
         assert type(request) is AvailableReportRequest
         supplement_action = request.steam_supplement
         steam_access_decision = request.steam_access_decision
+        report_language = request.report_language
         operation, request = available_report_target(
             request,
             runtime.controlled_research.config if runtime.controlled_research else None,
         )
+        if report_language is not None and (
+            operation != "joint_game_evidence"
+            or (
+                supplement_action is not None
+                and supplement_action.handoff.handoff_stage != "submit"
+            )
+        ):
+            raise common.RejectedRequest()
         if steam_access_decision is not None and (
             operation != "joint_game_evidence" or supplement_action is not None
         ):
@@ -365,6 +377,8 @@ async def _operation(
                 )
                 try:
                     supplement_options: _SupplementOptions = {}
+                    if report_language is not None:
+                        supplement_options["report_language"] = report_language
                     if supplement is not None:
                         supplement_options["steam_supplement"] = supplement
                     if steam_access_decision is not None:

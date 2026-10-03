@@ -1,7 +1,7 @@
 # Research experience backlog and discovery priority
 
 Role: implementation evidence for discovery and neutral-identity foundations, and
-current remaining-work guide for the author's approved twenty-six-item backlog.
+current remaining-work guide for the author's approved twenty-seven-item backlog.
 Observation: 2026-10-02. Discovery base: aa84d2b7d924c6b79781174eb4ab73691073f18a;
 neutral-identity base: 01993285ddac664a9742faa3d3c2f3cbab222031.
 Git delivery/CI/deployment receipts belong to the rolling handoff and one ledger entry.
@@ -29,7 +29,7 @@ Existing completed work is preserved. The author owns local artifact retention.
 | 11 | [Readable player/critic notes, collapsible web limitations and accurate evidence status](reader-evidence-notes.md), [date-local Wikidata observations](readable-wikidata-dates.md), and [readable IGDB release rows in web/PDF v11](readable-igdb-dates.md) are implemented and locally checked; exact delivery and acceptance limits belong to the handoff |
 | 12 | Delivered bounded screenshots and zero-image handling. [October2 live acceptance](private-account-acceptance-october2.md) downloaded one19-page zero-image Hollow Knight PDF; disk bytes/hash and all rendered pages passed. Native Save As/reader interaction and response-receipt hash were not accepted by that check |
 | 13 | Delivered Traditional UI and actual regional 400/500/600/700 fonts |
-| 14 | AI-labelled English/Simplified/Traditional report and PDF translations remain open; source references and originals must survive |
+| 14 | [One-language report generation and saved AI translation](report-language-translations.md) implement the independent third request, immutable originals, explicit failure recovery and PDF body/appendix return links. The primary record owns bounded local/PG/browser evidence; production adoption, real translation quality and native PDF acceptance remain open |
 | 15 | Unified three-language input delivered; discovery priority is this slice |
 | 16 | [Deferred research entry](deferred-research-entry.md) reduces protected initial JS19.3% (gzip15.9%); draft/report preservation, focused tests and browser reflow passed. Full CI/deployment receipts belong to the handoff |
 | 17 | Optional-alias validation fixed earlier; main-game discovery/relevance is this slice |
@@ -124,8 +124,37 @@ original failure/cleanup unknowns remain retained. Undertale follow-ups stay in
 24/26, not27. Item25's reported wide-image case is accepted as recorded above;
 item14 and other remaining exits retain their actual status in the handoff.
 
+Item27: Account page and quick sign-in/out menu, approved October2. This is
+planned implementation, not a developed or accepted capability. The account page
+will remove duplicated headings, reduce unused space and group current login,
+other login records and help into readable sections consistent with the GML brand.
+User-facing "session" wording will describe login state or login records; technical
+session identifiers belong in a default-collapsed diagnostic section. Render
+dates in the selected locale with an explicit timezone; do not invent device,
+location or activity information absent from the server.
+
+The header's Signed in/Signed out status becomes a keyboard-accessible dropdown.
+Signed in offers account management and Sign out; Sign out opens a specific
+confirmation before the existing authenticated mutation. Signed out offers Sign
+in through the existing secure authorization flow, with account help available.
+Checking/unavailable states stay distinct from signed out, with safe disabled
+actions or a deliberate retry. Preserve CSRF, observation/epoch fencing,
+cross-tab invalidation, sensitive-action reauthentication and private-state
+clearing. Cancelling/Escape restores focus without changing login state.
+
+Confirmation explains exactly that GameMarketLens login ends and unsaved tab work
+is cleared; saved reports/downloads are not deleted. It must not claim that the
+separate identity-provider login is also ended. All-login and individual-login
+revocations stay distinct. Credential rotation remains an advanced technical
+action with an accurate name, never mislabeled as signing in again.
+Acceptance includes English/Simplified/Traditional, light/dark, keyboard/focus,
+320/390/640 reflow, applicable real200%, unavailable/checking states and real
+sign-in/out confirmation. Item14 retains priority; item27 runtime code is a
+separate coherent slice after current language delivery.
+
 A delivered UI language is not a translated report; a selected identity is not
-substantive evidence. The above is not full public/human/Release acceptance.
+substantive evidence. These items do not establish full public/human/Release
+acceptance.
 
 ## Observation and diagnosis
 

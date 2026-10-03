@@ -24,7 +24,10 @@ from game_market_intel.research_reports.joint_access import (
 from game_market_intel.research_reports.joint_configuration import JointConfiguration
 from game_market_intel.research_reports.joint_contract import JointStop
 from game_market_intel.research_reports.joint_publication import joint_run_metadata
-from game_market_intel.research_reports.joint_report import JointOperationMetadata
+from game_market_intel.research_reports.joint_report import (
+    JointOperationMetadata,
+    JointReportExport,
+)
 from game_market_intel.research_reports.providers.openai_provider import OpenAIClient
 from game_market_intel.research_reports.published_results import (
     AutomaticReportHistorySaveRequest,
@@ -32,6 +35,7 @@ from game_market_intel.research_reports.published_results import (
 from game_market_intel.research_reports.report_history_validation import (
     prepare_automatic_report_publication,
 )
+from game_market_intel.research_reports.report_language import ReportLanguage
 from game_market_intel.services.joint_game_evidence import (
     JointGameEvidenceService,
     JointInsufficientResult,
@@ -101,6 +105,7 @@ class BffJointResearch:
         supplement: PreparedSteamSupplement | None = None,
         *,
         steam_access_decision: SteamAccessDecision | None = None,
+        report_language: ReportLanguage | None = None,
     ) -> PreparedDirectReport | JointInsufficientData | JointSteamAccessRequired:
         from game_market_intel.api.bff_direct_research_runtime import (
             PreparedDirectReport,
@@ -129,6 +134,8 @@ class BffJointResearch:
         private_access = bool(
             config.trial_window and config.trial_window.private_access
         )
+        if report_language is not None and not private_access:
+            raise JointStop("identity_admission")
         if steam_access_decision is not None and (
             not private_access or supplement is not None
         ):
@@ -154,6 +161,18 @@ class BffJointResearch:
             return value
         if isinstance(value, JointInsufficientResult):
             return JointInsufficientData(outcomes=value.outcomes)
+        if report_language is not None:
+            # Save the chosen language with the original before independent translation.
+            value = JointReportExport.model_validate_json(
+                value.model_copy(
+                    update={
+                        "descriptor": value.descriptor.model_copy(
+                            update={"report_language": report_language}
+                        )
+                    }
+                ).model_dump_json(),
+                strict=True,
+            )
         result = JointResult(
             operation=value.descriptor.operation,
             rendered_markdown=value.markdown,

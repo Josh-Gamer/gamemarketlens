@@ -91,6 +91,18 @@ def _claim(section: JointSectionId, fact: JointFact) -> JointClaim:
     )
 
 
+def _critic_claim(critic: JointCriticEvidence | None) -> JointClaim | None:
+    if critic is None or not critic.selection.opinion:
+        return None
+    return JointClaim(
+        claim_id="claim-" + digest(critic.selection.model_dump(mode="json"))[:12],
+        section_id="professional_critic_evaluation",
+        statement=OPINION_PREFIX + critic.selection.opinion,
+        fact_ids=critic.selection.opinion_fact_ids,
+        classification="analysis_inference",
+    )
+
+
 def _section(
     section: JointSectionId,
     claims: tuple[JointClaim, ...],
@@ -288,17 +300,9 @@ def synthesize_joint(
             )
             if item is not None:
                 claims.append(_claim("player_feedback_themes", item))
-    if critic is not None and critic.selection.opinion:
-        claims.append(
-            JointClaim(
-                claim_id="claim-"
-                + digest(critic.selection.model_dump(mode="json"))[:12],
-                section_id="professional_critic_evaluation",
-                statement=OPINION_PREFIX + critic.selection.opinion,
-                fact_ids=critic.selection.opinion_fact_ids,
-                classification="analysis_inference",
-            )
-        )
+    opinion_claim = _critic_claim(critic)
+    if opinion_claim is not None:
+        claims.append(opinion_claim)
     claim_tuple = tuple(claims)
     guidance = build_joint_guidance(collected, outcomes, claim_tuple, descriptor.scope)
     report = JointReport(
