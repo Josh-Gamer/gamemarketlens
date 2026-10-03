@@ -573,7 +573,11 @@ No prompt, validation, model policy, request count, database schema or retry
 semantics change; r10jr0039/SC10 and its catalog remain the adopted boundary.
 
 Local verification:57 focused diagnostic, translation, accounting and HTTP cases
-passed; four changed Python files passed Ruff/format and strict typing. The HTTP
+passed; four changed Python files passed Ruff/format and strict typing. The first
+local runs lacked the prescribed temp-root cleanup probe. Both57 cases and
+four-file typing then passed again under a fresh GUID root, resolved outside all
+worktrees and verified by write/read/delete and child-directory cleanup probes;
+no source bytes changed between those runs. The HTTP
 regression confirms one failure event, unchanged status responses, no replay on
 reopen, closed client and exact retained original bytes. Privacy cases include
 suppressed contexts, schema inputs, exception cycles and non-string arguments.

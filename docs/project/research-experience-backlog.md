@@ -127,9 +127,11 @@ October3 item14 acceptance exposed a further item26 gap: joint-source admission
 did not honor the already approved exact recovery receipt. The
 [joint recovery follow-up](joint-discovery-recovery.md) records the one failed
 generation, unchanged A3/5, SC10 correction and restricted-PG regression.
-This report-acquisition exit is reopened; successful search acceptance above
-remains valid. Production SC10 adoption and independent readback passed October3;
-renewed report generation and translation acceptance remain open.
+Production SC10 adoption and independent readback passed October3. A freshly
+approved007 generation subsequently saved and independently reopened at4/5,
+accepting this bounded report-acquisition recovery exit. Search acceptance above
+remains valid. Its third translation request failed after settlement; item14
+owns the retained failure, safe diagnostics and remaining translation/PDF gates.
 
 Item27: Account page and quick sign-in/out menu, approved October2. This is
 planned implementation, not a developed or accepted capability. The account page
@@ -172,8 +174,8 @@ records and supplier/service limits. Public signup remains closed; other account
 cannot inherit these exemptions. Acceptance covers the exact eight-account
 boundary, saving more than five reports, ordinary-account denial and independence
 from later public-user limits. Items1–27 and current14/26 priority are preserved.
-Goal execution follows this28-item list. Its existing UI description still says27;
-the available Goal tool cannot edit an active objective's text.
+Goal execution follows this28-item list. The author subsequently updated the
+active Goal objective to28 items; all unaccepted exits remain open.
 
 A delivered UI language is not a translated report; a selected identity is not
 substantive evidence. These items do not establish full public/human/Release
