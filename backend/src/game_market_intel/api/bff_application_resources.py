@@ -379,6 +379,7 @@ class BffApplicationResources:
                         "gml-security-v7-discovery-recovery",
                         "gml-security-v8-discovery-alias",
                         "gml-security-v9-report-translation",
+                        "gml-security-v10-joint-recovery",
                     }
                     else admitted_profile
                 )
@@ -392,14 +393,17 @@ class BffApplicationResources:
                         "gml-security-v7-discovery-recovery",
                         "gml-security-v8-discovery-alias",
                         "gml-security-v9-report-translation",
+                        "gml-security-v10-joint-recovery",
                     }
                     self._discovery_alias_schema = admitted_profile in {
                         "gml-security-v8-discovery-alias",
                         "gml-security-v9-report-translation",
+                        "gml-security-v10-joint-recovery",
                     }
-                    self._translation_schema = (
-                        admitted_profile == "gml-security-v9-report-translation"
-                    )
+                    self._translation_schema = admitted_profile in {
+                        "gml-security-v9-report-translation",
+                        "gml-security-v10-joint-recovery",
+                    }
                     self._itad_schema = admitted_revision in {
                         "r4it0016",
                         "r5ps0017",

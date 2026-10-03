@@ -2,6 +2,20 @@
 
 Status: bounded historical entries with compatibility navigation. Current adopted facts belong to the [handoff](../../PROJECT_HANDOFF.md), not an append-only production log. Historical approvals/windows cannot be inherited.
 
+## October3 — Joint recovery admission follow-up (item26)
+
+[Primary record](../project/joint-discovery-recovery.md) preserves the single
+authorized007 report failure: joint admission ignored an existing exact discovery
+recovery receipt. No provider/model dispatch or new report; refreshed A3/5.
+SC10 successor passed restricted PG migration/rollback, retained-row/catalog,
+startup, six-stream recovery, future-failure/unfinished-permit and independent
+quota checks.180 focused tests,26-file Ruff/format and13-file typing passed;
+full CI/delivery/live adoption remain pending. Earlier local failures are retained.
+The same receipt update records completed SC9/third-call policy adoption and
+closed credentials; real translation/PDF acceptance remains open.
+Item28's eight author-owned test identities/product exemptions are registered,
+without private mappings, account creation or active exemptions. Item27 stays separate.
+
 ## October2 — Saved report language and PDF originals (item14)
 
 [Primary record](../project/report-language-translations.md): chosen report

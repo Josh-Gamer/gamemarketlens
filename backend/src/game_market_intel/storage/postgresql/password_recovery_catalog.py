@@ -162,7 +162,10 @@ def password_catalog_snapshot(
         )
 
         revision = security_profile(connection, revision)
-    if revision == "gml-security-v9-report-translation":
+    if revision in {
+        "gml-security-v9-report-translation",
+        "gml-security-v10-joint-recovery",
+    }:
         from game_market_intel.storage.postgresql.report_translation_catalog import (
             translation_catalog_snapshot,
         )
@@ -286,6 +289,10 @@ def admit_password_catalog(
         RECOVERY_CATALOG_SHA256,
         RECOVERY_SECURITY_CONTRACT,
     )
+    from game_market_intel.storage.postgresql.joint_recovery_catalog import (
+        JOINT_RECOVERY_CATALOG_SHA256,
+        JOINT_RECOVERY_SECURITY_CONTRACT,
+    )
     from game_market_intel.storage.postgresql.native_identity_catalog import (
         NATIVE_CATALOG_SHA256,
         NATIVE_SECURITY_CONTRACT,
@@ -324,6 +331,7 @@ def admit_password_catalog(
     )
 
     expected = {
+        JOINT_RECOVERY_SECURITY_CONTRACT: JOINT_RECOVERY_CATALOG_SHA256,
         TRANSLATION_SECURITY_CONTRACT: TRANSLATION_CATALOG_SHA256,
         ALIAS_SECURITY_CONTRACT: ALIAS_CATALOG_SHA256,
         RECOVERY_SECURITY_CONTRACT: RECOVERY_CATALOG_SHA256,

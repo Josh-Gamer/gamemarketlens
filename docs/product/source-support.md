@@ -12,7 +12,7 @@ validated; ambiguous names or IDs do not narrow the query. Otherwise a Han-scrip
 query may use an unambiguous source-recorded Latin name. A slow source keeps the
 original query. Results prioritize query relevance and base/edition context before
 alphabetical ties. This is discovery, not automatic selection or evidence.
-Under the admitted SC8 profile, a successful empty Wikidata result may use one
+Under the alias admission preserved in SC9, a successful empty Wikidata result may use one
 unambiguous IGDB main-game Latin title for one bounded English Wikidata lookup.
 The original deadline and usage accounting remain; exact cross-source IDs are
 still required to merge this fallback, with no title-only association or retry.

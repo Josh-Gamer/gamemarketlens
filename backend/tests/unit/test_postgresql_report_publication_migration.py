@@ -26,9 +26,15 @@ def test_linear_graph_and_twelve_file_sha256_predecessors() -> None:
     } == expected
     script = ScriptDirectory.from_config(Config(str(BACKEND / "alembic.ini")))
     revisions = tuple(script.walk_revisions())
-    assert script.get_heads() == ["r9rt0038"]
+    assert script.get_heads() == ["r10jr0039"]
     assert script.get_bases() == ["g16b0001"]
-    assert len(revisions) == 38
+    assert len(revisions) == 39
+    assert (revisions[0].revision, revisions[0].down_revision) == (
+        "r10jr0039",
+        "r9rt0038",
+    )
+    assert not revisions[0].is_branch_point and not revisions[0].is_merge_point
+    revisions = revisions[1:]
     assert (revisions[0].revision, revisions[0].down_revision) == (
         "r9rt0038",
         "r8da0037",

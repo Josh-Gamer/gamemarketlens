@@ -123,7 +123,11 @@ def arm_research_trial(session: Session, document: TrialArmDocument) -> None:
 
         connection = session.connection()
         profile = latest_security_profile(connection)
-        if profile == "gml-security-v9-report-translation":
+        if profile == "gml-security-v10-joint-recovery":
+            from game_market_intel.storage.postgresql import joint_recovery_catalog
+
+            joint_recovery_catalog.admit_joint_recovery_catalog(connection)
+        elif profile == "gml-security-v9-report-translation":
             from game_market_intel.storage.postgresql import report_translation_catalog
 
             report_translation_catalog.admit_translation_catalog(connection)

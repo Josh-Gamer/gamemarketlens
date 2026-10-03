@@ -6,6 +6,22 @@ This is a rolling snapshot, not an append-only history. Start with [AGENTS](AGEN
 
 ## Fresh authority and baseline
 
+[Item26 joint recovery](docs/project/joint-discovery-recovery.md) addresses the
+October3 item14 acceptance failure: searches honored the exact approved recovery
+receipt, but report acquisition still blocked on the preserved failed row.
+The one authorized007 generation stopped before provider/model dispatch; no report
+was added, refreshed A3/5 remains, and no automatic retry occurred.
+r10jr0039/SC10 now changes only the actual joint predicate and security markers.
+Restricted PG migration/rollback, startup, six-stream recovery and negative/
+independent-quota checks passed;180 focused tests,26-file Ruff/format and13-file
+typing passed. Complete CI, delivery and production adoption are not yet claimed.
+Production stays SC9. Item27 frontend draft remains separate and unshipped.
+The active Goal continues against28 approved items; item28 adds eight exact
+author-owned long-term test identities and product-limit exemptions, with
+authentication, isolation and supplier limits retained. No item28 account or
+exemption is active. Private identity mappings remain outside public Git.
+The Goal UI's older27-item text cannot be edited through the available status tool.
+
 [Item14 report language](docs/project/report-language-translations.md) resumed
 from preserved draft at40122c1a7ee98ec12d91b214b9ddc37c0ad2f5f5 on
 codex/report-language-delivery. One chosen language defaults to the interface;
@@ -13,8 +29,9 @@ original research saves before an independent third translation call. Bound
 immutable presentation, known-failure explicit retry and unknown-usage holds
 preserve originals, source permissions and accounting. PDF v12 has translated
 body text and exact originals with bidirectional appendix links.
-Additive r9rt0038/SC9 is implemented and restricted-PG tested; no policy is
-seeded. Production is still r8da0037/SC8, with no third-call adoption.
+Additive r9rt0038/SC9 and the independent third-call policy were adopted October3;
+fresh independent catalog/policy readbacks passed. Existing accounts, reports,
+members and recovery records received no DML. Credential process closed03:37:45Z.
 Focused backend/frontend regressions, task-PG migration/rollback/admission/
 execution/recovery/lifecycle checks, affected lint/types and three-language
 320/390/640 browser/keyboard/focus checks passed. All58 pages of two synthetic
@@ -33,20 +50,23 @@ Frontend/extension were scope-skipped in that push run. Full workflow_dispatch
 37089376119/job111107340404 now passed on the exact same material:10637 backend/
 two skips,973 frontend,162 extension,734-file Linux/win32 typing,946-file lint/
 format, both guarded CLI paths and all frontend/extension/protected builds.
-Render Auto-Deploy dep-db06iluq1p3s73e2iok0 was observed Live at309013f,
-duration1m28s. Status-commit deployment dep-db06ip7r12us7394nb2g was in progress;
-later Chrome tab acquisition timed out twice, so its completion is unverified.
+The original material and subsequent status deployments were observed Live.
+After adoption, resumed dep-db07hb49v7es73a8am80 reached Live atfa459c7,1m22s;
+its backend still matches complete-CI309013f. Earlier Chrome timeouts are retained
+in the primary record and do not claim native PNG/Save As acceptance.
 The exact external adoption helper passed restricted SC8-to-SC9 migration and
 configuration rollback, independent readback, replay denial, retained-row/
 source-function/accounting and profile checks. Its first synthetic-ceiling
 failure and corrected second rehearsal are preserved in the primary record.
-No production credential window or SC9/policy adoption has occurred.
-Real translation quality/native PDF remain open; no native Save As or real200%
-claim is made. The active Goal has27 items. Item27 account-page/login-menu UX
-is planned; item14 keeps priority. The new Denshattack Deluxe report is routed to
+The later SC9 production receipt supersedes that rehearsal's pending adoption.
+Real translation quality/native PDF remain open after the blocked attempt above;
+no native Save As or real200% claim is made. Item27 account/login-menu work has
+a preserved local draft; item14 and its item26 blocker keep priority.
+The new Denshattack Deluxe report is routed to
 [item3](docs/project/edition-base-research.md#denshattack-deluxe-selection-gap--october3-utc--october2-local):
 the bundle/AppID selection gap and concrete edition purchase prices remain open,
-linked to item24 manual completion. This adds no item28 and claims no runtime repair.
+linked to item24 manual completion. That gap adds no new item and claims no repair;
+the separate eight-test-account requirement now owns item28.
 The evidence/backlog update688d3ff9c5fe9c8fbfcd2cdb24cfd1bdd4cab220 is now
 pushed by feature/FF/main with native and connector reconciliation. Runtime
 suites were not repeated for these documentation-only changes.

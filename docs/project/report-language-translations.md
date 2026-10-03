@@ -467,5 +467,66 @@ Rehearsal1 failed because the helper selected the512 output bound from a
 synthetic-data flag even though that fixture models gpt-6-luna. The corrected
 helper selects32768 from the actual model, matching the SQL contract; production
 SQL/policy bytes did not change. Both task containers stopped; synthetic volumes
-and failed evidence remain. Production adoption and real translation/PDF checks
-are still pending.
+and failed evidence remain. Production adoption was pending at this rehearsal
+checkpoint; the later receipt below supersedes that pending adoption status.
+
+### October3 production translation adoption
+
+The author opened a fresh30-minute credential process and approved the bounded
+SC9 adoption. Credentials were entered privately for the existing migration and
+operator roles; no passwords, connection URLs or private report bodies were read
+into this record. The helper's exact reviewed SHA remains unchanged. At execution,
+the deployed fa459c7 backend still matched complete-CI material309013f; item27's
+separate frontend draft was not deployed and changed no backend bytes.
+
+Initial preflight succeeded03:30:01.345803Z. Render then confirmed Suspended, and
+a second quiesced preflight succeeded03:32:53.925355Z, fixing the existing research
+accounting and source-function baseline after requests stopped. One transactional
+migration returned commit success03:34:20.993445Z. Independent fresh-connection
+readback03:35:19.870766Z confirmed r9rt0038 / SC9, catalog SHA-256
+fe315258f57620769d47fddad5bd76119e851359730b36b0b59d081b7171ca15,
+unchanged existing source-function digests and research accounting, and no seeded
+translation policy or attempts/recovery receipts.
+
+One operator configuration committed03:36:10.959689Z. Independent policy readback
+03:37:07.740197Z confirmed enabled, exact policy SHA-256
+ead0b63af41e9867314c00ad394806d64856a3cbe9b96599474598433beea04c,
+gpt-6-luna with32768 translation-output ceiling, and unchanged research accounting.
+There were zero model/provider calls. Existing account, membership, report and
+recovery rows received no DML; full private row equality was not queried or claimed.
+The helper closed03:37:45.167191Z, inside the original window. No mutation replay,
+quota reset, credential retention extension or new backup was performed.
+
+Resumed Render dep-db07hb49v7es73a8am80 reached Live atfa459c7, displayed1m22s.
+A first account-page visit during restart returned502; after Live, reload showed
+the normal account page and signed-out state. The safe login page was retained for
+the author's handoff. A restored Live screenshot attempt timed out at the default
+3-second CDP budget; its bounded follow-up found Chrome unavailable, so no new
+post-adoption PNG is claimed. The earlier pre-adoption Live PNG was independently
+validated, decoded and visually reviewed, SHA-256
+3e09e168d2a784206240ebc4675ebb526de93ea7d58f7ed91a43a3c4ea3c3e4c.
+DOM observations establish resumed Live and the normal account page separately
+from that earlier image. Real-account translation quality, native PDF Save As and
+reader navigation remain open; production adoption alone does not accept them.
+
+Prior status deployments0b6504e,688d3ff andfa459c7 were all observed successful
+before the pause, with respective durations1m25s,1m21s and1m20s. This supersedes
+the earlier Chrome-timeout uncertainty about those deployments. Their code and
+the resumed service use the same complete-CI backend. Full runtime suites were
+not repeated for this adoption-receipt update.
+
+### Post-adoption account readback and blocked generation
+
+Account A login restored access. Existing007/Hollow Knight/Vampire Crawlers
+reports remained readable; reopening007 focused its title and retained the PDF
+entry. Fresh007 search/selection completed with six associations and Simplified
+Chinese selected by default. JPEG browser screenshots were saved, decoded and
+reviewed externally. Native CDP screenshots timed out at3 and10 seconds; no new
+native PNG acceptance is claimed.
+
+The separately approved single generation failed at IGDB admission with
+dispatch_unknown before provider/model dispatch. No new report/translation was
+saved; refreshed capacity remained3/5. No automatic retry occurred. Exact
+diagnostic, cause and item26 correction are in
+[joint discovery recovery](joint-discovery-recovery.md). Real third-call quality
+and PDF body/original-appendix navigation remain unaccepted.

@@ -1,7 +1,7 @@
 # Research experience backlog and discovery priority
 
 Role: implementation evidence for discovery and neutral-identity foundations, and
-current remaining-work guide for the author's approved twenty-seven-item backlog.
+current remaining-work guide for the author's approved twenty-eight-item backlog.
 Observation: 2026-10-02. Discovery base: aa84d2b7d924c6b79781174eb4ab73691073f18a;
 neutral-identity base: 01993285ddac664a9742faa3d3c2f3cbab222031.
 Git delivery/CI/deployment receipts belong to the rolling handoff and one ledger entry.
@@ -29,7 +29,7 @@ Existing completed work is preserved. The author owns local artifact retention.
 | 11 | [Readable player/critic notes, collapsible web limitations and accurate evidence status](reader-evidence-notes.md), [date-local Wikidata observations](readable-wikidata-dates.md), and [readable IGDB release rows in web/PDF v11](readable-igdb-dates.md) are implemented and locally checked; exact delivery and acceptance limits belong to the handoff |
 | 12 | Delivered bounded screenshots and zero-image handling. [October2 live acceptance](private-account-acceptance-october2.md) downloaded one19-page zero-image Hollow Knight PDF; disk bytes/hash and all rendered pages passed. Native Save As/reader interaction and response-receipt hash were not accepted by that check |
 | 13 | Delivered Traditional UI and actual regional 400/500/600/700 fonts |
-| 14 | [One-language report generation and saved AI translation](report-language-translations.md) implement the independent third request, immutable originals, explicit failure recovery and PDF body/appendix return links. The primary record owns bounded local/PG/browser evidence; production adoption, real translation quality and native PDF acceptance remain open |
+| 14 | [One-language report generation and saved AI translation](report-language-translations.md) implement the independent third request, immutable originals, explicit failure recovery and PDF body/appendix return links. Complete CI and SC9 production adoption/readback passed; real translation quality and native PDF acceptance remain open |
 | 15 | Unified three-language input delivered; discovery priority is this slice |
 | 16 | [Deferred research entry](deferred-research-entry.md) reduces protected initial JS19.3% (gzip15.9%); draft/report preservation, focused tests and browser reflow passed. Full CI/deployment receipts belong to the handoff |
 | 17 | Optional-alias validation fixed earlier; main-game discovery/relevance is this slice |
@@ -123,6 +123,12 @@ completing normally. The reported26A/B/C cases are accepted within this evidence
 original failure/cleanup unknowns remain retained. Undertale follow-ups stay in
 24/26, not27. Item25's reported wide-image case is accepted as recorded above;
 item14 and other remaining exits retain their actual status in the handoff.
+October3 item14 acceptance exposed a further item26 gap: joint-source admission
+did not honor the already approved exact recovery receipt. The
+[joint recovery follow-up](joint-discovery-recovery.md) records the one failed
+generation, unchanged A3/5, SC10 correction and restricted-PG regression.
+This report-acquisition exit is reopened; successful search acceptance above
+remains valid. Production SC10 adoption and renewed generation are not accepted.
 
 Item27: Account page and quick sign-in/out menu, approved October2. This is
 planned implementation, not a developed or accepted capability. The account page
@@ -151,6 +157,22 @@ Acceptance includes English/Simplified/Traditional, light/dark, keyboard/focus,
 320/390/640 reflow, applicable real200%, unavailable/checking states and real
 sign-in/out confirmation. Item14 retains priority; item27 runtime code is a
 separate coherent slice after current language delivery.
+
+Item28: Eight author-owned long-term test accounts with independent product-limit
+exemptions, explicitly handed off October3. Verify the three existing issuer/subject
+mappings, then create, verify and bind the five requested identities through normal
+account flows. Private emails and identity mappings stay outside public Git.
+No added account or exemption is in effect yet.
+
+The exact eight identities receive indefinite test eligibility, exempt from the
+five-report product capacity and future public-user product usage restrictions.
+Preserve authentication, owner isolation, existing reports, actual usage/cost
+records and supplier/service limits. Public signup remains closed; other accounts
+cannot inherit these exemptions. Acceptance covers the exact eight-account
+boundary, saving more than five reports, ordinary-account denial and independence
+from later public-user limits. Items1–27 and current14/26 priority are preserved.
+Goal execution follows this28-item list. Its existing UI description still says27;
+the available Goal tool cannot edit an active objective's text.
 
 A delivered UI language is not a translated report; a selected identity is not
 substantive evidence. These items do not establish full public/human/Release

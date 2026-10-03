@@ -21,6 +21,10 @@ from game_market_intel.storage.postgresql.discovery_recovery_catalog import (
     RECOVERY_SECURITY_CONTRACT,
     admit_recovery_catalog,
 )
+from game_market_intel.storage.postgresql.joint_recovery_catalog import (
+    JOINT_RECOVERY_SECURITY_CONTRACT,
+    admit_joint_recovery_catalog,
+)
 from game_market_intel.storage.postgresql.password_recovery_catalog import (
     ALL_FUNCTIONS,
     ALL_TABLES,
@@ -314,7 +318,9 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                     )
 
                     profile = latest_security_profile(connection)
-                    if profile == TRANSLATION_SECURITY_CONTRACT:
+                    if profile == JOINT_RECOVERY_SECURITY_CONTRACT:
+                        admit_joint_recovery_catalog(connection)
+                    elif profile == TRANSLATION_SECURITY_CONTRACT:
                         admit_translation_catalog(connection)
                     elif profile == ALIAS_SECURITY_CONTRACT:
                         admit_alias_catalog(connection)
@@ -344,6 +350,7 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                         RECOVERY_SECURITY_CONTRACT,
                         ALIAS_SECURITY_CONTRACT,
                         TRANSLATION_SECURITY_CONTRACT,
+                        JOINT_RECOVERY_SECURITY_CONTRACT,
                     }
                     or len(recovery_rows) != 1
                     or tuple(recovery_rows[0][1:5])
@@ -357,7 +364,11 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
             if translation_rows:
                 if (
                     not private_rows
-                    or profile != TRANSLATION_SECURITY_CONTRACT
+                    or profile
+                    not in {
+                        TRANSLATION_SECURITY_CONTRACT,
+                        JOINT_RECOVERY_SECURITY_CONTRACT,
+                    }
                     or len(translation_rows) != len(TRANSLATION_TABLES)
                     or any(
                         tuple(row[1:5]) != ("r", True, True, "gmi_schema_owner")
@@ -392,6 +403,7 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                         RECOVERY_SECURITY_CONTRACT,
                         ALIAS_SECURITY_CONTRACT,
                         TRANSLATION_SECURITY_CONTRACT,
+                        JOINT_RECOVERY_SECURITY_CONTRACT,
                     }
                     or len(prepared_rows) != 1
                     or tuple(prepared_rows[0][1:5])
@@ -538,6 +550,7 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                     in {
                         TRIAL_SECURITY_CONTRACT,
                         TRANSLATION_SECURITY_CONTRACT,
+                        JOINT_RECOVERY_SECURITY_CONTRACT,
                         PRIVATE_SECURITY_CONTRACT,
                         NATIVE_SECURITY_CONTRACT,
                         ALIAS_SECURITY_CONTRACT,
@@ -551,6 +564,7 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                     admitted_profile
                     in {
                         TRANSLATION_SECURITY_CONTRACT,
+                        JOINT_RECOVERY_SECURITY_CONTRACT,
                         PRIVATE_SECURITY_CONTRACT,
                         NATIVE_SECURITY_CONTRACT,
                         ALIAS_SECURITY_CONTRACT,
@@ -735,6 +749,7 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                 RECOVERY_SECURITY_CONTRACT,
                 ALIAS_SECURITY_CONTRACT,
                 TRANSLATION_SECURITY_CONTRACT,
+                JOINT_RECOVERY_SECURITY_CONTRACT,
             }:
                 marker = [row for row in functions if row[0] == SECURITY_FUNCTION]
                 if len(marker) != 1 or marker[0][4] or marker[0][5]:

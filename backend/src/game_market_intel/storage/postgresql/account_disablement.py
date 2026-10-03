@@ -101,7 +101,8 @@ def _password_catalog(connection: Connection, revision: str) -> None:
     native = revision == "gml-security-v4-native"
     visual = revision == "gml-security-v6-native-visual"
     discovery_recovery = revision == "gml-security-v7-discovery-recovery"
-    translation = revision == "gml-security-v9-report-translation"
+    joint_recovery = revision == "gml-security-v10-joint-recovery"
+    translation = joint_recovery or revision == "gml-security-v9-report-translation"
     discovery_alias = translation or revision == "gml-security-v8-discovery-alias"
     private = (
         discovery_alias
@@ -331,6 +332,12 @@ def _password_catalog(connection: Connection, revision: str) -> None:
             projections[key] = next(iter(result.values()))
         snapshot = {"base": snapshot, **projections}
         expected = TRANSLATION_CATALOG_SHA256
+        if joint_recovery:
+            from game_market_intel.storage.postgresql.joint_recovery_catalog import (
+                JOINT_RECOVERY_CATALOG_SHA256,
+            )
+
+            expected = JOINT_RECOVERY_CATALOG_SHA256
     if catalog_fingerprint(snapshot) != expected:
         raise DisablementError("denied")
 
@@ -445,6 +452,7 @@ def admit_operator(connection: Connection, request: DisablementRequest) -> None:
         "gml-security-v7-discovery-recovery",
         "gml-security-v8-discovery-alias",
         "gml-security-v9-report-translation",
+        "gml-security-v10-joint-recovery",
     }:
         _password_catalog(connection, revision)
     elif revision in {REVISION, "r4it0016"}:

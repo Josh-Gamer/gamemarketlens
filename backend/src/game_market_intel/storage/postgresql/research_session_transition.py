@@ -75,6 +75,7 @@ def transition_research_session_policy(
         "gml-security-v7-discovery-recovery",
         "gml-security-v8-discovery-alias",
         "gml-security-v9-report-translation",
+        "gml-security-v10-joint-recovery",
     } or (
         (
             revision
@@ -91,6 +92,7 @@ def transition_research_session_policy(
                 "gml-security-v7-discovery-recovery",
                 "gml-security-v8-discovery-alias",
                 "gml-security-v9-report-translation",
+                "gml-security-v10-joint-recovery",
             }
         )
         != (type(revalidation) is PasswordRevalidationAdoption)
