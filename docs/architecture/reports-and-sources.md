@@ -32,7 +32,7 @@ adds a fixed server-admitted byte ceiling to source-ready responses. Code deploy
 before migration retains the old permit; the forward SC5 migration preserves
 existing rows and widens only the exact Wikidata entity response.
 
-[Published result unions](../../backend/src/game_market_intel/research_reports/published_results.py) reject unknown families/schemas. Owner-scoped publication commits immutable canonical JSON/Markdown, metadata and lineage. Root/child share five active protected slots; one concurrent fifth-slot winner does not imply eviction. Canonical originals, a generated response, a saved UI label, download request and actual disk bytes are separate evidence points.
+[Published result unions](../../backend/src/game_market_intel/research_reports/published_results.py) reject unknown families/schemas. Owner-scoped publication commits immutable canonical JSON/Markdown, metadata and lineage. Ordinary accounts default to five shared active root/child slots; one concurrent fifth-slot winner does not imply eviction. The central [test-account policy](../project/test-account-product-policy.md) exempts only the eight designated accounts from product capacity limits while retaining ownership, publication locking and actual usage accounting. Canonical originals, a generated response, a saved UI label, download request and actual disk bytes are separate evidence points.
 
 Same-scope regeneration retains bindings/source set/locale/platform/region/use version and parent/root. New input scope requires a new root. C17's optional Store capsule does not turn a synthetic acknowledgement into production persistence. Report-artifact download and account export are separate data-rights operations.
 

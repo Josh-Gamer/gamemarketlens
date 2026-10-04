@@ -15,7 +15,7 @@ Start with the question you want to answer. **Current guides describe supported 
 | Which retained objects or recovery limits matter? | [Operations](operations/README.md), [custody](project/custody.md) |
 | What did the controlled joint run establish? | [Bounded joint acceptance](project/joint-live-acceptance.md) and [retained preparation](project/joint-live-readiness.md) |
 | How are joint evidence limits and pending checks explained? | [Fourteen-section diagnosis and bounded correction](project/r4-joint-evidence-utility.md) |
-| How does sustained private research work? | [Explicit membership, five saved slots, partial sources and separate image custody](project/activated-feature-access.md); [historical A-only trial](project/a-only-research-trial.md) |
+| How does sustained private research work? | [Explicit membership, partial sources and separate image custody](project/activated-feature-access.md); [ordinary capacity and designated test-account policy](project/test-account-product-policy.md); [historical A-only trial](project/a-only-research-trial.md) |
 | Which new accounts can use an absent password-reset field? | [Typed observation and accepted bounded adoption](project/r5-new-account-password-observation.md) |
 | Which identity features remain usable after trial, and what token lifetime is known? | [Ten-feature entitlement map, token layers and exact supplier questions](project/r5-post-trial-entitlement-and-token-lifetime.md) |
 | Which reader-facing PDF rules and cover corrections were checked? | [R4/R6 v6 acceptance and September30 v7 follow-up](project/reader-facing-research-pdf.md), [v8 named downloads and bounded screenshots](project/report-export-filenames-screenshots.md) |

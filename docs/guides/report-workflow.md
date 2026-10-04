@@ -8,7 +8,7 @@ Status: current workflow guide. Hosted access is controlled; public registration
 4. Distinguish the current response from a confirmed saved record. Only confirmed persistence supports the Saved claim. **Library** lists the owner's recent reports and reopens immutable originals. Its thumbnails prefer a permitted game cover, then artwork, then a missing-image icon. Existing reports need no regeneration; expired or unavailable images do not prevent opening a report. Local library filtering and Evidence filters make no new research request; citation controls open an evidence drawer and return focus when closed.
 5. For a saved joint report, choose **Download PDF** for its GameMarketLens research edition. **Advanced downloads · Canonical originals** retains exact JSON/Markdown. Other report families retain their original downloads; PDF is currently joint-only. A download request/acknowledgement is not independent proof that the file reached disk.
 6. Regenerate only the exact saved scope through explicit reauthorization. A child has a new generation and immutable parent/root linkage; changed inputs require a new root.
-7. Protected roots and children share five active slots across supported families. In **Library**, **Manage saved reports** shows Delete beside each Open action; **Done managing** hides those actions. Deleting still requires confirmation of the named report; cancellation returns focus and success refreshes capacity. From **Research**, Manage opens Library. There is no automatic eviction. Deletion semantics retain tombstone/cost/audit duties and do not promise secure erase or full account closure.
+7. Ordinary accounts default to five shared active root/child slots across supported families; the eight designated [test accounts](../project/test-account-product-policy.md) have unlimited saved-report capacity. In **Library**, **Manage saved reports** shows Delete beside each Open action; **Done managing** hides those actions. Deleting still requires confirmation of the named report; cancellation returns focus and success refreshes capacity. From **Research**, Manage opens Library. There is no automatic eviction. Deletion semantics retain tombstone/cost/audit duties and do not promise secure erase or full account closure.
 
 ## Private research access
 
@@ -18,14 +18,17 @@ sources. The native-source profile also accepts a verified Wikidata result or an
 exact Steam AppID/store link through **Verify a game by source ID**. It verifies
 the source record against the entered game name before preparing research.
 There is no user-access deadline, cumulative generation limit or
-application monetary total limit. Each account can save five reports until manual
-deletion. Provider allowances, per-operation limits and current session/account
-checks still apply. Public self-registration remains disabled.
+application monetary total limit. Ordinary accounts default to five saved reports;
+the eight designated test accounts are exempt from all current and future
+public-account product limits, including report capacity. Reports remain until
+manual deletion. Provider allowances, per-operation service limits and current
+session/account checks still apply. Public self-registration remains disabled.
 
 An auxiliary ID conflict or ordinary provider credential, quota or network failure
 excludes that source with an explanation. Other authorized substantive evidence
 can produce a partial report. An uncertain main identity, invalid account/session,
-no substantive evidence or five occupied slots still prevents generation.
+no substantive evidence or exhausted applicable saved-report capacity still
+prevents generation.
 A verified Wikidata-only identity can support a report under the native-source
 profile when substantive evidence is available. **Add a missing source** inspects
 an exact OpenCritic game ID or ITAD game UUID. Read the linked record and confirm

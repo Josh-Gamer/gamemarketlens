@@ -212,7 +212,10 @@ Item28: Eight author-owned long-term test accounts with independent product-limi
 exemptions, explicitly handed off October3. Verify the three existing issuer/subject
 mappings, then create, verify and bind the five requested identities through normal
 account flows. Private emails and identity mappings stay outside public Git.
-No added account or exemption is in effect yet.
+All eight exact bindings and product-policy enrollments were adopted October4;
+independent per-account eligibility and preservation readback passed. Hosted
+ordinary login, unlimited saved capacity and Research entry passed for the last
+new account. No report was generated or deleted for this adoption.
 
 The exact eight identities receive indefinite test eligibility and exemption from
 all existing and future public-product limits: saved-report capacity, generation
@@ -223,8 +226,11 @@ authentication, owner isolation, existing reports, actual usage/cost records and
 supplier/service hard limits. Public signup remains closed; no other account
 inherits the exemption. Acceptance covers exact eight-account membership, multiple
 restriction categories, more than five saved reports, a simulated future public
-rule and ordinary-account enforcement. The primary implementation record is
-[test account product policy](test-account-product-policy.md); adoption is pending.
+rule and ordinary-account enforcement. The primary implementation record,
+[test account product policy](test-account-product-policy.md), retains complete CI,
+synthetic twelve-report/race/ordinary-account proof and bounded hosted receipts.
+Production over-five-report generation belongs to the later approved ten-game
+batch; the synthetic proof is not relabelled as that live run.
 Goal execution follows this28-item list. The author subsequently updated the
 active Goal objective to28 items; all unaccepted exits remain open.
 

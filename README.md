@@ -28,12 +28,15 @@ the exact originals. Reopening and export never start translation. Its dedicated
 admission and actual acceptance are recorded in
 [report language](docs/project/report-language-translations.md) and the runtime baseline.
 
-Protected roots and children share **five active slots across applicable families**.
-There is no automatic eviction. In the explicitly authorized
+Ordinary accounts default to **five shared active slots across applicable families**
+for protected roots and children. The eight explicitly designated
+[test accounts](docs/project/test-account-product-policy.md) have long-term
+eligibility and are exempt from current and future public-account product limits,
+including saved-report capacity. There is no automatic eviction. In the
 [private-access profile](docs/project/activated-feature-access.md), reports remain
-until manual deletion and accounts have no trial cutoff or cumulative generation
-limit. Public signup stays closed; source allowances and session checks still
-apply. Deletion does not mean full account closure or secure erase.
+until manual deletion. Public signup stays closed; identity checks, owner isolation,
+actual usage accounting and supplier/service limits still apply. Deletion does
+not mean full account closure or secure erase.
 
 ## What is implemented and what has been accepted
 

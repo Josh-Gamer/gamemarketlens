@@ -17,9 +17,14 @@ The Python modular monolith keeps domain/services independent of CLI, FastAPI, R
 
 The [private-access profile](../project/activated-feature-access.md) composes
 IGDB/Wikidata discovery, owner-specific membership and immutable selection
-manifests with joint research. The adopted [SC4 baseline](../project/runtime-baseline.md)
-owns explicit authorization, shared source accounting and per-owner five-slot capacity. Private access has no trial
-cutoff; saved reports remain until manual deletion. Provider-local exclusions
+manifests with joint research. The adopted [runtime baseline](../project/runtime-baseline.md)
+owns explicit authorization and shared source accounting. Central
+[account product policy](../project/test-account-product-policy.md) defaults ordinary
+accounts to five shared saved-report slots and exempts the eight designated test
+accounts from current and future public-account product limits. Authentication,
+owner isolation, actual usage accounting and supplier/service limits remain
+independent. Private access has no trial cutoff; saved reports remain until manual
+deletion. Provider-local exclusions
 preserve partial evidence without weakening main-game/session checks. Finite
 image grants and caches retain separate custody. The compatible
 [A-only SC2 trial](../project/a-only-research-trial.md) remains available when

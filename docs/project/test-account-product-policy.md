@@ -1,7 +1,9 @@
 # Eight designated test accounts and public-product policy
 
-Status: implementation/evidence record; policy code and the empty additive schema
-are deployed. First application bindings, enrollment and live acceptance remain open.
+Status: implementation/evidence record; policy code, schema and all eight exact
+account enrollments are adopted. Independent eligibility/accounting readback and
+bounded hosted login/capacity acceptance passed October4. The later ten-game batch
+and unrelated account/PDF refinements remain separate.
 Starting pushed main: cb595bb2d7179c3cddb495b3f552c8d893e37c93.
 This is the primary record for backlog item28. The user's current active Goal
 supersedes only the earlier item28 wording that could be read as a capacity-only
@@ -60,9 +62,11 @@ an exemptible product rule.
 Policy implementation, complete material CI and deployment are confirmed below.
 The user supplied five designated addresses, created their identities through the
 normal provider UI and completed email verification. All five VERIFIED states
-were independently read back on October4 UTC. First application binding, exact-eight
-enrollment and live qualification acceptance remain open. The October4 additive
-migration below leaves the eight-place register empty.
+were independently read back on October4 UTC. All five completed normal first
+application bindings; exact-eight atomic enrollment and independent per-slot
+eligibility readback passed05:59:22Z. Hosted ordinary login, unlimited capacity and
+Research entry passed for the last new account after restoration. The earlier
+empty-schema adoption remains below as a dated checkpoint.
 
 Required proof includes all eight exact slots and ninth-owner rejection; grant
 privileges; missing/disabled/mismatched identity denial; no expiry; several product
@@ -312,4 +316,151 @@ The credential process closed at04:17:48.116508Z. Resumed Render deployment
 `dep-db0t6r9srm7s7392or4g` used the unchangedf0e8960 source; startup completed
 04:19:06 UTC and the platform reported Live04:19:15 UTC. The captured native JPEG
 shows that result; it is not a PNG or a new UI/zoom acceptance. Normal first
-bindings, exact-eight enrollment and live qualification acceptance remain open.
+bindings, exact-eight enrollment and live qualification acceptance were still open
+at that migration checkpoint.
+
+## Prepared-binding rehearsal and live handoff — October4 UTC
+
+The corrected private manifest contains the three independently reconciled current
+members and the five user-created, provider-verified identities. The historical
+disabled identity and unrelated alternate-connection identity are excluded. No
+identity list or credentials enter Git.
+
+The external bounded helper uses the existing migration/operator roles, a
+30-minute credential process, a single internal first-binding opening with a
+ten-minute closure target, compare-and-set closure and independent closed-state
+readback. Observed live closure timing is distinguished from that target below.
+Provider self-service signup and the public UI signup capability remain disabled.
+Enrollment requires all eight normal bindings, a closed gate, quiesced service
+and one atomic operator transaction; original reports and actual usage remain.
+Its reviewed SHA256 is
+`6e21a077c500c4196b9a0e2f6c3996d925f2874e3e4be7b680b0253f46299ebe`.
+
+The final restricted-role PostgreSQL18.6 rehearsal passed injected opening-failure
+closure, wrong-version denial, already-closed reconciliation, replay denial,
+exact-eight atomic enrollment/readback, unchanged finite catalog and unrelated
+rows. It made no live source/model calls. The task container was stopped and
+removed; synthetic fixture files and failures remain. Earlier attempts retained
+an absent-container failure, an incorrectly expanded predecessor-member fixture,
+and an operator version-table permission failure. The final helper leaves version
+reads with the migration role and adds no operator privileges.
+
+Fresh live credentials were received privately at04:54:02.583328Z. Preflight at
+04:57:50.295506Z confirmed three exact active verified bindings, three existing
+members, a closed registration gate and empty test register. The approved internal
+first-binding opening returned at04:59:01.247774Z, version7; provider self-service
+signup remained disabled. Independent inspection at05:05:21.438643Z still showed
+three bindings and zero enrollments. The first new account was handed to the user
+at its normal password page; the agent did not read or enter any password.
+
+The first login was not completed within this opening. Automatic closure readback
+at05:09:14.316793Z confirmed false/version8; the separately submitted close request
+then confirmed already closed. Closure acknowledgement was13.069 seconds later
+than ten minutes after opening acknowledgement; the exact SQL mutation timestamps
+were not captured, so this is not proof of a strict ten-minute live-open bound.
+Final inspection at05:10:43.032285Z confirmed three bindings, zero enrollments,
+unchanged selected report/operation/control/translation/recovery digests and the
+closed gate. The credential process closed at05:11:03.872230Z and exited.
+No test qualification was granted, and the service was not suspended.
+The user explicitly requested another attempt after closure. That retry used a
+fresh process and a new bounded opening; the incomplete first attempt is retained.
+
+Retry credentials arrived at05:13:11.494928Z; preflight05:14:13.362385Z again
+confirmed the closed gate, three original members and empty register. The opening
+returned05:15:42.045556Z, version9. The first new identity completed normal password
+login; independent inspection05:17:48.917749Z confirmed four exact bindings and
+zero enrollments. Its application logout completed. Starting the next activation
+returned an unconfirmed-navigation error; a fresh account-page navigation restored
+the ordinary password entry. The precise client failure cause remains unresolved.
+A Render navigation observation timeout and a closed-details selector failure are
+retained; neither was treated as a completed action or fixed by replaying a write.
+
+The user forgot the second identity's password and completed the provider's normal
+password reset. The agent observed Password Changed, but no second application
+binding. The gate was closed with independent false/version10 readback at
+05:24:49.262601Z. Final inspection05:25:48.357150Z confirmed four exact bindings,
+zero enrollments and unchanged selected report/operation/control/translation/
+recovery digests. Credentials closed05:26:07.713111Z; the process exited. No service
+suspension, research grant, new report or model call occurred. The first new binding
+was preserved for the next prepared process.
+
+The third credential process was ready05:27:18.346290Z; preflight05:28:29.943812Z
+confirmed four bindings, three original members and an empty register. The opening
+returned05:30:00.978915Z, version11. The second new identity completed normal
+password login, and independent inspection05:35:46.856187Z confirmed five bindings
+and zero enrollments. The third identity entered a provider verification page;
+it was initially described as extra login verification, but the subsequently
+filtered provider events identify password-reset OTP requests instead. Wrong-password
+failures occurred05:36:47.686Z and05:37:45.905Z; password change succeeded
+05:38:31.615Z, followed by successful provider login05:38:49.273Z and authorization
+code exchange05:38:49.672Z. The application callback displayed its generic401
+failure page. This overlapped the explicit gate closure; the exact rejection cause
+was not independently captured and no third new binding was accepted.
+
+Explicit closure independently returned false/version12 at05:38:59.766462Z.
+Inspection05:39:36.311440Z confirmed five exact bindings and zero enrollments;
+selected preservation digests remained unchanged. Credentials closed05:40:01.512417Z
+and both observed helper processes exited. No service suspension, enrollment,
+report generation or model call occurred. The user explicitly requested reopening
+and investigation of apparent password mismatches for the remaining new accounts.
+
+Filtered provider events show wrong-password failures and subsequent successful
+password-reset/login events for the second and third new identities. At this
+checkpoint, the fourth and fifth showed successful signup/email verification only,
+with no observed login failure. These records cannot reconstruct the original
+password entry or distinguish a mistyped/recalled value from a provider defect.
+The application authorization path redirects to the provider and contains no
+password-entry or password-storage operation. No password was read, compared,
+retained or entered by the agent. At that checkpoint, two new bindings were
+preserved and the remaining binding/enrollment work was still open.
+
+## October4 exact-eight enrollment and hosted acceptance
+
+The fourth fresh credential process was ready05:45:21.305913Z; preflight
+05:46:24.930322Z verified five existing bindings and an empty register. Provider
+self-service signup and the public UI signup capability were independently closed.
+The provider connection also had Use my own database disabled. The single internal
+opening returned05:47:32.375791Z, version13. The third new account passed using its
+newly reset password; inspection05:50:13.906857Z confirmed six exact bindings.
+The fourth and fifth each completed one normal password login without a reset;
+filtered provider events confirmed successful login/exchange at05:51:35/36Z and
+05:54:11/12Z. No common registration password-storage defect was established;
+original second/third password mismatch causes remain unknown.
+
+Inspection05:55:07.451363Z confirmed all eight exact active, verified bindings and
+zero enrollments. Explicit gate closure independently returned false/version14 at
+05:55:51.062026Z. Render confirmed service suspension before the one atomic
+operator enrollment, whose commit returned05:57:53.240719Z. Independent verification
+05:59:22.562895Z confirmed eight enabled slots, eight private members, eight audit
+events, exact binding eligibility, unchanged catalog, unchanged previous usage and
+selected report/control/translation/recovery digests. The historical disabled and
+unrelated alternate-connection identities remain outside the register. No provider
+model/data collection was performed. Credential closure05:59:56.479614Z and helper
+process exit were verified; no credential was retained.
+
+Resumed Render deployment dep-db0umnlg1s2s73focjg0 used unchanged9fa6fb0 and reported
+Deploy succeeded / Live, with application startup complete. The initial platform
+panel lagged behind its live startup message; refresh confirmed the final status.
+The browser appeared signed out after restoration; the exact cause was not
+established. Fresh ordinary login of the last new account succeeded, and its
+Library and Research pages both displayed unlimited saved-report capacity with
+zero saved reports. No report was generated/deleted, and no search was submitted.
+The twelve-report/page/race and ordinary-account proofs above remain synthetic;
+this hosted check does not relabel them as a production over-five-report run.
+
+Browser evidence is retained as native JPEGs outside Git, not claimed as PNG or
+new real200% acceptance. A navigation observation timeout, a heading-locator
+ambiguity and a collapsed management-navigation selector failure were resolved
+by fresh state checks; none replayed a production write. The earlier activation
+navigation error and restored-session sign-out remain known observations for the
+item27 follow-up. This delivery changes records and current guides only; prior
+material CI remains the runtime acceptance evidence, and no runtime suite was
+rerun for these Markdown changes.
+
+Current README, documentation index, architecture, positioning and report-workflow
+guides now distinguish ordinary five-slot defaults from the exact-eight product
+exception. Mandatory review retained AGENTS' explicitly dated earlier adoption,
+the architecture/positioning/walkthrough compatibility redirects, and the relocated
+legacy sample unchanged; none is new live acceptance. Handoff and ledger receive
+only the compact delivery correction. Identity values and private receipts stay
+outside Git; no provider boundary or runtime code changes in this record delivery.
