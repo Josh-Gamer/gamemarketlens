@@ -7,11 +7,13 @@ This is a rolling snapshot, not an append-only history. Start with [AGENTS](AGEN
 ## Fresh authority and baseline
 
 The latest [item14 ordinal correction](docs/project/report-language-translations.md#october4-manual-testing-and-ordinal-translation-failures)
-is prepared from pushed c297024eb7be81d6dbda71d4b168c6f495fe17af. The author's
+is pushed at92e34df539ca6a6ad5fcc9f51c3e5aaa1f22eb2c. The author's
 CN/TW failures are the same omitted protected ordinal token; both provider
 responses completed. Prompt constraints retain ordinals and numeric alternatives;
 all validators remain intact. Local95 translation and109 image/diagnostic tests,
-seven-file Ruff and focused typing passed; material CI/deployment remain pending.
+seven-file Ruff and focused typing passed. CI37225775635 had11042 passes/two
+skips and one stale prompt-fingerprint assertion. Its reviewed digest is corrected;
+eight focused fingerprint/ordinal cases passed. Full CI/deployment remain pending.
 Content-free image logging now separates cache/claim, token, metadata, download,
 validation and release failures, preserving primary errors before cleanup.
 The same report's old image404/503 root cause remains unresolved under item12.

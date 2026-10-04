@@ -9,8 +9,10 @@ records matching CN/TW protected-ordinal omissions, completed stored responses,
 and a prompt correction preserving strict validators. Image diagnostics now
 retain finite stage/reason/status/timing events without secrets or content,
 including primary and cleanup failures. Local95 translation/109 image cases and
-seven-file Ruff/typing passed; material CI/deployment await delivery. The author
-owns further Hollow Knight testing; the remaining nine-report plan is cancelled.
+seven-file Ruff/typing passed. Material92e34df reached main; CI37225775635 failed
+only its stale prompt fingerprint (11042 passes/two skips). The reviewed digest
+correction passed eight focused cases; full CI/deployment are still pending.
+The author owns Hollow Knight testing; the remaining nine-report plan is cancelled.
 A1 three-language/five-call success has unfinished PDF/reopen acceptance. The old
 image404/503 root cause remains unknown; no model retry or recovery occurred.
 Current order adds the reported Metal Gear Solid Delta search/supplement defect,

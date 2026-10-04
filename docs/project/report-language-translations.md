@@ -65,9 +65,16 @@ production validation or assertion was relaxed. Final95 focused cases passed.
 Focused typing passed after correcting the command's source/test import paths;
 initial focused mypy invocations reported69 imported-package errors, then three
 missing integration-fixture imports (including one unchanged failed path attempt).
-No production typing or test assertion was suppressed. Material CI/deployment
-remain pending at this authoring checkpoint. The corrected prompt has not been
-tested on a live retry: that remains user-operated.
+No production typing or test assertion was suppressed. Material92e34df reached
+main; CI37225775635/job111504996234 finished with11042 passes, two existing skips
+and one failed prompt-byte fingerprint assertion. The expected digest had not
+been updated for the reviewed ordinal instructions. The sole fixture digest is
+corrected to independently read-back SHA256
+ba749f056cee6cac2015c2d8127fc27a6edc2d9ca10d2bfd7c3c00a8966c474d;
+the full asset inventory, byte assertion and semantic checks remain unchanged.
+This is not a passing full run. Required CI/deployment remain pending after the
+correction. The prompt has not been tested on a live retry: that remains
+user-operated.
 
 The author's adjacent no-artwork report is a separate, unresolved item12 issue.
 Its saved canonical IGDB identity is14593, matching the successful Hollow Knight
