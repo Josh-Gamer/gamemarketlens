@@ -214,6 +214,28 @@ source/test search paths and reported import errors; with the canonical paths
 set only in the child process, all three changed Python files passed. No dependency
 or persistent environment setting changed. Full suites remain CI-owned.
 
+The corrected e025e4d material CI37196262892 passed all required backend gates:
+10957 tests passed, two explicit skips, complete Ruff/mypy and canonical offline
+CLI passed. Frontend/extension gates were scope-skipped, not newly accepted.
+
+The same storage slice now also associates each provider observation with its
+durable cost-operation UUID, model/policy, UTC dispatch-start timestamp and elapsed
+duration. Timeout, SDK HTTP error (bounded status code) and unknown transport
+failure have distinct labels and retain unsettled cost reservations; a received
+response is not a claim of successful parsing, translation or report publication.
+The operation UUID joins the existing protected owner/cost ledger without putting
+email or provider content in logs. A killed process may have no terminal diagnostic;
+its dispatched durable operation remains unknown, never inferred as free or safe
+to replay. Subsequent language revisions must retain their own attempt bindings.
+
+Focused correlation, request-diagnostic and cost regression passed169/169. The
+installed Luna SDK mock verifier passed16 cases/17 HTTP attempts with zero actual
+model calls. Changed-file Ruff and strict mypy passed all three files after
+literal line-wrapping corrections to the initial format-check failure. No runtime
+timeout, retry, schema or database policy changed. This supplemental material still
+requires its own complete CI and deployment; provider-storage readback remains
+pending and cannot be substituted by these offline results.
+
 V1.0 exit check: before releasing V1.0, turn this temporary server policy off and
 verify all three request stages send store=false, or obtain an explicit replacement
 retention decision. Do not silently carry the diagnostic exception into V1.0.

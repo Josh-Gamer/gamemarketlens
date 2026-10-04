@@ -86,6 +86,13 @@ def diagnostic_provider_response(metadata: ProviderResponseMetadata) -> None:
             provider_request_id=metadata.provider_request_id,
             storage_requested=metadata.storage_requested,
             storage_observed=metadata.storage_observed,
+            cost_operation_id=metadata.cost_operation_id,
+            model=metadata.model,
+            policy_version=metadata.policy_version,
+            started_at=metadata.started_at,
+            provider_elapsed_ms=metadata.elapsed_ms,
+            provider_http_status=metadata.http_status,
+            transport_outcome=metadata.transport_outcome,
         )
 
 

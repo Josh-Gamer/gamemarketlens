@@ -3,11 +3,13 @@
 from __future__ import annotations
 
 import re
+import time
 from collections.abc import Callable
 from dataclasses import dataclass
-from typing import Any, Protocol, cast
+from datetime import UTC, datetime
+from typing import Any, Literal, Protocol, cast
 
-from openai import OpenAI
+from openai import APIStatusError, APITimeoutError, OpenAI
 from openai import __version__ as SDK_VERSION
 from openai._base_client import SyncAPIClient
 from openai.lib._parsing._responses import parse_response, type_to_text_format_param
@@ -49,6 +51,15 @@ class ProviderResponseMetadata:
     provider_request_id: str | None
     storage_requested: bool
     storage_observed: bool | None
+    cost_operation_id: str | None = None
+    model: str | None = None
+    policy_version: str | None = None
+    started_at: str | None = None
+    elapsed_ms: int | None = None
+    http_status: int | None = None
+    transport_outcome: Literal["response", "timeout", "http_error", "unknown"] = (
+        "response"
+    )
 
 
 def _provider_id(value: object, prefix: str) -> str | None:
@@ -177,7 +188,44 @@ class CostBoundOpenAIClient:
         policy.check_request(stage, request)
         self._admission.dispatch(self._operation, stage)
         # Dispatch commit is confirmed above; this is the only external attempt.
-        provider_request_id = None
+        provider_request_id: str | None = None
+        http_status: int | None = None
+        started_at = datetime.now(UTC).isoformat()
+        started = time.monotonic()
+
+        def observe(
+            raw: object,
+            outcome: Literal["response", "timeout", "http_error", "unknown"],
+        ) -> None:
+            if self._on_response is None:
+                return
+            metadata = ProviderResponseMetadata(
+                stage=stage,
+                response_id=_provider_id(
+                    raw.get("id") if isinstance(raw, dict) else None, "resp"
+                ),
+                provider_request_id=_provider_id(provider_request_id, "req"),
+                storage_requested=WEBSITE_RESPONSE_STORAGE,
+                storage_observed=(
+                    raw["store"]
+                    if isinstance(raw, dict) and type(raw.get("store")) is bool
+                    else None
+                ),
+                cost_operation_id=str(operation.operation_id),
+                model=policy.model,
+                policy_version=policy.version,
+                started_at=started_at,
+                elapsed_ms=max(0, round((time.monotonic() - started) * 1000)),
+                http_status=http_status
+                if type(http_status) is int and 100 <= http_status <= 599
+                else None,
+                transport_outcome=outcome,
+            )
+            try:
+                self._on_response(metadata)
+            except Exception:
+                pass
+
         try:
             if isinstance(self._client, SyncAPIClient):
                 # SDK model construction can coerce bool/string/float counters.
@@ -196,29 +244,21 @@ class CostBoundOpenAIClient:
                     if isinstance(response, BaseModel)
                     else response
                 )
-        except Exception:
+        except APITimeoutError:
+            observe(None, "timeout")
             raise ResearchCostUncertain() from None
-        amount = policy.usage_cost(stage, raw)
+        except APIStatusError as error:
+            provider_request_id = error.request_id
+            http_status = error.status_code
+            observe(None, "http_error")
+            raise ResearchCostUncertain() from None
+        except Exception:
+            observe(None, "unknown")
+            raise ResearchCostUncertain() from None
         # Observe before settlement/structured validation so failed results retain
         # a lookup reference. A sink failure cannot discard usage or trigger retry.
-        if self._on_response is not None:
-            metadata = ProviderResponseMetadata(
-                stage=stage,
-                response_id=_provider_id(
-                    raw.get("id") if isinstance(raw, dict) else None, "resp"
-                ),
-                provider_request_id=_provider_id(provider_request_id, "req"),
-                storage_requested=WEBSITE_RESPONSE_STORAGE,
-                storage_observed=(
-                    raw["store"]
-                    if isinstance(raw, dict) and type(raw.get("store")) is bool
-                    else None
-                ),
-            )
-            try:
-                self._on_response(metadata)
-            except Exception:
-                pass
+        observe(raw, "response")
+        amount = policy.usage_cost(stage, raw)
         if amount is None:
             raise ResearchCostUncertain()
         self._admission.settle(operation, stage, amount)
