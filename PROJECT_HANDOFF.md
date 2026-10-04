@@ -25,17 +25,19 @@ preserved that setting. The150465-byte native PNG passed format/hash/visual
 review, SHA256:14f38f895d3616531e24821e4f3356983b1fd64feac1e63609caeb9ef30cc108.
 Focused tests, task-PG roles/rollback/history/concurrency/deletion,18 browser
 reflow cases and three actual synthetic PDFs passed within their recorded scope.
-After the first helper permission failure, the corrected exact migration helper
-passed a fresh restricted-role rehearsal, injected DDL rollback, replay denial,
-independent readback and unchanged-existing-row checks. Its SHA256 is
-faf613c6e59f7f1cb667341c35394122d852fe8c9140129ab40805d259f6965e;
-rehearsal receipt SHA256:
-fa4b503e7149d00799b93ee830e0660a58bfd3ce44b02cf40ff9b0e9f68e083c.
-Production remains r11tp0040/SC10; r12lv0041/SC11 adoption and targeted stored-
-response/native-PDF acceptance await the fresh credential process. No production
-SQL or real generation/translation occurred in this supplement; the approved
-nine-report batch remains0/9. Earlier account-email200% is valid for its frozen
-scope and is not new report-panel zoom evidence.
+The [production adoption record](docs/project/report-language-translations.md#october4-production-language-version-adoption)
+and runtime baseline were delivered atfebfc927804be6fea2f97c30cbb1408e213e512e.
+After the corrected helper rehearsal, one production migration committed
+October4 at15:26:26.244462Z; independent15:28:09.887865Z readback adopted
+r12lv0041/gml-security-v11-language-versions, exact catalog and function changes,
+matching15 key-table digests and no leaked inspection policies. Registration,
+eight-account qualification, original reports/translations, usage and recovery
+rows stayed unchanged. Credential closure15:28:41.619972Z and exact process
+absence passed. Resumed Render dep-db171gp42hec73ebbcp0 at940b99a was Live
+15:30:38Z; its143450-byte native PNG passed byte/hash/visual review.
+No real generation/translation occurred in this supplement. Targeted provider-
+store/language/native-PDF acceptance remains next; the nine-report batch is0/9.
+Earlier account-email200% remains valid for its frozen scope, not this new panel.
 
 Item14 response-storage and diagnostics material1d4a147/e025e4d and
 cb7c32fc54511fcf54be2897441e6fe283d0758e are delivered through feature/FF/main.

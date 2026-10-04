@@ -19,9 +19,13 @@ guarded CLI and all builds. Manual Render dep-db16ob60tbcc739q1a6g was observed
 Live October4 at15:10:57Z; its native PNG passed byte/hash/visual review.
 Complete local suites were NOT RERUN — CI-owned. The exact external migration
 helper passed its corrected restricted-role/rollback/replay/readback rehearsal
-with all existing rows unchanged. r12lv0041/SC11 production adoption, live
-provider-store readback and native PDF gates remain open. Production remains
-r11tp0040/SC10, with no production SQL/model/source calls and the batch0/9.
+with all existing rows unchanged. The later [production adoption](../project/report-language-translations.md#october4-production-language-version-adoption)
+committed15:26:26.244462Z and independently read back15:28:09.887865Z:
+r12lv0041/SC11, exact catalog/functions and matching15 key-table digests.
+Credentials closed15:28:41.619972Z; processes exited. Resumed Render
+dep-db171gp42hec73ebbcp0 was Live15:30:38Z. Primary/runtime facts reached main
+atfebfc92. Live provider-store/language/native-PDF gates remain open; no real
+model/source calls and the batch0/9. Existing accounts/reports/usage preserved.
 
 ## October4 UTC — Items27/28 current identity and capacity
 
