@@ -13,7 +13,11 @@ from game_market_intel.api.request_diagnostics import (
     RequestDiagnostics,
     diagnostic_translation_failure,
 )
-from game_market_intel.research_reports.report_language import ModelReportTranslation
+from game_market_intel.research_reports.report_language import (
+    JointReportPresentation,
+    ModelReportTranslation,
+    ReportTranslation,
+)
 
 PRIVATE = "PRIVATE_ORIGINAL_MODEL_OUTPUT_COOKIE"
 REQUEST_ID = "11111111-1111-4111-8111-111111111111"
@@ -96,6 +100,89 @@ def test_schema_error_never_logs_input_or_exception_context() -> None:
     except ValidationError as error:
         row = observe(error, "failed_after_settlement")
     assert row["reason"] == "schema_string_pattern_mismatch"
+
+
+@pytest.mark.parametrize(
+    ("text", "reason"),
+    [
+        (f" {PRIVATE}", "reader_whitespace"),
+        (f"{PRIVATE}\t", "reader_whitespace"),
+        (f"{PRIVATE}\ttext", "reader_control"),
+        (f"{PRIVATE}\u202e", "reader_direction"),
+        (f"{PRIVATE}\u2066", "reader_direction"),
+    ],
+)
+def test_plain_reader_validation_has_a_specific_safe_reason(
+    text: str, reason: str
+) -> None:
+    try:
+        try:
+            ReportTranslation(
+                unit_id="fact-abcdef123456", original_sha256="a" * 64, text=text
+            )
+        except ValidationError:
+            raise RuntimeError(PRIVATE) from None
+    except RuntimeError as error:
+        row = observe(error, "failed_after_settlement")
+    assert row["reason"] == reason
+    assert row["progress"] == "failed_after_settlement"
+
+
+def test_presentation_bounds_have_a_specific_safe_reason() -> None:
+    translation = ReportTranslation(
+        unit_id="fact-abcdef123456", original_sha256="a" * 64, text=PRIVATE
+    )
+    try:
+        JointReportPresentation(
+            language="zh-CN",
+            translations=(translation, translation),
+            untranslated_unit_ids=(),
+            coverage="complete",
+        )
+    except ValidationError as error:
+        row = observe(error, "failed_after_settlement")
+    assert row["reason"] == "coverage_bounds"
+
+
+@pytest.mark.parametrize("known_first", [True, False])
+def test_private_schema_messages_cannot_replace_a_known_reason(
+    known_first: bool,
+) -> None:
+    messages = ["Translation must be nonempty plain reader text.", PRIVATE]
+    if not known_first:
+        messages.reverse()
+    error = ValidationError.from_exception_data(
+        "PrivateModel",
+        [
+            {
+                "type": "value_error",
+                "loc": (PRIVATE,),
+                "input": PRIVATE,
+                "ctx": {"error": ValueError(message)},
+            }
+            for message in messages
+        ],
+    )
+    assert observe(error, "failed_after_settlement")["reason"] == "plain_text"
+
+
+def test_unknown_schema_message_stays_generic_without_private_content() -> None:
+    error = ValidationError.from_exception_data(
+        "PrivateModel",
+        [
+            {
+                "type": "value_error",
+                "loc": (PRIVATE,),
+                "input": PRIVATE,
+                "ctx": {
+                    "error": ValueError(
+                        "Translation must be nonempty plain reader text." + PRIVATE
+                    )
+                },
+            }
+        ],
+    )
+    assert observe(error, "failed_after_settlement")["reason"] == "schema_value_error"
 
 
 def test_unknown_exception_cycle_and_unknown_progress_remain_bounded() -> None:

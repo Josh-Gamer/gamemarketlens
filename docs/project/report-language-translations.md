@@ -103,6 +103,51 @@ are not yet observed. No live collection/model, report generation/deletion,
 production SQL or credential operation occurred. The ten-game batch remains held
 until known fixes and item3 acceptance; no item29 is added.
 
+### October4 hosted follow-up and diagnostic refinement
+
+Role: bounded implementation follow-up. Subsequent full CI and deployment
+receipts are recorded in the current handoff and ledger; the preceding checkpoint
+is historical, not the latest deployment status.
+
+At09:14:05Z a fresh Simplified Chinese Hollow Knight report saved through the
+normal six-stream flow:46 facts,36 claims and10 critic rows, including nine
+retained excerpts and three excerpts not cited by claims. All nine original
+excerpts had no surrounding whitespace, control characters or direction controls.
+The original report remains saved. The independent translation failed at
+09:14:36.548420Z after settlement, elapsed16690ms, with reason schema_value_error.
+That generic diagnostic does not establish which validator failed; the model
+reply was not retained and its exact cause remains unknown. No retry had occurred
+at this checkpoint. The observed eligible browser has one saved report and
+unlimited capacity; its named owner was not independently re-observed.
+
+Pydantic wraps application ValueError validators, and the classifier previously
+lost their known reason. The correction maps only exact application-owned
+messages to finite diagnostic codes. The unchanged plain-text rejection predicate
+now distinguishes surrounding whitespace, control characters and direction
+controls. Unknown errors stay generic. Logs never emit original/translated text,
+exception messages, validation input, field paths or exception context.
+
+Focused diagnostics, language and BFF translation checks passed49 in2.65s.
+Changed-file Ruff lint/format and strict typing passed all three files. Full
+backend CI, deployment and one explicit saved-report translation retry remain
+required for this correction. No schema, frontend layout or source permission
+changes are included. Current translated PDF/model quality and native Save As
+acceptance remain open; this failure is not a successful translation acceptance.
+
+The native deployment PNG is1920x869,156580 bytes, SHA256
+07e6799deb50c61117ecb261035a9ed97ae4a16a66f38cda21dd393eb3b28148.
+The content-free failure diagnostic PNG is1920x869,81770 bytes, SHA256
+34a6386fd73672c35420c936b297c1a5180df53776f82e352cddc1fac9f69be2.
+Both were persisted, PNG/CRC/hash validated and visually reviewed in the existing
+external task directory. A full-CI screenshot and two report screenshots timed
+out and are excluded; no screenshot success is inferred from those attempts.
+
+The observed preparation copy still describing five slots despite unlimited
+test-account capacity is recorded for item28 correction; it does not establish
+a runtime capacity regression. The newly reported Resident Evil7 identity
+conflict belongs to item3 with an item23 cross-reference. Both remain separate
+from this diagnostic correction, and the ten-game batch remains held.
+
 ## Author-selected behavior
 
 Choose one report language before Generate: English, Simplified Chinese or

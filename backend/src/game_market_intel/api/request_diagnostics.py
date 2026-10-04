@@ -159,6 +159,9 @@ def diagnostic_translation_failure(
         "Translation no longer matches its original.": "source_hash",
         "Translation must cover exactly the permitted reader units.": "coverage",
         "Translation must be nonempty plain reader text.": "plain_text",
+        "Translation has surrounding whitespace.": "reader_whitespace",
+        "Translation contains control characters.": "reader_control",
+        "Translation contains direction controls.": "reader_direction",
         "Invalid translation coverage or bounds.": "coverage_bounds",
         "Translation has too many reader units.": "unit_limit",
         "Translation input exceeds its bounded request.": "input_limit",
@@ -198,7 +201,17 @@ def diagnostic_translation_failure(
                 include_input=False, include_url=False, include_context=False
             ):
                 code = issue.get("type")
-                if code in {
+                # Pydantic wraps our ValueError validators in a schema error.
+                # Match only exact application-owned messages; never emit them.
+                message = issue.get("msg")
+                known = (
+                    reasons.get(message.removeprefix("Value error, "))
+                    if code == "value_error" and type(message) is str
+                    else None
+                )
+                if known is not None:
+                    reason = known
+                elif reason in {"unclassified", "schema_value_error"} and code in {
                     "too_long",
                     "too_short",
                     "string_too_long",

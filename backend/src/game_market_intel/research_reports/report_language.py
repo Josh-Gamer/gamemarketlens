@@ -59,14 +59,18 @@ class ReportTranslation(Closed):
     @field_validator("text")
     @classmethod
     def plain_text(cls, value: str) -> str:
-        if value != value.strip() or any(
-            (ord(char) < 32 and char != "\n")
-            or 127 <= ord(char) <= 159
-            or "\u202a" <= char <= "\u202e"
-            or "\u2066" <= char <= "\u2069"
+        if value != value.strip():
+            raise ValueError("Translation has surrounding whitespace.")
+        if any(
+            (ord(char) < 32 and char != "\n") or 127 <= ord(char) <= 159
             for char in value
         ):
-            raise ValueError("Translation must be nonempty plain reader text.")
+            raise ValueError("Translation contains control characters.")
+        if any(
+            "\u202a" <= char <= "\u202e" or "\u2066" <= char <= "\u2069"
+            for char in value
+        ):
+            raise ValueError("Translation contains direction controls.")
         return value
 
 
