@@ -6,6 +6,10 @@ owns the bounded September26,2026 Hollow Knight observation and failures.
 
 Private search accepts English, Simplified and Traditional names in one box,
 independent of interface language. It queries IGDB and Wikidata when admitted.
+Han-script input uses a bounded Wikidata label/alias phrase search, followed by
+exact-QID enrichment, to include
+interior subtitles. Latin input retains the entity prefix lookup. Original games
+and remakes remain separate; search text alone never binds them.
 A unique exact name/alias match to a verified Wikidata game can supply its explicit
 numeric IGDB ID for the single IGDB query. The returned identity is independently
 validated; ambiguous names or IDs do not narrow the query. Otherwise a Han-script
@@ -72,9 +76,12 @@ version parent never replaces the selected identity, and no multi-game package
 is substituted. Missing or ambiguous relations remain
 missing coverage. Source availability and evidence sufficiency
 are verified after selection, not guaranteed by search. Joint direct Store and
-C17 inputs compare verified product titles ignoring capitalization only, preserving
-the observed spelling; exact AppID, edition, punctuation and title boundaries
-remain. Legacy parser callers retain their case-sensitive default.
+C17 inputs compare the selected title and bounded aliases retained from the freshly
+verified official cross-ID record, ignoring capitalization and preserving the
+observed spelling. Exact AppID, edition and punctuation boundaries remain; no
+generic Delta/Δ conversion or fuzzy matching is applied. Explicit Steam editions
+retain their own exact title. Legacy parser callers retain their case-sensitive
+default. See the [subtitle/alias correction](../project/provider-title-recall.md).
 Once verified, an auxiliary binding conflict or ordinary provider failure excludes
 that source; dependent bindings sharing a disputed identity are also excluded. Remaining substantive evidence may support a limited report.
 Account/session failure and ambiguous operation cleanup remain hard stops.

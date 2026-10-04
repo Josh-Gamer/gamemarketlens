@@ -91,7 +91,14 @@ Formatting corrections changed no assertions or runtime limits.
 Material CI37229505607 at dfab6bc failed complete typing before pytest:
 the Store tuple reused the OpenCritic title-set variable name in one function.
 The Store local was renamed without changing either comparison. Ruff had passed;
-later gates were skipped, not passed. The corrected complete gate remains pending.
+later gates were skipped, not passed. Backend-only follow-up CI37229925452 was
+cancelled during pytest after typing passed, so it would not duplicate the full
+material gate. At corrected e848152, manual complete CI37230187571/job111518046899
+passed11062 backend cases/two existing skips,783-file Linux/win32 typing,
+1132 frontend and162 extension cases, Ruff, typechecks, protected/extension
+builds and the guarded two-path CLI with zero provider calls.
+Current source-support wording now describes the same bounded subtitle/alias
+behavior; historical single-title proofs remain dated evidence.
 
 No model retry, new report generation, report deletion, source-grant expansion
 or historical failure replacement is part of these local checks. The author's
