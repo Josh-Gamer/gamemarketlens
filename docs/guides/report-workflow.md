@@ -217,7 +217,16 @@ registration; server-side eligibility checks still apply.
 time zone and explicit offsets. Original UTC timestamps remain in the time
 elements' diagnostic titles. Technical IDs stay in collapsed **Technical details**;
 there is no manual credential-replacement control. The main **Account** navigation
-opens account management; the signed-in status menu offers **Sign out** only.
+opens account management. The account page and expanded status menu show the
+current account's verified email when available; the header button retains its
+stable-width status label. Long emails wrap, and a short viewport lets the menu
+scroll internally. Checking, logout and account changes hide stale identity.
+**Sign out** remains the status menu's only action.
+
+Preparation and saved-report capacity use the current server product policy.
+Ordinary accounts retain the five-report limit; designated exempt test accounts
+see their saved count without a storage limit. Supplier/service limits still
+apply. Unconfirmed capacity is labelled unknown, without assuming an exemption.
 **Sign out** ends this browser's GameMarketLens
 login after confirmation; saved reports and downloads remain. The next sign-in
 may not require entering a password again.

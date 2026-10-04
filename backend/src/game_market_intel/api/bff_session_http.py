@@ -35,6 +35,9 @@ from game_market_intel.api.bff_session_runtime import (
     BffSessionRuntime,
     canonical_origin,
 )
+from game_market_intel.authentication.business_session import (
+    SessionAuthorizationRequired,
+)
 from game_market_intel.authentication.csrf import SessionCsrfBootstrapResult
 from game_market_intel.authentication.mutation_guard import (
     SessionMutationRequestMetadata,
@@ -282,6 +285,7 @@ def _project(
                         SessionPolicy, resolution.context.policy_version
                     ),
                     revocation_intents_enabled=runtime.research_session_v2,
+                    account_email=runtime.account_email(resolution.context),
                 )
             )
         if resolution.outcome == "service_unavailable":
@@ -326,6 +330,7 @@ def _project(
                 csrf_token=intent.csrf_token,
                 session_policy=cast(SessionPolicy, context.policy_version),
                 revocation_intents_enabled=runtime.research_session_v2,
+                account_email=runtime.account_email(context),
             ),
             cookie=cookie,
         )
@@ -439,6 +444,23 @@ def _operation(
     )
 
 
+def _operate_and_project(
+    runtime: BffSessionRuntime,
+    value: _Input,
+    operation: Operation,
+    payload: dict[str, str | None],
+) -> tuple[object, Response]:
+    result = _operation(runtime, value, operation, payload)
+    try:
+        return result, _project(result, operation, runtime)
+    except Exception:
+        if type(result) is CurrentSessionRotationResult and result.outcome == "rotated":
+            return result, safe_error_response(
+                401, "reauthentication_required", clear=True
+            )
+        raise
+
+
 async def _await_service(call: Callable[[], object]) -> object:
     return await common.await_worker(call)
 
@@ -468,14 +490,18 @@ def build_bff_session_router(
                         operation=operation,
                         research_session_v2=runtime.research_session_v2,
                     )
-                    result = await _await_service(
-                        partial(_operation, runtime, value, operation, payload)
+                    result, response = cast(
+                        tuple[object, Response],
+                        await _await_service(
+                            partial(
+                                _operate_and_project, runtime, value, operation, payload
+                            )
+                        ),
                     )
                     rotated = (
                         type(result) is CurrentSessionRotationResult
                         and result.outcome == "rotated"
                     )
-                    response = _project(result, operation, runtime)
                     if (
                         request.scope.get("gmi.r3_owner_receipt") is True
                         and operation == "bootstrap"
@@ -496,6 +522,8 @@ def build_bff_session_router(
                 )
             except ClientDisconnect:
                 return safe_error_response(400, "invalid_request")
+            except SessionAuthorizationRequired:
+                return safe_error_response(401, "authentication_required", clear=True)
             except Exception:
                 if rotated:
                     return safe_error_response(

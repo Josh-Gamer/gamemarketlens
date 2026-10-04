@@ -33,6 +33,7 @@ from game_market_intel.authentication import (
 )
 from game_market_intel.storage.account_records import (
     AuthenticatedApplicationSessionSummary,
+    ExternalIdentityRecord,
     UserStatus,
 )
 from game_market_intel.storage.auth import (
@@ -69,6 +70,7 @@ class _Row:
 class _Memory:
     def __init__(self) -> None:
         self.rows: dict[UUID, _Row] = {}
+        self.identities: dict[UUID, tuple[ExternalIdentityRecord, ...]] = {}
         self.calls: list[tuple[int, str, int]] = []
         self.serial = 0
         self.entropy_serial = 0
@@ -203,6 +205,18 @@ class _Uow:
     @property
     def application_sessions(self) -> _Uow:
         return self
+
+    @property
+    def external_identities(self) -> _Uow:
+        return self
+
+    def list_for_user(
+        self, user_id: UUID, *, limit: int
+    ) -> tuple[ExternalIdentityRecord, ...]:
+        assert user_id == self.owner_user_id
+        self.mark("identity")
+        self.fail("identity")
+        return self.memory.identities.get(user_id, ())[:limit]
 
     def resolve_application_session(
         self, digest: bytes
@@ -406,6 +420,11 @@ def test_complete_http_session_chain_uses_real_services() -> None:
             "touch.operation",
             "touch.commit",
             "touch.close",
+            "inventory.enter",
+            "inventory.list",
+            "inventory.identity",
+            "inventory.rollback",
+            "inventory.close",
         ]
         memory.calls.clear()
         inventory = client.get("/api/v1/sessions", headers=_headers(original))
@@ -832,6 +851,7 @@ def test_r3_private_owner_receipt_uses_only_authenticated_server_context(
             "csrf_token",
             "session_policy",
             "revocation_intents_enabled",
+            "account_email",
         }
         assert response.json()["data"]["session_policy"] == "r5-fresh-auth-300-v1"
         assert response.json()["data"]["revocation_intents_enabled"] is False

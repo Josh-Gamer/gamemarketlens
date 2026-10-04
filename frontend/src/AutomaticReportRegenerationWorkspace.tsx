@@ -517,7 +517,7 @@ export function AutomaticReportRegenerationWorkspace({
         }}
       />
       <p className={styles.refreshGuidance}>
-        {currentResult?.capture?.kind === "protected" && status !== "completed" ? <UiText text={"The previous successful result remains available. This attempt has not produced a new result. "} /> : <UiText text={"This is the current regenerated result. "} />}<UiText text={"Choose Refresh in Recent reports to update the latest-five list; no child report is opened automatically."} /></p>
+        {currentResult?.capture?.kind === "protected" && status !== "completed" ? <UiText text={"The previous successful result remains available. This attempt has not produced a new result. "} /> : <UiText text={"This is the current regenerated result. "} />}<UiText text={"Choose Refresh in Recent reports to update the saved-report list; no child report is opened automatically."} /></p>
     </div> : null}
 
     <SessionConfirmation open={dialogOpen} onInvalidate={() => {

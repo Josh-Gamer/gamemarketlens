@@ -43,8 +43,14 @@ deployment and targeted acceptance, run nine independent Hollow Knight reports
 replaces the older ten-Hollow-Knight plan; the nine-report batch is0/9 and has
 not started. It does not replace the later ten-distinct-game batch. Existing
 successful versions must survive failed/incomplete/unknown retranslation.
-Preparation's obsolete five-slot copy and current-account email are not yet
-corrected. RE7 base/Deluxe and Denshattack edition/pricing remain item3, with the
+The [account presentation supplement](docs/project/account-login-experience.md#october4-supplement--current-email-and-effective-capacity)
+implements trusted current email and effective-capacity copy on
+codex/account-email-capacity from verified bf2534c. Local86 backend cases,
+final13 frontend cases, Ruff/focused typing and protected build passed. Three-
+language/theme/reflow and author-confirmed Chrome200% passed after correcting a
+short-viewport menu overflow. Material commit, CI, deploy and hosted readback are
+not yet complete. Schema r11tp0040/SC10 and provider/grant boundaries are unchanged.
+RE7 base/Deluxe and Denshattack edition/pricing remain item3, with the
 RE7 source conflict cross-linked to item23. All28 items remain in scope; no29.
 
 [Item27 account/login implementation](docs/project/account-login-experience.md)

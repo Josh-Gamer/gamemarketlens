@@ -169,7 +169,11 @@ authenticated account email on the account page and within the expanded status
 menu, preserving the stable-width header trigger. Item28 must derive preparation
 capacity copy from actual server product policy: exempt test accounts must not
 see the five-slot limit, while ordinary accounts retain the five-report/manual
-retention wording. These are requested follow-ups, not completed acceptance.
+retention wording. The [October4 account presentation supplement](account-login-experience.md#october4-supplement--current-email-and-effective-capacity)
+implements both from trusted owner/session and capacity responses. Focused tests,
+three-language/theme/reflow and author-established Chrome200% checks passed;
+material CI, deployment and hosted acceptance are tracked separately in the
+handoff. The nine-report batch remains0/9.
 
 Item27: Account page and quick sign-in/out menu was approved October2.
 The [account/login implementation record](account-login-experience.md) tracks the

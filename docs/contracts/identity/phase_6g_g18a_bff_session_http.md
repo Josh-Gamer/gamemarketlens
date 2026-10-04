@@ -170,8 +170,18 @@ The closed data/warnings/errors envelope exposes only selected session IDs,
 created/last-seen/idle/absolute timestamps, admitted c1 and existing safe
 browser/OS families. Inventory retains 1..10 rows, exact order and exactly one
 current marker. Rotation supplies nullable browser/OS metadata and the existing
-service retains its fixed browser client-kind marker. No owner UUID, email,
-subject, raw UA/IP, s1, key/digest/proof, SQL/URL or exception input enters JSON.
+service retains its fixed browser client-kind marker. No owner UUID, subject,
+raw UA/IP, s1, key/digest/proof, SQL/URL or exception input enters JSON.
+
+October4 item27 amendment: authenticated bootstrap and rotation may additionally
+return nullable account_email from the current owner's single verified external
+identity, after transaction-bound session authorization is rechecked. Missing,
+unverified or ambiguous identity yields null; foreign-owner data is rejected.
+A session revoked between resolution and projection yields401 and clears the
+cookie. Existing no-store/private response headers remain mandatory. Anonymous
+responses and login inventory expose no email. This author-approved display
+exception permits no email logging, extra identity identifiers or Management API
+access, and changes no schema or authentication grant.
 
 | Outcome | HTTP and Cookie action |
 | --- | --- |

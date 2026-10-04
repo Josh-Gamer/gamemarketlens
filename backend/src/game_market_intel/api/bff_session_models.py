@@ -74,6 +74,9 @@ class BffAuthenticatedData(_ClosedModel):
     csrf_token: CsrfToken = Field(repr=False)
     session_policy: SessionPolicy = "r5-fresh-auth-300-v1"
     revocation_intents_enabled: bool = False
+    account_email: Annotated[str, Field(min_length=3, max_length=254)] | None = Field(
+        default=None, repr=False
+    )
 
 
 class BffInventoryData(_ClosedModel):

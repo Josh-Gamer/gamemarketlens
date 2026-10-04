@@ -2,6 +2,16 @@
 
 Status: bounded historical entries with compatibility navigation. The [handoff](../../PROJECT_HANDOFF.md) owns current adopted facts. Historical approvals/windows cannot be inherited.
 
+## October4 UTC — Items27/28 current identity and capacity
+
+[The account supplement](../project/account-login-experience.md#october4-supplement--current-email-and-effective-capacity)
+records trusted owner-bound email, private bootstrap/rotation projection,
+effective-capacity copy and preserved ordinary limits. Local86 backend/final13
+frontend checks, typing/lint/build, three-language reflow and author-confirmed
+Chrome200% passed after a short-height popup correction. Initial fixture/type/
+capture failures remain recorded. Delivery/CI/hosted acceptance are not yet
+complete; schema/grants unchanged, no real model calls and nine-report batch0/9.
+
 ## October4 UTC — Item14 model response storage and correlation
 
 [The item14 record](../project/report-language-translations.md#october4-phase-one--reader-coverage-and-pdf-dates)

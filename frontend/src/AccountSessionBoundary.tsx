@@ -144,6 +144,9 @@ function AccountPanel({ account, expanded = false, statusOnly = false, onOpen, o
           {state.status === "checking" ? <LoaderCircle className={styles.checkingIcon} size={18} aria-hidden="true" /> : null}
           <UiText text={statusText} />
         </span>
+        {!statusOnly && authenticated && state.accountEmail ? <span className={styles.accountIdentity}>
+          <span><UiText text="Signed in as" /></span><bdi>{state.accountEmail}</bdi>
+        </span> : null}
         {unavailableNotice ? <span className={styles.statusDetail}><UiText text={unavailableDetail} /></span>
           : state.status === "anonymous" && state.note ? <span><br /><UiText text={accountNotice(state.note)} /></span> : null}
       </p>

@@ -8,11 +8,15 @@ from datetime import UTC, datetime
 from typing import Literal
 from uuid import UUID
 
+from game_market_intel.authentication.account_display import current_account_email
 from game_market_intel.authentication.csrf import (
     CsrfHmacKeyring,
     SessionCsrfBootstrapService,
 )
-from game_market_intel.authentication.current_session import CurrentSessionService
+from game_market_intel.authentication.current_session import (
+    CurrentSessionService,
+    SafeAuthenticatedSessionContext,
+)
 from game_market_intel.authentication.mutation_guard import (
     SessionMutationGuard,
     http_origin_matches,
@@ -77,6 +81,9 @@ class BffSessionRuntime:
     revocation: OwnSessionRevocationService = field(repr=False)
     revocation_intents: SessionRevocationIntentService = field(repr=False)
     research_session_v2: bool
+    _authenticated_uow_factory: Callable[[UUID], AuthenticatedPersistenceUnitOfWork] = (
+        field(repr=False)
+    )
     _clock: Callable[[], datetime] = field(repr=False)
     _uuid_factory: Callable[[], UUID] = field(repr=False)
 
@@ -141,6 +148,16 @@ class BffSessionRuntime:
         object.__setattr__(self, "revocation", revocation)
         object.__setattr__(self, "_clock", clock)
         object.__setattr__(self, "_uuid_factory", uuid_factory)
+        object.__setattr__(
+            self, "_authenticated_uow_factory", authenticated_uow_factory
+        )
+
+    def account_email(self, context: SafeAuthenticatedSessionContext) -> str | None:
+        return current_account_email(
+            context,
+            factory=self._authenticated_uow_factory,
+            observed_at=self.completed_at(),
+        )
 
     def __repr__(self) -> str:
         return "BffSessionRuntime()"

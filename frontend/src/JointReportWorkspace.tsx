@@ -13,6 +13,7 @@ import { JointSteamSupplementPanel } from "./JointSteamSupplementPanel";
 import { NativeSourcePanel } from "./NativeSourcePanel";
 import { EnvelopeMessages } from "./EnvelopeMessages";
 import { ResearchPreparation } from "./components/ResearchPreparation";
+import { ResearchCapacityNotice } from "./ResearchCapacityNotice";
 import { ReportLanguageChoice } from "./components/ReportLanguageChoice";
 import { REPORT_LANGUAGE_NAMES, type ReportLanguage } from "./reportLanguage";
 import styles from "./JointReportResult.module.css";
@@ -124,7 +125,7 @@ export function JointReportWorkspace({ identity, parent, active = true, onReport
         <p><UiText text={"The saved parent stays unchanged. Bindings, requested streams, permissions, limits and report family remain the same."} /></p>
         {parentLanguage && <p><UiText text="Report language: {language}. Same-scope reports keep this language."
           values={{ language: REPORT_LANGUAGE_NAMES[parentLanguage] }} /></p>}
-        <p><UiText text={"A fresh run uses admitted source and model allowances and can occupy one of your five saved slots."} /></p>
+        <ResearchCapacityNotice retention />
         {sameScopeUnavailable && <p><UiText text={"This report includes one-time browser input. Select the game and explicitly prepare a new supplement to create another report."} /></p>}
         <Button ref={generateButton} variant="contained" disabled={!active || pending || supplementBusy || sameScopeUnavailable || !!access || !workflow.canGenerate()} onClick={() => setConfirm(true)}>
           {pending ? <UiText text={"Generating report…"} /> : <UiText text={"Create same-scope report"} />}

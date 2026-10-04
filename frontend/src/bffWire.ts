@@ -57,7 +57,7 @@ export type SessionData =
   | { authenticated: false; session: null; csrf_token: null }
   | { authenticated: true; session: SessionSummary; csrf_token: string;
       session_policy?: "r5-fresh-auth-300-v1" | "r5-research-idle1800-absolute14400-v2";
-      revocation_intents_enabled?: boolean };
+      revocation_intents_enabled?: boolean; account_email?: string | null };
 export type AuthenticatedSession = Extract<SessionData, { authenticated: true }>;
 export interface InventoryData { sessions: InventorySummary[] }
 export interface CompletedData {
@@ -77,7 +77,13 @@ export const isSessionSummary: Guard<SessionSummary> = (value): value is Session
   keys(value, SESSION_KEYS) && summaryFields(value);
 export const isSessionData: Guard<SessionData> = (value): value is SessionData => {
   const original = keys(value, ["authenticated", "session", "csrf_token"]);
-  const versioned = keys(value, ["authenticated", "session", "csrf_token", "session_policy", "revocation_intents_enabled"]) &&
+  const policyKeys = ["authenticated", "session", "csrf_token", "session_policy", "revocation_intents_enabled"];
+  const withEmail = keys(value, [...policyKeys, "account_email"]) &&
+    (value.account_email === null || (typeof value.account_email === "string" &&
+      new TextEncoder().encode(value.account_email).length <= 254 &&
+      /^[^\s@]+@[a-z0-9-]+(?:\.[a-z0-9-]+)*$/u.test(value.account_email) &&
+      !/[\u0000-\u001f\u007f-\u009f]/u.test(value.account_email)));
+  const versioned = (keys(value, policyKeys) || withEmail) && record(value) &&
     ["r5-fresh-auth-300-v1", "r5-research-idle1800-absolute14400-v2"].includes(value.session_policy as string) &&
     typeof value.revocation_intents_enabled === "boolean";
   return (original || versioned) && record(value) &&

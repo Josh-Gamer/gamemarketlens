@@ -71,7 +71,7 @@ describe("designated-account report library", () => {
   it("loads twelve reports in three explicit pages and distinguishes a partial filter", async () => {
     const { account, fetcher } = setup(); render(view(account));
     await screen.findByText("5 of 12 reports loaded");
-    expect(screen.getByText("Saved reports: 12. Unlimited reports.")).toBeVisible();
+    expect(screen.getByText("Saved reports: 12. No report storage limit.")).toBeVisible();
     expect(list().getAllByRole("button", { name: /^Open saved report:/ })).toHaveLength(5);
     expect(fetcher.mock.calls.some(([path]) => String(path).includes("?after="))).toBe(false);
     const filter = list().getByRole("searchbox", { name: "Filter loaded reports" });
@@ -139,7 +139,7 @@ describe("designated-account report library", () => {
     expect(dialog.getByText("This deletes this saved report and its server originals. Parent and child reports are not deleted.")).toBeVisible();
     fireEvent.click(dialog.getByRole("button", { name: "Confirm delete" }));
     await screen.findByText("5 of 11 reports loaded");
-    expect(screen.getByText("Saved reports: 11. Unlimited reports.")).toBeVisible();
+    expect(screen.getByText("Saved reports: 11. No report storage limit.")).toBeVisible();
     fireEvent.click(list().getByRole("button", { name: "Load more reports" }));
     await screen.findByText("10 of 11 reports loaded");
     expect(list().queryByRole("button", { name: "Open saved report: Synthetic report 6" })).not.toBeInTheDocument();

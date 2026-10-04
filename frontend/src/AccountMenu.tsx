@@ -12,7 +12,7 @@ import styles from "./AccountMenu.module.css";
 
 type Observation = { epoch: number; observation: number; path: string };
 
-/** Public login state only; private identifiers never enter the header menu. */
+/** The trigger stays public; the expanded menu shows only the current verified email. */
 export function AccountMenu({ account, onSignIn }: { account: AccountSession; onSignIn?: () => void }) {
   const state = useSyncExternalStore(account.subscribe, account.snapshot);
   const { pathname } = useLocation();
@@ -69,9 +69,14 @@ export function AccountMenu({ account, onSignIn }: { account: AccountSession; on
       <Menu.Portal><Menu.Positioner className={styles.positioner} align="end" sideOffset={8}>
         <Menu.Popup className={styles.menu} aria-label={t("Account menu")}
           finalFocus={() => confirming.current || navigating.current ? false : trigger.current}>
-          {state.status === "authenticated" ? <Menu.Item className={styles.item} onClick={requestLogout}>
-            <LogOut size={18} aria-hidden="true" /><UiText text="Sign out" />
-          </Menu.Item> : state.status === "anonymous" ? <Menu.Item className={styles.item} onClick={() => {
+          {state.status === "authenticated" ? <>
+            {state.accountEmail && <div className={styles.identity}>
+              <span><UiText text="Signed in as" /></span><bdi>{state.accountEmail}</bdi>
+            </div>}
+            <Menu.Item className={styles.item} onClick={requestLogout}>
+              <LogOut size={18} aria-hidden="true" /><UiText text="Sign out" />
+            </Menu.Item>
+          </> : state.status === "anonymous" ? <Menu.Item className={styles.item} onClick={() => {
             const current = account.snapshot();
             if (current.status !== "anonymous" || current.busy || current.epoch !== state.epoch ||
                 current.observation !== state.observation) return;

@@ -149,7 +149,7 @@ export function HistoricalAutomaticResearchReportResult({
       <Typography className={styles.criticalLimitation} component="p"><UiText text={"The saved report is read-only. Reopening it does not change active retention order, create a report, rerun research, refine scope, or replace the primary current result."} /></Typography>
       <details className={styles.reportScopeDetails}>
         <summary><UiText text={"Storage, retention, and privacy details"} /></summary>
-        <Typography component="p">{detail.kind === "protected" ? <UiText text={"Your latest five saved reports are retained for your account. Raw provider, review, and browser material is not retained in these reports."} /> : <UiText text={"Eligible reports use plaintext local filesystem storage with no application-layer encryption and no automatic TTL. Raw provider, review, and browser material is not retained."} />}
+        <Typography component="p">{detail.kind === "protected" ? <UiText text={"Saved reports are kept until you delete them. Raw provider, review, and browser material is not retained in these reports."} /> : <UiText text={"Eligible reports use plaintext local filesystem storage with no application-layer encryption and no automatic TTL. Raw provider, review, and browser material is not retained."} />}
         </Typography>
         <Typography component="p">{detail.kind === "protected" ? <UiText text={"Removing an active report is not secure erase and does not remove previously downloaded files or backup copies."} /> : <UiText text={"Filesystem deletion is best-effort, has no secure-erase guarantee, and backups or cloud sync remain outside application control."} />}
         </Typography>

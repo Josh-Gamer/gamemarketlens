@@ -343,6 +343,71 @@ The earlier activation-after-logout navigation failure and post-resume anonymous
 observation retain unknown causes in the item28 record; this presentation slice
 does not claim to fix them. Entry/architecture/positioning/sample guides were
 reviewed; only the workflow, backlog and this primary record need content changes.
-The historical docs/sample_report.md path is absent. Delivery/CI/deployment and
-hosted readback belong in the handoff and compact ledger correction. The known
-PDF/translation and edition work still precede the ten-game batch.
+The historical docs/sample_report.md path is absent. The handoff and compact
+ledger correction own delivery/CI/deployment and hosted readback. Known
+PDF/translation and edition work still precedes the ten-game batch.
+
+## October4 supplement — current email and effective capacity
+
+Implementation and bounded offline evidence, observed October4. This supplement
+adds the current verified account email to Account and the expanded status menu;
+it preserves prior layout/login work and narrowly amends the BFF email exclusion.
+The owner-bound identity read rechecks the active session inside its database
+transaction before reading at most two identity rows. Only a single verified
+same-owner identity is shown. Missing/unverified/ambiguous data yields null;
+foreign-owner or revoked-session data fails closed. Authenticated bootstrap and
+rotation remain private/no-store; anonymous responses and inventory gain no
+email. Rotation projection failure clears the now-obsolete cookie. Database
+projection runs in the existing worker-thread operation/cancellation boundary.
+No schema, Management API, enrollment or authentication-grant change.
+
+The browser accepts the compatible old envelope or the new bounded email field,
+hides email during checks/hard transitions, and ignores old-account completions.
+The header trigger stays fixed-width. Expanded text wraps at254 characters;
+viewport-bounded menu scrolling keeps the Sign out action reachable. Preparation
+and related capacity copy use the server's effective limit, never an email list:
+ordinary accounts keep five slots, exempt accounts see saved count/no storage
+limit, and unavailable capacity makes neither claim. Supplier/service limits and
+manual retention remain. Misleading latest-five protected-history copy is removed;
+the local-only recent-five listing and public-registration explanation remain.
+
+Local feedback passed86 backend cases, six-file Ruff/focused typing, and the
+final13 email/capacity cases. Other affected session/menu/language/pagination
+files passed in the initial49-case selection except two new fixture failures.
+The fixture incorrectly returned bootstrap data for revocation intent, then reused
+one deferred response for two generations; targeted corrections passed all seven
+identity cases. A TypeScript mock signature error was corrected without weakening
+assertions. Protected tsc/Vite build passed; the existing chunk-size advisory
+remains. Final CSS-only height correction was verified in-browser; complete
+backend, frontend, extension, typing, lint, CLI and build gates are CI-owned and
+NOT RERUN locally. No live model/source/account operation occurred.
+
+Offline actual-component acceptance passed18 three-language/two-theme long-email
+observations at320/390/640 CSS pixels, with identical page geometry on menu toggle,
+plus nine capacity-state/width cases. Checking clears visible email; Cancel and
+Escape return focus. Initial pre-settlement layout samples are excluded. The
+author explicitly confirmed Chrome200%; its final768x319 CSS viewport exercised
+all three languages, both themes, longest email, ordinary/exempt/unavailable
+capacity, keyboard Sign out/Cancel and focus return. A real short-height defect
+was found: the menu exceeded the viewport by7.8px. Border-box maximum available
+height and internal scrolling corrected it; the final menu bottom314.6 fits319.
+Three affected320/390/640 checks then passed again. No Chrome zoom override was
+used; temporary in-app viewport overrides were reset. Console warnings/errors0.
+
+The external account-identity-browser-receipts.json SHA256 is
+b182ff8cb460c55436a33572280d74a95e597267894a3a00d4299d7d28651ed6.
+Final native1920x799 email-200-final.png is210801 bytes, SHA256
+ a50ff72c8f599743b5985f6919c8da5db88813bb19e19db80894de33b1b93e2f.
+PNG signature, IHDR, chunk bounds/CRC, readback and visible content passed.
+Earlier timed-out Chrome capture and clipped/corrupt in-app capture attempts are
+excluded, not passes; a bounded final native capture succeeded. Synthetic emails,
+fixtures and screenshots remain in the task-owned ignored/external area, not Git.
+
+Preparation errors retain their outcomes: guessed paths/globs were corrected;
+one Traditional catalog mapped-file write failed unchanged, then its identical
+bounded retry passed after full-diff verification. No cause beyond the actual
+mapped-file error is inferred. A connector commit read's missing parameter was
+corrected and reconciled with fresh native authority. Root/README/architecture/
+positioning/walkthrough/sample-path review found no other affected public scope.
+The handoff records actual Git/CI/deployment/hosted status separately. The revised
+nine-report/27-language-version batch remains0/9, pending multilingual work.

@@ -10,6 +10,7 @@ export interface AccountSnapshot {
   epoch: number;
   observation: number;
   session: SessionSummary | null;
+  accountEmail: string | null;
   sessionPolicy: AuthenticatedSession["session_policy"] | null;
   revocationEnabled: boolean;
   revocationIntent: PendingSessionRevocation | null;
@@ -21,7 +22,7 @@ export type AccountOperation = "rotate" | "logout" | "revokeOther" | "revokeAll"
 /** A tab-local UI boundary, never an identity or server-authorization authority. */
 export class AccountSession {
   #snapshot: AccountSnapshot = { status: "checking", epoch: 0, observation: 0, session: null,
-    sessionPolicy: null, revocationEnabled: false, revocationIntent: null,
+    accountEmail: null, sessionPolicy: null, revocationEnabled: false, revocationIntent: null,
     busy: false, note: "Checking your session." };
   #authenticated: AuthenticatedSession | null = null;
   #listeners = new Set<() => void>();
@@ -51,7 +52,7 @@ export class AccountSession {
   #advance(note: string, status: AccountStatus = "checking"): number {
     this.#authenticated = null;
     this.#snapshot = Object.freeze({ ...this.#snapshot, epoch: this.#snapshot.epoch + 1, session: null,
-      sessionPolicy: null, revocationEnabled: false, revocationIntent: null, status, note });
+      accountEmail: null, sessionPolicy: null, revocationEnabled: false, revocationIntent: null, status, note });
     const cleanups = Array.from(this.#cleanups);
     this.#cleanups.clear();
     for (const cleanup of cleanups) {
@@ -89,7 +90,7 @@ export class AccountSession {
   #adopt(data: AuthenticatedSession): void {
     this.#authenticated = data;
     this.#publish({ status: "authenticated", session: data.session,
-      sessionPolicy: data.session_policy ?? "r5-fresh-auth-300-v1",
+      accountEmail: data.account_email ?? null, sessionPolicy: data.session_policy ?? "r5-fresh-auth-300-v1",
       revocationEnabled: data.revocation_intents_enabled === true,
       observation: this.#snapshot.observation + 1, note: "Current session confirmed." });
   }
@@ -113,7 +114,7 @@ export class AccountSession {
     const revision = ++this.#bootstrapRevision;
     const candidate = this.#snapshot.status === "authenticated" ? this.#authenticated : null;
     const epoch = candidate ? this.#snapshot.epoch : this.#advance(reason);
-    if (candidate) this.#publish({ status: "checking", note: reason });
+    if (candidate) this.#publish({ status: "checking", accountEmail: null, note: reason });
     const permit = this.#controlPermit(epoch);
     const controller = new AbortController();
     this.#bootstrapAbort = controller;

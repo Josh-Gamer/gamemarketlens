@@ -1,6 +1,9 @@
 .panel { margin-block: 0 1rem; overflow-wrap: anywhere; }
 .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; min-block-size: 2.75rem; }
-.toolbar > p { margin: 0; min-inline-size: 10rem; }
+.toolbar > p { margin: 0; min-inline-size: 0; max-inline-size: 100%; }
+.accountIdentity { display: grid; gap: .15rem; margin-block-start: .4rem; overflow-wrap: anywhere; }
+.accountIdentity > span { color: var(--gml-muted); font-size: .78rem; }
+.accountIdentity > bdi { font-weight: 550; }
 .panel[data-account-controls="true"] > .toolbar { justify-content: space-between; padding: 1.25rem; border: 1px solid var(--gml-line); border-radius: .65rem; background: var(--gml-paper-raised); }
 .unavailableToolbar { justify-content: space-between; gap: 1rem 2rem; padding-block: .35rem; }
 .unavailableToolbar > p { flex: 1 1 24rem; min-inline-size: 0; }

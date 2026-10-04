@@ -5,6 +5,7 @@ import { selectionSource, selectionId } from "../jointSelection";
 import { sourceNames } from "../presentation/sourceNames";
 import { sourceFailureLabel } from "../presentation/sourceFailure";
 import { PreparedGameVisual } from "./PreparedGameVisual";
+import { ResearchCapacityNotice } from "../ResearchCapacityNotice";
 import "../styles/research-preparation.css";
 import { UiText } from "../i18n/InterfaceLanguage";
 
@@ -27,7 +28,7 @@ export function ResearchPreparation({ identity, pending, children, sourceControl
       })}</ul>
     </div>
     {sourceControls}
-    <div className="gml-preparation-run"><div><p className="gml-preparation-output"><FileText size={18} aria-hidden="true" /><UiText text={" One report. Fourteen sections."} /></p><p><UiText text={"A fresh run uses admitted source and model allowances and can occupy one of your five saved slots. One substantive stream can support a limited report."} /></p>{identity.private_access && <p className="gml-preparation-retention"><UiText text={"Save up to five reports per account, kept until you delete them."} /></p>}</div><div className="gml-preparation-action">{children}</div></div>
+    <div className="gml-preparation-run"><div><p className="gml-preparation-output"><FileText size={18} aria-hidden="true" /><UiText text={" One report. Fourteen sections."} /></p><ResearchCapacityNotice limitedEvidence retention={Boolean(identity.private_access)} /></div><div className="gml-preparation-action">{children}</div></div>
     {pending && <div className="gml-research-progress" role="status"><span aria-hidden="true" /><div><strong><UiText text={"Research is in progress."} /></strong><p><UiText text={"Collecting bounded evidence and preparing one joint report. A saved result will be confirmed separately. Leaving this view stops waiting; it does not undo dispatched work or its cost."} /></p></div></div>}
   </div>;
 }

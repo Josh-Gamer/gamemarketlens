@@ -12,7 +12,7 @@ export function SavedReportCapacity({ onManage, managing = false }: { onManage: 
   return (
     <UiElement as={"section"} textProps={["aria-label"]} aria-label="Saved report capacity" className="gml-capacity-strip">
       <p role="status" aria-live="polite">{capacity.status === "ready" && capacity.count !== null ? <>
-        <UiText text={capacity.limit === null ? "Saved reports: {count}. Unlimited reports." : "Saved reports: {count}/5."} values={{ count: capacity.count }} />
+        <UiText text={capacity.limit === null ? "Saved reports: {count}. No report storage limit." : "Saved reports: {count}/5."} values={{ count: capacity.count }} />
         {capacity.limit !== null && capacity.count === 4 && <UiText text={" You have space for one more report."} />}
         {capacity.limit !== null && capacity.count >= capacity.limit && <UiText text={capacity.count > capacity.limit
           ? " Reduce saved reports to fewer than five before creating a new one."
