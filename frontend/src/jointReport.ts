@@ -92,6 +92,7 @@ export interface JointReportExport {
   igdb_projection: Record<string, unknown> | null; wikidata_projection: Record<string, unknown> | null;
   edition_base_projection?: Record<string, unknown> | null;
   presentation?: JointReportPresentation | null;
+  reader_language?: ReportLanguage | null;
   markdown: string;
 }
 export interface JointRunData {

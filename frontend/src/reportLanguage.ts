@@ -44,11 +44,31 @@ export function translationSources(value: JointReportExport, version: Translatio
   return units;
 }
 
+/** Mirrors saved provenance on the server; a display preference is not language proof. */
+export function originalHasLanguage(value: JointReportExport, language: ReportLanguage): boolean {
+  const aliases: Record<ReportLanguage, string[]> = {
+    en: ["en", "en-us", "en-gb", "english"],
+    "zh-CN": ["zh-cn", "zh-hans", "schinese"],
+    "zh-TW": ["zh-tw", "zh-hant", "tchinese"]
+  };
+  const facts = new Map(value.report.structured_facts.map(row => [row.fact_id, row]));
+  return translationSources(value).every(unit => {
+    const fact = facts.get(unit.unitId);
+    if (!fact) return false;
+    const provenance = fact.kind === "critic_entry"
+      ? value.critic_evidence?.projection.reviews.find((_, i) => fact.locator === "/reviews/" + i)?.language
+      : fact.language;
+    return provenance != null && aliases[language].includes(provenance.toLowerCase());
+  });
+}
+
 const numbers = (value: string) => (value.match(/[0-9]+(?:[.,:/-][0-9]+)*/g) ?? []).sort();
 const links = (value: string) => (value.match(/https?:\/\/[^\s<>"']+/g) ?? []).sort();
 export function reportPresentationValid(value: JointReportExport): boolean {
-  const presentation = value.presentation, language = value.descriptor.report_language;
-  if (presentation == null) return true; // Original may precede independent translation.
+  const presentation = value.presentation;
+  const language = value.reader_language ?? value.descriptor.report_language;
+  if (presentation == null) return value.reader_language == null ||
+    originalHasLanguage(value, value.reader_language);
   if (language == null || presentation.language !== language) return false;
   try {
     const sources = translationSources(value, presentation.version), rows = presentation.translations;

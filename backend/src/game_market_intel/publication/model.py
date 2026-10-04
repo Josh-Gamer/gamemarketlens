@@ -238,7 +238,9 @@ def _critic_blocks(
     if evidence is None:
         return []
     p, selected = evidence.projection, evidence.selection
-    language = value.presentation.language if value.presentation else None
+    language = value.reader_language or (
+        value.presentation.language if value.presentation else None
+    )
     critic_source = next(
         s.source_id for s in value.report.source_records if s.stream == "opencritic"
     )
@@ -337,7 +339,9 @@ def _price_blocks(value: JointReportExport) -> list[TextBlock]:
     p = value.pricing
     if p is None:
         return []
-    language = value.presentation.language if value.presentation else None
+    language = value.reader_language or (
+        value.presentation.language if value.presentation else None
+    )
     result = [
         TextBlock(
             label=evidence_text(language, "price_heading"),
@@ -417,6 +421,7 @@ def from_joint(
     *,
     exported_at: datetime,
     presentation: JointReportPresentation | None = None,
+    reader_language: ReportLanguage | None = None,
 ) -> Publication:
     if not 1 <= len(canonical) <= MAX_CANONICAL_BYTES:
         raise PublicationLimit()
@@ -426,11 +431,26 @@ def from_joint(
     if presentation is not None:
         if value.presentation is not None:
             raise ValueError("Canonical report already has a presentation.")
+        if reader_language is not None and reader_language != presentation.language:
+            raise ValueError("PDF language differs from its saved presentation.")
         value = JointReportExport.model_validate_json(
-            value.model_copy(update={"presentation": presentation}).model_dump_json()
+            value.model_copy(
+                update={
+                    "presentation": presentation,
+                    "reader_language": presentation.language,
+                }
+            ).model_dump_json()
+        )
+    elif reader_language is not None:
+        value = JointReportExport.model_validate_json(
+            value.model_copy(
+                update={"reader_language": reader_language}
+            ).model_dump_json()
         )
     r = value.report
-    language = value.presentation.language if value.presentation else None
+    language = value.reader_language or (
+        value.presentation.language if value.presentation else None
+    )
     facts = {f.fact_id: f for f in r.structured_facts}
     claims = {c.claim_id: c for c in r.report_claims}
     # Exact application-owned metadata templates use deterministic field labels.
@@ -668,7 +688,7 @@ def from_joint(
         report_id=r.report_id,
         igdb_id=bound_visual_game_id(value),
         canonical_sha256=hashlib.sha256(canonical).hexdigest(),
-        report_language=value.presentation.language if value.presentation else None,
+        report_language=language,
         translation_limitations=tuple(
             evidence_text(language, key)
             for key, applies in (

@@ -13,6 +13,7 @@ from starlette.responses import Response
 from game_market_intel.api import bff_http_common as common
 from game_market_intel.api.bff_report_history_models import report_detail
 from game_market_intel.api.bff_report_history_runtime import BffReportHistoryRuntime
+from game_market_intel.api.bff_report_languages import LanguageSelection
 from game_market_intel.authentication.business_session import (
     SessionAuthorizationRequired,
     bind_session,
@@ -28,6 +29,9 @@ from game_market_intel.publication.download_name import pdf_disposition
 from game_market_intel.publication.engine import PdfBusy, PdfCancelled
 from game_market_intel.publication.model import PublicationLimit, from_joint
 from game_market_intel.research_reports.joint_report import JointReportExport
+from game_market_intel.research_reports.original_report_language import (
+    original_has_language,
+)
 from game_market_intel.storage.persistence_errors import PersistenceNotFoundError
 
 
@@ -36,6 +40,7 @@ def _pdf(
     metadata: SessionMutationRequestMetadata,
     report_id: str,
     cancelled: threading.Event,
+    selection: LanguageSelection | None = None,
 ) -> Response:
     from game_market_intel.api.bff_report_history_http import (
         _failure,
@@ -58,11 +63,26 @@ def _pdf(
         if type(projected.json_export) is not JointReportExport:
             return safe_report_error(422, "pdf_unsupported")
         presentation = None
-        if (
+        translated = None
+        if selection is not None:
+            if runtime.translation is None or selection.before is not None:
+                raise ValueError("PDF language is unavailable.")
+            translated = runtime.translation.read(
+                context.user_id,
+                report_id,
+                language=selection.language,
+                revision=selection.revision,
+            )
+            if translated.saved is None and not original_has_language(
+                projected.json_export, selection.language
+            ):
+                raise ValueError("PDF language has no saved reader version.")
+        elif (
             runtime.translation is not None
             and projected.json_export.descriptor.report_language is not None
         ):
-            translated = runtime.translation.service.read(context.user_id, report_id)
+            translated = runtime.translation.read(context.user_id, report_id)
+        if translated is not None:
             if translated.original != detail.report_json_bytes:
                 raise ValueError("PDF translation original is unavailable.")
             presentation = translated.report.presentation
@@ -71,6 +91,7 @@ def _pdf(
                 detail.report_json_bytes,
                 exported_at=runtime.pdf_clock(),
                 presentation=presentation,
+                reader_language=selection.language if selection else None,
             )
             visual = None
             if runtime.saved_visual is not None and publication.igdb_id is not None:
@@ -116,6 +137,19 @@ def _pdf(
             bind_session(current)
             final = runtime.reports.read(current.user_id, report_id)
             report_detail(final, current.user_id, report_id)
+            if selection is not None and translated is not None:
+                assert runtime.translation is not None
+                selected = runtime.translation.read(
+                    current.user_id,
+                    report_id,
+                    language=selection.language,
+                    revision=translated.saved.attempt_id if translated.saved else None,
+                )
+                if (
+                    selected.original != translated.original
+                    or selected.saved != translated.saved
+                ):
+                    raise PdfCancelled()
             if (
                 final.report_json_bytes != detail.report_json_bytes
                 or final.report_markdown_bytes != detail.report_markdown_bytes
@@ -162,11 +196,13 @@ async def download_pdf(
     runtime: BffReportHistoryRuntime,
     metadata: SessionMutationRequestMetadata,
     report_id: str,
+    *,
+    selection: LanguageSelection | None = None,
 ) -> Response:
     cancelled = threading.Event()
     task = asyncio.create_task(
         common.await_worker(
-            partial(_pdf, runtime, metadata, report_id, cancelled),
+            partial(_pdf, runtime, metadata, report_id, cancelled, selection),
         )
     )
 

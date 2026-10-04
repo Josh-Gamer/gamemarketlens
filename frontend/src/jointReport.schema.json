@@ -3318,6 +3318,17 @@
       ],
       "default": null
     },
+    "reader_language": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ReportLanguage"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
     "markdown": {
       "maxLength": 1048576,
       "minLength": 1,

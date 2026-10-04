@@ -13,9 +13,11 @@ from game_market_intel.research_reports.joint_report import JointReportExport
 def localized_guidance(
     value: JointReportExport, section: JointSection
 ) -> tuple[str, ...]:
-    if not value.presentation or value.presentation.language == "en":
+    language = value.reader_language or (
+        value.presentation.language if value.presentation else None
+    )
+    if language in (None, "en"):
         return ()
-    language = value.presentation.language
 
     def copy(key: str, **values: str) -> str:
         return guidance_text(language, key, **values)

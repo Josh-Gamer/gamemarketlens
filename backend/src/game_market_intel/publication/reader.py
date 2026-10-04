@@ -178,7 +178,12 @@ def offer_exact(offer: ItadOffer) -> str:
 def reader_text(
     value: JointReportExport, fact: JointFact, *, exact: bool = False
 ) -> str:
-    language = value.presentation.language if value.presentation and not exact else None
+    language = (
+        None
+        if exact
+        else value.reader_language
+        or (value.presentation.language if value.presentation else None)
+    )
     if metadata := igdb_metadata(value, fact, language=language):
         return fact.statement if exact else metadata
     dates = publication_dates(value, fact, language=language) or release_dates(

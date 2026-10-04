@@ -55,6 +55,7 @@ def admit_disablement_catalog(connection: Connection) -> None:
         "gml-security-v8-discovery-alias",
         "gml-security-v9-report-translation",
         "gml-security-v10-joint-recovery",
+        "gml-security-v11-language-versions",
     }:
         from game_market_intel.storage.postgresql.password_recovery_catalog import (
             admit_password_catalog,

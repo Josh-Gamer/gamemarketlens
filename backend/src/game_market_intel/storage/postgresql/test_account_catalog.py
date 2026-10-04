@@ -31,6 +31,23 @@ def test_account_catalog_snapshot(connection: Connection) -> object:
 
 
 def admit_test_account_catalog(connection: Connection) -> None:
+    # Metadata is readable by the restricted migration principal before SET ROLE.
+    marker = connection.execute(
+        text(
+            "SELECT prosrc FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace "
+            "WHERE n.nspname='gmi' AND p.proname='security_contract_version' "
+            "AND p.pronargs=0"
+        )
+    ).scalar_one()
+    if isinstance(marker, str) and marker.strip() == (
+        "SELECT 'gml-security-v11-language-versions'::text"
+    ):
+        from game_market_intel.storage.postgresql.report_language_catalog import (
+            admit_language_catalog,
+        )
+
+        admit_language_catalog(connection)
+        return
     admit_joint_recovery_catalog(connection)
     if (
         catalog_fingerprint(test_account_catalog_snapshot(connection))

@@ -38,13 +38,21 @@ Same-scope regeneration retains bindings/source set/locale/platform/region/use v
 
 [Saved report translation](../project/report-language-translations.md) is a separate
 presentation step after canonical publication. Owner/report/canonical/source-unit
-digests, language, model, prompt and finite policy bind one immutable translated
-artifact. GET, PDF export and reopening are read-only; an explicit known-failure
-retry does not recollect sources. Unknown dispatch/commit keeps its admission
-hold and cannot be retried automatically. Additive SC9 preserves SC8 source
-functions, independent allowances and serialization. Runtime adoption is separate
-from schema availability; startup never migrates or seeds translation permission.
-Lifecycle hooks remove derived text while preserving required cost and audit receipts.
+digests, language, attempt, model, prompt and finite policy bind each immutable
+translated revision. The initial report descriptor remains unchanged; the derived
+reader language selects a saved EN/CN/TW presentation or a provenance-confirmed
+complete original. GET, PDF export, reopening and language switching are read-only.
+Explicit add/retry/retranslation uses saved permitted text without recollection or
+another report slot. Complete saved revisions survive failed/partial/unknown attempts.
+Per-language compare-and-set and a report-wide active/unknown guard prevent
+duplicate execution; historical revision selectors are owner-bound. PDF revalidates
+the exact selected revision before releasing bytes. Revision history is paged in
+groups of20 and exposes only completed artifact metadata.
+SC11/r12lv0041 evolves the earlier SC9 translation artifact key and finite functions
+while preserving source grants, accounting and original bytes. Runtime adoption
+is separate from schema availability; startup never migrates or seeds translation
+permission. Lifecycle hooks remove every derived revision while preserving
+required cost and audit receipts.
 
 [Private presentation persistence](../project/durable-saved-report-visual-cache.md)
 uses the independent forced-RLS visual admission table, separate Web/PDF bytes and

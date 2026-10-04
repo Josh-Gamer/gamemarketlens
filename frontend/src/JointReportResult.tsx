@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { useInRouterContext } from "react-router";
+import { ReportLanguageRoute } from "./ReportLanguageRoute";
 import Button from "./components/ui/button";
 import { Card } from "./components/ui/surface";
 import { useReportDownload, useReportWorkflow, type ReportCapture } from "./reportWorkflow";
@@ -17,6 +19,9 @@ import { Download } from "lucide-react";
 import styles from "./JointReportResult.module.css";
 import { useUiCopy, UiElement, UiText, UiLanguageScope } from "./i18n/InterfaceLanguage";
 import { REPORT_LANGUAGE_NAMES, missingReaderTranslations } from "./reportLanguage";
+import { ReportLanguagePanel } from "./ReportLanguagePanel";
+import type { ReportLanguageSelection } from "./reportLanguageSelection";
+import { useInterfaceLanguage } from "./i18n/InterfaceLanguage";
 
 type JointReportResultProps = {
   value: JointReportExport; saved?: BffReportDetail; capture?: ReportCapture;
@@ -24,38 +29,34 @@ type JointReportResultProps = {
 };
 export function JointReportResult(props: JointReportResultProps) {
   const workflow = useReportWorkflow(), store = workflow.translations;
+  const routed = useInRouterContext();
   useSyncExternalStore(store.subscribe, store.snapshot);
   const original = props.value;
   const savedId = props.saved?.summary.report_id ??
     (props.capture?.kind === "protected" && props.capture.value.status === "saved" ? props.capture.value.report_id : null);
-  const available = props.enabled !== false && workflow.kind === "protected" &&
-    savedId === original.report.report_id && !!original.descriptor.report_language && !original.presentation;
-  useEffect(() => { if (available) store.ensure(original); }, [available, original, store]);
+  const available = workflow.kind === "protected" && savedId === original.report.report_id &&
+    !original.presentation && !original.reader_language;
+  const interactive = available && props.enabled !== false && workflow.current();
   const entry = available ? store.get(original) : undefined;
+  useEffect(() => { if (interactive) store.ensure(original); }, [interactive, original, store, entry]);
   const value = entry?.data?.report ?? original;
-  const notice = !entry ? undefined : <div className="gml-status-banner">
-    <p role="status"><UiText text={entry.busy === "execute"
-      ? "Your original report is saved. Translating it in a separate model request…"
-      : entry.busy === "read" ? "Checking the saved translation…"
-      : entry.failure ? "The translation status could not be confirmed. Check its saved status before trying again."
-      : entry.data?.state === "uncertain" ? "The translation request outcome is unknown. The original remains available; another model request is blocked."
-      : entry.data?.retry_allowed ? "Translation failed. Your original report is saved. You can retry translation separately."
-      : entry.data?.state === "pending" ? "Your original report is saved. Translation has not started."
-      : entry.data?.state === "completed" ? ""
-      : "Translation is still being processed. You can check its saved status."} /></p>
-    {!entry.busy && (entry.failure || entry.data && ["reserved", "dispatched", "settled", "uncertain"].includes(entry.data.state)) &&
-      <Button onClick={() => void store.read(original)}><UiText text="Check translation status" /></Button>}
-    {!entry.busy && !entry.failure && (entry.data?.state === "pending" || entry.data?.retry_allowed) &&
-      <Button onClick={() => void store.execute(original)}><UiText text={entry.data.retry_allowed ? "Retry translation" : "Translate saved report"} /></Button>}
-    {entry.failure && <RequestReference id={entry.failure.diagnostic?.requestId} />}
-  </div>;
-  return <UiLanguageScope language={original.descriptor.report_language}>
+  const language = store.language(original), uiLanguage = useInterfaceLanguage().language;
+  const selection: ReportLanguageSelection | undefined = entry?.data?.report ? {
+    language, ...(entry.data.selected_revision ? { revision: entry.data.selected_revision } : {})
+  } : undefined;
+  const notice = available ? <UiLanguageScope language={uiLanguage}>
+    <ReportLanguagePanel original={original} store={store} enabled={interactive} idPrefix={props.idPrefix ?? "joint"} />
+  </UiLanguageScope> : undefined;
+  return <UiLanguageScope language={entry?.data?.report ? language : original.descriptor.report_language}>
+    {available && routed && <ReportLanguageRoute original={original} store={store} enabled={interactive} />}
     <JointReportBody {...props} value={value} originalValue={original}
-      translationNotice={entry?.data?.state === "completed" && !entry.failure ? undefined : notice} />
+      translationNotice={notice} pdfSelection={selection} pdfReady={!available || !!selection} />
   </UiLanguageScope>;
 }
-function JointReportBody({ value, originalValue = value, translationNotice, saved, capture, enabled = true, idPrefix = "joint", before }:
-  JointReportResultProps & { originalValue?: JointReportExport; translationNotice?: ReactNode }) {
+function JointReportBody({ value, originalValue = value, translationNotice, pdfSelection, pdfReady = true,
+  saved, capture, enabled = true, idPrefix = "joint", before }:
+  JointReportResultProps & { originalValue?: JointReportExport; translationNotice?: ReactNode;
+    pdfSelection?: ReportLanguageSelection; pdfReady?: boolean }) {
   const t = useUiCopy();
   const [tab, setTab] = useState("report");
   const [factId, setFactId] = useState<string | null>(null);
@@ -79,7 +80,7 @@ function JointReportBody({ value, originalValue = value, translationNotice, save
     target?.focus(); target?.scrollIntoView({ block: "start" });
   };
   async function original(kind: "json" | "markdown" | "pdf") {
-    if (!enabled || pendingRead.current || download.busy || !workflow.current()) return;
+    if (!enabled || pendingRead.current || download.busy || !workflow.current() || kind === "pdf" && !pdfReady) return;
     const controller = new AbortController();
     pendingRead.current = controller; setReadingOriginal(true); setNote("");
     const current = () => pendingRead.current === controller && !controller.signal.aborted && workflow.inFlight();
@@ -92,23 +93,25 @@ function JointReportBody({ value, originalValue = value, translationNotice, save
       }
       if (!current()) return;
       if (!detail) { setNote("Saved originals are unavailable. Open the saved report and try again."); return; }
-      const filename = kind === "pdf" ? pdfDownloadName(r.research_object.title, r.generated_at, value.presentation?.language ?? "en") : r.report_id + (kind === "json" ? ".json" : ".md");
-      await download.start(kind, filename, "", detail);
+      const filename = kind === "pdf" ? pdfDownloadName(r.research_object.title, r.generated_at,
+        value.reader_language ?? value.presentation?.language ?? "en") : r.report_id + (kind === "json" ? ".json" : ".md");
+      await download.start(kind, filename, "", detail, kind === "pdf" ? pdfSelection : undefined);
     } catch { if (current()) setNote("The original could not be confirmed. No download started."); }
     finally {
       if (pendingRead.current === controller) { pendingRead.current = null; setReadingOriginal(false); }
     }
   }
-  const sectionTitle = (title: string) => value.presentation ? t(title) : title;
+  const sectionTitle = (title: string) => value.presentation || value.reader_language ? t(title) : title;
   const missingTranslations = missingReaderTranslations(value);
-  return <Card component="section" className={styles.result} aria-labelledby={idPrefix + "-heading"} lang={value.presentation?.language}>
+  return <Card component="section" className={styles.result} aria-labelledby={idPrefix + "-heading"} lang={value.reader_language ?? value.presentation?.language}>
     <ReportHeader value={value} saved={!!saved} headingId={idPrefix + "-heading"} enabled={enabled}
       reportId={saved?.summary.report_id ?? (capture?.kind === "protected" && capture.value.status === "saved" ? capture.value.report_id : undefined)}>
-      <div className={styles.actions}><Button variant="contained" disabled={!enabled || !download.protectedMode || readingOriginal || download.busy}
+      <div className={styles.actions}><Button variant="contained" disabled={!enabled || !pdfReady || !download.protectedMode || readingOriginal || download.busy}
         onClick={() => void original("pdf")}><Download aria-hidden="true" /><UiText text={" Download PDF"} /></Button></div>
       <p className="gml-report-download-note"><UiText text={"A complete branded edition with sources and limitations. Exporting adds no model research and does not refresh facts. A downloaded file remains on your device after logout."} /></p>
       {capture?.kind === "protected" && capture.value.status === "saved" && <p><UiText text={"Saved to your history."} /></p>}
       {!download.protectedMode && <p><UiText text={"PDF export is available when you reopen a confirmed saved joint report in your account."} /></p>}
+      {!pdfReady && <p><UiText text="PDF export for this language becomes available after its saved version is confirmed. The original report remains readable below." /></p>}
     </ReportHeader>
     {before}
     {translationNotice}

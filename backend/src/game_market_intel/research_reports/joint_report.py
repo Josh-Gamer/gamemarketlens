@@ -39,6 +39,7 @@ from game_market_intel.research_reports.models import (
 )
 from game_market_intel.research_reports.report_language import (
     JointReportPresentation,
+    ReportLanguage,
     translation_sources,
 )
 from game_market_intel.sources.igdb_game_profile import IgdbGameProfileProjectionV1
@@ -168,6 +169,8 @@ class JointReportExport(Closed):
     edition_base_projection: IgdbGameProfileProjectionV1 | None = None
     wikidata_projection: WikidataGameProfileProjectionV1 | None
     presentation: JointReportPresentation | None = None
+    # Derived reader selection only; the initial descriptor and saved bytes stay fixed.
+    reader_language: ReportLanguage | None = None
     markdown: str = Field(min_length=1, max_length=1_048_576)
 
     @model_serializer(mode="wrap")
@@ -179,13 +182,22 @@ class JointReportExport(Closed):
             value.pop("edition_base_projection", None)
         if self.presentation is None:
             value.pop("presentation", None)
+        if self.reader_language is None:
+            value.pop("reader_language", None)
         return value
 
     @model_validator(mode="after")
     def consistent(self) -> Self:
         if tuple(o.stream for o in self.outcomes) != STREAMS:
             raise ValueError("Joint source outcomes must cover six unique streams.")
-        language = self.descriptor.report_language
+        language = self.reader_language or self.descriptor.report_language
+        if self.reader_language is not None and self.presentation is None:
+            from game_market_intel.research_reports.original_report_language import (
+                original_has_language,
+            )
+
+            if not original_has_language(self, self.reader_language):
+                raise ValueError("The original is not a complete reader language.")
         if language is None:
             if self.presentation is not None:
                 raise ValueError("Report translation requires an explicit language.")

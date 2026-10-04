@@ -3,7 +3,8 @@ import { downloadText } from "./downloadText";
 import { TRANSPORT_MESSAGES } from "./transportDiagnostics";
 import type { ApiError } from "./types";
 import type { ReportLanguage } from "./reportLanguage";
-import { createTranslationStore } from "./savedReportTranslation";
+import { createReportLanguageStore } from "./reportLanguageStore";
+import type { ReportLanguageSelection } from "./reportLanguageSelection";
 import { isJointIdentity, isJointInsufficient, isJointRun,
   type JointIdentity, type JointInsufficient, type JointRunData, type JointScope } from "./jointReport";
 import { isJointSteamAccessRequired, type JointGenerationData, type JointSteamAccessRequired, type SteamAccessDecision } from "./jointSteamAccess";
@@ -141,8 +142,9 @@ export function createReportWorkflow(account: AccountSession | null) {
   };
   const invalidateCapacity = () => { ++historyRevision; historyPending = null; setCapacity({ status: "unknown", count: null, limit: null }); };
   account?.cleanupOnInvalidation(invalidateCapacity);
-  const translations = createTranslationStore(
-    (operation, guard, body, id) => request(operation, guard, body, undefined, id), current);
+  const translations = createReportLanguageStore(
+    (operation, guard, body, id, selection) => request(operation, guard, body, undefined, id, selection),
+    current, inFlight);
   account?.cleanupOnInvalidation(translations.clear);
   async function listReports(signal?: AbortSignal, passiveCapacity = false, after?: string): Promise<WorkflowReply<ReportHistoryList>> {
     if (!account) return mapReply(await localHistory.listAutomaticReportHistory(signal),
@@ -190,7 +192,8 @@ export function createReportWorkflow(account: AccountSession | null) {
   function ensureCapacity() {
     if (capacity.status === "idle") refreshCapacity(true);
   }
-  async function request<T>(operation: BffOperation, guard: Guard<BffEnvelope<T>>, body: unknown, signal?: AbortSignal, id?: string): Promise<BffReply<T>> {
+  async function request<T>(operation: BffOperation, guard: Guard<BffEnvelope<T>>, body: unknown,
+    signal?: AbortSignal, id?: string, selection?: ReportLanguageSelection): Promise<BffReply<T>> {
     if (!account) throw new Error("Protected session boundary is missing.");
     if (!current()) throw staleRequest();
     const createsReport = ["available", "igdb", "itad", "wikidata", "combined", "steam", "feedback", "createIntent", "runIntent"].includes(operation) ||
@@ -208,7 +211,7 @@ export function createReportWorkflow(account: AccountSession | null) {
     if (signal?.aborted) abort();
     const unregister = account.cleanupOnInvalidation(abort);
     try {
-      const result = await account.transport.request(operation, guard, permit, { body, signal: controller.signal, id });
+      const result = await account.transport.request(operation, guard, permit, { body, signal: controller.signal, id, selection });
       requireCurrent(permit, controller.signal);
       account.observeFailure(result, permit);
       requireCurrent(permit, controller.signal);
@@ -502,7 +505,8 @@ export function useReportDownload(identity: object, enabled = true) {
       cleanups.current.clear(); pending.current = false;
     };
   }, [identity, enabled, account]);
-  async function start(kind: "markdown" | "json" | "pdf", filename: string, contents: string, saved?: BffReportDetail) {
+  async function start(kind: "markdown" | "json" | "pdf", filename: string, contents: string,
+    saved?: BffReportDetail, selection?: ReportLanguageSelection) {
     if (!enabled || !mounted.current || pending.current || (account && account.snapshot().status !== "authenticated")) return;
     const mime = kind === "pdf" ? "application/pdf" : kind === "json" ? "application/json;charset=utf-8" : "text/markdown;charset=utf-8";
     if (kind === "pdf" && (!account || !saved)) {
@@ -536,7 +540,7 @@ export function useReportDownload(identity: object, enabled = true) {
       let downloadFilename = filename;
       if (kind === "pdf") {
         if (!saved) return;
-        const reply = await account.transport.pdf(saved.summary.report_id, permit, controller.signal);
+        const reply = await account.transport.pdf(saved.summary.report_id, permit, controller.signal, selection);
         requireCurrent(permit, controller.signal);
         account.observeFailure(reply, permit);
         requireCurrent(permit, controller.signal);

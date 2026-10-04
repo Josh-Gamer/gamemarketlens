@@ -75,14 +75,26 @@ precision stays in canonical JSON.
 
 ## Report language
 
-Before generating a private joint report, choose English, Simplified Chinese or
-Traditional Chinese. The default follows the interface until you choose explicitly.
-The original report is saved first; its translation uses a separate third model
-request. The report remains readable while translation is running or unavailable.
-A known failure offers **Retry translation** without repeating research. An unknown
-request outcome offers a status check and blocks another translation request.
+Before generating a private joint report, choose its first display language:
+English, Simplified Chinese or Traditional Chinese. The default follows the
+interface until you choose explicitly. The original report is saved first;
+translation uses a separately admitted model request.
 
-Saved web and PDF editions keep the chosen language. **Read original text** opens
+The saved report's **Report language** controls switch between existing versions
+without calling the model. **Add language version** translates only saved permitted
+text. A complete original with recorded language provenance is reused directly;
+mixed or unknown-language originals are not relabelled as complete English.
+**Retry translation** handles known failure or partial coverage.
+**Saved translations and retranslation** contains earlier revisions and the
+explicit **Retranslate this language** action. A successful new revision becomes
+current; failed, incomplete or unknown attempts preserve earlier complete text.
+An unknown outcome offers a status check and blocks another translation request.
+Other saved languages remain readable while a translation is running.
+
+All language versions and revisions belong to the same research and use one report
+slot. They do not recollect sources or update the research date. A selected saved
+revision is retained in the report link and used for PDF export.
+**Read original text** opens
 the exact original beside a web translation. AI translation labels and source
 citations remain. New translations include all retained critic excerpts shown in
 PDF, including entries outside the selected high/low summary. Text without
@@ -93,9 +105,10 @@ field labels (such as game type, game modes and player perspectives) use the
 report language when the saved statement exactly matches the retained source
 projection. Source values keep their original wording; the original statement
 remains available, and these fixed labels are not presented as AI translation.
-A translation does not add evidence or remove an insufficient-evidence status. Reopening, exporting and
-changing interface language never call the model. Same-scope children keep the
-parent's language; choosing another language requires a new explicit report.
+A translation does not add evidence or remove an insufficient-evidence status.
+Reopening, exporting and changing interface language never call the model.
+Same-scope children keep the parent's initial language; adding a language to an
+existing report does not create a child or another research report.
 
 This feature requires the separately admitted translation profile and finite model
 policy. The [implementation and acceptance record](../project/report-language-translations.md)
@@ -130,10 +143,11 @@ linked source/fact/claim references. It is a derived publication, not a refreshe
 creates no new model research, report slot, generation or fee operation. Original
 research time, PDF export time and template/font versions are separate facts.
 PDF filenames include the game title, actual report language and original UTC
-generation date. Internal report IDs remain inside the report. Legacy reports and
-reports without a saved translation retain the original English edition; changing
-interface language alone does not translate them. PDF v20 uses translated
-body text with exact originals in a rear appendix. Each translated passage links
+generation date. Internal report IDs remain inside the report. PDF exports the
+selected saved language and revision. The unchanged original remains available
+when a complete target-language version does not exist; its excerpts retain their
+actual source languages. Changing interface language alone does not translate it.
+PDF v21 uses translated body text with exact originals in a rear appendix. Each translated passage links
 to its original, which links back to every body occurrence, including retained
 critic excerpts outside the selected summary. A missing permitted translation
 is disclosed as partial coverage, not a complete translated edition. Original

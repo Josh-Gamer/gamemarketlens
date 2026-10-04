@@ -15,6 +15,10 @@ from starlette.responses import Response
 from game_market_intel.api import bff_http_common as common
 from game_market_intel.api.bff_report_history_models import MAX_DETAIL_RESPONSE_BYTES
 from game_market_intel.api.bff_report_history_runtime import BffReportHistoryRuntime
+from game_market_intel.api.bff_report_languages import (
+    LanguageSelection,
+    language_response,
+)
 from game_market_intel.api.request_diagnostics import diagnostic_translation_failure
 from game_market_intel.authentication.business_session import (
     SessionAuthorizationRequired,
@@ -28,6 +32,7 @@ from game_market_intel.authentication.mutation_guard import (
     SessionMutationAuthorizationResult,
     SessionMutationRequestMetadata,
 )
+from game_market_intel.research_reports.translation_revision import TranslationMode
 from game_market_intel.services.owned_report_translation import (
     TranslationExecutionFailed,
     TranslationView,
@@ -67,6 +72,8 @@ def _translation(
     action: Literal["read", "execute"],
     prior_attempt: UUID | None,
     cancelled: threading.Event,
+    selection: LanguageSelection | None = None,
+    mode: TranslationMode | None = None,
 ) -> Response:
     from game_market_intel.api.bff_report_history_http import (
         _failure,
@@ -108,7 +115,16 @@ def _translation(
         translation = runtime.translation
         if translation is None or cancelled.is_set():
             return safe_report_error(503, "service_unavailable")
-        view = translation.service.read(context.user_id, report_id)
+
+        def read(owner: UUID) -> TranslationView:
+            return translation.read(
+                owner,
+                report_id,
+                language=selection.language if selection else None,
+                revision=selection.revision if selection else None,
+            )
+
+        view = read(context.user_id)
         if action == "execute":
             try:
                 view = translation.execute(
@@ -116,6 +132,8 @@ def _translation(
                     report_id,
                     prior_attempt=prior_attempt,
                     cancelled=cancelled.is_set,
+                    language=selection.language if selection else None,
+                    mode=mode,
                 )
             except TranslationExecutionFailed as error:
                 diagnostic_translation_failure(
@@ -123,7 +141,7 @@ def _translation(
                     progress=error.attempt.progress if error.attempt else None,
                 )
                 # Reconcile persisted status; this never repeats the model request.
-                view = translation.service.read(context.user_id, report_id)
+                view = read(context.user_id)
         if cancelled.is_set():
             return safe_report_error(503, "service_unavailable")
         current = authorize(False)
@@ -136,9 +154,20 @@ def _translation(
             or current.policy_version != context.policy_version
         ):
             return safe_report_error(401, "authentication_required", clear=True)
-        final = translation.service.read(current.user_id, report_id)
+        final = read(current.user_id)
         if final.original != view.original or cancelled.is_set():
             return safe_report_error(503, "service_unavailable")
+        if selection is not None:
+            latest = translation.read(
+                current.user_id, report_id, language=selection.language
+            )
+            revisions = translation.service.revisions(
+                current.user_id,
+                report_id,
+                selection.language,
+                before=selection.before,
+            )
+            return language_response(final, selection.language, latest, revisions)
         return response(final)
     except SessionAuthorizationRequired:
         return safe_report_error(401, "authentication_required", clear=True)
@@ -157,6 +186,8 @@ async def translation_request(
     *,
     execute: bool,
     prior_attempt: UUID | None,
+    selection: LanguageSelection | None = None,
+    mode: TranslationMode | None = None,
 ) -> Response:
     cancelled = threading.Event()
     task = asyncio.create_task(
@@ -169,6 +200,8 @@ async def translation_request(
                 "execute" if execute else "read",
                 prior_attempt,
                 cancelled,
+                selection,
+                mode,
             )
         )
     )

@@ -21,11 +21,14 @@ Search a game, explicitly confirm its identity and available source bindings, th
 
 A generated response and a saved report are different states. Recent reports reopens owner-scoped immutable originals. Same-scope regeneration creates a linked child; changed inputs create a new root. Canonical JSON and Markdown downloads preserve the saved bytes.
 
-The private joint workflow supports choosing one English, Simplified Chinese or
-Traditional Chinese report edition. An independently admitted third model request
-creates a saved AI translation; web disclosures and PDF appendix links preserve
-the exact originals. Reopening and export never start translation. Its dedicated
-admission and actual acceptance are recorded in
+A saved private joint report supports English, Simplified Chinese and Traditional
+Chinese versions of the same research. Explicitly add a missing language, retry a
+known failure or retranslate into a new saved revision. A failed or unknown attempt
+keeps earlier complete versions readable. Each translation is independently
+admitted and recorded; web disclosures and PDF appendix links preserve the exact
+originals. Language versions share one report slot. Switching saved versions,
+reopening and export never start translation. Its dedicated admission and actual
+acceptance are recorded in
 [report language](docs/project/report-language-translations.md) and the runtime baseline.
 
 Ordinary accounts default to **five shared active slots across applicable families**

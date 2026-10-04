@@ -2,6 +2,7 @@ import type { ApplicationProfile } from "./applicationProfile";
 import { isJointSelection, type JointSelection } from "./jointSelection";
 import { validPdfDisposition } from "./presentation/downloadName";
 import { privateImageExpiry } from "./privateImageExpiry";
+import { languageQuery, type ReportLanguageSelection } from "./reportLanguageSelection";
 import { TransportTrace, TransportValidationError, type TransportDiagnostic } from "./transportDiagnostics";
 import { csrfToken, reportId, isReportCursor, uuid, envelopeGuard, HISTORY_ERRORS,
   type BffEnvelope, type BffWarning, type Guard } from "./bffWire";
@@ -81,7 +82,12 @@ const specs = {
 export type BffOperation = keyof typeof specs;
 export interface ArtifactBinding { reportId: string; kind: "markdown" | "json"; downloadPath: string; byteCount: number; sha256: string }
 
-function operationPath(operation: BffOperation, id?: string): string {
+function operationPath(operation: BffOperation, id?: string, selection?: ReportLanguageSelection): string {
+  if (selection !== undefined && (operation !== "reportTranslation" && operation !== "translateReport" ||
+      operation === "translateReport" && (selection.revision !== undefined || selection.before !== undefined))) {
+    throw new Error("Unexpected report language selection.");
+  }
+  const query = languageQuery(selection, operation === "reportTranslation");
   const base = specs[operation][1];
   if (operation === "reportPage") {
     if (!isReportCursor(id)) throw new Error("Invalid report cursor.");
@@ -95,7 +101,7 @@ function operationPath(operation: BffOperation, id?: string): string {
     if (!reportId(id)) throw new Error("Invalid report identifier.");
     const suffix = operation === "createIntent" ? "/regeneration-intents"
       : operation === "reportTranslation" || operation === "translateReport" ? "/translation" : "";
-    return base + id + suffix;
+    return base + id + suffix + query;
   }
   if (id !== undefined) throw new Error("Unexpected request identifier.");
   return base;
@@ -222,11 +228,11 @@ export class BffTransport {
   }
 
   async request<T>(operation: BffOperation, guard: Guard<BffEnvelope<T>>, permit: RequestPermit,
-    options: { id?: string; body?: unknown; signal?: AbortSignal } = {}): Promise<BffReply<T>> {
+    options: { id?: string; body?: unknown; signal?: AbortSignal; selection?: ReportLanguageSelection } = {}): Promise<BffReply<T>> {
     requireCurrent(permit, options.signal);
     this.#verifyOrigin();
     const [method, , maxResponse, maxRequest, preSession] = specs[operation];
-    const path = operationPath(operation, options.id);
+    const path = operationPath(operation, options.id, options.selection);
     const mutation = method !== "GET";
     if (mutation && !preSession && !csrfToken(permit.csrf)) throw new Error("A current session is required.");
     if (!mutation && options.body !== undefined) throw new Error("GET body is forbidden.");
@@ -317,13 +323,14 @@ export class BffTransport {
   }
 
   async pdf(
-    id: string, permit: RequestPermit, signal?: AbortSignal
+    id: string, permit: RequestPermit, signal?: AbortSignal, selection?: ReportLanguageSelection
   ): Promise<BffReply<{ bytes: Uint8Array; filename: string | null }>> {
     requireCurrent(permit, signal);
     this.#verifyOrigin();
     if (!reportId(id) || !csrfToken(permit.csrf)) throw new Error("A saved report and current session are required.");
+    const query = languageQuery(selection);
     try {
-      return await exchange("pdf", `/api/v1/reports/${id}/pdf`, {
+      return await exchange("pdf", `/api/v1/reports/${id}/pdf` + query, {
         method: "POST", body: "{}", signal, credentials: "same-origin", redirect: "error", cache: "no-store",
         headers: { Accept: "application/pdf", "Content-Type": "application/json", "X-GMI-CSRF": permit.csrf }
       }, permit, REPORT, 60_000, (response, bytes): BffReply<{ bytes: Uint8Array; filename: string | null }> => {

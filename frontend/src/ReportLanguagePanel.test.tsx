@@ -1,0 +1,110 @@
+import { useEffect, useSyncExternalStore } from "react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { afterEach, expect, it, vi } from "vitest";
+import { ReportLanguagePanel } from "./ReportLanguagePanel";
+import { createReportLanguageStore } from "./reportLanguageStore";
+import type { ReportLanguageData } from "./reportLanguageVersions";
+import type { BffReply } from "./bffTransport";
+import { InterfaceLanguageProvider, formatUi } from "./i18n/InterfaceLanguage";
+import { languageOriginal, completedLanguage, pendingLanguage, languageRevision, revisionMetadata } from "./test/reportLanguageVersionsFixture";
+
+const original = languageOriginal();
+type Store = ReturnType<typeof createReportLanguageStore>;
+const ok = (data: ReportLanguageData): BffReply<ReportLanguageData> => ({ ok: true, data, warnings: [] });
+function Harness({ store, enabled = true }: { store: Store; enabled?: boolean }) {
+  useSyncExternalStore(store.subscribe, store.snapshot);
+  useEffect(() => { if (enabled) store.ensure(original); }, [store, enabled]);
+  return <ReportLanguagePanel original={original} store={store} enabled={enabled} idPrefix="test" />;
+}
+afterEach(cleanup);
+
+it.each([false, true])("finishes a keyboard translation without losing or stealing focus (moved=%s)", async moved => {
+  let finish!: (reply: BffReply<ReportLanguageData>) => void;
+  const send = vi.fn().mockResolvedValueOnce(ok(pendingLanguage())).mockImplementationOnce(
+    () => new Promise<BffReply<ReportLanguageData>>(resolve => { finish = resolve; }));
+  const store = createReportLanguageStore(send, () => true);
+  render(<Harness store={store} />);
+  const add = await screen.findByRole("button", { name: "Add language version" });
+  add.focus(); fireEvent.click(add);
+  await waitFor(() => expect(send).toHaveBeenCalledTimes(2));
+  const language = screen.getByRole("button", { name: "English" });
+  if (moved) language.focus();
+  await act(async () => { finish(ok(completedLanguage())); });
+  expect(screen.queryByRole("button", { name: "Add language version" })).not.toBeInTheDocument();
+  expect(moved ? language : screen.getByRole("status")).toHaveFocus();
+});
+
+it.each(["en", "zh-CN", "zh-TW"] as const)("shows explicit language actions in %s without translating on a read", async ui => {
+  const send = vi.fn().mockResolvedValue(ok(pendingLanguage()));
+  const store = createReportLanguageStore(send, () => true);
+  render(<InterfaceLanguageProvider initialLanguage={ui}><Harness store={store} /></InterfaceLanguageProvider>);
+  await screen.findByRole("button", { name: formatUi("Add language version", ui) });
+  expect(send).toHaveBeenCalledTimes(1);
+  expect(send.mock.calls[0][0]).toBe("reportTranslation");
+  expect(screen.getByRole("group", { name: formatUi("Report language", ui) })).toBeVisible();
+  expect(screen.getByRole("button", { name: "简体中文" })).toHaveAttribute("aria-pressed", "true");
+  send.mockResolvedValueOnce(ok(completedLanguage()));
+  fireEvent.click(screen.getByRole("button", { name: formatUi("Add language version", ui) }));
+  await screen.findByText(formatUi("Saved language version ready.", ui));
+  expect(send.mock.calls[1][2]).toEqual({ mode: "add", prior_attempt: null });
+  expect(screen.getByRole("button", { name: formatUi("Retranslate this language", ui), hidden: true })).not.toBeVisible();
+  fireEvent.click(screen.getByText(formatUi("Saved translations and retranslation", ui)));
+  expect(screen.getByRole("button", { name: formatUi("Retranslate this language", ui) })).toBeVisible();
+});
+
+it("keeps a previous version and its language usable after retranslation fails", async () => {
+  const failed: ReportLanguageData = { ...completedLanguage(), state: "failed_after_settlement",
+    attempt_id: languageRevision(2), retranslate_allowed: false, retry_allowed: true };
+  const send = vi.fn().mockResolvedValueOnce(ok(completedLanguage()))
+    .mockResolvedValueOnce(ok(failed)).mockResolvedValueOnce(ok(completedLanguage("zh-TW", 3)));
+  const store = createReportLanguageStore(send, () => true);
+  render(<Harness store={store} />);
+  await screen.findByText("Saved language version ready.");
+  fireEvent.click(screen.getByText("Saved translations and retranslation"));
+  fireEvent.click(screen.getByRole("button", { name: "Retranslate this language" }));
+  await screen.findByText("The latest translation failed. Any earlier saved version remains available.");
+  expect(store.get(original)?.data?.selected_revision).toBe(languageRevision(1));
+  expect(screen.getByRole("button", { name: "Retry translation" })).toBeEnabled();
+  fireEvent.click(screen.getByRole("button", { name: "繁體中文" }));
+  await screen.findByText("Saved language version ready.");
+  expect(send.mock.calls.map(row => row[0])).toEqual(["reportTranslation", "translateReport", "reportTranslation"]);
+  expect(send.mock.calls[2][4]).toEqual({ language: "zh-TW" });
+});
+
+it("loads a selected historical revision with a read and retains it on remount", async () => {
+  const current = completedLanguage("zh-CN", 2);
+  current.revisions.push(revisionMetadata(1));
+  const earlier: ReportLanguageData = { ...current, selected_revision: languageRevision(1),
+    report: completedLanguage("zh-CN", 1).report };
+  const send = vi.fn().mockResolvedValueOnce(ok(current)).mockResolvedValueOnce(ok(earlier));
+  const store = createReportLanguageStore(send, () => true);
+  const view = render(<Harness store={store} />);
+  await screen.findByText("Saved language version ready.");
+  fireEvent.click(screen.getByText("Saved translations and retranslation"));
+  const read = screen.getByRole("button", { name: "Read this version" });
+  read.focus(); fireEvent.click(read);
+  await screen.findByText("You are reading an earlier saved translation. PDF export uses this version.");
+  expect(screen.getByRole("status")).toHaveFocus();
+  expect(send.mock.calls[1][4]).toEqual({ language: "zh-CN", revision: languageRevision(1) });
+  view.unmount(); render(<Harness store={store} />);
+  expect(screen.getByText("You are reading an earlier saved translation. PDF export uses this version.")).toBeVisible();
+  expect(send.mock.calls.map(row => row[0])).toEqual(["reportTranslation", "reportTranslation"]);
+});
+
+it("disables mutations while an outcome is unconfirmed and clears visible history at invalidation", async () => {
+  const send = vi.fn().mockResolvedValueOnce(ok(completedLanguage())).mockResolvedValueOnce({
+    ok: false, failure: { code: "response_timeout", status: null, outcomeUncertain: true }
+  });
+  const store = createReportLanguageStore(send, () => true);
+  const view = render(<Harness store={store} />);
+  await screen.findByText("Saved language version ready.");
+  fireEvent.click(screen.getByText("Saved translations and retranslation"));
+  fireEvent.click(screen.getByRole("button", { name: "Retranslate this language" }));
+  await screen.findByText("The latest status could not be confirmed. Saved versions remain available.");
+  expect(screen.getByRole("button", { name: "Retranslate this language" })).toBeDisabled();
+  expect(screen.getByRole("button", { name: "Check translation status" })).toBeEnabled();
+  view.rerender(<Harness store={store} enabled={false} />);
+  act(() => store.clear());
+  await waitFor(() => expect(screen.queryByText("Saved translations and retranslation")).not.toBeInTheDocument());
+  expect(send).toHaveBeenCalledTimes(2);
+});

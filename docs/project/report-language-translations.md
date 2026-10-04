@@ -6,6 +6,125 @@ The preserved draft resumed on codex/report-language-delivery at reconciled
 pushed main40122c1a7ee98ec12d91b214b9ddc37c0ad2f5f5 after item25 live acceptance.
 This is not deployed acceptance or a source/model permission expansion.
 
+## October4 — Same-report language versions, implementation checkpoint
+
+Role: current implementation and bounded offline evidence, based on pushed
+main2bc7d3c2f3f8079d0291e38e3c186636cc654088, on
+codex/report-language-versions. This section supersedes only the earlier
+not-yet-implemented status of this approved item14 supplement. It does not
+supersede any retained failure, source permission, credential or live gate.
+No material commit, deployment or production schema adoption is claimed here.
+The nine-report Hollow Knight batch remains0/9.
+
+Changed owners are report-language storage/migration, authenticated translation
+and PDF routes, publication language projection, and the React saved-report
+reader. New language/retranslation attempts preserve immutable research, prior
+complete versions, actual attempt/cost records and one-report capacity.
+Finite language/revision selectors, report-wide unknown/busy blocking and
+per-language compare-and-set are implemented. Legacy queryless reads remain.
+Reader completeness includes all permitted displayed excerpts, not just cited
+narrative excerpts. Original reuse requires recorded language provenance; the
+current joint selector contract does not guarantee that every saved excerpt is
+English. A mixed/unknown original therefore requires a separately recorded
+English translation; it cannot be counted as complete English by label alone.
+
+Local feedback owns focused backend unit/BFF and frontend language/store/PDF/
+workspace tests, changed-owner typing and Ruff checks. Actual material CI owns
+the complete backend/frontend/extension, dual-platform typing, CLI and build
+gates; those complete local suites are NOT RERUN — CI-owned. Task PostgreSQL,
+migration rollback, restricted roles, concurrency, native PDF/browser reflow
+and conditional real Chrome200% acceptance are outside CI. This report-panel
+change does not alter global fonts/scaling, major breakpoints, fixed navigation
+or modal layout. Real Chrome200% was not independently verified for this new
+panel; the earlier account-email zoom acceptance is not reused as its proof.
+The required deterministic reflow and interactions are recorded below.
+
+Task PostgreSQL attempts1–5 are retained externally. Attempt1 failed because
+fixture metadata was read after SET ROLE; attempt3 failed because the synthetic
+translation configuration used an ineligible512-token output limit. Corrected
+attempts2/4/5 passed their bounded checks. Attempt5 additionally passed23-version
+history paging(20+3), foreign cursor rejection, concurrent single winner,
+missing-reader-unit rejection after settlement, and deletion of23 artifacts
+while retaining25 attempts. Final attempt6 repeated the migration/rollback,
+unchanged-row and catalog checks, restricted application/worker consumers,
+history/concurrency/failure-retention/deletion cases and passed. Its verified task
+catalog digest is29e4528b542823ed396a4fd7f71d261ec3d23380a712b64a0138be72fc3205f0.
+Both task-owned PostgreSQL containers were stopped after exact ID/label checks;
+their synthetic evidence remains external. No production data was used.
+
+Frontend feedback retained real failures: the first new transport/PDF fixture
+omitted mandatory Content-Disposition; after that fixture correction, PDF
+integration exposed a pre-dispatch read cancelled during initial session
+revalidation. An intermediate interactive guard alone did not fix it. The
+store now restores/removes only the cancelled read entry, allowing a confirmed
+session to read again without retrying a model request. Focused22 cases passed,
+then history-paging preservation and cancelled-refresh coverage were added;
+the subsequent four-file run passed40 cases in18.06s. Older-history paging keeps
+the report/revision already being read. These are offline results, not live PDF
+or provider-storage acceptance.
+
+One earlier exact edit to JointReportResult.tsx encountered Windows'
+user-mapped-file write error. Successful independent readback and complete diff
+confirmed unchanged pre-edit bytes/HEAD. After a two-second wait, one identical
+retry succeeded. No process was killed, no owner was guessed, and no broader
+edit method was used. Literal-anchor preflight rejections performed no write.
+
+The route/store/language run passed44 cases; the final route-only run passed11.
+Focused strict typing initially found three test type errors, corrected without
+loosening assertions; the nine-file check then passed. Ruff passed37 changed
+Python files. The later three-language actual PDF render assertions passed,
+preserving original hashes, complete source text, selected-language navigation
+and valid link destinations. These synthetic PDFs contain27/29/29 pages; the
+three critic-introduction pages were rasterized with Poppler and visually checked.
+This is targeted renderer coverage, not all-page or real translation-quality
+acceptance. A final test-only mypy invocation omitted source/test search paths
+and produced80 import/derived-Any errors. The corrected process-local MYPYPATH
+invocation passed; no dependencies or repository typing policy changed.
+Final frontend typecheck passed after the focus correction below.
+
+Frozen UI checks passed18 combinations: EN/CN/TW interface, light/dark theme and
+320/390/640 CSS-pixel widths. No horizontal overflow, out-of-viewport controls or
+zero-size visible content occurred. Browser interactions covered historical links,
+fresh account-state reopening, explicit addition and retranslation, held response,
+known failure, unknown result, status checks and other-language reading. Switching,
+reopening and PDF selection introduced no simulated translation. Unknown results
+disabled all further translation while saved PDF/read access remained available.
+Actual providers, models and production accounts were not contacted.
+
+Browser testing found keyboard focus fell to BODY when an action button was
+removed or disabled after success/history selection. The panel now restores focus
+to the remaining trigger or its status without stealing focus after navigation.
+Panel/route feedback passed19 cases; the final panel-only run passed8. Initial
+preview preparation had an incomplete synthetic session/capacity envelope and an
+ignored-file Vite cache; corrected fixture v3 reloaded cleanly. The fresh capture
+record had126 initial requests, all loopback, followed by21 requests without
+runtime errors/warnings. An older event buffer was truncated and excluded from
+complete-log acceptance. Two hidden-log locator preparation attempts timed out;
+opening its visible disclosure supplied the log.
+
+Native PNG signatures, dimensions, chunk inventories and hashes were verified
+before visual review. An initial un-clipped CDP frame cropped the right edge
+despite valid DOM bounds; explicit CSS viewport/region captures corrected the
+capture. The accepted English dark1280 viewport image is117266 bytes, SHA256
+8338258cab7b1e4d0e6230123bf9877a9e6dc00baccbf6accfff87e9a91cee10.
+The English light320 context image is81235 bytes, SHA256
+4788dc8d882974184a3a3fdab22252c0446c55cf677c7f3ee330f866b4e16124.
+These are synthetic UI evidence, not hosted/real-zoom acceptance. Browser viewport
+overrides were reset. The preview PDF transport deliberately returns pdf_busy;
+its revision-selection check is not native download/Save As acceptance.
+
+Docs review updated README, the report workflow and the report/source architecture
+owner. AGENTS, the architecture/positioning/walkthrough compatibility entries,
+architecture overview, product positioning and historical sample retain correct
+scope; they need no change. The old docs/sample_report.md location is absent;
+its maintained legacy sample and samples guide were reviewed without relabelling
+historical material. The adopted production boundary remains r11tp0040/SC10 until
+explicit migration; source/image permissions and public signup remain unchanged.
+
+Open: material CI/deployment, credential-scoped r12lv0041/SC11 adoption and
+independent readback, targeted stored-response/translation and native PDF checks.
+Only after the dependent gates may the approved nine-report batch begin.
+
 ## October4 phase one — Reader coverage and PDF dates
 
 Role: implementation and bounded offline evidence for approved item14 phase one,

@@ -6,6 +6,24 @@ This is a rolling snapshot, not an append-only history. Start with [AGENTS](AGEN
 
 ## Fresh authority and baseline
 
+The item14 same-report language-version supplement is prepared on
+codex/report-language-versions from reconciled pushed main
+2bc7d3c2f3f8079d0291e38e3c186636cc654088.
+[Its primary checkpoint](docs/project/report-language-translations.md#october4--same-report-language-versions-implementation-checkpoint)
+owns immutable original reuse, independent EN/CN/TW attempts and saved revisions,
+explicit add/retry/retranslation, paged history, selected-version links/PDF and
+preservation of earlier complete versions after failed or unknown attempts.
+Focused backend/frontend checks, typing/lint, task-PG migration/rollback,
+restricted-role/concurrency/history/deletion checks and18 browser reflow cases
+passed. A keyboard-focus defect found in browser acceptance was corrected and
+rechecked. Three actual synthetic PDF renders passed language/original/link
+assertions with targeted visual checks. Full suites remain material-CI-owned;
+material delivery, deployment, r12lv0041/SC11 production adoption and targeted
+stored-response/native-PDF acceptance are not yet observed at this checkpoint.
+Production remains r11tp0040/SC10. No real generation/translation occurred in this
+supplement; the approved nine-report batch remains0/9. Earlier account-email200%
+is valid for its frozen scope and is not new report-panel zoom evidence.
+
 Item14 response-storage and diagnostics material1d4a147/e025e4d and
 cb7c32fc54511fcf54be2897441e6fe283d0758e are delivered through feature/FF/main.
 The storage material's CI/deployment receipts remain below. The

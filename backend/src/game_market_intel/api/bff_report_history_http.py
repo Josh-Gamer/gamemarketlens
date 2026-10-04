@@ -31,6 +31,11 @@ from game_market_intel.api.bff_report_history_models import (
     report_page,
 )
 from game_market_intel.api.bff_report_history_runtime import BffReportHistoryRuntime
+from game_market_intel.api.bff_report_languages import (
+    LanguageSelection,
+    parse_mode,
+    parse_selection,
+)
 from game_market_intel.api.bff_session_runtime import canonical_origin
 from game_market_intel.authentication.business_session import (
     SessionAuthorizationRequired,
@@ -97,6 +102,7 @@ class _Input:
     capacity_check: bool = False
     thumbnail: bool = False
     after: ReportHistoryCursor | None = None
+    selection: LanguageSelection | None = None
 
 
 def _metadata(
@@ -107,6 +113,13 @@ def _metadata(
     query = scope.get("query_string", b"")
     capacity_check = operation == "list" and query == b"view=capacity"
     thumbnail = operation == "presentation" and query == b"view=thumbnail"
+    selection = None
+    if query and operation in ("translation_read", "translation_execute", "pdf"):
+        selection = parse_selection(query, history=operation == "translation_read")
+        if operation == "translation_execute" and (
+            selection.revision is not None or selection.before is not None
+        ):
+            raise common.RejectedRequest()
     after = None
     if operation == "list" and query.startswith(b"after="):
         try:
@@ -116,7 +129,15 @@ def _metadata(
         except ValueError:
             raise common.RejectedRequest() from None
     if (
-        (query and not (capacity_check or thumbnail or after is not None))
+        (
+            query
+            and not (
+                capacity_check
+                or thumbnail
+                or after is not None
+                or selection is not None
+            )
+        )
         or scope.get("scheme") != "https"
         or any(name in headers for name in _REJECTED_HEADERS)
     ):
@@ -197,7 +218,9 @@ def _metadata(
         session.mutation_guard.preflight_metadata(metadata)
     ):
         raise common.RejectedRequest(403)
-    return _Input(metadata, length, report_id, kind, capacity_check, thumbnail, after)
+    return _Input(
+        metadata, length, report_id, kind, capacity_check, thumbnail, after, selection
+    )
 
 
 def _response(
@@ -400,7 +423,11 @@ def build_report_history_router(
                             "translation_execute",
                         ),
                         fields=(
-                            frozenset({"prior_attempt"})
+                            frozenset(
+                                {"prior_attempt", "mode"}
+                                if value.selection is not None
+                                else {"prior_attempt"}
+                            )
                             if operation == "translation_execute"
                             else None
                         ),
@@ -425,6 +452,10 @@ def build_report_history_router(
                             value.report_id,
                             execute=operation == "translation_execute",
                             prior_attempt=parsed_prior,
+                            selection=value.selection,
+                            mode=parse_mode(body.get("mode"))
+                            if operation == "translation_execute" and value.selection
+                            else None,
                         )
                     if operation == "pdf":
                         from game_market_intel.api.bff_report_pdf import download_pdf
@@ -435,6 +466,7 @@ def build_report_history_router(
                             runtime,
                             value.metadata,
                             value.report_id,
+                            selection=value.selection,
                         )
                     if operation == "presentation":
                         from game_market_intel.api.bff_report_presentation import (

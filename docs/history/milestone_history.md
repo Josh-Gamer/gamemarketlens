@@ -2,6 +2,21 @@
 
 Status: bounded historical entries with compatibility navigation. The [handoff](../../PROJECT_HANDOFF.md) owns current adopted facts. Historical approvals/windows cannot be inherited.
 
+## October4 UTC — Item14 same-report language versions
+
+[The language-version checkpoint](../project/report-language-translations.md#october4--same-report-language-versions-implementation-checkpoint)
+records independent target-language revisions, explicit addition/retry/retranslation,
+immutable original provenance, selected-version PDF/deep links and retained earlier
+success after failure or uncertainty. Focused backend/frontend, typing/lint and
+task-PG migration/rollback/roles/history/concurrency/deletion checks passed.
+Browser18 reflow cases and keyboard interactions passed after a focus correction;
+three actual synthetic PDF renders preserved originals and internal destinations.
+All authoring, fixture, typing and capture failures remain in the primary record.
+Complete suites are CI-owned, not locally repeated. Material delivery/deployment,
+r12lv0041/SC11 adoption, provider-store readback and native PDF gates remain open
+at this checkpoint. Production remains r11tp0040/SC10, with no live model/source
+calls and the new nine-report batch0/9.
+
 ## October4 UTC — Items27/28 current identity and capacity
 
 [The account supplement](../project/account-login-experience.md#october4-supplement--current-email-and-effective-capacity)

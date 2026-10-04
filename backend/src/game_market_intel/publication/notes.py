@@ -12,7 +12,9 @@ from game_market_intel.research_reports.joint_report import JointReportExport
 def reader_notes(value: JointReportExport, section: JointSection) -> tuple[str, ...]:
     if not section.limitation:
         return ()
-    report_language = value.presentation.language if value.presentation else None
+    report_language = value.reader_language or (
+        value.presentation.language if value.presentation else None
+    )
 
     def copy(english: str, **values: str) -> str:
         return publication_text(report_language, english, **values)

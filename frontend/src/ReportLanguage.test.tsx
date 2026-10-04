@@ -12,6 +12,7 @@ import { AccountSession } from "./accountSession";
 import { AccountSessionBoundary } from "./AccountSessionBoundary";
 import { BffTransport } from "./bffTransport";
 import { pdfDownloadName } from "./presentation/downloadName";
+import { completedLanguage } from "./test/reportLanguageVersionsFixture";
 
 function translated(language: ReportLanguage = "zh-CN") {
   const value = jointFixture(), sources = translationSources(value);
@@ -142,12 +143,11 @@ it("reopens a saved translation without POST and verifies the canonical original
     if (path.endsWith("/presentation")) return new Response(JSON.stringify({
       data: null, warnings: [], errors: [{ code: "report_not_found" }]
     }), { status: 404, headers: { "Content-Type": "application/json" } });
-    if (path === "/api/v1/reports/" + id + "/translation") return json({
-      report_id: id, language: "zh-CN", state: "completed",
-      attempt_id: "00000000-0000-0000-0000-000000000001", retry_allowed: false, report: projected
+    if (path === "/api/v1/reports/" + id + "/translation?language=zh-CN") return json({
+      ...completedLanguage(), report: projected
     });
     if (path === "/api/v1/reports/" + id) return json(saved);
-    expect(path).toBe("/api/v1/reports/" + id + "/pdf");
+    expect(path).toBe("/api/v1/reports/" + id + "/pdf?language=zh-CN&revision=00000000-0000-0000-0000-000000000001");
     return new Response(pdf, { headers: {
       "Content-Type": "application/pdf", "Content-Length": String(pdf.length),
       "Content-Disposition": 'attachment; filename="GameMarketLens-' + id + '.pdf"',
@@ -173,13 +173,13 @@ it("reopens a saved translation without POST and verifies the canonical original
   expect(anchor).toBeInstanceOf(HTMLAnchorElement);
   expect((anchor as HTMLAnchorElement).download).toBe(pdfDownloadName(
     original.report.research_object.title, original.report.generated_at, "zh-CN"));
-  expect(reads.filter(row => row.path.endsWith("/translation"))).toEqual([
-    { path: "/api/v1/reports/" + id + "/translation", method: "GET" }
+  expect(reads.filter(row => row.path.includes("/translation?"))).toEqual([
+    { path: "/api/v1/reports/" + id + "/translation?language=zh-CN", method: "GET" }
   ]);
   expect(reads.some(row => row.path === "/api/v1/reports/" + id)).toBe(true);
   view.rerender(content(false)); view.rerender(content(true));
   await screen.findByText(/已保存的 AI 译文保留原文和引用/);
-  expect(reads.filter(row => row.path.endsWith("/translation"))).toHaveLength(1);
+  expect(reads.filter(row => row.path.includes("/translation?"))).toHaveLength(1);
   expect(original.presentation).toBeUndefined();
   expect(create).toHaveBeenCalledTimes(1);
 });

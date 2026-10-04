@@ -101,7 +101,8 @@ def _password_catalog(connection: Connection, revision: str) -> None:
     native = revision == "gml-security-v4-native"
     visual = revision == "gml-security-v6-native-visual"
     discovery_recovery = revision == "gml-security-v7-discovery-recovery"
-    joint_recovery = revision == "gml-security-v10-joint-recovery"
+    language_versions = revision == "gml-security-v11-language-versions"
+    joint_recovery = language_versions or revision == "gml-security-v10-joint-recovery"
     translation = joint_recovery or revision == "gml-security-v9-report-translation"
     discovery_alias = translation or revision == "gml-security-v8-discovery-alias"
     private = (
@@ -310,11 +311,18 @@ def _password_catalog(connection: Connection, revision: str) -> None:
             TABLES,
         )
 
+        translation_sql = TRANSLATION_CATALOG_SQL
+        if language_versions:
+            from game_market_intel.storage.postgresql.report_language_catalog import (
+                LANGUAGE_TRANSLATION_SQL,
+            )
+
+            translation_sql = LANGUAGE_TRANSLATION_SQL
         projections: dict[str, Any] = {}
         queries: tuple[tuple[str, str, dict[str, Any] | None], ...] = (
             (
                 "translation",
-                TRANSLATION_CATALOG_SQL,
+                translation_sql,
                 {"tables": list(TABLES), "functions": list(FUNCTIONS)},
             ),
             ("retention_triggers", TRIGGERS_SQL, None),
@@ -338,6 +346,40 @@ def _password_catalog(connection: Connection, revision: str) -> None:
             )
 
             expected = JOINT_RECOVERY_CATALOG_SHA256
+    if language_versions:
+        from game_market_intel.storage.postgresql import (
+            report_language_catalog,
+            test_account_catalog,
+            test_account_schema,
+        )
+
+        additions: dict[str, Any] = {}
+        for key, query, parameters in (
+            (
+                "product_policy",
+                test_account_catalog.TEST_ACCOUNT_CATALOG_SQL,
+                {
+                    "tables": list(test_account_schema.TABLES),
+                    "functions": list(test_account_schema.FUNCTIONS),
+                },
+            ),
+            (
+                "language_versions",
+                report_language_catalog.LANGUAGE_CATALOG_SQL,
+                {"tables": [], "functions": list(report_language_catalog.FUNCTIONS)},
+            ),
+        ):
+            result = connection.execute(
+                query.replace(":tables", "%(tables)s").replace(
+                    ":functions", "%(functions)s"
+                ),
+                parameters,
+            ).fetchone()
+            if result is None:
+                raise DisablementError("denied")
+            additions[key] = next(iter(result.values()))
+        snapshot = {"base": snapshot, **additions}
+        expected = report_language_catalog.LANGUAGE_CATALOG_SHA256
     if catalog_fingerprint(snapshot) != expected:
         raise DisablementError("denied")
 
@@ -453,6 +495,7 @@ def admit_operator(connection: Connection, request: DisablementRequest) -> None:
         "gml-security-v8-discovery-alias",
         "gml-security-v9-report-translation",
         "gml-security-v10-joint-recovery",
+        "gml-security-v11-language-versions",
     }:
         _password_catalog(connection, revision)
     elif revision in {REVISION, "r4it0016"}:

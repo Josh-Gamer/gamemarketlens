@@ -6,6 +6,7 @@ import { AccountSessionBoundary } from "./AccountSessionBoundary";
 import { BffTransport } from "./bffTransport";
 import { JointReportResult } from "./JointReportResult";
 import { jointDetail, jointFixture } from "./test/jointFixture";
+import { completedLanguage, languageRevision } from "./test/reportLanguageVersionsFixture";
 
 const value = jointFixture(), saved = jointDetail(value), id = saved.summary.report_id;
 const bytes = new TextEncoder().encode("%PDF-1.7 synthetic boundary fixture");
@@ -56,7 +57,13 @@ async function mountPdf(next: () => Promise<Response>) {
     if (String(input) === `/api/v1/reports/${id}/presentation`) return Promise.resolve(new Response(
       JSON.stringify({ data: null, warnings: [], errors: [{ code: "report_not_found" }] }),
       { status: 404, headers: { "Content-Type": "application/json" } }));
-    expect(String(input)).toBe(`/api/v1/reports/${id}/pdf`);
+    if (String(input) === `/api/v1/reports/${id}/translation?language=en`) {
+      const language = completedLanguage("en");
+      return Promise.resolve(new Response(JSON.stringify({ data: { ...language,
+        report: { ...value, reader_language: "en", presentation: language.report!.presentation }
+      }, warnings: [], errors: [] }), { headers: { "Content-Type": "application/json" } }));
+    }
+    expect(String(input)).toBe(`/api/v1/reports/${id}/pdf?language=en&revision=` + languageRevision(1));
     return next();
   });
   vi.stubGlobal("fetch", fetcher);
@@ -68,7 +75,9 @@ async function mountPdf(next: () => Promise<Response>) {
   expect(fetcher.mock.calls.filter(([path]) => String(path).endsWith("/presentation"))).toHaveLength(1);
   const header = artworkStatus.closest("header");
   expect(header).not.toBeNull();
-  return { account, fetcher, button: within(header!).getByRole("button", { name: "Download PDF" }) };
+  const button = within(header!).getByRole("button", { name: "Download PDF" });
+  await waitFor(() => expect(button).toBeEnabled());
+  return { account, fetcher, button };
 }
 
 function pdfStatus(message: string) {
@@ -94,7 +103,7 @@ it.each(["origin", "cloudflare"])("%s: debounces report clicks and releases the 
   fireEvent.click(button); fireEvent.click(button);
   expect(button).toBeDisabled(); expect(screen.getByText("Preparing GameMarketLens PDF…")).toBeVisible();
   await act(async () => { done(new Response(bytes, { headers: replyHeaders })); });
-  expect(fetcher.mock.calls.filter(([path]) => String(path).endsWith("/pdf"))).toHaveLength(1);
+  expect(fetcher.mock.calls.filter(([path]) => String(path).includes("/pdf?"))).toHaveLength(1);
   expect(click).toHaveBeenCalledTimes(1); expect(create).toHaveBeenCalledTimes(1);
   const anchor = click.mock.instances[0];
   if (!(anchor instanceof HTMLAnchorElement)) throw new Error("Expected PDF download anchor");
@@ -132,7 +141,7 @@ it("aborts pending PDF on invalidation without creating a Blob from the old resp
   const create = vi.fn(); Object.defineProperty(URL, "createObjectURL", { configurable: true, value: create });
   const { account, fetcher, button } = await mountPdf(() => new Promise<Response>((r) => { done = r; }));
   fireEvent.click(button); act(() => account.dispose());
-  expect(fetcher.mock.calls.find(([path]) => String(path).endsWith("/pdf"))![1]!.signal!.aborted).toBe(true);
+  expect(fetcher.mock.calls.find(([path]) => String(path).includes("/pdf?"))![1]!.signal!.aborted).toBe(true);
   await act(async () => { done(new Response(bytes, { headers })); });
   expect(create).not.toHaveBeenCalled();
 });
@@ -143,6 +152,6 @@ it("shows a bounded busy failure without automatic retries", async () => {
     { status: 409, headers: { "Content-Type": "application/json" } }));
   fireEvent.click(button);
   await waitFor(() => expect(pdfStatus("Another PDF is being prepared. Try again after it finishes.")).toHaveTextContent("Another PDF"));
-  expect(fetcher.mock.calls.filter(([path]) => String(path).endsWith("/pdf"))).toHaveLength(1);
+  expect(fetcher.mock.calls.filter(([path]) => String(path).includes("/pdf?"))).toHaveLength(1);
   expect(fetcher.mock.calls.filter(([path]) => String(path).endsWith("/presentation"))).toHaveLength(1);
 });

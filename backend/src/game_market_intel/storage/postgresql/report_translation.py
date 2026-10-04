@@ -23,6 +23,7 @@ from game_market_intel.research_reports.report_history_validation import (
 )
 from game_market_intel.research_reports.report_language import (
     PRESENTATION_VERSION,
+    ReportLanguage,
     TranslationVersion,
 )
 from game_market_intel.research_reports.report_translation_record import (
@@ -30,6 +31,10 @@ from game_market_intel.research_reports.report_translation_record import (
     TranslationBinding,
 )
 from game_market_intel.research_reports.translation_attempt import TranslationAttempt
+from game_market_intel.research_reports.translation_revision import (
+    TranslationMode,
+    TranslationRevision,
+)
 from game_market_intel.storage.postgresql.password_authorization import (
     require_transaction_authorization,
 )
@@ -81,19 +86,33 @@ class PostgresqlReportTranslationRepository:
         prior_attempt: UUID | None = None,
         amount: int | None = None,
         payload: bytes | None = None,
+        language: ReportLanguage | None = None,
+        mode: TranslationMode | None = None,
     ) -> StoredTranslationAttempt | None:
         require_report_id(report_id)
+        if mode is not None and (language is None or action != "reserve"):
+            raise ResearchCostUnavailable()
+        if language is not None and (
+            language not in {"en", "zh-CN", "zh-TW"}
+            or (binding is not None and binding.language != language)
+            or (action == "reserve" and mode not in {"add", "retry", "retranslate"})
+        ):
+            raise ResearchCostUnavailable()
         if binding is not None and (
             binding.owner_user_id != self._owner or binding.report_id != report_id
         ):
             raise ResearchCostUnavailable()
         self._bound()
+        statement = (
+            "SELECT gmi.report_translation_command(:owner,:report,:attempt,:action,"
+            ":prior,CAST(:binding AS jsonb),CAST(:policy AS jsonb),:amount,:payload)"
+            if language is None
+            else "SELECT gmi.report_translation_version_command("
+            ":owner,:report,:attempt,:action,:prior,CAST(:binding AS jsonb),"
+            "CAST(:policy AS jsonb),:amount,:payload,:language,:mode)"
+        )
         result = self._session.execute(
-            text(
-                "SELECT gmi.report_translation_command(:owner,:report,:attempt,:action,"
-                ":prior,CAST(:binding AS jsonb),CAST(:policy AS jsonb),"
-                ":amount,:payload)"
-            ),
+            text(statement),
             {
                 "owner": self._owner,
                 "report": report_id,
@@ -104,6 +123,8 @@ class PostgresqlReportTranslationRepository:
                 "policy": policy.model_dump_json() if policy is not None else None,
                 "amount": amount,
                 "payload": payload,
+                "language": language,
+                "mode": mode,
             },
         ).scalar_one()
         if result == {"outcome": "authentication_required"}:
@@ -123,6 +144,7 @@ class PostgresqlReportTranslationRepository:
             or receipt.binding.report_id != report_id
             or (attempt_id is not None and receipt.attempt_id != attempt_id)
             or (binding is not None and receipt.binding != binding)
+            or (language is not None and receipt.binding.language != language)
             or (policy is not None and returned_policy != policy)
             or returned_policy.translation_output is None
         ):
@@ -145,6 +167,78 @@ class PostgresqlReportTranslationRepository:
         ).scalar_one()
         if payload is None:
             return None
-        return SavedReportTranslation.read_artifact(
+        saved = SavedReportTranslation.read_artifact(
             payload, owner=self._owner, canonical=canonical
         )
+        return saved
+
+    def read_version(
+        self,
+        binding: TranslationBinding,
+        canonical: bytes,
+        *,
+        revision: UUID | None = None,
+    ) -> SavedReportTranslation | None:
+        binding.require_original(
+            self._owner, canonical, version="joint-report-translation-v1"
+        )
+        self._bound()
+        require_transaction_authorization(self._session, self._owner)
+        payload = self._session.execute(
+            text(
+                "SELECT gmi.read_report_translation_version("
+                ":owner,:report,:language,:revision)"
+            ),
+            {
+                "owner": self._owner,
+                "report": binding.report_id,
+                "language": binding.language,
+                "revision": revision,
+            },
+        ).scalar_one()
+        if payload is None:
+            return None
+        saved = SavedReportTranslation.read_artifact(
+            payload, owner=self._owner, canonical=canonical
+        )
+        if saved.binding.language != binding.language or (
+            revision is not None and saved.attempt_id != revision
+        ):
+            raise ResearchCostUnavailable()
+        return saved
+
+    def revisions(
+        self,
+        report_id: str,
+        language: ReportLanguage,
+        *,
+        before: UUID | None = None,
+    ) -> tuple[TranslationRevision, ...]:
+        require_report_id(report_id)
+        if language not in {"en", "zh-CN", "zh-TW"}:
+            raise ResearchCostUnavailable()
+        self._bound()
+        require_transaction_authorization(self._session, self._owner)
+        rows = self._session.execute(
+            text(
+                "SELECT gmi.list_report_translation_revisions("
+                ":owner,:report,:language,:before)"
+            ),
+            {
+                "owner": self._owner,
+                "report": report_id,
+                "language": language,
+                "before": before,
+            },
+        ).scalar_one()
+        if type(rows) is not list or len(rows) > 21:
+            raise ResearchCostUnavailable()
+        result = tuple(
+            TranslationRevision.model_validate_json(json.dumps(row)) for row in rows
+        )
+        keys = tuple((row.created_at, row.revision_id.int) for row in result)
+        if len(set(row.revision_id for row in result)) != len(result) or keys != tuple(
+            sorted(keys, reverse=True)
+        ):
+            raise ResearchCostUnavailable()
+        return result

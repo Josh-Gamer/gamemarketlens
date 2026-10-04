@@ -27,6 +27,7 @@ from game_market_intel.research_reports.joint_report import JointReportExport
 from game_market_intel.research_reports.providers.openai_provider import OpenAIClient
 from game_market_intel.research_reports.report_language import (
     JointReportPresentation,
+    ReportLanguage,
     ReportTranslation,
     translation_sources,
 )
@@ -35,6 +36,7 @@ from game_market_intel.research_reports.report_translation_record import (
     TranslationBinding,
 )
 from game_market_intel.research_reports.translation_attempt import TranslationAttempt
+from game_market_intel.research_reports.translation_revision import TranslationMode
 from game_market_intel.services.owned_report_translation import (
     OwnedReportTranslationService,
     TranslationExecutionFailed,
@@ -141,7 +143,10 @@ class FakeTranslation(OwnedReportTranslationService):
         prior_attempt: UUID | None = None,
         cancelled: Callable[[], bool] = lambda: False,
         on_response: Callable[[ProviderResponseMetadata], None] | None = None,
+        language: ReportLanguage | None = None,
+        mode: TranslationMode | None = None,
     ) -> TranslationView:
+        assert language is None and mode is None
         assert self.memory.active == 0 and not cancelled()
         assert prior_attempt is None
         assert on_response is not None

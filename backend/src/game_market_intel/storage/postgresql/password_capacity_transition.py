@@ -41,6 +41,7 @@ def expand_password_revalidation(
         "gml-security-v8-discovery-alias",
         "gml-security-v9-report-translation",
         "gml-security-v10-joint-recovery",
+        "gml-security-v11-language-versions",
     }:
         raise ValueError("Public-test capacity migration is required.")
     admit_password_catalog(connection, revision=revision)

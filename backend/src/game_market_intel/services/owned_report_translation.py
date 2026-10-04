@@ -26,13 +26,24 @@ from game_market_intel.research_reports.cost_provider import (
 )
 from game_market_intel.research_reports.joint_report import JointReportExport
 from game_market_intel.research_reports.joint_translation import translate_joint_report
+from game_market_intel.research_reports.original_report_language import (
+    original_has_language,
+)
 from game_market_intel.research_reports.providers.openai_provider import OpenAIClient
-from game_market_intel.research_reports.report_language import translation_sources
+from game_market_intel.research_reports.report_language import (
+    ReportLanguage,
+    missing_reader_translations,
+    translation_sources,
+)
 from game_market_intel.research_reports.report_translation_record import (
     SavedReportTranslation,
     TranslationBinding,
 )
 from game_market_intel.research_reports.translation_attempt import TranslationAttempt
+from game_market_intel.research_reports.translation_revision import (
+    TranslationMode,
+    TranslationRevision,
+)
 from game_market_intel.storage.postgresql.report_translation import (
     PostgresqlReportTranslationRepository,
     TranslationAction,
@@ -59,6 +70,8 @@ class TranslationView:
     report: JointReportExport
     attempt: TranslationAttempt | None
     saved: SavedReportTranslation | None
+    latest_complete: bool | None = None
+    blocking_attempt: TranslationAttempt | None = None
 
 
 class TranslationExecutionFailed(RuntimeError):
@@ -77,8 +90,11 @@ class _Execution:
         factory: Callable[[UUID], TranslationUnitOfWork],
         binding: TranslationBinding,
         operation: ResearchCostOperation,
+        *,
+        language: ReportLanguage | None = None,
     ) -> None:
         self.factory, self.binding, self.operation = factory, binding, operation
+        self.language = language
 
     def command(
         self,
@@ -103,6 +119,7 @@ class _Execution:
                     policy=operation.policy,
                     amount=amount,
                     payload=payload,
+                    language=self.language,
                 )
                 if result is None:
                     raise ResearchCostUnavailable()
@@ -170,6 +187,102 @@ class OwnedReportTranslationService:
             reader = saved.reader_view(owner, canonical) if saved else original
             return TranslationView(canonical, reader, attempt, saved)
 
+    def read_initial(self, owner: UUID, report_id: str) -> TranslationView:
+        with self._factory(owner) as uow:
+            canonical = uow.automatic_reports.read_active(report_id).report_json_bytes
+            original = JointReportExport.model_validate_json(canonical)
+        return self.read_language(
+            owner, report_id, original.descriptor.report_language or "en"
+        )
+
+    def read_language(
+        self,
+        owner: UUID,
+        report_id: str,
+        language: ReportLanguage,
+        *,
+        revision: UUID | None = None,
+    ) -> TranslationView:
+        """Read a saved revision independently of a newer attempt's result."""
+        with self._factory(owner) as uow:
+            canonical = uow.automatic_reports.read_active(report_id).report_json_bytes
+            original = JointReportExport.model_validate_json(canonical)
+            binding = TranslationBinding.for_original(
+                owner,
+                canonical,
+                version="joint-report-translation-v1",
+                language=language,
+            )
+            latest = uow.report_translation.command(
+                report_id, None, "inspect", language=language
+            )
+            saved = uow.report_translation.read_version(
+                binding, canonical, revision=revision
+            )
+            attempt = latest.receipt if latest is not None else None
+            if revision is not None and saved is None:
+                raise ResearchCostUnavailable()
+            if saved is not None:
+                recorded = uow.report_translation.command(
+                    report_id, saved.attempt_id, "inspect", language=language
+                )
+                if (
+                    recorded is None
+                    or recorded.receipt.progress != "completed"
+                    or recorded.receipt.binding != saved.binding
+                    or attempt is None
+                ):
+                    raise ResearchCostUnavailable()
+            elif attempt is not None and attempt.progress == "completed":
+                raise ResearchCostUnavailable()
+            latest_complete = None
+            if attempt is not None and attempt.progress == "completed":
+                latest_saved = (
+                    saved
+                    if saved is not None and saved.attempt_id == attempt.attempt_id
+                    else uow.report_translation.read_version(
+                        binding, canonical, revision=attempt.attempt_id
+                    )
+                )
+                if latest_saved is None or latest_saved.binding != attempt.binding:
+                    raise ResearchCostUnavailable()
+                latest_complete = not missing_reader_translations(
+                    latest_saved.presentation,
+                    original.report.structured_facts,
+                    original.report.report_claims,
+                    original.critic_evidence,
+                )
+            active = uow.report_translation.command(report_id, None, "inspect")
+            blocker = (
+                active.receipt
+                if active is not None
+                and active.receipt.progress
+                in {"reserved", "dispatched", "settled", "uncertain"}
+                else None
+            )
+            selected = saved.reader_view(owner, canonical) if saved else original
+            if saved is None and original_has_language(original, language):
+                selected = JointReportExport.model_validate_json(
+                    original.model_copy(
+                        update={"reader_language": language}
+                    ).model_dump_json()
+                )
+            return TranslationView(
+                canonical, selected, attempt, saved, latest_complete, blocker
+            )
+
+    def revisions(
+        self,
+        owner: UUID,
+        report_id: str,
+        language: ReportLanguage,
+        *,
+        before: UUID | None = None,
+    ) -> tuple[TranslationRevision, ...]:
+        with self._factory(owner) as uow:
+            uow.automatic_reports.read_active(report_id)
+            return uow.report_translation.revisions(report_id, language, before=before)
+
     def execute(
         self,
         owner: UUID,
@@ -179,13 +292,24 @@ class OwnedReportTranslationService:
         prior_attempt: UUID | None = None,
         cancelled: Callable[[], bool] = lambda: False,
         on_response: Callable[[ProviderResponseMetadata], None] | None = None,
+        language: ReportLanguage | None = None,
+        mode: TranslationMode | None = None,
     ) -> TranslationView:
-        """One author action; only a known failed prior permits a new attempt."""
-        if cancelled():
+        """One explicit action, atomically compared with its previous attempt."""
+        if cancelled() or (
+            (language is None and mode is not None)
+            or (language is not None and mode not in {"add", "retry", "retranslate"})
+        ):
             raise ResearchCostUnavailable()
         proof = current_authorization()
         if proof is None or proof.owner != owner:
             raise ResearchCostUnavailable()
+        if language is not None and mode == "add" and prior_attempt is None:
+            initial = self.read_language(owner, report_id, language)
+            if initial.attempt is None and original_has_language(
+                initial.report, language
+            ):
+                return initial
         attempt_id = self._new_id()
         commit_attempted = False
         try:
@@ -193,8 +317,35 @@ class OwnedReportTranslationService:
                 canonical = uow.automatic_reports.read_active(
                     report_id
                 ).report_json_bytes
-                binding = TranslationBinding.for_original(owner, canonical)
+                binding = TranslationBinding.for_original(
+                    owner, canonical, language=language
+                )
                 original = binding.require_original(owner, canonical)
+                if language is not None and mode == "retry":
+                    previous = uow.report_translation.command(
+                        report_id, prior_attempt, "inspect", language=language
+                    )
+                    if (
+                        previous is not None
+                        and previous.receipt.progress == "completed"
+                    ):
+                        old = uow.report_translation.read_version(
+                            TranslationBinding.for_original(
+                                owner,
+                                canonical,
+                                version="joint-report-translation-v1",
+                                language=language,
+                            ),
+                            canonical,
+                            revision=previous.receipt.attempt_id,
+                        )
+                        if old is None or not missing_reader_translations(
+                            old.presentation,
+                            original.report.structured_facts,
+                            original.report.report_claims,
+                            original.critic_evidence,
+                        ):
+                            raise ResearchCostUnavailable()
                 policy = uow.report_translation.policy()
                 stored = uow.report_translation.command(
                     report_id,
@@ -203,6 +354,8 @@ class OwnedReportTranslationService:
                     binding=binding,
                     policy=policy,
                     prior_attempt=prior_attempt,
+                    language=language,
+                    mode=mode,
                 )
                 if stored is None or stored.receipt.progress != "reserved":
                     raise ResearchCostUnavailable()
@@ -215,7 +368,7 @@ class OwnedReportTranslationService:
         operation = ResearchCostOperation(
             attempt_id, owner, policy, authorization=proof
         )
-        execution = _Execution(self._factory, binding, operation)
+        execution = _Execution(self._factory, binding, operation, language=language)
 
         def check_cancelled() -> None:
             if cancelled():
@@ -265,4 +418,8 @@ class OwnedReportTranslationService:
                 pass
             raise TranslationExecutionFailed(failed) from None
         # Independent read and current authorization gate after the model request.
-        return self.read(owner, report_id)
+        return (
+            self.read(owner, report_id)
+            if language is None
+            else self.read_language(owner, report_id, language)
+        )

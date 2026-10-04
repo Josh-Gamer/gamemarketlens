@@ -43,12 +43,19 @@ class TranslationBinding(Closed):
         canonical: bytes,
         *,
         version: TranslationVersion = PRESENTATION_VERSION,
+        language: ReportLanguage | None = None,
     ) -> TranslationBinding:
         if type(owner) is not UUID:
             raise ValueError("Translation requires its exact owner.")
         original = _original(canonical)
-        language = original.descriptor.report_language
-        if language is None or original.presentation is not None:
+        target = (
+            language if language is not None else original.descriptor.report_language
+        )
+        if (
+            target is None
+            or original.presentation is not None
+            or original.reader_language is not None
+        ):
             raise ValueError("Translation requires an untranslated declared original.")
         units = translation_sources(
             original.report.structured_facts,
@@ -76,7 +83,7 @@ class TranslationBinding(Closed):
             owner_user_id=owner,
             report_id=original.report.report_id,
             canonical_sha256=hashlib.sha256(canonical).hexdigest(),
-            language=language,
+            language=target,
             sources_sha256=hashlib.sha256(source_bytes).hexdigest(),
         )
 
@@ -87,7 +94,9 @@ class TranslationBinding(Closed):
         *,
         version: TranslationVersion = PRESENTATION_VERSION,
     ) -> JointReportExport:
-        if self != self.for_original(owner, canonical, version=version):
+        if self != self.for_original(
+            owner, canonical, version=version, language=self.language
+        ):
             raise ValueError("Translation binding differs from the saved original.")
         return _original(canonical)
 
@@ -127,6 +136,8 @@ class SavedReportTranslation(Closed):
         )
         raw = original.model_dump(mode="json")
         raw["presentation"] = self.presentation.model_dump(mode="json")
+        if self.binding.language != original.descriptor.report_language:
+            raw["reader_language"] = self.binding.language
         return JointReportExport.model_validate_json(json.dumps(raw))
 
     def artifact_bytes(self, *, owner: UUID, canonical: bytes) -> bytes:

@@ -51,6 +51,13 @@ from game_market_intel.storage.postgresql.password_revalidation_catalog import (
 from game_market_intel.storage.postgresql.report_family_catalog import (
     admit_report_family_catalog,
 )
+from game_market_intel.storage.postgresql.report_language_catalog import (
+    FUNCTIONS as LANGUAGE_FUNCTIONS,
+)
+from game_market_intel.storage.postgresql.report_language_catalog import (
+    LANGUAGE_SECURITY_CONTRACT,
+    admit_language_catalog,
+)
 from game_market_intel.storage.postgresql.report_translation_catalog import (
     FUNCTIONS as TRANSLATION_FUNCTIONS,
 )
@@ -327,7 +334,9 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                     )
 
                     profile = latest_security_profile(connection)
-                    if profile == JOINT_RECOVERY_SECURITY_CONTRACT:
+                    if profile == LANGUAGE_SECURITY_CONTRACT:
+                        admit_language_catalog(connection)
+                    elif profile == JOINT_RECOVERY_SECURITY_CONTRACT:
                         admit_joint_recovery_catalog(connection)
                     elif profile == TRANSLATION_SECURITY_CONTRACT:
                         admit_translation_catalog(connection)
@@ -360,6 +369,7 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                         ALIAS_SECURITY_CONTRACT,
                         TRANSLATION_SECURITY_CONTRACT,
                         JOINT_RECOVERY_SECURITY_CONTRACT,
+                        LANGUAGE_SECURITY_CONTRACT,
                     }
                     or len(recovery_rows) != 1
                     or tuple(recovery_rows[0][1:5])
@@ -377,6 +387,7 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                     not in {
                         TRANSLATION_SECURITY_CONTRACT,
                         JOINT_RECOVERY_SECURITY_CONTRACT,
+                        LANGUAGE_SECURITY_CONTRACT,
                     }
                     or len(translation_rows) != len(TRANSLATION_TABLES)
                     or any(
@@ -396,7 +407,11 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
             if test_account_rows:
                 if (
                     not private_rows
-                    or profile != JOINT_RECOVERY_SECURITY_CONTRACT
+                    or profile
+                    not in {
+                        JOINT_RECOVERY_SECURITY_CONTRACT,
+                        LANGUAGE_SECURITY_CONTRACT,
+                    }
                     or len(test_account_rows) != len(TEST_ACCOUNT_TABLES)
                     or any(
                         tuple(row[1:5]) != ("r", True, True, "gmi_schema_owner")
@@ -429,6 +444,7 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                         ALIAS_SECURITY_CONTRACT,
                         TRANSLATION_SECURITY_CONTRACT,
                         JOINT_RECOVERY_SECURITY_CONTRACT,
+                        LANGUAGE_SECURITY_CONTRACT,
                     }
                     or len(prepared_rows) != 1
                     or tuple(prepared_rows[0][1:5])
@@ -574,6 +590,7 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                     admitted_profile
                     in {
                         TRIAL_SECURITY_CONTRACT,
+                        LANGUAGE_SECURITY_CONTRACT,
                         TRANSLATION_SECURITY_CONTRACT,
                         JOINT_RECOVERY_SECURITY_CONTRACT,
                         PRIVATE_SECURITY_CONTRACT,
@@ -588,6 +605,7 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                 != (
                     admitted_profile
                     in {
+                        LANGUAGE_SECURITY_CONTRACT,
                         TRANSLATION_SECURITY_CONTRACT,
                         JOINT_RECOVERY_SECURITY_CONTRACT,
                         PRIVATE_SECURITY_CONTRACT,
@@ -750,7 +768,9 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                     "WHERE n.nspname='gmi' "
                     "ORDER BY p.proname, p.oid LIMIT "
                     + (
-                        "86"
+                        "89"
+                        if admitted_profile == LANGUAGE_SECURITY_CONTRACT
+                        else "86"
                         if test_account_rows
                         else "83"
                         if translation_rows
@@ -780,6 +800,7 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                 ALIAS_SECURITY_CONTRACT,
                 TRANSLATION_SECURITY_CONTRACT,
                 JOINT_RECOVERY_SECURITY_CONTRACT,
+                LANGUAGE_SECURITY_CONTRACT,
             }:
                 marker = [row for row in functions if row[0] == SECURITY_FUNCTION]
                 if len(marker) != 1 or marker[0][4] or marker[0][5]:
@@ -800,6 +821,19 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                         raise BffDatabaseAdmissionError()
                 functions = [
                     row for row in functions if row[0] not in TEST_ACCOUNT_FUNCTIONS
+                ]
+            if admitted_profile == LANGUAGE_SECURITY_CONTRACT:
+                language_functions = [
+                    row for row in functions if row[0] in LANGUAGE_FUNCTIONS
+                ]
+                if len(language_functions) != len(LANGUAGE_FUNCTIONS) or any(
+                    row[4] != (category == "authenticated")
+                    or row[5] != (category == "authenticated")
+                    for row in language_functions
+                ):
+                    raise BffDatabaseAdmissionError()
+                functions = [
+                    row for row in functions if row[0] not in LANGUAGE_FUNCTIONS
                 ]
             if translation_rows:
                 translation_functions = [

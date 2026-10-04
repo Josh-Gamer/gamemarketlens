@@ -1,0 +1,39 @@
+/** Finite selectors only; never accept a caller-provided URL or query string. */
+import { uuid } from "./bffWire";
+import type { ReportLanguage } from "./reportLanguage";
+
+export interface ReportLanguageSelection {
+  language: ReportLanguage;
+  revision?: string;
+  before?: string;
+}
+export function isReportLanguage(value: unknown): value is ReportLanguage {
+  return value === "en" || value === "zh-CN" || value === "zh-TW";
+}
+export const revisionId = (value: unknown): value is string =>
+  uuid(value) && value !== "00000000-0000-0000-0000-000000000000";
+
+/** Report-page links contain only finite language/revision selectors, never private text. */
+export function languageFromSearch(search: string): ReportLanguageSelection | undefined {
+  const query = new URLSearchParams(search), language = query.get("language");
+  if (!isReportLanguage(language) || query.getAll("language").length !== 1 ||
+      [...query.keys()].some(key => key !== "language" && key !== "revision") ||
+      query.getAll("revision").length > 1) return undefined;
+  const revision = query.get("revision");
+  if (revision !== null && !revisionId(revision)) return undefined;
+  return { language, ...(revision ? { revision } : {}) };
+}
+
+export function languageQuery(selection?: ReportLanguageSelection, history = false): string {
+  if (selection === undefined) return "";
+  if (!isReportLanguage(selection.language) ||
+      Object.keys(selection).some(key => !["language", "revision", "before"].includes(key)) ||
+      selection.revision !== undefined && !revisionId(selection.revision) ||
+      selection.before !== undefined && (!history || !revisionId(selection.before)) ||
+      selection.revision !== undefined && selection.before !== undefined) {
+    throw new Error("Invalid report language selection.");
+  }
+  return "?language=" + selection.language +
+    (selection.revision !== undefined ? "&revision=" + selection.revision :
+      selection.before !== undefined ? "&before=" + selection.before : "");
+}

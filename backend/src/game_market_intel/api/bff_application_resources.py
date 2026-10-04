@@ -313,6 +313,7 @@ class BffApplicationResources:
         self._trial_schema = False
         self._discovery_alias_schema = False
         self._translation_schema = False
+        self._language_versions_schema = False
         self._joint_schema = False
         self._itad_schema = False
         self._opencritic_schema = False
@@ -380,6 +381,7 @@ class BffApplicationResources:
                         "gml-security-v8-discovery-alias",
                         "gml-security-v9-report-translation",
                         "gml-security-v10-joint-recovery",
+                        "gml-security-v11-language-versions",
                     }
                     else admitted_profile
                 )
@@ -394,16 +396,22 @@ class BffApplicationResources:
                         "gml-security-v8-discovery-alias",
                         "gml-security-v9-report-translation",
                         "gml-security-v10-joint-recovery",
+                        "gml-security-v11-language-versions",
                     }
                     self._discovery_alias_schema = admitted_profile in {
                         "gml-security-v8-discovery-alias",
                         "gml-security-v9-report-translation",
                         "gml-security-v10-joint-recovery",
+                        "gml-security-v11-language-versions",
                     }
                     self._translation_schema = admitted_profile in {
                         "gml-security-v9-report-translation",
                         "gml-security-v10-joint-recovery",
+                        "gml-security-v11-language-versions",
                     }
+                    self._language_versions_schema = (
+                        admitted_profile == "gml-security-v11-language-versions"
+                    )
                     self._itad_schema = admitted_revision in {
                         "r4it0016",
                         "r5ps0017",
@@ -710,6 +718,7 @@ class BffApplicationResources:
                         clock=self._factories.utc_clock,
                     ),
                     translation_client,
+                    language_versions=self._language_versions_schema,
                 )
             runtime = await build_report_history_bff_runtime(
                 replace(config.http, password_candidate=password_active),
@@ -768,6 +777,7 @@ class BffApplicationResources:
             self._joint_sources = None
             self._joint_schema = False
             self._translation_schema = False
+            self._language_versions_schema = False
             self._password_gateway = None
             self._itad_schema = False
             self._opencritic_schema = False

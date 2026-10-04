@@ -13,6 +13,7 @@ import { jointDetail, jointFixture, jointRun } from "./test/jointFixture";
 import childFixture from "./test/joint-child.json";
 import { InterfaceLanguageProvider, formatUi } from "./i18n/InterfaceLanguage";
 import { LanguageSwitcher } from "./i18n/LanguageSwitcher";
+import { pendingLanguage } from "./test/reportLanguageVersionsFixture";
 
 const accounts: AccountSession[] = [];
 afterEach(() => { act(() => accounts.forEach((a) => a.dispose())); accounts.length = 0; vi.restoreAllMocks(); });
@@ -224,10 +225,13 @@ it.each(["en", "zh-CN", "zh-TW"] as const)("defaults a private report to %s and 
     const path = String(input);
     if (path === "/api/v1/session") return Promise.resolve(json(active));
     if (path === "/api/v1/reports") return Promise.resolve(json({ reports: [], active_count: 0, next_cursor: null, retention }));
-    if (path === "/api/v1/reports/" + id + "/translation") {
+    if (path === "/api/v1/reports/" + id + "/translation?language=" + language) {
       translationRequests.push(init!);
-      return Promise.resolve(json({ report_id: id, language, state: "failed_before_dispatch",
-        attempt_id: "00000000-0000-0000-0000-000000000001", retry_allowed: true, report: null }));
+      const pending = { ...pendingLanguage(language), report_id: id };
+      return Promise.resolve(json(init?.method === "GET" ? pending : {
+        ...pending, state: "failed_before_dispatch", add_allowed: false,
+        attempt_id: "00000000-0000-0000-0000-000000000001", retry_allowed: true
+      }));
     }
     expect(path).toBe("/api/v1/research-reports/available-sources");
     requested.push(JSON.parse(String(init?.body)));
@@ -244,9 +248,9 @@ it.each(["en", "zh-CN", "zh-TW"] as const)("defaults a private report to %s and 
   await screen.findByRole("heading", { name: value.report.research_object.title, level: 2 });
   expect(requested).toEqual([{ selection: identity.selection, report_language: language }]);
   await screen.findByRole("button", { name: formatUi("Retry translation", language) });
-  expect(translationRequests).toHaveLength(1);
-  expect(translationRequests[0].method).toBe("POST");
-  expect(JSON.parse(String(translationRequests[0].body))).toEqual({ prior_attempt: null });
+  expect(translationRequests.map(request => request.method)).toEqual(["GET", "POST"]);
+  expect(translationRequests[0].body).toBeUndefined();
+  expect(JSON.parse(String(translationRequests[1].body))).toEqual({ mode: "add", prior_attempt: null });
   expect(screen.getByRole("heading", { name: value.report.research_object.title, level: 2 })).toHaveFocus();
 });
 
