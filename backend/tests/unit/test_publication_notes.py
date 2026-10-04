@@ -6,6 +6,7 @@ import hashlib
 from datetime import UTC, datetime
 from pathlib import Path
 
+from game_market_intel.publication.dates import reader_note_timestamps
 from game_market_intel.publication.model import from_joint
 from game_market_intel.publication.notes import reader_notes
 from game_market_intel.research_reports.joint_report import JointReportExport
@@ -64,6 +65,29 @@ def test_critic_notes_disclose_limits_and_unknown_denominators() -> None:
     assert any("not positive and negative" in row for row in notes)
     assert reader_notes(saved, saved.report.sections[1]) == ()
     assert reader_notes(saved, section.model_copy(update={"limitation": None})) == ()
+
+
+def test_english_timestamp_display_preserves_unknowns_and_original_note() -> None:
+    note = (
+        "Retrieved 2026-10-04T15:42:03.405977+00:00; "
+        "offer 2026-07-09T09:34:06+02:00; "
+        "updated 2026-10-04T15:42:03Z. "
+        "Date 2026-10-04; no zone 2026-10-04T15:42:03; "
+        "invalid 2026-99-04T15:42:03Z; 14.99 USD; expiry unknown."
+    )
+    expected = (
+        "Retrieved 2026-10-04 15:42 UTC; "
+        "offer 2026-07-09 07:34 UTC; "
+        "updated 2026-10-04 15:42 UTC. "
+        "Date 2026-10-04; no zone 2026-10-04T15:42:03; "
+        "invalid 2026-99-04T15:42:03Z; 14.99 USD; expiry unknown."
+    )
+    saved = JointReportExport.model_validate_json(_original(), strict=True)
+    section = saved.report.sections[1].model_copy(update={"limitation": note})
+    assert reader_notes(saved, section) == (expected,)
+    assert section.limitation == note
+    url = "https://example.invalid/2026-10-04T15:42:03Z/data"
+    assert reader_note_timestamps(url) == url
 
 
 def test_edition_attribution_survives_readable_player_notes() -> None:

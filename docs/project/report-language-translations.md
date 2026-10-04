@@ -4,7 +4,89 @@ Role: current implementation work for approved backlog item14.
 Started October2,2026 from ccdf386aa582206bf1546f01595f0dd1f25ab8b6.
 The preserved draft resumed on codex/report-language-delivery at reconciled
 pushed main40122c1a7ee98ec12d91b214b9ddc37c0ad2f5f5 after item25 live acceptance.
-This is not deployed acceptance or a source/model permission expansion.
+The dated checkpoints below distinguish implementation, deployment and bounded
+live acceptance; no checkpoint expands source/model permissions.
+
+## October4 three-language pilot and display follow-up
+
+Role: bounded live evidence and item14 correction. This supersedes only the
+provider-storage-pending statement in the earlier adoption checkpoint. The
+nine-report batch remains0/9; one separate pre-batch Hollow Knight pilot
+report-6e81eb03d6de was generated once on7bd7600/dep-db1740pmgk9c73d45840,
+with CN initially selected and TW/EN added once each. All three versions have
+one saved current revision; five model calls occurred: extraction, synthesis
+and three translations. No retranslation, retry, report deletion or batch
+generation occurred. Mixed source excerpts required the independently counted
+EN translation rather than treating the mixed original as complete English.
+
+The pilot generation83111267-e1fc-471f-ab2a-96d84c72e10f finished HTTP200
+at15:42:22.219720Z. Research remains dated15:42:06.546343Z. Exact provider
+GET readback returned HTTP200/completed/store=true for all three model stages:
+
+| Stage | Stored response | Actual input / output / total tokens |
+| --- | --- | --- |
+| Extraction | resp_0bc6b62f5c728087006ac273cf58ac87d091fc88302597e91f |9458 /904 /10362 |
+| Synthesis | resp_09fa918c563293a9006ac273d8181487d09c7051c62b35d4e2 |2692 /414 /3106 |
+| Initial CN translation | resp_0a9a65b6890ecd1e006ac273e2cc6487d0abd850756404a299 |2590 /3073 /5663 |
+
+CN input/output22 unit IDs matched exactly. Provider inputs did not include the
+account email. Render diagnostics correlate separate cost/request IDs and
+storage_requested/storage_observed=true. TW requestd148bc14-4d4c-4b3e-8787-a7948fab12b6
+finished200 at15:53:30.652479Z; EN request72162b46-1544-43e2-986c-faeb7a657ecd
+finished200 at15:59:31.169554Z. Their saved response IDs and cost IDs remain in
+the external receipt; their full provider-output readback is not claimed here.
+This confirms new storage only, never recovery of historic missing responses.
+
+Normal Chrome export produced three new files in the resolved Windows Downloads
+Known Folder. CN35pages/1049043bytes, TW35pages/1077758bytes and
+EN34pages/929882bytes have respective SHA256:
+fefd5b532b0a596bcf821705bf0b37ad71487c7b8d9fc7e783feb797fb035042,
+57a14473bdad3da298f32679ac5ec26b47e5051836a01e5af0d4a01158d9baa4,
+1fd523eaac76295c616c864064eb06c7a8df78fdc8296ea37b61bb3c37263391.
+CN all-page overview and pages9/10/14 full-size review found no clipping; its351
+internal destinations have no invalid page references. TW pages1–12 overview
+was reviewed; the remaining TW and EN visual acceptance is pending. CN/TW
+body time strings are readable, the absent-author note occurs once and the
+previous untranslated-excerpt fallback is absent. Native bidirectional clicks,
+reopening/no-new-call proof and retranslation are not closed by these checks.
+A TW sentence retaining a simplified character is a pending quality observation.
+
+EN body inspection found six raw ISO timestamps. English guidance bypassed
+the localized date projection and fell back to the original limitation string.
+The display correction formats only recognized zoned instants into readable UTC;
+invalid/unzoned dates, currency and other wording remain unchanged. Original
+precision and canonical bytes remain intact in the linked appendix. A PDF
+regression checks readable body text, exact original and both link directions.
+CN/TW UI lookup also missed two dictionary keys with leading/trailing spaces;
+the keys now match normalized lookup, with a full dictionary-key invariant.
+
+Focused feedback: the initial47-case backend selection had46 passes and one
+incorrect new fixture assertion; restoring the existing None assertion yielded
+four note-test passes. The new PDF test first failed twice because its synthetic
+export and report Markdown were inconsistent; synchronizing both fields through
+the existing renderer passed the actual PDF test. These were fixture failures,
+not waived assertions. The first PDF-file focused typing command omitted the
+integration-test import directory and reported three missing fixture modules;
+adding the actual test directory to command-scoped MYPYPATH passed. Changed
+Python Ruff and focused typing passed; frontend three-file27-case regression
+passed with canonical workers/isolation/retries.
+Complete suites are NOT RERUN locally — current material CI owns them.
+
+One CDP download wait timed out although fresh file bytes were created; export
+was not repeated. Truncated network buffers and unavailable response bodies are
+excluded from complete capture proof. Separate Render200 and provider GET
+evidence establish only the scopes stated above. The pilot receipt remains
+outside Git, SHA1417ed68b0c68a75459cc68a04254fefe5b11bf6527c7f663716c2874d1aa032.
+The native1920x799 three-language PNG passed signature/chunks/CRC/hash and
+visual checks, SHA85b166c4c815be787ee846f0e51dd964e575f88ddc1d296426a2384ece7b4f4e.
+Private identities, provider bodies and PDFs are not committed.
+
+This small display slice changes no schema, model configuration, source scope,
+permissions or retention. The previous report-panel reflow evidence remains
+applicable; no new font scale, navigation or breakpoint was introduced. Required
+entry/public docs and relocated sample guidance were reviewed without changing
+their stable boundaries. Runtime remains r12lv0041/SC11; delivery, CI, deployment
+and the corrected live EN PDF still require their own evidence.
 
 ## October4 production language-version adoption
 

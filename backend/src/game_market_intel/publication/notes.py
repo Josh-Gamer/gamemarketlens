@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from game_market_intel.publication.copy import publication_text
-from game_market_intel.publication.dates import reader_timestamp
+from game_market_intel.publication.dates import reader_note_timestamps, reader_timestamp
 from game_market_intel.publication.guidance import localized_guidance
 from game_market_intel.research_reports.joint_contract import JointSection
 from game_market_intel.research_reports.joint_report import JointReportExport
@@ -110,4 +110,8 @@ def reader_notes(value: JointReportExport, section: JointSection) -> tuple[str, 
                 else copy("Unknown"),
             ),
         )
-    return localized_guidance(value, section)
+    guidance = localized_guidance(value, section)
+    if guidance:
+        return guidance
+    readable = reader_note_timestamps(section.limitation)
+    return (readable,) if readable != section.limitation else ()

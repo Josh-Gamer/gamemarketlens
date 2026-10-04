@@ -32,7 +32,10 @@ from game_market_intel.publication.engine import (
 from game_market_intel.publication.model import from_joint, public_link
 from game_market_intel.publication.renderer import render_pdf
 from game_market_intel.research_reports.joint_contract import JOINT_SECTIONS
-from game_market_intel.research_reports.joint_report import JointReportExport
+from game_market_intel.research_reports.joint_report import (
+    JointReportExport,
+    render_joint_markdown,
+)
 from tools.verification.publication_fixtures import BASIS, NOW, canonical, prepared
 
 
@@ -156,6 +159,47 @@ def test_canonical_and_limitations_are_never_updated() -> None:
     assert publication.generated_at == original.report.generated_at.isoformat()
     assert hashlib.sha256(data).hexdigest() == digest
     assert JointReportExport.model_validate_json(data) == original
+
+
+def test_english_pdf_uses_readable_note_and_links_to_exact_original() -> None:
+    saved = JointReportExport.model_validate_json(canonical("partial-cover"))
+    note = "Retrieved 2026-10-04T15:42:03.405977+00:00; expiry unknown."
+    sections = tuple(
+        section.model_copy(update={"limitation": note})
+        if section.section_id == "game_profile"
+        else section
+        for section in saved.report.sections
+    )
+    report = saved.report.model_copy(update={"sections": sections})
+    updated = saved.model_copy(update={"report": report})
+    markdown = render_joint_markdown(updated)
+    updated = updated.model_copy(
+        update={
+            "report": report.model_copy(update={"markdown": markdown}),
+            "markdown": markdown,
+        }
+    )
+    data = updated.model_dump_json().encode()
+    publication, assets = prepared("partial-cover", original=data)
+    reader = PdfReader(io.BytesIO(render_pdf(publication, assets)))
+    readable = "Retrieved 2026-10-04 15:42 UTC; expiry unknown."
+    page_text = [" ".join(page.extract_text().split()) for page in reader.pages]
+    body_index = next(i for i, text in enumerate(page_text) if readable in text)
+    original_index = next(i for i, text in enumerate(page_text) if note in text)
+    assert original_index > body_index
+    assert note not in " ".join(page_text[:original_index])
+    assert sum(text.count(note) for text in page_text) == 1
+    for source, target in ((body_index, original_index), (original_index, body_index)):
+        destination_page = reader.pages[target].indirect_reference
+        assert destination_page is not None
+        assert any(
+            (destination := reference.get_object().get("/Dest"))
+            and destination[0].idnum == destination_page.idnum
+            for reference in reader.pages[source].get("/Annots", [])
+        )
+    assert publication.canonical_sha256 == hashlib.sha256(data).hexdigest()
+    profile = next(s for s in publication.sections if s.key == "game_profile")
+    assert profile.limitation == note
 
 
 def test_no_admission_does_not_read_keys_or_build_client() -> None:

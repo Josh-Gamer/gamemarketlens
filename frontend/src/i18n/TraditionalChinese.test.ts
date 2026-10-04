@@ -10,6 +10,7 @@ it("keeps complete case-sensitive catalog keys and interpolation placeholders", 
   const placeholders = (value: string) => [...value.matchAll(/\{([a-zA-Z][a-zA-Z0-9]*)\}/g)].map(match => match[1]).sort();
   for (const [key, value] of Object.entries(traditional)) {
     expect(value.length, key).toBeGreaterThan(0);
+    expect(key, "Catalog keys must match the normalized lookup").toBe(key.replace(/\s+/g, " ").trim());
     expect(placeholders(value), key).toEqual(placeholders(simplified[key]));
   }
 });
@@ -21,4 +22,8 @@ it("uses reviewed Traditional interface terminology and leaves source values unc
     .toBe("打開已儲存報告：游戏 Game 遊戲");
   expect(translateUi("An original quotation 游戏 遊戲", "zh-TW")).toBe("An original quotation 游戏 遊戲");
   expect(translateUi("constructor", "zh-TW")).toBe("constructor");
+  expect(translateUi("Original language: ", "zh-CN")).toBe("原文语言： ");
+  expect(translateUi("Original language: ", "zh-TW")).toBe("原文語言： ");
+  expect(translateUi(" Reduce saved reports to fewer than five before creating a new one.", "zh-CN"))
+    .toBe(" 请将已保存的报告减少至五份以下，再创建新报告。");
 });
