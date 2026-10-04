@@ -2,6 +2,20 @@
 
 Status: bounded historical entries with compatibility navigation. The [handoff](../../PROJECT_HANDOFF.md) owns current adopted facts. Historical approvals/windows cannot be inherited.
 
+## October4 UTC — Item14 stored three-language pilot and PDF follow-up
+
+[The primary pilot record](../project/report-language-translations.md#october4-three-language-pilot-and-display-follow-up)
+records one independent pre-batch report, three complete languages, four
+translation revisions and six stored model calls. Source/date display material
+0783f09 passed backend CI37219078917 (11024 passes/two skips) and auto-deployed
+Live17:12:53Z; the preceding full ca5621f CI passed all frontend/extension/build
+gates. Evidence1737dce reached main through feature/FF/push. One pre-auth401,
+subsequent successful TW retranslation, preserved older revision, read-only
+switching and all106 fresh PDF page overviews are separately evidenced.
+Native EN p3→25→3 and earlier CN/TW clicks passed within their file scopes;
+Save As was not exercised. Runtime r12lv0041/SC11 and permissions unchanged.
+All prior failures remain. The nine-report batch is0/9; the pilot is excluded.
+
 ## October4 UTC — Item14 same-report language versions
 
 [The language-version checkpoint](../project/report-language-translations.md#october4--same-report-language-versions-implementation-checkpoint)

@@ -6,60 +6,43 @@ This is a rolling snapshot, not an append-only history. Start with [AGENTS](AGEN
 
 ## Fresh authority and baseline
 
-The item14 same-report language-version supplement is delivered through
-codex/report-language-versions/FF/main at
-09ce4b67566253e86d261f410e81b19c4ab660b0, after material a965c7a/c47bbdc.
-[Its primary checkpoint](docs/project/report-language-translations.md#october4--same-report-language-versions-implementation-checkpoint)
-owns immutable originals, independent EN/CN/TW attempts/revisions, explicit
-add/retry/retranslation, paged history, selected-version links/PDF and retained
-earlier complete versions. Initial CI typing and ten stale migration-graph
-assertions failed and were corrected without relaxing predecessor checks.
-Final full CI37211229790/job111462823573 passed11015 backend/two existing skips,
-1127 frontend,162 extension,775-file dual-platform typing, Ruff, guarded CLI
-and all production builds. Complete suites were CI-owned, not repeated locally.
-Native fetch/FETCH_HEAD/main/origin/main/direct remote and connector agreed at
-the material SHA. Manual Render dep-db16ob60tbcc739q1a6g was observed Live
-October4 at15:10:57Z at that SHA. The specific-commit dialog was cancelled
-before action because it would disable auto-deploy; latest-main deployment
-preserved that setting. The150465-byte native PNG passed format/hash/visual
-review, SHA256:14f38f895d3616531e24821e4f3356983b1fd64feac1e63609caeb9ef30cc108.
-Focused tests, task-PG roles/rollback/history/concurrency/deletion,18 browser
-reflow cases and three actual synthetic PDFs passed within their recorded scope.
-The [production adoption record](docs/project/report-language-translations.md#october4-production-language-version-adoption)
-and runtime baseline were delivered atfebfc927804be6fea2f97c30cbb1408e213e512e.
-After the corrected helper rehearsal, one production migration committed
-October4 at15:26:26.244462Z; independent15:28:09.887865Z readback adopted
-r12lv0041/gml-security-v11-language-versions, exact catalog and function changes,
-matching15 key-table digests and no leaked inspection policies. Registration,
-eight-account qualification, original reports/translations, usage and recovery
-rows stayed unchanged. Credential closure15:28:41.619972Z and exact process
-absence passed. Resumed Render dep-db171gp42hec73ebbcp0 at940b99a was Live
-15:30:38Z; its143450-byte native PNG passed byte/hash/visual review.
-No real generation/translation occurred in this supplement. Targeted provider-
-store/language/native-PDF acceptance remains next; the nine-report batch is0/9.
-Earlier account-email200% remains valid for its frozen scope, not this new panel.
+The item14 three-language pilot/display follow-up is delivered through
+codex/report-language-versions/FF/main: runtime0783f0906094a789fff2ca3639422c87cb7d467c
+and evidence1737dce1ae0b1897bc2357f5af7d471411518bb7.
+[The primary record](docs/project/report-language-translations.md#october4-three-language-pilot-and-display-follow-up)
+owns the retained failures, exact call/CI/deployment/PDF receipts and boundaries.
+Final backend CI37219078917 passed11024 tests/two existing skips,778-file
+dual-platform typing, Ruff and guarded CLI. The preceding full ca5621f
+CI37217357111 passed11017 backend/two skips,1127 frontend,162 extension and
+all builds; frontend/extension were scope-skipped on the backend-only follow-up.
+Auto Render dep-db18hebm8hqs73donmu0 was Live October4 at17:12:53Z at0783f09.
+Complete suites remained CI-owned. Native refs and connector agreed before
+the evidence-only follow-through; that follow-through changes no runtime bytes.
 
-Item14 response-storage and diagnostics material1d4a147/e025e4d and
-cb7c32fc54511fcf54be2897441e6fe283d0758e are delivered through feature/FF/main.
-The storage material's CI/deployment receipts remain below. The
-[primary record](docs/project/report-language-translations.md#october4-phase-one--reader-coverage-and-pdf-dates)
-preserves all earlier failures, partial acceptance and protected evidence.
-The website's extraction, synthesis and independent translation calls now require
-store=true; ordinary local/legacy calls remain store=false. Safe diagnostics
-correlate provider response/request IDs with the protected cost operation,
-model/policy, UTC start, elapsed time, HTTP status and bounded transport outcome.
-Unknown usage remains unknown, and no automatic retry was introduced.
-PDF v21 also formats the remaining critic-note and image-provenance dates.
+One separate Hollow Knight pilot is saved with EN/CN/TW complete, CN1/EN1/TW2
+translation revisions and six actual model calls. Independent provider GET
+confirmed completed/store=true for extraction, synthesis and every translation.
+One pre-authentication401 reached no model stage; after the author restored
+login, one TW retranslation succeeded and preserved its earlier version.
+The research date stayed unchanged. Saved-language/history switching and PDF
+exports introduced no model calls. Fresh EN36/CN35/TW35-page exports passed
+all-page overview and internal-destination checks; body dates are readable,
+author notes occur once and the old untranslated-excerpt fallback is absent.
+Native Acrobat EN page3→25→3 passed; earlier CN/TW native proof retains its
+dated file scope. Native Save As was not exercised. Real200% is not claimed for
+the new report panel; its18 deterministic reflow/interaction cases passed.
+The protected safe pilot receipt has SHA256
+a59fadd5d5ad6e149012e7d5e69b0bc3378a04eb8259460664317de1f4c1fa15.
 
-Final CI37197049303/job111420985106 passed October4:10965 backend tests,
-two existing skips,765-file dual-platform typing, Ruff and guarded offline CLI.
-Frontend/extension were scope-skipped, not newly accepted. Prior e025e4d CI
-passed10957/two skips. Local focused169 tests and16 SDK cases/17 mock HTTP
-requests passed with zero live calls. Auto Render dep-db135aoae00c73f3kcp0 was
-observed Live at11:06Z at cb7c32f. No production migration was required.
-The final native PNG passed byte/content/hash review after an excluded timeout.
-Actual new provider-store readback is pending a targeted authorized call; code,
-mock and deployment checks alone do not establish that live acceptance.
+[Production adoption](docs/project/report-language-translations.md#october4-production-language-version-adoption)
+committed October4 at15:26:26.244462Z with independent15:28:09.887865Z
+readback: r12lv0041/gml-security-v11-language-versions, exact catalog/functions
+and matching15 key-table digests. Credential closure15:28:41.619972Z and
+process absence passed. Eight-account exemptions, reports, usage, recovery,
+source/image permissions and closed public registration are preserved.
+This pilot is excluded from the nine-report batch, which is still0/9.
+Next: the approved nine independent reports and27 language versions, then
+item3 edition/package research and the separate ten-distinct-game batch.
 
 The first Hollow Knight translation schema_value_error remains unexplained;
 the explicit saved-report retry succeeded without changing originals. Later
