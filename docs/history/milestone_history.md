@@ -2,6 +2,21 @@
 
 Status: bounded historical entries with compatibility navigation. The [handoff](../../PROJECT_HANDOFF.md) owns current adopted facts. Historical approvals/windows cannot be inherited.
 
+## October3 local / October4 UTC — Test-account policy code delivery
+
+[Primary record](../project/test-account-product-policy.md) preserves the exact
+additive schema, restricted-role/rollback/race/metering and twelve-report paging
+proof, responsive UI acceptance and initial CI failures. Material9dcaec2 and
+correction259156117a4d1cbcb682343f65092401211e2ebe were delivered feature/FF/main.
+The correction preserves historical hashes while advancing ten graph assertions;
+all63 affected cases passed. Full CI37167758949/job111334663807 passed10910
+backend/two existing skips,1051 frontend,162 extension and all typing/lint/CLI/build
+gates. Render dep-db0qr0bm8hqs73dcribg reported live at01:37:34 UTC,2591561.
+Production r11tp0040 adoption, eight actual identity bindings and live qualification
+acceptance remain open; five designated addresses are awaited. No real account,
+report, usage, credential or source permission was changed. Public signup stays
+closed; known PDF/translation fixes and the new batch retain their Goal order.
+
 ## October3 — Account page and one-click login delivery and follow-up
 
 [Primary record](../project/account-login-experience.md) retains initial fdb2f39's

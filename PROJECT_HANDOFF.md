@@ -28,13 +28,28 @@ No hosted PNG or new hosted200% pass is claimed; frozen-tree offline native PNG
 and author-established200% remain valid. Earlier failures remain in the primary
 record; native PDF gates are separate and remain open.
 
-The actual active Goal orders all28 exits as27→28→14 phase one (known PDF/
-translation defects)→3→14 phase two (ten games), then every remaining acceptance.
-Item28 must exempt exactly eight designated accounts from every present/future
-public-product limit while preserving authentication, isolation, accounting and
-supplier/service hard limits. Implementation is next; new ten-game tests wait.
-A request for the five new account addresses or the existing list location is
-pending; independent implementation need not wait. Public signup remains closed.
+The active Goal orders all28 exits as27→28→14 phase one (known PDF/translation
+defects)→3→14 phase two (ten games), then every remaining acceptance.
+[Item28 policy and pagination](docs/project/test-account-product-policy.md) code
+is delivered at259156117a4d1cbcb682343f65092401211e2ebe, following9dcaec2.
+Full CI37167758949/job111334663807 passed10910 backend/two existing skips,
+1051 frontend,162 extension,761-file dual-platform typing, lint, CLI and builds.
+Render dep-db0qr0bm8hqs73dcribg succeeded and reported the service live at
+October4 01:37:34 UTC at2591561. The primary record retains pre-delivery local
+acceptance and the initial CI's ten stale migration-graph failures; all63 affected
+cases passed after adding the exact new head/edge without weakening old hashes.
+The later full workflow_dispatch closes the frontend/extension gates skipped by
+the backend-only correction push. Native and connector main agree at2591561.
+
+The additive r11tp0040 migration and exact eight-account enrollment are NOT
+adopted. Production remains r10jr0039/SC10 with existing qualifications. Synthetic
+restricted-role migration/rollback, eight-slot enrollment, twelve-report paging,
+policy/publication races, unchanged metering and320/390/640 UI checks passed.
+Exactly eight verified identities must receive present/future public-product
+exemptions while authentication, isolation, actual accounting and service limits
+remain mandatory. Five new designated addresses/list location are still awaited;
+real identity creation/binding, production migration and live qualification tests
+remain open. Public signup stays closed; no new ten-game run has started.
 
 [PDF heading alignment](docs/project/report-language-translations.md#pdf-chapter-title-alignment-correction--october3)
 centers titles, multiline blocks and numbers by embedded font metrics in v19.
