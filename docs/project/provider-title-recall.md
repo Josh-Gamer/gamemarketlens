@@ -100,6 +100,20 @@ builds and the guarded two-path CLI with zero provider calls.
 Current source-support wording now describes the same bounded subtitle/alias
 behavior; historical single-title proofs remain dated evidence.
 
-No model retry, new report generation, report deletion, source-grant expansion
-or historical failure replacement is part of these local checks. The author's
+Hosted follow-through at3cf6c4a deployed via dep-db1b64tg1s2s739g2aug,
+Live October4 at20:13:53Z, but the first protected 食蛇者 search still returned
+zero records. This is a failed hosted recall check, not successful acceptance.
+The ordinary BFF resource branch enabled title search; the active joint_trial
+composition separately constructed the old default client. The correction enables
+the same bounded request in that actual private-mode branch and preserves explicit
+injected clients. A composition regression exercises both default and injected
+clients and verifies their existing cleanup, without a database/provider/model.
+All38 resource/title cases passed; two line-wrap and two explicit-import typing
+failures were corrected, and two-file Ruff/format/win32 typing passed. Complete
+backend CI and repeated hosted recall are pending for this follow-up. Two exact-edit
+insertions were rejected by the old-span postcondition before writing; no partial
+test insertion occurred.
+
+No model retry, new report generation, report deletion or source-grant expansion
+is part of these local checks; historical failures remain preserved. The author's
 Hollow Knight manual CN/TW retry remains pending and explicitly nonblocking.

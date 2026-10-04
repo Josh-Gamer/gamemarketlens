@@ -6,7 +6,7 @@ import asyncio
 import traceback
 from dataclasses import replace
 from typing import TYPE_CHECKING, Any, cast
-from unittest.mock import Mock
+from unittest.mock import AsyncMock, Mock
 
 import httpx
 import pytest
@@ -22,6 +22,7 @@ from game_market_intel.api.bff_application_resources import (
     BffApplicationResources,
 )
 from game_market_intel.api.protected_app import create_protected_app
+from game_market_intel.identity.wikidata_transport import HttpxWikidataIdentityClient
 from game_market_intel.storage.postgresql.engine import create_postgresql_engine
 
 if TYPE_CHECKING:
@@ -255,6 +256,58 @@ def test_two_apps_own_distinct_services(
             assert all(
                 probe.events.count("close:db" + str(index)) == 1 for index in range(3)
             )
+
+    asyncio.run(run())
+
+
+@pytest.mark.parametrize("injected", [False, True])
+def test_private_trial_uses_bounded_title_search_or_exact_injected_client(
+    injected: bool, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    config = load_bff_application_configuration(synthetic_configuration())
+    assert config is not None
+    keys = Mock(configured=Mock(return_value=False))
+    config = replace(config, joint_key_source=keys)
+    probe = ResourceProbe(monkeypatch)
+    custom = Mock()
+    factories = replace(
+        probe.factories(),
+        wikidata_identity=(lambda: custom) if injected else HttpxWikidataIdentityClient,
+    )
+    owner = BffApplicationResources(config, factories)
+    history = Mock()
+    monkeypatch.setattr(owner, "_history", history)
+    control = Mock()
+    control.config.mode = "joint_trial"
+    monkeypatch.setattr(owner, "_controlled", control)
+    for name in ("_trial", "_joint_sources", "_cost_admission"):
+        monkeypatch.setattr(owner, name, Mock())
+    direct = Mock(aclose=AsyncMock())
+    build = Mock(return_value=direct)
+    monkeypatch.setattr(resources_module, "build_trial_direct_runtime", build)
+    request = AsyncMock()
+    monkeypatch.setattr(HttpxWikidataIdentityClient, "_request", request)
+
+    async def run() -> None:
+        async with owner.research(history) as actual:
+            assert actual is direct
+            client = build.call_args.args[0].wikidata_identity
+            if injected:
+                assert client is custom
+                request.assert_not_called()
+            else:
+                await client.search_entities("食蛇者", "zh-hans", timeout_seconds=5)
+                args, kwargs = request.call_args
+                assert args[0] == "search"
+                params = dict(args[1])
+                assert params["action"] == "query"
+                assert params["srsearch"] == 'inlabel:"食蛇者"'
+                assert params["srlimit"] == "5"
+                assert kwargs == {"timeout_seconds": 5}
+                request.assert_awaited_once()
+        direct.aclose.assert_awaited_once()
+        assert probe.events.count("close:model") == 1
+        assert probe.events.count("close:igdb") == 1
 
     asyncio.run(run())
 

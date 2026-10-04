@@ -850,7 +850,14 @@ class BffApplicationResources:
                         ),
                         keys,
                         identity_transport,
-                        factories.wikidata_identity(),
+                        (
+                            HttpxWikidataIdentityClient(
+                                title_search=True,
+                            )
+                            if factories.wikidata_identity
+                            is HttpxWikidataIdentityClient
+                            else factories.wikidata_identity()
+                        ),
                         model,
                         factories.utc_clock,
                         factories.monotonic_clock,
