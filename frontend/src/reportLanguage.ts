@@ -4,8 +4,10 @@ import { same } from "./jointSchema";
 
 export type ReportLanguage = "en" | "zh-CN" | "zh-TW";
 export interface ReportTranslation { unit_id: string; original_sha256: string; text: string }
+export type TranslationVersion = "joint-report-translation-v1" | "joint-report-translation-v2";
+export const PRESENTATION_VERSION: TranslationVersion = "joint-report-translation-v2";
 export interface JointReportPresentation {
-  version: "joint-report-translation-v1";
+  version: TranslationVersion;
   language: ReportLanguage;
   translations: ReportTranslation[];
   untranslated_unit_ids: string[];
@@ -16,11 +18,12 @@ export interface TranslationSource {
 }
 
 /** Called after the original evidence graph has been validated. Hash binding is checked by the server. */
-export function translationSources(value: JointReportExport): TranslationSource[] {
+export function translationSources(value: JointReportExport, version: TranslationVersion = PRESENTATION_VERSION): TranslationSource[] {
   const cited = new Set(value.report.report_claims.flatMap(claim => claim.fact_ids));
   const units: TranslationSource[] = [];
   for (const fact of value.report.structured_facts) {
-    if (!cited.has(fact.fact_id) || !["metadata", "metadata_text", "store_text", "player_text", "critic_entry"].includes(fact.kind)) continue;
+    const readerCritic = version === "joint-report-translation-v2" && fact.kind === "critic_entry";
+    if ((!cited.has(fact.fact_id) && !readerCritic) || !["metadata", "metadata_text", "store_text", "player_text", "critic_entry"].includes(fact.kind)) continue;
     if (fact.kind === "metadata" && (
       fact.stream === "igdb" && fact.locator === "json:igdb_game_profile_source_v1#/release_dates" ||
       fact.stream === "wikidata" && ["json:wikidata_game_profile_source_v1#/publication_dates",
@@ -48,7 +51,7 @@ export function reportPresentationValid(value: JointReportExport): boolean {
   if (presentation == null) return true; // Original may precede independent translation.
   if (language == null || presentation.language !== language) return false;
   try {
-    const sources = translationSources(value), rows = presentation.translations;
+    const sources = translationSources(value, presentation.version), rows = presentation.translations;
     const allowed = sources.filter(row => row.modelEligible), missing = sources.filter(row => !row.modelEligible);
     if (sources.length > 64 || new Set(rows.map(row => row.unit_id)).size !== rows.length ||
         !same(rows.map(row => row.unit_id).sort(), allowed.map(row => row.unitId).sort()) ||
@@ -62,6 +65,13 @@ export function reportPresentationValid(value: JointReportExport): boolean {
         same(numbers(row.text), numbers(source.original)) && same(links(row.text), links(source.original));
     });
   } catch { return false; }
+}
+
+/** Current reader gaps may exceed the source set of an immutable v1 presentation. */
+export function missingReaderTranslations(value: JointReportExport): TranslationSource[] {
+  if (!value.presentation) return [];
+  const translated = new Set(value.presentation.translations.map(row => row.unit_id));
+  return translationSources(value).filter(row => !translated.has(row.unitId));
 }
 
 export const REPORT_LANGUAGE_NAMES: Readonly<Record<ReportLanguage, string>> = {

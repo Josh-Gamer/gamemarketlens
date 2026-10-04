@@ -12,6 +12,7 @@ from pypdf import PdfReader
 from test_publication_evidence_translation import localized
 
 from game_market_intel.publication.assets import AssetBundle
+from game_market_intel.publication.dates import reader_timestamp
 from game_market_intel.publication.guidance import localized_guidance
 from game_market_intel.publication.guidance_copy import COPY, guidance_text
 from game_market_intel.publication.image_copy import COPY as IMAGE_COPY
@@ -51,7 +52,7 @@ def test_guidance_preserves_scope_counts_time_and_exact_appendix(
     assert value.pricing is not None
     for offer in value.pricing.offers:
         assert any(
-            offer.timestamp.isoformat() in n and str(offer.shop.id) in n
+            reader_timestamp(offer.timestamp) in n and str(offer.shop.id) in n
             for n in notes["pricing_and_promotions"]
         )
     assert any("amountInt" in n for n in notes["pricing_and_promotions"])

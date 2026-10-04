@@ -14,6 +14,7 @@ import pytest
 from pydantic import BaseModel
 from pypdf import PdfReader
 
+from game_market_intel.publication.dates import reader_timestamp
 from game_market_intel.publication.evidence_copy import COPY, evidence_text
 from game_market_intel.publication.model import Metric, from_joint
 from game_market_intel.publication.reader import critic_exact, rounded
@@ -24,6 +25,7 @@ from game_market_intel.research_reports.report_language import (
     JointReportPresentation,
     ReportLanguage,
     ReportTranslation,
+    TranslationVersion,
     translation_sources,
 )
 from tools.verification.publication_fixtures import NOW, canonical
@@ -35,7 +37,9 @@ else:
 
 
 def localized(
-    raw: bytes, language: ReportLanguage
+    raw: bytes,
+    language: ReportLanguage,
+    version: TranslationVersion = "joint-report-translation-v2",
 ) -> tuple[bytes, JointReportPresentation]:
     data = json.loads(raw)
     data["descriptor"]["report_language"] = language
@@ -44,8 +48,10 @@ def localized(
         original.report.structured_facts,
         original.report.report_claims,
         original.critic_evidence,
+        version=version,
     )
     presentation = JointReportPresentation(
+        version=version,
         language=language,
         translations=tuple(
             ReportTranslation(
@@ -114,7 +120,7 @@ def test_localized_numeric_chapters_preserve_values_and_complete_originals(
         block = next(b for b in prices.blocks if b.url == offer.url)
         assert "USD 89.12" in block.text and "USD 100.00" in block.text
         assert "13%" in block.text and "Windows" in block.text
-        assert offer.timestamp.isoformat() in block.text and "未知" in block.text
+        assert reader_timestamp(offer.timestamp) in block.text and "未知" in block.text
         assert "voucher:" not in block.text and "Expiry:" not in block.text
     assert "Requested streams" not in result.scope
     assert "六" in result.scope and saved.descriptor.scope.locale in result.scope
@@ -156,8 +162,14 @@ def test_localized_numeric_chapters_preserve_values_and_complete_originals(
 
 
 @pytest.mark.parametrize("language", ["zh-CN", "zh-TW"])
-def test_unselected_critic_excerpt_is_appendix_only_with_a_real_body_link(
-    language: ReportLanguage, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+@pytest.mark.parametrize(
+    "version", ["joint-report-translation-v1", "joint-report-translation-v2"]
+)
+def test_unselected_critic_excerpt_has_versioned_coverage_and_exact_pdf_links(
+    language: ReportLanguage,
+    version: TranslationVersion,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     parse_all = Model.parse
 
@@ -190,7 +202,7 @@ def test_unselected_critic_excerpt_is_appendix_only_with_a_real_body_link(
         return result
 
     monkeypatch.setattr(Model, "parse", select_subset)
-    raw, presentation = localized(canonical("critic-unselected"), language)
+    raw, presentation = localized(canonical("critic-unselected"), language, version)
     saved = JointReportExport.model_validate_json(raw)
     result = from_joint(raw, exported_at=NOW, presentation=presentation)
     baseline = from_joint(raw, exported_at=NOW)
@@ -203,24 +215,34 @@ def test_unselected_critic_excerpt_is_appendix_only_with_a_real_body_link(
     ]
     assert len(unselected) == 1
     fact = unselected[0]
-    assert fact.fact_id not in translated_ids
+    current = version == "joint-report-translation-v2"
+    assert (fact.fact_id in translated_ids) is current
     assert saved.critic_evidence is not None
     row = saved.critic_evidence.projection.reviews[int(fact.locator.rsplit("/", 1)[1])]
     assert row.snippet == "An untranslated retained excerpt."
     body = [b for section in result.sections for b in section.blocks]
     block = next(b for b in body if b.url == row.external_url)
-    assert evidence_text(language, "original_excerpt_in_appendix") in block.text
-    assert block.original_reference is None
+    if current:
+        assert block.original_reference == fact.fact_id
+        assert "合成译文：" + row.snippet in block.text
+        assert not result.translation_limitations
+    else:
+        assert evidence_text(language, "original_excerpt_in_appendix") in block.text
+        assert block.original_reference is None
+        assert result.translation_limitations == (
+            evidence_text(language, "translation_legacy_gap"),
+        )
+        assert all(row.snippet not in b.text for b in body)
     assert fact.fact_id in block.references
     assert str(row.original_numeric_score) in block.text
     assert rounded(row.normalized_score) + " / 100" in block.text
-    assert all(row.snippet not in b.text for b in body)
     assert any(row.snippet in b.text for s in baseline.sections for b in s.blocks)
     appendix = next(f for f in result.facts if f.key == fact.fact_id)
     assert (
         appendix.text == next(f for f in baseline.facts if f.key == fact.fact_id).text
     )
     assert row.snippet in appendix.text and not appendix.translation_claims
+    assert appendix.translation_reading is current
     anchors: dict[str, tuple[int, float]] = {}
     draw_anchor = _Layout.anchor
 
@@ -241,7 +263,7 @@ def test_unselected_critic_excerpt_is_appendix_only_with_a_real_body_link(
         if p.indirect_reference is not None
     }
     compact = "".join("".join(p.extract_text().split()) for p in reader.pages)
-    assert compact.count("".join(row.snippet.split())) == 1
+    assert compact.count("".join(row.snippet.split())) == (2 if current else 1)
     target_page, target_y = anchors[fact.fact_id]
     source_page = anchors["sources"][0]
     assert target_page >= source_page
@@ -253,6 +275,16 @@ def test_unselected_critic_excerpt_is_appendix_only_with_a_real_body_link(
         for ref in page.get("/Annots", [])
         if (destination := ref.get_object().get("/Dest")) is not None
     )
+    if current:
+        reading_page, reading_y = anchors["reading-" + fact.fact_id]
+        assert any(
+            index == target_page
+            and pages[destination[0].idnum] == reading_page
+            and abs(float(destination[3]) - reading_y) < 0.01
+            for index, page in enumerate(reader.pages)
+            for ref in page.get("/Annots", [])
+            if (destination := ref.get_object().get("/Dest")) is not None
+        )
     assert raw == saved.model_dump_json().encode()
 
 

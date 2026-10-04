@@ -49,6 +49,8 @@ def translation_label(
 
 def validate_translation_navigation(value: Publication) -> None:
     claims = {claim.key: claim for claim in value.claims}
+    facts = {fact.key: fact for fact in value.facts}
+    fact_readings: set[str] = set()
     targets: dict[str, str] = {}
     for section in value.sections:
         for block in section.blocks:
@@ -70,7 +72,19 @@ def validate_translation_navigation(value: Publication) -> None:
                 )
             ]
             if not owned:
-                raise ValueError("Translation has no owned reading occurrence.")
+                fact = facts.get(original)
+                if (
+                    section.key != "professional_critic_evaluation"
+                    or fact is None
+                    or not fact.translation_reading
+                    or fact.qualifications.split(" / ")[0] != "critic_entry"
+                    or not fact.locator.startswith("/reviews/")
+                    or not fact.locator.removeprefix("/reviews/").isascii()
+                    or not fact.locator.removeprefix("/reviews/").isdecimal()
+                    or original in fact_readings
+                ):
+                    raise ValueError("Translation has no owned reading occurrence.")
+                fact_readings.add(original)
             for claim in owned:
                 expected = (
                     claim.key
@@ -88,7 +102,11 @@ def validate_translation_navigation(value: Publication) -> None:
         expected_returns = tuple(
             claim.key for claim in value.claims if targets.get(claim.key) == fact.key
         )
-        if fact.translation_claims != expected_returns:
+        if (
+            fact.translation_claims != expected_returns
+            or fact.translation_reading != (fact.key in fact_readings)
+            or (fact.translation_reading and expected_returns)
+        ):
             raise ValueError("Original requires every exact translation return link.")
     for block in value.highlights:
         if block.original_reference is not None and not any(

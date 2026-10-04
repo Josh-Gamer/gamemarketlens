@@ -7,6 +7,7 @@ import json
 from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime
 from functools import partial
+from pathlib import Path
 from threading import Barrier
 from unittest.mock import patch
 from uuid import UUID, uuid4
@@ -84,7 +85,13 @@ def prepare(resources):
     originals = []
     for sequence in range(1, 5):
         run_id = UUID(int=3810 + sequence)
-        raw = json.loads(canonical("bilingual-no-image"))
+        if sequence in (1, 3):
+            path = Path(__file__).resolve().parents[3]
+            raw = json.loads(
+                (path / "frontend/src/test/reader-unselected.json").read_bytes()
+            )
+        else:
+            raw = json.loads(canonical("bilingual-no-image"))
         raw["descriptor"]["report_language"] = "zh-CN"
         raw["report"]["report_id"] = "report-" + digest(str(run_id))[:12]
         original = JointReportExport.model_validate_json(json.dumps(raw))
@@ -197,11 +204,13 @@ def verify(resources, prepared):
         assert counters() == before
 
     def artifact(binding, attempt, original):
-        value = binding.require_original(owner, original)
+        version = "joint-report-translation-v1"
+        value = binding.require_original(owner, original, version=version)
         units = translation_sources(
             value.report.structured_facts,
             value.report.report_claims,
             value.critic_evidence,
+            version=version,
         )
         missing = tuple(unit.unit_id for unit in units if not unit.model_eligible)
         return SavedReportTranslation(
@@ -211,6 +220,7 @@ def verify(resources, prepared):
             model=policy.model,
             policy_version=policy.version,
             presentation=JointReportPresentation(
+                version=version,
                 language=binding.language,
                 translations=tuple(
                     ReportTranslation(
@@ -236,10 +246,17 @@ def verify(resources, prepared):
                 c.rollback()
             else:
                 raise AssertionError("Direct private translation read was admitted.")
-    first = TranslationBinding.for_original(owner, originals[0])
+    first = TranslationBinding.for_original(
+        owner, originals[0], version="joint-report-translation-v1"
+    )
     with authorization_scope(proofs[0]), factory(owner_user_id=owner) as uow:
         assert uow.report_translation.command(first.report_id, None, "inspect") is None
-        assert uow.report_translation.read(first, originals[0]) is None
+        assert (
+            uow.report_translation.read(
+                first, originals[0], version="joint-report-translation-v1"
+            )
+            is None
+        )
     configure(False)
     rejected(first, uuid4(), "reserve")
     configure(True)
@@ -274,7 +291,9 @@ def verify(resources, prepared):
     with authorization_scope(proofs[0]), factory(owner_user_id=owner) as uow:
         observed = uow.report_translation.command(first.report_id, None, "inspect")
         assert observed is not None and observed.receipt == receipt
-        saved = uow.report_translation.read(first, originals[0])
+        saved = uow.report_translation.read(
+            first, originals[0], version="joint-report-translation-v1"
+        )
         assert (
             saved is not None
             and saved.artifact_bytes(owner=owner, canonical=originals[0]) == data
@@ -282,6 +301,26 @@ def verify(resources, prepared):
         assert (
             uow.automatic_reports.read_active(first.report_id).report_json_bytes
             == originals[0]
+        )
+    from game_market_intel.research_reports.report_language import (
+        missing_reader_translations,
+    )
+    from game_market_intel.services.owned_report_translation import (
+        OwnedReportTranslationService,
+    )
+
+    service = OwnedReportTranslationService(
+        lambda target: factory(owner_user_id=target)
+    )
+    with authorization_scope(proofs[0]):
+        reopened = service.read(owner, first.report_id)
+        assert reopened.original == originals[0] and reopened.saved == saved
+        assert reopened.report.presentation.version == "joint-report-translation-v1"
+        assert missing_reader_translations(
+            reopened.report.presentation,
+            reopened.report.report.structured_facts,
+            reopened.report.report.report_claims,
+            reopened.report.critic_evidence,
         )
     configure(True)
     with authorization_scope(proofs[1]), factory(owner_user_id=owners[1]) as uow:

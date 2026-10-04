@@ -17,7 +17,7 @@ function translated(language: ReportLanguage = "zh-CN") {
   const value = jointFixture(), sources = translationSources(value);
   value.descriptor.report_language = language;
   value.presentation = {
-    version: "joint-report-translation-v1", language,
+    version: "joint-report-translation-v2", language,
     translations: sources.filter(row => row.modelEligible).map(row => ({
       unit_id: row.unitId, original_sha256: createHash("sha256").update(row.original).digest("hex"),
       text: "合成译文：" + row.original

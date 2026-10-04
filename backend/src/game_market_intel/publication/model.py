@@ -11,6 +11,7 @@ from urllib.parse import parse_qsl, urlsplit
 from pydantic import Field, model_validator
 
 from game_market_intel.publication.copy import chapter_title, publication_text
+from game_market_intel.publication.dates import reader_timestamp
 from game_market_intel.publication.evidence_copy import evidence_text
 from game_market_intel.publication.igdb_metadata import metadata_items as igdb_metadata
 from game_market_intel.publication.notes import reader_notes
@@ -32,10 +33,11 @@ from game_market_intel.research_reports.joint_report import JointReportExport
 from game_market_intel.research_reports.report_language import (
     JointReportPresentation,
     ReportLanguage,
+    missing_reader_translations,
 )
 from game_market_intel.sources.itad_projection import Closed, safe_url
 
-TEMPLATE_VERSION = "gamemarketlens-joint-a4-v19"
+TEMPLATE_VERSION = "gamemarketlens-joint-a4-v20"
 MAX_CANONICAL_BYTES = 1_048_576
 MAX_PUBLICATION_CHARACTERS = 300_000
 MAX_PAGES = 240
@@ -100,6 +102,7 @@ class PublicationFact(Closed):
     text: str
     qualifications: str
     translation_claims: tuple[str, ...] = ()
+    translation_reading: bool = False
     claims: tuple[str, ...]
 
 
@@ -120,8 +123,8 @@ class PublicationClaim(Closed):
 
 
 class Publication(Closed):
-    template_version: Literal["gamemarketlens-joint-a4-v19"] = (
-        "gamemarketlens-joint-a4-v19"
+    template_version: Literal["gamemarketlens-joint-a4-v20"] = (
+        "gamemarketlens-joint-a4-v20"
     )
     claims: tuple[PublicationClaim, ...]
     title: str
@@ -129,6 +132,7 @@ class Publication(Closed):
     igdb_id: int | None
     canonical_sha256: str
     report_language: ReportLanguage | None = None
+    translation_limitations: tuple[str, ...] = ()
     generated_at: str
     exported_at: str
     synthetic: bool
@@ -252,7 +256,9 @@ def _critic_blocks(
                 recommend=rounded(p.critics_recommend_percent, language=language),
                 all_count=shown(p.all_review_count, language=language),
                 top_count=shown(p.top_critic_review_count, language=language),
-            ),
+            )
+            + "\n"
+            + evidence_text(language, "critic_attribution"),
             references=_references(value, *metric_ids) or (critic_source,),
         ),
         TextBlock(
@@ -260,8 +266,10 @@ def _critic_blocks(
             text=evidence_text(
                 language,
                 "critic_sample",
-                retrieved=p.retrieved_at.isoformat(),
-                updated=shown(p.provider_updated_at, language=language),
+                retrieved=reader_timestamp(p.retrieved_at),
+                updated=reader_timestamp(p.provider_updated_at)
+                if p.provider_updated_at is not None
+                else evidence_text(language, "unknown"),
                 returned=str(p.returned_review_count),
                 retained=str(len(p.reviews)),
                 excluded=str(p.excluded_review_count),
@@ -334,7 +342,7 @@ def _price_blocks(value: JointReportExport) -> list[TextBlock]:
         TextBlock(
             label=evidence_text(language, "price_heading"),
             text=evidence_text(
-                language, "price_scope", retrieved=p.retrieved_at.isoformat()
+                language, "price_scope", retrieved=reader_timestamp(p.retrieved_at)
             ),
         )
     ]
@@ -601,7 +609,9 @@ def from_joint(
                 ),
                 value=_money_label(offer.price.amount, offer.price.currency),
                 qualification=evidence_text(
-                    language, "checkout_note", observed=offer.timestamp.isoformat()
+                    language,
+                    "checkout_note",
+                    observed=reader_timestamp(offer.timestamp),
                 ),
             )
         )
@@ -628,6 +638,16 @@ def from_joint(
                 )
             )
     scope = value.descriptor.scope
+    missing = (
+        missing_reader_translations(
+            value.presentation,
+            r.structured_facts,
+            r.report_claims,
+            value.critic_evidence,
+        )
+        if value.presentation
+        else ()
+    )
     publication = Publication(
         claims=tuple(
             PublicationClaim(
@@ -649,6 +669,17 @@ def from_joint(
         igdb_id=bound_visual_game_id(value),
         canonical_sha256=hashlib.sha256(canonical).hexdigest(),
         report_language=value.presentation.language if value.presentation else None,
+        translation_limitations=tuple(
+            evidence_text(language, key)
+            for key, applies in (
+                ("translation_legacy_gap", any(row.model_eligible for row in missing)),
+                (
+                    "translation_permission_gap",
+                    any(not row.model_eligible for row in missing),
+                ),
+            )
+            if applies
+        ),
         generated_at=r.generated_at.isoformat(),
         exported_at=exported_at.isoformat(),
         synthetic=r.provider_metadata.provider == "mock"
@@ -680,7 +711,7 @@ def from_joint(
                 key=s.source_id,
                 attribution=s.attribution,
                 url=public_link(s.canonical_url),
-                retrieved_at=s.retrieved_at.isoformat(),
+                retrieved_at=reader_timestamp(s.retrieved_at),
                 scope=" / ".join(
                     x for x in (s.stream, s.language, s.platform, s.region) if x
                 ),
@@ -702,6 +733,15 @@ def from_joint(
                     if f.fact_id in translations
                     and c.classification != "analysis_inference"
                     and c.fact_ids == (f.fact_id,)
+                ),
+                translation_reading=(
+                    f.fact_id in translations
+                    and critic_owner(value, f) is not None
+                    and not any(
+                        c.classification != "analysis_inference"
+                        and c.fact_ids == (f.fact_id,)
+                        for c in claims.values()
+                    )
                 ),
                 claims=tuple(
                     c.claim_id for c in claims.values() if f.fact_id in c.fact_ids

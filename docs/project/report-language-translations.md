@@ -6,6 +6,86 @@ The preserved draft resumed on codex/report-language-delivery at reconciled
 pushed main40122c1a7ee98ec12d91b214b9ddc37c0ad2f5f5 after item25 live acceptance.
 This is not deployed acceptance or a source/model permission expansion.
 
+## October4 phase one — Reader coverage and PDF dates
+
+Role: implementation and bounded offline evidence for approved item14 phase one,
+based on pushed main7133a63effa751388a6ea82b121002c0c653d6d6. This supersedes
+only the older source-selection/display behavior described below; original
+failure evidence, supplier permission, money/unit bounds and open native/live
+acceptance remain. Delivery receipts belong to the handoff and ledger.
+
+The reported missing critic translations have a reproduced cause: v1 selected
+only claim-cited narrative facts, while PDF renders every retained critic entry.
+Presentation v2 selects every retained critic excerpt plus the existing narrative
+and inference units. Missing model replies fail exact-unit validation. The
+request remains one separately admitted third call, with numeric/link anchors,
+source-use permission,64-unit and size bounds unchanged; there is no automatic
+retry. The new synthetic fixture deliberately retains an uncited critic fact.
+
+Original report bytes and successful saved translation artifacts remain immutable.
+Legacy v1 artifacts validate with their original selection/digest. Read uses the
+legacy lookup and validates returned artifacts against their own version, so
+expanded selection does not invalidate old saved reports. Reader/PDF coverage
+checks compare against the current reader set and disclose partial translation
+and the reason (legacy omission or source permission), even when old metadata
+says complete. No old successful translation is silently replaced or charged
+again. New uncited translated critic rows have exact fact-based body/appendix
+return links without fabricated claims.
+
+PDF v20 formats display timestamps as YYYY-MM-DD HH:MM UTC, including research,
+export, source retrieval/update and offer/expiry times. Date-only supplier values
+keep their dates; a clock without a zone is rejected rather than guessed. Exact
+evidence and canonical downloads retain original precision. Missing-personal-
+author guidance appears once at the professional-critic introduction. Existing
+scores, currency, image notices and chapter ink-centering behavior are retained.
+
+### Bounded checks and preserved failures
+
+- Focused translation/record/joint feedback initially had3 failures/32 passes:
+  the proposed fixture lacked an uncited fact and the first date helper did not
+  handle a date-only value. Both causes were corrected; coverage then passed6.
+- Publication translation/reader/guidance, actual PDF bidirectional destinations,
+  schema parity and BFF translation checks passed49 in17.67s.
+- Three focused frontend files passed37 in10.04s under canonical workers.
+- Expanded coverage/PDF/base-edition feedback had1 failure/35 passes: a new
+  missing-reply test expected the wrong rejection wording. The observed rejection
+  was correct; its exact expectation was corrected and coverage passed8 in0.70s.
+  The other28 PDF/base-edition checks already passed and were not repeated.
+- Changed-file Ruff lint/format passed20 files. Focused production typing passed7;
+  focused test typing passed2 with the source and test module roots. An initial
+  local lint invocation misresolved new-file paths; an initial test-typing
+  invocation omitted src and produced import-untyped errors. These command
+  construction failures were corrected without changing checks/dependencies.
+- Restricted task PostgreSQL verification passed old-v1 immutable reopen,
+  new-v2 service execution with every retained critic, one dispatch, saved reopen,
+  accounting, owner isolation, deletion, retries/unknown holds and predecessor/
+  migration rollback checks. The task container was stopped after completion.
+  The translation catalog digest remains
+  fe315258f57620769d47fddad5bd76119e851359730b36b0b59d081b7171ca15;
+  no production SQL or new schema is needed.
+- Production renderer generated synthetic en/CN/TW PDFs of29/30/30 pages. All89
+  Poppler page PNGs passed signature/dimension/chunk-CRC/hash checks and contact
+  sheet review; changed critical pages were inspected at144dpi. Synthetic
+  prefixed translations establish layout/navigation, not model language quality.
+- Offline real components passed18 language/theme/reflow cases at320/390/640 CSS
+  pixels, plus three-language Enter open/close and focus-retention checks. No
+  warning/error console entries or blocked provider/account fetches occurred.
+  Native1600x900 PNG of the legacy notice:123622 bytes, SHA256
+  30f3030faa9760388421607d29d0fe5c9471618e72b7932e29ec5623f37a3753.
+  External manifests and screenshots are in the task-owned
+  gml-pdf14-visual-925388dc-b2b0-454e-bb5c-e415af9e5825 temporary directory.
+- Real Chrome200% was not independently verified for this bounded report-banner
+  change; it changes no global typography, navigation, dialog or breakpoint.
+  Earlier account200% acceptance is not reused as report acceptance. Native PDF
+  reader/Save As and current hosted export/model-quality acceptance remain open.
+
+Complete applicable backend/frontend/extension suites, dual-platform typing,
+protected builds and canonical offline CLI are material-CI-owned, not duplicated
+locally. At this checkpoint material CI/deployment and targeted hosted acceptance
+are not yet observed. No live collection/model, report generation/deletion,
+production SQL or credential operation occurred. The ten-game batch remains held
+until known fixes and item3 acceptance; no item29 is added.
+
 ## Author-selected behavior
 
 Choose one report language before Generate: English, Simplified Chinese or

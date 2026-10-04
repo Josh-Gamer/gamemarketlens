@@ -6,6 +6,16 @@ This is a rolling snapshot, not an append-only history. Start with [AGENTS](AGEN
 
 ## Fresh authority and baseline
 
+Item14 phase one is implemented on codex/report-reader-translation-coverage from
+7133a63effa751388a6ea82b121002c0c653d6d6; material delivery is not yet performed.
+[The primary record](docs/project/report-language-translations.md#october4-phase-one--reader-coverage-and-pdf-dates)
+owns the reproduced uncited-critic omission, v2 coverage with immutable v1 reads,
+partial-reader disclosure, PDF v20 UTC dates and one author note. Focused checks,
+restricted task PG,89 synthetic PDF pages and18 reflow cases passed; corrected
+test/command failures are retained. No production migration is needed. Complete
+material CI, deployment and targeted hosted/native acceptance remain open; the
+ten-game batch stays held until known fixes and item3 acceptance.
+
 [Item27 account/login implementation](docs/project/account-login-experience.md)
 is delivered and functionally accepted within its UI scope. Final material
 1bee76734bda3e512ee6ecf7a47dad62fd2577e9 centers the stable-width status label

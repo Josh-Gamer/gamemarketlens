@@ -7,6 +7,24 @@ from game_market_intel.research_reports.report_language import ReportLanguage
 # Provider names, dates, numbers and identifiers are interpolated without translation.
 COPY: dict[str, tuple[str, str, str]] = {
     "unknown": ("Unknown", "未知", "未知"),
+    "critic_attribution": (
+        "Where no individual author is included in the saved material, "
+        "the outlet attribution is retained.",
+        "如已保存资料中无个人作者信息，默认保留媒体署名。",
+        "如已儲存資料中無個人作者資訊，預設保留媒體署名。",
+    ),
+    "translation_legacy_gap": (
+        "Translation is partial: this older saved translation omits some retained "
+        "reader excerpts. Their originals remain in the evidence appendix.",
+        "翻译部分完成：此旧版译文遗漏了部分已保留的正文摘录，原文仍可在证据附录中查看。",
+        "翻譯部分完成：此舊版譯文遺漏了部分已保留的正文摘錄，原文仍可在證據附錄中查看。",
+    ),
+    "translation_permission_gap": (
+        "Translation is partial: some sources do not permit model translation. "
+        "Their originals remain in the evidence appendix.",
+        "翻译部分完成：部分来源不允许模型翻译，原文仍可在证据附录中查看。",
+        "翻譯部分完成：部分來源不允許模型翻譯，原文仍可在證據附錄中查看。",
+    ),
     "unspecified": ("Unspecified", "未注明", "未註明"),
     "scale_unknown": ("scale unknown", "评分量表未知", "評分量表未知"),
     "no_excerpt": (
@@ -64,17 +82,13 @@ COPY: dict[str, tuple[str, str, str]] = {
         "normalized score: {normalized} / 100 "
         "(display rounded to one decimal). Published: "
         "{published}. Platforms: {platforms}. "
-        "Original language: {review_language}. Individual "
-        "author not present in the saved "
-        "projection; outlet attribution retained.",
+        "Original language: {review_language}.",
         "原始评分：{verdict}；标准化评分：{normalized} "
         "/ 100（显示值四舍五入至一位小数）。"
-        "发布日期：{published}。平台：{platforms}。原文语言：{review_language}。"
-        "已保存资料中无个人作者信息；保留媒体署名。",
+        "发布日期：{published}。平台：{platforms}。原文语言：{review_language}。",
         "原始評分：{verdict}；標準化評分：{normalized} "
         "/ 100（顯示值四捨五入至一位小數）。"
-        "發布日期：{published}。平台：{platforms}。原文語言：{review_language}。"
-        "已儲存資料中無個人作者資訊；保留媒體署名。",
+        "發布日期：{published}。平台：{platforms}。原文語言：{review_language}。",
     ),
     "offer_detail": (
         "Country: US. Offer: {currency} {price}; regular: "

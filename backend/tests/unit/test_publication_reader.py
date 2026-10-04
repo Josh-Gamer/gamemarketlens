@@ -10,6 +10,7 @@ from pathlib import Path
 import pytest
 from pydantic import ValidationError
 
+from game_market_intel.publication.dates import reader_timestamp
 from game_market_intel.publication.model import Publication, from_joint
 from game_market_intel.publication.reader import reader_text, rounded
 from game_market_intel.research_reports.joint_report import JointReportExport
@@ -61,7 +62,7 @@ def test_offers_have_complete_terms_exact_appendix_and_references(
         assert "USD 89.12" in block.text and "USD 100.00" in block.text
         assert "Country: US" in block.text and "voucher: None" in block.text
         assert "supplier discount: 13%" in block.text
-        assert row.timestamp.isoformat() in block.text
+        assert reader_timestamp(row.timestamp) in block.text
         assert "Expiry: Unknown" in block.text and "Windows" in block.text
         exact = next(f.text for f in value.facts if f.key == fact.fact_id)
         assert "89.123456789012 USD" in exact

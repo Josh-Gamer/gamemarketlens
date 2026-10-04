@@ -18,6 +18,7 @@ from reportlab.pdfgen.canvas import Canvas  # type: ignore[import-untyped]
 
 from game_market_intel.publication.assets import AssetBundle, SafeImage
 from game_market_intel.publication.copy import publication_text
+from game_market_intel.publication.dates import reader_timestamp
 from game_market_intel.publication.image_copy import image_status
 from game_market_intel.publication.model import (
     MAX_PAGES,
@@ -383,6 +384,11 @@ class _Layout:
                 )
             )
         )
+        if section == "professional_critic_evaluation" and any(
+            fact.key == block.original_reference and fact.translation_reading
+            for fact in self.p.facts
+        ):
+            destinations += ("reading-" + str(block.original_reference),)
         if block.label:
             self.paragraph(
                 block.label,
@@ -525,7 +531,9 @@ class _Layout:
             "#FFFFFF",
         )
         self.line(
-            self.copy("Original research: {time}", time=self.p.generated_at),
+            self.copy(
+                "Original research: {time}", time=reader_timestamp(self.p.generated_at)
+            ),
             M,
             hero_bottom + 19,
             8.5,
@@ -759,8 +767,9 @@ class _Layout:
         )
 
     def translation_return(self, key: str) -> None:
-        claim = next(claim for claim in self.p.claims if claim.key == key)
-        section = next(row for row in self.p.sections if row.key == claim.section)
+        claim = next((claim for claim in self.p.claims if claim.key == key), None)
+        section_key = claim.section if claim else "professional_critic_evaluation"
+        section = next(row for row in self.p.sections if row.key == section_key)
         self.paragraph(
             translation_label(self.p.report_language, "return") + " / " + section.title,
             size=9,
@@ -778,6 +787,8 @@ class _Layout:
                 color="#536A79",
                 after=16,
             )
+        for limitation in self.p.translation_limitations:
+            self.paragraph(limitation, size=10, color="#845820", after=12)
         for i, section in enumerate(self.p.sections, 1):
             self.heading(section.title, key=section.key, number=f"{i:02d}")
             self.paragraph(
@@ -1014,11 +1025,13 @@ class _Layout:
             )
             for key in fact.translation_claims:
                 self.translation_return(key)
+            if fact.translation_reading:
+                self.translation_return(fact.key)
         self.new_page()
         self.heading(self.copy("Publication & provenance"), key="publication")
         for label, value in (
-            ("Original research", self.p.generated_at),
-            ("PDF exported", self.p.exported_at),
+            ("Original research", reader_timestamp(self.p.generated_at)),
+            ("PDF exported", reader_timestamp(self.p.exported_at)),
             ("Template", self.p.template_version),
             ("Brand", TOKENS["version"] + " / cut-aperture G"),
             ("Fonts", self.font_version),
@@ -1073,6 +1086,11 @@ class _Layout:
             set(self.citations)
             | {s.key for s in self.p.sections}
             | {"reading-" + block.references[0] for block in self.p.highlights}
+            | {
+                "reading-" + fact.key
+                for fact in self.p.facts
+                if fact.translation_reading
+            }
         )
         if not expected <= self.anchors:
             raise ValueError("PDF reference destinations are incomplete.")

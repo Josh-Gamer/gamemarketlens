@@ -21,6 +21,10 @@ from game_market_intel.research_reports.cost_policy import (
 from game_market_intel.research_reports.report_history_validation import (
     require_report_id,
 )
+from game_market_intel.research_reports.report_language import (
+    PRESENTATION_VERSION,
+    TranslationVersion,
+)
 from game_market_intel.research_reports.report_translation_record import (
     SavedReportTranslation,
     TranslationBinding,
@@ -126,9 +130,13 @@ class PostgresqlReportTranslationRepository:
         return StoredTranslationAttempt(receipt, returned_policy)
 
     def read(
-        self, binding: TranslationBinding, canonical: bytes
+        self,
+        binding: TranslationBinding,
+        canonical: bytes,
+        *,
+        version: TranslationVersion = PRESENTATION_VERSION,
     ) -> SavedReportTranslation | None:
-        binding.require_original(self._owner, canonical)
+        binding.require_original(self._owner, canonical, version=version)
         self._bound()
         require_transaction_authorization(self._session, self._owner)
         payload = self._session.execute(

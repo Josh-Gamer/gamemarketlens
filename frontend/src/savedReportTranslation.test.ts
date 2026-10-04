@@ -19,7 +19,7 @@ function status(state: SavedTranslationData["state"] = "pending"): SavedTranslat
 }
 function completed(): SavedTranslationData {
   const report = original(), units = translationSources(report);
-  report.presentation = { version: "joint-report-translation-v1", language: "zh-CN",
+  report.presentation = { version: "joint-report-translation-v2", language: "zh-CN",
     translations: units.filter(row => row.modelEligible).map(row => ({
       unit_id: row.unitId, original_sha256: "a".repeat(64), text: "译文：" + row.original
     })), untranslated_unit_ids: units.filter(row => !row.modelEligible).map(row => row.unitId),

@@ -84,7 +84,11 @@ request outcome offers a status check and blocks another translation request.
 
 Saved web and PDF editions keep the chosen language. **Read original text** opens
 the exact original beside a web translation. AI translation labels and source
-citations remain; text without model-use permission stays untranslated. Application-owned IGDB
+citations remain. New translations include all retained critic excerpts shown in
+PDF, including entries outside the selected high/low summary. Text without
+model-use permission stays untranslated. Older saved translations that omitted
+reader excerpts show partial coverage and its reason; opening them never silently
+replaces their saved text or starts another call. Application-owned IGDB
 field labels (such as game type, game modes and player perspectives) use the
 report language when the saved statement exactly matches the retained source
 projection. Source values keep their original wording; the original statement
@@ -128,12 +132,14 @@ research time, PDF export time and template/font versions are separate facts.
 PDF filenames include the game title, actual report language and original UTC
 generation date. Internal report IDs remain inside the report. Legacy reports and
 reports without a saved translation retain the original English edition; changing
-interface language alone does not translate them. Template v13 uses translated
+interface language alone does not translate them. PDF v20 uses translated
 body text with exact originals in a rear appendix. Each translated passage links
-to its original, which links back to every body occurrence. Untranslated retained
-critic excerpts stay in the appendix; Chinese body rows keep their scores and
-evidence links with an explicit untranslated notice. Original notes and
-attribution remain inspectable. It retains v11's
+to its original, which links back to every body occurrence, including retained
+critic excerpts outside the selected summary. A missing permitted translation
+is disclosed as partial coverage, not a complete translated edition. Original
+notes and attribution remain inspectable. Times use YYYY-MM-DD HH:MM UTC;
+date-only source values stay dates. The missing-personal-author explanation
+appears once at the critic introduction. It retains v11's
 [readable IGDB release rows](../project/readable-igdb-dates.md), including each
 row's own platform and conditions. It preserves v10's date-local Wikidata
 observations and v9's player/critic notes. Exact originals remain in the evidence appendix. The web

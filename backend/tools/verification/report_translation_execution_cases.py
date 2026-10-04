@@ -105,6 +105,19 @@ def verify_execution(resources, proof, originals):
         assert result.attempt.progress == "completed"
         assert result.saved is not None and result.report.presentation is not None
         assert result.original == originals[0] and len(model.requests) == 1
+        assert result.report.presentation.version == "joint-report-translation-v2"
+        facts = result.report.report.structured_facts
+        cited = {
+            key
+            for claim in result.report.report.report_claims
+            for key in claim.fact_ids
+        }
+        retained = {fact.fact_id for fact in facts if fact.kind == "critic_entry"}
+        assert retained - cited
+        translated = {row.unit_id for row in result.report.presentation.translations}
+        assert retained <= translated
+        sent = json.loads(model.requests[0]["input"])["translation_units"]
+        assert retained <= {row["unit_id"] for row in sent}
         assert service.read(owner, bindings[0].report_id) == result
         assert len(model.requests) == 1
         for prior in (None, uuid4(), result.attempt.attempt_id):

@@ -1195,10 +1195,8 @@
       "additionalProperties": false,
       "properties": {
         "version": {
-          "const": "joint-report-translation-v1",
-          "default": "joint-report-translation-v1",
-          "title": "Version",
-          "type": "string"
+          "$ref": "#/$defs/TranslationVersion",
+          "default": "joint-report-translation-v2"
         },
         "language": {
           "$ref": "#/$defs/ReportLanguage"
@@ -2794,6 +2792,13 @@
       ],
       "title": "SteamSupplement",
       "type": "object"
+    },
+    "TranslationVersion": {
+      "enum": [
+        "joint-report-translation-v1",
+        "joint-report-translation-v2"
+      ],
+      "type": "string"
     },
     "WikidataContextSnak": {
       "properties": {

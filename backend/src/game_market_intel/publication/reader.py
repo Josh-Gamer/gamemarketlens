@@ -5,6 +5,7 @@ from __future__ import annotations
 import re
 from decimal import ROUND_HALF_UP, Decimal, localcontext
 
+from game_market_intel.publication.dates import reader_timestamp
 from game_market_intel.publication.evidence_copy import evidence_text
 from game_market_intel.publication.igdb import release_dates
 from game_market_intel.publication.igdb_metadata import metadata_items as igdb_metadata
@@ -153,8 +154,8 @@ def offer_text(offer: ItadOffer, *, language: ReportLanguage | None = None) -> s
         drm=", ".join(d.name for d in offer.drm)
         or evidence_text(language, "unspecified"),
         platforms=", ".join(p.name for p in offer.platforms),
-        observed=offer.timestamp.isoformat(),
-        expiry=offer.expiry.isoformat()
+        observed=reader_timestamp(offer.timestamp),
+        expiry=reader_timestamp(offer.expiry)
         if offer.expiry
         else evidence_text(language, "unknown"),
     )

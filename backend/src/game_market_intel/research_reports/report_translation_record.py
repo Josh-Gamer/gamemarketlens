@@ -14,9 +14,11 @@ from game_market_intel.research_reports.joint_contract import utc
 from game_market_intel.research_reports.joint_report import JointReportExport
 from game_market_intel.research_reports.models import ReportId
 from game_market_intel.research_reports.report_language import (
+    PRESENTATION_VERSION,
     TRANSLATION_VERSION,
     JointReportPresentation,
     ReportLanguage,
+    TranslationVersion,
     translation_sources,
 )
 from game_market_intel.sources.itad_projection import Closed
@@ -35,7 +37,13 @@ class TranslationBinding(Closed):
     sources_sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
 
     @classmethod
-    def for_original(cls, owner: UUID, canonical: bytes) -> TranslationBinding:
+    def for_original(
+        cls,
+        owner: UUID,
+        canonical: bytes,
+        *,
+        version: TranslationVersion = PRESENTATION_VERSION,
+    ) -> TranslationBinding:
         if type(owner) is not UUID:
             raise ValueError("Translation requires its exact owner.")
         original = _original(canonical)
@@ -46,6 +54,7 @@ class TranslationBinding(Closed):
             original.report.structured_facts,
             original.report.report_claims,
             original.critic_evidence,
+            version=version,
         )
         if len(units) > 64:
             raise ValueError("Translation exceeds its reader-unit bound.")
@@ -71,8 +80,14 @@ class TranslationBinding(Closed):
             sources_sha256=hashlib.sha256(source_bytes).hexdigest(),
         )
 
-    def require_original(self, owner: UUID, canonical: bytes) -> JointReportExport:
-        if self != self.for_original(owner, canonical):
+    def require_original(
+        self,
+        owner: UUID,
+        canonical: bytes,
+        *,
+        version: TranslationVersion = PRESENTATION_VERSION,
+    ) -> JointReportExport:
+        if self != self.for_original(owner, canonical, version=version):
             raise ValueError("Translation binding differs from the saved original.")
         return _original(canonical)
 
@@ -99,12 +114,15 @@ class SavedReportTranslation(Closed):
 
     def reader_view(self, owner: UUID, canonical: bytes) -> JointReportExport:
         """Build an ephemeral reader projection; callers retain canonical bytes."""
-        original = self.binding.require_original(owner, canonical)
+        original = self.binding.require_original(
+            owner, canonical, version=self.presentation.version
+        )
         self.presentation.validate_sources(
             translation_sources(
                 original.report.structured_facts,
                 original.report.report_claims,
                 original.critic_evidence,
+                version=self.presentation.version,
             )
         )
         raw = original.model_dump(mode="json")

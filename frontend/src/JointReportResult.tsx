@@ -16,7 +16,7 @@ import { ReportHeader } from "./components/ReportHeader";
 import { Download } from "lucide-react";
 import styles from "./JointReportResult.module.css";
 import { useUiCopy, UiElement, UiText, UiLanguageScope } from "./i18n/InterfaceLanguage";
-import { REPORT_LANGUAGE_NAMES } from "./reportLanguage";
+import { REPORT_LANGUAGE_NAMES, missingReaderTranslations } from "./reportLanguage";
 
 type JointReportResultProps = {
   value: JointReportExport; saved?: BffReportDetail; capture?: ReportCapture;
@@ -100,6 +100,7 @@ function JointReportBody({ value, originalValue = value, translationNotice, save
     }
   }
   const sectionTitle = (title: string) => value.presentation ? t(title) : title;
+  const missingTranslations = missingReaderTranslations(value);
   return <Card component="section" className={styles.result} aria-labelledby={idPrefix + "-heading"} lang={value.presentation?.language}>
     <ReportHeader value={value} saved={!!saved} headingId={idPrefix + "-heading"} enabled={enabled}
       reportId={saved?.summary.report_id ?? (capture?.kind === "protected" && capture.value.status === "saved" ? capture.value.report_id : undefined)}>
@@ -117,6 +118,12 @@ function JointReportBody({ value, originalValue = value, translationNotice, save
     {value.presentation && <p className="gml-status-banner">
       <UiText text={"Report language: {language}. Saved AI translations retain their original text and citations. Reopening or changing the interface language does not translate again."}
         values={{ language: REPORT_LANGUAGE_NAMES[value.presentation.language] }} />
+    </p>}
+    {missingTranslations.some(row => row.modelEligible) && <p className="gml-status-banner">
+      <UiText text={"Translation is partial: this older saved translation omits some retained reader excerpts. Original text is still available."} />
+    </p>}
+    {missingTranslations.some(row => !row.modelEligible) && <p className="gml-status-banner">
+      <UiText text={"Translation is partial: some sources do not permit model translation. Original text is still available."} />
     </p>}
     {value.descriptor.steam_supplement && <p><UiText text={"Browser supplement received: "} />{value.descriptor.steam_supplement.received_at}<UiText text={". Input scope: a new report root with a user-supplied Steam store page."} />{value.descriptor.steam_supplement.previous_report_id &&
         " Previous report retained: " + value.descriptor.steam_supplement.previous_report_id + "."}

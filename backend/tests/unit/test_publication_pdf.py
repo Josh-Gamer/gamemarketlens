@@ -21,6 +21,7 @@ from game_market_intel.publication.assets import (
     safe_image,
     select_candidates,
 )
+from game_market_intel.publication.dates import reader_timestamp
 from game_market_intel.publication.engine import (
     PdfBusy,
     PdfCancelled,
@@ -111,10 +112,11 @@ def test_complete_selectable_embedded_linked_and_repeatable(case: str) -> None:
                 internal_links += 1
     assert internal_links >= len(publication.claims) + len(publication.facts) + 14
     assert "gamemarketlens-brand-v2" in text
-    assert "gamemarketlens-joint-a4-v19" in text
+    assert "gamemarketlens-joint-a4-v20" in text
     assert "GameMarketLens" in reader.pages[0].extract_text()
     assert "GameMarketLens" in reader.pages[-1].extract_text()
-    assert publication.generated_at in text and publication.exported_at in text
+    assert reader_timestamp(publication.generated_at) in text
+    assert reader_timestamp(publication.exported_at) in text
     assert len(reader.outline) >= 18
     assert any(page.get("/Annots") for page in reader.pages)
     fonts: dict[str, DictionaryObject] = {}

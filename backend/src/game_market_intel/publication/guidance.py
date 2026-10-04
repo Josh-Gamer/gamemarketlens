@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from datetime import timedelta
 
+from game_market_intel.publication.dates import reader_timestamp
 from game_market_intel.publication.guidance_copy import guidance_text
 from game_market_intel.research_reports.joint_contract import JointSection
 from game_market_intel.research_reports.joint_report import JointReportExport
@@ -39,7 +40,7 @@ def localized_guidance(
                     stream=source.stream,
                     platform=source.platform or copy("unknown"),
                     region=source.region or copy("unknown"),
-                    time=source.retrieved_at.isoformat(),
+                    time=reader_timestamp(source.retrieved_at),
                 )
             )
     if key == "game_profile" and any(s in sources for s in ("igdb", "wikidata")):
@@ -81,11 +82,11 @@ def localized_guidance(
                 copy(
                     "offer",
                     shop=str(offer.shop.id),
-                    observed=offer.timestamp.isoformat(),
+                    observed=reader_timestamp(offer.timestamp),
                     days=str(
                         max(0, (value.pricing.retrieved_at - offer.timestamp).days)
                     ),
-                    expiry=offer.expiry.isoformat()
+                    expiry=reader_timestamp(offer.expiry)
                     if offer.expiry
                     else copy("unknown"),
                 )

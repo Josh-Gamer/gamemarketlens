@@ -197,6 +197,7 @@ class JointReportExport(Closed):
                     self.report.structured_facts,
                     self.report.report_claims,
                     self.critic_evidence,
+                    version=self.presentation.version,
                 )
             )
         scope = self.descriptor.scope

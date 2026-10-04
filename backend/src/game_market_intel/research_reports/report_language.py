@@ -17,7 +17,12 @@ if TYPE_CHECKING:
     from game_market_intel.research_reports.joint_critic import JointCriticEvidence
 
 type ReportLanguage = Literal["en", "zh-CN", "zh-TW"]
+type TranslationVersion = Literal[
+    "joint-report-translation-v1", "joint-report-translation-v2"
+]
 
+PRESENTATION_VERSION: TranslationVersion = "joint-report-translation-v2"
+# The prompt contract is unchanged; presentation v2 expands reader-unit coverage.
 TRANSLATION_VERSION: Literal["joint-report-translation-v1"] = (
     "joint-report-translation-v1"
 )
@@ -73,7 +78,7 @@ class ModelReportTranslation(Closed):
 
 
 class JointReportPresentation(Closed):
-    version: Literal["joint-report-translation-v1"] = TRANSLATION_VERSION
+    version: TranslationVersion = PRESENTATION_VERSION
     language: ReportLanguage
     translations: tuple[ReportTranslation, ...] = Field(max_length=64)
     untranslated_unit_ids: tuple[str, ...] = Field(max_length=64)
@@ -114,6 +119,21 @@ class JointReportPresentation(Closed):
                 raise ValueError("Translation changed a source link.")
 
 
+def missing_reader_translations(
+    presentation: JointReportPresentation,
+    facts: tuple[JointFact, ...],
+    claims: tuple[JointClaim, ...],
+    critic: JointCriticEvidence | None,
+) -> tuple[TranslationSource, ...]:
+    """Assess current reader coverage without rewriting saved v1 metadata."""
+    translated = {row.unit_id for row in presentation.translations}
+    return tuple(
+        unit
+        for unit in translation_sources(facts, claims, critic)
+        if unit.unit_id not in translated
+    )
+
+
 def _numbers(text: str) -> Counter[str]:
     return Counter(re.findall(NUMERIC_ANCHOR_PATTERN, text))
 
@@ -126,12 +146,21 @@ def translation_sources(
     facts: tuple[JointFact, ...],
     claims: tuple[JointClaim, ...],
     critic: JointCriticEvidence | None,
+    *,
+    version: TranslationVersion = PRESENTATION_VERSION,
 ) -> tuple[TranslationSource, ...]:
-    """Deduplicate repeated claims; credit a critic excerpt to its saved entry."""
+    """Cover retained reader excerpts; preserve v1 for immutable saved artifacts."""
+    if version not in {"joint-report-translation-v1", "joint-report-translation-v2"}:
+        raise ValueError("Unknown translation source selection version.")
     cited = {key for claim in claims for key in claim.fact_ids}
     units: list[TranslationSource] = []
     for fact in facts:
-        if fact.fact_id not in cited or fact.kind not in NARRATIVE_KINDS:
+        reader_critic = (
+            version == "joint-report-translation-v2" and fact.kind == "critic_entry"
+        )
+        if (
+            fact.fact_id not in cited and not reader_critic
+        ) or fact.kind not in NARRATIVE_KINDS:
             continue
         # These typed dates already have a deterministic reader with qualifiers.
         # Keep their values and structure; localize only its application labels.

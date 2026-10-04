@@ -146,9 +146,15 @@ class OwnedReportTranslationService:
             original = JointReportExport.model_validate_json(canonical)
             if original.descriptor.report_language is None:
                 return TranslationView(canonical, original, None, None)
-            binding = TranslationBinding.for_original(owner, canonical)
+            # The lookup must not apply new unit limits to an old saved report.
+            # read_artifact verifies the returned bytes against their own version.
+            binding = TranslationBinding.for_original(
+                owner, canonical, version="joint-report-translation-v1"
+            )
             stored = uow.report_translation.command(report_id, None, "inspect")
-            saved = uow.report_translation.read(binding, canonical)
+            saved = uow.report_translation.read(
+                binding, canonical, version="joint-report-translation-v1"
+            )
             attempt = stored.receipt if stored is not None else None
             if (saved is not None) != (
                 attempt is not None and attempt.progress == "completed"

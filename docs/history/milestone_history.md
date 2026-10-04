@@ -2,6 +2,16 @@
 
 Status: bounded historical entries with compatibility navigation. The [handoff](../../PROJECT_HANDOFF.md) owns current adopted facts. Historical approvals/windows cannot be inherited.
 
+## October4 UTC — Item14 reader translation and PDF presentation
+
+[Phase-one evidence](../project/report-language-translations.md#october4-phase-one--reader-coverage-and-pdf-dates)
+records the uncited-critic selection root cause, versioned translation coverage,
+immutable legacy reopening, explicit partial notices, readable UTC dates and one
+author note. Focused feedback, restricted PG, synthetic PDF rendering/navigation
+and18 browser reflow cases passed; initial fixture/test/command failures remain.
+No live model or production SQL; material CI/deployment/hosted acceptance await
+delivery. Item3 precedes the next ten-game batch.
+
 ## October4 UTC — Account menu and checking presentation supplement
 
 The [item27 primary record](../project/account-login-experience.md#october4-supplement--unified-menus-and-checking-layout)
