@@ -6,15 +6,33 @@ This is a rolling snapshot, not an append-only history. Start with [AGENTS](AGEN
 
 ## Fresh authority and baseline
 
-Item14 phase one is implemented on codex/report-reader-translation-coverage from
-7133a63effa751388a6ea82b121002c0c653d6d6; material delivery is not yet performed.
+Item14 phase-one material8dbb61f and corrections956a0fa/d11953b are delivered
+through feature/FF/main; native and connector authority agree at
+d11953bb87c9095425255c2ec4f39fe4c23f7708.
 [The primary record](docs/project/report-language-translations.md#october4-phase-one--reader-coverage-and-pdf-dates)
-owns the reproduced uncited-critic omission, v2 coverage with immutable v1 reads,
-partial-reader disclosure, PDF v20 UTC dates and one author note. Focused checks,
-restricted task PG,89 synthetic PDF pages and18 reflow cases passed; corrected
-test/command failures are retained. No production migration is needed. Complete
-material CI, deployment and targeted hosted/native acceptance remain open; the
-ten-game batch stays held until known fixes and item3 acceptance.
+owns v2 retained-critic coverage, immutable v1 reads, partial-reader disclosure,
+PDF v20 UTC dates and one author note, with preserved initial CI/build failures.
+Final full CI37190508584/job111401967779 passed October4 at09:07:27Z:
+10920 backend/two existing skips,1066 frontend,162 extension,763-file
+dual-platform typing, lint, builds and guarded offline CLI. Duplicate same-head
+auto run37190465874 was cancelled, not passed. After full CI, manual Render
+dep-db11fqtg1s2s7384df30 deployed that exact SHA and was Live at09:11:32Z.
+No production migration was needed.
+
+Targeted hosted Hollow Knight/CN saved report-ddf8a6720b40 with all six streams,
+46 facts and10 retained critics; current browser capacity rose0→1, unlimited.
+The independent translation failed after settlement at09:14:36.548420Z:
+translation_validation/schema_value_error, request19c01edc-aab0-48fb-ac06-794442f5036c.
+Its precise validation cause remains unknown; original/cost/failure are retained,
+with no automatic retry. New translated PDF/native-reader/Save As acceptance is
+NOT PASSED. Existing focused/PG/89-page synthetic/18-reflow checks remain valid.
+Task-external deployment and failure-diagnostic native PNGs passed byte checks;
+CI/report PNG timeout attempts are excluded. Phase one continues with safe
+diagnostic refinement and a targeted saved-report retry before item3/ten games.
+Preparation still displays obsolete five-slot copy despite unlimited capacity:
+recorded for item28 correction. The author's RE7 base/Deluxe search conflict is
+item3, cross-linked to item23; colon-sensitive primary-pair selection is reproduced,
+but not yet repaired. No item29 is added.
 
 [Item27 account/login implementation](docs/project/account-login-experience.md)
 is delivered and functionally accepted within its UI scope. Final material

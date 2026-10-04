@@ -7,10 +7,15 @@ Status: bounded historical entries with compatibility navigation. The [handoff](
 [Phase-one evidence](../project/report-language-translations.md#october4-phase-one--reader-coverage-and-pdf-dates)
 records the uncited-critic selection root cause, versioned translation coverage,
 immutable legacy reopening, explicit partial notices, readable UTC dates and one
-author note. Focused feedback, restricted PG, synthetic PDF rendering/navigation
-and18 browser reflow cases passed; initial fixture/test/command failures remain.
-No live model or production SQL; material CI/deployment/hosted acceptance await
-delivery. Item3 precedes the next ten-game batch.
+author note. Material8dbb61f plus corrections956a0fa/d11953b reached main.
+Full CI37190508584/job111401967779 passed all required gates09:07:27Z;
+manual Render dep-db11fqtg1s2s7384df30 was Live09:11:32Z. Initial CI/build
+failures remain; duplicate same-head automatic CI was cancelled, not passed.
+The fresh Hollow Knight/CN original saved, but its independent translation failed
+after settlement with schema_value_error. Exact cause and translated/native PDF
+acceptance remain open; the handoff owns the minimal receipt. Original and costs
+are retained. No production SQL. Item14 phase one continues before item3/ten games;
+RE7 belongs to item3 and stale preparation-capacity copy to item28, with no item29.
 
 ## October4 UTC — Account menu and checking presentation supplement
 
