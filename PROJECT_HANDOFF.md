@@ -7,16 +7,21 @@ This is a rolling snapshot, not an append-only history. Start with [AGENTS](AGEN
 ## Fresh authority and baseline
 
 The latest [item14 ordinal correction](docs/project/report-language-translations.md#october4-manual-testing-and-ordinal-translation-failures)
-is pushed at92e34df539ca6a6ad5fcc9f51c3e5aaa1f22eb2c. The author's
-CN/TW failures are the same omitted protected ordinal token; both provider
-responses completed. Prompt constraints retain ordinals and numeric alternatives;
-all validators remain intact. Local95 translation and109 image/diagnostic tests,
-seven-file Ruff and focused typing passed. CI37225775635 had11042 passes/two
-skips and one stale prompt-fingerprint assertion. Its reviewed digest is corrected;
-eight focused fingerprint/ordinal cases passed. Full CI/deployment remain pending.
-Content-free image logging now separates cache/claim, token, metadata, download,
-validation and release failures, preserving primary errors before cleanup.
-The same report's old image404/503 root cause remains unresolved under item12.
+is delivered through material92e34df and reviewed fingerprint correction
+b565bca965614bd9265d09825163a1d638b06efd. CN/TW omitted the same ordinal token;
+both provider responses completed. Prompt constraints retain ordinals and
+numeric alternatives; all validators remain intact. Local95 translation/109 image
+cases and eight fingerprint cases passed. Initial CI37225775635 retained one
+stale-digest failure; final CI37226484579 passed11043 backend tests/two existing
+skips,781-file dual-platform typing, Ruff and guarded offline CLI. Unchanged
+frontend/extension suites were scope-skipped. Auto Render dep-db1a7bmq1p3s73f3or80
+was Live October4 at19:07:49Z with b565bca; no schema/provider limits changed.
+Content-free image logging separates cache/claim, token, metadata, download,
+validation and release failures. Hosted read-only request
+42e3b3d6-8754-4f42-80f9-5fc0d9bb4a1f at19:13:09Z confirmed the new correlated
+stage/timing records: cache miss, claim inactive, release denied,404 in6102ms;
+no image-source request or model call occurred. The old first image failure
+remains unknown under item12; this observation does not reconstruct or repair it.
 The author now performs Hollow Knight research/language/PDF testing manually;
 no remaining nine-report batch, automatic model retry or cleanup is scheduled.
 A1 three-language success/five calls and unfinished PDF/reopen gates remain
@@ -25,7 +30,9 @@ reported Metal Gear Solid Delta Chinese recall/Steam supplement mismatch, then
 item3 edition/purchase-price implementation and acceptance, then STOP/pause.
 Later ten-game and remaining28-item work await a new author command. Chrome saved
 credentials are authorized for ordinary Goal sign-in without asking again.
-Actual model acceptance of this prompt awaits user-operated testing.
+Actual model acceptance awaits the author's manual CN/TW retry. The author
+explicitly makes that retry nonblocking: continue the remaining fault repairs
+and item3 after CI/deployment, without claiming the retry passed.
 
 The earlier item14 three-language pilot/display follow-up is delivered through
 codex/report-language-versions/FF/main: runtime0783f0906094a789fff2ca3639422c87cb7d467c

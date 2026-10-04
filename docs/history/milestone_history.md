@@ -10,8 +10,13 @@ and a prompt correction preserving strict validators. Image diagnostics now
 retain finite stage/reason/status/timing events without secrets or content,
 including primary and cleanup failures. Local95 translation/109 image cases and
 seven-file Ruff/typing passed. Material92e34df reached main; CI37225775635 failed
-only its stale prompt fingerprint (11042 passes/two skips). The reviewed digest
-correction passed eight focused cases; full CI/deployment are still pending.
+only its stale prompt fingerprint (11042 passes/two skips). Correction b565bca
+passed CI37226484579:11043 backend/two skips,781-file dual-platform typing,
+Ruff and guarded CLI; unchanged frontend/extension scope-skipped. Auto deployment
+dep-db1a7bmq1p3s73f3or80 was Live19:07:49Z. Read-only hosted request42e3b3d6 at
+19:13:09Z confirmed correlated image stages: cache miss, inactive claim, denied
+release and404; no model/source request or recovery. The user's manual CN/TW
+retry is pending and explicitly nonblocking for subsequent repairs/item3.
 The author owns Hollow Knight testing; the remaining nine-report plan is cancelled.
 A1 three-language/five-call success has unfinished PDF/reopen acceptance. The old
 image404/503 root cause remains unknown; no model retry or recovery occurred.
