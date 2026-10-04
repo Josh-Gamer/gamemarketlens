@@ -6,6 +6,11 @@ from datetime import timedelta
 
 from game_market_intel.publication.dates import reader_timestamp
 from game_market_intel.publication.guidance_copy import guidance_text
+from game_market_intel.publication.source_copy import (
+    reason_label,
+    scope_label,
+    stream_label,
+)
 from game_market_intel.research_reports.joint_contract import JointSection
 from game_market_intel.research_reports.joint_report import JointReportExport
 
@@ -16,8 +21,29 @@ def localized_guidance(
     language = value.reader_language or (
         value.presentation.language if value.presentation else None
     )
-    if language is None or language == "en":
+    if language is None:
         return ()
+    if language == "en":
+        # Only known application guidance is projected from typed fields.
+        # Custom/legacy notes retain their own wording in reader_notes.
+        note = section.limitation or ""
+        edition = value.descriptor.scope.steam_edition
+        if edition:
+            note = note.removeprefix(
+                f"Steam edition: {edition.title}. "
+                "Store text, player reviews and prices describe this edition. "
+            )
+        if not note.startswith(
+            (
+                "igdb: platform ",
+                "wikidata: platform ",
+                "steam_store: platform ",
+                "itad: platform ",
+                "Evidence limits, not game/market conclusions.",
+                "Pending checks, not findings;",
+            )
+        ):
+            return ()
 
     def copy(key: str, **values: str) -> str:
         return guidance_text(language, key, **values)
@@ -39,9 +65,9 @@ def localized_guidance(
             notes.append(
                 copy(
                     "scope",
-                    stream=source.stream,
-                    platform=source.platform or copy("unknown"),
-                    region=source.region or copy("unknown"),
+                    stream=stream_label(language, source.stream),
+                    platform=scope_label(language, source.platform),
+                    region=scope_label(language, source.region),
                     time=reader_timestamp(source.retrieved_at),
                 )
             )
@@ -103,7 +129,7 @@ def localized_guidance(
             notes.append(
                 copy(
                     "outcome",
-                    stream=outcome.stream,
+                    stream=stream_label(language, outcome.stream),
                     status=status,
                     received=str(outcome.received_count)
                     if outcome.received_count is not None
@@ -114,7 +140,7 @@ def localized_guidance(
                     retained=str(outcome.retained_count)
                     if outcome.retained_count is not None
                     else copy("unknown"),
-                    reason=outcome.reason,
+                    reason=reason_label(language, outcome.reason),
                 )
             )
         notes.extend(
@@ -134,9 +160,15 @@ def localized_guidance(
     elif key == "agent_summary_and_next_checks":
         notes.append(copy("pending"))
         gaps = ", ".join(
-            o.stream for o in value.outcomes if o.disposition != "acquired"
+            stream_label(language, o.stream)
+            for o in value.outcomes
+            if o.disposition != "acquired"
         )
-        partial = ", ".join(o.stream for o in value.outcomes if o.coverage == "partial")
+        partial = ", ".join(
+            stream_label(language, o.stream)
+            for o in value.outcomes
+            if o.coverage == "partial"
+        )
         if gaps:
             notes.append(copy("gaps", streams=gaps))
         if partial:

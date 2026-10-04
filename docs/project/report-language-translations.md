@@ -97,7 +97,11 @@ same content-coordinate filter as the existing complete-PDF gate, still requires
 the entire exact original and now also requires it exactly once. All seven
 Wikidata cases and Ruff passed; no renderer content was removed or assertion
 relaxed. Frontend/extension/CLI/build steps skipped after failure are NOT PASSED;
-a corrected full material run is required.
+a corrected full material run was required. Corrective materialca5621f passed
+full CI37217357111/job111480491156:11017 backend tests/two existing skips,
+1127 frontend tests/96files,162 extension tests/15files, both complete typing
+targets, Ruff, canonical offline CLI and production builds. All required steps
+completed successfully; this resolves the earlier failed gate without erasing it.
 
 Subsequent provider GET readback also confirmed TW and EN completed/store=true,
 with22 matching unit IDs each. TW actual tokens2590input/2693output/5283total;
@@ -106,11 +110,34 @@ the saved provider output itself; a targeted explicit retranslation remains next
 The remaining TW page overviews were reviewed without visible clipping.
 The author explicitly confirmed native CN/TW body-to-appendix-and-back clicks
 on October4. The browser's file-URL attempt was policy-blocked and was not
-circumvented; native application automation is unavailable in this session.
+circumvented. A subsequent capability check found the independent Windows
+Computer Use tool available; the earlier assertion that all native application
+automation was unavailable was incorrect. Direct Acrobat clicks on the CN file
+passed: executive-summary C25/F09 on page3 to original appendix page24, then
+back to the corresponding page3 translation. A later capture showed the wrong
+foreground window; no action was taken on that image. The user stopped native
+Computer Use with Escape, so no further native action occurred that turn.
+The updated external receipt SHA256 is
+c38c852d9e404c72718ab97244947c37d06686bdb7c6098a181de5f0c1435885.
 Library reopen followed by EN/CN/TW saved-version selection completed with one
 report retained. Nontruncated cursors255–398 showed only read/image requests,
-no research/translation calls. The updated external receipt SHA256 is
+no research/translation calls. That earlier reopen checkpoint receipt had SHA256
 1f378de2cfa6742832be9a7364aead033ca5e9c041eb18f2deaac7d659c304e6.
+Pilot reader guidance exposed application-owned stream/scope/outcome codes
+(such as provider_native and substantive_evidence). The bounded correction now
+projects readable EN/CN/TW labels from saved typed fields, while preserving the
+exact original notes/codes in the appendix and canonical bytes. Missing values
+remain unknown; source-owned platform/region values remain literal. Custom or
+legacy English notes keep their own wording rather than being silently replaced.
+Focused five-file62-test feedback passed, including actual three-language PDFs,
+original notes, numeric/temporal limits and internal destinations. Ruff passed.
+Focused typing initially found a test importing a non-exported alias; importing
+the dictionary directly from its owner corrected that one error and all six
+changed Python files passed strict typing. No assertion or runtime contract was
+weakened. Poppler PNG review of the affected EN profile/product page4 and
+summary/evidence page13 plus CN/TW profile page3 and evidence page13 found no
+new clipping or overlap. The current material backend CI/deployment remain
+pending separately from the already completed earlier full CI.
 The nine-report batch is still0/9.
 
 ## October4 production language-version adoption

@@ -15,17 +15,19 @@ from game_market_intel.publication.assets import AssetBundle
 from game_market_intel.publication.dates import reader_timestamp
 from game_market_intel.publication.guidance import localized_guidance
 from game_market_intel.publication.guidance_copy import COPY, guidance_text
+from game_market_intel.publication.guidance_english import COPY as ENGLISH_COPY
 from game_market_intel.publication.image_copy import COPY as IMAGE_COPY
 from game_market_intel.publication.image_copy import image_status
 from game_market_intel.publication.model import from_joint
 from game_market_intel.publication.notes import reader_notes
 from game_market_intel.publication.renderer import _Layout
+from game_market_intel.publication.source_copy import reason_label, stream_label
 from game_market_intel.research_reports.joint_report import JointReportExport
 from game_market_intel.research_reports.report_language import ReportLanguage
 from tools.verification.publication_fixtures import NOW, canonical
 
 
-@pytest.mark.parametrize("language", ["zh-CN", "zh-TW"])
+@pytest.mark.parametrize("language", ["en", "zh-CN", "zh-TW"])
 def test_guidance_preserves_scope_counts_time_and_exact_appendix(
     language: ReportLanguage, tmp_path: Path
 ) -> None:
@@ -62,31 +64,39 @@ def test_guidance_preserves_scope_counts_time_and_exact_appendix(
     critic_notes = notes["professional_critic_evaluation"]
     assert any(reader_timestamp(updated_at) in note for note in critic_notes)
     # This fixture supplies a date only; formatting must not invent a clock.
-    assert any(note.endswith(f"{updated_at}。") for note in critic_notes)
+    stop = "." if language == "en" else "。"
+    separator = ": " if language == "en" else "："
+    assert any(note.endswith(f"{updated_at}{stop}") for note in critic_notes)
     for outcome in value.outcomes:
         row = next(
             n
             for n in notes["evidence_and_limitations"]
-            if n.startswith(outcome.stream + "：")
+            if n.startswith(stream_label(language, outcome.stream) + separator)
         )
-        assert outcome.reason in row
+        assert reason_label(language, outcome.reason) in row
+        assert outcome.reason not in row
         for count in (
             outcome.received_count,
             outcome.excluded_count,
             outcome.retained_count,
         ):
-            assert ("未知" if count is None else str(count)) in row
+            unknown = "Unknown" if language == "en" else "未知"
+            assert (unknown if count is None else str(count)) in row
     custom = lookup["competitor_comparison"].model_copy(
         update={"limitation": "An unknown retained limitation.", "claim_ids": ()}
     )
-    assert reader_notes(value, custom) == (guidance_text(language, "untranslated"),)
+    assert reader_notes(value, custom) == (
+        () if language == "en" else (guidance_text(language, "untranslated"),)
+    )
     unsupported = custom.model_copy(
         update={
             "limitation": "No qualifying evidence supports this section. "
             "No outside facts or cross-source substitution were used."
         }
     )
-    assert reader_notes(value, unsupported) == (guidance_text(language, "unsupported"),)
+    assert reader_notes(value, unsupported) == (
+        () if language == "en" else (guidance_text(language, "unsupported"),)
+    )
     assets = AssetBundle()
     layout = _Layout(result, assets, "ocean")
     data = layout.finish()
@@ -102,8 +112,9 @@ def test_guidance_preserves_scope_counts_time_and_exact_appendix(
     for original_section in saved.report.sections:
         if original_section.limitation:
             assert "".join(original_section.limitation.split()) in text
-    assert "返回章" in text
-    assert "无游戏图片" in text if language == "zh-CN" else "無遊戲圖片" in text
+    assert ("Returntochapter" if language == "en" else "返回章") in text
+    image_label = {"en": "Nogameimages", "zh-CN": "无游戏图片", "zh-TW": "無遊戲圖片"}
+    assert image_label[language] in text
     assert "No game images: presentation access" not in text
     assert saved.model_dump_json().encode() == raw
 
@@ -200,10 +211,17 @@ def test_critic_note_formats_only_known_timestamp_precision(
 
 
 def test_copy_parameters_and_unknown_image_status_are_preserved() -> None:
-    for variants in COPY.values():
-        assert {
+    assert COPY.keys() == ENGLISH_COPY.keys()
+    for key, variants in COPY.items():
+        parameters = {
             field for _, field, _, _ in Formatter().parse(variants[0]) if field
-        } == {field for _, field, _, _ in Formatter().parse(variants[1]) if field}
+        }
+        assert parameters == {
+            field for _, field, _, _ in Formatter().parse(variants[1]) if field
+        }
+        assert parameters == {
+            field for _, field, _, _ in Formatter().parse(ENGLISH_COPY[key]) if field
+        }
     for original, variants in IMAGE_COPY.items():
         english = (
             "No game images are available for this report. "

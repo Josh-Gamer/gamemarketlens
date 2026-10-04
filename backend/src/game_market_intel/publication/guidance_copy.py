@@ -1,7 +1,8 @@
-"""Chinese application guidance copy; source strings are never dictionary keys."""
+"""Localized application guidance copy; source strings are never dictionary keys."""
 
 from __future__ import annotations
 
+from game_market_intel.publication.guidance_english import COPY as ENGLISH_COPY
 from game_market_intel.research_reports.report_language import ReportLanguage
 
 COPY: dict[str, tuple[str, str]] = {
@@ -67,9 +68,9 @@ COPY: dict[str, tuple[str, str]] = {
     ),
     "outcome": (
         "{stream}：{status}；收到 {received}，排除 {excluded}，保留 {retained}"
-        "。原始原因代码：{reason}。",
+        "。原因：{reason}。",
         "{stream}：{status}；收到 {received}，排除 {excluded}，保留 {retained}"
-        "。原始原因代碼：{reason}。",
+        "。原因：{reason}。",
     ),
     "counts": (
         "共保留 {facts} 条事实，论述引用其中 {cited} 条。未引用事实仍保留在证据"
@@ -188,5 +189,5 @@ COPY: dict[str, tuple[str, str]] = {
 
 def guidance_text(language: ReportLanguage, key: str, **values: str) -> str:
     if language == "en":
-        raise ValueError("Chinese guidance requires a saved Chinese presentation.")
+        return ENGLISH_COPY[key].format(**values)
     return COPY[key][0 if language == "zh-CN" else 1].format(**values)
