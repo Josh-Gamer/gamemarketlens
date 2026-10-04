@@ -16,7 +16,7 @@ def localized_guidance(
     language = value.reader_language or (
         value.presentation.language if value.presentation else None
     )
-    if language in (None, "en"):
+    if language is None or language == "en":
         return ()
 
     def copy(key: str, **values: str) -> str:

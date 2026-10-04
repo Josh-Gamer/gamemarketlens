@@ -13,8 +13,17 @@ main2bc7d3c2f3f8079d0291e38e3c186636cc654088, on
 codex/report-language-versions. This section supersedes only the earlier
 not-yet-implemented status of this approved item14 supplement. It does not
 supersede any retained failure, source permission, credential or live gate.
-No material commit, deployment or production schema adoption is claimed here.
-The nine-report Hollow Knight batch remains0/9.
+At the initial checkpoint no material delivery or production adoption was claimed.
+Material a965c7a subsequently reached main through feature/FF/push.
+CI37210018232/job111459123628 stopped at complete Linux typing: one Optional
+language value in publication/guidance.py was not narrowed by tuple membership.
+The guard now uses explicit None/English branches with identical runtime behavior;
+focused Linux and win32 typing plus Ruff passed. Full pytest/frontend/extension/CLI
+were skipped by the failed job, not passed; corrected material CI remains required.
+Connector log/annotation endpoints were unavailable, so the actual GitHub job UI
+supplied the error. A stale tab, initial navigation timeout and mismatched AX/DOM
+button role were resolved by observing the created tab and its visible text.
+Production adoption is still pending and the nine-report batch remains0/9.
 
 Changed owners are report-language storage/migration, authenticated translation
 and PDF routes, publication language projection, and the React saved-report
