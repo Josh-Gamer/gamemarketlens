@@ -7,14 +7,20 @@ This is a rolling snapshot, not an append-only history. Start with [AGENTS](AGEN
 ## Fresh authority and baseline
 
 The [Chinese subtitle/Steam alias correction](docs/project/provider-title-recall.md)
-implements interior Han title recall within the existing Wikidata request budget
-and bounded fresh-provider Steam title aliases, preserving exact AppID/version
-checks and old report bytes. Local136 backend/55 frontend cases, frontend typing,
-Ruff and focused seven-file backend typing passed; initial fixture, typing and
-frontend optional-field failures remain in the primary record. Complete material
-CI, deployment and hosted acceptance are pending. No reports or model calls were
-created. This items15/18/24/26 correction precedes item3; the manual CN/TW retry
-remains nonblocking, and automatic work still stops after item3 acceptance.
+is delivered through material0898edc8fe09739669e074ce8279076ef483ead1.
+Final CI37235603397/job111533951043 passed11074 backend tests/two existing
+skips,784-file Linux/win32 typing, Ruff and guarded offline CLI. Earlier mixed
+e8481528 CI37230187571 passed1132 frontend/162 extension cases and both builds;
+those unchanged suites were scope-skipped on the final backend correction.
+Auto Render dep-db1c985ckfvc73djv36g was observed Live October4 at21:28Z.
+Hosted Chinese search returned separate original/remake results; selecting
+the remake returned200 and retained Steam2417610 with the Wikidata default-language
+Δ alias and exact cross-ID proof. Local179 focused cases include saved-scope
+round trips and wrong-AppID/title rejection. IGDB/ITAD conflicts remain excluded.
+No report/model call or installed-extension Send was performed; actual generated
+supplement acceptance is not claimed. Earlier failed deployments' hosted checks
+and local/CI failures remain in the primary record. Continue item3 edition/prices,
+then STOP/pause; the author's manual CN/TW retry remains pending and nonblocking.
 
 The prior [item14 ordinal correction](docs/project/report-language-translations.md#october4-manual-testing-and-ordinal-translation-failures)
 is delivered through material92e34df and reviewed fingerprint correction

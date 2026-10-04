@@ -4,14 +4,18 @@ Status: bounded historical entries and compatibility navigation. The [handoff](.
 
 ## October4 UTC — Chinese subtitle recall and Steam title aliases
 
-[The scoped correction](../project/provider-title-recall.md) records the Metal Gear
-Delta subtitle discovery gap and its297ms pre-model title mismatch. One bounded
-Han label/alias search replaces the prefix slot; fresh source aliases accompany
-only verified Steam bindings. Local136 backend/55 frontend checks and typing/lint
-passed; exact identities, editions, old reports and request limits remain intact.
-Material delivery/CI/deployment and hosted acceptance are pending. Earlier local
-failures are retained. This stays within items15/18/24/26, before item3 acceptance;
-Hollow Knight manual retries remain nonblocking and no reports were generated.
+[The scoped correction](../project/provider-title-recall.md) reached main through
+material0898edc8fe09739669e074ce8279076ef483ead1. CI37235603397 passed11074 backend
+tests/two existing skips,784-file dual-platform typing, Ruff and guarded CLI;
+earlier mixed e8481528 CI passed1132 frontend/162 extension tests and builds.
+Render dep-db1c985ckfvc73djv36g was observed Live October4 at21:28Z. Hosted
+食蛇者 search retained original/remake separately; remake preparation returned200,
+Steam2417610 and the source-recorded Δ alias with unchanged exact cross-ID proof.
+Local179 focused checks passed. The failed earlier hosted checks and all bounded
+corrections remain recorded. IGDB/ITAD conflicts remain excluded; no report/model
+call or installed-extension Send was made, so generated supplement acceptance
+is unrun. This items15/18/24/26 repair proceeds to item3 and then STOP/pause;
+the author's manual Hollow Knight CN/TW retry stays pending/nonblocking.
 
 ## October4 UTC — Manual testing and ordinal translation correction
 
