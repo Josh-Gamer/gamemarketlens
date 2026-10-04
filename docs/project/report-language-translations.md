@@ -88,6 +88,31 @@ entry/public docs and relocated sample guidance were reviewed without changing
 their stable boundaries. Runtime remains r12lv0041/SC11; delivery, CI, deployment
 and the corrected live EN PDF still require their own evidence.
 
+Follow-up: materialf468393 reached main through FF/push. Full
+CI37216324195/job111477462898 passed typing/Ruff but failed one long Wikidata
+PDF text assertion:11016 backend passes/two existing skips. The newly readable
+notes moved its exact original across a page boundary; the test concatenated
+page furniture into the middle of that statement. The corrected test uses the
+same content-coordinate filter as the existing complete-PDF gate, still requires
+the entire exact original and now also requires it exactly once. All seven
+Wikidata cases and Ruff passed; no renderer content was removed or assertion
+relaxed. Frontend/extension/CLI/build steps skipped after failure are NOT PASSED;
+a corrected full material run is required.
+
+Subsequent provider GET readback also confirmed TW and EN completed/store=true,
+with22 matching unit IDs each. TW actual tokens2590input/2693output/5283total;
+EN2588input/1979output/4567total. The simplified character in TW was found in
+the saved provider output itself; a targeted explicit retranslation remains next.
+The remaining TW page overviews were reviewed without visible clipping.
+The author explicitly confirmed native CN/TW body-to-appendix-and-back clicks
+on October4. The browser's file-URL attempt was policy-blocked and was not
+circumvented; native application automation is unavailable in this session.
+Library reopen followed by EN/CN/TW saved-version selection completed with one
+report retained. Nontruncated cursors255–398 showed only read/image requests,
+no research/translation calls. The updated external receipt SHA256 is
+1f378de2cfa6742832be9a7364aead033ca5e9c041eb18f2deaac7d659c304e6.
+The nine-report batch is still0/9.
+
 ## October4 production language-version adoption
 
 Role: current adopted database facts and bounded operation evidence. This advances

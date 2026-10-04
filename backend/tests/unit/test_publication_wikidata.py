@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import io
 from dataclasses import replace
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 import pytest
 from pypdf import PdfReader
@@ -140,9 +140,25 @@ def test_pdf_keeps_exact_statement_in_appendix_and_readable_dates_in_body(
         "Publication date:" in b.text for s in publication.sections for b in s.blocks
     )
     data = render_pdf(publication, AssetBundle(status="Synthetic no-image test."))
-    text = "".join(
-        "".join(p.extract_text().split()) for p in PdfReader(io.BytesIO(data)).pages
-    )
-    assert "".join(date_fact.statement.split()) in text
+    fragments: list[str] = []
+
+    def body_text(
+        text: str,
+        cm: list[float],
+        tm: list[float],
+        font: Any,
+        size: float,
+    ) -> None:
+        # Match the existing PDF content gate: repeated page furniture must not
+        # interrupt an exact saved statement that spans consecutive pages.
+        if 45 < tm[5] < 798:
+            fragments.append(text)
+
+    for page in PdfReader(io.BytesIO(data)).pages:
+        page.extract_text(visitor_text=body_text)
+    text = "".join("".join(fragments).split())
+    expected = "".join(date_fact.statement.split())
+    assert expected in text
+    assert text.count(expected) == 1
     assert "2024-03(monthprecision)" in text and "2025-04(monthprecision)" in text
     assert saved.model_dump_json().encode() == original
