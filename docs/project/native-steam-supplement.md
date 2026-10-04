@@ -11,6 +11,9 @@ the existing explicit C17 supplement flow. IGDB selections remain supported.
 The native request preserves canonical source, exact source ID, title and revision;
 it never invents an IGDB ID. The Steam-local title comes from the admitted binding,
 so a Chinese Wikidata title can accompany its verified English Steam title.
+The [October4 title-alias amendment](provider-title-recall.md) narrowly permits
+bounded alternate titles from the fresh officially mapped source record, while
+retaining exact AppID and explicit Steam-edition checks.
 
 The one C17 pairing ledger serves all three canonical sources. It binds exact
 owner/session/credential proof, scope digest and prior report, retains the original

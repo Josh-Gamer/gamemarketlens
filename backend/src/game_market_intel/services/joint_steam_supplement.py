@@ -144,6 +144,9 @@ class JointSteamSupplementRegistry:
             expected_title=request.steam_expected_title,
             retrieved_at=now,
             allow_title_case_variants=True,
+            verified_title_aliases=()
+            if scope.steam_edition
+            else binding.verified_title_aliases,
         )
         return PreparedSteamSupplement(
             SteamSupplement(

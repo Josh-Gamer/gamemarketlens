@@ -362,21 +362,27 @@ def _normalize_block(value: str) -> str:
 
 
 def _validate_title(
-    value: str, expected_title: str, *, allow_case_variants: bool = False
+    value: str,
+    expected_title: str,
+    *,
+    allow_case_variants: bool = False,
+    verified_title_aliases: tuple[str, ...] = (),
 ) -> str:
-    normalized_expected = _normalize_inline(expected_title)
-    if (
-        not normalized_expected
-        or len(normalized_expected) > TITLE_SCALARS
-        or len(normalized_expected.encode("utf-8", "strict")) > TITLE_BYTES
+    titles = tuple(
+        _normalize_inline(title) for title in (expected_title, *verified_title_aliases)
+    )
+    if len(verified_title_aliases) > 12 or any(
+        not title
+        or len(title) > TITLE_SCALARS
+        or len(title.encode("utf-8", "strict")) > TITLE_BYTES
+        for title in titles
     ):
         raise SteamStoreHtmlProjectionError(
             "source_parser_contract", "The expected Steam title is outside its bound."
         )
-    matches = (
-        value.casefold() == normalized_expected.casefold()
-        if allow_case_variants
-        else value == normalized_expected
+    matches = any(
+        value.casefold() == title.casefold() if allow_case_variants else value == title
+        for title in titles
     )
     if not matches:
         raise SteamStoreHtmlProjectionError(
@@ -479,6 +485,7 @@ def project_steam_store_html(
     expected_title: str | None,
     retrieved_at: datetime,
     allow_title_case_variants: bool = False,
+    verified_title_aliases: tuple[str, ...] = (),
 ) -> SteamStoreProductPageProjectionV1:
     """Parse and strictly project one already-bounded UTF-8 HTML document."""
 
@@ -548,7 +555,10 @@ def project_steam_store_html(
     )
     validated_titles = tuple(
         _validate_title(
-            value, source_title, allow_case_variants=allow_title_case_variants
+            value,
+            source_title,
+            allow_case_variants=allow_title_case_variants,
+            verified_title_aliases=verified_title_aliases,
         )
         for value in parser.title_values
     )

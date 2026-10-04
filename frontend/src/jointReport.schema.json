@@ -772,6 +772,17 @@
           "default": null,
           "title": "Selected Title"
         },
+        "verified_title_aliases": {
+          "default": [],
+          "items": {
+            "maxLength": 180,
+            "minLength": 1,
+            "type": "string"
+          },
+          "maxItems": 12,
+          "title": "Verified Title Aliases",
+          "type": "array"
+        },
         "evidence_references": {
           "items": {
             "maxLength": 160,

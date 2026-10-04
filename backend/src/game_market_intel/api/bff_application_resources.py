@@ -938,9 +938,11 @@ class BffApplicationResources:
             )
             owned.own_client(igdb_transport)
             wikidata_identity = (
-                HttpxWikidataIdentityClient(observation.source_request)
-                if observation is not None
-                and factories.wikidata_identity is HttpxWikidataIdentityClient
+                HttpxWikidataIdentityClient(
+                    observation.source_request if observation is not None else None,
+                    title_search=True,
+                )
+                if factories.wikidata_identity is HttpxWikidataIdentityClient
                 else factories.wikidata_identity()
             )
             owned.own_client(wikidata_identity)

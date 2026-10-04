@@ -34,6 +34,7 @@ from game_market_intel.research_reports.steam_edition import (
     SteamEdition,
 )
 from game_market_intel.sources.itad_projection import Closed
+from game_market_intel.sources.source_title_aliases import retained_title_aliases
 
 TRIAL_VERSION: Literal["a-only-research-trial-v1"] = "a-only-research-trial-v1"
 TRIAL_DURATION = timedelta(hours=24)
@@ -232,6 +233,10 @@ def trial_scope(
             continue
         if ids:
             identity = next(iter(ids))
+            subject = base_candidate if inherited and base_candidate else candidate
+            aliases = retained_title_aliases(
+                (*subject.alternative_titles, *subject.localized_titles)
+            )
             for stream in streams:
                 bindings.append(
                     JointBinding.model_validate(
@@ -241,6 +246,9 @@ def trial_scope(
                             "selected_title": edition_base.title
                             if inherited and edition_base
                             else None,
+                            "verified_title_aliases": aliases
+                            if stream == "steam_store"
+                            else (),
                             "method": "official_cross_id",
                             "evidence_references": (
                                 edition_base.evidence_references

@@ -1,0 +1,93 @@
+# Chinese subtitle discovery and exact Steam title aliases
+
+Role: scoped runtime amendment and implementation evidence for approved
+items15/18/24/26, before item3 edition/purchase-price acceptance.
+Observed October4,2026. This is not a new item29, a source grant, or completion
+of item3. CI/deployment and hosted results belong to the rolling handoff.
+
+## Reproduced causes
+
+The author's Metal Gear Solid Delta search returned no records for 食蛇者, while
+the Latin name returned Wikidata Q118645540 and IGDB250634. The Wikidata record
+contains the Chinese subtitle; prefix entity lookup does not guarantee interior
+label/alias recall. Read-only Wikidata web search returned the original Q247935
+and remake Q118645540. They must remain separate candidates.
+
+The Steam extension delivered AppID2417610 successfully. Generation request
+12d47c08-1d9a-41e5-a684-1d1c4c2cf061 stopped October4 at18:35:53Z with409 in297ms,
+before model admission. The parser compared the confirmed provider title
+Metal Gear Solid Delta: Snake Eater with METAL GEAR SOLID Δ: SNAKE EATER.
+The latter is a retained alternate title on the verified IGDB record. The
+failure was title validation, not failed extension delivery or an age-check bypass.
+
+## Narrow current contract amendment
+
+For the protected BFF's Han-containing name search, one existing Wikidata search
+slot now uses Action API `action=query&list=search`, a quoted `inlabel` phrase,
+namespace0, limit5, empty search properties/info, maxlag5 and the existing fixed
+HTTPS endpoint. Nonalphanumeric query punctuation becomes spaces inside that
+phrase; it cannot introduce operators, wildcards or language suffixes.
+This replaces the prefix request in that slot; it adds no fallback, pagination,
+retry or request. Latin and the separate legacy prefix client remain unchanged.
+
+Only at most five valid distinct namespace0 QIDs reach the already-admitted
+exact-QID enrichment. Labels come from that enrichment; snippets never become
+titles or proof. Unenriched title-search IDs are omitted with a partial warning.
+The original/remake distinction, explicit selection and cross-ID conflict checks
+remain. Search131072-byte, enrichment1572864-byte,5/8-second stage and14-second
+combined limits, durable permit/accounting and cleanup are unchanged.
+This supersedes only the prefix-only request parameter profile for this protected
+Han search path in earlier E5/G14 discovery descriptions. It does not broaden
+standalone E5 operations or source permissions.
+
+Official reference:
+[Wikibase label/alias search](https://www.mediawiki.org/wiki/Help:Extension:WikibaseCirrusSearch#inlabel/incaption).
+The separate browser API probe returned ERR_BLOCKED_BY_CLIENT and supplied no
+API acceptance evidence. No alternate transport was used to bypass that result.
+
+Steam official-cross-ID bindings may retain up to12 provider-derived alternate
+titles, each180 Unicode scalars/720 UTF-8 bytes, normalized and deduplicated.
+They come from the fresh exact-ID record and its verified Steam mapping;
+browser begin/submit requests cannot supply aliases. Shared base AppIDs take
+base-record aliases, not edition aliases. Explicit Steam-edition proof retains
+its own exact title. No generic Delta/Δ substitution or fuzzy matching is added.
+
+The parser still validates the exact canonical/OG AppID, English page and
+consistent visible titles. The actual Steam title is retained in evidence.
+Supplement parsing, direct collection and publication apply the same bounded
+alias set. Owner/session/credential/revision/expiry, one-use pairing and scope
+digest checks remain. Empty aliases are omitted from serialized bindings,
+preserving old saved scope bytes and hashes. Frontend schema/guards accept the
+optional field and retain old fixture compatibility. This narrowly amends the
+single-title comparison described in native Steam supplement evidence.
+Database schema, policies, grants, extension protocol and model stages do not change.
+
+## Verification and retained failures
+
+Changed owners: protected discovery transport/projection, server-built Steam
+bindings, Store HTML acquisition, supplement/publication checks and frontend
+optional-field guards. No UI layout, keyboard interaction or CSS changed;
+new layout/real200% acceptance is not applicable to this slice.
+
+- Worktree-owned Setup, Python editable install and Node24.21.0 preflight passed.
+- 136 focused backend cases passed across title recall, Wikidata, discovery alias
+  transport, edition/base binding, Steam supplement and saved schema integrity.
+- 55 focused frontend cases passed; frontend typecheck passed. Old IGDB/native
+  and supplement originals remain readable.
+- Ruff formatting/lint passed for15 changed Python files. Focused seven-file win32
+  typing passed with both unit/integration fixture directories available.
+- Complete backend, dual-platform typing, frontend/build and CLI gates are CI-owned,
+  not duplicated locally. Hosted search and supplement acceptance remain pending.
+
+Initial local failures are retained: four new tests used the wrong parser keyword,
+and one fixture supplied a list where the closed model requires a tuple; corrected
+fixtures passed. The first frontend run had49 passes/six failures because the
+optional binding field was missing from the finite schema validator's optional
+allowlist; the production compatibility correction restored all55 passes.
+Initial focused typing found two test typing errors and three omitted fixture
+import paths; the typing errors were corrected and both fixture paths supplied.
+Formatting corrections changed no assertions or runtime limits.
+
+No model retry, new report generation, report deletion, source-grant expansion
+or historical failure replacement is part of these local checks. The author's
+Hollow Knight manual CN/TW retry remains pending and explicitly nonblocking.

@@ -385,8 +385,22 @@ def _json_payload(
 
 def _search_projections(
     payload: dict[str, Any],
+    *,
+    allow_title_search: bool = False,
 ) -> tuple[tuple[_SearchProjection, ...], int]:
     rows = payload.get("search")
+    if allow_title_search and "query" in payload and "search" not in payload:
+        query = payload["query"]
+        rows = query.get("search") if type(query) is dict else None
+        if type(rows) is list and len(rows) <= MAX_SEARCH_ROWS:
+            # Only discovery IDs survive. Labels come from the existing exact-QID
+            # enrichment, never snippets, page titles or a guessed translation.
+            rows = [
+                {"id": row.get("title"), "label": row.get("title")}
+                if type(row) is dict and type(row.get("ns")) is int and row["ns"] == 0
+                else None
+                for row in rows
+            ]
     if type(rows) is not list or len(rows) > MAX_SEARCH_ROWS:
         raise WikidataIdentityServiceError(
             "identity_response_invalid",
@@ -770,7 +784,9 @@ class WikidataIdentityService:
             failure_stage="search_response",
         )
         try:
-            projections, partial_count = _search_projections(search_payload)
+            projections, partial_count = _search_projections(
+                search_payload, allow_title_search=include_match_enrichment
+            )
         except WikidataIdentityServiceError:
             raise
         except Exception as exc:
@@ -941,6 +957,41 @@ class WikidataIdentityService:
                             "omitted; bounded discovery candidates were retained."
                         ),
                     )
+                )
+        if "query" in search_payload:
+            labels = {
+                row.wikidata_id: row.titles[0]
+                for row in match_enrichments
+                if row.titles
+            }
+            named = tuple(
+                WikidataIdentityCandidate.model_validate(
+                    {**row.model_dump(), "display_title": labels[row.wikidata_id]}
+                )
+                for row in data.candidates
+                if row.wikidata_id in labels
+            )
+            if len(named) != len(data.candidates) and not any(
+                warning.category == "identity_partial" for warning in warnings
+            ):
+                warnings.append(
+                    WikidataIdentityServiceWarning(
+                        "identity_partial",
+                        "Wikidata title matches without verified labels were omitted.",
+                    )
+                )
+            data = WikidataIdentityResolveData(
+                requested_language=request.language, candidates=named
+            )
+            if (
+                len(data.model_dump_json().encode("utf-8"))
+                > MAX_PROJECTED_RESPONSE_BYTES
+            ):
+                raise WikidataIdentityServiceError(
+                    "identity_response_invalid",
+                    "The projected Wikidata title matches exceeded their byte bound.",
+                    502,
+                    failure_stage="search_finalize",
                 )
         return WikidataIdentityServiceResult(
             data=data,

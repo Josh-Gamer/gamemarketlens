@@ -26,6 +26,7 @@ export type JointSectionId = typeof JOINT_SECTIONS[number];
 type ResearchObject = AutomaticResearchReportExport["research_object"];
 export interface JointBinding {
   stream: JointStream; provider_id: string; selected_title?: string | null; method: string; evidence_references: string[];
+  verified_title_aliases?: string[];
   game_type: string; edition: "base_game" | "selected_edition"; platform: string; region: string;
 }
 export const BINDING_EXCLUSION_REASONS = ["identity_conflict", "binding_unverified", "provider_permission",
@@ -181,7 +182,7 @@ export function isJointIdentity(value: unknown): value is JointIdentity {
   if (candidate !== undefined && candidate !== null && (
     !exact(candidate, ["title", "binding", "source_url"]) ||
     !jointSteamBindingSchema(candidate.binding) || !object(candidate.binding) ||
-    candidate.title !== (object(edition) ? edition.title : candidate.binding.selected_title ?? value.selection.selected_title) ||
+    !steamTitleAliasesValid(candidate.binding) || candidate.title !== (object(edition) ? edition.title : candidate.binding.selected_title ?? value.selection.selected_title) ||
     !isPriceUrl(candidate.source_url))) return false;
   if (selectionSource(value.selection) !== "IGDB" && (value.private_access !== true ||
       !value.requested_streams.includes(canonicalStream(selectionSource(value.selection))) ||
@@ -247,6 +248,15 @@ function singleGameBundleValid(scope: JointScope): boolean {
   return steam !== undefined && bundleProofValid(binding.provider_id, steam.provider_id, binding.evidence_references);
 }
 
+function steamTitleAliasesValid(binding: Record<string, unknown>): boolean {
+  const aliases = binding.verified_title_aliases;
+  if (aliases === undefined) return true;
+  return Array.isArray(aliases) && aliases.length <= 12 && (aliases.length === 0 ||
+    binding.stream === "steam_store" && binding.method === "official_cross_id" &&
+    aliases.every(title => typeof title === "string" && title.trim().length > 0 &&
+      !/[\u0000-\u001f]/u.test(title) && new TextEncoder().encode(title).length <= 720));
+}
+
 function steamEditionValid(scope: JointScope): boolean {
   const edition = scope.steam_edition;
   if (edition == null) return true;
@@ -269,6 +279,7 @@ export function isJointReport(value: unknown): value is JointReportExport {
       facts.size !== r.structured_facts.length || sources.size !== r.source_records.length ||
       claims.size !== r.report_claims.length || !outcomesValid(v.outcomes) ||
       !canonicalStreams(scope.requested_streams) || !canonicalStreams(scope.bindings.map((b) => b.stream)) ||
+      !scope.bindings.every(binding => steamTitleAliasesValid({ ...binding })) ||
       !canonicalStreams(scope.use_versions.map((u) => u.stream)) ||
       !unique(r.source_records.map((s) => s.stream)) || v.markdown !== r.markdown) return false;
   const acquired = v.outcomes.filter((o) => o.disposition === "acquired").map((o) => o.stream);

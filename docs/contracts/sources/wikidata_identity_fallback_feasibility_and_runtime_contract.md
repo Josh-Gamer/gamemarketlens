@@ -2,6 +2,11 @@
 
 ## Current status and decision lineage
 
+The [October4 protected subtitle-search amendment](../../project/provider-title-recall.md)
+replaces only the initial prefix parameter profile for Han-containing protected
+BFF discovery. It keeps one five-QID search and the existing exact enrichment
+budgets; the separate legacy E5 prefix operation below is unchanged.
+
 Phase 6E-E2 was a web-only external decision input, not a repository runtime,
 commit, tag, or Release. It selected a **Conditional Go** for one explicit,
 credential-free Wikidata identity alternative. Phase 6E-E3 implemented the sole

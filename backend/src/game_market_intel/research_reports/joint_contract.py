@@ -111,6 +111,9 @@ class JointBinding(Closed):
         "author_confirmed_candidate",
     ]
     selected_title: str | None = Field(default=None, min_length=1, max_length=200)
+    verified_title_aliases: tuple[
+        Annotated[str, Field(min_length=1, max_length=180)], ...
+    ] = Field(default=(), max_length=12)
     evidence_references: tuple[Reference, ...] = Field(min_length=1, max_length=8)
     game_type: JointGameType
     edition: Literal["base_game", "selected_edition"] = "base_game"
@@ -164,6 +167,19 @@ class JointBinding(Closed):
             raise ValueError("Invalid canonical binding method.")
         if self.selected_title is not None and not self.selected_title.strip():
             raise ValueError("A source title cannot be blank.")
+        if self.verified_title_aliases and (
+            self.stream != "steam_store"
+            or self.method != "official_cross_id"
+            or any(
+                not title.strip()
+                or len(title.encode("utf-8")) > 720
+                or any(ord(char) < 32 for char in title)
+                for title in self.verified_title_aliases
+            )
+            or len({title.casefold() for title in self.verified_title_aliases})
+            != len(self.verified_title_aliases)
+        ):
+            raise ValueError("Steam aliases require a bounded official identity.")
         if len(set(self.evidence_references)) != len(self.evidence_references):
             raise ValueError("Duplicate binding evidence.")
         return self
@@ -175,6 +191,8 @@ class JointBinding(Closed):
         value: dict[str, object] = handler(self)
         if self.selected_title is None:
             value.pop("selected_title", None)
+        if not self.verified_title_aliases:
+            value.pop("verified_title_aliases", None)
         return value
 
 

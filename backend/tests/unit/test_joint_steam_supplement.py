@@ -190,8 +190,24 @@ def test_registry_is_finite_and_does_not_replace_other_sessions() -> None:
             registry.act(selected, begin())
 
 
-def test_supplement_keeps_reviews_independent_and_changes_input_scope() -> None:
+@pytest.mark.parametrize("alias", [None, "CLOCKWORK ORCHARD Δ"])
+def test_supplement_keeps_reviews_independent_and_changes_input_scope(
+    alias: str | None,
+) -> None:
     selected = scope(("steam_store", "steam_reviews"))
+    if alias is not None:
+        selected = type(selected).model_validate(
+            {
+                **selected.model_dump(),
+                "bindings": tuple(
+                    {**row.model_dump(), "verified_title_aliases": (alias,)}
+                    if row.stream == "steam_store"
+                    else row.model_dump()
+                    for row in selected.bindings
+                ),
+            }
+        )
+    page = PAGE if alias is None else PAGE.replace("Clockwork Orchard", alias)
     registry = JointSteamSupplementRegistry(lambda: NOW, lambda: 0)
     admission = SyntheticAdmission(selected)
     model = Model()
@@ -208,8 +224,9 @@ def test_supplement_keeps_reviews_independent_and_changes_input_scope() -> None:
     with authorization_scope(proof()):
         pair = registry.act(selected, begin())
         assert isinstance(pair, JointSupplementPairing)
-        prepared = registry.act(selected, submit(pair))
+        prepared = registry.act(selected, submit(pair, page))
         assert isinstance(prepared, PreparedSteamSupplement)
+        assert prepared.projection.validated_title == (alias or "Clockwork Orchard")
         result = asyncio.run(
             service.generate(
                 JointRun(OWNER, RUN, MANIFEST, selected.sha256),

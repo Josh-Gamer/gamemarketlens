@@ -171,6 +171,11 @@ class BffResearchObservation:
                 "wbsearchentities": "wikidata.search",
                 "wbgetentities": "wikidata.enrichment",
             }.get(request.url.params.get("action", ""), "source.unclassified")
+            if (
+                request.url.params.get("action") == "query"
+                and request.url.params.get("list") == "search"
+            ):
+                category = "wikidata.search"
         self._emit("http_attempt", {"category": category})
 
     async def opencritic_request(self, request: httpx.Request) -> None:

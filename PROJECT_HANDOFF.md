@@ -6,7 +6,17 @@ This is a rolling snapshot, not an append-only history. Start with [AGENTS](AGEN
 
 ## Fresh authority and baseline
 
-The latest [item14 ordinal correction](docs/project/report-language-translations.md#october4-manual-testing-and-ordinal-translation-failures)
+The [Chinese subtitle/Steam alias correction](docs/project/provider-title-recall.md)
+implements interior Han title recall within the existing Wikidata request budget
+and bounded fresh-provider Steam title aliases, preserving exact AppID/version
+checks and old report bytes. Local136 backend/55 frontend cases, frontend typing,
+Ruff and focused seven-file backend typing passed; initial fixture, typing and
+frontend optional-field failures remain in the primary record. Complete material
+CI, deployment and hosted acceptance are pending. No reports or model calls were
+created. This items15/18/24/26 correction precedes item3; the manual CN/TW retry
+remains nonblocking, and automatic work still stops after item3 acceptance.
+
+The prior [item14 ordinal correction](docs/project/report-language-translations.md#october4-manual-testing-and-ordinal-translation-failures)
 is delivered through material92e34df and reviewed fingerprint correction
 b565bca965614bd9265d09825163a1d638b06efd. CN/TW omitted the same ordinal token;
 both provider responses completed. Prompt constraints retain ordinals and

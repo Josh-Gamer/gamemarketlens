@@ -19,6 +19,25 @@ describe("closed fourteen-section joint publication", () => {
     expect(isJointRun({ ...result, run_metadata: { ...result.run_metadata, provider_call_count: 1 } })).toBe(false);
     expect(bffReportDetailGuard(saved.summary.report_id)({ ...saved, metadata_version: 1 })).toBe(false);
   });
+  it("retains verified Steam aliases while rejecting unrelated alias authority", () => {
+    const value = structuredClone(root);
+    const steam = value.descriptor.scope.bindings.find(b => b.stream === "steam_store")!;
+    Object.assign(steam, { verified_title_aliases: ["CLOCKWORK ORCHARD Δ"] });
+    expect(isJointReport(value)).toBe(true);
+    steam.method = "author_confirmed_candidate";
+    expect(isJointReport(value)).toBe(false);
+    const foreign = structuredClone(root);
+    Object.assign(foreign.descriptor.scope.bindings[0], { verified_title_aliases: ["Other"] });
+    expect(isJointReport(foreign)).toBe(false);
+  });
+  it.each([[""], ["x".repeat(181)], Array(13).fill("Alias"), ["bad\nname"]])(
+    "rejects invalid alias bounds %#", (...aliases) => {
+      const value = structuredClone(root);
+      Object.assign(value.descriptor.scope.bindings.find(b => b.stream === "steam_store")!,
+        { verified_title_aliases: aliases });
+      expect(isJointReport(value)).toBe(false);
+    }
+  );
   it.each(["", "x".repeat(201), 42, { title: "Invented" }])(
     "rejects malformed optional source titles %#", (title) => {
       const value = structuredClone(root);

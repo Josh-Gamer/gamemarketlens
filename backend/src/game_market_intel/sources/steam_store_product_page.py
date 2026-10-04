@@ -88,6 +88,7 @@ class SteamStoreProductPageService:
         expected_title: str,
         *,
         allow_title_case_variants: bool = False,
+        verified_title_aliases: tuple[str, ...] = (),
     ) -> SteamStoreProductPageProjectionV1:
         if expected_title is None:
             raise SteamStoreProductPageError(
@@ -97,6 +98,7 @@ class SteamStoreProductPageService:
             steam_app_id,
             expected_title,
             allow_title_case_variants=allow_title_case_variants,
+            verified_title_aliases=verified_title_aliases,
         )
 
     async def _acquire(
@@ -105,6 +107,7 @@ class SteamStoreProductPageService:
         expected_title: str | None,
         *,
         allow_title_case_variants: bool = False,
+        verified_title_aliases: tuple[str, ...] = (),
     ) -> SteamStoreProductPageProjectionV1:
         if type(steam_app_id) is not int or not 1 <= steam_app_id <= UINT32_MAX:
             raise SteamStoreProductPageError(
@@ -223,6 +226,7 @@ class SteamStoreProductPageService:
                     expected_title=normalized_title,
                     retrieved_at=self._utc_clock(),
                     allow_title_case_variants=allow_title_case_variants,
+                    verified_title_aliases=verified_title_aliases,
                 )
             except SteamStoreHtmlProjectionError as exc:
                 raise SteamStoreProductPageError(

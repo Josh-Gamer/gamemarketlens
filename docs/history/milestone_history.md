@@ -2,6 +2,17 @@
 
 Status: bounded historical entries and compatibility navigation. The [handoff](../../PROJECT_HANDOFF.md) owns current adopted facts. Historical approvals/windows cannot be inherited.
 
+## October4 UTC — Chinese subtitle recall and Steam title aliases
+
+[The scoped correction](../project/provider-title-recall.md) records the Metal Gear
+Delta subtitle discovery gap and its297ms pre-model title mismatch. One bounded
+Han label/alias search replaces the prefix slot; fresh source aliases accompany
+only verified Steam bindings. Local136 backend/55 frontend checks and typing/lint
+passed; exact identities, editions, old reports and request limits remain intact.
+Material delivery/CI/deployment and hosted acceptance are pending. Earlier local
+failures are retained. This stays within items15/18/24/26, before item3 acceptance;
+Hollow Knight manual retries remain nonblocking and no reports were generated.
+
 ## October4 UTC — Manual testing and ordinal translation correction
 
 [The incident record](../project/report-language-translations.md#october4-manual-testing-and-ordinal-translation-failures)

@@ -15,6 +15,9 @@ item3 editions/purchase prices. STOP and pause the Goal after item3. The later
 ten-distinct-game test and all remaining28-item delivery wait for the author's
 explicit command. Existing completed work is preserved. The author owns local
 artifact retention and further Hollow Knight generation/translation/PDF testing.
+The [Chinese subtitle and Steam title-alias correction](provider-title-recall.md)
+is recorded under items15/18/24/26, with exact-ID and version safeguards retained;
+its hosted acceptance is distinct from the later item3 purchase-price work.
 
 | Item | Current disposition |
 | --- | --- |

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import re
+import unicodedata
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 from typing import Literal, Protocol, runtime_checkable
@@ -93,8 +94,11 @@ class HttpxWikidataIdentityClient:
     def __init__(
         self,
         on_request: Callable[[httpx.Request], Awaitable[None]] | None = None,
+        *,
+        title_search: bool = False,
     ) -> None:
         self._on_request = on_request
+        self._title_search = title_search
 
     async def _request(
         self,
@@ -152,6 +156,31 @@ class HttpxWikidataIdentityClient:
         *,
         timeout_seconds: float,
     ) -> WikidataHttpResponse:
+        if getattr(self, "_title_search", False) and any(
+            "CJK UNIFIED IDEOGRAPH" in unicodedata.name(char, "") for char in game_name
+        ):
+            # Keep the user text inside one literal label/alias phrase. Query
+            # operators, language suffixes and wildcards cannot escape it.
+            phrase = "".join(
+                char if char.isalnum() or char.isspace() else " " for char in game_name
+            )
+            return await self._request(
+                "search",
+                (
+                    ("action", "query"),
+                    ("format", "json"),
+                    ("formatversion", "2"),
+                    ("list", "search"),
+                    ("srsearch", f'inlabel:"{phrase}"'),
+                    ("srnamespace", "0"),
+                    ("srlimit", "5"),
+                    ("srprop", ""),
+                    ("srinfo", ""),
+                    ("uselang", language),
+                    ("maxlag", "5"),
+                ),
+                timeout_seconds=timeout_seconds,
+            )
         return await self._request(
             "search",
             (

@@ -154,6 +154,9 @@ class JointCollectorResources:
                 if scope.steam_edition
                 else bindings[stream].selected_title or selected.title,
                 allow_title_case_variants=True,
+                verified_title_aliases=()
+                if scope.steam_edition
+                else bindings[stream].verified_title_aliases,
             )
         if stream == "steam_reviews":
             return await SteamUserReviewsService(

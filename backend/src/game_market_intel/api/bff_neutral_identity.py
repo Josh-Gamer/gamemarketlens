@@ -48,6 +48,7 @@ from game_market_intel.research_reports.models import (
     ResearchObjectInput,
 )
 from game_market_intel.research_reports.selected_game_scope import private_game_type
+from game_market_intel.sources.source_title_aliases import retained_title_aliases
 from game_market_intel.sources.steam_store_product_page import (
     SteamStoreProductPageService,
 )
@@ -145,6 +146,9 @@ async def wiki_bindings(
                         "stream": stream,
                         "provider_id": app_id,
                         "selected_title": source_title,
+                        "verified_title_aliases": retained_title_aliases(row.titles)
+                        if stream == "steam_store"
+                        else (),
                         "method": "official_cross_id",
                         "evidence_references": (f"wikidata:{qid}/steam:{app_id}",),
                         "game_type": "unknown",

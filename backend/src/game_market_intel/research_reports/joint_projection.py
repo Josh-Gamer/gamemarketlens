@@ -420,7 +420,12 @@ def project_joint_source(
             if scope.steam_edition
             else store_binding.selected_title or selected.title
         )
-        if value.validated_title.casefold() != expected_title.casefold():
+        accepted_titles = (expected_title,) + (
+            () if scope.steam_edition else store_binding.verified_title_aliases
+        )
+        if value.validated_title.casefold() not in {
+            title.casefold() for title in accepted_titles
+        }:
             raise JointStop("identity_conflict")
         source = _source(
             scope,
