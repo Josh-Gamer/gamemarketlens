@@ -39,9 +39,6 @@ export function AccountSecurityPanel({ summary, researchPolicy, disabled, invent
         <dl className={styles.summary}>
           <div><dt><UiText text="Login record ID" /></dt><dd>{summary.session_id}</dd></div>
         </dl>
-        <Button type="button" disabled={disabled} onClick={event => onConfirm("rotate", event.currentTarget)}>
-          <UiText text="Replace login credentials" />
-        </Button>
       </details>
     </section>
     <details className={styles.loginInventory}>

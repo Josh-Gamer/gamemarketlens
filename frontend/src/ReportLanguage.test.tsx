@@ -88,25 +88,31 @@ it("leaves typed release contexts out of model prose and keeps their source stru
   expect(translationSources(value).some(row => row.unitId === fact.fact_id)).toBe(false);
 });
 
-it.each<ReportLanguage>(["en", "zh-CN", "zh-TW"])("opens originals and keeps saved %s report language across UI changes and reopen", language => {
+it.each<ReportLanguage>(["en", "zh-CN", "zh-TW"])("opens originals and keeps saved %s report language across UI changes and reopen", async language => {
   const value = translated(language), before = JSON.stringify(value);
   const network = vi.fn(() => Promise.reject(new Error("Reading cannot dispatch translation.")));
   vi.stubGlobal("fetch", network);
-  const mount = () => render(<InterfaceLanguageProvider initialLanguage="en"><LanguageSwitcher />
+  const mount = () => render(<InterfaceLanguageProvider initialLanguage="en">
+    <aside aria-label="Interface preferences"><LanguageSwitcher /></aside>
     <JointReportResult value={value} saved={jointDetail(value)} enabled={false} /></InterfaceLanguageProvider>);
   const view = mount();
-  const chapter = screen.getByRole("region", { name: formatUi("Game profile", language) });
+  const report = screen.getByRole("region", { name: value.report.research_object.title });
+  const chapter = within(report).getByRole("region", { name: formatUi("Game profile", language) });
   const source = value.report.structured_facts.find(row => row.fact_id === value.report.sections[1].fact_ids[0])!;
   const summary = within(chapter).getAllByText(formatUi("Read original text", language), { selector: "summary" })[0];
   const disclosure = summary.parentElement!;
   expect(within(disclosure).getByText(source.statement)).not.toBeVisible();
   fireEvent.click(summary);
   expect(within(disclosure).getByText(source.statement)).toBeVisible();
-  const selector = screen.getByRole("combobox", { name: "Interface language" });
-  fireEvent.change(selector, { target: { value: language === "zh-TW" ? "zh-CN" : "zh-TW" } });
+  const preferences = screen.getByRole("complementary", { name: "Interface preferences" });
+  fireEvent.click(within(preferences).getByRole("button", { name: "Interface language" }));
+  let menu!: HTMLElement;
+  await waitFor(() => { menu = document.querySelector<HTMLElement>('[role="menu"]')!; expect(menu).not.toBeNull(); });
+  fireEvent.click(within(menu).getByRole("menuitemradio", { name: language === "zh-TW" ? "简体中文" : "繁體中文" }));
+  await waitFor(() => expect(menu).not.toBeInTheDocument());
   expect(chapter).toHaveAccessibleName(formatUi("Game profile", language));
-  expect(screen.getByRole("region", { name: value.report.research_object.title })).toHaveAttribute("lang", language);
-  const contents = screen.getByRole("navigation", { name: formatUi("Joint report contents", language) });
+  expect(report).toHaveAttribute("lang", language);
+  const contents = within(report).getByRole("navigation", { name: formatUi("Joint report contents", language) });
   expect(within(contents).getAllByRole("link")).toHaveLength(14);
   view.unmount();
   mount();

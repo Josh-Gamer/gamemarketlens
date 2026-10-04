@@ -17,17 +17,19 @@ Dates use the selected locale and viewing device's zone with an offset; original
 UTC instants remain in datetime/title attributes. No stored deadline changes.
 Browser/OS labels appear only for already-recorded families; absent fields are
 not shown or inferred. No new client metadata is collected. Technical identifiers
-and credential replacement stay collapsed. No location, device name, account
-entitlement or usage value is inferred. This follow-up supersedes only the first
+stay collapsed; the manual credential-replacement button is removed. The
+underlying rotation path remains available to existing security logic. No
+location, device name, account entitlement or usage value is inferred. This follow-up supersedes only the first
 delivery's UTC-only display, duplicate record, unknown labels and action layout.
 
 The header login-state control opens a nonmodal Base UI menu. Its translated
 labels share a grid-sized footprint across all four states, preventing navigation
-movement during checks. Both account and theme menus leave page scrolling alone.
-Signed-in users can open Account or request current-login sign-out; confirmation
-explains unsaved-work clearing, preserved reports/downloads and the practical
-possibility of signing in again without entering a password. Other-login,
-all-login and advanced credential replacement actions have distinct copy. Checking disables actions; unavailable
+movement during checks. Language, account and theme menus leave page scrolling
+alone and share the established raised-paper appearance. Account remains in the
+main navigation; the signed-in status menu offers only current-login sign-out.
+Confirmation explains unsaved-work clearing, preserved reports/downloads and the
+practical possibility of signing in again without entering a password. Other-login
+and all-login actions have distinct copy. Checking disables actions; unavailable
 offers a deliberate status check and does not claim the user is signed out.
 
 One deliberate Sign in click visits the existing /login route and starts the
@@ -39,7 +41,8 @@ Unmount, duplicate click and changed account observations are fenced.
 
 Presentation owners: AccountMenu, AccountSecurityPanel, AccountPresentation,
 accountNotices and useSignInNavigation; App, SiteFrame and AccountSessionBoundary
-compose them. PrivateSessionGate changes only its waiting copy.
+compose them. PrivateSessionGate retains measured same-epoch space and uses an
+in-flow decorative skeleton while the single status notice announces checking.
 AccountSession, BFF transport/guards, CSRF, epoch/observation boundaries,
 cross-tab invalidation, purpose-bound reauthentication, source permissions,
 database/schema and report/cost retention remain unchanged.
@@ -273,5 +276,73 @@ overrides were cleared. The11253-byte external account27-centered-label-receipts
 has SHA2568f2ba1d036ad4d129525a4f7370514bb77b32fc4259a57e66352dd5585357925.
 The277050-byte native1920x799 centered-label PNG has SHA256
 4eaceea1fb0bb951f3cb9cc8091c6a59a0bdc5ff6023eca45e7faf9bf8d533f2.
-No unit suite repeats for this CSS-only adjustment; its material CI and final
-hosted acceptance remain required. Latest actual status is in the handoff.
+No unit suite repeats were needed for that CSS-only adjustment; its material CI
+and hosted acceptance subsequently passed as recorded in the handoff.
+
+## October4 supplement — unified menus and checking layout
+
+This approved supplement uses the existing theme/status appearance for language
+selection, removes the redundant account-menu destination and manual credential-
+replacement button, and changes no authentication, schema or provider boundary.
+The current baseline remains r11tp0040/SC10. The backend rotation path and its
+CSRF/deduplication regression remain; no credential rotation was performed.
+
+The clipped state was reproduced when entering Account during an ongoing check:
+the old measured spacer had zero height, while an absolutely positioned placeholder
+was clipped by overflow:hidden. The replacement grid lets the skeleton establish
+natural height while retaining previously measured same-epoch space. Checking is
+announced once, with an aria-hidden spinner and skeleton; reduced-motion disables
+rotation. Private content remains hidden/inert until the existing checks finish.
+
+The canonical eight-file local run passed105/106 cases. The saved-report language
+case exceeded its unchanged5000ms budget at5122ms. Scoping/reusing mounted report
+and preference-menu queries preserved every assertion and reduced DOM-query cost;
+the owning ReportLanguage file then passed23 cases in5.85s (3.03s test time).
+The other seven already-passed files were not needlessly repeated. Protected tsc
+and Vite build passed; the existing chunk-size advisory remains. No dependency,
+worker, isolation, retries or timeout changes. Full material CI remains required.
+
+The final offline preview exercises real components with synthetic transport.
+All18 three-language/light-authenticated/dark-checking observations at320/390/640
+CSS pixels had no horizontal overflow. Desktop before/open/after measurements of
+41 homepage elements were identical for language, theme and status menus.
+Keyboard radio selection, Escape focus return and the single Sign out menu item
+passed. Same-page checking retained694.28125px measured space; entering Account
+with an unmeasured zero-height spacer gained168px natural frame height, above the
+footer. The final native390px-view loading PNG has SHA256
+281a945ca91dea0e3433c6a6a23363bfde6a09bc494a7a856ef6f0419d10f4ec.
+
+After the author's fresh explicit Chrome200% confirmation, no zoom or viewport
+override was changed. At768 CSS pixels, compact language/theme controls, English
+dark confirmation, Cancel/Tab/Escape focus, Traditional navigation and Simplified
+loading passed in-page reflow. Reduced-motion computed animation:none. The final
+console had no warnings/errors. A fresh bounded synthetic held/finished check
+made zero network requests, without event truncation; the earlier long-lived
+network cursor had been evicted and is not complete-history evidence. The fixture
+also recorded no blocked fetches. No production source/model request occurred.
+
+Native PNG signatures, IHDR dimensions, bounded chunks, readback and SHA256 were
+checked. The1920x869 final enlarged loading view is172219 bytes, SHA256
+9ce36f14b02258de0be7d1ad1c4c06b4de90b3305fe67323e5f56ad29d8f5b61.
+The external144439-byte account27-menu-loading-receipts.json has SHA256
+64cae746729c083ff2eb05613f9099508d5202778725d5e02edd59451116bd00.
+It is retained in the existing task-owned account27 temporary directory. No
+private account data or captures are added to Git.
+
+Preparation failures remain distinct: the synthetic session initially omitted
+the required paired revocation flag and was corrected; an incorrect metadata
+package-name probe and guessed paths were reread correctly. Exact-edit empty or
+nonunique-newspan postconditions failed after intended writes; immediate complete
+diffs verified those bytes without replay, and the helper was hardened before
+later edits. A large native capture timed out; bounded native captures passed.
+An early cropped view and a user200 screenshot showing an unexpected compact
+menu despite a later closed-menu DOM state were excluded, cause unknown. A later
+complete same-tab view passed. No capture or gate failure is relabelled a pass.
+
+The earlier activation-after-logout navigation failure and post-resume anonymous
+observation retain unknown causes in the item28 record; this presentation slice
+does not claim to fix them. Entry/architecture/positioning/sample guides were
+reviewed; only the workflow, backlog and this primary record need content changes.
+The historical docs/sample_report.md path is absent. Delivery/CI/deployment and
+hosted readback belong in the handoff and compact ledger correction. The known
+PDF/translation and edition work still precede the ten-game batch.

@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import Button from "./components/ui/button";
+import { LoaderCircle } from "lucide-react";
 import { AccountSecurityPanel } from "./AccountSecurityPanel";
 import { accountActions } from "./AccountPresentation";
 import { accountNotice } from "./accountNotices";
@@ -139,7 +140,10 @@ function AccountPanel({ account, expanded = false, statusOnly = false, onOpen, o
   return <UiElement as={"section"} textProps={["aria-label"]} aria-label="Account" className={styles.panel} data-account-controls={!statusOnly} data-session-display={display} data-session-quiet={quiet}>
     <div className={`${styles.toolbar}${unavailableNotice ? ` ${styles.unavailableToolbar}` : ""}`}>
       <p id="account-session-status" role="status" aria-live="polite" tabIndex={-1}>
-        <span className={unavailableNotice ? styles.statusTitle : undefined}><UiText text={statusText} /></span>
+        <span className={unavailableNotice ? styles.statusTitle : state.status === "checking" ? styles.checkingStatus : undefined}>
+          {state.status === "checking" ? <LoaderCircle className={styles.checkingIcon} size={18} aria-hidden="true" /> : null}
+          <UiText text={statusText} />
+        </span>
         {unavailableNotice ? <span className={styles.statusDetail}><UiText text={unavailableDetail} /></span>
           : state.status === "anonymous" && state.note ? <span><br /><UiText text={accountNotice(state.note)} /></span> : null}
       </p>

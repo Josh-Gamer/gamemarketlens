@@ -209,8 +209,10 @@ registration; server-side eligibility checks still apply.
 
 **Account** shows the current login once, with timestamps in the viewing device's
 time zone and explicit offsets. Original UTC timestamps remain in the time
-elements' diagnostic titles. Technical IDs and credential replacement stay in
-collapsed **Technical details**. **Sign out** ends this browser's GameMarketLens
+elements' diagnostic titles. Technical IDs stay in collapsed **Technical details**;
+there is no manual credential-replacement control. The main **Account** navigation
+opens account management; the signed-in status menu offers **Sign out** only.
+**Sign out** ends this browser's GameMarketLens
 login after confirmation; saved reports and downloads remain. The next sign-in
 may not require entering a password again.
 **Other login management** is folded by default. Records load only on request

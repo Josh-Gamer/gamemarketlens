@@ -171,8 +171,8 @@ dates in the selected locale with an explicit timezone; do not invent device,
 location or activity information absent from the server.
 
 The header's Signed in/Signed out status becomes a keyboard-accessible dropdown.
-Signed in offers account management and Sign out; Sign out opens a specific
-confirmation before the existing authenticated mutation. Signed out offers Sign
+Signed in offers Sign out; account management stays in the main Account navigation.
+Sign out opens a specific confirmation before the existing authenticated mutation. Signed out offers Sign
 in through the existing secure authorization flow, with account help available.
 October3 refinement: keep /login reachable from site login controls as a transition
 route. One deliberate Sign in click continues to the secure provider without a
@@ -198,8 +198,11 @@ The same supplement covers duplicated Checking login status text, the oversized
 flat placeholder and the reported clipped second line at the footer. Use one
 clear status, restrained initial loading presentation and stable background
 revalidation geometry; verify route changes, unmeasured/previously measured
-workspace height, reduced motion and no clipped content. These are approved
-pending corrections, not claims of implementation or renewed acceptance.
+workspace height, reduced motion and no clipped content. The October4 supplement
+implements these corrections; focused tests/build, three-language reflow and
+renewed author-established200% in-page acceptance are recorded in the primary
+account record. Full material CI, deployment and hosted readback are separate
+required gates whose current status belongs in the handoff.
 
 Acceptance includes English/Simplified/Traditional, light/dark, keyboard/focus,
 320/390/640 reflow, applicable real200%, unavailable/checking states and real

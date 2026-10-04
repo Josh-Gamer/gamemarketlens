@@ -50,7 +50,7 @@ it("leaves inserted game names, unknown originals and JavaScript property names 
   expect(translateUi("An unknown original quotation", "zh-CN")).toBe("An unknown original quotation");
   expect(translateUi("GameMarketLens", "zh-CN")).toBe("GameMarketLens");
 });
-it("changes copy without remounting inputs, repeating initialization or changing the brand", () => {
+it("changes copy without remounting inputs, repeating initialization or changing the brand", async () => {
   const initialize = vi.fn();
   function Draft() {
     const [value, setValue] = useState("");
@@ -61,7 +61,9 @@ it("changes copy without remounting inputs, repeating initialization or changing
   fireEvent.change(screen.getByRole("textbox"), { target: { value: "游戏 Game 2026" } });
   const input = screen.getByRole("textbox");
   const brand = document.querySelector(".gml-wordmark")!.innerHTML;
-  fireEvent.change(screen.getByRole("combobox"), { target: { value: "zh-CN" } });
+  fireEvent.click(screen.getByRole("button", { name: "Interface language" }));
+  fireEvent.click(await screen.findByRole("menuitemradio", { name: "简体中文" }));
+  await waitFor(() => expect(screen.queryByRole("menu")).not.toBeInTheDocument());
   expect(screen.getByText("研究")).toBeVisible();
   expect(screen.getByRole("textbox")).toBe(input);
   expect(input).toHaveValue("游戏 Game 2026");
@@ -69,17 +71,21 @@ it("changes copy without remounting inputs, repeating initialization or changing
   expect(document.documentElement.lang).toBe("zh-CN");
   expect(localStorage.getItem(LANGUAGE_STORAGE_KEY)).toBe("zh-CN");
   expect(document.querySelector(".gml-wordmark")!.innerHTML).toBe(brand);
-  fireEvent.change(screen.getByRole("combobox"), { target: { value: "zh-TW" } });
+  fireEvent.click(screen.getByRole("button", { name: formatUi("Interface language", "zh-CN") }));
+  fireEvent.click(await screen.findByRole("menuitemradio", { name: "繁體中文" }));
+  await waitFor(() => expect(screen.queryByRole("menu")).not.toBeInTheDocument());
   expect(screen.getByRole("textbox")).toBe(input);
   expect(input).toHaveValue("游戏 Game 2026");
   expect(initialize).toHaveBeenCalledTimes(1);
   expect(document.documentElement.lang).toBe("zh-TW");
   expect(localStorage.getItem(LANGUAGE_STORAGE_KEY)).toBe("zh-TW");
 });
-it("keeps language usable when persistence is denied", () => {
+it("keeps language usable when persistence is denied", async () => {
   vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => { throw new Error("Denied"); });
   render(<InterfaceLanguageProvider initialLanguage="en"><LanguageSwitcher /><UiText text="Research" /></InterfaceLanguageProvider>);
-  fireEvent.change(screen.getByRole("combobox"), { target: { value: "zh-CN" } });
+  fireEvent.click(screen.getByRole("button", { name: "Interface language" }));
+  fireEvent.click(await screen.findByRole("menuitemradio", { name: "简体中文" }));
+  await waitFor(() => expect(screen.queryByRole("menu")).not.toBeInTheDocument());
   expect(screen.getByText("研究")).toBeVisible();
 });
 it("initializes the saved theme before content and ignores OS changes until System is selected", () => {
@@ -116,6 +122,21 @@ it("announces the selected theme, closes on selection and restores keyboard focu
   await waitFor(() => expect(screen.queryByRole("menu")).not.toBeInTheDocument());
   await waitFor(() => expect(trigger).toHaveFocus());
 });
+
+it("opens language choices with the keyboard, marks selection and returns focus without scroll locking", async () => {
+  render(<InterfaceLanguageProvider initialLanguage="en"><LanguageSwitcher /></InterfaceLanguageProvider>);
+  const trigger = screen.getByRole("button", { name: "Interface language" });
+  trigger.focus();
+  fireEvent.keyDown(trigger, { key: "ArrowDown" });
+  const selected = await screen.findByRole("menuitemradio", { name: "English" });
+  expect(selected).toHaveAttribute("aria-checked", "true");
+  expect(screen.getAllByRole("menuitemradio")).toHaveLength(3);
+  expect(document.body.style.overflow).not.toBe("hidden");
+  fireEvent.keyDown(selected, { key: "Escape" });
+  await waitFor(() => expect(screen.queryByRole("menu")).not.toBeInTheDocument());
+  await waitFor(() => expect(trigger).toHaveFocus());
+});
+
 it("offers compact bilingual/theme choices and returns focus after Escape", async () => {
   render(<MemoryRouter initialEntries={["/research"]}><AppearanceProvider><InterfaceLanguageProvider initialLanguage="en"><NavigationPanel /></InterfaceLanguageProvider></AppearanceProvider></MemoryRouter>);
   const trigger = screen.getByRole("button", { name: "Menu" });
@@ -153,7 +174,9 @@ it("preserves the selected report view and exact original bytes across interface
   render(<AppearanceProvider><InterfaceLanguageProvider initialLanguage="en"><LanguageSwitcher /><AppearanceControl /><JointReportResult value={value} /></InterfaceLanguageProvider></AppearanceProvider>);
   fireEvent.click(screen.getByRole("tab", { name: "Json" }));
   const original = screen.getByRole("tabpanel").textContent;
-  fireEvent.change(screen.getByRole("combobox", { name: /Interface language/ }), { target: { value: "zh-CN" } });
+  fireEvent.click(screen.getByRole("button", { name: "Interface language" }));
+  fireEvent.click(await screen.findByRole("menuitemradio", { name: "简体中文" }));
+  await waitFor(() => expect(screen.queryByRole("menu")).not.toBeInTheDocument());
   fireEvent.click(screen.getByRole("button", { name: "主题" }));
   fireEvent.click(await screen.findByRole("menuitemradio", { name: "深色" }));
   await waitFor(() => expect(screen.queryByRole("menu")).not.toBeInTheDocument());

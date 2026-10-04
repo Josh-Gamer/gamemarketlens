@@ -34,7 +34,10 @@ function setup(fetcher: ReturnType<typeof vi.fn>, language: InterfaceLanguage = 
 async function openLogout() {
   const trigger = await screen.findByRole("button", { name: "Signed in" });
   trigger.focus(); fireEvent.click(trigger);
-  fireEvent.click(await screen.findByRole("menuitem", { name: "Sign out" }));
+  const signOut = await screen.findByRole("menuitem", { name: "Sign out" });
+  expect(screen.getAllByRole("menuitem")).toEqual([signOut]);
+  expect(screen.queryByRole("menuitem", { name: "Account & security" })).not.toBeInTheDocument();
+  fireEvent.click(signOut);
   return { trigger, dialog: await screen.findByRole("dialog") };
 }
 

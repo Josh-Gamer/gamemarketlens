@@ -2,6 +2,15 @@
 
 Status: bounded historical entries with compatibility navigation. The [handoff](../../PROJECT_HANDOFF.md) owns current adopted facts. Historical approvals/windows cannot be inherited.
 
+## October4 UTC — Account menu and checking presentation supplement
+
+The [item27 primary record](../project/account-login-experience.md#october4-supplement--unified-menus-and-checking-layout)
+records styled language selection, removed redundant controls and the repaired
+zero-height checking placeholder. Focused feedback/build,18 reflow cases,
+41-element menu geometry and renewed author-established200% in-page acceptance
+passed; the original waiting timeout and excluded captures remain recorded.
+Material delivery, full CI, deployment and hosted readback remain pending.
+
 ## October4 UTC — Eight test accounts enrolled and ordinary login checked
 
 The [item28 primary record](../project/test-account-product-policy.md#october4-exact-eight-enrollment-and-hosted-acceptance)

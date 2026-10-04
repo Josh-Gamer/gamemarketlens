@@ -261,10 +261,14 @@ it("follows interface language until a report choice is explicit, then preserves
     identity={{ ...identity, private_access: true }} /></InterfaceLanguageProvider>);
   const report = await screen.findByRole("combobox", { name: "报告语言" });
   await waitFor(() => expect(report).toBeEnabled());
-  fireEvent.change(screen.getByRole("combobox", { name: formatUi("Interface language", "zh-CN") }), { target: { value: "zh-TW" } });
+  fireEvent.click(screen.getByRole("button", { name: formatUi("Interface language", "zh-CN") }));
+  fireEvent.click(await screen.findByRole("menuitemradio", { name: "繁體中文" }));
+  await waitFor(() => expect(screen.queryByRole("menu")).not.toBeInTheDocument());
   expect(report).toHaveValue("zh-TW");
   fireEvent.change(report, { target: { value: "en" } });
-  fireEvent.change(screen.getByRole("combobox", { name: formatUi("Interface language", "zh-TW") }), { target: { value: "zh-CN" } });
+  fireEvent.click(screen.getByRole("button", { name: formatUi("Interface language", "zh-TW") }));
+  fireEvent.click(await screen.findByRole("menuitemradio", { name: "简体中文" }));
+  await waitFor(() => expect(screen.queryByRole("menu")).not.toBeInTheDocument());
   expect(report).toHaveValue("en");
   expect(screen.getByRole("button", { name: "生成报告" })).toBeEnabled();
 });

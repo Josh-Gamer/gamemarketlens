@@ -30,10 +30,13 @@ record; native PDF gates are separate and remain open.
 
 The approved Goal orders all28 exits as27→28→27 supplement→14 phase one (known
 PDF/translation defects)→3→14 phase two (ten games), then every remaining acceptance.
-The pending27 supplement adopts the existing theme/status menu appearance for
-language selection, removes duplicate account-menu and manual-rotation entries,
-and repairs duplicate/oversized/clipped checking placeholders. These are recorded
-requirements, not newly implemented or accepted UI changes.
+The item27 supplement now implements matching language/theme/status menus,
+removes duplicate account-menu/manual-rotation entries and fixes the zero-height
+checking placeholder. Focused feedback passed after a scoped DOM-query timeout
+correction; protected build,18 reflow cases,41-element menu geometry and renewed
+author-established200% in-page acceptance passed. The primary account record
+retains failures, native PNGs and external receipts. Source is frozen; material
+commit/FF/push, full CI, deployment and hosted readback remain pending.
 [Item28 policy and pagination](docs/project/test-account-product-policy.md) code
 was delivered at259156117a4d1cbcb682343f65092401211e2ebe, following9dcaec2.
 Full CI37167758949 passed10910 backend/two existing skips,1051 frontend,162

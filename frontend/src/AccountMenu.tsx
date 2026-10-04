@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { Link, useLocation } from "react-router";
+import { useLocation } from "react-router";
 import { Menu } from "@base-ui/react/menu";
 import { CSPProvider } from "@base-ui/react/csp-provider";
-import { ChevronDown, LogIn, LogOut, RefreshCw, UserRound } from "lucide-react";
+import { ChevronDown, LogIn, LogOut, RefreshCw } from "lucide-react";
 import type { AccountSession } from "./accountSession";
 import { useSignInNavigation } from "./useSignInNavigation";
 import Button from "./components/ui/button";
@@ -69,10 +69,6 @@ export function AccountMenu({ account, onSignIn }: { account: AccountSession; on
       <Menu.Portal><Menu.Positioner className={styles.positioner} align="end" sideOffset={8}>
         <Menu.Popup className={styles.menu} aria-label={t("Account menu")}
           finalFocus={() => confirming.current || navigating.current ? false : trigger.current}>
-          <Menu.Item className={styles.item} render={<Link to="/account" />}
-            onClick={() => { navigating.current = true; setMenu(null); }}>
-            <UserRound size={18} aria-hidden="true" /><UiText text="Account & security" />
-          </Menu.Item>
           {state.status === "authenticated" ? <Menu.Item className={styles.item} onClick={requestLogout}>
             <LogOut size={18} aria-hidden="true" /><UiText text="Sign out" />
           </Menu.Item> : state.status === "anonymous" ? <Menu.Item className={styles.item} onClick={() => {

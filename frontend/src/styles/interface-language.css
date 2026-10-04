@@ -8,8 +8,6 @@
 .gml-main-nav { justify-self: end; }
 .gml-language-control { display: inline-flex; align-items: center; gap: .35rem; color: #b8cbd4; min-width: 0; }
 .gml-language-control > svg { flex: 0 0 auto; }
-.gml-root .gml-language-control select { width: auto; min-width: 5.1rem; min-height: 2.5rem; margin: 0; padding: .4rem .2rem; border: 0; border-radius: .3rem; background: var(--gml-night); color: #d6e4e8; font-family: var(--gml-font); font-size: .76rem; line-height: 1.5; cursor: pointer; }
-.gml-root .gml-language-control select:hover { color: #fff; }
 :lang(zh) .gml-root, .gml-dialog:lang(zh) { line-height: 1.7; word-break: normal; overflow-wrap: break-word; }
 :lang(zh) .gml-root :where(h1, h2, h3, h4), .gml-dialog:lang(zh) :is(h2, .gml-dialog-title) { letter-spacing: 0; line-height: 1.35; font-weight: 600; }
 :lang(zh) .gml-root h1 { font-size: clamp(2.1rem, 4.2vw, 4rem); font-weight: 700; }
@@ -46,7 +44,6 @@
   .gml-header-inner { column-gap: .6rem; }
   .gml-language-control { gap: .2rem; }
   .gml-language-control > svg { width: .9rem; }
-  .gml-root .gml-language-control select { min-width: 4.5rem; font-size: .7rem; }
   :lang(zh) .gml-root .gml-main-nav a { font-size: .76rem; }
   :lang(zh) .gml-root h1 { font-size: clamp(1.95rem, 7.5vw, 2.7rem); }
   :lang(zh) .gml-root .gml-hero h1 { font-size: clamp(2.2rem, 9vw, 3.2rem); }

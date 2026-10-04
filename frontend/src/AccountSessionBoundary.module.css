@@ -5,6 +5,10 @@
 .unavailableToolbar { justify-content: space-between; gap: 1rem 2rem; padding-block: .35rem; }
 .unavailableToolbar > p { flex: 1 1 24rem; min-inline-size: 0; }
 .unavailableToolbar > button { flex: 0 0 auto; }
+.checkingStatus { display: inline-flex; align-items: center; gap: .65rem; color: var(--gml-muted); }
+.checkingIcon { flex: 0 0 auto; color: var(--gml-cyan-deep); animation: checking-spin 1.4s linear infinite; }
+@keyframes checking-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .checkingIcon { animation: none; } }
 .statusTitle { display: block; font-weight: 650; font-size: .9rem; line-height: 1.5; }
 .statusDetail { display: block; margin-block-start: .2rem; color: var(--gml-muted); font-size: .84rem; line-height: 1.6; }
 .securityGrid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; margin-block-start: 1.5rem; }
@@ -20,11 +24,15 @@
 .allLogins p { margin: .4rem 0 0; color: var(--gml-muted); font-size: .9rem; }
 .advanced { margin-block: 1.25rem 0; border-block-start: 1px solid var(--gml-line); }
 .advanced > summary { cursor: pointer; padding-block: .75rem; font-weight: 700; }
-.frame { position: relative; min-inline-size: 0; }
+.frame { display: grid; min-inline-size: 0; }
 .workspace { display: flow-root; min-inline-size: 0; }
 .readingControls { margin: 0; padding: 0; border: 0; min-inline-size: 0; }
-.spacer { display: block; max-inline-size: 100%; }
-.placeholder { position: absolute; inset: 0; padding: 1rem; overflow: hidden; background: var(--gmi-color-surface-muted); color: var(--gmi-color-ink-muted); }
+.spacer { grid-area: 1 / 1; display: block; max-inline-size: 100%; }
+.placeholder { grid-area: 1 / 1; align-self: start; margin-block-start: 1.5rem; padding: clamp(1.1rem, 2.3vw, 1.8rem); border: 1px solid var(--gml-line); border-radius: .65rem; background: var(--gml-paper-raised); }
+.skeletonHeading, .skeletonRows > span { display: block; border-radius: .25rem; background: var(--gml-paper-muted); }
+.skeletonHeading { inline-size: 8rem; max-inline-size: 60%; block-size: 1.3rem; margin-block-end: 1.5rem; }
+.skeletonRows { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: 1rem; }
+.skeletonRows > span { block-size: 2.5rem; }
 .workspace[hidden], .placeholder[hidden] { display: none; }
 .summary {
   display: grid;

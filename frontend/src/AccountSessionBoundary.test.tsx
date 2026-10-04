@@ -53,13 +53,13 @@ describe("account boundary with actual session transport", () => {
     render(<AccountSessionBoundary account={account}><p>Private report</p></AccountSessionBoundary>);
     await screen.findByText("Private report");
     openSecurity(true);
-    fireEvent.click(screen.getByRole("button", { name: "Replace login credentials" }));
+    expect(screen.queryByRole("button", { name: "Replace login credentials", hidden: true })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Sign out" }));
     fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Cancel" }));
     expect(fetcher).toHaveBeenCalledTimes(1);
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
-    fireEvent.click(screen.getByRole("button", { name: "Replace login credentials" }));
-    const confirm = within(screen.getByRole("dialog")).getByRole("button", { name: "Replace login credentials" });
-    fireEvent.click(confirm); fireEvent.click(confirm);
+    // Rotation remains a guarded transport capability without a routine account-page action.
+    act(() => { void account.mutate("rotate"); void account.mutate("rotate"); });
     expect(screen.queryByText("Private report")).not.toBeInTheDocument();
     expect(fetcher).toHaveBeenCalledTimes(2);
     await act(async () => { pending.resolve(response({ ...active, csrf_token: "c1.next." + "b".repeat(43) })); });
@@ -130,13 +130,13 @@ describe("account boundary with actual session transport", () => {
     render(<AccountSessionBoundary account={account}><p>Private report</p></AccountSessionBoundary>);
     await screen.findByText("Private report");
     openSecurity(true);
-    const opener = screen.getByRole("button", { name: "Replace login credentials" });
+    const opener = screen.getByRole("button", { name: "Sign out" });
     fireEvent.click(opener);
     fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Cancel" }));
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
     expect(opener).toHaveFocus();
     fireEvent.click(opener);
-    const confirm = within(screen.getByRole("dialog")).getByRole("button", { name: "Replace login credentials" });
+    const confirm = within(screen.getByRole("dialog")).getByRole("button", { name: "Sign out of GameMarketLens" });
     const mutate = vi.spyOn(account, "mutate");
     const oldFocus = vi.spyOn(opener, "focus");
     await act(async () => {

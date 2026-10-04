@@ -87,6 +87,26 @@ describe("R4 account UX through actual AccountSession, BffTransport and App", ()
     expect(await within(workspace).findByLabelText("Game name")).toBeVisible();
     expect(fetcher).toHaveBeenCalledTimes(2);
   });
+
+  it("keeps one checking notice when account details mount during a pending same-login check", async () => {
+    const pending = deferred<Response>();
+    const fetcher = vi.fn().mockResolvedValueOnce(json(active)).mockReturnValueOnce(pending.promise);
+    const { account } = setup(fetcher);
+    await screen.findByLabelText("Game name");
+    fireEvent.click(screen.getByRole("link", { name: "Methodology" }));
+    let checking!: Promise<void>;
+    act(() => { checking = account.check(); });
+    fireEvent.click(screen.getByRole("link", { name: "Account" }));
+    expect(window.location.pathname).toBe("/account");
+    expect(screen.getAllByText("Checking login status…")).toHaveLength(1);
+    expect(screen.getByText("Current login").closest("section[hidden]")).toHaveAttribute("inert");
+    expect(screen.queryByRole("region", { name: "Account security details" })).not.toBeInTheDocument();
+    await act(async () => { pending.resolve(json(active)); await checking; });
+    expect(screen.getByRole("region", { name: "Account security details" })).toBeVisible();
+    expect(screen.queryByText("Checking login status…")).not.toBeInTheDocument();
+    expect(fetcher).toHaveBeenCalledTimes(2);
+  });
+
   it("folds technical values and only fetches inventory on an explicit request, retaining management confirmations", async () => {
     const fetcher = vi.fn().mockResolvedValueOnce(json(active)).mockResolvedValueOnce(json({ sessions: [
       { ...active.session, is_current: true, browser_family: "chrome", operating_system_family: "windows" },
@@ -101,7 +121,7 @@ describe("R4 account UX through actual AccountSession, BffTransport and App", ()
     expect(screen.getByRole("region", { name: "Account" })).toHaveAttribute("data-session-quiet", "true");
     await openSecurity(); expect(fetcher).toHaveBeenCalledTimes(1);
     expect(screen.getByText(active.session.session_id)).not.toBeVisible();
-    expect(screen.getByRole("button", { name: "Replace login credentials", hidden: true })).not.toBeVisible();
+    expect(screen.queryByRole("button", { name: "Replace login credentials", hidden: true })).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Sign out everywhere", hidden: true })).not.toBeVisible();
     fireEvent.click(screen.getByText("Other login management"));
     fireEvent.click(screen.getByRole("button", { name: "Show or refresh logins" }));
@@ -118,7 +138,7 @@ describe("R4 account UX through actual AccountSession, BffTransport and App", ()
     expect(fetcher).toHaveBeenCalledTimes(2);
     fireEvent.click(screen.getByText("Technical details"));
     expect(screen.getByText(active.session.session_id)).toBeVisible();
-    expect(screen.getByRole("button", { name: "Replace login credentials" })).toBeEnabled();
+    expect(screen.queryByRole("button", { name: "Replace login credentials" })).not.toBeInTheDocument();
   });
   it("clears history navigation before a changed credential can initialize a replacement private tree", async () => {
     const fresh = deferred<Response>();
