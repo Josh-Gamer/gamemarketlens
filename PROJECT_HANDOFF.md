@@ -6,23 +6,36 @@ This is a rolling snapshot, not an append-only history. Start with [AGENTS](AGEN
 
 ## Fresh authority and baseline
 
-The item14 same-report language-version supplement is prepared on
-codex/report-language-versions from reconciled pushed main
-2bc7d3c2f3f8079d0291e38e3c186636cc654088.
+The item14 same-report language-version supplement is delivered through
+codex/report-language-versions/FF/main at
+09ce4b67566253e86d261f410e81b19c4ab660b0, after material a965c7a/c47bbdc.
 [Its primary checkpoint](docs/project/report-language-translations.md#october4--same-report-language-versions-implementation-checkpoint)
-owns immutable original reuse, independent EN/CN/TW attempts and saved revisions,
-explicit add/retry/retranslation, paged history, selected-version links/PDF and
-preservation of earlier complete versions after failed or unknown attempts.
-Focused backend/frontend checks, typing/lint, task-PG migration/rollback,
-restricted-role/concurrency/history/deletion checks and18 browser reflow cases
-passed. A keyboard-focus defect found in browser acceptance was corrected and
-rechecked. Three actual synthetic PDF renders passed language/original/link
-assertions with targeted visual checks. Full suites remain material-CI-owned;
-material delivery, deployment, r12lv0041/SC11 production adoption and targeted
-stored-response/native-PDF acceptance are not yet observed at this checkpoint.
-Production remains r11tp0040/SC10. No real generation/translation occurred in this
-supplement; the approved nine-report batch remains0/9. Earlier account-email200%
-is valid for its frozen scope and is not new report-panel zoom evidence.
+owns immutable originals, independent EN/CN/TW attempts/revisions, explicit
+add/retry/retranslation, paged history, selected-version links/PDF and retained
+earlier complete versions. Initial CI typing and ten stale migration-graph
+assertions failed and were corrected without relaxing predecessor checks.
+Final full CI37211229790/job111462823573 passed11015 backend/two existing skips,
+1127 frontend,162 extension,775-file dual-platform typing, Ruff, guarded CLI
+and all production builds. Complete suites were CI-owned, not repeated locally.
+Native fetch/FETCH_HEAD/main/origin/main/direct remote and connector agreed at
+the material SHA. Manual Render dep-db16ob60tbcc739q1a6g was observed Live
+October4 at15:10:57Z at that SHA. The specific-commit dialog was cancelled
+before action because it would disable auto-deploy; latest-main deployment
+preserved that setting. The150465-byte native PNG passed format/hash/visual
+review, SHA256:14f38f895d3616531e24821e4f3356983b1fd64feac1e63609caeb9ef30cc108.
+Focused tests, task-PG roles/rollback/history/concurrency/deletion,18 browser
+reflow cases and three actual synthetic PDFs passed within their recorded scope.
+After the first helper permission failure, the corrected exact migration helper
+passed a fresh restricted-role rehearsal, injected DDL rollback, replay denial,
+independent readback and unchanged-existing-row checks. Its SHA256 is
+faf613c6e59f7f1cb667341c35394122d852fe8c9140129ab40805d259f6965e;
+rehearsal receipt SHA256:
+fa4b503e7149d00799b93ee830e0660a58bfd3ce44b02cf40ff9b0e9f68e083c.
+Production remains r11tp0040/SC10; r12lv0041/SC11 adoption and targeted stored-
+response/native-PDF acceptance await the fresh credential process. No production
+SQL or real generation/translation occurred in this supplement; the approved
+nine-report batch remains0/9. Earlier account-email200% is valid for its frozen
+scope and is not new report-panel zoom evidence.
 
 Item14 response-storage and diagnostics material1d4a147/e025e4d and
 cb7c32fc54511fcf54be2897441e6fe283d0758e are delivered through feature/FF/main.

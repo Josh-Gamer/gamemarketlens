@@ -12,10 +12,16 @@ task-PG migration/rollback/roles/history/concurrency/deletion checks passed.
 Browser18 reflow cases and keyboard interactions passed after a focus correction;
 three actual synthetic PDF renders preserved originals and internal destinations.
 All authoring, fixture, typing and capture failures remain in the primary record.
-Complete suites are CI-owned, not locally repeated. Material delivery/deployment,
-r12lv0041/SC11 adoption, provider-store readback and native PDF gates remain open
-at this checkpoint. Production remains r11tp0040/SC10, with no live model/source
-calls and the new nine-report batch0/9.
+Material09ce4b6 reached main through feature/FF/push after the recorded typing
+and migration-graph CI corrections. Full CI37211229790 passed11015 backend/two
+existing skips,1127 frontend,162 extension,775-file dual-platform typing, lint,
+guarded CLI and all builds. Manual Render dep-db16ob60tbcc739q1a6g was observed
+Live October4 at15:10:57Z; its native PNG passed byte/hash/visual review.
+Complete local suites were NOT RERUN — CI-owned. The exact external migration
+helper passed its corrected restricted-role/rollback/replay/readback rehearsal
+with all existing rows unchanged. r12lv0041/SC11 production adoption, live
+provider-store readback and native PDF gates remain open. Production remains
+r11tp0040/SC10, with no production SQL/model/source calls and the batch0/9.
 
 ## October4 UTC — Items27/28 current identity and capacity
 
