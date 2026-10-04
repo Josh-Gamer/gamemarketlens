@@ -114,6 +114,44 @@ backend CI and repeated hosted recall are pending for this follow-up. Two exact-
 insertions were rejected by the old-span postcondition before writing; no partial
 test insertion occurred.
 
+At9074f43, CI37232065059/job111523720970 passed11064 backend cases/two
+existing skips,783-file dual-platform typing, Ruff and the two-path guarded CLI;
+unchanged frontend/extension gates were scope-skipped after the earlier full pass.
+Auto deployment dep-db1bg9rm8hqs73ds9se0 was Live20:35:06Z. Protected 食蛇者
+search then returned the original and remake as two separate selectable records.
+The actual Chinese-only preparation used Wikidata as its canonical source and
+retained Steam2417610, while excluding incompatible IGDB metadata. Unlike the
+Latin combined result, it lacked the IGDB alternate Steam title. This exposed a
+second entry-path gap before generation, rather than a failed extension receipt.
+
+The follow-up corroborates Steam title aliases from the already-fetched exact
+IGDB record only when the Wikidata IGDB edge is exact, its unique Steam AppID
+agrees, canonical titles agree, and the record is a standalone main game, remake,
+remaster, port or expanded game without version/parent context. It records both
+Steam cross-ID references. This does not admit the excluded IGDB evidence or
+clear its independent type/reverse-Wikidata conflict, and does not accept an
+edition, mismatched title, ambiguous AppIDs or browser-supplied aliases. No extra
+lookup, request allowance, schema, source permission or model stage is added.
+
+The61 focused shared-title, neutral-entry, title-recall and supplement regressions
+passed. The new case exercises real neutral preparation, saved-scope roundtrip
+and Steam parsing; six mismatched ID/title/product/context variants remain rejected.
+Formatting initially found two overlong test lines and three layout differences;
+literal corrections passed. Focused typing required an explicit non-null assertion
+for the prepared stream list; no runtime assertion was relaxed. Final three-file
+Ruff/format and win32 typing passed; all seven new cases passed again.
+One pytest cache argument was parsed incorrectly
+before collection; a fresh external root and explicit cache argument passed.
+One import insertion was rejected before writing because it retained its old span.
+The first resource/title run used default temporary placement; its38 cases were
+rerun successfully in a fresh external root. A CDP PNG capture timed out; the
+separate native JPEG is visual reference only, not PNG acceptance. Its SHA256 is
+b7d1aeec11e47685baac714cb1640216e63f1cf5f9f515bfd6951121f2752c7e.
+Two Render locators failed as status/duration changed; stable observed navigation
+confirmed the exact deployment above. Old response bodies were unavailable after
+navigation; visible provider rows were used instead, without another transport.
+
 No model retry, new report generation, report deletion or source-grant expansion
-is part of these local checks; historical failures remain preserved. The author's
-Hollow Knight manual CN/TW retry remains pending and explicitly nonblocking.
+was performed. Historical failures remain preserved. The author's Hollow Knight
+manual CN/TW retry remains pending and explicitly nonblocking. The final shared
+Steam-title follow-up still needs material CI, deployment and hosted readback.

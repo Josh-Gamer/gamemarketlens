@@ -14,6 +14,7 @@ from game_market_intel.api.bff_joint_identity import (
     JointIdentityData,
     JointSteamCandidate,
 )
+from game_market_intel.api.bff_shared_steam_titles import shared_steam_titles
 from game_market_intel.api.bff_trial_bindings import (
     TrialBindingTransport,
     discover_bindings,
@@ -188,14 +189,19 @@ async def wiki_bindings(
                 if item.source.casefold() == "wikidata"
             }
             game_type = private_game_type(candidate)
+            linked = candidate.source_game_id == int(identity) and exact_igdb_link(
+                row.igdb_game_ids,
+                row.igdb_primary_pair,
+                identity,
+                candidate.identity_provenance.entity_url or "",
+            )
+            if linked:
+                # Steam's own shared AppID can corroborate its title aliases.
+                # This does not admit incompatible IGDB metadata or clear its
+                # separate entity-type / reverse-Wikidata conflict.
+                bindings = shared_steam_titles(bindings, candidate)
             if (
-                candidate.source_game_id != int(identity)
-                or not exact_igdb_link(
-                    row.igdb_game_ids,
-                    row.igdb_primary_pair,
-                    identity,
-                    candidate.identity_provenance.entity_url or "",
-                )
+                not linked
                 or game_type is None
                 or game_type not in {"base_game", "unknown"}
                 or candidate.version_or_parent_context.parent_game is not None
