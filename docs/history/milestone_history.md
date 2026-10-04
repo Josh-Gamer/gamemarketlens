@@ -2,6 +2,20 @@
 
 Status: bounded historical entries with compatibility navigation. The [handoff](../../PROJECT_HANDOFF.md) owns current adopted facts. Historical approvals/windows cannot be inherited.
 
+## October4 UTC — Item14 model response storage and correlation
+
+[The item14 record](../project/report-language-translations.md#october4-phase-one--reader-coverage-and-pdf-dates)
+owns three-stage website store=true, bounded provider/cost-operation correlation,
+preserved timeout/HTTP/unknown outcomes and PDF v21 date corrections. Material
+1d4a147/e025e4d/cb7c32f reached main; final CI37197049303 passed10965 backend
+tests/two skips, typing, lint and guarded CLI. Auto Render
+dep-db135aoae00c73f3kcp0 was observed Live October4 at11:06Z. No migration.
+Live provider-store readback remains pending; historical failed model replies
+remain unavailable. The user cleared the four old Hollow Knight reports.
+The revised nine-report/27-language-version batch is0/9, awaiting item27/28
+account presentation and item14 multilingual prerequisites; it replaces the
+older ten-Hollow-Knight plan, not the separate ten-game coverage. No item29.
+
 ## October4 UTC — Item14 reader translation and PDF presentation
 
 [Phase-one evidence](../project/report-language-translations.md#october4-phase-one--reader-coverage-and-pdf-dates)

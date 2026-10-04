@@ -6,50 +6,46 @@ This is a rolling snapshot, not an append-only history. Start with [AGENTS](AGEN
 
 ## Fresh authority and baseline
 
-Item14 phase-one material8dbb61f, corrections956a0fa/d11953b and safe diagnostic
-aa07f4e675f2eb93bf33ad160c747b7bba472b7f are delivered through feature/FF/main;
-fresh native and connector authority agree at the latter material SHA.
-[The primary record](docs/project/report-language-translations.md#october4-phase-one--reader-coverage-and-pdf-dates)
-owns v2 retained-critic coverage, immutable v1 reads, partial-reader disclosure,
-PDF v20 UTC dates and one author note, with preserved initial CI/build failures.
-Final full CI37190508584/job111401967779 passed October4 at09:07:27Z:
-10920 backend/two existing skips,1066 frontend,162 extension,763-file
-dual-platform typing, lint, builds and guarded offline CLI. Duplicate same-head
-auto run37190465874 was cancelled, not passed. After full CI, manual Render
-dep-db11fqtg1s2s7384df30 deployed that exact SHA and was Live at09:11:32Z.
-No production migration was needed.
+Item14 response-storage and diagnostics material1d4a147/e025e4d and
+cb7c32fc54511fcf54be2897441e6fe283d0758e are delivered through feature/FF/main.
+Fresh native and connector authority agree at cb7c32f. The
+[primary record](docs/project/report-language-translations.md#october4-phase-one--reader-coverage-and-pdf-dates)
+preserves all earlier failures, partial acceptance and protected evidence.
+The website's extraction, synthesis and independent translation calls now require
+store=true; ordinary local/legacy calls remain store=false. Safe diagnostics
+correlate provider response/request IDs with the protected cost operation,
+model/policy, UTC start, elapsed time, HTTP status and bounded transport outcome.
+Unknown usage remains unknown, and no automatic retry was introduced.
+PDF v21 also formats the remaining critic-note and image-provenance dates.
 
-Targeted hosted Hollow Knight/CN saved report-ddf8a6720b40 with all six streams,
-46 facts and10 retained critics; current browser capacity rose0→1, unlimited.
-The independent translation failed after settlement at09:14:36.548420Z:
-translation_validation/schema_value_error, request19c01edc-aab0-48fb-ac06-794442f5036c.
-Its precise validation cause remains unknown; original/cost/failure are retained.
-Diagnostic CI37192295054/job111406859527 passed10929 backend/two existing skips,
-763-file dual-platform typing, lint and guarded CLI at09:35:26Z. Frontend and
-extension were scope-skipped; prior full material acceptance remains valid.
-Auto Render dep-db11ro3tqb8s738s83a0 deployed aa07f4e and was Live09:36:57Z.
-One explicit translation-only retry succeeded: v2/zh-CN,26 units, no untranslated
-IDs, all nine critic excerpts including three uncited. Every original top-level
-field is unchanged. Source-character checks found no whitespace/control/direction
-anomalies in46 facts, one inference or the nine excerpts. Success does not recover
-the first model reply or prove its unknown cause was fixed.
-Normal PDF export created36-page v20,1058823 bytes, SHA256
-780e9627ec7d76172d8f5058f65ac9923acbc763bce7a41c7cc28476b14e2e0d.
-Download-event observation timed out; new bytes were independently read from the
-resolved Windows Downloads folder. Preliminary text review confirms one author
-note and the new uncited translations, but finds an unformatted critic-note date
-and image-provenance dates. Final visual/native-reader/Save As acceptance remains
-NOT PASSED. Existing focused/PG/89-page synthetic/18-reflow checks remain valid.
-The final diagnostic-deploy native PNG passed byte/content review; earlier
-CI/report PNG timeout attempts remain excluded. The author subsequently requested
-ten Hollow Knight retries, then explicitly selected ten new reports with research
-and translation. Existing successful translation stays immutable; run the ten
-attempts individually with retained outcomes. This does not start the separate
-ten-distinct-game batch.
-Preparation still displays obsolete five-slot copy despite unlimited capacity:
-recorded for item28 correction. The author's RE7 base/Deluxe search conflict is
-item3, cross-linked to item23; colon-sensitive primary-pair selection is reproduced,
-but not yet repaired. No item29 is added.
+Final CI37197049303/job111420985106 passed October4:10965 backend tests,
+two existing skips,765-file dual-platform typing, Ruff and guarded offline CLI.
+Frontend/extension were scope-skipped, not newly accepted. Prior e025e4d CI
+passed10957/two skips. Local focused169 tests and16 SDK cases/17 mock HTTP
+requests passed with zero live calls. Auto Render dep-db135aoae00c73f3kcp0 was
+observed Live at11:06Z at cb7c32f. No production migration was required.
+The final native PNG passed byte/content/hash review after an excluded timeout.
+Actual new provider-store readback is pending a targeted authorized call; code,
+mock and deployment checks alone do not establish that live acceptance.
+
+The first Hollow Knight translation schema_value_error remains unexplained;
+the explicit saved-report retry succeeded without changing originals. Later
+digit/anchor failures and one503/internal_contract remain in the primary record.
+The user deleted the four old saved Hollow Knight reports; these historical
+receipts are not current Library inventory. The36-page v20 PDF and its failed/
+unrun visual, native-link and Save As gates are retained as historical evidence.
+
+The current approved sequence is storage/readback, item27 current-account
+email and item28 actual-capacity copy, then item14 same-report EN/CN/TW versions,
+explicit add/retry/successful retranslation and known defects. After CI,
+deployment and targeted acceptance, run nine independent Hollow Knight reports
+(three initial EN, three CN, three TW), each with all three versions. This
+replaces the older ten-Hollow-Knight plan; the nine-report batch is0/9 and has
+not started. It does not replace the later ten-distinct-game batch. Existing
+successful versions must survive failed/incomplete/unknown retranslation.
+Preparation's obsolete five-slot copy and current-account email are not yet
+corrected. RE7 base/Deluxe and Denshattack edition/pricing remain item3, with the
+RE7 source conflict cross-linked to item23. All28 items remain in scope; no29.
 
 [Item27 account/login implementation](docs/project/account-login-experience.md)
 is delivered and functionally accepted within its UI scope. Final material
