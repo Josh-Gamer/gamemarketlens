@@ -1,6 +1,20 @@
 # Milestone history
 
-Status: bounded historical entries with compatibility navigation. The [handoff](../../PROJECT_HANDOFF.md) owns current adopted facts. Historical approvals/windows cannot be inherited.
+Status: bounded historical entries and compatibility navigation. The [handoff](../../PROJECT_HANDOFF.md) owns current adopted facts. Historical approvals/windows cannot be inherited.
+
+## October4 UTC — Manual testing and ordinal translation correction
+
+[The incident record](../project/report-language-translations.md#october4-manual-testing-and-ordinal-translation-failures)
+records matching CN/TW protected-ordinal omissions, completed stored responses,
+and a prompt correction preserving strict validators. Image diagnostics now
+retain finite stage/reason/status/timing events without secrets or content,
+including primary and cleanup failures. Local95 translation/109 image cases and
+seven-file Ruff/typing passed; material CI/deployment await delivery. The author
+owns further Hollow Knight testing; the remaining nine-report plan is cancelled.
+A1 three-language/five-call success has unfinished PDF/reopen acceptance. The old
+image404/503 root cause remains unknown; no model retry or recovery occurred.
+Current order adds the reported Metal Gear Solid Delta search/supplement defect,
+then item3 implementation/acceptance, then STOP/pause pending a new command.
 
 ## October4 UTC — Item14 stored three-language pilot and PDF follow-up
 

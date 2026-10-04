@@ -18,6 +18,8 @@ from uuid import UUID
 import httpx
 from PIL import Image, ImageOps
 
+from game_market_intel.publication.visual_diagnostics import visual_event, visual_step
+
 AssetKind = Literal["artwork", "cover", "screenshot"]
 MAX_IMAGE_BYTES = 3 * 1024 * 1024
 MAX_TOTAL_BYTES = 8 * 1024 * 1024
@@ -427,50 +429,67 @@ class IgdbPresentationAssets:
             **kwargs: object,
         ) -> bytes:
             nonlocal stopped_after, last_http_status
-            stopped_after, last_http_status = stage, None
-            if (
-                (
-                    cancelled.is_set()
-                    or time.monotonic() >= deadline
-                    or not self.admission
-                    or not self.admission.permits(
-                        game_id,
-                        canonical_sha256,
-                        self.clock(),
-                        owner_user_id,
-                    )
-                )
-                or not self.dispatch_permitted()
-                or time.monotonic() >= deadline
-            ):
-                raise AssetUnavailable()
-            if cancelled.is_set():
-                raise AssetUnavailable()
-            counts[stage] += 1
-            client.cookies.clear()
-            # Every URL is built in this adapter; callers cannot select a host/path.
-            timeout = min(4 if stage != "metadata" else 8, deadline - time.monotonic())
-            with client.stream(method, url, timeout=timeout, **kwargs) as response:  # type: ignore[arg-type]
-                last_http_status = response.status_code
+            with visual_step(stage):
+                stopped_after, last_http_status = stage, None
                 if (
-                    response.status_code != 200
-                    or response.headers.get("content-encoding", "identity")
-                    != "identity"
-                ):
-                    raise AssetUnavailable()
-                length = response.headers.get("content-length")
-                if length is not None and (not length.isdecimal() or int(length) > cap):
-                    raise AssetUnavailable()
-                body = bytearray()
-                for part in response.iter_bytes():
-                    if (
+                    (
                         cancelled.is_set()
                         or time.monotonic() >= deadline
-                        or len(body) + len(part) > cap
-                    ):
+                        or not self.admission
+                        or not self.admission.permits(
+                            game_id,
+                            canonical_sha256,
+                            self.clock(),
+                            owner_user_id,
+                        )
+                    )
+                    or not self.dispatch_permitted()
+                    or time.monotonic() >= deadline
+                ):
+                    visual_event(stage, "dispatch_denied")
+                    raise AssetUnavailable()
+                if cancelled.is_set():
+                    visual_event(stage, "cancelled")
+                    raise AssetUnavailable()
+                counts[stage] += 1
+                client.cookies.clear()
+                # Every URL is built in this adapter; callers cannot select a host/path.
+                timeout = min(
+                    4 if stage != "metadata" else 8, deadline - time.monotonic()
+                )
+                with client.stream(method, url, timeout=timeout, **kwargs) as response:  # type: ignore[arg-type]
+                    last_http_status = response.status_code
+                    visual_event(
+                        stage, "http_response", http_status=response.status_code
+                    )
+                    if response.status_code != 200:
                         raise AssetUnavailable()
-                    body.extend(part)
-                return bytes(body)
+                    if (
+                        response.headers.get("content-encoding", "identity")
+                        != "identity"
+                    ):
+                        visual_event(stage, "encoding_rejected")
+                        raise AssetUnavailable()
+                    length = response.headers.get("content-length")
+                    if length is not None and (
+                        not length.isdecimal() or int(length) > cap
+                    ):
+                        visual_event(stage, "length_rejected")
+                        raise AssetUnavailable()
+                    body = bytearray()
+                    for part in response.iter_bytes():
+                        if cancelled.is_set():
+                            visual_event(stage, "cancelled")
+                            raise AssetUnavailable()
+                        if time.monotonic() >= deadline:
+                            visual_event(stage, "deadline")
+                            raise AssetUnavailable()
+                        if len(body) + len(part) > cap:
+                            visual_event(stage, "body_limit")
+                            raise AssetUnavailable()
+                        body.extend(part)
+                    visual_event(stage, "body_received", byte_count=len(body))
+                    return bytes(body)
 
         try:
             if (
@@ -479,15 +498,17 @@ class IgdbPresentationAssets:
                 or not self.dispatch_permitted()
                 or time.monotonic() >= deadline
             ):
+                visual_event("preparation", "dispatch_denied")
                 raise AssetUnavailable()
-            client_id, secret = self.credentials()
-            if (
-                not client_id
-                or not secret
-                or len(client_id) > 255
-                or len(secret) > 4096
-            ):
-                raise AssetUnavailable()
+            with visual_step("credentials"):
+                client_id, secret = self.credentials()
+                if (
+                    not client_id
+                    or not secret
+                    or len(client_id) > 255
+                    or len(secret) > 4096
+                ):
+                    raise AssetUnavailable()
             with httpx.Client(
                 transport=self.transport,
                 trust_env=False,
@@ -495,107 +516,120 @@ class IgdbPresentationAssets:
                 headers={"Accept-Encoding": "identity"},
             ) as api:
                 try:
-                    issued = json.loads(
-                        read(
+                    with visual_step("acquisition"):
+                        issued = json.loads(
+                            read(
+                                api,
+                                "POST",
+                                "https://id.twitch.tv/oauth2/token",
+                                8192,
+                                "twitch_token",
+                                data={
+                                    "client_id": client_id,
+                                    "client_secret": secret,
+                                    "grant_type": "client_credentials",
+                                },
+                            )
+                        )
+                        with visual_step("token_validation"):
+                            candidate_token = issued.get("access_token")
+                            if (
+                                type(candidate_token) is not str
+                                or not re.fullmatch(
+                                    r"[A-Za-z0-9_-]{1,4096}", candidate_token
+                                )
+                                or issued.get("token_type", "").lower() != "bearer"
+                            ):
+                                raise AssetUnavailable()
+                            token = candidate_token
+                        validated = json.loads(
+                            read(
+                                api,
+                                "GET",
+                                "https://id.twitch.tv/oauth2/validate",
+                                8192,
+                                "twitch_validate",
+                                headers={"Authorization": "OAuth " + token},
+                            )
+                        )
+                        with visual_step("token_validation"):
+                            # Match the IGDB source's null/empty app scopes.
+                            # Presentation still permits no nonempty scopes.
+                            if (
+                                type(validated) is not dict
+                                or not {"client_id", "scopes", "expires_in"}
+                                <= validated.keys()
+                                or not validated.keys()
+                                <= {
+                                    "client_id",
+                                    "scopes",
+                                    "expires_in",
+                                    "login",
+                                    "user_id",
+                                }
+                                or validated["client_id"] != client_id
+                                or validated["scopes"] not in (None, [])
+                                or validated.get("login") is not None
+                                or validated.get("user_id") is not None
+                                or type(validated["expires_in"]) is not int
+                                or validated["expires_in"] <= 0
+                            ):
+                                raise AssetUnavailable()
+                        fields = ",".join(
+                            f"{name}.{part}"
+                            for name in ("artworks", "cover", "screenshots")
+                            for part in ("id", "image_id", "width", "height")
+                        )
+                        fields += ",artworks.image_type.name,artworks.artwork_type.name"
+                        raw = read(
                             api,
                             "POST",
-                            "https://id.twitch.tv/oauth2/token",
-                            8192,
-                            "twitch_token",
-                            data={
-                                "client_id": client_id,
-                                "client_secret": secret,
-                                "grant_type": "client_credentials",
+                            "https://api.igdb.com/v4/games",
+                            METADATA_BYTES,
+                            "metadata",
+                            headers={
+                                "Client-ID": client_id,
+                                "Authorization": "Bearer " + token,
+                                "Content-Type": "text/plain",
                             },
+                            content=f"fields {fields}; where id = {game_id}; limit 1;",
                         )
-                    )
-                    candidate_token = issued.get("access_token")
-                    if (
-                        type(candidate_token) is not str
-                        or not re.fullmatch(r"[A-Za-z0-9_-]{1,4096}", candidate_token)
-                        or issued.get("token_type", "").lower() != "bearer"
-                    ):
-                        raise AssetUnavailable()
-                    token = candidate_token
-                    validated = json.loads(
-                        read(
-                            api,
-                            "GET",
-                            "https://id.twitch.tv/oauth2/validate",
-                            8192,
-                            "twitch_validate",
-                            headers={"Authorization": "OAuth " + token},
-                        )
-                    )
-                    # Twitch app tokens can represent their empty scopes as null.
-                    # Match the existing IGDB source's app-token shape boundary,
-                    # while presentation access still permits no nonempty scopes.
-                    if (
-                        type(validated) is not dict
-                        or not {"client_id", "scopes", "expires_in"} <= validated.keys()
-                        or not validated.keys()
-                        <= {"client_id", "scopes", "expires_in", "login", "user_id"}
-                        or validated["client_id"] != client_id
-                        or validated["scopes"] not in (None, [])
-                        or validated.get("login") is not None
-                        or validated.get("user_id") is not None
-                        or type(validated["expires_in"]) is not int
-                        or validated["expires_in"] <= 0
-                    ):
-                        raise AssetUnavailable()
-                    fields = ",".join(
-                        f"{name}.{part}"
-                        for name in ("artworks", "cover", "screenshots")
-                        for part in ("id", "image_id", "width", "height")
-                    )
-                    fields += ",artworks.image_type.name,artworks.artwork_type.name"
-                    raw = read(
-                        api,
-                        "POST",
-                        "https://api.igdb.com/v4/games",
-                        METADATA_BYTES,
-                        "metadata",
-                        headers={
-                            "Client-ID": client_id,
-                            "Authorization": "Bearer " + token,
-                            "Content-Type": "text/plain",
-                        },
-                        content=f"fields {fields}; where id = {game_id}; limit 1;",
-                    )
-                    selected = select_candidates(
-                        json.loads(raw),
-                        game_id,
-                        prefer_cover=self.prefer_cover,
-                        single_wide_hero=self.single_wide_hero,
-                    )[: self.image_limit]
-                    total = 0
-                    with httpx.Client(
-                        transport=self.transport,
-                        trust_env=False,
-                        follow_redirects=False,
-                        headers={"Accept-Encoding": "identity"},
-                    ) as cdn:
-                        for item in selected:
-                            data = read(
-                                cdn,
-                                "GET",
-                                image_url(item.image_id, SIZES[item.kind]),
-                                min(MAX_IMAGE_BYTES, MAX_TOTAL_BYTES - total),
-                                "cdn",
-                            )
-                            total += len(data)
-                            images.append(
-                                safe_image(
-                                    data,
-                                    game_id=game_id,
-                                    kind=item.kind,
-                                    asset_id=item.asset_id,
-                                    image_id=item.image_id,
-                                    size=SIZES[item.kind],
-                                    fetched_at=self.clock(),
-                                    use_basis=self.admission.use_basis,
+                        with visual_step("metadata_validation"):
+                            selected = select_candidates(
+                                json.loads(raw),
+                                game_id,
+                                prefer_cover=self.prefer_cover,
+                                single_wide_hero=self.single_wide_hero,
+                            )[: self.image_limit]
+                        total = 0
+                        with httpx.Client(
+                            transport=self.transport,
+                            trust_env=False,
+                            follow_redirects=False,
+                            headers={"Accept-Encoding": "identity"},
+                        ) as cdn:
+                            for item in selected:
+                                data = read(
+                                    cdn,
+                                    "GET",
+                                    image_url(item.image_id, SIZES[item.kind]),
+                                    min(MAX_IMAGE_BYTES, MAX_TOTAL_BYTES - total),
+                                    "cdn",
                                 )
-                            )
+                                total += len(data)
+                                with visual_step("image_validation"):
+                                    images.append(
+                                        safe_image(
+                                            data,
+                                            game_id=game_id,
+                                            kind=item.kind,
+                                            asset_id=item.asset_id,
+                                            image_id=item.image_id,
+                                            size=SIZES[item.kind],
+                                            fetched_at=self.clock(),
+                                            use_basis=self.admission.use_basis,
+                                        )
+                                    )
                 finally:
                     if token is not None:
                         cleanup = "unknown"
@@ -603,20 +637,34 @@ class IgdbPresentationAssets:
                         counts["twitch_revoke"] += 1
                         cleanup_deadline = time.monotonic() + 4
                         api.cookies.clear()
-                        with api.stream(
-                            "POST",
-                            "https://id.twitch.tv/oauth2/revoke",
-                            data={"client_id": client_id, "token": token},
-                            timeout=4,
-                        ) as response:
-                            count = 0
-                            for chunk in response.iter_bytes():
-                                count += len(chunk)
-                                if count > 1024 or time.monotonic() > cleanup_deadline:
+                        with visual_step("twitch_revoke"):
+                            with api.stream(
+                                "POST",
+                                "https://id.twitch.tv/oauth2/revoke",
+                                data={"client_id": client_id, "token": token},
+                                timeout=4,
+                            ) as response:
+                                visual_event(
+                                    "twitch_revoke",
+                                    "http_response",
+                                    http_status=response.status_code,
+                                )
+                                count = 0
+                                for chunk in response.iter_bytes():
+                                    count += len(chunk)
+                                    if (
+                                        count > 1024
+                                        or time.monotonic() > cleanup_deadline
+                                    ):
+                                        raise AssetUnavailable()
+                                if response.status_code != 200:
                                     raise AssetUnavailable()
-                            if response.status_code != 200:
-                                raise AssetUnavailable()
-                            cleanup = "confirmed"
+                                cleanup = "confirmed"
+            visual_event(
+                "preparation",
+                "image_ready" if images else "no_image",
+                image_count=len(images),
+            )
             return AssetBundle(
                 tuple(images),
                 "IGDB presentation images; research coverage is unchanged."
@@ -627,7 +675,8 @@ class IgdbPresentationAssets:
                 "complete",
                 last_http_status,
             )
-        except Exception:
+        except Exception as error:
+            visual_event("preparation", "failed", error=error)
             # One failed resource path stops preparation. No alternate provider/retry.
             return AssetBundle(
                 status="Game images unavailable; complete text report retained. "

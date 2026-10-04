@@ -16,7 +16,13 @@ from uuid import uuid4
 from pydantic import ValidationError
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
-from game_market_intel.research_reports.cost_provider import ProviderResponseMetadata
+from game_market_intel.publication.visual_diagnostics import (
+    reset_visual_observer,
+    set_visual_observer,
+)
+from game_market_intel.research_reports.cost_provider import (
+    ProviderResponseMetadata,
+)
 from game_market_intel.research_reports.joint_contract import (
     JointStop,
     StopReason,
@@ -382,6 +388,9 @@ class RequestDiagnostics:
         )
         scope[SCOPE_KEY] = trace
         token = _current.set(trace)
+        visual_token = set_visual_observer(
+            lambda fields: trace.emit("visual_diagnostic", **fields)
+        )
         status: int | None = None
         disconnected = False
         complete = False
@@ -430,4 +439,5 @@ class RequestDiagnostics:
                 else "incomplete",
                 disconnect_observed=disconnected,
             )
-            _current.reset(token)
+            reset_visual_observer(visual_token)
+            _current.reset(token)  # Both observers are request-local.

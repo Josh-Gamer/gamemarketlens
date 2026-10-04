@@ -8,11 +8,13 @@ Git delivery/CI/deployment receipts belong to the rolling handoff and one ledger
 
 ## Approved continuation and order
 
-The author asked to finish the remaining backlog rather than stop after repairing
-Genshin. Implement and deliver coherent slices: discovery/relevance; provider-neutral
-report entry; preparation images and Steam access decisions; edition/base evidence;
-reader-facing evidence/limits and translated report/PDF; initial-JS performance.
-Existing completed work is preserved. The author owns local artifact retention.
+October4 current order supersedes the earlier open-ended continuation: first
+resolve the reported CN/TW ordinal omission, image diagnostic gaps and Metal Gear
+Solid Delta Chinese search/Steam supplement mismatch; then implement and accept
+item3 editions/purchase prices. STOP and pause the Goal after item3. The later
+ten-distinct-game test and all remaining28-item delivery wait for the author's
+explicit command. Existing completed work is preserved. The author owns local
+artifact retention and further Hollow Knight generation/translation/PDF testing.
 
 | Item | Current disposition |
 | --- | --- |
@@ -151,20 +153,31 @@ preserve source permissions, original evidence and both navigation directions,
 and honestly expose a partial result if completion fails. Timestamp formatting
 currently calls isoformat/str in several reader paths, and critic_detail embeds
 the author notice per row. Code inspection is not saved-report/live acceptance.
-Phase two is the already-authorized new ten-game generation/translation/PDF
-regression batch, including007, after known defects and edition work pass.
+Phase two retains the ten-game generation/translation/PDF regression plan,
+including007, but the latest author order requires a new command after item3.
 
-October4 revised follow-up authority: after the author deleted the four Hollow
-Knight reports, the latest Goal replaces the ten-report and repeated-translation
-plans with nine independent reports, each with English, Simplified and Traditional
-versions (three initial reports per language). Normally18 initial translations
-plus one Simplified and one Traditional retranslation yield27 language versions.
-First enable and verify extraction/synthesis/translation storage; deliver account
-email/capacity corrections; implement same-report language versions, explicit
-add/retry/retranslate actions and saved-revision/PDF acceptance. Only then start
-this0/9 batch. Successful old versions survive failed or unknown retranslations;
-language switches/reopens make no model calls and revisions consume no new slots.
-The later ten-distinct-game batch remains separate. Item27 must show the
+October4 latest follow-up authority: the author now operates Hollow Knight
+research, translations and PDF testing manually. The agent stops the remaining
+nine-report batch and diagnoses/fixes reported defects; no automatic generation,
+retry, retranslation or cleanup is implied. A1 saved three complete languages
+before cancellation; its unfinished PDF/reopen checks remain unaccepted. The
+old nine-report/27-version quotas no longer define agent completion. Storage,
+account email/capacity and same-report language versions are delivered within
+their dated evidence. Successful old versions survive failed or unknown
+retranslations; switches/reopens make no model calls and use no new slots.
+The [ordinal incident](report-language-translations.md#october4-manual-testing-and-ordinal-translation-failures)
+records the same protected-token omission in both CN and TW under item14.
+The adjacent saved-report image404/503 is independently retained under item12;
+its initial failure reason remains unknown and is not fixed by the prompt.
+The authorized content-free image diagnostics now cover per-stage failures and
+preserve primary versus cleanup errors; local109 regressions and seven-file
+typing/Ruff passed, with material delivery tracked in the handoff. Metal Gear
+Solid Delta (IGDB250634/Wikidata Q118645540/Steam2417610) is a reported item26
+Chinese recall and item7/24 supplement issue. Request12d47c08-1d9a-41e5-a684-1d1c4c2cf061
+returned409 at18:35:53Z on October4; retained logs locate the display-title check
+in steam_store_html, before any model work. The title and alias correction is
+pending; the matching AppID alone does not establish that all checks passed.
+The later ten-distinct-game batch awaits a new command after item3. Item27 must show the
 authenticated account email on the account page and within the expanded status
 menu, preserving the stable-width header trigger. Item28 must derive preparation
 capacity copy from actual server product policy: exempt test accounts must not
@@ -173,7 +186,7 @@ retention wording. The [October4 account presentation supplement](account-login-
 implements both from trusted owner/session and capacity responses. Focused tests,
 three-language/theme/reflow and author-established Chrome200% checks passed;
 material CI, deployment and hosted acceptance are tracked separately in the
-handoff. The nine-report batch remains0/9.
+handoff. Manual Hollow Knight tests now replace the remaining agent batch.
 
 Item27: Account page and quick sign-in/out menu was approved October2.
 The [account/login implementation record](account-login-experience.md) tracks the

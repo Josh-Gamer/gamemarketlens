@@ -7,6 +7,117 @@ pushed main40122c1a7ee98ec12d91b214b9ddc37c0ad2f5f5 after item25 live acceptance
 The dated checkpoints below distinguish implementation, deployment and bounded
 live acceptance; no checkpoint expands source/model permissions.
 
+## October4 manual testing and ordinal translation failures
+
+Role: current item14 correction and bounded diagnostic evidence. The author
+cancelled the remaining nine-report agent batch and now operates Hollow Knight
+research/language/PDF testing manually. The agent diagnoses reported failures,
+implements scoped corrections and performs necessary offline regression/delivery.
+No automatic generation, retry, retranslation or cleanup follows this change.
+The old nine-report/27-version completion counts no longer apply; unrun gates
+remain unaccepted. The separate ten-distinct-game scope and other28 items remain.
+
+Before cancellation, A1 report-3bcc47bd4cfb saved EN/CN/TW with26 units each,
+unchanged original research and five observed completed/store=true model calls
+(two research, three translation). PDF exports were requested; only TW new-file
+bytes were checked before handoff. Complete A1 PDF/reopen acceptance was not
+finished. A1 is distinct from the earlier pilot and from user-created reports.
+
+The author's report-9e71ed4b983d, researched at17:43:52.532604Z on October4,
+retains a successful26-unit English version. Its CN attempt failed at17:46:23Z;
+its later TW attempt failed at18:03:50Z. Both OpenAI responses were independently
+read back as completed/store=true, with no provider error/incomplete reason,
+26 returned units and the exact requested unit-ID set. Both application failures
+are translation_validation/protected_anchor/failed_after_settlement on the same
+unit fact-46e1901fd079, index21: three expected tokens, one missing, zero extras,
+zero raw digits and zero malformed prefixes. The source ordinal in `2nd halves`
+became a word-only Chinese phrase and lost its protected `2`; `10` and `15`
+remained. This attempt is a rejected model-output contract violation, not an
+observed provider outage, timeout, truncation or report-capacity failure.
+
+| Attempt | OpenAI response | Input / output / total tokens |
+| --- | --- | --- |
+| CN | resp_03d65b47d82c3093006ac290dcb02887d0ab24692db7d9f924 |2612 /2172 /4784 |
+| TW | resp_0f3f214a1b0f86b3006ac294f1a28887d081fbe833426d1c42 |2612 /2299 /4911 |
+
+CN request17a4eecf-bdaf-427b-82e5-557963cae055/cost8ffcd736-8700-4869-9445-95cb140f4c22
+and TW request2f6f28e1-6830-4b16-8546-898b402b871f/cost772d146c-2e4f-4902-ad14-238c2123ac48
+remain separate settled attempts. Raw provider inputs/responses were inspected
+only in the authorized logged-in console/RAM; none is committed to Git.
+
+The prompt correction explicitly retains ordinal anchors, translates surrounding
+suffixes with number-bearing wording, preserves numeric alternatives rather than
+inventing ranges, and requests a per-unit anchor audit before returning. Numeric,
+currency, URL, completeness and immutable-original validators remain unchanged.
+This improves the model instruction; it cannot guarantee a future model's reply.
+No automatic repair, extra model call, retry, schema migration or old-version
+rewrite is introduced. The wire/persistence version stays compatible; the exact
+prompt bytes remain attributable to the material commit and stored instructions.
+
+Local verification owns the five focused translation files (95 cases), the new
+file's Ruff checks and focused mypy. Complete backend/dual-platform typing/CLI
+belong to actual material CI; no unchanged UI, PDF rendering or native200% gate
+is implied. Initial preparation used a wrong distribution name; corrected exact
+editable preflight passed without dependency changes. Initial Ruff formatting
+and six new fake-response cases failed: the stub supplied a Python list to a
+strict tuple model. It now validates JSON as the real SDK boundary does; no
+production validation or assertion was relaxed. Final95 focused cases passed.
+Focused typing passed after correcting the command's source/test import paths;
+initial focused mypy invocations reported69 imported-package errors, then three
+missing integration-fixture imports (including one unchanged failed path attempt).
+No production typing or test assertion was suppressed. Material CI/deployment
+remain pending at this authoring checkpoint. The corrected prompt has not been
+tested on a live retry: that remains user-operated.
+
+The author's adjacent no-artwork report is a separate, unresolved item12 issue.
+Its saved canonical IGDB identity is14593, matching the successful Hollow Knight
+image receipts. Initial image request a4cc12fa-de67-4491-a32b-a1a5efb09661 finished
+404 at17:44:09.479492Z, before either failed Chinese translation. Screenshot
+request43aed5b5-794f-46dd-acbf-21ae26640cab also finished404 at18:10:02.278914Z.
+Both reached visual_release; neither reported a client disconnect. Read-only
+reopening reproduced404 for its thumbnail and503 for its hero, request
+fbe41365-745f-40fb-b9ff-f837d6a465fc, at18:19:20.672398Z in visual_preparation.
+The three comparison reports returned200 using durable per-report caches for
+IGDB14593; their cover asset533941/image cobfzp and safe bytes agree. No model
+retry, report generation or deletion was performed during this comparison.
+The failed responses did not include a visual receipt. Existing logs do not
+identify the first token/metadata/CDN/claim failure; its root cause remains
+unknown. The per-report finite acquisition/cache design explains why another
+report's success does not repair this report, but is not proof of which first
+step failed. The broad no-permitted-artwork fallback does not establish that
+IGDB lacks an image or that the owner lacks product access. Translation prompt
+changes do not resolve this image incident; no image recovery was performed.
+
+The author explicitly requested finer image diagnostics. Request-local,
+allowlisted visual_diagnostic events now distinguish configuration, cache
+load/decode/store and hit/miss, claim allowed/denied/inactive, credentials,
+Twitch token/validation/revocation, metadata parsing, CDN fetch, image validation
+and final release. Each step has elapsed milliseconds; HTTP status and bounded
+byte/image counts are separate from content. Transport/timeout/database/JSON/
+validation failures use finite labels, never exception messages, response bodies,
+URLs, credentials or cookies. The acquisition failure is emitted before cleanup,
+so a failed revocation cannot erase the primary failure. The existing request
+reference connects these records with the page; concurrency tests verify worker
+propagation and context reset. Observer failure cannot alter normal delivery.
+Source request limits, one-use claims, cache custody, admission checks, image
+validation, response semantics and cleanup policy are unchanged. Old absent
+diagnostics cannot be reconstructed; this is observability, not image recovery.
+
+Local image verification passed109 cases covering the adapter, saved/durable
+cache, token validation, cleanup, native visuals and request correlation. Seven
+changed/new Python files passed Ruff formatting/lint and focused mypy. Initial
+format/line-length findings were corrected by literal edits; no assertions,
+retry policy or limits changed. The separate95 translation cases remain passed.
+Complete local suites were NOT RERUN - CI-owned. No UI or image rendering change,
+migration, live model retry or additional paid research was introduced.
+
+The latest author order is: finish these reported translation/image corrections
+and the Metal Gear Solid Delta search/supplement defects, then item3 edition/
+purchase-price implementation and acceptance, then STOP and pause the Goal.
+Ten-distinct-game testing and remaining28-item delivery require a new command.
+Chrome's existing saved credentials are authorized for ordinary sign-in within
+that Goal; no secret export or authentication bypass is implied.
+
 ## October4 three-language pilot and display follow-up
 
 Role: bounded live evidence and item14 correction. This supersedes only the

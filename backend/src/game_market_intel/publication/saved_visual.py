@@ -26,6 +26,7 @@ from game_market_intel.publication.visual_configuration import (
     SavedReportVisualConfiguration,
     VisualUse,
 )
+from game_market_intel.publication.visual_diagnostics import visual_event, visual_step
 from game_market_intel.publication.visual_release import CachedVisualRelease
 from game_market_intel.storage.postgresql.visual_admission import SavedVisualAdmission
 
@@ -109,8 +110,12 @@ class VisualPreparation:
             self.use,
         )
 
+    @visual_step("preparation")
     def prepare(self) -> AssetBundle:
         if self.attempted or not self.active():
+            visual_event(
+                "preparation", "already_attempted" if self.attempted else "inactive"
+            )
             return AssetBundle()
         self.attempted = True
         if self.owner.config.durable:
@@ -119,8 +124,10 @@ class VisualPreparation:
             return self._prepare()
         with self.owner.web_cache.prepare() as acquired:
             if not acquired:
+                visual_event("cache_load", "pending")
                 return AssetBundle(status="Web image preparation is already pending.")
             cached = self.owner.web_cache.get()
+            visual_event("cache_load", "hit" if cached is not None else "miss")
             if cached is not None:
                 self.claim, self.consumed = cached.claim, True
                 if not self.release_permitted():
@@ -142,9 +149,12 @@ class VisualPreparation:
 
     def _durable_prepare(self) -> AssetBundle:
         c = self.owner.config
-        payload = self.owner.admission.cache(c, self.use, "load")
+        with visual_step("cache_load"):
+            payload = self.owner.admission.cache(c, self.use, "load")
+        visual_event("cache_load", "hit" if payload is not None else "miss")
         if payload is not None:
-            self.bundle = decode_bundle(payload, c)
+            with visual_step("cache_decode"):
+                self.bundle = decode_bundle(payload, c)
             self.cache_reused = True
             if not self.release_permitted():
                 raise ValueError("Visual release unavailable.")
@@ -153,26 +163,32 @@ class VisualPreparation:
         if not c.permits(
             self.user, self.report, self.digest, self.game, self.use, self.owner.clock()
         ):
+            visual_event("claim", "inactive")
             return AssetBundle()
         bundle = self._prepare()
         if bundle.images:
-            payload = encode_bundle(bundle, c)
-            if (
-                not self.active()
-                or self.owner.admission.cache(c, self.use, "store", self.claim, payload)
-                != b"\x01"
-            ):
-                raise ValueError("Private visual cache persistence unavailable.")
+            with visual_step("cache_store"):
+                payload = encode_bundle(bundle, c)
+                if (
+                    not self.active()
+                    or self.owner.admission.cache(
+                        c, self.use, "store", self.claim, payload
+                    )
+                    != b"\x01"
+                ):
+                    raise ValueError("Private visual cache persistence unavailable.")
         return bundle
 
     def _prepare(self) -> AssetBundle:
         deadline = 20 + time.monotonic()
-        self.consumed = self.owner.admission.check(
-            self.owner.config,
-            self.use,
-            self.claim,
-            consume=True,
-        )
+        with visual_step("claim"):
+            self.consumed = self.owner.admission.check(
+                self.owner.config,
+                self.use,
+                self.claim,
+                consume=True,
+            )
+        visual_event("claim", "allowed" if self.consumed else "denied")
         if not self.consumed or not self.active():
             return AssetBundle(status="No game images: visual preparation unavailable.")
 

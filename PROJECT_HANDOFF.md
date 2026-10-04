@@ -6,7 +6,26 @@ This is a rolling snapshot, not an append-only history. Start with [AGENTS](AGEN
 
 ## Fresh authority and baseline
 
-The item14 three-language pilot/display follow-up is delivered through
+The latest [item14 ordinal correction](docs/project/report-language-translations.md#october4-manual-testing-and-ordinal-translation-failures)
+is prepared from pushed c297024eb7be81d6dbda71d4b168c6f495fe17af. The author's
+CN/TW failures are the same omitted protected ordinal token; both provider
+responses completed. Prompt constraints retain ordinals and numeric alternatives;
+all validators remain intact. Local95 translation and109 image/diagnostic tests,
+seven-file Ruff and focused typing passed; material CI/deployment remain pending.
+Content-free image logging now separates cache/claim, token, metadata, download,
+validation and release failures, preserving primary errors before cleanup.
+The same report's old image404/503 root cause remains unresolved under item12.
+The author now performs Hollow Knight research/language/PDF testing manually;
+no remaining nine-report batch, automatic model retry or cleanup is scheduled.
+A1 three-language success/five calls and unfinished PDF/reopen gates remain
+separate from the pre-batch pilot below. Current order: these fixes plus the
+reported Metal Gear Solid Delta Chinese recall/Steam supplement mismatch, then
+item3 edition/purchase-price implementation and acceptance, then STOP/pause.
+Later ten-game and remaining28-item work await a new author command. Chrome saved
+credentials are authorized for ordinary Goal sign-in without asking again.
+Actual model acceptance of this prompt awaits user-operated testing.
+
+The earlier item14 three-language pilot/display follow-up is delivered through
 codex/report-language-versions/FF/main: runtime0783f0906094a789fff2ca3639422c87cb7d467c
 and evidence1737dce1ae0b1897bc2357f5af7d471411518bb7.
 [The primary record](docs/project/report-language-translations.md#october4-three-language-pilot-and-display-follow-up)
@@ -40,9 +59,9 @@ readback: r12lv0041/gml-security-v11-language-versions, exact catalog/functions
 and matching15 key-table digests. Credential closure15:28:41.619972Z and
 process absence passed. Eight-account exemptions, reports, usage, recovery,
 source/image permissions and closed public registration are preserved.
-This pilot is excluded from the nine-report batch, which is still0/9.
-Next: the approved nine independent reports and27 language versions, then
-item3 edition/package research and the separate ten-distinct-game batch.
+This pilot is distinct from A1 and user-created reports. The author's manual
+Hollow Knight testing supersedes the remaining nine-report/27-version plan.
+Item3 edition/package research and the separate ten-distinct-game scope remain.
 
 The first Hollow Knight translation schema_value_error remains unexplained;
 the explicit saved-report retry succeeded without changing originals. Later
@@ -51,14 +70,10 @@ The user deleted the four old saved Hollow Knight reports; these historical
 receipts are not current Library inventory. The36-page v20 PDF and its failed/
 unrun visual, native-link and Save As gates are retained as historical evidence.
 
-The current approved sequence is storage/readback, item27 current-account
-email and item28 actual-capacity copy, then item14 same-report EN/CN/TW versions,
-explicit add/retry/successful retranslation and known defects. After CI,
-deployment and targeted acceptance, run nine independent Hollow Knight reports
-(three initial EN, three CN, three TW), each with all three versions. This
-replaces the older ten-Hollow-Knight plan; the nine-report batch is0/9 and has
-not started. It does not replace the later ten-distinct-game batch. Existing
-successful versions must survive failed/incomplete/unknown retranslation.
+Storage/readback, item27 current-account email, item28 actual-capacity copy and
+item14 same-report EN/CN/TW actions retain their delivered evidence. Current work
+responds to the author's manual-test defects and preserves every failed attempt.
+Existing successful versions survive failed/incomplete/unknown retranslation.
 The [account presentation supplement](docs/project/account-login-experience.md#october4-supplement--current-email-and-effective-capacity)
 delivered trusted current email and effective-capacity copy through
 codex/account-email-capacity/FF/main at49690a95ed26570e015a347acb60b263cd9d01c0.
@@ -79,8 +94,9 @@ timed out; a50070-byte JPEG passed signature/readback/visual review, not PNG
 acceptance. Frozen offline native PNG/200% remain valid; hosted200% was not rerun.
 External account-identity-hosted-receipts.json SHA256:
 331b5c850656b091fd30f0da1b90a895cfd0f2b2eef7b329b1a8ee28716ba3e2.
-Schema r11tp0040/SC10 and provider/grant boundaries are unchanged; over-five
-production inventory remains for the nine-report batch, still0/9.
+At that account checkpoint schema r11tp0040/SC10 and provider/grant boundaries
+were unchanged. Over-five production capacity is not accepted by the later
+cancelled batch; current language schema adoption is separately recorded above.
 RE7 base/Deluxe and Denshattack edition/pricing remain item3, with the
 RE7 source conflict cross-linked to item23. All28 items remain in scope; no29.
 

@@ -17,6 +17,19 @@ words. Translate number words as words. Preserve the separation between numeric
 tokens; never join them or turn a list into a numeric range. Quantity magnitudes
 and currencies inside tokens remain attached to their numbers. Do not convert,
 expand, omit or translate those protected values.
+Ordinal numbers are protected too. An English suffix such as st, nd, rd or th
+may follow a numeric token outside its brackets. Translate that suffix and the
+surrounding words, while retaining the entire token exactly once. For example,
+a token followed by "nd half" can become "第" + the unchanged token + "半段"
+in either Chinese target. Do not replace that ordinal with only "latter half",
+"back half", "后半段" or "後半段": those word-only paraphrases lose its required
+numeric token. Use a faithful number-bearing expression, without adding facts.
+Keep numeric alternatives as alternatives: "or" must not become a range such as
+"to", "到" or "至" merely because the surrounding phrase is more idiomatic.
+Before returning, check each unit independently against its protected_anchors:
+every listed token must occur exactly once in that unit's text, with no foreign
+tokens or unprotected Arabic digits. Correct omissions in your output before
+returning it; never remove the corresponding source content to pass this check.
 The server restores the exact values after validation. Do not emit the anchor
 list or tokens from another unit. If an original already uses the target
 language, copy its tokenized text unchanged. Return exactly

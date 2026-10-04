@@ -26,6 +26,7 @@ from game_market_intel.authentication.mutation_guard import (
     SessionMutationRequestMetadata,
 )
 from game_market_intel.publication.saved_visual import VisualPreparation
+from game_market_intel.publication.visual_diagnostics import visual_event, visual_step
 from game_market_intel.publication.visual_identity import bound_visual_game_id
 from game_market_intel.publication.web_images import WebPresentation
 from game_market_intel.research_reports.joint_report import JointReportExport
@@ -84,6 +85,7 @@ def private_presentation(
     # Artwork follows an admitted IGDB binding, never a native numeric lookalike.
     game_id = bound_visual_game_id(report)
     if game_id is None:
+        visual_event("configuration", "identity_unbound")
         return safe_report_error(404, "report_not_found")
     cancel = cancelled if cancelled is not None else threading.Event()
     with ExitStack() as scope:
@@ -91,21 +93,23 @@ def private_presentation(
         presentation = runtime.web_presentation
         if runtime.saved_visual is not None:
             diagnostic_stage("visual_configuration")
-            visual = scope.enter_context(
-                runtime.saved_visual.lease(
-                    "web",
-                    detail.report.report_id,
-                    hashlib.sha256(detail.report_json_bytes).hexdigest(),
-                    game_id,
-                    context.user_id,
-                    cancel,
+            with visual_step("configuration"):
+                visual = scope.enter_context(
+                    runtime.saved_visual.lease(
+                        "web",
+                        detail.report.report_id,
+                        hashlib.sha256(detail.report_json_bytes).hexdigest(),
+                        game_id,
+                        context.user_id,
+                        cancel,
+                    )
                 )
-            )
             diagnostic_stage("visual_preparation")
             bundle = visual.prepare()
             presentation = WebPresentation(visual.web_release(), bundle)
             scope.callback(presentation.close)
         if presentation is None:
+            visual_event("configuration", "presentation_absent")
             return safe_report_error(404, "report_not_found")
         diagnostic_stage("visual_release")
         response = _release_presentation(
@@ -122,6 +126,7 @@ def private_presentation(
         return response
 
 
+@visual_step("release")
 def _release_presentation(
     runtime: BffReportHistoryRuntime,
     metadata: SessionMutationRequestMetadata,
@@ -165,21 +170,30 @@ def _release_presentation(
     bind_session(current)
     final = runtime.reports.read(current.user_id, detail.report.report_id)
     report_detail(final, current.user_id, detail.report.report_id)
+    denial = None
     if (
         final.report_json_bytes != detail.report_json_bytes
         or final.report_markdown_bytes != detail.report_markdown_bytes
-        or cancelled.is_set()
-        or (visual is not None and not visual.release_permitted())
-        or not presentation.permits(
-            game_id, digest, runtime.pdf_clock(), current.user_id
-        )
     ):
+        denial = "original_changed"
+    elif cancelled.is_set():
+        denial = "cancelled"
+    elif visual is not None and not visual.release_permitted():
+        denial = "release_denied"
+    elif not presentation.permits(
+        game_id, digest, runtime.pdf_clock(), current.user_id
+    ):
+        denial = "inactive"
+    if denial is not None:
+        visual_event("release", denial)
         return safe_report_error(404, "report_not_found")
     if image is None:
+        visual_event("release", "no_image")
         response = safe_report_error(404, "report_not_found")
         if visual is not None:
             response.headers.update(visual_headers(visual, bytes(response.body)))
         return response
+    visual_event("release", "image_ready", byte_count=len(image.data))
     headers = dict(common.SECURITY_HEADERS)
     if visual is not None:
         headers.update(visual_headers(visual, image.data))
