@@ -20,10 +20,23 @@ language value in publication/guidance.py was not narrowed by tuple membership.
 The guard now uses explicit None/English branches with identical runtime behavior;
 focused Linux and win32 typing plus Ruff passed. Full pytest/frontend/extension/CLI
 were skipped by the failed job, not passed; corrected material CI remains required.
-Connector log/annotation endpoints were unavailable, so the actual GitHub job UI
-supplied the error. A stale tab, initial navigation timeout and mismatched AX/DOM
-button role were resolved by observing the created tab and its visible text.
-Production adoption is still pending and the nine-report batch remains0/9.
+Generic connector log/annotation URLs were unavailable, so the actual GitHub job
+UI supplied the first error. A stale tab, initial navigation timeout and mismatched
+AX/DOM button role were resolved by observing the created tab and its visible text.
+The subsequently discovered dedicated job-log connector supplied complete logs.
+Corrected material c47bbdc reached main; its duplicate backend-only push workflow
+was explicitly cancelled in favor of full workflow_dispatch37210442284.
+That full run/job111460473827 passed both typing platforms and Ruff, then failed
+10 migration-graph assertions:11005 other backend cases passed and two existing
+cases skipped in215.54s. CLI/frontend/extension were skipped, not passed.
+Those ten tests still pinned r11tp0040/40 revisions; they now require r12lv0041/41,
+retain every predecessor hash/edge and include the new linear edge. The ten-file
+focused rerun passed63 cases; Ruff format/lint passed. An initial local path-scope
+guard stopped before test execution and was corrected to resolve from the root.
+The external adoption-helper rehearsal separately stopped before migration when
+its restricted login tried to execute the security marker without schema access.
+No production SQL or model call occurred; the helper needs scoped role/metadata
+correction and a fresh rehearsal. Production adoption is pending; the batch is0/9.
 
 Changed owners are report-language storage/migration, authenticated translation
 and PDF routes, publication language projection, and the React saved-report

@@ -77,7 +77,7 @@ def test_g16g_revision_is_immutable_below_the_g16i_linear_head() -> None:
     config = Config(str(BACKEND_ROOT / "alembic.ini"))
     script = ScriptDirectory.from_config(config)
     revisions = list(script.walk_revisions())
-    assert script.get_heads() == ["r11tp0040"]
+    assert script.get_heads() == ["r12lv0041"]
     assert {revision.revision for revision in revisions} == {
         "g16b0001",
         "g16c0002",
@@ -119,8 +119,9 @@ def test_g16g_revision_is_immutable_below_the_g16i_linear_head() -> None:
         "r9rt0038",
         "r10jr0039",
         "r11tp0040",
+        "r12lv0041",
     }
-    assert len(revisions) == 40
+    assert len(revisions) == 41
 
     expected_hashes = {
         "g16b0001_create_gmi_schema.py": (
