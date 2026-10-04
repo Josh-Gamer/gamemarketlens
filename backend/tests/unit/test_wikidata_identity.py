@@ -1315,7 +1315,7 @@ def test_frozen_transport_parameters_cover_search_and_one_match_enrichment() -> 
                 ("formatversion", "2"),
                 ("ids", "Q101|Q102"),
                 ("props", "labels|aliases|claims"),
-                ("languages", "fr|en"),
+                ("languages", "fr|en|mul"),
                 ("languagefallback", "1"),
                 ("uselang", "en"),
                 ("maxlag", "5"),

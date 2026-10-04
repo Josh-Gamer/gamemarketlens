@@ -641,7 +641,8 @@ def _terms(
     allow_mul_fallback: bool = False,
 ) -> dict[str, tuple[str, str]]:
     mapping = _mapping(value)
-    if len(mapping) > 2:
+    term_cap = 3 if allow_mul_fallback and "mul" in mapping else 2
+    if len(mapping) > term_cap:
         raise WikidataGameProfileProjectionError
     result: dict[str, tuple[str, str]] = {}
     for key, raw in mapping.items():
@@ -658,7 +659,11 @@ def _terms(
         if "source-language" in term:
             _language(term["source-language"])
         if actual_language == "mul" and (
-            not allow_mul_fallback or for_language != requested_key
+            not allow_mul_fallback
+            or (
+                for_language != requested_key
+                and not (requested_key == "mul" and for_language is None)
+            )
         ):
             raise WikidataGameProfileProjectionError
         result[requested_key] = (
@@ -676,7 +681,8 @@ def _aliases(
     value: Any,
 ) -> tuple[tuple[str, ...], list[WikidataProjectionLimitationEvent]]:
     mapping = _mapping(value)
-    if len(mapping) > 2:
+    alias_language_cap = 3 if "mul" in mapping else 2
+    if len(mapping) > alias_language_cap:
         raise WikidataGameProfileProjectionError
     projected: list[str] = []
     limitations: list[WikidataProjectionLimitationEvent] = []

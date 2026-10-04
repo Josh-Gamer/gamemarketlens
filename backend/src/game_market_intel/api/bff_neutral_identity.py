@@ -14,7 +14,6 @@ from game_market_intel.api.bff_joint_identity import (
     JointIdentityData,
     JointSteamCandidate,
 )
-from game_market_intel.api.bff_shared_steam_titles import shared_steam_titles
 from game_market_intel.api.bff_trial_bindings import (
     TrialBindingTransport,
     discover_bindings,
@@ -195,11 +194,6 @@ async def wiki_bindings(
                 identity,
                 candidate.identity_provenance.entity_url or "",
             )
-            if linked:
-                # Steam's own shared AppID can corroborate its title aliases.
-                # This does not admit incompatible IGDB metadata or clear its
-                # separate entity-type / reverse-Wikidata conflict.
-                bindings = shared_steam_titles(bindings, candidate)
             if (
                 not linked
                 or game_type is None

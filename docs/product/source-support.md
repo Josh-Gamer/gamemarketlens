@@ -7,9 +7,11 @@ owns the bounded September26,2026 Hollow Knight observation and failures.
 Private search accepts English, Simplified and Traditional names in one box,
 independent of interface language. It queries IGDB and Wikidata when admitted.
 Han-script input uses a bounded Wikidata label/alias phrase search, followed by
-exact-QID enrichment, to include
-interior subtitles. Latin input retains the entity prefix lookup. Original games
-and remakes remain separate; search text alone never binds them.
+exact-QID enrichment, to include interior subtitles. That enrichment includes
+bounded default-language names and aliases alongside the requested language and
+English, so provider-recorded symbols such as Δ survive name validation.
+Latin input retains the entity prefix lookup. Original games and remakes remain
+separate; search text alone never binds them.
 A unique exact name/alias match to a verified Wikidata game can supply its explicit
 numeric IGDB ID for the single IGDB query. The returned identity is independently
 validated; ambiguous names or IDs do not narrow the query. Otherwise a Han-script

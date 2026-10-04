@@ -210,7 +210,7 @@ class HttpxWikidataIdentityClient:
             or any(_QID.fullmatch(qid) is None for qid in qids)
         ):
             raise WikidataTransportResponseInvalidError
-        languages = "en" if language == "en" else f"{language}|en"
+        languages = "en|mul" if language == "en" else f"{language}|en|mul"
         return await self._request(
             "match_enrichment",
             (

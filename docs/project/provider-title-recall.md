@@ -151,7 +151,38 @@ Two Render locators failed as status/duration changed; stable observed navigatio
 confirmed the exact deployment above. Old response bodies were unavailable after
 navigation; visible provider rows were used instead, without another transport.
 
+At6d74327, CI37233970692/job111529304815 passed11071 backend cases/two
+existing skips,785-file dual-platform typing, Ruff and guarded CLI. Render
+dep-db1bt1ff3r2c73bs9scg was Live21:02:21Z. Hosted Chinese preparation still
+lacked Δ, so that follow-up did not pass hosted acceptance. Read-only Q118645540
+inspection located the exact Δ alias in Wikidata's `mul` default-language aliases;
+the discovery client requested only English and the interface language. The
+IGDB record also remains excluded independently; no uncertain conflict is cleared.
+
+The final correction supersedes the shared-IGDB-title approach above: remove its
+helper and narrow implementation tests, include `mul` in the existing single
+match-enrichment call, and permit that explicit default label/alias map alongside
+at most two requested-language maps. This narrowly amends the earlier two-map
+profile and explicit-mul-label denial; unbound/mismatched fallback metadata,
+non-mul third maps, fourth maps, descriptions and all scalar/byte/title caps keep
+their guards. No added request, deadline, source grant or response cap.
+Aliases now come directly from the same exact Wikidata entity as its Steam edge.
+This also preserves the unchanged Store/Reviews evidence-reference equality
+required by later publication, which the withdrawn helper would have disturbed.
+
+All179 focused default-title, discovery, profile, neutral-entry and supplement
+cases passed. New cases cover English/CN/TW, actual request parameters, independent
+IGDB exclusion, saved-scope digest and Steam cross-ID continuity, accepted Δ,
+wrong AppID/title and excess-language rejection. Initial three fixture failures
+used a conflicting synthetic base-game AppID instead of the excluded remake;
+correcting the fixture preserved every assertion. Two formatting differences
+were corrected. Focused typing first omitted the backend fixture import root;
+the corrected five-file win32 typing invocation passed. Complete CI is pending.
+Exact-edit
+checks rejected two deletion/import anchors before writing; read-only wildcard
+and missing legacy sample-guide queries failed without changing files.
+
 No model retry, new report generation, report deletion or source-grant expansion
 was performed. Historical failures remain preserved. The author's Hollow Knight
-manual CN/TW retry remains pending and explicitly nonblocking. The final shared
-Steam-title follow-up still needs material CI, deployment and hosted readback.
+manual CN/TW retry remains pending and explicitly nonblocking. Final default-title
+CI, deployment and hosted readback are pending.
