@@ -88,6 +88,11 @@ Initial focused typing found two test typing errors and three omitted fixture
 import paths; the typing errors were corrected and both fixture paths supplied.
 Formatting corrections changed no assertions or runtime limits.
 
+Material CI37229505607 at dfab6bc failed complete typing before pytest:
+the Store tuple reused the OpenCritic title-set variable name in one function.
+The Store local was renamed without changing either comparison. Ruff had passed;
+later gates were skipped, not passed. The corrected complete gate remains pending.
+
 No model retry, new report generation, report deletion, source-grant expansion
 or historical failure replacement is part of these local checks. The author's
 Hollow Knight manual CN/TW retry remains pending and explicitly nonblocking.
