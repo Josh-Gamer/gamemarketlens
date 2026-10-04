@@ -75,6 +75,10 @@ RETENTION_METADATA = (
     b'{"policy":"per_user_five_explicit_delete","retention_limit":5,'
     b'"secure_erase_guaranteed":false}'
 )
+TEST_ACCOUNT_RETENTION = (
+    b'{"policy":"designated_test_account_explicit_delete","retention_limit":null,'
+    b'"secure_erase_guaranteed":false}'
+)
 _PUBLIC_JSON: TypeAdapter[PublishedAutomaticReportJson] = TypeAdapter(
     PublishedAutomaticReportJson
 )
@@ -488,7 +492,11 @@ def validate_active_report(
             or candidate.report_markdown_bytes != content["markdown"]
             or candidate.report_json_bytes != content["json"]
             or row["retention_metadata"]
-            not in (json.loads(RETENTION_METADATA), json.loads(HISTORICAL_RETENTION))
+            not in (
+                json.loads(RETENTION_METADATA),
+                json.loads(HISTORICAL_RETENTION),
+                json.loads(TEST_ACCOUNT_RETENTION),
+            )
             or (
                 row["metadata_version"] == 1
                 and row["regeneration_descriptor"] is not None

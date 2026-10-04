@@ -66,8 +66,9 @@ class FixtureTransport extends BffTransport {
     const data = operation === "session" ? mode === "expired"
       ? { authenticated: false, csrf_token: null, session: null } : active()
       : operation === "capabilities" ? { public_sign_up_enabled: false }
-        : operation === "reports" || operation === "reportCapacity" ? { reports: [], retention: {
-          policy: "per_user_five_explicit_delete", retention_limit: 5, secure_erase_guaranteed: false
+        : operation === "reports" || operation === "reportCapacity" ? {
+          ...(operation === "reports" ? { reports: [], next_cursor: null } : {}), active_count: 0, retention: {
+            policy: "per_user_five_explicit_delete", retention_limit: 5, secure_erase_guaranteed: false
         } } : operation === "sessions" ? { sessions: [{ ...active().session,
           is_current: true, browser_family: "chrome", operating_system_family: "windows"
         }, ...(otherPresent ? [{ ...active().session, session_id: otherId,

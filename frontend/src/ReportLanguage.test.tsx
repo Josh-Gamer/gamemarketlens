@@ -131,7 +131,7 @@ it("reopens a saved translation without POST and verifies the canonical original
   vi.stubGlobal("fetch", vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
     const path = String(input); reads.push({ path, method: init?.method ?? "GET" });
     if (path === "/api/v1/session") return json(session);
-    if (path === "/api/v1/reports") return json({ reports: [saved.summary],
+    if (path === "/api/v1/reports") return json({ reports: [saved.summary], active_count: 1, next_cursor: null,
       retention: { policy: "per_user_five_explicit_delete", retention_limit: 5, secure_erase_guaranteed: false } });
     if (path.endsWith("/presentation")) return new Response(JSON.stringify({
       data: null, warnings: [], errors: [{ code: "report_not_found" }]

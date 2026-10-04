@@ -12,9 +12,11 @@ export function SavedReportCapacity({ onManage, managing = false }: { onManage: 
   return (
     <UiElement as={"section"} textProps={["aria-label"]} aria-label="Saved report capacity" className="gml-capacity-strip">
       <p role="status" aria-live="polite">{capacity.status === "ready" && capacity.count !== null ? <>
-        <UiText text={"Saved reports: {count}/5."} values={{ count: capacity.count }} />
-        {capacity.count === 4 && <UiText text={" You have space for one more report."} />}
-        {capacity.count === 5 && <UiText text={" Delete a saved report before creating a new one."} />}
+        <UiText text={capacity.limit === null ? "Saved reports: {count}. Unlimited reports." : "Saved reports: {count}/5."} values={{ count: capacity.count }} />
+        {capacity.limit !== null && capacity.count === 4 && <UiText text={" You have space for one more report."} />}
+        {capacity.limit !== null && capacity.count >= capacity.limit && <UiText text={capacity.count > capacity.limit
+          ? " Reduce saved reports to fewer than five before creating a new one."
+          : " Delete a saved report before creating a new one."} />}
       </> : <UiText text={message} />}</p>
       <div className="gml-action-row"><Button type="button" disabled={!workflow.current() || capacity.status === "loading"}
         onClick={() => workflow.refreshCapacity()}><UiText text={"Refresh saved reports"} /></Button>

@@ -16,7 +16,7 @@ const active = {
     idle_expires_at: "2026-09-26T00:30:00Z", absolute_expires_at: "2026-09-26T04:00:00Z"
   }
 };
-const empty = { reports: [], retention: {
+const empty = { reports: [], active_count: 0, next_cursor: null, retention: {
   policy: "per_user_five_explicit_delete", retention_limit: 5, secure_erase_guaranteed: false
 } };
 const json = (data: unknown) => new Response(JSON.stringify({ data, warnings: [], errors: [] }),
@@ -35,7 +35,8 @@ describe("R5 absent-history first-use presentation", () => {
   it("uses the ordinary validated session, empty history and no automatic generation", async () => {
     const fetcher = vi.fn(async (url: string) => {
       if (url === "/api/v1/session") return json(active);
-      if (url === "/api/v1/reports" || url === "/api/v1/reports?view=capacity") return json(empty);
+      if (url === "/api/v1/reports") return json(empty);
+      if (url === "/api/v1/reports?view=capacity") return json({ active_count: 0, retention: empty.retention });
       if (url === "/api/v1/sessions/revocation-intent") return json({ outcome: "empty", intent: null });
       throw new Error("Unexpected request " + url);
     });

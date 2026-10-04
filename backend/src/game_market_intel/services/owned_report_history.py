@@ -21,6 +21,11 @@ from game_market_intel.storage.persistence_errors import (
     PersistenceOperationError,
     PersistenceValidationError,
 )
+from game_market_intel.storage.report_history_page import (
+    OwnedReportCapacity,
+    OwnedReportPage,
+    ReportHistoryCursor,
+)
 from game_market_intel.storage.report_history_ports import (
     AuthenticatedAutomaticReportRepository,
     AutomaticReportUnitOfWorkFactory,
@@ -121,21 +126,35 @@ class OwnedAutomaticReportHistoryService:
             owner_user_id, lambda repository: repository.list_active(), write=False
         )
 
-    def require_capacity(self, owner_user_id: UUID) -> None:
-        """Short owner-scoped read; publication independently locks and rechecks."""
-        active = self.list(owner_user_id)
+    def page(
+        self, owner_user_id: UUID, after: ReportHistoryCursor | None = None
+    ) -> OwnedReportPage:
+        if after is not None and type(after) is not ReportHistoryCursor:
+            raise PersistenceValidationError()
+        page = self._execute(
+            owner_user_id, lambda repository: repository.page_active(after), write=False
+        )
         if (
-            type(active) is not tuple
-            or len(active) > 5
-            or any(
-                type(item) is not OwnedAutomaticReportSummary
-                or item.owner_user_id != owner_user_id
-                for item in active
-            )
-            or len({item.report_id for item in active}) != len(active)
+            type(page) is not OwnedReportPage
+            or page.capacity.policy.owner_user_id != owner_user_id
         ):
             raise AutomaticReportIntegrityError()
-        if len(active) == 5:
+        return page
+
+    def capacity(self, owner_user_id: UUID) -> OwnedReportCapacity:
+        capacity = self._execute(
+            owner_user_id, lambda repository: repository.read_capacity(), write=False
+        )
+        if (
+            type(capacity) is not OwnedReportCapacity
+            or capacity.policy.owner_user_id != owner_user_id
+        ):
+            raise AutomaticReportIntegrityError()
+        return capacity
+
+    def require_capacity(self, owner_user_id: UUID) -> None:
+        """Short owner-scoped read; publication independently locks and rechecks."""
+        if not self.capacity(owner_user_id).can_create:
             raise AutomaticReportCapacityFullError()
 
     def read(self, owner_user_id: UUID, report_id: str) -> OwnedAutomaticReportDetail:

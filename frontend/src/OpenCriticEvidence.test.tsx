@@ -65,7 +65,7 @@ describe("attributed professional critic evidence", () => {
     const fetcher = vi.fn((input: RequestInfo | URL) => {
       const path = String(input); paths.push(path);
       if (path === "/api/v1/session") return Promise.resolve(json(active));
-      if (path === "/api/v1/reports") return Promise.resolve(json({ reports: [saved.summary],
+      if (path === "/api/v1/reports") return Promise.resolve(json({ reports: [saved.summary], active_count: 1, next_cursor: null,
         retention: { policy: "per_user_five_explicit_delete", retention_limit: 5, secure_erase_guaranteed: false } }));
       if (path === "/api/v1/reports/" + id) return Promise.resolve(json(saved));
       if (path === "/api/v1/reports/" + id + "/regeneration-intents") return Promise.resolve(json({
@@ -219,7 +219,7 @@ describe("attributed professional critic evidence", () => {
     const fetcher = vi.fn((input: RequestInfo | URL, init?: RequestInit) => {
       const path = String(input); paths.push(path);
       if (path === "/api/v1/session") return Promise.resolve(json(active));
-      if (path === "/api/v1/reports") return Promise.resolve(json({ reports: [],
+      if (path === "/api/v1/reports") return Promise.resolve(json({ reports: [], active_count: 0, next_cursor: null,
         retention: { policy: "per_user_five_explicit_delete", retention_limit: 5, secure_erase_guaranteed: false } }));
       if (path.endsWith("/matches/resolve")) {
         return Promise.resolve(json(source === "initial_igdb" ? initialMatches : matches));

@@ -1,6 +1,6 @@
 /** @vitest-environment-options {"url":"https://127.0.0.1:8443/"} */
 import { StrictMode } from "react";
-import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import App from "./App";
 import { AccountSessionProvider } from "./AccountSessionBoundary";
@@ -27,8 +27,11 @@ function setup(owned = true) {
   const fetcher = vi.fn((input: RequestInfo | URL) => {
     const path = String(input);
     if (path === "/api/v1/session") return pending;
-    if (path === "/api/v1/reports") return Promise.resolve(json({ reports: owned ? [saved.summary] : [], retention }));
-    if (path === `/api/v1/reports/${id}`) return Promise.resolve(json(saved));
+    if (path === "/api/v1/reports") return Promise.resolve(json({
+      reports: owned ? [saved.summary] : [], active_count: owned ? 1 : 0, next_cursor: null, retention }));
+    if (path === `/api/v1/reports/${id}`) return Promise.resolve(owned ? json(saved) : new Response(
+      JSON.stringify({ data: null, warnings: [], errors: [{ code: "report_not_found" }] }),
+      { status: 404, headers: { "Content-Type": "application/json" } }));
     throw new Error("Unexpected route request: " + path);
   });
   vi.stubGlobal("fetch", fetcher);
@@ -50,17 +53,18 @@ it("preserves the initial saved-report URL through StrictMode admission and read
   expect(fetcher.mock.calls.filter(([path]) => String(path) === `/api/v1/reports/${id}`)).toHaveLength(1);
   expect(fetcher.mock.calls.every(([path]) => String(path).startsWith("/api/v1/reports") || path === "/api/v1/session")).toBe(true);
   const priorLists = fetcher.mock.calls.filter(([path]) => String(path) === "/api/v1/reports").length;
-  fireEvent.click(screen.getByRole("link", { name: "Library" }));
+  fireEvent.click(within(screen.getByLabelText("Product destinations", { selector: "nav" })).getByRole("link", { name: "Library" }));
   await waitFor(() => expect(fetcher.mock.calls.filter(([path]) => String(path) === "/api/v1/reports")).toHaveLength(priorLists + 1));
   expect(await screen.findByRole("button", { name: "Open saved report: Clockwork Orchard" })).toBeVisible();
   await act(async () => { window.history.back(); });
   await waitFor(() => expect(window.location.pathname).toBe(`/reports/${id}`));
-  expect(await screen.findByRole("navigation", { name: "Joint report contents" })).toBeVisible();
+  expect(await screen.findByLabelText("Joint report contents", { selector: "nav" })).toBeVisible();
 });
-it("does not fetch a report outside the current owner's list", async () => {
+it("shows an unavailable report only after the owner-scoped detail endpoint denies it", async () => {
   const { fetcher, admit } = setup(false); await admit();
   expect(await screen.findByRole("heading", { name: "This report is not available in your library." })).toBeVisible();
-  expect(fetcher.mock.calls.some(([path]) => String(path) === `/api/v1/reports/${id}`)).toBe(false);
+  expect(screen.queryByRole("navigation", { name: "Joint report contents" })).not.toBeInTheDocument();
+  expect(fetcher.mock.calls.filter(([path]) => String(path) === `/api/v1/reports/${id}`)).toHaveLength(1);
 });
 it("clears the report address and private content at a later hard boundary", async () => {
   const { account, fetcher, admit } = setup(); await admit();

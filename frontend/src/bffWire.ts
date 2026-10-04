@@ -287,9 +287,16 @@ export interface BffReportSummary {
   research_object_id: string;
   research_object_title: string;
 }
-export interface BffReportList {
+export type BffReportRetention =
+  | { policy: "per_user_five_explicit_delete"; retention_limit: 5; secure_erase_guaranteed: false }
+  | { policy: "designated_test_account_explicit_delete"; retention_limit: null; secure_erase_guaranteed: false };
+export interface BffReportCapacity {
+  active_count: number;
+  retention: BffReportRetention;
+}
+export interface BffReportList extends BffReportCapacity {
   reports: BffReportSummary[];
-  retention: { policy: "per_user_five_explicit_delete"; retention_limit: 5; secure_erase_guaranteed: false };
+  next_cursor: string | null;
 }
 export interface BffReportParentSnapshot extends Omit<BffReportSummary, "parent_report_id"> { scope_sha256: string }
 export interface BffReportArtifact { byte_count: number; sha256: string; download_path: string }
@@ -327,11 +334,38 @@ export const isBffReportSummary: Guard<BffReportSummary> = (value): value is Bff
     : reportId(value.parent_report_id) && Number(value.generation_number) >= 1 &&
       value.report_id !== value.parent_report_id && value.report_id !== value.root_report_id;
 };
+function reportCapacityFields(value: Record<string, unknown>): boolean {
+  if (!Number.isSafeInteger(value.active_count) || Number(value.active_count) < 0 ||
+      !keys(value.retention, ["policy", "retention_limit", "secure_erase_guaranteed"]) ||
+      value.retention.secure_erase_guaranteed !== false) return false;
+  return value.retention.policy === "per_user_five_explicit_delete" && value.retention.retention_limit === 5 ||
+    value.retention.policy === "designated_test_account_explicit_delete" && value.retention.retention_limit === null;
+}
+export const isBffReportCapacity: Guard<BffReportCapacity> = (value): value is BffReportCapacity =>
+  keys(value, ["active_count", "retention"]) && reportCapacityFields(value);
+function reportCursorPosition(value: unknown): { savedAt: string; id: string } | null {
+  if (typeof value !== "string" || !/^[A-Za-z0-9_-]{1,80}$/.test(value)) return null;
+  try {
+    const raw = atob(value.replaceAll("-", "+").replaceAll("_", "/"));
+    if (btoa(raw).replaceAll("+", "-").replaceAll("/", "_").replace(/=+$/, "") !== value) return null;
+    const parts = raw.split("|");
+    if (parts.length !== 3 || parts[0] !== "1" ||
+        !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{6}\+00:00$/.test(parts[1]) ||
+        !utc(parts[1]) || !reportId(parts[2])) return null;
+    return { savedAt: parts[1], id: parts[2] };
+  } catch { return null; }
+}
+export const isReportCursor = (value: unknown): value is string => reportCursorPosition(value) !== null;
 export const isBffReportList: Guard<BffReportList> = (value): value is BffReportList => {
-  if (!keys(value, ["reports", "retention"]) || !Array.isArray(value.reports) || value.reports.length > 5 ||
-      !value.reports.every(isBffReportSummary) || !keys(value.retention, ["policy", "retention_limit", "secure_erase_guaranteed"]) ||
-      value.retention.policy !== "per_user_five_explicit_delete" || value.retention.retention_limit !== 5 || value.retention.secure_erase_guaranteed !== false) return false;
+  if (!keys(value, ["reports", "retention", "active_count", "next_cursor"]) ||
+      !reportCapacityFields(value) || !Array.isArray(value.reports) || value.reports.length > 5 ||
+      value.reports.length > Number(value.active_count) || !value.reports.every(isBffReportSummary)) return false;
   const reports = value.reports;
+  if (value.next_cursor !== null) {
+    const cursor = reportCursorPosition(value.next_cursor), last = reports.at(-1);
+    if (!cursor || !last || reports.length !== 5 || Number(value.active_count) <= 5 ||
+        cursor.id !== last.report_id || instant(cursor.savedAt) !== instant(last.saved_at)) return false;
+  }
   return new Set(reports.map((item) => item.report_id)).size === reports.length && reports.every((item, index) => {
     if (index === 0) return true;
     const previous = reports[index - 1];
@@ -339,6 +373,18 @@ export const isBffReportList: Guard<BffReportList> = (value): value is BffReport
     return time > 0n || (time === 0n && previous.report_id < item.report_id);
   });
 };
+export function bffReportPageGuard(after?: string): Guard<BffReportList> {
+  const cursor = after === undefined ? null : reportCursorPosition(after);
+  return (value): value is BffReportList => {
+    if (!isBffReportList(value) || after !== undefined && !cursor) return false;
+    if (!cursor) return value.reports.length === Math.min(5, value.active_count) &&
+      (value.next_cursor !== null) === (value.active_count > 5);
+    return value.reports.every(report => {
+      const time = instant(report.saved_at)! - instant(cursor.savedAt)!;
+      return time < 0n || time === 0n && report.report_id > cursor.id;
+    });
+  };
+}
 function isBffReportParent(value: unknown): value is BffReportParentSnapshot {
   return keys(value, [...SUMMARY_KEYS.filter((key) => key !== "parent_report_id"), "scope_sha256"]) &&
     reportSummaryFields(value) && digest(value.scope_sha256);

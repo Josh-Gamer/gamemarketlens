@@ -6,6 +6,11 @@ from datetime import datetime
 from typing import Protocol
 from uuid import UUID
 
+from game_market_intel.storage.report_history_page import (
+    OwnedReportCapacity,
+    OwnedReportPage,
+    ReportHistoryCursor,
+)
 from game_market_intel.storage.report_history_records import (
     OwnedAutomaticReportDeletionResult,
     OwnedAutomaticReportDetail,
@@ -30,6 +35,12 @@ class AuthenticatedAutomaticReportRepository(Protocol):
     ) -> OwnedAutomaticReportDeletionResult: ...
 
     def list_active(self) -> tuple[OwnedAutomaticReportSummary, ...]: ...
+
+    def read_capacity(self) -> OwnedReportCapacity: ...
+
+    def page_active(
+        self, after: ReportHistoryCursor | None = None
+    ) -> OwnedReportPage: ...
 
     def read_active(self, report_id: str) -> OwnedAutomaticReportDetail: ...
 

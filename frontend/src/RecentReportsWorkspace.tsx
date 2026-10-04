@@ -94,6 +94,9 @@ export function RecentReportsWorkspace({ active = true, managing = false, reques
   const deleteController = useRef<AbortController | null>(null);
   const activeReportIdentity = useRef<string | null>(null);
   const listHeading = useRef<HTMLHeadingElement>(null);
+  const filterControl = useRef<HTMLInputElement>(null);
+  const loadMoreControl = useRef<HTMLButtonElement>(null);
+  const pendingPageFocus = useRef<string[] | null>(null);
   const reportOpeners = useRef(new Map<string, HTMLButtonElement>());
   const evidenceOpener = useRef<HTMLButtonElement | null>(null);
   const deleteOpener = useRef<HTMLButtonElement | null>(null);
@@ -101,6 +104,15 @@ export function RecentReportsWorkspace({ active = true, managing = false, reques
   const pendingDeleteFocus = useRef<"opener" | "list" | null>(null);
   const deleteInFlight = useRef(false);
   activeWorkspace.current = active;
+
+  useEffect(() => {
+    const pending = pendingPageFocus.current;
+    pendingPageFocus.current = null;
+    if (!pending || !activeWorkspace.current || !workflowCurrent() ||
+        document.activeElement !== document.body) return;
+    const opener = pending.map(id => reportOpeners.current.get(id)).find(element => element?.isConnected);
+    (opener ?? filterControl.current)?.focus();
+  }, [listEnvelope, workflowCurrent]);
 
   function resetPresentation(): void {
     setActiveTab("report");
@@ -120,21 +132,38 @@ export function RecentReportsWorkspace({ active = true, managing = false, reques
     if (message) setAnnouncement(message);
   }
 
-  async function refreshReports(reason: "initial" | "manual" | "reentry" | "delete") {
+  async function refreshReports(reason: "initial" | "manual" | "reentry" | "delete" | "more") {
+    const previous = listEnvelope?.data;
+    const after = reason === "more" ? previous?.nextCursor ?? undefined : undefined;
+    if (reason === "more" && (!after || loadingList)) return;
     const sequence = ++listSequence.current;
     listController.current?.abort();
     const controller = new AbortController();
     listController.current = controller;
     setLoadingList(true);
     try {
-      const envelope = await listAutomaticReportHistory(controller.signal, reason === "delete");
+      const envelope = await listAutomaticReportHistory(controller.signal, false, after);
       if (!mounted.current || !activeWorkspace.current ||
           sequence !== listSequence.current) return;
+      if (reason === "more" && previous) {
+        if (envelope.data && !envelope.data.nextCursor && document.activeElement === loadMoreControl.current) {
+          pendingPageFocus.current = envelope.data.reports.map(report => report.id);
+        }
+        setListEnvelope(envelope.data ? {
+          ...envelope, data: { ...envelope.data, reports: [...previous.reports, ...envelope.data.reports] }
+        } : { ...envelope, data: previous });
+        if (envelope.data) setAnnouncement({ text: "{count} more reports loaded.", values: { count: envelope.data.reports.length } });
+        return;
+      }
       setListEnvelope(envelope);
       if (!envelope.data) return;
       const reports = envelope.data.reports;
       const selected = activeReportIdentity.current;
       if (selected && !reports.some((report) => report.id === selected)) {
+        if (kind === "protected" && envelope.data.nextCursor !== null) {
+          void openReport(selected);
+          return;
+        }
         clearSelected(kind === "protected"
           ? "The previously opened report is no longer in your active saved reports."
           : "The previously opened report is no longer in the active latest five.");
@@ -203,10 +232,10 @@ export function RecentReportsWorkspace({ active = true, managing = false, reques
     if (heading?.isConnected && !heading.closest("[hidden]")) heading.focus();
   }, [active, detailEnvelope, selectedReportId]);
 
-  async function openReport(report: ReportSummaryPresentation, opener?: HTMLButtonElement) {
+  async function openReport(report: ReportSummaryPresentation | string, opener?: HTMLButtonElement) {
     if (!mounted.current || !activeWorkspace.current || !workflowCurrent() || deleteInFlight.current) return;
     deleteTargetIdentity.current = null;
-    pendingDeleteFocus.current = null; const reportId = report.id;
+    pendingDeleteFocus.current = null; const reportId = typeof report === "string" ? report : report.id;
     const sequence = ++detailSequence.current;
     detailController.current?.abort();
     const controller = new AbortController();
@@ -224,7 +253,7 @@ export function RecentReportsWorkspace({ active = true, managing = false, reques
       if (!mounted.current || !activeWorkspace.current ||
           sequence !== detailSequence.current || activeReportIdentity.current !== reportId) return;
       setDetailEnvelope(envelope);
-      if (envelope.data) setAnnouncement({ text: "{title} opened from read-only history.", values: { title: report.title } });
+      if (envelope.data) setAnnouncement({ text: "{title} opened from read-only history.", values: { title: envelope.data.summary.title } });
     } catch (error) {
       if (!isAbortError(error)) throw error;
     } finally {
@@ -246,6 +275,7 @@ export function RecentReportsWorkspace({ active = true, managing = false, reques
     if (!listEnvelope?.data || loadingList || activeReportIdentity.current === requestedReportId) return;
     const owned = listEnvelope.data.reports.find(report => report.id === requestedReportId);
     if (owned) void openReport(owned);
+    else if (kind === "protected") void openReport(requestedReportId);
     else if (activeReportIdentity.current) clearSelected();
   }, [active, requestedReportId, listEnvelope, loadingList]);
 
@@ -347,10 +377,12 @@ export function RecentReportsWorkspace({ active = true, managing = false, reques
   const reports = listEnvelope?.data?.reports ?? [];
   const filteredReports = reports.filter(report => `${report.title} ${report.family === "joint_game_evidence" ? "Joint game evidence" : AUTOMATIC_REPORT_FAMILY_LABELS[report.family]}`.toLocaleLowerCase().includes(filter.trim().toLocaleLowerCase()));
   const routeMatches = requestedReportId === undefined || requestedReportId === selectedReportId;
-  const selectedSummary = routeMatches ? reports.find(report => report.id === selectedReportId) ?? null : null;
   const detail = routeMatches ? detailEnvelope?.data ?? null : null;
+  const selectedSummary = routeMatches ? reports.find(report => report.id === selectedReportId) ?? detail?.summary ?? null : null;
   const readerOpen = Boolean(selectedReportId && routeMatches);
-  const unavailableRoute = Boolean(requestedReportId && listEnvelope?.data && !loadingList && !reports.some(report => report.id === requestedReportId));
+  const unavailableRoute = Boolean(requestedReportId && !loadingList && !loadingDetail &&
+    (kind === "protected" ? detailEnvelope?.errors.some(error => error.category === "report_not_found")
+      : listEnvelope?.data && !reports.some(report => report.id === requestedReportId)));
   const cleanupPending = Boolean(listEnvelope?.data?.cleanupPending ||
     (detail?.kind === "local" && detail.value.cleanup_pending) || deleteEnvelope?.data?.cleanupPending);
 
@@ -364,7 +396,7 @@ export function RecentReportsWorkspace({ active = true, managing = false, reques
         <Typography className={styles.eyebrow} component="p"><UiText text={"Saved work"} /></Typography>
         <Typography component="h2" id="recent-reports-heading" ref={listHeading} tabIndex={-1} variant="h2"><UiText text={"Recent reports"} /></Typography>
         <Typography component="p">
-          {kind === "protected" ? <UiText text={"Your saved reports. Up to five active reports; delete one explicitly to make space."} /> : <UiText text={"Global latest-five automatic-report history."} />}<UiText text={" Reopening a report does not rerun research or models. Approved game imagery may load automatically."} /></Typography>
+          {kind === "protected" ? <UiText text={"Your saved reports stay here until you delete them."} /> : <UiText text={"Global latest-five automatic-report history."} />}<UiText text={" Reopening a report does not rerun research or models. Approved game imagery may load automatically."} /></Typography>
       </div>
       <Button
         className={[buttonStyles.button, buttonStyles.secondary].join(" ")}
@@ -383,16 +415,16 @@ export function RecentReportsWorkspace({ active = true, managing = false, reques
     <UiElement as={SafeEnvelopeMessages} textProps={["label"]} envelope={listEnvelope} label="Recent report history messages" />
 
     {listEnvelope?.data ? <div className={styles.retentionSummary}>
-      <strong>{reports.length}<UiText text={" of 5 active reports"} /></strong>
-      <span>{kind === "protected" ? <UiText text={"Five-report limit; explicit deletion frees space"} /> : <UiText text={"Global latest-five retention"} />}</span>
+      <strong><UiText text={listEnvelope.data.limit === null ? "{count} saved reports" : "{count} of 5 active reports"} values={{ count: listEnvelope.data.activeCount }} /></strong>
+      <span>{kind === "protected" ? <UiText text={listEnvelope.data.limit === null ? "No report count limit" : "Five-report limit; explicit deletion frees space"} /> : <UiText text={"Global latest-five retention"} />}</span>
     </div> : null}
 
-    {listEnvelope?.data && reports.length === 0 ? <Card
+    {listEnvelope?.data && reports.length === 0 && !readerOpen ? <Card
       className={[cardStyles.panel, styles.emptyState].join(" ")}
       component="section"
     >
       <Typography component="h3" variant="h3"><UiText text={"No recent reports have been saved yet."} /></Typography>
-      <Typography component="p">{kind === "protected" ? <UiText text={"Successfully saved reports appear here, up to five for your account."} /> : <UiText text={"Only eligible successful selected-game reports enter this global list, up to five. Checked-in demos and Custom Analysis records remain separate and do not enter automatic-report history."} />}
+      <Typography component="p">{kind === "protected" ? <UiText text={"Successfully saved reports appear here."} /> : <UiText text={"Only eligible successful selected-game reports enter this global list, up to five. Checked-in demos and Custom Analysis records remain separate and do not enter automatic-report history."} />}
       </Typography>
     </Card> : null}
 
@@ -402,11 +434,11 @@ export function RecentReportsWorkspace({ active = true, managing = false, reques
       <Button onClick={backToList}><UiText text={"Return to report library"} /></Button>
     </section>}
 
-    {listEnvelope?.data && reports.length > 0 ? <div className={styles.layout}>
+    {listEnvelope?.data && (reports.length > 0 || readerOpen) ? <div className={styles.layout}>
       <section aria-labelledby="recent-report-list-heading" className={styles.listPane} hidden={readerOpen && requestedReportId !== undefined}>
         <h3 id="recent-report-list-heading">{kind === "protected" ? <UiText text={"Active saved reports"} /> : <UiText text={"Active latest five"} />}</h3>
         <div className="gml-library-filter">
-          <label><UiText text={"Find in your library"} /><UiElement as={"input"} textProps={["placeholder"]} type="search" value={filter} maxLength={120} onChange={event => setFilter(event.target.value)} placeholder="Game title or report type" /></label>
+          <label><UiText text={listEnvelope.data.nextCursor ? "Filter loaded reports" : "Find in your library"} /><UiElement as={"input"} textProps={["placeholder"]} type="search" ref={filterControl} value={filter} maxLength={120} onChange={event => setFilter(event.target.value)} placeholder="Game title or report type" /></label>
           <p role="status">{filteredReports.length} {filteredReports.length === 1 ? <UiText text={"report"} /> : <UiText text={"reports"} />}</p>
         </div>
         <div className={styles.reportList}>{filteredReports.map(report => <LibraryReportRow
@@ -421,7 +453,15 @@ export function RecentReportsWorkspace({ active = true, managing = false, reques
           report={report}
           selected={report.id === selectedReportId}
         />)}</div>
-        {!filteredReports.length && <p><UiText text={"No saved reports match this filter. Try a different game title."} /></p>}
+        {!filteredReports.length && <p><UiText text={listEnvelope.data.nextCursor
+          ? "No loaded reports match. Load more reports or change the filter."
+          : "No saved reports match this filter. Try a different game title."} /></p>}
+        {listEnvelope.data.nextCursor && <div className="gml-action-row">
+          <Button ref={loadMoreControl} type="button" disabled={loadingList || deleting || !workflowCurrent()} onClick={() => void refreshReports("more")}>
+            <UiText text={loadingList ? "Loading reports…" : "Load more reports"} />
+          </Button>
+          <p role="status"><UiText text={"{loaded} of {total} reports loaded"} values={{ loaded: reports.length, total: listEnvelope.data.activeCount }} /></p>
+        </div>}
       </section>
 
       <UiElement as={"section"} textProps={["aria-label"]} aria-label="Saved report detail" className={styles.detailPane} hidden={!readerOpen}>
@@ -478,7 +518,7 @@ export function RecentReportsWorkspace({ active = true, managing = false, reques
 
     <Card className={[cardStyles.panel, styles.privacyPanel].join(" ")} component="aside">
       <Typography component="h3" variant="h3">{kind === "protected" ? <UiText text={"Your history retention"} /> : <UiText text={"Local history retention"} />}</Typography>
-      <Typography component="p">{kind === "protected" ? <UiText text={"Your account can save up to five reports. A full history blocks new reports until you delete one. Removing a report is not secure erase and does not delete existing downloads or independent backups."} /> : <UiText text={"Automatic-report history uses plaintext local filesystem storage with no application-layer encryption and no automatic TTL. Filesystem deletion is best-effort, provides no secure-erase guarantee, and cannot control copies retained by backups or cloud sync."} />}
+      <Typography component="p">{kind === "protected" ? <UiText text={"Reports remain saved until you delete them. Removing a report is not secure erase and does not delete existing downloads or independent backups."} /> : <UiText text={"Automatic-report history uses plaintext local filesystem storage with no application-layer encryption and no automatic TTL. Filesystem deletion is best-effort, provides no secure-erase guarantee, and cannot control copies retained by backups or cloud sync."} />}
       </Typography>
     </Card>
 
@@ -507,7 +547,9 @@ export function RecentReportsWorkspace({ active = true, managing = false, reques
               <div><dt><UiText text={"Report ID"} /></dt><dd>{confirmDelete.id}</dd></div>
               <div><dt><UiText text={"Saved"} /></dt><dd>{utcText(confirmDelete.savedAt)}</dd></div>
             </dl>
-            <p>{kind === "protected" ? <UiText text={"Deleting this saved report and its server originals releases one space. Parent and child reports are not deleted."} /> : <UiText text={"This removes only this active automatic-report history record. No other record is deleted, parent and child records do not cascade, and Project Records are unaffected."} />}</p>
+            <p>{kind === "protected" ? <UiText text={listEnvelope?.data?.limit === null
+              ? "This deletes this saved report and its server originals. Parent and child reports are not deleted."
+              : "Deleting this saved report and its server originals releases one space. Parent and child reports are not deleted."} /> : <UiText text={"This removes only this active automatic-report history record. No other record is deleted, parent and child records do not cascade, and Project Records are unaffected."} />}</p>
             <p>{kind === "protected" ? <UiText text={"This cannot be undone in the app. Cost, audit and tombstone records, existing downloads and independent backups remain. This is not secure erase or full account deletion."} /> : <UiText text={"This cannot be undone in the app. Filesystem deletion is best-effort, is not secure erase, and backups or cloud sync may retain copies."} />}</p>
           </DialogContentText>
           <UiElement as={SafeEnvelopeMessages} textProps={["label"]} envelope={deleteEnvelope} label="Delete confirmation messages" />

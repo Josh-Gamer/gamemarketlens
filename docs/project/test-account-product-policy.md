@@ -1,0 +1,211 @@
+# Eight designated test accounts and public-product policy
+
+Status: approved scope and implementation record; not deployed or adopted.
+Starting pushed main: cb595bb2d7179c3cddb495b3f552c8d893e37c93.
+This is the primary record for backlog item28. The user's current active Goal
+supersedes only the earlier item28 wording that could be read as a capacity-only
+exception. It does not replace identity, source, cost, custody or security rules.
+
+## Approved behavior
+
+Exactly eight user-designated, user-controlled identities receive indefinite test
+qualification and exemption from every present and future public-product limit.
+This includes saved-report capacity, generation counts, product usage allowances,
+qualification deadlines, and feature/subscription tiers. A future product rule
+must go through the same policy decision and default to exempt these accounts.
+An exemption is not inferred from email domain, admin status, existing private
+research membership, a browser flag, or an identity-provider metadata claim.
+
+Three existing account bindings must be independently verified; five additional
+accounts must be normally created, verified and bound. Real emails, issuer/subject
+pairs and internal owner IDs remain outside public Git. The eight-place register
+contains durable owner bindings and has no qualification expiry. Installing code
+or a migration grants nobody access. A ninth identity must be rejected, including
+after disabling one of the original eight; replacing an identity is separate scope.
+
+Authentication, account state, session validation, CSRF, owner isolation, real
+cost/usage accounting, source permissions, and supplier/service hard limits stay
+mandatory. Public registration stays closed. Operational source permissions and
+provider budgets do not become public-product entitlements merely because they
+are represented as limits. Original reports, failure/unknown receipts and separate
+raw/image custody are preserved. Legacy filesystem history remains independent.
+
+## Implementation boundaries
+
+A single typed public-product policy owns the exception, with strict validation
+and ordinary-account behavior preserved. Runtime eligibility comes from the
+authenticated owner's database register, never a client-provided flag. Operator
+enrollment records exact verified identity binding; runtime roles cannot grant,
+move, delete or extend membership. All eight slots are unique and permanent.
+
+Current five-report publication/list guards must be integrated with the policy.
+Unlimited saved capacity requires bounded, stable pagination rather than an
+unbounded read of all artifact bytes. Preserve owner locking and final capacity
+recheck, exact replay/conflict detection, immutable artifacts, noncascading
+deletion, reconciliation and fail-closed unknown outcomes. Current access policy
+is separate from historical report-retention metadata; no historical bytes or
+hashes are rewritten. A later operator revocation restores ordinary creation
+limits but preserves access to reports legitimately saved above five. The durable
+register distinguishes that history from an ordinary account's anomalous overfull
+state. Pagination does not authorize another owner's report.
+
+Research qualification, product quotas and feature gates use the same policy.
+Source safety, service concurrency, actual metering and provider hard bounds
+remain independently enforced. Do not route security/operational checks through
+an exemptible product rule.
+
+## Required acceptance and status
+
+Implementation and focused local acceptance are complete; material CI, production
+adoption and live acceptance remain open. The five designated account addresses
+or the location of their private list are still awaited. Installing this additive
+migration leaves the eight-place register empty.
+
+Required proof includes all eight exact slots and ninth-owner rejection; grant
+privileges; missing/disabled/mismatched identity denial; no expiry; several product
+rule categories and a simulated future public rule; ordinary-account enforcement;
+more than five saved reports, bounded pagination, last-slot/publication races,
+owner isolation, original-report compatibility and unchanged accounting.
+Use synthetic identities first, then the explicitly approved real accounts.
+Record real bindings and per-account evidence privately. No live membership or
+source permission is claimed from a synthetic test or documentation update.
+
+## Execution record
+
+- October3: item27 delivery and functional acceptance completed before this slice.
+  Native pushed main and GitHub main reconciled at the starting SHA above; the
+  assigned worktree was clean. Created codex/test-account-product-policy.
+- Read-only analysis confirmed that the five-report guard also bounds repository
+  list reads and their joined artifact bytes. The approved implementation therefore
+  covers list/API/frontend changes as well as a central qualification policy.
+- October3 local work: additive r11tp0040 and its finite catalog preserve SC10,
+  all predecessor rows/functions and empty initial membership. Restricted-role
+  migration and rollback passed. Reviewed catalog digest:
+  `68afa0d657935b18ecfda37bae6c60b2126c3a05f6b616780782363c9f06d956`.
+  Eight exact synthetic enrollments, ninth/rebinding rejection, role isolation,
+  unchanged grant replay, append-only revocation, disabled/unverified/mismatched
+  identity denial, real authenticated reads, no qualification expiry and
+  expired/forged/cross-owner-session denial passed.
+- PostgreSQL18.6 task `gmi-r6-c821d89f5b21`: saved twelve synthetic reports,
+  read ordered5/5/2 pages and exact replay; deleting the cursor record preserved
+  continuation. Revocation retained overfull history/read/delete/replay while
+  refusing new reports. Ordinary five-limit and cross-owner rejection passed.
+  Existing original artifact rows/bytes/hashes and metering rows were unchanged.
+  No production SQL, real provider or model calls occurred. The register remains
+  unadopted in production.
+- Focused local feedback:183 policy/history/capacity cases,200 existing BFF and
+  paid-capacity cases, then40 paging/projection cases passed (separate selections,
+  not a complete suite). Full backend/dual-platform typing/CLI/frontend acceptance
+  remains CI-owned and not yet run for this slice. Frontend integration, races
+  and custody review were subsequently checked below; live acceptance stays open.
+- Retained test failures: an expired-proof fixture initially left its idle
+  deadline after its absolute deadline; corrected both before the passing session
+  run. The first report scenario assumed4/0 starting reports, whereas predecessor
+  fixtures actually contain5/1; independent SQL confirmed those counts. That run
+  failed before any new publication; corrected fixture additions preserve the
+  required12-report and ordinary-five acceptance. An initial focused pytest path
+  used the integration directory for a unit module; no tests ran in that attempt.
+  Initial formatting findings were corrected. Focused typing found one test
+  transport imported through a module that did not re-export it; import ownership
+  has been corrected; the focused eight-file typing check passed.
+- Frontend integration now uses authoritative count metadata and five-item pages,
+  with explicit continuation, partial-filter wording, older-report URLs and
+  preserved overfull history after revocation. Focused typechecking passed.
+  Initial route/library tests exceeded the unchanged five-second budget; scoped
+  queries and reused controls removed avoidable DOM work. Intermediate locator
+  and new transport-envelope fixture mistakes were corrected, and the affected
+  twenty-test selection passed. A broader selection then passed129/132: one
+  stale sample count and two account-UX failures remained. Investigation found
+  component cancellation restarting the shared list request; owner-scoped
+  coalescing now survives remounts while hard account changes still abort it.
+  The corrected five-file selection passed91/91, including pagination,
+  capacity, account boundaries and ITAD lifecycle; typechecking passed again.
+  Full frontend CI remained NOT RUN at that checkpoint. The final browser work
+  and conditional real-zoom classification are recorded below.
+
+## Final local acceptance — October3 local / October4 UTC continuation
+
+The operator-only enrollment helper requires exactly eight unique reviewed owner,
+identity and issuer/subject bindings, a quiesced service, and one transaction.
+A savepoint rolls back the whole batch even if a caller catches the failure and
+commits. Each binding receives the existing indefinite private-research grant
+and the separately catalogued product exception. The predecessor grant's receipt
+still says five saved slots; current capacity uses the new policy. No old receipt,
+report artifact, usage amount, outstanding hold or source allowance is reset.
+
+The existing private-research implementation already removes the product-level
+trial deadline, cumulative monetary cap and generation allowance. Enrollment
+uses that existing path, while the common product-policy decision covers all six
+named public rule categories and a newly introduced arbitrary product rule.
+Feature/subscription gates are simulated acceptance categories, not claims that
+new subscription products exist. Future public gates must use this same policy;
+authentication, service concurrency and provider bounds stay outside it.
+
+- Startup, password-provider, operator and discovery-recovery consumers admit the
+  exact additive catalog while preserving the SC10 predecessor fingerprint.
+  Three application roles pass startup; tampered RLS, table ACL, function search
+  path, incomplete catalog and PUBLIC execution privileges are refused. Task
+  `gmi-r6-7899ab5c0fdc` passed those consumer checks. A stale startup-test catalog
+  bound initially failed three cases; corrected fixtures then passed67 focused
+  startup/enrollment cases. This did not relax production catalog validation.
+- `gmi-r6-c88a9029279a` proved actual PostgreSQL lock contention for two ordinary
+  publications competing for their last slot and for grant-before-save,
+  revoke-before-save and save-before-revoke. The resulting count and eligibility
+  follow the committed owner-lock order.
+- Final PostgreSQL18.6 task `gmi-r6-df40d596756b` exited0. It includes migration,
+  transactional rollback, predecessor preservation, runtime-role grant denial,
+  atomic eight-account enrollment, failed-eighth-binding rollback, exact eight
+  and ninth rejection, authenticated policy/session isolation, twelve reports in
+  pages5/5/2, replay/deletion/revocation and all publication/policy races. Six
+  synthetic research operations settle123 units each; all738 units and their
+  authenticated password-cost bindings remain recorded. An overlapping operation
+  is refused by the unchanged service-concurrency guard. Old operation/binding
+  rows and every unrelated table remain identical.
+- Two failed task-PG attempts are retained: `gmi-r6-770c187ebf61` omitted the
+  expected new password-cost bindings from its snapshot allowlist;
+  `gmi-r6-4954f79995f1` expected zero instead of the schema's NULL spent amount
+  for an unexecuted synthesis stage. Independent synthetic SQL established both
+  causes. Assertions now require the six exact authenticated bindings and NULL
+  only for the released unexecuted stage; production behavior was not relaxed.
+- Final affected Ruff formatting/lint checks passed. Focused five-file mypy passed
+  with a fresh cache under the verified external task root; an earlier pass had
+  omitted that external-cache argument and is not the canonical cache evidence.
+  Full local suites were NOT RERUN — CI-owned.
+- The offline fixture uses real library/capacity components with an in-memory
+  transport and twelve synthetic reports. Its initial out-of-order IDs correctly
+  failed the strict wire guard; correcting fixture order resolved it. An attempted
+  Vite start found5173 occupied and started no replacement server; the existing
+  task server served this fixture. The initial wire-guard error and hot-reload
+  createRoot warning remain historical evidence. Final fresh navigation had zero
+  console warnings/errors and145 observed requests, all to127.0.0.1:5173;
+  the complete CDP sample had no truncation. Viewport overrides were reset.
+- Browser keyboard acceptance found final-page button removal losing focus.
+  The correction focuses the first new matching report, or the filter if none
+  match, only when the disappearing button held focus. Eight focused pagination
+  tests and frontend typechecking passed. An unsupported Vitest CLI option was
+  rejected before collection; the passing run used canonical defaults without
+  worker/isolation/retry changes.
+- In-app browser320/390/640 CSS-pixel reflow passed with English, Simplified and
+  Traditional Chinese and light/dark themes. Checks include partial filtering,
+  final-page focus with/without matches, older report detail, injected503 keeping
+  old rows and requiring explicit retry, synthetic deletion with Cancel/Escape
+  focus return, twelve-to-eleven count refresh, ordinary5/5 and revoked12/5.
+  No actual report, user, source or model request was used. No global typography,
+  layout scale, breakpoint, sticky navigation or dialog layout changed in item28;
+  real Chrome200% is recommended, not mandatory under the conditional rule, and
+  is NOT independently verified. Item27's separate zoom pass is not reused.
+- External native PNG evidence is retained under task root
+  `gml-account28-ui-344790fe-c0db-46d2-a739-3ce4a963a773`. Default viewport capture
+  produced stale/clipped frames despite correct DOM bounds; those are excluded
+  as final visual proof. Explicit CSS viewport clips produced native PNGs with
+  checked signatures/chunks/dimensions and hashes:320 English
+  `cf624238a62a46778fa739cdea03d4c5a662422a32ba8347f74b2d2db70ef32f`,390 Simplified
+  `f23eee9554999f86b4fce802c5837c437a8b6c4937d8628f4eff02bbea26c27e`,640 Traditional
+  `ab80408acca21aad18a53cf07095114f7d704b870b65cf5cb713f07a28bd2506`.
+  These are responsive screenshots, not real-zoom or hosted acceptance.
+
+Private membership provisioning, the eight actual identity checks and live
+qualification/report acceptance remain outstanding. No production migration,
+credential collection, account creation, enrollment or new ten-game run has
+occurred in this slice. Historical custody deadlines are neither deleted nor
+extended; synthetic test outputs are separate from retained real-provider data.

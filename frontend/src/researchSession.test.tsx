@@ -153,18 +153,18 @@ describe("R5 purpose-bound recent authentication", () => {
   it("does not coalesce an explicit history open into a passive capacity request", async () => {
     let resolve!: (value: Response) => void;
     const passive = new Promise<Response>((yes) => { resolve = yes; });
-    const empty = () => json({ reports: [], retention: {
+    const capacity = { active_count: 0, retention: {
       policy: "per_user_five_explicit_delete", retention_limit: 5, secure_erase_guaranteed: false
-    } });
+    } };
     const fetcher = vi.fn().mockResolvedValueOnce(json(active))
-      .mockReturnValueOnce(passive).mockResolvedValueOnce(empty());
+      .mockReturnValueOnce(passive).mockResolvedValueOnce(json({ ...capacity, reports: [], next_cursor: null }));
     const account = await setup(fetcher), workflow = createReportWorkflow(account);
     workflow.ensureCapacity();
     await workflow.listReports();
     expect(fetcher.mock.calls.map(([url]) => url)).toEqual([
       "/api/v1/session", "/api/v1/reports?view=capacity", "/api/v1/reports"
     ]);
-    resolve(empty());
+    resolve(json(capacity));
     await vi.waitFor(() => expect(workflow.capacityStore.snapshot().status).toBe("ready"));
     expect(fetcher).toHaveBeenCalledTimes(3);
   });

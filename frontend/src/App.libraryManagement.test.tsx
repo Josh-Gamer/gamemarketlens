@@ -1,5 +1,5 @@
 /** @vitest-environment-options {"url":"https://127.0.0.1:8443/"} */
-import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import App from "./App";
 import { AccountSessionProvider } from "./AccountSessionBoundary";
@@ -29,7 +29,7 @@ function mount(path: string, authenticated = true) {
       }
     } : { authenticated: false, csrf_token: null, session: null }));
     if (path === "/api/v1/auth/capabilities") return Promise.resolve(json({ public_sign_up_enabled: false }));
-    if (path === "/api/v1/reports") return Promise.resolve(json({ reports: deleted ? [] : [saved.summary],
+    if (path === "/api/v1/reports") return Promise.resolve(json({ reports: deleted ? [] : [saved.summary], active_count: deleted ? 0 : 1, next_cursor: null,
       retention: { policy: "per_user_five_explicit_delete", retention_limit: 5, secure_erase_guaranteed: false } }));
     if (path === `/api/v1/reports/${saved.summary.report_id}/presentation?view=thumbnail`) return Promise.resolve(
       new Response(JSON.stringify({ data: null, warnings: [], errors: [{ code: "report_not_found" }] }),
@@ -48,19 +48,22 @@ function mount(path: string, authenticated = true) {
 it("navigates from research, toggles row actions in the library and refreshes capacity after confirmed deletion", async () => {
   const { fetcher } = mount("/research");
   // The capacity control and Library are both lazy route boundaries.
-  fireEvent.click(await screen.findByRole("button", { name: "Manage saved reports" }, { timeout: 3000 }));
+  const capacity = await screen.findByRole("region", { name: "Saved report capacity" }, { timeout: 3000 });
+  fireEvent.click(within(capacity).getByRole("button", { name: "Manage saved reports" }));
   // Wait for the lazy library before walking its accessible control tree.
   await screen.findByText("Clockwork Orchard", {}, { timeout: 3000 });
   expect(screen.getByRole("button", { name: "Open saved report: Clockwork Orchard" })).toBeVisible();
   expect(window.location.pathname).toBe("/library");
-  expect(screen.queryByRole("button", { name: /^Delete saved report:/ })).not.toBeInTheDocument();
-  fireEvent.click(screen.getByRole("button", { name: "Manage saved reports" }));
-  const done = screen.getByRole("button", { name: "Done managing" });
-  expect(done).toHaveAttribute("aria-pressed", "true");
-  fireEvent.click(done);
-  expect(screen.queryByRole("button", { name: /^Delete saved report:/ })).not.toBeInTheDocument();
-  fireEvent.click(screen.getByRole("button", { name: "Manage saved reports" }));
-  const remove = screen.getByRole("button", { name: /^Delete saved report:/ });
+  const library = within(screen.getByRole("region", { name: "Recent reports" }));
+  expect(library.queryByRole("button", { name: /^Delete saved report:/ })).not.toBeInTheDocument();
+  const manage = within(screen.getByRole("region", { name: "Saved report capacity" })).getByRole("button", { name: "Manage saved reports" });
+  fireEvent.click(manage);
+  expect(manage).toHaveAccessibleName("Done managing");
+  expect(manage).toHaveAttribute("aria-pressed", "true");
+  fireEvent.click(manage);
+  expect(library.queryByRole("button", { name: /^Delete saved report:/ })).not.toBeInTheDocument();
+  fireEvent.click(manage);
+  const remove = library.getByRole("button", { name: /^Delete saved report:/ });
   fireEvent.click(remove);
   fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
   await waitFor(() => expect(remove).toHaveFocus());

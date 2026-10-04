@@ -82,11 +82,12 @@ describe("actual protected report contracts", () => {
     const first = detailFor(createSelectedIgdbResearchReportRunData()).summary;
     const second = { ...first, report_id: "report-000000000002", root_report_id: "report-000000000002", saved_at: "2026-09-11T00:00:00.000001Z" };
     const retention = { policy: "per_user_five_explicit_delete", retention_limit: 5, secure_erase_guaranteed: false };
-    expect(isBffReportList({ reports: [second, first], retention })).toBe(true);
-    expect(isBffReportList({ reports: [first, second], retention })).toBe(false);
-    expect(isBffReportList({ reports: [first, first], retention })).toBe(false);
-    expect(isBffReportList({ reports: [], retention: { ...retention, policy: "per_user_latest_five" } })).toBe(false);
-    expect(isBffReportList({ reports: [], retention: { ...retention, secure_erase_guaranteed: true } })).toBe(false);
+    const capacity = { active_count: 2, next_cursor: null };
+    expect(isBffReportList({ reports: [second, first], retention, ...capacity })).toBe(true);
+    expect(isBffReportList({ reports: [first, second], retention, ...capacity })).toBe(false);
+    expect(isBffReportList({ reports: [first, first], retention, ...capacity })).toBe(false);
+    expect(isBffReportList({ reports: [], ...capacity, retention: { ...retention, policy: "per_user_latest_five" } })).toBe(false);
+    expect(isBffReportList({ reports: [], ...capacity, retention: { ...retention, secure_erase_guaranteed: true } })).toBe(false);
     expect(isBffReportSummary({ ...first, generation_number: 1 })).toBe(false);
     expect(isBffReportSummary({ ...first, operation: "unknown" })).toBe(false);
   });

@@ -38,7 +38,7 @@ async function waitingFor(family: "feedback" | "store") {
   };
   const fetcher = vi.fn((input: RequestInfo | URL, init?: RequestInit) => {
     if (String(input) === "/api/v1/session") return Promise.resolve(json(active));
-    if (String(input) === "/api/v1/reports") return Promise.resolve(json({ reports: [], retention: {
+    if (String(input) === "/api/v1/reports") return Promise.resolve(json({ reports: [], active_count: 0, next_cursor: null, retention: {
       policy: "per_user_five_explicit_delete", retention_limit: 5, secure_erase_guaranteed: false } }));
     const body = JSON.parse(String(init?.body));
     if (body.handoff_stage === "begin") return Promise.resolve(json(paired));

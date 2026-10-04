@@ -125,7 +125,7 @@ describe("R4 account UX through actual AccountSession, BffTransport and App", ()
     let sessionCalls = 0;
     const fetcher = vi.fn((url: string) => url === "/api/v1/session"
       ? ++sessionCalls === 1 ? Promise.resolve(json(active)) : fresh.promise
-      : Promise.resolve(json({ reports: [], retention: {
+      : Promise.resolve(json({ reports: [], active_count: 0, next_cursor: null, retention: {
         policy: "per_user_five_explicit_delete", retention_limit: 5, secure_erase_guaranteed: false
       } })));
     const { account } = setup(fetcher, true); await screen.findByLabelText("Game name");

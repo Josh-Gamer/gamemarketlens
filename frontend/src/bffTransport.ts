@@ -3,7 +3,7 @@ import { isJointSelection, type JointSelection } from "./jointSelection";
 import { validPdfDisposition } from "./presentation/downloadName";
 import { privateImageExpiry } from "./privateImageExpiry";
 import { TransportTrace, TransportValidationError, type TransportDiagnostic } from "./transportDiagnostics";
-import { csrfToken, reportId, uuid, envelopeGuard, HISTORY_ERRORS,
+import { csrfToken, reportId, isReportCursor, uuid, envelopeGuard, HISTORY_ERRORS,
   type BffEnvelope, type BffWarning, type Guard } from "./bffWire";
 
 export interface RequestPermit {
@@ -56,6 +56,7 @@ const specs = {
   revokeAll: ["POST", "/api/v1/sessions/revoke-all", SMALL, 1024, false],
   sessionRevocationIntent: ["POST", "/api/v1/sessions/revocation-intent", SMALL, 1024, false],
   reports: ["GET", "/api/v1/reports", CONTROL, 0, false],
+  reportPage: ["GET", "/api/v1/reports?after=", CONTROL, 0, false],
   reportCapacity: ["GET", "/api/v1/reports?view=capacity", CONTROL, 0, false],
   detail: ["GET", "/api/v1/reports/", REPORT, 0, false],
   reportTranslation: ["GET", "/api/v1/reports/", REPORT, 0, false],
@@ -82,6 +83,10 @@ export interface ArtifactBinding { reportId: string; kind: "markdown" | "json"; 
 
 function operationPath(operation: BffOperation, id?: string): string {
   const base = specs[operation][1];
+  if (operation === "reportPage") {
+    if (!isReportCursor(id)) throw new Error("Invalid report cursor.");
+    return base + id;
+  }
   if (operation === "revokeOther") {
     if (!uuid(id)) throw new Error("Invalid session identifier.");
     return base + id;

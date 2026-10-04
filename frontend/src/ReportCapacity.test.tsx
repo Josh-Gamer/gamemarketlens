@@ -42,7 +42,7 @@ function detailFor(index: number): BffReportDetail {
 }
 const details = [1, 2, 3, 4, 5].map(detailFor);
 const listing = (count: number) => ({ reports: details.slice(0, count).map((item) => item.summary),
-  retention: { policy: "per_user_five_explicit_delete", retention_limit: 5, secure_erase_guaranteed: false } });
+  active_count: count, next_cursor: null, retention: { policy: "per_user_five_explicit_delete", retention_limit: 5, secure_erase_guaranteed: false } });
 const parent = { kind: "protected" as const, value: details[0], summary: protectedReportSummary(details[0].summary) };
 const accounts: AccountSession[] = [];
 afterEach(() => { act(() => accounts.forEach((account) => account.dispose())); accounts.length = 0; vi.restoreAllMocks(); });

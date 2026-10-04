@@ -83,7 +83,7 @@ function wire(prepared: Promise<Response>, privateAccess = false, alternatives =
     const path = String(input);
     requests.push({ path, body: init?.body ? JSON.parse(String(init.body)) : null });
     if (path === "/api/v1/session") return Promise.resolve(json(data.session));
-    if (path === "/api/v1/reports") return Promise.resolve(json({ reports: [], retention: {
+    if (path === "/api/v1/reports") return Promise.resolve(json({ reports: [], active_count: 0, next_cursor: null, retention: {
       policy: "per_user_five_explicit_delete", retention_limit: 5, secure_erase_guaranteed: false
     } }));
     if (path === "/api/v1/game-identities/matches/resolve") return Promise.resolve(json(data.search));

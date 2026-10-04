@@ -28,7 +28,7 @@ describe("ordinary Store and feedback actions", () => {
     const endpoint = "/api/v1/research-reports/igdb-steam-store-" + (family === "feedback" ? "player-feedback" : "profile");
     const fetcher = vi.fn((input: RequestInfo | URL) => Promise.resolve(String(input) === "/api/v1/session"
       ? json(active) : String(input) === "/api/v1/reports"
-        ? json({ reports: [], retention: { policy: "per_user_five_explicit_delete",
+        ? json({ reports: [], active_count: 0, next_cursor: null, retention: { policy: "per_user_five_explicit_delete",
           retention_limit: 5, secure_erase_guaranteed: false } })
         : json({ result, history_capture: { status: "saved", report_id: result.run_metadata.report_id,
         detail_path: "/api/v1/reports/" + result.run_metadata.report_id } })));

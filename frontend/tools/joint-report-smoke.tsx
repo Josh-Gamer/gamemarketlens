@@ -64,7 +64,7 @@ class FixtureTransport extends BffTransport {
     else if (operation === "capabilities") data = { public_signup: "disabled" };
     else if (operation === "reports") data = { reports: [...saved.values()].map((d) => d.summary)
       .sort((a, b) => b.saved_at.localeCompare(a.saved_at) || a.report_id.localeCompare(b.report_id)),
-      retention: { policy: "per_user_five_explicit_delete", retention_limit: 5, secure_erase_guaranteed: false } };
+      active_count: saved.size, next_cursor: null, retention: { policy: "per_user_five_explicit_delete", retention_limit: 5, secure_erase_guaranteed: false } };
     else if (operation === "search") data = { operation: "joint_game_identity_manifest",
       selection: { igdb_id: 1950, selected_title: scenario === "bridge" ? "Synthetic Quest" : report.report.research_object.title, research_object_revision: 1 },
       requested_streams: report.descriptor.scope.requested_streams, verified_at: new Date(issued).toISOString(),

@@ -43,8 +43,9 @@ class FixtureTransport extends BffTransport {
       session: { session_id: "00000000-0000-0000-0000-000000000001",
         created_at: new Date(now - 1000).toISOString(), last_seen_at: new Date(now).toISOString(),
         idle_expires_at: new Date(now + 300000).toISOString(), absolute_expires_at: new Date(now + 300000).toISOString() } }
-      : operation === "reports" || operation === "reportCapacity" ? { reports: [], retention: {
-        policy: "per_user_five_explicit_delete", retention_limit: 5, secure_erase_guaranteed: false } }
+      : operation === "reports" || operation === "reportCapacity" ? {
+        ...(operation === "reports" ? { reports: [], next_cursor: null } : {}), active_count: 0, retention: {
+          policy: "per_user_five_explicit_delete", retention_limit: 5, secure_erase_guaranteed: false } }
       : operation === "search" ? { operation: "trial_game_search", matches, ends_at: null }
       : operation === "prepareTrial" ? { operation: "joint_game_identity_manifest",
         selection: { igdb_id: 101, selected_title: "Synthetic Lantern", research_object_revision: 17 },

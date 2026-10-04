@@ -16,6 +16,7 @@ from starlette.requests import ClientDisconnect
 from starlette.responses import Response
 
 from game_market_intel.api import bff_http_common as common
+from game_market_intel.api.bff_report_cursor import decode_cursor
 from game_market_intel.api.bff_report_history_models import (
     MAX_DETAIL_RESPONSE_BYTES,
     MAX_LIST_RESPONSE_BYTES,
@@ -25,8 +26,9 @@ from game_market_intel.api.bff_report_history_models import (
     BffReportEnvelope,
     BffReportError,
     BffReportErrorCode,
+    report_capacity,
     report_detail,
-    report_list,
+    report_page,
 )
 from game_market_intel.api.bff_report_history_runtime import BffReportHistoryRuntime
 from game_market_intel.api.bff_session_runtime import canonical_origin
@@ -48,6 +50,7 @@ from game_market_intel.research_reports.report_history_validation import (
     require_report_id,
 )
 from game_market_intel.storage.persistence_errors import PersistenceNotFoundError
+from game_market_intel.storage.report_history_page import ReportHistoryCursor
 from game_market_intel.storage.report_history_records import (
     AutomaticReportCommitUncertainError,
     AutomaticReportPostCommitCloseError,
@@ -93,6 +96,7 @@ class _Input:
     artifact_kind: Literal["markdown", "json"] | None
     capacity_check: bool = False
     thumbnail: bool = False
+    after: ReportHistoryCursor | None = None
 
 
 def _metadata(
@@ -103,8 +107,16 @@ def _metadata(
     query = scope.get("query_string", b"")
     capacity_check = operation == "list" and query == b"view=capacity"
     thumbnail = operation == "presentation" and query == b"view=thumbnail"
+    after = None
+    if operation == "list" and query.startswith(b"after="):
+        try:
+            if len(query) > 86:
+                raise ValueError
+            after = decode_cursor(query[6:].decode("ascii"))
+        except ValueError:
+            raise common.RejectedRequest() from None
     if (
-        (query and not (capacity_check or thumbnail))
+        (query and not (capacity_check or thumbnail or after is not None))
         or scope.get("scheme") != "https"
         or any(name in headers for name in _REJECTED_HEADERS)
     ):
@@ -185,7 +197,7 @@ def _metadata(
         session.mutation_guard.preflight_metadata(metadata)
     ):
         raise common.RejectedRequest(403)
-    return _Input(metadata, length, report_id, kind, capacity_check, thumbnail)
+    return _Input(metadata, length, report_id, kind, capacity_check, thumbnail, after)
 
 
 def _response(
@@ -277,8 +289,12 @@ def _operation(
         owner = replace(context).user_id
         bind_session(context)
         if operation == "list":
+            if value.capacity_check:
+                return _response(
+                    report_capacity(runtime.reports.capacity(owner), owner)
+                )
             return _response(
-                report_list(runtime.reports.list(owner), owner),
+                report_page(runtime.reports.page(owner, value.after), owner),
                 limit=MAX_LIST_RESPONSE_BYTES,
             )
         assert value.report_id is not None

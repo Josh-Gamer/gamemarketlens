@@ -22,7 +22,7 @@ const active = { authenticated: true, csrf_token: "c1.test." + "a".repeat(43), s
   last_seen_at: "2026-09-19T01:00:00Z", idle_expires_at: "2026-09-19T02:00:00Z", absolute_expires_at: "2026-09-20T00:00:00Z" } };
 const json = (data: unknown) => new Response(JSON.stringify({ data, errors: [], warnings: [] }),
   { status: 200, headers: { "Content-Type": "application/json" } });
-const listing = { reports: [], retention: { policy: "per_user_five_explicit_delete", retention_limit: 5, secure_erase_guaranteed: false } };
+const listing = { reports: [], active_count: 0, next_cursor: null, retention: { policy: "per_user_five_explicit_delete", retention_limit: 5, secure_erase_guaranteed: false } };
 const capture = (data: ItadPriceSnapshotRunData, status: typeof CAPTURE_STATUSES[number]) => ({
   result: data, history_capture: { status, report_id: data.run_metadata.report_id,
     detail_path: status === "saved" ? "/api/v1/reports/" + data.run_metadata.report_id : null }
@@ -84,7 +84,7 @@ describe("ITAD protected lifecycle through existing workflow", () => {
     const fetcher = vi.fn((input: RequestInfo | URL) => {
       const path = String(input); paths.push(path);
       if (path === "/api/v1/session") return Promise.resolve(json(active));
-      if (path === "/api/v1/reports") return Promise.resolve(json({ ...listing, reports: [saved.summary] }));
+      if (path === "/api/v1/reports") return Promise.resolve(json({ ...listing, reports: [saved.summary], active_count: 1 }));
       if (path === "/api/v1/reports/" + id) return Promise.resolve(json(saved));
       if (path === "/api/v1/reports/" + id + "/regeneration-intents") return Promise.resolve(json({
         operation: "research_report_regeneration_intent_create", regeneration_intent_id: "A".repeat(43),

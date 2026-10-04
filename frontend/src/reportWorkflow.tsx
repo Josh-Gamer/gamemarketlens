@@ -31,7 +31,7 @@ import {
 import { isGameIdentityMatchResolveData, type GameIdentityMatchResolveRequest } from "./gameIdentityMatches";
 import { requireCurrent, staleRequest, type BffOperation, type BffReply } from "./bffTransport";
 import { generationGuard, researchEnvelopeGuard, RESEARCH_ERROR_MESSAGES,
-  envelopeGuard, HISTORY_ERRORS, keys, isBffReportList, bffReportDetailGuard,
+  envelopeGuard, HISTORY_ERRORS, keys, bffReportPageGuard, isBffReportCapacity, bffReportDetailGuard,
   bffRegenerationIntentGuard, bffReportDeletedGuard,
   type BffEnvelope, type Guard, type HistoryCapture, type BffReportDetail, type BffReportSummary } from "./bffWire";
 import * as localHistory from "./automaticReportHistoryApi";
@@ -80,7 +80,10 @@ export interface ReportSummaryPresentation {
 export type ReportHistoryDetail =
   | { kind: "local"; value: AutomaticReportHistoryReadData; summary: ReportSummaryPresentation }
   | { kind: "protected"; value: BffReportDetail; summary: ReportSummaryPresentation };
-export interface ReportHistoryList { reports: ReportSummaryPresentation[]; cleanupPending: boolean }
+export interface ReportHistoryList {
+  reports: ReportSummaryPresentation[]; cleanupPending: boolean;
+  activeCount: number; limit: 5 | null; nextCursor: string | null;
+}
 export interface ReportHistoryDeleted { id: string; cleanupPending: boolean }
 export function localReportSummary(value: AutomaticReportHistorySummary): ReportSummaryPresentation {
   return { id: value.report_id, title: value.research_object.title, objectId: value.research_object.research_object_id,
@@ -114,49 +117,65 @@ function submittedBody(selected: SelectedIgdbSteamAutomaticReportResearchObject,
 }
 
 /** Same workspaces, explicit transport selection, no global fetch interception or fallback. */
-export type ReportCapacity = Readonly<{ status: "idle" | "loading" | "ready" | "unknown"; count: number | null }>;
+export type ReportCapacity = Readonly<
+  { status: "ready"; count: number; limit: 5 | null } |
+  { status: "idle" | "loading" | "unknown"; count: null; limit: null }
+>;
 export function createReportWorkflow(account: AccountSession | null) {
   const created = account?.snapshot();
   // Capacity belongs to this hard epoch, alongside the existing report operations.
   const inFlight = () => !account || account.snapshot().epoch === created?.epoch;
   const current = () => inFlight() && (!account || account.snapshot().status === "authenticated");
-  let capacity: ReportCapacity = { status: "idle", count: null };
+  let capacity: ReportCapacity = { status: "idle", count: null, limit: null };
   let historyRevision = 0;
   let historyPending: Promise<WorkflowReply<ReportHistoryList>> | null = null;
   let historyPendingPassive = false;
+  let historyPendingCursor: string | undefined;
   const listeners = new Set<() => void>();
   const setCapacity = (value: ReportCapacity) => { capacity = value; listeners.forEach((notify) => notify()); };
-  const canGenerate = () => current() && (!account || (capacity.status === "ready" && capacity.count !== null && capacity.count < 5));
+  const canGenerate = () => current() && (!account || (capacity.status === "ready" &&
+    (capacity.limit === null || capacity.count < capacity.limit)));
   const capacityStore = {
     snapshot: () => capacity,
     subscribe: (notify: () => void) => { listeners.add(notify); return () => { listeners.delete(notify); }; }
   };
-  const invalidateCapacity = () => { ++historyRevision; historyPending = null; setCapacity({ status: "unknown", count: null }); };
+  const invalidateCapacity = () => { ++historyRevision; historyPending = null; setCapacity({ status: "unknown", count: null, limit: null }); };
   account?.cleanupOnInvalidation(invalidateCapacity);
   const translations = createTranslationStore(
     (operation, guard, body, id) => request(operation, guard, body, undefined, id), current);
   account?.cleanupOnInvalidation(translations.clear);
-  async function listReports(signal?: AbortSignal, passiveCapacity = false): Promise<WorkflowReply<ReportHistoryList>> {
+  async function listReports(signal?: AbortSignal, passiveCapacity = false, after?: string): Promise<WorkflowReply<ReportHistoryList>> {
     if (!account) return mapReply(await localHistory.listAutomaticReportHistory(signal),
-      (value) => ({ reports: value.reports.map(localReportSummary), cleanupPending: value.cleanup_pending }));
+      (value) => ({ reports: value.reports.map(localReportSummary), cleanupPending: value.cleanup_pending,
+        activeCount: value.reports.length, limit: 5, nextCursor: null }));
     if (!current()) throw staleRequest();
-    // An explicit history open must reach its activity route even if a passive
-    // capacity observation is already in flight. The newest observation owns UI state.
-    const passive = passiveCapacity && account.snapshot().sessionPolicy === "r5-research-idle1800-absolute14400-v2";
-    if (historyPending && (passive || !historyPendingPassive)) return historyPending;
+    // A foreground page request is never replaced by a passive capacity response.
+    const passive = passiveCapacity && after === undefined &&
+      account.snapshot().sessionPolicy === "r5-research-idle1800-absolute14400-v2";
+    // The owner-scoped read survives a component remount. Presentation cancellation
+    // is handled by each caller; an account boundary still aborts the shared request.
+    if (historyPending &&
+        (passive || !historyPendingPassive && historyPendingCursor === after)) return historyPending;
     historyPendingPassive = passive;
+    historyPendingCursor = after;
     const revision = ++historyRevision;
-    setCapacity({ status: "loading", count: null });
+    setCapacity({ status: "loading", count: null, limit: null });
     const pending = (async () => {
       try {
-        const operation = passive ? "reportCapacity" : "reports";
-        const reply = mapReply(present(await request(operation, envelopeGuard(isBffReportList, HISTORY_ERRORS), undefined)),
-          (value) => ({ reports: value.reports.map(protectedReportSummary), cleanupPending: false }));
+        const reply: WorkflowReply<ReportHistoryList> = passive
+          ? mapReply(present(await request("reportCapacity", envelopeGuard(isBffReportCapacity, HISTORY_ERRORS), undefined)),
+            (value) => ({ reports: [], cleanupPending: false, activeCount: value.active_count,
+              limit: value.retention.retention_limit, nextCursor: null }))
+          : mapReply(present(await request(after === undefined ? "reports" : "reportPage",
+            envelopeGuard(bffReportPageGuard(after), HISTORY_ERRORS), undefined, undefined, after)),
+            (value) => ({ reports: value.reports.map(protectedReportSummary), cleanupPending: false,
+              activeCount: value.active_count, limit: value.retention.retention_limit, nextCursor: value.next_cursor }));
         if (current() && revision === historyRevision) setCapacity(reply.data
-          ? { status: "ready", count: reply.data.reports.length } : { status: "unknown", count: null });
+          ? { status: "ready", count: reply.data.activeCount, limit: reply.data.limit }
+          : { status: "unknown", count: null, limit: null });
         return reply;
       } catch (error) {
-        if (inFlight() && revision === historyRevision) setCapacity({ status: "unknown", count: null });
+        if (inFlight() && revision === historyRevision) setCapacity({ status: "unknown", count: null, limit: null });
         throw error;
       } finally { if (revision === historyRevision) historyPending = null; }
     })();
@@ -178,7 +197,8 @@ export function createReportWorkflow(account: AccountSession | null) {
       (["steamBrowser", "feedbackBrowser", "regenerateSteamBrowser", "regenerateFeedbackBrowser"].includes(operation) &&
         !(typeof body === "object" && body !== null && "handoff_stage" in body && body.handoff_stage === "cancel"));
     if (createsReport && !canGenerate()) return { ok: false, failure: {
-      code: capacity.status === "ready" && capacity.count === 5 ? "report_capacity_full" : "report_capacity_unavailable",
+      code: capacity.status === "ready" && capacity.limit !== null && capacity.count >= capacity.limit
+        ? "report_capacity_full" : "report_capacity_unavailable",
       status: null, outcomeUncertain: false
     } };
     const permit = account.lease();

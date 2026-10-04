@@ -12,12 +12,14 @@ from uuid import uuid4
 import pytest
 from sqlalchemy.orm import Session
 
+from game_market_intel.product_policy import AccountProductPolicy
 from game_market_intel.research_reports.published_results import (
     EligibleAutomaticReportOperation,
 )
 from game_market_intel.research_reports.report_history_validation import (
     HISTORICAL_RETENTION,
     RETENTION_METADATA,
+    TEST_ACCOUNT_RETENTION,
     prepare_automatic_report_publication,
     validate_active_report,
 )
@@ -27,6 +29,7 @@ from game_market_intel.services.owned_report_history import (
 from game_market_intel.storage.postgresql.report_history_repositories import (
     PostgresqlAutomaticReportRepository,
 )
+from game_market_intel.storage.report_history_page import OwnedReportCapacity
 from game_market_intel.storage.report_history_ports import (
     AutomaticReportPersistenceUnitOfWork,
 )
@@ -65,6 +68,11 @@ def test_new_publication_admits_only_zero_through_four(
     snapshots = [(), bundles, bundles + ((candidate.row, tuple(candidate.artifacts)),)]
     with (
         patch.object(type(repository), "_lock_owner") as lock,
+        patch.object(
+            type(repository),
+            "_product_policy",
+            return_value=AccountProductPolicy(owner, False),
+        ),
         patch.object(type(repository), "_snapshots", side_effect=snapshots),
         patch.object(type(repository), "_insert") as insert,
         patch.object(type(repository), "_retire") as retire,
@@ -106,6 +114,11 @@ def test_exact_replay_at_capacity_and_over_capacity_integrity(count: int) -> Non
     with (
         patch.object(type(repository), "_lock_owner"),
         patch.object(
+            type(repository),
+            "_product_policy",
+            return_value=AccountProductPolicy(owner, False),
+        ),
+        patch.object(
             type(repository), "_snapshots", side_effect=[(bundles[0],), bundles]
         ),
         patch.object(type(repository), "_insert") as insert,
@@ -122,7 +135,9 @@ def test_exact_replay_at_capacity_and_over_capacity_integrity(count: int) -> Non
         retire.assert_not_called()
 
 
-@pytest.mark.parametrize("policy", [HISTORICAL_RETENTION, RETENTION_METADATA])
+@pytest.mark.parametrize(
+    "policy", [HISTORICAL_RETENTION, RETENTION_METADATA, TEST_ACCOUNT_RETENTION]
+)
 @pytest.mark.parametrize("operation", LEGACY_REPORT_OPERATIONS)
 def test_exact_old_and_new_policy_read_without_rewriting_originals(
     policy: bytes, operation: EligibleAutomaticReportOperation
@@ -147,16 +162,14 @@ def test_service_capacity_is_owner_bound_and_closes_read_uow(count: int) -> None
     uow.owner_user_id = owner
     uow.__enter__.return_value = uow
     uow.__exit__.return_value = False
-    reports = tuple(
-        validate_active_report(fixture.row, fixture.artifacts, owner).report
-        for fixture in (
-            _report_fixture(
-                owner, f"report-{index:012x}", "research_report_igdb_game_profile_run"
-            )
-            for index in range(count)
+    if count <= 5:
+        uow.automatic_reports.read_capacity.return_value = OwnedReportCapacity(
+            AccountProductPolicy(owner, False), count
         )
-    )
-    uow.automatic_reports.list_active.return_value = reports
+    else:
+        uow.automatic_reports.read_capacity.side_effect = (
+            AutomaticReportIntegrityError()
+        )
     service = OwnedAutomaticReportHistoryService(
         lambda _: cast(AutomaticReportPersistenceUnitOfWork, uow), clock=lambda: NOW
     )
@@ -178,7 +191,7 @@ def test_service_capacity_is_owner_bound_and_closes_read_uow(count: int) -> None
 def test_unknown_capacity_fails_closed(result: Any) -> None:
     owner = uuid4()
     service = OwnedAutomaticReportHistoryService(MagicMock(), clock=lambda: NOW)
-    with patch.object(service, "list", return_value=result):
+    with patch.object(service, "_execute", return_value=result):
         with pytest.raises(AutomaticReportIntegrityError):
             service.require_capacity(owner)
 

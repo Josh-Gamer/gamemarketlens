@@ -8,14 +8,18 @@ from datetime import datetime
 from typing import Any, Literal
 from uuid import UUID
 
-from sqlalchemy import Table, and_, delete, insert, select, text, update
+from sqlalchemy import Table, and_, delete, func, insert, or_, select, text, update
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
-from game_market_intel.research_reports.joint_report import JointOperationMetadata
+from game_market_intel.product_policy import SAVED_REPORT_CAPACITY, AccountProductPolicy
+from game_market_intel.research_reports.joint_report import (
+    JointOperationMetadata,
+)
 from game_market_intel.research_reports.report_history_validation import (
     PROJECTION_COLUMNS,
     RETENTION_METADATA,
+    TEST_ACCOUNT_RETENTION,
     parent_snapshot_json,
     publication_matches,
     require_report_id,
@@ -38,9 +42,18 @@ from game_market_intel.storage.postgresql.joint_sources import (
 from game_market_intel.storage.postgresql.password_authorization import (
     require_transaction_authorization,
 )
+from game_market_intel.storage.postgresql.product_policy import (
+    read_account_product_policy,
+)
 from game_market_intel.storage.postgresql.report_history_models import (
     AutomaticReportArtifactRow,
     AutomaticReportRow,
+)
+from game_market_intel.storage.report_history_page import (
+    REPORT_PAGE_SIZE,
+    OwnedReportCapacity,
+    OwnedReportPage,
+    ReportHistoryCursor,
 )
 from game_market_intel.storage.report_history_records import (
     AutomaticReportCapacityFullError,
@@ -96,6 +109,7 @@ class PostgresqlAutomaticReportRepository:
         *,
         report_id: str | None = None,
         active_only: bool = False,
+        after: ReportHistoryCursor | None = None,
     ) -> tuple[_Bundle, ...]:
         require_transaction_authorization(self._session, self._owner_user_id)
         # LIMIT applies before the LEFT JOIN; missing artifacts remain visible.
@@ -107,6 +121,18 @@ class PostgresqlAutomaticReportRepository:
             reports = reports.where(_REPORTS.c.report_id == report_id)
         if active_only:
             reports = reports.where(_REPORTS.c.lifecycle_state == "active")
+        if after is not None:
+            if type(after) is not ReportHistoryCursor or report_id is not None:
+                raise PersistenceValidationError()
+            reports = reports.where(
+                or_(
+                    _REPORTS.c.saved_at < after.saved_at,
+                    and_(
+                        _REPORTS.c.saved_at == after.saved_at,
+                        _REPORTS.c.report_id > after.report_id,
+                    ),
+                )
+            )
         selected = (
             reports.order_by(
                 _REPORTS.c.saved_at.desc(),
@@ -163,7 +189,57 @@ class PostgresqlAutomaticReportRepository:
             raise AutomaticReportIntegrityError()
         return tuple(self._detail(bundle) for bundle in bundles)
 
+    def _product_policy(self) -> AccountProductPolicy:
+        return read_account_product_policy(self._session, self._owner_user_id)
+
+    def _active_count(self, policy: AccountProductPolicy) -> int:
+        if not policy.may_have_exempt_reports:
+            return len(self._active_details())
+        require_transaction_authorization(self._session, self._owner_user_id)
+        count = self._session.scalar(
+            select(func.count())
+            .select_from(_REPORTS)
+            .where(
+                _REPORTS.c.owner_user_id == self._owner_user_id,
+                _REPORTS.c.lifecycle_state == "active",
+            )
+        )
+        if type(count) is not int or count < 0:
+            raise AutomaticReportIntegrityError()
+        return count
+
+    def read_capacity(self) -> OwnedReportCapacity:
+        self._assert_active()
+        try:
+            self._lock_owner()
+            policy = self._product_policy()
+            return OwnedReportCapacity(policy, self._active_count(policy))
+        except SQLAlchemyError as error:
+            raise translate_postgresql_error(error) from None
+
+    def page_active(self, after: ReportHistoryCursor | None = None) -> OwnedReportPage:
+        self._assert_active()
+        if after is not None and type(after) is not ReportHistoryCursor:
+            raise PersistenceValidationError()
+        try:
+            # Keep count, policy and page consistent with owner-locked mutations.
+            self._lock_owner()
+            policy = self._product_policy()
+            capacity = OwnedReportCapacity(policy, self._active_count(policy))
+            bundles = self._snapshots(active_only=True, after=after)
+            details = tuple(self._detail(bundle) for bundle in bundles)
+            reports = tuple(detail.report for detail in details[:REPORT_PAGE_SIZE])
+            cursor = (
+                ReportHistoryCursor(reports[-1].saved_at, reports[-1].report_id)
+                if len(details) > REPORT_PAGE_SIZE
+                else None
+            )
+            return OwnedReportPage(reports, capacity, cursor)
+        except SQLAlchemyError as error:
+            raise translate_postgresql_error(error) from None
+
     def list_active(self) -> tuple[OwnedAutomaticReportSummary, ...]:
+        # Compatibility entry for callers that require a complete five-item set.
         self._assert_active()
         try:
             return tuple(detail.report for detail in self._active_details())
@@ -203,6 +279,8 @@ class PostgresqlAutomaticReportRepository:
         self,
         prepared: PreparedAutomaticReportPublication,
         saved_at: datetime,
+        *,
+        exempt: bool = False,
     ) -> dict[str, Any]:
         row = {
             **json.loads(prepared.projection_json),
@@ -221,7 +299,9 @@ class PostgresqlAutomaticReportRepository:
             "regeneration_descriptor": json.loads(
                 prepared.regeneration_descriptor_json
             ),
-            "retention_metadata": json.loads(RETENTION_METADATA),
+            "retention_metadata": json.loads(
+                TEST_ACCOUNT_RETENTION if exempt else RETENTION_METADATA
+            ),
             "lifecycle_state": "active",
             "retired_at": None,
             "retirement_reason": None,
@@ -365,6 +445,7 @@ class PostgresqlAutomaticReportRepository:
         require_report_id(prepared.report_id)
         try:
             self._lock_owner()
+            policy = self._product_policy()
             targets = self._snapshots(report_id=prepared.report_id)
             if targets:
                 row, artifacts = targets[0]
@@ -374,14 +455,16 @@ class PostgresqlAutomaticReportRepository:
                 detail = self._detail(targets[0])
                 if not publication_matches(prepared, detail):
                     raise PersistenceConflictError()
-                self._active_details()
+                self._active_count(policy)
                 return OwnedAutomaticReportPublicationResult(
                     "replayed", detail.report, None
                 )
-            active = self._active_details()
-            if len(active) >= 5:
+            active_count = self._active_count(policy)
+            if not policy.allows(SAVED_REPORT_CAPACITY, active_count < 5):
                 raise AutomaticReportCapacityFullError()
-            row = self._new_row(prepared, saved_at)
+            row = self._new_row(
+                prepared, saved_at, exempt=policy.designated_test_account
+            )
             if prepared.report_family == "joint_game_evidence":
                 authorize_joint_publication(
                     self._session,
@@ -422,17 +505,22 @@ class PostgresqlAutomaticReportRepository:
                         "created_at": saved_at,
                     },
                 )
-            ordered = self._snapshots(active_only=True)
-            if len(ordered) != len(active) + 1:
-                raise AutomaticReportIntegrityError()
-            details = tuple(self._detail(bundle) for bundle in ordered)
-            if len(details) > 5:
-                raise AutomaticReportIntegrityError()
-            saved = next(
-                detail
-                for detail in details
-                if detail.report.report_id == prepared.report_id
-            )
+            if policy.may_have_exempt_reports:
+                if self._active_count(policy) != active_count + 1:
+                    raise AutomaticReportIntegrityError()
+                saved = self.read_active(prepared.report_id)
+            else:
+                ordered = self._snapshots(active_only=True)
+                if len(ordered) != active_count + 1:
+                    raise AutomaticReportIntegrityError()
+                details = tuple(self._detail(bundle) for bundle in ordered)
+                if len(details) > 5:
+                    raise AutomaticReportIntegrityError()
+                saved = next(
+                    detail
+                    for detail in details
+                    if detail.report.report_id == prepared.report_id
+                )
             if not publication_matches(prepared, saved):
                 raise AutomaticReportIntegrityError()
             return OwnedAutomaticReportPublicationResult("created", saved.report, None)
@@ -457,7 +545,7 @@ class PostgresqlAutomaticReportRepository:
                 validate_retired_report(row, artifacts, self._owner_user_id)
                 return OwnedAutomaticReportDeletionResult("no_op", report_id)
             detail = self._detail(bundles[0])
-            self._active_details()
+            self._active_count(self._product_policy())
             self._retire(detail, retired_at, "user_deleted")
             return OwnedAutomaticReportDeletionResult("deleted", report_id)
         except SQLAlchemyError as error:

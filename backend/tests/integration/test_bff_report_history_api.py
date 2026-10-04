@@ -18,6 +18,7 @@ from cryptography.hazmat.primitives.asymmetric import rsa
 from fastapi import FastAPI
 
 from game_market_intel.api.bff_report_app import create_report_bff_app
+from game_market_intel.api.bff_report_history_models import report_list
 from game_market_intel.api.bff_report_history_runtime import (
     BffReportHistoryRuntime,
     build_report_history_bff_runtime,
@@ -31,6 +32,7 @@ from game_market_intel.authentication.oidc_transaction import (
     OidcPkceSealingKeyring,
     OidcTransactionHmacKeyring,
 )
+from game_market_intel.product_policy import AccountProductPolicy
 from game_market_intel.research_reports.published_results import (
     EligibleAutomaticReportOperation,
 )
@@ -40,6 +42,11 @@ from game_market_intel.research_reports.report_history_validation import (
 from game_market_intel.storage.auth import AuthPersistenceUnitOfWork
 from game_market_intel.storage.persistence_errors import PersistenceNotFoundError
 from game_market_intel.storage.pre_auth import PreAuthPersistenceUnitOfWork
+from game_market_intel.storage.report_history_page import (
+    OwnedReportCapacity,
+    OwnedReportPage,
+    ReportHistoryCursor,
+)
 from game_market_intel.storage.report_history_ports import (
     AutomaticReportPersistenceUnitOfWork,
 )
@@ -125,6 +132,7 @@ class ReportMemory(AuthMemory):
         self.report_calls: list[tuple[str, UUID, str | None, int]] = []
         self.report_hook: Callable[[], None] | None = None
         self.list_result: object | None = None
+        self.product_policies: dict[UUID, AccountProductPolicy] = {}
         self.report_runtime: BffReportHistoryRuntime | None = None
 
     def report_factory(self, owner: UUID) -> AutomaticReportPersistenceUnitOfWork:
@@ -234,6 +242,42 @@ class ReportUow(AuthUow):
         reports.sort(key=lambda item: item.report_id)
         reports.sort(key=lambda item: item.saved_at, reverse=True)
         return tuple(reports)
+
+    def _capacity(
+        self, reports: tuple[OwnedAutomaticReportSummary, ...]
+    ) -> OwnedReportCapacity:
+        assert type(self.owner_user_id) is UUID
+        policy = self.memory.product_policies.get(
+            self.owner_user_id, AccountProductPolicy(self.owner_user_id, False)
+        )
+        # Invalid repository doubles still exercise the production service boundary.
+        if self.memory.list_result is not None or not policy.may_have_exempt_reports:
+            report_list(reports, self.owner_user_id)
+        return OwnedReportCapacity(policy, len(reports))
+
+    def read_capacity(self) -> OwnedReportCapacity:
+        return self._capacity(self.list_active())
+
+    def page_active(self, after: ReportHistoryCursor | None = None) -> OwnedReportPage:
+        reports = self.list_active()
+        capacity = self._capacity(reports)
+        if after is not None:
+            reports = tuple(
+                report
+                for report in reports
+                if report.saved_at < after.saved_at
+                or (
+                    report.saved_at == after.saved_at
+                    and report.report_id > after.report_id
+                )
+            )
+        page = reports[:5]
+        cursor = (
+            ReportHistoryCursor(page[-1].saved_at, page[-1].report_id)
+            if len(reports) > 5
+            else None
+        )
+        return OwnedReportPage(page, capacity, cursor)
 
     def read_active(self, report_id: str) -> OwnedAutomaticReportDetail:
         owner = self.record("report_read", report_id)

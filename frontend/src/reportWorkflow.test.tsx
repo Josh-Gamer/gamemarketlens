@@ -450,7 +450,7 @@ describe("protected foreground and shared workspace integration", () => {
   it("preserves the selected saved report but expires its delete confirmation through a fresh check", async () => {
     const detail = publicDetail(createSelectedIgdbResearchReportRunData()), fresh = deferred<Response>();
     const fetcher = vi.fn((input: RequestInfo | URL) => Promise.resolve(json(String(input) === "/api/v1/session" ? active :
-      String(input) === "/api/v1/reports" ? { reports: [detail.summary],
+      String(input) === "/api/v1/reports" ? { reports: [detail.summary], active_count: 1, next_cursor: null,
         retention: { policy: "per_user_five_explicit_delete", retention_limit: 5, secure_erase_guaranteed: false } } : detail)));
     vi.stubGlobal("fetch", fetcher); const account = createAccount();
     render(<AccountSessionBoundary account={account}><RecentReportsWorkspace /></AccountSessionBoundary>);
@@ -607,7 +607,7 @@ describe("protected foreground and shared workspace integration", () => {
       const path = String(input);
       if (path === "/api/v1/session") return Promise.resolve(json(active));
       if (init?.method === "DELETE") return pending.promise;
-      if (path === "/api/v1/reports") return Promise.resolve(json({ reports: [detail.summary],
+      if (path === "/api/v1/reports") return Promise.resolve(json({ reports: [detail.summary], active_count: 1, next_cursor: null,
         retention: { policy: "per_user_five_explicit_delete", retention_limit: 5, secure_erase_guaranteed: false } }));
       return Promise.resolve(json(detail));
     });

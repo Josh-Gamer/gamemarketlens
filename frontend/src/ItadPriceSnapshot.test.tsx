@@ -34,7 +34,7 @@ const json = (data: unknown) => new Response(JSON.stringify({ data, errors: [], 
 const active = { authenticated: true, csrf_token: "c1.test." + "a".repeat(43), session: {
   session_id: "00000000-0000-0000-0000-000000000001", created_at: "2026-09-19T00:00:00Z",
   last_seen_at: "2026-09-19T01:00:00Z", idle_expires_at: "2026-09-19T02:00:00Z", absolute_expires_at: "2026-09-20T00:00:00Z" } };
-const listing = { reports: [], retention: { policy: "per_user_five_explicit_delete", retention_limit: 5, secure_erase_guaranteed: false } };
+const listing = { reports: [], active_count: 0, next_cursor: null, retention: { policy: "per_user_five_explicit_delete", retention_limit: 5, secure_erase_guaranteed: false } };
 const accounts: AccountSession[] = [];
 afterEach(() => { act(() => accounts.forEach((a) => a.dispose())); accounts.length = 0; vi.restoreAllMocks(); });
 function account(fetcher: typeof fetch) {

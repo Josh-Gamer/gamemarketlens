@@ -69,6 +69,15 @@ from game_market_intel.storage.postgresql.research_cost_catalog import (
 from game_market_intel.storage.postgresql.security_roles import (
     ENVIRONMENT_LOGIN_MEMBERSHIPS,
 )
+from game_market_intel.storage.postgresql.test_account_catalog import (
+    admit_test_account_catalog,
+)
+from game_market_intel.storage.postgresql.test_account_schema import (
+    FUNCTIONS as TEST_ACCOUNT_FUNCTIONS,
+)
+from game_market_intel.storage.postgresql.test_account_schema import (
+    TABLES as TEST_ACCOUNT_TABLES,
+)
 
 ApplicationLogin = Literal["authenticated", "pre_auth", "auth"]
 _AUTH_FUNCTIONS = frozenset(
@@ -265,7 +274,7 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                     "'DELETE,TRUNCATE,TRIGGER') "
                     "FROM pg_catalog.pg_class c JOIN pg_catalog.pg_namespace n "
                     "ON n.oid=c.relnamespace WHERE n.nspname='gmi' "
-                    "AND c.relkind IN ('r','p','v','m','f') ORDER BY c.relname LIMIT 46"
+                    "AND c.relkind IN ('r','p','v','m','f') ORDER BY c.relname LIMIT 48"
                 )
             ).all()
             from game_market_intel.storage.postgresql.discovery_recovery_schema import (
@@ -383,6 +392,22 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                 ):
                     raise BffDatabaseAdmissionError()
                 tables = [row for row in tables if row[0] not in TRANSLATION_TABLES]
+            test_account_rows = [row for row in tables if row[0] in TEST_ACCOUNT_TABLES]
+            if test_account_rows:
+                if (
+                    not private_rows
+                    or profile != JOINT_RECOVERY_SECURITY_CONTRACT
+                    or len(test_account_rows) != len(TEST_ACCOUNT_TABLES)
+                    or any(
+                        tuple(row[1:5]) != ("r", True, True, "gmi_schema_owner")
+                        or row[5]
+                        or row[6]
+                        for row in test_account_rows
+                    )
+                ):
+                    raise BffDatabaseAdmissionError()
+                admit_test_account_catalog(connection)
+                tables = [row for row in tables if row[0] not in TEST_ACCOUNT_TABLES]
             visual_rows = [row for row in tables if row[0] == VISUAL_TABLE]
             if visual_rows:
                 admit_visual_catalog(connection, application_inventory=True)
@@ -649,7 +674,9 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                     "WHERE n.nspname='gmi' AND c.relkind='r' AND a.attnum>0 "
                     "AND NOT a.attisdropped ORDER BY c.relname,a.attnum LIMIT "
                     + (
-                        "413"
+                        "425"
+                        if test_account_rows
+                        else "413"
                         if translation_rows
                         else "383"
                         if recovery_rows
@@ -702,6 +729,7 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                 | ({preparation_visual_catalog.TABLE} if prepared_rows else set())
                 | ({RECOVERY_TABLE} if recovery_rows else set())
                 | (set(TRANSLATION_TABLES) if translation_rows else set())
+                | (set(TEST_ACCOUNT_TABLES) if test_account_rows else set())
                 | (trial_tables if trial_rows else set())
             )
             old_columns = [row for row in columns if row[0] not in extension_tables]
@@ -722,7 +750,9 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                     "WHERE n.nspname='gmi' "
                     "ORDER BY p.proname, p.oid LIMIT "
                     + (
-                        "83"
+                        "86"
+                        if test_account_rows
+                        else "83"
                         if translation_rows
                         else "78"
                         if recovery_rows
@@ -755,6 +785,22 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                 if len(marker) != 1 or marker[0][4] or marker[0][5]:
                     raise BffDatabaseAdmissionError()
                 functions = [row for row in functions if row[0] != SECURITY_FUNCTION]
+            if test_account_rows:
+                policy_functions = [
+                    row for row in functions if row[0] in TEST_ACCOUNT_FUNCTIONS
+                ]
+                if len(policy_functions) != len(TEST_ACCOUNT_FUNCTIONS):
+                    raise BffDatabaseAdmissionError()
+                for row in policy_functions:
+                    permitted = (
+                        category == "authenticated"
+                        and row[0] == "read_public_product_policy"
+                    )
+                    if row[4] != permitted or row[5] != permitted:
+                        raise BffDatabaseAdmissionError()
+                functions = [
+                    row for row in functions if row[0] not in TEST_ACCOUNT_FUNCTIONS
+                ]
             if translation_rows:
                 translation_functions = [
                     row for row in functions if row[0] in TRANSLATION_FUNCTIONS

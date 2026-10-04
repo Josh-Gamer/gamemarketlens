@@ -1618,5 +1618,20 @@
   "The login action's outcome is uncertain. It will not be retried. Check your login status.": "登录操作结果未知，不会重试。请检查登录状态。",
   "The login action's outcome could not be confirmed. Check your login status.": "无法确认登录操作的结果，请检查登录状态。",
   "This action is not available. Check your login status before continuing.": "此操作不可用。请先检查登录状态再继续。",
-  "We couldn't confirm your login status. This doesn't mean your login has expired.": "暂时无法确认登录状态，这并不表示登录已经过期。"
+  "We couldn't confirm your login status. This doesn't mean your login has expired.": "暂时无法确认登录状态，这并不表示登录已经过期。",
+  "Saved reports: {count}. Unlimited reports.": "已保存报告：{count} 份，数量不限。",
+  "{count} saved reports": "已保存 {count} 份报告",
+  "{count} of 5 active reports": "已保存 {count}/5 份报告",
+  "No report count limit": "报告保存数量不限",
+  "Your saved reports stay here until you delete them.": "已保存的报告会保留在这里，由你决定何时删除。",
+  "Successfully saved reports appear here.": "成功保存的报告会显示在这里。",
+  "Filter loaded reports": "筛选已加载的报告",
+  "No loaded reports match. Load more reports or change the filter.": "已加载的报告中没有匹配项。请加载更多报告，或更改筛选条件。",
+  "Load more reports": "加载更多报告",
+  "Loading reports…": "正在加载报告…",
+  "{loaded} of {total} reports loaded": "已加载 {loaded}/{total} 份报告",
+  "{count} more reports loaded.": "又加载了 {count} 份报告。",
+  "Reports remain saved until you delete them. Removing a report is not secure erase and does not delete existing downloads or independent backups.": "报告会一直保存，直到你主动删除。删除不等于安全擦除，也不会删除已下载的文件或独立备份。",
+  "This deletes this saved report and its server originals. Parent and child reports are not deleted.": "这将删除这份已保存的报告及其服务器原件，不会删除父报告或子报告。",
+  " Reduce saved reports to fewer than five before creating a new one.": " 请将已保存的报告减少至五份以下，再创建新报告。"
 }

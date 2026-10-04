@@ -63,8 +63,9 @@ class FixtureTransport extends BffTransport {
           created_at: new Date(clock - 1000).toISOString(), last_seen_at: new Date(clock).toISOString(),
           idle_expires_at: new Date(clock + 299000).toISOString(), absolute_expires_at: new Date(clock + 299000).toISOString() } };
     } else if (operation === "reports" || operation === "reportCapacity") {
-      data = { reports: saved ? [jointDetail(saved).summary] : [], retention: {
-        policy: "per_user_five_explicit_delete", retention_limit: 5, secure_erase_guaranteed: false } };
+      data = { ...(operation === "reports" ? { reports: saved ? [jointDetail(saved).summary] : [], next_cursor: null } : {}),
+        active_count: saved ? 1 : 0, retention: {
+          policy: "per_user_five_explicit_delete", retention_limit: 5, secure_erase_guaranteed: false } };
     } else if (operation === "available") {
       const language = (options.body as { report_language: ReportLanguage }).report_language;
       if (!["en", "zh-CN", "zh-TW"].includes(language)) throw new Error("Fixture report language missing");

@@ -1618,5 +1618,20 @@
   "The login action's outcome is uncertain. It will not be retried. Check your login status.": "登入操作結果未知，不會重試。請檢查登入狀態。",
   "The login action's outcome could not be confirmed. Check your login status.": "無法確認登入操作的結果，請檢查登入狀態。",
   "This action is not available. Check your login status before continuing.": "此操作無法使用。請先檢查登入狀態再繼續。",
-  "We couldn't confirm your login status. This doesn't mean your login has expired.": "暫時無法確認登入狀態，這並不表示登入已經過期。"
+  "We couldn't confirm your login status. This doesn't mean your login has expired.": "暫時無法確認登入狀態，這並不表示登入已經過期。",
+  "Saved reports: {count}. Unlimited reports.": "已儲存報告：{count} 份，數量不限。",
+  "{count} saved reports": "已儲存 {count} 份報告",
+  "{count} of 5 active reports": "已儲存 {count}/5 份報告",
+  "No report count limit": "報告儲存數量不限",
+  "Your saved reports stay here until you delete them.": "已儲存的報告會保留在這裡，由你決定何時刪除。",
+  "Successfully saved reports appear here.": "成功儲存的報告會顯示在這裡。",
+  "Filter loaded reports": "篩選已載入的報告",
+  "No loaded reports match. Load more reports or change the filter.": "已載入的報告中沒有符合項目。請載入更多報告，或更改篩選條件。",
+  "Load more reports": "載入更多報告",
+  "Loading reports…": "正在載入報告…",
+  "{loaded} of {total} reports loaded": "已載入 {loaded}/{total} 份報告",
+  "{count} more reports loaded.": "又載入了 {count} 份報告。",
+  "Reports remain saved until you delete them. Removing a report is not secure erase and does not delete existing downloads or independent backups.": "報告會持續儲存，直到你主動刪除。刪除不等於安全抹除，也不會刪除已下載的檔案或獨立備份。",
+  "This deletes this saved report and its server originals. Parent and child reports are not deleted.": "這將刪除這份已儲存的報告及其伺服器原件，不會刪除父報告或子報告。",
+  " Reduce saved reports to fewer than five before creating a new one.": " 請將已儲存的報告減少至五份以下，再建立新報告。"
 }

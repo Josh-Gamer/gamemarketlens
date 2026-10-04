@@ -9,6 +9,7 @@ from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field, TypeAdapter, model_validator
 
+from game_market_intel.api.bff_report_cursor import decode_cursor, encode_cursor
 from game_market_intel.research_reports.models import (
     AutomaticResearchReportExport,
     ReportId,
@@ -30,6 +31,10 @@ from game_market_intel.storage.report_history_models import (
     AutomaticReportHistoryLineageV2,
     AutomaticReportHistoryParentSnapshot,
     Sha256,
+)
+from game_market_intel.storage.report_history_page import (
+    OwnedReportCapacity,
+    OwnedReportPage,
 )
 from game_market_intel.storage.report_history_records import (
     OwnedAutomaticReportDetail,
@@ -89,14 +94,29 @@ class BffReportSummary(_ClosedModel):
 
 
 class BffReportRetention(_ClosedModel):
-    policy: Literal["per_user_five_explicit_delete"] = "per_user_five_explicit_delete"
-    retention_limit: Literal[5] = 5
+    policy: Literal[
+        "per_user_five_explicit_delete", "designated_test_account_explicit_delete"
+    ] = "per_user_five_explicit_delete"
+    retention_limit: Literal[5] | None = 5
     secure_erase_guaranteed: Literal[False] = False
 
+    @model_validator(mode="after")
+    def validate_limit(self) -> Self:
+        if (self.policy == "designated_test_account_explicit_delete") != (
+            self.retention_limit is None
+        ):
+            raise ValueError("Report capacity is invalid.")
+        return self
 
-class BffReportListData(_ClosedModel):
+
+class BffReportCapacityData(_ClosedModel):
+    active_count: Annotated[int, Field(ge=0, le=9_007_199_254_740_991)]
+    retention: BffReportRetention
+
+
+class BffReportListData(BffReportCapacityData):
     reports: Annotated[tuple[BffReportSummary, ...], Field(max_length=5)]
-    retention: BffReportRetention = Field(default_factory=BffReportRetention)
+    next_cursor: Annotated[str, Field(min_length=1, max_length=80)] | None = None
 
     @model_validator(mode="after")
     def validate_order(self) -> Self:
@@ -105,8 +125,17 @@ class BffReportListData(_ClosedModel):
         # Stable sorts preserve exact datetime precision without float timestamps.
         ordered = sorted(self.reports, key=lambda item: item.report_id)
         ordered.sort(key=lambda item: item.saved_at, reverse=True)
-        if tuple(ordered) != self.reports:
+        if tuple(ordered) != self.reports or self.active_count < len(self.reports):
             raise ValueError("Report list is invalid.")
+        if self.next_cursor is not None:
+            cursor = decode_cursor(self.next_cursor)
+            if (
+                len(self.reports) != 5
+                or self.active_count <= 5
+                or cursor.saved_at != self.reports[-1].saved_at
+                or cursor.report_id != self.reports[-1].report_id
+            ):
+                raise ValueError("Report list is invalid.")
         return self
 
 
@@ -175,7 +204,12 @@ class BffReportError(_ClosedModel):
     code: BffReportErrorCode
 
 
-type BffReportData = BffReportListData | BffReportDetailData | BffReportDeletedData
+type BffReportData = (
+    BffReportListData
+    | BffReportCapacityData
+    | BffReportDetailData
+    | BffReportDeletedData
+)
 
 
 class BffReportEnvelope(_ClosedModel):
@@ -190,6 +224,7 @@ class BffReportEnvelope(_ClosedModel):
             data = value.get("data")
             if data is not None and type(data) not in (
                 BffReportListData,
+                BffReportCapacityData,
                 BffReportDetailData,
                 BffReportDeletedData,
             ):
@@ -238,7 +273,38 @@ def report_list(value: object, owner: UUID) -> BffReportListData:
     if type(value) is not tuple or len(value) > 5:
         raise ValueError("Report list is unavailable.")
     return BffReportListData(
-        reports=tuple(report_summary(item, owner) for item in value)
+        reports=tuple(report_summary(item, owner) for item in value),
+        active_count=len(value),
+        retention=BffReportRetention(),
+    )
+
+
+def report_capacity(value: object, owner: UUID) -> BffReportCapacityData:
+    if (
+        type(value) is not OwnedReportCapacity
+        or type(owner) is not UUID
+        or value.policy.owner_user_id != owner
+    ):
+        raise ValueError("Report capacity is unavailable.")
+    retention = (
+        BffReportRetention(
+            policy="designated_test_account_explicit_delete", retention_limit=None
+        )
+        if value.limit is None
+        else BffReportRetention()
+    )
+    return BffReportCapacityData(active_count=value.active_count, retention=retention)
+
+
+def report_page(value: object, owner: UUID) -> BffReportListData:
+    if type(value) is not OwnedReportPage:
+        raise ValueError("Report page is unavailable.")
+    capacity = report_capacity(value.capacity, owner)
+    return BffReportListData(
+        reports=tuple(report_summary(item, owner) for item in value.reports),
+        active_count=capacity.active_count,
+        retention=capacity.retention,
+        next_cursor=encode_cursor(value.next_cursor) if value.next_cursor else None,
     )
 
 

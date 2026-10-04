@@ -201,13 +201,17 @@ mappings, then create, verify and bind the five requested identities through nor
 account flows. Private emails and identity mappings stay outside public Git.
 No added account or exemption is in effect yet.
 
-The exact eight identities receive indefinite test eligibility, exempt from the
-five-report product capacity and future public-user product usage restrictions.
-Preserve authentication, owner isolation, existing reports, actual usage/cost
-records and supplier/service limits. Public signup remains closed; other accounts
-cannot inherit these exemptions. Acceptance covers the exact eight-account
-boundary, saving more than five reports, ordinary-account denial and independence
-from later public-user limits. Items1–27 and current14/26 priority are preserved.
+The exact eight identities receive indefinite test eligibility and exemption from
+all existing and future public-product limits: saved-report capacity, generation
+counts, product usage allowances, qualification deadlines and feature/subscription
+tiers. The five-report cap is one rule, not the scope of this item. A unified
+policy must exempt these accounts from future public rules by default. Preserve
+authentication, owner isolation, existing reports, actual usage/cost records and
+supplier/service hard limits. Public signup remains closed; no other account
+inherits the exemption. Acceptance covers exact eight-account membership, multiple
+restriction categories, more than five saved reports, a simulated future public
+rule and ordinary-account enforcement. The primary implementation record is
+[test account product policy](test-account-product-policy.md); adoption is pending.
 Goal execution follows this28-item list. The author subsequently updated the
 active Goal objective to28 items; all unaccepted exits remain open.
 

@@ -1,0 +1,53 @@
+"""Read the authenticated owner's product policy; no client-derived exemptions."""
+
+from __future__ import annotations
+
+from uuid import UUID
+
+from sqlalchemy import text
+from sqlalchemy.orm import Session
+
+from game_market_intel.product_policy import (
+    PUBLIC_PRODUCT_POLICY_VERSION,
+    AccountProductPolicy,
+)
+from game_market_intel.storage.persistence_errors import PersistenceValidationError
+from game_market_intel.storage.postgresql.password_authorization import (
+    require_transaction_authorization,
+)
+from game_market_intel.storage.postgresql.test_account_catalog import (
+    admit_test_account_catalog,
+)
+
+_PRESENT = text("SELECT to_regprocedure('gmi.read_public_product_policy(uuid)')")
+_READ = text("SELECT gmi.read_public_product_policy(:owner)")
+
+
+def read_account_product_policy(session: Session, owner: UUID) -> AccountProductPolicy:
+    if type(owner) is not UUID or owner.int == 0:
+        raise PersistenceValidationError()
+    require_transaction_authorization(session, owner)
+    if session.scalar(_PRESENT) is None:
+        # Older schemas have no designated accounts. They keep all product limits.
+        return AccountProductPolicy(owner, False)
+    admit_test_account_catalog(session.connection())
+    raw = session.scalar(_READ, {"owner": owner})
+    if (
+        type(raw) is not dict
+        or set(raw)
+        != {
+            "version",
+            "owner_user_id",
+            "designated_test_account",
+            "enrolled_test_account",
+        }
+        or raw["version"] != PUBLIC_PRODUCT_POLICY_VERSION
+        or raw["owner_user_id"] != str(owner)
+        or type(raw["designated_test_account"]) is not bool
+        or type(raw["enrolled_test_account"]) is not bool
+        or (raw["designated_test_account"] and not raw["enrolled_test_account"])
+    ):
+        raise PersistenceValidationError()
+    return AccountProductPolicy(
+        owner, raw["designated_test_account"], raw["enrolled_test_account"]
+    )

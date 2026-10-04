@@ -48,7 +48,7 @@ it("generates once, exposes fourteen sections, keyboard navigation and exact ori
   vi.stubGlobal("fetch", vi.fn((input: RequestInfo | URL) => {
     const path = String(input); paths.push(path);
     if (path === "/api/v1/session") return Promise.resolve(json(active));
-    if (path === "/api/v1/reports") return Promise.resolve(json({ reports: [], retention }));
+    if (path === "/api/v1/reports") return Promise.resolve(json({ reports: [], active_count: 0, next_cursor: null, retention }));
     if (path === "/api/v1/game-identities/matches/resolve") return Promise.resolve(json(identity));
     expect(path).toBe("/api/v1/research-reports/available-sources");
     return Promise.resolve(json({ result: jointRun(value), history_capture: { status: "saved",
@@ -97,7 +97,7 @@ it("reopens immutable history and creates a partial child with the same scope", 
   vi.stubGlobal("fetch", vi.fn((input: RequestInfo | URL) => {
     const path = String(input); paths.push(path);
     if (path === "/api/v1/session") return Promise.resolve(json(active));
-    if (path === "/api/v1/reports") return Promise.resolve(json({ reports: [saved.summary], retention }));
+    if (path === "/api/v1/reports") return Promise.resolve(json({ reports: [saved.summary], active_count: 1, next_cursor: null, retention }));
     if (path === "/api/v1/reports/" + id) return Promise.resolve(json(saved));
     if (path.endsWith("/regeneration-intents")) return Promise.resolve(json({
       operation: "research_report_regeneration_intent_create", regeneration_intent_id: "A".repeat(43),
@@ -135,7 +135,7 @@ it("asks before generating, opens supplement steps, cancels without IO and conti
   vi.stubGlobal("fetch", vi.fn((input: RequestInfo | URL, init?: RequestInit) => {
     const path = String(input);
     if (path === "/api/v1/session") return Promise.resolve(json(active));
-    if (path === "/api/v1/reports") return Promise.resolve(json({ reports: [], retention }));
+    if (path === "/api/v1/reports") return Promise.resolve(json({ reports: [], active_count: 0, next_cursor: null, retention }));
     expect(path).toBe("/api/v1/research-reports/available-sources");
     const body = JSON.parse(String(init?.body)); bodies.push(body);
     if (!body.steam_access_decision) return Promise.resolve(json(choice));
@@ -180,7 +180,7 @@ it("closes the child confirmation before focusing the choice and uses a fresh in
   vi.stubGlobal("fetch", vi.fn((input: RequestInfo | URL, init?: RequestInit) => {
     const path = String(input);
     if (path === "/api/v1/session") return Promise.resolve(json(active));
-    if (path === "/api/v1/reports") return Promise.resolve(json({ reports: [saved.summary], retention }));
+    if (path === "/api/v1/reports") return Promise.resolve(json({ reports: [saved.summary], active_count: 1, next_cursor: null, retention }));
     if (path.endsWith("/regeneration-intents")) {
       intents++;
       return Promise.resolve(json({ operation: "research_report_regeneration_intent_create",
@@ -223,7 +223,7 @@ it.each(["en", "zh-CN", "zh-TW"] as const)("defaults a private report to %s and 
   vi.stubGlobal("fetch", vi.fn((input: RequestInfo | URL, init?: RequestInit) => {
     const path = String(input);
     if (path === "/api/v1/session") return Promise.resolve(json(active));
-    if (path === "/api/v1/reports") return Promise.resolve(json({ reports: [], retention }));
+    if (path === "/api/v1/reports") return Promise.resolve(json({ reports: [], active_count: 0, next_cursor: null, retention }));
     if (path === "/api/v1/reports/" + id + "/translation") {
       translationRequests.push(init!);
       return Promise.resolve(json({ report_id: id, language, state: "failed_before_dispatch",
@@ -255,7 +255,7 @@ it("follows interface language until a report choice is explicit, then preserves
   vi.stubGlobal("fetch", vi.fn((input: RequestInfo | URL) => {
     if (String(input) === "/api/v1/session") return Promise.resolve(json(active));
     expect(String(input)).toBe("/api/v1/reports");
-    return Promise.resolve(json({ reports: [], retention }));
+    return Promise.resolve(json({ reports: [], active_count: 0, next_cursor: null, retention }));
   }));
   mount(<InterfaceLanguageProvider initialLanguage="zh-CN"><LanguageSwitcher /><JointReportWorkspace
     identity={{ ...identity, private_access: true }} /></InterfaceLanguageProvider>);
@@ -275,7 +275,7 @@ it("refuses a generation response that silently changed the requested report lan
   vi.stubGlobal("fetch", vi.fn((input: RequestInfo | URL, init?: RequestInit) => {
     const path = String(input);
     if (path === "/api/v1/session") return Promise.resolve(json(active));
-    if (path === "/api/v1/reports") return Promise.resolve(json({ reports: [], retention }));
+    if (path === "/api/v1/reports") return Promise.resolve(json({ reports: [], active_count: 0, next_cursor: null, retention }));
     expect(JSON.parse(String(init?.body)).report_language).toBe("en");
     return Promise.resolve(json({ result: jointRun(wrong), history_capture: { status: "saved",
       report_id: id, detail_path: "/api/v1/reports/" + id } }));
@@ -297,7 +297,7 @@ it("keeps insufficient evidence separate, reports 503, and removes private state
   vi.stubGlobal("fetch", vi.fn((input: RequestInfo | URL) => {
     const path = String(input);
     if (path === "/api/v1/session") return Promise.resolve(json(active));
-    if (path === "/api/v1/reports") return Promise.resolve(json({ reports: [], retention }));
+    if (path === "/api/v1/reports") return Promise.resolve(json({ reports: [], active_count: 0, next_cursor: null, retention }));
     if (path === "/api/v1/auth/capabilities") return Promise.resolve(json({ public_signup: "disabled" }));
     expect(path).toBe("/api/v1/research-reports/available-sources");
     attempt++;
