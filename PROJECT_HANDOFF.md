@@ -8,7 +8,7 @@ This is a rolling snapshot, not an append-only history. Start with [AGENTS](AGEN
 
 Item14 response-storage and diagnostics material1d4a147/e025e4d and
 cb7c32fc54511fcf54be2897441e6fe283d0758e are delivered through feature/FF/main.
-Fresh native and connector authority agree at cb7c32f. The
+The storage material's CI/deployment receipts remain below. The
 [primary record](docs/project/report-language-translations.md#october4-phase-one--reader-coverage-and-pdf-dates)
 preserves all earlier failures, partial acceptance and protected evidence.
 The website's extraction, synthesis and independent translation calls now require
@@ -44,12 +44,27 @@ replaces the older ten-Hollow-Knight plan; the nine-report batch is0/9 and has
 not started. It does not replace the later ten-distinct-game batch. Existing
 successful versions must survive failed/incomplete/unknown retranslation.
 The [account presentation supplement](docs/project/account-login-experience.md#october4-supplement--current-email-and-effective-capacity)
-implements trusted current email and effective-capacity copy on
-codex/account-email-capacity from verified bf2534c. Local86 backend cases,
-final13 frontend cases, Ruff/focused typing and protected build passed. Three-
-language/theme/reflow and author-confirmed Chrome200% passed after correcting a
-short-viewport menu overflow. Material commit, CI, deploy and hosted readback are
-not yet complete. Schema r11tp0040/SC10 and provider/grant boundaries are unchanged.
+delivered trusted current email and effective-capacity copy through
+codex/account-email-capacity/FF/main at49690a95ed26570e015a347acb60b263cd9d01c0.
+Fresh native refs/direct remote and connector agree at that material SHA.
+CI37200157394/job111430021252 passed10974 backend/two existing skips,1079 frontend,
+162 extension,767-file dual-platform typing, Ruff, guarded CLI and all builds.
+Render dep-db141h0jo6nc73a5ndvg was observed Live October4 at49690a9.
+Local86 backend/final13 frontend cases and three-language/theme/reflow plus
+user-established Chrome200% passed after correcting a short-height menu overflow.
+Hosted saved-credential login, matching current email on Account/expanded menu,
+34 unchanged layout regions and0/unlimited capacity passed. Hollow Knight search/
+identity preparation showed manual retention and supplier/service limits without
+five-slot copy; no report was generated/deleted and no model was called.
+A12:07:27Z session check failed before headers(network,1410ms,HTTP unknown);
+explicit recheck recovered. Root cause remains unknown, not a proven server
+outage. Email stayed hidden while unavailable. Two hosted native-PNG captures
+timed out; a50070-byte JPEG passed signature/readback/visual review, not PNG
+acceptance. Frozen offline native PNG/200% remain valid; hosted200% was not rerun.
+External account-identity-hosted-receipts.json SHA256:
+331b5c850656b091fd30f0da1b90a895cfd0f2b2eef7b329b1a8ee28716ba3e2.
+Schema r11tp0040/SC10 and provider/grant boundaries are unchanged; over-five
+production inventory remains for the nine-report batch, still0/9.
 RE7 base/Deluxe and Denshattack edition/pricing remain item3, with the
 RE7 source conflict cross-linked to item23. All28 items remain in scope; no29.
 

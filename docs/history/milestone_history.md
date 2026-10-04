@@ -8,9 +8,16 @@ Status: bounded historical entries with compatibility navigation. The [handoff](
 records trusted owner-bound email, private bootstrap/rotation projection,
 effective-capacity copy and preserved ordinary limits. Local86 backend/final13
 frontend checks, typing/lint/build, three-language reflow and author-confirmed
-Chrome200% passed after a short-height popup correction. Initial fixture/type/
-capture failures remain recorded. Delivery/CI/hosted acceptance are not yet
-complete; schema/grants unchanged, no real model calls and nine-report batch0/9.
+Chrome200% passed after a short-height popup correction. Material49690a9 reached
+main through feature/FF delivery. CI37200157394 passed10974 backend/two skips,
+1079 frontend,162 extension,767-file typing, lint, guarded CLI and all builds.
+Render dep-db141h0jo6nc73a5ndvg was observed Live October4. Hosted email agreement,
+34 stable layout regions,0/unlimited capacity and Hollow Knight preparation copy
+passed. A session check hit a pre-header network failure; explicit recheck
+recovered, cause unknown. Two native PNG timeouts remain excluded; ordinary JPEG
+readback passed without a hosted-PNG/200% claim. The handoff links the protected
+receipt digest. Initial fixture/type/capture failures remain; schema/grants
+unchanged, no generation/deletion/model calls and nine-report batch0/9.
 
 ## October4 UTC — Item14 model response storage and correlation
 
