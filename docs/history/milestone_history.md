@@ -9,7 +9,13 @@ records styled language selection, removed redundant controls and the repaired
 zero-height checking placeholder. Focused feedback/build,18 reflow cases,
 41-element menu geometry and renewed author-established200% in-page acceptance
 passed; the original waiting timeout and excluded captures remain recorded.
-Material delivery, full CI, deployment and hosted readback remain pending.
+Material daae54af59c7d642e70ae16f3a1e3d103c37bd07 was delivered feature/FF/main.
+CI37184485138/job111383466443 passed all required gates at07:13:06Z; Render
+dep-db0vp18jo6nc73a258j0 was observed Live. Hosted account5 normal login,
+41 home/18 account regions across all three menus, removed redundant controls
+and one unclipped checking notice passed; native PNG and bounded receipts remain
+external. No report generation/deletion or rotation; no new hosted200% claim.
+The handoff owns the receipt digest and next item14 phase-one scope.
 
 ## October4 UTC — Eight test accounts enrolled and ordinary login checked
 

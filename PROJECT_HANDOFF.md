@@ -30,13 +30,23 @@ record; native PDF gates are separate and remain open.
 
 The approved Goal orders all28 exits as27→28→27 supplement→14 phase one (known
 PDF/translation defects)→3→14 phase two (ten games), then every remaining acceptance.
-The item27 supplement now implements matching language/theme/status menus,
-removes duplicate account-menu/manual-rotation entries and fixes the zero-height
-checking placeholder. Focused feedback passed after a scoped DOM-query timeout
-correction; protected build,18 reflow cases,41-element menu geometry and renewed
-author-established200% in-page acceptance passed. The primary account record
-retains failures, native PNGs and external receipts. Source is frozen; material
-commit/FF/push, full CI, deployment and hosted readback remain pending.
+The item27 supplement is delivered at daae54af59c7d642e70ae16f3a1e3d103c37bd07
+through feature/FF/main: matching language/theme/status menus, duplicate
+account-menu/manual-rotation removal and the zero-height checking repair.
+CI37184485138/job111383466443 passed all required backend/frontend/extension,
+typing/lint/CLI/build gates on October4 at07:13:06Z. Render
+dep-db0vp18jo6nc73a258j0 was observed Live at that material SHA.
+Focused feedback/build,18 reflow cases and renewed author-established offline200%
+passed; the primary account record preserves the scoped-query timeout correction
+and excluded captures. Hosted normal login for the last new account passed after
+user password handoff. All three menus preserved41 home and18 account regions;
+status has only Sign out, manual rotation is absent, and a live check showed one
+notice with an unclipped144px placeholder above the footer. No console warnings/
+errors, report generation/deletion or credential rotation. Hosted200% was not rerun.
+The external129293-byte account27-supplement-hosted-receipts.json has SHA256
+b1fc739119c55e9fadf63fd2d2283fee1594041b9e1320de052fefdc9ef20bf1; its validated
+native PNG shows the hosted language menu. Next is item14 phase one; existing
+activation-navigation and post-resume anonymous observations retain unknown causes.
 [Item28 policy and pagination](docs/project/test-account-product-policy.md) code
 was delivered at259156117a4d1cbcb682343f65092401211e2ebe, following9dcaec2.
 Full CI37167758949 passed10910 backend/two existing skips,1051 frontend,162
