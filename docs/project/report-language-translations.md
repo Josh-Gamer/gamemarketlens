@@ -136,9 +136,76 @@ the dictionary directly from its owner corrected that one error and all six
 changed Python files passed strict typing. No assertion or runtime contract was
 weakened. Poppler PNG review of the affected EN profile/product page4 and
 summary/evidence page13 plus CN/TW profile page3 and evidence page13 found no
-new clipping or overlap. The current material backend CI/deployment remain
-pending separately from the already completed earlier full CI.
-The nine-report batch is still0/9.
+new clipping or overlap. Those pending gates were then completed: material
+0783f0906094a789fff2ca3639422c87cb7d467c passed backend CI37219078917/
+job111485540934, with11024 passes/two existing skips,1005-file Ruff,
+778-file Linux/win32 typing and guarded CLI. Frontend/extension were
+scope-skipped; the preceding full ca5621f acceptance remains applicable.
+Auto Render dep-db18hebm8hqs73donmu0 was Live17:12:53Z at0783f09, after
+startup17:12:50.920942Z. No additional migration or manual duplicate deploy.
+
+After the account session expired, one UI translation attempt returned401:
+request5ac528bc-1949-4b0b-9e41-01252b86b545 at17:05:48.603739–619141Z.
+It never reached a model stage or created a revision; independent history
+readback after the author restored login confirmed the earlier TW revision
+alone. This pre-authentication attempt is not counted as a model call.
+One subsequent explicit TW retranslation completed200 at17:13:54.541192Z:
+request92390c5c-bdb8-4138-9688-b4264beae110,
+cost/revision5cca0071-1b34-42bc-9f54-e1ca5093d3dc,
+response resp_0b2b209e0664a2d4006ac2893bce7087d0bdce56a44f29d730,
+provider request req_13c4bd78d07449a1847a0d3e1fe0232c.
+Its model interval was17:13:31.183136–17:13:52.535188Z. Independent provider
+GET returned200/completed/store=true, with2590input/3061output/5651total
+tokens and22 matching input/output IDs. The known simplified character is
+absent from the new provider text. Original research time is unchanged.
+The browser saw POST200 followed by ERR_ABORTED; this transport observation is
+retained separately from server terminal200 and the independently saved result.
+
+The pilot now has one report, three complete languages and four saved
+translation revisions: CN1/EN1/TW2. Six actual model calls occurred in total
+(two research stages plus four translations); the pilot is excluded from the
+nine-report batch. Historical TW still opens, current TW is selectable again,
+and saved EN/CN remain readable. Nontruncated cursors656–826 contained only
+saved-version reads and selected PDF exports, with no research/translation
+POST. The current-history PNG passed signature, chunk/CRC, hash and visual review:
+a6044a8bd460294542bb9b5d0beba7c8b793bd4dfc4864150c9a19c803ebcfac.
+
+Fresh normal Chrome exports from0783f09 were verified in the Windows Downloads
+Known Folder without replacing the previous files:
+
+| Language | Pages / bytes | SHA256 |
+| --- | --- | --- |
+| EN |36 /948922 |16b0b6c7248ebe944284fbc3b373b584efaf1c3efc75d1b01c070bb44693c81b |
+| CN |35 /1048758 |ec8c634751407c127332000f324fc2a36e65ad98ff03c09e66d61222b92a920c |
+| TW current |35 /1077248 |c30e227579dd371f8ab3f68aa0e44ba3686be66a0d9c071c00263f53f458c540 |
+
+All106 pages received Poppler overview review without new clipping or overlap.
+Body-only extraction found zero ISO datetime strings, provider_native,
+substantive_evidence, replacement characters or untranslated-excerpt fallback.
+The absent-personal-author note occurs exactly once in each language. Raw
+original appendix text remains preserved; this is not a claim that every
+technical token across the entire PDF has been removed. EN343/CN351/TW351
+internal destinations resolve to valid pages. The PDF inspection helper's first
+heading-boundary assumption failed before rendering and was corrected to accept
+a heading inside a page; its initial CN/TW note-count heuristic was also
+corrected against the exact extracted note, rather than accepting false zeroes.
+Receipt SHA31dde44c1e07f21ae57a915537e6fd8d90bc322648d41f51d0006d9750ab3aaa.
+
+After the author explicitly handed Acrobat control back, the updated EN file
+passed native clicks from page3 C25/F09 to its original on page25 and back to
+the original page3 paragraph. Manual-focus conflicts were resolved by observing
+the current window before input; no action was taken on a mismatched capture.
+Earlier native CN/TW acceptance remains scoped to those earlier files, while
+all latest destinations passed structural checks. Native Save As was not
+exercised. No new browser-zoom acceptance is claimed; the already recorded
+deterministic panel gates remain applicable to this backend-only display change.
+
+The updated safe pilot receipt, excluding credentials, identities and provider
+bodies, has SHAa59fadd5d5ad6e149012e7d5e69b0bc3378a04eb8259460664317de1f4c1fa15.
+All initial failures and pending statements above are dated checkpoints, now
+superseded only within the explicit scopes in this follow-up. Runtime remains
+r12lv0041/SC11, source permissions and product exemptions unchanged. Public
+registration remains closed. The nine-report batch is still0/9.
 
 ## October4 production language-version adoption
 
