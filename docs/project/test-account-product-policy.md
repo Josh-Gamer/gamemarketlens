@@ -204,8 +204,21 @@ authentication, service concurrency and provider bounds stay outside it.
   `ab80408acca21aad18a53cf07095114f7d704b870b65cf5cb713f07a28bd2506`.
   These are responsive screenshots, not real-zoom or hosted acceptance.
 
-Private membership provisioning, the eight actual identity checks and live
-qualification/report acceptance remain outstanding. No production migration,
+## Material CI correction — October4 UTC
+
+Material9dcaec2623c5c88c88143b4535111c1d429d8fcc was pushed through the approved
+feature/fast-forward/main path. CI37166948344/job111331725378 passed lint and
+complete typing, then failed ten migration-graph cases: their expected latest
+revision/count still named r10jr0039/39. The other10900 backend cases passed;
+two existing cases were skipped. CLI, frontend and extension gates did not run.
+The correction adds r11tp0040 and its predecessor edge to those exact graph
+assertions, advances the count to40 and preserves historical hash assertions.
+All63 cases in the ten affected modules and their Ruff checks pass locally.
+Corrected material CI must complete before acceptance; a backend-only push's
+scope-skipped frontend/extension steps cannot close the earlier unrun gates.
+
+Private membership provisioning and all eight live identity/qualification checks
+remain outstanding. No production migration,
 credential collection, account creation, enrollment or new ten-game run has
 occurred in this slice. Historical custody deadlines are neither deleted nor
 extended; synthetic test outputs are separate from retained real-provider data.
