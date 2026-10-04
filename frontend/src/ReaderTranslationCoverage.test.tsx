@@ -2,7 +2,7 @@
 import { createHash } from "node:crypto";
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
-import { isJointReport, type JointReportExport } from "./jointReport";
+import { isJointReport } from "./jointReport";
 import { JointReportResult } from "./JointReportResult";
 import { formatUi, InterfaceLanguageProvider } from "./i18n/InterfaceLanguage";
 import { SavedTranslation } from "./presentation/SavedTranslation";
@@ -12,7 +12,8 @@ import fixture from "./test/reader-unselected.json";
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 
 function translated(version: TranslationVersion, language: ReportLanguage) {
-  const value = structuredClone(fixture) as JointReportExport;
+  const value: unknown = structuredClone(fixture);
+  if (!isJointReport(value)) throw new Error("Invalid retained-critic report fixture");
   value.descriptor.report_language = language;
   const sources = translationSources(value, version);
   value.presentation = {

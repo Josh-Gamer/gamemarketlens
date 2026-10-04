@@ -47,7 +47,17 @@ scores, currency, image notices and chapter ink-centering behavior are retained.
   renderer change; the BFF lifespan wrapper surfaced it as a lifecycle error.
   The stale assertion was updated to v20; all five cases in that HTTP PDF file
   then passed locally. No assertion was removed and no runtime behavior changed.
-  The complete material gate must run again; later suites were skipped, not passed.
+  Later suites in that failed run were skipped, not passed.
+- The corrected backend-only CI37189715097/job111399179482 passed10920 cases
+  and two existing skips. Full dispatch37190026675/job111400091011 at956a0fa
+  passed the same backend cases in249.16s, complete typing/lint and CLI, then
+  failed frontend typing: the new JSON fixture cast could not establish the
+  fixed shops tuple. Render dep-db114kqvcj2c739oc5f0 independently failed the
+  same TypeScript check during build; the existing7133a63 deployment stayed live.
+  The fixture now enters as unknown and passes the actual isJointReport guard
+  before use; no unsafe double cast or assertion weakening was introduced.
+  Local frontend typecheck/build and all six owning tests passed after correction.
+  Full final CI/deployment remain required; skipped later gates are not passes.
 - Focused translation/record/joint feedback initially had3 failures/32 passes:
   the proposed fixture lacked an uncited fact and the first date helper did not
   handle a date-only value. Both causes were corrected; coverage then passed6.
