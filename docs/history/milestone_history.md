@@ -2,6 +2,20 @@
 
 Status: bounded historical entries with compatibility navigation. The [handoff](../../PROJECT_HANDOFF.md) owns current adopted facts. Historical approvals/windows cannot be inherited.
 
+## October4 UTC — Verified test identities and controlled activation entry
+
+The user created the five designated identities and verified their mailboxes;
+all five provider VERIFIED states were independently confirmed. The [item28
+record](../project/test-account-product-policy.md) describes the missing prepared-
+account activation control and its correction. Materialb44bd357732732bc63babc2a94ae14669c4f8915
+was delivered feature/FF/main. CI37175162726/job111356165691 passed10910 backend
+with two existing skips,1058 frontend,162 extension and all typing/lint/CLI/build
+gates. Render dep-db0svj8473hc738gjm30 is Live. Offline reflow, keyboard/error focus
+and complete loopback network checks passed. The exact external empty-schema
+adoption/identity-inspection helper passed restricted-role/rollback/readback
+rehearsal; no production SQL, new binding or qualification grant has occurred.
+Production remains r10jr0039/SC10; exact-eight adoption/live acceptance stays open.
+
 ## October3 local / October4 UTC — Test-account policy code delivery
 
 [Primary record](../project/test-account-product-policy.md) preserves the exact

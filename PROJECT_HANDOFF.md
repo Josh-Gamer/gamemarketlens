@@ -28,28 +28,36 @@ No hosted PNG or new hosted200% pass is claimed; frozen-tree offline native PNG
 and author-established200% remain valid. Earlier failures remain in the primary
 record; native PDF gates are separate and remain open.
 
-The active Goal orders all28 exits as27→28→14 phase one (known PDF/translation
+The approved Goal orders all28 exits as27→28→14 phase one (known PDF/translation
 defects)→3→14 phase two (ten games), then every remaining acceptance.
 [Item28 policy and pagination](docs/project/test-account-product-policy.md) code
-is delivered at259156117a4d1cbcb682343f65092401211e2ebe, following9dcaec2.
-Full CI37167758949/job111334663807 passed10910 backend/two existing skips,
-1051 frontend,162 extension,761-file dual-platform typing, lint, CLI and builds.
-Render dep-db0qr0bm8hqs73dcribg succeeded and reported the service live at
-October4 01:37:34 UTC at2591561. The primary record retains pre-delivery local
-acceptance and the initial CI's ten stale migration-graph failures; all63 affected
-cases passed after adding the exact new head/edge without weakening old hashes.
-The later full workflow_dispatch closes the frontend/extension gates skipped by
-the backend-only correction push. Native and connector main agree at2591561.
+was delivered at259156117a4d1cbcb682343f65092401211e2ebe, following9dcaec2.
+Full CI37167758949 passed10910 backend/two existing skips,1051 frontend,162
+extension and complete typing/lint/CLI/build gates; Render reported live at
+October4 01:37:34 UTC. The primary record retains initial CI graph failures and
+the correction, restricted-role/race/metering/twelve-report paging acceptance.
 
-The additive r11tp0040 migration and exact eight-account enrollment are NOT
-adopted. Production remains r10jr0039/SC10 with existing qualifications. Synthetic
-restricted-role migration/rollback, eight-slot enrollment, twelve-report paging,
-policy/publication races, unchanged metering and320/390/640 UI checks passed.
-Exactly eight verified identities must receive present/future public-product
-exemptions while authentication, isolation, actual accounting and service limits
-remain mandatory. Five new designated addresses/list location are still awaited;
-real identity creation/binding, production migration and live qualification tests
-remain open. Public signup stays closed; no new ten-game run has started.
+The user has supplied and created all five designated identities and completed
+mailbox verification. Each exact Auth0 record independently reads VERIFIED.
+The missing controlled activation UI is corrected at
+b44bd357732732bc63babc2a94ae14669c4f8915 through feature/FF/main delivery.
+CI37175162726/job111356165691 passed10910 backend/two existing skips,1058
+frontend,162 extension,761-file dual-platform typing, lint, CLI and all builds.
+Render dep-db0svj8473hc738gjm30 was observed Live at that SHA on October4 UTC.
+Focused18 signup and24 related cases, three-language320/390/640 reflow, keyboard,
+safe-failure focus and clean complete105-request loopback capture passed. Native
+PNG receipts remain external; real200% is NOT RUN, not mandatory for this bounded
+help-button correction. The primary record preserves intermediate failures.
+
+The exact external r11 adoption/identity-inspection helper passed restricted-role,
+rollback, no-replay and independent-readback rehearsal on task PG18.6. Initial
+execution found the container absent; after fresh labelled loopback provisioning,
+the complete run passed and the disposable container was stopped. All original
+synthetic rows/functions and the registration gate stayed unchanged; new tables
+were empty. Fresh credentials are still required. No production SQL or grant
+has occurred. Actual first bindings, r11tp0040 adoption, exact-eight enrollment
+and live qualification tests remain open; production remains r10jr0039/SC10.
+Public signup stays closed; no new ten-game run has started.
 
 [PDF heading alignment](docs/project/report-language-translations.md#pdf-chapter-title-alignment-correction--october3)
 centers titles, multiline blocks and numbers by embedded font metrics in v19.
