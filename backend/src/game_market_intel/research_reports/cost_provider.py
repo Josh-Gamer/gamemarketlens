@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import re
 from collections.abc import Callable
+from dataclasses import dataclass
 from typing import Any, Protocol, cast
 
 from openai import OpenAI
@@ -14,6 +16,7 @@ from pydantic import BaseModel
 
 from game_market_intel.research_reports.cost_policy import (
     LUNA_MODEL,
+    WEBSITE_RESPONSE_STORAGE,
     CostStage,
     ResearchCostUnavailable,
     ResearchCostUncertain,
@@ -37,7 +40,26 @@ _EXTRACTORS = frozenset(
 )
 
 
+@dataclass(frozen=True, slots=True)
+class ProviderResponseMetadata:
+    """Only bounded provider references; never response text, inputs or headers."""
+
+    stage: CostStage
+    response_id: str | None
+    provider_request_id: str | None
+    storage_requested: bool
+    storage_observed: bool | None
+
+
+def _provider_id(value: object, prefix: str) -> str | None:
+    if type(value) is str and re.fullmatch(rf"{prefix}_[A-Za-z0-9_-]{{1,160}}", value):
+        return value
+    return None
+
+
 class _CreateResponses(Protocol):
+    """Transport used by synthetic clients, without any live provider request."""
+
     def create(self, **kwargs: Any) -> object: ...
 
 
@@ -65,8 +87,9 @@ class CostBoundOpenAIClient:
         operation: ResearchCostOperation,
         *,
         on_settlement: Callable[[CostStage, dict[str, Any], int], None] | None = None,
+        on_response: Callable[[ProviderResponseMetadata], None] | None = None,
     ) -> None:
-        self._on_settlement = on_settlement
+        self._on_settlement, self._on_response = on_settlement, on_response
         operation.policy.check_execution()
         if SDK_VERSION not in ("2.54.0",):
             raise ResearchCostUnavailable()
@@ -137,7 +160,9 @@ class CostBoundOpenAIClient:
             "instructions": instructions,
             "input": input,
             "text": {"format": type_to_text_format_param(text_format)},
-            "store": False,
+            # The website server owns its pre-V1.0 retention override. The core
+            # provider keeps its ordinary-client no-storage request unchanged.
+            "store": WEBSITE_RESPONSE_STORAGE,
             "stream": False,
             "background": False,
             "truncation": "disabled",
@@ -152,6 +177,7 @@ class CostBoundOpenAIClient:
         policy.check_request(stage, request)
         self._admission.dispatch(self._operation, stage)
         # Dispatch commit is confirmed above; this is the only external attempt.
+        provider_request_id = None
         try:
             if isinstance(self._client, SyncAPIClient):
                 # SDK model construction can coerce bool/string/float counters.
@@ -159,6 +185,7 @@ class CostBoundOpenAIClient:
                 wire = cast(OpenAI, self._client).responses.with_raw_response.create(
                     **request
                 )
+                provider_request_id = wire.http_response.headers.get("x-request-id")
                 raw = wire.http_response.json()
             else:
                 response = cast(_CreateResponses, self._client.responses).create(
@@ -172,6 +199,26 @@ class CostBoundOpenAIClient:
         except Exception:
             raise ResearchCostUncertain() from None
         amount = policy.usage_cost(stage, raw)
+        # Observe before settlement/structured validation so failed results retain
+        # a lookup reference. A sink failure cannot discard usage or trigger retry.
+        if self._on_response is not None:
+            metadata = ProviderResponseMetadata(
+                stage=stage,
+                response_id=_provider_id(
+                    raw.get("id") if isinstance(raw, dict) else None, "resp"
+                ),
+                provider_request_id=_provider_id(provider_request_id, "req"),
+                storage_requested=WEBSITE_RESPONSE_STORAGE,
+                storage_observed=(
+                    raw["store"]
+                    if isinstance(raw, dict) and type(raw.get("store")) is bool
+                    else None
+                ),
+            )
+            try:
+                self._on_response(metadata)
+            except Exception:
+                pass
         if amount is None:
             raise ResearchCostUncertain()
         self._admission.settle(operation, stage, amount)

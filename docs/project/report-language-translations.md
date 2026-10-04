@@ -103,9 +103,106 @@ are not yet observed. No live collection/model, report generation/deletion,
 production SQL or credential operation occurred. The ten-game batch remains held
 until known fixes and item3 acceptance; no item29 is added.
 
+### October4 repeated Hollow Knight failures and more precise diagnostics
+
+Role: bounded implementation follow-up under item14. The author requested ten
+new Hollow Knight Simplified Chinese reports, then explicitly asked for stronger
+diagnostics and asked whether OpenAI response storage can help. This is separate
+from the later ten-distinct-game batch; no item29 is added.
+
+Before the author cleared the Library, successful baseline report-ddf8a6720b40
+retained its immutable translation. Four subsequent generation attempts produced three new
+original reports; none of these three translations succeeded:
+
+| Attempt | New original | Outcome / request reference |
+| --- | --- | --- |
+|1|report-0225ca149293|Translation failed after settlement at09:47:08.296557Z; unprotected_digits;13ad432a-300a-4433-a694-0f6ae8f8e570 |
+|2|report-94b6bf1d22fa|Translation failed after settlement at09:52:15.091106Z; unprotected_digits;5c336895-a4e0-4644-9cf3-669a82e4eef9 |
+|3|None|Research503/internal_contract at09:53:53.084921Z;bea7c85d-6a5b-4a30-a666-b4ddc770f068 |
+|4|report-e4299937fea2|Translation failed after settlement at09:57:16.189425Z; protected_anchor;f98620e8-e21c-48d2-84f6-e4796300b63a |
+
+Attempt3 extraction and synthesis both settled, totaling2149100 usd_nano,
+before the internal result rejection. It created no report and started no
+translation. This evidence does not establish an OpenAI outage or the exact
+failed validator. The other failures establish rejection categories, not the
+offending translated phrases. Complete provider replies were not retained.
+At that observation browser capacity was4/unlimited; owner identity was not
+independently rechecked. The author later reported deleting all four reports and
+explicitly authorized a fresh batch of ten Hollow Knight reports plus translations
+after storage is enabled for all three model stages. That replaces the remaining
+seven-run plan. Earlier report identifiers, failure evidence and cost receipts
+remain historical; do not claim the deleted originals are still in the Library.
+The fresh batch is0/10 and no request is in flight.
+
+New content-free diagnostics bind translation failures to an existing validated
+fact/claim ID and its zero-based original-unit index. They count expected,
+missing, extra and malformed anchors and digits outside anchors, without logging
+source values or reply text. Existing validation, one-call execution and immutable
+originals are unchanged. Result diagnostics now traverse at most eight exception
+links, include internal-contract failures, and distinguish duplicate versus
+unknown fact selection. Only finite code-owner locations are emitted; no frame
+locals, complete stack traces, input, arbitrary message or private path is logged.
+These changes cannot retroactively identify missing historical response text.
+
+The baseline's exported36-page v20 passed full-page visual review at60dpi;
+higher-resolution/native-reader/link/Save As acceptance remains open. It exposed
+two remaining reader timestamp paths: critic source-update notes and image
+provenance. Both now use the same readable UTC/date-only formatter, while the
+original appendix stays exact. This follow-up advances the PDF cache/template
+identity to v21; it does not translate or change original evidence.
+
+Local feedback: focused diagnostic and translation tests passed56; changed-file
+Ruff lint/format and strict mypy passed14 files. Earlier PDF feedback passed36/38;
+two new assertions wrongly treated date-only precision as an unformatted
+timestamp. The corrected date-only assertion plus UTC/offset/date/unknown cases
+passed17/17. Initial long-line/import formatting errors were corrected; exact-edit
+guards rejected insertion shapes before writing. Full applicable material CI and
+hosted observation remain pending, not inherited from aa07f4e.
+
+The author subsequently explicitly approved store=true for website research and
+translation until V1.0, including its cost execution layer. This approval replaces
+the earlier proposed test-only storage boundary. The website cost adapter now
+owns a server-side WEBSITE_RESPONSE_STORAGE=true override for extraction,
+synthesis and translation; the request validator requires that exact boolean.
+Ordinary local/legacy provider clients retain store=false. Frozen cost policies,
+rates, reserve/settle semantics, original reports and database schema are unchanged;
+no production migration or credential operation is required.
+
+An openai_response diagnostic associates the HTTP request with finite stage,
+bounded resp_/req_ references, requested storage and the provider's actual boolean
+store field (unknown remains null). It is emitted before settlement/structured
+parsing so invalid outputs retain their lookup reference. Missing metadata or a
+failed diagnostic sink cannot cause retries or erase usage. No response content,
+prompt, cookie, key or complete header object enters ordinary logs.
+
+Official Responses documentation describes Dashboard Logs/API retrieval and
+30-day response-state retention; ZDR can override store=true. Enabling it affects
+future requests only and cannot recover the historical missing replies. Local
+offline feedback passed167 provider/cost/translation checks. An initial command
+named a nonexistent test file and collected no tests; the corrected command passed.
+The HTTP/direct/diagnostic group passed62/66: four translation HTTP cases exposed
+a fake service's outdated execute signature. It now accepts and exercises the
+same response callback; all10 translation HTTP cases passed after correction.
+Changed-file lint/format and strict mypy passed25 files. Complete local suites
+were NOT RERUN - CI-owned. Material CI/deployment and actual provider-storage
+readback remain pending.
+
+V1.0 exit check: before releasing V1.0, turn this temporary server policy off and
+verify all three request stages send store=false, or obtain an explicit replacement
+retention decision. Do not silently carry the diagnostic exception into V1.0.
+Turning it off does not delete already stored responses; their provider retention
+and any explicit deletion remain separate. This item is linked from the release
+authority. No release, new source-use permission, account admission or extra model
+attempt is authorized by enabling storage.
+
+Official references checked October4:
+[response state and Dashboard Logs](https://developers.openai.com/api/docs/guides/conversation-state),
+[data retention and ZDR](https://developers.openai.com/api/docs/guides/your-data#v1responses).
+Ordinary request logs continue to exclude raw inputs and model responses.
+
 ### October4 hosted follow-up and diagnostic refinement
 
-Role: bounded implementation follow-up. Subsequent full CI and deployment
+Role: earlier bounded implementation follow-up. Subsequent full CI and deployment
 receipts are recorded in the current handoff and ledger; the preceding checkpoint
 is historical, not the latest deployment status.
 

@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import io
-from datetime import timedelta
+from datetime import UTC, date, datetime, timedelta, timezone
 from pathlib import Path
 from string import Formatter
 
@@ -56,6 +56,13 @@ def test_guidance_preserves_scope_counts_time_and_exact_appendix(
             for n in notes["pricing_and_promotions"]
         )
     assert any("amountInt" in n for n in notes["pricing_and_promotions"])
+    assert value.critic_evidence is not None
+    updated_at = value.critic_evidence.projection.provider_updated_at
+    assert updated_at is not None
+    critic_notes = notes["professional_critic_evaluation"]
+    assert any(reader_timestamp(updated_at) in note for note in critic_notes)
+    # This fixture supplies a date only; formatting must not invent a clock.
+    assert any(note.endswith(f"{updated_at}。") for note in critic_notes)
     for outcome in value.outcomes:
         row = next(
             n
@@ -147,6 +154,49 @@ def test_guidance_unknown_is_not_zero_and_stale_is_saved_time(
         localized_guidance(value.model_copy(update={"presentation": None}), prices)
         == ()
     )
+
+
+@pytest.mark.parametrize("language", ["en", "zh-CN", "zh-TW"])
+@pytest.mark.parametrize(
+    ("updated_at", "expected"),
+    [
+        (datetime(2026, 10, 4, 8, 27, 4, 464000, UTC), "2026-10-04 08:27 UTC"),
+        (
+            datetime(2026, 10, 4, 4, 27, 4, 464000, timezone(timedelta(hours=-4))),
+            "2026-10-04 08:27 UTC",
+        ),
+        (date(2026, 10, 4), "2026-10-04"),
+        (None, None),
+    ],
+)
+def test_critic_note_formats_only_known_timestamp_precision(
+    language: ReportLanguage, updated_at: date | None, expected: str | None
+) -> None:
+    raw, presentation = localized(canonical("reader-boundaries"), language)
+    saved = JointReportExport.model_validate_json(raw)
+    assert saved.critic_evidence is not None
+    evidence = saved.critic_evidence.model_copy(
+        update={
+            "projection": saved.critic_evidence.projection.model_copy(
+                update={"provider_updated_at": updated_at}
+            )
+        }
+    )
+    value = saved.model_copy(
+        update={"critic_evidence": evidence, "presentation": presentation}
+    )
+    before = value.model_dump_json()
+    section = next(
+        s
+        for s in value.report.sections
+        if s.section_id == "professional_critic_evaluation"
+    )
+    note = reader_notes(value, section)[-1]
+    label = {"en": "Source update", "zh-CN": "来源更新时间", "zh-TW": "來源更新時間"}
+    unknown = "Unknown" if language == "en" else "未知"
+    separator, stop = (": ", ".") if language == "en" else ("：", "。")
+    assert note == f"{label[language]}{separator}{expected or unknown}{stop}"
+    assert value.model_dump_json() == before
 
 
 def test_copy_parameters_and_unknown_image_status_are_preserved() -> None:

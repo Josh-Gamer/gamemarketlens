@@ -27,6 +27,9 @@ LUNA_PRICING: Literal["openai-direct-gpt6-luna-standard-2026-09-23-v1"] = (
 LUNA_SHORT_RATES = (100, 10, 125, 500)
 LUNA_LONG_RATES = (200, 20, 250, 750)
 STAGES = ("extraction", "synthesis")
+# Author-approved October 4 diagnostic retention, until the V1.0 release review.
+# Website execution only; frozen cost receipts and ordinary clients are unchanged.
+WEBSITE_RESPONSE_STORAGE = True
 type CostStage = Literal["extraction", "synthesis", "translation"]
 
 
@@ -197,7 +200,7 @@ class ResearchCostPolicy(BaseModel):
             }
             | expected_reasoning
             or request["model"] != self.model
-            or request["store"] is not False
+            or request["store"] is not WEBSITE_RESPONSE_STORAGE
             or request["stream"] is not False
             or request["background"] is not False
             or request["truncation"] != "disabled"

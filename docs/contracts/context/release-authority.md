@@ -4,6 +4,13 @@ Retained contract/reference paragraphs from PROJECT_PHASE_CONTEXT.md lines 264â€
 
 ## Current v1.0 release-critical authority
 
+October4 diagnostic-retention amendment: the author permits website OpenAI
+response storage until V1.0. The [item14 execution record](../../project/report-language-translations.md#october4-repeated-hollow-knight-failures-and-more-precise-diagnostics)
+owns its exact scope and exit check. Before V1.0, disable the temporary
+WEBSITE_RESPONSE_STORAGE policy and verify extraction/synthesis/translation send
+store=false, or record an explicitly approved replacement retention decision.
+This does not pass or replace any independent release gate below.
+
 [Phase 6G-G17AH](../../phase_6g_g17ah_v1_release_critical_scope_and_restricted_auth0_provisioning_profile.md)
 owns current release dependencies and the restricted Auth0 provisioning profile.
 Generic proof coverage expansion is paused by default (zero scheduled slices).

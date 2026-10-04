@@ -83,8 +83,14 @@ class JointSynthesisContent(Closed):
 
 
 def _unique_subset(values: tuple[str, ...], allowed: set[str]) -> None:
-    if len(values) != len(set(values)) or not set(values).issubset(allowed):
-        raise JointStop("internal_contract")
+    if len(values) != len(set(values)):
+        raise JointStop("internal_contract") from ValueError(
+            "Joint selection contains duplicate fact identifiers."
+        )
+    if not set(values).issubset(allowed):
+        raise JointStop("internal_contract") from ValueError(
+            "Joint selection contains unknown fact identifiers."
+        )
 
 
 def _claim(section: JointSectionId, fact: JointFact) -> JointClaim:

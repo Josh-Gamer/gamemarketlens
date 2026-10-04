@@ -22,6 +22,7 @@ from game_market_intel.api.bff_report_translation_runtime import (
 from game_market_intel.api.request_diagnostics import RequestDiagnostics
 from game_market_intel.publication.engine import PdfEngine
 from game_market_intel.publication.model import Publication
+from game_market_intel.research_reports.cost_provider import ProviderResponseMetadata
 from game_market_intel.research_reports.joint_report import JointReportExport
 from game_market_intel.research_reports.providers.openai_provider import OpenAIClient
 from game_market_intel.research_reports.report_language import (
@@ -139,9 +140,14 @@ class FakeTranslation(OwnedReportTranslationService):
         client: OpenAIClient,
         prior_attempt: UUID | None = None,
         cancelled: Callable[[], bool] = lambda: False,
+        on_response: Callable[[ProviderResponseMetadata], None] | None = None,
     ) -> TranslationView:
         assert self.memory.active == 0 and not cancelled()
         assert prior_attempt is None
+        assert on_response is not None
+        on_response(
+            ProviderResponseMetadata("translation", "resp_synthetic", None, True, True)
+        )
         self.calls += 1
         view = self.read(owner, report_id)
         units = translation_sources(

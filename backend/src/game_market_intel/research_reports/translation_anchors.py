@@ -39,10 +39,32 @@ _MONEY = rf"(?:{_CURRENCY}{_SPACE}{_QUANTITY}|{_QUANTITY}{_SPACE}{_CURRENCY})"
 _SOURCE = re.compile(f"{SOURCE_LINK_PATTERN}|{_MONEY}|{_QUANTITY}|{re.escape(_PREFIX)}")
 
 
+class TranslationUnitFailure(ValueError):
+    """Only a bound unit reference and counts; never source or translated text."""
+
+    def __init__(self, unit_id: str, unit_index: int, counts: dict[str, int]) -> None:
+        super().__init__("Translation unit validation failed.")
+        self.unit_id, self.unit_index, self.counts = unit_id, unit_index, counts
+
+
 @dataclass(frozen=True, slots=True)
 class ProtectedTranslation:
+    # Source values stay in the operation, outside diagnostic metadata.
     original: str
     anchors: tuple[tuple[str, str], ...]
+
+    def diagnostic_counts(self, translated: str) -> dict[str, int]:
+        """Count token failures without returning tokens, values or reply text."""
+        expected = Counter(token for token, _ in self.anchors)
+        observed = Counter(_TOKEN.findall(translated))
+        outside = _TOKEN.sub("", translated)
+        return {
+            "anchors_expected": expected.total(),
+            "anchors_missing": (expected - observed).total(),
+            "anchors_extra": (observed - expected).total(),
+            "unprotected_digits": len(re.findall(r"[0-9]", outside)),
+            "malformed_prefixes": outside.count(_PREFIX),
+        }
 
     def restore(self, translated: str) -> str:
         """Require each exact token once before restoring its saved source value."""

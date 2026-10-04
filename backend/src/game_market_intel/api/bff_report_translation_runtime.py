@@ -6,7 +6,10 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from uuid import UUID
 
-from game_market_intel.research_reports.providers.openai_provider import OpenAIClient
+from game_market_intel.api.request_diagnostics import diagnostic_provider_response
+from game_market_intel.research_reports.providers.openai_provider import (
+    OpenAIClient,
+)
 from game_market_intel.services.owned_report_translation import (
     OwnedReportTranslationService,
     TranslationView,
@@ -37,6 +40,7 @@ class BffReportTranslationRuntime:
                 client=client,
                 prior_attempt=prior_attempt,
                 cancelled=cancelled,
+                on_response=diagnostic_provider_response,
             )
         finally:
             close()

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from game_market_intel.publication.copy import publication_text
+from game_market_intel.publication.dates import reader_timestamp
 from game_market_intel.publication.guidance import localized_guidance
 from game_market_intel.research_reports.joint_contract import JointSection
 from game_market_intel.research_reports.joint_report import JointReportExport
@@ -102,7 +103,9 @@ def reader_notes(value: JointReportExport, section: JointSection) -> tuple[str, 
             ),
             copy(
                 "Source update: {time}.",
-                time=str(p.provider_updated_at or copy("Unknown")),
+                time=reader_timestamp(p.provider_updated_at)
+                if p.provider_updated_at is not None
+                else copy("Unknown"),
             ),
         )
     return localized_guidance(value, section)

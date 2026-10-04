@@ -21,6 +21,9 @@ from game_market_intel.research_reports.report_language import (
     TranslationSource,
     translation_sources,
 )
+from game_market_intel.research_reports.translation_anchors import (
+    TranslationUnitFailure,
+)
 from tools.verification.publication_fixtures import canonical
 
 
@@ -146,7 +149,7 @@ def test_failed_translation_does_not_repeat_or_mutate_completed_research(
     before = original.model_dump_json()
     events: list[str] = []
     model = TranslationModel(events, fault)
-    with pytest.raises((ProviderExecutionError, ValueError)):
+    with pytest.raises((ProviderExecutionError, ValueError)) as captured:
         translate_joint_report(
             original,
             "zh-CN",
@@ -157,6 +160,16 @@ def test_failed_translation_does_not_repeat_or_mutate_completed_research(
     assert events == ["authorized", "request"]
     assert len(model.requests) == 1
     assert original.model_dump_json() == before
+    if fault in {"number", "anchor", "controls"}:
+        error = captured.value
+        assert isinstance(error, TranslationUnitFailure)
+        first = json.loads(model.requests[0]["input"])["translation_units"][0]
+        assert error.unit_id == first["unit_id"]
+        assert error.unit_index == 0
+        assert error.counts["anchors_expected"] == len(first["protected_anchors"])
+        assert error.counts["unprotected_digits"] == (5 if fault == "number" else 0)
+        assert error.counts["anchors_extra"] == (1 if fault == "anchor" else 0)
+        assert error.__cause__ is not None
 
 
 def test_denied_stage_stops_before_model(original: JointReportExport) -> None:

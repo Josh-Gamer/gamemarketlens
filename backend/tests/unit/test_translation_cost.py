@@ -100,6 +100,7 @@ def test_third_request_settlement_failure_and_reuse(
         model.requests.append(request)
         assert request["text"]["format"]["name"] == "JointTranslationContent"
         assert request["max_output_tokens"] == 128
+        assert request["store"] is True
         if fault == "timeout":
             raise TimeoutError("Synthetic only")
         content: dict[str, Any] = (

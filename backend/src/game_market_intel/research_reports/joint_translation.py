@@ -20,7 +20,10 @@ from game_market_intel.research_reports.report_language import (
     ReportTranslation,
     translation_sources,
 )
-from game_market_intel.research_reports.translation_anchors import protect_translation
+from game_market_intel.research_reports.translation_anchors import (
+    TranslationUnitFailure,
+    protect_translation,
+)
 from game_market_intel.sources.itad_projection import Closed
 
 TRANSLATION_PROMPT_VERSION = "joint-report-translation-v1"
@@ -109,16 +112,27 @@ def translate_joint_report(
     ids = tuple(row.unit_id for row in translated.translations)
     if len(set(ids)) != len(ids) or set(ids) != allowed.keys():
         raise ValueError("Translation output differs from its original units.")
+    unit_indexes = {key: index for index, key in enumerate(allowed)}
+    restored: list[ReportTranslation] = []
+    for row in translated.translations:
+        protected_unit = protected[row.unit_id]
+        try:
+            restored.append(
+                ReportTranslation(
+                    unit_id=row.unit_id,
+                    original_sha256=allowed[row.unit_id].sha256,
+                    text=protected_unit.restore(row.text),
+                )
+            )
+        except ValueError as error:
+            raise TranslationUnitFailure(
+                row.unit_id,
+                unit_indexes[row.unit_id],
+                protected_unit.diagnostic_counts(row.text),
+            ) from error
     result = JointReportPresentation(
         language=language,
-        translations=tuple(
-            ReportTranslation(
-                unit_id=row.unit_id,
-                original_sha256=allowed[row.unit_id].sha256,
-                text=protected[row.unit_id].restore(row.text),
-            )
-            for row in translated.translations
-        ),
+        translations=tuple(restored),
         untranslated_unit_ids=missing,
         coverage="partial" if missing else "complete",
     )

@@ -20,7 +20,10 @@ from game_market_intel.research_reports.cost_policy import (
     ResearchCostUnavailable,
     ResearchCostUncertain,
 )
-from game_market_intel.research_reports.cost_provider import CostBoundOpenAIClient
+from game_market_intel.research_reports.cost_provider import (
+    CostBoundOpenAIClient,
+    ProviderResponseMetadata,
+)
 from game_market_intel.research_reports.joint_report import JointReportExport
 from game_market_intel.research_reports.joint_translation import translate_joint_report
 from game_market_intel.research_reports.providers.openai_provider import OpenAIClient
@@ -175,6 +178,7 @@ class OwnedReportTranslationService:
         client: OpenAIClient,
         prior_attempt: UUID | None = None,
         cancelled: Callable[[], bool] = lambda: False,
+        on_response: Callable[[ProviderResponseMetadata], None] | None = None,
     ) -> TranslationView:
         """One author action; only a known failed prior permits a new attempt."""
         if cancelled():
@@ -224,7 +228,9 @@ class OwnedReportTranslationService:
                 original.critic_evidence,
             )
             model = (
-                CostBoundOpenAIClient(client, execution, operation)
+                CostBoundOpenAIClient(
+                    client, execution, operation, on_response=on_response
+                )
                 if any(unit.model_eligible for unit in units)
                 else None
             )

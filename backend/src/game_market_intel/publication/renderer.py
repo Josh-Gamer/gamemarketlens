@@ -1060,7 +1060,8 @@ class _Layout:
             )
             self.paragraph(
                 f"{p.width} x {p.height}px; requested {p.size}; "
-                f"fetched {p.fetched_at}.\nReceived SHA-256: {p.received_sha256}\n"
+                f"fetched {reader_timestamp(p.fetched_at)}.\n"
+                f"Received SHA-256: {p.received_sha256}\n"
                 f"Embedded safe-image SHA-256: {p.safe_sha256}\n"
                 f"Use basis: {p.use_basis}",
                 size=9,

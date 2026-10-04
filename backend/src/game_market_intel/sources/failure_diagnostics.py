@@ -34,6 +34,11 @@ _COMPONENTS.update(
             "storage.postgresql.joint_registry",
             "storage.postgresql.research_cost",
             "research_reports.controlled_research",
+            "api.bff_joint_runtime",
+            "services.joint_game_evidence",
+            "research_reports.joint_synthesis",
+            "research_reports.joint_report",
+            "research_reports.cost_provider",
         )
     }
 )

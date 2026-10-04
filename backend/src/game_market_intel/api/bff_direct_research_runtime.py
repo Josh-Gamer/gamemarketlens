@@ -52,6 +52,7 @@ from game_market_intel.api.igdb_wikidata_game_profile_report import (
     selected_igdb_wikidata_research_report_run_data,
 )
 from game_market_intel.api.report_history import automatic_report_history_save_request
+from game_market_intel.api.request_diagnostics import diagnostic_provider_response
 from game_market_intel.api.wikidata_game_profile_report import (
     selected_wikidata_research_report_run_data,
 )
@@ -689,6 +690,7 @@ class _PaidResearchExecution:
                 runtime._client,
                 admission,
                 self.operation,
+                on_response=diagnostic_provider_response,
                 on_settlement=(
                     runtime._observation.settled
                     if runtime._observation is not None

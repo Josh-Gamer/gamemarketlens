@@ -154,8 +154,18 @@ the author notice per row. Code inspection is not saved-report/live acceptance.
 Phase two is the already-authorized new ten-game generation/translation/PDF
 regression batch, including007, after known defects and edition work pass.
 
-Item27: Account page and quick sign-in/out menu was approved October2. The
-[account/login implementation record](account-login-experience.md) tracks the
+October4 follow-up authority: after the author deleted the four Hollow Knight
+reports, item14 now has a fresh ten-report/translation diagnostic batch, starting
+only after extraction, synthesis and translation all enable OpenAI storage.
+This is separate from the later ten-distinct-game batch. Item27 must show the
+authenticated account email on the account page and within the expanded status
+menu, preserving the stable-width header trigger. Item28 must derive preparation
+capacity copy from actual server product policy: exempt test accounts must not
+see the five-slot limit, while ordinary accounts retain the five-report/manual
+retention wording. These are requested follow-ups, not completed acceptance.
+
+Item27: Account page and quick sign-in/out menu was approved October2.
+The [account/login implementation record](account-login-experience.md) tracks the
 corrected initial delivery's successful CI/deployment/hosted flows and the
 subsequent layout/clarity refinement. Current login appears once, other-login
 management is folded, missing browser/OS fields are omitted, device-local times

@@ -352,12 +352,13 @@ class SyntheticModel:
         schema = getattr(schemas, name)
         stage = "synthesis" if name == "ReportFactSelectionPlan" else "extraction"
         assert request["max_output_tokens"] == self.costs.policy.output_limit(stage)
+        assert request["store"] is True
         parsed = self.parse(
             model=request["model"],
             instructions=request["instructions"],
             input=request["input"],
             text_format=schema,
-            store=request["store"],
+            store=False,  # The reusable ordinary-client fixture stays no-store.
         )
         return {
             "id": "resp_synthetic",

@@ -16,7 +16,14 @@ from uuid import uuid4
 from pydantic import ValidationError
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
-from game_market_intel.research_reports.joint_contract import JointStop, StopReason
+from game_market_intel.research_reports.cost_provider import ProviderResponseMetadata
+from game_market_intel.research_reports.joint_contract import (
+    JointStop,
+    StopReason,
+)
+from game_market_intel.research_reports.translation_anchors import (
+    TranslationUnitFailure,
+)
 from game_market_intel.sources.failure_diagnostics import source_failure_trace
 
 HEADER = b"x-gml-request-id"
@@ -68,7 +75,22 @@ def request_reference() -> dict[str, str]:
     return {} if trace is None else {"request_id": trace.request_id}
 
 
+def diagnostic_provider_response(metadata: ProviderResponseMetadata) -> None:
+    """Associate provider lookup IDs with this HTTP request, including failures."""
+    trace = _current.get()
+    if trace is not None:
+        trace.emit(
+            "openai_response",
+            model_stage=metadata.stage,
+            response_id=metadata.response_id,
+            provider_request_id=metadata.provider_request_id,
+            storage_requested=metadata.storage_requested,
+            storage_observed=metadata.storage_observed,
+        )
+
+
 def diagnostic_stage(phase: str) -> None:
+    """Move the finite HTTP operation phase forward."""
     if phase not in _PHASES:
         raise ValueError("Invalid diagnostic stage.")
     trace = _current.get()
@@ -78,6 +100,8 @@ def diagnostic_stage(phase: str) -> None:
 
 
 _RESULT_REASONS = {
+    "Joint selection contains duplicate fact identifiers.": "fact_selection_duplicate",
+    "Joint selection contains unknown fact identifiers.": "fact_selection_unknown",
     "Duplicate joint critic selection.": "critic_duplicate",
     "Joint critic selections must reference joint facts.": "critic_id_format",
     "Critic original was changed.": "critic_original_mismatch",
@@ -91,6 +115,7 @@ _RESULT_REASONS = {
     "Critic opinion failed its bounded trust filter.": "critic_opinion_filter",
 }
 _RESULT_PHASES = {
+    "_unique_subset": "fact_selection",
     "synthesize_joint": "joint_result",
     "validate_selection": "critic_selection",
     "validate_facts": "critic_fact_integrity",
@@ -104,36 +129,48 @@ def diagnostic_result_failure(error: Exception) -> None:
     trace = _current.get()
     if trace is None:
         return
-    phase = "result_validation"
-    current = error.__traceback__
-    while current is not None:
-        name = current.tb_frame.f_code.co_name
-        if name in _RESULT_PHASES:
-            phase = _RESULT_PHASES[name]
-        current = current.tb_next
-    reason = "unclassified"
-    kind = "other"
-    if isinstance(error, ValidationError):
-        kind = "schema_validation"
-        issues = error.errors(include_input=False, include_url=False)
-        for issue in issues:
-            inner = issue.get("ctx", {}).get("error")
-            if isinstance(inner, ValueError):
-                reason = _RESULT_REASONS.get(str(inner), reason)
-            issue_type = issue.get("type")
-            if reason == "unclassified" and issue_type in {
-                "too_long",
-                "too_short",
-                "string_too_long",
-                "missing",
-                "extra_forbidden",
-                "literal_error",
-                "string_pattern_mismatch",
-            }:
-                reason = "schema_" + issue_type
-    elif isinstance(error, ValueError):
-        kind = "value_validation"
-        reason = _RESULT_REASONS.get(str(error), reason)
+    phase, reason, kind = "result_validation", "unclassified", "other"
+    current: BaseException | None = error
+    seen: set[int] = set()
+    for _ in range(8):
+        if current is None or id(current) in seen:
+            break
+        seen.add(id(current))
+        frame = current.__traceback__
+        while frame is not None:
+            phase = _RESULT_PHASES.get(frame.tb_frame.f_code.co_name, phase)
+            frame = frame.tb_next
+        if isinstance(current, ValidationError):
+            kind = "schema_validation"
+            for issue in current.errors(
+                include_input=False, include_url=False, include_context=False
+            ):
+                code, message = issue.get("type"), issue.get("msg")
+                known = (
+                    _RESULT_REASONS.get(message.removeprefix("Value error, "))
+                    if code == "value_error" and type(message) is str
+                    else None
+                )
+                if known is not None:
+                    reason = known
+                elif reason == "unclassified" and code in {
+                    "too_long",
+                    "too_short",
+                    "string_too_long",
+                    "string_too_short",
+                    "missing",
+                    "extra_forbidden",
+                    "literal_error",
+                    "string_pattern_mismatch",
+                    "value_error",
+                }:
+                    reason = "schema_" + str(code)
+        elif type(current) is ValueError and len(current.args) == 1:
+            kind = "value_validation"
+            message = current.args[0]
+            if type(message) is str:
+                reason = _RESULT_REASONS.get(message, reason)
+        current = current.__cause__ or current.__context__
     trace.emit(
         "result_validation_failed",
         validation_phase=phase,
@@ -186,12 +223,33 @@ def diagnostic_translation_failure(
         "uncertain",
     }
     phase, reason = "translation_execution", "unclassified"
+    unit: dict[str, object] = {}
     current: BaseException | None = error
     visited: set[int] = set()
     for _ in range(8):
         if current is None or id(current) in visited:
             break
         visited.add(id(current))
+        if type(current) is TranslationUnitFailure:
+            unit_id = current.unit_id
+            index = current.unit_index
+            if (
+                type(unit_id) is str
+                and re.fullmatch(r"(?:fact|claim)-[0-9a-f]{12}", unit_id)
+                and type(index) is int
+                and 0 <= index < 64
+            ):
+                unit = {"unit_id": unit_id, "unit_index": index}
+                for key in (
+                    "anchors_expected",
+                    "anchors_missing",
+                    "anchors_extra",
+                    "unprotected_digits",
+                    "malformed_prefixes",
+                ):
+                    value = current.counts.get(key)
+                    if type(value) is int and 0 <= value <= 262_144:
+                        unit[key] = value
         frame = current.__traceback__
         while frame is not None:
             phase = phases.get(frame.tb_frame.f_code.co_name, phase)
@@ -237,6 +295,7 @@ def diagnostic_translation_failure(
         progress=progress
         if type(progress) is str and progress in known_progress
         else "unknown",
+        **unit,
     )
 
 
@@ -257,6 +316,8 @@ def diagnostic_research_failure(error: Exception) -> None:
         reason=reason,
         locations=source_failure_trace(error),
     )
+    if reason == "internal_contract":
+        diagnostic_result_failure(error)
 
 
 def response_reference(scope: Scope) -> list[tuple[bytes, bytes]]:
