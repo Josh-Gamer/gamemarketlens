@@ -198,6 +198,12 @@ and new action; browser Back/Forward does not replay it. The application never
 collects a password. Login-domain adoption and existing account bindings retain
 their separate migration acceptance.
 
+For a new account prepared by the author, complete email verification and use
+**Activate a prepared account** in **Registration, verification & account help**
+on Account after the author arranges activation. Later visits use ordinary
+**Sign in**. Activation does not grant research qualification or open public
+registration; server-side eligibility checks still apply.
+
 **Account** shows the current login once, with timestamps in the viewing device's
 time zone and explicit offsets. Original UTC timestamps remain in the time
 elements' diagnostic titles. Technical IDs and credential replacement stay in

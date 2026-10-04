@@ -39,6 +39,8 @@ function AccountPanel({ account, expanded = false, statusOnly = false, onOpen, o
   const [securityOpen, setSecurityOpen] = useState(false);
   const [capability, setCapability] = useState<{ account: AccountSession; value: PublicSignupCapability } | null>(null);
   const publicSignup = capability?.account === account ? capability.value : null;
+  const activationVisible = useRef(false);
+  activationVisible.current = !statusOnly && publicSignup === "disabled";
   useEffect(() => {
     if (state.status !== "anonymous") return;
     let current = true;
@@ -176,7 +178,17 @@ function AccountPanel({ account, expanded = false, statusOnly = false, onOpen, o
         <p><UiText text={"GameMarketLens does not receive your password or email verification code. Complete these steps on the identity page."} /></p>
         <p><UiText text={"If a verification email has not arrived, check your spam folder and use the options offered on that identity page. GameMarketLens cannot confirm that an email was sent."} /></p>
         <p><UiText text={"If you return here without access, the flow may be incomplete or expired. Start a new flow; an old verification link or callback cannot sign you in here."} /></p>
-        <p>{publicSignup === "enabled" ? <UiText text={"For first activation, choose Create account again, then use your existing identity account on the secure page if you already registered. Switching from Sign in to registration on that page does not activate your GameMarketLens account."} /> : <UiText text={"If your identity account was prepared for you but has never opened GameMarketLens, ask the author for the controlled activation path. Ordinary Sign in cannot create your first GameMarketLens binding."} />}</p>
+        {publicSignup === "enabled" || publicSignup === "disabled" ? <p>{publicSignup === "enabled" ? <UiText text={"For first activation, choose Create account again, then use your existing identity account on the secure page if you already registered. Switching from Sign in to registration on that page does not activate your GameMarketLens account."} /> : <UiText text={"If the author has prepared your account and arranged activation, verify your email, then activate it below. Use ordinary Sign in on later visits. Public registration remains closed."} />}</p> : null}
+        {publicSignup === "disabled" ? <Button type="button" disabled={state.busy}
+          onClick={() => {
+            const current = account.snapshot();
+            if (current.status !== "anonymous" || current.busy || !activationVisible.current) return;
+            document.getElementById("account-session-status")?.focus({ preventScroll: true });
+            void account.startAuthorization("signUp", (url) => {
+              if (!mounted.current || !activationVisible.current) throw new Error("Activation view changed.");
+              window.location.assign(url);
+            });
+          }}><UiText text={"Activate a prepared account"} /></Button> : null}
         <p><UiText text={"To reset your password, choose Sign in and use password recovery on the secure login page. Then return here and sign in again. A password reset does not necessarily end your other GameMarketLens logins."} /></p>
         <p><UiText text={"Account activation starts an empty personal report space, with up to five saved reports. It does not grant research access, model credit or source permissions. Research availability is controlled separately."} /></p>
       </details>

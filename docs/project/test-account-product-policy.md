@@ -1,6 +1,7 @@
 # Eight designated test accounts and public-product policy
 
-Status: approved scope and implementation record; not deployed or adopted.
+Status: implementation/evidence record; policy code is deployed, production
+schema/enrollment and live acceptance remain open.
 Starting pushed main: cb595bb2d7179c3cddb495b3f552c8d893e37c93.
 This is the primary record for backlog item28. The user's current active Goal
 supersedes only the earlier item28 wording that could be read as a capacity-only
@@ -56,10 +57,12 @@ an exemptible product rule.
 
 ## Required acceptance and status
 
-Implementation and focused local acceptance are complete; material CI, production
-adoption and live acceptance remain open. The five designated account addresses
-or the location of their private list are still awaited. Installing this additive
-migration leaves the eight-place register empty.
+Policy implementation, complete material CI and deployment are confirmed below.
+The user supplied five designated addresses, created their identities through the
+normal provider UI and completed email verification. All five VERIFIED states
+were independently read back on October4 UTC. First application binding, production
+adoption and live qualification acceptance remain open. Installing the additive
+migration alone leaves the eight-place register empty.
 
 Required proof includes all eight exact slots and ninth-owner rejection; grant
 privileges; missing/disabled/mismatched identity denial; no expiry; several product
@@ -217,8 +220,63 @@ All63 cases in the ten affected modules and their Ruff checks pass locally.
 Corrected material CI must complete before acceptance; a backend-only push's
 scope-skipped frontend/extension steps cannot close the earlier unrun gates.
 
-Private membership provisioning and all eight live identity/qualification checks
-remain outstanding. No production migration,
-credential collection, account creation, enrollment or new ten-game run has
-occurred in this slice. Historical custody deadlines are neither deleted nor
-extended; synthetic test outputs are separate from retained real-provider data.
+At that pre-delivery checkpoint, private provisioning and all eight live checks
+remained outstanding; no production migration, credential collection, account
+creation, enrollment or new ten-game run had occurred. The dated continuation
+below supersedes only account-creation/verification and delivery status.
+Historical custody deadlines are neither deleted nor extended; synthetic test
+outputs stay separate from retained real-provider data.
+
+## Controlled activation continuation — October4 UTC
+
+Corrected policy259156117a4d1cbcb682343f65092401211e2ebe passed full
+CI37167758949/job111334663807:10910 backend/two existing skips,1051 frontend,
+162 extension,761-file dual-platform typing, lint, CLI and all builds. Render
+reported dep-db0qr0bm8hqs73dcribg live at01:37:34 UTC. Later status20ffa2b
+also deployed; these observations do not constitute r11tp0040 adoption.
+
+The five designated identities were created by the user, who entered and
+submitted their passwords. Each received one verification-mail request. The user
+completed email verification; each exact provider record now reads VERIFIED.
+No verification flag was manually overridden. The private identity receipt stays
+in the external task enrollment directory, outside Git. Application first
+bindings and the independently reviewed three existing bindings are still needed.
+
+The existing controlled sign_up backend flow lacked an ordinary UI entry while
+public signup was disabled. Account help now offers **Activate a prepared
+account** only to anonymous users after a strictly disabled public capability
+response. Unknown/malformed capability offers neither this button nor a promise
+of a button below. The action uses existing explicit same-origin authorization,
+busy coalescing and final identity checks. It does not enable provider signup,
+change the registration gate, create a research grant or bypass first-binding
+rules. A late response cannot navigate after the account view has unmounted or
+become status-only. Three-language copy explains subsequent ordinary sign-in.
+
+Focused feedback passed18 signup cases and24 related account/navigation cases;
+frontend typechecking passed. The first four-file run passed41/42: a test
+incorrectly expected a native closed details descendant to be absent from DOM.
+The corrected assertion checks actual invisibility and the closed details state;
+all18 owning cases then passed, including after the unknown-capability copy fix.
+The earlier root-directory npm probe failed because package.json is in frontend;
+a corrected working-directory probe succeeded. No dependency repair occurred.
+Complete local suites were NOT RERUN — CI-owned for this correction.
+
+Offline browser acceptance covers English/Simplified/Traditional at320/390/640
+CSS pixels, light/dark presentation, keyboard details/button entry and safe
+failure focus on account-session-status. The initial fixture URL omitted /dist/
+and rendered unavailable startup with no API requests; it was corrected.
+A native summary AX role did not match the DOM locator, and the language select
+was absent after responsive collapse; observed text and fixture navigation
+resolved those checks. No production request was made. The initial long-lived
+network sample was truncated; a fresh complete sample contained105 requests,
+all to127.0.0.1:5173, with no truncation or console warning/error. Native PNG
+captures have checked persisted signatures, IHDR/chunks/dimensions and hashes
+in the private task receipt. Temporary viewport overrides are reset afterward.
+Real Chrome200% is NOT RUN and not mandatory for this bounded help-button change;
+no global type/layout scale, breakpoint, navigation or modal layout changed.
+
+Reviewed AGENTS, handoff, README, architecture and identity/data, positioning,
+walkthrough and sample navigation. Only the affected workflow guide changes;
+other public scope, architecture and samples remain accurate. Production remains
+r10jr0039/SC10; public signup, report inventory, real usage and source authority
+are unchanged. This continuation is necessary item28 work, not a new backlog item.

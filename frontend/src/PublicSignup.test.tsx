@@ -85,7 +85,66 @@ describe("R5 capability and explicit signup", () => {
     expect(navigate).toHaveBeenCalledTimes(1);
     expect(fetcher.mock.calls.filter(([path]) => path.endsWith("/capabilities"))).toHaveLength(1);
   });
-  it("does not turn a late capability into identity or restore a hard-invalidated private space", async () => {
+  it("activates prepared accounts without enabling public signup or granting access", async () => {
+    const started = deferred<Response>();
+    const { account, fetcher } = setup(() => Promise.resolve(json({ public_sign_up_enabled: false })), () => started.promise);
+    await screen.findByText("Self-service registration is not available.");
+    expect(screen.getByRole("button", { name: "Activate a prepared account" })).not.toBeVisible();
+    expect(document.querySelector("details")).not.toHaveAttribute("open");
+    fireEvent.click(screen.getByText("Registration, verification & account help"));
+    const button = screen.getByRole("button", { name: "Activate a prepared account" });
+    expect(screen.queryByRole("button", { name: "Create account" })).not.toBeInTheDocument();
+    expect(fetcher.mock.calls.filter(([path]) => path.endsWith("/sign-up"))).toHaveLength(0);
+    const navigate = vi.fn(), original = account.startAuthorization.bind(account);
+    const authorize = vi.spyOn(account, "startAuthorization").mockImplementation(operation => original(operation, navigate));
+    button.focus(); fireEvent.click(button); fireEvent.click(button);
+    expect(authorize).toHaveBeenCalledExactlyOnceWith("signUp", expect.any(Function));
+    expect(screen.getByRole("status")).toHaveFocus();
+    expect(vi.mocked(fetch).mock.calls.find(([path]) => path === "/api/v1/auth/sign-up")?.[1])
+      .toMatchObject({ method: "POST", body: "{}", credentials: "same-origin", cache: "no-store", redirect: "error" });
+    const url = "https://identity.example.invalid/authorize?state=controlled";
+    await act(async () => { started.resolve(json({ outcome: "authorization_started", authorization_url: url })); });
+    expect(navigate).toHaveBeenCalledExactlyOnceWith(url);
+    expect(account.snapshot().status).not.toBe("authenticated");
+    expect(screen.queryByText("Private space")).not.toBeInTheDocument();
+    expect(fetcher.mock.calls.filter(([path]) => path.endsWith("/sign-up"))).toHaveLength(1);
+    expect(fetcher.mock.calls.some(([path]) => path.endsWith("/sign-in"))).toBe(false);
+  });
+  it.each([true, "false", null, undefined])("hides prepared activation for public or unknown capability %s", async value => {
+    setup(() => Promise.resolve(json({ public_sign_up_enabled: value })));
+    await screen.findByRole("button", { name: "Sign in" });
+    await act(async () => {});
+    fireEvent.click(screen.getByText("Registration, verification & account help"));
+    expect(screen.queryByRole("button", { name: "Activate a prepared account" })).not.toBeInTheDocument();
+  });
+  it("keeps rejected activation closed without automatic retry", async () => {
+    const { account, fetcher } = setup(() => Promise.resolve(json({ public_sign_up_enabled: false })),
+      () => Promise.resolve(new Response(JSON.stringify({ data: null, warnings: [], errors: [{ code: "service_unavailable" }] }),
+        { status: 503, headers: { "Content-Type": "application/json" } })));
+    await screen.findByText("Self-service registration is not available.");
+    fireEvent.click(screen.getByText("Registration, verification & account help"));
+    fireEvent.click(screen.getByRole("button", { name: "Activate a prepared account" }));
+    await screen.findByRole("button", { name: "Check login status" });
+    expect(account.snapshot().status).toBe("unavailable");
+    expect(screen.queryByText("Private space")).not.toBeInTheDocument();
+    expect(fetcher.mock.calls.filter(([path]) => path.endsWith("/sign-up"))).toHaveLength(1);
+  });
+  it("refuses an activation departure after its account view unmounts", async () => {
+    const started = deferred<Response>();
+    const { account, unmount } = setup(() => Promise.resolve(json({ public_sign_up_enabled: false })), () => started.promise);
+    await screen.findByText("Self-service registration is not available.");
+    const original = account.startAuthorization.bind(account);
+    let depart: ((url: string) => void) | undefined;
+    vi.spyOn(account, "startAuthorization").mockImplementation((operation, callback) => {
+      depart = callback; return original(operation, () => undefined);
+    });
+    fireEvent.click(screen.getByText("Registration, verification & account help"));
+    fireEvent.click(screen.getByRole("button", { name: "Activate a prepared account" }));
+    unmount();
+    expect(() => depart!("https://identity.example.invalid/authorize")).toThrow("Activation view changed.");
+    await act(async () => { started.resolve(json({ outcome: "authorization_started", authorization_url: "https://identity.example.invalid/authorize" })); });
+  });
+  it("keeps late capability separate from identity and hard-invalidated private content", async () => {
     const pending = deferred<Response>();
     const { account } = setup(() => pending.promise);
     await screen.findByRole("button", { name: "Sign in" });
