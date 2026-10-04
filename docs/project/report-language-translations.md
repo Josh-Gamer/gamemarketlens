@@ -6,9 +6,66 @@ The preserved draft resumed on codex/report-language-delivery at reconciled
 pushed main40122c1a7ee98ec12d91b214b9ddc37c0ad2f5f5 after item25 live acceptance.
 This is not deployed acceptance or a source/model permission expansion.
 
+## October4 production language-version adoption
+
+Role: current adopted database facts and bounded operation evidence. This advances
+only the schema/security and language-revision storage facts from r11tp0040/SC10
+to r12lv0041/gml-security-v11-language-versions; it does not close real translation,
+provider-storage, PDF or nine-report quality acceptance.
+
+Material09ce4b67566253e86d261f410e81b19c4ab660b0 passed full
+CI37211229790/job111462823573:11015 backend/two existing skips,1127 frontend,
+162 extension,775-file Linux/win32 typing, Ruff, guarded CLI and all builds.
+The two-file status940b99a passed documentation-only CI37212405344; runtime
+checks were scope-skipped, not newly accepted. Manual deployment of09ce4b6 and
+later status-only940b99a were observed Live before production work.
+
+The exact external helper was corrected after its preserved first restricted-role
+permission failure. Its second rehearsal passed role validation, temporary-policy
+rollback, injected post-DDL rollback, one-shot replay denial and independent
+readback with all existing rows unchanged. Helper SHA256:
+faf613c6e59f7f1cb667341c35394122d852fe8c9140129ab40805d259f6965e;
+rehearsal receipt SHA256:
+fa4b503e7149d00799b93ee830e0660a58bfd3ce44b02cf40ff9b0e9f68e083c.
+
+The author started the fresh process and entered its existing migration-role
+credential privately. Credential-ready receipt15:21:25.703076Z and the exact
+live process were observed without reading the secret. One read-only predecessor
+preflight passed15:23:21.354156Z. Render then confirmed the service Suspended.
+Exactly one transactional migration returned committed15:26:26.244462Z.
+A new connection independently read back15:28:09.887865Z:
+
+- r12lv0041 and gml-security-v11-language-versions;
+- catalog SHA29e4528b542823ed396a4fd7f71d261ec3d23380a712b64a0138be72fc3205f0;
+- matching counts/server-side row digests across15 account, report, usage,
+  translation, recovery, policy and event tables;
+- exactly four changed existing functions and three added language/history
+  functions, with other definitions preserved;
+- temporary inspection policies rolled back, registration and entitlements
+  unchanged, and zero provider/model calls.
+
+The process closed15:28:41.619972Z within its30-minute window; both exact Python
+processes were independently absent afterward. No credential reuse, mutation
+replay, quota reset, report deletion or reconstruction of old missing responses
+occurred. The separately retained safe receipts have SHA256:
+
+- Preflight:8d842c7e2c326d2f575b56cc227b97c4234660f4c440f99d5055159954b1f2b9.
+- Migration:b30ee1bccba7abeed9ed74095fed40d18da8723c837a18cbcc22ebb73046275a.
+- Independent readback:d7749b422aadc684db99e4c4dc53df0e86e48dcc7df9bc48d244f7c89dc2270d.
+- Closure:8d861d0dbba9d3385e8e8b1c0afc4f9a85116c2035605fdb16f716b48344a82a.
+
+Resumed Render dep-db171gp42hec73ebbcp0 at940b99a completed startup15:30:35Z
+and showed Live15:30:38Z. The143450-byte1900x798 native PNG passed signature,
+chunk/CRC/hash and visual review, SHA256:
+fccd8005c32b7a5f27eee37014ebe4e2903594eab08cdaef68e5d225152720f3.
+Only approved task receipts are retained externally. Existing source/image
+permissions, eight-account product exemptions and closed public registration
+remain. The OpenAI project Responses page was empty before new test calls;
+store=true live readback remains pending, and the nine-report batch remains0/9.
+
 ## October4 — Same-report language versions, implementation checkpoint
 
-Role: current implementation and bounded offline evidence, based on pushed
+Role: implementation checkpoint and bounded offline evidence, based on pushed
 main2bc7d3c2f3f8079d0291e38e3c186636cc654088, on
 codex/report-language-versions. This section supersedes only the earlier
 not-yet-implemented status of this approved item14 supplement. It does not
@@ -35,8 +92,9 @@ focused rerun passed63 cases; Ruff format/lint passed. An initial local path-sco
 guard stopped before test execution and was corrected to resolve from the root.
 The external adoption-helper rehearsal separately stopped before migration when
 its restricted login tried to execute the security marker without schema access.
-No production SQL or model call occurred; the helper needs scoped role/metadata
-correction and a fresh rehearsal. Production adoption is pending; the batch is0/9.
+No production SQL or model call occurred in that failed rehearsal. Its scoped
+role/metadata correction, fresh rehearsal and later adoption are recorded above;
+at this earlier checkpoint production adoption was pending and the batch was0/9.
 
 Changed owners are report-language storage/migration, authenticated translation
 and PDF routes, publication language projection, and the React saved-report
