@@ -41,6 +41,13 @@ scores, currency, image notices and chapter ink-centering behavior are retained.
 
 ### Bounded checks and preserved failures
 
+- First complete material CI37189073168/job111397262185 at8dbb61f failed2
+  parameterized HTTP PDF cases, with10918 passes and two existing skips in317.15s.
+  The exact-template assertion still expected v19 after the intentional v20
+  renderer change; the BFF lifespan wrapper surfaced it as a lifecycle error.
+  The stale assertion was updated to v20; all five cases in that HTTP PDF file
+  then passed locally. No assertion was removed and no runtime behavior changed.
+  The complete material gate must run again; later suites were skipped, not passed.
 - Focused translation/record/joint feedback initially had3 failures/32 passes:
   the proposed fixture lacked an uncited fact and the first date helper did not
   handle a date-only value. Both causes were corrected; coverage then passed6.
