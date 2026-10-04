@@ -2,7 +2,21 @@
 
 Status: bounded historical entries with compatibility navigation. The [handoff](../../PROJECT_HANDOFF.md) owns current adopted facts. Historical approvals/windows cannot be inherited.
 
-## October4 UTC — Empty test-policy schema adopted
+## October4 UTC — Eight test accounts enrolled and ordinary login checked
+
+The [item28 primary record](../project/test-account-product-policy.md#october4-exact-eight-enrollment-and-hosted-acceptance)
+retains four binding windows, preserved failures and password-reset findings.
+All eight exact enrollments committed05:57:53Z; independent05:59:22Z readback
+confirmed eligibility, closed registration false/version14 and preserved old
+data/usage. Credentials closed05:59:56Z. Render dep-db0umnlg1s2s73focjg0 resumed
+9fa6fb0 and is Live; the last new account passed ordinary login, unlimited
+capacity and Research entry without generating/deleting reports. Record and
+guide material e93d280d920c148c3282139b28b16cf736297e72 was delivered feature/FF/main;
+docs CI37182377886/job111377367438 passed, with runtime suites scope-skipped.
+Synthetic over-five-report/race/ordinary-account evidence is not a new live
+batch. Item27 supplement, known PDF fixes and edition work precede that batch.
+
+## October4 UTC — Earlier empty test-policy schema adoption
 
 The [item28 record](../project/test-account-product-policy.md#october4-production-empty-schema-adoption)
 and runtime baseline record r11tp0040 migration04:16:18Z, independent readback

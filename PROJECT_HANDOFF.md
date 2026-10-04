@@ -53,19 +53,24 @@ safe-failure focus and clean complete105-request loopback capture passed. Native
 PNG receipts remain external; real200% is NOT RUN, not mandatory for this bounded
 help-button correction. The primary record preserves intermediate failures.
 
-The external r11 helper passed restricted-role/rollback/readback rehearsal, then
-the user's fresh credential window completed production adoption on October4.
-Migration committed04:16:18.059568Z; independent readback04:17:20.489177Z confirmed
-r11tp0040, unchanged SC10/functions/selected data digests, two empty new tables
-and unchanged registration false/version6. Credentials closed04:17:48.116508Z.
-Render dep-db0t6r9srm7s7392or4g resumedf0e8960 and reported Live04:19:15 UTC.
-The primary record retains the initial container failure and a draft identity
-mismatch: one historical disabled account was mistakenly among the three draft
-candidates. No grant occurred; final enrollment must use the actual current
-three members plus five verified new identities, preserving the disabled account.
-The adoption/backlog record was delivered atbdefe27 through feature/FF/main.
-Normal first bindings, exact-eight enrollment and live qualification remain open.
-Public signup stays closed; no new ten-game run has started.
+Item28 is adopted on r11tp0040/unchanged SC10. All five new identities completed
+normal verified first bindings. Exact-eight atomic enrollment committed October4
+05:57:53Z; independent05:59:22Z readback confirmed eight eligible slots/private
+members, preserved old usage and selected data digests, and registration
+false/version14. Credentials closed05:59:56Z and the helper exited. Resumed
+Render dep-db0umnlg1s2s73focjg0 is Live at9fa6fb0. Ordinary login, unlimited
+capacity and Research entry passed for the last new account; no report was
+generated/deleted. Earlier attempts, missed closure target, password-reset events
+and unresolved navigation/session observations remain in the primary record.
+The historical disabled identity remains excluded; public signup stays closed.
+
+Enrollment records and current product guides were delivered through feature/FF/main
+at e93d280d920c148c3282139b28b16cf736297e72. Documentation CI37182377886,
+job111377367438 passed; runtime suites were scope-skipped, not rerun or newly
+passed. Prior complete material CI remains valid. Twelve-report paging/race and
+ordinary-account checks remain synthetic; actual production over-five-report
+generation belongs to the later approved ten-game batch. Item27 supplement is
+next, followed by known PDF fixes and edition support before that batch.
 
 [PDF heading alignment](docs/project/report-language-translations.md#pdf-chapter-title-alignment-correction--october3)
 centers titles, multiline blocks and numbers by embedded font metrics in v19.
