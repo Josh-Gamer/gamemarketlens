@@ -28,8 +28,12 @@ No hosted PNG or new hosted200% pass is claimed; frozen-tree offline native PNG
 and author-established200% remain valid. Earlier failures remain in the primary
 record; native PDF gates are separate and remain open.
 
-The approved Goal orders all28 exits as27→28→14 phase one (known PDF/translation
-defects)→3→14 phase two (ten games), then every remaining acceptance.
+The approved Goal orders all28 exits as27→28→27 supplement→14 phase one (known
+PDF/translation defects)→3→14 phase two (ten games), then every remaining acceptance.
+The pending27 supplement adopts the existing theme/status menu appearance for
+language selection, removes duplicate account-menu and manual-rotation entries,
+and repairs duplicate/oversized/clipped checking placeholders. These are recorded
+requirements, not newly implemented or accepted UI changes.
 [Item28 policy and pagination](docs/project/test-account-product-policy.md) code
 was delivered at259156117a4d1cbcb682343f65092401211e2ebe, following9dcaec2.
 Full CI37167758949 passed10910 backend/two existing skips,1051 frontend,162
@@ -49,14 +53,18 @@ safe-failure focus and clean complete105-request loopback capture passed. Native
 PNG receipts remain external; real200% is NOT RUN, not mandatory for this bounded
 help-button correction. The primary record preserves intermediate failures.
 
-The exact external r11 adoption/identity-inspection helper passed restricted-role,
-rollback, no-replay and independent-readback rehearsal on task PG18.6. Initial
-execution found the container absent; after fresh labelled loopback provisioning,
-the complete run passed and the disposable container was stopped. All original
-synthetic rows/functions and the registration gate stayed unchanged; new tables
-were empty. Fresh credentials are still required. No production SQL or grant
-has occurred. Actual first bindings, r11tp0040 adoption, exact-eight enrollment
-and live qualification tests remain open; production remains r10jr0039/SC10.
+The external r11 helper passed restricted-role/rollback/readback rehearsal, then
+the user's fresh credential window completed production adoption on October4.
+Migration committed04:16:18.059568Z; independent readback04:17:20.489177Z confirmed
+r11tp0040, unchanged SC10/functions/selected data digests, two empty new tables
+and unchanged registration false/version6. Credentials closed04:17:48.116508Z.
+Render dep-db0t6r9srm7s7392or4g resumedf0e8960 and reported Live04:19:15 UTC.
+The primary record retains the initial container failure and a draft identity
+mismatch: one historical disabled account was mistakenly among the three draft
+candidates. No grant occurred; final enrollment must use the actual current
+three members plus five verified new identities, preserving the disabled account.
+The adoption/backlog record was delivered atbdefe27 through feature/FF/main.
+Normal first bindings, exact-eight enrollment and live qualification remain open.
 Public signup stays closed; no new ten-game run has started.
 
 [PDF heading alignment](docs/project/report-language-translations.md#pdf-chapter-title-alignment-correction--october3)

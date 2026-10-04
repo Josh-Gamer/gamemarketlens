@@ -2,9 +2,21 @@
 
 Status: bounded historical entries with compatibility navigation. The [handoff](../../PROJECT_HANDOFF.md) owns current adopted facts. Historical approvals/windows cannot be inherited.
 
+## October4 UTC — Empty test-policy schema adopted
+
+The [item28 record](../project/test-account-product-policy.md#october4-production-empty-schema-adoption)
+and runtime baseline record r11tp0040 migration04:16:18Z, independent readback
+04:17:20Z, unchanged SC10/functions/selected data and two empty policy tables.
+Registration remained false/version6. Credentials closed04:17:48Z; resumed
+Render dep-db0t6r9srm7s7392or4g atf0e8960 was Live04:19:15Z. A draft identity
+mismatch was caught before any grant; the disabled historical account remains
+unchanged. Recordbdefe27 was delivered feature/FF/main, including the user's
+pending27 menu/rotation/loading refinements. First bindings and exact-eight
+qualification remain open; this is not completed item28/live acceptance.
+
 ## October4 UTC — Verified test identities and controlled activation entry
 
-The user created the five designated identities and verified their mailboxes;
+At that checkpoint, the user created the five designated identities and verified their mailboxes;
 all five provider VERIFIED states were independently confirmed. The [item28
 record](../project/test-account-product-policy.md) describes the missing prepared-
 account activation control and its correction. Materialb44bd357732732bc63babc2a94ae14669c4f8915
