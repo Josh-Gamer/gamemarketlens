@@ -1,7 +1,7 @@
 # Eight designated test accounts and public-product policy
 
-Status: implementation/evidence record; policy code is deployed, production
-schema/enrollment and live acceptance remain open.
+Status: implementation/evidence record; policy code and the empty additive schema
+are deployed. First application bindings, enrollment and live acceptance remain open.
 Starting pushed main: cb595bb2d7179c3cddb495b3f552c8d893e37c93.
 This is the primary record for backlog item28. The user's current active Goal
 supersedes only the earlier item28 wording that could be read as a capacity-only
@@ -60,9 +60,9 @@ an exemptible product rule.
 Policy implementation, complete material CI and deployment are confirmed below.
 The user supplied five designated addresses, created their identities through the
 normal provider UI and completed email verification. All five VERIFIED states
-were independently read back on October4 UTC. First application binding, production
-adoption and live qualification acceptance remain open. Installing the additive
-migration alone leaves the eight-place register empty.
+were independently read back on October4 UTC. First application binding, exact-eight
+enrollment and live qualification acceptance remain open. The October4 additive
+migration below leaves the eight-place register empty.
 
 Required proof includes all eight exact slots and ninth-owner rejection; grant
 privileges; missing/disabled/mismatched identity denial; no expiry; several product
@@ -277,6 +277,39 @@ no global type/layout scale, breakpoint, navigation or modal layout changed.
 
 Reviewed AGENTS, handoff, README, architecture and identity/data, positioning,
 walkthrough and sample navigation. Only the affected workflow guide changes;
-other public scope, architecture and samples remain accurate. Production remains
-r10jr0039/SC10; public signup, report inventory, real usage and source authority
-are unchanged. This continuation is necessary item28 work, not a new backlog item.
+other public scope, architecture and samples remain accurate. At this checkpoint,
+production remained r10jr0039/SC10; public signup, report inventory, real usage and
+source authority were unchanged. This is item28 work, not a new backlog item.
+
+## October4 production empty-schema adoption
+
+The activation entry's material CI37175162726 passed10910 backend/two existing
+skips,1058 frontend,162 extension and complete typing/lint/CLI/build gates.
+Materialb44bd35 and statusf0e8960 both deployed; the status CI37175992619 passed.
+Fresh native HEAD/main/origin/main/FETCH_HEAD/direct remote and connector main
+agreed atf0e8960c958c395b2d9d477fb53bcebbff53c790 before production work.
+
+The user supplied fresh migration-role credentials privately for one30-minute
+process. Preflight04:14:01.866309Z observed r10jr0039, three current private members,
+registration false/version6 and three bound draft candidates. Those counts were
+initially described too broadly as matched identities: subsequent private
+comparison found the draft included a historical disabled account instead of
+one current member. No account was enrolled. The next enrollment manifest must
+use the independently reconciled current three members plus the five verified
+new identities; the disabled account must remain excluded and unchanged.
+
+Render confirmed Suspended before the additive migration. Commit returned at
+04:16:18.059568Z; a separate connection at04:17:20.489177Z confirmed r11tp0040,
+unchanged SC10, exact extension catalog
+`68afa0d657935b18ecfda37bae6c60b2126c3a05f6b616780782363c9f06d956`, all predecessor
+function digests and the selected account/identity/member/report/control/usage/
+translation/recovery table digests. Both new tables were empty. Temporary
+SELECT-only inspection policies were rolled back before catalog checks. No
+registration toggle, account grant, source/model call or report mutation occurred.
+The safe independent-readback receipt has SHA256
+`5847e515e6d5077042df7330c84a5c86d0f233870390ced4fb2134cdee7c1c2e`.
+The credential process closed at04:17:48.116508Z. Resumed Render deployment
+`dep-db0t6r9srm7s7392or4g` used the unchangedf0e8960 source; startup completed
+04:19:06 UTC and the platform reported Live04:19:15 UTC. The captured native JPEG
+shows that result; it is not a PNG or a new UI/zoom acceptance. Normal first
+bindings, exact-eight enrollment and live qualification acceptance remain open.

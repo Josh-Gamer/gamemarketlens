@@ -160,9 +160,9 @@ corrected initial delivery's successful CI/deployment/hosted flows and the
 subsequent layout/clarity refinement. Current login appears once, other-login
 management is folded, missing browser/OS fields are omitted, device-local times
 carry explicit offsets, and both menus and status checks preserve page geometry.
-The refinement passed47 focused cases and renewed author-established200%/
-three-language reflow checks; its own material CI/deployment/hosted readback remain
-required.
+The refinement's final CI, deployment and hosted functional readback passed as
+recorded in the current handoff; renewed author-established200%, three-language
+reflow, themes and keyboard/focus checks cover that frozen UI.
 The account page removes duplicated headings, reduces unused space and groups
 current login, other login records and help into readable GML sections.
 User-facing "session" wording will describe login state or login records; technical
@@ -187,12 +187,25 @@ clearing. Cancelling/Escape restores focus without changing login state.
 Confirmation explains exactly that GameMarketLens login ends and unsaved tab work
 is cleared; saved reports/downloads are not deleted. It must not claim that the
 separate identity-provider login is also ended. All-login and individual-login
-revocations stay distinct. Credential rotation remains an advanced technical
-action with an accurate name, never mislabeled as signing in again.
+revocations stay distinct. The October4 supplement supersedes the earlier
+credential-rotation UI and duplicated account-menu entry: remove the manual
+Replace login credentials button while retaining the underlying security path;
+remove Account & security from the status menu while retaining the main Account
+navigation. Language selection must use the existing theme/status menus' visual
+style as its reference, including keyboard/focus and stable page geometry.
+
+The same supplement covers duplicated Checking login status text, the oversized
+flat placeholder and the reported clipped second line at the footer. Use one
+clear status, restrained initial loading presentation and stable background
+revalidation geometry; verify route changes, unmeasured/previously measured
+workspace height, reduced motion and no clipped content. These are approved
+pending corrections, not claims of implementation or renewed acceptance.
+
 Acceptance includes English/Simplified/Traditional, light/dark, keyboard/focus,
 320/390/640 reflow, applicable real200%, unavailable/checking states and real
-sign-in/out confirmation. The author's current Goal orders completion as
-27→28→14 phase one→3→14 phase two, then every remaining28-item acceptance gate.
+sign-in/out confirmation. The author's revised Goal orders completion as
+27→28→27 supplement→14 phase one→3→14 phase two, then every remaining28-item
+acceptance gate.
 The new ten-game report batch stays held until known defects and edition work pass.
 
 Item28: Eight author-owned long-term test accounts with independent product-limit
