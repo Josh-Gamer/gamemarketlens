@@ -243,7 +243,7 @@ def verify_sdk_transport() -> None:
         "OpenAISelectedCriticExtractionContent",
         "ReportFactSelectionPlan",
     ]
-    assert all(r["model"] == LUNA_MODEL and r["store"] is False for r in requests)
+    assert all(r["model"] == LUNA_MODEL and r["store"] is True for r in requests)
     assert model.costs.held == 0 and model.costs.spent == 39700
     assert result.selection.high and result.selection.low
 

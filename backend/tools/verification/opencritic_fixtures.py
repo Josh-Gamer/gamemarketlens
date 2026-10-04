@@ -195,7 +195,7 @@ class CriticModel(SyntheticModel):
         return Parsed(text_format.model_validate_json(json.dumps(value)))
 
     def create(self, **request: Any) -> dict[str, Any]:
-
+        assert request["store"] is True
         name = request["text"]["format"]["name"]
         if name != "OpenAISelectedCriticExtractionContent":
             raw = super().create(**request)
@@ -210,7 +210,7 @@ class CriticModel(SyntheticModel):
             instructions=request["instructions"],
             input=request["input"],
             text_format=OpenAISelectedCriticExtractionContent,
-            store=request["store"],
+            store=False,  # Reuse the ordinary-client fixture after wire validation.
         )
         # Reuse the synthetic usage envelope without another model stage.
         return {

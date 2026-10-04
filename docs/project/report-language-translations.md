@@ -132,7 +132,18 @@ explicitly authorized a fresh batch of ten Hollow Knight reports plus translatio
 after storage is enabled for all three model stages. That replaces the remaining
 seven-run plan. Earlier report identifiers, failure evidence and cost receipts
 remain historical; do not claim the deleted originals are still in the Library.
-The fresh batch is0/10 and no request is in flight.
+The ten-report batch was not started. The author's later Goal revision replaces
+that plan and the earlier repeated-translation plan with nine independent Hollow
+Knight reports, each with English, Simplified and Traditional Chinese versions.
+Three reports begin in each display language. Normally18 initial translations and
+two explicit successful-result retranslations produce27 complete language versions;
+failures are counted separately. The batch is0/9 and no request is in flight.
+It waits for storage readback, account email/capacity delivery and same-report
+language/revision support. The later ten-distinct-game batch remains separate.
+Language switches/reopens make no model request; adding/retrying/retranslating are
+explicit actions. Failed/partial/unknown revisions preserve the last complete
+version and immutable original; language revisions consume no new report slot.
+These are approved requirements, not implemented or accepted functionality.
 
 New content-free diagnostics bind translation failures to an existing validated
 fact/claim ID and its zero-based original-unit index. They count expected,
@@ -186,6 +197,22 @@ same response callback; all10 translation HTTP cases passed after correction.
 Changed-file lint/format and strict mypy passed25 files. Complete local suites
 were NOT RERUN - CI-owned. Material CI/deployment and actual provider-storage
 readback remain pending.
+
+The first material CI37195437964 at1d4a147 passed10956 backend tests with two
+explicit skips, but failed the guarded OpenCritic SDK case: its fixture forwarded
+the website store=true flag into an ordinary-client fixture that requires false.
+The wire assertion now requires true, while reusable local parsing retains false;
+the joint SDK fixture's wire expectation is aligned too. Focused regression
+passed18/18. The current Luna SDK verifier passed16 cases/17 mock HTTP attempts,
+including invalid outputs, timeout, HTTP failure and uncertain usage, with zero
+real calls. An extra R3 SDK probe was inapplicable: its historical model policy is
+intentionally refused before dispatch. That retired helper is unchanged and is
+not recorded as a pass. A Python preflight first used the wrong distribution name;
+the manifest-derived exact name then confirmed the existing editable environment.
+Changed-file Ruff lint/format passed. Focused mypy initially omitted repository
+source/test search paths and reported import errors; with the canonical paths
+set only in the child process, all three changed Python files passed. No dependency
+or persistent environment setting changed. Full suites remain CI-owned.
 
 V1.0 exit check: before releasing V1.0, turn this temporary server policy off and
 verify all three request stages send store=false, or obtain an explicit replacement

@@ -154,10 +154,17 @@ the author notice per row. Code inspection is not saved-report/live acceptance.
 Phase two is the already-authorized new ten-game generation/translation/PDF
 regression batch, including007, after known defects and edition work pass.
 
-October4 follow-up authority: after the author deleted the four Hollow Knight
-reports, item14 now has a fresh ten-report/translation diagnostic batch, starting
-only after extraction, synthesis and translation all enable OpenAI storage.
-This is separate from the later ten-distinct-game batch. Item27 must show the
+October4 revised follow-up authority: after the author deleted the four Hollow
+Knight reports, the latest Goal replaces the ten-report and repeated-translation
+plans with nine independent reports, each with English, Simplified and Traditional
+versions (three initial reports per language). Normally18 initial translations
+plus one Simplified and one Traditional retranslation yield27 language versions.
+First enable and verify extraction/synthesis/translation storage; deliver account
+email/capacity corrections; implement same-report language versions, explicit
+add/retry/retranslate actions and saved-revision/PDF acceptance. Only then start
+this0/9 batch. Successful old versions survive failed or unknown retranslations;
+language switches/reopens make no model calls and revisions consume no new slots.
+The later ten-distinct-game batch remains separate. Item27 must show the
 authenticated account email on the account page and within the expanded status
 menu, preserving the stable-width header trigger. Item28 must derive preparation
 capacity copy from actual server product policy: exempt test accounts must not

@@ -141,7 +141,8 @@ class JointSdkMock:
         body = json.loads(request.content)
         self.requests.append(body)
         assert body["model"] == "gpt-6-luna"
-        assert body["store"] is body["stream"] is body["background"] is False
+        assert body["store"] is True
+        assert body["stream"] is body["background"] is False
         assert body["tools"] == [] and body["tool_choice"] == "none"
         assert body["reasoning"] == {"effort": "medium", "mode": "standard"}
         assert len(request.content) <= 262144
