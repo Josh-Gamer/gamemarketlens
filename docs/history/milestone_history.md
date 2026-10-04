@@ -13,8 +13,13 @@ manual Render dep-db11fqtg1s2s7384df30 was Live09:11:32Z. Initial CI/build
 failures remain; duplicate same-head automatic CI was cancelled, not passed.
 The fresh Hollow Knight/CN original saved, but its independent translation failed
 after settlement with schema_value_error. Exact cause and translated/native PDF
-acceptance remain open; the handoff owns the minimal receipt. Original and costs
-are retained. No production SQL. Item14 phase one continues before item3/ten games;
+acceptance remain open; the handoff owns the minimal receipt. Diagnostic aa07f4e
+passed complete backend CI37192295054 and deployed via dep-db11ro3tqb8s738s83a0.
+One explicit saved-report retry then completed26 units/all nine critic excerpts,
+with originals unchanged. The first failure cause stays unknown. New36-page v20
+export revealed remaining note/provenance timestamp formatting; final visual/native
+acceptance stays open. Original and costs are retained. No production SQL.
+Item14 phase one continues before item3/the distinct ten-game batch;
 RE7 belongs to item3 and stale preparation-capacity copy to item28, with no item29.
 
 ## October4 UTC — Account menu and checking presentation supplement

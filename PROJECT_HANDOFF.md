@@ -6,9 +6,9 @@ This is a rolling snapshot, not an append-only history. Start with [AGENTS](AGEN
 
 ## Fresh authority and baseline
 
-Item14 phase-one material8dbb61f and corrections956a0fa/d11953b are delivered
-through feature/FF/main; native and connector authority agree at
-d11953bb87c9095425255c2ec4f39fe4c23f7708.
+Item14 phase-one material8dbb61f, corrections956a0fa/d11953b and safe diagnostic
+aa07f4e675f2eb93bf33ad160c747b7bba472b7f are delivered through feature/FF/main;
+fresh native and connector authority agree at the latter material SHA.
 [The primary record](docs/project/report-language-translations.md#october4-phase-one--reader-coverage-and-pdf-dates)
 owns v2 retained-critic coverage, immutable v1 reads, partial-reader disclosure,
 PDF v20 UTC dates and one author note, with preserved initial CI/build failures.
@@ -23,12 +23,29 @@ Targeted hosted Hollow Knight/CN saved report-ddf8a6720b40 with all six streams,
 46 facts and10 retained critics; current browser capacity rose0→1, unlimited.
 The independent translation failed after settlement at09:14:36.548420Z:
 translation_validation/schema_value_error, request19c01edc-aab0-48fb-ac06-794442f5036c.
-Its precise validation cause remains unknown; original/cost/failure are retained,
-with no automatic retry. New translated PDF/native-reader/Save As acceptance is
+Its precise validation cause remains unknown; original/cost/failure are retained.
+Diagnostic CI37192295054/job111406859527 passed10929 backend/two existing skips,
+763-file dual-platform typing, lint and guarded CLI at09:35:26Z. Frontend and
+extension were scope-skipped; prior full material acceptance remains valid.
+Auto Render dep-db11ro3tqb8s738s83a0 deployed aa07f4e and was Live09:36:57Z.
+One explicit translation-only retry succeeded: v2/zh-CN,26 units, no untranslated
+IDs, all nine critic excerpts including three uncited. Every original top-level
+field is unchanged. Source-character checks found no whitespace/control/direction
+anomalies in46 facts, one inference or the nine excerpts. Success does not recover
+the first model reply or prove its unknown cause was fixed.
+Normal PDF export created36-page v20,1058823 bytes, SHA256
+780e9627ec7d76172d8f5058f65ac9923acbc763bce7a41c7cc28476b14e2e0d.
+Download-event observation timed out; new bytes were independently read from the
+resolved Windows Downloads folder. Preliminary text review confirms one author
+note and the new uncited translations, but finds an unformatted critic-note date
+and image-provenance dates. Final visual/native-reader/Save As acceptance remains
 NOT PASSED. Existing focused/PG/89-page synthetic/18-reflow checks remain valid.
-Task-external deployment and failure-diagnostic native PNGs passed byte checks;
-CI/report PNG timeout attempts are excluded. Phase one continues with safe
-diagnostic refinement and a targeted saved-report retry before item3/ten games.
+The final diagnostic-deploy native PNG passed byte/content review; earlier
+CI/report PNG timeout attempts remain excluded. The author subsequently requested
+ten Hollow Knight retries, then explicitly selected ten new reports with research
+and translation. Existing successful translation stays immutable; run the ten
+attempts individually with retained outcomes. This does not start the separate
+ten-distinct-game batch.
 Preparation still displays obsolete five-slot copy despite unlimited capacity:
 recorded for item28 correction. The author's RE7 base/Deluxe search conflict is
 item3, cross-linked to item23; colon-sensitive primary-pair selection is reproduced,
