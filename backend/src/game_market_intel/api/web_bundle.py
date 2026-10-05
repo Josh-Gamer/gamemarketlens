@@ -334,6 +334,9 @@ def load_protected_bundle(root: Path) -> Mapping[str, WebFile]:
             raise _invalid()
         seen: set[str] = set()
         pending = ["index.html"]
+        # This exact brand asset is consumed by the hosted Auth0 page.
+        if "gmi-login-mark.svg" in records:
+            pending.append("gmi-login-mark.svg")
         while pending:
             name = pending.pop()
             if name in seen:

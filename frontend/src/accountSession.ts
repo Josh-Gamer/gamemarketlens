@@ -1,4 +1,5 @@
 import { BffTransport, requireCurrent, staleRequest, type BffReply, type RequestPermit } from "./bffTransport";
+import type { InterfaceLanguage } from "./i18n/InterfaceLanguage";
 import { AUTH_ERRORS, SESSION_ERRORS, envelopeGuard, isAuthenticatedSession, isAuthorizationData,
   isCompleted, isInventoryData, isSessionData, type AuthenticatedSession, type CompletedData,
   isSessionRevocationData, type PendingSessionRevocation,
@@ -34,6 +35,10 @@ export class AccountSession {
   #broadcast: () => void = () => undefined;
   #disposed = false;
   #pendingRevalidation = false;
+  #authorizationLanguage: InterfaceLanguage = "en";
+  setAuthorizationLanguage(language: InterfaceLanguage): void {
+    this.#authorizationLanguage = language === "zh-CN" || language === "zh-TW" ? language : "en";
+  }
   constructor(readonly transport: BffTransport) {}
   snapshot = (): AccountSnapshot => this.#snapshot;
   subscribe = (listener: () => void): (() => void) => {
@@ -258,7 +263,8 @@ export class AccountSession {
     const permit = this.#controlPermit(epoch, csrf);
     try {
       const reply = await this.transport.request(operation, envelopeGuard(isAuthorizationData, [...AUTH_ERRORS, ...SESSION_ERRORS]), permit,
-        { body: revocationIntentId ? { revocation_intent_id: revocationIntentId } : {} });
+        { body: { ui_locale: this.#authorizationLanguage,
+          ...(revocationIntentId ? { revocation_intent_id: revocationIntentId } : {}) } });
       requireCurrent(permit);
       if (reply.ok) navigate(reply.data.authorization_url);
       else if (reply.failure.status === 401) this.#denyAccess(401);

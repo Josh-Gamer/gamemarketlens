@@ -152,6 +152,7 @@ def adapt_auth0_authorization_request(
     initiation_intent: _Intent,
     controlled_account_activation: bool = False,
     fresh_authentication: bool = False,
+    ui_locale: str | None = None,
 ) -> _Result:
     """Decorate the same intent; only explicit controlled activation uses login."""
     unavailable = _Result(_Outcome.CONFIGURATION_UNAVAILABLE, None)
@@ -201,8 +202,15 @@ def adapt_auth0_authorization_request(
         if len(checked.parameters) != 8 or checked.parameters != expected:
             return unavailable
         _validate_endpoint(checked.authorization_endpoint)
+        # A presentation preference only; never changes the signed identity or intent.
+        locale = (
+            ui_locale
+            if type(ui_locale) is str and ui_locale in ("en", "zh-CN", "zh-TW")
+            else "en"
+        )
         prefix: tuple[tuple[str, str], ...] = (
             ("connection", checked_profile.connection_name),
+            ("ui_locales", locale),
         )
         if intent.intent == "sign_up":
             if not controlled_account_activation:

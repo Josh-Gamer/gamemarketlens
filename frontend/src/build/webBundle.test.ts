@@ -44,6 +44,19 @@ describe("same-build Web descriptor", () => {
     expect(JSON.stringify(descriptor)).not.toMatch(/src\/|credential|node_modules|[A-Z]:\\/);
   });
 
+  it("admits only the exact Auth0 logo as an external dependency and still binds its bytes", () => {
+    const { manifest, files } = fixture();
+    const logo = Buffer.from('<svg xmlns="http://www.w3.org/2000/svg"/>');
+    files.set("gmi-login-mark.svg", logo);
+    const descriptor = describeWebBundle("protected", manifest, files);
+    expect(descriptor.files.find(file => file.path === "gmi-login-mark.svg")).toEqual({
+      path: "gmi-login-mark.svg", bytes: logo.byteLength,
+      sha256: createHash("sha256").update(logo).digest("hex"), imports: [], dynamic_imports: [],
+    });
+    files.set("gmi-login-other.svg", logo);
+    expect(() => describeWebBundle("protected", manifest, files)).toThrow();
+  });
+
   it.each([undefined, "unknown", "", null, 1, true])("rejects unknown profile %s", profile => {
     const { manifest, files } = fixture();
     expect(() => describeWebBundle(profile, manifest, files)).toThrow("Web build descriptor is invalid.");

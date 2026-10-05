@@ -579,9 +579,16 @@ async def login(
     client: httpx.AsyncClient,
     transport: ProtocolTransport,
     path: str = "sign-up",
+    ui_locale: str = "en",
     **kwargs: str,
 ) -> httpx.Response:
-    started = await client.post("/api/v1/auth/" + path, headers=SAME_ORIGIN, json={})
+    started = await client.post(
+        "/api/v1/auth/" + path, headers=SAME_ORIGIN, json={"ui_locale": ui_locale}
+    )
+    values = dict(
+        parse_qsl(urlsplit(started.json()["data"]["authorization_url"]).query)
+    )
+    assert values["ui_locales"] == ui_locale
     query = transport.authorize(started, **kwargs)
     return await client.get(
         "/api/v1/auth/callback?" + query.decode("ascii"), headers=NAVIGATION
@@ -808,7 +815,10 @@ def test_concurrent_callback_consumes_once(key: rsa.RSAPrivateKey) -> None:
     asyncio.run(run())
 
 
-def test_full_signup_signin_and_session_roundtrip(key: rsa.RSAPrivateKey) -> None:
+@pytest.mark.parametrize("ui_locale", ["en", "zh-CN", "zh-TW"])
+def test_full_signup_signin_and_session_roundtrip(
+    key: rsa.RSAPrivateKey, ui_locale: str
+) -> None:
     """Exercise HTTP-issued credentials through all six session operations."""
 
     async def run() -> None:
@@ -816,14 +826,14 @@ def test_full_signup_signin_and_session_roundtrip(key: rsa.RSAPrivateKey) -> Non
         provider = ProtocolTransport(key, memory)
         async with client_for(memory, provider) as client:
             assert not memory.rows and not memory.attempts
-            response = await login(client, provider)
+            response = await login(client, provider, ui_locale=ui_locale)
             assert response.status_code == 303 and response.headers["location"] == "/"
             assert len(response.headers.get_list("set-cookie")) == 2
             assert TX not in client.cookies
             first = await bootstrap(client)
             assert first["authenticated"] and first["csrf_token"].startswith("c1.")
             first_cookie = client.cookies[COOKIE]
-            response = await login(client, provider, "sign-in")
+            response = await login(client, provider, "sign-in", ui_locale=ui_locale)
             assert (
                 response.status_code == 303
                 and len(memory.bindings) == 1

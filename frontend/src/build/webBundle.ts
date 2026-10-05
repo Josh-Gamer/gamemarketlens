@@ -95,6 +95,8 @@ export function describeWebBundle(
     [...record.imports, ...record.dynamic_imports].forEach(visit);
   };
   visit("index.html");
+  // Auth0 consumes this exact public brand asset outside the application graph.
+  if (records.has("gmi-login-mark.svg")) visit("gmi-login-mark.svg");
   if (seen.size !== records.size) throw invalid();
   const descriptor: WebDescriptor = { schema_version: 1, profile, base: "/",
     entry: "index.html", files: [...records.values()] };

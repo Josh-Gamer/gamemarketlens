@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import Button from "./components/ui/button";
 import { LoaderCircle } from "lucide-react";
 import { AccountSecurityPanel } from "./AccountSecurityPanel";
@@ -12,7 +12,7 @@ import type { InventoryData } from "./bffWire";
 import { PrivateSessionGate } from "./PrivateSessionGate";
 import { SessionRevocationDialog } from "./SessionRevocationDialog";
 import styles from "./AccountSessionBoundary.module.css";
-import { UiElement, UiText } from "./i18n/InterfaceLanguage";
+import { UiElement, UiText, useWebsiteLanguage } from "./i18n/InterfaceLanguage";
 
 export function PrivateWorkspace({ children, label = "Protected report workspace", preserveReading = false }: {
   children: ReactNode; label?: string; preserveReading?: boolean;
@@ -234,6 +234,8 @@ function AccountPanel({ account, expanded = false, statusOnly = false, onOpen, o
 }
 
 export function AccountSessionProvider({ account, children }: { account: AccountSession; children: ReactNode }) {
+  const websiteLanguage = useWebsiteLanguage();
+  useLayoutEffect(() => { account.setAuthorizationLanguage(websiteLanguage); }, [account, websiteLanguage]);
   const connection = useRef(0);
   useEffect(() => {
     const revision = ++connection.current;

@@ -1,5 +1,5 @@
 /** Closed public presentation dependencies; no browser/runtime import. */
-export const STABLE_WEB_FILES = ["gmi-mark.svg", "favicon.ico", "apple-touch-icon.png", "icon-192.png", "icon-512.png", "icon-maskable-512.png", "opengraph.png", "site.webmanifest"] as const;
+export const STABLE_WEB_FILES = ["gmi-mark.svg", "gmi-login-mark.svg", "favicon.ico", "apple-touch-icon.png", "icon-192.png", "icon-512.png", "icon-maskable-512.png", "opengraph.png", "site.webmanifest"] as const;
 export function isRegionalHanFont(path: string): boolean {
   return /^assets\/gml-han-(?:cn|tw)-vf-[0-9]{2}-[A-Za-z0-9_-]{8,64}\.woff$/.test(path);
 }

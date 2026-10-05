@@ -361,7 +361,10 @@ async def _exercise(
             generic.redirect_intent is not None
             and decorated.redirect_intent is not None
         )
-        prefix: tuple[tuple[str, str], ...] = (("connection", "Synthetic-Database"),)
+        prefix: tuple[tuple[str, str], ...] = (
+            ("connection", "Synthetic-Database"),
+            ("ui_locales", "en"),
+        )
         if kind == "sign_up":
             prefix += (("screen_hint", "signup"), ("prompt", "login"))
         assert decorated.redirect_intent.parameters == prefix + (

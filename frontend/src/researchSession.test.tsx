@@ -98,19 +98,20 @@ describe("R5 purpose-bound recent authentication", () => {
     expect(account.snapshot().revocationIntent).toBeNull();
     await account.confirmRevocation(id); expect(fetcher).toHaveBeenCalledTimes(3);
   });
-  it("binds fresh initiation to the exact pending intent and original CSRF", async () => {
+  it.each(["en", "zh-CN", "zh-TW"] as const)("binds %s initiation to the exact pending intent and original CSRF", async (language) => {
     const url = "https://synthetic-issuer.test/authorize?state=one";
     const fetcher = vi.fn().mockResolvedValueOnce(json(active))
       .mockResolvedValueOnce(pending({ ...intent, recent_authentication: false }))
       .mockResolvedValueOnce(json({ outcome: "authorization_started", authorization_url: url }));
     const account = await setup(fetcher), navigate = vi.fn(), clear = vi.fn();
+    account.setAuthorizationLanguage(language);
     account.cleanupOnInvalidation(clear);
     await account.revocationIntent("create", "revoke_other", target);
     await account.startAuthorization("signIn", navigate, target);
     expect(fetcher).toHaveBeenCalledTimes(2);
     await account.startAuthorization("signIn", navigate, id);
     expect(fetcher.mock.calls[2][1].headers["X-GMI-CSRF"]).toBe(active.csrf_token);
-    expect(JSON.parse(fetcher.mock.calls[2][1].body)).toEqual({ revocation_intent_id: id });
+    expect(JSON.parse(fetcher.mock.calls[2][1].body)).toEqual({ ui_locale: language, revocation_intent_id: id });
     expect(navigate).toHaveBeenCalledExactlyOnceWith(url);
     expect(clear).toHaveBeenCalledTimes(1);
     expect(account.snapshot().revocationIntent).toBeNull();

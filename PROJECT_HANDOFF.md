@@ -6,6 +6,16 @@ This is a rolling snapshot, not an append-only history. Start with [AGENTS](AGEN
 
 ## Fresh authority and baseline
 
+[Item29 login languages](docs/project/auth0-login-languages.md) now has shared
+website-only locale transport, finite fallback and entry/expiry/report-scope
+regressions. Local497 auth,78 existing frontend,22 new language,30 descriptor
+and77 brand/bundle cases pass, with affected typing/lint and protected build.
+Auth0 en/zh-CN/zh-TW/default-en configuration is saved and independently read
+back; custom text is localized. The separate transparent Deep teal G preserves
+the original geometry. Material CI/deployment, external logo save and actual
+hosted language/callback/reflow acceptance are still required. No model/report
+call, account/security/schema change or cancelled batch is introduced.
+
 The [saved-image lock repair](docs/project/saved-image-read-concurrency.md)
 is implemented as r6vc0042/SC12, preserving the SC11 deployment path.
 Existing immutable image configurations no longer wait on an owner-wide write
@@ -42,8 +52,9 @@ and restricted database save/reopen receipts. Its applicable gates are complete;
 unrun installed-extension Send/generation remains explicitly with items7/22/24.
 This evidence/order slice changes no runtime or Auth0 configuration and does
 not relabel old observations as new. Image-lock material is now delivered as
-recorded above; item29 has only read-only configuration/code diagnosis so far. Goal remains
-active, and the other amended requirements and cancellations remain unchanged.
+recorded above; item29 has progressed to implementation and saved language
+configuration as summarized at the top. Goal remains active, and the other
+amended requirements and cancellations remain unchanged.
 This closure/order record was FF/pushed at e07dff17445a5293b72373bd89e354cddec376d7.
 Docs-only CI37282183952/job111672579112 passed; runtime gates were scope-skipped.
 No new runtime deployment is required for this evidence-only delivery.

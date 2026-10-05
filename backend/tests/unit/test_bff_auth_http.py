@@ -185,6 +185,11 @@ def test_invalid_metadata_is_pre_service(
         b'{"email":"synthetic@example.test"}',
         b'{"next":"/"}',
         b'{"connection":1}',
+        b'{"ui_locale":false}',
+        b'{"ui_locale":[]}',
+        b'{"ui_locale":{"x":"en"}}',
+        b'{"ui_locale":"en","ui_locale":"zh-CN"}',
+        b'{"ui_locale":"en","scope":"admin"}',
         b'{"a":1,"a":1}',
         b"NaN",
         b"\xef\xbb\xbf{}",
@@ -201,6 +206,45 @@ def test_strict_body_never_starts_provider(key: rsa.RSAPrivateKey, body: bytes) 
         async with app.router.lifespan_context(app):
             status, _, _, _ = await raw_request(app, BASE, body=body)
             assert status in (400, 413) and memory.uow_count == 0 and not provider.calls
+
+    asyncio.run(run())
+
+
+@pytest.mark.parametrize("path", ["/api/v1/auth/sign-in", "/api/v1/auth/sign-up"])
+@pytest.mark.parametrize(
+    "payload,expected",
+    [
+        ({}, "en"),
+        ({"ui_locale": "en"}, "en"),
+        ({"ui_locale": "zh-CN"}, "zh-CN"),
+        ({"ui_locale": "zh-TW"}, "zh-TW"),
+        ({"ui_locale": None}, "en"),
+        ({"ui_locale": "fr"}, "en"),
+        ({"ui_locale": "zh-TW&scope=admin"}, "en"),
+    ],
+)
+def test_website_locale_reaches_shared_authorization(
+    key: rsa.RSAPrivateKey, path: str, payload: dict[str, str | None], expected: str
+) -> None:
+    async def run() -> None:
+        memory = AuthMemory()
+        provider = ProtocolTransport(key, memory)
+        app = memory.auth_app(provider)
+        async with app.router.lifespan_context(app):
+            status, headers, body, _ = await raw_request(
+                app, BASE, path=path, body=json.dumps(payload).encode()
+            )
+            assert status == 200
+            params = dict(
+                parse_qsl(urlsplit(json.loads(body)["data"]["authorization_url"]).query)
+            )
+            assert params["ui_locales"] == expected
+            assert params["scope"] == "openid email"
+            assert params["code_challenge_method"] == "S256"
+            assert len(params["state"]) == len(params["nonce"]) == 43
+            assert len(params["code_challenge"]) == 43
+            assert any(name == b"set-cookie" for name, _ in headers)
+            assert memory.uow_count > 0
 
     asyncio.run(run())
 
@@ -393,7 +437,7 @@ def test_exact_a1_parameters_and_single_slot_cookie(key: rsa.RSAPrivateKey) -> N
                     urlsplit(response.json()["data"]["authorization_url"]).query
                 )
                 expected = (
-                    ["connection"]
+                    ["connection", "ui_locales"]
                     + (["screen_hint", "prompt"] if route == "sign-up" else [])
                     + [
                         "response_type",

@@ -77,6 +77,8 @@ def test_brand_mime_head_and_cache_are_bound_to_admitted_bytes(
                 if name.endswith(".woff")
                 else "application/manifest+json"
                 if name.endswith(".webmanifest")
+                else "image/svg+xml"
+                if name.endswith(".svg")
                 else "image/x-icon"
                 if name.endswith(".ico")
                 else "image/png"

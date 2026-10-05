@@ -19,6 +19,10 @@ font-em whitespace must not lift the wordmark. The compact mark is original GML
 geometry without another leading G. The full name remains on the homepage,
 footer, PDF and external compositions. Branding never changes with UI language.
 The favicon and small cut-G symbols retain their R6 geometry.
+The hosted login uses `public/gmi-login-mark.svg`: the same G silhouette in
+Deep teal on a transparent background, for the white Auth0 card. The favicon keeps
+its separate Night background. This finite public asset is admitted as an external
+Auth0 dependency by the build descriptor and server.
 Do not stretch, rotate, add outlines, fill the opening or place the mark over
 uncontrolled artwork. Keep at least 9 master units clear on every side.
 

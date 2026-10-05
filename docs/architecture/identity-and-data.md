@@ -12,7 +12,13 @@ internal owner UUIDs, never joins accounts by email, and requires re-login by
 revoking old sessions. Management token/API traffic uses a separately pinned
 Auth0 tenant origin. Installation does not perform the production cutover.
 
-PostgreSQL capability roles, function-only principals, transaction-local ownership and forced RLS preserve separation between pre-authentication, authenticated owner data and operator activities. Exact catalog/fingerprint acceptance belongs to each material record. No startup DDL, secret reading, schema downgrade or provider administration is implied by this guide.
+[Hosted login language](../project/auth0-login-languages.md) is a finite website
+presentation preference passed through the shared authorization adapter as
+`ui_locales`. Report-local language scopes do not control it. Unsupported or
+missing values fall back to English; OAuth state/nonce/PKCE, callback validation
+and session/account ownership remain unchanged.
+
+PostgreSQL capability roles, function-only principals, transaction-local ownership and forced RLS retain separation between pre-authentication, authenticated owner data and operator activities. Exact catalog/fingerprint acceptance belongs to each material record. No startup DDL, secret reading, schema downgrade or provider administration is implied by this guide.
 
 [G16A](../phase_6g_g16a_postgresql_persistence_canonical_artifact_and_filesystem_migration_architecture_freeze.md) owns canonical artifact/migration/recovery boundaries. [G16H](../phase_6g_g16h_managed_oidc_provider_selection_verified_email_self_registration_opaque_session_cookie_csrf_and_account_lifecycle_architecture_freeze.md) retains lifecycle obligations with explicit later supersession. [G17AH](../phase_6g_g17ah_v1_release_critical_scope_and_restricted_auth0_provisioning_profile.md) remains the sole34-row/DA authority.
 

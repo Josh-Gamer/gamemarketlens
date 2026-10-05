@@ -79,7 +79,7 @@ describe("R5 capability and explicit signup", () => {
     const request = fetcher.mock.calls.find(([path]) => path.endsWith("/sign-up"));
     expect(request).toBeDefined();
     const call = vi.mocked(fetch).mock.calls.find(([path]) => path === "/api/v1/auth/sign-up")!;
-    expect(call[1]).toMatchObject({ method: "POST", body: "{}", credentials: "same-origin", cache: "no-store", redirect: "error" });
+    expect(call[1]).toMatchObject({ method: "POST", body: '{"ui_locale":"en"}', credentials: "same-origin", cache: "no-store", redirect: "error" });
     expect(navigate).not.toHaveBeenCalled();
     await act(async () => { started.resolve(json({ outcome: "authorization_started", authorization_url: "https://identity.example.invalid/authorize?state=synthetic" })); });
     expect(navigate).toHaveBeenCalledTimes(1);
@@ -101,7 +101,7 @@ describe("R5 capability and explicit signup", () => {
     expect(authorize).toHaveBeenCalledExactlyOnceWith("signUp", expect.any(Function));
     expect(screen.getByRole("status")).toHaveFocus();
     expect(vi.mocked(fetch).mock.calls.find(([path]) => path === "/api/v1/auth/sign-up")?.[1])
-      .toMatchObject({ method: "POST", body: "{}", credentials: "same-origin", cache: "no-store", redirect: "error" });
+      .toMatchObject({ method: "POST", body: '{"ui_locale":"en"}', credentials: "same-origin", cache: "no-store", redirect: "error" });
     const url = "https://identity.example.invalid/authorize?state=controlled";
     await act(async () => { started.resolve(json({ outcome: "authorization_started", authorization_url: url })); });
     expect(navigate).toHaveBeenCalledExactlyOnceWith(url);

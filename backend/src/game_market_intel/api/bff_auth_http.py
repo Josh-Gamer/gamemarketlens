@@ -247,6 +247,7 @@ async def _initiate(
     runtime: BffAuthenticationRuntime,
     intent: Literal["sign_in", "sign_up"],
     revocation_intent: RevocationIntentCommand | None = None,
+    ui_locale: str | None = None,
 ) -> Response:
     with runtime.admission.admit("initiation"):
         metadata = _validated_metadata(
@@ -275,6 +276,7 @@ async def _initiate(
             initiation_intent=authorization,
             controlled_account_activation=runtime.config.controlled_account_activation,
             fresh_authentication=runtime.config.password_candidate,
+            ui_locale=ui_locale,
         )
         if type(decorated) is not OidcAuthorizationAdaptationResult:
             raise ValueError(_ERROR)
@@ -442,12 +444,12 @@ def build_bff_authentication_router(
                         request,
                         content_length(headers),
                         mutation=True,
-                        fields=frozenset({"revocation_intent_id"})
+                        fields=frozenset({"revocation_intent_id", "ui_locale"})
                         if intent == "sign_in"
-                        else None,
+                        else frozenset({"ui_locale"}),
                     )
                     binding = None
-                    if payload:
+                    if "revocation_intent_id" in payload:
                         intent_id = _intent_uuid(payload["revocation_intent_id"])
                         metadata = SessionMutationRequestMetadata(
                             method=request.method,
@@ -470,7 +472,9 @@ def build_bff_authentication_router(
                             return _intent_response(checked)
                         binding = checked
                     return await await_owned(
-                        lambda: _initiate(runtime, intent, binding)
+                        lambda: _initiate(
+                            runtime, intent, binding, payload.get("ui_locale")
+                        )
                     )
             except RejectedRequest as error:
                 return safe_auth_error(

@@ -2,9 +2,20 @@
 
 Status: bounded historical entries and compatibility navigation. The [handoff](../../PROJECT_HANDOFF.md) owns current adopted facts. Historical approvals/windows cannot be inherited.
 
+## October5 UTC — Auth0 website language synchronization
+
+[Item29](../project/auth0-login-languages.md) implements one website-locale path
+through navigation/account/research/expired/recent-auth entries, independently
+of report language. Focused auth/frontend/brand checks, strict typing and protected
+build pass; initial test/type/count failures remain recorded. External Auth0
+languages en/zh-CN/zh-TW with default en were saved/read back and custom text
+localized. A separate transparent Deep teal G retains the original logo geometry.
+Material CI/deployment, logo configuration and actual hosted acceptance remain
+required. No new accounts, model calls, schema change or cancelled batch.
+
 ## October5 UTC — Saved-image configuration read contention
 
-[The image-lock repair](../project/saved-image-read-concurrency.md) removes the
+[The saved-image repair](../project/saved-image-read-concurrency.md) removes the
 unneeded owner lock for existing grants, retains serialized guarded creation
 and introduces exact r6vc0042/SC12 consumer admission. Local166 distinct cases,
 25-file typing and28-file Ruff pass. Populated restricted PG18.6 rollback/upgrade,

@@ -148,6 +148,43 @@ def _payload(child: object) -> Mapping[str, object]:
     )
 
 
+@pytest.mark.parametrize(
+    "locale,expected",
+    [
+        ("en", "en"),
+        ("zh-CN", "zh-CN"),
+        ("zh-TW", "zh-TW"),
+        (None, "en"),
+        ("", "en"),
+        ("fr", "en"),
+        ("zh-cn", "en"),
+        ("zh-CN en", "en"),
+        ("zh-TW&prompt=none", "en"),
+    ],
+)
+@pytest.mark.parametrize("kind", ["sign_in", "sign_up"])
+def test_ui_locale_is_finite_and_preserves_oauth_parameters(
+    locale: str | None, expected: str, kind: str
+) -> None:
+    intent = _intent(kind)
+    generic = _generic(intent)
+    result = adapt_auth0_authorization_request(
+        profile=_profile(),
+        generic_result=generic,
+        initiation_intent=intent,
+        ui_locale=locale,
+        fresh_authentication=True,
+        controlled_account_activation=True,
+    )
+    assert generic.redirect_intent is not None and result.redirect_intent is not None
+    parameters = result.redirect_intent.parameters
+    assert parameters[-8:] == generic.redirect_intent.parameters
+    assert dict(parameters)["ui_locales"] == expected
+    assert dict(parameters)["max_age"] == "0"
+    assert "screen_hint" not in dict(parameters)
+    assert dict(parameters).get("prompt") == ("login" if kind == "sign_up" else None)
+
+
 def test_exact_surface_record_privacy_and_package_nonexport() -> None:
     assert module.__all__ == (
         "Auth0ProviderProfileConfiguration",
@@ -372,7 +409,10 @@ def test_exact_a1_order_new_result_and_input_immutability(kind: str) -> None:
     assert result is not generic
     assert result.redirect_intent is not generic.redirect_intent
     assert generic.redirect_intent is not None and result.redirect_intent is not None
-    prefix: tuple[tuple[str, str], ...] = (("connection", profile.connection_name),)
+    prefix: tuple[tuple[str, str], ...] = (
+        ("connection", profile.connection_name),
+        ("ui_locales", "en"),
+    )
     if kind == "sign_up":
         prefix += (("screen_hint", "signup"), ("prompt", "login"))
     assert (

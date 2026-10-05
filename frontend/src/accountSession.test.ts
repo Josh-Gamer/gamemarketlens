@@ -71,13 +71,13 @@ describe("tab-local session epochs with real bounded transport", () => {
     await vi.waitFor(() => expect(account.snapshot().status).toBe("anonymous"));
     expect(fetcher).toHaveBeenCalledTimes(3);
   });
-  it("posts the real empty initiation body and navigates only with the untouched current URL", async () => {
+  it("posts the finite UI preference and navigates only with the untouched current URL", async () => {
     const url = "https://synthetic-issuer.test/authorize?state=x%2Fy&nonce=z";
     const fetcher = vi.fn().mockResolvedValue(json({ outcome: "authorization_started", authorization_url: url }));
     vi.stubGlobal("fetch", fetcher); const navigate = vi.fn(); const account = create();
     await account.startAuthorization("signIn", navigate);
     expect(fetcher.mock.calls[0][0]).toBe("/api/v1/auth/sign-in");
-    expect(fetcher.mock.calls[0][1]).toMatchObject({ method: "POST", body: "{}", credentials: "same-origin", redirect: "error" });
+    expect(fetcher.mock.calls[0][1]).toMatchObject({ method: "POST", body: '{"ui_locale":"en"}', credentials: "same-origin", redirect: "error" });
     expect(fetcher.mock.calls[0][1].headers).not.toHaveProperty("X-GMI-CSRF");
     expect(navigate).toHaveBeenCalledExactlyOnceWith(url);
     expect(account.snapshot().status).not.toBe("authenticated");

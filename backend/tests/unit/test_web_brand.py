@@ -19,6 +19,7 @@ else:
 
 FONT = "assets/GMLText-Regular-abcdefgh.woff"
 PUBLIC = (
+    "gmi-login-mark.svg",
     "favicon.ico",
     "apple-touch-icon.png",
     "icon-192.png",
@@ -98,7 +99,9 @@ def test_brand_graph_binds_real_metadata_manifest_and_font_edges(
 ) -> None:
     write_brand_bundle(tmp_path)
     loaded = load_protected_bundle(tmp_path)
-    assert len(loaded) == 14
+    assert len(loaded) == 15
+    assert loaded["gmi-login-mark.svg"].media_type == "image/svg+xml"
+    assert b'fill="#086a71"' in loaded["gmi-login-mark.svg"].content
     assert loaded[FONT].media_type == "font/woff"
     assert loaded["site.webmanifest"].media_type == "application/manifest+json"
     assert loaded["favicon.ico"].media_type == "image/x-icon"

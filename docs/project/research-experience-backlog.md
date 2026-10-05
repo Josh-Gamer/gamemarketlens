@@ -309,8 +309,9 @@ All unaccepted applicable exits remain open.
 ## Item29 — Auth0 登录页三语言支持及网站语言同步
 
 Role: author-approved scope and acceptance requirements, recorded October5.
-Status: authorized; actual tenant configuration, existing implementation and
-remaining work must be checked. This entry is not implementation or live proof.
+Status: implementation and external configuration work in progress; the
+[primary record](auth0-login-languages.md) separates saved tenant settings,
+offline code checks, deployment and actual hosted acceptance.
 It supersedes only the earlier no-item29 scope limit; the PDF/translation issues
 previously kept under item14 remain there.
 
@@ -354,9 +355,9 @@ Auth0 配置要求：
 
 | Item29 completion dimension | Current evidence/status |
 | --- | --- |
-| Actual tenant mode, enabled/default languages and custom text | NOT YET CHECKED for this item |
-| Shared website UI-language mapping, entry coverage and safe fallback/return | NOT YET CHECKED for this item |
-| Code delivery, offline regression, applicable CI and deployment | NOT YET ACCEPTED for this item |
+| Actual tenant mode, enabled/default languages and custom text | New Universal Login retained; en/zh-CN/zh-TW saved and independently reloaded, default en; localized custom text read back |
+| Shared website UI-language mapping, entry coverage and safe fallback/return | Shared implementation and focused offline entry/expiry/report-language isolation regressions passed; hosted return pending |
+| Code delivery, offline regression, applicable CI and deployment | Focused backend/frontend, typing and protected build passed; material CI/deployment pending |
 | English/Simplified/Traditional actual hosted login, browser-language disagreement and return | NOT YET ACCEPTED for this item |
 | Affected keyboard/focus/layout/reflow/zoom | NOT YET ACCEPTED for this item |
 

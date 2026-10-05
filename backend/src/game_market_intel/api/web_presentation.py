@@ -8,6 +8,7 @@ import struct
 STABLE_WEB_FILES = frozenset(
     {
         "gmi-mark.svg",
+        "gmi-login-mark.svg",
         "favicon.ico",
         "apple-touch-icon.png",
         "icon-192.png",

@@ -124,7 +124,10 @@ GameMarketLens is the adopted public brand. The R6 implementation adds an origin
 
 The main interface also offers English / 简体中文 / 繁體中文 and Light / Dark / Follow system.
 Language initially follows the browser's first preference and can be changed
-manually. Chinese uses self-hosted regional Source Han Sans CN/TW variable fonts
+manually. Hosted sign-in follows that website choice through the supported
+English, Simplified Chinese and Traditional Chinese Auth0 locales; report language
+remains separate. See [login language](docs/project/auth0-login-languages.md).
+Chinese uses self-hosted regional Source Han Sans CN/TW variable fonts
 with real400/500/600/700 weights; Latin text retains the fixed English fonts,
 and GameMarketLens branding remains English. Interface preferences
 do not translate report originals or repeat research. See the

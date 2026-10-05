@@ -4,6 +4,7 @@ import zhTW from "./zh-TW.json";
 
 export type InterfaceLanguage = "en" | "zh-CN" | "zh-TW";
 export const LANGUAGE_STORAGE_KEY = "gml.interface-language.v1";
+const WebsiteLanguageContext = createContext<InterfaceLanguage>("en");
 const catalogs: Readonly<Record<Exclude<InterfaceLanguage, "en">, Readonly<Record<string, string>>>> = { "zh-CN": zhCN, "zh-TW": zhTW };
 const LanguageContext = createContext<{ language: InterfaceLanguage; setLanguage: (language: InterfaceLanguage) => void }>({ language: "en", setLanguage: () => undefined });
 
@@ -37,8 +38,13 @@ export function InterfaceLanguageProvider({ children, initialLanguage }: { child
     document.documentElement.lang = language;
     return () => { document.documentElement.lang = previous; };
   }, [language]);
-  return <LanguageContext.Provider value={value}>{children}</LanguageContext.Provider>;
+  return <WebsiteLanguageContext.Provider value={language}>
+    <LanguageContext.Provider value={value}>{children}</LanguageContext.Provider>
+  </WebsiteLanguageContext.Provider>;
 }
+
+/** Authentication follows the website preference, never a report-local language scope. */
+export function useWebsiteLanguage() { return useContext(WebsiteLanguageContext); }
 
 export function useInterfaceLanguage() { return useContext(LanguageContext); }
 
