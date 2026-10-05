@@ -2,6 +2,18 @@
 
 Status: bounded historical entries and compatibility navigation. The [handoff](../../PROJECT_HANDOFF.md) owns current adopted facts. Historical approvals/windows cannot be inherited.
 
+## October5 UTC — Derivative and price false-conflict repair
+
+[Primary follow-up](../project/provider-entry-parity.md#october5-live-false-conflict-follow-up):
+materialf725d6fd690de042ea513be4d2ed86f7188dc8d8 FF/pushed; full
+CI37303813136/job111742556860 passed11398 backend/two skips,807-file dual-platform
+typing, Ruff and CLI. Exact Render dep-db1opktckfvc73dvqk6g Live11:42:32Z.
+Chinese11:49:58Z and English11:52:30Z preparation admit all six sources,
+with artwork loaded and no exclusions; inventory7/no new report or model call.
+Earlier IGDB/ITAD exclusions were bugs, not normal identity protection.
+Parent metadata never replaces the selected remake; price aliases require
+verified matching AppID. Original reports/failures remain. Mirage recall follows.
+
 ## October5 UTC — Auth0 website language synchronization
 
 [Item29](../project/auth0-login-languages.md#delivery-and-hosted-acceptance) delivers

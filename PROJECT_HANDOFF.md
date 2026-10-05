@@ -6,6 +6,23 @@ This is a rolling snapshot, not an append-only history. Start with [AGENTS](AGEN
 
 ## Fresh authority and baseline
 
+The [live false-conflict follow-up](docs/project/provider-entry-parity.md#october5-live-false-conflict-follow-up)
+is delivered at f725d6fd690de042ea513be4d2ed86f7188dc8d8.
+CI37303813136/job111742556860 passed11398 backend cases/two existing skips,
+807-file Linux/win32 typing, Ruff and guarded CLI; unchanged frontend/extension
+were scope-skipped. Exact Render dep-db1opktckfvc73dvqk6g Live11:42:32Z.
+Fresh Chinese 食蛇者 preparation at11:49:58Z and English METAL GEAR SOLID Δ
+at11:52:30Z both admit all six streams; English confirms IGDB250634 and zero
+binding exclusions. Chinese preparation artwork loads. No model/report call;
+inventory stays7 and the earlier immutable supplement report is preserved.
+This supersedes the earlier normal-conflict interpretation and incomplete
+parent-relation acceptance; the two false exclusions are fixed. Installed
+Chrome Send/generation and user-confirmed Edge three-language visuals are
+recorded in the primary follow-up. Native PNG SHA256
+62f64d7bc53ca7e9275fe0c04277cd45ee8f323e1f0afa147ae0f2e1f7132da3.
+Next: investigate the newly reported Mirage Chinese recall failure, then
+complete the remaining29-item audit/handoff. Cancelled batches stay cancelled.
+
 [Item29 login languages](docs/project/auth0-login-languages.md#delivery-and-hosted-acceptance)
 is delivered and accepted. Corrected material5544bbdf8185535916ad19f175f1c137fde01233
 passed complete CI37294124257/job111711222468:11352 backend/two existing skips,
