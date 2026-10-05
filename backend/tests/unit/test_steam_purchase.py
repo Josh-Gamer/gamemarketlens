@@ -143,6 +143,16 @@ def test_no_purchase_block_is_explicitly_unavailable() -> None:
     assert parse(page("")).status == "unavailable"
 
 
+def test_unrelated_duplicate_classes_do_not_discard_purchase_evidence() -> None:
+    social = (
+        '<a class="linkbar" href="https://community.example.test/" '
+        'class="ttip">Community</a>'
+    )
+    expected = parse(page(PACKAGE + bundle()))
+    assert parse(page(social + PACKAGE + bundle())) == expected
+    assert parse(page(PACKAGE + bundle() + social)) == expected
+
+
 @pytest.mark.parametrize(
     "mutate",
     [

@@ -68,13 +68,32 @@ class _PurchaseParser(HTMLParser):
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         if len(self.stack) > 128 or len(attrs) > 100:
             raise ValueError("Purchase document exceeds its structural bound.")
-        values = dict(attrs)
-        if len(values) != len(attrs):
-            raise ValueError("Ambiguous HTML attributes.")
         parent = self.stack[-1] if self.stack else None
         ignored = bool(parent and parent.ignored) or tag in _IGNORED
         offer = parent.offer if parent else None
-        classes = set((values.get("class") or "").split())
+        # Inspect every repeated selector before projecting attribute values.
+        # Decorative links elsewhere on Steam can repeat class attributes.
+        classes = {
+            token
+            for name, value in attrs
+            if name == "class"
+            for token in (value or "").split()
+        }
+        canonical = tag == "link" and any(
+            name == "rel" and "canonical" in (value or "").split()
+            for name, value in attrs
+        )
+        currency = tag == "meta" and ("itemprop", "priceCurrency") in attrs
+        relevant = (
+            offer is not None
+            or "game_area_purchase_game_wrapper" in classes
+            or (tag == "a" and "game_area_dlc_row" in classes)
+            or canonical
+            or currency
+        )
+        values = dict(attrs)
+        if not ignored and relevant and len(values) != len(attrs):
+            raise ValueError("Ambiguous purchase HTML attributes.")
         heading = False
         if not ignored:
             if tag == "link" and "canonical" in (values.get("rel") or "").split():

@@ -396,5 +396,32 @@ frontend edition/bundle cases passed. Frontend typecheck initially found two
 test-only unknown-field index assignments; whole-tuple assignments corrected
 them and the affected16 cases plus typecheck passed. Four changed Python owners
 pass Ruff check/format and strict typing after three line-wrap corrections.
-Complete offline suites are NOT RERUN locally; corrected material CI owns them.
-Live preparation/save/reopen/PDF acceptance remains pending on that build.
+Complete offline suites are NOT RERUN locally; corrected material CI owned them.
+The following receipt records its hosted preparation result.
+
+### October5 purchase-parser acceptance correction
+
+Material58918b5368384ee5e5b512383a89063e6e682165 passed full
+CI37254565747/job111588782185:11197 backend cases/two existing skips,801 strict
+typing files per platform,1189 frontend and162 extension tests, Ruff, offline
+CLI and builds. Render dep-db1gjnjtqb8s739bbtjg became live at02:23:52 UTC.
+Hosted Deluxe preparation now returns200 with its separate base and cover.
+
+The purchase inspection at02:26 UTC returned structure_changed with no offers,
+despite visible purchase blocks. Read-only inspection of the public logged-out
+Steam document found nine unrelated social anchors with repeated class
+attributes. The parser rejected every duplicate anywhere in the document,
+discarding valid purchase evidence. A synthetic regression reproduced that
+failure before the fix. Duplicate-attribute rejection is now scoped to canonical
+identity, currency, purchase blocks and explicit own-DLC rows; all selector
+occurrences are checked before projection so attribute order cannot conceal
+evidence. Ignored scripts/forms still supply no evidence. Source/size/member/
+offer bounds, mixed-game rejection and missing-price behavior are unchanged.
+
+Focused feedback:84 purchase, rejection, joint and publication tests pass,
+including16 new duplicate-evidence cases in both attribute orders. Three Python
+owners pass Ruff check/format and strict typing. A rejected exact-edit insertion
+made no write. Complete backend gates are NOT RERUN locally — actual material
+CI owns them. The parser correction's hosted selection/save/reopen/PDF acceptance
+remains pending; no report/model request was made during this diagnosis.
+The user's manual Hollow Knight CN/TW retry remains pending and nonblocking.

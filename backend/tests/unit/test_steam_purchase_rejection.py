@@ -19,6 +19,32 @@ else:
     from tests.unit.test_steam_purchase import bundle, page, parse
 
 
+@pytest.mark.parametrize(
+    ("attribute", "decoy"),
+    [
+        ('class="game_area_purchase_game_wrapper"', "unrelated"),
+        ('class="game_area_dlc_row"', "unrelated"),
+        ('rel="canonical"', "alternate"),
+        ('itemprop="priceCurrency"', "name"),
+        ('data-price-final="2347"', "999"),
+        ('data-ds-bundleid="700"', "701"),
+        ('content="USD"', "CAD"),
+        ('id="bundle_purchase_label_700"', "unrelated"),
+    ],
+)
+@pytest.mark.parametrize("decoy_first", [False, True])
+def test_repeated_evidence_attributes_fail_regardless_of_order(
+    attribute: str, decoy: str, decoy_first: bool
+) -> None:
+    name = attribute.split("=", 1)[0]
+    other = f'{name}="{decoy}"'
+    replacement = f"{other} {attribute}" if decoy_first else f"{attribute} {other}"
+    html = page(bundle()).replace(attribute, replacement, 1)
+    result = parse(html)
+    assert result.status == "structure_changed"
+    assert result.offers == ()
+
+
 @pytest.mark.parametrize("field", ["m_bMustPurchaseAsSet", "m_nPackageID"])
 def test_duplicate_bundle_json_keys_are_not_silently_overwritten(field: str) -> None:
     html = page(bundle())
