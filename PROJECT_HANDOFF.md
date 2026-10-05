@@ -6,20 +6,28 @@ This is a rolling snapshot, not an append-only history. Start with [AGENTS](AGEN
 
 ## Fresh authority and baseline
 
-Item3 [edition purchase research](docs/project/edition-base-research.md) is the
-current uncommitted slice on codex/report-language-versions, based on pushed
-fbd36d904616091acd4b8329ab92252f8795d0c5. Native fetch/FETCH_HEAD/local main/
-origin/main/direct remote and connector agreed October5 at00:34Z. Changes retain
-selected bundle/base identities, typed purchase review and observed prices across
-saved Web/Markdown/PDF v22; schema r12lv0041/SC11 and supplier limits are unchanged.
-Focused regressions, strict changed-owner typing, Ruff, restricted task-PG/HTTP,
-18 reflow cases and five12-page synthetic PDF inspections passed. Recommended
-real200% remains unverified in GML purchase preview — offline; applicability review
-confirmed it is not a required gate for this ordinary disclosure UI. Material
-commit/CI/deployment and Denshattack hosted acceptance have not run. Keep the
-preview available for the optional handoff. Do not resume Hollow Knight
-model retries or item14/remaining28 work. Finish item3 and then STOP/pause Goal.
-The primary record preserves failed checks and exact acceptance limits.
+Item3 [edition purchase research](docs/project/edition-base-research.md#october5-final-item3-acceptance)
+is delivered and accepted. Runtime52cc8fdd3c4a864685b963cb9a65225d674a4115
+passed full CI37263157119 and Render dep-db1ihajm8hqs73e2hap0 was Live October5
+at04:35:16Z. Denshattack Deluxe generation/save/reopen/27-page PDF and the final
+hosted purchase-confirmation language check passed within the primary record's
+bounds. User-established200% and deterministic reflows remain distinct evidence.
+The receipt/order update e6a54ab815dd30283300a7f1c84ff56927073b21 was fast-forwarded
+and pushed to main; this compact correction changes no runtime bytes.
+Schema r12lv0041/SC11, supplier limits and immutable exports remain unchanged.
+
+Next: repair verified Steam aliases and Wikidata/IGDB remake/remaster/port entry
+parity, then finish every remaining applicable28-item delivery/acceptance and a
+detailed Chinese Phase6G R4/R6 plus28-item handoff. The author cancelled the
+ten-distinct-game batch and both old stop points. No automatic Hollow Knight
+batch resumes. Manual CN/TW retries are available for existing-result acceptance;
+Chrome saved credentials remain authorized for normal Goal sign-in.
+
+## Earlier delivery receipts and observation-time limits
+
+The following receipts preserve their original observations, failures and
+unknowns. Their then-current execution orders, pauses and batch plans are
+superseded by the October5 order above; they grant no renewed live-call authority.
 
 The [Chinese subtitle/Steam alias correction](docs/project/provider-title-recall.md)
 is delivered through material0898edc8fe09739669e074ce8279076ef483ead1.

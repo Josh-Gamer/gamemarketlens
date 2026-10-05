@@ -2,16 +2,20 @@
 
 Status: bounded historical entries and compatibility navigation. The [handoff](../../PROJECT_HANDOFF.md) owns current adopted facts. Historical approvals/windows cannot be inherited.
 
-## October4 local / October5 UTC — Item3 purchase continuation
+## October5 UTC — Item3 purchase acceptance and revised continuation
 
-[Edition purchase research](../project/edition-base-research.md) adds bounded
-bundle/base proof, distinct Steam app/package/bundle review and saved price
-observations. Focused local/typing/Ruff, restricted PG/HTTP,18 synthetic reflow
-cases and five12-page PDF inspections passed. Recommended real200% remains
-unverified/nonblocking; material CI/deployment and hosted Denshattack acceptance
-remain pending. No live model
-call was made in this continuation. Retained failures belong to the primary
-record. Complete item3, then stop/pause; manual Hollow Knight retries do not block.
+[The primary receipt](../project/edition-base-research.md#october5-final-item3-acceptance)
+closes item3 on runtime52cc8fd: full CI37263157119, exact-source Render Live,
+Denshattack Deluxe selection/confirmation, one English report, save/reopen and
+all27 PDF pages passed. Final hosted purchase refresh retains the chosen English
+language under Chinese UI without generating another report. Restricted PG/HTTP,
+18 reflows and user-established200% checks retain their separate bounds.
+Evidence/order commit e6a54ab815dd30283300a7f1c84ff56927073b21 was FF/pushed;
+this status correction changes no runtime. Schema r12lv0041/SC11 is unchanged.
+The author's October5 order replaces the old item3 stop: fix the two entry-parity
+differences, then all remaining28-item delivery/acceptance and a detailed
+Phase6G R4/R6 plus28-item handoff. The ten-game batch is cancelled, not passed.
+Historical failures and incomplete unrelated acceptance remain in their owners.
 
 ## October4 UTC — Chinese subtitle recall and Steam title aliases
 
