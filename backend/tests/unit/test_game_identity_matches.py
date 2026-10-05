@@ -524,7 +524,12 @@ async def test_multiple_reverse_igdb_ids_remain_unresolved() -> None:
         match.match_classification == "unresolved" for match in result.data.matches
     )
     assert all(
-        "multiple_incompatible_identifier_edges" in match.ambiguity_reason_codes
+        "multiple_igdb_identifiers_on_wikidata" in match.ambiguity_reason_codes
+        for match in result.data.matches
+    )
+    assert all(
+        "One Wikidata record links multiple IGDB game IDs; "
+        "a unique game or edition match has not been verified." in match.ambiguity_notes
         for match in result.data.matches
     )
 

@@ -6,42 +6,26 @@ This is a rolling snapshot, not an append-only history. Start with [AGENTS](AGEN
 
 ## Fresh authority and baseline
 
-[Item30](docs/project/multilingual-discovery-improvements.md) is delivered within
-its foundational-search and measured-evaluation scope. Stage C material
-a569c1485dbd6e0b44a7a1993f61dbbaa32d3ab3 passed full
-CI37319717236/job111795379967:11509 backend/two existing skips,
-813-file Linux/win32 typing,1047-file formatting, Ruff and guarded offline CLI.
-Unchanged frontend/extension were scope-skipped. Render
-dep-db1qou0jo6nc73atnds0 reached Live October5 at13:57:49Z on that exact SHA.
-The fresh isolated PostgreSQL18.6/pg_trgm1.6 reproducibility run retained36
-queries,31 aliases/15 fixture subjects and20,000 scale fillers. Exact aliases
-found22/30 targets; all four similarity variants found28/30 but returned other
-game/version candidates on24 targeted queries and candidates for2/6 negatives.
-The primary record contains latency/resources, ambiguity and sampling limits.
-Decision: do not enable production pg_trgm; keep the reviewed native-ID path.
-The isolated container is stopped; external evaluation evidence is retained.
-No production schema, role, provider, model or image-custody change.
+[Resident Evil7 follow-up](docs/project/resident-evil7-identity-followup.md)
+is the current authorized slice, before the all30-item final handoff.
+The hosted base19562, Deluxe41626 and Wikidata Q24577667 conflict was reproduced
+on0faddf8c. Complete source ID/slug pairs were rejected because the English label
+contains a colon. Subtitle separators now preserve all words/digits; base and
+Deluxe stay distinct, and Wikidata-only selection still requires fresh exact-ID
+preparation. Reverse fan-out now has correctly directed three-language wording.
+Local Windows115 focused backend cases, three UI text cases, four-file strict
+typing, frontend typing and Ruff pass. Full material CI, deployment and actual
+hosted selection/preparation are still pending; Goal is not complete.
+No report/model, schema/role/custody changes or canceled-batch resumption.
+The final-audit draft and its related documentation edits are retained separately
+for delivery after this repair, as the user explicitly requested.
 
-The normal HTTPS push aborted without an effective proxy endpoint in its error.
-Allowlisted Process/User/Machine proxy and Git/SSH transport variables were unset;
-Git proxy settings had no matches. Synthetic DNS resolution was a clue, not a
-proven cause. A rediscovered loopback-only proxy core passed the exact remote/ref
-read; only current-slice Git commands used its command-scoped override. No
-Windows/Git/Clash/DNS/Environment persistence or provider transport change occurred.
-Fresh native fetch/FETCH_HEAD/main/origin/direct remote/connector all agreed on
-a569c148 before this compact status update. The failed push is excluded evidence.
-
-Stage B4ab6a494cef97ce4aaaad01137c85241314e82c7 passed CI37314820948
-and exact Render dep-db1q71dckfvc73e1p2cg Live13:20:00Z. Its three hosted
-13:28-13:32Z searches across all UI languages confirm reviewed_title_id,
-Q113675008/IGDB215060 and zero conflicts; the independent DLC stays separate.
-Full-width English also exercises the bounded Wikidata supplement. Inventory3,
-no report/model call; Simplified UI restored. The actual expired401 was followed
-by localized Chrome saved-credential login and language-preserving return.
-The preceding ledger retains request IDs and JPEG9d92c569c2b01ca87abde90b086f63e51e1fd84c58e24c8b15d25909c591a959.
-The full30-item remaining-work audit and detailed handoff continue; Goal is active.
-Cancelled ten-game and Hollow Knight automatic batches remain cancelled.
-
+Item3's accepted edition/price scope, earlier entry parity, SC12 image delivery,
+Auth0 languages and item30 keep their dated receipts. The RE7 residual does not
+erase those observations. Stage C material a569c1485dbd6e0b44a7a1993f61dbbaa32d3ab3
+passed CI37319717236 and Render dep-db1qou0jo6nc73atnds0 Live13:57:49Z October5.
+Production pg_trgm stays disabled; public registration/research and Release
+gates remain outside this Goal. Earlier dated context follows.
 [Item30 Stage A](docs/project/multilingual-discovery-improvements.md#stage-a--mirage-regional-official-name-gap)
 Mirage regional-title recovery is delivered at
 932d87c798d60652c29f096f9b5a0b7d085a21a3. Full

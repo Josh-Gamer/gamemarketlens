@@ -35,6 +35,7 @@
   "The original provider record is retained as a separate unresolved result.": "保留这条来源记录供核对，目前无法确认它与其他结果的关系。",
   "Provider-native version or parent context requires this work to remain distinct.": "来源中的版本或关联作品信息表明，这条记录应与其他作品分开处理。",
   "One IGDB record carries multiple incompatible Wikidata QID edges.": "IGDB 记录关联了多个相互冲突的 Wikidata 编号。",
+  "One Wikidata record links multiple IGDB game IDs; a unique game or edition match has not been verified.": "同一 Wikidata 记录关联了多个 IGDB 游戏编号，尚未核实唯一的游戏或版本匹配。",
   "The exact shared identifier does not form a unique one-to-one edge.": "同一来源编号关联了多个结果，暂时无法唯一匹配。",
   "The exact title or alias edge fans out to more than one provider record.": "有多个来源记录使用相同名称或别名，暂时无法唯一匹配。",
   "IGDB game context conflicts with a high-precision Wikidata non-game description.": "IGDB 将其列为游戏，但 Wikidata 明确描述为其他类型的作品。",

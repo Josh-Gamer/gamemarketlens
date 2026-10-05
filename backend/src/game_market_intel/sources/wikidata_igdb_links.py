@@ -55,13 +55,16 @@ def qualified_igdb_pairs(
 def primary_igdb_pair(
     projection: WikidataGameProfileProjectionV1, english_label: object
 ) -> IgdbPair | None:
-    """Choose a candidate from official pairs; the fresh IGDB read proves its type."""
+    """Choose an exact source pair; fresh IGDB URL/type checks still prove identity."""
     if (
         not isinstance(english_label, str)
-        or re.fullmatch(r"[A-Za-z0-9]+(?:[ -][A-Za-z0-9]+)*", english_label) is None
+        or re.fullmatch(r"[A-Za-z0-9]+(?:[ :\-]+[A-Za-z0-9]+)*", english_label) is None
     ):
         return None
-    url = "https://www.igdb.com/games/" + english_label.lower().replace(" ", "-")
+    # A subtitle colon is a slug separator, not a version or identity boundary.
+    # Keep every word and digit; never remove edition suffixes or invent a URL.
+    slug = re.sub(r"[ :\-]+", "-", english_label.lower())
+    url = "https://www.igdb.com/games/" + slug
     return next(
         (pair for pair in qualified_igdb_pairs(projection) if pair[1] == url), None
     )

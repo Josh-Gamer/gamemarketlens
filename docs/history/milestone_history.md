@@ -2,6 +2,17 @@
 
 Status: bounded historical entries and compatibility navigation. The [handoff](../../PROJECT_HANDOFF.md) owns current adopted facts. Historical approvals/windows cannot be inherited.
 
+## October5 UTC — Resident Evil7 base/Deluxe selection follow-up
+
+[Primary record](../project/resident-evil7-identity-followup.md) retains the
+hosted eight-record reproduction, official Q24577667 statement-local pairs,
+colon-label cause and inverted conflict-direction text. Local115 backend,
+three UI text cases, frontend typing, four-owner mypy and Ruff pass.
+Corrected test-fixture/import/format/probe failures remain recorded.
+Full material CI/deployment/hosted acceptance are pending, not claimed.
+Existing all30-item report/audit edits are retained for subsequent delivery.
+No report/model or schema/custody change; original item3 acceptance remains.
+
 ## October5 UTC — Isolated similarity evaluation / item30 Stage C
 
 [Primary record](../project/multilingual-discovery-improvements.md#stage-c--isolated-pg_trgm-comparison-and-decision):

@@ -980,13 +980,16 @@ def _match_specs(
         if pair is None or len(_igdb_game_ids(wiki)) < 2:
             continue
         member = igdb_by_id.get(pair[0])
-        if (
-            pair[0] in _igdb_game_ids(wiki)
-            and member is not None
-            and member.entity_url is not None
-            and member.entity_url.removesuffix("/") == pair[1]
-            and member.entity_class in {"main/base game", "unknown"}
-            and not _has_distinct_relation_context(member)
+        if pair[0] in _igdb_game_ids(wiki) and (
+            # A Wikidata-only result can be selected for fresh ID preparation.
+            # It remains single-source; no absent IGDB record is fabricated.
+            member is None
+            or (
+                member.entity_url is not None
+                and member.entity_url.removesuffix("/") == pair[1]
+                and member.entity_class in {"main/base game", "unknown"}
+                and not _has_distinct_relation_context(member)
+            )
         ):
             resolved[wiki.record_id] = pair[0]
 
@@ -1023,7 +1026,7 @@ def _match_specs(
                     wikidata_record,
                     *(igdb_by_id[value] for value in igdb_ids if value in igdb_by_id),
                 ],
-                "multiple_incompatible_identifier_edges",
+                "multiple_igdb_identifiers_on_wikidata",
             )
         for igdb_id in igdb_ids:
             igdb_member = igdb_by_id.get(igdb_id)
@@ -1267,6 +1270,10 @@ def _reason_explanation(reason: str) -> str:
     explanations = {
         "multiple_incompatible_identifier_edges": (
             "One IGDB record carries multiple incompatible Wikidata QID edges."
+        ),
+        "multiple_igdb_identifiers_on_wikidata": (
+            "One Wikidata record links multiple IGDB game IDs; "
+            "a unique game or edition match has not been verified."
         ),
         "one_to_many_identifier_ambiguity": (
             "The exact shared identifier does not form a unique one-to-one edge."
