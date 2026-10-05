@@ -87,10 +87,11 @@ def test_unlisted_or_version_specific_names_are_not_rewritten(query: str) -> Non
 
 @pytest.mark.parametrize("igdb_only", [False, True])
 @pytest.mark.parametrize("case", ["empty", "linked", "unlinked"])
-def test_shared_search_keeps_provider_truth_and_permission_boundaries(
+def test_edition_hint_search_keeps_provider_truth_and_permission_boundaries(
     igdb_only: bool, case: str
 ) -> None:
-    # Deliberately synthetic IDs: the alias catalog must not inject its IDs.
+    # A separate edition hint retains name discovery rather than a base-ID lookup.
+    # Deliberately synthetic returned IDs must still come from the provider.
     source = RecordingIgdb(
         fixtures._igdb_result(
             *(
@@ -119,7 +120,9 @@ def test_shared_search_keeps_provider_truth_and_permission_boundaries(
             cast(WikidataIdentityService, wiki),
             igdb_only=igdb_only,
         ).resolve(
-            GameIdentityMatchResolveRequest(game_name="刺客信条：幻景", language="en")
+            GameIdentityMatchResolveRequest(
+                game_name="刺客信条：幻景", language="en", release_or_edition="Deluxe"
+            )
         )
     ).data
     assert len(source.requests) == 1

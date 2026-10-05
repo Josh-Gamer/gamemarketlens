@@ -83,7 +83,14 @@ empty-source and unlinked-source cases. The existing possible-match result for
 equal names without IDs remains possible, not strong. Three-file Ruff/format
 and focused win32 typing passed. Complete backend/dual-platform typing/CLI are
 material-CI owned; frontend/extension/layout/real200% are unchanged/not triggered.
-CI, deployment and hosted corrected-query acceptance are pending.
+Material932d87c798d60652c29f096f9b5a0b7d085a21a3 passed complete
+CI37308751527/job111758700535:11437 backend/two existing skips,809-file
+Linux/win32 typing, Ruff and guarded CLI. Render dep-db1pfiff3r2c73c9nm1g
+was Live12:29:23Z. Five hosted queries (three Simplified variants, Taiwan title
+under English UI, English colon title under Traditional UI) all returned
+Q113675008/IGDB215060 as a strong match. Independent DLC stayed separate.
+Inventory stayed3; no report/model call. Website language restored to Simplified.
+The compact handoff/ledger receipt owns filtered search/display evidence.
 
 Retained local failures: the initial preflight used the wrong distribution
 name; correcting it to the installed pyproject name verified the environment
@@ -103,9 +110,72 @@ item30 without renumbering; handoff/ledger will receive one delivery receipt.
 AGENTS, runtime baseline, source grants, root README, reports/PDF and extension
 contracts remain unchanged: this adds no public access or report capability.
 
+## Stage B — Reviewed local names retrieve native records
+
+This narrowly supersedes Stage A's runtime-query-only restriction: a unique
+complete reviewed title may now choose its reviewed IGDB ID as a retrieval
+hint. The shared service queries that ID through the existing resolver, checks
+the returned exact ID, cardinality and core fields, and only then publishes
+the actual provider candidate. It does not create a record from the catalog,
+inject a Wikidata edge, select a report or override real identifier conflicts.
+
+The local key handles NFKC width, case, spacing and presentation punctuation.
+Digits, Delta/Δ and meaningful symbols remain; names with edition suffixes,
+partial names and separate edition hints cannot silently pin the base game.
+Conflicting catalog subjects fall back to ordinary discovery. The catalog
+currently covers the two reviewed regional Mirage names plus their English
+title; this is a maintainable mechanism, not a complete game catalog or a claim
+of offline/source-independent research. Unreviewed games still need available
+source indexes. No dynamic cross-account cache or raw-response retention is added.
+
+One native-ID query replaces the existing single IGDB games query. The same
+21-second aggregate deadline, transport stages, response limits, token cleanup
+and durable admission/accounting remain. Ordinary/private entry and the
+IGDB-only permission branch share the same core; IGDB-only never adds Wikidata.
+The existing at-most-one source-derived Wikidata supplementary lookup remains
+under its adopted r8da0037 allowance, original deadline and exact-link-only
+aggregation. Its admission, timeout and cancellation regressions are reused,
+not bypassed with an unaccounted extra HTTP request.
+
+The HTTP diagnostic observer emits a fixed content-free projection under the
+existing request ID: normalization/name expansion flags, IGDB query branch,
+whether the Wikidata alias lookup ran, provider terminal/error state and warning
+counts, retained record/match counts, hard-conflict and ambiguity counts.
+No names, source IDs, raw provider objects or credentials are serialized.
+The sink is request-local, reset on exit, and observer failure does not alter
+search results or authorization. Caller cancellation still drains tasks;
+an incomplete provider branch is explicitly not_completed.
+
+Local Windows feedback:263 distinct focused cases pass, including72 new tests.
+The new native-ID fixtures cover all three UI languages, eight complete title
+variants, both permission branches, empty/wrong/multiple/invalid provider rows,
+catalog ambiguity, edition preservation, durable permits/bytes and token
+cleanup after success/timeout/cancellation/permission failure. Real competing
+identifier edges remain unselectable; HTTP receipts correlate and do not leak
+names/secrets or request context. Seven-file win32 typing and affected
+Ruff/format pass. Full backend/dual-platform typing/CLI remain material-CI
+owned; frontend/layout/200% are unchanged and not newly triggered.
+Material delivery/CI/deployment/hosted native-query observation are pending.
+
+Retained local failures: the first shell literal lost a smart apostrophe before
+writing; UTF-8 readback exposed it and the exact-edit transport now preserves
+it. Initial formatting/lint issues and one heterogeneous tuple equality typing
+error were corrected. New guard fixtures first expected cancellation as failed
+and an out-of-response QID as a conflict; current contracts instead distinguish
+canceled and retain outside-response links as notes. The corrected fixture
+retains both competing QIDs and verifies all three records remain unresolved,
+with the exact one_to_many_identifier_ambiguity reason. No production conflict,
+timeout or permission guard was weakened. Read-only wrong-path/glob probes
+made no changes.
+
+Documentation review: this record owns the narrow Stage B amendment; source
+support and unified-search pointers distinguish local retrieval from source
+identity evidence. The original task index/navigation now consistently says30.
+No schema, source grant, custody, report, account or public-access change.
+
 ## Remaining item30 work
 
-Stage A is not completion of the broader item. Finite supplementary-query
-admission/diagnostics, the full fixed evaluation set, isolated pg_trgm baseline
-comparison and final recommendation remain pending. No pg_trgm performance
-measurement, production adoption or model integration has occurred.
+The full fixed evaluation set, isolated pg_trgm baseline comparison and final
+recommendation remain pending. No pg_trgm performance measurement, production
+adoption or model integration has occurred. Reviewed native-ID retrieval
+reduces name-index dependence only for catalog-covered complete names.

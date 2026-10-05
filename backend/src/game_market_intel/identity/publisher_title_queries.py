@@ -17,7 +17,8 @@ class PublisherTitleAlias:
     verified_on: str
 
 
-# IDs document the reviewed subject, not a runtime binding or query override.
+# IDs are reviewed retrieval hints, never a runtime identity binding.
+# Exact local title lookup may query an ID; only verified live rows become candidates.
 # New entries require official-name provenance and independent source-ID review.
 PUBLISHER_TITLE_ALIASES = (
     PublisherTitleAlias(

@@ -6,11 +6,14 @@ owns the bounded September26,2026 Hollow Knight observation and failures.
 
 Private search accepts English, Simplified and Traditional names in one box,
 independent of interface language. It queries IGDB and Wikidata when admitted.
-A finite [reviewed publisher-name catalog](../project/multilingual-discovery-improvements.md#stage-a--mirage-regional-official-name-gap)
-bridges missing regional names such as Mirage's 幻景/幻象 to a provider search
-query. Complete-name spacing/colon variants share that query; original input
-and edition hints remain. Catalog IDs/provenance document review, never bind
-or fabricate a result. Unlisted names still depend on source coverage.
+A finite [reviewed publisher-name catalog](../project/multilingual-discovery-improvements.md#stage-b--reviewed-local-names-retrieve-native-records)
+bridges missing regional names such as Mirage's 幻景/幻象. A unique complete
+reviewed name can retrieve its exact IGDB ID without relying on name search.
+Returned records still need independent validation; catalog IDs never bind or
+fabricate a result. Width/case/presentation punctuation variants share retrieval;
+original input and edition hints remain. Unlisted names still depend on source
+coverage. The catalog currently covers Mirage's reviewed regional/English names,
+not all games; no offline research or fuzzy identity binding is implied.
 Other Han-script input uses a bounded Wikidata label/alias phrase search, followed by
 exact-QID enrichment, to include interior subtitles. That enrichment includes
 bounded default-language names and aliases alongside the requested language and

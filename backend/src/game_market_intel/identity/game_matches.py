@@ -15,6 +15,7 @@ from typing import Literal, cast
 
 from pydantic import ValidationError
 
+from game_market_intel.identity.discovery_observation import emit_discovery
 from game_market_intel.identity.discovery_priority import (
     match_priority,
     source_identity_request,
@@ -51,6 +52,8 @@ from game_market_intel.identity.models import (
     IgdbIdIdentityRequest,
     NameIdentityRequest,
 )
+from game_market_intel.identity.name_normalization import discovery_search_name
+from game_market_intel.identity.reviewed_title_lookup import reviewed_title_request
 from game_market_intel.identity.service import (
     IdentityResolverService,
     IdentityServiceError,
@@ -68,6 +71,10 @@ from game_market_intel.identity.wikidata_models import (
     WikidataIdentityResolveRequest,
 )
 from game_market_intel.sources.wikidata_igdb_links import IgdbPair
+
+QueryBranch = Literal[
+    "original_name", "source_name", "source_id", "reviewed_title_id", "not_completed"
+]
 
 AGGREGATE_OVERALL_TIMEOUT_SECONDS = 21.0
 SOURCE_NAME_WAIT_SECONDS = 4.0
@@ -162,6 +169,7 @@ class _ProviderAttempt:
     message: str
     match_enrichments: tuple[WikidataMatchEnrichment, ...] = ()
     source_name_lookup: bool = False
+    query_branch: QueryBranch = "original_name"
 
 
 @dataclass(frozen=True)
@@ -220,8 +228,17 @@ class GameIdentityMatchService:
         # One IGDB query inside the same deadline and durable allowance. Prefer
         # an exact, source-linked identity over a search window full of updates.
         # This narrows discovery, never selects a report or merges by name alone.
+        reviewed = reviewed_title_request(
+            NameIdentityRequest(
+                mode="name",
+                game_name=request.game_name,
+                release_or_edition=request.release_or_edition,
+            )
+        )
         tasks["igdb"] = asyncio.create_task(
-            self._resolve_igdb_with_names(igdb_request, tasks["wikidata"])
+            self._resolve_igdb(reviewed, branch="reviewed_title_id")
+            if reviewed is not None
+            else self._resolve_igdb_with_names(igdb_request, tasks["wikidata"])
             if "wikidata" in tasks
             else self._resolve_igdb(igdb_request),
             name="g11a-igdb-identity",
@@ -250,9 +267,13 @@ class GameIdentityMatchService:
                     continue
                 task = tasks[provider]
                 if task in pending:
-                    attempts[provider] = _timeout_attempt(provider)
+                    attempts[provider] = replace(
+                        _timeout_attempt(provider), query_branch="not_completed"
+                    )
                 elif task.cancelled():
-                    attempts[provider] = _canceled_attempt(provider)
+                    attempts[provider] = replace(
+                        _canceled_attempt(provider), query_branch="not_completed"
+                    )
                 else:
                     attempts[provider] = task.result()
             attempts["wikidata"] = await self._resolve_wikidata_alias(
@@ -286,6 +307,7 @@ class GameIdentityMatchService:
                 "The provider-neutral identity result could not be validated.",
                 502,
             ) from exc
+        _log_discovery(request, attempts, data)
         return GameIdentityMatchServiceResult(
             data=data,
             warnings=_aggregate_warnings(data.provider_statuses, len(data.matches)),
@@ -310,15 +332,19 @@ class GameIdentityMatchService:
                 request, wikidata.data, wikidata.match_enrichments
             )
             if exact is not None:
-                return await self._resolve_igdb(exact)
+                return await self._resolve_igdb(exact, branch="source_id")
         query = (
             _source_name_request(request, wikidata)
             if _has_han_name(request.game_name)
             else request
         )
-        return await self._resolve_igdb(query)
+        return await self._resolve_igdb(
+            query, branch="source_name" if query != request else "original_name"
+        )
 
-    async def _resolve_igdb(self, request: IdentityResolveRequest) -> _ProviderAttempt:
+    async def _resolve_igdb(
+        self, request: IdentityResolveRequest, *, branch: QueryBranch = "original_name"
+    ) -> _ProviderAttempt:
         try:
             result = await self._identity_service.resolve(request)
         except IdentityServiceError as exc:
@@ -332,6 +358,7 @@ class GameIdentityMatchService:
                 warning_categories=(),
                 error_category=exc.category,
                 message=_igdb_service_error_message(exc),
+                query_branch=branch,
             )
         if isinstance(request, IgdbIdIdentityRequest):
             # The aggregate operation remains a user name search. The resolver
@@ -342,7 +369,7 @@ class GameIdentityMatchService:
                 ),
                 warnings=result.warnings,
             )
-        return _successful_attempt("igdb", result)
+        return replace(_successful_attempt("igdb", result), query_branch=branch)
 
     async def _resolve_wikidata_alias(
         self,
@@ -420,6 +447,41 @@ class GameIdentityMatchService:
                 ),
             )
         return _successful_attempt("wikidata", result)
+
+
+def _log_discovery(
+    request: GameIdentityMatchResolveRequest,
+    attempts: dict[ProviderName, _ProviderAttempt],
+    data: GameIdentityMatchResolveData,
+) -> None:
+    """Finite diagnostic projection: no names, IDs, raw responses or credentials."""
+    normalized = discovery_search_name(request.game_name)
+    query, _ = request.provider_requests()
+    emit_discovery(
+        {
+            "normalized": normalized != request.game_name,
+            "reviewed_name_expansion": query.game_name != normalized,
+            "igdb_branch": attempts["igdb"].query_branch,
+            "wikidata_alias_lookup": attempts["wikidata"].source_name_lookup,
+            "providers": [
+                {
+                    "provider": status.provider,
+                    "status": status.status,
+                    "error": status.error_category,
+                    "warning_count": len(status.warning_categories),
+                }
+                for status in data.provider_statuses
+            ],
+            "retained_records": len(data.provider_records),
+            "matches": len(data.matches),
+            "conflicted_matches": sum(
+                bool(match.hard_conflict_reason_codes) for match in data.matches
+            ),
+            "ambiguous_matches": sum(
+                bool(match.ambiguity_reason_codes) for match in data.matches
+            ),
+        },
+    )
 
 
 def _has_han_name(value: str) -> bool:
