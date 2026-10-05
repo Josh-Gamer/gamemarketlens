@@ -8,13 +8,15 @@ Git delivery/CI/deployment receipts belong to the rolling handoff and one ledger
 
 ## Approved continuation and order
 
-October4 current order supersedes the earlier open-ended continuation: first
-resolve the reported CN/TW ordinal omission, image diagnostic gaps and Metal Gear
-Solid Delta Chinese search/Steam supplement mismatch; then implement and accept
-item3 editions/purchase prices. STOP and pause the Goal after item3. The later
-ten-distinct-game test and all remaining28-item delivery wait for the author's
-explicit command. Existing completed work is preserved. The author owns local
-artifact retention and further Hollow Knight generation/translation/PDF testing.
+October5 author revision supersedes both earlier stop points: complete item3
+editions/purchase prices, then repair verified Steam alias propagation and
+Wikidata/IGDB remake/remaster/port entry parity, then finish every remaining
+applicable delivery/acceptance in these28 items. The item14 ten-distinct-game
+batch is CANCELLED BY USER; unrun cases are not passes. Finish with a detailed
+Chinese handoff covering this conversation's Phase6G R4/R6 and all28 items,
+then complete the Goal. Existing implementation and valid evidence are reused.
+The author owns further Hollow Knight generation/translation; completed manual
+CN/TW retries are available for read-only acceptance. No automatic batch resumes.
 The [Chinese subtitle and Steam title-alias correction](provider-title-recall.md)
 is recorded under items15/18/24/26, with exact-ID and version safeguards retained;
 its hosted acceptance is distinct from the later item3 purchase-price work.
@@ -23,7 +25,7 @@ its hosted acceptance is distinct from the later item3 purchase-price work.
 | --- | --- |
 | 1 | Delivered GML login branding and account-preserving custom-domain migration |
 | 2 | Delivered Library manage/delete mode; Research retains Library navigation |
-| 3 | [Edition/base and purchase research](edition-base-research.md) retains selected versions, verified bundle membership, attributed base evidence and distinct Steam app/package/bundle products through preparation, save/reopen, web and PDF. Purchase inspection/confirmation, deterministic prices and explicit missing-price behavior pass focused local, restricted PG/HTTP and synthetic PDF/reflow checks. Recommended real200% remains unverified/nonblocking; material CI/deployment and Denshattack Deluxe hosted acceptance remain open. Stop/pause the Goal after this item's remaining acceptance |
+| 3 | [Edition/base and purchase research](edition-base-research.md#october5-final-item3-acceptance) is delivered and accepted within its source/product bounds. Full material CI and exact-source deployment passed; Denshattack Deluxe selection, purchase confirmation, one English report, save/reopen and all27 PDF pages passed. Restricted PG/HTTP,18 reflows and user-established200% checks remain separately evidenced. The final hosted52cc8fd check preserves English under Chinese UI after purchase confirmation without another report. Continue with the two entry-parity repairs |
 | 4 | Delivered selection-to-preparation and successful-generation-to-title focus. [October2 live acceptance](private-account-acceptance-october2.md) confirmed account A's new Steam-native Hollow Knight root focused its H2; reopening Genshin also focused its title. Child/supplement focus retains synthetic acceptance |
 | 5 | Delivered collapse of other search results |
 | 6 | [Automatic preparation artwork](preparation-artwork.md#october1-private-browser-acceptance) delivered and adopted at r6pv0035/SC6. Full CI, synthetic PG/HTTP/browser checks and real account A Genshin preparation image passed;1920x1080 image loaded automatically with Generate enabled and A2/5 unchanged |
@@ -156,8 +158,9 @@ preserve source permissions, original evidence and both navigation directions,
 and honestly expose a partial result if completion fails. Timestamp formatting
 currently calls isoformat/str in several reader paths, and critic_detail embeds
 the author notice per row. Code inspection is not saved-report/live acceptance.
-Phase two retains the ten-game generation/translation/PDF regression plan,
-including007, but the latest author order requires a new command after item3.
+The October5 author instruction cancels the phase-two ten-game batch, including
+its fixed game list. Unrun cases are not passes. Item14 functionality, known
+defects and applicable targeted translation/PDF acceptance remain in scope.
 
 October4 latest follow-up authority: the author now operates Hollow Knight
 research, translations and PDF testing manually. The agent stops the remaining
@@ -180,8 +183,8 @@ Chinese recall and item7/24 supplement issue. Request12d47c08-1d9a-41e5-a684-1d1
 returned409 at18:35:53Z on October4; retained logs locate the display-title check
 in steam_store_html, before any model work. The title and alias correction is
 pending; the matching AppID alone does not establish that all checks passed.
-The later ten-distinct-game batch awaits a new command after item3. Item27 must show the
-authenticated account email on the account page and within the expanded status
+The ten-distinct-game batch is cancelled, not awaiting another command.
+Item27 must show the authenticated account email on the account page and within the expanded status
 menu, preserving the stable-width header trigger. Item28 must derive preparation
 capacity copy from actual server product policy: exempt test accounts must not
 see the five-slot limit, while ordinary accounts retain the five-report/manual
@@ -243,10 +246,10 @@ required gates whose current status belongs in the handoff.
 
 Acceptance includes English/Simplified/Traditional, light/dark, keyboard/focus,
 320/390/640 reflow, applicable real200%, unavailable/checking states and real
-sign-in/out confirmation. The author's revised Goal orders completion as
-27→28→27 supplement→14 phase one→3→14 phase two, then every remaining28-item
-acceptance gate.
-The new ten-game report batch stays held until known defects and edition work pass.
+sign-in/out confirmation. The October5 Goal now orders completion as item3,
+then both confirmed entry-parity repairs, then every remaining applicable28-item
+delivery/acceptance gate and the detailed Phase6G R4/R6 plus28-item handoff.
+The former ten-game report batch is cancelled; it is not a completion gate.
 
 Item28: Eight author-owned long-term test accounts with independent product-limit
 exemptions, explicitly handed off October3. Verify the three existing issuer/subject
@@ -269,8 +272,10 @@ restriction categories, more than five saved reports, a simulated future public
 rule and ordinary-account enforcement. The primary implementation record,
 [test account product policy](test-account-product-policy.md), retains complete CI,
 synthetic twelve-report/race/ordinary-account proof and bounded hosted receipts.
-Production over-five-report generation belongs to the later approved ten-game
-batch; the synthetic proof is not relabelled as that live run.
+The separately authorized October5 item3 report increased hosted inventory from
+five to six; its saved/reopened report supplies bounded live over-five evidence.
+The synthetic twelve-report proof remains separate. The cancelled ten-game
+batch grants no authority for additional capacity-only report generation.
 Goal execution follows this28-item list. The author subsequently updated the
 active Goal objective to28 items; all unaccepted exits remain open.
 

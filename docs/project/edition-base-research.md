@@ -3,9 +3,11 @@
 Role: active implementation record for approved item3. Started October1,2026 EDT
 from pushed main24fc1d5afa36f83f3681a9fb3585a511ee0dd4ca. The October4 continuation
 starts from pushed fbd36d904616091acd4b8329ab92252f8795d0c5 after the three requested
-fault repairs. Finish item3 and then STOP/pause the Goal; later item14/remaining28
-work awaits the author. Manual Hollow Knight CN/TW retries are pending/nonblocking.
-No acceptance is implied by this plan.
+fault repairs. The October5 author revision continues after item3 with the two
+confirmed entry-parity repairs, then all remaining28-item delivery/acceptance and
+a detailed Phase6G R4/R6 plus28-item handoff. The ten-distinct-game batch is
+cancelled; existing manual Hollow Knight CN/TW retries are available for acceptance.
+The dated receipts below, rather than this plan, establish completed checks.
 
 ## Intended behavior and exact amendment
 
@@ -65,13 +67,14 @@ Focused offline, restricted task-PG/HTTP, keyboard/reflow and synthetic PDF gate
 passed; dated CI/deployment receipts and failures follow below. Hosted Deluxe
 identity preparation and purchase prices passed on7bb30d9. The public DLC catalog
 ownership correction passed material CI/deployment and the October5 English
-Deluxe selection/save/reopen/PDF checks recorded below. A language-selection
-reset found during that flow is corrected locally and awaiting its own material
-CI/deployment/readback. Item3 acceptance is not yet complete.
+Deluxe selection/save/reopen/PDF checks recorded below. The language-selection
+reset correction passed full material CI, deployment and hosted confirmation
+readback on52cc8fd. Item3 implementation and its applicable acceptance are complete.
 The protocol and supplier bounds remain unchanged; an extension text supplement
 does not establish purchase prices. User-confirmed real200% in-page checks passed
-for the three language/theme combinations detailed below. After item3 acceptance,
-stop/pause; the user's manual Hollow Knight CN/TW retry is separate/nonblocking.
+for the three language/theme combinations detailed below. Continue with the two
+approved entry-parity repairs; existing Hollow Knight translations are checked
+separately without starting further model work.
 
 ## Verification on October2
 
@@ -538,5 +541,37 @@ Current ordinary/private BFF search clients both enable title search. The
 private-only extra alias lookup is an explicit supplier permission boundary;
 the old legacy/local client is not the hosted ordinary path. Shared translation,
 save and PDF paths showed no further confirmed divergence in this bounded review.
-This is not a claim of exhaustive language/mode equivalence. These open findings
-remain separate from completed item3 behavior and await the author's next scope.
+This bounded review does not establish exhaustive language/mode equivalence.
+Both findings remain separate from item3 and are now explicitly authorized as
+the next implementation slice.
+
+### October5 final item3 acceptance
+
+Material52cc8fdd3c4a864685b963cb9a65225d674a4115 passed full
+CI37263157119/job111614386753:11223 backend tests/two existing skips,
+801-file Linux/win32 typing,1030-file Ruff, guarded offline CLI,1195 frontend
+tests across100 files and162 extension tests across15 files, with builds.
+Render dep-db1ihajm8hqs73e2hap0 became Live at04:35:16 UTC on that source.
+
+The04:55 UTC hosted check selected Deluxe410845 with base361826/Steam2524850,
+chose English under Simplified Chinese UI, inspected the purchase catalog and
+confirmed bundle79451. After identity refresh, English remained selected,
+Generate was enabled, focus returned to the preparation heading and inventory
+remained6. No report was generated, translated or deleted. The page had no
+horizontal overflow or captured warning/error. The earlier saved report and
+27-page PDF receipt supplies generation/export evidence; this check does not
+claim a second generated report.
+
+Two native PNG capture commands timed out at15 and30 seconds. The browser
+screenshot fallback produced a verified JPEG signature,45279 bytes, SHA256
+03b66c34688129263f740ce211d5338c9addc5943b4909fc0f55f608615758b3.
+Visual review confirms the retained English choice and available Generate.
+This is corroborating JPEG evidence, not a native PNG pass; earlier validated
+PNG/reflow/real200% evidence is unchanged. Retained task artifacts were not
+deleted. This final correction adds no layout or typography change.
+
+Item3 is complete within the documented source/product bounds. No tag or
+Release specification was supplied. The author cancelled the item14 ten-game
+batch, authorized the two entry-parity repairs next, and then all remaining
+applicable28-item delivery/acceptance plus a detailed final handoff. No earlier
+stop point or automatic Hollow Knight batch resumes.
