@@ -84,6 +84,7 @@ function validate(value: unknown, schema: Schema, depth: number): boolean {
             schema === definitions.JointScope && ["binding_exclusions", "steam_edition", "edition_base", "purchase_selection"].includes(key) ||
             schema === contract && ["edition_base_projection", "presentation", "reader_language", "steam_purchase"].includes(key) ||
             schema === definitions.JointBinding && ["selected_title", "verified_title_aliases"].includes(key) ||
+            schema === definitions.EditionBase && key === "bundle_members" ||
             schema === definitions.WikidataGameProfileProjectionV1 && key === "statement_contexts")));
         return exact(value, properties.map(([key]) => key)) &&
           properties.every(([key, part]) => value[key] !== undefined && validate(value[key], part, depth + 1));

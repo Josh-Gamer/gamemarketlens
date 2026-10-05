@@ -320,8 +320,21 @@ imports passed with src and both test module paths. A tests-only invocation that
 omitted src produced import-resolution errors and is not a code-quality pass.
 Complete offline suites are NOT RERUN locally — actual material CI owns them.
 
-Remaining continuation gates: material CI, deployment and item3-specific hosted
-preparation, save/reopen and PDF acceptance. Changed-owner review and final Ruff
+### October5 material CI compatibility correction
+
+Material8d18a3f936e7cb916c5020ad1eeaeba5595ea845 was pushed. CI37248318757/
+job111570578925 passed11181 backend tests/two existing skips,801 strict typing
+files on each platform, Ruff, offline CLI and frontend typecheck. Frontend failed
+six old edition/base reader tests;1171 others passed. The finite schema guard
+incorrectly required the new optional bundle_members key in old version-parent
+reports. Its explicit omission allowance now matches the serializer, while null,
+empty, unknown and missing required proof fields still fail. The owning edition,
+bundle, purchase and review files passed66 focused tests. This is a code fix, not
+a timeout retry or weakened assertion. Render retained deployed fbd36d9; this
+failed material was not deployed. Complete CI must pass on the correction.
+
+Remaining continuation gates: corrected material CI, deployment and item3-specific
+hosted preparation, save/reopen and PDF acceptance. Changed-owner review and final Ruff
 checks passed. Recommended real200% remains unverified and native Save As is not
 exercised. The extension protocol is unchanged;
 its synthetic supplement compatibility is covered, while no new installed Send

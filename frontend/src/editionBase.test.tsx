@@ -47,7 +47,11 @@ it("decodes the saved edition/base export without relabelling inherited subjects
 });
 
 it.each([
+  ["null bundle proof", (v: any) => { v.descriptor.scope.edition_base.bundle_members = null; }],
+  ["empty bundle proof", (v: any) => { v.descriptor.scope.edition_base.bundle_members = []; }],
+  ["unknown base field", (v: any) => { v.descriptor.scope.edition_base.unverified_parent = 999; }],
   ["missing base proof", (v: any) => { delete v.descriptor.scope.edition_base; }],
+  ["missing inherited streams", (v: any) => { delete v.descriptor.scope.edition_base.inherited_streams; }],
   ["missing parent original", (v: any) => { v.edition_base_projection = null; }],
   ["wrong parent original", (v: any) => { v.edition_base_projection.source_game_id = 201; }],
   ["nested version", (v: any) => { v.edition_base_projection.version_parent = [999, "Other"]; }],
