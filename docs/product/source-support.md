@@ -48,9 +48,12 @@ All alternatives remain inspectable; incomplete maps and conflicts stay unbound.
 Native Wikidata preparation uses the existing one-record IGDB verification limit.
 Its auxiliary IGDB record can retain an independently verified remake, remaster
 or port as well as a base game. The exact ID, reverse identifiers and collected
-type must agree; neutral parent/version contexts remain excluded. Preparation,
-saved scopes and frontend readers use this same boundary. The IGDB-to-Wikidata
-Steam fallback also retains the exact record's bounded verified title aliases.
+type must agree. A remake, remaster or port may retain its original-game parent
+relationship without substituting that parent's ID; neutral edition/version
+contexts remain excluded. Preparation, collection and saved scopes use this
+boundary. The IGDB-to-Wikidata Steam fallback retains the exact record's bounded
+verified title aliases. Price discovery can also use those aliases after an
+exact Steam AppID match, while catalog ID, type and edition guards remain.
 See [entry parity](../project/provider-entry-parity.md) and the [qualified-pair correction](../project/report-language-translations.md#concentrated-qualified-igdb-pair-correction--october3).
 IGDB selection also supports remakes, remasters, ports, expanded games,
 standalone expansions, separately identified DLCs, expansions, episodes and

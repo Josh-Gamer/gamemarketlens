@@ -23,9 +23,11 @@ admits these three standalone types through preparation, collection, domain
 validation and the frontend reader. It preserves the chosen QID or AppID and
 the distinct IGDB ID/type. It does not turn a remake into its original game.
 Exact ID/URL, reverse Wiki IDs, the source-local title and collected type must
-still agree. A neutral auxiliary record with parent_game, version_parent or
-version_title remains excluded; DLCs, editions and bundles keep their existing
-separate verified-product path. Canonical IGDB derivative handling is unchanged.
+still agree. The first delivery excluded every neutral parent_game relation.
+The later October5 follow-up below supersedes that overly broad restriction:
+remake/remaster/port may retain their original-game relationship, never its ID.
+Neutral version_parent/version_title remain excluded; DLCs, editions and bundles
+keep their separate verified-product path. Canonical IGDB handling is unchanged.
 
 The ordinary legacy and finite-trial source permissions are not widened.
 Schema r12lv0041 / SC11, accounts, stored reports, use/cost accounting and supplier
@@ -88,6 +90,60 @@ The first saved-credential login reached ERR_SSL_PROTOCOL_ERROR; a fresh normal
 login succeeded without a security-warning bypass. Its cause remains unknown.
 The author's later October5 order now places the image-lock repair after this
 closure and before item29. No cancelled batch or former pause is restored.
+
+## October5 live false-conflict follow-up
+
+The user challenged the earlier classification of excluded IGDB/ITAD as normal
+identity protection. Investigation confirms two implementation bugs. This
+supersedes that interpretation and the earlier claim of complete derivative
+entry parity, while preserving the actual earlier tests, report and receipts.
+
+- Wikidata Q118645540 and IGDB250634 both identify Steam2417610. IGDB calls the
+  selected title a remake and records parent_game379 (the original Metal Gear
+  Solid3). The neutral preparation and collector rejected any parent relation;
+  canonical IGDB preparation admitted this exact remake. The finite derivative
+  set now permits its parent metadata in both checks, retaining250634 and
+  continuing to reject wrong IDs, reverse links, types and edition contexts.
+- ITAD admission diagnostic0c7ba615-8780-4cac-8ebe-e108c046c34b at10:51:53.970717Z
+  points to itad_prices line322, the title guard. Both providers retain the
+  verified symbol title METAL GEAR SOLID Δ: SNAKE EATER; price discovery passed
+  only the Delta spelling and one critic title. It now passes the bounded
+  Steam binding aliases. Aliases require an exact detail AppID, cannot replace
+  catalog/type/lookup-detail consistency and are not used for a distinct Steam
+  edition. No guessed translation, symbol substitution or name-only binding.
+
+Changed owners are neutral preparation, selected-profile validation and shared
+price discovery/acquisition. Local Windows regression command selects
+test_provider_entry_parity, test_verified_source_titles, test_itad_title_typography,
+test_itad_verified_aliases, test_neutral_trial_entry, test_joint_neutral_identity,
+test_itad_prices, test_source_binding_diagnostics, test_steam_edition_consumers
+and test_research_trial_policy.259 cases passed, followed by two new edition
+guard cases in a17-case focused rerun:261 distinct passing cases. Coverage
+includes three languages, preparation and immutable report round trips,
+original-game relationships and negative alias/ID/type/edition checks.
+The nine new parent-relation preparation cases all failed before the fix.
+Eight-file strict typing and Ruff format/check pass. Focused mypy initially
+omitted test import paths (four missing imports); a later test-only invocation
+omitted src (220 cascading import/Any errors). Explicit process-local
+MYPYPATH=src;tests/unit;tests/integration resolves the invocation without
+dependency changes or suppressed errors. Initial formatting findings were
+corrected by exact edits. Full backend/dual-platform typing/CLI remain actual
+material-CI gates; unchanged frontend/extension suites are CI-classified.
+No UI/layout/schema/permission change requires new200%, PDF or DB migration.
+
+Before this correction, the author's installed Chrome extension sent the
+English Steam2417610 page once. The site received it, then one explicitly
+authorized supplement generation saved report-8a7360c5a611, English revision
+17477249-4a57-4374-8bc4-bf4237eb1640; capsule accepted10:56:33.608999Z.
+Steam Store reports zero requests/responses and two retained records; the
+previous SOURCE_IDENTITY_MISMATCH did not recur. Library6 became7, preserving
+all six originals. Its IGDB/ITAD exclusions are the bugs above, not passed source
+acceptance; this immutable report is not rewritten. Native PNG1920x799 SHA256
+949e0ed2c0b58c6ed080c690f4f605ced8f9b00dac2ed20c9e2cfa72f2af0fd6 records the result.
+The author's separate Edge popup check confirms English/Simplified/Traditional
+display normally; this is user-assisted visual evidence, not automated Send.
+No cancelled batch is restored. The later reported Mirage Chinese search issue
+follows these two repairs; final29-item audit remains open.
 
 ## Preserved failures and limits
 

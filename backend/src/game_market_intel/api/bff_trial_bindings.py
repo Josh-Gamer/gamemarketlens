@@ -385,6 +385,10 @@ async def discover_bindings(
                         else source_title,
                         revision=selected.revision,
                         alternate_title=alternate_title,
+                        verified_title_aliases=steam.verified_title_aliases
+                        if steam.method == "official_cross_id"
+                        and scope.steam_edition is None
+                        else (),
                         allow_addon=any(
                             b.stream == "igdb"
                             and b.game_type

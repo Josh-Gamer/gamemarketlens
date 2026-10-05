@@ -23,6 +23,8 @@ PRIVATE_GAME_TYPES: dict[EntityClass, JointGameType] = {
     "episode": "episode",
     "version/edition": "version",
 }
+# A derivative may name its original game without becoming that game's edition.
+PARENT_RELATION_GAME_TYPES = frozenset({"remake", "remaster", "port"})
 PROVIDER_TYPES: dict[JointGameType, frozenset[str]] = {
     "base_game": frozenset({"main game"}),
     "unknown": frozenset({"main game"}),
@@ -76,7 +78,13 @@ def require_selected_profile(
         != (binding.selected_title or selected.title).casefold()
         or (
             profile.parent_game is not None
-            and (not extended or selected.canonical_source != "IGDB")
+            and (
+                not extended
+                or (
+                    selected.canonical_source != "IGDB"
+                    and binding.game_type not in PARENT_RELATION_GAME_TYPES
+                )
+            )
         )
         or (edition_context and binding.edition != "selected_edition")
         or (

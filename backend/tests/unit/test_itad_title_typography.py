@@ -13,7 +13,7 @@ from game_market_intel.sources.itad_projection import ItadSnapshot
 from tools.verification.itad_fixtures import ITAD_ID, KEY, NOW, ItadFixture
 
 
-def acquire(fixture: ItadFixture) -> ItadSnapshot:
+def acquire(fixture: ItadFixture, *, aliases: tuple[str, ...] = ()) -> ItadSnapshot:
     return asyncio.run(
         ItadPriceSource(
             SecretStr(KEY),
@@ -26,6 +26,7 @@ def acquire(fixture: ItadFixture) -> ItadSnapshot:
             revision=1,
             expected_itad_id=ITAD_ID,
             allow_addon=True,
+            verified_title_aliases=aliases,
         )
     )
 

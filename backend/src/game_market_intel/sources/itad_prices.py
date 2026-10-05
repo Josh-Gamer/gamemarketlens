@@ -28,6 +28,7 @@ from game_market_intel.sources.itad_projection import (
 )
 from game_market_intel.sources.joint_native_bindings import NativePriceBinding
 from game_market_intel.sources.native_game_record import NativeGameRecord
+from game_market_intel.sources.source_title_aliases import retained_title_aliases
 
 type ItadErrorCategory = Literal[
     "itad_identity_mismatch",
@@ -215,6 +216,7 @@ class ItadPriceSource:
         expected_itad_id: str | None = None,
         allow_addon: bool = False,
         alternate_title: str | None = None,
+        verified_title_aliases: tuple[str, ...] = (),
     ) -> ItadSnapshot:
         if (
             steam_app_id is not None
@@ -228,6 +230,11 @@ class ItadPriceSource:
                 valid_uuid(expected_itad_id)
             except ValueError:
                 raise ItadSourceError("itad_identity_mismatch") from None
+        if verified_title_aliases and (
+            steam_app_id is None
+            or retained_title_aliases(verified_title_aliases) != verified_title_aliases
+        ):
+            raise ItadSourceError("itad_identity_mismatch")
         deadline = self._clock() + 18.0
         try:
             async with asyncio.timeout(18.0):
@@ -308,9 +315,16 @@ class ItadPriceSource:
                         ("game", "dlc") if allow_addon else ("game",)
                     ):
                         raise ItadSourceError("itad_identity_mismatch")
-                    # One verified source-local title may supplement the original.
+                    # Aliases belong to the already verified Steam AppID. An exact
+                    # detail AppID is required even for a neutral discovery entry.
                     # Lookup and detail must still name the same exact title.
                     titles = {_title(title)}
+                    if (
+                        verified_title_aliases
+                        and type(info.get("appid")) is int
+                        and info["appid"] == steam_app_id
+                    ):
+                        titles.update(_title(alias) for alias in verified_title_aliases)
                     if alternate_title is not None:
                         if not 1 <= len(alternate_title) <= 180:
                             raise ItadSourceError("itad_identity_mismatch")

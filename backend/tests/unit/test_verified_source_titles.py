@@ -13,7 +13,11 @@ from game_market_intel.api.bff_private_identity import selected_wikidata_binding
 from game_market_intel.api.bff_trial_bindings import discover_bindings
 from game_market_intel.api.bff_trial_identity import TrialIdentityTransport
 from game_market_intel.identity.wikidata_transport import WikidataHttpResponse
-from game_market_intel.research_reports.joint_contract import JointBinding, Stream
+from game_market_intel.research_reports.joint_contract import (
+    JointBinding,
+    JointScope,
+    Stream,
+)
 from game_market_intel.research_reports.joint_report import JointReportExport
 from game_market_intel.services.joint_game_evidence import JointCollectorResources
 from game_market_intel.storage.postgresql.research_trial import (
@@ -92,7 +96,10 @@ def bindings(english: str = ALTERNATE) -> tuple[JointBinding, ...]:
 
 
 def prices(
-    fixture: JointFixtures, verified: tuple[JointBinding, ...]
+    fixture: JointFixtures,
+    verified: tuple[JointBinding, ...],
+    *,
+    current: JointScope | None = None,
 ) -> tuple[JointBinding, ...]:
     resources = JointCollectorResources(
         ("opencritic", "itad"),
@@ -122,7 +129,7 @@ def prices(
         discover_bindings(
             cast(ResearchTrialAdmission, Admission()),
             policy.OWNER,
-            identity.scope((("Steam", "123456"),)),
+            current or identity.scope((("Steam", "123456"),)),
             permissions,
             resources,
             auxiliary_conflicts=True,
@@ -144,16 +151,33 @@ def test_fresh_cross_ids_retain_the_validated_source_label(english: str) -> None
     assert wiki.provider_id == "Q42"
 
 
-@pytest.mark.parametrize("catalog", [ALTERNATE, CANONICAL])
+@pytest.mark.parametrize("catalog", [ALTERNATE, CANONICAL, "CLOCKWORK ORCHARD Δ"])
 @pytest.mark.parametrize("critic_title", [ALTERNATE, CANONICAL])
+@pytest.mark.parametrize("language", ["en", "zh-CN", "zh-TW"])
 def test_prepare_collect_and_saved_roundtrip_preserve_both_exact_titles(
-    catalog: str, critic_title: str
+    catalog: str, critic_title: str, language: str
 ) -> None:
     verified = bindings()
+    current = identity.scope((("Steam", "123456"),))
+    current = JointScope.model_validate(
+        {
+            **current.model_dump(),
+            "locale": language,
+            "bindings": tuple(
+                {
+                    **b.model_dump(),
+                    "verified_title_aliases": ("CLOCKWORK ORCHARD Δ",),
+                }
+                if b.stream == "steam_store"
+                else b.model_dump()
+                for b in current.bindings
+            ),
+        }
+    )
     fixture = discovery.DiscoveryFixtures()
     fixture.itad.lookup["game"]["title"] = catalog
     fixture.itad.info["title"] = catalog
-    price = prices(fixture, verified)
+    price = prices(fixture, verified, current=current)
     assert len(price) == 1 and price[0].stream == "itad"
     assert (price[0].selected_title or CANONICAL) == catalog
     assert [stream for stream, _, _ in fixture.requests] == ["itad"] * 3

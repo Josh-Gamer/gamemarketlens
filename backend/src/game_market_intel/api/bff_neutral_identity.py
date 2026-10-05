@@ -48,7 +48,10 @@ from game_market_intel.research_reports.models import (
     ResearchObject,
     ResearchObjectInput,
 )
-from game_market_intel.research_reports.selected_game_scope import private_game_type
+from game_market_intel.research_reports.selected_game_scope import (
+    PARENT_RELATION_GAME_TYPES,
+    private_game_type,
+)
 from game_market_intel.sources.source_title_aliases import retained_title_aliases
 from game_market_intel.sources.steam_store_product_page import (
     SteamStoreProductPageService,
@@ -199,7 +202,10 @@ async def wiki_bindings(
                 not linked
                 or game_type is None
                 or game_type not in NEUTRAL_IGDB_TYPES
-                or candidate.version_or_parent_context.parent_game is not None
+                or (
+                    candidate.version_or_parent_context.parent_game is not None
+                    and game_type not in PARENT_RELATION_GAME_TYPES
+                )
                 or candidate.version_or_parent_context.version_parent is not None
                 or candidate.version_or_parent_context.version_title is not None
                 or reverse

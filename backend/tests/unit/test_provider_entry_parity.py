@@ -113,13 +113,19 @@ def test_igdb_wikidata_fallback_keeps_steam_alias_after_saved_scope(
 
 @pytest.mark.parametrize("language", ["en", "zh-CN", "zh-TW"])
 @pytest.mark.parametrize("kind", ["remake", "remaster", "port"])
+@pytest.mark.parametrize("has_parent", [False, True])
 def test_wikidata_entry_keeps_exact_derivative_and_saved_binding(
-    monkeypatch: pytest.MonkeyPatch, language: str, kind: str
+    monkeypatch: pytest.MonkeyPatch, language: str, kind: str, has_parent: bool
 ) -> None:
     monkeypatch.setattr(entry, "Wiki", DefaultLanguageWiki)
-    chosen = fixtures.candidate(external=(("Steam", "124"),)).model_copy(
-        update={"entity_class": kind}
-    )
+    data = fixtures.candidate(external=(("Steam", "124"),)).model_dump()
+    data["entity_class"] = kind
+    if has_parent:
+        data["version_or_parent_context"]["parent_game"] = {
+            "source_game_id": 99,
+            "name": "Original Game",
+        }
+    chosen = IdentityCandidate.model_validate(data)
 
     def candidate(*, external: tuple[tuple[str, str], ...] = ()) -> IdentityCandidate:
         return chosen
@@ -160,8 +166,9 @@ def derivative_scope(source: Literal["Wikidata", "Steam"], kind: str) -> JointSc
 
 @pytest.mark.parametrize("source", ["Wikidata", "Steam"])
 @pytest.mark.parametrize("kind", ["remake", "remaster", "port"])
+@pytest.mark.parametrize("has_parent", [False, True])
 def test_neutral_derivative_collects_and_reopens_complete_report(
-    source: Literal["Wikidata", "Steam"], kind: str, tmp_path: Path
+    source: Literal["Wikidata", "Steam"], kind: str, has_parent: bool, tmp_path: Path
 ) -> None:
     selected = derivative_scope(source, kind)
     fixture = neutral.JointFixtures()
@@ -174,6 +181,8 @@ def test_neutral_derivative_collects_and_reopens_complete_report(
             if stream == "igdb" and request.url.path == "/v4/games":
                 payload = response.json()
                 payload[0]["game_type"] = {"type": kind.title()}
+                if has_parent:
+                    payload[0]["parent_game"] = {"id": 99, "name": "Original Game"}
                 return httpx.Response(200, json=payload)
             return response
 
@@ -185,6 +194,17 @@ def test_neutral_derivative_collects_and_reopens_complete_report(
     assert isinstance(result, JointReportExport)
     assert result.igdb_projection is not None
     assert result.igdb_projection.game_type == kind.title()
+    assert result.igdb_projection.parent_game == (
+        (99, "Original Game") if has_parent else None
+    )
+    assert (
+        next(
+            b.provider_id
+            for b in result.descriptor.scope.bindings
+            if b.stream == "igdb"
+        )
+        == "1950"
+    )
     assert result.report.research_object.canonical_source == source
     outcome = next(o for o in result.outcomes if o.stream == "igdb")
     assert outcome.disposition == "acquired" and outcome.coverage == "complete"
@@ -205,7 +225,10 @@ def test_neutral_derivative_collects_and_reopens_complete_report(
         {"id": 99},
         {"name": "Original Game"},
         {"game_type": {"type": "Main Game"}},
-        {"parent_game": {"id": 99, "name": "Original Game"}},
+        {
+            "game_type": {"type": "Main Game"},
+            "parent_game": {"id": 99, "name": "Original Game"},
+        },
         {"version_parent": {"id": 99, "name": "Original Game"}},
         {"version_title": "Deluxe"},
     ],
@@ -242,7 +265,13 @@ def test_neutral_preparation_retains_conflict_and_edition_guards(
         else (("Steam", "124"),)
     )
     data = fixtures.candidate(external=links).model_dump()
-    data["entity_class"] = "DLC" if mismatch == "dlc" else "remake"
+    data["entity_class"] = (
+        "DLC"
+        if mismatch == "dlc"
+        else "main/base game"
+        if mismatch == "parent_game"
+        else "remake"
+    )
     if mismatch == "id":
         data["source_game_id"] = 99
     elif mismatch in {"parent_game", "version_parent", "version_title"}:
