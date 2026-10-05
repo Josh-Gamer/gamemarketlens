@@ -2,6 +2,21 @@
 
 Status: bounded historical entries and compatibility navigation. The [handoff](../../PROJECT_HANDOFF.md) owns current adopted facts. Historical approvals/windows cannot be inherited.
 
+## October5 UTC — Mirage regional-name recovery / item30 Stage A
+
+[Primary record](../project/multilingual-discovery-improvements.md): material
+932d87c798d60652c29f096f9b5a0b7d085a21a3 FF/pushed; full
+CI37308751527/job111758700535 passed11437 backend/two skips,809-file dual-platform
+typing, Ruff and CLI. Render dep-db1pfiff3r2c73c9nm1g Live12:29:23Z.
+Five hosted searches across three UI languages confirm Q113675008/IGDB215060:
+three reported Simplified spellings, Taiwan official title and English colon
+title. Original source labels/independent DLC/identity guards remain. Inventory3
+unchanged; no report/model call. Two PNG timeouts and unsupported non-surface
+capture retained; JPEG is display proof only, no UI/PNG/zoom acceptance claim.
+Item30 was appended by user authorization without renumbering; broader finite
+queries, diagnostics and isolated pg_trgm evaluation remain. Cancelled batches
+are unchanged. This is Stage A delivery, not full item30 or Goal completion.
+
 ## October5 UTC — Derivative and price false-conflict repair
 
 [Primary follow-up](../project/provider-entry-parity.md#october5-live-false-conflict-follow-up):

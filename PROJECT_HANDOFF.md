@@ -6,6 +6,25 @@ This is a rolling snapshot, not an append-only history. Start with [AGENTS](AGEN
 
 ## Fresh authority and baseline
 
+[Item30 Stage A](docs/project/multilingual-discovery-improvements.md#stage-a--mirage-regional-official-name-gap)
+Mirage regional-title recovery is delivered at
+932d87c798d60652c29f096f9b5a0b7d085a21a3. Full
+CI37308751527/job111758700535 passed11437 backend/two existing skips,
+809-file Linux/win32 typing, Ruff and guarded CLI. Unchanged frontend/extension
+were scope-skipped. Exact Render dep-db1pfiff3r2c73c9nm1g Live12:29:23Z.
+Hosted three Simplified spellings, Taiwan title under English UI and English
+colon title under Traditional UI all return the strong Q113675008/IGDB215060
+match. Independent DLC remains separate. Current inventory stays3; no report
+or model call. Website language restored to Simplified. Receipt observation
+12:37-12:40Z; JPEG display proof SHA256
+a6c890d054912a924d42569698e6b96f09731fd38efdd7a147575344dd1687c1.
+Native PNG captures timed out twice; the non-surface option was unsupported.
+No PNG/layout/200% pass is claimed for this backend-only slice. Five filtered
+search receipts remain in the task-owned temporary audit folder.
+The one-time Goal amendment and task index retain items1-29 and append item30;
+next is its remaining bounded-query/diagnostic/similarity evaluation work,
+then the full30-item audit/handoff. Cancelled batches remain cancelled.
+
 The [live false-conflict follow-up](docs/project/provider-entry-parity.md#october5-live-false-conflict-follow-up)
 is delivered at f725d6fd690de042ea513be4d2ed86f7188dc8d8.
 CI37303813136/job111742556860 passed11398 backend cases/two existing skips,
@@ -20,8 +39,8 @@ parent-relation acceptance; the two false exclusions are fixed. Installed
 Chrome Send/generation and user-confirmed Edge three-language visuals are
 recorded in the primary follow-up. Native PNG SHA256
 62f64d7bc53ca7e9275fe0c04277cd45ee8f323e1f0afa147ae0f2e1f7132da3.
-Next: investigate the newly reported Mirage Chinese recall failure, then
-complete the remaining29-item audit/handoff. Cancelled batches stay cancelled.
+The subsequent Mirage recall delivery is recorded above; its broader item30
+work and the full30-item audit/handoff remain.
 
 [Item29 login languages](docs/project/auth0-login-languages.md#delivery-and-hosted-acceptance)
 is delivered and accepted. Corrected material5544bbdf8185535916ad19f175f1c137fde01233
@@ -39,7 +58,7 @@ fallback/report-isolation coverage additionally passes offline; natural30-minute
 production expiry was not induced. No report/model, account/security/schema change.
 Acceptance receipt db5e1c4caa37a82b5a99d568ff8ca00b1d569a49 was FF/pushed;
 docs-only CI37298087140/job111724020472 passed, runtime suites scope-skipped.
-Continue the original28-item audit and final29-item handoff; Goal remains active.
+Continue under the amended30-item order above; Goal remains active.
 
 The [saved-image lock repair](docs/project/saved-image-read-concurrency.md)
 is implemented as r6vc0042/SC12, preserving the SC11 deployment path.
