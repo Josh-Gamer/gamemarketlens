@@ -155,7 +155,19 @@ identifier edges remain unselectable; HTTP receipts correlate and do not leak
 names/secrets or request context. Seven-file win32 typing and affected
 Ruff/format pass. Full backend/dual-platform typing/CLI remain material-CI
 owned; frontend/layout/200% are unchanged and not newly triggered.
-Material delivery/CI/deployment/hosted native-query observation are pending.
+Material4ab6a494cef97ce4aaaad01137c85241314e82c7 passed full
+CI37314820948/job111778783777:11509 backend/two existing skips,813-file
+Linux/win32 typing, Ruff and guarded offline CLI. Unchanged frontend/extension
+were scope-skipped. Render dep-db1q71dckfvc73e1p2cg was Live13:20:00Z.
+Three hosted searches across all three interface languages confirm the
+reviewed_title_id branch and exact Q113675008/IGDB215060. The full-width English
+query also uses the admitted source-derived Wikidata supplement. Zero conflicts;
+independent DLC stays separate. The compact handoff/ledger owns request IDs,
+13:28-13:32Z observations and screenshot hash. Inventory3/no report or model call.
+An expired session401 was resolved using authorized Chrome saved credentials;
+Simplified login and return language remained correct. The unavailable CDP
+response body and stale intermediate locator are tool limitations, not ignored
+product errors; visible source IDs and server receipts provide acceptance.
 
 Retained local failures: the first shell literal lost a smart apostrophe before
 writing; UTF-8 readback exposed it and the exact-edit transport now preserves
@@ -173,9 +185,131 @@ support and unified-search pointers distinguish local retrieval from source
 identity evidence. The original task index/navigation now consistently says30.
 No schema, source grant, custody, report, account or public-access change.
 
-## Remaining item30 work
+## Stage C — Isolated pg_trgm comparison and decision
 
-The full fixed evaluation set, isolated pg_trgm baseline comparison and final
-recommendation remain pending. No pg_trgm performance measurement, production
-adoption or model integration has occurred. Reviewed native-ID retrieval
-reduces name-index dependence only for catalog-covered complete names.
+Decision: retain the shipped normalized reviewed-alias/native-ID path; do not
+enable pg_trgm in production in this item. Similarity improves typo/partial
+candidate recall in this fixture, but it does not supply missing regional names
+or prove game/version identity. The current two-row reviewed production catalog
+does not justify a database migration, extension privilege or new service.
+
+### Reproducible scope
+
+[Executable SQL](../../backend/tools/verification/trgm_discovery_evaluation.sql)
+contains the complete36-query set,31 alias rows for15 fixture subjects and20,000
+synthetic scale fillers. Only the reviewed Mirage and observed MGS strings
+reproduce public-name examples; all fixture IDs, edition aliases and controls
+are evaluation data, not a newly approved production alias catalog. The two
+different 食蛇者 subjects and two synthetic 回声 subjects deliberately test
+ambiguity. Empty/unrelated names and invented sequels are negative controls.
+
+The final SQL refuses any database name except gml_title_eval and never drops
+existing tables. Run only in a fresh task-owned PostgreSQL18.6 container with
+network=none, no published ports,1 CPU/384MiB and256MiB temporary PGDATA; copy
+the SQL into that container and run psql -X -qAt -v ON_ERROR_STOP=1 against its
+fresh gml_title_eval database over the Unix socket. No production credentials,
+data, providers or model calls are used. Original script SHA256:
+a2613dd85a8bdca733313773cdef5d50b448fb3b19d8e5d89bcfa5ed6b33aecf.
+
+Observed image ID4ef4dbc939d61acea57712655ddb4b4ab27419c913f94cca0cd57cb3ea3c2280;
+PostgreSQL18.6 Debian/x86_64, pg_trgm1.6, libc en_US.utf8. Chinese show_trgm
+actually returns trigrams in this locale. Thirty measured repetitions follow
+one discarded warm-up for every query/method. Five methods produce5,580 retained
+observations per complete run. Candidate outputs are stable across repetitions;
+all stored keys were independently compared with shipped reviewed_title_key.
+The final checked-in script ran successfully in a fresh isolated database and
+reproduced every candidate result from the exploratory run. No outbound request.
+
+The baseline is indexed equality over normalized labels and known aliases.
+GIN and GiST use similarity_threshold=0.3 and return at most five distinct
+subjects, ordered by maximum alias similarity then fixture ID. The ordered
+GiST/filter variant considers50 rows before deduplication. The separate genuine
+GiST KNN variant takes50 nearest aliases before applying0.3 and deduplicating.
+EXPLAIN confirmed actual Index Scan for the latter; the filtered ordered variant
+chose bitmap scan plus sort and is not mislabeled as an executed KNN index plan.
+This follows the [official pg_trgm operators/index documentation](https://www.postgresql.org/docs/current/pgtrgm.html).
+
+### Recall and incorrect candidates
+
+| Method | Top1 target /30 | Top5 target /30 | Unique-intent top1 /27 | Queries with other-game/version candidates /30 | Other candidates in target top5 | Negative queries returning candidates /6 |
+| --- | --- | --- | --- | --- | --- | --- |
+| Exact normalized aliases |22 (73.3%)|22 (73.3%)|20 (74.1%)|0|0|0|
+| GIN similarity |28 (93.3%)|28 (93.3%)|25 (92.6%)|24|32|2|
+| GiST similarity |28 (93.3%)|28 (93.3%)|25 (92.6%)|24|32|2|
+| GiST ordered filter50 |28 (93.3%)|28 (93.3%)|25 (92.6%)|24|32|2|
+| GiST KNN50 then threshold |28 (93.3%)|28 (93.3%)|25 (92.6%)|24|32|2|
+
+Three multi-target queries are scored as any intended target for top1/top5;
+all intended targets were present on the same22/28 successful queries. They are
+not claims of uniquely resolved identity. Unique-intent queries have no incorrect
+top1 in this small fixture, but the negative cases make automatic selection unsafe.
+
+All reported Mirage spelling/width/punctuation variants match via normalized
+aliases. Similarity additionally recalls the two misspellings, Hollow Knigt,
+MGS Delta/Δ prefixes and 食蛇着. Bare mirage and two-character 幻景 still miss
+at0.3: trigram overlap with a long title is insufficient. 食蛇者 correctly returns
+both fixture original and remake; it must not automatically choose the remake.
+Episode1-2 also returns Episode12 under similarity despite distinct exact keys.
+The invented Mirage2 returns the base title at0.8636; the invented MGS6 returns
+both MGS3 and Delta at0.5. These demonstrate why high similarity cannot replace
+the existing identifier/edition/AppID checks.
+
+### Latency, resources and limits
+
+All times below are server-side milliseconds for34 nonempty normalized queries,
+1,020 samples per method in the final reproducibility run. They include the query
+planning/execution inside PL/pgSQL, exclude Docker transport and external providers,
+and are warm-cache/fixed-order observations on this machine.
+
+| Method | p50 ms | p95 ms |
+| --- | --- | --- |
+| Exact normalized aliases |0.059|0.138|
+| GIN similarity |0.308|0.623|
+| GiST similarity |2.811|4.938|
+| GiST ordered filter50 |2.906|5.868|
+| GiST KNN50 then threshold |3.385|5.971|
+
+Original exploratory nonempty results were exact0.056/0.106, GIN0.298/0.645,
+GiST2.809/5.034 and ordered GiST2.880/5.100 (p50/p95). Their inclusion avoids
+cherry-picking the later run. The original all36-query GIN p95 was21.560ms:
+empty/punctuation-only keys averaged26.818/24.974ms. Those stress measurements
+remain retained; a future caller must reject empty keys before fuzzy querying.
+The other34-query table does not claim those original queries were optimized.
+
+Observed B-tree/GIN/GiST index bytes were1,007,616/1,138,688/2,752,512;
+table2,269,184 bytes; initial build times121.838/136.084/167.462ms.
+A post-run container snapshot was124MiB of384MiB, not peak memory, and NetIO0B.
+All methods make zero provider requests in this isolated experiment. This does
+not measure or promise online latency, provider-request savings, broad-catalog
+recall, cold cache, concurrency, write/vacuum cost or multilingual production
+collations. Twenty thousand repetitive fillers are scale controls, not a
+representative game catalog; relevance has only15 fixture subjects.
+
+For a future reviewed catalog large enough to justify PostgreSQL, GIN merits
+consideration for bounded threshold candidate lookup. GiST supports true KNN,
+but its default12-byte signature and this dataset performed worse; that is not
+a universal ranking. Index tuning, migration/role/custody review, stale-ID policy,
+alias provenance maintenance and a representative labeled corpus would be needed.
+A suffix/substring path needs its own ambiguity and query limits, especially for
+short Chinese; lowering one threshold is not a substitute. None is silently
+enabled here. An in-memory reviewed catalog remains simpler at current size.
+
+### Verification and retained failures
+
+Exploratory export first used removed PostgreSQL18 lc_ctype GUC syntax after
+all measurements had completed. Reading pg_database.datctype fixed export
+without replaying measurements. The next export parser incorrectly selected only
+the last line of multiline JSON; decoding the complete output fixed that.
+The first new-file construction reduced the guard's dollar quoting; complete
+diff review caught it before execution and an exact edit restored it.
+Original failures and measurements remain in the task-owned external evidence
+folder. The corrected final SQL completed with empty stderr; stable candidates,
+query/alias counts and normalized keys were independently verified.
+
+This slice changes only a diagnostic SQL artifact and evidence documents.
+No app behavior, dependencies, source permissions, schema adoption or UI changes.
+Complete applicable material CI remains the delivery gate; frontend/extension
+and new browser/200%/PDF checks are not triggered. Stage A/B hosted evidence and
+ordinary/private shared-core regressions remain applicable and are not relabeled
+as a36-query production batch. Goal continues with the remaining30-item audit;
+the canceled ten-game and Hollow Knight automatic batches stay canceled.

@@ -702,10 +702,13 @@ private-safe diagnosis, a fixed multilingual positive/negative evaluation set
 and isolated PostgreSQL pg_trgm comparison. Completion requires the foundational
 improvements and a measured adoption/non-adoption recommendation; production
 extension/role/migration changes and model-assisted search are not included.
-Stage A's regional-name repair is delivered and hosted-accepted. Stage B adds
-reviewed native-ID retrieval and correlated content-free diagnostics; its delivery
-and the isolated similarity evaluation remain pending. No original task number
-or canceled batch is replaced.
+Stages A/B are delivered and hosted-accepted: reviewed regional aliases,
+native-ID retrieval and correlated content-free diagnostics. Stage C's isolated
+36-query PostgreSQL18.6 comparison and reproducible SQL retain exact aliases in
+production; fuzzy retrieval improves fixture recall but also returns incorrect
+versions/negative candidates, so pg_trgm is not adopted. Its material delivery
+receipt and the final30-item status matrix remain to close. No original task
+number or canceled batch is replaced.
 
 ## Documentation review
 
