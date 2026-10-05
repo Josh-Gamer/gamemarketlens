@@ -11,7 +11,12 @@ The author separately approved replacing
 the historical Render-origin permission with this exact current domain. Old
 Render-origin grants do not authorize the new domain. No wildcard or permission
 category is added. It never calls the backend directly.
-C17 has real Chrome localhost receipt acceptance; hosted Send remains unaccepted.
+C17 retains its historical Chrome localhost receipt evidence. Later approved
+installed Chrome Send and hosted MGS Delta report persistence were accepted on
+October5; the author also confirmed installed Edge appearance in three languages.
+See the [bounded final audit](../docs/project/phase6g-r4-r6-handoff-zh.md).
+Receipt, saved publication and appearance are separate observations; Edge Send
+and browser-store publication are not claimed.
 
 **GameMarketLens** is the public brand. **Game Market Intelligence Agent / GMI**
 remains the engineering and wire-protocol name. Both packages use the original

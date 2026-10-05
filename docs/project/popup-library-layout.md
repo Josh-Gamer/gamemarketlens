@@ -78,7 +78,12 @@ library-account-a.png was captured natively and validated like the synthetic
 PNGs:1920x1850, SHA256 c6331cc43a880d9fc1de13ce6dcb2ef0dae4d23842b3d73405cb181211abcc8b.
 Visual review confirmed larger tiles and centered fallback. The two local fixture
 servers/tabs were stopped and temporary IAB viewport reset. User tabs were preserved.
-A new-cover cache miss and hosted Send remain open. Public guide review found
+At this October2 checkpoint, a new-cover cache miss and hosted Send remained
+open. The [October5 final audit](phase6g-r4-r6-handoff-zh.md) supersedes only
+those pending dispositions with saved-image miss/acquisition/store/200 evidence,
+separately observed264x352 covers, installed Chrome Send plus saved publication,
+and user-confirmed Edge three-language appearance. Original404s and unknowns
+above remain historical facts. Public guide review found
 no dimension-specific contradiction; the moved sample guide was located under
 docs/guides/legacy after a missing-path read. Delivery receipts belong to the
 handoff and ledger. No PR/tag/Release.

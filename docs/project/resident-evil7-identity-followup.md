@@ -108,4 +108,15 @@ Local107 focused tests pass; two-file strict typing and Ruff pass. Initial
 red feedback also found a test-only selected_title/title field typo; that and
 one long line were corrected. A wrong relative marker-listing path was corrected;
 the schema2 Setup marker and exact editable authority were confirmed.
-Full follow-up material CI/deployment/native-entry checks remain pending.
+The follow-up was subsequently delivered as
+3f4e302ae3af3599f26d31f083ceb694cc33c670. CI37336295371/job111851812209
+passed11542 backend/two existing skips,814-file Linux/win32 typing,1048-file
+formatting, Ruff and guarded CLI. Unchanged frontend/extension were scope-skipped.
+Exact Render dep-db1sj85ckfvc73e5gab0 reached Live16:02:19Z October5.
+Q24577667 native preparation returned200 with all six streams/no exclusions:
+CN 生化危机7 at16:04:15Z revision128, TW 惡靈古堡7：生化危機
+at16:05:48Z revision129. Both reported report_generated=false; presentation
+and images returned200, the preparation heading was focused and Generate enabled.
+Inventory stayed3; interface/report language restored to Simplified.
+The earlier409 remains a failure with a subsequently proven cause.
+Final status is also included in the [all30-item handoff](phase6g-r4-r6-handoff-zh.md).

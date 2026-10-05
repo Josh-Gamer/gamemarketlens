@@ -70,7 +70,13 @@ verified; deterministic reflow, keyboard/focus and interaction acceptance were
 completed. The existing page zoom was not changed; temporary CDP viewport overrides
 were cleared. Native Chrome/Edge installed-package appearance and hosted Send
 remain unaccepted; the old unpacked installation requires explicit local reload.
-Item22 must not be reported fully accepted from this fixture alone.
+Item22 could not be reported fully accepted from this fixture alone.
+The later [popup correction](popup-library-layout.md) and
+[October5 final audit](phase6g-r4-r6-handoff-zh.md) add installed Chrome width/
+three-language acceptance, the user's Edge three-language appearance confirmation,
+and actual installed Chrome Send followed by hosted report persistence.
+These later observations close the corresponding pending gates; this original
+fixture is still synthetic and does not prove Edge Send or store publication.
 
 A final-tree native PNG preview was saved outside all Git worktrees. The initial
 clip used inconsistent zoom units and was replaced by a fresh native capture; no

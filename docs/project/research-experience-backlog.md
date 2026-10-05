@@ -3,8 +3,10 @@
 Role: implementation evidence for discovery and neutral-identity foundations, and
 current remaining-work guide for the author's original28 items plus approved
 items29/30 (30 items total, original numbering retained).
-Observation: 2026-10-02. Discovery base: aa84d2b7d924c6b79781174eb4ab73691073f18a;
-neutral-identity base: 01993285ddac664a9742faa3d3c2f3cbab222031.
+Historical foundations observed2026-10-02: discovery base aa84d2b7d924c6b79781174eb4ab73691073f18a;
+neutral-identity base01993285ddac664a9742faa3d3c2f3cbab222031.
+Final30-item audit:2026-10-05; [complete Chinese handoff](phase6g-r4-r6-handoff-zh.md).
+This final audit supersedes stale pending dispositions only; original failures remain.
 Git delivery/CI/deployment receipts belong to the rolling handoff and one ledger entry.
 
 ## Approved continuation and order
@@ -27,7 +29,7 @@ No item is renumbered or overwritten. The execution order is:
    This completes the later October5 priority before item29.
 3. Preserve [item29's delivered configuration/code/hosted acceptance](auth0-login-languages.md#delivery-and-hosted-acceptance);
    close only actual remaining applicable work.
-4. Implement, deliver and accept [item30](multilingual-discovery-improvements.md).
+4. Preserve [item30's completed delivery and bounded acceptance](multilingual-discovery-improvements.md).
 5. Audit all original28 plus items29/30, closing still-applicable delivery and
    acceptance and confirming each final state.
 6. Deliver a detailed Chinese handoff covering this conversation's Phase6G
@@ -53,21 +55,21 @@ from material CI, deployment and hosted observations in the handoff.
 | --- | --- |
 | 1 | Delivered GML login branding and account-preserving custom-domain migration |
 | 2 | Delivered Library manage/delete mode; Research retains Library navigation |
-| 3 | [Edition/base and purchase research](edition-base-research.md#october5-final-item3-acceptance) is delivered and accepted within its source/product bounds. Full material CI and exact-source deployment passed; Denshattack Deluxe selection, purchase confirmation, one English report, save/reopen and all27 PDF pages passed. Restricted PG/HTTP,18 reflows and user-established200% checks remain separately evidenced. The final hosted52cc8fd check preserves English under Chinese UI after purchase confirmation without another report. Continue with the two entry-parity repairs |
+| 3 | [Edition/base and purchase research](edition-base-research.md#october5-final-item3-acceptance) is delivered and accepted within its source/product bounds. Full material CI and exact-source deployment passed; Denshattack Deluxe selection, purchase confirmation, one English report, save/reopen and all27 PDF pages passed. Restricted PG/HTTP,18 reflows and user-established200% checks remain separately evidenced. The final hosted52cc8fd check preserves English under Chinese UI after purchase confirmation without another report. Both entry-parity follow-ups are now also delivered and accepted |
 | 4 | Delivered selection-to-preparation and successful-generation-to-title focus. [October2 live acceptance](private-account-acceptance-october2.md) confirmed account A's new Steam-native Hollow Knight root focused its H2; reopening Genshin also focused its title. Child/supplement focus retains synthetic acceptance |
 | 5 | Delivered collapse of other search results |
 | 6 | [Automatic preparation artwork](preparation-artwork.md#october1-private-browser-acceptance) delivered and adopted at r6pv0035/SC6. Full CI, synthetic PG/HTTP/browser checks and real account A Genshin preparation image passed;1920x1080 image loaded automatically with Generate enabled and A2/5 unchanged |
-| 7 | Contextual Steam controls and [source-native supplements](native-steam-supplement.md) support verified IGDB, Wikidata and Steam identities; native/legacy tests and restricted PG save/readback passed. [Pre-generation age decisions](steam-access-choice.md) now stop before model/save, close the attempt and offer extension steps, fresh explicit continuation or cancel; local/PG/browser checks passed. Hosted Send remains open |
+| 7 | Delivered contextual Steam controls, [native supplements](native-steam-supplement.md) and [pre-model age decisions](steam-access-choice.md). Local/PG/browser guards passed. October5 installed Chrome Send was acknowledged and its exact MGS Delta supplement generated/saved report8a7360c5a611; Store used0 requests/0 responses and2 capsule records. The [final audit](phase6g-r4-r6-handoff-zh.md) separates actual Send/publication from prior receipt-only checks. |
 | 8 | Delivered unambiguous optional Steam supplement copy |
 | 9 | Delivered Chinese heading punctuation and Methodology wrapping |
 | 10 | Delivered game/language/date filenames without opaque report number |
 | 11 | [Readable player/critic notes, collapsible web limitations and accurate evidence status](reader-evidence-notes.md), [date-local Wikidata observations](readable-wikidata-dates.md), and [readable IGDB release rows in web/PDF v11](readable-igdb-dates.md) are implemented and locally checked; exact delivery and acceptance limits belong to the handoff |
 | 12 | Delivered bounded screenshots and zero-image handling. [October2 live acceptance](private-account-acceptance-october2.md) downloaded one19-page zero-image Hollow Knight PDF; disk bytes/hash and all rendered pages passed. Native Save As/reader interaction and response-receipt hash were not accepted by that check |
 | 13 | Delivered Traditional UI and actual regional 400/500/600/700 fonts |
-| 14 | [One-language report generation and saved AI translation](report-language-translations.md) implement the independent third request, immutable originals, explicit failure recovery and PDF body/appendix return links. Complete CI and SC9 production adoption/readback passed. A freshly approved007 original saved and reopened at4/5; its independent translation failed after settlement. One subsequently approved translation-only retry saved Chinese presentation and passed reload/reopen. [October4 phase one](report-language-translations.md#october4-phase-one--reader-coverage-and-pdf-dates) repairs the reproduced omission of uncited retained critic excerpts with versioned coverage, explicit old-translation gaps, readable UTC PDF times and one author note. Focused/PG/synthetic browser-PDF checks passed; delivery and targeted hosted acceptance are tracked in the handoff. The first007 failure cause remains unknown; final translation-quality/native PDF acceptance remains open |
-| 15 | Unified three-language input delivered; discovery priority is this slice |
-| 16 | [Deferred research entry](deferred-research-entry.md) reduces protected initial JS19.3% (gzip15.9%); draft/report preservation, focused tests and browser reflow passed. Full CI/deployment receipts belong to the handoff |
-| 17 | Optional-alias validation fixed earlier; main-game discovery/relevance is this slice |
+| 14 | Delivered [same-report language versions, complete admitted excerpt coverage, readable dates and one author note](report-language-translations.md). October5 manual CN/TW retries saved/reopened with10/15/2 preserved; all71 PDF pages,370 internal annotations per file and user-performed exact-file Acrobat round trips passed. The later half/classifier prompt is deployed; a new live wording retry remains user-owned and nonblocking. Initial007/early schema failures retain unknown causes. Fixed ten-game and old Hollow Knight automatic batches are cancelled; their unrun cases are not passes. |
+| 15 | Unified three-language input and main-game discovery delivered/accepted; item30 adds reviewed regional names and native-ID retrieval |
+| 16 | [Deferred research entry](deferred-research-entry.md) reduced protected initial JS19.3% (gzip15.9%) at its measured baseline; draft/report preservation, focused tests and browser reflow passed. Full CI/deployment receipts are retained in the final audit |
+| 17 | Optional-alias validation and main-game discovery/relevance delivered and accepted; actual Genshin/Chinese-name checks remain distinct from item30's isolated fuzzy evaluation |
 | 18 | Unified name/alias lookup and Chinese generation correction delivered; author now reports Unity report success |
 | 19 | [SC4 adoption](provider-native-adoption.md) is verified; [one native Wikidata Genshin root saved](wikidata-profile-response-bound.md), with IGDB evidence present. Wiki response-bound correction passed material CI and was adopted at r4wb0033/SC5 with independent readback; a fresh native Genshin root now acquired Wikidata (A2/5). [Native saved artwork](native-report-artwork.md#october1-production-adoption) passed material CI and was adopted at r6nv0034/SC6 with independent catalog readback; [October2 independent Steam-native root](private-account-acceptance-october2.md) generated and saved without IGDB/Wikidata evidence, with Store/Reviews/ITAD and explicit missing chapters. Its image404/fallback remains recorded |
 | 20 | [Readable same-session checks](session-reading-continuity.md) implemented with disabled actions, focus/scroll preservation and unchanged hard clearing;116 focused tests and320/390/640 browser acceptance passed. Exact delivery/CI receipts belong to the handoff |
@@ -80,8 +82,11 @@ confirmed cached artwork and reopening. The author's later size/centering reject
 led to the [popup/Library layout correction](popup-library-layout.md):120px desktop
 and84px mobile covers with a centered missing icon. Local reflow/keyboard checks
 passed. Hosted account A confirmed120x160 tiles, centered fallback and stable
-lineage expansion with3/5 saved reports; existing cached artwork loaded. A
-new-cover cache miss remains open. CI/deployment receipts belong to the handoff.
+lineage expansion with3/5 saved reports; existing cached artwork loaded.
+The October5 [final audit](phase6g-r4-r6-handoff-zh.md) adds actual saved-image
+cache-miss/acquisition/store/200 evidence and the separately observed264x352
+covers after SC12 adoption. This closes the bounded acquisition check without
+refilling expired claims or treating preparation images as saved-report caches.
 
 Item22: [GameMarketLens extension branding and three-language popup](extension-brand-languages.md)
 are implemented with explicit Check/Send, localized outcomes and keyboard focus
@@ -89,9 +94,10 @@ restoration. Local60 tests, builds and synthetic320/390/640 acceptance passed;
 CI/delivery receipts belong to the handoff. The author rejected the installed
 Chrome popup width; the [layout correction](popup-library-layout.md) removes its
 viewport-dependent width constraint. The author reloaded and confirmed normal
-Chrome popup width and all three installed languages. Edge appearance and hosted
-Send remain unaccepted. Item24 affects the website-to-extension acceptance path;
-it does not undo those installed Chrome visual checks.
+Chrome popup width and all three installed languages. The author subsequently
+confirmed installed Edge appearance in all three languages. October5 installed
+Chrome Send and saved MGS Delta publication passed; Edge Send was not requested
+or claimed. Item24's later receipt is recorded separately in the final audit.
 The successful-report focus refinement belongs to item4.
 
 Item23: [Source identity URL compatibility and conflict guidance](source-identity-resolution.md)
@@ -103,6 +109,11 @@ God of War selection receipts belong to the handoff; neither implementation alon
 nor synthetic verification establishes deployed acceptance. The
 [October2 follow-up](steam-identity-completion.md#adjacent-acceptance-boundaries)
 accepted real God of War2018 preparation after account A login, without generation.
+The [October5 RE7 residual](resident-evil7-identity-followup.md) is now repaired
+and hosted-accepted: base/Deluxe source-pair selection, correctly directed conflict
+text, and native Simplified/Traditional QID preparation. Both material CIs and
+exact deployments passed; all six native bindings/no exclusions, inventory3,
+no new report/model. This augments items3/23 without replacing prior acceptance.
 
 Item24: [Steam identity completion and explicit extension steps](steam-identity-completion.md)
 replace the protected redisplay-only Find action with exact-ID inspection and
@@ -209,8 +220,10 @@ typing/Ruff passed, with material delivery tracked in the handoff. Metal Gear
 Solid Delta (IGDB250634/Wikidata Q118645540/Steam2417610) is a reported item26
 Chinese recall and item7/24 supplement issue. Request12d47c08-1d9a-41e5-a684-1d1c4c2cf061
 returned409 at18:35:53Z on October4; retained logs locate the display-title check
-in steam_store_html, before any model work. The title and alias correction is
-pending; the matching AppID alone does not establish that all checks passed.
+in steam_store_html, before any model work. That initial title/alias defect was subsequently repaired and hosted-accepted
+under [title recall](provider-title-recall.md) and [entry parity](provider-entry-parity.md).
+October5 installed Send produced a saved report. The initial409 remains a failure;
+a matching AppID alone still does not establish that all other checks pass.
 The ten-distinct-game batch is cancelled, not awaiting another command.
 Item27 must show the authenticated account email on the account page and within the expanded status
 menu, preserving the stable-width header trigger. Item28 must derive preparation
@@ -276,8 +289,8 @@ Acceptance includes English/Simplified/Traditional, light/dark, keyboard/focus,
 320/390/640 reflow, applicable real200%, unavailable/checking states and real
 sign-in/out confirmation. The amended October5 Goal preserves item3's completed
 state, finishes both entry-parity corrections' remaining gates, then accepts
-item29 before auditing the original28 items and confirming item29's final state.
-The final Phase6G R4/R6 handoff covers all29 numbered items and subsequent
+item29, then item30, before auditing all30 final states.
+The final Phase6G R4/R6 handoff covers all30 numbered items and subsequent
 authorized corrections. The former ten-game report batch remains cancelled;
 it is not a completion gate.
 
@@ -364,8 +377,8 @@ Auth0 配置要求：
 | English/Simplified/Traditional actual hosted login, browser-language disagreement and return | All three identifier/password pages and normal callbacks accepted; browser first language en did not override explicit Chinese choices. No report/model call or account/security change. |
 | Affected keyboard/focus/layout/reflow/zoom |18 real hosted320/390/640 CSS-pixel combinations, localized required-field validation and keyboard/focus passed. Real Chrome200% was not independently verified and is not a newly mandatory gate for this narrow slice. |
 
-The final completion matrix and handoff cover original items1-28 plus item29,
-29 items total, preserving every original number. Report item29 separately:
+The final completion matrix and handoff cover original items1-28 plus items29/30,
+30 items total, preserving every original number. Report item29 separately:
 original problem, final behavior, Auth0 configuration, website language sync,
 delivery and hosted acceptance. Goal completion requires every still-applicable
 necessary gate and the delivered final report; cancelled/unrun cases are not passes.
@@ -706,8 +719,10 @@ Stages A/B are delivered and hosted-accepted: reviewed regional aliases,
 native-ID retrieval and correlated content-free diagnostics. Stage C's isolated
 36-query PostgreSQL18.6 comparison and reproducible SQL retain exact aliases in
 production; fuzzy retrieval improves fixture recall but also returns incorrect
-versions/negative candidates, so pg_trgm is not adopted. Its material delivery
-receipt and the final30-item status matrix remain to close. No original task
+versions/negative candidates, so pg_trgm is not adopted. Materiala569c148 passed
+CI37319717236/job111795379967 and exact Render dep-db1qou0jo6nc73atnds0
+Live13:57:49Z October5. The [30-item matrix and Chinese handoff](phase6g-r4-r6-handoff-zh.md)
+retain the measured limits and all original task numbers. No original task
 number or canceled batch is replaced.
 
 ## Documentation review

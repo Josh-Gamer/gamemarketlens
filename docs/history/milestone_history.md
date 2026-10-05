@@ -2,6 +2,28 @@
 
 Status: bounded historical entries and compatibility navigation. The [handoff](../../PROJECT_HANDOFF.md) owns current adopted facts. Historical approvals/windows cannot be inherited.
 
+## October5 UTC — Final30-item audit and Chinese handoff
+
+[Primary report](../project/phase6g-r4-r6-handoff-zh.md) reconciles Phase6G R4/R6,
+all30 numbered items, canceled batches and later fixes. Existing installed Edge
+appearance/Chrome Send+saved report and manual CN/TW+Acrobat evidence close stale
+pending wording. Read-only request eefd8a92-e305-4b73-83da-027e80511332 records
+cache miss, allowed acquisition, CDN200, validated durable store and HTTP200;
+its50-event allowlisted receipt is17510 bytes,
+SHA256 2dbcda3435ced3a15d7fcc8d9221ab2967cab28f59823cc9135df93223b20ecb.
+No fabricated report/asset association;264x352 covers are separate live evidence.
+TW PDF hash transcription corrected after exact original-file rehash; bytes unchanged.
+The latest RE7 base/Deluxe and CN/TW native-entry repairs are included with
+2446e35/3f4e302 material CI, exact deploys and hosted preparation receipts.
+Current search workflow now explains reviewed aliases and bounded native-ID
+retrieval. No report generation, translation, deletion, schema/role or runtime
+change in this final documentation slice.
+Initial oversized new-file command failed Windows206 before file creation;
+bounded direct literal creation/readback succeeded. Missing historical sample/
+history filenames were resolved to their current owners; no evidence was lost.
+Local runtime/browser/200% suites are not rerun for this Markdown-only audit;
+extension README remains a business CI input. Material delivery remains pending.
+
 ## October5 UTC — Resident Evil7 selection and native-language acceptance
 
 [Primary record](../project/resident-evil7-identity-followup.md) owns the reproduced

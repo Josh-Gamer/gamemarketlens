@@ -43,7 +43,7 @@ font gml-noto-sc2.004 are unchanged:
 | Current file | Pages / bytes | SHA256 |
 | --- | --- | --- |
 | GameMarketLens-Hollow Knight-简体中文-2026-10-04 (4).pdf |36 /539126 |f2bf5d603510c0ca1bbfbec305848a70d89316166211af9f33e2cc567bd6d000 |
-| GameMarketLens-Hollow Knight-繁體中文-2026-10-04 (3).pdf |35 /562619 |18629561409ffc9275e1f4f12f471b880f87702d9e78f453d4d31615 |
+| GameMarketLens-Hollow Knight-繁體中文-2026-10-04 (3).pdf |35 /562619 |18629561409ffc9275e1f4f12f471b880f87702d9e78f4b6ecd8f453d4d31615 |
 
 All71 rendered pages were visually reviewed; no clipping, overlap or missing
 glyph defect was observed. Each file has370 internal link annotations and zero
