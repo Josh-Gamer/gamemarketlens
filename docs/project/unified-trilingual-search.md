@@ -8,7 +8,10 @@ receipts belong to the current handoff. It does not certify live search quality.
 The later [discovery-priority amendment](research-experience-backlog.md) supersedes
 only this record's Han-only scheduling and alphabetical aggregate ordering:
 all input languages may use one uniquely linked exact IGDB identifier, and
-relevance/base-edition context precedes title ordering. Remaining limits persist.
+relevance/base-edition context precedes title ordering. The October5
+[publisher-name amendment](multilingual-discovery-improvements.md#stage-a--mirage-regional-official-name-gap)
+adds reviewed regional query synonyms only, superseding the no-maintained-mapping
+statement below for this finite discovery catalog. Identity checks persist.
 
 ## Adopted behavior and boundaries
 

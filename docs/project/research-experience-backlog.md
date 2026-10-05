@@ -2,7 +2,7 @@
 
 Role: implementation evidence for discovery and neutral-identity foundations, and
 current remaining-work guide for the author's original28 items plus approved
-item29 (29 items total, original numbering retained).
+items29/30 (30 items total, original numbering retained).
 Observation: 2026-10-02. Discovery base: aa84d2b7d924c6b79781174eb4ab73691073f18a;
 neutral-identity base: 01993285ddac664a9742faa3d3c2f3cbab222031.
 Git delivery/CI/deployment receipts belong to the rolling handoff and one ledger entry.
@@ -12,8 +12,10 @@ Git delivery/CI/deployment receipts belong to the rolling handoff and one ledger
 The October5 one-time Goal amendment preserves every original item1-28,
 requirement, linked record, completed state and valid evidence, and appends
 item29: Auth0 hosted-login English/Simplified/Traditional support synchronized
-with the website interface language. No item is renumbered or overwritten.
-The execution order is:
+with the website interface language. The later authorized item30 adds
+multilingual discovery improvement and similarity evaluation; the immediately
+prioritized false-conflict/Mirage fixes continue and their evidence is reused.
+No item is renumbered or overwritten. The execution order is:
 
 1. Preserve item3 editions/purchase prices as completed and accepted.
 2. The two verified Steam-alias and Wikidata/IGDB remake/remaster/port entry
@@ -23,13 +25,14 @@ The execution order is:
    and preservation checks, production SC12 migration/independent readback and
    hosted existing-image delivery. Old missing-image/custody limits remain.
    This completes the later October5 priority before item29.
-3. Implement, deliver and accept item29, first checking actual configuration
-   and reusing correct existing behavior.
-4. Audit each original28 item's actual state, close still-applicable delivery
-   and acceptance, and confirm item29's final state.
-5. Deliver a detailed Chinese handoff covering this conversation's Phase6G
-   R4/R6, original28 items, item29 and subsequent authorized corrections.
-6. Complete the Goal only after all necessary work/acceptance in that scope
+3. Preserve [item29's delivered configuration/code/hosted acceptance](auth0-login-languages.md#delivery-and-hosted-acceptance);
+   close only actual remaining applicable work.
+4. Implement, deliver and accept [item30](multilingual-discovery-improvements.md).
+5. Audit all original28 plus items29/30, closing still-applicable delivery and
+   acceptance and confirming each final state.
+6. Deliver a detailed Chinese handoff covering this conversation's Phase6G
+   R4/R6, all30 items and subsequent authorized corrections.
+7. Complete the Goal only after all necessary work/acceptance in that scope
    and the final handoff are delivered.
 
 The item14 ten-distinct-game batch stays CANCELLED BY USER; unrun cases are not
@@ -690,6 +693,18 @@ assertion also checks the exact public error code. Corrected fresh task PG passe
 including all-existing-row-preserving migration and four security-profile consumers.
 No production database operation or credential use occurred. Synthetic evidence
 and task containers are retained. Production SC4 and live native entry remain open.
+
+## Item30 — 多语言游戏搜索召回优化与相似度检索评估
+
+[Scope and evidence](multilingual-discovery-improvements.md) owns shared name
+normalization, reviewed regional aliases, admitted finite supplemental queries,
+private-safe diagnosis, a fixed multilingual positive/negative evaluation set
+and isolated PostgreSQL pg_trgm comparison. Completion requires the foundational
+improvements and a measured adoption/non-adoption recommendation; production
+extension/role/migration changes and model-assisted search are not included.
+Stage A addresses the reported Mirage official-name gap; later evaluation and
+broader recall work remain pending. No original task number or canceled batch
+is replaced.
 
 ## Documentation review
 

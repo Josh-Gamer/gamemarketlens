@@ -20,6 +20,7 @@ from game_market_intel.identity.models import (
     normalize_bounded_text,
 )
 from game_market_intel.identity.name_normalization import discovery_search_name
+from game_market_intel.identity.publisher_title_queries import publisher_title_query
 from game_market_intel.identity.wikidata_models import (
     WikidataIdentityResolveRequest,
 )
@@ -94,7 +95,7 @@ class GameIdentityMatchResolveRequest(StrictGameMatchModel):
     def provider_requests(
         self,
     ) -> tuple[NameIdentityRequest, WikidataIdentityResolveRequest]:
-        search_name = discovery_search_name(self.game_name)
+        search_name = publisher_title_query(discovery_search_name(self.game_name))
         return (
             NameIdentityRequest(
                 mode="name",

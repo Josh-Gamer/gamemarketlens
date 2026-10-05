@@ -6,7 +6,12 @@ owns the bounded September26,2026 Hollow Knight observation and failures.
 
 Private search accepts English, Simplified and Traditional names in one box,
 independent of interface language. It queries IGDB and Wikidata when admitted.
-Han-script input uses a bounded Wikidata label/alias phrase search, followed by
+A finite [reviewed publisher-name catalog](../project/multilingual-discovery-improvements.md#stage-a--mirage-regional-official-name-gap)
+bridges missing regional names such as Mirage's 幻景/幻象 to a provider search
+query. Complete-name spacing/colon variants share that query; original input
+and edition hints remain. Catalog IDs/provenance document review, never bind
+or fabricate a result. Unlisted names still depend on source coverage.
+Other Han-script input uses a bounded Wikidata label/alias phrase search, followed by
 exact-QID enrichment, to include interior subtitles. That enrichment includes
 bounded default-language names and aliases alongside the requested language and
 English, so provider-recorded symbols such as Δ survive name validation.
