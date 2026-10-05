@@ -42,6 +42,9 @@ from game_market_intel.research_reports.report_language import (
     ReportLanguage,
     translation_sources,
 )
+from game_market_intel.research_reports.steam_purchase_evidence import (
+    SteamPurchaseEvidence,
+)
 from game_market_intel.sources.igdb_game_profile import IgdbGameProfileProjectionV1
 from game_market_intel.sources.itad_projection import Closed, ItadSnapshot
 from game_market_intel.sources.wikidata_game_profile import (
@@ -121,7 +124,9 @@ class JointReport(Closed):
             ):
                 raise ValueError("Critic claims require critic evidence.")
             if claim.section_id == "pricing_and_promotions" and any(
-                fact.stream != "itad" for fact in selected
+                fact.stream != "itad"
+                and not (fact.stream == "steam_store" and fact.kind == "steam_offer")
+                for fact in selected
             ):
                 raise ValueError("Pricing claims require offer evidence.")
         referenced: list[str] = []
@@ -165,6 +170,7 @@ class JointReportExport(Closed):
     coverage: Literal["complete", "partial", "limited"]
     critic_evidence: JointCriticEvidence | None
     pricing: ItadSnapshot | None
+    steam_purchase: SteamPurchaseEvidence | None = None
     igdb_projection: IgdbGameProfileProjectionV1 | None
     edition_base_projection: IgdbGameProfileProjectionV1 | None = None
     wikidata_projection: WikidataGameProfileProjectionV1 | None
@@ -178,6 +184,8 @@ class JointReportExport(Closed):
         self, handler: SerializerFunctionWrapHandler
     ) -> dict[str, object]:
         value: dict[str, object] = handler(self)
+        if self.steam_purchase is None:
+            value.pop("steam_purchase", None)
         if self.edition_base_projection is None:
             value.pop("edition_base_projection", None)
         if self.presentation is None:
@@ -286,7 +294,13 @@ class JointReportExport(Closed):
 def render_joint_markdown(
     value: JointReportExport, *, _legacy_price_wording: bool = False
 ) -> str:
-    # Existing immutable exports predate derivative-aware price wording. Verify
+    from game_market_intel.publication.steam_purchase import (
+        purchase_catalog_note,
+        purchase_selection_text,
+        purchase_text,
+    )
+
+    # Immutable exports predate derivative-aware price wording. Verify
     # the exact prior renderer too; never rewrite saved evidence or accept drift.
     from game_market_intel.research_reports.joint_rendering import (
         fact_text,
@@ -382,7 +396,31 @@ def render_joint_markdown(
                     ).rstrip("\n"),
                 ]
             )
-        if section.section_id == "pricing_and_promotions" and value.pricing:
+        selection = value.descriptor.scope.purchase_selection
+        if section.section_id == "pricing_and_promotions" and selection:
+            lines.extend(
+                [
+                    "",
+                    "### " + purchase_text("selected"),
+                    plain(purchase_selection_text(selection)),
+                    f"[{plain(selection.title)}](<{selection.product.canonical_url}>)",
+                ]
+            )
+            if value.steam_purchase is None:
+                lines.append(purchase_text("selection_price_missing"))
+        if section.section_id == "pricing_and_promotions" and value.steam_purchase:
+            lines.extend(
+                [
+                    "",
+                    "### " + purchase_text("catalog"),
+                    purchase_catalog_note(value.steam_purchase.catalog),
+                ]
+            )
+            for offer in value.steam_purchase.catalog.offers:
+                lines.append(
+                    f"- [{plain(offer.title)}](<{offer.product.canonical_url}>)"
+                )
+        if value.pricing and section.section_id == "pricing_and_promotions":
             lines.extend(
                 [
                     "",

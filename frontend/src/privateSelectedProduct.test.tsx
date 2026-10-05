@@ -70,8 +70,8 @@ describe("private selected product scope", () => {
     expect(workflow.resolveGameIdentityMatches).toHaveBeenCalledTimes(1);
     expect(screen.getByRole("button", { name: "Select Synthetic Lantern" })).toBeEnabled();
   });
-  it("explains a disabled bundle beside its control in Chinese", async () => {
-    const select = await search("bundle", false, true);
+  it("explains a malformed Steam bundle beside its control in Chinese", async () => {
+    const select = await search("bundle", false, true, "0");
     expect(select).toBeDisabled();
     expect(select).toHaveAccessibleDescription(/暂不可研究。此捆绑包的搜索结果缺少唯一有效的 Steam 应用身份/);
     expect(screen.getByText("游戏身份已匹配")).toBeVisible();
@@ -90,8 +90,8 @@ describe("private selected product scope", () => {
       expect(workflow.resolveGameIdentityMatches).toHaveBeenCalledTimes(1);
     }
   );
-  it("verifies a single-Steam bundle and displays a scope refusal without calling it an outage", async () => {
-    const select = await search("bundle", false, false, "123456");
+  it.each([undefined, "123456"])("verifies bundle Steam ID %s and displays a scope refusal without calling it an outage", async steam => {
+    const select = await search("bundle", false, false, steam);
     expect(select).toBeEnabled();
     expect(screen.getByText("Select to verify that this product contains one game and its own add-ons. Multi-game collections cannot generate reports.")).toBeVisible();
     fireEvent.click(select);
@@ -112,7 +112,7 @@ describe("private selected product scope", () => {
     await waitFor(() => expect(workflow.prepareTrial).toHaveBeenCalledTimes(1));
     expect(workflow.prepareTrial.mock.calls[0]![0].igdb_id).toBe(101);
   });
-  it.each(["bundle", "pack", "mod", "update", "season", "fork"])(
+  it.each(["pack", "mod", "update", "season", "fork"])(
     "keeps %s inspectable without starting preparation", async kind => {
       const select = await search(kind);
       expect(select).toBeDisabled();

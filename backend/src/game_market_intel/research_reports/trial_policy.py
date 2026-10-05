@@ -171,6 +171,14 @@ def trial_scope(
         ):
             raise TrialSelectionUnsupported("game_type")
         game_type = "single_game_bundle"
+    if edition_base is not None and edition_base.bundle_members:
+        if (
+            not window.private_access
+            or bundle_proof is not None
+            or not edition_base.matches_selected(candidate)
+        ):
+            raise TrialSelectionUnsupported("game_type")
+        game_type = "version"
     if game_type is None or (
         not window.private_access and game_type not in {"base_game", "unknown"}
     ):
@@ -185,10 +193,7 @@ def trial_scope(
     if edition_base is not None and (
         not window.private_access
         or game_type != "version"
-        or edition_base.selected_igdb_id != selection.igdb_id
-        or context.version_parent is None
-        or context.version_parent.source_game_id != edition_base.igdb_id
-        or context.version_parent.name != edition_base.title
+        or not edition_base.matches_selected(candidate)
         or steam_edition is not None
     ):
         raise JointStop("identity_conflict")

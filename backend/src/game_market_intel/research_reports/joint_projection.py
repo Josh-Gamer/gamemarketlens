@@ -32,6 +32,9 @@ from game_market_intel.research_reports.opencritic_evidence import safe_critic_t
 from game_market_intel.research_reports.selected_game_scope import (
     require_selected_profile,
 )
+from game_market_intel.research_reports.steam_purchase_evidence import (
+    SteamPurchaseEvidence,
+)
 from game_market_intel.research_reports.synthesis import FACT_TYPE_SECTION_MATRIX
 from game_market_intel.research_reports.wikidata_fact_projector import (
     WikidataStructuredFactProjector,
@@ -82,6 +85,7 @@ class JointCollected:
     igdb: IgdbGameProfileProjectionV1 | None = None
     edition_base: IgdbGameProfileProjectionV1 | None = None
     wikidata: WikidataGameProfileProjectionV1 | None = None
+    steam_purchase: SteamPurchaseEvidence | None = None
 
 
 def _source(
@@ -126,6 +130,7 @@ def _fact(
         "critic_metric",
         "critic_entry",
         "offer",
+        "steam_offer",
     ],
     section: JointSectionId,
     locator: str,
@@ -264,7 +269,10 @@ def project_joint_source(
         if (base is None) != (parent is None):
             raise JointStop("identity_conflict")
         if base is not None and parent is not None:
-            if projection.version_parent != (base.igdb_id, base.title):
+            if base.bundle_members:
+                if projection.version_parent is not None or projection.version_title:
+                    raise JointStop("identity_conflict")
+            elif projection.version_parent != (base.igdb_id, base.title):
                 raise JointStop("identity_conflict")
             validate_base_profile(base, parent)
         source = _source(
@@ -279,6 +287,15 @@ def project_joint_source(
             {
                 "selected": projection.canonical_dict(),
                 "edition_base": parent.structured_projection.canonical_dict(),
+                **(
+                    {
+                        "bundle_members": [
+                            row.model_dump(mode="json") for row in base.bundle_members
+                        ]
+                    }
+                    if base is not None and base.bundle_members
+                    else {}
+                ),
             }
             if parent is not None
             else projection.canonical_dict(),
@@ -461,7 +478,33 @@ def project_joint_source(
         )
         if truncated:
             notes += ("Store text was truncated to the declared 4000-character bound.",)
-        return JointCollected(source, facts, truncated, notes)
+        purchase = (
+            SteamPurchaseEvidence.from_projection(value)
+            if value.purchase_options is not None
+            else None
+        )
+        if purchase is not None:
+            if scope.purchase_selection is not None and not (
+                scope.purchase_selection.matches_catalog(purchase.catalog)
+            ):
+                raise JointStop("identity_conflict")
+            facts += tuple(
+                _fact(
+                    source,
+                    "steam_offer",
+                    "pricing_and_promotions",
+                    f"/purchase_options/offers/{index}",
+                    offer.model_dump_json(),
+                    use.model_metrics,
+                )
+                for index, offer in enumerate(purchase.catalog.offers)
+            )
+            notes += (
+                "Steam purchase products are dated page observations, not checkout "
+                "quotes. Package, bundle and application IDs are distinct; "
+                "unknown contents and country remain unverified.",
+            )
+        return JointCollected(source, facts, truncated, notes, steam_purchase=purchase)
     if stream == "steam_reviews" and isinstance(value, SteamUserReviewsCollection):
         strata = value.collected_strata
         if not strata:

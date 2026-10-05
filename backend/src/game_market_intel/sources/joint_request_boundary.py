@@ -55,9 +55,21 @@ def request_boundary(
                     int(binding.provider_id)
                 )
                 if scope.edition_base is not None:
-                    query = query.replace(
-                        "fields ", "fields " + BASE_PROFILE_FIELDS + ",", 1
-                    )
+                    if scope.edition_base.bundle_members:
+                        query = (
+                            query.replace(
+                                f"where id = {binding.provider_id};",
+                                f"where id = {binding.provider_id}"
+                                f" | bundles = ({binding.provider_id});",
+                                1,
+                            )
+                            .replace("fields ", "fields bundles,", 1)
+                            .replace("limit 1;", "limit 7;", 1)
+                        )
+                    else:
+                        query = query.replace(
+                            "fields ", "fields " + BASE_PROFILE_FIELDS + ",", 1
+                        )
                 if request.content != query.encode("utf-8"):
                     raise JointStop("identity_conflict")
             elif key == "validate":

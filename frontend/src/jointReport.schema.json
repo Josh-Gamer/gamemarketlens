@@ -142,6 +142,15 @@
           "maxItems": 5,
           "title": "Inherited Streams",
           "type": "array"
+        },
+        "bundle_members": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/EditionBundleMember"
+          },
+          "maxItems": 5,
+          "title": "Bundle Members",
+          "type": "array"
         }
       },
       "required": [
@@ -152,6 +161,60 @@
         "game_type"
       ],
       "title": "EditionBase",
+      "type": "object"
+    },
+    "EditionBundleMember": {
+      "additionalProperties": false,
+      "properties": {
+        "igdb_id": {
+          "maximum": 9007199254740991,
+          "minimum": 1,
+          "title": "Igdb Id",
+          "type": "integer"
+        },
+        "title": {
+          "maxLength": 180,
+          "minLength": 1,
+          "title": "Title",
+          "type": "string"
+        },
+        "game_type": {
+          "enum": [
+            "main game",
+            "remake",
+            "remaster",
+            "port",
+            "expanded game",
+            "dlc addon",
+            "dlc add-on",
+            "dlc",
+            "expansion",
+            "episode"
+          ],
+          "title": "Game Type",
+          "type": "string"
+        },
+        "parent_igdb_id": {
+          "anyOf": [
+            {
+              "maximum": 9007199254740991,
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Parent Igdb Id"
+        }
+      },
+      "required": [
+        "igdb_id",
+        "title",
+        "game_type"
+      ],
+      "title": "EditionBundleMember",
       "type": "object"
     },
     "IgdbGameProfileProjectionV1": {
@@ -1004,7 +1067,8 @@
             "player_text",
             "critic_metric",
             "critic_entry",
-            "offer"
+            "offer",
+            "steam_offer"
           ],
           "title": "Kind",
           "type": "string"
@@ -1302,6 +1366,17 @@
           "anyOf": [
             {
               "$ref": "#/$defs/EditionBase"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "purchase_selection": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SteamPurchaseSelection"
             },
             {
               "type": "null"
@@ -2739,6 +2814,385 @@
       "title": "SteamEdition",
       "type": "object"
     },
+    "SteamPurchaseCatalog": {
+      "additionalProperties": false,
+      "description": "One app page's bounded offers; country is unknown unless established.",
+      "properties": {
+        "schema_version": {
+          "const": "steam_purchase_catalog_v1",
+          "default": "steam_purchase_catalog_v1",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "base_app_id": {
+          "maximum": 4294967295,
+          "minimum": 1,
+          "title": "Base App Id",
+          "type": "integer"
+        },
+        "observed_at": {
+          "format": "date-time",
+          "title": "Observed At",
+          "type": "string"
+        },
+        "country": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Z]{2}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Country"
+        },
+        "own_addon_app_ids": {
+          "default": [],
+          "items": {
+            "maximum": 4294967295,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "maxItems": 12,
+          "title": "Own Addon App Ids",
+          "type": "array"
+        },
+        "offers": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/SteamPurchaseOffer"
+          },
+          "maxItems": 5,
+          "title": "Offers",
+          "type": "array"
+        },
+        "omitted_offers": {
+          "default": 0,
+          "maximum": 1000,
+          "minimum": 0,
+          "title": "Omitted Offers",
+          "type": "integer"
+        },
+        "status": {
+          "enum": [
+            "available",
+            "unavailable",
+            "structure_changed"
+          ],
+          "title": "Status",
+          "type": "string"
+        }
+      },
+      "required": [
+        "base_app_id",
+        "observed_at",
+        "status"
+      ],
+      "title": "SteamPurchaseCatalog",
+      "type": "object"
+    },
+    "SteamPurchaseEvidence": {
+      "additionalProperties": false,
+      "description": "Public text and purchase projection only; never raw HTML or account state.",
+      "properties": {
+        "catalog": {
+          "$ref": "#/$defs/SteamPurchaseCatalog"
+        },
+        "validated_title": {
+          "maxLength": 180,
+          "minLength": 1,
+          "title": "Validated Title",
+          "type": "string"
+        },
+        "canonical_source_url": {
+          "maxLength": 500,
+          "minLength": 1,
+          "title": "Canonical Source Url",
+          "type": "string"
+        },
+        "observed_language": {
+          "maxLength": 35,
+          "minLength": 2,
+          "title": "Observed Language",
+          "type": "string"
+        },
+        "short_description": {
+          "maxLength": 500,
+          "minLength": 1,
+          "title": "Short Description",
+          "type": "string"
+        },
+        "about_text": {
+          "maxLength": 3500,
+          "minLength": 1,
+          "title": "About Text",
+          "type": "string"
+        },
+        "text_limits": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/SteamPurchaseTextLimit"
+          },
+          "maxItems": 2,
+          "title": "Text Limits",
+          "type": "array"
+        }
+      },
+      "required": [
+        "catalog",
+        "validated_title",
+        "canonical_source_url",
+        "observed_language",
+        "short_description",
+        "about_text"
+      ],
+      "title": "SteamPurchaseEvidence",
+      "type": "object"
+    },
+    "SteamPurchaseOffer": {
+      "additionalProperties": false,
+      "description": "An observed offer; membership and purchaser eligibility stay explicit.",
+      "properties": {
+        "product": {
+          "$ref": "#/$defs/SteamPurchaseProduct"
+        },
+        "title": {
+          "maxLength": 180,
+          "minLength": 1,
+          "title": "Title",
+          "type": "string"
+        },
+        "included_app_ids": {
+          "items": {
+            "maximum": 4294967295,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "maxItems": 8,
+          "minItems": 1,
+          "title": "Included App Ids",
+          "type": "array"
+        },
+        "membership": {
+          "enum": [
+            "base_only",
+            "base_and_own_addons",
+            "unverified"
+          ],
+          "title": "Membership",
+          "type": "string"
+        },
+        "price_minor": {
+          "anyOf": [
+            {
+              "maximum": 100000000,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Price Minor"
+        },
+        "currency": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Z]{3}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Currency"
+        },
+        "price_status": {
+          "enum": [
+            "observed",
+            "unavailable"
+          ],
+          "title": "Price Status",
+          "type": "string"
+        },
+        "purchase_mode": {
+          "enum": [
+            "standard",
+            "complete_set",
+            "must_buy_set",
+            "unknown"
+          ],
+          "title": "Purchase Mode",
+          "type": "string"
+        }
+      },
+      "required": [
+        "product",
+        "title",
+        "included_app_ids",
+        "membership",
+        "price_status",
+        "purchase_mode"
+      ],
+      "title": "SteamPurchaseOffer",
+      "type": "object"
+    },
+    "SteamPurchaseProduct": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "enum": [
+            "app",
+            "sub",
+            "bundle"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "product_id": {
+          "maximum": 4294967295,
+          "minimum": 1,
+          "title": "Product Id",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "kind",
+        "product_id"
+      ],
+      "title": "SteamPurchaseProduct",
+      "type": "object"
+    },
+    "SteamPurchaseSelection": {
+      "additionalProperties": false,
+      "properties": {
+        "base_app_id": {
+          "maximum": 4294967295,
+          "minimum": 1,
+          "title": "Base App Id",
+          "type": "integer"
+        },
+        "product": {
+          "$ref": "#/$defs/SteamPurchaseProduct"
+        },
+        "title": {
+          "maxLength": 180,
+          "minLength": 1,
+          "title": "Title",
+          "type": "string"
+        },
+        "included_app_ids": {
+          "items": {
+            "maximum": 4294967295,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "maxItems": 8,
+          "minItems": 1,
+          "title": "Included App Ids",
+          "type": "array"
+        },
+        "own_addon_app_ids": {
+          "default": [],
+          "items": {
+            "maximum": 4294967295,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "maxItems": 12,
+          "title": "Own Addon App Ids",
+          "type": "array"
+        },
+        "verified_at": {
+          "format": "date-time",
+          "title": "Verified At",
+          "type": "string"
+        },
+        "relationship": {
+          "const": "author_selected_purchase_option",
+          "default": "author_selected_purchase_option",
+          "title": "Relationship",
+          "type": "string"
+        }
+      },
+      "required": [
+        "base_app_id",
+        "product",
+        "title",
+        "included_app_ids",
+        "verified_at"
+      ],
+      "title": "SteamPurchaseSelection",
+      "type": "object"
+    },
+    "SteamPurchaseTextLimit": {
+      "additionalProperties": false,
+      "properties": {
+        "field": {
+          "enum": [
+            "short_description",
+            "about_text"
+          ],
+          "title": "Field",
+          "type": "string"
+        },
+        "available_scalars": {
+          "maximum": 1048576,
+          "minimum": 1,
+          "title": "Available Scalars",
+          "type": "integer"
+        },
+        "represented_scalars": {
+          "maximum": 3500,
+          "minimum": 1,
+          "title": "Represented Scalars",
+          "type": "integer"
+        },
+        "available_bytes": {
+          "maximum": 4194304,
+          "minimum": 1,
+          "title": "Available Bytes",
+          "type": "integer"
+        },
+        "represented_bytes": {
+          "maximum": 14000,
+          "minimum": 1,
+          "title": "Represented Bytes",
+          "type": "integer"
+        },
+        "maximum_scalars": {
+          "enum": [
+            500,
+            3500
+          ],
+          "title": "Maximum Scalars",
+          "type": "integer"
+        },
+        "maximum_bytes": {
+          "enum": [
+            2000,
+            14000
+          ],
+          "title": "Maximum Bytes",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "field",
+        "available_scalars",
+        "represented_scalars",
+        "available_bytes",
+        "represented_bytes",
+        "maximum_scalars",
+        "maximum_bytes"
+      ],
+      "title": "SteamPurchaseTextLimit",
+      "type": "object"
+    },
     "SteamSupplement": {
       "additionalProperties": false,
       "properties": {
@@ -3286,6 +3740,17 @@
           "type": "null"
         }
       ]
+    },
+    "steam_purchase": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/SteamPurchaseEvidence"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
     },
     "igdb_projection": {
       "anyOf": [

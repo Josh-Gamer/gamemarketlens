@@ -370,6 +370,7 @@ COPY: dict[str, tuple[str, str]] = {
     "source_unavailable": ("来源不可用", "來源不可用"),
     "conflicting_sources": ("来源存在冲突", "來源存在衝突"),
     "complete": ("完整覆盖", "完整涵蓋"),
+    "limited": ("有限覆盖", "有限涵蓋"),
     "partial": ("部分覆盖", "部分涵蓋"),
     (
         "Coverage is {coverage}. Source availability does not establish complete "

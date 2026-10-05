@@ -22,16 +22,13 @@ def source_ids(
     own = {i.uid for i in selected.external_ids if i.source.casefold() == source}
     if parent is None:
         return own, False
-    relation = selected.version_or_parent_context.version_parent
     context = parent.version_or_parent_context
     if (
         proof is None
-        or proof.selected_igdb_id != selected.source_game_id
+        or not proof.matches_selected(selected)
         or parent.source_game_id != proof.igdb_id
         or parent.canonical_title != proof.title
         or parent.identity_provenance.entity_url != proof.canonical_url
-        or relation is None
-        or (relation.source_game_id, relation.name) != (proof.igdb_id, proof.title)
         or context.version_parent is not None
         or context.parent_game is not None
         or context.version_title is not None

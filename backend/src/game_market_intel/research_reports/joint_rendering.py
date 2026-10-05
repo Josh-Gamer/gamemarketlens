@@ -5,11 +5,13 @@ from __future__ import annotations
 import json
 from datetime import timedelta
 
+from game_market_intel.publication.steam_purchase import purchase_offer_text
 from game_market_intel.research_reports.joint_contract import JointFact
 from game_market_intel.research_reports.selected_igdb_wikidata_export import (
     _table_cell_literal,
 )
 from game_market_intel.sources.itad_projection import ItadSnapshot
+from game_market_intel.sources.steam_purchase import SteamPurchaseOffer
 
 
 def plain(value: str) -> str:
@@ -17,6 +19,10 @@ def plain(value: str) -> str:
 
 
 def fact_text(fact: JointFact) -> str:
+    if fact.kind == "steam_offer":
+        return purchase_offer_text(
+            SteamPurchaseOffer.model_validate_json(fact.statement)
+        )
     if fact.kind == "offer":
         row = json.loads(fact.statement)
         return (

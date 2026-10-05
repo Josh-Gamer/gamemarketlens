@@ -12,6 +12,9 @@ from html.parser import HTMLParser
 from typing import Literal
 from urllib.parse import urlsplit
 
+from game_market_intel.sources.steam_purchase import SteamPurchaseCatalog
+from game_market_intel.sources.steam_purchase_html import project_steam_purchase_catalog
+
 STEAM_STORE_PROJECTION_SCHEMA: Literal["steam_store_product_page_v1"] = (
     "steam_store_product_page_v1"
 )
@@ -127,11 +130,12 @@ class SteamStoreProductPageProjectionV1:
     about_text: str
     projection_limitation_events: tuple[SteamStoreProjectionLimitationEvent, ...]
     retrieved_at: datetime
+    purchase_options: SteamPurchaseCatalog | None = None
 
     def canonical_dict(self) -> dict[str, object]:
-        """Return stable content fields, intentionally excluding retrieved_at."""
+        """Return stable content fields, intentionally excluding retrieval time."""
 
-        return {
+        result: dict[str, object] = {
             "about_text": self.about_text,
             "canonical_source_url": self.canonical_source_url,
             "observed_language": self.observed_language,
@@ -143,6 +147,11 @@ class SteamStoreProductPageProjectionV1:
             "steam_app_id": self.steam_app_id,
             "validated_title": self.validated_title,
         }
+        if self.purchase_options is not None:
+            result["purchase_options"] = self.purchase_options.model_dump(
+                mode="json", exclude={"observed_at"}
+            )
+        return result
 
     def canonical_content_text(self) -> str:
         serialized = json.dumps(
@@ -153,7 +162,11 @@ class SteamStoreProductPageProjectionV1:
             separators=(",", ":"),
         )
         encoded = serialized.encode("utf-8", "strict")
-        if len(serialized) > CANONICAL_SCALARS or len(encoded) > CANONICAL_BYTES:
+        scalar_limit = (
+            12_000 if self.purchase_options is not None else CANONICAL_SCALARS
+        )
+        byte_limit = 48_000 if self.purchase_options is not None else CANONICAL_BYTES
+        if len(serialized) > scalar_limit or len(encoded) > byte_limit:
             raise SteamStoreHtmlProjectionError(
                 "source_parser_contract",
                 "The bounded Steam Store projection exceeded its canonical limit.",
@@ -486,6 +499,7 @@ def project_steam_store_html(
     retrieved_at: datetime,
     allow_title_case_variants: bool = False,
     verified_title_aliases: tuple[str, ...] = (),
+    include_purchase_options: bool = False,
 ) -> SteamStoreProductPageProjectionV1:
     """Parse and strictly project one already-bounded UTF-8 HTML document."""
 
@@ -622,6 +636,11 @@ def project_steam_store_html(
         about_text=about,
         projection_limitation_events=events,
         retrieved_at=retrieved_at,
+        purchase_options=project_steam_purchase_catalog(
+            source_text, steam_app_id=steam_app_id, observed_at=retrieved_at
+        )
+        if include_purchase_options
+        else None,
     )
     projection.canonical_content_text()
     return projection

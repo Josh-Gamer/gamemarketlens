@@ -33,6 +33,10 @@ from game_market_intel.api.bff_native_binding_models import (
     NativeBindingRequest,
     NativeBindingReview,
 )
+from game_market_intel.api.bff_purchase_models import (
+    PurchaseReview,
+    PurchaseReviewRequest,
+)
 from game_market_intel.api.bff_report_history_runtime import BffReportHistoryRuntime
 from game_market_intel.api.bff_research_admission import BffResearchAdmission
 from game_market_intel.api.bff_research_observation import BffResearchObservation
@@ -254,8 +258,13 @@ class BffDirectResearchRuntime:
     async def prepare_trial(
         self,
         owner: UUID,
-        request: TrialSelection | NeutralTrialSelection | NativeBindingRequest,
-    ) -> JointIdentityData | NativeBindingReview:
+        request: (
+            TrialSelection
+            | NeutralTrialSelection
+            | NativeBindingRequest
+            | PurchaseReviewRequest
+        ),
+    ) -> JointIdentityData | NativeBindingReview | PurchaseReview:
         self.require_available()
         if self._trial is None:
             raise ResearchCostUnavailable()
@@ -263,6 +272,10 @@ class BffDirectResearchRuntime:
             from game_market_intel.api.bff_native_binding import review_native_binding
 
             return await review_native_binding(self._trial, owner, request)
+        if isinstance(request, PurchaseReviewRequest):
+            from game_market_intel.api.bff_purchase_review import review_purchase
+
+            return await review_purchase(self._trial, owner, request)
         return await self._trial.prepare(owner, request)
 
     def paid(

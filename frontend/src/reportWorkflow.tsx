@@ -12,6 +12,9 @@ import { exact, same } from "./jointSchema";
 import { isTrialSearch, trialSelectionMatches, type TrialSearch, type TrialSelection } from "./trialResearch";
 import { selectedJoint, type SelectedJointResearchObject } from "./jointSelection";
 import { nativeReviewGuard, confirmedIdentityGuard, type NativeRecord, type ReviewProvider } from "./nativeSourceReview";
+import { purchaseReviewGuard, confirmedPurchaseGuard } from "./purchaseReview";
+import type { SteamPurchaseProduct } from "./steamPurchase";
+import type { SteamPurchaseSelection } from "./steamPurchaseSelection";
 import { pairingGuard, supplementSelection, supplementSubmission, type JointSupplementPairing } from "./jointSteamSupplement";
 import { availableReportBody, availableReportGuard, type AvailableReportSelection } from "./availableReport";
 import { isItadPriceSnapshotRunData, type ItadPriceSnapshotRunData } from "./itadPriceSnapshot";
@@ -355,6 +358,15 @@ export function createReportWorkflow(account: AccountSession | null) {
       research("prepareTrial", confirmedIdentityGuard(identity, record), {
         action: "review_source", stage: "confirm", selection: identity.selection,
         provider: record.provider, provider_id: record.provider_id, record,
+      }, signal),
+    inspectPurchase: (identity: JointIdentity, product: SteamPurchaseProduct | null, signal?: AbortSignal) =>
+      research("prepareTrial", purchaseReviewGuard(identity, product), {
+        action: "review_purchase", stage: "inspect", selection: identity.selection, product,
+      }, signal),
+    confirmPurchase: (identity: JointIdentity, reviewed: SteamPurchaseSelection, signal?: AbortSignal) =>
+      research("prepareTrial", confirmedPurchaseGuard(identity, reviewed), {
+        action: "review_purchase", stage: "confirm", selection: identity.selection,
+        product: reviewed.product, reviewed,
       }, signal),
     beginJointSteamSupplement: (identity: JointIdentity, previous: string | null, signal?: AbortSignal) =>
       research("available", pairingGuard(identity), { selection: identity.selection,

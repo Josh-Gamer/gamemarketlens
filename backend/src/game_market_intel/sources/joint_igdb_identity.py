@@ -9,6 +9,10 @@ from game_market_intel.research_reports.joint_contract import JointScope, JointS
 from game_market_intel.research_reports.selected_game_scope import (
     require_selected_profile,
 )
+from game_market_intel.sources.igdb_bundle_profile import (
+    bundle_profile_query,
+    split_bundle_profile,
+)
 from game_market_intel.sources.igdb_critic_identity import (
     CriticBoundIgdbProfile,
     IgdbCriticGameProfileAdapter,
@@ -33,6 +37,8 @@ class JointIgdbIdentityAdapter(IgdbCriticGameProfileAdapter):
     def build_query(self, igdb_id: int) -> str:
         query = super().build_query(igdb_id)
         if self.scope.edition_base is not None:
+            if self.scope.edition_base.bundle_members:
+                return bundle_profile_query(igdb_id)
             query = query.replace("fields ", "fields " + BASE_PROFILE_FIELDS + ",", 1)
         return query
 
@@ -54,7 +60,12 @@ class JointIgdbIdentityAdapter(IgdbCriticGameProfileAdapter):
         legacy = canonical.game_type in {"base_game", "unknown"}
         base_profile = None
         if self.scope.edition_base is not None:
-            payload, base_profile = split_edition_profile(
+            split = (
+                split_bundle_profile
+                if self.scope.edition_base.bundle_members
+                else split_edition_profile
+            )
+            payload, base_profile = split(
                 payload,
                 requested_id,
                 self.scope.edition_base,

@@ -10,6 +10,9 @@ from functools import partial
 from typing import TYPE_CHECKING
 from uuid import UUID
 
+from game_market_intel.api.bff_bundle_edition_identity import (
+    BundleEditionIdentityAdapter,
+)
 from game_market_intel.api.bff_bundle_identity import SingleGameBundleAdapter
 from game_market_intel.api.bff_http_common import await_owned, await_worker
 from game_market_intel.api.bff_joint_config import JointKeySource
@@ -233,40 +236,59 @@ class BffTrialResearch:
             bundle_proof = None
             bundle_requests = 0
             candidate = found.data.candidates[0]
+            edition_base = selected_adapter.edition_base if selected_adapter else None
+            base_candidate = selected_adapter.version_base if selected_adapter else None
             if window.private_access and candidate.entity_class == "bundle":
                 steam_ids = {
                     i.uid
                     for i in candidate.external_ids
                     if i.source.casefold() == "steam"
                 }
-                if len(steam_ids) != 1:
-                    raise TrialSelectionUnsupported("game_type")
-                steam_id = next(iter(steam_ids))
-                if (
-                    not steam_id.isascii()
-                    or not steam_id.isdecimal()
-                    or steam_id.startswith("0")
-                    or not 0 < int(steam_id) <= 4_294_967_295
-                ):
-                    raise TrialSelectionUnsupported("game_type")
-                bundle_adapter = SingleGameBundleAdapter(
-                    selected.igdb_id, int(steam_id)
-                )
-                async with self.identity(owner, adapter=bundle_adapter) as (
-                    members,
-                    member_transport,
-                ):
-                    await members.resolve(
-                        IgdbIdIdentityRequest(mode="igdb_id", igdb_id=selected.igdb_id)
+                if not steam_ids:
+                    base_adapter = BundleEditionIdentityAdapter(candidate)
+                    async with self.identity(owner, adapter=base_adapter) as (
+                        members,
+                        member_transport,
+                    ):
+                        await members.resolve(
+                            IgdbIdIdentityRequest(
+                                mode="igdb_id", igdb_id=selected.igdb_id
+                            )
+                        )
+                    edition_base = base_adapter.edition_base
+                    base_candidate = base_adapter.base_candidate
+                    if edition_base is None or base_candidate is None:
+                        raise TrialSelectionUnsupported("game_type")
+                    bundle_requests = member_transport.requests
+                else:
+                    if len(steam_ids) != 1:
+                        raise TrialSelectionUnsupported("game_type")
+                    steam_id = next(iter(steam_ids))
+                    if (
+                        not steam_id.isascii()
+                        or not steam_id.isdecimal()
+                        or steam_id.startswith("0")
+                        or not 0 < int(steam_id) <= 4_294_967_295
+                    ):
+                        raise TrialSelectionUnsupported("game_type")
+                    bundle_adapter = SingleGameBundleAdapter(
+                        selected.igdb_id, int(steam_id)
                     )
-                bundle_proof = bundle_adapter.proof
-                bundle_requests = member_transport.requests
+                    async with self.identity(owner, adapter=bundle_adapter) as (
+                        members,
+                        member_transport,
+                    ):
+                        await members.resolve(
+                            IgdbIdIdentityRequest(
+                                mode="igdb_id", igdb_id=selected.igdb_id
+                            )
+                        )
+                    bundle_proof = bundle_adapter.proof
+                    bundle_requests = member_transport.requests
             steam_edition = None
             edition_reason = "binding_unverified"
             edition_exclusions: tuple[BindingExclusion, ...] = ()
             related = selected_adapter.steam_edition if selected_adapter else None
-            edition_base = selected_adapter.edition_base if selected_adapter else None
-            base_candidate = selected_adapter.version_base if selected_adapter else None
             if (
                 related is not None
                 and edition_base is None

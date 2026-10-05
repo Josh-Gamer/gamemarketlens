@@ -9,6 +9,7 @@ from game_market_intel.publication.dates import reader_timestamp
 from game_market_intel.publication.evidence_copy import evidence_text
 from game_market_intel.publication.igdb import release_dates
 from game_market_intel.publication.igdb_metadata import metadata_items as igdb_metadata
+from game_market_intel.publication.steam_purchase import purchase_offer_text
 from game_market_intel.publication.wikidata import publication_dates
 from game_market_intel.publication.wikidata_metadata import metadata_items
 from game_market_intel.research_reports.joint_contract import JointFact
@@ -17,7 +18,7 @@ from game_market_intel.research_reports.report_language import ReportLanguage
 from game_market_intel.sources.itad_projection import ItadOffer
 from game_market_intel.sources.opencritic_critic import OpenCriticReview
 
-STRUCTURED_KINDS = frozenset({"critic_entry", "critic_metric", "offer"})
+STRUCTURED_KINDS = frozenset({"critic_entry", "critic_metric", "offer", "steam_offer"})
 METRICS = {
     "/top_critic_average": ("top_critic_average", "Top Critic Average", " / 100"),
     "/all_numeric_review_average": (
@@ -205,12 +206,18 @@ def reader_text(
             + critic_text(row, eligible=True, language=language)
             + ("\nExact stored critic data: " + critic_exact(row) if exact else "")
         )
-    if offer := offer_owner(value, fact):
+    if fact.kind == "steam_offer" and value.steam_purchase is not None:
+        for index, product in enumerate(value.steam_purchase.catalog.offers):
+            if fact.locator == f"/purchase_options/offers/{index}":
+                return purchase_offer_text(product, language) + (
+                    "\nExact stored purchase data: " + fact.statement if exact else ""
+                )
+    if itad_offer := offer_owner(value, fact):
         return (
-            f"{offer.shop.name}: "
-            + offer_text(offer, language=language)
+            f"{itad_offer.shop.name}: "
+            + offer_text(itad_offer, language=language)
             + evidence_text(language, "offer_note")
-            + ("\nExact stored offer data: " + offer_exact(offer) if exact else "")
+            + ("\nExact stored offer data: " + offer_exact(itad_offer) if exact else "")
         )
     if (
         fact.kind == "critic_metric"

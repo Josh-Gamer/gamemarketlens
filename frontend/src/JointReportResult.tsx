@@ -12,6 +12,7 @@ import { SectionNotes } from "./presentation/JointSectionNotes";
 import { same } from "./jointSchema";
 import { JointCoverage, JointCritic, JointPrices, jointFactText } from "./JointEvidence";
 import { JointReaderClaim } from "./presentation/JointReaderClaim";
+import { SteamPurchaseOptions } from "./SteamPurchaseOptions";
 import { pdfDownloadName } from "./presentation/downloadName";
 import { EvidenceExplorer, EvidenceDrawer, FactCitations } from "./components/EvidenceExplorer";
 import { ReportHeader } from "./components/ReportHeader";
@@ -161,7 +162,7 @@ function JointReportBody({ value, originalValue = value, translationNotice, pdfS
           <div className="gml-report-section-heading"><span aria-hidden="true">{String(index + 1).padStart(2, "0")}</span><h3>{sectionTitle(s.title)}</h3></div><p className="gml-report-status"><UiText text={sectionStatus(s)} /></p>
           <SectionNotes value={value} section={s} />
           {s.section_id === "professional_critic_evaluation" ? <JointCritic value={value} /> :
-            s.section_id === "pricing_and_promotions" ? <JointPrices value={value} /> :
+            s.section_id === "pricing_and_promotions" ? <><SteamPurchaseOptions value={value} onInspect={setFactId} /><JointPrices value={value} /></> :
             s.claim_ids.map((id) => { const claim = r.report_claims.find((c) => c.claim_id === id)!;
               return <div className="gml-report-claim" key={id}><p><UiText text={claim.classification.replaceAll("_", " ")} /></p><div><JointReaderClaim value={value} claim={claim} />{" "}<FactCitations facts={claim.fact_ids.map(fid => facts.get(fid)!)} onInspect={setFactId} /></div></div>; })}
           {s.section_id === "evidence_and_limitations" && <p><UiText text={"Review the Evidence view for every retained fact, source and claim. Store text is marketing; player samples are bounded and not representative; critics and prices cannot establish sales or market success."} /></p>}

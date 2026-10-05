@@ -19,6 +19,10 @@ def edition_base_note(value: JointReportExport, section: JointSection) -> str | 
         and scope.base_for("itad") is not None
         and value.pricing is not None
     ):
+        if value.steam_purchase is not None:
+            from game_market_intel.publication.steam_purchase import purchase_text
+
+            return purchase_text("edition_price_scope").format(base=base.title)
         return (
             f"Prices below are for the base game {base.title}. "
             f"No verified price for {value.report.research_object.title} is available."

@@ -5,6 +5,8 @@ import { wikidataPublication } from "./wikidataPublication";
 import { igdbReleases } from "./igdbReleases";
 import { igdbMetadata } from "./igdbMetadata";
 import { SavedTranslation } from "./SavedTranslation";
+import { purchaseOwner } from "../steamPurchase";
+import { purchaseOfferText } from "./steamPurchase";
 
 /** The caller supplies a strictly validated saved report; no JSON guessing. */
 export function JointReaderClaim({ value, claim }: { value: JointReportExport; claim: JointClaim }) {
@@ -12,8 +14,11 @@ export function JointReaderClaim({ value, claim }: { value: JointReportExport; c
   if (claim.classification === "analysis_inference") return <SavedTranslation value={value}
     unitId={claim.claim_id} original={claim.statement} />;
   const fact = value.report.structured_facts.find(row => row.fact_id === claim.fact_ids[0]);
-  const reportCopy: typeof copy = (text, values) => value.presentation
-    ? formatUi(text, value.presentation.language, values) : copy(text, values);
+  const purchase = fact && claim.fact_ids.length === 1 && claim.statement === fact.statement
+    ? purchaseOwner(value, fact) : null;
+  if (purchase) return <>{purchaseOfferText(purchase, value.reader_language ?? value.presentation?.language ?? "en")}</>;
+  const reportCopy: typeof copy = (text, values) => (value.presentation
+    ? formatUi(text, value.presentation.language, values) : copy(text, values));
   const metadata = fact && claim.fact_ids.length === 1 && claim.statement === fact.statement
     ? igdbMetadata(value, fact, reportCopy) : null;
   if (metadata) return <div lang={value.presentation?.language}>

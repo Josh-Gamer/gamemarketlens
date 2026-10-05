@@ -45,6 +45,17 @@ offers those steps, while successfully collected Store content hides the
 redundant supplement entry. A game name alone cannot establish whether a page
 will require an age check.
 
+For a verified edition or bundle, preparation retains the selected version and
+labels any separately verified base-game evidence. **Review purchase options**
+reads the linked Steam app page; a Steam app, package or bundle URL identifies a
+candidate, not proof. Review its listed contents and confirm the intended product.
+Only complete, unambiguous contents belonging to the base game and its own add-ons
+can be confirmed. Finish or cancel the review before generating. Confirmation
+does not buy anything or generate a report. Generation collects a fresh dated
+price observation; missing prices remain visible. The report separates these
+purchase products from base-game price comparisons and does not promise checkout
+eligibility or the same price in another region.
+
 Retired legacy generation screens do not reopen. See the
 [private-access record](../project/activated-feature-access.md) and
 [native-entry acceptance](../project/research-experience-backlog.md#item19--native-entry-and-independent-collection)

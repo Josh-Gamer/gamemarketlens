@@ -1,5 +1,6 @@
 import type { JointReportExport, JointSection } from "../jointReport";
 import { baseFor } from "../editionBase";
+import { purchaseText } from "./steamPurchase";
 
 export type ReaderNote = { text: string; values?: Record<string, string | number> };
 export function sectionStatus(section: JointSection): string {
@@ -15,7 +16,9 @@ export function editionNote(value: JointReportExport, section: JointSection): Re
   const scope = value.descriptor.scope, base = scope.edition_base;
   if (base) {
     if (section.section_id === "pricing_and_promotions" && baseFor(scope, "itad") && value.pricing) return {
-      text: "Prices below are for the base game {base}. No verified price for {edition} is available.",
+      text: value.steam_purchase
+        ? purchaseText("edition_price_scope", value.reader_language ?? value.presentation?.language ?? "en")
+        : "Prices below are for the base game {base}. No verified price for {edition} is available.",
       values: { base: base.title, edition: value.report.research_object.title },
     };
     if (section.section_id === "executive_summary" || value.report.structured_facts.some(fact =>

@@ -20,6 +20,7 @@ from game_market_intel.research_reports.joint_contract import (
     utc,
 )
 from game_market_intel.research_reports.joint_selection import JointSelection
+from game_market_intel.research_reports.purchase_selection import SteamPurchaseSelection
 from game_market_intel.research_reports.steam_edition import SteamEdition
 from game_market_intel.sources.itad_projection import Closed, safe_url
 
@@ -47,6 +48,7 @@ class JointIdentityData(Closed):
     steam_candidate: JointSteamCandidate | None = None
     steam_edition: SteamEdition | None = None
     edition_base: EditionBase | None = None
+    purchase_selection: SteamPurchaseSelection | None = None
 
     _utc = field_validator("verified_at", "expires_at")(utc)
 
@@ -59,4 +61,6 @@ class JointIdentityData(Closed):
             value.pop("steam_edition", None)
         if self.edition_base is None:
             value.pop("edition_base", None)
+        if self.purchase_selection is None:
+            value.pop("purchase_selection", None)
         return value

@@ -21,6 +21,7 @@ from game_market_intel.research_reports.models import (
     ResearchObject,
     SectionStatus,
 )
+from game_market_intel.research_reports.purchase_selection import SteamPurchaseSelection
 from game_market_intel.research_reports.report_language import ReportLanguage
 from game_market_intel.research_reports.steam_edition import SteamEdition
 from game_market_intel.research_reports.steam_supplement import SteamSupplement
@@ -237,6 +238,7 @@ class JointScope(Closed):
     binding_exclusions: tuple[BindingExclusion, ...] = Field(default=(), max_length=5)
     steam_edition: SteamEdition | None = None
     edition_base: EditionBase | None = None
+    purchase_selection: SteamPurchaseSelection | None = None
     use_versions: tuple[SourceUseVersion, ...] = Field(max_length=6)
     locale: Literal["en", "zh-CN", "zh-TW"]
     country: Literal["US"] = "US"
@@ -384,6 +386,14 @@ class JointScope(Closed):
                 )
             ):
                 raise ValueError("Edition/base subjects differ from their bindings.")
+        if self.purchase_selection is not None:
+            store = bindings.get("steam_store")
+            if (
+                store is None
+                or store.provider_id != str(self.purchase_selection.base_app_id)
+                or "steam_store" not in requested
+            ):
+                raise ValueError("Purchase choice differs from the bound Steam game.")
         return self
 
     @model_serializer(mode="wrap")
@@ -397,6 +407,8 @@ class JointScope(Closed):
             value.pop("steam_edition", None)
         if self.edition_base is None:
             value.pop("edition_base", None)
+        if self.purchase_selection is None:
+            value.pop("purchase_selection", None)
         return value
 
     @property
@@ -630,6 +642,7 @@ class JointFact(Closed):
         "critic_metric",
         "critic_entry",
         "offer",
+        "steam_offer",
     ]
     section_id: JointSectionId
     locator: str = Field(min_length=1, max_length=300)
@@ -643,7 +656,7 @@ class JointFact(Closed):
         kinds = {
             "igdb": {"metadata", "metadata_text"},
             "wikidata": {"metadata", "metadata_text"},
-            "steam_store": {"store_text"},
+            "steam_store": {"store_text", "steam_offer"},
             "steam_reviews": {"player_text"},
             "opencritic": {"critic_metric", "critic_entry"},
             "itad": {"offer"},

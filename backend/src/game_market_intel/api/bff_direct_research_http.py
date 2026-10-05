@@ -33,6 +33,7 @@ from game_market_intel.api.bff_direct_research_runtime import (
 from game_market_intel.api.bff_joint_identity import JointIdentityData
 from game_market_intel.api.bff_joint_supplement import prepare_supplement
 from game_market_intel.api.bff_native_binding_models import NativeBindingRequest
+from game_market_intel.api.bff_purchase_models import PurchaseReviewRequest
 from game_market_intel.api.bff_research_admission import ResearchAdmissionRejected
 from game_market_intel.api.bff_research_http_common import (
     MAX_RESEARCH_BODY_BYTES as MAX_RESEARCH_BODY_BYTES,
@@ -142,6 +143,7 @@ type ResearchRequest = (
     | TrialSelection
     | NeutralTrialSelection
     | NativeBindingRequest
+    | PurchaseReviewRequest
     | DirectRequest
     | AvailableReportRequest
 )
@@ -217,6 +219,10 @@ def validate_json_body(body: bytes, operation: ResearchOperation) -> ResearchReq
         model = _REQUEST_TYPES[operation]
         if operation == "prepare_trial" and document.get("action") == "review_source":
             model = NativeBindingRequest
+        elif (
+            operation == "prepare_trial" and document.get("action") == "review_purchase"
+        ):
+            model = PurchaseReviewRequest
         elif "canonical_source" in document:
             if operation == "prepare_trial":
                 model = NeutralTrialSelection
@@ -318,7 +324,12 @@ async def _operation(
             if operation == "prepare_trial":
                 assert isinstance(
                     request,
-                    (TrialSelection, NeutralTrialSelection, NativeBindingRequest),
+                    (
+                        TrialSelection,
+                        NeutralTrialSelection,
+                        NativeBindingRequest,
+                        PurchaseReviewRequest,
+                    ),
                 )
                 identity = await runtime.prepare_trial(context.user_id, request)
                 body = encode_envelope(

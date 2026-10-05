@@ -53,9 +53,17 @@ editions. The selected ID/type/edition is preserved. An explicit, independently
 revalidated IGDB version_parent can supply separately labelled base-game metadata
 and auxiliary source identities. Each inherited binding retains the exact parent
 relationship; a distinct verified edition identity keeps its own evidence.
-Web, Markdown and PDF identify both subjects. Base prices never establish a
-Deluxe price; concrete edition purchase options are not yet collected by this
-path. See [edition/base research](../project/edition-base-research.md).
+A bounded reverse-membership check also accepts an IGDB bundle containing one
+base game and only its independently verified add-ons. It retains the bundle ID
+and does not invent a version_parent. Multi-game or ambiguous contents stay blocked.
+Web, Markdown and PDF identify both subjects. The bound Steam app page can supply
+up to five separate app/package/bundle purchase options with observed prices,
+explicit currency and known contents. A typed purchase URL is a candidate until
+its contents are checked and the author confirms it. Generation recollects the
+prices; preparation does not freeze a quote or establish edition equivalence.
+Unknown prices, market and membership remain explicit. Base-game comparison
+prices never establish a Deluxe price. The extension's text-only supplement
+cannot supply purchase prices. See [edition/base research](../project/edition-base-research.md).
 A verified single-Steam product containing one base game plus its own DLCs may generate a product report;
 multi-game collections remain inspection-only. When a selected game lacks its own
 Steam ID, a unique, explicitly related product of that form may supply labelled

@@ -21,6 +21,15 @@ supplier re-read; it does not overwrite a conflicting verified AppID. Automatic
 completion can retain a verified Wikidata IGDB/Steam chain when IGDB omits Steam.
 The [Steam completion record](../project/steam-identity-completion.md) preserves
 source accounting, owner/revision checks and independent evidence provenance.
+[Edition purchase review](../project/edition-base-research.md) preserves distinct
+IGDB selected/base identities and typed Steam app/package/bundle products. A
+bounded reverse-membership proof can establish one base plus its own add-ons.
+Purchase inspection fetches only the already-bound Steam app, never the submitted
+URL; confirmation rechecks contents before adding a price-free choice to an owned
+manifest revision. Generation recollects optional purchase originals and derives
+deterministic price facts. Saved JSON/Markdown, Web and PDF retain both origins;
+legacy optional-field omissions preserve old bytes. The extension capsule remains
+text-only and has no price authority. No database migration or new supplier is added.
 Native critic/price projections
 have closed discriminated bindings, while saved legacy bindings keep their bytes.
 The r4ni0032/SC4 migration changes exact admitted function bodies and the security

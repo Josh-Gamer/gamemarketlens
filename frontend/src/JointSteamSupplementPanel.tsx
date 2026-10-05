@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import Button from "./components/ui/button";
 import { SteamIdentityReview } from "./SteamIdentityReview";
+import { SteamPurchaseReview } from "./SteamPurchaseReview";
 import type { JointIdentity } from "./jointReport";
 import type { JointGenerationData } from "./jointSteamAccess";
 import type { ReportLanguage } from "./reportLanguage";
@@ -20,6 +21,7 @@ export function JointSteamSupplementPanel({ identity, active, locked, previousRe
   const workflow = useReportWorkflow();
   const [confirmed, setConfirmed] = useState(!!identity.steam_candidate);
   const [manualBusy, setManualBusy] = useState(false);
+  const [purchaseBusy, setPurchaseBusy] = useState(false);
   const [supplementExpanded, setSupplementExpanded] = useState(showSupplement);
   useEffect(() => { if (showSupplement) setSupplementExpanded(true); }, [showSupplement]);
   const [note, setNote] = useState("");
@@ -33,7 +35,7 @@ export function JointSteamSupplementPanel({ identity, active, locked, previousRe
   const alive = useRef(true);
   const candidate = identity.steam_candidate;
   const busy = stage === "preparing" || stage === "generating";
-  const available = active && !locked && !busy && !manualBusy && workflow.canGenerate();
+  const available = active && !locked && !busy && !manualBusy && !purchaseBusy && workflow.canGenerate();
   const canCancel = active && !locked && !busy && workflow.current();
   const restoreFocus = useRef(false);
   useEffect(() => {
@@ -49,7 +51,7 @@ export function JointSteamSupplementPanel({ identity, active, locked, previousRe
     return () => { alive.current = false; clear(); unregister(); };
   }, [identity, workflow]);
   useEffect(() => { if (!active || locked) clear(); }, [active, locked]);
-  useEffect(() => { onBusy(busy || manualBusy || stage === "waiting" || stage === "received"); }, [busy, manualBusy, stage, onBusy]);
+  useEffect(() => { onBusy(busy || manualBusy || purchaseBusy || stage === "waiting" || stage === "received"); }, [busy, manualBusy, purchaseBusy, stage, onBusy]);
   useEffect(() => {
     if (!marker || stage !== "waiting") return;
     const receive = (event: MessageEvent<unknown>) => {
@@ -141,8 +143,11 @@ export function JointSteamSupplementPanel({ identity, active, locked, previousRe
       <Button disabled={!available || confirmed} onClick={() => setConfirmed(true)}>{confirmed ? <UiText text={"Steam game confirmed"} /> : <UiText text={"Confirm Steam game"} />}</Button>
     </article> : onIdentityConfirmed ? <p><UiText text={"No Steam identity is linked yet. Add a store link below to verify it."} /></p> : null}
     {onIdentityConfirmed && <SteamIdentityReview identity={identity} active={active}
-      locked={locked || stage !== "idle"} onBusy={setManualBusy} onConfirmed={onIdentityConfirmed} />}
+      locked={locked || purchaseBusy || stage !== "idle"} onBusy={setManualBusy} onConfirmed={onIdentityConfirmed} />}
     </details>
+    {candidate && identity.private_access && onIdentityConfirmed && <SteamPurchaseReview
+      identity={identity} active={active} locked={locked || manualBusy || stage !== "idle"}
+      onBusy={setPurchaseBusy} onConfirmed={onIdentityConfirmed} />}
     {candidate && !showSupplement && !storeCollected && <p><UiText text={"Generate normally to try reading the Steam store page automatically. The extension is optional if page access needs help."} /></p>}
     {!storeCollected && <details className={styles.supplementDetails} open={supplementExpanded || busy || stage === "waiting" || stage === "received"}
       onToggle={event => setSupplementExpanded(event.currentTarget.open)}>

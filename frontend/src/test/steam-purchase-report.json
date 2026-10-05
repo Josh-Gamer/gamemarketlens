@@ -1,0 +1,621 @@
+{
+  "schema_version": "selected_joint_game_evidence_v1",
+  "family": "joint_game_evidence",
+  "descriptor": {
+    "descriptor_version": 1,
+    "operation": "research_report_joint_game_evidence_run",
+    "report_family": "joint_game_evidence",
+    "outer_schema": "selected_joint_game_evidence_v1",
+    "scope": {
+      "research_object": {
+        "title": "Clockwork Orchard",
+        "canonical_source": "IGDB",
+        "canonical_source_id": "1950",
+        "canonical_url": "https://www.igdb.com/games/synthetic",
+        "revision": 1,
+        "research_object_id": "game-ac95b3c25595"
+      },
+      "requested_streams": [
+        "steam_store"
+      ],
+      "bindings": [
+        {
+          "stream": "igdb",
+          "provider_id": "1950",
+          "method": "canonical_igdb",
+          "evidence_references": [
+            "synthetic:binding"
+          ],
+          "game_type": "base_game",
+          "edition": "base_game",
+          "platform": "Windows",
+          "region": "US"
+        },
+        {
+          "stream": "wikidata",
+          "provider_id": "Q42",
+          "method": "official_cross_id",
+          "evidence_references": [
+            "synthetic:binding"
+          ],
+          "game_type": "base_game",
+          "edition": "base_game",
+          "platform": "Windows",
+          "region": "US"
+        },
+        {
+          "stream": "steam_store",
+          "provider_id": "123456",
+          "method": "official_cross_id",
+          "evidence_references": [
+            "synthetic:binding"
+          ],
+          "game_type": "base_game",
+          "edition": "base_game",
+          "platform": "Windows",
+          "region": "US"
+        },
+        {
+          "stream": "steam_reviews",
+          "provider_id": "123456",
+          "method": "official_cross_id",
+          "evidence_references": [
+            "synthetic:binding"
+          ],
+          "game_type": "base_game",
+          "edition": "base_game",
+          "platform": "Windows",
+          "region": "US"
+        },
+        {
+          "stream": "opencritic",
+          "provider_id": "42",
+          "method": "official_cross_id",
+          "evidence_references": [
+            "synthetic:binding"
+          ],
+          "game_type": "base_game",
+          "edition": "base_game",
+          "platform": "Windows",
+          "region": "US"
+        },
+        {
+          "stream": "itad",
+          "provider_id": "00000000-0000-4000-8000-000000000061",
+          "method": "official_cross_id",
+          "evidence_references": [
+            "synthetic:binding"
+          ],
+          "game_type": "base_game",
+          "edition": "base_game",
+          "platform": "Windows",
+          "region": "US"
+        }
+      ],
+      "use_versions": [
+        {
+          "stream": "steam_store",
+          "version": "synthetic:use-v1",
+          "storage": true,
+          "model_text": true,
+          "model_metrics": true,
+          "display": true,
+          "export": true,
+          "retention_until": "2026-09-29T06:00:00Z"
+        }
+      ],
+      "locale": "en",
+      "country": "US",
+      "currency": "USD",
+      "price_platform": "Windows",
+      "shops": [
+        61,
+        35
+      ],
+      "review_strata": "english_schinese_positive_negative_first20_keep4_v1",
+      "critic_policy": "score_desc_asc_first10_keep5_unique_outlet_v1",
+      "limits_version": "joint_14_evidence_3_twitch_120_240_v1"
+    }
+  },
+  "report": {
+    "schema_version": "automatic_joint_game_report_v1",
+    "report_contract_version": "joint_game_report_v1",
+    "report_id": "report-ba7a166d3159",
+    "research_object": {
+      "title": "Clockwork Orchard",
+      "canonical_source": "IGDB",
+      "canonical_source_id": "1950",
+      "canonical_url": "https://www.igdb.com/games/synthetic",
+      "revision": 1,
+      "research_object_id": "game-ac95b3c25595"
+    },
+    "source_records": [
+      {
+        "source_id": "src-67a1b093d7be",
+        "stream": "steam_store",
+        "provider_source_id": "123456",
+        "canonical_url": "https://store.steampowered.com/app/123456/Clockwork/",
+        "attribution": "Steam Store — first-party product description",
+        "retrieved_at": "2026-09-24T06:00:00Z",
+        "language": null,
+        "platform": "Windows",
+        "region": "US",
+        "content_sha256": "6a207134fc7fec39579223c96e102fff54c9d2f4abb1121a4f042d9249c7bd17",
+        "synthetic": true
+      }
+    ],
+    "structured_facts": [
+      {
+        "fact_id": "fact-7a0a0e4b7549",
+        "source_id": "src-67a1b093d7be",
+        "stream": "steam_store",
+        "kind": "store_text",
+        "section_id": "product_positioning",
+        "locator": "/short_description",
+        "statement": "An orchard adventure.",
+        "language": null,
+        "polarity": null,
+        "model_eligible": true
+      },
+      {
+        "fact_id": "fact-02d6bf28eb80",
+        "source_id": "src-67a1b093d7be",
+        "stream": "steam_store",
+        "kind": "store_text",
+        "section_id": "core_experience_and_differentiation",
+        "locator": "/about_text",
+        "statement": "Explore the clockwork gardens.",
+        "language": null,
+        "polarity": null,
+        "model_eligible": true
+      },
+      {
+        "fact_id": "fact-c0f754d7f493",
+        "source_id": "src-67a1b093d7be",
+        "stream": "steam_store",
+        "kind": "steam_offer",
+        "section_id": "pricing_and_promotions",
+        "locator": "/purchase_options/offers/0",
+        "statement": "{\"product\":{\"kind\":\"sub\",\"product_id\":900},\"title\":\"Clockwork\",\"included_app_ids\":[123456],\"membership\":\"unverified\",\"price_minor\":1499,\"currency\":\"USD\",\"price_status\":\"observed\",\"purchase_mode\":\"standard\"}",
+        "language": null,
+        "polarity": null,
+        "model_eligible": true
+      },
+      {
+        "fact_id": "fact-cfb3a359fcde",
+        "source_id": "src-67a1b093d7be",
+        "stream": "steam_store",
+        "kind": "steam_offer",
+        "section_id": "pricing_and_promotions",
+        "locator": "/purchase_options/offers/1",
+        "statement": "{\"product\":{\"kind\":\"bundle\",\"product_id\":700},\"title\":\"Digital Deluxe Edition\",\"included_app_ids\":[101,102,123456],\"membership\":\"base_and_own_addons\",\"price_minor\":2347,\"currency\":\"USD\",\"price_status\":\"observed\",\"purchase_mode\":\"complete_set\"}",
+        "language": null,
+        "polarity": null,
+        "model_eligible": true
+      }
+    ],
+    "report_claims": [
+      {
+        "claim_id": "claim-66daf08413f8",
+        "section_id": "pricing_and_promotions",
+        "statement": "{\"product\":{\"kind\":\"sub\",\"product_id\":900},\"title\":\"Clockwork\",\"included_app_ids\":[123456],\"membership\":\"unverified\",\"price_minor\":1499,\"currency\":\"USD\",\"price_status\":\"observed\",\"purchase_mode\":\"standard\"}",
+        "fact_ids": [
+          "fact-c0f754d7f493"
+        ],
+        "classification": "observation"
+      },
+      {
+        "claim_id": "claim-5aab4bd081e1",
+        "section_id": "pricing_and_promotions",
+        "statement": "{\"product\":{\"kind\":\"bundle\",\"product_id\":700},\"title\":\"Digital Deluxe Edition\",\"included_app_ids\":[101,102,123456],\"membership\":\"base_and_own_addons\",\"price_minor\":2347,\"currency\":\"USD\",\"price_status\":\"observed\",\"purchase_mode\":\"complete_set\"}",
+        "fact_ids": [
+          "fact-cfb3a359fcde"
+        ],
+        "classification": "observation"
+      },
+      {
+        "claim_id": "claim-97934a00b8c5",
+        "section_id": "product_positioning",
+        "statement": "An orchard adventure.",
+        "fact_ids": [
+          "fact-7a0a0e4b7549"
+        ],
+        "classification": "observation"
+      },
+      {
+        "claim_id": "claim-8e0b87189a3e",
+        "section_id": "core_experience_and_differentiation",
+        "statement": "Explore the clockwork gardens.",
+        "fact_ids": [
+          "fact-02d6bf28eb80"
+        ],
+        "classification": "observation"
+      },
+      {
+        "claim_id": "claim-5240384043b8",
+        "section_id": "executive_summary",
+        "statement": "{\"product\":{\"kind\":\"sub\",\"product_id\":900},\"title\":\"Clockwork\",\"included_app_ids\":[123456],\"membership\":\"unverified\",\"price_minor\":1499,\"currency\":\"USD\",\"price_status\":\"observed\",\"purchase_mode\":\"standard\"}",
+        "fact_ids": [
+          "fact-c0f754d7f493"
+        ],
+        "classification": "observation"
+      }
+    ],
+    "sections": [
+      {
+        "section_id": "executive_summary",
+        "title": "Executive summary",
+        "status": "available",
+        "summary": "{\"product\":{\"kind\":\"sub\",\"product_id\":900},\"title\":\"Clockwork\",\"included_app_ids\":[123456],\"membership\":\"unverified\",\"price_minor\":1499,\"currency\":\"USD\",\"price_status\":\"observed\",\"purchase_mode\":\"standard\"}",
+        "limitation": null,
+        "claim_ids": [
+          "claim-5240384043b8"
+        ],
+        "fact_ids": [
+          "fact-c0f754d7f493"
+        ],
+        "source_ids": [
+          "src-67a1b093d7be"
+        ]
+      },
+      {
+        "section_id": "game_profile",
+        "title": "Game profile",
+        "status": "insufficient_evidence",
+        "summary": null,
+        "limitation": "No qualifying evidence supports this section. No outside facts or cross-source substitution were used.",
+        "claim_ids": [],
+        "fact_ids": [],
+        "source_ids": []
+      },
+      {
+        "section_id": "product_positioning",
+        "title": "Product positioning",
+        "status": "available",
+        "summary": "An orchard adventure.",
+        "limitation": "steam_store: platform Windows, region US; retrieved 2026-09-24T06:00:00+00:00. 4 Store text facts retained; 4 cited. First-party descriptions are marketing, not player testimony or independent differentiation. Each projected text is bounded to 4000 characters; longer originals are not reconstructed. Complete means this bounded projection, not the whole website.",
+        "claim_ids": [
+          "claim-97934a00b8c5"
+        ],
+        "fact_ids": [
+          "fact-7a0a0e4b7549"
+        ],
+        "source_ids": [
+          "src-67a1b093d7be"
+        ]
+      },
+      {
+        "section_id": "core_experience_and_differentiation",
+        "title": "Core experience and differentiation",
+        "status": "available",
+        "summary": "Explore the clockwork gardens.",
+        "limitation": null,
+        "claim_ids": [
+          "claim-8e0b87189a3e"
+        ],
+        "fact_ids": [
+          "fact-02d6bf28eb80"
+        ],
+        "source_ids": [
+          "src-67a1b093d7be"
+        ]
+      },
+      {
+        "section_id": "strengths",
+        "title": "Strengths",
+        "status": "not_collected",
+        "summary": null,
+        "limitation": "No qualifying evidence supports this section. No outside facts or cross-source substitution were used.",
+        "claim_ids": [],
+        "fact_ids": [],
+        "source_ids": []
+      },
+      {
+        "section_id": "weaknesses_and_player_pain_points",
+        "title": "Weaknesses and player pain points",
+        "status": "not_collected",
+        "summary": null,
+        "limitation": "No qualifying evidence supports this section. No outside facts or cross-source substitution were used.",
+        "claim_ids": [],
+        "fact_ids": [],
+        "source_ids": []
+      },
+      {
+        "section_id": "player_feedback_themes",
+        "title": "Player feedback themes",
+        "status": "not_collected",
+        "summary": null,
+        "limitation": "No qualifying evidence supports this section. No outside facts or cross-source substitution were used.",
+        "claim_ids": [],
+        "fact_ids": [],
+        "source_ids": []
+      },
+      {
+        "section_id": "professional_critic_evaluation",
+        "title": "Professional critic evaluation",
+        "status": "not_collected",
+        "summary": null,
+        "limitation": "No qualifying evidence supports this section. No outside facts or cross-source substitution were used.",
+        "claim_ids": [],
+        "fact_ids": [],
+        "source_ids": []
+      },
+      {
+        "section_id": "pricing_and_promotions",
+        "title": "Pricing and promotions",
+        "status": "available",
+        "summary": "{\"product\":{\"kind\":\"sub\",\"product_id\":900},\"title\":\"Clockwork\",\"included_app_ids\":[123456],\"membership\":\"unverified\",\"price_minor\":1499,\"currency\":\"USD\",\"price_status\":\"observed\",\"purchase_mode\":\"standard\"}",
+        "limitation": null,
+        "claim_ids": [
+          "claim-66daf08413f8",
+          "claim-5aab4bd081e1"
+        ],
+        "fact_ids": [
+          "fact-c0f754d7f493",
+          "fact-cfb3a359fcde"
+        ],
+        "source_ids": [
+          "src-67a1b093d7be"
+        ]
+      },
+      {
+        "section_id": "competitor_comparison",
+        "title": "Competitor comparison",
+        "status": "insufficient_evidence",
+        "summary": null,
+        "limitation": "No qualifying evidence supports this section. No outside facts or cross-source substitution were used.",
+        "claim_ids": [],
+        "fact_ids": [],
+        "source_ids": []
+      },
+      {
+        "section_id": "recent_developments",
+        "title": "Recent developments",
+        "status": "insufficient_evidence",
+        "summary": null,
+        "limitation": "No qualifying evidence supports this section. No outside facts or cross-source substitution were used.",
+        "claim_ids": [],
+        "fact_ids": [],
+        "source_ids": []
+      },
+      {
+        "section_id": "opportunities_and_risks",
+        "title": "Opportunities and risks",
+        "status": "insufficient_evidence",
+        "summary": null,
+        "limitation": "No qualifying evidence supports this section. No outside facts or cross-source substitution were used.",
+        "claim_ids": [],
+        "fact_ids": [],
+        "source_ids": []
+      },
+      {
+        "section_id": "agent_summary_and_next_checks",
+        "title": "Agent summary and next checks",
+        "status": "insufficient_evidence",
+        "summary": null,
+        "limitation": "Pending checks, not findings; further collection requires separate admission. Can missing/excluded streams (igdb, wikidata, steam_reviews, opencritic, itad) be resolved within their saved reason/use constraints? Do not substitute model knowledge. Comparison: which same-platform/genre candidates and comparable measures are needed? No rivals evidenced. Recent developments: which dated updates need independent evidence?",
+        "claim_ids": [],
+        "fact_ids": [],
+        "source_ids": []
+      },
+      {
+        "section_id": "evidence_and_limitations",
+        "title": "Evidence and limitations",
+        "status": "insufficient_evidence",
+        "summary": null,
+        "limitation": "Evidence limits, not game/market conclusions. Streams: received rows / excluded rows / retained facts (different units): igdb excluded/not_requested unknown/unknown/unknown; wikidata excluded/not_requested unknown/unknown/unknown; steam_store acquired/complete unknown/unknown/unknown; steam_reviews excluded/not_requested unknown/unknown/unknown; opencritic excluded/not_requested unknown/unknown/unknown; itad excluded/not_requested unknown/unknown/unknown. 4 facts retained; 4 cited in claims. Unselected facts remain in Evidence. Counts do not measure sentiment or source truth. Source-specific scope, sampling and time limits are in Game profile, Product positioning, Player feedback, Criticism and Pricing sections. No sales, revenue, population or causal market conclusion follows. Supplier outcome times are separate from retrieval; see typed critic update and offer observation times. Outcome supplier observation/update times are unknown.",
+        "claim_ids": [],
+        "fact_ids": [],
+        "source_ids": []
+      }
+    ],
+    "top_finding_claim_ids": [
+      "claim-5240384043b8"
+    ],
+    "provider_metadata": {
+      "provider": "mock",
+      "mode": "offline",
+      "extractor_model": "synthetic-model",
+      "extractor_prompt_version": "joint-game-evidence-extraction-v1",
+      "synthesizer_model": "synthetic-model",
+      "synthesizer_prompt_version": "joint-game-evidence-synthesis-v1",
+      "provider_call_count": 2
+    },
+    "generated_at": "2026-09-24T06:00:00Z",
+    "markdown": "# Clockwork Orchard\n\nJoint game evidence report — limited\n\nFive provider groups / six independent evidence streams.\n\n## Contents\n\n- [Executive summary](#executive-summary)\n- [Game profile](#game-profile)\n- [Product positioning](#product-positioning)\n- [Core experience and differentiation](#core-experience-and-differentiation)\n- [Strengths](#strengths)\n- [Weaknesses and player pain points](#weaknesses-and-player-pain-points)\n- [Player feedback themes](#player-feedback-themes)\n- [Professional critic evaluation](#professional-critic-evaluation)\n- [Pricing and promotions](#pricing-and-promotions)\n- [Competitor comparison](#competitor-comparison)\n- [Recent developments](#recent-developments)\n- [Opportunities and risks](#opportunities-and-risks)\n- [Agent summary and next checks](#agent-summary-and-next-checks)\n- [Evidence and limitations](#evidence-and-limitations)\n\n## Source coverage\n\n| Stream | Requested | Disposition | Coverage | Reason |\n| --- | --- | --- | --- | --- |\n| igdb | false | excluded | not applicable | not_requested |\n| wikidata | false | excluded | not applicable | not_requested |\n| steam_store | true | acquired | complete | substantive_evidence |\n| steam_reviews | false | excluded | not applicable | not_requested |\n| opencritic | false | excluded | not applicable | not_requested |\n| itad | false | excluded | not applicable | not_requested |\n\n## Executive summary\n\nSection: executive_summary; status: available\n\n- Clockwork — Package 900: 14.99 USD. Complete contents or add-on ownership unverified. Known included AppIDs: 123456. Standard purchase. [claim-5240384043b8; facts: fact-c0f754d7f493]\n\n## Game profile\n\nSection: game_profile; status: insufficient_evidence\n\n\nLimitation: No qualifying evidence supports this section. No outside facts or cross-source substitution were used.\n\n## Product positioning\n\nSection: product_positioning; status: available\n\n- An orchard adventure. [claim-97934a00b8c5; facts: fact-7a0a0e4b7549]\n\nLimitation: steam&#95;store: platform Windows, region US; retrieved 2026-09-24T06:00:00+00:00. 4 Store text facts retained; 4 cited. First-party descriptions are marketing, not player testimony or independent differentiation. Each projected text is bounded to 4000 characters; longer originals are not reconstructed. Complete means this bounded projection, not the whole website.\n\n## Core experience and differentiation\n\nSection: core_experience_and_differentiation; status: available\n\n- Explore the clockwork gardens. [claim-8e0b87189a3e; facts: fact-02d6bf28eb80]\n\n## Strengths\n\nSection: strengths; status: not_collected\n\n\nLimitation: No qualifying evidence supports this section. No outside facts or cross-source substitution were used.\n\n## Weaknesses and player pain points\n\nSection: weaknesses_and_player_pain_points; status: not_collected\n\n\nLimitation: No qualifying evidence supports this section. No outside facts or cross-source substitution were used.\n\n## Player feedback themes\n\nSection: player_feedback_themes; status: not_collected\n\n\nLimitation: No qualifying evidence supports this section. No outside facts or cross-source substitution were used.\n\n## Professional critic evaluation\n\nSection: professional_critic_evaluation; status: not_collected\n\n\nLimitation: No qualifying evidence supports this section. No outside facts or cross-source substitution were used.\n\n## Pricing and promotions\n\nSection: pricing_and_promotions; status: available\n\n- Clockwork — Package 900: 14.99 USD. Complete contents or add-on ownership unverified. Known included AppIDs: 123456. Standard purchase. [claim-66daf08413f8; facts: fact-c0f754d7f493]\n- Digital Deluxe Edition — Bundle 700: 23.47 USD. Base game and its own add-ons. Known included AppIDs: 101, 102, 123456. Complete the set; the payable price depends on items already owned. [claim-5aab4bd081e1; facts: fact-cfb3a359fcde]\n\n### Steam purchase options\nObserved: 2026-09-24 06:00 UTC. Purchase country: Unknown. These offers belong to their listed purchase products. A base-game price is not an edition price. Reopening this report does not refresh prices; taxes, eligibility and the final charge depend on checkout.\n- [Clockwork](<https://store.steampowered.com/sub/900/>)\n- [Digital Deluxe Edition](<https://store.steampowered.com/bundle/700/>)\n\n## Competitor comparison\n\nSection: competitor_comparison; status: insufficient_evidence\n\n\nLimitation: No qualifying evidence supports this section. No outside facts or cross-source substitution were used.\n\n## Recent developments\n\nSection: recent_developments; status: insufficient_evidence\n\n\nLimitation: No qualifying evidence supports this section. No outside facts or cross-source substitution were used.\n\n## Opportunities and risks\n\nSection: opportunities_and_risks; status: insufficient_evidence\n\n\nLimitation: No qualifying evidence supports this section. No outside facts or cross-source substitution were used.\n\n## Agent summary and next checks\n\nSection: agent_summary_and_next_checks; status: insufficient_evidence\n\n\nLimitation: Pending checks, not findings; further collection requires separate admission. Can missing/excluded streams &#40;igdb, wikidata, steam&#95;reviews, opencritic, itad&#41; be resolved within their saved reason/use constraints? Do not substitute model knowledge. Comparison: which same-platform/genre candidates and comparable measures are needed? No rivals evidenced. Recent developments: which dated updates need independent evidence?\n\n## Evidence and limitations\n\nSection: evidence_and_limitations; status: insufficient_evidence\n\n\nLimitation: Evidence limits, not game/market conclusions. Streams: received rows / excluded rows / retained facts &#40;different units&#41;: igdb excluded/not&#95;requested unknown/unknown/unknown; wikidata excluded/not&#95;requested unknown/unknown/unknown; steam&#95;store acquired/complete unknown/unknown/unknown; steam&#95;reviews excluded/not&#95;requested unknown/unknown/unknown; opencritic excluded/not&#95;requested unknown/unknown/unknown; itad excluded/not&#95;requested unknown/unknown/unknown. 4 facts retained; 4 cited in claims. Unselected facts remain in Evidence. Counts do not measure sentiment or source truth. Source-specific scope, sampling and time limits are in Game profile, Product positioning, Player feedback, Criticism and Pricing sections. No sales, revenue, population or causal market conclusion follows. Supplier outcome times are separate from retrieval; see typed critic update and offer observation times. Outcome supplier observation/update times are unknown.\n- fact-7a0a0e4b7549 / src-67a1b093d7be / /short&#95;description: An orchard adventure.\n- fact-02d6bf28eb80 / src-67a1b093d7be / /about&#95;text: Explore the clockwork gardens.\n- fact-c0f754d7f493 / src-67a1b093d7be / /purchase&#95;options/offers/0: Clockwork — Package 900: 14.99 USD. Complete contents or add-on ownership unverified. Known included AppIDs: 123456. Standard purchase.\n- fact-cfb3a359fcde / src-67a1b093d7be / /purchase&#95;options/offers/1: Digital Deluxe Edition — Bundle 700: 23.47 USD. Base game and its own add-ons. Known included AppIDs: 101, 102, 123456. Complete the set; the payable price depends on items already owned.\n- src-67a1b093d7be: [Steam Store — first-party product description](<https://store.steampowered.com/app/123456/Clockwork/>), retrieved 2026-09-24T06:00:00+00:00; synthetic=true\n"
+  },
+  "outcomes": [
+    {
+      "stream": "igdb",
+      "requested": false,
+      "disposition": "excluded",
+      "coverage": null,
+      "reason": "not_requested",
+      "attempt_at": null,
+      "started_at": null,
+      "ended_at": null,
+      "supplier_observed_at": null,
+      "supplier_updated_at": null,
+      "attempt_count": 0,
+      "authorized_dispatch_count": 0,
+      "observed_response_count": 0,
+      "supplier_internal_count": null,
+      "received_count": null,
+      "excluded_count": null,
+      "retained_count": null,
+      "binding_reference": null,
+      "use_grant_reference": null,
+      "limitations": []
+    },
+    {
+      "stream": "wikidata",
+      "requested": false,
+      "disposition": "excluded",
+      "coverage": null,
+      "reason": "not_requested",
+      "attempt_at": null,
+      "started_at": null,
+      "ended_at": null,
+      "supplier_observed_at": null,
+      "supplier_updated_at": null,
+      "attempt_count": 0,
+      "authorized_dispatch_count": 0,
+      "observed_response_count": 0,
+      "supplier_internal_count": null,
+      "received_count": null,
+      "excluded_count": null,
+      "retained_count": null,
+      "binding_reference": null,
+      "use_grant_reference": null,
+      "limitations": []
+    },
+    {
+      "stream": "steam_store",
+      "requested": true,
+      "disposition": "acquired",
+      "coverage": "complete",
+      "reason": "substantive_evidence",
+      "attempt_at": "2026-09-24T06:00:00Z",
+      "started_at": "2026-09-24T06:00:00Z",
+      "ended_at": "2026-09-24T06:00:00Z",
+      "supplier_observed_at": null,
+      "supplier_updated_at": null,
+      "attempt_count": 1,
+      "authorized_dispatch_count": 1,
+      "observed_response_count": 1,
+      "supplier_internal_count": null,
+      "received_count": null,
+      "excluded_count": null,
+      "retained_count": null,
+      "binding_reference": null,
+      "use_grant_reference": null,
+      "limitations": []
+    },
+    {
+      "stream": "steam_reviews",
+      "requested": false,
+      "disposition": "excluded",
+      "coverage": null,
+      "reason": "not_requested",
+      "attempt_at": null,
+      "started_at": null,
+      "ended_at": null,
+      "supplier_observed_at": null,
+      "supplier_updated_at": null,
+      "attempt_count": 0,
+      "authorized_dispatch_count": 0,
+      "observed_response_count": 0,
+      "supplier_internal_count": null,
+      "received_count": null,
+      "excluded_count": null,
+      "retained_count": null,
+      "binding_reference": null,
+      "use_grant_reference": null,
+      "limitations": []
+    },
+    {
+      "stream": "opencritic",
+      "requested": false,
+      "disposition": "excluded",
+      "coverage": null,
+      "reason": "not_requested",
+      "attempt_at": null,
+      "started_at": null,
+      "ended_at": null,
+      "supplier_observed_at": null,
+      "supplier_updated_at": null,
+      "attempt_count": 0,
+      "authorized_dispatch_count": 0,
+      "observed_response_count": 0,
+      "supplier_internal_count": null,
+      "received_count": null,
+      "excluded_count": null,
+      "retained_count": null,
+      "binding_reference": null,
+      "use_grant_reference": null,
+      "limitations": []
+    },
+    {
+      "stream": "itad",
+      "requested": false,
+      "disposition": "excluded",
+      "coverage": null,
+      "reason": "not_requested",
+      "attempt_at": null,
+      "started_at": null,
+      "ended_at": null,
+      "supplier_observed_at": null,
+      "supplier_updated_at": null,
+      "attempt_count": 0,
+      "authorized_dispatch_count": 0,
+      "observed_response_count": 0,
+      "supplier_internal_count": null,
+      "received_count": null,
+      "excluded_count": null,
+      "retained_count": null,
+      "binding_reference": null,
+      "use_grant_reference": null,
+      "limitations": []
+    }
+  ],
+  "coverage": "limited",
+  "critic_evidence": null,
+  "pricing": null,
+  "steam_purchase": {
+    "catalog": {
+      "schema_version": "steam_purchase_catalog_v1",
+      "base_app_id": 123456,
+      "observed_at": "2026-09-24T06:00:00Z",
+      "country": null,
+      "own_addon_app_ids": [
+        101,
+        102
+      ],
+      "offers": [
+        {
+          "product": {
+            "kind": "sub",
+            "product_id": 900
+          },
+          "title": "Clockwork",
+          "included_app_ids": [
+            123456
+          ],
+          "membership": "unverified",
+          "price_minor": 1499,
+          "currency": "USD",
+          "price_status": "observed",
+          "purchase_mode": "standard"
+        },
+        {
+          "product": {
+            "kind": "bundle",
+            "product_id": 700
+          },
+          "title": "Digital Deluxe Edition",
+          "included_app_ids": [
+            101,
+            102,
+            123456
+          ],
+          "membership": "base_and_own_addons",
+          "price_minor": 2347,
+          "currency": "USD",
+          "price_status": "observed",
+          "purchase_mode": "complete_set"
+        }
+      ],
+      "omitted_offers": 0,
+      "status": "available"
+    },
+    "validated_title": "Clockwork Orchard",
+    "canonical_source_url": "https://store.steampowered.com/app/123456/Clockwork/",
+    "observed_language": "en",
+    "short_description": "An orchard adventure.",
+    "about_text": "Explore the clockwork gardens.",
+    "text_limits": []
+  },
+  "igdb_projection": null,
+  "wikidata_projection": null,
+  "markdown": "# Clockwork Orchard\n\nJoint game evidence report — limited\n\nFive provider groups / six independent evidence streams.\n\n## Contents\n\n- [Executive summary](#executive-summary)\n- [Game profile](#game-profile)\n- [Product positioning](#product-positioning)\n- [Core experience and differentiation](#core-experience-and-differentiation)\n- [Strengths](#strengths)\n- [Weaknesses and player pain points](#weaknesses-and-player-pain-points)\n- [Player feedback themes](#player-feedback-themes)\n- [Professional critic evaluation](#professional-critic-evaluation)\n- [Pricing and promotions](#pricing-and-promotions)\n- [Competitor comparison](#competitor-comparison)\n- [Recent developments](#recent-developments)\n- [Opportunities and risks](#opportunities-and-risks)\n- [Agent summary and next checks](#agent-summary-and-next-checks)\n- [Evidence and limitations](#evidence-and-limitations)\n\n## Source coverage\n\n| Stream | Requested | Disposition | Coverage | Reason |\n| --- | --- | --- | --- | --- |\n| igdb | false | excluded | not applicable | not_requested |\n| wikidata | false | excluded | not applicable | not_requested |\n| steam_store | true | acquired | complete | substantive_evidence |\n| steam_reviews | false | excluded | not applicable | not_requested |\n| opencritic | false | excluded | not applicable | not_requested |\n| itad | false | excluded | not applicable | not_requested |\n\n## Executive summary\n\nSection: executive_summary; status: available\n\n- Clockwork — Package 900: 14.99 USD. Complete contents or add-on ownership unverified. Known included AppIDs: 123456. Standard purchase. [claim-5240384043b8; facts: fact-c0f754d7f493]\n\n## Game profile\n\nSection: game_profile; status: insufficient_evidence\n\n\nLimitation: No qualifying evidence supports this section. No outside facts or cross-source substitution were used.\n\n## Product positioning\n\nSection: product_positioning; status: available\n\n- An orchard adventure. [claim-97934a00b8c5; facts: fact-7a0a0e4b7549]\n\nLimitation: steam&#95;store: platform Windows, region US; retrieved 2026-09-24T06:00:00+00:00. 4 Store text facts retained; 4 cited. First-party descriptions are marketing, not player testimony or independent differentiation. Each projected text is bounded to 4000 characters; longer originals are not reconstructed. Complete means this bounded projection, not the whole website.\n\n## Core experience and differentiation\n\nSection: core_experience_and_differentiation; status: available\n\n- Explore the clockwork gardens. [claim-8e0b87189a3e; facts: fact-02d6bf28eb80]\n\n## Strengths\n\nSection: strengths; status: not_collected\n\n\nLimitation: No qualifying evidence supports this section. No outside facts or cross-source substitution were used.\n\n## Weaknesses and player pain points\n\nSection: weaknesses_and_player_pain_points; status: not_collected\n\n\nLimitation: No qualifying evidence supports this section. No outside facts or cross-source substitution were used.\n\n## Player feedback themes\n\nSection: player_feedback_themes; status: not_collected\n\n\nLimitation: No qualifying evidence supports this section. No outside facts or cross-source substitution were used.\n\n## Professional critic evaluation\n\nSection: professional_critic_evaluation; status: not_collected\n\n\nLimitation: No qualifying evidence supports this section. No outside facts or cross-source substitution were used.\n\n## Pricing and promotions\n\nSection: pricing_and_promotions; status: available\n\n- Clockwork — Package 900: 14.99 USD. Complete contents or add-on ownership unverified. Known included AppIDs: 123456. Standard purchase. [claim-66daf08413f8; facts: fact-c0f754d7f493]\n- Digital Deluxe Edition — Bundle 700: 23.47 USD. Base game and its own add-ons. Known included AppIDs: 101, 102, 123456. Complete the set; the payable price depends on items already owned. [claim-5aab4bd081e1; facts: fact-cfb3a359fcde]\n\n### Steam purchase options\nObserved: 2026-09-24 06:00 UTC. Purchase country: Unknown. These offers belong to their listed purchase products. A base-game price is not an edition price. Reopening this report does not refresh prices; taxes, eligibility and the final charge depend on checkout.\n- [Clockwork](<https://store.steampowered.com/sub/900/>)\n- [Digital Deluxe Edition](<https://store.steampowered.com/bundle/700/>)\n\n## Competitor comparison\n\nSection: competitor_comparison; status: insufficient_evidence\n\n\nLimitation: No qualifying evidence supports this section. No outside facts or cross-source substitution were used.\n\n## Recent developments\n\nSection: recent_developments; status: insufficient_evidence\n\n\nLimitation: No qualifying evidence supports this section. No outside facts or cross-source substitution were used.\n\n## Opportunities and risks\n\nSection: opportunities_and_risks; status: insufficient_evidence\n\n\nLimitation: No qualifying evidence supports this section. No outside facts or cross-source substitution were used.\n\n## Agent summary and next checks\n\nSection: agent_summary_and_next_checks; status: insufficient_evidence\n\n\nLimitation: Pending checks, not findings; further collection requires separate admission. Can missing/excluded streams &#40;igdb, wikidata, steam&#95;reviews, opencritic, itad&#41; be resolved within their saved reason/use constraints? Do not substitute model knowledge. Comparison: which same-platform/genre candidates and comparable measures are needed? No rivals evidenced. Recent developments: which dated updates need independent evidence?\n\n## Evidence and limitations\n\nSection: evidence_and_limitations; status: insufficient_evidence\n\n\nLimitation: Evidence limits, not game/market conclusions. Streams: received rows / excluded rows / retained facts &#40;different units&#41;: igdb excluded/not&#95;requested unknown/unknown/unknown; wikidata excluded/not&#95;requested unknown/unknown/unknown; steam&#95;store acquired/complete unknown/unknown/unknown; steam&#95;reviews excluded/not&#95;requested unknown/unknown/unknown; opencritic excluded/not&#95;requested unknown/unknown/unknown; itad excluded/not&#95;requested unknown/unknown/unknown. 4 facts retained; 4 cited in claims. Unselected facts remain in Evidence. Counts do not measure sentiment or source truth. Source-specific scope, sampling and time limits are in Game profile, Product positioning, Player feedback, Criticism and Pricing sections. No sales, revenue, population or causal market conclusion follows. Supplier outcome times are separate from retrieval; see typed critic update and offer observation times. Outcome supplier observation/update times are unknown.\n- fact-7a0a0e4b7549 / src-67a1b093d7be / /short&#95;description: An orchard adventure.\n- fact-02d6bf28eb80 / src-67a1b093d7be / /about&#95;text: Explore the clockwork gardens.\n- fact-c0f754d7f493 / src-67a1b093d7be / /purchase&#95;options/offers/0: Clockwork — Package 900: 14.99 USD. Complete contents or add-on ownership unverified. Known included AppIDs: 123456. Standard purchase.\n- fact-cfb3a359fcde / src-67a1b093d7be / /purchase&#95;options/offers/1: Digital Deluxe Edition — Bundle 700: 23.47 USD. Base game and its own add-ons. Known included AppIDs: 101, 102, 123456. Complete the set; the payable price depends on items already owned.\n- src-67a1b093d7be: [Steam Store — first-party product description](<https://store.steampowered.com/app/123456/Clockwork/>), retrieved 2026-09-24T06:00:00+00:00; synthetic=true\n"
+}

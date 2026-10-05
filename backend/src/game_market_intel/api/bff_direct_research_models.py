@@ -16,6 +16,7 @@ from pydantic import (
 
 from game_market_intel.api.bff_joint_identity import JointIdentityData
 from game_market_intel.api.bff_native_binding_models import NativeBindingReview
+from game_market_intel.api.bff_purchase_models import PurchaseReview
 from game_market_intel.api.bff_trial_models import TrialSearchData
 from game_market_intel.api.igdb_steam_player_feedback_report import (
     LimitedBilingualPlayerFeedbackCoverage,
@@ -491,6 +492,7 @@ class ResearchEnvelope(_Closed):
         | TrialSearchData
         | JointIdentityData
         | NativeBindingReview
+        | PurchaseReview
         | JointInsufficientData
         | JointSteamAccessRequired
         | JointSupplementPairing

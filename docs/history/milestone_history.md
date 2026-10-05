@@ -2,6 +2,17 @@
 
 Status: bounded historical entries and compatibility navigation. The [handoff](../../PROJECT_HANDOFF.md) owns current adopted facts. Historical approvals/windows cannot be inherited.
 
+## October4 local / October5 UTC — Item3 purchase continuation
+
+[Edition purchase research](../project/edition-base-research.md) adds bounded
+bundle/base proof, distinct Steam app/package/bundle review and saved price
+observations. Focused local/typing/Ruff, restricted PG/HTTP,18 synthetic reflow
+cases and five12-page PDF inspections passed. Recommended real200% remains
+unverified/nonblocking; material CI/deployment and hosted Denshattack acceptance
+remain pending. No live model
+call was made in this continuation. Retained failures belong to the primary
+record. Complete item3, then stop/pause; manual Hollow Knight retries do not block.
+
 ## October4 UTC — Chinese subtitle recall and Steam title aliases
 
 [The scoped correction](../project/provider-title-recall.md) reached main through

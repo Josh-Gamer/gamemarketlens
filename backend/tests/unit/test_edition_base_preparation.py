@@ -64,16 +64,19 @@ class Fixtures(JointFixtures):
 
 
 class Transport(MetadataTransport):
-    def __init__(self, fixtures: JointFixtures, wiki: bool) -> None:
+    def __init__(
+        self, fixtures: JointFixtures, wiki: bool, bundle: bool = False
+    ) -> None:
         super().__init__("Clockwork Orchard: Deluxe Edition", 200, "Q42")
-        self.fixtures, self.wiki = fixtures, wiki
+        self.fixtures, self.wiki, self.bundle = fixtures, wiki, bundle
         self.queries: list[str] = []
 
     async def query_games(
         self, client_id: str, token: str, query: str, *, timeout_seconds: float
     ) -> IdentityHttpResponse:
         self.queries.append(query)
-        assert "where id = 200" in query
+        reverse = "where bundles = (200)" in query
+        assert reverse and self.bundle or "where id = 200" in query
         row = edition.identity_row()
         parent = self.fixtures.itad.bound_payload()[0]
         row["version_parent"] = {
@@ -87,15 +90,23 @@ class Transport(MetadataTransport):
             row["version_parent"]["external_games"].append(
                 {"uid": "Q42", "external_game_source": {"name": "Wikidata"}}
             )
+        if self.bundle:
+            bundle_base = row.pop("version_parent")
+            row.pop("version_title")
+            row["game_type"] = {"type": "Bundle"}
+            bundle_base["bundles"] = [200]
+            return self.response([bundle_base] if reverse else [row])
         return self.response([row])
 
 
 @pytest.mark.parametrize("wiki", [False, True])
+@pytest.mark.parametrize("bundle", [False, True])
 def test_preparation_uses_verified_base_subject_for_auxiliary_discovery(
     wiki: bool,
+    bundle: bool,
 ) -> None:
     fixtures, calls = Fixtures(), Admission()
-    transport = Transport(fixtures, wiki)
+    transport = Transport(fixtures, wiki, bundle)
     saved: list[JointScope] = []
     window = policy.window().model_copy(
         update={"version": "private-research-v2", "retention_until": None}
@@ -155,8 +166,11 @@ def test_preparation_uses_verified_base_subject_for_auxiliary_discovery(
             TrialSelection(igdb_id=200, selected_title=transport.title, language="en"),
         )
     )
-    assert len(transport.queries) == len(saved) == 1
+    assert len(transport.queries) == (2 if bundle else 1)
+    assert len(saved) == 1
     assert result.edition_base == saved[0].edition_base
+    assert result.edition_base is not None
+    assert bool(result.edition_base.bundle_members) is bundle
     assert result.edition_base and result.edition_base.igdb_id == 1950
     assert saved[0].research_object.title == transport.title
     expected = set(STREAMS) - (set() if wiki else {"wikidata"})

@@ -1,8 +1,11 @@
 # Selected edition and verified base-game research
 
 Role: active implementation record for approved item3. Started October1,2026 EDT
-from pushed main24fc1d5afa36f83f3681a9fb3585a511ee0dd4ca. No acceptance is implied
-by this plan. The twenty-two-item goal and pending human handoffs remain active.
+from pushed main24fc1d5afa36f83f3681a9fb3585a511ee0dd4ca. The October4 continuation
+starts from pushed fbd36d904616091acd4b8329ab92252f8795d0c5 after the three requested
+fault repairs. Finish item3 and then STOP/pause the Goal; later item14/remaining28
+work awaits the author. Manual Hollow Knight CN/TW retries are pending/nonblocking.
+No acceptance is implied by this plan.
 
 ## Intended behavior and exact amendment
 
@@ -17,8 +20,10 @@ verified versions with a bounded explicit parent; multi-game collections, update
 mods and ambiguous relationships remain outside this amendment.
 
 The implementation preserves source admission, current request/byte/time limits,
-private ownership, five slots, manual retention, explicit Generate and immutable
-old exports. Ordinary missing auxiliary data stays missing. Identity conflicts,
+private ownership, actual account-specific capacity, manual retention, explicit
+Generate and immutable old exports. The later test-account product exemptions
+supersede the historical five-slot wording for those exact accounts only.
+Ordinary missing auxiliary data stays missing. Identity conflicts,
 unsafe cleanup and account/session failures retain their existing boundaries.
 No credential reuse, production migration or new service is authorized by this
 record. Any required database adoption must follow its actual existing contract.
@@ -182,5 +187,142 @@ relabeled as edition-specific, and a manually supplied URL is a candidate,
 not proof of the relationship. Multi-game or conflicting bundles remain blocked
 with an actionable explanation. Acceptance must cover this reported example,
 a package edition, manual completion, missing prices and rejected multi-game/
-conflicting candidates through saved web/PDF output. These changes are pending;
-the existing disabled result has not been repaired by this documentation.
+conflicting candidates through saved web/PDF output. The following continuation
+implements the pending work; the existing disabled result is not yet repaired.
+
+## October4 continuation — purchase projection in progress
+
+The bounded implementation begins with distinct app/sub/bundle identities and
+up to five observed purchase blocks from the same admitted Steam HTML response.
+It retains exact integer minor-unit prices, explicit ISO currency, observation
+time, known included AppIDs and source-confirmed own add-ons (up to12). A currency
+symbol does not establish currency or country. Country remains unknown when the
+page does not establish it. Complete-set and must-buy-set offers remain distinct;
+these are dated observations, not purchaser eligibility or checkout guarantees.
+A package purchase block alone is not a complete package contents list.
+
+The optional purchase catalog adds no HTTP request and does not change the1MiB
+receive/10-second source deadline. Only its opted-in combined canonical projection
+has a12,000-scalar/48,000-byte cap; legacy text-only projections retain6000/24000.
+Malformed purchase structure keeps ordinary product text independently usable.
+Old report bytes and inactive legacy source paths must remain unchanged.
+
+Local feedback owns the purchase parser/models, source integration, exact edition
+relationship, report/web/PDF and supplement regressions. Complete applicable suites
+remain material-CI-owned. The dated local browser, task-PG and PDF results below
+supersede their initially unrun status; hosted actual-flow acceptance remains
+separate. No live generation is authorized by an old Hollow Knight batch.
+The item3-specific actual-flow acceptance stays in scope.
+
+Initial pure purchase tests passed38 cases. First focused typing found a narrow
+local Literal inference and an untyped test callback; both have explicit types now.
+Initial formatting/import/line-wrap findings were corrected by literal edits;
+three-file Ruff check/format passed. No test assertion or runtime gate was weakened.
+Read-only commands initially used omitted src paths and guessed absent source/
+script paths; corrected discovery uses actual file owners. A documentation append
+anchor retained its old span and was rejected before writing; the corrected
+replacement changes that closing status. These are preparation errors, not
+provider failures or acceptance evidence. That initial parser-only status is
+superseded by the implementation and focused feedback below; delivery and final
+acceptance are still pending.
+
+### October4 integration progress and retained feedback
+
+The bounded IGDB reverse-membership path now supports an edition bundle with one
+explicit base game and only that game's source-confirmed add-ons. It preserves
+the actual bundle type and its distinct selected ID. Missing/ambiguous parent
+relationships, multi-game members and conflicting source IDs remain blocked.
+Denshattack's reported bundle entrance now reaches this verification path; its
+actual live end-to-end acceptance has not yet run.
+
+Purchase inspection and confirmation read only the already-bound Steam app page,
+with source permission/account ownership and current-manifest checks. Typed
+app/sub/bundle links are candidates, not arbitrary fetch targets. Confirmation
+requires a complete verified contents list and creates a revised manifest while
+preserving all source bindings. Prices are recollected for generation, not copied
+from preparation. Package lists derived from bundle rows must be complete and
+unambiguous. The extension's existing text-only capsule remains unchanged; it
+does not gain price authority.
+
+Purchase originals, deterministic price facts and optional user-selected products
+now flow through report schema, canonical Markdown, Web and PDF. PDF template v22
+adds the selected product label and separates base-game comparison prices from
+listed purchase products. Missing price observations stay explicit. Selection
+does not by itself assert that a purchase product equals the IGDB research edition.
+
+Focused feedback so far: purchase parser38 cases; joint purchase11; publication4;
+bundle/source compatibility61 (including17 new bundle cases); preparation11;
+frontend bundle/private selection30; purchase UI/report/native review40 (19 new
+purchase-review cases); frontend typecheck passes. Focused strict mypy passes
+covered10 bundle owners and4 purchase owners. These are local checks, not the
+complete material CI or live acceptance.
+
+Retained failures: the first143-case integration group had10 canonical Steam URL
+failures, corrected to accept the same exact AppID with its legitimate slug;
+affected11 then passed. An82-case group had3 PDF fixture-presentation failures,
+corrected without weakening assertions; affected4 passed. Purchase review initially
+failed5 of66 on strict list/tuple construction; the corrected11 cases passed.
+Root-cwd mypy lacked test/tools module paths; the correct backend cwd with both
+test paths passed. Windows TypeScript found a case-colliding module name; the
+noncomponent module is now purchaseReview.ts. A test used a wrong selection field;
+the corrected final typecheck and40-case frontend run passed.
+
+A subsequent24-case save/reopen/publication group rejected all three mutated
+choices but raised an execution exception instead of a validation error. The
+public export boundary now explicitly rejects that conflict with ValueError;
+the affected18 tests passed. Exact-edit old-span rejections performed no write;
+missing-path and Windows-glob searches were corrected through file discovery.
+No assertion, worker setting or source bound was weakened.
+
+### October4 local acceptance follow-through
+
+Restricted task-PG at the current r12lv0041 catalog passed the real HTTP purchase
+flow with fake providers: typed package inspection/confirmation, bundle selection,
+mixed-game/wrong-kind rejection, owner/CSRF/unknown-revision rejection without
+fetch, immutable save/reopen and child regeneration. Two mock reports used four
+mock model calls; the missing-price child did not alter its priced parent. Final
+saved choice was a bundle; package save/readback is separately covered by focused
+unit and PDF checks. No production migration, credential access or provider call
+was performed. All task database containers are stopped; failed evidence remains.
+
+The first task-PG fixture had duplicate canonical metadata; the next bootstrap
+used a superseded test-account window. Both were corrected. Another assertion
+wrongly assumed that confirming a new revision revokes another tab's admitted
+revision; the actual contract preserves those independent manifests, and the test
+now uses a never-admitted revision. A verifier attribute path was corrected before
+the final successful run. These failures remain distinct from the final pass.
+
+Browser keyboard review exposed lost focus after confirmation. Focus now returns
+to the selected-product heading after the revised identity is installed; cancel
+returns to the load button. The owning19 frontend checks and final typecheck pass.
+Eighteen EN/CN/TW, light/dark,320/390/640 CSS-pixel checks found no horizontal or
+control overflow; screenshots of the narrow confirmation and wide pricing layouts
+were inspected. Real200% remains unverified: the requested human confirmation
+has not arrived. Applicability review corrected the earlier blocking classification:
+this ordinary disclosure UI changes no global typography/scaling/breakpoint,
+fixed navigation or complex modal, has no reported zoom defect, and is not Release
+acceptance. Under browser-and-temp-verification, real200% is recommended here,
+not a required delivery gate. Deterministic checks remain passed, not a substitute
+real-zoom claim. The preview blocks provider I/O; its unchanged layout rules were
+moved from inline JSX into a scoped stylesheet during final contract review.
+
+Five independently rendered12-page PDFs cover EN/CN/TW, missing price and a package
+choice. All60 pages were inspected in overviews, with detailed pricing pages
+checked for IDs, attribution, readable money/date and continuation across pages.
+Rendering exposed a missing Chinese limited-coverage label; both Chinese labels
+are now defined and the affected14 package/publication checks pass. Synthetic
+Chinese presentation does not establish model translation quality. These are
+rendered-file checks, not native reader clicks, Save As or hosted download proof.
+
+Changed-owner Ruff check/format passed49 files. Focused strict typing passed28
+tracked owners and17 new owners after correcting two test imports; the final two
+imports passed with src and both test module paths. A tests-only invocation that
+omitted src produced import-resolution errors and is not a code-quality pass.
+Complete offline suites are NOT RERUN locally — actual material CI owns them.
+
+Remaining continuation gates: material CI, deployment and item3-specific hosted
+preparation, save/reopen and PDF acceptance. Changed-owner review and final Ruff
+checks passed. Recommended real200% remains unverified and native Save As is not
+exercised. The extension protocol is unchanged;
+its synthetic supplement compatibility is covered, while no new installed Send
+is claimed. Manual Hollow Knight CN/TW retry remains pending and nonblocking.

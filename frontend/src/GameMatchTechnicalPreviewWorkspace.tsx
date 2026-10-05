@@ -201,7 +201,8 @@ function jointRecordSupported(
   const kind = record.entity_class ?? "unknown";
   if (kind === "bundle") {
     const ids = new Set(record.external_identifiers.filter(i => i.source.toLowerCase() === "steam").map(i => i.uid));
-    return ids.size === 1 && [...ids].every(id => /^[1-9][0-9]{0,9}$/.test(id) && Number(id) <= 4294967295);
+    // Selection starts server verification; it does not admit a bundle for research.
+    return ids.size <= 1 && [...ids].every(id => /^[1-9][0-9]{0,9}$/.test(id) && Number(id) <= 4294967295);
   }
   if (!["main/base game", "unknown", "remake", "remaster", "port", "expanded game",
     "standalone expansion", "DLC", "expansion", "episode", "version/edition"].includes(kind)) return false;

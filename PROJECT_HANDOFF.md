@@ -6,6 +6,21 @@ This is a rolling snapshot, not an append-only history. Start with [AGENTS](AGEN
 
 ## Fresh authority and baseline
 
+Item3 [edition purchase research](docs/project/edition-base-research.md) is the
+current uncommitted slice on codex/report-language-versions, based on pushed
+fbd36d904616091acd4b8329ab92252f8795d0c5. Native fetch/FETCH_HEAD/local main/
+origin/main/direct remote and connector agreed October5 at00:34Z. Changes retain
+selected bundle/base identities, typed purchase review and observed prices across
+saved Web/Markdown/PDF v22; schema r12lv0041/SC11 and supplier limits are unchanged.
+Focused regressions, strict changed-owner typing, Ruff, restricted task-PG/HTTP,
+18 reflow cases and five12-page synthetic PDF inspections passed. Recommended
+real200% remains unverified in GML purchase preview — offline; applicability review
+confirmed it is not a required gate for this ordinary disclosure UI. Material
+commit/CI/deployment and Denshattack hosted acceptance have not run. Keep the
+preview available for the optional handoff. Do not resume Hollow Knight
+model retries or item14/remaining28 work. Finish item3 and then STOP/pause Goal.
+The primary record preserves failed checks and exact acceptance limits.
+
 The [Chinese subtitle/Steam alias correction](docs/project/provider-title-recall.md)
 is delivered through material0898edc8fe09739669e074ce8279076ef483ead1.
 Final CI37235603397/job111533951043 passed11074 backend tests/two existing

@@ -13,6 +13,8 @@ import { exact, integer, jointOutcomesSchema, jointSchema, jointSteamBindingSche
 import { supplementEvidenceValid, type SteamSupplementProvenance } from "./jointSteamSupplement";
 import { baseFor, baseReferences, editionBaseOriginal, editionBaseProof, editionBaseScope,
   subjectIgdbId, type EditionBase } from "./editionBase";
+import { purchaseEvidenceValid, type SteamPurchaseEvidence } from "./steamPurchase";
+import { purchaseSelectionValid, type SteamPurchaseSelection } from "./steamPurchaseSelection";
 
 export const JOINT_OPERATION = "research_report_joint_game_evidence_run" as const;
 export const JOINT_STREAMS = ["igdb", "wikidata", "steam_store", "steam_reviews", "opencritic", "itad"] as const;
@@ -37,6 +39,7 @@ export interface SteamEdition {
   igdb_id: string; title: string; steam_app_id: number; evidence_references: string[];
 }
 export interface JointScope {
+  purchase_selection?: SteamPurchaseSelection | null;
   binding_exclusions?: BindingExclusion[];
   steam_edition?: SteamEdition | null;
   edition_base?: EditionBase | null;
@@ -62,7 +65,7 @@ export interface JointSource {
 }
 export interface JointFact {
   fact_id: string; source_id: string; stream: JointStream;
-  kind: "metadata" | "metadata_text" | "store_text" | "player_text" | "critic_metric" | "critic_entry" | "offer";
+  kind: "metadata" | "metadata_text" | "store_text" | "player_text" | "critic_metric" | "critic_entry" | "offer" | "steam_offer";
   section_id: JointSectionId; locator: string; statement: string; language: string | null;
   polarity: "positive" | "negative" | null; model_eligible: boolean;
 }
@@ -90,6 +93,7 @@ export interface JointReportExport {
   report: JointReport; outcomes: JointOutcome[]; coverage: "complete" | "partial" | "limited";
   critic_evidence: { projection: JointCritics; selection: CriticSelection } | null;
   pricing: JointPrices | null;
+  steam_purchase?: SteamPurchaseEvidence | null;
   igdb_projection: Record<string, unknown> | null; wikidata_projection: Record<string, unknown> | null;
   edition_base_projection?: Record<string, unknown> | null;
   presentation?: JointReportPresentation | null;
@@ -106,6 +110,7 @@ export interface JointRunData {
   };
 }
 export interface JointIdentity {
+  purchase_selection?: SteamPurchaseSelection | null;
   operation: "joint_game_identity_manifest";
   selection: JointSelection;
   requested_streams: JointStream[]; verified_at: string; expires_at: string;
@@ -126,7 +131,7 @@ const canonicalStreams = (rows: JointStream[]) => same(rows, JOINT_STREAMS.filte
 const caps: Record<JointStream, number> = { igdb: 12, wikidata: 8, steam_store: 8, steam_reviews: 16, opencritic: 14, itad: 6 };
 const requests: Record<JointStream, number> = { igdb: 4, wikidata: 2, steam_store: 1, steam_reviews: 4, opencritic: 3, itad: 3 };
 const kinds: Record<JointStream, JointFact["kind"][]> = {
-  igdb: ["metadata", "metadata_text"], wikidata: ["metadata", "metadata_text"], steam_store: ["store_text"],
+  igdb: ["metadata", "metadata_text"], wikidata: ["metadata", "metadata_text"], steam_store: ["store_text", "steam_offer"],
   steam_reviews: ["player_text"], opencritic: ["critic_metric", "critic_entry"], itad: ["offer"]
 };
 export function isJointIdentity(value: unknown): value is JointIdentity {
@@ -134,6 +139,7 @@ export function isJointIdentity(value: unknown): value is JointIdentity {
   if (object(value) && Object.hasOwn(value, "steam_candidate")) fields.push("steam_candidate");
   if (object(value) && Object.hasOwn(value, "steam_edition")) fields.push("steam_edition");
   if (object(value) && Object.hasOwn(value, "edition_base")) fields.push("edition_base");
+  if (object(value) && Object.hasOwn(value, "purchase_selection")) fields.push("purchase_selection");
   if (object(value) && Object.hasOwn(value, "bound_streams")) fields.push("bound_streams");
   if (object(value) && Object.hasOwn(value, "trial_ends_at")) fields.push("trial_ends_at");
   if (object(value) && Object.hasOwn(value, "private_access")) fields.push("private_access");
@@ -147,6 +153,10 @@ export function isJointIdentity(value: unknown): value is JointIdentity {
   const edition = value.steam_edition;
   const base = value.edition_base, boundStreams = value.bound_streams;
   const candidateRefs = object(candidate) && object(candidate.binding) ? candidate.binding.evidence_references : null;
+  if (value.purchase_selection != null && (value.private_access !== true ||
+      !object(candidate) || !object(candidate.binding) ||
+      !value.requested_streams.includes("steam_store") ||
+      !purchaseSelectionValid(value.purchase_selection, Number(candidate.binding.provider_id)))) return false;
   if (base != null && (
     value.private_access !== true || edition != null || selectionSource(value.selection) !== "IGDB" ||
     !editionBaseProof(base, selectionId(value.selection)) ||
@@ -270,7 +280,7 @@ export function isJointReport(value: unknown): value is JointReportExport {
   if (!jointSchema(value)) return false;
   const v = value as JointReportExport, r = v.report, scope = v.descriptor.scope;
   if (!supplementEvidenceValid(v) || !singleGameBundleValid(scope) || !steamEditionValid(scope) ||
-      !editionBaseScope(scope) || !editionBaseOriginal(v)) return false;
+      !editionBaseScope(scope) || !editionBaseOriginal(v) || !purchaseEvidenceValid(v)) return false;
   const facts = new Map(r.structured_facts.map((f) => [f.fact_id, f]));
   const sources = new Map(r.source_records.map((s) => [s.source_id, s]));
   const claims = new Map(r.report_claims.map((c) => [c.claim_id, c]));
@@ -318,7 +328,8 @@ export function isJointReport(value: unknown): value is JointReportExport {
     return (!["strengths", "weaknesses_and_player_pain_points", "player_feedback_themes"].includes(c.section_id) ||
       referenced.every((f) => f.kind === "player_text")) &&
       (c.section_id !== "professional_critic_evaluation" || referenced.every((f) => f.stream === "opencritic")) &&
-      (c.section_id !== "pricing_and_promotions" || referenced.every((f) => f.stream === "itad"));
+      (c.section_id !== "pricing_and_promotions" || referenced.every((f) =>
+        f.stream === "itad" || f.stream === "steam_store" && f.kind === "steam_offer"));
   })) return false;
   if (!r.sections.every((s) => {
     const owned = r.report_claims.filter((c) => c.section_id === s.section_id);

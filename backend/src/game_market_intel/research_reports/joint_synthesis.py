@@ -253,7 +253,11 @@ def synthesize_joint(
     ):
         raise JointStop("internal_contract")
     # Metrics/offers are deterministic even when model use is not admitted.
-    pinned = tuple(f.fact_id for f in all_facts if f.kind in ("critic_metric", "offer"))
+    pinned = tuple(
+        f.fact_id
+        for f in all_facts
+        if f.kind in ("critic_metric", "offer", "steam_offer")
+    )
     critic_ids = (
         (*critic.selection.high, *critic.selection.low) if critic is not None else ()
     )
@@ -365,6 +369,10 @@ def synthesize_joint(
         coverage=coverage,
         critic_evidence=critic,
         pricing=next((s.prices for s in collected if s.prices is not None), None),
+        steam_purchase=next(
+            (s.steam_purchase for s in collected if s.steam_purchase is not None),
+            None,
+        ),
         igdb_projection=next((s.igdb for s in collected if s.igdb is not None), None),
         edition_base_projection=next(
             (s.edition_base for s in collected if s.edition_base is not None), None
@@ -383,6 +391,7 @@ def synthesize_joint(
         coverage=coverage,
         critic_evidence=critic,
         pricing=draft.pricing,
+        steam_purchase=draft.steam_purchase,
         igdb_projection=draft.igdb_projection,
         edition_base_projection=draft.edition_base_projection,
         wikidata_projection=draft.wikidata_projection,

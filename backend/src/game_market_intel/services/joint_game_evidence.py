@@ -148,6 +148,10 @@ class JointCollectorResources:
         if stream == "steam_store":
             return await SteamStoreProductPageService(
                 HttpxSteamStoreTransport(transport=transport),
+                include_purchase_options=(
+                    scope.edition_base is not None
+                    or scope.purchase_selection is not None
+                ),
             ).acquire(
                 int(identity),
                 scope.steam_edition.title

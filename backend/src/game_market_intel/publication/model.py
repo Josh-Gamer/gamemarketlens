@@ -25,6 +25,12 @@ from game_market_intel.publication.reader import (
     rounded,
     shown,
 )
+from game_market_intel.publication.steam_purchase import (
+    purchase_catalog_note,
+    purchase_offer_text,
+    purchase_selection_text,
+    purchase_text,
+)
 from game_market_intel.publication.translation import validate_translation_navigation
 from game_market_intel.publication.visual_identity import bound_visual_game_id
 from game_market_intel.research_reports.edition_subjects import edition_base_note
@@ -37,7 +43,7 @@ from game_market_intel.research_reports.report_language import (
 )
 from game_market_intel.sources.itad_projection import Closed, safe_url
 
-TEMPLATE_VERSION = "gamemarketlens-joint-a4-v21"
+TEMPLATE_VERSION = "gamemarketlens-joint-a4-v22"
 MAX_CANONICAL_BYTES = 1_048_576
 MAX_PUBLICATION_CHARACTERS = 300_000
 MAX_PAGES = 240
@@ -123,8 +129,8 @@ class PublicationClaim(Closed):
 
 
 class Publication(Closed):
-    template_version: Literal["gamemarketlens-joint-a4-v21"] = (
-        "gamemarketlens-joint-a4-v21"
+    template_version: Literal["gamemarketlens-joint-a4-v22"] = (
+        "gamemarketlens-joint-a4-v22"
     )
     claims: tuple[PublicationClaim, ...]
     title: str
@@ -332,6 +338,52 @@ def _critic_blocks(
             )
         )
     # The saved opinion is rendered by its owned claim, with its original prefix.
+    return result
+
+
+def _steam_purchase_blocks(value: JointReportExport) -> list[TextBlock]:
+    original = value.steam_purchase
+    selection = value.descriptor.scope.purchase_selection
+    language = value.reader_language or (
+        value.presentation.language if value.presentation else None
+    )
+    result: list[TextBlock] = []
+    if selection is not None:
+        result.append(
+            TextBlock(
+                label=purchase_text("selected", language),
+                text=purchase_selection_text(selection, language),
+                url=public_link(selection.product.canonical_url),
+            )
+        )
+        if original is None:
+            result.append(
+                TextBlock(text=purchase_text("selection_price_missing", language))
+            )
+    if original is None:
+        return result
+    result.append(
+        TextBlock(
+            label=purchase_text("catalog", language),
+            text=purchase_catalog_note(original.catalog, language),
+        )
+    )
+    facts = {
+        f.locator: f.fact_id
+        for f in value.report.structured_facts
+        if f.kind == "steam_offer"
+    }
+    for index, offer in enumerate(original.catalog.offers):
+        result.append(
+            TextBlock(
+                label=offer.title,
+                text=purchase_offer_text(offer, language),
+                references=_references(
+                    value, facts[f"/purchase_options/offers/{index}"]
+                ),
+                url=public_link(offer.product.canonical_url),
+            )
+        )
     return result
 
 
@@ -543,14 +595,14 @@ def from_joint(
                     }
                 )
                 or section.section_id == "pricing_and_promotions"
-                and offer_owner(value, fact) is not None
+                and (offer_owner(value, fact) is not None or fact.kind == "steam_offer")
             )
             if not consolidated:
                 content.append(blocks[key])
         if section.section_id == "professional_critic_evaluation":
             content = _critic_blocks(value, translations) + content
         if section.section_id == "pricing_and_promotions":
-            content = _price_blocks(value) + content
+            content = _steam_purchase_blocks(value) + _price_blocks(value) + content
         if section.section_id == "player_feedback_themes":
             content.append(
                 TextBlock(
@@ -572,6 +624,15 @@ def from_joint(
                 selected=r.research_object.title,
                 base=base.title,
             )
+            if (
+                section.section_id == "pricing_and_promotions"
+                and value.descriptor.scope.base_for("itad") is not None
+                and value.pricing is not None
+                and value.steam_purchase is not None
+            ):
+                note = purchase_text("edition_price_scope", language).format(
+                    base=base.title
+                )
             content.insert(
                 0, TextBlock(label=evidence_text(language, "scope_heading"), text=note)
             )

@@ -53,6 +53,7 @@ async def verify(
     preparation=False,
     supplement=False,
     edition=False,
+    purchase=False,
     steam_review=False,
 ):
     admin, runtime, url, roles, receiver, checker, owners = resources
@@ -231,6 +232,10 @@ async def verify(
         from tools.verification.edition_base_http import EditionFixtures
 
         fixture = EditionFixtures()
+        if purchase:
+            from tools.verification.purchase_review_http import PurchaseFixtures
+
+            fixture = PurchaseFixtures()
     model = JointSdkMock()
     elapsed = [0.0]
     from game_market_intel.identity.transport import HttpxIgdbIdentityTransport
@@ -298,7 +303,9 @@ async def verify(
                     verify as verify_edition,
                 )
 
-                await verify_edition(client, post, headers, fixture, model)
+                await verify_edition(
+                    client, post, headers, fixture, model, purchase=purchase
+                )
                 return
 
             if supplement:

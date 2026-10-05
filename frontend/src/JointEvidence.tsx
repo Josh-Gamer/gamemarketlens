@@ -1,6 +1,8 @@
 import type { JointReportExport, JointOutcome, JointFact } from "./jointReport";
 import type { CriticReview } from "./opencriticEvidence";
 import type { PriceOffer } from "./itadPriceSnapshot";
+import type { SteamPurchaseOffer } from "./steamPurchase";
+import { purchaseOfferText } from "./presentation/steamPurchase";
 import { moneyLabel, originalScoreLabel, percentLabel, scoreLabel } from "./presentation/format";
 import { sourceNames } from "./presentation/sourceNames";
 import { sourceFailureLabel } from "./presentation/sourceFailure";
@@ -37,6 +39,7 @@ export function JointCoverage({ outcomes }: { outcomes: JointOutcome[] }) {
   </UiElement>;
 }
 export function jointFactText(fact: JointFact): string {
+  if (fact.kind === "steam_offer") return purchaseOfferText(JSON.parse(fact.statement) as SteamPurchaseOffer);
   if (fact.kind === "offer") {
     const offer = JSON.parse(fact.statement) as PriceOffer;
     return offer.shop.name + ": " + moneyLabel(offer.price.amount, offer.price.currency) + "; observed " + offer.timestamp + ".";

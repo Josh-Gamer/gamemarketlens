@@ -40,7 +40,7 @@ class EditionFixtures(TrialFixtures):
         return httpx.MockTransport(wire)
 
 
-async def verify(client, post, headers, fixture, model):
+async def verify(client, post, headers, fixture, model, *, purchase=False):
     prepared = await post(
         PREPARE,
         dict(
@@ -56,6 +56,10 @@ async def verify(client, post, headers, fixture, model):
     assert "steam_store" in identity["edition_base"]["inherited_streams"]
     assert identity["steam_candidate"]["title"] == "Clockwork Orchard"
     assert not model.requests
+    if purchase:
+        from tools.verification.purchase_review_http import verify_review
+
+        identity = await verify_review(client, post, headers, fixture, model, identity)
     selection = identity["selection"]
     before = len(fixture.requests)
     denied = await post(GENERATE, dict(selection=selection), 1)
@@ -73,6 +77,10 @@ async def verify(client, post, headers, fixture, model):
     assert report.pricing.binding.igdb_id == 1950
     assert report.report.research_object.canonical_source_id == "200"
     assert report.critic_evidence.projection.binding.igdb_id == 1950
+    if purchase:
+        from tools.verification.purchase_review_http import verify_export
+
+        verify_export(report, fixture)
     report_id = data["history_capture"]["report_id"]
     path = "/api/v1/reports/" + report_id
     reopened = await client.get(path, headers=headers[0])
@@ -85,6 +93,10 @@ async def verify(client, post, headers, fixture, model):
     assert intent.status_code == 200, intent.text
     assert before == (len(fixture.requests), len(model.requests))
     body = dict(regeneration_intent_id=intent.json()["data"]["regeneration_intent_id"])
+    if purchase:
+        fixture.store.html = fixture.store.html.replace(
+            'data-price-final="2347"', 'data-price-final=""'
+        )
     child = await post("/api/v1/research-reports/regeneration-intents/run", body)
     assert child.status_code == 200, child.text
     child_data = child.json()["data"]
@@ -93,6 +105,11 @@ async def verify(client, post, headers, fixture, model):
         child_data["result"]["json_export"]["descriptor"]
         == parent["json_export"]["descriptor"]
     )
+    if purchase:
+        child_report = JointReportExport.model_validate_json(
+            json.dumps(child_data["result"]["json_export"]), strict=True
+        )
+        verify_export(child_report, fixture, missing=True)
     unchanged = await client.get(path, headers=headers[0])
     assert unchanged.json()["data"] == parent
     print(

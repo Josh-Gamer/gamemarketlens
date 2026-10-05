@@ -65,9 +65,11 @@ class SteamStoreProductPageService:
         transport: SteamStoreTransport,
         *,
         utc_clock: Callable[[], datetime] = lambda: datetime.now(UTC),
+        include_purchase_options: bool = False,
     ) -> None:
         self._transport = transport
         self._utc_clock = utc_clock
+        self._include_purchase_options = include_purchase_options
         self._active_guard = threading.Lock()
 
     async def inspect_record(self, steam_app_id: int) -> NativeGameRecord:
@@ -227,6 +229,7 @@ class SteamStoreProductPageService:
                     retrieved_at=self._utc_clock(),
                     allow_title_case_variants=allow_title_case_variants,
                     verified_title_aliases=verified_title_aliases,
+                    include_purchase_options=self._include_purchase_options,
                 )
             except SteamStoreHtmlProjectionError as exc:
                 raise SteamStoreProductPageError(

@@ -57,6 +57,11 @@ def require_selected_profile(
     profile = value.structured_projection
     extended = binding.game_type not in {"base_game", "unknown"}
     name = profile.game_type.casefold() if profile.game_type is not None else None
+    expected_types = PROVIDER_TYPES[binding.game_type]
+    if scope.edition_base is not None and scope.edition_base.bundle_members:
+        expected_types = frozenset({"bundle"})
+        if profile.parent_game is not None or profile.version_parent is not None:
+            raise JointStop("identity_conflict")
     edition_context = (
         profile.version_parent is not None or profile.version_title is not None
     )
@@ -72,7 +77,7 @@ def require_selected_profile(
             and name not in {"version", "edition", "bundle"}
         )
         or (name is None and extended)
-        or (name is not None and name not in PROVIDER_TYPES[binding.game_type])
+        or (name is not None and name not in expected_types)
         or (
             binding.game_type == "version"
             and name in {"main game", "game"}

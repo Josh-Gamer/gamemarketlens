@@ -45,6 +45,35 @@ def validate_joint_originals(value: JointReportExport) -> None:
         for source in sources.values()
     ):
         raise ValueError("Browser input provenance is required.")
+    purchase = value.steam_purchase
+    purchase_facts = tuple(
+        fact for fact in value.report.structured_facts if fact.kind == "steam_offer"
+    )
+    if purchase is None:
+        if purchase_facts:
+            raise ValueError("Steam offers require their typed source original.")
+    else:
+        source = sources.get("steam_store")
+        if source is None or supplement is not None:
+            raise ValueError("Purchase evidence requires its admitted Steam page.")
+        if scope.purchase_selection is not None and not (
+            scope.purchase_selection.matches_catalog(purchase.catalog)
+        ):
+            raise ValueError("Saved purchase selection conflicts with its source.")
+        projected = project_joint_source(
+            scope,
+            "steam_store",
+            purchase.projection(),
+            uses["steam_store"],
+            synthetic=source.synthetic,
+        )
+        retained = tuple(
+            fact
+            for fact in value.report.structured_facts
+            if fact.stream == "steam_store"
+        )
+        if source != projected.source or retained != projected.facts:
+            raise ValueError("Saved Steam purchase evidence differs from its source.")
     for stream, snapshot in (
         (
             "opencritic",
