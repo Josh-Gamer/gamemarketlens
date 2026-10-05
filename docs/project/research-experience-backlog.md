@@ -309,9 +309,9 @@ All unaccepted applicable exits remain open.
 ## Item29 — Auth0 登录页三语言支持及网站语言同步
 
 Role: author-approved scope and acceptance requirements, recorded October5.
-Status: implementation and external configuration work in progress; the
-[primary record](auth0-login-languages.md) separates saved tenant settings,
-offline code checks, deployment and actual hosted acceptance.
+Status: delivered and accepted on October5 within the
+[primary record](auth0-login-languages.md#delivery-and-hosted-acceptance), which
+separates saved tenant settings, code/CI/deployment and actual hosted acceptance.
 It supersedes only the earlier no-item29 scope limit; the PDF/translation issues
 previously kept under item14 remain there.
 
@@ -355,11 +355,11 @@ Auth0 配置要求：
 
 | Item29 completion dimension | Current evidence/status |
 | --- | --- |
-| Actual tenant mode, enabled/default languages and custom text | New Universal Login retained; en/zh-CN/zh-TW saved and independently reloaded, default en; localized custom text read back |
-| Shared website UI-language mapping, entry coverage and safe fallback/return | Shared implementation and focused offline entry/expiry/report-language isolation regressions passed; hosted return pending |
-| Code delivery, offline regression, applicable CI and deployment | Focused backend/frontend, typing and protected build passed; material CI/deployment pending |
-| English/Simplified/Traditional actual hosted login, browser-language disagreement and return | NOT YET ACCEPTED for this item |
-| Affected keyboard/focus/layout/reflow/zoom | NOT YET ACCEPTED for this item |
+| Actual tenant mode, enabled/default languages and custom text | New Universal Login retained; en/zh-CN/zh-TW saved and independently reloaded, default en; localized custom text and image alternative text read back. Transparent Deep teal G logo saved and confirmed on actual hosted pages. |
+| Shared website UI-language mapping, entry coverage and safe fallback/return | Shared transport, finite fallback and25 actual-App offline entry/expiry/report-isolation cases passed. Three real saved-credential logins returned with the chosen interface language; natural production expiry was not induced. |
+| Code delivery, offline regression, applicable CI and deployment | Material5544bbd passed complete CI37294124257:11352 backend/two existing skips,1232 frontend,162 extension, all applicable typing/build/CLI gates. Exact Render dep-db1nid5ckfvc73dubhpg Live10:18:49Z. |
+| English/Simplified/Traditional actual hosted login, browser-language disagreement and return | All three identifier/password pages and normal callbacks accepted; browser first language en did not override explicit Chinese choices. No report/model call or account/security change. |
+| Affected keyboard/focus/layout/reflow/zoom |18 real hosted320/390/640 CSS-pixel combinations, localized required-field validation and keyboard/focus passed. Real Chrome200% was not independently verified and is not a newly mandatory gate for this narrow slice. |
 
 The final completion matrix and handoff cover original items1-28 plus item29,
 29 items total, preserving every original number. Report item29 separately:

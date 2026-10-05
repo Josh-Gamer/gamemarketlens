@@ -47,7 +47,11 @@ password text is retained. The generic Simplified login and the three Traditiona
 login/login-id/login-password screens have explicit localized brand headings and
 descriptions. Settled readback confirmed the Traditional identifier and password
 strings and preserved English. Default localized labels/buttons/errors are retained.
-Actual hosted screens/error/layout acceptance remains pending.
+Final hosted identifier/password pages now show the selected three languages.
+The Traditional screens initially exposed the tenant name as image alternative
+text; all three Traditional login screens now save `GameMarketLens`, with hosted
+identifier/password readback. Default translated security errors are retained;
+blank-email validation was exercised without sending a bad password.
 
 ## Login symbol follow-up
 
@@ -57,8 +61,11 @@ role. A separate transparent `gmi-login-mark.svg` retains the exact Cut Aperture
 G geometry and uses existing Deep teal `#086a71` on the white Auth0 card.
 The new file is an exact finite external dependency in both build and server
 admission, with normal byte/hash/MIME/cache validation; arbitrary orphan files
-remain rejected. Auth0's logo URL will be changed only after the file is deployed
-and its public delivery is verified. Current logo setting is still the old URL.
+remain rejected. After deployment, public delivery returned200/image/svg+xml
+with exact source text, no background rectangle and the existing Deep teal fill.
+Auth0 now saves `https://gamemarketlens.com/gmi-login-mark.svg`; an independent
+dashboard reload and actual three-language hosted pages confirmed the new logo.
+The favicon is unchanged.
 
 ## Verification ownership and current feedback
 
@@ -95,7 +102,7 @@ value; CSS widths are not proof of it.
   Corrected exact expectations retain all security/byte checks; all96 owning
   cases and three-file Ruff pass. Three additional end-to-end preference fallback
   cases bring the login-language suite to25 passing cases. Corrected full CI
-  remains required. G17U/G18B now explicitly point to the narrow prefix/body
+  subsequently passed as recorded below. G17U/G18B explicitly point to the narrow prefix/body
   supersession instead of silently leaving their historical empty-body wording.
 - Strict mypy passed all10 initially affected backend production/test files.
 - An initial interpreter metadata probe used the wrong distribution name and
@@ -115,7 +122,47 @@ Production remains r6vc0042/SC12. No new supplier or acquisition permission.
 
 ## Delivery and hosted acceptance
 
-NOT YET DELIVERED. The material commit/CI/deployment, public logo URL and Auth0 logo
-save, final three-language hosted/callback/reflow acceptance remain open.
-No hosted login, model/report generation or final completion is inferred from
-the offline results or dashboard preview.
+DELIVERED AND ACCEPTED within this item's boundaries on October5.
+Material a92bf3902242c6add2cc967ee914b81bd287df80 and correction
+5544bbdf8185535916ad19f175f1c137fde01233 were delivered through the existing
+feature/fast-forward-main/native-push path. Corrected complete
+[CI37294124257](https://github.com/Josh-Gamer/game-market-intelligence-agent/actions/runs/37294124257)/job111711222468 passed11352 backend cases/two existing skips,
+806-file Linux/win32 mypy, Ruff format/check, guarded two-path offline CLI,
+1232 frontend cases across102 files,162 extension cases across15 files, both
+typechecks/builds and independent protected-bundle loading. The earlier failed
+CI is retained above; it is not overwritten by this pass.
+
+Render dep-db1nid5ckfvc73dubhpg built the exact corrected commit and reported
+Live at10:18:49Z. Auth0 external configuration save/readback, public asset delivery,
+material CI and hosted acceptance are separate observed events. Runtime remains
+r6vc0042/SC12; no database migration or provider/model configuration change.
+
+| Acceptance | Actual evidence |
+| --- | --- |
+| Simplified Chinese | Website zh-CN account/login path opened actual Chinese identifier and password screens; heading, description, email/password labels, Continue, edit/reset links and blank-email validation were Chinese. Saved-credential login returned to the existing home destination with zh-CN and the expected account. |
+| Traditional Chinese | Website changed to zh-TW, signed out and used navigation login from protected Research. Both actual hosted screens, localized blank-email error and corrected image alternative text passed. Normal saved-credential login returned with zh-TW. |
+| English | Website changed to en and used home navigation login. Both actual hosted screens, blank-email validation and normal saved-credential callback passed; en remained selected. |
+| Browser disagreement | Chrome first preferred language was en. Explicit zh-CN and zh-TW still governed the hosted pages; their actual links retained the corresponding ui_locales, and document language matched. No browser language preference was modified. |
+| Entry and fallback matrix | The25-case actual-App offline suite covers home/account/research/login, three expired-session reauthentication paths, report-local isolation, preference remount and missing/invalid saved preference fallback. Auth transport/HTTP regressions additionally cover finite authorization fallback, framing and callback boundaries. No natural30-minute production expiry or deliberately malformed live authorization request was induced. Local ordinary research has no separate authentication service; it cannot be treated as another live Auth0 deployment. |
+| Responsive and keyboard | All18 actual hosted identifier/password combinations (three languages by320/390/640 CSS px) had matching measured widths and no document overflow or control clipping. Identifier Tab reaches Continue; password Tab reaches the localized visibility switch without toggling it. Focus and validation are visible. No browser console error was observed. |
+| Zoom | Real Chrome200% was not independently verified because browser chrome is unavailable to this automation. It is not a newly mandatory gate for this narrowly scoped change; the18 measured reflows are not relabeled as zoom. |
+
+The browser-wide viewport helper initially left this tab at1536 CSS px; those
+attempts were rejected as reflow evidence. Tab-scoped CDP metrics produced the
+actual320/390/640 measurements and were cleared afterward. A navigation-time
+Runtime.evaluate timeout and a transient selector wait occurred; fresh page
+observations showed the successful transition. No retry of password, security
+bypass or assertion weakening was used to manufacture acceptance. Cross-origin
+CDP event buffers dropped earlier events; no complete network trace is claimed.
+
+The retained native PNG of the actual Simplified page has PNG signature, first
+IHDR1920x799, bounded IDAT/IEND inventory and SHA256
+b7308d28747ac8bd3ae025d6c2f62ddbd838f683ecaf54daeeafc3738e4db9e9.
+It was shown to the author locally and is not a public repository screenshot.
+Task-local JSON retains all18 measured reflows without credentials or auth state.
+
+Three normal saved-credential logins completed; no password was extracted,
+changed or stored by the agent. No account creation, reset email, report,
+translation, source acquisition or model call was performed for item29. The
+website was returned to Simplified Chinese with the expected account signed in.
+The remaining original28-item audit and final handoff keep the overall Goal active.
