@@ -15,8 +15,16 @@ covers all consumers. Local166 distinct regressions,25-file strict typing and
 every row, changes exactly five functions and passes cached Web200 under a held
 membership lock, foreign/revoked404 and unchanged custody/no new acquisition.
 Original fixture/schema-admission/graph failures remain in the primary record.
-Material CI, deployment, production migration/readback and hosted image acceptance
-remain open. This is not a production fix yet; runtime remains adopted SC11.
+Material f3141d66c25bc7bcd77120bc4964f16c14aecd9a was FF/pushed.
+CI37283326858/job111676275371 passed11313 backend cases/two existing skips,
+806-file Linux/win32 typing,1040-file Ruff and the guarded two-path offline CLI.
+Unchanged frontend/extension suites were scope-skipped. Render
+dep-db1lvttg1s2s739psej0 deployed the exact material and reported Live
+October5 at08:31:07Z. The exact external migration helper also passed populated
+restricted-PG rehearsal: rollback,17-table preservation, independent readback,
+no replay or leaked policy, followed by held-lock cached delivery200.
+Production migration/readback and hosted image acceptance remain open;
+this is not a production fix yet. The adopted database remains SC11.
 No live report/model call, Auth0 mutation, deadline extension or claim refill.
 
 The author's later October5 instruction orders: close the two entry repairs,
@@ -26,8 +34,8 @@ now consolidates the already recorded material CI, deployment, hosted preparatio
 and restricted database save/reopen receipts. Its applicable gates are complete;
 unrun installed-extension Send/generation remains explicitly with items7/22/24.
 This evidence/order slice changes no runtime or Auth0 configuration and does
-not relabel old observations as new. Image-lock changes remain uncommitted;
-item29 has only read-only configuration/code diagnosis so far. Goal remains
+not relabel old observations as new. Image-lock material is now delivered as
+recorded above; item29 has only read-only configuration/code diagnosis so far. Goal remains
 active, and the other amended requirements and cancellations remain unchanged.
 This closure/order record was FF/pushed at e07dff17445a5293b72373bd89e354cddec376d7.
 Docs-only CI37282183952/job111672579112 passed; runtime gates were scope-skipped.

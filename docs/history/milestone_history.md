@@ -9,8 +9,13 @@ unneeded owner lock for existing grants, retains serialized guarded creation
 and introduces exact r6vc0042/SC12 consumer admission. Local166 distinct cases,
 25-file typing and28-file Ruff pass. Populated restricted PG18.6 rollback/upgrade,
 five-function-only delta and held-lock cached delivery pass with unchanged data.
-Prior failures, original image unknowns and pending production adoption remain.
-No live model/report, new image authority or Auth0 mutation occurred.
+FF/pushed materialf3141d66c25bc7bcd77120bc4964f16c14aecd9a passed full
+CI37283326858/job111676275371:11313 tests/two skips,806-file dual-platform typing,
+1040-file Ruff and guarded CLI. Render dep-db1lvttg1s2s739psej0 Live08:31:07Z.
+Exact migration-helper populated rehearsal preserves17 tables and confirms
+rollback/independent readback/held-lock200. Production adoption is still pending.
+Prior failures and original image unknowns remain; no live model/report,
+new image authority or Auth0 mutation occurred.
 
 ## October5 UTC — Entry-parity closure and image-lock priority
 
