@@ -11,6 +11,8 @@ Applicable parity gates are complete within those bounds; installed-extension
 Send/generation remains with items7/22/24 and is not counted as passed.
 The author's later order puts the image-lock correction before item29.
 Existing lock work and read-only Auth0 findings remain separate unfinished work.
+Closure record e07dff17445a5293b72373bd89e354cddec376d7 was FF/pushed; docs-only
+CI37282183952/job111672579112 passed. Runtime suites were scope-skipped.
 
 ## October5 UTC — One-time Goal amendment adding Auth0 language item29
 

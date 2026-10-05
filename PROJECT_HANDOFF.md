@@ -16,6 +16,9 @@ This evidence/order slice changes no runtime or Auth0 configuration and does
 not relabel old observations as new. Image-lock changes remain uncommitted;
 item29 has only read-only configuration/code diagnosis so far. Goal remains
 active, and the other amended requirements and cancellations remain unchanged.
+This closure/order record was FF/pushed at e07dff17445a5293b72373bd89e354cddec376d7.
+Docs-only CI37282183952/job111672579112 passed; runtime gates were scope-skipped.
+No new runtime deployment is required for this evidence-only delivery.
 
 The [Hollow Knight follow-up](docs/project/report-language-translations.md#october5-manual-retry-acceptance-and-diagnostic-follow-up)
 is FF/pushed at material31af4278a75427e6800398eb897edbcfc6043bc0.
