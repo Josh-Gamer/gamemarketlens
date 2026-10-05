@@ -65,6 +65,30 @@ PDF, real Chrome 200% or installed-extension Send check; the item 3 layout
 evidence keeps its original scope. Hosted source/model generation is distinct
 from these offline round trips and is not implied by them.
 
+## October5 delivery and acceptance closure
+
+Material e64d152df5f8a9d9bcabd2bffe828687ba33bbe2 was fast-forwarded and pushed.
+CI37269052501/job111631944559 passed11277 backend cases/two existing skips,
+802-file Linux/win32 typing,1033-file Ruff,1204 frontend/162 extension cases,
+builds and the guarded offline CLI. Render dep-db1jnmgae00c73fjuang reported
+Live October5 at05:57:11Z for that exact material. These dated receipts were
+already recorded in the handoff; this follow-through does not refresh them.
+
+Hosted Chinese 食蛇者 search kept original and remake separate. The remake
+prepared with Wikidata Q118645540 and Steam2417610, with Generate enabled.
+Independent IGDB/ITAD conflicts remained excluded. Inventory stayed6; no new
+report or translation. Restricted PostgreSQL save/reopen and negative tests
+above cover the new entry branches. No layout change requires a new200% or PDF
+check. Applicable acceptance for these two repairs is complete within these
+bounds; installed-extension Send/generation and a live positive auxiliary-IGDB
+case are not claimed. Remaining applicable end-to-end supplement work stays
+with backlog items7/22/24, not a fabricated pass for this slice.
+
+The first saved-credential login reached ERR_SSL_PROTOCOL_ERROR; a fresh normal
+login succeeded without a security-warning bypass. Its cause remains unknown.
+The author's later October5 order now places the image-lock repair after this
+closure and before item29. No cancelled batch or former pause is restored.
+
 ## Preserved failures and limits
 
 The original 12 reproducer cases failed before the production correction.

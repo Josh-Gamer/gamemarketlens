@@ -6,6 +6,17 @@ This is a rolling snapshot, not an append-only history. Start with [AGENTS](AGEN
 
 ## Fresh authority and baseline
 
+The author's later October5 instruction orders: close the two entry repairs,
+then repair and accept saved-image lock contention, then proceed to item29.
+The [entry-parity closure](docs/project/provider-entry-parity.md#october5-delivery-and-acceptance-closure)
+now consolidates the already recorded material CI, deployment, hosted preparation
+and restricted database save/reopen receipts. Its applicable gates are complete;
+unrun installed-extension Send/generation remains explicitly with items7/22/24.
+This evidence/order slice changes no runtime or Auth0 configuration and does
+not relabel old observations as new. Image-lock changes remain uncommitted;
+item29 has only read-only configuration/code diagnosis so far. Goal remains
+active, and the other amended requirements and cancellations remain unchanged.
+
 The [Hollow Knight follow-up](docs/project/report-language-translations.md#october5-manual-retry-acceptance-and-diagnostic-follow-up)
 is FF/pushed at material31af4278a75427e6800398eb897edbcfc6043bc0.
 CI37274550932/job111648608037 passed11301 backend cases/two existing skips,

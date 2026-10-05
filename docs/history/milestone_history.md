@@ -2,6 +2,16 @@
 
 Status: bounded historical entries and compatibility navigation. The [handoff](../../PROJECT_HANDOFF.md) owns current adopted facts. Historical approvals/windows cannot be inherited.
 
+## October5 UTC — Entry-parity closure and image-lock priority
+
+[Entry-parity follow-through](../project/provider-entry-parity.md#october5-delivery-and-acceptance-closure)
+consolidates existing exact material/CI/deployment, hosted preparation and
+restricted PG save/reopen receipts; no new live call or runtime change.
+Applicable parity gates are complete within those bounds; installed-extension
+Send/generation remains with items7/22/24 and is not counted as passed.
+The author's later order puts the image-lock correction before item29.
+Existing lock work and read-only Auth0 findings remain separate unfinished work.
+
 ## October5 UTC — One-time Goal amendment adding Auth0 language item29
 
 The author's [amended index/order](../project/research-experience-backlog.md#approved-continuation-and-order)

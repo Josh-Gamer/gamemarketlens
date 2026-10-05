@@ -17,7 +17,9 @@ The execution order is:
 
 1. Preserve item3 editions/purchase prices as completed and accepted.
 2. Finish the two verified Steam-alias and Wikidata/IGDB remake/remaster/port
-   entry corrections' delivery follow-through and remaining applicable acceptance.
+   entry corrections' delivery follow-through and remaining applicable acceptance,
+   then fix and accept the saved-image lock contention under items12/21. This
+   later October5 user instruction places the lock repair before item29.
 3. Implement, deliver and accept item29, first checking actual configuration
    and reusing correct existing behavior.
 4. Audit each original28 item's actual state, close still-applicable delivery
