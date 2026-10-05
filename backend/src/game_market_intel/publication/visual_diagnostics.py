@@ -9,7 +9,33 @@ from contextlib import contextmanager
 from contextvars import ContextVar, Token
 
 import httpx
-from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy.exc import DBAPIError, SQLAlchemyError
+
+from game_market_intel.storage.persistence_errors import (
+    PersistenceConflictError,
+    PersistenceError,
+    PersistenceNotFoundError,
+    PersistenceOperationError,
+    PersistenceUnavailableError,
+    PersistenceUnitOfWorkStateError,
+    PersistenceValidationError,
+)
+
+_DATABASE_REASONS: dict[type[Exception], str] = {
+    PersistenceConflictError: "conflict",
+    PersistenceNotFoundError: "not_found",
+    PersistenceOperationError: "operation",
+    PersistenceUnavailableError: "unavailable",
+    PersistenceUnitOfWorkStateError: "transaction_state",
+    PersistenceValidationError: "validation",
+}
+_DATABASE_STATES = {
+    "55P03": "lock_unavailable",
+    "57014": "query_cancelled",
+    "40001": "serialization",
+    "40P01": "deadlock",
+    "42501": "permission_denied",
+}
 
 _sink: ContextVar[Callable[[dict[str, object]], None] | None] = ContextVar(
     "gmi_visual_diagnostics", default=None
@@ -77,6 +103,29 @@ def reset_visual_observer(
     _sink.reset(token)
 
 
+def _database_reason(error: Exception) -> str:
+    """Inspect bounded exception types/codes, never messages, SQL or parameters."""
+    fallback = _DATABASE_REASONS.get(type(error), "unknown")
+    current: BaseException | None = error
+    seen: set[int] = set()
+    try:
+        for _ in range(8):
+            if current is None or id(current) in seen:
+                break
+            seen.add(id(current))
+            if isinstance(current, DBAPIError):
+                state = getattr(current.orig, "sqlstate", None)
+                if state is None:
+                    state = getattr(current.orig, "pgcode", None)
+                if type(state) is str and state in _DATABASE_STATES:
+                    return _DATABASE_STATES[state]
+            current = current.__cause__ or current.__context__
+    except Exception:
+        # Diagnosis is observational even if an exception has hostile attributes.
+        pass
+    return fallback
+
+
 def visual_event(
     stage: str,
     outcome: str,
@@ -100,11 +149,13 @@ def visual_event(
             else "invalid_json"
             if isinstance(error, json.JSONDecodeError)
             else "database"
-            if isinstance(error, SQLAlchemyError)
+            if isinstance(error, (SQLAlchemyError, PersistenceError))
             else "validation"
             if isinstance(error, ValueError)
             else "internal"
         )
+        if isinstance(error, (SQLAlchemyError, PersistenceError)):
+            fields["database_reason"] = _database_reason(error)
     for name, value, limit in (
         ("http_status", http_status, 599),
         ("byte_count", byte_count, 8 * 1024 * 1024),

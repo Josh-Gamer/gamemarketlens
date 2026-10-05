@@ -7,6 +7,87 @@ pushed main40122c1a7ee98ec12d91b214b9ddc37c0ad2f5f5 after item25 live acceptance
 The dated checkpoints below distinguish implementation, deployment and bounded
 live acceptance; no checkpoint expands source/model permissions.
 
+## October5 manual retry acceptance and diagnostic follow-up
+
+Role: dated item14/item12 acceptance and scoped correction on pushed baseline
+e5fff25145823378f1c8012b1e3abf5bd9fe540c. This checkpoint supersedes the older
+retry-pending statement and execution order, not the original failures or
+unknown first artwork cause. Item3 and entry parity are delivered; continue
+remaining applicable28-item acceptance and the final Phase6G R4/R6 handoff.
+The author cancelled the fixed ten-game batch and both old stopping points.
+No Goal replacement, automatic Hollow Knight model call or report deletion.
+
+The author's existing report-9e71ed4b983d now has saved CN revision
+7c8f0e91-0c3e-4083-b05e-415596f542ff (04:34:48Z) and TW revision
+3ddb7a03-aa09-4b0d-a215-44a08c5fccc6 (04:35:23Z), October5. Both reopen and
+enable PDF export. The original failing XboxEra excerpt retains10/15/2 in
+both languages; this is live evidence that the prior protected-anchor failure
+was overcome by the author's retries. CN's clipped `第2半段` and TW's generic
+`第2部分` are separate wording weaknesses, not another missing-anchor failure.
+
+The prompt now requests idiomatic classifiers and preserves the meaning of
+"half", with `第2个半程` / `第2個半程` as number-bearing examples instead of
+encouraging the clipped expression. It forbids replacing half with a generic
+part or adding explanatory duplicate numbers. Numeric/URL/currency/source and
+completeness validators remain unchanged. Exact prompt SHA256:
+d25a32bc1ba145ffa3b5033c25b30db44d68821279e753c88b7b9097a7b3bdb2.
+Existing saved revisions are not rewritten. Fake-model regression establishes
+the token contract, not future linguistic quality; no live retry of this newest
+wording instruction has been performed. Future retries remain user-operated
+and do not block independent authorized work.
+
+Normal Chrome downloads were resolved against the Windows Downloads Known
+Folder, with new bytes/hash checks. Template gamemarketlens-joint-a4-v22 and
+font gml-noto-sc2.004 are unchanged:
+
+| Current file | Pages / bytes | SHA256 |
+| --- | --- | --- |
+| GameMarketLens-Hollow Knight-简体中文-2026-10-04 (4).pdf |36 /539126 |f2bf5d603510c0ca1bbfbec305848a70d89316166211af9f33e2cc567bd6d000 |
+| GameMarketLens-Hollow Knight-繁體中文-2026-10-04 (3).pdf |35 /562619 |18629561409ffc9275e1f4f12f471b880f87702d9e78f453d4d31615 |
+
+All71 rendered pages were visually reviewed; no clipping, overlap or missing
+glyph defect was observed. Each file has370 internal link annotations and zero
+unresolved destinations; external annotations number55 CN/54 TW. Counts are
+annotations, not unique links. Body dates are readable; the author-absence note
+appears once per file. All retained translatable critic excerpts, including
+Fintendo/33bits/PC Aficionado, appear in the translated body; Azralynn's missing
+original excerpt stays missing. The files intentionally contain no artwork.
+The author independently opened these exact two files in Acrobat and confirmed
+that each XboxEra AI-translation link and its appendix return link reaches the
+correct excerpt. This is user-performed native-reader acceptance; the agent
+did not control Acrobat. Older-file confirmations are not substituted.
+
+Read-only Render evidence separates two present artwork outcomes:
+- Hero request6cb069ba-37d6-460a-a6b8-e0060a449cb1 failed at cache_load after738ms,
+  October5 06:15:12.444726Z, with the old finite label internal; final503.
+  It did not reach image metadata/CDN acquisition. The particular exception
+  and whether a lock or timeout caused it remain unknown.
+- CN export3af8c302-cc75-46ea-a8eb-b6c04ff53784 and TW export
+  5536c633-009e-40f3-b2ec-3db21a829274 completed cache_load in290/275ms,
+  then cache miss and claim inactive, before successful PDF200 at06:16:37Z
+  and06:18:20Z. The report has no durable image and its finite acquisition
+  window has expired. Comparison reports' own caches do not repair it.
+
+Code inspection found a diagnostic gap: translated PersistenceError subclasses
+fell through to internal even though direct SQLAlchemy errors were classified
+as database. The follow-up recognizes both and emits only finite database_reason
+labels. A bounded eight-exception walk can distinguish recognized lock,
+cancellation, serialization, deadlock and permission codes, including suppressed
+exception context; unknown codes/messages/SQL/parameters are never emitted.
+Cycle/hostile-attribute handling cannot replace the original application error.
+This improves future attribution; it cannot reconstruct the first October4
+failure, refill the cache, extend a claim or establish an image recovery.
+
+Local verification:145 focused cases across ordinals/anchors/quantities/joint
+translation/translation diagnostics/image diagnostics/cache and the exact
+prompt fingerprint passed. Four affected Python files passed focused strict
+mypy and Ruff formatting/lint. Initial mypy found one dictionary-key type
+declaration mismatch, corrected with an explicit exception-type mapping;
+no validation/assertion or retry policy was weakened. Complete backend,
+Linux/win32 typing and guarded CLI are CI-owned, NOT RERUN locally. No schema,
+database permission, UI/layout or PDF renderer change; no new200% requirement.
+Material delivery/CI/deployment receipt is tracked in the current handoff.
+
 ## October4 manual testing and ordinal translation failures
 
 Role: current item14 correction and bounded diagnostic evidence. The author

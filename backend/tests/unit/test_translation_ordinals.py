@@ -56,7 +56,8 @@ class OrdinalModel:
         else:
             ordinal = "后半段" if self.language == "zh-CN" else "後半段"
             if not self.omit_ordinal:
-                ordinal = f"第{tokens['2']}半段"
+                classifier = "个半程" if self.language == "zh-CN" else "個半程"
+                ordinal = f"第{tokens['2']}{classifier}"
             hours = "小时" if self.language == "zh-CN" else "小時"
             text = f"{ordinal}：{tokens['10']}或{tokens['15']}{hours}。"
         return Reply(
@@ -109,6 +110,10 @@ def test_ordinal_wording_cannot_silently_drop_a_numeric_anchor(
         (translated,) = result.translations
         assert translated.original_sha256 == source.sha256
         assert all(value in translated.text for value in ("2", "10", "15"))
+        if language != "en":
+            half = "第2个半程" if language == "zh-CN" else "第2個半程"
+            assert translated.text.startswith(half + "：")
+            assert "或" in translated.text
         assert "[[GML_ANCHOR_" not in translated.text
         result.validate_sources((source,))
     assert admissions == ["admitted"]
@@ -120,6 +125,10 @@ def test_prompt_explains_ordinals_and_checks_each_unit_before_returning() -> Non
     instructions = translation_instructions()
     assert "Ordinal numbers are protected too." in instructions
     assert '"后半段" or "後半段"' in instructions
+    assert '"个半程" (Simplified)' in instructions
+    assert '"個半程" (Traditional)' in instructions
+    assert 'weaken "half" into generic "部分"' in instructions
+    assert "Never add a parenthetical duplicate" in instructions
     assert "Keep numeric alternatives as alternatives" in instructions
     assert "check each unit independently against its protected_anchors" in instructions
     assert "never remove the corresponding source content" in instructions

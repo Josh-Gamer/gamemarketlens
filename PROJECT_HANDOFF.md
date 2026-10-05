@@ -6,6 +6,18 @@ This is a rolling snapshot, not an append-only history. Start with [AGENTS](AGEN
 
 ## Fresh authority and baseline
 
+The [Hollow Knight follow-up](docs/project/report-language-translations.md#october5-manual-retry-acceptance-and-diagnostic-follow-up)
+is locally verified on e5fff251; material delivery/CI/deployment are pending.
+Existing user-created CN/TW revisions retain10/15/2 and reopen successfully.
+Both current PDFs passed all71-page visual/structural checks and the author's
+Acrobat XboxEra round trips. A further prompt refinement addresses clipped
+half/part wording without weakening anchors; this latest instruction has no
+new live model acceptance. Image evidence separates a cache-load503 from
+cache-miss/expired-claim PDF fallback; the original acquisition cause remains
+unknown. Finite PersistenceError/database-reason diagnostics close a code gap;
+no image recovery or new source/model call. Local145 focused cases, four-file
+mypy/Ruff passed; full backend/typing/CLI are actual-material-CI owned.
+
 The [two-entry correction](docs/project/provider-entry-parity.md) is delivered
 through codex/report-language-versions/FF/main at material
 e64d152df5f8a9d9bcabd2bffe828687ba33bbe2. Full CI37269052501/job111631944559
@@ -37,10 +49,9 @@ Schema r12lv0041/SC11, supplier limits and immutable exports remain unchanged.
 Next: finish every remaining applicable28-item delivery/acceptance and a detailed
 Chinese Phase6G R4/R6 plus28-item handoff. The author cancelled the ten-distinct-game
 batch and both old stop points. No automatic Hollow Knight batch resumes.
-Manual CN/TW retries are available for existing-result acceptance; the existing
-CN revision reopens successfully with numeric10/15/2 retained. This partial check
-does not replace complete translation/PDF acceptance. Chrome saved credentials
-remain authorized for normal Goal sign-in.
+Existing CN/TW manual retry and current PDF acceptance are recorded above;
+future retranslation stays user-operated and does not block independent work.
+Chrome saved credentials remain authorized for normal Goal sign-in.
 
 ## Earlier delivery receipts and observation-time limits
 

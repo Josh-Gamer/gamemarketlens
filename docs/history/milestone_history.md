@@ -2,6 +2,18 @@
 
 Status: bounded historical entries and compatibility navigation. The [handoff](../../PROJECT_HANDOFF.md) owns current adopted facts. Historical approvals/windows cannot be inherited.
 
+## October5 UTC — Hollow Knight manual retry and image diagnostics
+
+[The bounded follow-up](../project/report-language-translations.md#october5-manual-retry-acceptance-and-diagnostic-follow-up)
+accepts existing CN/TW anchors/save/reopen, both current PDFs'71 rendered pages
+and author-operated Acrobat XboxEra round trips. A prompt refinement improves
+half/classifier instructions; no new live model call or saved-version rewrite.
+Cache-load503 and no-cache/expired-claim PDF fallback are distinct; original
+October4 acquisition cause stays unknown. Finite translated database reasons
+improve future diagnosis without image recovery. Local145 tests and four-file
+mypy/Ruff pass; initial type-declaration failure remains recorded.
+Material Git delivery, required CI and deployment are pending.
+
 ## October5 UTC — Verified Steam aliases and neutral derivative entry
 
 [The correction](../project/provider-entry-parity.md) carries verified titles
