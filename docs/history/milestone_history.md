@@ -2,6 +2,25 @@
 
 Status: bounded historical entries and compatibility navigation. The [handoff](../../PROJECT_HANDOFF.md) owns current adopted facts. Historical approvals/windows cannot be inherited.
 
+## October5 UTC — Isolated similarity evaluation / item30 Stage C
+
+[Primary record](../project/multilingual-discovery-improvements.md#stage-c--isolated-pg_trgm-comparison-and-decision):
+a569c1485dbd6e0b44a7a1993f61dbbaa32d3ab3 FF/pushed; full
+CI37319717236/job111795379967 passes11509 backend/two existing skips,
+813-file dual-platform typing, Ruff and guarded CLI. Unchanged frontend/extension
+scope-skipped. Exact Render dep-db1qou0jo6nc73atnds0 Live13:57:49Z.
+Reproducible PostgreSQL18.6/pg_trgm1.6 SQL measured36 queries/15 subjects,
+with20,000 synthetic scale rows. Target top5: exact22/30 versus similarity28/30;
+extra other-game/version candidates on24/30 and negative candidates on2/6
+prevent identity inference. GIN nonempty-query p95 was0.623ms on this isolated
+warm-cache fixture, not online performance. Decision: no production pg_trgm.
+Normal HTTPS push aborted; allowlisted transport variables/config were unset,
+DNS cause unproved. Rediscovered command-scoped proxy recovery reconciled all
+native/direct/connector refs; no persistent environment/network/Git change.
+Container stopped, evidence retained; no provider/model/report or schema change.
+Stages A/B hosted evidence remains separate. Item30's approved scope is complete;
+the all30-item audit/final handoff remains and canceled batches stay canceled.
+
 ## October5 UTC — Reviewed native-title retrieval / item30 Stage B
 
 [Primary record](../project/multilingual-discovery-improvements.md#stage-b--reviewed-local-names-retrieve-native-records):
