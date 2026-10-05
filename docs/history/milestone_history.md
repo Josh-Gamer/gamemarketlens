@@ -11,8 +11,10 @@ Item29 authorizes target-tenant language configuration and shared website
 ui_locales behavior, with distinct configuration/code/live acceptance evidence.
 No renumbering, resumed batches or phase stops; original failures, unknowns,
 custody and boundaries remain. No runtime/tenant changes in this planning slice.
-Git delivery and docs-only CI are pending; runtime suites are intentionally
-omitted for these Markdown-only changes.
+Planning commit02a9a0d015e2188b49c7b68af96ee13ee665c2f3 was FF/pushed to main.
+Docs-only CI37280285176/job111666524614 passed; runtime suites were scope-skipped.
+Exact Goal amendment/readback and preserved numbered dispositions were checked;
+existing in-progress image-lock source changes stay outside this docs delivery.
 
 ## October5 UTC — Hollow Knight manual retry and image diagnostics
 

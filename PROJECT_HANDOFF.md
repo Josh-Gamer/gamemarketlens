@@ -74,7 +74,13 @@ are recorded above; future retranslation remains user-operated and nonblocking.
 Chrome saved credentials remain authorized for normal expected-account sign-in.
 The in-progress image-lock correction is preserved separately for remaining
 items12/21; its local changes are not delivery or production adoption evidence.
-This planning slice's Git delivery and docs-only CI remain pending.
+The planning amendment was FF/pushed at02a9a0d015e2188b49c7b68af96ee13ee665c2f3.
+Docs-only CI37280285176/job111666524614 passed scope/required-step checks;
+runtime suites were scope-skipped, not new business acceptance. Goal remains
+active and reads the amended original objective file. Exact amendment/readback
+and original numbered disposition preservation passed. Unchanged public guides,
+architecture, positioning and sample classification need no behavior update;
+historical28-item orders below remain explicitly superseded observations.
 
 ## Earlier delivery receipts and observation-time limits
 
