@@ -19,7 +19,9 @@ digests and five-function delta. Credentials closed; resumed Render
 dep-db1m7q60tbcc73bh5m00 at7e62bbe Live08:47:56Z. Four Library covers and
 reopened Denshattack image return200; original Hollow Knight fallback remains404.
 Prior failures/image unknowns remain; no new live model/report, image authority
-or Auth0 mutation. Entry and lock priority is accepted; item29 follows.
+or Auth0 mutation. The adoption receipt8e44f75f672fc97cc4f9bf3a3b7cc24176f952bf
+was FF/pushed; docs-only CI37286788061/job111687463598 passed, runtime suites
+scope-skipped. Entry and lock priority is accepted; item29 follows.
 
 ## October5 UTC — Entry-parity closure and image-lock priority
 

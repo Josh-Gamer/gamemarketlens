@@ -30,6 +30,8 @@ and exact processes exited. Resumed Render dep-db1m7q60tbcc73bh5m00 at7e62bbe
 is Live08:47:56Z. A's four loaded Library covers and reopened Denshattack
 presentation return200; the old missing Hollow Knight image remains404.
 Lock correction is delivered and accepted within these bounds; next is item29.
+The adoption receipt was FF/pushed at8e44f75f672fc97cc4f9bf3a3b7cc24176f952bf;
+docs-only CI37286788061/job111687463598 passed. Runtime suites were scope-skipped.
 No live report/model call, Auth0 mutation, deadline extension or claim refill.
 
 The author's later October5 instruction orders: close the two entry repairs,
@@ -75,7 +77,7 @@ passed11277 backend cases/two existing skips,802-file Linux/win32 typing,
 1033-file Ruff format/check,1204 frontend/162 extension cases, all builds and
 the guarded two-path offline CLI. Render dep-db1jnmgae00c73fjuang was observed
 Live October5 at05:57:11Z with that exact commit. Local144 backend/20 frontend
-cases and current-schema SC11 restricted PG/HTTP separately passed four synthetic
+cases and then-current SC11 restricted PG/HTTP separately passed four synthetic
 save/reopen cases, cross-owner denial and unchanged originals; zero live model
 calls. Hosted Chinese 食蛇者 search still separates original/remake; the remake
 prepares with Wikidata Q118645540/Steam2417610 and Generate enabled. Independent
@@ -94,7 +96,8 @@ hosted purchase-confirmation language check passed within the primary record's
 bounds. User-established200% and deterministic reflows remain distinct evidence.
 The receipt/order update e6a54ab815dd30283300a7f1c84ff56927073b21 was fast-forwarded
 and pushed to main; this compact correction changes no runtime bytes.
-Schema r12lv0041/SC11, supplier limits and immutable exports remain unchanged.
+That checkpoint retained r12lv0041/SC11; current SC12 adoption is recorded above.
+Supplier limits and immutable exports remain unchanged.
 
 The author's October5 one-time [Goal/index amendment](docs/project/research-experience-backlog.md#approved-continuation-and-order)
 preserves item3 as completed, then finishes the two entry corrections' remaining
@@ -107,13 +110,13 @@ requirements, valid evidence and prior completed states are retained.
 Item29's target-tenant configuration is explicitly authorized; actual settings,
 shared entry wiring, CI/deployment and hosted three-language acceptance remain
 separate unverified gates. No tenant setting or runtime code changed in this
-planning slice; schema r12lv0041/SC11 and supplier boundaries remain.
+planning slice, which retained then-current r12lv0041/SC11 and supplier boundaries.
 The ten-distinct-game batch, old Hollow Knight automatic batches and former
 phase stop points stay cancelled. Existing CN/TW manual retry and PDF acceptance
 are recorded above; future retranslation remains user-operated and nonblocking.
 Chrome saved credentials remain authorized for normal expected-account sign-in.
-The in-progress image-lock correction is preserved separately for remaining
-items12/21; its local changes are not delivery or production adoption evidence.
+The later image-lock correction for items12/21 is now delivered and adopted,
+as recorded above; it precedes item29 under the author's latest order.
 The planning amendment was FF/pushed at02a9a0d015e2188b49c7b68af96ee13ee665c2f3.
 Docs-only CI37280285176/job111666524614 passed scope/required-step checks;
 runtime suites were scope-skipped, not new business acceptance. Goal remains
