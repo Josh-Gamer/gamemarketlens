@@ -34,7 +34,7 @@ export function canonicalScopeValid(scope: JointScope): boolean {
       "https://store.steampowered.com/app/" + selected.canonical_source_id + "/") &&
     binding.game_type === "base_game" && binding.edition === "base_game" &&
     scope.requested_streams.includes(stream!) && scope.steam_edition == null &&
-    (!igdb || !!igdb.selected_title && ["base_game", "unknown"].includes(igdb.game_type) && igdb.edition === "base_game");
+    (!igdb || !!igdb.selected_title && ["base_game", "unknown", "remake", "remaster", "port"].includes(igdb.game_type) && igdb.edition === "base_game");
 }
 export function nativeEdge(scope: JointScope, stream: "opencritic" | "itad"): "steam" | "wikidata" | "provider" | null {
   const binding = scope.bindings.find(b => b.stream === stream);

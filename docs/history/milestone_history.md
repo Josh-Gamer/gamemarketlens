@@ -2,6 +2,16 @@
 
 Status: bounded historical entries and compatibility navigation. The [handoff](../../PROJECT_HANDOFF.md) owns current adopted facts. Historical approvals/windows cannot be inherited.
 
+## October5 UTC — Verified Steam aliases and neutral derivative entry
+
+[The correction](../project/provider-entry-parity.md) carries verified titles
+through the IGDB/Wikidata Steam fallback and admits exact standalone remake,
+remaster and port auxiliary records consistently through preparation, collection
+and saved readers. Local144 backend/20 frontend cases, focused typing/typecheck
+and current-schema restricted PG/HTTP passed; four synthetic reports/eight mock
+model calls, zero live calls. Initial fixture/test failures remain recorded.
+Material delivery, full CI and deployment are pending in the rolling handoff.
+
 ## October5 UTC — Item3 purchase acceptance and revised continuation
 
 [The primary receipt](../project/edition-base-research.md#october5-final-item3-acceptance)

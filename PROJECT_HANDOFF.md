@@ -6,6 +6,15 @@ This is a rolling snapshot, not an append-only history. Start with [AGENTS](AGEN
 
 ## Fresh authority and baseline
 
+The [two-entry correction](docs/project/provider-entry-parity.md) is implemented
+on the approved feature branch from c722626. Local144 backend/20 frontend cases,
+focused typing, frontend typecheck and Ruff pass. Current-schema SC11 restricted
+PG/HTTP independently passed four synthetic generation/save/reopen cases,
+cross-owner denial and unchanged originals; zero live source/model calls.
+Material CI and deployment are not yet observed. The primary record preserves
+the initial reproducer, fixture/assertion mistakes and their exact resolution.
+No migration or presentation/layout change is introduced.
+
 Item3 [edition purchase research](docs/project/edition-base-research.md#october5-final-item3-acceptance)
 is delivered and accepted. Runtime52cc8fdd3c4a864685b963cb9a65225d674a4115
 passed full CI37263157119 and Render dep-db1ihajm8hqs73e2hap0 was Live October5

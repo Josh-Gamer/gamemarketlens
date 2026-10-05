@@ -74,7 +74,10 @@ def require_selected_profile(
         str(value.source_game_id) != binding.provider_id
         or value.title.casefold()
         != (binding.selected_title or selected.title).casefold()
-        or (profile.parent_game is not None and not extended)
+        or (
+            profile.parent_game is not None
+            and (not extended or selected.canonical_source != "IGDB")
+        )
         or (edition_context and binding.edition != "selected_edition")
         or (
             binding.edition == "selected_edition"

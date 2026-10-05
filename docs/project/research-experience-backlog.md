@@ -20,6 +20,10 @@ CN/TW retries are available for read-only acceptance. No automatic batch resumes
 The [Chinese subtitle and Steam title-alias correction](provider-title-recall.md)
 is recorded under items15/18/24/26, with exact-ID and version safeguards retained;
 its hosted acceptance is distinct from the later item3 purchase-price work.
+The subsequent [two-entry correction](provider-entry-parity.md) covers verified
+Steam aliases and neutral remake/remaster/port preparation, collection and
+saved-reader parity. Its local and restricted-database proof remains distinct
+from material CI, deployment and hosted observations in the handoff.
 
 | Item | Current disposition |
 | --- | --- |

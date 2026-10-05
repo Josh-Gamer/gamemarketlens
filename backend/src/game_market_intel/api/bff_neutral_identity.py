@@ -31,6 +31,7 @@ from game_market_intel.identity.wikidata_transport import (
 )
 from game_market_intel.research_reports.ids import create_research_object_id
 from game_market_intel.research_reports.joint_contract import (
+    NEUTRAL_IGDB_TYPES,
     STREAMS,
     BindingExclusion,
     JointBinding,
@@ -197,8 +198,10 @@ async def wiki_bindings(
             if (
                 not linked
                 or game_type is None
-                or game_type not in {"base_game", "unknown"}
+                or game_type not in NEUTRAL_IGDB_TYPES
                 or candidate.version_or_parent_context.parent_game is not None
+                or candidate.version_or_parent_context.version_parent is not None
+                or candidate.version_or_parent_context.version_title is not None
                 or reverse
                 and reverse != {qid}
             ):

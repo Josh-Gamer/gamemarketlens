@@ -67,7 +67,7 @@ def test_default_language_title_keeps_exact_steam_chain(
 ) -> None:
     monkeypatch.setattr(entry, "Wiki", DefaultLanguageWiki)
     chosen = fixtures.candidate(external=(("Steam", "124"),)).model_copy(
-        update={"entity_class": "remake"}
+        update={"entity_class": "DLC"}
     )
 
     def candidate(*, external: tuple[tuple[str, str], ...] = ()) -> IdentityCandidate:

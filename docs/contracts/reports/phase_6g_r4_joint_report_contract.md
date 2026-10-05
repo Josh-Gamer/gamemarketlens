@@ -62,6 +62,15 @@ Exact source IDs, canonical game verification, substantive evidence, immutable
 old bytes and all source-use/dispatch/session limits remain. Legacy, the finite
 trial and one-root scopes are unchanged.
 
+The October5 [entry-parity correction](../../project/provider-entry-parity.md)
+supersedes the neutral auxiliary IGDB base_game/unknown-only type restriction:
+an exact-ID standalone remake, remaster or port is also retained through
+preparation, collection and saved-report readers. Neutral parent/version
+contexts, reverse-ID conflicts and type/title drift remain rejected.
+The IGDB-to-Wikidata Steam fallback retains the same verified record's bounded
+title aliases; these never establish a cross-ID relationship. Canonical
+identities, existing exports, source permissions and schema remain unchanged.
+
 ## Original authority and decision
 
 Approved contract only, 2026-09-24 UTC, after the bounded Hollow Knight OpenCritic

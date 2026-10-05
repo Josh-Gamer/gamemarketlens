@@ -1,0 +1,785 @@
+{
+  "schema_version": "selected_joint_game_evidence_v1",
+  "family": "joint_game_evidence",
+  "descriptor": {
+    "descriptor_version": 1,
+    "operation": "research_report_joint_game_evidence_run",
+    "report_family": "joint_game_evidence",
+    "outer_schema": "selected_joint_game_evidence_v1",
+    "scope": {
+      "research_object": {
+        "title": "Clockwork Orchard",
+        "canonical_source": "Wikidata",
+        "canonical_source_id": "Q42",
+        "canonical_url": "https://www.wikidata.org/wiki/Q42",
+        "revision": 1,
+        "research_object_id": "game-e35e2ac061d0"
+      },
+      "requested_streams": [
+        "igdb",
+        "wikidata",
+        "steam_store",
+        "steam_reviews",
+        "opencritic",
+        "itad"
+      ],
+      "bindings": [
+        {
+          "stream": "igdb",
+          "provider_id": "1950",
+          "method": "official_cross_id",
+          "selected_title": "Clockwork Orchard",
+          "evidence_references": [
+            "synthetic:binding"
+          ],
+          "game_type": "remake",
+          "edition": "base_game",
+          "platform": "Windows",
+          "region": "US"
+        },
+        {
+          "stream": "wikidata",
+          "provider_id": "Q42",
+          "method": "canonical_wikidata",
+          "evidence_references": [
+            "synthetic:binding"
+          ],
+          "game_type": "base_game",
+          "edition": "base_game",
+          "platform": "Windows",
+          "region": "US"
+        }
+      ],
+      "use_versions": [
+        {
+          "stream": "igdb",
+          "version": "synthetic:use-v1",
+          "storage": true,
+          "model_text": true,
+          "model_metrics": true,
+          "display": true,
+          "export": true,
+          "retention_until": "2026-09-29T06:00:00Z"
+        },
+        {
+          "stream": "wikidata",
+          "version": "synthetic:use-v1",
+          "storage": true,
+          "model_text": true,
+          "model_metrics": true,
+          "display": true,
+          "export": true,
+          "retention_until": "2026-09-29T06:00:00Z"
+        },
+        {
+          "stream": "steam_store",
+          "version": "synthetic:use-v1",
+          "storage": true,
+          "model_text": true,
+          "model_metrics": true,
+          "display": true,
+          "export": true,
+          "retention_until": "2026-09-29T06:00:00Z"
+        },
+        {
+          "stream": "steam_reviews",
+          "version": "synthetic:use-v1",
+          "storage": true,
+          "model_text": true,
+          "model_metrics": true,
+          "display": true,
+          "export": true,
+          "retention_until": "2026-09-29T06:00:00Z"
+        },
+        {
+          "stream": "opencritic",
+          "version": "synthetic:use-v1",
+          "storage": true,
+          "model_text": true,
+          "model_metrics": true,
+          "display": true,
+          "export": true,
+          "retention_until": "2026-09-29T06:00:00Z"
+        },
+        {
+          "stream": "itad",
+          "version": "synthetic:use-v1",
+          "storage": true,
+          "model_text": true,
+          "model_metrics": true,
+          "display": true,
+          "export": true,
+          "retention_until": "2026-09-29T06:00:00Z"
+        }
+      ],
+      "locale": "en",
+      "country": "US",
+      "currency": "USD",
+      "price_platform": "Windows",
+      "shops": [
+        61,
+        35
+      ],
+      "review_strata": "english_schinese_positive_negative_first20_keep4_v1",
+      "critic_policy": "score_desc_asc_first10_keep5_unique_outlet_v1",
+      "limits_version": "joint_14_evidence_3_twitch_120_240_v1"
+    }
+  },
+  "report": {
+    "schema_version": "automatic_joint_game_report_v1",
+    "report_contract_version": "joint_game_report_v1",
+    "report_id": "report-23a69132fdaa",
+    "research_object": {
+      "title": "Clockwork Orchard",
+      "canonical_source": "Wikidata",
+      "canonical_source_id": "Q42",
+      "canonical_url": "https://www.wikidata.org/wiki/Q42",
+      "revision": 1,
+      "research_object_id": "game-e35e2ac061d0"
+    },
+    "source_records": [
+      {
+        "source_id": "src-b3ad51d5f4ff",
+        "stream": "igdb",
+        "provider_source_id": "1950",
+        "canonical_url": "https://www.igdb.com/games/synthetic-quest",
+        "attribution": "IGDB — third-party metadata",
+        "retrieved_at": "2026-10-05T05:24:41.741828Z",
+        "language": null,
+        "platform": "Windows",
+        "region": "US",
+        "content_sha256": "432169fc5c4bd5658837ef94efc93d710212a34468f1ba546bb8d84dd3877fdc",
+        "synthetic": true
+      },
+      {
+        "source_id": "src-06b8373d8a3f",
+        "stream": "wikidata",
+        "provider_source_id": "Q42",
+        "canonical_url": "https://www.wikidata.org/wiki/Q42",
+        "attribution": "Wikidata — community structured data (CC0)",
+        "retrieved_at": "2026-10-05T05:24:41.739414Z",
+        "language": null,
+        "platform": "Windows",
+        "region": "US",
+        "content_sha256": "2df3edbf0672b97dac6128d1dbea530e19504b375c7d88d67dc3b9fe9c458405",
+        "synthetic": true
+      }
+    ],
+    "structured_facts": [
+      {
+        "fact_id": "fact-e8a6147bae7b",
+        "source_id": "src-b3ad51d5f4ff",
+        "stream": "igdb",
+        "kind": "metadata",
+        "section_id": "game_profile",
+        "locator": "json:igdb_game_profile_source_v1#/first_release_date",
+        "statement": "IGDB reports the first release date as 2023-11-14 UTC.",
+        "language": null,
+        "polarity": null,
+        "model_eligible": true
+      },
+      {
+        "fact_id": "fact-ad0b51757598",
+        "source_id": "src-b3ad51d5f4ff",
+        "stream": "igdb",
+        "kind": "metadata",
+        "section_id": "game_profile",
+        "locator": "json:igdb_game_profile_source_v1#/platforms",
+        "statement": "IGDB lists platforms: PC (Microsoft Windows).",
+        "language": null,
+        "polarity": null,
+        "model_eligible": true
+      },
+      {
+        "fact_id": "fact-ee70543ba405",
+        "source_id": "src-b3ad51d5f4ff",
+        "stream": "igdb",
+        "kind": "metadata",
+        "section_id": "game_profile",
+        "locator": "json:igdb_game_profile_source_v1#/genres",
+        "statement": "IGDB lists genres: Adventure. IGDB reports game_type: Remake. IGDB reports game_status: Released.",
+        "language": null,
+        "polarity": null,
+        "model_eligible": true
+      },
+      {
+        "fact_id": "fact-ea5ed4cecc3e",
+        "source_id": "src-b3ad51d5f4ff",
+        "stream": "igdb",
+        "kind": "metadata",
+        "section_id": "core_experience_and_differentiation",
+        "locator": "json:igdb_game_profile_source_v1#/game_modes",
+        "statement": "IGDB lists game_modes: Single player.",
+        "language": null,
+        "polarity": null,
+        "model_eligible": true
+      },
+      {
+        "fact_id": "fact-65788a4572e6",
+        "source_id": "src-b3ad51d5f4ff",
+        "stream": "igdb",
+        "kind": "metadata",
+        "section_id": "core_experience_and_differentiation",
+        "locator": "json:igdb_game_profile_source_v1#/themes",
+        "statement": "IGDB lists themes: Fantasy.",
+        "language": null,
+        "polarity": null,
+        "model_eligible": true
+      },
+      {
+        "fact_id": "fact-50087108792a",
+        "source_id": "src-b3ad51d5f4ff",
+        "stream": "igdb",
+        "kind": "metadata",
+        "section_id": "core_experience_and_differentiation",
+        "locator": "json:igdb_game_profile_source_v1#/player_perspectives",
+        "statement": "IGDB lists player_perspectives: Third person.",
+        "language": null,
+        "polarity": null,
+        "model_eligible": true
+      },
+      {
+        "fact_id": "fact-1539fb86e9f5",
+        "source_id": "src-b3ad51d5f4ff",
+        "stream": "igdb",
+        "kind": "metadata_text",
+        "section_id": "product_positioning",
+        "locator": "/summary",
+        "statement": "A bounded synthetic profile.",
+        "language": null,
+        "polarity": null,
+        "model_eligible": true
+      },
+      {
+        "fact_id": "fact-d2d90119c5f6",
+        "source_id": "src-b3ad51d5f4ff",
+        "stream": "igdb",
+        "kind": "metadata_text",
+        "section_id": "core_experience_and_differentiation",
+        "locator": "/storyline",
+        "statement": "A synthetic journey.",
+        "language": null,
+        "polarity": null,
+        "model_eligible": true
+      },
+      {
+        "fact_id": "fact-596ac3f8a3d4",
+        "source_id": "src-06b8373d8a3f",
+        "stream": "wikidata",
+        "kind": "metadata_text",
+        "section_id": "product_positioning",
+        "locator": "/description",
+        "statement": "synthetic video game",
+        "language": "en",
+        "polarity": null,
+        "model_eligible": true
+      }
+    ],
+    "report_claims": [
+      {
+        "claim_id": "claim-f38493a1036a",
+        "section_id": "game_profile",
+        "statement": "IGDB reports the first release date as 2023-11-14 UTC.",
+        "fact_ids": [
+          "fact-e8a6147bae7b"
+        ],
+        "classification": "observation"
+      },
+      {
+        "claim_id": "claim-9a63160eb12e",
+        "section_id": "game_profile",
+        "statement": "IGDB lists platforms: PC (Microsoft Windows).",
+        "fact_ids": [
+          "fact-ad0b51757598"
+        ],
+        "classification": "observation"
+      },
+      {
+        "claim_id": "claim-b2eb1fe70d9a",
+        "section_id": "game_profile",
+        "statement": "IGDB lists genres: Adventure. IGDB reports game_type: Remake. IGDB reports game_status: Released.",
+        "fact_ids": [
+          "fact-ee70543ba405"
+        ],
+        "classification": "observation"
+      },
+      {
+        "claim_id": "claim-3a3898de0f45",
+        "section_id": "core_experience_and_differentiation",
+        "statement": "IGDB lists game_modes: Single player.",
+        "fact_ids": [
+          "fact-ea5ed4cecc3e"
+        ],
+        "classification": "observation"
+      },
+      {
+        "claim_id": "claim-b29a17cdf1e9",
+        "section_id": "core_experience_and_differentiation",
+        "statement": "IGDB lists themes: Fantasy.",
+        "fact_ids": [
+          "fact-65788a4572e6"
+        ],
+        "classification": "observation"
+      },
+      {
+        "claim_id": "claim-98a7983491e9",
+        "section_id": "core_experience_and_differentiation",
+        "statement": "IGDB lists player_perspectives: Third person.",
+        "fact_ids": [
+          "fact-50087108792a"
+        ],
+        "classification": "observation"
+      },
+      {
+        "claim_id": "claim-6555f742d4b7",
+        "section_id": "product_positioning",
+        "statement": "A bounded synthetic profile.",
+        "fact_ids": [
+          "fact-1539fb86e9f5"
+        ],
+        "classification": "observation"
+      },
+      {
+        "claim_id": "claim-776056c8945a",
+        "section_id": "core_experience_and_differentiation",
+        "statement": "A synthetic journey.",
+        "fact_ids": [
+          "fact-d2d90119c5f6"
+        ],
+        "classification": "observation"
+      },
+      {
+        "claim_id": "claim-fc2daf558e69",
+        "section_id": "product_positioning",
+        "statement": "synthetic video game",
+        "fact_ids": [
+          "fact-596ac3f8a3d4"
+        ],
+        "classification": "observation"
+      },
+      {
+        "claim_id": "claim-9ffa1bd1292b",
+        "section_id": "executive_summary",
+        "statement": "IGDB reports the first release date as 2023-11-14 UTC.",
+        "fact_ids": [
+          "fact-e8a6147bae7b"
+        ],
+        "classification": "observation"
+      }
+    ],
+    "sections": [
+      {
+        "section_id": "executive_summary",
+        "title": "Executive summary",
+        "status": "available",
+        "summary": "IGDB reports the first release date as 2023-11-14 UTC.",
+        "limitation": null,
+        "claim_ids": [
+          "claim-9ffa1bd1292b"
+        ],
+        "fact_ids": [
+          "fact-e8a6147bae7b"
+        ],
+        "source_ids": [
+          "src-b3ad51d5f4ff"
+        ]
+      },
+      {
+        "section_id": "game_profile",
+        "title": "Game profile",
+        "status": "available",
+        "summary": "IGDB reports the first release date as 2023-11-14 UTC.",
+        "limitation": "igdb: platform Windows, region US; retrieved 2026-10-05T05:24:41.741828+00:00. wikidata: platform Windows, region US; retrieved 2026-10-05T05:24:41.739414+00:00. Game bindings do not make platform/version observations equivalent. Metadata is descriptive, not comparative performance evidence. IGDB saves 1 projection limitations in igdb_projection; the exact-ID scope is source-local. Wikidata saves 1 field-level limitation events in wikidata_projection; missing labels remain unknown.",
+        "claim_ids": [
+          "claim-f38493a1036a",
+          "claim-9a63160eb12e",
+          "claim-b2eb1fe70d9a"
+        ],
+        "fact_ids": [
+          "fact-e8a6147bae7b",
+          "fact-ad0b51757598",
+          "fact-ee70543ba405"
+        ],
+        "source_ids": [
+          "src-b3ad51d5f4ff"
+        ]
+      },
+      {
+        "section_id": "product_positioning",
+        "title": "Product positioning",
+        "status": "available",
+        "summary": "A bounded synthetic profile.",
+        "limitation": null,
+        "claim_ids": [
+          "claim-6555f742d4b7",
+          "claim-fc2daf558e69"
+        ],
+        "fact_ids": [
+          "fact-1539fb86e9f5",
+          "fact-596ac3f8a3d4"
+        ],
+        "source_ids": [
+          "src-b3ad51d5f4ff",
+          "src-06b8373d8a3f"
+        ]
+      },
+      {
+        "section_id": "core_experience_and_differentiation",
+        "title": "Core experience and differentiation",
+        "status": "available",
+        "summary": "IGDB lists game_modes: Single player.",
+        "limitation": null,
+        "claim_ids": [
+          "claim-3a3898de0f45",
+          "claim-b29a17cdf1e9",
+          "claim-98a7983491e9",
+          "claim-776056c8945a"
+        ],
+        "fact_ids": [
+          "fact-ea5ed4cecc3e",
+          "fact-65788a4572e6",
+          "fact-50087108792a",
+          "fact-d2d90119c5f6"
+        ],
+        "source_ids": [
+          "src-b3ad51d5f4ff"
+        ]
+      },
+      {
+        "section_id": "strengths",
+        "title": "Strengths",
+        "status": "not_collected",
+        "summary": null,
+        "limitation": "No qualifying evidence supports this section. No outside facts or cross-source substitution were used.",
+        "claim_ids": [],
+        "fact_ids": [],
+        "source_ids": []
+      },
+      {
+        "section_id": "weaknesses_and_player_pain_points",
+        "title": "Weaknesses and player pain points",
+        "status": "not_collected",
+        "summary": null,
+        "limitation": "No qualifying evidence supports this section. No outside facts or cross-source substitution were used.",
+        "claim_ids": [],
+        "fact_ids": [],
+        "source_ids": []
+      },
+      {
+        "section_id": "player_feedback_themes",
+        "title": "Player feedback themes",
+        "status": "not_collected",
+        "summary": null,
+        "limitation": "No qualifying evidence supports this section. No outside facts or cross-source substitution were used.",
+        "claim_ids": [],
+        "fact_ids": [],
+        "source_ids": []
+      },
+      {
+        "section_id": "professional_critic_evaluation",
+        "title": "Professional critic evaluation",
+        "status": "not_collected",
+        "summary": null,
+        "limitation": "No qualifying evidence supports this section. No outside facts or cross-source substitution were used.",
+        "claim_ids": [],
+        "fact_ids": [],
+        "source_ids": []
+      },
+      {
+        "section_id": "pricing_and_promotions",
+        "title": "Pricing and promotions",
+        "status": "not_collected",
+        "summary": null,
+        "limitation": "No qualifying evidence supports this section. No outside facts or cross-source substitution were used.",
+        "claim_ids": [],
+        "fact_ids": [],
+        "source_ids": []
+      },
+      {
+        "section_id": "competitor_comparison",
+        "title": "Competitor comparison",
+        "status": "insufficient_evidence",
+        "summary": null,
+        "limitation": "No qualifying evidence supports this section. No outside facts or cross-source substitution were used.",
+        "claim_ids": [],
+        "fact_ids": [],
+        "source_ids": []
+      },
+      {
+        "section_id": "recent_developments",
+        "title": "Recent developments",
+        "status": "insufficient_evidence",
+        "summary": null,
+        "limitation": "No qualifying evidence supports this section. No outside facts or cross-source substitution were used.",
+        "claim_ids": [],
+        "fact_ids": [],
+        "source_ids": []
+      },
+      {
+        "section_id": "opportunities_and_risks",
+        "title": "Opportunities and risks",
+        "status": "insufficient_evidence",
+        "summary": null,
+        "limitation": "No qualifying evidence supports this section. No outside facts or cross-source substitution were used.",
+        "claim_ids": [],
+        "fact_ids": [],
+        "source_ids": []
+      },
+      {
+        "section_id": "agent_summary_and_next_checks",
+        "title": "Agent summary and next checks",
+        "status": "insufficient_evidence",
+        "summary": null,
+        "limitation": "Pending checks, not findings; further collection requires separate admission. Can missing/excluded streams (steam_store, steam_reviews, opencritic, itad) be resolved within their saved reason/use constraints? Do not substitute model knowledge. Which saved exclusions or unknown fields explain partial wikidata? Wikidata: which saved field limitations need checking before comparison? Comparison: which same-platform/genre candidates and comparable measures are needed? No rivals evidenced. Recent developments: which dated updates need independent evidence?",
+        "claim_ids": [],
+        "fact_ids": [],
+        "source_ids": []
+      },
+      {
+        "section_id": "evidence_and_limitations",
+        "title": "Evidence and limitations",
+        "status": "insufficient_evidence",
+        "summary": null,
+        "limitation": "Evidence limits, not game/market conclusions. Streams: received rows / excluded rows / retained facts (different units): igdb acquired/complete unknown/unknown/8; wikidata acquired/partial unknown/unknown/1; steam_store excluded/binding_absent unknown/unknown/unknown; steam_reviews excluded/binding_absent unknown/unknown/unknown; opencritic excluded/binding_absent unknown/unknown/unknown; itad excluded/binding_absent unknown/unknown/unknown. 9 facts retained; 9 cited in claims. Unselected facts remain in Evidence. Counts do not measure sentiment or source truth. Source-specific scope, sampling and time limits are in Game profile, Product positioning, Player feedback, Criticism and Pricing sections. No sales, revenue, population or causal market conclusion follows. Supplier outcome times are separate from retrieval; see typed critic update and offer observation times. Outcome supplier observation/update times are unknown.",
+        "claim_ids": [],
+        "fact_ids": [],
+        "source_ids": []
+      }
+    ],
+    "top_finding_claim_ids": [
+      "claim-9ffa1bd1292b"
+    ],
+    "provider_metadata": {
+      "provider": "mock",
+      "mode": "offline",
+      "extractor_model": "synthetic-model",
+      "extractor_prompt_version": "joint-game-evidence-extraction-v1",
+      "synthesizer_model": "synthetic-model",
+      "synthesizer_prompt_version": "joint-game-evidence-synthesis-v1",
+      "provider_call_count": 2
+    },
+    "generated_at": "2026-09-24T06:00:00Z",
+    "markdown": "# Clockwork Orchard\n\nJoint game evidence report — partial\n\nFive provider groups / six independent evidence streams.\n\n## Contents\n\n- [Executive summary](#executive-summary)\n- [Game profile](#game-profile)\n- [Product positioning](#product-positioning)\n- [Core experience and differentiation](#core-experience-and-differentiation)\n- [Strengths](#strengths)\n- [Weaknesses and player pain points](#weaknesses-and-player-pain-points)\n- [Player feedback themes](#player-feedback-themes)\n- [Professional critic evaluation](#professional-critic-evaluation)\n- [Pricing and promotions](#pricing-and-promotions)\n- [Competitor comparison](#competitor-comparison)\n- [Recent developments](#recent-developments)\n- [Opportunities and risks](#opportunities-and-risks)\n- [Agent summary and next checks](#agent-summary-and-next-checks)\n- [Evidence and limitations](#evidence-and-limitations)\n\n## Source coverage\n\n| Stream | Requested | Disposition | Coverage | Reason |\n| --- | --- | --- | --- | --- |\n| igdb | true | acquired | complete | substantive_evidence |\n| wikidata | true | acquired | partial | partial_evidence |\n| steam_store | true | excluded | not applicable | binding_absent |\n| steam_reviews | true | excluded | not applicable | binding_absent |\n| opencritic | true | excluded | not applicable | binding_absent |\n| itad | true | excluded | not applicable | binding_absent |\n\n## Executive summary\n\nSection: executive_summary; status: available\n\n- IGDB reports the first release date as 2023-11-14 UTC. [claim-9ffa1bd1292b; facts: fact-e8a6147bae7b]\n\n## Game profile\n\nSection: game_profile; status: available\n\n- IGDB reports the first release date as 2023-11-14 UTC. [claim-f38493a1036a; facts: fact-e8a6147bae7b]\n- IGDB lists platforms: PC &#40;Microsoft Windows&#41;. [claim-9a63160eb12e; facts: fact-ad0b51757598]\n- IGDB lists genres: Adventure. IGDB reports game&#95;type: Remake. IGDB reports game&#95;status: Released. [claim-b2eb1fe70d9a; facts: fact-ee70543ba405]\n\nLimitation: igdb: platform Windows, region US; retrieved 2026-10-05T05:24:41.741828+00:00. wikidata: platform Windows, region US; retrieved 2026-10-05T05:24:41.739414+00:00. Game bindings do not make platform/version observations equivalent. Metadata is descriptive, not comparative performance evidence. IGDB saves 1 projection limitations in igdb&#95;projection; the exact-ID scope is source-local. Wikidata saves 1 field-level limitation events in wikidata&#95;projection; missing labels remain unknown.\n\n## Product positioning\n\nSection: product_positioning; status: available\n\n- A bounded synthetic profile. [claim-6555f742d4b7; facts: fact-1539fb86e9f5]\n- synthetic video game [claim-fc2daf558e69; facts: fact-596ac3f8a3d4]\n\n## Core experience and differentiation\n\nSection: core_experience_and_differentiation; status: available\n\n- IGDB lists game&#95;modes: Single player. [claim-3a3898de0f45; facts: fact-ea5ed4cecc3e]\n- IGDB lists themes: Fantasy. [claim-b29a17cdf1e9; facts: fact-65788a4572e6]\n- IGDB lists player&#95;perspectives: Third person. [claim-98a7983491e9; facts: fact-50087108792a]\n- A synthetic journey. [claim-776056c8945a; facts: fact-d2d90119c5f6]\n\n## Strengths\n\nSection: strengths; status: not_collected\n\n\nLimitation: No qualifying evidence supports this section. No outside facts or cross-source substitution were used.\n\n## Weaknesses and player pain points\n\nSection: weaknesses_and_player_pain_points; status: not_collected\n\n\nLimitation: No qualifying evidence supports this section. No outside facts or cross-source substitution were used.\n\n## Player feedback themes\n\nSection: player_feedback_themes; status: not_collected\n\n\nLimitation: No qualifying evidence supports this section. No outside facts or cross-source substitution were used.\n\n## Professional critic evaluation\n\nSection: professional_critic_evaluation; status: not_collected\n\n\nLimitation: No qualifying evidence supports this section. No outside facts or cross-source substitution were used.\n\n## Pricing and promotions\n\nSection: pricing_and_promotions; status: not_collected\n\n\nLimitation: No qualifying evidence supports this section. No outside facts or cross-source substitution were used.\n\n## Competitor comparison\n\nSection: competitor_comparison; status: insufficient_evidence\n\n\nLimitation: No qualifying evidence supports this section. No outside facts or cross-source substitution were used.\n\n## Recent developments\n\nSection: recent_developments; status: insufficient_evidence\n\n\nLimitation: No qualifying evidence supports this section. No outside facts or cross-source substitution were used.\n\n## Opportunities and risks\n\nSection: opportunities_and_risks; status: insufficient_evidence\n\n\nLimitation: No qualifying evidence supports this section. No outside facts or cross-source substitution were used.\n\n## Agent summary and next checks\n\nSection: agent_summary_and_next_checks; status: insufficient_evidence\n\n\nLimitation: Pending checks, not findings; further collection requires separate admission. Can missing/excluded streams &#40;steam&#95;store, steam&#95;reviews, opencritic, itad&#41; be resolved within their saved reason/use constraints? Do not substitute model knowledge. Which saved exclusions or unknown fields explain partial wikidata? Wikidata: which saved field limitations need checking before comparison? Comparison: which same-platform/genre candidates and comparable measures are needed? No rivals evidenced. Recent developments: which dated updates need independent evidence?\n\n## Evidence and limitations\n\nSection: evidence_and_limitations; status: insufficient_evidence\n\n\nLimitation: Evidence limits, not game/market conclusions. Streams: received rows / excluded rows / retained facts &#40;different units&#41;: igdb acquired/complete unknown/unknown/8; wikidata acquired/partial unknown/unknown/1; steam&#95;store excluded/binding&#95;absent unknown/unknown/unknown; steam&#95;reviews excluded/binding&#95;absent unknown/unknown/unknown; opencritic excluded/binding&#95;absent unknown/unknown/unknown; itad excluded/binding&#95;absent unknown/unknown/unknown. 9 facts retained; 9 cited in claims. Unselected facts remain in Evidence. Counts do not measure sentiment or source truth. Source-specific scope, sampling and time limits are in Game profile, Product positioning, Player feedback, Criticism and Pricing sections. No sales, revenue, population or causal market conclusion follows. Supplier outcome times are separate from retrieval; see typed critic update and offer observation times. Outcome supplier observation/update times are unknown.\n- fact-e8a6147bae7b / src-b3ad51d5f4ff / json:igdb&#95;game&#95;profile&#95;source&#95;v1#/first&#95;release&#95;date: IGDB reports the first release date as 2023-11-14 UTC.\n- fact-ad0b51757598 / src-b3ad51d5f4ff / json:igdb&#95;game&#95;profile&#95;source&#95;v1#/platforms: IGDB lists platforms: PC &#40;Microsoft Windows&#41;.\n- fact-ee70543ba405 / src-b3ad51d5f4ff / json:igdb&#95;game&#95;profile&#95;source&#95;v1#/genres: IGDB lists genres: Adventure. IGDB reports game&#95;type: Remake. IGDB reports game&#95;status: Released.\n- fact-ea5ed4cecc3e / src-b3ad51d5f4ff / json:igdb&#95;game&#95;profile&#95;source&#95;v1#/game&#95;modes: IGDB lists game&#95;modes: Single player.\n- fact-65788a4572e6 / src-b3ad51d5f4ff / json:igdb&#95;game&#95;profile&#95;source&#95;v1#/themes: IGDB lists themes: Fantasy.\n- fact-50087108792a / src-b3ad51d5f4ff / json:igdb&#95;game&#95;profile&#95;source&#95;v1#/player&#95;perspectives: IGDB lists player&#95;perspectives: Third person.\n- fact-1539fb86e9f5 / src-b3ad51d5f4ff / /summary: A bounded synthetic profile.\n- fact-d2d90119c5f6 / src-b3ad51d5f4ff / /storyline: A synthetic journey.\n- fact-596ac3f8a3d4 / src-06b8373d8a3f / /description: synthetic video game\n- src-b3ad51d5f4ff: [IGDB — third-party metadata](<https://www.igdb.com/games/synthetic-quest>), retrieved 2026-10-05T05:24:41.741828+00:00; synthetic=true\n- src-06b8373d8a3f: [Wikidata — community structured data &#40;CC0&#41;](<https://www.wikidata.org/wiki/Q42>), retrieved 2026-10-05T05:24:41.739414+00:00; synthetic=true\n"
+  },
+  "outcomes": [
+    {
+      "stream": "igdb",
+      "requested": true,
+      "disposition": "acquired",
+      "coverage": "complete",
+      "reason": "substantive_evidence",
+      "attempt_at": "2026-09-24T06:00:00Z",
+      "started_at": "2026-09-24T06:00:00Z",
+      "ended_at": "2026-09-24T06:00:00Z",
+      "supplier_observed_at": null,
+      "supplier_updated_at": null,
+      "attempt_count": 4,
+      "authorized_dispatch_count": 4,
+      "observed_response_count": 4,
+      "supplier_internal_count": null,
+      "received_count": null,
+      "excluded_count": null,
+      "retained_count": 8,
+      "binding_reference": "00000000-0000-0000-0000-0000000000ab",
+      "use_grant_reference": "00000000-0000-0000-0000-0000000000ac",
+      "limitations": [
+        "\"One exact-ID IGDB game-profile source was collected; no second source or provider fallback was used.\""
+      ]
+    },
+    {
+      "stream": "wikidata",
+      "requested": true,
+      "disposition": "acquired",
+      "coverage": "partial",
+      "reason": "partial_evidence",
+      "attempt_at": "2026-09-24T06:00:00Z",
+      "started_at": "2026-09-24T06:00:00Z",
+      "ended_at": "2026-09-24T06:00:00Z",
+      "supplier_observed_at": null,
+      "supplier_updated_at": null,
+      "attempt_count": 2,
+      "authorized_dispatch_count": 2,
+      "observed_response_count": 2,
+      "supplier_internal_count": null,
+      "received_count": null,
+      "excluded_count": null,
+      "retained_count": 1,
+      "binding_reference": "00000000-0000-0000-0000-0000000000ab",
+      "use_grant_reference": "00000000-0000-0000-0000-0000000000ac",
+      "limitations": [
+        "Statement-local qualifiers and reference provenance are retained within declared bounds; references were not independently fetched; missing labels are not guessed."
+      ]
+    },
+    {
+      "stream": "steam_store",
+      "requested": true,
+      "disposition": "excluded",
+      "coverage": null,
+      "reason": "binding_absent",
+      "attempt_at": null,
+      "started_at": null,
+      "ended_at": null,
+      "supplier_observed_at": null,
+      "supplier_updated_at": null,
+      "attempt_count": 0,
+      "authorized_dispatch_count": 0,
+      "observed_response_count": 0,
+      "supplier_internal_count": null,
+      "received_count": null,
+      "excluded_count": null,
+      "retained_count": null,
+      "binding_reference": "00000000-0000-0000-0000-0000000000ab",
+      "use_grant_reference": null,
+      "limitations": [
+        "binding_absent"
+      ]
+    },
+    {
+      "stream": "steam_reviews",
+      "requested": true,
+      "disposition": "excluded",
+      "coverage": null,
+      "reason": "binding_absent",
+      "attempt_at": null,
+      "started_at": null,
+      "ended_at": null,
+      "supplier_observed_at": null,
+      "supplier_updated_at": null,
+      "attempt_count": 0,
+      "authorized_dispatch_count": 0,
+      "observed_response_count": 0,
+      "supplier_internal_count": null,
+      "received_count": null,
+      "excluded_count": null,
+      "retained_count": null,
+      "binding_reference": "00000000-0000-0000-0000-0000000000ab",
+      "use_grant_reference": null,
+      "limitations": [
+        "binding_absent"
+      ]
+    },
+    {
+      "stream": "opencritic",
+      "requested": true,
+      "disposition": "excluded",
+      "coverage": null,
+      "reason": "binding_absent",
+      "attempt_at": null,
+      "started_at": null,
+      "ended_at": null,
+      "supplier_observed_at": null,
+      "supplier_updated_at": null,
+      "attempt_count": 0,
+      "authorized_dispatch_count": 0,
+      "observed_response_count": 0,
+      "supplier_internal_count": null,
+      "received_count": null,
+      "excluded_count": null,
+      "retained_count": null,
+      "binding_reference": "00000000-0000-0000-0000-0000000000ab",
+      "use_grant_reference": null,
+      "limitations": [
+        "binding_absent"
+      ]
+    },
+    {
+      "stream": "itad",
+      "requested": true,
+      "disposition": "excluded",
+      "coverage": null,
+      "reason": "binding_absent",
+      "attempt_at": null,
+      "started_at": null,
+      "ended_at": null,
+      "supplier_observed_at": null,
+      "supplier_updated_at": null,
+      "attempt_count": 0,
+      "authorized_dispatch_count": 0,
+      "observed_response_count": 0,
+      "supplier_internal_count": null,
+      "received_count": null,
+      "excluded_count": null,
+      "retained_count": null,
+      "binding_reference": "00000000-0000-0000-0000-0000000000ab",
+      "use_grant_reference": null,
+      "limitations": [
+        "binding_absent"
+      ]
+    }
+  ],
+  "coverage": "partial",
+  "critic_evidence": null,
+  "pricing": null,
+  "igdb_projection": {
+    "canonical_title": "Clockwork Orchard",
+    "canonical_url": "https://www.igdb.com/games/synthetic-quest",
+    "developers": [],
+    "first_release_date": 1700000000,
+    "game_modes": [
+      "Single player"
+    ],
+    "game_status": "Released",
+    "game_type": "Remake",
+    "genres": [
+      "Adventure"
+    ],
+    "parent_game": null,
+    "platforms": [
+      "PC (Microsoft Windows)"
+    ],
+    "player_perspectives": [
+      "Third person"
+    ],
+    "projection_limitations": [
+      "One exact-ID IGDB game-profile source was collected; no second source or provider fallback was used."
+    ],
+    "publishers": [],
+    "release_dates": [],
+    "schema_version": "igdb_game_profile_source_v1",
+    "source_game_id": 1950,
+    "storyline": "A synthetic journey.",
+    "summary": "A bounded synthetic profile.",
+    "themes": [
+      "Fantasy"
+    ],
+    "version_parent": null,
+    "version_title": null
+  },
+  "wikidata_projection": {
+    "schema_version": "wikidata_game_profile_source_v1",
+    "qid": "Q42",
+    "canonical_title": "Clockwork Orchard",
+    "canonical_title_language": "en",
+    "canonical_url": "https://www.wikidata.org/wiki/Q42",
+    "description": "synthetic video game",
+    "description_language": "en",
+    "aliases": [],
+    "instance_of": [
+      {
+        "qid": "Q7889",
+        "entity_url": "https://www.wikidata.org/wiki/Q7889",
+        "label": null,
+        "label_language": null
+      }
+    ],
+    "publication_dates": [],
+    "developers": [],
+    "publishers": [],
+    "platforms": [],
+    "genres": [],
+    "series": [],
+    "game_modes": [],
+    "official_websites": [],
+    "titles": [],
+    "steam_application_ids": [],
+    "igdb_game_ids": [],
+    "projection_limitations": [
+      {
+        "code": "linked_item_labels_unavailable",
+        "detail": "Linked-item labels were unavailable for 1 requested QIDs."
+      }
+    ],
+    "statement_contexts": []
+  },
+  "markdown": "# Clockwork Orchard\n\nJoint game evidence report — partial\n\nFive provider groups / six independent evidence streams.\n\n## Contents\n\n- [Executive summary](#executive-summary)\n- [Game profile](#game-profile)\n- [Product positioning](#product-positioning)\n- [Core experience and differentiation](#core-experience-and-differentiation)\n- [Strengths](#strengths)\n- [Weaknesses and player pain points](#weaknesses-and-player-pain-points)\n- [Player feedback themes](#player-feedback-themes)\n- [Professional critic evaluation](#professional-critic-evaluation)\n- [Pricing and promotions](#pricing-and-promotions)\n- [Competitor comparison](#competitor-comparison)\n- [Recent developments](#recent-developments)\n- [Opportunities and risks](#opportunities-and-risks)\n- [Agent summary and next checks](#agent-summary-and-next-checks)\n- [Evidence and limitations](#evidence-and-limitations)\n\n## Source coverage\n\n| Stream | Requested | Disposition | Coverage | Reason |\n| --- | --- | --- | --- | --- |\n| igdb | true | acquired | complete | substantive_evidence |\n| wikidata | true | acquired | partial | partial_evidence |\n| steam_store | true | excluded | not applicable | binding_absent |\n| steam_reviews | true | excluded | not applicable | binding_absent |\n| opencritic | true | excluded | not applicable | binding_absent |\n| itad | true | excluded | not applicable | binding_absent |\n\n## Executive summary\n\nSection: executive_summary; status: available\n\n- IGDB reports the first release date as 2023-11-14 UTC. [claim-9ffa1bd1292b; facts: fact-e8a6147bae7b]\n\n## Game profile\n\nSection: game_profile; status: available\n\n- IGDB reports the first release date as 2023-11-14 UTC. [claim-f38493a1036a; facts: fact-e8a6147bae7b]\n- IGDB lists platforms: PC &#40;Microsoft Windows&#41;. [claim-9a63160eb12e; facts: fact-ad0b51757598]\n- IGDB lists genres: Adventure. IGDB reports game&#95;type: Remake. IGDB reports game&#95;status: Released. [claim-b2eb1fe70d9a; facts: fact-ee70543ba405]\n\nLimitation: igdb: platform Windows, region US; retrieved 2026-10-05T05:24:41.741828+00:00. wikidata: platform Windows, region US; retrieved 2026-10-05T05:24:41.739414+00:00. Game bindings do not make platform/version observations equivalent. Metadata is descriptive, not comparative performance evidence. IGDB saves 1 projection limitations in igdb&#95;projection; the exact-ID scope is source-local. Wikidata saves 1 field-level limitation events in wikidata&#95;projection; missing labels remain unknown.\n\n## Product positioning\n\nSection: product_positioning; status: available\n\n- A bounded synthetic profile. [claim-6555f742d4b7; facts: fact-1539fb86e9f5]\n- synthetic video game [claim-fc2daf558e69; facts: fact-596ac3f8a3d4]\n\n## Core experience and differentiation\n\nSection: core_experience_and_differentiation; status: available\n\n- IGDB lists game&#95;modes: Single player. [claim-3a3898de0f45; facts: fact-ea5ed4cecc3e]\n- IGDB lists themes: Fantasy. [claim-b29a17cdf1e9; facts: fact-65788a4572e6]\n- IGDB lists player&#95;perspectives: Third person. [claim-98a7983491e9; facts: fact-50087108792a]\n- A synthetic journey. [claim-776056c8945a; facts: fact-d2d90119c5f6]\n\n## Strengths\n\nSection: strengths; status: not_collected\n\n\nLimitation: No qualifying evidence supports this section. No outside facts or cross-source substitution were used.\n\n## Weaknesses and player pain points\n\nSection: weaknesses_and_player_pain_points; status: not_collected\n\n\nLimitation: No qualifying evidence supports this section. No outside facts or cross-source substitution were used.\n\n## Player feedback themes\n\nSection: player_feedback_themes; status: not_collected\n\n\nLimitation: No qualifying evidence supports this section. No outside facts or cross-source substitution were used.\n\n## Professional critic evaluation\n\nSection: professional_critic_evaluation; status: not_collected\n\n\nLimitation: No qualifying evidence supports this section. No outside facts or cross-source substitution were used.\n\n## Pricing and promotions\n\nSection: pricing_and_promotions; status: not_collected\n\n\nLimitation: No qualifying evidence supports this section. No outside facts or cross-source substitution were used.\n\n## Competitor comparison\n\nSection: competitor_comparison; status: insufficient_evidence\n\n\nLimitation: No qualifying evidence supports this section. No outside facts or cross-source substitution were used.\n\n## Recent developments\n\nSection: recent_developments; status: insufficient_evidence\n\n\nLimitation: No qualifying evidence supports this section. No outside facts or cross-source substitution were used.\n\n## Opportunities and risks\n\nSection: opportunities_and_risks; status: insufficient_evidence\n\n\nLimitation: No qualifying evidence supports this section. No outside facts or cross-source substitution were used.\n\n## Agent summary and next checks\n\nSection: agent_summary_and_next_checks; status: insufficient_evidence\n\n\nLimitation: Pending checks, not findings; further collection requires separate admission. Can missing/excluded streams &#40;steam&#95;store, steam&#95;reviews, opencritic, itad&#41; be resolved within their saved reason/use constraints? Do not substitute model knowledge. Which saved exclusions or unknown fields explain partial wikidata? Wikidata: which saved field limitations need checking before comparison? Comparison: which same-platform/genre candidates and comparable measures are needed? No rivals evidenced. Recent developments: which dated updates need independent evidence?\n\n## Evidence and limitations\n\nSection: evidence_and_limitations; status: insufficient_evidence\n\n\nLimitation: Evidence limits, not game/market conclusions. Streams: received rows / excluded rows / retained facts &#40;different units&#41;: igdb acquired/complete unknown/unknown/8; wikidata acquired/partial unknown/unknown/1; steam&#95;store excluded/binding&#95;absent unknown/unknown/unknown; steam&#95;reviews excluded/binding&#95;absent unknown/unknown/unknown; opencritic excluded/binding&#95;absent unknown/unknown/unknown; itad excluded/binding&#95;absent unknown/unknown/unknown. 9 facts retained; 9 cited in claims. Unselected facts remain in Evidence. Counts do not measure sentiment or source truth. Source-specific scope, sampling and time limits are in Game profile, Product positioning, Player feedback, Criticism and Pricing sections. No sales, revenue, population or causal market conclusion follows. Supplier outcome times are separate from retrieval; see typed critic update and offer observation times. Outcome supplier observation/update times are unknown.\n- fact-e8a6147bae7b / src-b3ad51d5f4ff / json:igdb&#95;game&#95;profile&#95;source&#95;v1#/first&#95;release&#95;date: IGDB reports the first release date as 2023-11-14 UTC.\n- fact-ad0b51757598 / src-b3ad51d5f4ff / json:igdb&#95;game&#95;profile&#95;source&#95;v1#/platforms: IGDB lists platforms: PC &#40;Microsoft Windows&#41;.\n- fact-ee70543ba405 / src-b3ad51d5f4ff / json:igdb&#95;game&#95;profile&#95;source&#95;v1#/genres: IGDB lists genres: Adventure. IGDB reports game&#95;type: Remake. IGDB reports game&#95;status: Released.\n- fact-ea5ed4cecc3e / src-b3ad51d5f4ff / json:igdb&#95;game&#95;profile&#95;source&#95;v1#/game&#95;modes: IGDB lists game&#95;modes: Single player.\n- fact-65788a4572e6 / src-b3ad51d5f4ff / json:igdb&#95;game&#95;profile&#95;source&#95;v1#/themes: IGDB lists themes: Fantasy.\n- fact-50087108792a / src-b3ad51d5f4ff / json:igdb&#95;game&#95;profile&#95;source&#95;v1#/player&#95;perspectives: IGDB lists player&#95;perspectives: Third person.\n- fact-1539fb86e9f5 / src-b3ad51d5f4ff / /summary: A bounded synthetic profile.\n- fact-d2d90119c5f6 / src-b3ad51d5f4ff / /storyline: A synthetic journey.\n- fact-596ac3f8a3d4 / src-06b8373d8a3f / /description: synthetic video game\n- src-b3ad51d5f4ff: [IGDB — third-party metadata](<https://www.igdb.com/games/synthetic-quest>), retrieved 2026-10-05T05:24:41.741828+00:00; synthetic=true\n- src-06b8373d8a3f: [Wikidata — community structured data &#40;CC0&#41;](<https://www.wikidata.org/wiki/Q42>), retrieved 2026-10-05T05:24:41.739414+00:00; synthetic=true\n"
+}

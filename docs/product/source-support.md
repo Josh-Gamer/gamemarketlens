@@ -46,7 +46,12 @@ official statement-local ID/URL map can disambiguate the main game. The selected
 record must independently match its ID, URL, type and reverse identifiers.
 All alternatives remain inspectable; incomplete maps and conflicts stay unbound.
 Native Wikidata preparation uses the existing one-record IGDB verification limit.
-See the [qualified-pair correction](../project/report-language-translations.md#concentrated-qualified-igdb-pair-correction--october3).
+Its auxiliary IGDB record can retain an independently verified remake, remaster
+or port as well as a base game. The exact ID, reverse identifiers and collected
+type must agree; neutral parent/version contexts remain excluded. Preparation,
+saved scopes and frontend readers use this same boundary. The IGDB-to-Wikidata
+Steam fallback also retains the exact record's bounded verified title aliases.
+See [entry parity](../project/provider-entry-parity.md) and the [qualified-pair correction](../project/report-language-translations.md#concentrated-qualified-igdb-pair-correction--october3).
 IGDB selection also supports remakes, remasters, ports, expanded games,
 standalone expansions, separately identified DLCs, expansions, episodes and
 editions. The selected ID/type/edition is preserved. An explicit, independently

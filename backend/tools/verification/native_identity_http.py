@@ -55,6 +55,7 @@ async def verify(
     edition=False,
     purchase=False,
     steam_review=False,
+    entry_parity=None,
 ):
     admin, runtime, url, roles, receiver, checker, owners = resources
 
@@ -237,6 +238,10 @@ async def verify(
 
             fixture = PurchaseFixtures()
     model = JointSdkMock()
+    if entry_parity is not None:
+        from tools.verification.provider_entry_parity_http import ParityFixtures
+
+        fixture = ParityFixtures()
     elapsed = [0.0]
     from game_market_intel.identity.transport import HttpxIgdbIdentityTransport
     from tools.verification.publication_asset_scenario import VisualScenario
@@ -247,14 +252,21 @@ async def verify(
     def deny(_request):
         raise AssertionError("Unexpected live/authentication request.")
 
+    identity_factory = (
+        NativeSupplementWiki
+        if supplement
+        else partial(Wiki, "igdb" if visuals else "name_only")
+    )
+    if entry_parity is not None:
+        from tools.verification.provider_entry_parity_http import ParityWiki
+
+        identity_factory = ParityWiki
     app = create_protected_app(
         values,
         factories=BffApplicationFactories(
             oidc_transport=lambda: httpx.MockTransport(deny),
             management_transport=lambda: httpx.MockTransport(deny),
-            wikidata_identity=NativeSupplementWiki
-            if supplement
-            else partial(Wiki, "igdb" if visuals else "name_only"),
+            wikidata_identity=identity_factory,
             igdb_transport=lambda: HttpxIgdbIdentityTransport(
                 transport=fixture.transport("igdb")
             ),
@@ -291,6 +303,14 @@ async def verify(
                     traceback.print_exception,
                 ):
                     return await client.post(path, json=body, headers=headers[index])
+
+            if entry_parity is not None:
+                from tools.verification.provider_entry_parity_http import (
+                    verify as verify_parity,
+                )
+
+                await verify_parity(client, post, headers, fixture, model, entry_parity)
+                return
 
             if steam_review:
                 from tools.verification.steam_identity_http import verify as review

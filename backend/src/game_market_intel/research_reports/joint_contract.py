@@ -99,6 +99,9 @@ type JointGameType = Literal[
     "version",
     "single_game_bundle",
 ]
+NEUTRAL_IGDB_TYPES: frozenset[JointGameType] = frozenset(
+    {"base_game", "unknown", "remake", "remaster", "port"}
+)
 
 
 class JointBinding(Closed):
@@ -324,12 +327,12 @@ class JointScope(Closed):
             and igdb is not None
             and (
                 igdb.selected_title is None
-                or igdb.game_type not in {"base_game", "unknown"}
+                or igdb.game_type not in NEUTRAL_IGDB_TYPES
                 or igdb.edition != "base_game"
             )
         ):
             raise ValueError(
-                "Auxiliary IGDB requires its own verified base-game title."
+                "Auxiliary IGDB requires its own verified standalone-game title."
             )
         if all(s in bindings for s in ("steam_store", "steam_reviews")) and (
             bindings["steam_store"].provider_id != bindings["steam_reviews"].provider_id

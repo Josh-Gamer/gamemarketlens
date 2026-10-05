@@ -28,6 +28,7 @@ from game_market_intel.research_reports.joint_contract import (
     OutcomeReason,
     Stream,
 )
+from game_market_intel.sources.source_title_aliases import retained_title_aliases
 from game_market_intel.sources.wikidata_igdb_links import exact_igdb_link
 
 
@@ -201,6 +202,11 @@ async def _selected_wikidata_binding(
                 stream=stream,
                 provider_id=app_id,
                 selected_title=base.title if base else scope.research_object.title,
+                verified_title_aliases=(
+                    retained_title_aliases(row.titles)
+                    if stream == "steam_store"
+                    else ()
+                ),
                 method="official_cross_id",
                 evidence_references=(
                     f"wikidata:{qid}/igdb:{igdb}",
