@@ -115,7 +115,26 @@ it("keeps report scope separate and adopts a website switch without starting aut
   expect(document.documentElement.lang).toBe("zh-TW");
   expect(fetcher.mock.calls.filter(([url]) => String(url).endsWith("/sign-in"))).toHaveLength(1);
 });
-it.each(["en", "zh-CN", "zh-TW", "fr", "", "zh-CN en"])("bounds the shared transport locale %s", async raw => {
+it.each([
+  { stored: null, browser: "en-US", expected: "en" },
+  { stored: "unsupported", browser: "zh-Hans", expected: "zh-CN" },
+  { stored: "zh-CN en", browser: "zh-Hant-TW", expected: "zh-TW" },
+])("uses safe website fallback $expected for invalid/missing storage", async ({ stored, browser, expected }) => {
+  if (stored !== null) localStorage.setItem(LANGUAGE_STORAGE_KEY, stored);
+  vi.spyOn(navigator, "languages", "get").mockReturnValue([browser]);
+  const { account, fetcher } = transport();
+  render(<InterfaceLanguageProvider><AccountSessionProvider account={account}>
+    <AccountControls expanded />
+  </AccountSessionProvider></InterfaceLanguageProvider>);
+  await waitFor(() => expect(account.snapshot().status).toBe("anonymous"));
+  fireEvent.click(screen.getByRole("button", { name: formatUi("Sign in", expected as InterfaceLanguage) }));
+  await waitFor(() => expect(fetcher.mock.calls.filter(([url]) => String(url).endsWith("/sign-in"))).toHaveLength(1));
+  const call = fetcher.mock.calls.find(([url]) => String(url).endsWith("/sign-in"))!;
+  expect(JSON.parse(String(call[1]?.body))).toEqual({ ui_locale: expected });
+  expect(document.documentElement.lang).toBe(expected);
+});
+
+it.each(["en", "zh-CN", "zh-TW", "fr", "", "zh-CN en"])("bounds shared transport locale %s", async raw => {
   const { account, fetcher } = transport();
   account.setAuthorizationLanguage(raw as InterfaceLanguage);
   await account.startAuthorization("signUp", vi.fn());

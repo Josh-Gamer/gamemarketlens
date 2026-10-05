@@ -87,7 +87,17 @@ value; CSS widths are not proof of it.
 - Brand suite initially passed76/77; its expected file count needed to include the
   newly admitted logo. Updated exact count15 plus SVG MIME/color checks; all16
   owning brand cases passed. Existing graph-negative and HTTP delivery cases passed.
-- Strict mypy passed all10 affected backend production/test files.
+- Full material CI37292703617/job111706627579 at a92bf3902242c6add2cc967ee914b81bd287df80
+  passed typing/lint but found six stale integration/resource expectations:
+  four controlled-navigation tuples omitted ui_locales, the public route inventory
+  omitted the login SVG, and the full-font pack count was48 instead of49.
+  Other11346 backend cases passed with two existing skips; later gates did not run.
+  Corrected exact expectations retain all security/byte checks; all96 owning
+  cases and three-file Ruff pass. Three additional end-to-end preference fallback
+  cases bring the login-language suite to25 passing cases. Corrected full CI
+  remains required. G17U/G18B now explicitly point to the narrow prefix/body
+  supersession instead of silently leaving their historical empty-body wording.
+- Strict mypy passed all10 initially affected backend production/test files.
 - An initial interpreter metadata probe used the wrong distribution name and
   failed before tests; the actual `game-market-intelligence-agent` editable root
   and exact interpreter were subsequently verified. No dependency repair/install.

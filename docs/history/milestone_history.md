@@ -10,8 +10,11 @@ of report language. Focused auth/frontend/brand checks, strict typing and protec
 build pass; initial test/type/count failures remain recorded. External Auth0
 languages en/zh-CN/zh-TW with default en were saved/read back and custom text
 localized. A separate transparent Deep teal G retains the original logo geometry.
-Material CI/deployment, logo configuration and actual hosted acceptance remain
-required. No new accounts, model calls, schema change or cancelled batch.
+Initial FF/pushed a92bf3902242c6add2cc967ee914b81bd287df80 CI37292703617 failed
+six stale tuple/resource expectations;11346 backend cases passed/two skipped.
+The exact correction passes96 owning backend and25 login-language cases;
+complete corrected CI, deployment and hosted acceptance remain required.
+No new accounts, model calls, schema change or cancelled batch.
 
 ## October5 UTC — Saved-image configuration read contention
 

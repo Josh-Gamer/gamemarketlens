@@ -107,7 +107,7 @@ def test_full_regional_pack_is_hash_bound_and_admitted(tmp_path: Path) -> None:
     _regional_bundle(tmp_path)
     loaded = web_bundle.load_protected_bundle(tmp_path)
     assert sum(len(item.content) for item in loaded.values()) > 8 * 1024 * 1024
-    assert len(loaded) == 48
+    assert len(loaded) == 49
     assert all(
         item.media_type == "font/woff"
         for name, item in loaded.items()

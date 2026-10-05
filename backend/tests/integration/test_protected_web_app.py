@@ -72,6 +72,7 @@ def test_public_shell_resources_and_exact_bff_operations(
             "/methodology",
             "/reports/{report_id}",
             "/gmi-mark.svg",
+            "/gmi-login-mark.svg",
             "/favicon.ico",
             "/apple-touch-icon.png",
             "/icon-192.png",

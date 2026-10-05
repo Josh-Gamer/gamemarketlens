@@ -75,7 +75,7 @@ def test_navigation_only_removes_signup_hint(enabled: bool, intent_kind: str) ->
     )
     assert result.outcome is OidcAuthorizationAdaptationOutcome.AVAILABLE
     assert result.redirect_intent is not None and generic.redirect_intent is not None
-    prefix = [("connection", profile.connection_name)]
+    prefix = [("connection", profile.connection_name), ("ui_locales", "en")]
     if intent_kind == "sign_up":
         if not enabled:
             prefix.append(("screen_hint", "signup"))

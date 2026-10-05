@@ -88,7 +88,14 @@ Session routes use neither provider operations nor authentication rate buckets.
 
 ## 3. HTTP, authorization URL and Cookie contracts
 
-Initiation is query-free, parameter-free application/json and a strict empty JSON
+October5 item29 narrowly supersedes the original empty-body and decoration
+wording below: sign-in/sign-up admit the optional finite website `ui_locale`,
+and Auth0 receives `ui_locales` after `connection`, before the unchanged
+standard eight parameters. Existing recent-auth sign-in intent fields remain.
+See [current login-language contract and evidence](../../project/auth0-login-languages.md).
+All other framing, signed-intent, callback, cookie and security bounds remain.
+
+The original initiation is query-free, parameter-free application/json and a strict empty JSON
 object with optional JSON whitespace. G18A's bounds remain: 128 raw header fields,
 32,768 header bytes, 8,192 Cookie bytes/128 pairs, 1,024 body bytes and a five-second
 body deadline. Header multiplicity, framing, HTTPS/Host/exact target and method

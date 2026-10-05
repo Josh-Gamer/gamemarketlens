@@ -12,8 +12,11 @@ regressions. Local497 auth,78 existing frontend,22 new language,30 descriptor
 and77 brand/bundle cases pass, with affected typing/lint and protected build.
 Auth0 en/zh-CN/zh-TW/default-en configuration is saved and independently read
 back; custom text is localized. The separate transparent Deep teal G preserves
-the original geometry. Material CI/deployment, external logo save and actual
-hosted language/callback/reflow acceptance are still required. No model/report
+the original geometry. Initial material a92bf3902242c6add2cc967ee914b81bd287df80
+was FF/pushed; CI37292703617 found six stale tuple/resource expectations after
+11346 backend passes/two skips. The corrected96 owning cases and25 login-language
+cases pass; complete corrected CI, deployment, external logo save and actual
+hosted language/callback/reflow acceptance remain required. No model/report
 call, account/security/schema change or cancelled batch is introduced.
 
 The [saved-image lock repair](docs/project/saved-image-read-concurrency.md)

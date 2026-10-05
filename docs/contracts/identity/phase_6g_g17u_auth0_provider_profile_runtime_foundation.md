@@ -120,8 +120,11 @@ The endpoint passes existing redirect validation plus query-free HTTPS lexical
 narrowing, including bare delimiter, userinfo, control, whitespace, backslash,
 malformed percent escape and illegal URI representation rejection. It is never
 repaired. Extra, missing, duplicate, reordered or predecorated parameters reject.
-Sign-in prepends only `connection=profile.connection_name`. Sign-up prepends
-`connection`, `screen_hint=signup`, `prompt=login`, then the same eight values.
+The original sign-in prepends only `connection=profile.connection_name`. Sign-up
+prepends `connection`, `screen_hint=signup`, `prompt=login`, then the same eight
+values. October5 [item29](../../project/auth0-login-languages.md) adds one finite
+website `ui_locales` parameter after `connection` for both intents. This narrowly
+supersedes only the prefix list; exact generic eight-value validation remains.
 No caller-controlled extra query map, audience, resource, organization,
 invitation, hint, prompt or refresh scope is introduced.
 
