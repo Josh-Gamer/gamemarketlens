@@ -71,3 +71,41 @@ breakpoint, modal or navigation changes. No new real200% or PDF acceptance is
 claimed or triggered. Hosted search/selection/preparation still requires
 post-deployment verification. Exact delivery, CI and online receipts are owned
 by the current handoff and short ledger correction.
+
+## First delivery and native-language residual
+
+Material2446e352c8c51e90dd2130498db9e8e61a62122e passed full
+CI37331214812/job111834493085:11534 backend/two existing skips,
+814-file Linux/win32 typing,1048-file formatting, Ruff and guarded CLI;
+103 frontend files/1235 tests and15 extension files/162 tests plus builds.
+Exact Render dep-db1s498473hc739g097g was observed Live at15:30 UTC October5.
+English search retained eight records in seven distinct matches. Base19562
+prepared at15:32:27Z with all six streams and no exclusions. Deluxe41626
+prepared at15:33:27Z with IGDB, Steam Store/Reviews and ITAD; OpenCritic
+was no_data, not identity_conflict. Its edition/base pricing distinction
+remained explicit. Chinese name search also returned the strong base pair.
+Inventory stayed3; no report or model call occurred. The Deluxe screenshot
+is JPEG SHA256 c42a08d5c7111ce5caa8c5d0c573a297332a9137b93cdbd3db2e71548c51340e.
+
+The separate exact-QID Chinese entry still returned409 at15:35:36Z,
+diagnostic8d53c925-253f-49e1-870f-88ce59564d54, identity_conflict.
+This prevents treating the first deployment as complete native-entry acceptance.
+A bounded public labels-only diagnostic confirmed that wbgetentities rejects
+mixed-case zh-CN and zh-Hans as unrecognized language parameters and returns
+English-only terms. Lowercase zh-cn/zh-hans returns 生化危机7;
+zh-tw/zh-hant returns 惡靈古堡7：生化危機 for the same Q24577667.
+Search already lowercased its language, but enrichment/native preparation did not.
+
+The shared enrichment transport now lowercases only the outbound provider
+language key. BCP47 UI/report locales, selected titles, IDs, finite language
+maps, response caps, permits and request counts stay unchanged.
+The same client serves ordinary/private discovery and exact native preparation.
+The added provider-shaped regression runs the real transport parameter builder
+and complete neutral preparation, verifying English/Simplified/Traditional
+success, locale/title preservation through scope serialization, and unrelated
+title rejection. Two script-code transport cases cover zh-Hans/zh-Hant.
+Local107 focused tests pass; two-file strict typing and Ruff pass. Initial
+red feedback also found a test-only selected_title/title field typo; that and
+one long line were corrected. A wrong relative marker-listing path was corrected;
+the schema2 Setup marker and exact editable authority were confirmed.
+Full follow-up material CI/deployment/native-entry checks remain pending.

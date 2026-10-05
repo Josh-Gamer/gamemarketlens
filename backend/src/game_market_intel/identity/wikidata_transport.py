@@ -210,7 +210,12 @@ class HttpxWikidataIdentityClient:
             or any(_QID.fullmatch(qid) is None for qid in qids)
         ):
             raise WikidataTransportResponseInvalidError
-        languages = "en|mul" if language == "en" else f"{language}|en|mul"
+        # Action API language keys are lowercase, unlike BCP47 UI tags. An
+        # unrecognized mixed-case code silently omits the localized terms.
+        provider_language = language.lower()
+        languages = (
+            "en|mul" if provider_language == "en" else f"{provider_language}|en|mul"
+        )
         return await self._request(
             "match_enrichment",
             (

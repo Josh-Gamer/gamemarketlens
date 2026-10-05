@@ -16,7 +16,7 @@ from game_market_intel.identity.wikidata_transport import (
     WikidataHttpResponse,
     WikidataStage,
 )
-from game_market_intel.research_reports.joint_contract import JointScope
+from game_market_intel.research_reports.joint_contract import JointScope, JointStop
 from game_market_intel.research_reports.steam_cross_id import wikidata_steam_cross_id
 from game_market_intel.sources.steam_store_html import (
     SteamStoreHtmlProjectionError,
@@ -121,7 +121,7 @@ def test_default_language_title_keeps_exact_steam_chain(
             )
 
 
-@pytest.mark.parametrize("language", ["en", "zh-CN", "zh-TW"])
+@pytest.mark.parametrize("language", ["en", "zh-CN", "zh-TW", "zh-Hans", "zh-Hant"])
 def test_enrichment_requests_default_language_in_same_bounded_call(
     language: str,
 ) -> None:
@@ -135,7 +135,7 @@ def test_enrichment_requests_default_language_in_same_bounded_call(
         ) -> WikidataHttpResponse:
             assert stage == "match_enrichment"
             assert dict(params)["languages"] == (
-                "en|mul" if language == "en" else f"{language}|en|mul"
+                "en|mul" if language == "en" else f"{language.lower()}|en|mul"
             )
             assert dict(params)["ids"] == "Q42"
             assert timeout_seconds == 8
@@ -151,6 +151,79 @@ def test_enrichment_requests_default_language_in_same_bounded_call(
     )
     assert omitted == 0 and failures == ()
     assert "CLOCKWORK ORCHARD Δ" in rows[0].titles
+
+
+@pytest.mark.parametrize(
+    ("language", "title"),
+    [("en", "Clockwork Orchard"), ("zh-CN", "发条果园"), ("zh-TW", "發條果園")],
+)
+@pytest.mark.parametrize("wrong_title", [False, True])
+def test_native_entry_uses_provider_language_case_without_changing_scope(
+    monkeypatch: pytest.MonkeyPatch, language: str, title: str, wrong_title: bool
+) -> None:
+    calls: list[tuple[str, float]] = []
+
+    class ProviderWire(HttpxWikidataIdentityClient):
+        def __init__(self, kind: str) -> None:
+            super().__init__()
+            self.kind = kind
+
+        async def _request(
+            self,
+            stage: WikidataStage,
+            params: tuple[tuple[str, str], ...],
+            *,
+            timeout_seconds: float,
+        ) -> WikidataHttpResponse:
+            assert stage == "match_enrichment"
+            assert dict(params)["ids"] == "Q42"
+            requested = dict(params)["languages"].split("|")[0]
+            calls.append((requested, timeout_seconds))
+            response = await Wiki(self.kind).get_match_entities(
+                ("Q42",), "en", timeout_seconds=timeout_seconds
+            )
+            payload = json.loads(response.body)
+            # The Action API recognizes lowercase keys only. Uppercase codes
+            # return HTTP200 with English-only terms, as the live failure did.
+            localized = {"zh-cn": "发条果园", "zh-tw": "發條果園"}.get(requested)
+            if localized is not None:
+                payload["entities"]["Q42"]["labels"][requested] = {
+                    "language": requested,
+                    "source-language": "zh" if requested == "zh-cn" else "zh-hant",
+                    "value": localized,
+                }
+            body = json.dumps(payload).encode("utf-8")
+            return WikidataHttpResponse(
+                200, "application/json", str(len(body)), False, body
+            )
+
+    monkeypatch.setattr(entry, "Wiki", ProviderWire)
+    admission = entry.PreparedAdmission()
+    selected = entry.selection().model_copy(
+        update={
+            "language": language,
+            "selected_title": title + " II" if wrong_title else title,
+        }
+    )
+
+    async def prepare() -> None:
+        result = await prepare_neutral(
+            entry.runtime(admission), fixtures.OWNER, selected
+        )
+        assert result.bound_streams == ("wikidata",)
+        assert result.fresh_source_requests == 1
+        assert result.report_generated is False
+
+    if wrong_title:
+        with pytest.raises(JointStop, match="identity_conflict"):
+            asyncio.run(prepare())
+        assert admission.scopes == []
+    else:
+        asyncio.run(prepare())
+        saved = JointScope.model_validate_json(admission.scopes[-1].model_dump_json())
+        assert saved.locale == language
+        assert saved.research_object.title == title
+    assert calls == [(language.lower(), 8)]
 
 
 @pytest.mark.parametrize("field", ["labels", "aliases"])

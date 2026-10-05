@@ -7,25 +7,19 @@ This is a rolling snapshot, not an append-only history. Start with [AGENTS](AGEN
 ## Fresh authority and baseline
 
 [Resident Evil7 follow-up](docs/project/resident-evil7-identity-followup.md)
-is the current authorized slice, before the all30-item final handoff.
-The hosted base19562, Deluxe41626 and Wikidata Q24577667 conflict was reproduced
-on0faddf8c. Complete source ID/slug pairs were rejected because the English label
-contains a colon. Subtitle separators now preserve all words/digits; base and
-Deluxe stay distinct, and Wikidata-only selection still requires fresh exact-ID
-preparation. Reverse fan-out now has correctly directed three-language wording.
-Local Windows115 focused backend cases, three UI text cases, four-file strict
-typing, frontend typing and Ruff pass. Full material CI, deployment and actual
-hosted selection/preparation are still pending; Goal is not complete.
-No report/model, schema/role/custody changes or canceled-batch resumption.
-The final-audit draft and its related documentation edits are retained separately
-for delivery after this repair, as the user explicitly requested.
+is the current authorized slice before the all30-item handoff.
+Material2446e35 passed full CI37331214812 and exact Render
+dep-db1s498473hc739g097g was observed Live15:30 UTC October5.
+Hosted base19562 and Deluxe41626 selection/preparation pass, distinct editions
+remain intact, and three-language conflict direction text is corrected.
+The additional Chinese native-QID entry exposed a second defect: mixed-case
+Wikidata language keys silently omitted Chinese terms. The shared transport
+now lowercases its provider key, preserving UI/report locale and strict IDs.
+Local107 focused tests, two-file strict typing and Ruff pass. Follow-up full
+CI/deployment/hosted native-entry acceptance are pending; Goal remains active.
+No report/model or schema/custody changes; the final-audit draft is retained
+separately for delivery after this repair.
 
-Item3's accepted edition/price scope, earlier entry parity, SC12 image delivery,
-Auth0 languages and item30 keep their dated receipts. The RE7 residual does not
-erase those observations. Stage C material a569c1485dbd6e0b44a7a1993f61dbbaa32d3ab3
-passed CI37319717236 and Render dep-db1qou0jo6nc73atnds0 Live13:57:49Z October5.
-Production pg_trgm stays disabled; public registration/research and Release
-gates remain outside this Goal. Earlier dated context follows.
 [Item30 Stage A](docs/project/multilingual-discovery-improvements.md#stage-a--mirage-regional-official-name-gap)
 Mirage regional-title recovery is delivered at
 932d87c798d60652c29f096f9b5a0b7d085a21a3. Full
