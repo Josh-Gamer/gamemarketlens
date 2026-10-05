@@ -28,9 +28,17 @@ base/Deluxe selection;3f4e302 corrected native Chinese provider language keys.
 Full CI37336295371 passed11542 backend/two skips,814 dual-platform type files;
 Render dep-db1sj85ckfvc73e5gab0 Live16:02:19Z. Exact Q24577667 CN/TW
 preparations128/129 both returned all six bindings/no exclusions, inventory3.
-Fresh native fetch/main/origin/FETCH_HEAD and connector agree onfa7ddc90
-before this final documentation slice. Material CI and the compact delivery correction are
-still to complete. No runtime/schema/role/provider/custody changes in this audit.
+Final report material c750af9f51125400b1d78fce8f74ae3400b1257d is pushed.
+CI37339623520/job111863088150 passed11542 backend/two existing skips,
+814-file Linux/win32 typing,1048-file format, Ruff, two guarded CLI outputs
+with zero provider calls,1235 frontend/162 extension tests, typechecks and builds.
+Render dep-db1svag473hc739hfcsg reached Live16:27:46Z October5 on that exact SHA.
+All30 headings,38 cited commit ancestors, local links and UTF-8/LF passed static
+review. Native fetch/direct remote/main/origin/FETCH_HEAD and connector agreed.
+The report is delivered as44070 bytes with SHA256
+676084cbc353499eb8c30e2df64d9686c4472f3bdc60e071636bc73dd4b442b4.
+This compact two-file correction closes delivery status without a self-referential
+future SHA. No runtime/schema/role/provider/custody changes in this audit.
 Cancelled ten-game and old Hollow Knight automatic batches stay cancelled.
 Historical unknowns/unrun gates and user-owned wording retries are not passes;
 this Goal does not authorize public registration, broader research or a Release.

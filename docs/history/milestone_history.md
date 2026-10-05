@@ -22,7 +22,17 @@ Initial oversized new-file command failed Windows206 before file creation;
 bounded direct literal creation/readback succeeded. Missing historical sample/
 history filenames were resolved to their current owners; no evidence was lost.
 Local runtime/browser/200% suites are not rerun for this Markdown-only audit;
-extension README remains a business CI input. Material delivery remains pending.
+extension README remains a business CI input. Material
+c750af9f51125400b1d78fce8f74ae3400b1257d is pushed; CI37339623520/
+job111863088150 passed11542 backend/two skips,814 dual-platform type files,
+1048 formatted files, Ruff, guarded two-path CLI/zero provider calls,
+1235 frontend/162 extension tests, typechecks and builds. Exact Render
+dep-db1svag473hc739hfcsg is Live16:27:46Z October5. The30-item report is
+44070 bytes, SHA256 676084cbc353499eb8c30e2df64d9686c4472f3bdc60e071636bc73dd4b442b4.
+Static numbering/links/38 commit ancestors and native/connector authority passed;
+public stale wording is either corrected, legitimate history or unrelated.
+This compact two-file status correction completes the selected direct path;
+no PR/tag/Release, canceled batches or new live research.
 
 ## October5 UTC — Resident Evil7 selection and native-language acceptance
 
