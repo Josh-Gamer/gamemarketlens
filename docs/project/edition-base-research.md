@@ -64,8 +64,10 @@ Old reports keep their previous meaning and immutable exports.
 Focused offline, restricted task-PG/HTTP, keyboard/reflow and synthetic PDF gates
 passed; dated CI/deployment receipts and failures follow below. Hosted Deluxe
 identity preparation and purchase prices passed on7bb30d9. The public DLC catalog
-ownership correction is awaiting material CI/deployment and actual selection,
-save/reopen and PDF checks. Item3 acceptance is not yet complete.
+ownership correction passed material CI/deployment and the October5 English
+Deluxe selection/save/reopen/PDF checks recorded below. A language-selection
+reset found during that flow is corrected locally and awaiting its own material
+CI/deployment/readback. Item3 acceptance is not yet complete.
 The protocol and supplier bounds remain unchanged; an extension text supplement
 does not establish purchase prices. User-confirmed real200% in-page checks passed
 for the three language/theme combinations detailed below. After item3 acceptance,
@@ -464,6 +466,77 @@ Supporting measurements showed no horizontal overflow; screenshots showed no
 clipping. This is user-established zoom, not agent-observed browser chrome,
 and is three language/theme combinations, not all six. Historical HMR warnings
 precede these checks; no new console error was observed during these checks.
-The earlier18 deterministic reflow cases and synthetic PDF checks remain
+The previous18 deterministic reflow cases and synthetic PDF checks remain
 separate evidence. The author's manual Hollow Knight CN/TW retry remains
 pending and nonblocking.
+
+### October5 hosted report and language-choice correction
+
+Material e2bd0140072278985836f05f2e2d3755d97e6b52 passed
+CI37260492761/job111606508231:11223 backend tests/two existing skips,
+801-file Linux/win32 typing, Ruff and guarded offline CLI. Unchanged frontend/
+extension gates were scope-skipped. Render dep-db1hsrlg1s2s739m5uh0 became Live
+at03:51:34 UTC with that exact source.
+
+Hosted Deluxe410845 retained verified base361826/Steam2524850. Purchase review
+accepted bundle79451 with base2524850 and own add-ons4609680/4719220; mixed-game
+bundles84521/80604 stayed unverified. One English report was generated and saved
+as report-d67bb2dae711 at04:01 UTC; inventory increased5 to6. Saved provider
+metadata records two research calls, not total translation usage. No extra report
+or translation retry was started. Reopening retained English, the selected bundle,
+base package907398 at14.99 USD, Deluxe bundle79451 at23.47 USD and the04:01 UTC
+purchase observation. The catalog country remained unknown; offers were not
+misrepresented as checkout guarantees or automatic edition equivalence.
+
+The browser export was requested once. Its download-event waiter timed out,
+but the page showed the request and Windows Downloads Known Folder contained
+the new405098-byte,27-page PDF, SHA256
+b58df6bc79897e6d5c9c461a54f265e605c7f8411977af2c68c1b491b2345a01.
+Poppler rendering of all27 pages plus detailed purchase-page review found no
+clipping/overlap; pages10–11 distinguish base and bundle price, product IDs,
+contents, unknown country and observed UTC time. This proves browser download
+and rendered layout, not native Save As or new native PDF-link click acceptance.
+Existing unchanged link acceptance remains separate. Saved-page PNG1920x799,
+242783 bytes, validated signature/IHDR/chunks/IEND and SHA256
+3a66dcbc248809a3e03f21ec40949779a4d7bbc02a6ab57e7d8d6da35d6562bc,
+shows the saved purchase identity. A first3-second screenshot attempt timed out;
+the supported15-second command succeeded.
+
+Before generation, confirming the purchase remounted the preparation workspace
+and incorrectly reset the chosen English report language to the Chinese UI
+language. English was explicitly reselected before the single Generate action.
+The correction retains only the volatile language choice in the containing
+research workspace; identity refresh still remounts/clears workflow state.
+A new search or invalidation clears that choice. Parent reports retain their
+saved language. Six UI/report-language pairs reproduced the reset before repair;
+all44 tests across TrialResearchWorkspace, JointReportWorkspace and
+SteamPurchaseReview then passed, as did frontend typecheck. Initial synthetic
+fixtures failed language/title validation before correction; no product
+assertions were relaxed. An open mapped-file write left the old bytes unchanged;
+hash/readback/full diff preceded one identical successful retry. Full suites
+are NOT RERUN locally; corrected material CI owns them.
+
+### Bounded language and entry-path audit
+
+The user's requested audit confirmed two additional backend asymmetries offline;
+these remain OPEN and were not silently included in the purchase correction.
+
+- bff_private_identity.selected_wikidata_binding drops verified title aliases
+  when adding a Wikidata-proven Steam binding to an IGDB selection. Both the
+  direct IGDB binding and neutral Wikidata path retain them. Synthetic English,
+  Simplified and Traditional inputs with the same exact AppID reproduced a
+  later title mismatch; passing only the selected title is insufficient.
+- The Wikidata entry and joint contract admit an auxiliary IGDB binding only
+  for base_game/unknown, whereas IGDB entry admits remake/remaster/port.
+  Same-ID synthetic comparisons reproduced the exclusion. This can remove
+  auxiliary IGDB evidence/artwork; it does not prove the historical Hollow
+  Knight image failure's cause. Any amendment must keep the exact-identity and
+  compatible saved-contract checks, not simply remove a guard.
+
+The124 existing focused backend tests passed but lacked these combinations.
+Current ordinary/private BFF search clients both enable title search. The
+private-only extra alias lookup is an explicit supplier permission boundary;
+the old legacy/local client is not the hosted ordinary path. Shared translation,
+save and PDF paths showed no further confirmed divergence in this bounded review.
+This is not a claim of exhaustive language/mode equivalence. These open findings
+remain separate from completed item3 behavior and await the author's next scope.

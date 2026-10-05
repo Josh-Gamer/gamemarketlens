@@ -16,6 +16,7 @@ import { isJointIdentity, type JointIdentity } from "./jointReport";
 import { isTrialSearch, type TrialSelection } from "./trialResearch";
 import { nativeId, type CanonicalSource } from "./jointSelection";
 import { JointReportWorkspace } from "./JointReportWorkspace";
+import type { ReportLanguage } from "./reportLanguage";
 import { NativeGameEntry } from "./NativeGameEntry";
 import { SteamCandidates } from "./SteamCandidatePanel";
 import { useReportWorkflow, type WorkflowReply, type ReportCapture,
@@ -377,6 +378,7 @@ export function GameResearchWorkspace({
   const [state, setState] = useState<SearchState>("idle");
   const identityBusy = state === "pending" || state === "verifying";
   const [jointIdentity, setJointIdentity] = useState<JointIdentity | null>(null);
+  const [jointReportLanguage, setJointReportLanguage] = useState<ReportLanguage>();
   const [dynamicSelection, setDynamicSelection] = useState(false);
   const [canonicalSources, setCanonicalSources] = useState<CanonicalSource[]>(["IGDB"]);
   const [jointReportAvailable, setJointReportAvailable] = useState(false);
@@ -494,6 +496,7 @@ export function GameResearchWorkspace({
     if (clearCompleted) {
       setChosenMatchId(null);
       setJointIdentity(null);
+      setJointReportLanguage(undefined);
       setJointReportAvailable(false);
       setReportResult(null);
       setReportCapture(undefined);
@@ -1234,7 +1237,8 @@ export function GameResearchWorkspace({
     </section> : null}
 
     {jointIdentity && <JointReportWorkspace key={jointIdentity.verified_at}
-      identity={jointIdentity} active={active} onReportAvailableChange={setJointReportAvailable} onIdentityChange={setJointIdentity} />}
+      identity={jointIdentity} active={active} onReportAvailableChange={setJointReportAvailable} onIdentityChange={setJointIdentity}
+      languageChoice={{ value: jointReportLanguage, onChange: setJointReportLanguage }} />}
     {selected ? <SelectedSummary
       headingRef={selectedHeading}
       onChange={changeGame}

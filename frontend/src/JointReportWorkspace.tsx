@@ -19,14 +19,17 @@ import { REPORT_LANGUAGE_NAMES, type ReportLanguage } from "./reportLanguage";
 import styles from "./JointReportResult.module.css";
 import { UiElement, UiText, useInterfaceLanguage, useUiCopy } from "./i18n/InterfaceLanguage";
 
-export function JointReportWorkspace({ identity, parent, active = true, onReportAvailableChange, onIdentityChange }: {
+export function JointReportWorkspace({ identity, parent, active = true, onReportAvailableChange, onIdentityChange, languageChoice }: {
   identity?: JointIdentity; parent?: Extract<ReportHistoryDetail, { kind: "protected" }>; active?: boolean;
+  languageChoice?: { value: ReportLanguage | undefined; onChange: (language: ReportLanguage) => void };
   onIdentityChange?: (identity: JointIdentity) => void;
   onReportAvailableChange?: (available: boolean) => void;
 }) {
   const t = useUiCopy();
   const { language: interfaceLanguage } = useInterfaceLanguage();
-  const [chosenLanguage, setChosenLanguage] = useState<ReportLanguage>();
+  const [localChosenLanguage, setLocalChosenLanguage] = useState<ReportLanguage>();
+  const chosenLanguage = languageChoice ? languageChoice.value : localChosenLanguage;
+  const setChosenLanguage = languageChoice?.onChange ?? setLocalChosenLanguage;
   const parentLanguage = parent?.value.json_export.schema_version === "selected_joint_game_evidence_v1"
     ? parent.value.json_export.descriptor.report_language ?? undefined : undefined;
   const reportLanguage = parent ? parentLanguage : identity?.private_access ? chosenLanguage ?? interfaceLanguage : undefined;

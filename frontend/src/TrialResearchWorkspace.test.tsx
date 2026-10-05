@@ -7,6 +7,11 @@ import { BffTransport } from "./bffTransport";
 import { GameResearchWorkspace } from "./GameMatchTechnicalPreviewWorkspace";
 import { JOINT_STREAMS, type JointIdentity } from "./jointReport";
 import { createGameIdentityMatchResolveData } from "./test/gameIdentityMatchFixture";
+import { InterfaceLanguageProvider, formatUi, type InterfaceLanguage } from "./i18n/InterfaceLanguage";
+import { jointFixture } from "./test/jointFixture";
+import purchaseReport from "./test/steam-purchase-report.json";
+import { selectedPurchase } from "./steamPurchaseSelection";
+import { purchaseReviewText } from "./presentation/steamPurchaseReviewCopy";
 
 const accounts: AccountSession[] = [];
 afterEach(() => {
@@ -41,7 +46,7 @@ function fixture(privateAccess = false) {
     }
   } };
 }
-function mount() {
+function mount(language: InterfaceLanguage = "en") {
   const account = new AccountSession(new BffTransport({
     kind: "protected", origin: window.location.origin
   }));
@@ -49,11 +54,14 @@ function mount() {
   Object.defineProperty(HTMLElement.prototype, "scrollIntoView", {
     configurable: true, value: vi.fn()
   });
-  render(<AccountSessionBoundary account={account}><GameResearchWorkspace active /></AccountSessionBoundary>);
+  render(<InterfaceLanguageProvider initialLanguage={language}>
+    <AccountSessionBoundary account={account}><GameResearchWorkspace active /></AccountSessionBoundary>
+  </InterfaceLanguageProvider>);
 }
 function wire(prepared: Promise<Response>, privateAccess = false, alternatives = false, native = false,
-  sourceReply?: (body: Record<string, unknown>) => Response) {
+  sourceReply?: (body: Record<string, unknown>) => Response, language: InterfaceLanguage = "en") {
   const data = fixture(privateAccess), requests: { path: string; body: unknown }[] = [];
+  data.search.matches.requested_language = language === "zh-CN" ? "zh-Hans" : language === "zh-TW" ? "zh-Hant" : "en";
   if (native) {
     Object.assign(data.search, { canonical_sources: ["IGDB", "Wikidata", "Steam"] });
     const matches = data.search.matches;
@@ -93,7 +101,7 @@ function wire(prepared: Promise<Response>, privateAccess = false, alternatives =
     ));
     expect(path).toBe("/api/v1/game-identities/trial/prepare");
     const body = init?.body ? JSON.parse(String(init.body)) : null;
-    if (body?.action === "review_source" && sourceReply) return Promise.resolve(sourceReply(body));
+    if ((body?.action === "review_source" || body?.action === "review_purchase") && sourceReply) return Promise.resolve(sourceReply(body));
     return prepared.then(response => response.clone());
   }));
   return requests;
@@ -249,6 +257,60 @@ it.each([false, true])("reviews a native source and blocks conflicted confirmati
   await waitFor(() => expect(generate).toBeEnabled());
   expect(requests.some(r => r.path.includes("/research-reports/"))).toBe(false);
 });
+it.each([
+  ["en", "zh-CN"], ["en", "zh-TW"], ["zh-CN", "en"],
+  ["zh-CN", "zh-TW"], ["zh-TW", "en"], ["zh-TW", "zh-CN"]
+] as const)("preserves %s UI report choice %s across purchase confirmation, then clears it for a new search", async (language, chosen) => {
+  const data = fixture(true), report = jointFixture(purchaseReport);
+  const catalog = report.steam_purchase!.catalog;
+  const product = { kind: "bundle", product_id: 700 } as const;
+  const purchase = selectedPurchase(catalog, product)!;
+  data.identity.bound_streams = ["igdb", "steam_store"];
+  data.identity.steam_candidate = {
+    title: "Synthetic Lantern", source_url: "https://store.steampowered.com/app/123456/",
+    binding: report.descriptor.scope.bindings.find(binding => binding.stream === "steam_store")!
+  };
+  const requests = wire(Promise.resolve(json(data.identity)), true, false, false, body => {
+    if (body.stage === "inspect") return json({
+      operation: "steam_purchase_review", selection: data.identity.selection,
+      catalog, requested_product: null, reviewed: null, report_generated: false
+    });
+    expect(body.reviewed).toEqual(purchase);
+    return json({ ...data.identity,
+      verified_at: new Date(Date.parse(data.identity.verified_at) + 1000).toISOString(),
+      selection: { ...data.identity.selection, research_object_revision: 18 },
+      purchase_selection: purchase
+    });
+  }, language);
+  mount(language);
+  const search = async () => {
+    fireEvent.change(await screen.findByRole("textbox", { name: formatUi("Game name", language) }),
+      { target: { value: "Synthetic Lantern" } });
+    fireEvent.click(screen.getByRole("button", { name: formatUi("Search games", language) }));
+    fireEvent.click(await screen.findByRole("button", { name: /Synthetic Lantern$/ }));
+    await waitFor(() => expect(document.getElementById("trial-preparation-heading")).toHaveFocus());
+  };
+  await search();
+  const label = formatUi("Report language", language);
+  fireEvent.change(screen.getByRole("combobox", { name: label }), { target: { value: chosen } });
+  fireEvent.click(screen.getByText(formatUi("Steam page access and optional supplement", language)));
+  fireEvent.click(screen.getByText(purchaseReviewText("heading", language)));
+  fireEvent.click(screen.getByRole("button", { name: purchaseReviewText("list", language) }));
+  const offer = (await screen.findByRole("link", { name: "Digital Deluxe Edition" })).closest("article")!;
+  fireEvent.click(within(offer).getByRole("button", { name: purchaseReviewText("choose", language) }));
+  fireEvent.click(screen.getByRole("checkbox", { name: purchaseReviewText("acknowledge", language) }));
+  fireEvent.click(screen.getByRole("button", { name: purchaseReviewText("confirm", language) }));
+  await waitFor(() => expect(document.getElementById("trial-preparation-heading")).toHaveFocus());
+  expect(screen.getByRole("combobox", { name: label })).toHaveValue(chosen);
+  expect(screen.getByRole("button", { name: formatUi("Generate report", language) })).toBeEnabled();
+  expect(requests.filter(r => (r.body as { stage?: string })?.stage === "confirm")).toHaveLength(1);
+  expect(requests.some(r => r.path.includes("/research-reports/"))).toBe(false);
+  fireEvent.change(screen.getByRole("textbox", { name: formatUi("Game name", language) }),
+    { target: { value: "Next search" } });
+  await search();
+  expect(screen.getByRole("combobox", { name: label })).toHaveValue(language);
+});
+
 it("rejects preparation for a different game", async () => {
   const bad = fixture().identity;
   if (!("igdb_id" in bad.selection)) throw new Error("Legacy fixture required.");
