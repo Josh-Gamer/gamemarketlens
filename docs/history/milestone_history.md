@@ -12,7 +12,15 @@ Cache-load503 and no-cache/expired-claim PDF fallback are distinct; original
 October4 acquisition cause stays unknown. Finite translated database reasons
 improve future diagnosis without image recovery. Local145 tests and four-file
 mypy/Ruff pass; initial type-declaration failure remains recorded.
-Material Git delivery, required CI and deployment are pending.
+Material31af4278a75427e6800398eb897edbcfc6043bc0 was FF/pushed to main.
+CI37274550932/job111648608037 passed11301 backend/two existing skips,
+803-file Linux/win32 typing,1034-file Ruff and guarded offline CLI; unchanged
+frontend/extension gates were scope-skipped. Render dep-db1kkpqvcj2c73abct00
+reported Live October5 at06:59:07Z for the exact material commit.
+Existing TW readback retained inventory6 after saved-credential login. New image
+request0847c6a7-269f-4d3a-b023-549ba599fa92 failed configuration at07:04:55Z
+with database/lock_unavailable,503, before acquisition. This proves enhanced
+live classification; original acquisition cause and contention repair stay open.
 
 ## October5 UTC — Verified Steam aliases and neutral derivative entry
 

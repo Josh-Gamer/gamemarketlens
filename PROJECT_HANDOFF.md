@@ -7,7 +7,12 @@ This is a rolling snapshot, not an append-only history. Start with [AGENTS](AGEN
 ## Fresh authority and baseline
 
 The [Hollow Knight follow-up](docs/project/report-language-translations.md#october5-manual-retry-acceptance-and-diagnostic-follow-up)
-is locally verified on e5fff251; material delivery/CI/deployment are pending.
+is FF/pushed at material31af4278a75427e6800398eb897edbcfc6043bc0.
+CI37274550932/job111648608037 passed11301 backend cases/two existing skips,
+803-file Linux/win32 typing,1034-file Ruff and the guarded two-path offline CLI.
+Unchanged frontend/extension suites were scope-skipped, not new passes.
+Render dep-db1kkpqvcj2c73abct00 deployed that exact commit and reported Live
+October5 at06:59:07Z.
 Existing user-created CN/TW revisions retain10/15/2 and reopen successfully.
 Both current PDFs passed all71-page visual/structural checks and the author's
 Acrobat XboxEra round trips. A further prompt refinement addresses clipped
@@ -16,7 +21,12 @@ new live model acceptance. Image evidence separates a cache-load503 from
 cache-miss/expired-claim PDF fallback; the original acquisition cause remains
 unknown. Finite PersistenceError/database-reason diagnostics close a code gap;
 no image recovery or new source/model call. Local145 focused cases, four-file
-mypy/Ruff passed; full backend/typing/CLI are actual-material-CI owned.
+mypy/Ruff passed separately from the complete material CI above.
+After normal Chrome saved-credential login, the same TW revision reopened with
+inventory6 unchanged. Request0847c6a7-269f-4d3a-b023-549ba599fa92 now records
+configuration/database/lock_unavailable at07:04:55Z, then503, before acquisition.
+This is live acceptance of the enhanced diagnosis, not proof of the first
+October4 failure or a repair of database contention.
 
 The [two-entry correction](docs/project/provider-entry-parity.md) is delivered
 through codex/report-language-versions/FF/main at material
