@@ -84,7 +84,8 @@ export function editionBaseOriginal(value: JointReportExport): boolean {
     parent.parent_game === null && parent.version_title === null &&
     (base.bundle_members?.length
       ? value.igdb_projection.game_type?.toString().toLowerCase() === "bundle" &&
-        value.igdb_projection.version_parent === null && value.igdb_projection.parent_game === null &&
-        value.igdb_projection.version_title === null
+        value.igdb_projection.parent_game === null &&
+        (same(value.igdb_projection.version_parent, [base.igdb_id, base.title]) ||
+          value.igdb_projection.version_parent === null && value.igdb_projection.version_title === null)
       : same(value.igdb_projection.version_parent, [base.igdb_id, base.title]));
 }

@@ -60,7 +60,12 @@ def require_selected_profile(
     expected_types = PROVIDER_TYPES[binding.game_type]
     if scope.edition_base is not None and scope.edition_base.bundle_members:
         expected_types = frozenset({"bundle"})
-        if profile.parent_game is not None or profile.version_parent is not None:
+        if (
+            profile.parent_game is not None
+            or not scope.edition_base.bundle_version_matches(
+                profile.version_parent, profile.version_title
+            )
+        ):
             raise JointStop("identity_conflict")
     edition_context = (
         profile.version_parent is not None or profile.version_title is not None

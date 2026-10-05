@@ -105,18 +105,32 @@ class EditionBase(Closed):
             f"igdb:{self.igdb_id}",
         )
 
+    def bundle_version_matches(
+        self, version_parent: tuple[int, str] | None, version_title: str | None
+    ) -> bool:
+        """A recorded version edge must agree with the independently proved base."""
+        return bool(self.bundle_members) and (
+            version_parent == (self.igdb_id, self.title)
+            or version_parent is None
+            and version_title is None
+        )
+
     def matches_selected(self, selected: IdentityCandidate) -> bool:
         context = selected.version_or_parent_context
+        parent = context.version_parent
         if selected.source_game_id != self.selected_igdb_id:
             return False
         if self.bundle_members:
             return (
                 selected.entity_class == "bundle"
                 and context.parent_game is None
-                and context.version_parent is None
-                and context.version_title is None
+                and self.bundle_version_matches(
+                    (parent.source_game_id, parent.name)
+                    if parent is not None
+                    else None,
+                    context.version_title,
+                )
             )
-        parent = context.version_parent
         return parent is not None and (parent.source_game_id, parent.name) == (
             self.igdb_id,
             self.title,

@@ -269,10 +269,10 @@ def project_joint_source(
         if (base is None) != (parent is None):
             raise JointStop("identity_conflict")
         if base is not None and parent is not None:
-            if base.bundle_members:
-                if projection.version_parent is not None or projection.version_title:
-                    raise JointStop("identity_conflict")
-            elif projection.version_parent != (base.igdb_id, base.title):
+            if not base.bundle_members and projection.version_parent != (
+                base.igdb_id,
+                base.title,
+            ):
                 raise JointStop("identity_conflict")
             validate_base_profile(base, parent)
         source = _source(

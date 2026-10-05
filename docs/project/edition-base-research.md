@@ -369,4 +369,32 @@ readback passed; frontend edition/bundle files passed33 cases and typecheck.
 Changed-owner Ruff check/format pass. Full CI owns the remaining suite gates.
 An open mapped-file write was unchanged at raw Git blob93d0a8b; readback, complete
 diff and LF/BOM checks preceded one successful identical retry. Rejected exact
-anchors made no writes. These retained failures are not successful attempts.
+anchors made no writes; none of these retained failures is a successful attempt.
+
+### October5 consistent bundle/version edge correction
+
+Material b05e9a574f03ce427bd30dcfd1b4e868962c9939 passed full
+CI37252048651/job111581516313:11190 backend cases/two existing skips,801 strict
+typing files per platform,1183 frontend and162 extension tests, Ruff, offline
+CLI and builds. Render dep-db1g2rvf3r2c73c084hg became live at01:47:46 UTC.
+
+The next hosted attempt b6693e8a-3f2e-4377-ad73-9a86411717e4 at02:00:26 UTC
+still failed409 before report/model execution. The new diagnostic located
+edition_proof after accepting main game and pack / addon members. The current
+GML discovery response independently showed selected410845 as Bundle with
+version_title Digital Deluxe Edition and version_parent361826/Denshattack!,
+while reverse membership identifies the same base. The previous check wrongly
+required no version edge on any bundle. It now allows an explicitly matching
+base ID/title, preserving that original edge in generated and saved reports;
+foreign parent IDs/names, parent-game edges, title-only relationships, ambiguous
+membership and multi-game bundles remain rejected. The same check applies to
+preparation, collection/publication, saved readback and the frontend reader.
+
+Focused local feedback:58 backend edition/bundle/report cases passed, including
+generation/save/readback with the additional edge and tamper rejection;39
+frontend edition/bundle cases passed. Frontend typecheck initially found two
+test-only unknown-field index assignments; whole-tuple assignments corrected
+them and the affected16 cases plus typecheck passed. Four changed Python owners
+pass Ruff check/format and strict typing after three line-wrap corrections.
+Complete offline suites are NOT RERUN locally; corrected material CI owns them.
+Live preparation/save/reopen/PDF acceptance remains pending on that build.

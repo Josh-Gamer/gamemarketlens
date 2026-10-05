@@ -1,7 +1,8 @@
 import { render, screen } from "@testing-library/react";
 import { expect, it } from "vitest";
 import { CapabilityRows } from "./GameMatchTechnicalPreviewWorkspace";
-import { editionBaseProof } from "./editionBase";
+import { editionBaseOriginal, editionBaseProof } from "./editionBase";
+import type { JointReportExport } from "./jointReport";
 import { isJointReport } from "./jointReport";
 import { createGameIdentityMatchResolveData } from "./test/gameIdentityMatchFixture";
 import original from "./test/bundle-edition-root.json";
@@ -11,6 +12,22 @@ it("decodes a saved bundle with its actual base without inventing a version pare
   expect(original.igdb_projection.version_parent).toBeNull();
   expect(original.descriptor.scope.edition_base.bundle_members[0]?.igdb_id).toBe(100);
 });
+
+it.each(["matching", "untitled", "foreign_id", "foreign_name", "title_only", "parent"])(
+  "checks the bundle's additional version edge: %s", caseName => {
+    const value = structuredClone(original) as unknown as JointReportExport;
+    const projection = value.igdb_projection!;
+    const base = value.descriptor.scope.edition_base!;
+    projection.version_parent = [base.igdb_id, base.title];
+    projection.version_title = "Deluxe Edition";
+    if (caseName === "untitled") projection.version_title = null;
+    else if (caseName === "foreign_id") projection.version_parent = [999, base.title];
+    else if (caseName === "foreign_name") projection.version_parent = [base.igdb_id, "Other game"];
+    else if (caseName === "title_only") projection.version_parent = null;
+    else if (caseName === "parent") projection.parent_game = [base.igdb_id, base.title];
+    expect(editionBaseOriginal(value)).toBe(["matching", "untitled"].includes(caseName));
+  }
+);
 
 it.each(["pack", "pack / addon"])("keeps %s tied to its own base", gameType => {
   const base = structuredClone(original.descriptor.scope.edition_base);

@@ -240,6 +240,8 @@ def admission() -> service.Admission:
 
 
 class Fixtures(JointFixtures):
+    rows: list[dict[str, Any]] | None = None
+
     def transport(self, stream: Stream) -> httpx.MockTransport:
         inner = super().transport(stream)
 
@@ -247,7 +249,9 @@ class Fixtures(JointFixtures):
             if stream == "igdb" and request.url.host == "api.igdb.com":
                 assert b"where id = 200 | bundles = (200);" in request.content
                 assert b"limit 7;" in request.content
-                return httpx.Response(200, json=profile_rows())
+                return httpx.Response(
+                    200, json=self.rows if self.rows is not None else profile_rows()
+                )
             return await inner.handle_async_request(request)
 
         return httpx.MockTransport(wire)
@@ -293,6 +297,60 @@ def test_collection_rechecks_the_prepared_relationship(case: str) -> None:
         rows[1]["name"] = "Other game"
     with pytest.raises(IgdbGameProfileProjectionError):
         split_bundle_profile(rows, 200, proof(), retrieved_at=edition.NOW)
+
+
+@pytest.mark.parametrize(
+    "case",
+    ["matching", "untitled", "foreign_id", "foreign_name", "title_only", "parent"],
+)
+def test_bundle_version_edge_must_agree_with_reverse_members(case: str) -> None:
+    selected, members = identity_rows()
+    selected["version_parent"] = {"id": 100, "name": "Clockwork Orchard"}
+    selected["version_title"] = "Deluxe Edition"
+    if case == "untitled":
+        selected.pop("version_title")
+    elif case == "foreign_id":
+        selected["version_parent"]["id"] = 999
+    elif case == "foreign_name":
+        selected["version_parent"]["name"] = "Other game"
+    elif case == "title_only":
+        selected.pop("version_parent")
+    elif case == "parent":
+        selected["parent_game"] = {"id": 100, "name": "Clockwork Orchard"}
+    request = IgdbIdIdentityRequest(mode="igdb_id", igdb_id=200)
+    candidate = project_igdb_candidates(
+        [selected], request, evaluation_instant=edition.NOW.timestamp()
+    )[0]
+    value = BundleEditionIdentityAdapter(candidate)
+    if case not in {"matching", "untitled"}:
+        with pytest.raises(TrialSelectionUnsupported):
+            value.project_candidates(
+                members, request, evaluation_instant=edition.NOW.timestamp()
+            )
+        return
+    value.project_candidates(
+        members, request, evaluation_instant=edition.NOW.timestamp()
+    )
+    assert value.edition_base == proof()
+    assert value.edition_base.matches_selected(candidate)
+
+
+def test_consistent_bundle_version_survives_collection_save_and_readback() -> None:
+    fixtures = Fixtures()
+    fixtures.rows = profile_rows()
+    fixtures.rows[0]["version_parent"] = {"id": 100, "name": "Clockwork Orchard"}
+    fixtures.rows[0]["version_title"] = "Deluxe Edition"
+    result, settled, model = service.run(fixtures, admission())
+    assert isinstance(result, JointReportExport)
+    assert len(model.calls) == 2 and settled.actions[-1] == "close"
+    assert result.igdb_projection is not None
+    assert result.igdb_projection.version_parent == (100, "Clockwork Orchard")
+    assert result.igdb_projection.version_title == "Deluxe Edition"
+    assert JointReportExport.model_validate_json(result.model_dump_json()) == result
+    tampered = result.model_dump(mode="json")
+    tampered["igdb_projection"]["version_parent"] = [999, "Other game"]
+    with pytest.raises((ValueError, JointStop)):
+        JointReportExport.model_validate(tampered)
 
 
 def test_saved_relationship_members_cannot_be_rewritten_without_source_hash() -> None:
