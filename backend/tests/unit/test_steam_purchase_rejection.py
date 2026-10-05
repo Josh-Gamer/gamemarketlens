@@ -19,6 +19,65 @@ else:
     from tests.unit.test_steam_purchase import bundle, page, parse
 
 
+DLC_CATALOG = (
+    '<div class="game_area_dlc_section" id="gameAreaDLCSection">'
+    '<div class="game_area_dlc_list"><form><div class="gameDlcBlocks">'
+    '<a class="game_area_dlc_row" '
+    'href="https://store.steampowered.com/app/101/Own_Skins/?snr=1_5_9__405">'
+    "Own skins</a></div></form></div></div>"
+)
+
+
+def test_public_dlc_links_inside_cart_form_keep_ownership_without_form_fields() -> None:
+    catalog = DLC_CATALOG.replace(
+        "</form>",
+        '<input name="appid" value="999">'
+        + bundle(701, (100, 999))
+        + '<meta itemprop="priceCurrency" content="CAD"></form>',
+    )
+    result = parse(page(bundle(members=(100, 101)) + catalog, addons=()))
+    assert result.own_addon_app_ids == (101,)
+    assert len(result.offers) == 1
+    assert result.offers[0].membership == "base_and_own_addons"
+    assert result.offers[0].currency == "USD"
+
+
+@pytest.mark.parametrize(
+    "opaque", ["script", "style", "iframe", "textarea", "noscript"]
+)
+def test_opaque_containers_cannot_supply_catalog_links(opaque: str) -> None:
+    result = parse(
+        page(
+            bundle(members=(100, 101)) + f"<{opaque}>{DLC_CATALOG}</{opaque}>",
+            addons=(),
+        )
+    )
+    assert result.own_addon_app_ids == ()
+    assert result.offers[0].membership == "unverified"
+
+
+@pytest.mark.parametrize(
+    "marker",
+    ['class="game_area_dlc_section"', 'id="gameAreaDLCSection"'],
+)
+def test_unrecognized_form_context_does_not_supply_dlc_ownership(marker: str) -> None:
+    result = parse(
+        page(bundle(members=(100, 101)) + DLC_CATALOG.replace(marker, ""), addons=())
+    )
+    assert result.own_addon_app_ids == ()
+    assert result.offers[0].membership == "unverified"
+
+
+def test_duplicate_dlc_identity_inside_catalog_form_still_fails() -> None:
+    catalog = DLC_CATALOG.replace(
+        '<a class="game_area_dlc_row"',
+        '<a class="game_area_dlc_row" href="https://store.steampowered.com/app/999/"',
+    )
+    result = parse(page(bundle(members=(100, 101)) + catalog, addons=()))
+    assert result.status == "structure_changed"
+    assert result.offers == ()
+
+
 @pytest.mark.parametrize(
     ("attribute", "decoy"),
     [

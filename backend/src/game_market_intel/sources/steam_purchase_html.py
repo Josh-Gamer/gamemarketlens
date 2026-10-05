@@ -53,6 +53,8 @@ class _Frame:
     offer: _Offer | None
     heading: bool
     ignored: bool
+    opaque: bool
+    dlc_section: bool
 
 
 class _PurchaseParser(HTMLParser):
@@ -70,6 +72,7 @@ class _PurchaseParser(HTMLParser):
             raise ValueError("Purchase document exceeds its structural bound.")
         parent = self.stack[-1] if self.stack else None
         ignored = bool(parent and parent.ignored) or tag in _IGNORED
+        opaque = bool(parent and parent.opaque) or (tag in _IGNORED and tag != "form")
         offer = parent.offer if parent else None
         # Inspect every repeated selector before projecting attribute values.
         # Decorative links elsewhere on Steam can repeat class attributes.
@@ -84,15 +87,25 @@ class _PurchaseParser(HTMLParser):
             for name, value in attrs
         )
         currency = tag == "meta" and ("itemprop", "priceCurrency") in attrs
+        dlc_section = bool(parent and parent.dlc_section) or (
+            tag == "div"
+            and "game_area_dlc_section" in classes
+            and ("id", "gameAreaDLCSection") in attrs
+        )
+        # Steam wraps its public Content For This Game links in a cart form.
+        # Only those catalog links cross the form boundary; inputs never do.
+        dlc_link = tag == "a" and "game_area_dlc_row" in classes
+        readable_dlc = dlc_link and not opaque and (not ignored or dlc_section)
         relevant = (
             offer is not None
             or "game_area_purchase_game_wrapper" in classes
-            or (tag == "a" and "game_area_dlc_row" in classes)
+            or dlc_link
+            or dlc_section
             or canonical
             or currency
         )
         values = dict(attrs)
-        if not ignored and relevant and len(values) != len(attrs):
+        if ((not ignored and relevant) or readable_dlc) and len(values) != len(attrs):
             raise ValueError("Ambiguous purchase HTML attributes.")
         heading = False
         if not ignored:
@@ -138,21 +151,21 @@ class _PurchaseParser(HTMLParser):
                     offer.prices.append(price)
                     if len(offer.prices) > 8:
                         raise ValueError("Ambiguous purchase price.")
-            if tag == "a" and "game_area_dlc_row" in classes:
-                href = values.get("href") or ""
-                # Only Steam's explicit Content For This Game rows establish
-                # ownership. Bundle preview links alone do not.
-                match = re.fullmatch(
-                    r"https://store\.steampowered\.com/app/([1-9][0-9]{0,9})/"
-                    r"(?:[A-Za-z0-9_-]+/)?(?:\?snr=[A-Za-z0-9_]+)?",
-                    href,
-                )
-                if match is not None and int(match[1]) <= UINT32_MAX:
-                    self.addons.add(int(match[1]))
-                    if len(self.addons) > 128:
-                        raise ValueError("Too many add-on identities.")
+        if readable_dlc:
+            href = values.get("href") or ""
+            # Only Steam's explicit Content For This Game rows establish
+            # ownership. Bundle preview links alone do not.
+            match = re.fullmatch(
+                r"https://store\.steampowered\.com/app/([1-9][0-9]{0,9})/"
+                r"(?:[A-Za-z0-9_-]+/)?(?:\?snr=[A-Za-z0-9_]+)?",
+                href,
+            )
+            if match is not None and int(match[1]) <= UINT32_MAX:
+                self.addons.add(int(match[1]))
+                if len(self.addons) > 128:
+                    raise ValueError("Too many add-on identities.")
         if tag not in _VOID:
-            self.stack.append(_Frame(tag, offer, heading, ignored))
+            self.stack.append(_Frame(tag, offer, heading, ignored, opaque, dlc_section))
 
     def handle_startendtag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         self.handle_starttag(tag, attrs)

@@ -52,20 +52,24 @@ pending. Further live tests must respect current authorization and available slo
 
 ## Current state
 
-Steps1 and2 are implemented and locally verified on October2. The typed relationship
-survives exact-ID preparation, collection, model input, saved originals, child
-regeneration and web/PDF readers. The existing IGDB request collects bounded nested
-parent fields; it adds no request or receive-limit increase. Source identities and
-inherited bindings are checked separately, including independent edition IDs and
-same-AppID base ownership. Malformed parent proofs and ambiguous products fail
-closed. Old reports omit the new optional fields and retain their prior meaning.
+As of October5 UTC, all three implementation steps are delivered. Verified
+version-parent and single-base bundle proofs survive preparation, collection,
+saved originals, child regeneration and Web/PDF readers. Purchase review retains
+distinct Steam app/sub/bundle identities and observed price/currency/time, with
+unknown markets and absent prices explicit. Generation recollects the purchase
+catalog; reopening preserves the saved observation. PDF v22 and canonical
+JSON/Markdown distinguish base evidence from the selected purchase product.
+Old reports keep their previous meaning and immutable exports.
 
-PDF v12 labels base-game critic/price metrics and chapter scope; the canonical
-JSON/Markdown retain exact origins. A base-only price says no verified selected
-edition price is available. Step3 concrete purchase-option prices and live edition
-acceptance remain open. This is not completion of all item3 or all22 items.
-Official IGDB/Steam documentation establishes relationship/product semantics,
-not a current price. Git/CI/deployment receipts belong to the handoff.
+Focused offline, restricted task-PG/HTTP, keyboard/reflow and synthetic PDF gates
+passed; dated CI/deployment receipts and failures follow below. Hosted Deluxe
+identity preparation and purchase prices passed on7bb30d9. The public DLC catalog
+ownership correction is awaiting material CI/deployment and actual selection,
+save/reopen and PDF checks. Item3 acceptance is not yet complete.
+The protocol and supplier bounds remain unchanged; an extension text supplement
+does not establish purchase prices. User-confirmed real200% in-page checks passed
+for the three language/theme combinations detailed below. After item3 acceptance,
+stop/pause; the user's manual Hollow Knight CN/TW retry is separate/nonblocking.
 
 ## Verification on October2
 
@@ -422,6 +426,44 @@ Focused feedback:84 purchase, rejection, joint and publication tests pass,
 including16 new duplicate-evidence cases in both attribute orders. Three Python
 owners pass Ruff check/format and strict typing. A rejected exact-edit insertion
 made no write. Complete backend gates are NOT RERUN locally — actual material
-CI owns them. The parser correction's hosted selection/save/reopen/PDF acceptance
-remains pending; no report/model request was made during this diagnosis.
-The user's manual Hollow Knight CN/TW retry remains pending and nonblocking.
+CI owned them. Material7bb30d98b1563adbdb11b952e38d8983bc75dc24 passed
+CI37256342754/job111594137728:11214 backend cases/two existing skips,
+801-file Linux/win32 typing,1030-file Ruff and guarded offline CLI. Unchanged
+frontend/extension gates were scope-skipped; their preceding58918b5 receipt
+remains separate. Render dep-db1h06uq1p3s73fadcdg was Live at02:50:27 UTC.
+
+### October5 public DLC catalog ownership correction
+
+The next hosted purchase inspection at03:18 UTC returned base sub907398 at
+14.99 USD and Deluxe bundle79451 at23.47 USD, plus two mixed-game bundles.
+Deluxe remained unverified because its two own add-ons were absent from the
+projected ownership list. Read-only public Steam DOM inspection showed the
+explicit Content For This Game rows inside a cart form, under
+div#gameAreaDLCSection.game_area_dlc_section. The form ignore rule swallowed
+those public anchors together with actual form controls.
+
+The parser now admits only game_area_dlc_row links in that explicit catalog
+through the form boundary. Form inputs, prices/products embedded in forms and
+script/style/iframe/textarea/noscript contents remain ignored. Duplicate DLC
+identity attributes remain rejected. No purchase action, extra source request,
+provider limit or schema change is introduced. This narrowly supersedes the
+previous paragraph's blanket form exclusion for these public catalog links.
+
+All93 focused purchase/rejection/joint/publication cases passed, including nine
+new ownership and isolation cases. Initial local lint/format reported one long
+decorator and two wrapping differences; exact formatting corrections passed
+Ruff check/format. Strict typing of both changed Python owners passed. Complete
+backend gates remain CI-owned. Hosted Deluxe confirmation/save/reopen/PDF are
+still pending; no report/model request was made during this diagnosis.
+
+The user explicitly confirmed real Chrome200% in the retained offline purchase
+preview. Agent in-page checks then passed English/light confirmation with
+keyboard selection and focus return, Simplified/dark cancellation and focus
+return, and Traditional/dark selection/cancellation plus pricing navigation.
+Supporting measurements showed no horizontal overflow; screenshots showed no
+clipping. This is user-established zoom, not agent-observed browser chrome,
+and is three language/theme combinations, not all six. Historical HMR warnings
+precede these checks; no new console error was observed during these checks.
+The earlier18 deterministic reflow cases and synthetic PDF checks remain
+separate evidence. The author's manual Hollow Knight CN/TW retry remains
+pending and nonblocking.
