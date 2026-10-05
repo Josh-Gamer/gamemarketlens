@@ -189,7 +189,9 @@
             "dlc add-on",
             "dlc",
             "expansion",
-            "episode"
+            "episode",
+            "pack",
+            "pack / addon"
           ],
           "title": "Game Type",
           "type": "string"

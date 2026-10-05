@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from typing import Any
 
 from game_market_intel.identity.igdb import (
@@ -16,12 +17,20 @@ from game_market_intel.identity.models import (
     IgdbIdIdentityRequest,
 )
 from game_market_intel.research_reports.edition_base import EditionBase
-from game_market_intel.research_reports.edition_bundle import project_bundle_members
+from game_market_intel.research_reports.edition_bundle import (
+    bundle_kind_diagnostics,
+    project_bundle_members,
+)
 from game_market_intel.research_reports.trial_policy import TrialSelectionUnsupported
 
 
 class BundleEditionIdentityAdapter(IgdbIdentityAdapter):
-    def __init__(self, selected: IdentityCandidate) -> None:
+    def __init__(
+        self,
+        selected: IdentityCandidate,
+        diagnose: Callable[[str, tuple[str, ...]], None] | None = None,
+    ) -> None:
+        self.diagnose = diagnose
         self.selected = selected
         self.base_candidate: IdentityCandidate | None = None
         self.edition_base: EditionBase | None = None
@@ -48,8 +57,10 @@ class BundleEditionIdentityAdapter(IgdbIdentityAdapter):
     ) -> tuple[IdentityCandidate, ...]:
         self.base_candidate, self.edition_base = None, None
         self.build_query(request)
+        stage = "membership"
         try:
             members = project_bundle_members(payload, self.selected.source_game_id)
+            stage = "candidate_projection"
             candidates = tuple(
                 project_igdb_candidates(
                     [{key: value for key, value in row.items() if key != "bundles"}],
@@ -64,8 +75,11 @@ class BundleEditionIdentityAdapter(IgdbIdentityAdapter):
                 if candidate.source_game_id
                 == next(row.igdb_id for row in members if row.parent_igdb_id is None)
             )
+            stage = "edition_proof"
             proof = EditionBase.from_bundle_candidates(self.selected, base, members)
         except (ValueError, IndexError, StopIteration, IgdbProjectionError):
+            if self.diagnose is not None:
+                self.diagnose(stage, bundle_kind_diagnostics(payload))
             raise TrialSelectionUnsupported("game_type") from None
         self.base_candidate, self.edition_base = base, proof
         return candidates

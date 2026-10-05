@@ -14,6 +14,7 @@ import httpx
 
 from game_market_intel.api.request_diagnostics import request_reference
 from game_market_intel.research_reports.cost_policy import CostStage
+from game_market_intel.research_reports.edition_bundle import BUNDLE_DIAGNOSTIC_TYPES
 from game_market_intel.research_reports.joint_contract import (
     STREAMS,
     OutcomeReason,
@@ -158,8 +159,19 @@ class BffResearchObservation:
             },
         )
 
+    def bundle_edition_failure(self, stage: str, member_types: tuple[str, ...]) -> None:
+        if (
+            stage not in {"membership", "candidate_projection", "edition_proof"}
+            or len(member_types) > 6
+            or any(kind not in BUNDLE_DIAGNOSTIC_TYPES for kind in member_types)
+        ):
+            raise ValueError("Invalid bundle edition diagnostic.")
+        self._emit(
+            "bundle_edition_failure", {"stage": stage, "member_types": member_types}
+        )
+
     async def source_request(self, request: httpx.Request) -> None:
-        # Record finite categories only, without URL/query/header values.
+        # Only finite categories are recorded; URL/query/header values are omitted.
         category = {
             ("id.twitch.tv", "/oauth2/token"): "twitch.token",
             ("id.twitch.tv", "/oauth2/validate"): "twitch.validate",

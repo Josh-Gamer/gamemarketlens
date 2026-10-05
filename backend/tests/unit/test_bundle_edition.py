@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import copy
+import json
 from typing import TYPE_CHECKING, Any
 
 import httpx
@@ -11,6 +12,7 @@ import pytest
 from game_market_intel.api.bff_bundle_edition_identity import (
     BundleEditionIdentityAdapter,
 )
+from game_market_intel.api.bff_research_observation import BffResearchObservation
 from game_market_intel.identity.igdb import project_igdb_candidates
 from game_market_intel.identity.models import IgdbIdIdentityRequest
 from game_market_intel.research_reports.edition_base import EditionBase
@@ -150,6 +152,83 @@ def test_missing_ambiguous_or_foreign_reverse_members_are_rejected(case: str) ->
             evaluation_instant=edition.NOW.timestamp(),
         )
     assert value.edition_base is None and value.base_candidate is None
+
+
+@pytest.mark.parametrize("kind", ["Pack", "Pack / Addon"])
+@pytest.mark.parametrize("parent_id", [100, 999, None])
+def test_cosmetic_pack_requires_its_recorded_base(
+    kind: str, parent_id: int | None
+) -> None:
+    rows = identity_rows()[1]
+    pack: dict[str, Any] = {
+        "id": 101,
+        "name": "Seasonal Skins",
+        "slug": "seasonal-skins",
+        "game_type": {"type": kind},
+        "bundles": [200],
+    }
+    if parent_id is not None:
+        pack["parent_game"] = {"id": parent_id, "name": "Clockwork Orchard"}
+    rows.append(pack)
+    value = adapter()
+    request = IgdbIdIdentityRequest(mode="igdb_id", igdb_id=200)
+    if parent_id != 100:
+        with pytest.raises(TrialSelectionUnsupported):
+            value.project_candidates(
+                rows, request, evaluation_instant=edition.NOW.timestamp()
+            )
+        assert value.edition_base is None
+        return
+    value.project_candidates(rows, request, evaluation_instant=edition.NOW.timestamp())
+    assert value.edition_base is not None and value.edition_base.igdb_id == 100
+    assert value.edition_base.bundle_members[1].game_type == kind.casefold()
+    assert (
+        EditionBase.model_validate_json(value.edition_base.model_dump_json())
+        == value.edition_base
+    )
+    profiles = profile_rows()
+    profiles.append(pack)
+    selected, base = split_bundle_profile(
+        profiles, 200, value.edition_base, retrieved_at=edition.NOW
+    )
+    assert selected[0]["id"] == 200 and base.source_game_id == 100
+
+
+@pytest.mark.parametrize(
+    "stage", ["membership", "candidate_projection", "edition_proof"]
+)
+def test_bundle_failure_has_finite_diagnostics_without_source_values(
+    stage: str,
+) -> None:
+    rows = identity_rows()[1]
+    rows[0]["name"] = "PRIVATE_TITLE"
+    value = adapter()
+    if stage == "membership":
+        rows[0]["game_type"] = {"type": "PRIVATE_TYPE"}
+    elif stage == "candidate_projection":
+        rows[0]["PRIVATE_FIELD"] = "PRIVATE_VALUE"
+    else:
+        context = value.selected.version_or_parent_context.model_copy(
+            update={"version_title": "PRIVATE_VERSION"}
+        )
+        value.selected = value.selected.model_copy(
+            update={"version_or_parent_context": context}
+        )
+    receipts: list[str] = []
+    value.diagnose = BffResearchObservation(receipts.append).bundle_edition_failure
+    with pytest.raises(TrialSelectionUnsupported) as error:
+        value.project_candidates(
+            rows,
+            IgdbIdIdentityRequest(mode="igdb_id", igdb_id=200),
+            evaluation_instant=edition.NOW.timestamp(),
+        )
+    assert error.value.check == "game_type" and len(receipts) == 1
+    record = json.loads(receipts[0])
+    assert record["event"] == "bundle_edition_failure" and record["stage"] == stage
+    assert record["member_types"] == [
+        "unrecognized" if stage == "membership" else "main game"
+    ]
+    assert "PRIVATE" not in receipts[0] and value.edition_base is None
 
 
 def admission() -> service.Admission:

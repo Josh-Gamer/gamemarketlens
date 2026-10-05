@@ -245,7 +245,12 @@ class BffTrialResearch:
                     if i.source.casefold() == "steam"
                 }
                 if not steam_ids:
-                    base_adapter = BundleEditionIdentityAdapter(candidate)
+                    base_adapter = BundleEditionIdentityAdapter(
+                        candidate,
+                        self.observation.bundle_edition_failure
+                        if self.observation is not None
+                        else None,
+                    )
                     async with self.identity(owner, adapter=base_adapter) as (
                         members,
                         member_transport,

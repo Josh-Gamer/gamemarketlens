@@ -338,4 +338,35 @@ hosted preparation, save/reopen and PDF acceptance. Changed-owner review and fin
 checks passed. Recommended real200% remains unverified and native Save As is not
 exercised. The extension protocol is unchanged;
 its synthetic supplement compatibility is covered, while no new installed Send
-is claimed. Manual Hollow Knight CN/TW retry remains pending and nonblocking.
+is claimed. The user's Hollow Knight CN/TW retry remains pending and nonblocking.
+
+### October5 hosted bundle-member correction
+
+The corrected material c846c6751f6435f5a58df4802f7870e5c105d28b passed full
+CI37249134433/job111572962733:11181 backend cases/two existing skips,801 strict
+typing files per platform,1181 frontend and162 extension tests, Ruff, offline
+CLI and both builds. Render dep-db1ffc2vcj2c73a746k0 became live at01:06:14 UTC.
+
+The first hosted Denshattack Deluxe preparation then failed with409
+selection_not_supported before generation. Diagnostic
+be7ecc38-2dab-48c9-9968-5101203d612d stopped at the new reverse-member resolution
+with identity/game_type; that receipt did not identify the inner failing check.
+No report/model call resulted. Public IGDB410845 lists base361826 and skin
+pack410847; the latter's page explicitly shows Pack / Addon and its base-game
+link. The member classifier omitted Pack and Pack / Addon. Both finite labels
+are now accepted only with the same required explicit parent and unique-base
+proof. No general identity taxonomy or multi-game admission was widened.
+New failure diagnostics retain the membership/candidate-projection/edition-proof
+stage and finite member categories, never arbitrary provider text, IDs or titles.
+The next hosted attempt must confirm the actual failing stage is resolved; this
+public-source observation alone is not hosted acceptance.
+
+The47-case focused backend selection initially had one diagnostic-test failure:
+an invalid slug is rejected at edition proof, not candidate projection. The test
+now supplies an unknown field to exercise the intended stage; its three cases
+passed with unchanged stage assertions. Six pack/parent cases and saved proof
+readback passed; frontend edition/bundle files passed33 cases and typecheck.
+Changed-owner Ruff check/format pass. Full CI owns the remaining suite gates.
+An open mapped-file write was unchanged at raw Git blob93d0a8b; readback, complete
+diff and LF/BOM checks preceded one successful identical retry. Rejected exact
+anchors made no writes. These retained failures are not successful attempts.

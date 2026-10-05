@@ -26,8 +26,8 @@ function bundleMembers(base: Record<string, unknown>): boolean {
       bases++;
       if (row.igdb_id !== base.igdb_id || row.title !== base.title ||
           baseTypes[row.game_type] !== base.game_type || row.parent_igdb_id !== null) return false;
-    } else if (!["dlc addon", "dlc add-on", "dlc", "expansion", "episode"].includes(row.game_type) ||
-        row.parent_igdb_id !== base.igdb_id) return false;
+    } else if (!["dlc addon", "dlc add-on", "dlc", "expansion", "episode", "pack", "pack / addon"]
+        .includes(row.game_type) || row.parent_igdb_id !== base.igdb_id) return false;
   }
   return bases === 1;
 }

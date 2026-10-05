@@ -9,7 +9,41 @@ from pydantic import Field, field_validator
 from game_market_intel.sources.itad_projection import Closed
 
 _BASE_TYPES = frozenset({"main game", "remake", "remaster", "port", "expanded game"})
-_ADDON_TYPES = frozenset({"dlc addon", "dlc add-on", "dlc", "expansion", "episode"})
+_ADDON_TYPES = frozenset(
+    {"dlc addon", "dlc add-on", "dlc", "expansion", "episode", "pack", "pack / addon"}
+)
+BUNDLE_DIAGNOSTIC_TYPES = (
+    _BASE_TYPES
+    | _ADDON_TYPES
+    | frozenset(
+        {
+            "game",
+            "bundle",
+            "soundtrack",
+            "invalid",
+            "overflow",
+            "missing",
+            "unrecognized",
+        }
+    )
+)
+
+
+def bundle_kind_diagnostics(payload: Any) -> tuple[str, ...]:
+    """Only finite categories; never retain IDs, titles or arbitrary provider text."""
+    if type(payload) is not list:
+        return ("invalid",)
+    if len(payload) > 6:
+        return ("overflow",)
+    kinds: list[str] = []
+    for row in payload:
+        value = row.get("game_type") if type(row) is dict else None
+        value = value.get("type") if type(value) is dict else None
+        kind = (
+            value.casefold() if type(value) is str and len(value) <= 80 else "missing"
+        )
+        kinds.append(kind if kind in BUNDLE_DIAGNOSTIC_TYPES else "unrecognized")
+    return tuple(kinds)
 
 
 class EditionBundleMember(Closed):
@@ -26,6 +60,8 @@ class EditionBundleMember(Closed):
         "dlc",
         "expansion",
         "episode",
+        "pack",
+        "pack / addon",
     ]
     parent_igdb_id: int | None = Field(
         default=None, strict=True, ge=1, le=9_007_199_254_740_991

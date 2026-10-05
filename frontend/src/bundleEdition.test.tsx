@@ -12,6 +12,18 @@ it("decodes a saved bundle with its actual base without inventing a version pare
   expect(original.descriptor.scope.edition_base.bundle_members[0]?.igdb_id).toBe(100);
 });
 
+it.each(["pack", "pack / addon"])("keeps %s tied to its own base", gameType => {
+  const base = structuredClone(original.descriptor.scope.edition_base);
+  base.bundle_members.push({
+    igdb_id: 101, title: "Seasonal Skins", game_type: gameType, parent_igdb_id: 100 as any
+  });
+  expect(editionBaseProof(base, "200")).toBe(true);
+  base.bundle_members[1]!.parent_igdb_id = 999 as any;
+  expect(editionBaseProof(base, "200")).toBe(false);
+  base.bundle_members[1]!.parent_igdb_id = null;
+  expect(editionBaseProof(base, "200")).toBe(false);
+});
+
 it.each(["two_games", "foreign_addon", "unsorted", "wrong_subject", "nested", "unknown_key"])(
   "rejects an unverified bundle relation: %s", caseName => {
     const base = structuredClone(original.descriptor.scope.edition_base);
