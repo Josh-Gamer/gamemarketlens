@@ -4,17 +4,20 @@ Status: bounded historical entries and compatibility navigation. The [handoff](.
 
 ## October5 UTC — Auth0 website language synchronization
 
-[Item29](../project/auth0-login-languages.md) implements one website-locale path
-through navigation/account/research/expired/recent-auth entries, independently
-of report language. Focused auth/frontend/brand checks, strict typing and protected
-build pass; initial test/type/count failures remain recorded. External Auth0
-languages en/zh-CN/zh-TW with default en were saved/read back and custom text
-localized. A separate transparent Deep teal G retains the original logo geometry.
-Initial FF/pushed a92bf3902242c6add2cc967ee914b81bd287df80 CI37292703617 failed
-six stale tuple/resource expectations;11346 backend cases passed/two skipped.
-The exact correction passes96 owning backend and25 login-language cases;
-complete corrected CI, deployment and hosted acceptance remain required.
-No new accounts, model calls, schema change or cancelled batch.
+[Item29](../project/auth0-login-languages.md#delivery-and-hosted-acceptance) delivers
+website-only locale transport, finite fallback and report-scope isolation.
+Initial a92bf39/CI37292703617 failed six stale expectations; retained evidence
+is distinct from corrected material5544bbdf8185535916ad19f175f1c137fde01233.
+Complete CI37294124257/job111711222468 passed11352 backend/two skips,
+1232 frontend,162 extension and all applicable typing/build/CLI gates.
+Exact Render dep-db1nid5ckfvc73dubhpg Live10:18:49Z. External Auth0 language/text
+and transparent G settings are saved/read back. Three actual hosted login/
+callback language paths, English-browser disagreement, localized validation,
+18 measured reflows and keyboard/focus pass; real200% remains unverified and
+not newly mandatory. Offline expiry/fallback evidence is separately labeled.
+Receipt db5e1c4caa37a82b5a99d568ff8ca00b1d569a49 FF/pushed; docs-only
+CI37298087140/job111724020472 passed with runtime scope-skips.
+No new accounts/model calls/schema change/cancelled batch; original28 audit follows.
 
 ## October5 UTC — Saved-image configuration read contention
 

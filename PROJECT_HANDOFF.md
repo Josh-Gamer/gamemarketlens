@@ -6,18 +6,23 @@ This is a rolling snapshot, not an append-only history. Start with [AGENTS](AGEN
 
 ## Fresh authority and baseline
 
-[Item29 login languages](docs/project/auth0-login-languages.md) now has shared
-website-only locale transport, finite fallback and entry/expiry/report-scope
-regressions. Local497 auth,78 existing frontend,22 new language,30 descriptor
-and77 brand/bundle cases pass, with affected typing/lint and protected build.
-Auth0 en/zh-CN/zh-TW/default-en configuration is saved and independently read
-back; custom text is localized. The separate transparent Deep teal G preserves
-the original geometry. Initial material a92bf3902242c6add2cc967ee914b81bd287df80
-was FF/pushed; CI37292703617 found six stale tuple/resource expectations after
-11346 backend passes/two skips. The corrected96 owning cases and25 login-language
-cases pass; complete corrected CI, deployment, external logo save and actual
-hosted language/callback/reflow acceptance remain required. No model/report
-call, account/security/schema change or cancelled batch is introduced.
+[Item29 login languages](docs/project/auth0-login-languages.md#delivery-and-hosted-acceptance)
+is delivered and accepted. Corrected material5544bbdf8185535916ad19f175f1c137fde01233
+passed complete CI37294124257/job111711222468:11352 backend/two existing skips,
+1232 frontend,162 extension,806-file dual-platform typing and all builds/CLI.
+The initial six stale expectation failures remain in the primary record.
+Render dep-db1nid5ckfvc73dubhpg at that exact SHA was Live October5 at10:18:49Z.
+Auth0 en/zh-CN/zh-TW/default-en and localized custom text are saved/read back;
+its transparent Deep teal G URL is saved and actually served. All three hosted
+identifier/password pages, localized validation and normal saved-credential
+callbacks pass, preserving website language despite English browser preference.
+All18 measured320/390/640 reflows and keyboard/focus checks pass. Real200% is
+not independently verified and is not a newly mandatory gate. Entry/expiry/
+fallback/report-isolation coverage additionally passes offline; natural30-minute
+production expiry was not induced. No report/model, account/security/schema change.
+Acceptance receipt db5e1c4caa37a82b5a99d568ff8ca00b1d569a49 was FF/pushed;
+docs-only CI37298087140/job111724020472 passed, runtime suites scope-skipped.
+Continue the original28-item audit and final29-item handoff; Goal remains active.
 
 The [saved-image lock repair](docs/project/saved-image-read-concurrency.md)
 is implemented as r6vc0042/SC12, preserving the SC11 deployment path.
@@ -55,8 +60,8 @@ and restricted database save/reopen receipts. Its applicable gates are complete;
 unrun installed-extension Send/generation remains explicitly with items7/22/24.
 This evidence/order slice changes no runtime or Auth0 configuration and does
 not relabel old observations as new. Image-lock material is now delivered as
-recorded above; item29 has progressed to implementation and saved language
-configuration as summarized at the top. Goal remains active, and the other
+recorded above; item29 is now delivered and accepted as summarized at the top.
+Goal remains active for the remaining audit/handoff, and the other
 amended requirements and cancellations remain unchanged.
 This closure/order record was FF/pushed at e07dff17445a5293b72373bd89e354cddec376d7.
 Docs-only CI37282183952/job111672579112 passed; runtime gates were scope-skipped.
