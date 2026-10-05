@@ -2,16 +2,25 @@
 
 Status: bounded historical entries and compatibility navigation. The [handoff](../../PROJECT_HANDOFF.md) owns current adopted facts. Historical approvals/windows cannot be inherited.
 
-## October5 UTC — Resident Evil7 selection and native-language follow-up
+## October5 UTC — Resident Evil7 selection and native-language acceptance
 
-[Primary record](../project/resident-evil7-identity-followup.md) retains
-2446e35/full CI37331214812/Render dep-db1s498473hc739g097g and successful
-hosted base/Deluxe preparation. Exact Chinese QID preparation still failed409;
-public labels-only diagnosis confirms mixed-case provider language rejection.
-The shared enrichment key is now lowercase;107 local regressions, typing and
-Ruff pass. Follow-up full CI/deployment/live native-entry checks are pending.
-Inventory3/no report/model; original item3 acceptance and final-audit draft
-remain intact. No schema, role or custody change.
+[Primary record](../project/resident-evil7-identity-followup.md) owns the reproduced
+colon/fan-out and inverted conflict wording.2446e35 passed full
+CI37331214812/job111834493085 and Render dep-db1s498473hc739g097g
+observed Live15:30Z; hosted base19562/Deluxe41626 preparation passed.
+The residual QID409 diagnostic8d53c925-253f-49e1-870f-88ce59564d54
+was traced to rejected mixed-case language keys. Material
+3f4e302ae3af3599f26d31f083ceb694cc33c670 passed full
+CI37336295371/job111851812209:11542 backend/two skips,814 dual-platform
+type files,1048 formatted, Ruff and guarded CLI; frontend/extension scope-skipped.
+Render dep-db1sj85ckfvc73e5gab0 Live16:02:19Z. Q24577667 CN16:04:15Z/
+TW16:05:48Z preparations128/129 each returned200, all six bindings,
+no exclusions and report_generated=false. Active heading and artwork passed.
+JPEG68848 bytes SHA256
+b03630a0bfb3ac3fece395f9e44ea0e5e77452dfbc69c537e1879670b882756d.
+Inventory3; interface/report language restored to CN. No schema/custody/model
+or report deletion change. Original failed409 remains evidence. The final30-item
+report/audit continues; no cancelled batch was resumed.
 
 
 ## October5 UTC — Isolated similarity evaluation / item30 Stage C

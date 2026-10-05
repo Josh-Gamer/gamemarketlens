@@ -7,18 +7,26 @@ This is a rolling snapshot, not an append-only history. Start with [AGENTS](AGEN
 ## Fresh authority and baseline
 
 [Resident Evil7 follow-up](docs/project/resident-evil7-identity-followup.md)
-is the current authorized slice before the all30-item handoff.
-Material2446e35 passed full CI37331214812 and exact Render
-dep-db1s498473hc739g097g was observed Live15:30 UTC October5.
-Hosted base19562 and Deluxe41626 selection/preparation pass, distinct editions
-remain intact, and three-language conflict direction text is corrected.
-The additional Chinese native-QID entry exposed a second defect: mixed-case
-Wikidata language keys silently omitted Chinese terms. The shared transport
-now lowercases its provider key, preserving UI/report locale and strict IDs.
-Local107 focused tests, two-file strict typing and Ruff pass. Follow-up full
-CI/deployment/hosted native-entry acceptance are pending; Goal remains active.
-No report/model or schema/custody changes; the final-audit draft is retained
-separately for delivery after this repair.
+is delivered and hosted-accepted. Material2446e352c8c51e90dd2130498db9e8e61a62122e
+passed CI37331214812/job111834493085:11534 backend/two existing skips,
+814-file dual-platform typing,1235 frontend/162 extension tests and builds.
+Exact Render dep-db1s498473hc739g097g was observed Live15:30 UTC October5.
+Base19562 and Deluxe41626 prepared at15:32/15:33Z as distinct identities;
+the inverted three-language conflict text is corrected.
+
+The additional native-QID language defect is fixed at
+3f4e302ae3af3599f26d31f083ceb694cc33c670. Full
+CI37336295371/job111851812209 passed11542 backend/two existing skips,
+814-file Linux/win32 typing,1048-file formatting, Ruff and guarded CLI.
+Unchanged frontend/extension were scope-skipped. Exact Render
+dep-db1sj85ckfvc73e5gab0 reached Live16:02:19Z October5.
+Native Q24577667 preparations retained Simplified 生化危机7 at16:04:15Z
+and Traditional 惡靈古堡7：生化危機 at16:05:48Z, revisions128/129,
+all six bound streams, no exclusions, HTTP200 and report_generated=false.
+Presentation/images and Generate readiness passed; inventory stayed3.
+Website/report language restored to Simplified; no report/model or data deletion.
+The original409 and its proven mixed-case provider-language cause remain recorded.
+The all30-item audit/report continues; Goal is not complete until its delivery.
 
 [Item30 Stage A](docs/project/multilingual-discovery-improvements.md#stage-a--mirage-regional-official-name-gap)
 Mirage regional-title recovery is delivered at
