@@ -13,9 +13,13 @@ FF/pushed materialf3141d66c25bc7bcd77120bc4964f16c14aecd9a passed full
 CI37283326858/job111676275371:11313 tests/two skips,806-file dual-platform typing,
 1040-file Ruff and guarded CLI. Render dep-db1lvttg1s2s739psej0 Live08:31:07Z.
 Exact migration-helper populated rehearsal preserves17 tables and confirms
-rollback/independent readback/held-lock200. Production adoption is still pending.
-Prior failures and original image unknowns remain; no live model/report,
-new image authority or Auth0 mutation occurred.
+rollback/independent readback/held-lock200. Production migration08:43:09.763570Z
+and independent08:44:55.881724Z readback adopted SC12 with matching17-table
+digests and five-function delta. Credentials closed; resumed Render
+dep-db1m7q60tbcc73bh5m00 at7e62bbe Live08:47:56Z. Four Library covers and
+reopened Denshattack image return200; original Hollow Knight fallback remains404.
+Prior failures/image unknowns remain; no new live model/report, image authority
+or Auth0 mutation. Entry and lock priority is accepted; item29 follows.
 
 ## October5 UTC — Entry-parity closure and image-lock priority
 

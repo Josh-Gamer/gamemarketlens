@@ -23,8 +23,13 @@ dep-db1lvttg1s2s739psej0 deployed the exact material and reported Live
 October5 at08:31:07Z. The exact external migration helper also passed populated
 restricted-PG rehearsal: rollback,17-table preservation, independent readback,
 no replay or leaked policy, followed by held-lock cached delivery200.
-Production migration/readback and hosted image acceptance remain open;
-this is not a production fix yet. The adopted database remains SC11.
+Production adoption committed08:43:09.763570Z; independent08:44:55.881724Z
+readback verifies r6vc0042/SC12, exact five-function delta and matching17-table
+digests, with no retained inspection policy. Credentials closed08:45:42.076357Z
+and exact processes exited. Resumed Render dep-db1m7q60tbcc73bh5m00 at7e62bbe
+is Live08:47:56Z. A's four loaded Library covers and reopened Denshattack
+presentation return200; the old missing Hollow Knight image remains404.
+Lock correction is delivered and accepted within these bounds; next is item29.
 No live report/model call, Auth0 mutation, deadline extension or claim refill.
 
 The author's later October5 instruction orders: close the two entry repairs,

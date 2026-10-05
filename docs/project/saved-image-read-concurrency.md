@@ -43,8 +43,8 @@ deploy-before-adoption. Unknown and mixed catalogs fail closed.
 
 No public signup, source permission, model call, limit, UI geometry or PDF
 layout change. Runtime deployment alone does not apply this database migration.
-Production SC12 migration, independent catalog readback and hosted acceptance
-remain required before this repair is called live.
+Production adoption and hosted acceptance are recorded below; the completed
+migration and exact readback are separate from the code deployment.
 
 ## Verification
 
@@ -74,7 +74,57 @@ remain required before this repair is called live.
   or model calls and no production SQL.
 
 No frontend/native200% or new PDF-layout acceptance is triggered by this
-database-only behavior. Actual production image delivery is a separate gate.
+database-only behavior. Actual production image delivery is recorded below.
+
+## October5 production adoption and hosted acceptance
+
+Material f3141d66c25bc7bcd77120bc4964f16c14aecd9a passed complete
+CI37283326858/job111676275371:11313 backend cases/two existing skips,
+806-file Linux/win32 typing,1040-file Ruff and two guarded offline CLI paths.
+Unchanged frontend/extension suites were scope-skipped. Render
+dep-db1lvttg1s2s739psej0 deployed that exact material, Live08:31:07Z.
+Status-only7e62bbe7e97a7ed81b8d6c3ac59f062b69da7279 passed CI37284624402.
+
+The exact external helper SHA
+2dfa98f81eddff45a4fe0fcdb238fcf00e6901bf49ba94649eb90cb4290a2eb1
+was rehearsed against populated restricted PostgreSQL18.6 before credentials.
+The rehearsal verifies quiescence enforcement, transaction rollback, replay
+denial, independent catalog/data readback and removal of temporary inspection
+policies, followed by held-lock protected-image200/foreign and revoked404.
+The finite production digest scope is the15 prior language-adoption tables
+plus saved_report_visual_admissions and prepared_identity_visual_claims.
+Translation revisions already live in the existing attempt/artifact tables.
+
+A fresh migration-only credential process started08:38:37Z; its credential
+window was30 minutes. Read-only preflight08:40:13.594139Z verified r12lv0041/SC11.
+Render visibly reported Suspended before the one migration command.
+The transaction returned committed08:43:09.763570Z. A fresh independent
+connection read back r6vc0042/SC12 at08:44:55.881724Z, with the exact catalog
+fingerprint above, all17 table digests matching, precisely five function-body
+changes and no added functions or retained inspection policies. Registration,
+qualifications, reports, translations, usage, recovery, grants and cache stayed
+unchanged. Only server-side digests were compared; private rows and credentials
+were not printed or stored in Git.
+
+Credentials closed08:45:42.076357Z; both exact Python wrapper/child processes
+were subsequently absent. Resumed Render dep-db1m7q60tbcc73bh5m00, source7e62bbe,
+started successfully08:47:51.590213Z and reported Live08:47:56Z.
+The expected original account A completed ordinary Chrome saved-credential login.
+Library remained six saved reports, with five rows loaded: four image responses
+returned200/image-jpeg and decoded264x352, while the previously missing
+report9e71ed4b983d image returned404. No503 occurred among these five responses.
+Reopening existing Denshattack Deluxe reportd67bb2dae711 returned200 for the
+saved report, translation state and presentation; the cover decoded264x352
+and the existing English report remained readable.
+
+Hosted acceptance observes ordinary existing-image reads after real adoption;
+it does not inject a production lock. Deterministic held-lock behavior is proved
+by the restricted synthetic HTTP/PG cases. No report, translation, live source
+collection, image-grant refill or provider/model call was initiated for this
+adoption. The old missing-image cause and expired-claim limitations remain.
+JPEG screenshots of resumed Render and the loaded saved-report cover are held
+in the scoped external migration receipt directory; these are UI observation
+evidence, not native-PNG or new layout/200% acceptance.
 
 ## Retained failures and limits
 
@@ -102,5 +152,5 @@ are not retained or reused. No credentials or private image contents are in Git.
 Affected evidence/navigation: this record, backlog, docs index, handoff/ledger.
 Reviewed unchanged public overview, architecture, positioning, workflow, sample
 classification and AGENTS: no newly public feature, supplier permission or
-presentation behavior. Runtime baseline remains at its separately adopted SC11
-until a real SC12 transaction and independent readback have succeeded.
+presentation behavior. The runtime baseline now records the separately verified
+SC12 adoption while preserving the earlier SC11 receipt as history.

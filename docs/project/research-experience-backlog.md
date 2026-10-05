@@ -16,12 +16,13 @@ with the website interface language. No item is renumbered or overwritten.
 The execution order is:
 
 1. Preserve item3 editions/purchase prices as completed and accepted.
-2. Finish the two verified Steam-alias and Wikidata/IGDB remake/remaster/port
-   entry corrections' delivery follow-through and remaining applicable acceptance,
-   then deliver and accept the [saved-image lock repair](saved-image-read-concurrency.md)
-   under items12/21. Its restricted PostgreSQL rollback/data-preservation and
-   cached-read checks pass; CI, deployment and production adoption remain distinct.
-   This later October5 user instruction places the lock repair before item29.
+2. The two verified Steam-alias and Wikidata/IGDB remake/remaster/port entry
+   corrections have completed their applicable delivery/acceptance. The
+   [saved-image lock repair](saved-image-read-concurrency.md#october5-production-adoption-and-hosted-acceptance)
+   under items12/21 has also passed full CI, deployment, restricted-PG contention
+   and preservation checks, production SC12 migration/independent readback and
+   hosted existing-image delivery. Old missing-image/custody limits remain.
+   This completes the later October5 priority before item29.
 3. Implement, deliver and accept item29, first checking actual configuration
    and reusing correct existing behavior.
 4. Audit each original28 item's actual state, close still-applicable delivery
