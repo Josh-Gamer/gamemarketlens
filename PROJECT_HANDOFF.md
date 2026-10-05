@@ -6,6 +6,26 @@ This is a rolling snapshot, not an append-only history. Start with [AGENTS](AGEN
 
 ## Fresh authority and baseline
 
+[Item30 Stage B](docs/project/multilingual-discovery-improvements.md#stage-b--reviewed-local-names-retrieve-native-records)
+is delivered at4ab6a494cef97ce4aaaad01137c85241314e82c7.
+CI37314820948/job111778783777 passed11509 backend/two existing skips,
+813-file Linux/win32 typing, Ruff and guarded CLI. Unchanged frontend/extension
+were scope-skipped. Render dep-db1q71dckfvc73e1p2cg is Live13:20:00Z.
+Three hosted searches confirm reviewed_title_id in correlated HTTP receipts:
+Simplified title under Simplified UI13:28:29Z, Taiwan title under English
+UI13:30:31Z, full-width English under Traditional UI13:32:27Z. All return
+Q113675008/IGDB215060, with independent DLC separate and zero identity conflicts.
+The full-width query also exercises the bounded source-derived Wikidata lookup.
+Inventory stays3, no report/model call; website language restored to Simplified.
+The old session actually expired401 before acceptance; saved Chrome credentials
+completed the localized login and returned with Simplified UI. A stale intermediate
+login locator and one unavailable CDP response body are retained tool limitations;
+UI and correlated server logs supply the accepted observations. JPEG display proof
+SHA2569d92c569c2b01ca87abde90b086f63e51e1fd84c58e24c8b15d25909c591a959.
+This closes Stage B delivery, not the whole item30 or Goal. The isolated pg_trgm
+measurements are collected; review/reproducible evidence and the full30-item
+remaining-work audit/handoff continue. No production extension or schema change.
+
 [Item30 Stage A](docs/project/multilingual-discovery-improvements.md#stage-a--mirage-regional-official-name-gap)
 Mirage regional-title recovery is delivered at
 932d87c798d60652c29f096f9b5a0b7d085a21a3. Full

@@ -2,6 +2,21 @@
 
 Status: bounded historical entries and compatibility navigation. The [handoff](../../PROJECT_HANDOFF.md) owns current adopted facts. Historical approvals/windows cannot be inherited.
 
+## October5 UTC — Reviewed native-title retrieval / item30 Stage B
+
+[Primary record](../project/multilingual-discovery-improvements.md#stage-b--reviewed-local-names-retrieve-native-records):
+4ab6a494cef97ce4aaaad01137c85241314e82c7 FF/pushed; full
+CI37314820948/job111778783777 passes11509 backend/two skips,813-file dual-platform
+typing, Ruff and offline CLI. Render dep-db1q71dckfvc73e1p2cg Live13:20:00Z.
+Three hosted UI-language/title combinations show reviewed_title_id, exact
+Q113675008/IGDB215060 and zero conflicts; full-width input also uses the admitted
+Wiki alias lookup. Request IDs b0214baf-b015-4330-a56d-fdaa9e46c8b6,
+1ce62061-66e5-48e5-af26-031a49df320f and f433e8d2-8e44-400c-a951-8f967980da57
+correlate13:28:29Z/13:30:31Z/13:32:27Z. Expired session401 was followed by normal
+Chrome saved-credential localized re-login. Inventory3 unchanged; no report/model.
+No new frontend/extension/layout/zoom acceptance claimed; isolated similarity
+review and full30-item audit remain. Canceled batches remain canceled.
+
 ## October5 UTC — Mirage regional-name recovery / item30 Stage A
 
 [Primary record](../project/multilingual-discovery-improvements.md): material
