@@ -101,7 +101,8 @@ def _password_catalog(connection: Connection, revision: str) -> None:
     native = revision == "gml-security-v4-native"
     visual = revision == "gml-security-v6-native-visual"
     discovery_recovery = revision == "gml-security-v7-discovery-recovery"
-    language_versions = revision == "gml-security-v11-language-versions"
+    visual_read = revision == "gml-security-v12-visual-read"
+    language_versions = visual_read or revision == "gml-security-v11-language-versions"
     joint_recovery = language_versions or revision == "gml-security-v10-joint-recovery"
     translation = joint_recovery or revision == "gml-security-v9-report-translation"
     discovery_alias = translation or revision == "gml-security-v8-discovery-alias"
@@ -379,7 +380,14 @@ def _password_catalog(connection: Connection, revision: str) -> None:
                 raise DisablementError("denied")
             additions[key] = next(iter(result.values()))
         snapshot = {"base": snapshot, **additions}
-        expected = report_language_catalog.LANGUAGE_CATALOG_SHA256
+        if visual_read:
+            from game_market_intel.storage.postgresql.visual_read_catalog import (
+                VISUAL_READ_CATALOG_SHA256,
+            )
+
+            expected = VISUAL_READ_CATALOG_SHA256
+        else:
+            expected = report_language_catalog.LANGUAGE_CATALOG_SHA256
     if catalog_fingerprint(snapshot) != expected:
         raise DisablementError("denied")
 
@@ -496,6 +504,7 @@ def admit_operator(connection: Connection, request: DisablementRequest) -> None:
         "gml-security-v9-report-translation",
         "gml-security-v10-joint-recovery",
         "gml-security-v11-language-versions",
+        "gml-security-v12-visual-read",
     }:
         _password_catalog(connection, revision)
     elif revision in {REVISION, "r4it0016"}:

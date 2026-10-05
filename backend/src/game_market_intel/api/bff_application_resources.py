@@ -382,6 +382,7 @@ class BffApplicationResources:
                         "gml-security-v9-report-translation",
                         "gml-security-v10-joint-recovery",
                         "gml-security-v11-language-versions",
+                        "gml-security-v12-visual-read",
                     }
                     else admitted_profile
                 )
@@ -397,21 +398,25 @@ class BffApplicationResources:
                         "gml-security-v9-report-translation",
                         "gml-security-v10-joint-recovery",
                         "gml-security-v11-language-versions",
+                        "gml-security-v12-visual-read",
                     }
                     self._discovery_alias_schema = admitted_profile in {
                         "gml-security-v8-discovery-alias",
                         "gml-security-v9-report-translation",
                         "gml-security-v10-joint-recovery",
                         "gml-security-v11-language-versions",
+                        "gml-security-v12-visual-read",
                     }
                     self._translation_schema = admitted_profile in {
                         "gml-security-v9-report-translation",
                         "gml-security-v10-joint-recovery",
                         "gml-security-v11-language-versions",
+                        "gml-security-v12-visual-read",
                     }
-                    self._language_versions_schema = (
-                        admitted_profile == "gml-security-v11-language-versions"
-                    )
+                    self._language_versions_schema = admitted_profile in {
+                        "gml-security-v11-language-versions",
+                        "gml-security-v12-visual-read",
+                    }
                     self._itad_schema = admitted_revision in {
                         "r4it0016",
                         "r5ps0017",

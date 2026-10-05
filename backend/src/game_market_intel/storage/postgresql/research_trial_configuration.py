@@ -123,7 +123,11 @@ def arm_research_trial(session: Session, document: TrialArmDocument) -> None:
 
         connection = session.connection()
         profile = latest_security_profile(connection)
-        if profile == "gml-security-v11-language-versions":
+        if profile == "gml-security-v12-visual-read":
+            from game_market_intel.storage.postgresql import visual_read_catalog
+
+            visual_read_catalog.admit_visual_read_catalog(connection)
+        elif profile == "gml-security-v11-language-versions":
             from game_market_intel.storage.postgresql import report_language_catalog
 
             report_language_catalog.admit_language_catalog(connection)

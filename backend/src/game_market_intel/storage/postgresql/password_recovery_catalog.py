@@ -162,7 +162,10 @@ def password_catalog_snapshot(
         )
 
         revision = security_profile(connection, revision)
-    if revision == "gml-security-v11-language-versions":
+    if revision in {
+        "gml-security-v11-language-versions",
+        "gml-security-v12-visual-read",
+    }:
         from game_market_intel.storage.postgresql.report_language_catalog import (
             language_catalog_snapshot,
         )
@@ -335,12 +338,17 @@ def admit_password_catalog(
         SECURITY_CATALOG_SHA256,
         SECURITY_CONTRACT,
     )
+    from game_market_intel.storage.postgresql.visual_read_catalog import (
+        VISUAL_READ_CATALOG_SHA256,
+        VISUAL_READ_SECURITY_CONTRACT,
+    )
     from game_market_intel.storage.postgresql.wikidata_response_catalog import (
         WIKIDATA_CATALOG_SHA256,
         WIKIDATA_SECURITY_CONTRACT,
     )
 
     expected = {
+        VISUAL_READ_SECURITY_CONTRACT: VISUAL_READ_CATALOG_SHA256,
         LANGUAGE_SECURITY_CONTRACT: LANGUAGE_CATALOG_SHA256,
         JOINT_RECOVERY_SECURITY_CONTRACT: JOINT_RECOVERY_CATALOG_SHA256,
         TRANSLATION_SECURITY_CONTRACT: TRANSLATION_CATALOG_SHA256,

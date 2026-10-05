@@ -40,6 +40,15 @@ def admit_test_account_catalog(connection: Connection) -> None:
         )
     ).scalar_one()
     if isinstance(marker, str) and marker.strip() == (
+        "SELECT 'gml-security-v12-visual-read'::text"
+    ):
+        from game_market_intel.storage.postgresql.visual_read_catalog import (
+            admit_visual_read_catalog,
+        )
+
+        admit_visual_read_catalog(connection)
+        return
+    elif isinstance(marker, str) and marker.strip() == (
         "SELECT 'gml-security-v11-language-versions'::text"
     ):
         from game_market_intel.storage.postgresql.report_language_catalog import (

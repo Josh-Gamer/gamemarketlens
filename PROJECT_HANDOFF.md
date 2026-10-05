@@ -6,6 +6,19 @@ This is a rolling snapshot, not an append-only history. Start with [AGENTS](AGEN
 
 ## Fresh authority and baseline
 
+The [saved-image lock repair](docs/project/saved-image-read-concurrency.md)
+is implemented as r6vc0042/SC12, preserving the SC11 deployment path.
+Existing immutable image configurations no longer wait on an owner-wide write
+lock; creation still serializes and rechecks eligibility. Exact catalog admission
+covers all consumers. Local166 distinct regressions,25-file strict typing and
+28-file Ruff pass. Populated restricted PostgreSQL18.6 rollback/upgrade preserves
+every row, changes exactly five functions and passes cached Web200 under a held
+membership lock, foreign/revoked404 and unchanged custody/no new acquisition.
+Original fixture/schema-admission/graph failures remain in the primary record.
+Material CI, deployment, production migration/readback and hosted image acceptance
+remain open. This is not a production fix yet; runtime remains adopted SC11.
+No live report/model call, Auth0 mutation, deadline extension or claim refill.
+
 The author's later October5 instruction orders: close the two entry repairs,
 then repair and accept saved-image lock contention, then proceed to item29.
 The [entry-parity closure](docs/project/provider-entry-parity.md#october5-delivery-and-acceptance-closure)

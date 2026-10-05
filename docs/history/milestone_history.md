@@ -2,6 +2,16 @@
 
 Status: bounded historical entries and compatibility navigation. The [handoff](../../PROJECT_HANDOFF.md) owns current adopted facts. Historical approvals/windows cannot be inherited.
 
+## October5 UTC — Saved-image configuration read contention
+
+[The image-lock repair](../project/saved-image-read-concurrency.md) removes the
+unneeded owner lock for existing grants, retains serialized guarded creation
+and introduces exact r6vc0042/SC12 consumer admission. Local166 distinct cases,
+25-file typing and28-file Ruff pass. Populated restricted PG18.6 rollback/upgrade,
+five-function-only delta and held-lock cached delivery pass with unchanged data.
+Prior failures, original image unknowns and pending production adoption remain.
+No live model/report, new image authority or Auth0 mutation occurred.
+
 ## October5 UTC — Entry-parity closure and image-lock priority
 
 [Entry-parity follow-through](../project/provider-entry-parity.md#october5-delivery-and-acceptance-closure)
