@@ -56,12 +56,25 @@ The receipt/order update e6a54ab815dd30283300a7f1c84ff56927073b21 was fast-forwa
 and pushed to main; this compact correction changes no runtime bytes.
 Schema r12lv0041/SC11, supplier limits and immutable exports remain unchanged.
 
-Next: finish every remaining applicable28-item delivery/acceptance and a detailed
-Chinese Phase6G R4/R6 plus28-item handoff. The author cancelled the ten-distinct-game
-batch and both old stop points. No automatic Hollow Knight batch resumes.
-Existing CN/TW manual retry and current PDF acceptance are recorded above;
-future retranslation stays user-operated and does not block independent work.
-Chrome saved credentials remain authorized for normal Goal sign-in.
+The author's October5 one-time [Goal/index amendment](docs/project/research-experience-backlog.md#approved-continuation-and-order)
+preserves item3 as completed, then finishes the two entry corrections' remaining
+delivery/acceptance, then implements/delivers/accepts new item29: Auth0 hosted
+en/zh-CN/zh-TW login synchronized with website UI language. It next audits the
+original28 items' remaining applicable work and confirms item29's final state,
+then delivers the detailed Chinese Phase6G R4/R6 plus29-item and subsequent
+corrections handoff. Only then may the Goal complete. Original1-28 numbering,
+requirements, valid evidence and prior completed states are retained.
+Item29's target-tenant configuration is explicitly authorized; actual settings,
+shared entry wiring, CI/deployment and hosted three-language acceptance remain
+separate unverified gates. No tenant setting or runtime code changed in this
+planning slice; schema r12lv0041/SC11 and supplier boundaries remain.
+The ten-distinct-game batch, old Hollow Knight automatic batches and former
+phase stop points stay cancelled. Existing CN/TW manual retry and PDF acceptance
+are recorded above; future retranslation remains user-operated and nonblocking.
+Chrome saved credentials remain authorized for normal expected-account sign-in.
+The in-progress image-lock correction is preserved separately for remaining
+items12/21; its local changes are not delivery or production adoption evidence.
+This planning slice's Git delivery and docs-only CI remain pending.
 
 ## Earlier delivery receipts and observation-time limits
 

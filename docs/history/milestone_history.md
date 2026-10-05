@@ -2,6 +2,18 @@
 
 Status: bounded historical entries and compatibility navigation. The [handoff](../../PROJECT_HANDOFF.md) owns current adopted facts. Historical approvals/windows cannot be inherited.
 
+## October5 UTC — One-time Goal amendment adding Auth0 language item29
+
+The author's [amended index/order](../project/research-experience-backlog.md#approved-continuation-and-order)
+retains completed item3, finishes entry-parity gates, then accepts new item29
+before auditing original1-28 plus29 and delivering the full Phase6G R4/R6 handoff.
+Item29 authorizes target-tenant language configuration and shared website
+ui_locales behavior, with distinct configuration/code/live acceptance evidence.
+No renumbering, resumed batches or phase stops; original failures, unknowns,
+custody and boundaries remain. No runtime/tenant changes in this planning slice.
+Git delivery and docs-only CI are pending; runtime suites are intentionally
+omitted for these Markdown-only changes.
+
 ## October5 UTC — Hollow Knight manual retry and image diagnostics
 
 [The bounded follow-up](../project/report-language-translations.md#october5-manual-retry-acceptance-and-diagnostic-follow-up)

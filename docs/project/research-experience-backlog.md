@@ -1,20 +1,36 @@
 # Research experience backlog and discovery priority
 
 Role: implementation evidence for discovery and neutral-identity foundations, and
-current remaining-work guide for the author's approved twenty-eight-item backlog.
+current remaining-work guide for the author's original28 items plus approved
+item29 (29 items total, original numbering retained).
 Observation: 2026-10-02. Discovery base: aa84d2b7d924c6b79781174eb4ab73691073f18a;
 neutral-identity base: 01993285ddac664a9742faa3d3c2f3cbab222031.
 Git delivery/CI/deployment receipts belong to the rolling handoff and one ledger entry.
 
 ## Approved continuation and order
 
-October5 author revision supersedes both earlier stop points: complete item3
-editions/purchase prices, then repair verified Steam alias propagation and
-Wikidata/IGDB remake/remaster/port entry parity, then finish every remaining
-applicable delivery/acceptance in these28 items. The item14 ten-distinct-game
-batch is CANCELLED BY USER; unrun cases are not passes. Finish with a detailed
-Chinese handoff covering this conversation's Phase6G R4/R6 and all28 items,
-then complete the Goal. Existing implementation and valid evidence are reused.
+The October5 one-time Goal amendment preserves every original item1-28,
+requirement, linked record, completed state and valid evidence, and appends
+item29: Auth0 hosted-login English/Simplified/Traditional support synchronized
+with the website interface language. No item is renumbered or overwritten.
+The execution order is:
+
+1. Preserve item3 editions/purchase prices as completed and accepted.
+2. Finish the two verified Steam-alias and Wikidata/IGDB remake/remaster/port
+   entry corrections' delivery follow-through and remaining applicable acceptance.
+3. Implement, deliver and accept item29, first checking actual configuration
+   and reusing correct existing behavior.
+4. Audit each original28 item's actual state, close still-applicable delivery
+   and acceptance, and confirm item29's final state.
+5. Deliver a detailed Chinese handoff covering this conversation's Phase6G
+   R4/R6, original28 items, item29 and subsequent authorized corrections.
+6. Complete the Goal only after all necessary work/acceptance in that scope
+   and the final handoff are delivered.
+
+The item14 ten-distinct-game batch stays CANCELLED BY USER; unrun cases are not
+passes. Earlier phase stop points and old Hollow Knight automatic batches stay
+cancelled. Historical failures, unknown causes, data custody, security and
+supplier boundaries are preserved; this plan revision changes no runtime state.
 The author owns further Hollow Knight generation/translation; completed manual
 CN/TW retries are available for read-only acceptance. No automatic batch resumes.
 The [Chinese subtitle and Steam title-alias correction](provider-title-recall.md)
@@ -250,10 +266,12 @@ required gates whose current status belongs in the handoff.
 
 Acceptance includes English/Simplified/Traditional, light/dark, keyboard/focus,
 320/390/640 reflow, applicable real200%, unavailable/checking states and real
-sign-in/out confirmation. The October5 Goal now orders completion as item3,
-then both confirmed entry-parity repairs, then every remaining applicable28-item
-delivery/acceptance gate and the detailed Phase6G R4/R6 plus28-item handoff.
-The former ten-game report batch is cancelled; it is not a completion gate.
+sign-in/out confirmation. The amended October5 Goal preserves item3's completed
+state, finishes both entry-parity corrections' remaining gates, then accepts
+item29 before auditing the original28 items and confirming item29's final state.
+The final Phase6G R4/R6 handoff covers all29 numbered items and subsequent
+authorized corrections. The former ten-game report batch remains cancelled;
+it is not a completion gate.
 
 Item28: Eight author-owned long-term test accounts with independent product-limit
 exemptions, explicitly handed off October3. Verify the three existing issuer/subject
@@ -280,12 +298,72 @@ The separately authorized October5 item3 report increased hosted inventory from
 five to six; its saved/reopened report supplies bounded live over-five evidence.
 The synthetic twelve-report proof remains separate. The cancelled ten-game
 batch grants no authority for additional capacity-only report generation.
-Goal execution follows this28-item list. The author subsequently updated the
-active Goal objective to28 items; all unaccepted exits remain open.
+The October5 amendment retains those original28 items and appends item29 below.
+All unaccepted applicable exits remain open.
 
-A delivered UI language is not a translated report; a selected identity is not
-substantive evidence. These items do not establish full public/human/Release
-acceptance.
+## Item29 — Auth0 登录页三语言支持及网站语言同步
+
+Role: author-approved scope and acceptance requirements, recorded October5.
+Status: authorized; actual tenant configuration, existing implementation and
+remaining work must be checked. This entry is not implementation or live proof.
+It supersedes only the earlier no-item29 scope limit; the PDF/translation issues
+previously kept under item14 remain there.
+
+让 GameMarketLens 的 Auth0 托管登录界面支持英语 `en`、简体中文 `zh-CN`、
+繁体中文 `zh-TW`，并准确跟随用户在网站当前选择的界面语言。
+授权包括目标 Auth0 租户的必要语言配置，以及网站登录入口的相关代码、
+测试、交付、部署和验收。先核对当前实际配置，复用已有正确实现。
+
+Auth0 配置要求：
+
+- 在目标租户启用 `en`、`zh-CN`、`zh-TW`，默认语言保留 `en`；
+  不删除发现的其他已获准语言。
+- 核查实际 Universal Login 模式及自定义文案，确保登录提示、输入标签、
+  按钮及错误提示使用目标语言，避免硬编码英文。
+- 保留登录域名、品牌样式、连接、账户和安全配置。不升级付费套餐、
+  不开放公众注册、不修改用户凭据。
+
+网站语言同步要求：
+
+- 发起 Auth0 授权请求时，以当前网站界面语言传递 `ui_locales`；
+  不以报告语言、游戏名称语言或来源内容语言决定登录页语言。
+- 检查实际存在的导航、账户页、会话失效重新登录及普通／私有研究相关
+  登录入口；统一语言映射和参数传递，不只修复一条路径。
+- 只接受受支持的语言值，明确缺失或无效值的回退行为；保留 `state`、
+  `nonce`、PKCE、回调校验、返回位置及账户隔离规则。
+- 正常回跳保留此前的网站界面语言，不改动报告语言，不触发研究、
+  翻译或报告生成。
+
+验收及记录要求：
+
+- 对英文、简体、繁体分别验证实际 Auth0 登录页；网站语言与浏览器首选
+  语言不同时，显式支持语言仍正确生效。
+- 覆盖切换语言后重新登录、会话失效入口、正常回跳、回退行为，以及
+  实际存在的普通／私有入口。
+- 检查自定义文案、错误提示、布局、键盘、焦点、响应式和仓库要求的
+  适用真实缩放；完成必要离线回归、适用 CI、部署及线上验收。
+- 使用既有获准测试账户及正常 Chrome 保存凭据授权，遵守 MFA 等边界；
+  不新增账户、不触发密码重置邮件、不生成报告、不调用模型。
+- 分别记录实际租户语言配置与保存、代码提交、CI、部署、三语言页面
+  及回跳证据。外部 Auth0 配置不因 Git 提交而自动生效；三类证据互不替代。
+
+| Item29 completion dimension | Current evidence/status |
+| --- | --- |
+| Actual tenant mode, enabled/default languages and custom text | NOT YET CHECKED for this item |
+| Shared website UI-language mapping, entry coverage and safe fallback/return | NOT YET CHECKED for this item |
+| Code delivery, offline regression, applicable CI and deployment | NOT YET ACCEPTED for this item |
+| English/Simplified/Traditional actual hosted login, browser-language disagreement and return | NOT YET ACCEPTED for this item |
+| Affected keyboard/focus/layout/reflow/zoom | NOT YET ACCEPTED for this item |
+
+The final completion matrix and handoff cover original items1-28 plus item29,
+29 items total, preserving every original number. Report item29 separately:
+original problem, final behavior, Auth0 configuration, website language sync,
+delivery and hosted acceptance. Goal completion requires every still-applicable
+necessary gate and the delivered final report; cancelled/unrun cases are not passes.
+
+A delivered website UI language, Auth0 login language and report language are
+separate concerns; a selected identity is not substantive evidence. These items
+do not establish full public/human/Release acceptance.
 
 ## Observation and diagnosis
 
