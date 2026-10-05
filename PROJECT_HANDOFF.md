@@ -6,14 +6,23 @@ This is a rolling snapshot, not an append-only history. Start with [AGENTS](AGEN
 
 ## Fresh authority and baseline
 
-The [two-entry correction](docs/project/provider-entry-parity.md) is implemented
-on the approved feature branch from c722626. Local144 backend/20 frontend cases,
-focused typing, frontend typecheck and Ruff pass. Current-schema SC11 restricted
-PG/HTTP independently passed four synthetic generation/save/reopen cases,
-cross-owner denial and unchanged originals; zero live source/model calls.
-Material CI and deployment are not yet observed. The primary record preserves
-the initial reproducer, fixture/assertion mistakes and their exact resolution.
-No migration or presentation/layout change is introduced.
+The [two-entry correction](docs/project/provider-entry-parity.md) is delivered
+through codex/report-language-versions/FF/main at material
+e64d152df5f8a9d9bcabd2bffe828687ba33bbe2. Full CI37269052501/job111631944559
+passed11277 backend cases/two existing skips,802-file Linux/win32 typing,
+1033-file Ruff format/check,1204 frontend/162 extension cases, all builds and
+the guarded two-path offline CLI. Render dep-db1jnmgae00c73fjuang was observed
+Live October5 at05:57:11Z with that exact commit. Local144 backend/20 frontend
+cases and current-schema SC11 restricted PG/HTTP separately passed four synthetic
+save/reopen cases, cross-owner denial and unchanged originals; zero live model
+calls. Hosted Chinese 食蛇者 search still separates original/remake; the remake
+prepares with Wikidata Q118645540/Steam2417610 and Generate enabled. Independent
+IGDB/ITAD ID conflicts remain excluded; this is not a live positive IGDB-auxiliary
+or installed-extension Send/generation claim. Inventory remains6, with no new
+report or translation. The first saved-credential login hit ERR_SSL_PROTOCOL_ERROR;
+a new normal login succeeded without bypassing a warning. The cause is unknown.
+No migration or presentation/layout change is introduced. Earlier test/fixture
+failures remain in the primary record.
 
 Item3 [edition purchase research](docs/project/edition-base-research.md#october5-final-item3-acceptance)
 is delivered and accepted. Runtime52cc8fdd3c4a864685b963cb9a65225d674a4115
@@ -25,12 +34,13 @@ The receipt/order update e6a54ab815dd30283300a7f1c84ff56927073b21 was fast-forwa
 and pushed to main; this compact correction changes no runtime bytes.
 Schema r12lv0041/SC11, supplier limits and immutable exports remain unchanged.
 
-Next: repair verified Steam aliases and Wikidata/IGDB remake/remaster/port entry
-parity, then finish every remaining applicable28-item delivery/acceptance and a
-detailed Chinese Phase6G R4/R6 plus28-item handoff. The author cancelled the
-ten-distinct-game batch and both old stop points. No automatic Hollow Knight
-batch resumes. Manual CN/TW retries are available for existing-result acceptance;
-Chrome saved credentials remain authorized for normal Goal sign-in.
+Next: finish every remaining applicable28-item delivery/acceptance and a detailed
+Chinese Phase6G R4/R6 plus28-item handoff. The author cancelled the ten-distinct-game
+batch and both old stop points. No automatic Hollow Knight batch resumes.
+Manual CN/TW retries are available for existing-result acceptance; the existing
+CN revision reopens successfully with numeric10/15/2 retained. This partial check
+does not replace complete translation/PDF acceptance. Chrome saved credentials
+remain authorized for normal Goal sign-in.
 
 ## Earlier delivery receipts and observation-time limits
 

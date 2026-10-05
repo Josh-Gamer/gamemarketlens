@@ -10,7 +10,16 @@ remaster and port auxiliary records consistently through preparation, collection
 and saved readers. Local144 backend/20 frontend cases, focused typing/typecheck
 and current-schema restricted PG/HTTP passed; four synthetic reports/eight mock
 model calls, zero live calls. Initial fixture/test failures remain recorded.
-Material delivery, full CI and deployment are pending in the rolling handoff.
+Material e64d152df5f8a9d9bcabd2bffe828687ba33bbe2 was FF/pushed to main.
+Full CI37269052501/job111631944559 passed11277 backend/two existing skips,
+1204 frontend/162 extension tests,802-file dual-platform typing, Ruff, CLI and
+builds. Render dep-db1jnmgae00c73fjuang was Live October5 at05:57:11Z.
+Hosted Chinese original/remake discovery and Wiki/Steam2417610 preparation
+passed; independent IGDB/ITAD conflicts remain excluded. No new report/model
+call or installed-extension Send; inventory6 remains. One TLS login failure and
+successful normal saved-credential relogin remain distinct observations.
+Continue remaining28-item acceptance and the detailed Phase6G R4/R6 handoff;
+the ten-game batch and earlier stopping points are cancelled.
 
 ## October5 UTC — Item3 purchase acceptance and revised continuation
 
