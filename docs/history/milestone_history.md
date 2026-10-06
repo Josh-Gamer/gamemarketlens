@@ -2,6 +2,18 @@
 
 Status: bounded historical entries and compatibility navigation. The [handoff](../../PROJECT_HANDOFF.md) owns current adopted facts. Historical approvals/windows cannot be inherited.
 
+## October6 UTC — Root/search concurrency correction and bounded capacity
+
+[Primary record](../project/research-concurrency-acceptance.md): materialf0901cb
+fast-forwarded/pushed; full CI37521513631 passed11701 backend/two skips, dual
+typing/Ruff/CLI,1265 frontend and162 extension tests/builds. Normal Render
+dep-db2l6krl550s73bh2krg was Live20:02:26Z. Shared root queue wiring, short identity
+FIFO and source-permit coordination passed three protected synthetic roots,
+save/reopen/owner isolation and zero held/active/waiting completion. ExistingUSD7
+capacity passed local constrained translation/read/PDF checks. Two real attempts
+stopped before model calls; exact Edge503 cause/hosted load remain unaccepted.
+No production SQL/config/upgrade; B/A–D paused. Earlier failures remain retained.
+
 ## October6 UTC — Idle cleanup and deployment filtering
 
 [Primary record](../project/idle-visual-cleanup-and-deployment-filter.md): material319b9b1

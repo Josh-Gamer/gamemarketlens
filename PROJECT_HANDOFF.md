@@ -6,6 +6,24 @@ This is a rolling snapshot, not an append-only history. Start with [AGENTS](AGEN
 
 ## Fresh authority and baseline
 
+October6: [research concurrency correction](docs/project/research-concurrency-acceptance.md)
+materialf0901cb on codex/research-capacity-acceptance was fast-forwarded/pushed.
+Actual CI37521513631/job112467834834 passed11701 backend/two existing skips,
+879-file Linux/win32 typing,1141-file Ruff/format, guarded two-path CLI,
+1265 frontend and162 extension tests, typechecks/builds and protected bundle.
+Root trial/joint factories now reach SC17's shared report/translation/strategy
+queue. Identity has bounded owner FIFO; shared source acquisition releases before
+model execution. Final isolated three-root search/prepare/generate/save/reopen
+passed with peak2/third waiting and active0/waiting0/held0. Two Windows0.5CPU/512MiB
+translation/read/PDF scenarios and27 language/reflow states passed.
+Normal Render dep-db2l6krl550s73bh2krg atf0901cb was observed Live20:02:26Z.
+No production SQL/configuration or plan change. Both earlier real three-account
+attempts ended before model execution: search429, then Edge preparation503 whose
+exact DB cause remains unknown. New finite diagnostics are not resolution proof.
+Hosted three-root acceptance is not yet complete. Real200% and new
+three-language PDF/native-download acceptance are NOT RERUN. SC17/r6vs0048 and
+all account/source/cost/custody limits remain. B/A–D stay paused.
+
 October6: [idle cleanup and deployment filtering](docs/project/idle-visual-cleanup-and-deployment-filter.md)
 is delivered and adopted. Material319b9b1 on codex/idle-visual-cleanup was
 fast-forwarded/pushed; actual CI37508353212/job112422680002 passed11678 backend/
