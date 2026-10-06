@@ -2,6 +2,16 @@
 
 Status: bounded historical entries and compatibility navigation. The [handoff](../../PROJECT_HANDOFF.md) owns current adopted facts. Historical approvals/windows cannot be inherited.
 
+## October6 UTC — Controlled SC17 production adoption
+
+[Primary receipt](../project/durable-research-scheduling.md#october6-controlled-production-adoption):
+SC14→SC17 and reviewed2-active/3-exposure/USD2-held limits were independently
+verified16:45:47Z; predecessor data and account/source controls preserved.
+Render resumed Live16:48:37Z on450604c. Normal login, saved original/Evidence and
+three existing-language PDFs passed; no new model execution. Evidencef1404d7
+was fast-forwarded/pushed, docs-only CI37500335969 passed. Real hosted load,
+full PDF visual/real200% and Neon-sleep acceptance stay open; B/A–D remain paused.
+
 ## October6 UTC — Durable fair queue and restart fencing
 
 [Scheduling record](../project/durable-research-scheduling.md): materialaaa7994 was

@@ -14,7 +14,7 @@ three-language browser acceptance passed; recovery evidence9c3e065 is pushed.
 The separately authorized SC12→SC13→SC14 migration and exact translation
 reconciliation completed. Independent10:04:51Z readback verified2147675 usd_nano
 settled once, held0/active0 for owner/global, unchanged original report and restored
-prior admission. Maximum concurrency remains1; strategic tables remain empty.
+prior admission. That recovery retained maximum1; later SC17 adoption below supersedes only that capacity. Strategic tables remain empty.
 Resumed Renderdep-db2cg57lk1mc73au0lfg atbdf4d43 is Live. Fresh credentials were
 removed and the process exited. Fresh browser-autofill login, protected Research,
 six-report Library, exact original Sekiro reopen and Evidence navigation passed;
@@ -54,8 +54,18 @@ builds. Restricted three-owner FIFO/fencing and protected HTTP passed: peak2,
 third waiting, three completed translations, saved read/PDF usable at saturation.
 Three queue reasons passed27 language/reflow states; real200% is not independently
 verified. The primary scheduling record retains failures and exact measurements.
-Production remains SC14/max1; reviewed migration/configuration preparation and
-fresh adoption authorization remain next. B/A–D stays paused; this is not closure.
+Separately approved production adoption completed within16:32:32–17:02:32Z:
+r4fq0047/SC17, active2, active-plus-unknown3, held ceilingUSD2. Independent
+16:45:47Z readback preserved all53 predecessor tables except approved global
+capacity; seven new tables hold only the risk control/change receipt. Other
+controls, accounts, reports, grants and strategic inactivity remain unchanged.
+Resumed Render dep-db2ibvgae00c73af9mug on450604c was Live16:48:37Z. Normal login,
+six-report Library, exact Sekiro reopen/Evidence and existing English/simplified/
+traditional PDF disk bytes passed (33/34/34 pages). No new model/source research,
+translation retry, monitoring or purchase. Fresh credential process exited0.
+Evidencef1404d7 was fast-forwarded/pushed; docs-only CI37500335969 passed.
+The primary record retains tool failures and unrun hosted load/full PDF visual/
+real200%/Neon-sleep gates. B/A–D stays paused; wider phase acceptance remains open.
 
 Earlier October6: user-prioritized [Sekiro source binding repair](docs/project/sekiro-source-binding.md)
 now interrupts B, whose uncommitted checkpoint and paused A–D Goal are preserved.
