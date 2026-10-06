@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import logging
 import threading
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager
@@ -10,7 +9,6 @@ from datetime import datetime, timedelta
 from uuid import UUID
 
 import httpx
-from sqlalchemy import text
 from sqlalchemy.engine import Engine
 
 from game_market_intel.publication.saved_visual import (
@@ -25,8 +23,9 @@ from game_market_intel.publication.visual_configuration import (
 from game_market_intel.storage.postgresql.private_visual_admission import (
     PrivateVisualAdmission,
 )
-
-_LOG = logging.getLogger(__name__)
+from game_market_intel.storage.postgresql.private_visual_expiry import (
+    PrivateVisualExpiry,
+)
 
 
 class PrivateSavedVisualDelivery:
@@ -43,23 +42,7 @@ class PrivateSavedVisualDelivery:
         self.closed = threading.Event()
         self._guard = threading.Lock()
         self._children: set[SavedVisualDelivery] = set()
-        self._worker = threading.Thread(target=self._expiry, daemon=True)
-        self._worker.start()
-
-    def _expiry(self) -> None:
-        while not self.closed.is_set():
-            try:
-                with self.engine.begin() as connection:
-                    connection.execute(text("SET LOCAL statement_timeout = '1s'"))
-                    connection.execute(text("SET LOCAL lock_timeout = '250ms'"))
-                    connection.execute(
-                        text("SELECT gmi.expire_private_report_visuals()")
-                    )
-            except Exception:
-                _LOG.warning("Private visual expiry cleanup outcome unknown.")
-                return
-            if self.closed.wait(60):
-                return
+        self._expiry = PrivateVisualExpiry(engine)
 
     @contextmanager
     def lease(
@@ -104,10 +87,11 @@ class PrivateSavedVisualDelivery:
             child.close()
             with self._guard:
                 self._children.discard(child)
+            self._expiry.changed()
 
     def close(self) -> None:
         self.closed.set()
         with self._guard:
             for child in self._children:
                 child.close()
-        self._worker.join(timeout=1)
+        self._expiry.close()

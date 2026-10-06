@@ -638,6 +638,7 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
             )
             durable = disablement or observed_names == names | COST_TABLES
             revision = "g17aj0013"
+            physical_revision = revision
             admitted_profile = revision
             if durable:
                 if recovery:
@@ -647,6 +648,7 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                 revision = connection.execute(
                     text("SELECT gmi.research_cost_revision()")
                 ).scalar_one()
+                physical_revision = revision
                 from game_market_intel.storage.postgresql.security_contract import (
                     SECURITY_FUNCTION,
                     SECURITY_PROFILES,
@@ -959,7 +961,7 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                     "WHERE n.nspname='gmi' "
                     "ORDER BY p.proname, p.oid LIMIT "
                     + (
-                        "107"
+                        "108"
                         if queue_profile
                         else "104"
                         if risk_profile
@@ -1011,6 +1013,28 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                 if len(marker) != 1 or marker[0][4] or marker[0][5]:
                     raise BffDatabaseAdmissionError()
                 functions = [row for row in functions if row[0] != SECURITY_FUNCTION]
+            from game_market_intel.storage.postgresql import private_visual_schedule
+
+            schedule_functions = [
+                row for row in functions if row[0] == private_visual_schedule.FUNCTION
+            ]
+            if physical_revision == "r6vs0048" and not schedule_functions:
+                raise BffDatabaseAdmissionError()
+            if schedule_functions:
+                if not queue_profile or len(schedule_functions) != 1:
+                    raise BffDatabaseAdmissionError()
+                private_visual_schedule.admit(connection)
+                permitted = category == "authenticated"
+                if any(
+                    row[4] != permitted or row[5] != permitted
+                    for row in schedule_functions
+                ):
+                    raise BffDatabaseAdmissionError()
+                functions = [
+                    row
+                    for row in functions
+                    if row[0] != private_visual_schedule.FUNCTION
+                ]
             if queue_rows:
                 queue_functions = [
                     row for row in functions if row[0] in MODEL_QUEUE_FUNCTIONS

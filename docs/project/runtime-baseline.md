@@ -129,6 +129,15 @@ Earlier production acceptance observed readiness204 and empty callback401. The S
 
 ## Hosting and cost
 
+October6 [idle cleanup and deployment filtering](idle-visual-cleanup-and-deployment-filter.md)
+records saved/reloaded Render documentation filters and unchanged checks-gated
+Auto-Deploy/paused Blueprint. The existing USD7 instance is retained. Separately
+user-authorized Neon history is now seven days (17:46 UTC console readback), with
+Launch/0.25–1 CU/five-minute autosuspend unchanged. This is not a restore drill
+or a measured bill. Auth0 email success is user-reported manual testing. The
+new r6vs0048 expiry scheduling interface is implemented but not yet adopted in
+production; current r4fq0047/SC17 and capacity remain the authority above.
+
 The approved [September28 Node alignment](render-node-alignment.md) changed the
 existing Render NODE_VERSION override from24.14.1 to24.21.0. Deployment
 `dep-dasujsvpn0mc73a54oa0` from efd270b is Live; logs selected24.21.0 and reported
