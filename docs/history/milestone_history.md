@@ -15,8 +15,10 @@ all34 exact-original units; prior helper failures remain recorded. Separate
 controlled production recovery adopted SC14 and settled2147675 usd_nano once.
 Independent10:04:51Z readback verified owner/global held0/active0, original bytes
 preserved and prior controls restored. Resumed Renderdep-db2cg57lk1mc73au0lfg
-atbdf4d43 is Live. Evidence9c3e065 was fast-forwarded and pushed; login-dependent
-browser acceptance remains pending. Fresh credentials removed/process exited.
+atbdf4d43 is Live. Evidence9c3e065 and authenticated acceptance1ad43fc were
+fast-forwarded and pushed. Fresh browser-autofill login, protected Research,
+six-report Library, exact original reopen and Evidence navigation passed.
+No Generate/translation retry was submitted. Fresh DB credentials removed/process exited.
 B/A–D stays paused; no new generation, capacity increase or strategic activation.
 
 ## October6 UTC — Sekiro title-binding repair
