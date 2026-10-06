@@ -1,8 +1,8 @@
 # Model cost recovery and precise execution failures
 
 Role: implementation/evidence record, October 6, 2026 UTC.
-Repository repair and controlled production recovery complete; authenticated
-browser acceptance pending normal user login.
+Repository repair, controlled production recovery and bounded authenticated
+browser acceptance complete.
 This user-prioritized repair interrupts B; the A–D Goal remains paused.
 Starting pushed main: `2cd3f4bc638fd0ac52167316fde19f540f078544`.
 Worktree: `sekiro-source-binding`; branch: `codex/translation-cost-recovery`.
@@ -277,8 +277,28 @@ settings. Receipt time10:04:30.936872Z; independent owner readback completed at
 No recovered translation output was published and no retry/generation was made.
 Render was resumed; deploy dep-db2cg57lk1mc73au0lfg on bdf4d43 showed Deploy
 succeeded / Live, with displayed duration1m27s. The normal website/login page
-loaded. Authenticated Research/existing-report acceptance awaits normal user
-login; the expired browser session was not bypassed.
+loaded. At the recovery checkpoint, authenticated acceptance awaited normal
+login; the browser session was not bypassed.
+
+The user subsequently authorized browser-saved credentials for task login.
+October6 around11:04–11:08Z, a fresh normal login succeeded through browser
+autofill without reading or exporting the password. The older pending login
+returned the generic sign-in failure; expiry is consistent with the elapsed
+time, but its exact server reason was not verified. The fresh flow succeeded.
+
+Protected Research loaded with six saved reports and unlimited saved capacity.
+Library opened and identified the exact original report-7e05657b93bf by its
+visible lineage. The original Sekiro report reopened with all14 section headings,
+no alert and the explicit previous-translation-failed notice. Evidence and
+limitations navigation moved its heading into the viewport. No search, Generate,
+translation retry, deletion or PDF download was submitted. This verifies
+protected read/reopen/navigation, not a new paid execution or translation.
+
+The standard browser screenshot interface produced a verified JPEG,
+restored-report-evidence.jpg, SHA
+32548d335b5fc0f2f5aab3bfb9d0ba730ccd70ac77bb04be8939bd92f2d46529.
+An earlier direct CDP JPEG capture timed out after20 seconds; the screenshot
+failure is retained and is not an application availability failure.
 
 The restored-login.jpg JPEG has SHA
 fe823a74faf6c132818bb53c926566747891546fc50d4bf51fe069de9df887cc.
@@ -292,7 +312,7 @@ owner; durable separation and bounded multiuser capacity remain the next work.
 
 ## Deferred user priorities
 
-After the remaining browser check, investigate the inherited edition/base
+After bounded recovery acceptance, investigate the inherited edition/base
 Steam title guard: diagnostic636dc873-5e7e-4860-8406-0c2f983a927a, AppID814380,
 IGDB365281/version_parent76882 versus base76882; current reconciliation excludes
 the inherited path. Preserve true wrong-AppID/DLC/edition/conflict rejection.
