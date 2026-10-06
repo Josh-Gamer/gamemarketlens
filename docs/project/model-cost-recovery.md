@@ -94,7 +94,7 @@ Retained execution history:
   substantive assertions were retained.
 - Corrected transport/diagnostic/Luna/migration inventory run: 155 passed.
 - Initial focused mypy: one test imported SyntheticModel via a non-exporting
-  module; corrected to its defining test module. Rerun pending.
+  module; corrected to its defining test module. The final focused run passed.
 - Fresh PG1: profile checks passed; fixture identity mismatch prevented commands.
   PG2: missing synthetic cost-control fixture. Both fixture errors corrected.
 - PG3: actual SQL operator ambiguity in output-token detail validation failed;
@@ -115,7 +115,15 @@ Retained execution history:
   attribute reference; a string-targeted monkeypatch corrected it. Four-file
   focused strict typing then passed; raw-wire cases were rerun.
 
-Final local acceptance on October6:
+Material CI37438925009/job112187541168 on d91db838 failed three parameterized
+metadata-bound assertions: the test still expected LIMIT53 after SC14 added one
+recovery table (actual LIMIT54).11608 passed/two existing skips in358.71 seconds;
+later CLI/frontend/extension steps were skipped, not passed. The exact inventory
+assertion is corrected to54; permissions, read-only and bounded-query assertions
+remain. The owning test file passed all59 cases after correction; its Ruff check
+and format passed. A fresh complete material run is required after correction.
+
+Final local acceptance (October6):
 - PG5 passed all three recovery kinds, exact catalog/profile/rollback checks,
   owner/global parity, busy/disabled/shared recovery reasons, and three independent
   SQL/Python frozen-pricing vectors (including the 272000-token boundary).
