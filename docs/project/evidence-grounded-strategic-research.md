@@ -2,7 +2,7 @@
 
 Role: normative contract for the approved new strategic versions and dated
 implementation evidence for the user-approved October 5, 2026 plan.
-Status at 2026-10-06 01:38 UTC: **A IMPLEMENTED — LOCAL ACCEPTANCE COMPLETE; INITIAL MATERIAL CI FAILED, CORRECTION PENDING**.
+Status at 2026-10-06 02:00 UTC: **A CORE IMPLEMENTED AND ACCEPTED OFFLINE; REAL MODELS / NEW SOURCES NOT ACCEPTED**.
 The [current handoff](../../PROJECT_HANDOFF.md) owns subsequent CI and Git delivery status.
 This record does not authorize live requests, production adoption, registration,
 monitoring or a Release.
@@ -427,19 +427,53 @@ workflow_dispatch on the corrected main is necessary because the backend-only
 correction's push classification does not run frontend checks. It retains the
 existing full baseline and does not weaken scope classification.
 
+### Corrected material and user-requested PNG retry
+
+Corrected material `179c91eea554829644a8cdae769883a568aece1a` passed
+push CI
+[37400278469](https://github.com/Josh-Gamer/game-market-intelligence-agent/actions/runs/37400278469),
+job112065691562: 11574 backend tests passed, two existing skips, strict typing
+for839 files on Linux/win32, Ruff and the guarded two-path CLI. The full-baseline
+[37400406571](https://github.com/Josh-Gamer/game-market-intelligence-agent/actions/runs/37400406571),
+job112067346219, independently passed the same backend gate (303.50s),1082-file
+format, Ruff, dual-platform typing,1257 frontend tests in104 files (254.70s),
+162 extension tests in15 files, typechecks, protected production build/loader
+and extension build. CLI reported two outputs, zero provider calls and its
+outbound network guard active. Initial failed CI remains preserved above.
+
+At the user's request, browser06 repeated native PNG capture on the unchanged
+web04 build in a fresh labelled synthetic PostgreSQL database. The first helper
+invocation could not import tools before execution; a cwd-preserving runpy launch
+resolved it and preserved the failure log. No product code or dependency changed.
+The standard protected path saved analysis
+`c428bdafe13d2febe93cf8387ae07efdbbcf13307f260d9553dfc34a6e6cbbb8`
+at01:57:25.512591Z with two settled fake roles and one rejected finding.
+Same-tab CDP Page.captureScreenshot(format=png) succeeded. The native file
+cn-price-desktop-native.png is285501 bytes,1920x799 pixels, SHA-256
+`908dcd69abdb37d9a7cfe95b154d3a53ace2dea319b933a3fd996ba0aa650708`.
+Signature, IHDR, every chunk CRC, IEND and visual readability passed. The actual
+viewport was1536x639 CSS pixels, DPR1.25; the requested640 override did not apply.
+The file was correctly renamed and its receipt corrected; this is desktop PNG
+evidence, not a new640 reflow pass. The temporary viewport request was reset.
+Earlier PNG timeouts remain failed historical attempts; this supersedes only the
+missing final-build native-PNG evidence. Real200% remains unverified and the
+conditional mandatory triggers are unchanged. Existing59-page PDF acceptance
+is unchanged. No real model/source/account request, trust installation or
+production SQL ran. This retry does not imply A–D or E completion.
+
 ## Work packages and remaining gates
 
 | Package | Status |
 | --- | --- |
-| A — strategic synthesis and chart vertical slice | Implemented; local acceptance passed within recorded bounds; material CI/delivery pending |
+| A — strategic synthesis and chart vertical slice | Core implemented and accepted offline; full material CI passed; handoff owns delivery; real model/new-source acceptance remains open |
 | B — multi-subject acquisition and price history | Approved, not started |
 | C — events, web material and commercial adapters | Approved, not started |
 | D — explicit on-demand changes | Approved, not started; monitoring remains off |
 | E — finite real pilot and quality acceptance | Not run; independent live inputs/permissions required |
 
 A's protected HTTP, isolated PostgreSQL, final PDF and browser/download checks
-above are local synthetic evidence. Actual material CI and Git delivery remain
-required. SC12 keeps strategic execution closed without new readiness
+above are local synthetic evidence. Full material CI passed as recorded above;
+the current handoff owns Git delivery. SC12 keeps strategic execution closed without new readiness
 requirements. E needs separately authorized real inputs, rights, costs and users;
 synthetic two-role fixtures are not live multi-agent or strategic-quality proof.
 
