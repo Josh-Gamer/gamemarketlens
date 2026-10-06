@@ -12,7 +12,9 @@ CI37457441638/job112248394231 passed11624 backend/two existing skips,
 zero provider calls. Unchanged frontend/extension gates were scope-skipped.
 Three-language serialized publication/reopen and identity/provenance rejection
 passed; initial failures remain recorded. No schema/config/provider call or old
-report rewrite. Hosted generation/PDF retry is unrun; deploy readback pending.
+report rewrite. Hosted generation/PDF retry is unrun. Automatic Render
+dep-db2dur6q1p3s73ej5dt0 at f0258a5 was observed Deploy succeeded/Live on October6
+(11:45:48Z deployment,11:47:03Z live), without manual deploy/config changes.
 Durable multiuser/cost separation follows; B/A–D remains paused.
 
 ## October6 UTC — Model cost recovery repair

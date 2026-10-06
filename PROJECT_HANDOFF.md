@@ -27,9 +27,11 @@ with zero provider calls. Unchanged frontend/extension gates were scope-skipped.
 Fresh version-parent preparation retains the verified same-AppID catalog title;
 supplement provenance accepts and requires its base-game attribution.
 Three-language serialized generation/reopen and negative identity/provenance cases
-passed. New hosted generation and PDF download remain unrun; automatic deployment
-readback is pending. [Primary repair record](docs/project/sekiro-source-binding.md)
-retains all failures and boundaries. Next is durable multiuser scheduling/cost,
+passed. New hosted generation and PDF download remain unrun. Automatic Render
+'dep-db2dur6q1p3s73ej5dt0' at f0258a5 was observed Deploy succeeded/Live on
+October6, deployed11:45:48Z and live11:47:03Z; no manual deploy/config action.
+[Primary repair record](docs/project/sekiro-source-binding.md) retains all failures
+and boundaries. Next is durable multiuser scheduling/cost,
 including separation of financial holds from execution occupancy; B/A–D stays paused.
 
 Earlier October6: user-prioritized [Sekiro source binding repair](docs/project/sekiro-source-binding.md)
