@@ -6,6 +6,24 @@ This is a rolling snapshot, not an append-only history. Start with [AGENTS](AGEN
 
 ## Fresh authority and baseline
 
+October6: [idle cleanup and deployment filtering](docs/project/idle-visual-cleanup-and-deployment-filter.md)
+is delivered and adopted. Material319b9b1 on codex/idle-visual-cleanup was
+fast-forwarded/pushed; actual CI37508353212/job112422680002 passed11678 backend/
+two existing skips,874-file dual typing,1134-file format/Ruff and guarded CLI.
+Frontend/extension gates were scope-skipped. Normal Render dep-db2jjks9v7es738ksscg
+at319b9b1 was Live18:12:56Z. Separately authorized r6vs0048 adoption was independently
+verified18:17:35Z with SC17/all106 predecessor function definitions unchanged;
+no business-row reads/writes, capacity change or new provider call. Fresh credential
+process exited. At18:26:13Z Neon was observed SUSPENDED. Seven-day history was saved
+and reloaded17:46Z; Render USD7/one worker, existing compute bounds, fees and queue
+remain. Auth0 email success is user-reported manual testing. Render now has the
+five exact CI-aligned documentation exclusions with checks-gated deploy and paused
+Blueprint. Evidencee49c71b was fast-forwarded/pushed; docs CI37511487219 passed.
+Fresh18:28:53Z Render readback still showed319b9b1/that same latest Live deployment,
+with no new deployment for the documentation push. This is bounded filter proof,
+not continuous monitoring. The primary record retains failures and receipts.
+Restore drill/real hosted capacity/new PDF/real200% remain unrun; B/A–D stay paused.
+
 October6: [model cost recovery](docs/project/model-cost-recovery.md) restored
 production; B and A–D remain paused. Materiald91db838/correction2f49813 passed
 full CI37441025226:11611 backend/two existing skips, dual typing/Ruff/guarded CLI,

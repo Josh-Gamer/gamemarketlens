@@ -2,6 +2,17 @@
 
 Status: bounded historical entries and compatibility navigation. The [handoff](../../PROJECT_HANDOFF.md) owns current adopted facts. Historical approvals/windows cannot be inherited.
 
+## October6 UTC — Idle cleanup and deployment filtering
+
+[Primary record](../project/idle-visual-cleanup-and-deployment-filter.md): material319b9b1
+passed actual CI37508353212 (11678 backend/two skips, dual typing/Ruff/CLI) and
+normal Render deployment. Fresh authorized r6vs0048/unchanged SC17 readback passed
+18:17:35Z; actual Neon suspension observed18:26:13Z. Seven-day history and exact
+Render docs filters saved/reloaded; USD7/one worker and limits retained. Evidence
+e49c71b was fast-forwarded/pushed; docs CI37511487219 passed, with no new deployment
+at independent18:28:53Z readback. Failed initial connection remains recorded;
+real hosted capacity/restore drill and broader A–D acceptance remain open/paused.
+
 ## October6 UTC — Controlled SC17 production adoption
 
 [Primary receipt](../project/durable-research-scheduling.md#october6-controlled-production-adoption):
