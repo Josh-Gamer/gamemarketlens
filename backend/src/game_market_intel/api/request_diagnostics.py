@@ -339,12 +339,11 @@ def diagnostic_research_failure(error: Exception) -> None:
         reason=reason,
         locations=source_failure_trace(error),
     )
-    if reason == "internal_contract":
-        database_reason = database_failure_label(error)
-        if database_reason is not None:
-            trace.emit("research_database_failed", reason=database_reason)
-        else:
-            diagnostic_result_failure(error)
+    database_reason = database_failure_label(error)
+    if database_reason is not None:
+        trace.emit("research_database_failed", reason=database_reason)
+    elif reason == "internal_contract":
+        diagnostic_result_failure(error)
 
 
 def response_reference(scope: Scope) -> list[tuple[bytes, bytes]]:

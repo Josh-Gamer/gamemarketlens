@@ -72,6 +72,68 @@ Minimal JSON receipts and actual JPEGs remain in the external task evidence root
 no credential, full report, raw provider result or account email enters this record.
 The next live attempt requires a fresh bounded window after material CI/deployment.
 
+## Third hosted attempt and background-poll correction
+
+A separately approved attempt03 ran20:03:31–20:11:37Z against f0901cb.
+Edge integration was reconnected before its requests; no new account/profile.
+All three serial searches/preparations returned200, with six identity matches
+and automatic preparation artwork. All three languages were explicitly English.
+Three near-simultaneous generation preflights returned200/Steam age_gate, before
+model dispatch. The existing available-sources continuation was then submitted
+once per account; all three returned503. There was no retry after failure.
+
+- A: a41b8259-97f3-41d1-aa5b-8d841a1c4d56; one extraction response created,
+  then request observation failed at the first background GET.
+- B:85090243-f644-4509-a27c-ec81ea1c4912; failed in the report-capacity precheck
+  before reserve/provider/model work. Exact database/persistence cause remains
+  UNKNOWN; it is not declared corrected by a diagnostic-only change.
+- C:0cea0e38-487f-4791-9346-e67cb20a1f78; one extraction response created,
+  then the same first-poll failure. No synthesis or saved report resulted.
+
+The production model-request observer parsed every request as a JSON POST.
+Background response polling uses a bodyless GET; the observer raised JSONDecodeError
+before the GET reached the provider. A focused offline test reproduced that exact
+exception. The observer now distinguishes a finite http_poll receipt and cannot
+abort model transport when its diagnostic sink fails. Cost/queue/timeout/retry
+limits are unchanged. The model task is created once, then that same response
+is polled; no new model creation or automatic recovery is added.
+[OpenAI background documentation](https://developers.openai.com/api/docs/guides/background)
+confirms this GET protocol (read October6).
+
+The finite database classifier now also sees wrapped persistence failures at the
+research boundary; it previously ran only for JointStop/internal_contract.
+The new regression proves an allowlisted lock label without SQL/parameter/message
+disclosure. This does not establish B's actual historical cause.
+
+An existing saved report reopened during the attempt; no three-account completion
+or production memory/throughput acceptance is claimed. Two model creates occurred,
+and their actual expenditure/terminal durable reconciliation remain unverified.
+Scoped OpenAI Logs UI readback showed matching operation/request hashes and output
+for both: A8604 input/637 output/9241 total tokens; C8352/986/9338. Cache breakdown
+and explicit terminal status were not observed; UI output is not a settlement.
+The approved USD2 ceiling and USD1.59804 three-root reservation are not actual cost.
+No production SQL/configuration/recovery or additional live request is authorized
+by this record. Hosted acceptance remains NOT ACCEPTED; B/A–D remain paused.
+
+Evidence is external: live-attempt03.json, three actual JPEGs, and
+live-attempt03-server-receipts.json. The latter contains only the three scoped
+content-free server receipts (SHA256
+2d41c08f91cecad6972dcc98aacd142f2025f800d18d738113e11500215fd1b2).
+Provider inputs/output bodies are not copied into repository evidence.
+
+Local feedback:37 observer/cost/execution tests and23 database/request-diagnostic
+tests passed, plus the isolated installed-SDK verifier's three cases: successful
+queued/in_progress/completed polling, GET timeout and GET503. Each creates once;
+failed polling retains the dispatched-stage hold. SDK construction remains
+prohibited in pytest. Its initial guarded failure is retained; the SDK scenario
+uses the repository's established isolated-child/mock-transport/socket-guard
+pattern, with zero real calls. The verifier's initial missing environment-check
+arguments and initial formatting/import failures were corrected, not ignored.
+The exact-edit helper's insertion-anchor postcondition failure was read back and
+corrected to compare complete expected bytes; no edit was repeated blindly.
+Complete applicable suites belong to the next material CI; UI/PDF/native acceptance
+is NOT RERUN for this observer-only correction.
+
 ## Local capacity without a plan upgrade
 
 The task's separately authorized manual Setup remains the dependency origin.

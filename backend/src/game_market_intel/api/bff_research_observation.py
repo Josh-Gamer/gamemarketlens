@@ -381,19 +381,39 @@ class BffResearchObservation:
         self._emit("http_attempt", {"category": f"steam.reviews.{language}.{polarity}"})
 
     def model_request(self, request: httpx.Request) -> None:
-        # Only finite stage classification may inspect the internal model body.
-        body = json.loads(request.content)
-        stage = {4096: "extraction", 6144: "synthesis"}.get(
-            body.get("max_output_tokens"), "unclassified"
-        )
-        self._emit(
-            "http_attempt",
-            {
-                "category": "openai.responses",
-                "stage": stage,
-                "request_bytes": len(request.content),
-            },
-        )
+        # Observation is never admission: a poll has no JSON request body, and a
+        # diagnostic sink failure must not interrupt an already-created task.
+        try:
+            if request.method == "GET":
+                self._emit("http_poll", {"category": "openai.responses"})
+                return
+            if request.method != "POST":
+                return
+            try:
+                body = json.loads(request.content)
+            except (ValueError, httpx.RequestNotRead):
+                body = None
+            output_limit = (
+                body.get("max_output_tokens") if isinstance(body, dict) else None
+            )
+            stage = (
+                {4096: "extraction", 6144: "synthesis", 8192: "synthesis"}.get(
+                    output_limit, "unclassified"
+                )
+                if type(output_limit) is int
+                else "unclassified"
+            )
+            self._emit(
+                "http_attempt",
+                {
+                    "category": "openai.responses",
+                    "stage": stage,
+                    "request_bytes": len(request.content),
+                },
+            )
+        except Exception:
+            # Cost, transport, timeout and result validation remain independent.
+            pass
 
     def settled(self, stage: CostStage, usage: dict[str, Any], amount: int) -> None:
         # Called only after strict policy usage validation and confirmed COMMIT.

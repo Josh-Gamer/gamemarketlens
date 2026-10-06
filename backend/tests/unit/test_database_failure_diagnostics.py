@@ -1,13 +1,21 @@
 """Database diagnosis is finite and cannot expose exception, SQL or parameters."""
 
+import json
 from types import SimpleNamespace
 
 import pytest
+from fastapi import FastAPI
+from fastapi.testclient import TestClient
 from sqlalchemy.exc import DBAPIError
 
+from game_market_intel.api.request_diagnostics import (
+    RequestDiagnostics,
+    diagnostic_research_failure,
+)
 from game_market_intel.sources.database_failure_diagnostics import (
     database_failure_label,
 )
+from game_market_intel.storage.persistence_errors import PersistenceOperationError
 
 
 class SyntheticDatabaseError(Exception):
@@ -57,3 +65,28 @@ def test_unrelated_or_cyclic_errors_do_not_gain_database_classification() -> Non
     first, second = RuntimeError("PRIVATE_A"), RuntimeError("PRIVATE_B")
     first.__context__, second.__context__ = second, first
     assert database_failure_label(first) is None
+
+
+def test_capacity_persistence_wrapper_retains_finite_database_diagnosis() -> None:
+    receipts: list[str] = []
+    app = FastAPI()
+    app.add_middleware(RequestDiagnostics, sink=receipts.append)
+
+    @app.get("/api/v1/failure")
+    async def fail() -> dict[str, bool]:
+        error = PersistenceOperationError()
+        error.__context__ = DBAPIError(
+            "PRIVATE_SQL",
+            {"private": "PRIVATE_PARAMETER"},
+            SyntheticDatabaseError("55P03", "PRIVATE_SERVER_MESSAGE"),
+        )
+        diagnostic_research_failure(error)
+        return {"unchanged": True}
+
+    with TestClient(app) as client:
+        assert client.get("/api/v1/failure").json() == {"unchanged": True}
+    rows = [json.loads(line) for line in receipts]
+    assert [
+        row["reason"] for row in rows if row["event"] == "research_database_failed"
+    ] == ["lock_unavailable"]
+    assert "PRIVATE" not in "\n".join(receipts)
