@@ -25,11 +25,32 @@ active=1/max=1. Both cumulative monetary limits were unlimited. Diagnostic
 `e2575226-4dd9-4c5c-b66c-e7b97ea01499` is the failed translation request.
 Report retention and the five saved root/child slots are independent controls.
 
-OpenAI UI candidate `resp_04e1b12c698119c4006ac49bf504ec87d0a1f5b678fc425cd0`
-showed 3730 input, 3363 output, 7093 total and 751 reasoning tokens. This is
-NOT reconciled evidence: exact original-request binding and cache read/write
-usage remain unverified. Time/title similarity cannot establish that binding.
-No amount, zero usage, refund or automatic retry is inferred.
+The separately authorized two-GET OpenAI read completed at 09:12:57 and 09:12:59Z
+on October6. Stored response
+`resp_04e1b12c698119c4006ac49bf504ec87d0a1f5b678fc425cd0` was completed:
+3730 input, zero cache-read, 3727 cache-write, 3363 output, 7093 total and 751
+reasoning tokens. Its one input item contains 34 zh-CN translation units.
+Only minimal metadata and digests were retained; neither raw input nor output.
+The two-call budget is exhausted and the encrypted key handoff was removed.
+
+Exact original-report binding remains UNVERIFIED. The provider instructions
+match; the raw format digest does not equal the current SDK-generated format.
+No normalized format equality or charge is inferred. The first authorized
+production readonly original check returned ProgrammingError, rolled back and
+removed its encrypted URL handoff; it captured neither SQLSTATE nor failing
+statement. Local PostgreSQL executes the joined query, but this does not prove
+the production role's permissions. Review found that the helper directly called
+the restricted version marker instead of using the repository metadata reader.
+That is a helper defect and plausible cause, not a verified production diagnosis.
+
+A corrected external helper reads permission metadata first, uses the existing
+metadata reader, records stage/SQLSTATE without connection details, and has no
+SET ROLE, permission or data mutation. Its three exact preflight queries and
+metadata reader passed in the isolated task PostgreSQL. A first local probe
+asserted AST traversal order incorrectly; query results were 7/1/1 and the
+corrected order-independent assertion passed. Fresh production read authority
+and a newly supplied URL are pending; the failed read is not a completed binding
+review. No amount, zero usage, refund or automatic retry is inferred.
 
 Production was SC12/r6vc0042 at observation. SC13/SC14 adoption and restoration
 have NOT RUN. No model creation, account reset, report deletion, monitoring,
@@ -121,7 +142,12 @@ recovery table (actual LIMIT54).11608 passed/two existing skips in358.71 seconds
 later CLI/frontend/extension steps were skipped, not passed. The exact inventory
 assertion is corrected to54; permissions, read-only and bounded-query assertions
 remain. The owning test file passed all59 cases after correction; its Ruff check
-and format passed. A fresh complete material run is required after correction.
+and format passed. Correction push CI37440374747 passed its backend scope; it did
+not run the omitted frontend/extension gates. Full workflow-dispatch CI37441025226
+on exact correction2f49813 passed all required steps:11611 backend tests/two
+existing skips, both849-file mypy targets, Ruff, both guarded CLI paths,
+1257 frontend tests/typecheck/protected build and production loader, plus162
+extension tests/typecheck/build. No live provider request was part of CI.
 
 Final local acceptance (October6):
 - PG5 passed all three recovery kinds, exact catalog/profile/rollback checks,
@@ -189,9 +215,23 @@ Steam title guard: diagnostic636dc873-5e7e-4860-8406-0c2f983a927a, AppID814380,
 IGDB365281/version_parent76882 versus base76882; current reconciliation excludes
 the inherited path. Preserve true wrong-AppID/DLC/edition/conflict rejection.
 
-Then evaluate the user-upgraded Neon Launch configuration from fresh nonsecret
-observations. Keep the user-selected five-minute idle first; measure cold wake,
-aggregate connection pools, query/index cost and Render/Neon bottlenecks before
-any recommendation. Plan purchase is not evidence of actual CU/autoscale/storage.
-Production scaling/pooling/migrations/load/credentials remain separately bounded.
+Then implement the separately requested durable multiuser scheduling and cost
+work for two to three researchers, with cost as a priority. Separate execution,
+provider terminal/unknown state and financial reconciliation. Unknown remote work
+must still consume bounded risk capacity; elapsed time alone cannot release it.
+Use durable bounded fair queueing, deduplication, leases/restart recovery and
+renewed authorization/source checks at admission and execution. Evaluate per-owner
+one active/one waiting, global two then three active, a bounded queue and separate
+PDF concurrency as candidates, not adopted production settings. Prove synthetic
+cross-owner progress alongside uncertain work without duplicate generation,
+settlement, wrong release or permission bypass.
+
+Measure idle polling, heartbeat, health/status requests and connection pools
+against Neon sleep/wake, restart reliability and monthly cost. The side review
+reported the user's temporary Neon range change to0.25–1CU; this is not this
+task's fresh capacity or actual-sleep acceptance. Keep the five-minute idle
+preference pending verification. Start with existing Render capacity and measure
+before recommending workers or upgrades. Pricing must count actual model requests
+and runtime agents. Production scaling/pooling/migrations/load/credentials,
+monitoring and purchases remain separately bounded.
 Neither follow-up resumes B or completes the paused A–D Goal.
