@@ -40,8 +40,15 @@ Material9c0515b on codex/durable-research-scheduling was fast-forwarded/pushed.
 Actual CI37469741908/job112289809661 passed11646 backend/two existing skips,
 860-file Linux/win32 typing,1111-file Ruff/format and two guarded offline CLI paths
 with zero provider calls. Unchanged frontend/extension gates were scope-skipped.
-Production remains SC14/max1; independent unknown-risk capacity, durable fair queue,
-restart recovery and multiuser capacity acceptance remain open. B/A–D stays paused.
+The next unknown-risk layer6bb0079 was fast-forwarded/pushed from the same branch.
+Actual CI37479875868/job112324891960 passed11655 backend/two existing skips,
+865-file Linux/win32 typing,1119-file Ruff/format, guarded offline CLI,
+1260 frontend and162 extension cases plus typechecks/builds. Restricted SC16
+migration/rollback, unknown A/independent B, bounded risk/money, two-owner counters
+and replay preservation passed. Both safe errors passed three-language browser
+320/390/640 reflow and keyboard checks; PDF/real200% are not newly accepted.
+Production remains SC14/max1. Fair queue/restart and protected multiuser capacity
+are actively continuing as the next serial layer; B/A–D stays paused.
 
 Earlier October6: user-prioritized [Sekiro source binding repair](docs/project/sekiro-source-binding.md)
 now interrupts B, whose uncommitted checkpoint and paused A–D Goal are preserved.

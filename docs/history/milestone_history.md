@@ -2,9 +2,19 @@
 
 Status: bounded historical entries and compatibility navigation. The [handoff](../../PROJECT_HANDOFF.md) owns current adopted facts. Historical approvals/windows cannot be inherited.
 
+## October6 UTC — Unknown-model-risk isolation
+
+[Primary record](../project/durable-research-scheduling.md): material6bb0079 was
+fast-forwarded/pushed. Restricted SC16 migration/rollback and independent owner,
+finite exposure/money, replay and three-language reflow checks passed. Actual
+CI37479875868/job112324891960 passed11655 backend/two existing skips,865-file dual
+typing,1119-file Ruff/format, guarded CLI,1260 frontend and162 extension cases and
+builds. Production remains SC14/max1; fair queue/restart/multiuser acceptance
+continue. This is a serial checkpoint, not task completion; B/A–D remains paused.
+
 ## October6 UTC — Model terminal execution evidence
 
-[Primary record](../project/durable-research-scheduling.md) records compatible
+[Primary record](../project/durable-research-scheduling.md) retains compatible
 SC15 terminal evidence and occupancy release while preserving monetary holds.
 Local migration/rollback, restricted permissions, late settlement, concurrent
 release and real translation/strategy service checks passed with synthetic data.
