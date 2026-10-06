@@ -35,6 +35,16 @@ from game_market_intel.storage.postgresql.model_execution_schema import (
 from game_market_intel.storage.postgresql.model_execution_schema import (
     TABLES as MODEL_EXECUTION_TABLES,
 )
+from game_market_intel.storage.postgresql.model_queue_catalog import (
+    MODEL_QUEUE_SECURITY_CONTRACT,
+    admit_model_queue_catalog,
+)
+from game_market_intel.storage.postgresql.model_queue_schema import (
+    FUNCTIONS as MODEL_QUEUE_FUNCTIONS,
+)
+from game_market_intel.storage.postgresql.model_queue_schema import (
+    TABLES as MODEL_QUEUE_TABLES,
+)
 from game_market_intel.storage.postgresql.model_recovery_catalog import (
     MODEL_RECOVERY_SECURITY_CONTRACT,
     admit_model_recovery_catalog,
@@ -322,7 +332,7 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                     "'DELETE,TRUNCATE,TRIGGER') "
                     "FROM pg_catalog.pg_class c JOIN pg_catalog.pg_namespace n "
                     "ON n.oid=c.relnamespace WHERE n.nspname='gmi' "
-                    "AND c.relkind IN ('r','p','v','m','f') ORDER BY c.relname LIMIT 59"
+                    "AND c.relkind IN ('r','p','v','m','f') ORDER BY c.relname LIMIT 61"
                 )
             ).all()
             from game_market_intel.storage.postgresql.discovery_recovery_schema import (
@@ -356,7 +366,7 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
             )
 
             private_rows = any(row[0] == "private_research_members" for row in tables)
-            execution_profile = risk_profile = False
+            execution_profile = risk_profile = queue_profile = False
             trial_tables = PRIVATE_TABLES if private_rows else TRIAL_TABLES
             trial_functions_set = (
                 PRIVATE_CATALOG_FUNCTIONS if private_rows else TRIAL_FUNCTIONS
@@ -376,7 +386,11 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                     )
 
                     profile = latest_security_profile(connection)
-                    if profile == MODEL_RISK_SECURITY_CONTRACT:
+                    if profile == MODEL_QUEUE_SECURITY_CONTRACT:
+                        admit_model_queue_catalog(connection)
+                        execution_profile = risk_profile = queue_profile = True
+                        profile = MODEL_RECOVERY_SECURITY_CONTRACT
+                    elif profile == MODEL_RISK_SECURITY_CONTRACT:
                         admit_model_risk_catalog(connection)
                         execution_profile = risk_profile = True
                         profile = MODEL_RECOVERY_SECURITY_CONTRACT
@@ -506,6 +520,18 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                 ):
                     raise BffDatabaseAdmissionError()
                 tables = [row for row in tables if row[0] not in MODEL_RISK_TABLES]
+            queue_rows = [row for row in tables if row[0] in MODEL_QUEUE_TABLES]
+            if bool(queue_rows) != queue_profile:
+                raise BffDatabaseAdmissionError()
+            if queue_rows:
+                if len(queue_rows) != len(MODEL_QUEUE_TABLES) or any(
+                    tuple(row[1:5]) != ("r", True, True, "gmi_schema_owner")
+                    or row[5]
+                    or row[6]
+                    for row in queue_rows
+                ):
+                    raise BffDatabaseAdmissionError()
+                tables = [row for row in tables if row[0] not in MODEL_QUEUE_TABLES]
             strategy_tables = {*STRATEGY_TABLES, "strategy_recoveries"}
             strategy_rows = [row for row in tables if row[0] in strategy_tables]
             if strategy_rows:
@@ -628,7 +654,11 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                 )
 
                 admitted_profile = security_profile(connection, revision)
-                if risk_profile:
+                if queue_profile:
+                    if admitted_profile != MODEL_QUEUE_SECURITY_CONTRACT:
+                        raise BffDatabaseAdmissionError()
+                    admitted_profile = MODEL_RECOVERY_SECURITY_CONTRACT
+                elif risk_profile:
                     if admitted_profile != MODEL_RISK_SECURITY_CONTRACT:
                         raise BffDatabaseAdmissionError()
                     admitted_profile = MODEL_RECOVERY_SECURITY_CONTRACT
@@ -838,7 +868,9 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                     "WHERE n.nspname='gmi' AND c.relkind='r' AND a.attnum>0 "
                     "AND NOT a.attisdropped ORDER BY c.relname,a.attnum LIMIT "
                     + (
-                        "505"
+                        "521"
+                        if queue_rows
+                        else "505"
                         if risk_rows
                         else "487"
                         if execution_rows
@@ -906,6 +938,7 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                 | ({"model_cost_recoveries"} if model_recovery_rows else set())
                 | (set(MODEL_EXECUTION_TABLES) if execution_rows else set())
                 | (set(MODEL_RISK_TABLES) if risk_rows else set())
+                | (set(MODEL_QUEUE_TABLES) if queue_rows else set())
                 | (trial_tables if trial_rows else set())
             )
             old_columns = [row for row in columns if row[0] not in extension_tables]
@@ -926,7 +959,9 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                     "WHERE n.nspname='gmi' "
                     "ORDER BY p.proname, p.oid LIMIT "
                     + (
-                        "104"
+                        "107"
+                        if queue_profile
+                        else "104"
                         if risk_profile
                         else "100"
                         if execution_profile
@@ -976,6 +1011,21 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                 if len(marker) != 1 or marker[0][4] or marker[0][5]:
                     raise BffDatabaseAdmissionError()
                 functions = [row for row in functions if row[0] != SECURITY_FUNCTION]
+            if queue_rows:
+                queue_functions = [
+                    row for row in functions if row[0] in MODEL_QUEUE_FUNCTIONS
+                ]
+                if len(queue_functions) != len(MODEL_QUEUE_FUNCTIONS):
+                    raise BffDatabaseAdmissionError()
+                for row in queue_functions:
+                    permitted = (
+                        category == "authenticated" and row[0] == "model_queue_command"
+                    )
+                    if row[4] != permitted or row[5] != permitted:
+                        raise BffDatabaseAdmissionError()
+                functions = [
+                    row for row in functions if row[0] not in MODEL_QUEUE_FUNCTIONS
+                ]
             if risk_rows:
                 risk_functions = [
                     row for row in functions if row[0] in MODEL_RISK_FUNCTIONS
@@ -1265,7 +1315,9 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                 ):
                     raise BffDatabaseAdmissionError()
             return (
-                MODEL_RISK_SECURITY_CONTRACT
+                MODEL_QUEUE_SECURITY_CONTRACT
+                if queue_profile
+                else MODEL_RISK_SECURITY_CONTRACT
                 if risk_profile
                 else MODEL_EXECUTION_SECURITY_CONTRACT
                 if execution_profile

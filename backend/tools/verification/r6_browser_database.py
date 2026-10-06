@@ -26,7 +26,7 @@ from tools.verification.r6_browser_contract import ORIGIN
 
 
 @contextmanager
-def database(container):
+def database(container, *, owner_seeds=(931, 932)):
     observed = subprocess.check_output(
         [
             "docker",
@@ -91,7 +91,8 @@ def database(container):
             pg._run_alembic(connection, "upgrade", "r5ir0022")
         runtime = pg._build_role_specific_runtime(url, roles)
         owners = []
-        for seed in (931, 932):
+        assert owner_seeds in ((931, 932), (931, 932, 933))
+        for seed in owner_seeds:
             owner, identity = pg._seed_sign_in_identity(
                 admin,
                 seed=seed,

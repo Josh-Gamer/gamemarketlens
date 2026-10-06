@@ -162,7 +162,13 @@ def password_catalog_snapshot(
         )
 
         revision = security_profile(connection, revision)
-    if revision == "gml-security-v16-model-risk":
+    if revision == "gml-security-v17-model-queue":
+        from game_market_intel.storage.postgresql.model_queue_catalog import (
+            model_queue_catalog_snapshot,
+        )
+
+        return model_queue_catalog_snapshot(connection)
+    elif revision == "gml-security-v16-model-risk":
         from game_market_intel.storage.postgresql.model_risk_catalog import (
             model_risk_catalog_snapshot,
         )
@@ -314,7 +320,14 @@ def admit_password_catalog(
         )
 
         revision = security_profile(connection, revision)
-    if revision == "gml-security-v16-model-risk":
+    if revision == "gml-security-v17-model-queue":
+        from game_market_intel.storage.postgresql.model_queue_catalog import (
+            admit_model_queue_catalog,
+        )
+
+        admit_model_queue_catalog(connection)
+        return
+    elif revision == "gml-security-v16-model-risk":
         from game_market_intel.storage.postgresql.model_risk_catalog import (
             admit_model_risk_catalog,
         )

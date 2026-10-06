@@ -1,8 +1,8 @@
 # Phase 6G — R1/R4: Durable Research Scheduling and Execution Accounting
 
-Status: SC15 execution evidence and SC16 unknown-risk isolation passed local
-acceptance on October6; fair queue/restart and production adoption remain open.
-This checkpoint is one serial layer, not completion of the prioritized task. The handoff
+Status: SC15 evidence, SC16 risk isolation and SC17 fair queue/restart passed
+local acceptance on October6, including protected three-user capacity. Production
+adoption and hosted capacity remain open; this is not task completion. The handoff
 owns actual material CI and Git delivery status.
 This is the primary record for the user's prioritized cost/concurrency follow-up.
 The A–D Goal and B remain paused. Starting authority is main4c2aecf, after the
@@ -160,7 +160,96 @@ capacity acceptance. SC16 alone does not remove process-local generation max1.
 Production remains SC14; no migration/configuration or provider authority is
 inherited.
 
-## Inspection and retained limitations
+## SC17 fair queue and restart fencing — October6
+
+Starting authority: actual pushed main78a36bf. Migration r4fq0047 requires SC16
+and quiescent disabled admission; it seeds no capacity or account authority.
+Final exact catalog80997be5fc3dfe7dbaa8120c6d157e847bb81ec1e6d817ae333d2f6f984c176d:
+2 forced-RLS tables,16 columns,31 constraints,5 indexes,4 policies,3 functions
+and the six current cost-parent triggers. Restricted migration/rollback and
+application/password/operator consumers passed, preserving predecessor rows.
+
+Authenticated queue commands own short transactions,5-second statement and
+1-second lock limits. At most12 waiters, one waiting and one active per owner,
+eligible FIFO,60-second wait,15-second reservation claim and300-second local
+execution lease are enforced in PostgreSQL. The waiting adapter releases its
+connection between2-second checks. Root HTTP admits at most15 scheduled requests;
+the durable active setting remains1–3 and is not raised by startup. No idle
+heartbeat, health-triggered sweep, provider retry or monitor was added.
+
+An authorized queue mutation performs bounded expiry recovery. Waiting expiry
+costs nothing. A dead worker's undispatched stages are released; dispatched or
+uncertain stages transfer into risk isolation with their full financial hold.
+The old worker is fenced from dispatch/accounting; a bound late terminal
+observation may resolve risk but cannot release someone else's active slot.
+Only reviewed operator reconciliation may settle fenced work. An exhausted risk
+or monetary cap intentionally stops new work; saved reports and PDFs stay usable.
+This prevents an unlimited lease from blocking normal slots, not all possible
+service outages or unbounded spending. Financial reconciliation still matters.
+
+queue-cases-03 and queue-capacity-05 passed real restricted PostgreSQL with three
+synthetic owners: FIFO, duplicate/cross-owner rejection, two active/third waiting,
+no wait-time reservation, expiry, pre/post-dispatch restart, translation/strategy
+fences, late completion/replay, exact ACL/drift rejection and unchanged originals.
+The latter also exercised the actual protected ASGI/session/CSRF/runtime/SQL path:
+three translations completed and reopened, peak model overlap2, queued owner read
+returned200/no-store, independent anonymous read401, PDF returned valid bytes
+during saturation, then active and waiting counters returned0. No external IO.
+
+One local measurement, with Python allocation tracing enabled: saved read289.88ms,
+saturated PDF3057.22ms/299579 bytes, scenario22.94s wall/17.81s CPU and16835813 traced
+peak bytes. Includes startup/session/queue/read/PDF/completion; excludes hosted
+network, real model latency, native allocations and OS RSS. Not a benchmark,
+production throughput promise or three-active acceptance. PDF SHA256:
+8a888d6eca48146804e750a66dfe90cc0a1a82e0ee0944c1b0fc7a18c3fbccc3.
+Reproduce with prepared Python: tools.verification.model_queue_pg, a fresh
+task PostgreSQL18.6 container and new external --output. Its child is isolated
+and bounded240s. Existing containers/data and failed outputs are retained.
+
+React distinguishes queue full, duplicate waiting, wait expiry, owner unknown
+and shared risk capacity, with diagnostic references and no automatic retry.
+Pending copy explains a possible one-minute capacity wait. The three queue
+errors passed English/simplified/traditional at320/390/640 CSS px (27 states),
+keyboard activation, retained focus and no overflow/implicit provider execution.
+The synthetic browser request log is separate from protected-PG capacity proof.
+queue-ui.jpg SHA256de0f8789bf7c057698e212795e0ec52011139be292bd8b7783d012e0f882f9a4.
+Older development HMR errors at15:48Z remain in the tab log; the fresh navigation
+acceptance did not reproduce them. A guessed Game title locator and a query not
+matching the fixed synthetic title failed; observed Game name/Synthetic Lantern
+passed. Real200% is not independently verified; this status-copy slice changes no
+conditional mandatory zoom surface. Native download and new three-language PDF
+layout acceptance are NOT RERUN; the load case verifies existing PDF availability.
+
+Preserved failures: the first projection bound truncated31 constraints to30;
+the overflow bound was corrected before exact catalog admission. The first
+three-owner gateway rejected the new synthetic subject; its finite owner set
+was extended. Queue SQL then exposed ambiguous state; qualifying q.state fixed
+it and required a new fingerprint. Protected capacity01 used the custom login
+domain as management issuer; the existing canonical synthetic tenant fixed it.
+Capacity02 masked a test exception in lifecycle cleanup; diagnostic_lifespan
+preserved the capacity03 failure. Its anonymous probe inherited client cookies;
+capacity04's empty-cookie probe returned400. A separate cookieless client with
+valid request metadata proved401 in capacity05, without changing app guards.
+No failed assertion was weakened or reclassified as a pass.
+
+Focused Python queue/error20 cases passed; five migration/bounded-inventory
+failures in the broader selection were fixed and all68 owning cases passed.
+The first broader command used the wrong Alembic cwd; the corrected run retained
+its five concrete inventory failures. Source typing caught a str/Literal mismatch;
+finite exception instances resolved it. Final48-file Ruff/format and41-file
+mypy passed. Frontend3 files/54 cases and typecheck passed after pending-copy
+changes. Complete backend, dual typing, guarded CLI, frontend/extension/build
+acceptance remains actual-material-CI-owned. Initial static selection incorrectly
+stripped the backend prefix from already-relative untracked paths; corrected
+path handling passed. Exact-edit guard rejections made no writes.
+
+Production remains SC14/max1. Next is Git/actual CI delivery and a concrete
+SC14→SC15→SC16→SC17 adoption with fresh bounded approval, restore-point check,
+quiescent counters, exact preservation proof and finite operator limits. No old
+credential/window, real account/model load or monitoring permission is inherited.
+B and A–D remain paused.
+
+## Inspection and retained limits
 
 The pre-SC15 implementation couples active_count to financial completion. SC14 reconciliation
 can release the existing unknown hold only with reviewed actual usage. This is why

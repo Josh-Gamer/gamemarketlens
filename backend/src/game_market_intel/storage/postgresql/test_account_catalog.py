@@ -40,6 +40,15 @@ def admit_test_account_catalog(connection: Connection) -> None:
         )
     ).scalar_one()
     if isinstance(marker, str) and marker.strip() == (
+        "SELECT 'gml-security-v17-model-queue'::text"
+    ):
+        from game_market_intel.storage.postgresql.model_queue_catalog import (
+            admit_model_queue_catalog,
+        )
+
+        admit_model_queue_catalog(connection)
+        return
+    elif isinstance(marker, str) and marker.strip() == (
         "SELECT 'gml-security-v16-model-risk'::text"
     ):
         from game_market_intel.storage.postgresql.model_risk_catalog import (

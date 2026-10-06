@@ -44,6 +44,9 @@ class Wire:
             c.exec_driver_sql(
                 "SELECT 1 FROM gmi.research_cost_owners FOR UPDATE NOWAIT"
             )
+        return self.response_content(request)
+
+    def response_content(self, request):
         rows = json.loads(request["input"])["translation_units"]
         content = {
             "translations": [

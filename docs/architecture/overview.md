@@ -43,9 +43,15 @@ permissions. The compatible SC15 execution-evidence layer durably binds each
 request before dispatch and records exact remote termination independently of
 usage. Once the local operation is closed and every dispatched stage is proved
 terminal, it can release execution occupancy while retaining monetary holds.
-Late reviewed settlement cannot decrement a different task's slot. Unknown,
-queued or running responses retain occupancy in this layer; independent unknown
-risk limits and durable fair queueing are separate work. See
+Late reviewed settlement cannot decrement a different task's slot. SC16 isolates
+locally closed unknown work under separate owner, exposure and monetary bounds.
+SC17 adds authenticated durable FIFO waiting, one active and one waiting request
+per owner, and restart fencing. Waiting holds no database connection or monetary
+reservation. Expiry refunds only undispatched stages; unknown dispatched work
+retains its full hold and risk occupancy. Protected root research, translation
+and strategy share this queue; saved reads and PDF have independent paths. These
+layers require explicit schema and operator adoption; implementation does not
+change production capacity. See
 [recovery evidence](../project/model-cost-recovery.md) and
 [execution accounting](../project/durable-research-scheduling.md).
 The runtime baseline owns actual schema adoption; startup never runs migrations.

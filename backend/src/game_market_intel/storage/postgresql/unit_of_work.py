@@ -49,6 +49,9 @@ from game_market_intel.storage.postgresql.joint_sources import (
 from game_market_intel.storage.postgresql.model_execution import (
     PostgresqlModelExecutionRepository,
 )
+from game_market_intel.storage.postgresql.model_queue import (
+    PostgresqlModelQueueRepository,
+)
 from game_market_intel.storage.postgresql.owner_context import (
     set_transaction_local_owner_context,
 )
@@ -339,6 +342,14 @@ class PostgresqlAuthenticatedPersistenceUnitOfWork:
         self._assert_repository_active()
         assert self._session is not None
         return PostgresqlModelExecutionRepository(
+            self._session, self._owner_user_id, self._assert_repository_active
+        )
+
+    @property
+    def model_queue(self) -> PostgresqlModelQueueRepository:
+        self._assert_repository_active()
+        assert self._session is not None
+        return PostgresqlModelQueueRepository(
             self._session, self._owner_user_id, self._assert_repository_active
         )
 

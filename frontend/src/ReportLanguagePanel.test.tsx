@@ -20,7 +20,8 @@ function Harness({ store, enabled = true }: { store: Store; enabled?: boolean })
 afterEach(cleanup);
 
 it.each(["en", "zh-CN", "zh-TW"] as const)("explains isolated and shared risk in %s without losing saved content", async ui => {
-  for (const code of ["research_owner_risk_pending", "research_risk_capacity"]) {
+  for (const code of ["research_owner_risk_pending", "research_risk_capacity",
+    "research_queue_full", "research_queue_duplicate", "research_queue_expired"]) {
     const send = vi.fn().mockResolvedValueOnce(ok(completedLanguage())).mockResolvedValueOnce({
       ok: false, failure: { code, status: 409, outcomeUncertain: false,
         diagnostic: { requestId: "11111111-1111-4111-8111-111111111111" } }

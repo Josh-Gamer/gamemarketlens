@@ -123,7 +123,11 @@ def arm_research_trial(session: Session, document: TrialArmDocument) -> None:
 
         connection = session.connection()
         profile = latest_security_profile(connection)
-        if profile == "gml-security-v16-model-risk":
+        if profile == "gml-security-v17-model-queue":
+            from game_market_intel.storage.postgresql import model_queue_catalog
+
+            model_queue_catalog.admit_model_queue_catalog(connection)
+        elif profile == "gml-security-v16-model-risk":
             from game_market_intel.storage.postgresql import model_risk_catalog
 
             model_risk_catalog.admit_model_risk_catalog(connection)

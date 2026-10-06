@@ -81,6 +81,7 @@ def transition_research_session_policy(
         "gml-security-v13-strategic-research",
         "gml-security-v14-model-recovery",
         "gml-security-v16-model-risk",
+        "gml-security-v17-model-queue",
         "gml-security-v15-model-execution",
     } or (
         (
@@ -104,6 +105,7 @@ def transition_research_session_policy(
                 "gml-security-v13-strategic-research",
                 "gml-security-v14-model-recovery",
                 "gml-security-v16-model-risk",
+                "gml-security-v17-model-queue",
                 "gml-security-v15-model-execution",
             }
         )

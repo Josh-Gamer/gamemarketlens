@@ -23,6 +23,7 @@ else:
 
 class SyntheticCostAdmission(ResearchCostAdmission):
     def __init__(self) -> None:
+        self._queue = None
         self.policy = synthetic_policy()
         self.enabled = True
         self.eligible = {UUID(int=i) for i in (800, 900, 9876, *range(10000, 10100))}

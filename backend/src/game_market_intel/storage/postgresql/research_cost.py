@@ -31,6 +31,7 @@ from game_market_intel.research_reports.model_execution import (
     ModelExecutionFactory,
     ModelExecutionRecorder,
 )
+from game_market_intel.research_reports.model_queue import ModelQueue
 from game_market_intel.storage.postgresql.password_authorization import (
     require_transaction_authorization,
 )
@@ -130,11 +131,17 @@ class ResearchCostAdmission:
         context: ControlledResearchExecution | None = None,
         availability: bool = False,
         execution_factory: ModelExecutionFactory | None = None,
+        queue: ModelQueue | None = None,
     ) -> None:
+        self._queue = queue
         self._execution_factory = execution_factory
         self._uow_factory = uow_factory
         self._controlled, self._context = controlled, context
         self._availability = availability
+
+    @property
+    def scheduled(self) -> bool:
+        return self._queue is not None
 
     def for_controlled(
         self, controlled: ControlledResearchAdmission
@@ -146,6 +153,7 @@ class ResearchCostAdmission:
             controlled=controlled,
             availability=self._availability,
             execution_factory=self._execution_factory,
+            queue=self._queue,
         )
 
     def for_execution(
@@ -160,6 +168,7 @@ class ResearchCostAdmission:
             context=context,
             availability=self._availability,
             execution_factory=self._execution_factory,
+            queue=self._queue,
         )
 
     def authorize_source(self, owner: UUID) -> None:
@@ -176,6 +185,11 @@ class ResearchCostAdmission:
         if type(owner) is not UUID or type(model) is not str:
             raise ResearchCostUnavailable()
         operation = uuid4()
+        joint = self._controlled.config.joint if self._controlled is not None else None
+        if joint is not None and joint.one_root is not None:
+            operation = joint.one_root.operation_id
+        if self._queue is not None:
+            self._queue.acquire(owner, "research", operation)
         try:
             with self._uow_factory(owner) as uow:
                 if self._availability:
@@ -211,8 +225,12 @@ class ResearchCostAdmission:
                     raise ResearchCostUnavailable()
                 uow.commit()
         except (SessionAuthorizationRequired, ResearchCostUnavailable):
+            if self._queue is not None:
+                self._queue.cancel(owner, "research", operation)
             raise
         except Exception as error:
+            if self._queue is not None:
+                self._queue.cancel(owner, "research", operation)
             from game_market_intel.storage.postgresql.model_risk_errors import (
                 model_risk_rejection,
             )

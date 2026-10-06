@@ -27,6 +27,7 @@ from game_market_intel.research_reports.cost_provider import (
 from game_market_intel.research_reports.joint_report import JointReportExport
 from game_market_intel.research_reports.joint_translation import translate_joint_report
 from game_market_intel.research_reports.model_execution import ModelExecutionFactory
+from game_market_intel.research_reports.model_queue import ModelQueue
 from game_market_intel.research_reports.original_report_language import (
     original_has_language,
 )
@@ -159,7 +160,9 @@ class OwnedReportTranslationService:
         clock: Callable[[], datetime] = lambda: datetime.now(UTC),
         new_id: Callable[[], UUID] = uuid4,
         execution_factory: ModelExecutionFactory | None = None,
+        queue: ModelQueue | None = None,
     ) -> None:
+        self._queue = queue
         self._factory, self._clock, self._new_id = factory, clock, new_id
         self._execution_factory = execution_factory
 
@@ -321,8 +324,11 @@ class OwnedReportTranslationService:
             if self._execution_factory is not None
             else None
         )
+        if self._queue is not None:
+            self._queue.acquire(owner, "translation", attempt_id, cancelled=cancelled)
         commit_attempted = False
         try:
+            # Admission is checked again after leaving the durable queue.
             with self._factory(owner) as uow:
                 canonical = uow.automatic_reports.read_active(
                     report_id
@@ -372,6 +378,8 @@ class OwnedReportTranslationService:
                 commit_attempted = True
                 uow.commit()
         except Exception:
+            if self._queue is not None:
+                self._queue.cancel(owner, "translation", attempt_id)
             if commit_attempted:
                 raise ResearchCostUncertain() from None
             raise

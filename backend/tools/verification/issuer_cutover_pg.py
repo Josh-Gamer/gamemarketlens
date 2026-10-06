@@ -75,7 +75,7 @@ NEW = "https://login.synthetic-gmi.example.invalid/"
 
 
 def gateway_for(resources, issuer, *, absent_first=True):
-    admin, _, _, _, _, checker, _ = resources
+    admin, _, _, _, _, checker, owners = resources
     cfg = replace(MANAGEMENT, issuer=issuer, tenant_issuer=ISSUER)
     reset = (
         (datetime.now(UTC) - timedelta(minutes=10)).isoformat().replace("+00:00", "Z")
@@ -96,7 +96,9 @@ def gateway_for(resources, issuer, *, absent_first=True):
                 ),
             )
         subject = request.url.path.removeprefix("/api/v2/users/")
-        assert subject in {"auth0|independent-931", "auth0|independent-932"}
+        assert subject in {
+            "auth0|independent-" + str(931 + index) for index in range(len(owners))
+        }
         return httpx.Response(
             200,
             json={

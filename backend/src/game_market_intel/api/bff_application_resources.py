@@ -322,7 +322,7 @@ class BffApplicationResources:
         self._translation_schema = False
         self._language_versions_schema = False
         self._strategy_schema = self._model_recovery_schema = False
-        self._model_execution_schema = False
+        self._model_queue_schema = self._model_execution_schema = False
         self._joint_schema = False
         self._itad_schema = False
         self._opencritic_schema = False
@@ -380,7 +380,12 @@ class BffApplicationResources:
                 if admitted_profile in {
                     "gml-security-v15-model-execution",
                     "gml-security-v16-model-risk",
+                    "gml-security-v17-model-queue",
                 }:
+                    if category == "authenticated":
+                        self._model_queue_schema = (
+                            admitted_profile == "gml-security-v17-model-queue"
+                        )
                     if category == "authenticated":
                         self._model_execution_schema = True
                     admitted_profile = "gml-security-v14-model-recovery"
@@ -606,6 +611,19 @@ class BffApplicationResources:
                     trial_config.trial_id,
                     clock=self._factories.utc_clock,
                 )
+            from game_market_intel.storage.postgresql.model_queue import (
+                PostgresqlModelQueue,
+            )
+
+            model_queue = (
+                PostgresqlModelQueue(
+                    lambda owner: PostgresqlAuthenticatedPersistenceUnitOfWork(
+                        authenticated, owner_user_id=owner, revalidate=revalidate
+                    )
+                )
+                if self._model_queue_schema
+                else None
+            )
             self._cost_admission = ResearchCostAdmission(
                 lambda owner: PostgresqlAuthenticatedPersistenceUnitOfWork(
                     authenticated, owner_user_id=owner, revalidate=revalidate
@@ -613,6 +631,7 @@ class BffApplicationResources:
                 controlled=self._controlled,
                 availability=self._model_recovery_schema,
                 execution_factory=execution_factory("research"),
+                queue=model_queue,
             )
             if self._joint_schema:
                 self._joint_sources = JointSourceAdmission(
@@ -773,6 +792,7 @@ class BffApplicationResources:
                         ),
                         clock=self._factories.utc_clock,
                         execution_factory=execution_factory("translation"),
+                        queue=model_queue,
                     ),
                     translation_client,
                     language_versions=self._language_versions_schema,
@@ -808,6 +828,7 @@ class BffApplicationResources:
                         ),
                         clock=self._factories.utc_clock,
                         execution_factory=execution_factory("strategy"),
+                        queue=model_queue,
                     ),
                     strategy_client,
                 )
@@ -871,7 +892,7 @@ class BffApplicationResources:
             self._translation_schema = False
             self._language_versions_schema = False
             self._strategy_schema = self._model_recovery_schema = False
-            self._model_execution_schema = False
+            self._model_queue_schema = self._model_execution_schema = False
             self._password_gateway = None
             self._itad_schema = False
             self._opencritic_schema = False

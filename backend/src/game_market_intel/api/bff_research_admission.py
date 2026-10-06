@@ -19,10 +19,21 @@ class ResearchAdmissionRejected(Exception):
 
 
 class BffResearchAdmission:
-    __slots__ = ("_clock", "_buckets", "_active", "_last", "_failed", "_lock")
+    __slots__ = (
+        "_clock",
+        "_buckets",
+        "_active",
+        "_last",
+        "_failed",
+        "_lock",
+        "_generation_slots",
+    )
 
-    def __init__(self, monotonic_clock: Callable[[], float]) -> None:
-        if not callable(monotonic_clock):
+    def __init__(
+        self, monotonic_clock: Callable[[], float], *, scheduled: bool = False
+    ) -> None:
+        self._generation_slots = 15 if scheduled else 1
+        if type(scheduled) is not bool or not callable(monotonic_clock):
             raise ValueError("Invalid research admission clock.")
         self._clock = monotonic_clock
         self._buckets: dict[ResearchFlow, deque[float]] = {
@@ -67,7 +78,7 @@ class BffResearchAdmission:
                 bucket.popleft()
             rate, concurrent = {
                 "search": (30, 1),
-                "generation": (10, 1),
+                "generation": (10, self._generation_slots),
                 "control": (60, 4),
             }[flow]
             if self._active[flow] >= concurrent or len(bucket) >= rate:

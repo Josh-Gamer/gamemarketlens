@@ -39,7 +39,8 @@ export function useStrategy(reportId: string, enabled: boolean) {
         else {
           setUnconfirmed(true);
           const error = reply.errors[0];
-          if (error?.category === "research_owner_risk_pending" || error?.category === "research_risk_capacity") {
+          if (error && ["research_owner_risk_pending", "research_risk_capacity",
+            "research_queue_full", "research_queue_duplicate", "research_queue_expired"].includes(error.category)) {
             setNotice({ message: error.message, requestId: error.request_id });
           }
         }

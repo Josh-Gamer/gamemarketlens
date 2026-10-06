@@ -1,0 +1,116 @@
+"""Short durable queue transactions; waiting holds no connection or money."""
+
+from __future__ import annotations
+
+from collections.abc import Callable
+from time import monotonic, sleep
+from typing import Any, Literal, Protocol
+from uuid import UUID
+
+from sqlalchemy import text
+from sqlalchemy.orm import Session
+
+from game_market_intel.authentication.business_session import (
+    SessionAuthorizationRequired,
+)
+from game_market_intel.research_reports.cost_policy import ResearchCostUnavailable
+from game_market_intel.research_reports.model_execution import ExecutionKind
+from game_market_intel.research_reports.model_queue import ModelQueueUnavailable
+
+
+class PostgresqlModelQueueRepository:
+    def __init__(
+        self, session: Session, owner: UUID, active: Callable[[], None]
+    ) -> None:
+        self._session, self._owner, self._active = session, owner, active
+
+    def command(self, kind: ExecutionKind, operation: UUID, action: str) -> str:
+        self._active()
+        self._session.execute(text("SET LOCAL statement_timeout='5s'"))
+        self._session.execute(text("SET LOCAL lock_timeout='1s'"))
+        value = self._session.execute(
+            text("SELECT gmi.model_queue_command(:owner,:kind,:operation,:action)"),
+            dict(owner=self._owner, kind=kind, operation=operation, action=action),
+        ).scalar_one()
+        if type(value) is not str:
+            raise ResearchCostUnavailable()
+        return value
+
+
+class QueueUnitOfWork(Protocol):
+    @property
+    def model_queue(self) -> PostgresqlModelQueueRepository: ...
+    def __enter__(self) -> QueueUnitOfWork: ...
+    def __exit__(self, *args: Any) -> Literal[False]: ...
+    def commit(self) -> None: ...
+
+
+class PostgresqlModelQueue:
+    def __init__(
+        self,
+        factory: Callable[[UUID], QueueUnitOfWork],
+        *,
+        clock: Callable[[], float] = monotonic,
+        wait: Callable[[float], None] = sleep,
+    ) -> None:
+        self._factory, self._clock, self._wait = factory, clock, wait
+
+    def _command(
+        self, owner: UUID, kind: ExecutionKind, operation: UUID, action: str
+    ) -> str:
+        with self._factory(owner) as uow:
+            result = uow.model_queue.command(kind, operation, action)
+            uow.commit()
+        return result
+
+    def acquire(
+        self,
+        owner: UUID,
+        kind: ExecutionKind,
+        operation: UUID,
+        *,
+        cancelled: Callable[[], bool] = lambda: False,
+    ) -> None:
+        started = self._clock()
+        try:
+            for attempt in range(31):
+                if cancelled() or self._clock() - started >= 60:
+                    raise ModelQueueUnavailable("queue_expired")
+                result = self._command(
+                    owner, kind, operation, "enter" if attempt == 0 else "claim"
+                )
+                if result == "ready":
+                    if cancelled():
+                        raise ModelQueueUnavailable("queue_expired")
+                    return
+                if result == "authentication_required":
+                    raise SessionAuthorizationRequired()
+                failures = {
+                    "owner_risk_pending": ResearchCostUnavailable("owner_risk_pending"),
+                    "risk_capacity": ResearchCostUnavailable("risk_capacity"),
+                    "disabled": ResearchCostUnavailable("disabled"),
+                    "busy": ResearchCostUnavailable("busy"),
+                    "queue_full": ModelQueueUnavailable("queue_full"),
+                    "queue_duplicate": ModelQueueUnavailable("queue_duplicate"),
+                    "queue_expired": ModelQueueUnavailable("queue_expired"),
+                }
+                if result in failures:
+                    raise failures[result]
+                if result != "waiting":
+                    raise ResearchCostUnavailable()
+                self._wait(2)
+            raise ModelQueueUnavailable("queue_expired")
+        except BaseException as error:
+            if not (
+                isinstance(error, ModelQueueUnavailable)
+                and error.reason == "queue_duplicate"
+            ):
+                self.cancel(owner, kind, operation)
+            raise
+
+    def cancel(self, owner: UUID, kind: ExecutionKind, operation: UUID) -> None:
+        try:
+            self._command(owner, kind, operation, "cancel")
+        except Exception:
+            # No dispatch follows. Durable expiry owns an unconfirmed cancellation.
+            pass

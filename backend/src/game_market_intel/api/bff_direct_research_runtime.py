@@ -820,7 +820,13 @@ def build_direct_research_runtime(
         ("_trial", None),
         ("_cost_operation", None),
         ("continuations", None),
-        ("admission", BffResearchAdmission(monotonic_clock)),
+        (
+            "admission",
+            BffResearchAdmission(
+                monotonic_clock,
+                scheduled=cost_admission.scheduled if cost_admission else False,
+            ),
+        ),
         ("controlled_research", controlled_research),
         ("_observation", observation),
         ("_settings", snapshot),

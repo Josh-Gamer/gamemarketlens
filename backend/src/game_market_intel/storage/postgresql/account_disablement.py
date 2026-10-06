@@ -101,7 +101,8 @@ def _password_catalog(connection: Connection, revision: str) -> None:
     native = revision == "gml-security-v4-native"
     visual = revision == "gml-security-v6-native-visual"
     discovery_recovery = revision == "gml-security-v7-discovery-recovery"
-    model_risk = revision == "gml-security-v16-model-risk"
+    model_queue = revision == "gml-security-v17-model-queue"
+    model_risk = model_queue or revision == "gml-security-v16-model-risk"
     model_execution = model_risk or revision == "gml-security-v15-model-execution"
     model_recovery = model_execution or revision == "gml-security-v14-model-recovery"
     strategy = model_recovery or revision == "gml-security-v13-strategic-research"
@@ -483,6 +484,33 @@ def _password_catalog(connection: Connection, revision: str) -> None:
             "triggers": next(iter(risk_triggers.values())),
         }
         expected = model_risk_catalog.MODEL_RISK_CATALOG_SHA256
+    if model_queue:
+        from game_market_intel.storage.postgresql import (
+            model_queue_catalog,
+            model_queue_schema,
+        )
+
+        query = model_queue_catalog.CATALOG_SQL
+        result = connection.execute(
+            query.replace(":tables", "%(tables)s").replace(
+                ":functions", "%(functions)s"
+            ),
+            {
+                "tables": list(model_queue_schema.TABLES),
+                "functions": list(model_queue_schema.FUNCTIONS),
+            },
+        ).fetchone()
+        queue_triggers = connection.execute(
+            model_queue_catalog.QUEUE_TRIGGERS_SQL
+        ).fetchone()
+        if result is None or queue_triggers is None:
+            raise DisablementError("denied")
+        snapshot = {
+            "base": snapshot,
+            "model_queue": next(iter(result.values())),
+            "triggers": next(iter(queue_triggers.values())),
+        }
+        expected = model_queue_catalog.MODEL_QUEUE_CATALOG_SHA256
     if catalog_fingerprint(snapshot) != expected:
         raise DisablementError("denied")
 
@@ -603,6 +631,7 @@ def admit_operator(connection: Connection, request: DisablementRequest) -> None:
         "gml-security-v13-strategic-research",
         "gml-security-v14-model-recovery",
         "gml-security-v16-model-risk",
+        "gml-security-v17-model-queue",
         "gml-security-v15-model-execution",
     }:
         _password_catalog(connection, revision)

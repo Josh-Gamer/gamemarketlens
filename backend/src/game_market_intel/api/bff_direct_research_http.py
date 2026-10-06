@@ -523,7 +523,16 @@ def _service_failure(
         )
     if isinstance(error, SessionAuthorizationRequired):
         return safe_research_error(401, "authentication_required", clear=True)
+    from game_market_intel.research_reports.model_queue import ModelQueueUnavailable
+
+    if isinstance(error, ModelQueueUnavailable):
+        if error.reason == "queue_full":
+            return safe_research_error(409, "research_queue_full")
+        if error.reason == "queue_duplicate":
+            return safe_research_error(409, "research_queue_duplicate")
+        return safe_research_error(409, "research_queue_expired")
     if isinstance(error, ResearchCostUnavailable):
+        # Risk state is independent from queue admission.
         if error.reason == "owner_risk_pending":
             return safe_research_error(409, "research_owner_risk_pending")
         if error.reason == "risk_capacity":

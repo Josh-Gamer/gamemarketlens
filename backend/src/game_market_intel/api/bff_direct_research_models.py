@@ -384,6 +384,9 @@ type ResearchErrorCode = Literal[
     "research_cost_recovery_required",
     "research_execution_busy",
     "research_owner_risk_pending",
+    "research_queue_full",
+    "research_queue_duplicate",
+    "research_queue_expired",
     "research_risk_capacity",
     "research_execution_paused",
     "research_attempt_uncertain",
@@ -445,8 +448,22 @@ _ERROR_MESSAGES: dict[ResearchErrorCode, str] = {
         "The site operator must reconcile it before research can resume. "
         "Repeated clicks will not clear it. Share the diagnostic ID."
     ),
+    "research_queue_full": (
+        "The research waiting queue is full. No model request was started for this "
+        "submission. Try again later; saved reports and PDFs remain available."
+    ),
+    "research_queue_duplicate": (
+        "Your account already has a waiting research request. "
+        "Keep its tab open or cancel it before submitting another."
+    ),
+    "research_queue_expired": (
+        "The request did not obtain execution capacity within one minute, "
+        "or was cancelled while waiting. No model request was started for this "
+        "submission. You may submit again."
+    ),
     "research_owner_risk_pending": (
-        "A previous model request for your account has an unknown outcome and is "
+        "A previous model request for your account has an unknown "
+        "outcome and is "
         "isolated for review. New research for this account is paused. Saved reports "
         "and PDFs remain available. Share the diagnostic ID with the site operator."
     ),

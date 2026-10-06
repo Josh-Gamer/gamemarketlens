@@ -60,6 +60,7 @@ def admit_disablement_catalog(connection: Connection) -> None:
         "gml-security-v13-strategic-research",
         "gml-security-v14-model-recovery",
         "gml-security-v16-model-risk",
+        "gml-security-v17-model-queue",
         "gml-security-v15-model-execution",
     }:
         from game_market_intel.storage.postgresql.password_recovery_catalog import (

@@ -30,7 +30,10 @@ from game_market_intel.authentication.mutation_guard import (
     SessionMutationAuthorizationResult,
     SessionMutationRequestMetadata,
 )
-from game_market_intel.research_reports.cost_policy import ResearchCostUnavailable
+from game_market_intel.research_reports.cost_policy import (
+    ResearchCostUnavailable,
+)
+from game_market_intel.research_reports.model_queue import ModelQueueUnavailable
 from game_market_intel.research_reports.strategy_inputs import StrategyRequest
 from game_market_intel.research_reports.strategy_presentation import present_strategy
 from game_market_intel.services.owned_strategy import (
@@ -210,11 +213,17 @@ def _strategy(
         return safe_report_error(401, "authentication_required", clear=True)
     except PersistenceNotFoundError:
         return safe_report_error(404, "report_not_found")
-    except ResearchCostUnavailable as error:
-        diagnostic_result_failure(error)
-        if error.reason == "owner_risk_pending":
+    except ModelQueueUnavailable as error:
+        if error.reason == "queue_full":
+            return safe_report_error(409, "research_queue_full")
+        if error.reason == "queue_duplicate":
+            return safe_report_error(409, "research_queue_duplicate")
+        return safe_report_error(409, "research_queue_expired")
+    except ResearchCostUnavailable as risk_error:
+        diagnostic_result_failure(risk_error)
+        if risk_error.reason == "owner_risk_pending":
             return safe_report_error(409, "research_owner_risk_pending")
-        if error.reason == "risk_capacity":
+        if risk_error.reason == "risk_capacity":
             return safe_report_error(409, "research_risk_capacity")
         return safe_report_error(503, "service_unavailable")
     except Exception as error:
