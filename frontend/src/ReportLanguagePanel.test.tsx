@@ -2,6 +2,7 @@ import { useEffect, useSyncExternalStore } from "react";
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import { ReportLanguagePanel } from "./ReportLanguagePanel";
+import { RESEARCH_ERROR_MESSAGES } from "./bffWire";
 import { createReportLanguageStore } from "./reportLanguageStore";
 import type { ReportLanguageData } from "./reportLanguageVersions";
 import type { BffReply } from "./bffTransport";
@@ -17,6 +18,27 @@ function Harness({ store, enabled = true }: { store: Store; enabled?: boolean })
   return <ReportLanguagePanel original={original} store={store} enabled={enabled} idPrefix="test" />;
 }
 afterEach(cleanup);
+
+it.each(["en", "zh-CN", "zh-TW"] as const)("explains isolated and shared risk in %s without losing saved content", async ui => {
+  for (const code of ["research_owner_risk_pending", "research_risk_capacity"]) {
+    const send = vi.fn().mockResolvedValueOnce(ok(completedLanguage())).mockResolvedValueOnce({
+      ok: false, failure: { code, status: 409, outcomeUncertain: false,
+        diagnostic: { requestId: "11111111-1111-4111-8111-111111111111" } }
+    });
+    const store = createReportLanguageStore(send, () => true);
+    const view = render(<InterfaceLanguageProvider initialLanguage={ui}><Harness store={store} /></InterfaceLanguageProvider>);
+    await screen.findByText(formatUi("Saved language version ready.", ui));
+    fireEvent.click(screen.getByText(formatUi("Saved translations and retranslation", ui)));
+    const button = screen.getByRole("button", { name: formatUi("Retranslate this language", ui) });
+    button.focus(); fireEvent.click(button);
+    await screen.findByText(formatUi(RESEARCH_ERROR_MESSAGES[code][0], ui));
+    expect(screen.getByRole("status")).toHaveFocus();
+    expect(screen.getByText(/11111111-1111-4111-8111-111111111111/)).toBeVisible();
+    expect(store.get(original)?.data?.selected_revision).toBe(languageRevision(1));
+    expect(send).toHaveBeenCalledTimes(2);
+    view.unmount();
+  }
+});
 
 it.each([false, true])("finishes a keyboard translation without losing or stealing focus (moved=%s)", async moved => {
   let finish!: (reply: BffReply<ReportLanguageData>) => void;

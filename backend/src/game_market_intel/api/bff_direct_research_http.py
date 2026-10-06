@@ -524,6 +524,10 @@ def _service_failure(
     if isinstance(error, SessionAuthorizationRequired):
         return safe_research_error(401, "authentication_required", clear=True)
     if isinstance(error, ResearchCostUnavailable):
+        if error.reason == "owner_risk_pending":
+            return safe_research_error(409, "research_owner_risk_pending")
+        if error.reason == "risk_capacity":
+            return safe_research_error(409, "research_risk_capacity")
         if error.reason == "recovery_required":
             return safe_research_error(409, "research_cost_recovery_required")
         if error.reason == "busy":

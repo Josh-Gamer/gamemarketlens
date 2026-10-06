@@ -62,7 +62,13 @@ class PostgresqlResearchCostRepository:
         ).scalar_one()
         if value == "authentication_required":
             raise SessionAuthorizationRequired()
-        if value in {"busy", "recovery_required", "disabled"}:
+        if value in {
+            "busy",
+            "recovery_required",
+            "disabled",
+            "owner_risk_pending",
+            "risk_capacity",
+        }:
             raise ResearchCostUnavailable(value)
         if value != "available":
             raise ResearchCostUnavailable()
@@ -206,9 +212,13 @@ class ResearchCostAdmission:
                 uow.commit()
         except (SessionAuthorizationRequired, ResearchCostUnavailable):
             raise
-        except Exception:
-            # Commit/close uncertainty must never yield an executable operation.
-            raise ResearchCostUnavailable() from None
+        except Exception as error:
+            from game_market_intel.storage.postgresql.model_risk_errors import (
+                model_risk_rejection,
+            )
+
+            # A failed reservation never yields an executable provider permit.
+            raise model_risk_rejection(error) or ResearchCostUnavailable() from None
         return ResearchCostOperation(
             operation, owner, policy, self._context, proof, recorder
         )

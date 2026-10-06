@@ -383,6 +383,8 @@ type ResearchErrorCode = Literal[
     "research_cost_unavailable",
     "research_cost_recovery_required",
     "research_execution_busy",
+    "research_owner_risk_pending",
+    "research_risk_capacity",
     "research_execution_paused",
     "research_attempt_uncertain",
     "search_recovery_required",
@@ -442,6 +444,16 @@ _ERROR_MESSAGES: dict[ResearchErrorCode, str] = {
         "and is holding the execution slot. "
         "The site operator must reconcile it before research can resume. "
         "Repeated clicks will not clear it. Share the diagnostic ID."
+    ),
+    "research_owner_risk_pending": (
+        "A previous model request for your account has an unknown outcome and is "
+        "isolated for review. New research for this account is paused. Saved reports "
+        "and PDFs remain available. Share the diagnostic ID with the site operator."
+    ),
+    "research_risk_capacity": (
+        "The shared limit for unresolved model requests or reserved costs has been "
+        "reached. New research is paused until the site operator reconciles the "
+        "pending tasks. Saved reports and PDFs remain available."
     ),
     "research_execution_busy": (
         "A model task is already using the execution slot. Wait for it to finish. "

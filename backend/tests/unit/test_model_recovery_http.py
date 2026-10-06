@@ -16,10 +16,19 @@ from game_market_intel.research_reports.cost_policy import ResearchCostUnavailab
         ("busy", 409, "research_execution_busy", "Wait for it to finish"),
         ("recovery_required", 409, "research_cost_recovery_required", "must reconcile"),
         ("disabled", 503, "research_execution_paused", "execution is paused"),
+        ("owner_risk_pending", 409, "research_owner_risk_pending", "your account"),
+        ("risk_capacity", 409, "research_risk_capacity", "shared limit"),
     ],
 )
 def test_precise_failure_at_http_boundary(
-    reason: Literal["unavailable", "busy", "recovery_required", "disabled"],
+    reason: Literal[
+        "unavailable",
+        "busy",
+        "recovery_required",
+        "disabled",
+        "owner_risk_pending",
+        "risk_capacity",
+    ],
     status: int,
     code: str,
     expected: str,

@@ -32,6 +32,7 @@ from game_market_intel.authentication.mutation_guard import (
     SessionMutationAuthorizationResult,
     SessionMutationRequestMetadata,
 )
+from game_market_intel.research_reports.cost_policy import ResearchCostUnavailable
 from game_market_intel.research_reports.translation_revision import TranslationMode
 from game_market_intel.services.owned_report_translation import (
     TranslationExecutionFailed,
@@ -173,6 +174,13 @@ def _translation(
         return safe_report_error(401, "authentication_required", clear=True)
     except PersistenceNotFoundError:
         return safe_report_error(404, "report_not_found")
+    except ResearchCostUnavailable as error:
+        diagnostic_translation_failure(error)
+        if error.reason == "owner_risk_pending":
+            return safe_report_error(409, "research_owner_risk_pending")
+        if error.reason == "risk_capacity":
+            return safe_report_error(409, "research_risk_capacity")
+        return safe_report_error(503, "service_unavailable")
     except Exception as error:
         diagnostic_translation_failure(error)
         return safe_report_error(503, "service_unavailable")

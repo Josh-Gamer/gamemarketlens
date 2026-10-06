@@ -1,4 +1,6 @@
 {
+  "A previous model request for your account has an unknown outcome and is isolated for review. New research for this account is paused. Saved reports and PDFs remain available. Share the diagnostic ID with the site operator.": "你帳戶先前的一次模型請求結果仍未知，已隔離等待核查。此帳戶的新研究暫緩，已儲存報告和 PDF 仍可使用。請將診斷編號提供給網站管理員。",
+  "The shared limit for unresolved model requests or reserved costs has been reached. New research is paused until the site operator reconciles the pending tasks. Saved reports and PDFs remain available.": "未確認模型請求或費用預留已達到共用上限。新研究暫緩，等待網站管理員核對待處理任務；已儲存報告和 PDF 仍可使用。",
   "Report language": "報告語言",
   "Generate in one language. AI translations keep the original text and citations available.": "生成一種語言的報告。AI 譯文保留可查看的原文與引用。",
   "Report language: {language}. Same-scope reports keep this language.": "報告語言：{language}。同範圍新報告沿用此語言。",

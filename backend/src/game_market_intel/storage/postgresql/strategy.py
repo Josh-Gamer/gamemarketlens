@@ -25,6 +25,7 @@ from game_market_intel.research_reports.strategy_receipt import (
     StrategyReceipt,
     StrategyStage,
 )
+from game_market_intel.storage.postgresql.model_risk_errors import risk_command
 from game_market_intel.storage.postgresql.password_authorization import (
     require_transaction_authorization,
 )
@@ -85,7 +86,8 @@ class PostgresqlStrategyRepository:
             if request is not None
             else None
         )
-        result = self._session.execute(
+        result = risk_command(
+            self._session,
             text(
                 "SELECT gmi.strategy_command(:owner,:report,:run,:action,:stage,"
                 ":prior,:binding,CAST(:plan AS jsonb),CAST(:inputs AS jsonb),"
@@ -104,7 +106,7 @@ class PostgresqlStrategyRepository:
                 "amount": amount,
                 "payload": payload,
             },
-        ).scalar_one()
+        )
         if result == {"outcome": "authentication_required"}:
             raise SessionAuthorizationRequired()
         if result == {"outcome": "absent"} and action == "inspect":

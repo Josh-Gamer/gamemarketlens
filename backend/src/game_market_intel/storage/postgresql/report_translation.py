@@ -35,6 +35,7 @@ from game_market_intel.research_reports.translation_revision import (
     TranslationMode,
     TranslationRevision,
 )
+from game_market_intel.storage.postgresql.model_risk_errors import risk_command
 from game_market_intel.storage.postgresql.password_authorization import (
     require_transaction_authorization,
 )
@@ -111,7 +112,8 @@ class PostgresqlReportTranslationRepository:
             ":owner,:report,:attempt,:action,:prior,CAST(:binding AS jsonb),"
             "CAST(:policy AS jsonb),:amount,:payload,:language,:mode)"
         )
-        result = self._session.execute(
+        result = risk_command(
+            self._session,
             text(statement),
             {
                 "owner": self._owner,
@@ -126,7 +128,7 @@ class PostgresqlReportTranslationRepository:
                 "language": language,
                 "mode": mode,
             },
-        ).scalar_one()
+        )
         if result == {"outcome": "authentication_required"}:
             raise SessionAuthorizationRequired()
         if result == {"outcome": "absent"} and action == "inspect":

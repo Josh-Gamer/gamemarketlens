@@ -1,7 +1,8 @@
 # Phase 6G — R1/R4: Durable Research Scheduling and Execution Accounting
 
-Status: first execution-evidence layer passed local acceptance on October6;
-full scheduling implementation and production adoption remain open. The handoff
+Status: SC15 execution evidence and SC16 unknown-risk isolation passed local
+acceptance on October6; fair queue/restart and production adoption remain open.
+This checkpoint is one serial layer, not completion of the prioritized task. The handoff
 owns actual material CI and Git delivery status.
 This is the primary record for the user's prioritized cost/concurrency follow-up.
 The A–D Goal and B remain paused. Starting authority is main4c2aecf, after the
@@ -101,9 +102,67 @@ Frontend, extension, native download, real200% and three-language PDF acceptance
 are not rerun for this backend-only evidence layer: their bytes/workflows are
 unchanged. This is not new browser/PDF acceptance or hosted provider acceptance.
 
+## SC16 unknown-risk isolation — October6
+
+Starting authority is pushed main91863426. Migration r4ri0046 preserves all
+predecessor data, adds three forced-RLS risk tables and four functions, and admits
+only catalog ac8a1f1821cba54647e54ea91b5c5a6aa127152567fff605f6e1474ea9b1eab9.
+A locally closed unknown request transfers into durable risk occupancy. Its money
+stays reserved; timeout never proves remote termination or zero usage. One
+unresolved operation blocks that owner, while independent owners can execute
+within approved active, unresolved-exposure and held-money bounds. Only bound
+terminal evidence or reviewed cost recovery resolves isolation. Late/replayed
+settlement cannot decrement another owner's slot. Root, translation and strategy
+share this policy. Operator adoption requires closed quiescent admission, a prior
+digest and finite caps; migration seeds no authority or capacity expansion.
+
+Restricted migration rollback and application/password/operator profiles passed.
+risk-cases-01 verified unknown A/independent B, shared exposure/money limits,
+per-owner denial, simultaneous two-owner reservations, cross-owner rejection,
+late completion/settlement replay, translation/strategy isolation, unchanged
+originals, internal ACLs and trigger/permission drift rejection. This is real
+synthetic PostgreSQL service evidence, not fair-queue or hosted load acceptance.
+Reproduce with prepared Python: tools.verification.model_risk_pg, fresh task
+PostgreSQL18.6 container and external --output. Projection:3 tables,18 columns,
+35 constraints,4 indexes,6 policies,4 functions and3 admission triggers.
+Production SQL and real provider calls:0.
+
+Preserved failures: risk-catalog-01 lacked temporary creator EXECUTE for triggers
+(SQLSTATE42501); migration-only grant then revoke fixed it. The first trigger
+projection included predecessor triggers; restrict to the three cost parents,
+retain overflow detection and reproject before admission. Corrected catalog and
+risk-cases passed. First pytest command used root paths from backend cwd and
+failed collection. Corrected selection ran181 cases with two stale migration
+counts failing; both owning suites then passed15 after reviewed45→46 update.
+Seven strict error-adapter cases passed. Focused mypy found a reused operator
+projection variable; distinct naming fixed both errors and37 files passed. A standalone adapter-test typing command omitted
+its source owner and reported import-untyped; explicitly including source and test
+passed both files. No typing suppression was added.
+Exact-edit guard rejections, a postcondition also matching an existing correct
+test substring, and Ruff wrapping feedback were inspected and fixed exactly.
+A guessed distribution name failed the first environment probe; actual editable
+distribution/site isolation passed without environment repair.
+
+Frontend typecheck and4 focused files/63 tests passed: both errors in all three
+languages, diagnostics, focus and saved-version retention. Actual React synthetic
+browser acceptance at127.0.0.1:19841 exercised search, selection and keyboard
+generation. Both errors rendered English/simplified/traditional at320/390/640 CSS
+px (18 combinations), no horizontal overflow, console errors or implicit retry.
+Focus stayed on generation and Tab advanced to the Steam disclosure. One guessed
+traditional locator failed; observed 產生報告 passed. This fixture is UI acceptance,
+not a production account/database request. Real200% was not independently checked;
+this status-only UI changes no mandatory zoom-sensitive surface. PDF/extension
+bytes are unchanged; new PDF/download acceptance is NOT RERUN. Complete backend,
+dual typing, guarded CLI and frontend suites/builds remain actual-CI-owned.
+
+Next: durable fair waiting, process-exit fencing/recovery and protected multiuser
+capacity acceptance. SC16 alone does not remove process-local generation max1.
+Production remains SC14; no migration/configuration or provider authority is
+inherited.
+
 ## Inspection and retained limitations
 
-The predecessor couples active_count to financial completion. SC14 reconciliation
+The pre-SC15 implementation couples active_count to financial completion. SC14 reconciliation
 can release the existing unknown hold only with reviewed actual usage. This is why
 one uncertain translation can exhaust the one-slot production limit.
 

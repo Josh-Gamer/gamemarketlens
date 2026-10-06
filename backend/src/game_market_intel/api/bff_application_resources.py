@@ -375,9 +375,12 @@ class BffApplicationResources:
                 admitted_profile = await await_worker(
                     lambda: admit_application_database(engine, category)
                 )
-                # SC15 keeps SC14's source/account capabilities. Its exact catalog
-                # was checked above; only its new execution recorder is enabled.
-                if admitted_profile == "gml-security-v15-model-execution":
+                # These exact catalogs retain SC14 source/account capabilities.
+                # The same completion recorder uses each admitted SQL successor.
+                if admitted_profile in {
+                    "gml-security-v15-model-execution",
+                    "gml-security-v16-model-risk",
+                }:
                     if category == "authenticated":
                         self._model_execution_schema = True
                     admitted_profile = "gml-security-v14-model-recovery"

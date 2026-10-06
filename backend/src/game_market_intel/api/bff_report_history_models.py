@@ -191,6 +191,8 @@ type BffReportErrorCode = Literal[
     "report_not_found",
     "report_delete_uncertain",
     "report_delete_response_unavailable",
+    "research_owner_risk_pending",
+    "research_risk_capacity",
     "pdf_busy",
     "pdf_limit",
     "pdf_unsupported",

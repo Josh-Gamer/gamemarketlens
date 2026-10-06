@@ -159,6 +159,7 @@ export const SESSION_ERRORS = [
 export const AUTH_ERRORS = ["invalid_request", "forbidden", "rate_limited", "service_unavailable", "not_found", "method_not_allowed"] as const;
 export const HISTORY_ERRORS = ["invalid_request", "forbidden", "authentication_required", "service_unavailable",
   "report_not_found", "report_delete_uncertain", "report_delete_response_unavailable",
+  "research_owner_risk_pending", "research_risk_capacity",
   "pdf_busy", "pdf_limit", "pdf_unsupported", "pdf_unavailable", "not_found", "method_not_allowed"] as const;
 export interface BffError { code: string; message?: string }
 export interface BffWarning { code: string; message: string }
@@ -174,6 +175,8 @@ export const RESEARCH_ERROR_MESSAGES: Readonly<Record<string, readonly string[]>
   research_cost_unavailable: ["The service could not verify the model execution allowance. Share the diagnostic ID with the site operator. Do not repeatedly submit this request."],
   research_cost_recovery_required: ["A previous model task has unconfirmed usage and is holding the execution slot. The site operator must reconcile it before research can resume. Repeated clicks will not clear it. Share the diagnostic ID."],
   research_execution_busy: ["A model task is already using the execution slot. Wait for it to finish. If this persists, share the diagnostic ID with the site operator."],
+  research_owner_risk_pending: ["A previous model request for your account has an unknown outcome and is isolated for review. New research for this account is paused. Saved reports and PDFs remain available. Share the diagnostic ID with the site operator."],
+  research_risk_capacity: ["The shared limit for unresolved model requests or reserved costs has been reached. New research is paused until the site operator reconciles the pending tasks. Saved reports and PDFs remain available."],
   research_execution_paused: ["Model execution is paused for this service or account. Ask the site operator to review admission; repeated clicks will not enable it."],
   report_capacity_full: ["Saved reports: 5/5. Delete a saved report before creating a new one."],
   research_attempt_uncertain: ["The research attempt started, but its result or cost is uncertain. A new attempt may incur additional cost."],

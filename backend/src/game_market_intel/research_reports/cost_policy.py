@@ -41,7 +41,12 @@ class ResearchCostUnavailable(RuntimeError):
     def __init__(
         self,
         reason: Literal[
-            "unavailable", "busy", "recovery_required", "disabled"
+            "unavailable",
+            "busy",
+            "recovery_required",
+            "disabled",
+            "owner_risk_pending",
+            "risk_capacity",
         ] = "unavailable",
     ) -> None:
         self.reason = reason

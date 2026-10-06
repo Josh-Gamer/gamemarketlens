@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import Button from "./components/ui/button";
+import { RequestReference } from "./components/RequestReference";
+import { UiText } from "./i18n/InterfaceLanguage";
 import { useReportWorkflow, type ReportSummaryPresentation } from "./reportWorkflow";
 import type { ReportLanguage } from "./reportLanguage";
 import type { StrategyData, StrategyRequest, StrategyRole } from "./strategyWire";
@@ -9,10 +11,11 @@ import styles from "./StrategyResearch.module.css";
 export function useStrategy(reportId: string, enabled: boolean) {
   const workflow = useReportWorkflow();
   const [data, setData] = useState<StrategyData | null>(null);
+  const [notice, setNotice] = useState<{ message: string; requestId?: string } | null>(null);
   const [busy, setBusy] = useState(false), [unconfirmed, setUnconfirmed] = useState(false);
   const pending = useRef<AbortController | null>(null);
   useEffect(() => {
-    const clear = () => { pending.current?.abort(); pending.current = null; setData(null); setBusy(false); setUnconfirmed(false); };
+    const clear = () => { pending.current?.abort(); pending.current = null; setData(null); setBusy(false); setUnconfirmed(false); setNotice(null); };
     const unregister = workflow.onInvalidation(clear);
     if (enabled && workflow.kind === "protected" && workflow.current()) {
       const controller = new AbortController(); pending.current = controller; setBusy(true);
@@ -27,24 +30,30 @@ export function useStrategy(reportId: string, enabled: boolean) {
   async function run(input?: StrategyRequest) {
     if (!enabled || busy || pending.current || !workflow.current()) return;
     if (input && (!data?.execution_available || unconfirmed)) return;
-    const controller = new AbortController(); pending.current = controller; setBusy(true);
+    const controller = new AbortController(); pending.current = controller; setBusy(true); setNotice(null);
     try {
       const reply = input ? await workflow.executeStrategy(reportId, input, data!.attempt_id, controller.signal) :
         await workflow.readStrategy(reportId, controller.signal);
       if (!controller.signal.aborted && workflow.current()) {
         if (reply.data) { setData(reply.data); setUnconfirmed(false); }
-        else setUnconfirmed(true);
+        else {
+          setUnconfirmed(true);
+          const error = reply.errors[0];
+          if (error?.category === "research_owner_risk_pending" || error?.category === "research_risk_capacity") {
+            setNotice({ message: error.message, requestId: error.request_id });
+          }
+        }
       }
     } catch { if (!controller.signal.aborted) setUnconfirmed(true); }
     finally { if (pending.current === controller) { pending.current = null; setBusy(false); } }
   }
   return { data: enabled && workflow.current() && data?.report_id === reportId ? data : null,
-    busy, unconfirmed: enabled && unconfirmed, run };
+    busy, unconfirmed: enabled && unconfirmed, notice: enabled ? notice : null, run };
 }
 export function StrategyResearch({ state, reportId, language, enabled }: {
   state: ReturnType<typeof useStrategy>; reportId: string; language: ReportLanguage; enabled: boolean;
 }) {
-  const workflow = useReportWorkflow(), { data, busy, unconfirmed, run } = state;
+  const workflow = useReportWorkflow(), { data, busy, unconfirmed, notice, run } = state;
   const t = (en: string, cn: string, tw: string) => strategyText(language, en, cn, tw);
   const [purpose, setPurpose] = useState(() => t("Evaluate product and publishing strategy", "评估产品与发行策略", "評估產品與發行策略"));
   const [cutoff, setCutoff] = useState(() => new Date().toISOString().slice(0, 19));
@@ -113,7 +122,8 @@ export function StrategyResearch({ state, reportId, language, enabled }: {
         {latest.scope.subjects.map(s => <p key={s.subject_id}>{s.title} · {s.role} · {s.selection_reason}</p>)}
         <p>Analysis SHA-256: {latest.analysis_sha256}</p>
       </details></>}
-    <p role="status">{busy || preparing ? t("Working…", "处理中…", "處理中…") : unconfirmed || failed ?
+    <p role="status">{busy || preparing ? t("Working…", "处理中…", "處理中…") : notice ?
+      <><UiText text={notice.message} /><RequestReference id={notice.requestId} /></> : unconfirmed || failed ?
       t("The result could not be confirmed. Read saved status before another submission.", "结果尚未确认。再次提交前请读取保存状态。", "結果尚未確認。再次提交前請讀取儲存狀態。") :
       data?.state === "uncertain" ? t("Usage is unresolved; the reservation remains held. Operator review is required.",
         "用量结果未知，预留额度继续保留，需操作员核对。", "用量結果未知，預留額度繼續保留，需操作員核對。") :

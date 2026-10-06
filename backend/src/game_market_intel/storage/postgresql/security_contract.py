@@ -43,6 +43,7 @@ SECURITY_PROFILES = frozenset(
         "gml-security-v12-visual-read",
         "gml-security-v13-strategic-research",
         "gml-security-v14-model-recovery",
+        "gml-security-v16-model-risk",
         "gml-security-v15-model-execution",
     }
 )
