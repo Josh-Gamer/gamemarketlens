@@ -2,18 +2,22 @@
 
 Status: bounded historical entries and compatibility navigation. The [handoff](../../PROJECT_HANDOFF.md) owns current adopted facts. Historical approvals/windows cannot be inherited.
 
-## October5–6 UTC — Strategic research A implementation checkpoint
+## October5–6 UTC — Strategic research A core delivery
 
 [Primary record](../project/evidence-grounded-strategic-research.md) owns the
-approved A–E scope, new strategic-version contract, bounded synthesis/review,
-deterministic figures, protected saved/trilingual/PDF flow and all failures.
-Focused offline/isolated PG/HTTP/safety, final Web reflow/keyboard/themes,
-three-language save/reopen and actual Chrome PDF downloads passed within stated
-bounds. All 59 final downloaded pages were rendered and visually inspected.
-Final screenshot evidence is JPEG; PNG capture timed out and real200% is
-not independently verified. A awaits material CI/Git delivery, with no production
-adoption. SC12, old originals, completed30, cancelled batches and independent
-ordinary-account/data-exit/recovery/Release responsibilities remain preserved.
+approved A–E scope, exact strategic supersession, bounded product roles,
+deterministic figures and protected saved/trilingual/PDF evidence. Material
+4b9c728/179c91e was directly delivered; initial five CI inventory failures were
+corrected without weakening assertions. Full CI37400406571 passed11574 backend/
+two existing skips,839-file dual-platform typing,1257 frontend/162 extension
+tests, guarded CLI, typechecks and builds. Render dep-db25bfpup7fs73cfshe0 on
+7867824 reached Live02:01:21Z October6. All59 final downloaded PDF pages and
+local reflow/keyboard/themes passed; user-requested native desktop PNG retry
+passed after earlier timeouts. Real200% is unverified, not mandatory for A.
+Core accepted offline; real model/new-source acceptance and SC13 production
+adoption remain open. The continuing Goal proceeds to B–D and the approved
+bounded chart-library comparison; E and independent ordinary-account/data-exit/
+recovery/Release responsibilities remain. Completed30/cancelled batches stay intact.
 
 ## October5 UTC — Final30-item audit and Chinese handoff
 

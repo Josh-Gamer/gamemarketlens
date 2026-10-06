@@ -6,21 +6,39 @@ This is a rolling snapshot, not an append-only history. Start with [AGENTS](AGEN
 
 ## Fresh authority and baseline
 
-October6 01:23 UTC: the approved [strategic research A slice](docs/project/evidence-grounded-strategic-research.md)
-is implemented on `codex/strategic-research-core`; local acceptance is complete
-within the primary record's bounds. Material CI and Git delivery are pending.
-Fresh native/connector main still agrees on
-`714d42450c019aca3728eda396aed59f01fd93c3`; primary checkout is clean.
+October6 02:06 UTC: [strategic research A](docs/project/evidence-grounded-strategic-research.md)
+is **core implemented and accepted offline; real models/new sources not accepted**.
+Direct delivery used `codex/strategic-research-core`: material4b9c728 and
+inventory correction179c91e, followed by scoped acceptance/index records.
+Before this two-file correction, native fetch/FETCH_HEAD/main/origin/main/direct
+remote and connector agreed on `81dd871094122a2ae06676950b6e6062167d631b`,
+tree `6a8459e334af0a867eb900f5a8b315c65c48b6e5`, parent7867824.
+Only this slice moved main; both native worktrees were clean.
+Initial CI37399056442 failed five stale exact inventories; all failures remain.
+Corrected push CI37400278469 passed. Full-baseline CI37400406571/job112067346219
+on179c91e passed11574 backend/two existing skips,839-file Linux/win32 typing,
+Ruff/1082-file format, guarded two-path CLI with zero provider calls,
+1257 frontend/162 extension tests, typechecks and protected/extension builds.
+Later docs-only gates37400939991/37402250397 passed, not new business acceptance.
+Exact automatic Render dep-db25bfpup7fs73cfshe0 on7867824 was observed
+Live02:01:21Z; deployment success is separate from SC13 adoption.
 Two bounded product roles, deterministic price/positioning figures, protected
-save/reopen/Evidence, three languages and actual Chrome PDF downloads passed.
-All 59 final downloaded pages were rendered and inspected; 320/390/640 reflow,
-keyboard/focus and theme checks passed. Final screenshots are JPEG; native PNG
-capture timed out. Real Chrome200% was not independently verified and is not a
-mandatory trigger for this scoped UI change. Full applicable suites are CI-owned.
+save/reopen/Evidence and three languages passed. All59 actual downloaded PDF
+pages were rendered/inspected;320/390/640 reflow, keyboard/focus and themes passed.
+A user-requested retry captured a verified native desktop PNG,1920x799,
+SHA256908dcd69abdb37d9a7cfe95b154d3a53ace2dea319b933a3fd996ba0aa650708.
+Earlier PNG failures remain; the last640 viewport request did not apply and is
+not another reflow pass. The local helper exited0 after a zero-task graceful
+shutdown timeout diagnostic; logs/database are retained and the container stopped.
+Real Chrome200% remains unverified, without a mandatory trigger for A.
 Production remains SC12; SC13 adoption, real calls, E and monitoring need separate
-authority. B–E and ordinary account/data-exit/recovery/Release duties remain.
-Completed30 and cancelled batches stay unchanged. See the primary record for
-all failed, interrupted, superseded and unrun evidence.
+authority. Real model/source calls and fees for these guarded fixtures are zero.
+The user's continuing Goal now covers complete A–D implementation/acceptance/Git
+delivery. Next is B, including a bounded Observable Plot/ECharts/controlled SVG
+and ReportLab comparison with actual shared-data Web/three-language vector PDF
+samples and measured costs. B–D are approved and not yet implemented; E remains
+unrun. Completed30, cancelled batches, closed signup and independent ordinary
+account/data-exit/recovery/Release duties remain. No tag/Release was specified.
 
 The [complete Chinese handoff](docs/project/phase6g-r4-r6-handoff-zh.md)
 covers Phase6G R4/R6, all30 original-numbered items and later authorized repairs.
