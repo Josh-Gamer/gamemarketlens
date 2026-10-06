@@ -13,8 +13,11 @@ actual CI37423007756/job112136344855 passed11599 backend/two existing skips,
 843-file dual-platform typing, Ruff/1086-file format and zero-provider guarded CLI.
 Frontend/extension gates were scope-skipped. Automatic Render
 dep-db2996rl550s73c621g0 oncf7bb00 was observed Deploy succeeded on October6.
-Agent-initiated hosted report acceptance remains unperformed. B and the continuing
-A–D Goal remain paused.
+Statusb93edab/docs-only CI37424338705 passed. After the user's fresh retry,
+Chrome showed a saved report with ITAD matched and Steam supplement retained;
+read-only library reopen and Evidence navigation passed. No agent-initiated
+report/translation retry occurred; fresh PDF bytes/additional translations were
+not verified. B and the continuing A–D Goal remain paused.
 
 ## October5–6 UTC — Strategic research A core delivery
 

@@ -99,4 +99,29 @@ One formatting edit's new span matched another existing block after writing;
 immediate complete readback/diff verified the intended replacement and no
 unrelated change. Several wildcard-path searches and the retired sample-report
 path were invalid read-only queries. No test failure or unexecuted gate is a pass.
-Git/material CI and hosted readback are recorded in the rolling handoff/ledger.
+Git/material CI state is recorded in the rolling handoff/ledger.
+
+## Hosted readback after user retry
+
+After automatic deployment of materialcf7bb008, the user completed fresh search,
+selection and extension handoff and explicitly returned Chrome control. A report
+had already been generated and saved when the agent claimed the new application
+tab. The agent did not initiate another report or translation request.
+
+The prepared view showed all six identities matched, including ITAD. The saved
+report retained the browser supplement received at2026-10-06T06:29:40.272280Z,
+complete Steam Store evidence and a dated ITAD Steam offer. Its Evidence drawer
+opened the exact GOTY catalog source and fact-1057fbea4986. The October6 report
+reopened successfully from the library with the same supplement receipt and
+source coverage. Its saved English version was readable and PDF export enabled.
+New PDF bytes and additional translation generation were NOT verified here;
+Chinese variants shown as unavailable were not mislabeled as accepted.
+
+Actual Evidence JPEG:46193 bytes, magicFFD8FFE0, SHA256
+ e41b62fbcb9009a617afe99338917941299b8a112a283acae351ca4cdf60d9fa.
+The image remains in task temporary evidence, not the repository. A prior CDP
+capture on the older tab timed out; normal capture on the current tab succeeded.
+Two later stale/unmatched locator reads did not mutate the page. When the current
+tab returned to the empty research view, the agent stopped to avoid competing
+with the user's navigation. No additional report, translation, deletion,
+production configuration, migration or source-grant change was made.

@@ -16,9 +16,12 @@ job112136344855 passed11599 backend/two existing skips,843-file Linux/win32 typi
 1086-file format, Ruff and two-path guarded CLI with zero provider calls.
 Frontend/extension gates were scope-skipped, not newly passed.
 Automatic Render dep-db2996rl550s73c621g0 oncf7bb00 was observed Deploy succeeded
-on October6. Fresh hosted report acceptance remains unperformed by the agent;
-old prepared scopes require a new search/selection. No source grant, migration,
-configuration change or agent-initiated production generation was performed.
+on October6. Statusb93edab and docs-only CI37424338705 passed. The user's fresh
+Sekiro report was observed saved with ITAD matched and the Steam supplement
+retained; agent read-only library reopen and Evidence navigation passed.
+No duplicate generation/translation was initiated. New PDF bytes and additional
+Chinese translations were not verified. No source grant, migration or
+configuration changed; old prepared scopes still require a new search/selection.
 
 October6 02:06 UTC: [strategic research A](docs/project/evidence-grounded-strategic-research.md)
 is **core implemented and accepted offline; real models/new sources not accepted**.
