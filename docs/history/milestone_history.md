@@ -9,8 +9,12 @@ SC15 terminal evidence and occupancy release while preserving monetary holds.
 Local migration/rollback, restricted permissions, late settlement, concurrent
 release and real translation/strategy service checks passed with synthetic data.
 The final late-write guard and bounded SQL-lock contention regression also passed.
-Material delivery/CI is pending. Production stays SC14/max1; independent unknown
-capacity and durable fair scheduling remain open. B/A–D remains paused.
+Material9c0515b was fast-forwarded/pushed on codex/durable-research-scheduling.
+Actual CI37469741908/job112289809661 passed11646 backend/two existing skips,
+860-file dual typing,1111-file Ruff/format and two guarded CLI paths with zero
+provider calls; unchanged frontend/extension gates were scope-skipped.
+Production stays SC14/max1; independent unknown capacity and durable fair
+scheduling remain open. B/A–D remains paused.
 
 ## October6 UTC — Inherited Sekiro catalog and supplement repair
 

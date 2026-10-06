@@ -36,7 +36,10 @@ passed local SC15 migration/rollback, restricted profile, terminal release,
 late-settlement/concurrency and real-service synthetic checks on October6.
 Money stays held after proved termination releases its slot; unknown work still
 retains occupancy. Focused142 cases,39-file typing and43-file static checks passed.
-Material Git/CI delivery is pending on codex/durable-research-scheduling.
+Material9c0515b on codex/durable-research-scheduling was fast-forwarded/pushed.
+Actual CI37469741908/job112289809661 passed11646 backend/two existing skips,
+860-file Linux/win32 typing,1111-file Ruff/format and two guarded offline CLI paths
+with zero provider calls. Unchanged frontend/extension gates were scope-skipped.
 Production remains SC14/max1; independent unknown-risk capacity, durable fair queue,
 restart recovery and multiuser capacity acceptance remain open. B/A–D stays paused.
 
