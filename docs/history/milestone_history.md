@@ -10,11 +10,14 @@ background response lookup, exact profiles and precise EN/简/繁 errors.
 Materiald91db838/correction2f49813 and evidencef321565 were pushed by direct
 fast-forward. Full CI37441025226 passed11611 backend/two existing skips, complete
 typing/Ruff/CLI,1257 frontend and162 extension cases plus required builds.
-Renderdep-db2bt1mq1p3s73egjpb0 shows2f49813 Live. Two bounded provider GETs and the
-October6 09:39Z corrected readonly DB check matched all34 exact-original units;
-frozen usage cost2147675 usd_nano. The first DB helper failure is retained.
-Production SC12 still holds the slot: migration/reconciliation NOT RUN.
-B/A–D stays paused; no new live generation, credential reuse or account reset.
+Two bounded provider GETs and October6 09:39Z readonly DB comparison matched
+all34 exact-original units; prior helper failures remain recorded. Separate
+controlled production recovery adopted SC14 and settled2147675 usd_nano once.
+Independent10:04:51Z readback verified owner/global held0/active0, original bytes
+preserved and prior controls restored. Resumed Renderdep-db2cg57lk1mc73au0lfg
+atbdf4d43 is Live. Evidence9c3e065 was fast-forwarded and pushed; login-dependent
+browser acceptance remains pending. Fresh credentials removed/process exited.
+B/A–D stays paused; no new generation, capacity increase or strategic activation.
 
 ## October6 UTC — Sekiro title-binding repair
 
