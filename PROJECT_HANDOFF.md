@@ -9,10 +9,16 @@ This is a rolling snapshot, not an append-only history. Start with [AGENTS](AGEN
 October6: user-prioritized [Sekiro source binding repair](docs/project/sekiro-source-binding.md)
 now interrupts B, whose uncommitted checkpoint and paused A–D Goal are preserved.
 The two deployed failures are correlated title guards, not different Steam IDs.
-Repair is isolated from B at pushed main0d687856; exact manual Setup was separately
-approved and passed.184 focused cases, seven-file Ruff/format and strict affected
-win32 typing passed. Material Git/CI and fresh hosted retry remain pending.
-No production generation, source grant, migration or configuration was performed.
+Repair was isolated from B at pushed main0d687856; exact manual Setup was separately
+approved and passed. Materialcf7bb008 was fast-forwarded and pushed to main.
+184 focused cases and seven-file static checks passed. Actual material CI37423007756/
+job112136344855 passed11599 backend/two existing skips,843-file Linux/win32 typing,
+1086-file format, Ruff and two-path guarded CLI with zero provider calls.
+Frontend/extension gates were scope-skipped, not newly passed.
+Automatic Render dep-db2996rl550s73c621g0 oncf7bb00 was observed Deploy succeeded
+on October6. Fresh hosted report acceptance remains unperformed by the agent;
+old prepared scopes require a new search/selection. No source grant, migration,
+configuration change or agent-initiated production generation was performed.
 
 October6 02:06 UTC: [strategic research A](docs/project/evidence-grounded-strategic-research.md)
 is **core implemented and accepted offline; real models/new sources not accepted**.

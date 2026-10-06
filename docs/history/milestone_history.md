@@ -8,8 +8,13 @@ Status: bounded historical entries and compatibility navigation. The [handoff](.
 and Steam supplement failures to title guards before model admission. Approved
 repair retains a bounded same-AppID native catalog label after exact source
 checks; no game allowlist, edition conflation or raw browser alias is admitted.
-184 focused cases and seven-file static/typing checks passed; Git/material CI
-and hosted retry are pending. B and the continuing A–D Goal remain paused.
+Materialcf7bb008 was fast-forwarded and pushed to main.184 focused cases passed;
+actual CI37423007756/job112136344855 passed11599 backend/two existing skips,
+843-file dual-platform typing, Ruff/1086-file format and zero-provider guarded CLI.
+Frontend/extension gates were scope-skipped. Automatic Render
+dep-db2996rl550s73c621g0 oncf7bb00 was observed Deploy succeeded on October6.
+Agent-initiated hosted report acceptance remains unperformed. B and the continuing
+A–D Goal remain paused.
 
 ## October5–6 UTC — Strategic research A core delivery
 
