@@ -1,9 +1,11 @@
 # Phase 6G — R1/R4: Durable Research Scheduling and Execution Accounting
 
 Status: SC15 evidence, SC16 risk isolation and SC17 fair queue/restart passed
-local acceptance on October6, including protected three-user capacity. Production
-adoption and hosted capacity remain open; this is not task completion. The handoff
-owns actual material CI and Git delivery status.
+local acceptance on October6, including protected three-user capacity. Separately
+authorized production adoption completed October6: SC17, two active executions,
+finite unknown-risk/money bounds, resumed service and protected read/PDF checks.
+Real provider load, ongoing capacity and wider recovery acceptance remain open.
+The handoff owns actual material CI and Git delivery status.
 This is the primary record for the user's prioritized cost/concurrency follow-up.
 The A–D Goal and B remain paused. Starting authority is main4c2aecf, after the
 inherited Sekiro repair and observed successful automatic deployment.
@@ -23,13 +25,14 @@ then releases only proved-finished execution independently of unsettled costs.
 Durable fair queueing, per-owner admission and restart handling follow; none are
 accepted merely because this evidence layer is implemented.
 
-Evaluate two active executions before three, one active/one waiting per owner,
-a bounded queue and independent PDF capacity with synthetic workloads. These are
-candidates, not production settings. Current production maximum remains one.
-No production migration/configuration, credentials, new external services,
-provider requests, model retry, purchases or monitoring are authorized by this
-repository implementation. Any eventual adoption requires a concrete bounded
-decision after offline verification.
+The implementation evaluated two active executions before three, one active/one
+waiting per owner, bounded waiting and independent PDF capacity using synthetic
+workloads. At that implementation checkpoint these were candidates and production
+maximum was one. The separately authorized adoption below supersedes that setting
+with two; three-active execution is not adopted or accepted. Repository changes
+alone grant no production migration/configuration, credentials, external services,
+provider requests, model retry, purchases or monitoring. The dated adoption
+window grants no authority to repeat a production action or reuse its credentials.
 
 ## Verification ownership
 
@@ -243,11 +246,113 @@ acceptance remains actual-material-CI-owned. Initial static selection incorrectl
 stripped the backend prefix from already-relative untracked paths; corrected
 path handling passed. Exact-edit guard rejections made no writes.
 
-Production remains SC14/max1. Next is Git/actual CI delivery and a concrete
-SC14→SC15→SC16→SC17 adoption with fresh bounded approval, restore-point check,
-quiescent counters, exact preservation proof and finite operator limits. No old
-credential/window, real account/model load or monitoring permission is inherited.
-B and A–D remain paused.
+At the SC17 code-delivery checkpoint, production remained SC14/max1. The following
+separate adoption supersedes that production-status statement only. B and A–D
+remain paused; no model/source pilot, monitoring or wider-phase closure follows.
+
+## October6 controlled production adoption
+
+The user approved the prepared SC14→SC15→SC16→SC17 sequence and finite limits in
+one30-minute window,16:32:32–17:02:32Z. Fresh native fetch/FETCH_HEAD/local
+main/origin/main/direct remote and GitHub connector agreed450604c48bfbc11716ce85c3ae65aae208249b61.
+Render's existing service srv-daj0dkm7bikc73aac6g0 was Live on that exact commit,
+deploy dep-db2huenavr4c73apar2g. Deployed source and dependency bytes were unchanged;
+only the reviewed schema/control adoption occurred. Materialaaa7994
+CI37492242189 remains the runtime gate.
+
+The exact adapter was rehearsed in isolated PostgreSQL under restricted roles,
+including migration rollback, predecessor hashes and final operator readback.
+Probe05 passed. Earlier probes retain four failures: missing local tools import,
+missing translation policy suffix, an incorrect strategy singleton assumption,
+and ungranted direct version-function EXECUTE. The corrections use backend module
+resolution, the real policy suffix, owner-keyed strategy counts and the existing
+metadata reader; no permission was broadened. Final core SHA256:
+5554cc7d98888ce51d2ff218621164602c8c970173f9ba48eba2ea4bcfd6d904.
+Single-window runner SHA256:
+18cc8a2bef9eaadcb4c1a8775b21b035de709e73c32bbf8fe9c8f9cdbd490e8b.
+
+Computer Use first stopped because it could not establish Chrome's URL safely.
+The credential process was terminated before any write permit; its interruption
+record is retained. At the user's direction, Chrome integration then connected
+to the existing task tabs. Fresh hidden owner/migration/operator input was used
+within the unchanged deadline; no prior credential was recovered. All three
+role/profile/quiescence preflights passed. A PowerShell permit-preparation check
+misparsed an automatically converted DateTime through local date formatting and
+rejected it before writing. String-preserving JSON plus invariant ParseExact
+validated the same deadline; no production write was retried or window extended.
+
+Neon project spring-water-72485860, production branch br-square-heart-armkku0s,
+showed a six-hour PITR history and available16:39Z point. No backup, restore,
+retention change or purchase was made. Render Suspended was independently observed
+before the write permit at16:42:00Z. The owner snapshot at16:42:35.647739Z covered
+53 existing tables, with zero held/active counters and no unreleased cost parents.
+The largest existing per-operation reservation was532680000 usd_nano.
+
+After operator closure, the existing migration role committed all three revisions
+in one transaction. Independent16:44:51.411676Z readback verified exact SC17 and
+all53 old table hashes unchanged except the intentionally closed global control;
+seven new tables were empty. The operator configured the approved risk limits and
+restored prior enabled admission. Final independent16:45:47.559405Z readback:
+
+| Adopted item | Verified value |
+| --- | --- |
+| Schema / security | r4fq0047 / gml-security-v17-model-queue |
+| Exact catalog | 80997be5fc3dfe7dbaa8120c6d157e847bb81ec1e6d817ae333d2f6f984c176d |
+| Global active maximum | 2 |
+| Active plus isolated-unknown maximum | 3 |
+| Aggregate held reservation ceiling | 2000000000 usd_nano (USD2) |
+| Owner policy / waiting | One active, one waiting; existing60-second queue deadline |
+| Existing data / controls | Only global max_active changed; enabled states, frozen policies, owners, reports, costs and grants preserved |
+| New rows | One risk control and one change receipt; the other five new tables empty |
+| Strategic activation | Still absent; existing strategic tables preserved |
+
+Final60-table readback receipt SHA256:
+076c92268e4f666e87efcd6ebf9faef527694306b519fa13200b9584628692f8.
+The credential process exited0 at16:45:48Z with no stderr and no retained URLs.
+This helper made no provider requests. A cap being reached still intentionally
+stops new research; it does not deny saved-report reads or PDFs. This is not a
+promise of unlimited throughput, zero financial holds or absence of all outages.
+
+Render resume created dep-db2ibvgae00c73af9mug on450604c. Startup completed
+16:48:28.784358Z and service Live was observed16:48:37Z, with the existing
+USD7/0.5CPU/512MB/single-instance plan unchanged. Normal browser-saved-credential
+login succeeded without reading/exporting a password. Library showed six reports;
+report-7e05657b93bf reopened with14 sections and working Evidence navigation.
+Its prior failed translation remains failed. Selecting a missing language still
+disables PDF instead of presenting an incomplete translation as a saved version.
+No generation, translation, retry, deletion or source search was submitted.
+
+The earlier complete report-d2511c933b26 reopened in its three saved revisions.
+Each PDF was requested once through the ordinary protected UI. Windows Downloads
+Known Folder resolved to the user's redirected Downloads location; a pre-action
+snapshot distinguished the new collision-suffixed files. All new files have valid
+PDF header/EOF, readable pages, substantial extractable text and these exact hashes:
+
+| Saved language | Bytes | Pages | SHA256 |
+| --- | ---: | ---: | --- |
+| English | 1134952 | 33 | a1e69d7f4f98a54f3e9129bec9c37dedd9f7578dce5439341f9d7eb47d5cfe64 |
+| Simplified Chinese | 1232834 | 34 | b04cdc9702ddb40be40c9b8a999cca596dcb0c22bd4781c9cd1e7f4ec9ef0e96 |
+| Traditional Chinese | 1259493 | 34 | b87d74addd1da635383711f153a74af906c78c7fab2be29b221758c7aded2989 |
+
+Chrome's first download-event wait timed out after40 seconds; the UI acknowledgement
+and independent new disk bytes proved that export completed, so it was not retried.
+Private PDFs remain in Downloads; only minimal receipts/hashes enter repository
+records. JPEG screenshots and minimal operation receipts remain in the external
+task evidence directory. No secret, report body or raw provider response is committed.
+All production operations ended before the approved deadline; credentials cannot
+be reused. Existing image presentation was observed, not a new image-call audit.
+
+This acceptance verifies production adoption, read/reopen/Evidence and actual
+three-language PDF availability. Full visual page-by-page/native Save As/real200%
+acceptance and hosted real-model multiuser load are NOT RERUN. Local synthetic
+three-owner/two-active capacity and the complete material CI remain their distinct
+proofs. No new monitoring, provider trial, scaling, pool change or public access.
+The existing private-visual expiry worker's60-second wake remains separate from
+the new queue's on-demand recovery; actual Neon idle/sleep acceptance remains open.
+For this evidence-only repository follow-through, runtime suites are NOT RERUN;
+only the affected record/baseline and normal two-file delivery status change.
+README, AGENTS, architecture, positioning, walkthrough and sample classification
+were reviewed unchanged because their stable capability/provider limits still apply.
 
 ## Inspection and retained limits
 
