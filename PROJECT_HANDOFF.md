@@ -47,8 +47,15 @@ Actual CI37479875868/job112324891960 passed11655 backend/two existing skips,
 migration/rollback, unknown A/independent B, bounded risk/money, two-owner counters
 and replay preservation passed. Both safe errors passed three-language browser
 320/390/640 reflow and keyboard checks; PDF/real200% are not newly accepted.
-Production remains SC14/max1. Fair queue/restart and protected multiuser capacity
-are actively continuing as the next serial layer; B/A–D stays paused.
+SC17 fair queue/restart materialaaa7994 was fast-forwarded/pushed. Actual
+CI37492242189/job112367669423 passed11669 backend/two existing skips,871-file dual
+typing,1129-file Ruff/format, guarded CLI,1260 frontend and162 extension tests and
+builds. Restricted three-owner FIFO/fencing and protected HTTP passed: peak2,
+third waiting, three completed translations, saved read/PDF usable at saturation.
+Three queue reasons passed27 language/reflow states; real200% is not independently
+verified. The primary scheduling record retains failures and exact measurements.
+Production remains SC14/max1; reviewed migration/configuration preparation and
+fresh adoption authorization remain next. B/A–D stays paused; this is not closure.
 
 Earlier October6: user-prioritized [Sekiro source binding repair](docs/project/sekiro-source-binding.md)
 now interrupts B, whose uncommitted checkpoint and paused A–D Goal are preserved.

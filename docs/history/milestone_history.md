@@ -2,9 +2,18 @@
 
 Status: bounded historical entries and compatibility navigation. The [handoff](../../PROJECT_HANDOFF.md) owns current adopted facts. Historical approvals/windows cannot be inherited.
 
+## October6 UTC — Durable fair queue and restart fencing
+
+[Scheduling record](../project/durable-research-scheduling.md): materialaaa7994 was
+fast-forwarded/pushed. Actual CI37492242189/job112367669423 passed11669 backend/two
+existing skips,871-file dual typing,1129-file Ruff/format, guarded CLI,1260 frontend
+and162 extension cases/builds. Restricted FIFO/restart/late-worker boundaries and
+protected three-user/two-active capacity passed, including saturated saved reads
+and PDF. Production stays SC14/max1 pending fresh bounded adoption; B/A–D paused.
+
 ## October6 UTC — Unknown-model-risk isolation
 
-[Primary record](../project/durable-research-scheduling.md): material6bb0079 was
+[Primary evidence record](../project/durable-research-scheduling.md): material6bb0079 was
 fast-forwarded/pushed. Restricted SC16 migration/rollback and independent owner,
 finite exposure/money, replay and three-language reflow checks passed. Actual
 CI37479875868/job112324891960 passed11655 backend/two existing skips,865-file dual
