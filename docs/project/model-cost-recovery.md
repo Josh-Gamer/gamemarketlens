@@ -33,10 +33,10 @@ reasoning tokens. Its one input item contains 34 zh-CN translation units.
 Only minimal metadata and digests were retained; neither raw input nor output.
 The two-call budget is exhausted and the encrypted key handoff was removed.
 
-Exact original-report binding remains UNVERIFIED. The provider instructions
+Exact original-report binding was initially unverified. The provider instructions
 match; the raw format digest does not equal the current SDK-generated format.
-No normalized format equality or charge is inferred. The first authorized
-production readonly original check returned ProgrammingError, rolled back and
+No normalized format equality is claimed. The first authorized production
+readonly original check returned ProgrammingError, rolled back and
 removed its encrypted URL handoff; it captured neither SQLSTATE nor failing
 statement. Local PostgreSQL executes the joined query, but this does not prove
 the production role's permissions. Review found that the helper directly called
@@ -48,9 +48,23 @@ metadata reader, records stage/SQLSTATE without connection details, and has no
 SET ROLE, permission or data mutation. Its three exact preflight queries and
 metadata reader passed in the isolated task PostgreSQL. A first local probe
 asserted AST traversal order incorrectly; query results were 7/1/1 and the
-corrected order-independent assertion passed. Fresh production read authority
-and a newly supplied URL are pending; the failed read is not a completed binding
-review. No amount, zero usage, refund or automatic retry is inferred.
+corrected order-independent assertion passed. With separately renewed one-read
+authority and a fresh owner URL, the corrected production transaction succeeded
+at09:39:10.975794Z. Existing gmi_portfolio_owner can read the seven scoped objects
+and bypass RLS, but cannot execute the marker; no permission or role was changed.
+Exact SC12 catalog admission, original byte/hash validation, all34 protected unit
+digests and unique dispatch binding passed. Original187960 bytes has SHA
+73466f454dc9151e5f1af465861c3969f6fc23eb7e9d1a33c81b6facdaa578d3.
+The frozen policy yields2147675 usd_nano; this is reviewed internal accounting,
+not a fetched provider invoice. The transaction was readonly and rolled back;
+its encrypted URL handoff was removed. No raw original text was saved.
+
+The attempt is still uncertain/slot_released=false, held287076000, owner/global
+active1/max1 and both controls enabled. Reviewed prior-state digest:
+7832a9d35bcc077b07378872cef1c09a52932d88586f4b57ebadc3d168dfdfda.
+Original/input binding review:
+c9638ba69df196e6d8932778ab1f89f99055a7574e34e93b5095c65022b0aef0.
+No settlement, release, refund, model retry or production write has occurred.
 
 Production was SC12/r6vc0042 at observation. SC13/SC14 adoption and restoration
 have NOT RUN. No model creation, account reset, report deletion, monitoring,
