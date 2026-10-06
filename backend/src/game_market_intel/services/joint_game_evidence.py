@@ -45,6 +45,7 @@ from game_market_intel.research_reports.joint_native_identity import (
 from game_market_intel.research_reports.joint_projection import (
     JointCollected,
     project_joint_source,
+    steam_supplement_attribution,
 )
 from game_market_intel.research_reports.joint_report import JointReportExport
 from game_market_intel.research_reports.joint_selection import selection_for_scope
@@ -52,6 +53,9 @@ from game_market_intel.research_reports.joint_synthesis import (
     synthesize_joint,
 )
 from game_market_intel.research_reports.providers.openai_provider import OpenAIClient
+from game_market_intel.research_reports.steam_catalog_binding import (
+    inherited_price_aliases,
+)
 from game_market_intel.research_reports.steam_cross_id import wikidata_steam_cross_id
 from game_market_intel.services.joint_execution import JointExecution
 from game_market_intel.services.joint_steam_supplement import PreparedSteamSupplement
@@ -246,6 +250,7 @@ class JointCollectorResources:
                 else bindings[stream].selected_title or selected.title,
                 revision=selected.revision,
                 expected_itad_id=identity,
+                verified_title_aliases=inherited_price_aliases(scope),
                 allow_addon=igdb is not None
                 and igdb.game_type
                 in {"dlc", "expansion", "standalone_expansion", "episode"},
@@ -700,17 +705,9 @@ class JointGameEvidenceService:
                                 collected,
                                 source=collected.source.model_copy(
                                     update={
-                                        "attribution": (
-                                            "Steam Store — user-supplied "
-                                            "public product page"
-                                            + (
-                                                " — base game: "
-                                                + scope.edition_base.title
-                                                if scope.base_for("steam_store")
-                                                and scope.edition_base is not None
-                                                else ""
-                                            )
-                                        )[:200],
+                                        "attribution": steam_supplement_attribution(
+                                            scope
+                                        ),
                                     }
                                 ),
                                 limitations=(

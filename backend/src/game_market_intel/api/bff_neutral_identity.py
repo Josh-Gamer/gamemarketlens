@@ -364,7 +364,7 @@ async def prepare_neutral(
         ),
         locale=selected.language,
     )
-    additional, discovery_requests, failed = await discover_bindings(
+    additional, discovery_requests, failed, _ = await discover_bindings(
         runtime.admission,
         owner,
         scope,

@@ -58,9 +58,11 @@ def test_prepare_retains_error_and_emits_only_finite_context(
         enter("scope")
         return 1
 
-    async def bindings(*args: Any, **kwargs: Any) -> tuple[tuple[()], int, tuple[()]]:
+    async def bindings(
+        *args: Any, **kwargs: Any
+    ) -> tuple[tuple[()], int, tuple[()], None]:
         enter("bindings")
-        return (), 0, ()
+        return (), 0, (), None
 
     def prepare(*args: Any) -> None:
         enter("manifest")

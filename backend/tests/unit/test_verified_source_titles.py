@@ -125,7 +125,7 @@ def prices(
             for stream in ("opencritic", "itad")
         ),
     )
-    result, count, _ = asyncio.run(
+    result, count, _, _ = asyncio.run(
         discover_bindings(
             cast(ResearchTrialAdmission, Admission()),
             policy.OWNER,

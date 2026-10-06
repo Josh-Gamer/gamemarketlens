@@ -99,13 +99,15 @@ class Transport(MetadataTransport):
         return self.response([row])
 
 
-@pytest.mark.parametrize("wiki", [False, True])
-@pytest.mark.parametrize("bundle", [False, True])
-def test_preparation_uses_verified_base_subject_for_auxiliary_discovery(
+def prepare_scope(
     wiki: bool,
     bundle: bool,
-) -> None:
+    catalog_title: str | None = None,
+) -> JointScope:
     fixtures, calls = Fixtures(), Admission()
+    if catalog_title is not None:
+        fixtures.itad.lookup["game"]["title"] = catalog_title
+        fixtures.itad.info["title"] = catalog_title
     transport = Transport(fixtures, wiki, bundle)
     saved: list[JointScope] = []
     window = policy.window().model_copy(
@@ -174,8 +176,14 @@ def test_preparation_uses_verified_base_subject_for_auxiliary_discovery(
     assert result.edition_base and result.edition_base.igdb_id == 1950
     assert saved[0].research_object.title == transport.title
     expected = set(STREAMS) - (set() if wiki else {"wikidata"})
+    if bundle and catalog_title is not None:
+        expected.remove("itad")
+        assert [(e.stream, e.reason) for e in result.binding_exclusions] == [
+            ("itad", "identity_conflict")
+        ]
+    else:
+        assert not result.binding_exclusions
     assert set(result.bound_streams or ()) == expected
-    assert not result.binding_exclusions
     assert result.steam_candidate
     assert result.steam_candidate.title == "Clockwork Orchard"
     assert result.steam_candidate.binding.provider_id == "123456"
@@ -186,6 +194,20 @@ def test_preparation_uses_verified_base_subject_for_auxiliary_discovery(
         )
     critic_requests = [s for s, _, _ in fixtures.requests if s == "opencritic"]
     assert bool(critic_requests) is not wiki
-    assert all(
-        not values["failed"] for action, values in calls.calls if action == "close"
+    assert not any(
+        values["failed"] for action, values in calls.calls if action == "close"
     )
+    store = next(b for b in saved[0].bindings if b.stream == "steam_store")
+    assert store.verified_title_aliases == (
+        (catalog_title,) if catalog_title is not None and not bundle else ()
+    )
+    return saved[0]
+
+
+@pytest.mark.parametrize("wiki", [False, True])
+@pytest.mark.parametrize("bundle", [False, True])
+@pytest.mark.parametrize("catalog_title", [None, "Clockwork Orchard™ - GOTY Edition"])
+def test_preparation_uses_verified_base_subject_for_auxiliary_discovery(
+    wiki: bool, bundle: bool, catalog_title: str | None
+) -> None:
+    prepare_scope(wiki, bundle, catalog_title)

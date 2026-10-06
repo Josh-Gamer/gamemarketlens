@@ -107,7 +107,7 @@ def test_exact_chain_prevents_second_search_but_keeps_price_discovery(
             for stream in ("opencritic", "itad")
         ),
     )
-    bindings, count, exclusions = asyncio.run(
+    bindings, count, exclusions, _ = asyncio.run(
         discover_bindings(
             cast(ResearchTrialAdmission, admission),
             policy.OWNER,
@@ -239,13 +239,18 @@ def test_preparation_attempts_own_critic_even_with_steam(
 
     async def discover(
         *args: Any, **kwargs: Any
-    ) -> tuple[tuple[JointBinding, ...], int, tuple[BindingExclusion, ...]]:
+    ) -> tuple[tuple[JointBinding, ...], int, tuple[BindingExclusion, ...], None]:
         assert kwargs["verified_bindings"] == (verified if case == "wiki" else ())
         if case == "fallback":
-            return (fallback,), 0, ()
+            return (fallback,), 0, (), None
         if case == "both_fail":
-            return (), 0, (BindingExclusion(stream="opencritic", reason="timeout"),)
-        return (), 0, ()
+            return (
+                (),
+                0,
+                (BindingExclusion(stream="opencritic", reason="timeout"),),
+                None,
+            )
+        return (), 0, (), None
 
     monkeypatch.setattr(runtime_module, "selected_wikidata_binding", wiki)
     monkeypatch.setattr(runtime_module, "discover_bindings", discover)
@@ -309,7 +314,7 @@ def test_binding_exclusion_logs_finite_identity_check_without_provider_values() 
         fixture, admission = DiscoveryFixtures(), Admission()
         fixture.itad.info[field] = invalid_value
         rows: list[str] = []
-        bindings, _, exclusions = asyncio.run(
+        bindings, _, exclusions, _ = asyncio.run(
             discover_bindings(
                 cast(ResearchTrialAdmission, admission),
                 policy.OWNER,

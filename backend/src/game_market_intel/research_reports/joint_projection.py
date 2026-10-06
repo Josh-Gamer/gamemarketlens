@@ -32,6 +32,9 @@ from game_market_intel.research_reports.opencritic_evidence import safe_critic_t
 from game_market_intel.research_reports.selected_game_scope import (
     require_selected_profile,
 )
+from game_market_intel.research_reports.steam_catalog_binding import (
+    inherited_price_aliases,
+)
 from game_market_intel.research_reports.steam_purchase_evidence import (
     SteamPurchaseEvidence,
 )
@@ -86,6 +89,14 @@ class JointCollected:
     edition_base: IgdbGameProfileProjectionV1 | None = None
     wikidata: WikidataGameProfileProjectionV1 | None = None
     steam_purchase: SteamPurchaseEvidence | None = None
+
+
+def steam_supplement_attribution(scope: JointScope) -> str:
+    attribution = "Steam Store — user-supplied public product page"
+    base = scope.base_for("steam_store")
+    if base is not None:
+        attribution += " — base game: " + base.title
+    return attribution[:200]
 
 
 def _source(
@@ -710,11 +721,15 @@ def project_joint_source(
             )
             or price_binding.selection_revision != selected.revision
             or itad_title(value.title)
-            != itad_title(
-                edition.title
-                if edition
-                else bindings[stream].selected_title or selected.title
-            )
+            not in {
+                itad_title(title)
+                for title in (
+                    edition.title
+                    if edition
+                    else bindings[stream].selected_title or selected.title,
+                    *inherited_price_aliases(scope),
+                )
+            }
             or edition is not None
             and (
                 value.title.casefold() != edition.title.casefold()

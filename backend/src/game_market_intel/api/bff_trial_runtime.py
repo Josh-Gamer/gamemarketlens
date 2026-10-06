@@ -428,6 +428,7 @@ class BffTrialResearch:
                 additional,
                 discovery_requests,
                 discovered_exclusions,
+                catalog_binding,
             ) = await discover_bindings(
                 self.admission,
                 owner,
@@ -458,7 +459,7 @@ class BffTrialResearch:
                 binding_exclusions=tuple(failed.values()),
             )
             if window.private_access:
-                scope = retain_steam_catalog_title(scope)
+                scope = retain_steam_catalog_title(scope, catalog_binding)
             phase = "manifest"
             await await_worker(partial(self.admission.prepare, owner, scope))
             manifest = await await_worker(

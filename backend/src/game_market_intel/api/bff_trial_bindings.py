@@ -249,7 +249,9 @@ async def discover_bindings(
     *,
     auxiliary_conflicts: bool = False,
     verified_bindings: tuple[JointBinding, ...] = (),
-) -> tuple[tuple[JointBinding, ...], int, tuple[BindingExclusion, ...]]:
+) -> tuple[
+    tuple[JointBinding, ...], int, tuple[BindingExclusion, ...], JointBinding | None
+]:
     steam = next(
         (
             b
@@ -262,7 +264,7 @@ async def discover_bindings(
     # Automatic discovery uses an available exact cross-ID. Already verified
     # native bindings remain usable without this discovery path.
     if steam is None:
-        return (), 0, ()
+        return (), 0, (), None
     base_subject = (
         scope.edition_base
         if scope.edition_base is not None
@@ -284,6 +286,7 @@ async def discover_bindings(
     uses = {u.stream: u for u in permissions.use_versions}
     selected = scope.research_object
     bindings: list[JointBinding] = []
+    catalog_binding: JointBinding | None = None
     exclusions: list[BindingExclusion] = []
     count = 0
     # The exact Wiki chain already identifies the selected game's critic entry.
@@ -420,11 +423,19 @@ async def discover_bindings(
                     platform="provider_native",
                     region="US" if provider == "itad" else "provider_native",
                 )
-                bindings.append(
+                if (
+                    provider == "itad"
+                    and auxiliary_conflicts
+                    and can_reconcile_catalog_title(scope, steam)
+                ):
+                    # Keep the verified native label before subject attribution.
+                    catalog_binding = binding
+                inherited = (
                     label_base(binding, base_subject)
                     if base_subject is not None
                     else inherit_subject(scope, binding, steam.stream)
                 )
+                bindings.append(inherited)
             except (
                 JointMissing,
                 OpenCriticSourceError,
@@ -463,4 +474,4 @@ async def discover_bindings(
         finally:
             count += transport.requests
             await transport.close_owned()
-    return tuple(bindings), count, tuple(exclusions)
+    return tuple(bindings), count, tuple(exclusions), catalog_binding

@@ -208,7 +208,7 @@ async def review_native_binding(
     )
     discovery_requests = 0
     if request.provider == "steam_store":
-        added, discovery_requests, exclusions = await discover_bindings(
+        added, discovery_requests, exclusions, _ = await discover_bindings(
             runtime.admission,
             owner,
             revised,

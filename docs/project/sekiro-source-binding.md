@@ -25,10 +25,12 @@ retained in this record. No new production generation was performed.
 
 ## Narrow amendment and runtime path
 
-This amends only protected private IGDB preparation for a base or unclassified
-game with no selected-edition, version-parent or Steam-edition context and an
-exact official IGDB-to-Steam edge. An unclassified IGDB type is insufficient by
-itself: the fresh ITAD detail must explicitly classify the product as game.
+The original amendment covered protected private IGDB preparation for a base
+or unclassified game with no selected-edition, version-parent or Steam-edition
+context and an exact official IGDB-to-Steam edge. The bounded inherited-base
+extension below supersedes only that version-parent exclusion. An unclassified
+IGDB type is insufficient by itself: the fresh ITAD detail must explicitly
+classify the product as game.
 
 The existing accounted ITAD requests must prove the lookup UUID, detail UUID,
 reverse Steam AppID and lookup/detail title agreement. In that path only, the
@@ -46,8 +48,9 @@ priority within the existing12-title/180-scalar/720-byte cap. Supplement parsing
 direct Store collection and publication use the same exact retained alias.
 No browser-provided aliases, new endpoint, retry, request allowance, schema,
 migration, model stage, source grant or extension-protocol change is introduced.
-Legacy callers remain strict by default. Explicit editions and inherited base
-subjects retain their existing separate proof and title rules.
+Legacy callers remain strict by default. Explicit Steam editions retain their
+own exact title rule. Inherited subjects retain their separate subject proof;
+only the proved version-parent path below adds a catalog alias.
 
 This narrowly extends the provider-title origin described in
 [provider title recall](provider-title-recall.md); that record's independent
@@ -56,7 +59,76 @@ An unavailable/unpermitted or conflicting ITAD source supplies no new alias.
 Existing prepared manifests are immutable snapshots: a fresh search/selection
 is needed after deployment; old reports and old scopes are not rewritten.
 
-## Verification and retained failures
+## Inherited base catalog and supplement follow-up
+
+Current narrow amendment, October6 after the separately completed cost recovery.
+The reported diagnostic636dc873-5e7e-4860-8406-0c2f983a927a concerned selected
+IGDB365281, version_parent76882 and Steam814380. Source inspection and synthetic
+regressions distinguish this inherited path from the earlier base selection.
+Its catalog reconciliation was categorically disabled; subject attribution also
+replaced the verified native ITAD title with the base title before alias retention.
+Collection and saved price projection subsequently had no accepted native label.
+
+Fresh protected preparation now permits the existing finite catalog comparison
+only for a selected IGDB version with a proved main-game version parent, no bundle
+members, no distinct Steam-edition context and the exact parent-to-Steam edge.
+ITAD's original verified binding is retained transiently before adding parent
+attribution. Both accepted streams must share that same base, with exact parent
+references and Steam-to-ITAD edge. The native title is saved in the existing Steam
+alias field; the ITAD subject label remains the base title. No redundant alias is
+added when the native label already equals that title.
+
+Collection and saved price revalidation reuse only those same-base retained
+aliases which pass the finite title comparison. UUID, reverse AppID, game type,
+selection revision and lookup/detail consistency checks remain. This does not
+make Deluxe, sequel, DLC, bundle, unrelated names or another product equivalent.
+The selected edition remains the report subject; inherited prices, reviews and
+supplement content remain visibly attributed to the base game.
+
+The end-to-end regression exposed a second real failure: supplement generation
+already appended the base-game attribution, but saved-original integrity expected
+only the unqualified label. Generation and integrity now share one bounded label
+function. Exact receipt hash, received time, AppID and zero Store dispatch/response
+counts remain required. Removing supplement provenance or its base attribution
+is rejected rather than silently accepted.
+
+This follow-up began at pushed main8c9a9de7e14a09c69c2bbaf580551a3badd1b23e
+on codex/sekiro-inherited-steam-title in the existing prepared repair worktree.
+Fresh native/connector authority and current-worktree editable Python checks
+passed. No dependency installation, source/model call, database access, migration
+or production configuration change occurred. Production stays r4mr0044/SC14 and
+gml-security-v14-model-recovery. Existing prepared scopes remain immutable;
+fresh preparation is required to acquire the new alias.
+
+Focused feedback covered157 unique cases: the final broad selection passed154
+with three new negative-fixture failures; the corrected nine-case file then
+passed, including those three cases. Fourteen changed Python files passed Ruff
+format/lint and strict focused win32 typing; the final test import/JSON changes
+also passed focused static checks. A test-only mypy invocation omitted src from
+its search path and produced230 import-derived errors; adding that exact local
+source root passed without suppressions or dependency changes. Full backend, dual
+typing and guarded CLI are actual-material-CI gates, not local reruns.
+
+Retained failures: first67-case feedback had five failures (two unnecessary exact
+base aliases and three outdated discovery-return stubs); the alias fast path and
+stubs were corrected. Next95-case feedback had five new supplement fixtures using
+the base selection ID instead of the selected version. Correcting those exposed
+three real saved-attribution failures; the shared provenance label fixed them.
+An added negative check initially used Python-mode reconstruction of strict
+dataclasses and failed before integrity; JSON reconstruction now reaches and
+asserts the actual provenance rejection. Initial formatting found five files;
+literal corrections passed. Three pre-write insertion checks rejected their
+anchors without writing; no denied action or live operation was retried.
+
+No frontend/extension/schema/layout bytes changed. New browser/real200% and
+downloaded PDF layout acceptance are not triggered; three-language results are
+serialized report/evidence acceptance, not new translated browser/PDF observations.
+Task-PG migration/permission gates are not applicable to unchanged storage code.
+Hosted fresh-generation retry remains unrun and separately authorized; source
+permissions, private admission, custody, old originals and paused strategic B/A–D
+remain unchanged. Actual material CI/Git results belong to the handoff and ledger.
+
+## Original base-game verification and retained failures
 
 Local ownership: source/catalog reconciliation, manifest integration, focused
 offline regressions, formatting and strict affected-file win32 typing.

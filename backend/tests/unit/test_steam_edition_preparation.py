@@ -101,8 +101,10 @@ def test_prepare_edition_is_generic_bounded_and_preserves_main(
         update={"version": "private-research-v2", "retention_until": None}
     )
 
-    async def discover(*args: Any, **kwargs: Any) -> tuple[tuple[()], int, tuple[()]]:
-        return (), 0, ()
+    async def discover(
+        *args: Any, **kwargs: Any
+    ) -> tuple[tuple[()], int, tuple[()], None]:
+        return (), 0, (), None
 
     monkeypatch.setattr(runtime_module, "discover_bindings", discover)
     value = SimpleNamespace(

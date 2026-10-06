@@ -121,8 +121,11 @@ retain their own exact title. Legacy parser callers retain their case-sensitive
 default. See the [subtitle/alias correction](../project/provider-title-recall.md).
 Protected IGDB base/unclassified preparation can also retain a fresh ITAD native
 label for the same exact Steam AppID, with matching lookup/detail IDs and titles
-and an explicit game type. Only finite trademark/GOTY naming differences qualify;
-editions, inherited subjects, DLCs, bundles and other names retain their guards.
+and an explicit game type. Only finite trademark/GOTY naming differences qualify.
+The same bounded rule covers a selected IGDB version's proved main-game parent
+when Store and ITAD share the exact parent/Steam edge; inherited evidence retains
+its base-game attribution. Distinct Steam editions, DLCs, bundles, unrelated
+names and ambiguous parent relations retain their guards.
 See [same-AppID catalog reconciliation](../project/sekiro-source-binding.md).
 Once verified, an auxiliary binding conflict or ordinary provider failure excludes
 that source; dependent bindings sharing a disputed identity are also excluded. Remaining substantive evidence may support a limited report.

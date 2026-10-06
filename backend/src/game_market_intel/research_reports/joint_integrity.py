@@ -7,7 +7,10 @@ from typing import TYPE_CHECKING
 from game_market_intel.research_reports.joint_metadata_originals import (
     validate_metadata_originals,
 )
-from game_market_intel.research_reports.joint_projection import project_joint_source
+from game_market_intel.research_reports.joint_projection import (
+    project_joint_source,
+    steam_supplement_attribution,
+)
 from game_market_intel.research_reports.opencritic_evidence import OPINION_PREFIX
 
 if TYPE_CHECKING:
@@ -27,7 +30,7 @@ def validate_joint_originals(value: JointReportExport) -> None:
             or source.content_sha256 != supplement.content_sha256
             or source.retrieved_at != supplement.received_at
             or source.provider_source_id != str(supplement.steam_app_id)
-            or source.attribution != "Steam Store — user-supplied public product page"
+            or source.attribution != steam_supplement_attribution(scope)
         ):
             raise ValueError(
                 "Supplement provenance differs from its acquired evidence."
@@ -41,7 +44,7 @@ def validate_joint_originals(value: JointReportExport) -> None:
         ):
             raise ValueError("A browser supplement cannot claim Store HTTP collection.")
     elif any(
-        source.attribution == "Steam Store — user-supplied public product page"
+        source.attribution.startswith("Steam Store — user-supplied public product page")
         for source in sources.values()
     ):
         raise ValueError("Browser input provenance is required.")
