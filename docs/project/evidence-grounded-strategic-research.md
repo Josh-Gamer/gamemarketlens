@@ -1,0 +1,424 @@
+# Phase 6G — R4 / R6: Evidence-Grounded Strategic Research
+
+Role: normative contract for the approved new strategic versions and dated
+implementation evidence for the user-approved October 5, 2026 plan.
+Status at 2026-10-06 01:23 UTC: **A IMPLEMENTED — LOCAL ACCEPTANCE COMPLETE; MATERIAL CI AND DELIVERY PENDING**.
+This record does not authorize live requests, production adoption, registration,
+monitoring or a Release.
+
+## Authority and scope
+
+The approved A–E plan adds evidence-grounded competitive, market and strategic
+research, bounded product agents, deterministic professional charts, protected
+save/reopen, Evidence, English/Simplified/Traditional Chinese and formal PDF.
+A is the first executable vertical slice; completing A does not complete B–E.
+
+Start observation: 2026-10-05 18:18:09 UTC. Native fetch, FETCH_HEAD, local main,
+origin/main, direct remote and GitHub main agreed on
+'714d42450c019aca3728eda396aed59f01fd93c3', tree
+'2bcb2b8dd53f0219ceaea7d2380e52939c729c66', sole parent
+'c750af9f51125400b1d78fce8f74ae3400b1257d'. The runtime correction
+'3f4e302ae3af3599f26d31f083ceb694cc33c670' was an ancestor. Assigned and primary
+worktrees were clean; ahead/behind was 0/0. Work began on the conflict-free local
+'codex/strategic-research-core' branch. No feature push, PR, tag or Release.
+
+Current adopted production remains r6vc0042 / gml-security-v12-visual-read.
+New strategic activation and schema adoption are separate, default-closed work.
+All eight exact test-account exemptions, ordinary account responsibilities,
+source permissions, session isolation, actual usage and original custody remain.
+The old September 25–October 3 finite deadlines have passed; no deletion or
+extension is inferred. The original 30 completed items and cancelled research
+batches are outside this slice.
+
+## Exact prospective supersession
+
+For the new `strategic_research_v1` extension only, this contract supersedes
+the old joint report's observation-only/no-new-inference restriction, single
+subject and fixed extraction/synthesis role sequence. It permits supported
+analysis judgements, scenario assumptions and recommendations across one target
+and up to five explicitly selected, distinct saved subjects. It does not replace
+old `selected_joint_game_evidence_v1` validation, the six-source acquisition
+catalog or translation contracts. Strategic prose is never inserted into old
+translation fields or canonical JSON/Markdown originals.
+
+The evidence graph binds subject identity, source locator, exact original/content
+hashes, observation/retrieval time and allowed uses. A source fact, derived metric,
+scenario assumption and analysis judgement remain separate types. The default
+90-day event and 365-day history requests are scope metadata; A performs neither
+new event acquisition nor historical-price collection. Current A requests are
+Windows/US only; the multi-subject acquisition expansion belongs to B.
+
+A reuses owner-read, hash-bound saved originals without rerunning their old
+extraction/synthesis pipeline. Comparator evidence, role outputs, figures and
+three language presentations belong to one strategic extension of the target
+report. Direct multi-subject source acquisition remains B. Base-game material
+inside an edition report is excluded from the edition's own strategic facts.
+
+Product code dispatches one synthesis call and one independent review call.
+The review receives the draft and permitted evidence; it is not a new fact
+source. Rejected findings are removed from dependent executive highlights too.
+The deterministic chart service consumes validated evidence/metrics, never
+model-generated coordinates or code. There is no repair call, recursion,
+browsing, arbitrary code, trace exporter or automatic replay.
+
+The strategic plan independently records owner, authority, expiry, source uses,
+two model permits, serial roles, zero source calls and a 120-second deadline.
+New model limits are 16,384 synthesis / 8,192 review output tokens, with complete
+request caps and full-context cost reservation. The existing Responses transport
+owns store=true, no SDK retry, unknown usage holds and settlement before parsing.
+Legacy internal cost-stage names index the arithmetic only; they do not grant
+strategic admission. Durable receipts record role, model/prompt version, input
+and output hashes, usage and terminal/unknown state. Both roles reserve against
+the same global/owner cost and concurrency controls before dispatch. Cancellation,
+session/plan revocation or unknown settlement prevents the next role.
+
+## Data and chart implementation
+
+The implementation renders a source-described positioning matrix and comparable
+dated price bars. The latter verifies the exact retained ITAD offer value, market,
+currency, shop, product, platform and observation before calculation. Zero-based
+geometry and relative price differences use Decimal; missing comparators remain
+null. Different observation times or estimation natures are not merged.
+Neither chart claims whole-market coverage, price history or population sentiment.
+
+Web/PDF and all three languages share the same computed dataset and validated
+specification hashes. Figures require both display and export permission;
+model input separately filters forbidden evidence and its metrics. Original
+source wording remains explicitly original text. Export binds the requested
+analysis SHA and rereads the original, saved receipt and artifact before release.
+Changing saved language, reopening and exporting dispatches no research call.
+
+A strategic version belongs to its target report; comparators, role results,
+figures and language wording do not consume additional report slots. SC13 adds
+five private tables, eight indexes, nine policies, five functions and 71
+constraints; its migration seeds no authority. Report retirement of any input
+or owner deletion removes strategic content bytes and preserves financial and
+recovery receipts. Unknown dispatched usage remains held; known recovery needs
+a disabled plan, exact expected state and append-only operator receipt.
+
+Prospective adoption is `r4sr0043 / gml-security-v13-strategic-research`.
+SC12 reads remain closed for new execution and do not query SC13 tables.
+Activation still needs a fresh approved owner/purpose/source-use/expiry/cost plan
+and explicit production migration/configuration authority. This work does not
+claim a complete owner-export package or current restore acceptance: ordinary
+account export/full closure and recovery duties remain open. No old credential,
+expired approval window, supplier permission or retention deadline is inherited.
+
+## Verification and failure record
+
+- Setup schema 2 and worktree-local editable Python authority preflight passed.
+  Both sibling node_modules directories existed. No manual dependency repair.
+- Docker server 29.8.1 and isolated PostgreSQL 18.6 were used. The ninth task
+  database run passed the SC13 restricted migration, transactional rollback,
+  unchanged old data/functions, empty new authority, catalog/profile checks,
+  two-role service, save/reopen, owner isolation, duplicate rejection, known
+  invalid output and unknown-usage hold. Production SQL and live calls remain 0.
+  SC13 catalog fingerprint is
+  `99542b08e556c91107afd6bcd81b28cb772be48c266304289e497cbe01ee0aa8`.
+- Initial Ruff feedback reported 59 style/import errors in new drafts. Exact
+  repairs were made; subsequent narrowed feedback found five and then two long
+  lines. These attempts are not acceptance results.
+- Two exact-edit postchecks failed because an old anchor was retained as a
+  substring of the replacement. Immediate readback/full diffs established the
+  actual bytes. The method anchor was corrected; import checks were made
+  newline-complete, with old-line count zero/new-line count one. No copy-back,
+  fuzzy edit, ACL change or alternate checkout was used.
+- First focused core test run: 6 failed, 11 passed. JSON-mode figure rows were
+  incorrectly sent to strict Python-mode tuple validation. The constructor now
+  validates typed rows and hashes their JSON projection separately.
+- Corrected focused core run: **17 passed**, 0.36 seconds. Independent cases cover
+  two roles, review rejection, geometry, missing values, ten source/metric
+  mismatches, permission propagation, figure/input-hash tampering and numeric
+  translation anchors. Pytest's socket/DNS/OpenAI-construction guards were active.
+- First focused mypy run: nine errors from reusing a loop variable across
+  evidence/metric types. Corrected run: **no issues in seven files**.
+- Latest direct remote check still returned the starting main SHA; primary
+  checkout was clean at that SHA. Current feature changes are task-owned drafts.
+
+Additional implementation and bounded feedback (October 5–6, 2026 UTC):
+
+- Core/provider/legacy cost feedback passed 46 tests. Mapper feedback initially
+  failed two fixtures missing required IGDB limitation metadata; corrected mapper
+  cases passed. Protected route inventory changed from 19 to 21 routes.
+- PG preparation attempts exposed predecessor catalog filtering, two new SQL
+  function fingerprints and three synthetic fixture issues (owner accounting,
+  private deadline and nullable manifest). Each was corrected before a fresh
+  isolated run. PG8's incorrect test assertion about the empty tools array caused
+  an unknown held attempt; its evidence remains preserved. PG9 passed after
+  correcting the fixture to the actual Responses tools=[] / tool_choice=none.
+- React now integrates the protected strategy endpoint, explicit saved comparator
+  selection, immutable reopening, three-language findings, accessible chart tables
+  and Evidence navigation. Initial typecheck found seven strict narrowing/target
+  errors; the corrected run passed. Subsequent edits still require final checks.
+- Formal PDF uses the same retained strategic projection and deterministic figure
+  data as the Web reader. First PDF feedback failed three untranslated original
+  fixtures; legal synthetic translations fixed those fixtures. A three-language
+  run then passed and produced 19/20/20-page PDFs. All 59 pages were rendered to
+  verified PNG bytes; pages 1–12 per language received preliminary visual review.
+  That review found an orphaned missing-price row, so layout was corrected.
+- Switching the cover to retained strategic highlights exposed two legacy
+  reference assumptions, first in cover links and then in final link validation.
+  Both were fixed. The next three-language PDF run passed (3 tests, 4.88 seconds).
+  New section-anchor checks and final page-by-page visual review remain pending;
+  earlier renders are superseded and are not final PDF acceptance.
+- One focused mypy attempt reached three missing test-module imports because its
+  temporary MYPYPATH omitted integration fixtures. No unrelated imports changed.
+- At that checkpoint the protected HTTP verifier was still running. The later
+  results below supersede that pending state only; browser/native acceptance,
+  actual material CI and production observation remain separate.
+
+Final local checkpoint, 2026-10-06 UTC:
+
+- PG12 and PG15 passed the actual protected HTTP path: owner isolation, CSRF
+  rejection, bounded request size, two accounted model-role calls, save/reopen,
+  duplicate execution rejection and comparator deletion. PG15 also proved bad
+  PDF version headers reject with 400, explicit `none`/stale analysis values
+  reject with 503, and the exact version returns a hash-bound PDF with no new
+  research. Omitting the header retains the existing API compatibility behavior.
+- PG13's session-revocation case failed because its fixture used `session_id`
+  instead of the actual `proof.session`. The diagnostic callback is intentionally
+  nonfatal, so that run completed rather than revoking its synthetic session.
+  Its spent 2640/held 0 receipt is preserved, not called a pass. Corrected fresh
+  PG14 passed cancellation, plan revocation and session revocation after one
+  settled role; none dispatched review. It also passed shared concurrent
+  admission, disabled-plan expected-state recovery and idempotent recovery.
+  Final PG14 spent 2200/held 0/active 0, one preserved artifact and one recovery.
+- The eight-module core/input/provider/wire/publication/pagination/PDF/history
+  feedback passed 44 tests in 14.27 seconds. The final PDF-only check passed
+  six tests in 4.23 seconds. Ten migration-history modules passed 63 tests in
+  1.76 seconds, preserving all predecessor and historical digest assertions.
+- Frontend focused feedback initially had one 5-second complex-workspace timeout
+  (104 other tests passed). Scoped DOM waiting reduced repeated work; the owning
+  ten tests passed. An unnecessary two-worker/no-file-parallelism run passed 68
+  tests but is excluded from acceptance. Fresh zero-process preflight followed
+  by canonical defaults passed those 68 tests in 13.31 seconds. Final reader
+  cleanup then passed its 22 owning tests in 2.99 seconds with canonical defaults.
+- Protected frontend build including TypeScript passed in 6.66 seconds; the
+  existing large-chunk advisory remains. Changed 63 Python files passed Ruff
+  lint and format checks. Focused strict mypy passed 54 changed source/test files.
+  Six subsequent route-test files also passed Ruff. A test-only mypy invocation
+  omitted `src` from its import path and produced 186 import-derived errors.
+  Correcting that invocation passed strict mypy for all six route-test files;
+  no production package marker, ignore or assertion was changed.
+- One migration feedback command accidentally selected zero paths because it
+  used a root-relative Git pathspec from backend/. It started the full suite and
+  was stopped at about 9%; it is INTERRUPTED, NOT PASSED. No pytest child remained.
+  Collection-only diagnosis mapped the early errors to Auth0 Action parity;
+  a bounded first-case run reported `Incompatible Node`: it requires Node
+  22.x >=22.12 while the current frontend toolchain is 24.21.0. CI explicitly
+  selects 22.20.0 for backend Action parity and 24.21.0 for frontend. No local
+  dependency repair, assertion relaxation or complete-suite pass is inferred.
+- The six observed non-Node failures were exact route-inventory assertions.
+  Focused compatibility runs retained 194 passes/one failure and 143 passes/five
+  failures. The new GET/POST strategy operations were added explicitly to the
+  inventories: base report 21, extended 31, full protected 37. Original method,
+  path, disabled-resource and security assertions remain. Corrected affected
+  checks passed, including 87 activation/password/render tests in 1.58 seconds.
+- A new SC12-compatible closed-route test initially supplied the wrong request
+  fixture fields and failed inside the existing sanitized lifespan wrapper.
+  The corrected typed selections passed: unauthenticated 401, own saved read
+  with exact original hash, closed generation 503 without provider calls and
+  another owner 404. It also passed Ruff/format and strict typing; an extra
+  new-file trailing blank line was corrected by literal edit.
+- Two more insertion postchecks retained their old anchor as a substring.
+  Immediate full readback/diffs and exact whole-block counts verified intended
+  bytes. The helper now rejects that insertion shape before writing. One
+  Windows mapped-file write failure left the migration test unchanged; exact
+  preimage/branch/HEAD verification and one identical retry after two seconds
+  succeeded. No ACL, alternate file, copy-back or unrelated-process change.
+
+Final PDF artifact set `pdf-07`, all synthetic:
+
+| Language | Pages | Bytes | SHA-256 |
+| --- | --- | --- | --- |
+| EN | 19 | 198603 | `33f0041eead03aa8da083e3a1d032f37416d19044464ffac2524348600c0da80` |
+| Simplified Chinese | 20 | 295683 | `4f8d748142701aa4bfda1a4cd6202aa3275fbc85b05c350591e46fb8c708b982` |
+| Traditional Chinese | 20 | 306737 | `dee5d689d07d23616addae1e385fa84f5013c952e78ead5b665fea39949be0dc` |
+
+All use `gamemarketlens-joint-a4-v23` / `gml-noto-sc-2.004-v1`, with 19
+bookmarks each and 158/173/173 link annotations. Final figure chapters share
+their opening page with the figure; long rows repeat figure/subject context.
+All 59 formal pages plus 15 long-text renderer-stress pages were rendered with
+Poppler, PNG signature/chunk-CRC/dimensions/hash checked and visually inspected.
+Dense Traditional price/method and Simplified Evidence pages were enlarged and
+inspected. No clipping or overlap was found in this set. Stress files exercise
+pagination, not valid independently accepted research originals. Earlier renders
+and their orphan-row/title failures remain superseded evidence.
+
+The first isolated browser server and both browser surfaces reached a TLS
+certificate warning. It stopped cleanly; a fresh final-build server started
+2026-10-06 00:16:02 UTC with a one-hour bound and zero real-provider calls.
+Chrome again reported `net::ERR_CERT_AUTHORITY_INVALID`. Nine completed,
+label-verified task containers were stopped without deleting their evidence;
+the current browser database remains active for that bounded server. Fresh
+native/connector main reconciliation still matched the starting SHA, tree and
+parent, with the primary checkout clean. Final diff whitespace checking passed.
+Browser tooling requires user handoff for that warning;
+no bypass, trust-store installation or weaker TLS check was used. Reflow
+320/390/640, keyboard/focus, theme interactions, native download/Known Folder
+byte proof and any applicable real-200% acceptance remain NOT RUN. HTTP tests
+and rendered PDF files do not substitute for those gates.
+
+No live source/model/account calls or production operations ran. No material
+commit or push exists; full backend/frontend/typing/CLI acceptance is CI-owned
+and has not run for a material commit. A cannot be delivered while mandatory
+browser/native gates remain open. All detailed task logs and synthetic artifacts
+are retained outside every worktree; their absolute local path is not a public
+artifact URL.
+
+### October6 continued browser qualification (incomplete)
+
+The user manually entered the TLS page. This supersedes the certificate-handoff
+blocker above, not the still-open browser acceptance. Browser02's standard
+report reopen returned 503 (request 33db08d2-0582-4b8f-8c34-87e406c9ce47).
+A pure fixture regression passed; a read-only check of that exact synthetic
+database also validated the immutable report and serialized its 46,254-byte
+detail. The diagnostic launcher first failed to import tools, then correctly
+rejected use of an empty-cluster ownership preflight on an initialized cluster;
+the corrected active-task check verified labels, database/user and SC13.
+
+The actual failure was synthetic identity timestamp regression: preparation
+stored 1791245158.394474, while the browser mock returned 1791245150.450842.
+After the ten-minute observation expired, security correctly rejected it as
+regressed. Browser03 reused the stored provider timestamp, but its initial
+offset-form serialization failed the provider's required Z timestamp grammar
+and produced an unknown revalidation attempt. Both failures remain retained.
+The final helper uses that same saved timestamp in Z form and parses both
+synthetic identity responses before starting. No production guard changed.
+
+Browser03 did open the standard library/report, execute exactly two offline
+strategic role calls, reject one finding, save, and reopen in another page.
+Price values 20.00 / 30.00 USD, relative 0.00% / 50.00%, and the third unknown
+row appeared correctly. Keyboard chart-to-Evidence and return-to-section focus
+worked; provenance included subject/source/time/original and content hashes.
+English and Simplified versions displayed. Three PDF responses had the same
+analysis SHA fe729826f09ec8fd87e05ee47534f68640cdd588cbf7df9c66859c29be7d88e2
+with no additional model calls. The Windows Shell Downloads mapping resolved
+to the redirected folder. A corrected filename baseline and subsequent
+collision-suffixed English and Simplified downloads matched their corresponding
+server bytes/hashes. The first download-event wait timed out and reset browser
+tool state; filesystem completion, not that event, supplies the evidence.
+
+At 320 CSS px, page scrollWidth/clientWidth were both 305. However, the date
+input was 258.8 px inside a 181.6 px field, a real clipped-control failure.
+The local input min-width and label grid track were corrected. The final
+protected rebuild passed TypeScript/Vite (7.22 seconds); a new browser04
+qualification is required. Earlier screenshots are superseded, not final UI
+acceptance. Several CDP captures timed out; successful PNG captures passed
+signature/chunk CRC/dimensions/hash checks. A click also timed out against the
+correctly disabled empty-purpose submit button, and one guessed translated
+locator failed; neither caused a research dispatch.
+
+The new history regression passed twice, including its final formatted bytes;
+strict typing and Ruff passed. The isolated HTTP verifier now also asserts
+the ordinary original-report GET before strategy execution. Browser02/03
+shutdowns exited with the retained Uvicorn zero-running-task graceful-shutdown
+timeout message. Restarts retain the exact already-user-accepted, unexpired
+task TLS certificate; no trust-store change or certificate-validation bypass
+was made. Browser04 uses a fresh task database and the final bundle. A remains
+unaccepted/uncommitted; mandatory final UI and material CI gates remain open.
+
+### October6 final local reader acceptance
+
+Browser04 fixed the synthetic revalidation fixture. Its exact saved provider
+timestamp remained unchanged after the ten-minute cache expired; the new
+observation at 01:02:47 UTC and strategic GET both passed. It exercised all
+three languages, two settled roles, one rejected finding, 4/5 unchanged report
+capacity, chart/Evidence focus return and actual Chrome downloads. A dark-theme
+review found low-contrast confidence/limitation text; only those local colors
+were changed to inherit the existing readable foreground.
+
+The final web-04 TypeScript/Vite build passed in 5.93 seconds. Browser05 started
+at 01:07:10 UTC against another fresh isolated SC13 database, using the same
+unexpired user-accepted task certificate. No certificate was installed.
+The ordinary library/report path generated and saved at 01:12:24 UTC, with
+exactly two offline model-role calls, both settled. Final analysis SHA-256:
+`084488ebc58722ad56702ad9b5bc317a9fe0fcb5151b701fb2614420bfd70a6e`.
+The standard original GET and strategic GET both returned 200 on reopening
+at 01:20:29 UTC, retaining that version and two calls.
+
+Final deterministic reflow passed at actual innerWidth 320/390/640; respective
+clientWidth/scrollWidth were 305/305, 375/375 and 625/625. The formerly clipped
+date input and parent were both 181.6 px at 320. English dark text, Simplified
+prices/data and Traditional positioning were visually inspected. Price SVGs
+actually rendered 667/1000 and 1000/1000 for 20/30 USD, with no third bar for
+the unknown subject. The 0%/50% differences, units, zero axis and limitations
+remained visible without hover. Keyboard activation moved focus to the selected
+strategic evidence article and back to the pricing section. Missing selection
+reasons disabled submission. Menu Escape restored focus; light/dark/system
+theme controls worked. The final UI language/report language are Simplified,
+theme light and the temporary viewport override was reset.
+
+The console contained no error-level entry. Four expected presentation 404
+warnings corresponded to deliberately absent permitted artwork. A status read
+was cancelled by immediate navigation at 01:20:00; its server receipt records
+503 with disconnect_observed=true. The subsequent completed reopen returned
+200. Neither event dispatched another role. PG16 additionally passed the final
+original-report GET regression and protected HTTP/CSRF/PDF/retirement checks.
+
+Final browser PNG capture with an explicit clip timed out after 15 seconds;
+one bounded visible-viewport attempt also timed out. Earlier native PNGs remain
+valid earlier-build evidence only. Final visual evidence is accurately retained
+as signature-checked JPEG, not converted or relabelled PNG:
+`cn-price-640-final.jpg`, 45557 bytes,
+SHA-256 `667169494ae3d38d0a3a87e73c2d8f827547f54bea9effd74e6047e810f2b326`;
+`tw-positioning-640-final.jpg`, 54181 bytes,
+SHA-256 `4ebc9a197952e644bcea5ffd2fb4b35b83f60f263907fda5afc3eee9bd5c0e36`.
+The final capture root cause is unknown; no final-browser PNG pass is claimed.
+No global typography/scaling, major breakpoint, fixed navigation, complex modal
+or complex chart interaction changed, and this is not Release acceptance.
+Real Chrome 200% zoom was not independently verified because the available
+automation surface could not observe browser chrome. Deterministic reflow,
+keyboard, focus, interaction, console, and network acceptance were completed
+instead. The 640 px result is only the prescribed pressure proxy.
+
+Actual Chrome PDF downloads from browser04 matched the server bytes in the
+Windows Shell-resolved Downloads Known Folder, with a pre-download filename
+baseline and new collision-suffixed files. Native Save As was not exercised.
+All three share analysis
+`8819d55908e74cbafa5e5f4549e8ea092f93ba021b02caf5e68e278c3668a456`;
+the subsequent CSS-only change does not alter this final PDF implementation.
+
+| Language | Pages | Bytes | SHA-256 |
+| --- | --- | --- | --- |
+| EN | 19 | 198737 | `b65b6331b1569b65614b4f93f8586c2de779c985c9049da27d2af4b294be8a99` |
+| Simplified Chinese | 20 | 295903 | `0006ebddc0365fb126d1c456de92ccc41625bab9db980b51dd1fd6610ffb7702` |
+| Traditional Chinese | 20 | 306959 | `448cc6f1617ea381c319cafaa69f7e5445d7ce17f503fe109d661671142ecd8f` |
+
+All 59 downloaded pages were
+rendered, PNG signature/chunk CRC/dimensions/hash checked and visually inspected,
+with dense Traditional price and Simplified evidence pages enlarged. Template
+v23/font gml-noto-sc-2.004-v1, 19 bookmarks each and 158/173/173 link annotations
+remain. Cover links reach complete findings on page 3; contents reach their
+chapter headings; figures on pages 8/10 reach the corresponding source values
+on pages 13/14. Evidence returns reach positioning/recommendation bodies on
+pages 5/11 and figures on pages 8/10. A first diagnostic incorrectly expected
+evidence returns to repeat the executive-summary page; its assertion failure
+is retained. Corrected semantic inspection and all internal destinations passed.
+C/F/S and translated-original links remain under the existing publication tests.
+
+These results supersede only the earlier pending local reader gates.
+Full backend/dual-platform typing/frontend/CLI suites are NOT RERUN locally —
+CI-owned. No actual material CI result or production adoption is inferred.
+Task evidence and synthetic databases are retained; no live model, source or
+account calls, real fees, production SQL or monitoring ran.
+
+## Work packages and remaining gates
+
+| Package | Status |
+| --- | --- |
+| A — strategic synthesis and chart vertical slice | Implemented; local acceptance passed within recorded bounds; material CI/delivery pending |
+| B — multi-subject acquisition and price history | Approved, not started |
+| C — events, web material and commercial adapters | Approved, not started |
+| D — explicit on-demand changes | Approved, not started; monitoring remains off |
+| E — finite real pilot and quality acceptance | Not run; independent live inputs/permissions required |
+
+A's protected HTTP, isolated PostgreSQL, final PDF and browser/download checks
+above are local synthetic evidence. Actual material CI and Git delivery remain
+required. SC12 keeps strategic execution closed without new readiness
+requirements. E needs separately authorized real inputs, rights, costs and users;
+synthetic two-role fixtures are not live multi-agent or strategic-quality proof.
+
+G17AG amended-byte regression remains **OMITTED BY USER — NOT PASSED**;
+generic proof scheduled=0. DA/6a/6b/W8 and public/data-exit/recovery/Release
+responsibilities are not closed by this work.

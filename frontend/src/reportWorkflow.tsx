@@ -5,6 +5,7 @@ import type { ApiError } from "./types";
 import type { ReportLanguage } from "./reportLanguage";
 import { createReportLanguageStore } from "./reportLanguageStore";
 import type { ReportLanguageSelection } from "./reportLanguageSelection";
+import { strategyGuard, type StrategyRequest } from "./strategyWire";
 import { isJointIdentity, isJointInsufficient, isJointRun,
   type JointIdentity, type JointInsufficient, type JointRunData, type JointScope } from "./jointReport";
 import { isJointSteamAccessRequired, type JointGenerationData, type JointSteamAccessRequired, type SteamAccessDecision } from "./jointSteamAccess";
@@ -328,6 +329,11 @@ export function createReportWorkflow(account: AccountSession | null) {
       { handoff_stage: "cancel", ...regenerationPairingBody(pairing, token), cancel_reason: "user_cancelled" }, signal)
         : regeneration.cancelReportRegenerationBrowserHandoff(pairing, token, capability, signal),
     listReports,
+    readStrategy: async (id: string, signal?: AbortSignal) =>
+      present(await request("reportStrategy", envelopeGuard(strategyGuard(id), HISTORY_ERRORS), undefined, signal, id)),
+    executeStrategy: async (id: string, input: StrategyRequest, prior: string | null, signal?: AbortSignal) =>
+      present(await request("executeStrategy", envelopeGuard(strategyGuard(id), HISTORY_ERRORS),
+        { request: input, prior_attempt: prior }, signal, id)),
     readReport: async (id: string, signal?: AbortSignal): Promise<WorkflowReply<ReportHistoryDetail>> => {
       if (!account) return mapReply(await localHistory.readAutomaticReportHistory(id, signal),
         (value) => ({ kind: "local", value, summary: localReportSummary(value.history) }));
@@ -518,7 +524,7 @@ export function useReportDownload(identity: object, enabled = true) {
     };
   }, [identity, enabled, account]);
   async function start(kind: "markdown" | "json" | "pdf", filename: string, contents: string,
-    saved?: BffReportDetail, selection?: ReportLanguageSelection) {
+    saved?: BffReportDetail, selection?: ReportLanguageSelection, strategyHash?: string | null) {
     if (!enabled || !mounted.current || pending.current || (account && account.snapshot().status !== "authenticated")) return;
     const mime = kind === "pdf" ? "application/pdf" : kind === "json" ? "application/json;charset=utf-8" : "text/markdown;charset=utf-8";
     if (kind === "pdf" && (!account || !saved)) {
@@ -552,7 +558,7 @@ export function useReportDownload(identity: object, enabled = true) {
       let downloadFilename = filename;
       if (kind === "pdf") {
         if (!saved) return;
-        const reply = await account.transport.pdf(saved.summary.report_id, permit, controller.signal, selection);
+        const reply = await account.transport.pdf(saved.summary.report_id, permit, controller.signal, selection, strategyHash);
         requireCurrent(permit, controller.signal);
         account.observeFailure(reply, permit);
         requireCurrent(permit, controller.signal);

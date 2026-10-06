@@ -52,6 +52,10 @@ async function mountPdf(next: () => Promise<Response>) {
   } };
   const fetcher = vi.fn((input: RequestInfo | URL, init?: RequestInit) => {
     void init;
+    if (String(input) === "/api/v1/reports/" + id + "/strategy") return Promise.resolve(new Response(
+      JSON.stringify({ data: { report_id: id, original_sha256: saved.artifacts.json.sha256,
+        state: "closed", attempt_id: null, saved_attempt_id: null, execution_available: false,
+        analysis: null, cost: null }, warnings: [], errors: [] }), { headers: { "Content-Type": "application/json" } }));
     if (String(input) === "/api/v1/session") return Promise.resolve(new Response(
       JSON.stringify({ data, warnings: [], errors: [] }), { headers: { "Content-Type": "application/json" } }));
     if (String(input) === `/api/v1/reports/${id}/presentation`) return Promise.resolve(new Response(
@@ -64,7 +68,10 @@ async function mountPdf(next: () => Promise<Response>) {
       }, warnings: [], errors: [] }), { headers: { "Content-Type": "application/json" } }));
     }
     expect(String(input)).toBe(`/api/v1/reports/${id}/pdf?language=en&revision=` + languageRevision(1));
-    return next();
+    return next().then(response => {
+      if (response.status === 200) response.headers.set("X-GML-Strategy-SHA256", "none");
+      return response;
+    });
   });
   vi.stubGlobal("fetch", fetcher);
   const account = new AccountSession(transport()); accounts.push(account); await account.check();

@@ -4,6 +4,15 @@ Status: current capability/evidence interpretation. [Joint acceptance](../projec
 owns the bounded September26,2026 Hollow Knight observation and failures.
 [Runtime baseline](../project/runtime-baseline.md) owns adopted access/schema/session/platform facts.
 
+The approved [strategic research A slice](../project/evidence-grounded-strategic-research.md)
+currently reuses explicitly selected owner-bound saved facts for two bounded
+analysis/review roles and deterministic figures. It is not accepted or adopted.
+Dated comparable price bars are snapshots, not ITAD price history; the positioning
+matrix retains source wording, not measured market fit. Multi-subject acquisition,
+Steam News, Tavily, commercial metrics and on-demand tracking remain later work.
+New-use model/display/export permissions are checked independently; current
+six-source acquisition and live/public limitations below are preserved.
+
 Private search accepts English, Simplified and Traditional names in one box,
 independent of interface language. It queries IGDB and Wikidata when admitted.
 A finite [reviewed publisher-name catalog](../project/multilingual-discovery-improvements.md#stage-b--reviewed-local-names-retrieve-native-records)

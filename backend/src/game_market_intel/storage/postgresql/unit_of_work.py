@@ -72,6 +72,7 @@ from game_market_intel.storage.postgresql.session_families import (
     AuthPostgresqlSessionFactory,
     PreAuthPostgresqlSessionFactory,
 )
+from game_market_intel.storage.postgresql.strategy import PostgresqlStrategyRepository
 from game_market_intel.storage.pre_auth import PreAuthResolver
 from game_market_intel.storage.report_history_ports import (
     AuthenticatedAutomaticReportRepository,
@@ -343,6 +344,14 @@ class PostgresqlAuthenticatedPersistenceUnitOfWork:
         self._assert_repository_active()
         assert self._session is not None
         return PostgresqlReportTranslationRepository(
+            self._session, self._owner_user_id, self._assert_repository_active
+        )
+
+    @property
+    def strategy(self) -> PostgresqlStrategyRepository:
+        self._assert_repository_active()
+        assert self._session is not None
+        return PostgresqlStrategyRepository(
             self._session, self._owner_user_id, self._assert_repository_active
         )
 

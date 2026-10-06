@@ -29,6 +29,18 @@ function session() {
   } };
 }
 function mount(children: React.ReactNode) {
+  const fetcher = globalThis.fetch;
+  vi.stubGlobal("fetch", (input: RequestInfo | URL, init?: RequestInit) => {
+    const path = String(input);
+    if (path.endsWith("/strategy")) {
+      const reportId = path.split("/").at(-2)!;
+      expect([value.report.report_id, childFixture.report.report_id]).toContain(reportId);
+      return Promise.resolve(json({ report_id: reportId, original_sha256: "b".repeat(64),
+        state: "closed", attempt_id: null, saved_attempt_id: null, execution_available: false,
+        analysis: null, cost: null }));
+    }
+    return fetcher(input, init);
+  });
   const account = new AccountSession(new BffTransport({ kind: "protected", origin: window.location.origin }));
   accounts.push(account);
   Object.defineProperty(HTMLElement.prototype, "scrollIntoView", { configurable: true, value: vi.fn() });
@@ -117,7 +129,8 @@ it("reopens immutable history and creates a partial child with the same scope", 
   fireEvent.click(screen.getByRole("button", { name: "Create same-scope report" }));
   const dialog = await screen.findByRole("dialog", { name: "Generate a fresh report?" });
   fireEvent.click(within(dialog).getByRole("button", { name: "Confirm new report" }));
-  await waitFor(() => expect(screen.getAllByRole("navigation", { name: "Joint report contents" })).toHaveLength(2));
+  await waitFor(() => expect(document.getElementById("joint-child-heading")).toBeInTheDocument());
+  expect(document.querySelectorAll('nav[aria-label="Joint report contents"]')).toHaveLength(2);
   expect(screen.getByText("partial coverage")).toBeVisible();
   const childTitle = document.getElementById("joint-child-heading");
   await waitFor(() => expect(childTitle).toHaveFocus());

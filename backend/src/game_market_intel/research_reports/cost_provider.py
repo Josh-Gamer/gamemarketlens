@@ -143,6 +143,16 @@ class CostBoundOpenAIClient:
             self.failure = error
             raise
 
+    def _stage(self, text_format: type[BaseModel]) -> CostStage:
+        name = text_format.__name__
+        if name in _EXTRACTORS:
+            return "extraction"
+        if name in ("ReportFactSelectionPlan", "JointSynthesisContent"):
+            return "synthesis"
+        if name == "JointTranslationContent":
+            return "translation"
+        raise ResearchCostUnavailable()
+
     def _parse(
         self,
         *,
@@ -152,16 +162,7 @@ class CostBoundOpenAIClient:
         text_format: type[BaseModel],
         store: bool,
     ) -> OpenAIParsedResponse:
-        stage: CostStage
-        name = text_format.__name__
-        if name in _EXTRACTORS:
-            stage = "extraction"
-        elif name in ("ReportFactSelectionPlan", "JointSynthesisContent"):
-            stage = "synthesis"
-        elif name == "JointTranslationContent":
-            stage = "translation"
-        else:
-            raise ResearchCostUnavailable()
+        stage = self._stage(text_format)
         operation = self._operation
         policy = operation.policy
         if store is not False or model != policy.model:

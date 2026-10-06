@@ -28,6 +28,8 @@ from game_market_intel.publication.model import (
     PublicationLimit,
     TextBlock,
 )
+from game_market_intel.publication.strategy import evidence as strategy_evidence
+from game_market_intel.publication.strategy import section as strategy_section
 from game_market_intel.publication.translation import translation_label
 from game_market_intel.publication.wordmark import draw_wordmark
 from game_market_intel.publication.world_pattern import page_margins, world_map
@@ -676,7 +678,11 @@ class _Layout:
                 self.copy("Read complete finding"),
                 size=8.5,
                 color=self.accent,
-                destination="reading-" + finding.references[0],
+                destination=(
+                    "executive_summary"
+                    if self.p.strategy is not None and not finding.references
+                    else "reading-" + finding.references[0]
+                ),
                 indent=12,
                 after=9,
             )
@@ -751,6 +757,18 @@ class _Layout:
                 destination=section.key,
             )
         self.y = start - 7 * 73 - 5
+        if self.p.strategy is not None:
+            self.paragraph(
+                {
+                    "en": "Strategic analysis: evidence and methods",
+                    "zh-CN": "战略分析：证据与方法",
+                    "zh-TW": "策略分析：證據與方法",
+                }[self.p.report_language or "en"],
+                size=11,
+                color=self.accent,
+                destination="strategic-evidence",
+                after=7,
+            )
         self.paragraph(
             self.copy("Sources & evidence appendix"),
             size=11,
@@ -790,15 +808,32 @@ class _Layout:
         for limitation in self.p.translation_limitations:
             self.paragraph(limitation, size=10, color="#845820", after=12)
         for i, section in enumerate(self.p.sections, 1):
+            if self.p.strategy is not None and any(
+                figure.section == section.key for figure in self.p.strategy.figures
+            ):
+                self.ensure(TOP - BOTTOM)
             self.heading(section.title, key=section.key, number=f"{i:02d}")
+            strategy_section(self, section.key)
+            original_label = (
+                {
+                    "en": "Original evidence: ",
+                    "zh-CN": "原始证据：",
+                    "zh-TW": "原始證據：",
+                }[self.p.report_language or "en"]
+                if self.p.strategy is not None
+                else ""
+            )
             self.paragraph(
-                self.copy("Evidence available")
-                if section.status == "available"
-                else self.copy("Status: ")
+                original_label
                 + (
-                    section.status.replace("_", " ")
-                    if self.p.report_language in (None, "en")
-                    else self.copy(section.status)
+                    self.copy("Evidence available")
+                    if section.status == "available"
+                    else self.copy("Status: ")
+                    + (
+                        section.status.replace("_", " ")
+                        if self.p.report_language in (None, "en")
+                        else self.copy(section.status)
+                    )
                 ),
                 size=9,
                 color="#536A79",
@@ -873,6 +908,7 @@ class _Layout:
         if self.y < TOP - 180:
             self.new_page()
 
+        strategy_evidence(self)
         self.heading(self.copy("Sources & evidence"), key="sources")
         self.paragraph(
             self.copy(
@@ -1086,13 +1122,27 @@ class _Layout:
         expected = (
             set(self.citations)
             | {s.key for s in self.p.sections}
-            | {"reading-" + block.references[0] for block in self.p.highlights}
+            | {
+                "executive_summary"
+                if self.p.strategy is not None and not block.references
+                else "reading-" + block.references[0]
+                for block in self.p.highlights
+            }
             | {
                 "reading-" + fact.key
                 for fact in self.p.facts
                 if fact.translation_reading
             }
         )
+        if self.p.strategy is not None:
+            expected |= {
+                "strategy-" + row.evidence_id for row in self.p.strategy.evidence
+            }
+            expected |= {"strategy-" + row.figure_id for row in self.p.strategy.figures}
+            expected |= {
+                "strategy-finding-" + row.finding.finding_id
+                for row in self.p.strategy.findings
+            }
         if not expected <= self.anchors:
             raise ValueError("PDF reference destinations are incomplete.")
         self.canvas.save()

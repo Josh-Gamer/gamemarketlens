@@ -32,6 +32,7 @@ from game_market_intel.research_reports.joint_report import JointReportExport
 from game_market_intel.research_reports.original_report_language import (
     original_has_language,
 )
+from game_market_intel.research_reports.strategy_presentation import present_strategy
 from game_market_intel.storage.persistence_errors import PersistenceNotFoundError
 
 
@@ -41,6 +42,7 @@ def _pdf(
     report_id: str,
     cancelled: threading.Event,
     selection: LanguageSelection | None = None,
+    strategy_hash: str | None = None,
 ) -> Response:
     from game_market_intel.api.bff_report_history_http import (
         _failure,
@@ -86,12 +88,32 @@ def _pdf(
             if translated.original != detail.report_json_bytes:
                 raise ValueError("PDF translation original is unavailable.")
             presentation = translated.report.presentation
+        strategic = (
+            runtime.strategy.service.read(context.user_id, report_id)
+            if runtime.strategy is not None
+            else None
+        )
+        current_hash = (
+            strategic.saved.analysis_sha256
+            if strategic is not None and strategic.saved is not None
+            else "none"
+        )
+        if (
+            strategy_hash is not None
+            and strategy_hash != current_hash
+            or strategic is not None
+            and strategic.original != detail.report_json_bytes
+        ):
+            raise PdfCancelled()
         with runtime.pdf.lease(cancelled), ExitStack() as visual_scope:
             publication = from_joint(
                 detail.report_json_bytes,
                 exported_at=runtime.pdf_clock(),
                 presentation=presentation,
                 reader_language=selection.language if selection else None,
+                strategy=present_strategy(strategic.saved)
+                if strategic is not None and strategic.saved is not None
+                else None,
             )
             visual = None
             if runtime.saved_visual is not None and publication.igdb_id is not None:
@@ -137,6 +159,17 @@ def _pdf(
             bind_session(current)
             final = runtime.reports.read(current.user_id, report_id)
             report_detail(final, current.user_id, report_id)
+            if strategic is not None:
+                assert runtime.strategy is not None
+                current_strategy = runtime.strategy.service.read(
+                    current.user_id, report_id
+                )
+                if (
+                    current_strategy.original != strategic.original
+                    or current_strategy.saved != strategic.saved
+                    or current_strategy.saved_receipt != strategic.saved_receipt
+                ):
+                    raise PdfCancelled()
             if selection is not None and translated is not None:
                 assert runtime.translation is not None
                 selected = runtime.translation.read(
@@ -165,6 +198,7 @@ def _pdf(
             headers.update(
                 {
                     "Content-Type": "application/pdf",
+                    "X-GML-Strategy-SHA256": current_hash,
                     "Content-Length": str(len(data)),
                     "Content-Disposition": pdf_disposition(
                         publication.title,
@@ -199,10 +233,31 @@ async def download_pdf(
     *,
     selection: LanguageSelection | None = None,
 ) -> Response:
+    hashes = request.headers.getlist("x-gml-strategy-sha256")
+    if (
+        len(hashes) > 1
+        or hashes
+        and (
+            hashes[0] != "none"
+            and (
+                len(hashes[0]) != 64
+                or any(c not in "0123456789abcdef" for c in hashes[0])
+            )
+        )
+    ):
+        raise common.RejectedRequest()
     cancelled = threading.Event()
     task = asyncio.create_task(
         common.await_worker(
-            partial(_pdf, runtime, metadata, report_id, cancelled, selection),
+            partial(
+                _pdf,
+                runtime,
+                metadata,
+                report_id,
+                cancelled,
+                selection,
+                hashes[0] if hashes else None,
+            ),
         )
     )
 

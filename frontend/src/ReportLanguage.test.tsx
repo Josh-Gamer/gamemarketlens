@@ -137,6 +137,10 @@ it("reopens a saved translation without POST and verifies the canonical original
   const pdf = new TextEncoder().encode("%PDF-1.7 synthetic translated PDF");
   vi.stubGlobal("fetch", vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
     const path = String(input); reads.push({ path, method: init?.method ?? "GET" });
+    if (path === "/api/v1/reports/" + id + "/strategy") return json({
+      report_id: id, original_sha256: saved.artifacts.json.sha256, state: "closed",
+      attempt_id: null, saved_attempt_id: null, execution_available: false, analysis: null, cost: null
+    });
     if (path === "/api/v1/session") return json(session);
     if (path === "/api/v1/reports") return json({ reports: [saved.summary], active_count: 1, next_cursor: null,
       retention: { policy: "per_user_five_explicit_delete", retention_limit: 5, secure_erase_guaranteed: false } });
@@ -149,7 +153,7 @@ it("reopens a saved translation without POST and verifies the canonical original
     if (path === "/api/v1/reports/" + id) return json(saved);
     expect(path).toBe("/api/v1/reports/" + id + "/pdf?language=zh-CN&revision=00000000-0000-0000-0000-000000000001");
     return new Response(pdf, { headers: {
-      "Content-Type": "application/pdf", "Content-Length": String(pdf.length),
+      "Content-Type": "application/pdf", "Content-Length": String(pdf.length), "X-GML-Strategy-SHA256": "none",
       "Content-Disposition": 'attachment; filename="GameMarketLens-' + id + '.pdf"',
       "Cache-Control": "no-store", "CDN-Cache-Control": "no-store", "Cloudflare-CDN-Cache-Control": "no-store"
     } });

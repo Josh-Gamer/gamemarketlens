@@ -61,6 +61,8 @@ const specs = {
   reportCapacity: ["GET", "/api/v1/reports?view=capacity", CONTROL, 0, false],
   detail: ["GET", "/api/v1/reports/", REPORT, 0, false],
   reportTranslation: ["GET", "/api/v1/reports/", REPORT, 0, false],
+  reportStrategy: ["GET", "/api/v1/reports/", REPORT, 0, false],
+  executeStrategy: ["POST", "/api/v1/reports/", REPORT, SMALL, false],
   translateReport: ["POST", "/api/v1/reports/", REPORT, 1024, false],
   deleteReport: ["DELETE", "/api/v1/reports/", SMALL, 1024, false],
   createIntent: ["POST", "/api/v1/reports/", CONTROL, CONTROL, false],
@@ -97,9 +99,11 @@ function operationPath(operation: BffOperation, id?: string, selection?: ReportL
     if (!uuid(id)) throw new Error("Invalid session identifier.");
     return base + id;
   }
-  if (["detail", "deleteReport", "createIntent", "reportTranslation", "translateReport"].includes(operation)) {
+  if (["detail", "deleteReport", "createIntent", "reportTranslation", "translateReport",
+    "reportStrategy", "executeStrategy"].includes(operation)) {
     if (!reportId(id)) throw new Error("Invalid report identifier.");
     const suffix = operation === "createIntent" ? "/regeneration-intents"
+      : operation === "reportStrategy" || operation === "executeStrategy" ? "/strategy"
       : operation === "reportTranslation" || operation === "translateReport" ? "/translation" : "";
     return base + id + suffix + query;
   }
@@ -323,16 +327,19 @@ export class BffTransport {
   }
 
   async pdf(
-    id: string, permit: RequestPermit, signal?: AbortSignal, selection?: ReportLanguageSelection
+    id: string, permit: RequestPermit, signal?: AbortSignal, selection?: ReportLanguageSelection,
+    strategyHash?: string | null
   ): Promise<BffReply<{ bytes: Uint8Array; filename: string | null }>> {
     requireCurrent(permit, signal);
     this.#verifyOrigin();
     if (!reportId(id) || !csrfToken(permit.csrf)) throw new Error("A saved report and current session are required.");
+    if (strategyHash !== undefined && strategyHash !== null && !/^[0-9a-f]{64}$/.test(strategyHash)) throw new Error("Invalid strategic revision.");
     const query = languageQuery(selection);
     try {
       return await exchange("pdf", `/api/v1/reports/${id}/pdf` + query, {
         method: "POST", body: "{}", signal, credentials: "same-origin", redirect: "error", cache: "no-store",
-        headers: { Accept: "application/pdf", "Content-Type": "application/json", "X-GMI-CSRF": permit.csrf }
+        headers: { Accept: "application/pdf", "Content-Type": "application/json", "X-GMI-CSRF": permit.csrf,
+          ...(strategyHash !== undefined ? { "X-GML-Strategy-SHA256": strategyHash ?? "none" } : {}) }
       }, permit, REPORT, 60_000, (response, bytes): BffReply<{ bytes: Uint8Array; filename: string | null }> => {
         if (response.status >= 400) {
           if (bytes.byteLength > SMALL || !/^application\/json(?:;\s*charset=utf-8)?$/i.test(response.headers.get("Content-Type") ?? "")) throw new Error("Invalid PDF error.");
@@ -342,7 +349,8 @@ export class BffTransport {
           return { ok: false, failure: { code: value.errors[0].code, status: response.status, outcomeUncertain: false } };
         }
         const disposition = response.headers.get("Content-Disposition");
-        if (response.status !== 200 || response.headers.get("Content-Type") !== "application/pdf" ||
+        if (strategyHash !== undefined && response.headers.get("X-GML-Strategy-SHA256") !== (strategyHash ?? "none") ||
+            response.status !== 200 || response.headers.get("Content-Type") !== "application/pdf" ||
             response.headers.get("Content-Length") !== String(bytes.byteLength) ||
             !validPdfDisposition(disposition, id) ||
             new TextDecoder().decode(bytes.slice(0, 5)) !== "%PDF-" ||

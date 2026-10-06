@@ -4,6 +4,13 @@ Status: current adopted-fact index, including October1 Wikidata response-bound, 
 
 ## Code, deployment and observation are separate
 
+The approved [strategic research expansion](evidence-grounded-strategic-research.md)
+is local implementation in progress, not adopted production. Its prospective
+r4sr0043 / gml-security-v13-strategic-research adds default-closed authority;
+current adopted r6vc0042 / gml-security-v12-visual-read remains unchanged.
+Synthetic migration/HTTP/PDF evidence does not authorize production SQL, source
+or model calls, monitoring or a real pilot.
+
 The [sustained private-access record](activated-feature-access.md) supersedes the
 September29 A-only cutoff and end-plus-seven-day retention for the three exact
 existing members and their new private reports. Independent September30

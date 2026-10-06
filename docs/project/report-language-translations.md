@@ -7,6 +7,12 @@ pushed main40122c1a7ee98ec12d91b214b9ddc37c0ad2f5f5 after item25 live acceptance
 The dated checkpoints below distinguish implementation, deployment and bounded
 live acceptance; no checkpoint expands source/model permissions.
 
+The newer approved [strategic research extension](evidence-grounded-strategic-research.md)
+binds English/Simplified/Traditional wording to one saved analysis and shared
+figure dataset. It does not rewrite these source-bound translation versions or
+old originals. The v23 strategic PDF path and version-hash export are local
+implementation evidence only; required browser/native and delivery gates remain.
+
 ## October5 manual retry acceptance and diagnostic follow-up
 
 Role: dated item14/item12 acceptance and scoped correction on pushed baseline

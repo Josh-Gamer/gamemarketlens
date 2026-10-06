@@ -71,6 +71,8 @@ REPORT_HISTORY_OPERATIONS = (
     ("POST", "/api/v1/reports/{report_id}/presentation"),
     ("GET", "/api/v1/reports/{report_id}/translation"),
     ("POST", "/api/v1/reports/{report_id}/translation"),
+    ("GET", "/api/v1/reports/{report_id}/strategy"),
+    ("POST", "/api/v1/reports/{report_id}/strategy"),
 )
 _REJECTED_HEADERS = (
     b"range",
@@ -89,6 +91,8 @@ type Operation = Literal[
     "presentation",
     "translation_read",
     "translation_execute",
+    "strategy_read",
+    "strategy_execute",
 ]
 type BorrowRuntime = Callable[[], AbstractAsyncContextManager[BffReportHistoryRuntime]]
 
@@ -182,9 +186,14 @@ def _metadata(
         expected_path += "/presentation"
     if operation in ("translation_read", "translation_execute"):
         expected_path += "/translation"
+    if operation in ("strategy_read", "strategy_execute"):
+        expected_path += "/strategy"
     if path != expected_path:
         raise common.RejectedRequest()
-    length = common.content_length(headers)
+    length = common.content_length(
+        headers,
+        maximum=16_384 if operation == "strategy_execute" else common.MAX_BODY_BYTES,
+    )
     cookies = common.cookie_values(
         fields,
         str(scope.get("http_version", "1.1")),
@@ -199,9 +208,14 @@ def _metadata(
         expected_origin, origin=origin, referer=referer, sec_fetch_site=site
     ):
         raise common.RejectedRequest(403)
-    if operation not in ("delete", "pdf", "presentation", "translation_execute") and (
-        b"content-type" in headers or length not in (None, 0)
-    ):
+    mutation = operation in (
+        "delete",
+        "pdf",
+        "presentation",
+        "translation_execute",
+        "strategy_execute",
+    )
+    if not mutation and (b"content-type" in headers or length not in (None, 0)):
         raise common.RejectedRequest()
     session = runtime.authentication.session
     metadata = SessionMutationRequestMetadata(
@@ -214,9 +228,7 @@ def _metadata(
         session_cookie=cookies.get(common.SESSION_COOKIE_NAME),
         correlation_id=session.correlation_id(),
     )
-    if operation in ("delete", "pdf", "presentation", "translation_execute") and not (
-        session.mutation_guard.preflight_metadata(metadata)
-    ):
+    if mutation and not session.mutation_guard.preflight_metadata(metadata):
         raise common.RejectedRequest(403)
     return _Input(
         metadata, length, report_id, kind, capacity_check, thumbnail, after, selection
@@ -412,6 +424,18 @@ def build_report_history_router(
                         return safe_report_error(503, "service_unavailable")
                     runtime.require_available()
                     value = _metadata(request, runtime, operation)
+                    if operation in ("strategy_read", "strategy_execute"):
+                        from game_market_intel.api.bff_strategy import strategy_request
+
+                        assert value.report_id is not None
+                        return await strategy_request(
+                            request,
+                            runtime,
+                            value.metadata,
+                            value.report_id,
+                            value.content_length,
+                            execute=operation == "strategy_execute",
+                        )
                     body = await common.bounded_body(
                         request,
                         value.content_length,
@@ -498,6 +522,8 @@ def build_report_history_router(
         "presentation",
         "translation_read",
         "translation_execute",
+        "strategy_read",
+        "strategy_execute",
     )
     for (method, path), operation in zip(REPORT_HISTORY_OPERATIONS, names, strict=True):
         router.add_api_route(

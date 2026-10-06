@@ -314,6 +314,7 @@ class BffApplicationResources:
         self._discovery_alias_schema = False
         self._translation_schema = False
         self._language_versions_schema = False
+        self._strategy_schema = False
         self._joint_schema = False
         self._itad_schema = False
         self._opencritic_schema = False
@@ -383,6 +384,7 @@ class BffApplicationResources:
                         "gml-security-v10-joint-recovery",
                         "gml-security-v11-language-versions",
                         "gml-security-v12-visual-read",
+                        "gml-security-v13-strategic-research",
                     }
                     else admitted_profile
                 )
@@ -399,6 +401,7 @@ class BffApplicationResources:
                         "gml-security-v10-joint-recovery",
                         "gml-security-v11-language-versions",
                         "gml-security-v12-visual-read",
+                        "gml-security-v13-strategic-research",
                     }
                     self._discovery_alias_schema = admitted_profile in {
                         "gml-security-v8-discovery-alias",
@@ -406,17 +409,23 @@ class BffApplicationResources:
                         "gml-security-v10-joint-recovery",
                         "gml-security-v11-language-versions",
                         "gml-security-v12-visual-read",
+                        "gml-security-v13-strategic-research",
                     }
                     self._translation_schema = admitted_profile in {
                         "gml-security-v9-report-translation",
                         "gml-security-v10-joint-recovery",
                         "gml-security-v11-language-versions",
                         "gml-security-v12-visual-read",
+                        "gml-security-v13-strategic-research",
                     }
                     self._language_versions_schema = admitted_profile in {
                         "gml-security-v11-language-versions",
                         "gml-security-v12-visual-read",
+                        "gml-security-v13-strategic-research",
                     }
+                    self._strategy_schema = (
+                        admitted_profile == "gml-security-v13-strategic-research"
+                    )
                     self._itad_schema = admitted_revision in {
                         "r4it0016",
                         "r5ps0017",
@@ -725,6 +734,39 @@ class BffApplicationResources:
                     translation_client,
                     language_versions=self._language_versions_schema,
                 )
+            strategy = None
+            if self._strategy_schema:
+                from game_market_intel.api.bff_strategy_runtime import (
+                    BffStrategyRuntime,
+                )
+                from game_market_intel.services.owned_strategy import (
+                    OwnedStrategyService,
+                )
+
+                def strategy_client() -> OpenAIClient:
+                    if (
+                        self._controlled is None
+                        or self._controlled.config.mode != "joint_trial"
+                        or config.research.openai_api_key is None
+                    ):
+                        raise RuntimeError("Strategic execution is unavailable.")
+                    observation = self._observation
+                    return (
+                        _create_model_client(config.research, observation.model_request)
+                        if observation is not None
+                        and self._factories.model_client is _create_model_client
+                        else self._factories.model_client(config.research)
+                    )
+
+                strategy = BffStrategyRuntime(
+                    OwnedStrategyService(
+                        lambda owner: PostgresqlAuthenticatedPersistenceUnitOfWork(
+                            authenticated, owner_user_id=owner, revalidate=revalidate
+                        ),
+                        clock=self._factories.utc_clock,
+                    ),
+                    strategy_client,
+                )
             runtime = await build_report_history_bff_runtime(
                 replace(config.http, password_candidate=password_active),
                 token_codec=ApplicationSessionTokenCodec(config.session_keys),
@@ -756,6 +798,7 @@ class BffApplicationResources:
                 web_presentation=self._factories.web_presentation,
                 saved_visual=visual,
                 translation=translation,
+                strategy=strategy,
                 transport=transport,
             )
             owned.own(runtime.aclose)
@@ -783,6 +826,7 @@ class BffApplicationResources:
             self._joint_schema = False
             self._translation_schema = False
             self._language_versions_schema = False
+            self._strategy_schema = False
             self._password_gateway = None
             self._itad_schema = False
             self._opencritic_schema = False

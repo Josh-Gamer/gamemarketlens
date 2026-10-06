@@ -280,8 +280,10 @@ def test_candidate_adds_only_one_machine_route_and_default_disabled_has_none() -
             for method in methods
         }
 
-    assert len(inventory(enabled)) == 36
-    assert len(inventory(baseline)) == 35
+    assert len(inventory(enabled)) == 38
+    assert len(inventory(baseline)) == 37
+    assert ("GET", "/api/v1/reports/{report_id}/strategy") in inventory(baseline)
+    assert ("POST", "/api/v1/reports/{report_id}/strategy") in inventory(baseline)
     assert ("POST", "/api/v1/reports/{report_id}/pdf") in inventory(baseline)
     assert ("POST", "/api/v1/reports/{report_id}/presentation") in inventory(baseline)
     assert inventory(enabled) - inventory(baseline) == {("POST", PATH)}

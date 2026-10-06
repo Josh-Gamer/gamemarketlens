@@ -23,6 +23,8 @@ import { REPORT_LANGUAGE_NAMES, missingReaderTranslations } from "./reportLangua
 import { ReportLanguagePanel } from "./ReportLanguagePanel";
 import type { ReportLanguageSelection } from "./reportLanguageSelection";
 import { useInterfaceLanguage } from "./i18n/InterfaceLanguage";
+import { StrategyResearch, useStrategy } from "./StrategyResearch";
+import { StrategySection, StrategyEvidence, strategyText } from "./StrategyReader";
 
 type JointReportResultProps = {
   value: JointReportExport; saved?: BffReportDetail; capture?: ReportCapture;
@@ -63,6 +65,25 @@ function JointReportBody({ value, originalValue = value, translationNotice, pdfS
   const [factId, setFactId] = useState<string | null>(null);
   const [note, setNote] = useState("");
   const workflow = useReportWorkflow();
+  const strategyEnabled = enabled && workflow.kind === "protected" &&
+    (saved?.summary.report_id === originalValue.report.report_id ||
+      capture?.kind === "protected" && capture.value.status === "saved" && capture.value.report_id === originalValue.report.report_id);
+  const strategy = useStrategy(originalValue.report.report_id, strategyEnabled);
+  const strategyLanguage = value.reader_language ?? value.presentation?.language ?? value.descriptor.report_language ?? "en";
+  const [strategyEvidenceId, setStrategyEvidenceId] = useState<string | null>(null);
+  const [strategyReturnSection, setStrategyReturnSection] = useState<string | null>(null);
+  useEffect(() => {
+    if (tab === "report" && strategyReturnSection) {
+      const target = document.getElementById(idPrefix + "-" + strategyReturnSection);
+      target?.focus(); target?.scrollIntoView({ block: "start" }); setStrategyReturnSection(null);
+    }
+  }, [tab, strategyReturnSection, idPrefix]);
+  useEffect(() => {
+    if (tab === "evidence" && strategyEvidenceId && strategy.data?.analysis) {
+      const target = document.getElementById(idPrefix + "-strategy-" + strategyEvidenceId);
+      target?.focus(); target?.scrollIntoView({ block: "start" }); setStrategyEvidenceId(null);
+    }
+  }, [tab, strategyEvidenceId, strategy.data, idPrefix]);
   const download = useReportDownload(value, enabled);
   const pendingRead = useRef<AbortController | null>(null);
   const [readingOriginal, setReadingOriginal] = useState(false);
@@ -81,7 +102,8 @@ function JointReportBody({ value, originalValue = value, translationNotice, pdfS
     target?.focus(); target?.scrollIntoView({ block: "start" });
   };
   async function original(kind: "json" | "markdown" | "pdf") {
-    if (!enabled || pendingRead.current || download.busy || !workflow.current() || kind === "pdf" && !pdfReady) return;
+    if (!enabled || pendingRead.current || download.busy || !workflow.current() ||
+      kind === "pdf" && (!pdfReady || strategyEnabled && (!strategy.data || strategy.busy || strategy.unconfirmed))) return;
     const controller = new AbortController();
     pendingRead.current = controller; setReadingOriginal(true); setNote("");
     const current = () => pendingRead.current === controller && !controller.signal.aborted && workflow.inFlight();
@@ -96,7 +118,8 @@ function JointReportBody({ value, originalValue = value, translationNotice, pdfS
       if (!detail) { setNote("Saved originals are unavailable. Open the saved report and try again."); return; }
       const filename = kind === "pdf" ? pdfDownloadName(r.research_object.title, r.generated_at,
         value.reader_language ?? value.presentation?.language ?? "en") : r.report_id + (kind === "json" ? ".json" : ".md");
-      await download.start(kind, filename, "", detail, kind === "pdf" ? pdfSelection : undefined);
+      await download.start(kind, filename, "", detail, kind === "pdf" ? pdfSelection : undefined,
+        kind === "pdf" && strategy.data ? strategy.data.analysis?.analysis_sha256 ?? null : undefined);
     } catch { if (current()) setNote("The original could not be confirmed. No download started."); }
     finally {
       if (pendingRead.current === controller) { pendingRead.current = null; setReadingOriginal(false); }
@@ -107,7 +130,8 @@ function JointReportBody({ value, originalValue = value, translationNotice, pdfS
   return <Card component="section" className={styles.result} aria-labelledby={idPrefix + "-heading"} lang={value.reader_language ?? value.presentation?.language}>
     <ReportHeader value={value} saved={!!saved} headingId={idPrefix + "-heading"} enabled={enabled}
       reportId={saved?.summary.report_id ?? (capture?.kind === "protected" && capture.value.status === "saved" ? capture.value.report_id : undefined)}>
-      <div className={styles.actions}><Button variant="contained" disabled={!enabled || !pdfReady || !download.protectedMode || readingOriginal || download.busy}
+      <div className={styles.actions}><Button variant="contained" disabled={!enabled || !pdfReady || !download.protectedMode || readingOriginal || download.busy ||
+        strategyEnabled && (!strategy.data || strategy.busy || strategy.unconfirmed)}
         onClick={() => void original("pdf")}><Download aria-hidden="true" /><UiText text={" Download PDF"} /></Button></div>
       <p className="gml-report-download-note"><UiText text={"A complete branded edition with sources and limitations. Exporting adds no model research and does not refresh facts. A downloaded file remains on your device after logout."} /></p>
       {capture?.kind === "protected" && capture.value.status === "saved" && <p><UiText text={"Saved to your history."} /></p>}
@@ -115,6 +139,7 @@ function JointReportBody({ value, originalValue = value, translationNotice, pdfS
       {!pdfReady && <p><UiText text="PDF export for this language becomes available after its saved version is confirmed. The original report remains readable below." /></p>}
     </ReportHeader>
     {before}
+    <StrategyResearch state={strategy} reportId={originalValue.report.report_id} language={strategyLanguage} enabled={strategyEnabled} />
     {translationNotice}
     {!translationNotice && value.descriptor.report_language && !value.presentation && <p className="gml-status-banner">
       <UiText text={"Translation is not available yet. Showing the saved original text. Reopening this report does not start another model request."} />
@@ -154,12 +179,15 @@ function JointReportBody({ value, originalValue = value, translationNotice, pdfS
           <ol>{r.sections.map((s) => <li key={s.section_id}>
             <a href={"#" + idPrefix + "-" + s.section_id} onClick={(event) => {
               event.preventDefault(); jump(idPrefix + "-" + s.section_id);
-            }}>{sectionTitle(s.title)}</a> <span><UiText text={sectionStatus(s)} /></span>
+            }}>{sectionTitle(s.title)}</a> <span>{strategy.data?.analysis && strategyText(strategyLanguage, "Original evidence: ", "原始证据：", "原始證據：")}<UiText text={sectionStatus(s)} /></span>
           </li>)}</ol>
         </UiElement>
         <div className="gml-report-body">{r.sections.map((s, index) => <section key={s.section_id} className={styles.section}
           id={idPrefix + "-" + s.section_id} tabIndex={-1} aria-label={sectionTitle(s.title)}>
-          <div className="gml-report-section-heading"><span aria-hidden="true">{String(index + 1).padStart(2, "0")}</span><h3>{sectionTitle(s.title)}</h3></div><p className="gml-report-status"><UiText text={sectionStatus(s)} /></p>
+          <div className="gml-report-section-heading"><span aria-hidden="true">{String(index + 1).padStart(2, "0")}</span><h3>{sectionTitle(s.title)}</h3></div>
+          {strategy.data?.analysis && <StrategySection value={strategy.data.analysis} language={strategyLanguage}
+            prefix={idPrefix} section={s.section_id} onInspect={id => { setTab("evidence"); setStrategyEvidenceId(id); }} />}
+          <p className="gml-report-status">{strategy.data?.analysis && <>{strategyText(strategyLanguage, "Original evidence: ", "原始证据：", "原始證據：")}</>}<UiText text={sectionStatus(s)} /></p>
           <SectionNotes value={value} section={s} />
           {s.section_id === "professional_critic_evaluation" ? <JointCritic value={value} /> :
             s.section_id === "pricing_and_promotions" ? <><SteamPurchaseOptions value={value} onInspect={setFactId} /><JointPrices value={value} /></> :
@@ -175,6 +203,8 @@ function JointReportBody({ value, originalValue = value, translationNotice, pdfS
         </section>)}</div>
       </div>}
       {tab === "evidence" && <>
+        {strategy.data?.analysis && <StrategyEvidence value={strategy.data.analysis} language={strategyLanguage} prefix={idPrefix}
+          onNavigate={section => { setTab("report"); setStrategyReturnSection(section); }} />}
         <details className="gml-report-originals">
         <summary><UiText text={"Saved limitations and next checks"} /></summary>
         <p><UiText text={"These notes are part of the saved report. They do not add game facts or change coverage."} /></p>

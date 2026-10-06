@@ -1,0 +1,46 @@
+"""Request-owned strategic client; saved reads never create a provider client."""
+
+from __future__ import annotations
+
+from collections.abc import Callable
+from dataclasses import dataclass
+from uuid import UUID
+
+from game_market_intel.api.request_diagnostics import diagnostic_provider_response
+from game_market_intel.research_reports.providers.openai_provider import OpenAIClient
+from game_market_intel.research_reports.strategy_inputs import StrategyRequest
+from game_market_intel.services.owned_strategy import OwnedStrategyService, StrategyView
+
+
+@dataclass(frozen=True, slots=True, repr=False)
+class BffStrategyRuntime:
+    service: OwnedStrategyService
+    client_factory: Callable[[], OpenAIClient]
+
+    def execute(
+        self,
+        owner: UUID,
+        report_id: str,
+        request: StrategyRequest,
+        *,
+        prior: UUID | None,
+        cancelled: Callable[[], bool],
+    ) -> StrategyView:
+        if cancelled() or self.service.available_plan(owner) is None:
+            raise RuntimeError("Strategic execution is unavailable.")
+        client = self.client_factory()
+        close = getattr(client, "close", None)
+        if not callable(close):
+            raise RuntimeError("Strategic model cleanup is unavailable.")
+        try:
+            return self.service.execute(
+                owner,
+                report_id,
+                request,
+                client=client,
+                prior=prior,
+                cancelled=cancelled,
+                on_response=diagnostic_provider_response,
+            )
+        finally:
+            close()

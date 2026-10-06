@@ -18,6 +18,7 @@ from game_market_intel.api.bff_auth_runtime import (
 from game_market_intel.api.bff_report_translation_runtime import (
     BffReportTranslationRuntime,
 )
+from game_market_intel.api.bff_strategy_runtime import BffStrategyRuntime
 from game_market_intel.authentication.auth_mutation_security import (
     AuthMutationHmacKeyring,
 )
@@ -57,6 +58,7 @@ class BffReportHistoryRuntime:
     authentication: BffAuthenticationRuntime
     reports: OwnedAutomaticReportHistoryService
     translation: BffReportTranslationRuntime | None
+    strategy: BffStrategyRuntime | None
     pdf: PdfEngine
     web_presentation: WebPresentation | None
     saved_visual: (
@@ -80,6 +82,10 @@ class BffReportHistoryRuntime:
             or asyncio.get_running_loop() is not self._loop
             or type(self.authentication) is not BffAuthenticationRuntime
             or type(self.reports) is not OwnedAutomaticReportHistoryService
+            or (
+                self.strategy is not None
+                and type(self.strategy) is not BffStrategyRuntime
+            )
             or (
                 self.web_presentation is not None
                 and type(self.web_presentation) is not WebPresentation
@@ -123,6 +129,7 @@ async def build_report_history_bff_runtime(
     presentation_assets: IgdbPresentationAssets | None = None,
     web_presentation: WebPresentation | None = None,
     translation: BffReportTranslationRuntime | None = None,
+    strategy: BffStrategyRuntime | None = None,
     saved_visual: (
         visual_module.SavedVisualDelivery
         | private_saved_visual.PrivateSavedVisualDelivery
@@ -175,6 +182,7 @@ async def build_report_history_bff_runtime(
             ),
             ("pdf", PdfEngine(presentation_assets)),
             ("translation", translation),
+            ("strategy", strategy),
             ("web_presentation", web_presentation),
             ("saved_visual", saved_visual),
             ("pdf_clock", clock),

@@ -101,7 +101,8 @@ def _password_catalog(connection: Connection, revision: str) -> None:
     native = revision == "gml-security-v4-native"
     visual = revision == "gml-security-v6-native-visual"
     discovery_recovery = revision == "gml-security-v7-discovery-recovery"
-    visual_read = revision == "gml-security-v12-visual-read"
+    strategy = revision == "gml-security-v13-strategic-research"
+    visual_read = strategy or revision == "gml-security-v12-visual-read"
     language_versions = visual_read or revision == "gml-security-v11-language-versions"
     joint_recovery = language_versions or revision == "gml-security-v10-joint-recovery"
     translation = joint_recovery or revision == "gml-security-v9-report-translation"
@@ -319,6 +320,12 @@ def _password_catalog(connection: Connection, revision: str) -> None:
             )
 
             translation_sql = LANGUAGE_TRANSLATION_SQL
+        if strategy:
+            from game_market_intel.storage.postgresql.strategy_catalog import (
+                ALL_TRIGGERS_SQL as STRATEGY_TRIGGERS_SQL,
+            )
+
+            ALL_TRIGGERS_SQL = STRATEGY_TRIGGERS_SQL
         projections: dict[str, Any] = {}
         queries: tuple[tuple[str, str, dict[str, Any] | None], ...] = (
             (
@@ -388,6 +395,26 @@ def _password_catalog(connection: Connection, revision: str) -> None:
             expected = VISUAL_READ_CATALOG_SHA256
         else:
             expected = report_language_catalog.LANGUAGE_CATALOG_SHA256
+    if strategy:
+        from game_market_intel.storage.postgresql import strategy_catalog
+        from game_market_intel.storage.postgresql.strategy_schema import (
+            TABLES as STRATEGY_TABLES,
+        )
+
+        query = strategy_catalog.STRATEGY_CATALOG_SQL
+        result = connection.execute(
+            query.replace(":tables", "%(tables)s").replace(
+                ":functions", "%(functions)s"
+            ),
+            {
+                "tables": [*STRATEGY_TABLES, "strategy_recoveries"],
+                "functions": list(strategy_catalog.FUNCTIONS),
+            },
+        ).fetchone()
+        if result is None:
+            raise DisablementError("denied")
+        snapshot = {"base": snapshot, "strategy": next(iter(result.values()))}
+        expected = strategy_catalog.STRATEGY_CATALOG_SHA256
     if catalog_fingerprint(snapshot) != expected:
         raise DisablementError("denied")
 
@@ -505,6 +532,7 @@ def admit_operator(connection: Connection, request: DisablementRequest) -> None:
         "gml-security-v10-joint-recovery",
         "gml-security-v11-language-versions",
         "gml-security-v12-visual-read",
+        "gml-security-v13-strategic-research",
     }:
         _password_catalog(connection, revision)
     elif revision in {REVISION, "r4it0016"}:

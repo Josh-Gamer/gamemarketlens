@@ -105,14 +105,16 @@ def cookie_values(
     return selected
 
 
-def content_length(headers: dict[bytes, str]) -> int | None:
+def content_length(
+    headers: dict[bytes, str], *, maximum: int = MAX_BODY_BYTES
+) -> int | None:
     value = headers.get(b"content-length")
     if value is None:
         return None
     if re.fullmatch(r"0|[1-9][0-9]{0,9}", value) is None:
         raise RejectedRequest()
     length = int(value)
-    if length > MAX_BODY_BYTES:
+    if length > maximum:
         raise RejectedRequest(413)
     return length
 

@@ -2,6 +2,19 @@
 
 Status: bounded historical entries and compatibility navigation. The [handoff](../../PROJECT_HANDOFF.md) owns current adopted facts. Historical approvals/windows cannot be inherited.
 
+## October5–6 UTC — Strategic research A implementation checkpoint
+
+[Primary record](../project/evidence-grounded-strategic-research.md) owns the
+approved A–E scope, new strategic-version contract, bounded synthesis/review,
+deterministic figures, protected saved/trilingual/PDF flow and all failures.
+Focused offline/isolated PG/HTTP/safety, final Web reflow/keyboard/themes,
+three-language save/reopen and actual Chrome PDF downloads passed within stated
+bounds. All 59 final downloaded pages were rendered and visually inspected.
+Final screenshot evidence is JPEG; PNG capture timed out and real200% is
+not independently verified. A awaits material CI/Git delivery, with no production
+adoption. SC12, old originals, completed30, cancelled batches and independent
+ordinary-account/data-exit/recovery/Release responsibilities remain preserved.
+
 ## October5 UTC — Final30-item audit and Chinese handoff
 
 [Primary report](../project/phase6g-r4-r6-handoff-zh.md) reconciles Phase6G R4/R6,

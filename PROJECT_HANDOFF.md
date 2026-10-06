@@ -6,6 +6,22 @@ This is a rolling snapshot, not an append-only history. Start with [AGENTS](AGEN
 
 ## Fresh authority and baseline
 
+October6 01:23 UTC: the approved [strategic research A slice](docs/project/evidence-grounded-strategic-research.md)
+is implemented on `codex/strategic-research-core`; local acceptance is complete
+within the primary record's bounds. Material CI and Git delivery are pending.
+Fresh native/connector main still agrees on
+`714d42450c019aca3728eda396aed59f01fd93c3`; primary checkout is clean.
+Two bounded product roles, deterministic price/positioning figures, protected
+save/reopen/Evidence, three languages and actual Chrome PDF downloads passed.
+All 59 final downloaded pages were rendered and inspected; 320/390/640 reflow,
+keyboard/focus and theme checks passed. Final screenshots are JPEG; native PNG
+capture timed out. Real Chrome200% was not independently verified and is not a
+mandatory trigger for this scoped UI change. Full applicable suites are CI-owned.
+Production remains SC12; SC13 adoption, real calls, E and monitoring need separate
+authority. B–E and ordinary account/data-exit/recovery/Release duties remain.
+Completed30 and cancelled batches stay unchanged. See the primary record for
+all failed, interrupted, superseded and unrun evidence.
+
 The [complete Chinese handoff](docs/project/phase6g-r4-r6-handoff-zh.md)
 covers Phase6G R4/R6, all30 original-numbered items and later authorized repairs.
 The remaining-work audit has reconciled installed Edge appearance, actual Chrome

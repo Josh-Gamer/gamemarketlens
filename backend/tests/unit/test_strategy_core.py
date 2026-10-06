@@ -1,0 +1,339 @@
+"""Original synthetic cases with independent numeric and rejection expectations."""
+
+from __future__ import annotations
+
+import hashlib
+import json
+from datetime import UTC, datetime
+from decimal import Decimal
+from types import SimpleNamespace
+from typing import Any, cast
+from uuid import UUID
+
+import pytest
+from pydantic import ValidationError
+
+from game_market_intel.research_reports.providers.openai_provider import OpenAIClient
+from game_market_intel.research_reports.strategy_agents import generate_strategy
+from game_market_intel.research_reports.strategy_contract import (
+    StrategyBundle,
+    StrategyReviewContent,
+    StrategySynthesisContent,
+    Wording,
+)
+from game_market_intel.research_reports.strategy_figures import SavedStrategy, figures
+
+NOW = datetime(2026, 10, 5, 18, tzinfo=UTC)
+
+
+def wording(en: str, cn: str, tw: str) -> dict[str, str]:
+    return {"en": en, "zh_cn": cn, "zh_tw": tw}
+
+
+def bundle(*, prices: bool = True) -> StrategyBundle:
+    evidence: list[dict[str, Any]] = []
+    metrics: list[dict[str, Any]] = []
+    subjects = []
+    descriptions = (
+        "A cooperative orchard puzzle with short sessions.",
+        "A cooperative factory puzzle with longer sessions.",
+        "A competitive orchard strategy with longer sessions.",
+    )
+    for i, title in enumerate(("Orchard Relay", "Brass Conveyor", "Harvest Rival")):
+        subject_id, identity = f"subject-{i}", f"IGDB:{100 + i}"
+        original_hash = str(i) * 64
+        subjects.append(
+            {
+                "subject_id": subject_id,
+                "title": title,
+                "role": "target" if i == 0 else "direct_competitor",
+                "original_sha256": original_hash,
+                "original_report_id": "report-" + str(i) * 12,
+                "identity": identity,
+                "selection_reason": "Selected by the user for the puzzle audience.",
+            }
+        )
+        for kind in ("positioning", "price"):
+            if kind == "price" and (not prices or i == 2):
+                continue
+            eid = f"e-{i}-{kind}"
+            if kind == "positioning":
+                statement = descriptions[i]
+            else:
+                price = ("20.00", "30.00")[i]
+                statement = json.dumps(
+                    {
+                        "country": "US",
+                        "shop": {"id": 61, "name": "Steam"},
+                        "price": {
+                            "amount": price,
+                            "amountInt": int(Decimal(price) * 100),
+                            "currency": "USD",
+                        },
+                        "regular": {
+                            "amount": price,
+                            "amountInt": int(Decimal(price) * 100),
+                            "currency": "USD",
+                        },
+                        "cut": 0,
+                        "voucher": None,
+                        "platforms": [{"id": 1, "name": "Windows"}],
+                        "drm": [],
+                        "timestamp": NOW.isoformat(),
+                        "expiry": None,
+                        "url": f"https://example.com/offer/{i}",
+                    }
+                )
+                metrics.append(
+                    {
+                        "metric_id": f"m-{i}",
+                        "subject_id": subject_id,
+                        "evidence_id": eid,
+                        "name": "dated_price",
+                        "value": price,
+                        "currency": "USD",
+                        "region": "US",
+                        "platform": "Windows",
+                        "product": identity,
+                        "shop": "itad-shop-61",
+                        "observed_at": NOW.isoformat(),
+                        "nature": "observed",
+                    }
+                )
+            evidence.append(
+                {
+                    "evidence_id": eid,
+                    "subject_id": subject_id,
+                    "source_id": f"s-{i}-{kind}",
+                    "source_url": f"https://example.com/game/{i}/{kind}",
+                    "attribution": "Original synthetic material",
+                    "original_fact_id": f"fact-{i}-{kind}",
+                    "locator": f"/{kind}",
+                    "section": "product_positioning"
+                    if kind == "positioning"
+                    else "pricing_and_promotions",
+                    "statement": statement,
+                    "observed_at": NOW.isoformat(),
+                    "retrieved_at": NOW.isoformat(),
+                    "time_basis": "source_observation"
+                    if kind == "price"
+                    else "retrieved_snapshot",
+                    "original_sha256": original_hash,
+                    "content_sha256": hashlib.sha256(statement.encode()).hexdigest(),
+                    "nature": "source_fact",
+                    "reading_extent": "retained_fact",
+                    "model_allowed": True,
+                    "web_allowed": True,
+                    "pdf_allowed": True,
+                }
+            )
+    return StrategyBundle.model_validate_json(
+        json.dumps(
+            {
+                "scope": {
+                    "purpose": "Evaluate positioning for a publisher discussion",
+                    "platform": "Windows",
+                    "region": "US",
+                    "as_of": NOW.isoformat(),
+                    "subjects": subjects,
+                },
+                "evidence": evidence,
+                "metrics": metrics,
+                "limitations": ["Original synthetic cases; no population inference."],
+                "synthetic": True,
+            }
+        )
+    )
+
+
+def synthesis() -> StrategySynthesisContent:
+    finding = {
+        "finding_id": "finding-position",
+        "section": "product_positioning",
+        "kind": "analysis_judgement",
+        "text": wording(
+            "Short cooperative sessions are a positioning hypothesis.",
+            "短时合作体验是一项定位假设。",
+            "短時合作體驗是一項定位假設。",
+        ),
+        "rationale": wording(
+            "The selected descriptions distinguish session length and cooperation.",
+            "所选描述在时长与合作方式上存在差异。",
+            "所選描述在時長與合作方式上存在差異。",
+        ),
+        "subject_ids": ["subject-0", "subject-1", "subject-2"],
+        "supports": ["e-0-positioning", "e-1-positioning"],
+        "counterevidence": ["e-2-positioning"],
+        "confidence": "limited",
+        "limitations": wording(
+            "Descriptions do not establish demand.",
+            "产品描述不能证明需求。",
+            "產品描述不能證明需求。",
+        ),
+        "condition": None,
+        "validation_metric": None,
+        "stop_condition": None,
+        "priority": None,
+    }
+    rejected = {
+        **finding,
+        "finding_id": "finding-rejected",
+        "text": wording(
+            "This game will dominate the market.",
+            "该游戏将主导市场。",
+            "該遊戲將主導市場。",
+        ),
+    }
+    return StrategySynthesisContent.model_validate_json(
+        json.dumps(
+            {
+                "findings": [finding, rejected],
+                "executive_finding_ids": ["finding-position", "finding-rejected"],
+            }
+        )
+    )
+
+
+class FakeResponses:
+    def __init__(self) -> None:
+        self.calls: list[dict[str, Any]] = []
+
+    def parse(self, **kwargs: Any) -> SimpleNamespace:
+        self.calls.append(kwargs)
+        if kwargs["text_format"] is StrategySynthesisContent:
+            return SimpleNamespace(output_parsed=synthesis())
+        assert kwargs["text_format"] is StrategyReviewContent
+        draft = json.loads(kwargs["input"])["draft"]
+        return SimpleNamespace(
+            output_parsed=StrategyReviewContent.model_validate_json(
+                json.dumps(
+                    {
+                        "decisions": [
+                            {
+                                "finding_id": row["finding_id"],
+                                "status": "reject"
+                                if row["finding_id"] == "finding-rejected"
+                                else "limited",
+                                "reason": wording(
+                                    "Descriptions support comparison, "
+                                    "not market demand.",
+                                    "描述支持比较，但不能证明市场需求。",
+                                    "描述支持比較，但不能證明市場需求。",
+                                ),
+                                "checked_evidence_ids": [
+                                    *row["supports"],
+                                    *row["counterevidence"],
+                                ],
+                            }
+                            for row in draft["findings"]
+                        ],
+                        "limitations": wording(
+                            "Only the selected descriptions were available.",
+                            "仅有所选产品描述。",
+                            "僅有所選產品描述。",
+                        ),
+                    }
+                )
+            )
+        )
+
+
+def saved() -> tuple[SavedStrategy, FakeResponses]:
+    fake = FakeResponses()
+    result = generate_strategy(
+        bundle(),
+        client=cast(OpenAIClient, SimpleNamespace(responses=fake)),
+        model="synthetic-model",
+        run_id=UUID(int=51),
+        clock=lambda: NOW,
+        check=lambda: None,
+    )
+    return result, fake
+
+
+def test_two_roles_and_rejection_closes_summary() -> None:
+    result, fake = saved()
+    assert len(fake.calls) == 2
+    assert [f.finding_id for f in result.artifact.accepted] == ["finding-position"]
+    assert result.artifact.executive == result.artifact.accepted
+    assert "draft" not in json.loads(fake.calls[0]["input"])
+    assert json.loads(fake.calls[1]["input"])["draft"]["findings"][1]["finding_id"] == (
+        "finding-rejected"
+    )
+    assert SavedStrategy.model_validate_json(result.model_dump_json()) == result
+
+
+def test_independent_price_geometry_and_missing_row() -> None:
+    matrix, price = figures(bundle())
+    assert matrix.kind == "positioning_matrix"
+    assert price.kind == "price_bars"
+    assert price.axis_max == Decimal("30")
+    assert [r.extent for r in price.rows] == [667, 1000, None]
+    assert [r.relative_to_target_percent for r in price.rows] == [
+        Decimal("0"),
+        Decimal("50"),
+        None,
+    ]
+    assert price.rows[2].value is None
+    assert price.rows[2].missing_reason == "not_comparable"
+    assert price.rows[0].evidence_ids == ("e-0-price",)
+
+
+def test_missing_prices_do_not_force_price_figure() -> None:
+    result = figures(bundle(prices=False))
+    assert [f.kind for f in result] == ["positioning_matrix"]
+
+
+@pytest.mark.parametrize(
+    ("key", "value"),
+    [
+        ("value", "200"),
+        ("currency", "EUR"),
+        ("region", "GB"),
+        ("platform", "PlayStation"),
+        ("product", "IGDB:999"),
+        ("shop", "itad-shop-35"),
+        ("subject_id", "subject-1"),
+        ("evidence_id", "unknown"),
+        ("observed_at", "2026-10-04T18:00:00Z"),
+        ("nature", "estimated"),
+    ],
+)
+def test_metric_source_mismatch_rejected(key: str, value: str) -> None:
+    data = bundle().model_dump(mode="json")
+    data["metrics"][0][key] = value
+    with pytest.raises(ValidationError):
+        StrategyBundle.model_validate_json(json.dumps(data))
+
+
+def test_no_model_permission_propagates_to_metrics() -> None:
+    data = bundle().model_dump(mode="json")
+    data["evidence"][1]["model_allowed"] = False
+    selected = StrategyBundle.model_validate_json(json.dumps(data))
+    visible = selected.model_input()
+    assert "e-0-price" not in json.dumps(visible)
+    assert len(figures(selected)) == 2  # Display permission is independently retained.
+
+
+def test_no_export_permission_excludes_dependent_figure_value() -> None:
+    data = bundle().model_dump(mode="json")
+    data["evidence"][1]["pdf_allowed"] = False
+    selected = StrategyBundle.model_validate_json(json.dumps(data))
+    assert [f.kind for f in figures(selected)] == ["positioning_matrix"]
+
+
+def test_tampered_geometry_and_manifest_rejected() -> None:
+    result, _ = saved()
+    data = result.model_dump(mode="json")
+    data["figures"][1]["rows"][0]["extent"] = 900
+    with pytest.raises(ValidationError):
+        SavedStrategy.model_validate_json(json.dumps(data))
+    data = result.model_dump(mode="json")
+    data["artifact"]["roles"][1]["input_sha256"] = "0" * 64
+    with pytest.raises(ValidationError):
+        SavedStrategy.model_validate_json(json.dumps(data))
+
+
+def test_language_numeric_change_rejected() -> None:
+    with pytest.raises(ValidationError):
+        Wording(en="Price 20", zh_cn="价格 30", zh_tw="價格 20")
