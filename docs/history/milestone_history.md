@@ -7,9 +7,14 @@ Status: bounded historical entries and compatibility navigation. The [handoff](.
 [Primary record](../project/model-cost-recovery.md) records the 30-second
 translation timeout and held global slot, SC14 operator reconciliation, bounded
 background response lookup, exact profiles and precise EN/简/繁 errors.
-Focused local/native/browser acceptance passed; Git/material CI and production
-recovery remain pending. Original failures and unknown provider binding/usage
-remain explicit. B/A–D stays paused; no new live generation or account reset.
+Materiald91db838/correction2f49813 and evidencef321565 were pushed by direct
+fast-forward. Full CI37441025226 passed11611 backend/two existing skips, complete
+typing/Ruff/CLI,1257 frontend and162 extension cases plus required builds.
+Renderdep-db2bt1mq1p3s73egjpb0 shows2f49813 Live. Two bounded provider GETs and the
+October6 09:39Z corrected readonly DB check matched all34 exact-original units;
+frozen usage cost2147675 usd_nano. The first DB helper failure is retained.
+Production SC12 still holds the slot: migration/reconciliation NOT RUN.
+B/A–D stays paused; no new live generation, credential reuse or account reset.
 
 ## October6 UTC — Sekiro title-binding repair
 

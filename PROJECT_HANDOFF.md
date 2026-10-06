@@ -7,13 +7,18 @@ This is a rolling snapshot, not an append-only history. Start with [AGENTS](AGEN
 ## Fresh authority and baseline
 
 October6: [model cost recovery](docs/project/model-cost-recovery.md) is the
-current user-prioritized repair; B and A–D remain paused. Isolated SC14 recovery,
-exact profiles, once-only settlement/counters/original preservation, bounded
-background transport and precise three-language messages passed local acceptance.
-Production remains last-observed SC12 with an uncertain translation holding its
-sole execution slot; exact provider binding/usage and controlled adoption/recovery
-remain pending. Git/material CI follow-through has not yet completed.
-No new real model call, credential reuse, account reset or report deletion.
+current user-prioritized repair; B and A–D remain paused. Materiald91db838 plus
+inventory correction2f49813 were fast-forwarded and pushed; full CI37441025226
+passed11611 backend/two existing skips, dual typing/Ruff/guarded CLI,1257 frontend
+and162 extension tests with required builds. Isolated SC14/operator/counter and
+three-language browser acceptance passed. Renderdep-db2bt1mq1p3s73egjpb0 shows
+2f49813 Live. Evidence updates throughf321565 are pushed.
+Two authorized provider GETs plus October6 09:39Z readonly production comparison
+matched all34 translation units to the exact original; frozen usage cost2147675
+usd_nano. Production remains SC12, uncertain/slot-held, active1/max1; migration
+and reconciliation have NOT RUN. Fresh credentials were removed after each read.
+No new model generation, account reset or report deletion. After restoration,
+the inherited Sekiro edition guard precedes durable multiuser scheduling/cost work.
 
 Earlier October6: user-prioritized [Sekiro source binding repair](docs/project/sekiro-source-binding.md)
 now interrupts B, whose uncommitted checkpoint and paused A–D Goal are preserved.
