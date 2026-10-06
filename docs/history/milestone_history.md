@@ -2,6 +2,16 @@
 
 Status: bounded historical entries and compatibility navigation. The [handoff](../../PROJECT_HANDOFF.md) owns current adopted facts. Historical approvals/windows cannot be inherited.
 
+## October6 UTC — Model terminal execution evidence
+
+[Primary record](../project/durable-research-scheduling.md) records compatible
+SC15 terminal evidence and occupancy release while preserving monetary holds.
+Local migration/rollback, restricted permissions, late settlement, concurrent
+release and real translation/strategy service checks passed with synthetic data.
+The final late-write guard and bounded SQL-lock contention regression also passed.
+Material delivery/CI is pending. Production stays SC14/max1; independent unknown
+capacity and durable fair scheduling remain open. B/A–D remains paused.
+
 ## October6 UTC — Inherited Sekiro catalog and supplement repair
 
 [Primary record](../project/sekiro-source-binding.md) extends the finite same-AppID

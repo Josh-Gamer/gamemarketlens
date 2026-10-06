@@ -101,7 +101,8 @@ def _password_catalog(connection: Connection, revision: str) -> None:
     native = revision == "gml-security-v4-native"
     visual = revision == "gml-security-v6-native-visual"
     discovery_recovery = revision == "gml-security-v7-discovery-recovery"
-    model_recovery = revision == "gml-security-v14-model-recovery"
+    model_execution = revision == "gml-security-v15-model-execution"
+    model_recovery = model_execution or revision == "gml-security-v14-model-recovery"
     strategy = model_recovery or revision == "gml-security-v13-strategic-research"
     visual_read = strategy or revision == "gml-security-v12-visual-read"
     language_versions = visual_read or revision == "gml-security-v11-language-versions"
@@ -436,6 +437,26 @@ def _password_catalog(connection: Connection, revision: str) -> None:
             raise DisablementError("denied")
         snapshot = {"base": snapshot, "model_recovery": next(iter(result.values()))}
         expected = model_recovery_catalog.MODEL_RECOVERY_CATALOG_SHA256
+    if model_execution:
+        from game_market_intel.storage.postgresql import (
+            model_execution_catalog,
+            model_execution_schema,
+        )
+
+        query = model_execution_catalog.CATALOG_SQL
+        result = connection.execute(
+            query.replace(":tables", "%(tables)s").replace(
+                ":functions", "%(functions)s"
+            ),
+            {
+                "tables": list(model_execution_schema.TABLES),
+                "functions": list(model_execution_schema.FUNCTIONS),
+            },
+        ).fetchone()
+        if result is None:
+            raise DisablementError("denied")
+        snapshot = {"base": snapshot, "model_execution": next(iter(result.values()))}
+        expected = model_execution_catalog.MODEL_EXECUTION_CATALOG_SHA256
     if catalog_fingerprint(snapshot) != expected:
         raise DisablementError("denied")
 
@@ -555,6 +576,7 @@ def admit_operator(connection: Connection, request: DisablementRequest) -> None:
         "gml-security-v12-visual-read",
         "gml-security-v13-strategic-research",
         "gml-security-v14-model-recovery",
+        "gml-security-v15-model-execution",
     }:
         _password_catalog(connection, revision)
     elif revision in {REVISION, "r4it0016"}:

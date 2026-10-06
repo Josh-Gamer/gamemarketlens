@@ -80,6 +80,7 @@ def transition_research_session_policy(
         "gml-security-v12-visual-read",
         "gml-security-v13-strategic-research",
         "gml-security-v14-model-recovery",
+        "gml-security-v15-model-execution",
     } or (
         (
             revision
@@ -101,6 +102,7 @@ def transition_research_session_policy(
                 "gml-security-v12-visual-read",
                 "gml-security-v13-strategic-research",
                 "gml-security-v14-model-recovery",
+                "gml-security-v15-model-execution",
             }
         )
         != (type(revalidation) is PasswordRevalidationAdoption)

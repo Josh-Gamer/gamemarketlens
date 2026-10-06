@@ -27,6 +27,10 @@ from game_market_intel.research_reports.cost_policy import (
     ResearchCostUnavailable,
     ResearchCostUncertain,
 )
+from game_market_intel.research_reports.model_execution import (
+    ModelExecutionFactory,
+    ModelExecutionRecorder,
+)
 from game_market_intel.storage.postgresql.password_authorization import (
     require_transaction_authorization,
 )
@@ -108,6 +112,7 @@ class ResearchCostOperation:
     policy: ResearchCostPolicy
     context: ControlledResearchExecution | None = None
     authorization: BusinessSessionAuthorization | None = None
+    execution: ModelExecutionRecorder | None = None
 
 
 class ResearchCostAdmission:
@@ -118,7 +123,9 @@ class ResearchCostAdmission:
         controlled: ControlledResearchAdmission | None = None,
         context: ControlledResearchExecution | None = None,
         availability: bool = False,
+        execution_factory: ModelExecutionFactory | None = None,
     ) -> None:
+        self._execution_factory = execution_factory
         self._uow_factory = uow_factory
         self._controlled, self._context = controlled, context
         self._availability = availability
@@ -129,7 +136,10 @@ class ResearchCostAdmission:
         if self._context is not None:
             raise ResearchCostUnavailable()
         return ResearchCostAdmission(
-            self._uow_factory, controlled=controlled, availability=self._availability
+            self._uow_factory,
+            controlled=controlled,
+            availability=self._availability,
+            execution_factory=self._execution_factory,
         )
 
     def for_execution(
@@ -143,6 +153,7 @@ class ResearchCostAdmission:
             controlled=self._controlled,
             context=context,
             availability=self._availability,
+            execution_factory=self._execution_factory,
         )
 
     def authorize_source(self, owner: UUID) -> None:
@@ -180,6 +191,12 @@ class ResearchCostAdmission:
                         # The existing durable operation PK rejects reuse even
                         # after close, process restart, deployment or sign-in.
                         operation = joint.one_root.operation_id
+                proof = current_authorization()
+                recorder = (
+                    self._execution_factory(operation, owner, proof)
+                    if self._execution_factory is not None
+                    else None
+                )
                 result = uow.research_cost.command(operation, "reserve", policy=policy)
                 if result != {
                     "outcome": "reserved",
@@ -193,7 +210,7 @@ class ResearchCostAdmission:
             # Commit/close uncertainty must never yield an executable operation.
             raise ResearchCostUnavailable() from None
         return ResearchCostOperation(
-            operation, owner, policy, self._context, current_authorization()
+            operation, owner, policy, self._context, proof, recorder
         )
 
     def _command(
@@ -262,6 +279,8 @@ class ResearchCostAdmission:
     def close(self, operation: ResearchCostOperation) -> None:
         try:
             self._command(operation, "close", "closed")
+            if operation.execution is not None:
+                operation.execution.finish()
         except Exception:
             raise ResearchCostUncertain() from None
 

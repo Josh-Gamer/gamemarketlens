@@ -23,6 +23,7 @@ from game_market_intel.research_reports.cost_policy import (
     ResearchCostUncertain,
 )
 from game_market_intel.research_reports.cost_provider import ProviderResponseMetadata
+from game_market_intel.research_reports.model_execution import ModelExecutionFactory
 from game_market_intel.research_reports.providers.openai_provider import OpenAIClient
 from game_market_intel.research_reports.strategy_agents import generate_strategy
 from game_market_intel.research_reports.strategy_contract import fingerprint
@@ -111,7 +112,9 @@ class _Execution:
                     raise ResearchCostUnavailable()
                 commit_attempted = True
                 uow.commit()
-                return receipt
+            if action in {"complete", "fail"} and operation.execution is not None:
+                operation.execution.finish()
+            return receipt
         except Exception:
             if commit_attempted:
                 raise ResearchCostUncertain() from None
@@ -145,8 +148,10 @@ class OwnedStrategyService:
         *,
         clock: Callable[[], datetime] = lambda: datetime.now(UTC),
         new_id: Callable[[], UUID] = uuid4,
+        execution_factory: ModelExecutionFactory | None = None,
     ) -> None:
         self._factory, self._clock, self._new_id = factory, clock, new_id
+        self._execution_factory = execution_factory
 
     def read(
         self, owner: UUID, report_id: str, *, run_id: UUID | None = None
@@ -196,6 +201,11 @@ class OwnedStrategyService:
             raise ResearchCostUnavailable()
         started = time.monotonic()
         run_id = self._new_id()
+        recorder = (
+            self._execution_factory(run_id, owner, proof)
+            if self._execution_factory is not None
+            else None
+        )
         binding = fingerprint([str(owner), request.model_dump(mode="json")])
         commit_attempted = False
         try:
@@ -236,7 +246,13 @@ class OwnedStrategyService:
             if commit_attempted:
                 raise ResearchCostUncertain() from None
             raise
-        operation = ResearchCostOperation(run_id, owner, plan.cost, authorization=proof)
+        operation = ResearchCostOperation(
+            run_id,
+            owner,
+            plan.cost,
+            authorization=proof,
+            execution=recorder,
+        )
         execution = _Execution(self._factory, report_id, binding, plan, operation)
 
         def check() -> None:

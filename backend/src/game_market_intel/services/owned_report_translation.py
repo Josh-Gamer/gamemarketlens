@@ -26,6 +26,7 @@ from game_market_intel.research_reports.cost_provider import (
 )
 from game_market_intel.research_reports.joint_report import JointReportExport
 from game_market_intel.research_reports.joint_translation import translate_joint_report
+from game_market_intel.research_reports.model_execution import ModelExecutionFactory
 from game_market_intel.research_reports.original_report_language import (
     original_has_language,
 )
@@ -125,7 +126,9 @@ class _Execution:
                     raise ResearchCostUnavailable()
                 commit_attempted = True
                 uow.commit()
-                return result.receipt
+            if action in {"complete", "fail"} and operation.execution is not None:
+                operation.execution.finish()
+            return result.receipt
         except Exception:
             if commit_attempted:
                 raise ResearchCostUncertain() from None
@@ -155,8 +158,10 @@ class OwnedReportTranslationService:
         *,
         clock: Callable[[], datetime] = lambda: datetime.now(UTC),
         new_id: Callable[[], UUID] = uuid4,
+        execution_factory: ModelExecutionFactory | None = None,
     ) -> None:
         self._factory, self._clock, self._new_id = factory, clock, new_id
+        self._execution_factory = execution_factory
 
     def read(self, owner: UUID, report_id: str) -> TranslationView:
         """Read-only reconciliation; never reserve, dispatch or retry."""
@@ -311,6 +316,11 @@ class OwnedReportTranslationService:
             ):
                 return initial
         attempt_id = self._new_id()
+        recorder = (
+            self._execution_factory(attempt_id, owner, proof)
+            if self._execution_factory is not None
+            else None
+        )
         commit_attempted = False
         try:
             with self._factory(owner) as uow:
@@ -366,7 +376,11 @@ class OwnedReportTranslationService:
                 raise ResearchCostUncertain() from None
             raise
         operation = ResearchCostOperation(
-            attempt_id, owner, policy, authorization=proof
+            attempt_id,
+            owner,
+            policy,
+            authorization=proof,
+            execution=recorder,
         )
         execution = _Execution(self._factory, binding, operation, language=language)
 

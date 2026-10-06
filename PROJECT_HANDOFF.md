@@ -31,8 +31,14 @@ passed. New hosted generation and PDF download remain unrun. Automatic Render
 'dep-db2dur6q1p3s73ej5dt0' at f0258a5 was observed Deploy succeeded/Live on
 October6, deployed11:45:48Z and live11:47:03Z; no manual deploy/config action.
 [Primary repair record](docs/project/sekiro-source-binding.md) retains all failures
-and boundaries. Next is durable multiuser scheduling/cost,
-including separation of financial holds from execution occupancy; B/A–D stays paused.
+and boundaries. The first [execution-accounting layer](docs/project/durable-research-scheduling.md)
+passed local SC15 migration/rollback, restricted profile, terminal release,
+late-settlement/concurrency and real-service synthetic checks on October6.
+Money stays held after proved termination releases its slot; unknown work still
+retains occupancy. Focused142 cases,39-file typing and43-file static checks passed.
+Material Git/CI delivery is pending on codex/durable-research-scheduling.
+Production remains SC14/max1; independent unknown-risk capacity, durable fair queue,
+restart recovery and multiuser capacity acceptance remain open. B/A–D stays paused.
 
 Earlier October6: user-prioritized [Sekiro source binding repair](docs/project/sekiro-source-binding.md)
 now interrupts B, whose uncommitted checkpoint and paused A–D Goal are preserved.

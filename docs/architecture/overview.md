@@ -39,8 +39,16 @@ stage permit, then retrieves that same response within bounded polling. Operatio
 stage and canonical request digest correlate provider diagnostics. Unknown usage
 retains its reservation. SC14 adds operator-only exact-state reconciliation of
 verified usage and precise availability reasons; it grants no accounts or source
-permissions. See [implementation and recovery evidence](../project/model-cost-recovery.md);
-the runtime baseline still owns actual schema adoption.
+permissions. The compatible SC15 execution-evidence layer durably binds each
+request before dispatch and records exact remote termination independently of
+usage. Once the local operation is closed and every dispatched stage is proved
+terminal, it can release execution occupancy while retaining monetary holds.
+Late reviewed settlement cannot decrement a different task's slot. Unknown,
+queued or running responses retain occupancy in this layer; independent unknown
+risk limits and durable fair queueing are separate work. See
+[recovery evidence](../project/model-cost-recovery.md) and
+[execution accounting](../project/durable-research-scheduling.md).
+The runtime baseline owns actual schema adoption; startup never runs migrations.
 
 ## Interface preferences
 

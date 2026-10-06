@@ -105,6 +105,7 @@ def diagnostic_provider_response(metadata: ProviderResponseMetadata) -> None:
             provider_elapsed_ms=metadata.elapsed_ms,
             provider_http_status=metadata.http_status,
             transport_outcome=metadata.transport_outcome,
+            execution_evidence=metadata.execution_evidence,
         )
 
 

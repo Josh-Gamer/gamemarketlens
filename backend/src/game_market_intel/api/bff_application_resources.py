@@ -74,6 +74,10 @@ from game_market_intel.research_reports.controlled_research import (
     ControlledResearchAdmission,
 )
 from game_market_intel.research_reports.joint_contract import STREAMS, Stream
+from game_market_intel.research_reports.model_execution import (
+    ExecutionKind,
+    ModelExecutionFactory,
+)
 from game_market_intel.research_reports.providers.openai_provider import (
     OpenAIClient,
 )
@@ -108,6 +112,9 @@ from game_market_intel.sources.wikidata_game_profile import (
 from game_market_intel.storage.postgresql.configuration import parse_postgresql_url
 from game_market_intel.storage.postgresql.engine import create_postgresql_engine
 from game_market_intel.storage.postgresql.joint_sources import JointSourceAdmission
+from game_market_intel.storage.postgresql.model_execution_admission import (
+    BoundModelExecution,
+)
 from game_market_intel.storage.postgresql.password_recovery_catalog import (
     admit_password_receiver,
     require_policy_configuration,
@@ -315,6 +322,7 @@ class BffApplicationResources:
         self._translation_schema = False
         self._language_versions_schema = False
         self._strategy_schema = self._model_recovery_schema = False
+        self._model_execution_schema = False
         self._joint_schema = False
         self._itad_schema = False
         self._opencritic_schema = False
@@ -367,7 +375,13 @@ class BffApplicationResources:
                 admitted_profile = await await_worker(
                     lambda: admit_application_database(engine, category)
                 )
-                # These are capability profiles, not Alembic migration observations.
+                # SC15 keeps SC14's source/account capabilities. Its exact catalog
+                # was checked above; only its new execution recorder is enabled.
+                if admitted_profile == "gml-security-v15-model-execution":
+                    if category == "authenticated":
+                        self._model_execution_schema = True
+                    admitted_profile = "gml-security-v14-model-recovery"
+                # Capability profiles are distinct from Alembic observations.
                 admitted_revision = (
                     "r5na0027"
                     if admitted_profile
@@ -562,6 +576,20 @@ class BffApplicationResources:
             authenticated = AuthenticatedPostgresqlSessionFactory(
                 create_postgresql_session_factory(engines[0])
             )
+
+            def execution_factory(kind: ExecutionKind) -> ModelExecutionFactory | None:
+                if not self._model_execution_schema:
+                    return None
+                return lambda operation, owner, authorization: BoundModelExecution(
+                    lambda task_owner: PostgresqlAuthenticatedPersistenceUnitOfWork(
+                        authenticated, owner_user_id=task_owner, revalidate=revalidate
+                    ),
+                    kind,
+                    operation,
+                    owner,
+                    authorization,
+                )
+
             trial_config = (
                 None if self._controlled is None else self._controlled.config.trial
             )
@@ -581,6 +609,7 @@ class BffApplicationResources:
                 ),
                 controlled=self._controlled,
                 availability=self._model_recovery_schema,
+                execution_factory=execution_factory("research"),
             )
             if self._joint_schema:
                 self._joint_sources = JointSourceAdmission(
@@ -740,6 +769,7 @@ class BffApplicationResources:
                             authenticated, owner_user_id=owner, revalidate=revalidate
                         ),
                         clock=self._factories.utc_clock,
+                        execution_factory=execution_factory("translation"),
                     ),
                     translation_client,
                     language_versions=self._language_versions_schema,
@@ -774,6 +804,7 @@ class BffApplicationResources:
                             authenticated, owner_user_id=owner, revalidate=revalidate
                         ),
                         clock=self._factories.utc_clock,
+                        execution_factory=execution_factory("strategy"),
                     ),
                     strategy_client,
                 )
@@ -837,6 +868,7 @@ class BffApplicationResources:
             self._translation_schema = False
             self._language_versions_schema = False
             self._strategy_schema = self._model_recovery_schema = False
+            self._model_execution_schema = False
             self._password_gateway = None
             self._itad_schema = False
             self._opencritic_schema = False

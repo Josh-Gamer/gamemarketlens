@@ -23,6 +23,10 @@ from game_market_intel.research_reports.cost_policy import (
     ResearchCostUnavailable,
     ResearchCostUncertain,
 )
+from game_market_intel.research_reports.model_execution import (
+    ModelRequestBinding,
+    bound_observation,
+)
 from game_market_intel.research_reports.model_recovery import canonical_sha256
 from game_market_intel.research_reports.providers.openai_provider import (
     OpenAIClient,
@@ -62,6 +66,7 @@ class ProviderResponseMetadata:
     started_at: str | None = None
     elapsed_ms: int | None = None
     http_status: int | None = None
+    execution_evidence: Literal["recorded", "unverified", "failed"] | None = None
     transport_outcome: Literal["response", "timeout", "http_error", "unknown"] = (
         "response"
     )
@@ -201,16 +206,43 @@ class CostBoundOpenAIClient:
         }
         policy.check_request(stage, request)
         self._admission.dispatch(self._operation, stage)
-        # Dispatch commit is confirmed above; this is the only external attempt.
+        binding = ModelRequestBinding(
+            operation_id=operation.operation_id,
+            stage=stage,
+            model=policy.model,
+            request_sha256=request_sha256,
+        )
+        execution = operation.execution
+        if execution is not None:
+            execution.register(binding)
+        # Both dispatch and execution registration must commit before the POST.
         provider_request_id: str | None = None
         http_status: int | None = None
         started_at = datetime.now(UTC).isoformat()
         started = time.monotonic()
+        response_id: str | None = None
+        observed_status: str | None = None
+        execution_evidence: Literal["recorded", "unverified", "failed"] | None = None
 
         def observe(
             raw: object,
             outcome: Literal["response", "timeout", "http_error", "unknown"],
         ) -> None:
+            nonlocal observed_status, execution_evidence
+            if execution is not None:
+                evidence = bound_observation(binding, raw, response_id=response_id)
+                if evidence is None:
+                    execution_evidence = "unverified"
+                elif evidence.status != observed_status:
+                    # At most one write per observed state; no receipt-write retry.
+                    observed_status = evidence.status
+                    try:
+                        execution.observe(evidence)
+                        execution_evidence = "recorded"
+                    except Exception:
+                        # Still settle independently verified usage below. Otherwise
+                        # the durable unknown hold stays; report the receipt failure.
+                        execution_evidence = "failed"
             if self._on_response is None:
                 return
             metadata = ProviderResponseMetadata(
@@ -236,6 +268,7 @@ class CostBoundOpenAIClient:
                 if type(http_status) is int and 100 <= http_status <= 599
                 else None,
                 transport_outcome=outcome,
+                execution_evidence=execution_evidence,
             )
             try:
                 self._on_response(metadata)

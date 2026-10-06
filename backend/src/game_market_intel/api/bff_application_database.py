@@ -25,6 +25,16 @@ from game_market_intel.storage.postgresql.joint_recovery_catalog import (
     JOINT_RECOVERY_SECURITY_CONTRACT,
     admit_joint_recovery_catalog,
 )
+from game_market_intel.storage.postgresql.model_execution_catalog import (
+    MODEL_EXECUTION_SECURITY_CONTRACT,
+    admit_model_execution_catalog,
+)
+from game_market_intel.storage.postgresql.model_execution_schema import (
+    FUNCTIONS as MODEL_EXECUTION_FUNCTIONS,
+)
+from game_market_intel.storage.postgresql.model_execution_schema import (
+    TABLES as MODEL_EXECUTION_TABLES,
+)
 from game_market_intel.storage.postgresql.model_recovery_catalog import (
     MODEL_RECOVERY_SECURITY_CONTRACT,
     admit_model_recovery_catalog,
@@ -302,7 +312,7 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                     "'DELETE,TRUNCATE,TRIGGER') "
                     "FROM pg_catalog.pg_class c JOIN pg_catalog.pg_namespace n "
                     "ON n.oid=c.relnamespace WHERE n.nspname='gmi' "
-                    "AND c.relkind IN ('r','p','v','m','f') ORDER BY c.relname LIMIT 54"
+                    "AND c.relkind IN ('r','p','v','m','f') ORDER BY c.relname LIMIT 56"
                 )
             ).all()
             from game_market_intel.storage.postgresql.discovery_recovery_schema import (
@@ -336,6 +346,7 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
             )
 
             private_rows = any(row[0] == "private_research_members" for row in tables)
+            execution_profile = False
             trial_tables = PRIVATE_TABLES if private_rows else TRIAL_TABLES
             trial_functions_set = (
                 PRIVATE_CATALOG_FUNCTIONS if private_rows else TRIAL_FUNCTIONS
@@ -355,7 +366,13 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                     )
 
                     profile = latest_security_profile(connection)
-                    if profile == MODEL_RECOVERY_SECURITY_CONTRACT:
+                    if profile == MODEL_EXECUTION_SECURITY_CONTRACT:
+                        admit_model_execution_catalog(connection)
+                        execution_profile = True
+                        # After exact SC15 admission, inherited structural checks
+                        # use SC14. Additional execution objects are checked below.
+                        profile = MODEL_RECOVERY_SECURITY_CONTRACT
+                    elif profile == MODEL_RECOVERY_SECURITY_CONTRACT:
                         admit_model_recovery_catalog(connection)
                     elif profile == STRATEGY_SECURITY_CONTRACT:
                         admit_strategy_catalog(connection)
@@ -451,6 +468,18 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                 ):
                     raise BffDatabaseAdmissionError()
                 tables = [row for row in tables if row[0] != "model_cost_recoveries"]
+            execution_rows = [row for row in tables if row[0] in MODEL_EXECUTION_TABLES]
+            if bool(execution_rows) != execution_profile:
+                raise BffDatabaseAdmissionError()
+            if execution_rows:
+                if len(execution_rows) != len(MODEL_EXECUTION_TABLES) or any(
+                    tuple(row[1:5]) != ("r", True, True, "gmi_schema_owner")
+                    or row[5]
+                    or row[6]
+                    for row in execution_rows
+                ):
+                    raise BffDatabaseAdmissionError()
+                tables = [row for row in tables if row[0] not in MODEL_EXECUTION_TABLES]
             strategy_tables = {*STRATEGY_TABLES, "strategy_recoveries"}
             strategy_rows = [row for row in tables if row[0] in strategy_tables]
             if strategy_rows:
@@ -573,6 +602,10 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                 )
 
                 admitted_profile = security_profile(connection, revision)
+                if execution_profile:
+                    if admitted_profile != MODEL_EXECUTION_SECURITY_CONTRACT:
+                        raise BffDatabaseAdmissionError()
+                    admitted_profile = MODEL_RECOVERY_SECURITY_CONTRACT
                 # Structural capabilities are a profile, never the physical head.
                 revision = (
                     "r5na0027"
@@ -775,7 +808,9 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                     "WHERE n.nspname='gmi' AND c.relkind='r' AND a.attnum>0 "
                     "AND NOT a.attisdropped ORDER BY c.relname,a.attnum LIMIT "
                     + (
-                        "471"
+                        "487"
+                        if execution_rows
+                        else "471"
                         if model_recovery_rows
                         else "459"
                         if strategy_rows
@@ -837,6 +872,7 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                 | (set(TEST_ACCOUNT_TABLES) if test_account_rows else set())
                 | (strategy_tables if strategy_rows else set())
                 | ({"model_cost_recoveries"} if model_recovery_rows else set())
+                | (set(MODEL_EXECUTION_TABLES) if execution_rows else set())
                 | (trial_tables if trial_rows else set())
             )
             old_columns = [row for row in columns if row[0] not in extension_tables]
@@ -857,7 +893,9 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                     "WHERE n.nspname='gmi' "
                     "ORDER BY p.proname, p.oid LIMIT "
                     + (
-                        "97"
+                        "100"
+                        if execution_profile
+                        else "97"
                         if admitted_profile == MODEL_RECOVERY_SECURITY_CONTRACT
                         else "94"
                         if admitted_profile == STRATEGY_SECURITY_CONTRACT
@@ -903,6 +941,22 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                 if len(marker) != 1 or marker[0][4] or marker[0][5]:
                     raise BffDatabaseAdmissionError()
                 functions = [row for row in functions if row[0] != SECURITY_FUNCTION]
+            if execution_rows:
+                execution_functions = [
+                    row for row in functions if row[0] in MODEL_EXECUTION_FUNCTIONS
+                ]
+                if len(execution_functions) != len(MODEL_EXECUTION_FUNCTIONS):
+                    raise BffDatabaseAdmissionError()
+                for row in execution_functions:
+                    permitted = category == "authenticated" and row[0] in {
+                        "record_model_execution",
+                        "release_model_execution",
+                    }
+                    if row[4] != permitted or row[5] != permitted:
+                        raise BffDatabaseAdmissionError()
+                functions = [
+                    row for row in functions if row[0] not in MODEL_EXECUTION_FUNCTIONS
+                ]
             if model_recovery_rows:
                 model_functions = [
                     row for row in functions if row[0] in MODEL_RECOVERY_FUNCTIONS
@@ -1164,6 +1218,10 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                     != _FUNCTION_SIGNATURES[name]
                 ):
                     raise BffDatabaseAdmissionError()
-            return str(admitted_profile)
+            return (
+                MODEL_EXECUTION_SECURITY_CONTRACT
+                if execution_profile
+                else str(admitted_profile)
+            )
     except Exception:
         raise BffDatabaseAdmissionError() from None
