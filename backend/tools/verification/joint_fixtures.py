@@ -110,7 +110,8 @@ class JointFixtures:
 class JointSdkMock:
     """Synthetic facade preserves raw usage through a real SDK request/response."""
 
-    def __init__(self) -> None:
+    def __init__(self, *, background: bool = False) -> None:
+        self.background = background
         self.requests: list[dict[str, Any]] = []
         self.closed = False
         self.client = OpenAI(
@@ -142,7 +143,8 @@ class JointSdkMock:
         self.requests.append(body)
         assert body["model"] == "gpt-6-luna"
         assert body["store"] is True
-        assert body["stream"] is body["background"] is False
+        assert body["stream"] is False
+        assert body["background"] is self.background
         assert body["tools"] == [] and body["tool_choice"] == "none"
         assert body["reasoning"] == {"effort": "medium", "mode": "standard"}
         assert len(request.content) <= 262144

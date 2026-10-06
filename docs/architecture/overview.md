@@ -49,8 +49,13 @@ SC17 adds authenticated durable FIFO waiting, one active and one waiting request
 per owner, and restart fencing. Waiting holds no database connection or monetary
 reservation. Expiry refunds only undispatched stages; unknown dispatched work
 retains its full hold and risk occupancy. Protected root research, translation
-and strategy share this queue; saved reads and PDF have independent paths. These
-layers require explicit schema and operator adoption; implementation does not
+and strategy share this queue; saved reads and PDF have independent paths.
+Scheduled root factories pass the durable queue flag through the bounded HTTP
+admission layer. Search/identity has a separate short FIFO; a trial-owned source
+acquisition gate settles source permits before releasing its lease for model
+execution. Source uncertainty guards remain enforced. See the bounded
+[concurrency evidence](../project/research-concurrency-acceptance.md).
+These layers require explicit schema and operator adoption; implementation does not
 change production capacity. See
 [recovery evidence](../project/model-cost-recovery.md) and
 [execution accounting](../project/durable-research-scheduling.md).

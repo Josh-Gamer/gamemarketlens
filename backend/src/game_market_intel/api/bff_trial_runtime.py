@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from collections.abc import AsyncIterator, Callable
 from contextlib import asynccontextmanager
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import datetime
 from functools import partial
 from typing import TYPE_CHECKING
@@ -89,6 +89,7 @@ from game_market_intel.services.joint_steam_supplement import (
 from game_market_intel.services.selected_igdb_research_report import (
     SelectedIgdbResearchReportRequest,
 )
+from game_market_intel.services.source_acquisition import SourceAcquisitionGate
 from game_market_intel.storage.postgresql.joint_sources import JointSourceAdmission
 from game_market_intel.storage.postgresql.research_cost import ResearchCostAdmission
 from game_market_intel.storage.postgresql.research_trial import ResearchTrialAdmission
@@ -120,6 +121,7 @@ class BffTrialResearch:
     supplements: JointSteamSupplementRegistry
     artwork: PreparedVisualDelivery | None = None
     discovery_alias_enabled: bool = False
+    source_gate: SourceAcquisitionGate = field(default_factory=SourceAcquisitionGate)
 
     def require_owner(self, owner: UUID) -> None:
         if (
@@ -168,7 +170,11 @@ class BffTrialResearch:
         # Once admitted, a browser disconnect must not abandon token issuance
         # or durable completion. Drain the existing bounded operation; discard
         # its result on cancellation. Provider timeouts and uncertainty still fail.
-        return await await_owned(lambda: self._search_owned(owner, request))
+        return await await_owned(
+            lambda: self.source_gate.identity(
+                lambda: self._search_owned(owner, request)
+            )
+        )
 
     async def _search_owned(
         self, owner: UUID, request: GameIdentityMatchResolveRequest
@@ -589,6 +595,7 @@ class BffTrialResearch:
             monotonic_clock=self.monotonic,
             observation=self.observation,
             supplements=self.supplements,
+            source_gate=self.source_gate,
         )
         return child
 

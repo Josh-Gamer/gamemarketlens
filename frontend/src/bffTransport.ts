@@ -253,7 +253,10 @@ export class BffTransport {
       init.body = body;
     }
     try {
-      return await exchange(operation, path, init, permit, maxResponse, maxResponse === REPORT ? 600_000 : 30_000,
+      // Identity can wait 10 seconds before its unchanged bounded source work.
+      const deadline = operation === "search" || operation === "prepareTrial" ? 45_000 :
+        maxResponse === REPORT ? 600_000 : 30_000;
+      return await exchange(operation, path, init, permit, maxResponse, deadline,
         (response, bytes): BffReply<T> => {
           if (!/^application\/json(?:;\s*charset=utf-8)?$/i.test(response.headers.get("Content-Type") ?? "")) throw new Error("Unexpected response type.");
           if (response.status !== 200 && bytes.byteLength > SMALL) throw new Error("Error response byte budget exceeded.");

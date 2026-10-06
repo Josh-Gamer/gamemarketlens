@@ -62,6 +62,10 @@ from game_market_intel.services.joint_steam_supplement import PreparedSteamSuppl
 from game_market_intel.services.research_report_execution import (
     ResearchReportSyncExecutor,
 )
+from game_market_intel.services.source_acquisition import (
+    SourceAcquisitionGate,
+    SourceAcquisitionLease,
+)
 from game_market_intel.sources.igdb_critic_identity import CriticBoundIgdbProfile
 from game_market_intel.sources.igdb_edition_profile import EditionBoundIgdbProfile
 from game_market_intel.sources.igdb_game_profile import (
@@ -403,7 +407,9 @@ class JointGameEvidenceService:
         source_stop: Callable[[Stream, str, StopReason], None] | None = None,
         source_failure: Callable[[Stream, str, OutcomeReason, Exception], None]
         | None = None,
+        source_gate: SourceAcquisitionGate | None = None,
     ) -> None:
+        self._source_gate = source_gate
         self._auxiliary_conflicts = auxiliary_conflicts and one_root is None
         self._source_stop = source_stop
         self._source_failure = source_failure
@@ -455,8 +461,11 @@ class JointGameEvidenceService:
             self._clock,
             self._executor,
         )
+        source_lease: SourceAcquisitionLease | None = None
         try:
             async with asyncio.timeout(EXECUTION_SECONDS):
+                if self._source_gate is not None:
+                    source_lease = await self._source_gate.acquire()
                 admitted = await execution.run(
                     lambda: self._admission.command(run, "admit"),
                 )
@@ -473,15 +482,20 @@ class JointGameEvidenceService:
                     execution,
                     supplement,
                     require_steam_access_choice=require_steam_access_choice,
+                    source_lease=source_lease,
                 )
         except TimeoutError:
             raise JointStop("deadline") from None
         finally:
-            execution.stop()
-            await execution.run(
-                lambda: self._admission.command(run, "close"),
-                cleanup=True,
-            )
+            try:
+                execution.stop()
+                await execution.run(
+                    lambda: self._admission.command(run, "close"),
+                    cleanup=True,
+                )
+            finally:
+                if source_lease is not None:
+                    source_lease.close()
 
     async def _generate(
         self,
@@ -494,6 +508,7 @@ class JointGameEvidenceService:
         supplement: PreparedSteamSupplement | None = None,
         *,
         require_steam_access_choice: bool = False,
+        source_lease: SourceAcquisitionLease | None = None,
     ) -> JointReportExport | JointInsufficientResult | JointSteamAccessRequired:
         scope = manifest.scope
         canonical_stream = scope.canonical_stream
@@ -910,6 +925,11 @@ class JointGameEvidenceService:
                 raise JointStop("identity_admission")
         if not acquired:
             return JointInsufficientResult(descriptor, outcomes)
+
+        # All source responses/cleanup are settled before another acquisition.
+        # Model execution then proceeds under its independent durable queue slot.
+        if source_lease is not None:
+            source_lease.close()
 
         def model_boundary() -> None:
             execution.check()

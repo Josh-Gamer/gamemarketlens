@@ -1,0 +1,59 @@
+"""Database diagnosis is finite and cannot expose exception, SQL or parameters."""
+
+from types import SimpleNamespace
+
+import pytest
+from sqlalchemy.exc import DBAPIError
+
+from game_market_intel.sources.database_failure_diagnostics import (
+    database_failure_label,
+)
+
+
+class SyntheticDatabaseError(Exception):
+    def __init__(self, state: object, message: str) -> None:
+        self.sqlstate = state
+        self.diag = SimpleNamespace(message_primary=message)
+        super().__init__("PRIVATE_DATABASE_EXCEPTION")
+
+
+@pytest.mark.parametrize(
+    ("state", "expected"),
+    [
+        ("57014", "statement_timeout"),
+        ("55P03", "lock_unavailable"),
+        ("40P01", "deadlock"),
+        ("40001", "serialization_failure"),
+        ("42501", "permission_denied"),
+        ("23505", "unique_conflict"),
+        ("23503", "foreign_key_conflict"),
+        ("23514", "constraint_rejected"),
+        ("P0001", "contract_rejected"),
+        ("08006", "connection_failure"),
+        ("PRIVATE_STATE", "database_unclassified"),
+        (None, "database_unclassified"),
+    ],
+)
+def test_sqlstate_is_classified_without_sql_or_private_message(
+    state: object, expected: str
+) -> None:
+    original = SyntheticDatabaseError(state, "PRIVATE_SERVER_MESSAGE")
+    database = DBAPIError("PRIVATE_SQL", {"password": "PRIVATE_PARAMETER"}, original)
+    wrapper = RuntimeError("PRIVATE_WRAPPER")
+    wrapper.__context__ = database
+    label = database_failure_label(wrapper)
+    assert label == expected and "PRIVATE" not in label
+
+
+def test_only_exact_fixed_server_contract_messages_are_named() -> None:
+    original = SyntheticDatabaseError("P0001", "Trial discovery proof unavailable.")
+    assert database_failure_label(DBAPIError(None, None, original)) == "discovery_proof"
+    original.diag.message_primary += " PRIVATE_SUFFIX"
+    label = database_failure_label(DBAPIError(None, None, original))
+    assert label == "contract_rejected"
+
+
+def test_unrelated_or_cyclic_errors_do_not_gain_database_classification() -> None:
+    first, second = RuntimeError("PRIVATE_A"), RuntimeError("PRIVATE_B")
+    first.__context__, second.__context__ = second, first
+    assert database_failure_label(first) is None

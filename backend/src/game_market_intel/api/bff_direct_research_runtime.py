@@ -266,8 +266,26 @@ class BffDirectResearchRuntime:
         ),
     ) -> JointIdentityData | NativeBindingReview | PurchaseReview:
         self.require_available()
-        if self._trial is None:
+        trial = self._trial
+        if trial is None:
             raise ResearchCostUnavailable()
+        return await await_owned(
+            lambda: trial.source_gate.identity(
+                lambda: self._prepare_trial_owned(owner, request)
+            )
+        )
+
+    async def _prepare_trial_owned(
+        self,
+        owner: UUID,
+        request: (
+            TrialSelection
+            | NeutralTrialSelection
+            | NativeBindingRequest
+            | PurchaseReviewRequest
+        ),
+    ) -> JointIdentityData | NativeBindingReview | PurchaseReview:
+        assert self._trial is not None
         if isinstance(request, NativeBindingRequest):
             from game_market_intel.api.bff_native_binding import review_native_binding
 

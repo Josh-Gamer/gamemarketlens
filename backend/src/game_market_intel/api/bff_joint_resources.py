@@ -30,6 +30,7 @@ from game_market_intel.services.joint_game_evidence import (
 from game_market_intel.services.joint_steam_supplement import (
     JointSteamSupplementRegistry,
 )
+from game_market_intel.services.source_acquisition import SourceAcquisitionGate
 from game_market_intel.storage.postgresql.joint_sources import JointSourceAdmission
 from game_market_intel.storage.postgresql.research_cost import ResearchCostAdmission
 
@@ -47,6 +48,7 @@ def build_joint_direct_runtime(
     monotonic_clock: Callable[[], float],
     observation: BffResearchObservation | None,
     supplements: JointSteamSupplementRegistry | None = None,
+    source_gate: SourceAcquisitionGate | None = None,
 ) -> BffDirectResearchRuntime:
     history.require_available()
     config = controlled.config
@@ -72,6 +74,7 @@ def build_joint_direct_runtime(
             ),
             source_stop=observation.joint_source_stop if observation else None,
             source_failure=observation.joint_source_failure if observation else None,
+            source_gate=source_gate,
         ),
         None
         if config.joint.one_root is not None
@@ -90,7 +93,7 @@ def build_joint_direct_runtime(
         "_trial": None,
         "_cost_operation": None,
         "continuations": None,
-        "admission": BffResearchAdmission(monotonic_clock),
+        "admission": BffResearchAdmission(monotonic_clock, scheduled=cost.scheduled),
         "controlled_research": controlled,
         "_observation": observation,
         "_settings": copy.deepcopy(settings),

@@ -22,6 +22,7 @@ from game_market_intel.authentication.research_session_policy import V2
 from game_market_intel.authentication.session_security import (
     ApplicationSessionTokenCodec,
 )
+from game_market_intel.publication.engine import PdfEngine
 from game_market_intel.storage.postgresql.report_history_models import (
     AutomaticReportArtifactRow,
     AutomaticReportRow,
@@ -35,7 +36,18 @@ from tools.verification.report_translation_execution_cases import Wire
 from tools.verification.research_cost_runtime import closed_factories
 
 
-def verify(resources, output, prepared):
+def verify(
+    resources,
+    output,
+    prepared,
+    *,
+    active_limit=2,
+    read_batches=0,
+    response_delay=0.0,
+    trace_allocations=True,
+):
+    assert active_limit in (1, 2) and read_batches in (0, 4)
+    assert response_delay in (0.0, 3.0)
     admin, runtime, url, roles, receiver, checker, owners = resources
     document, originals = prepared
     original = originals[2]
@@ -126,6 +138,8 @@ def verify(resources, output, prepared):
                 if not release.wait(timeout=25):
                     raise TimeoutError("Synthetic capacity release did not arrive.")
                 assert request["text"]["format"]["name"] == "JointTranslationContent"
+                if response_delay:
+                    time.sleep(response_delay)
                 result = self.response_content(request)
                 result["id"] = "resp_" + request["metadata"][
                     "gml_operation_id"
@@ -191,14 +205,15 @@ def verify(resources, output, prepared):
                 try:
                     deadline = time.monotonic() + 15
                     while (
-                        counts() != (2, 1) or len(observations) != 2
+                        counts() != (active_limit, 3 - active_limit)
+                        or len(observations) != active_limit
                     ) and time.monotonic() < deadline:
                         assert not any(task.done() for task in pending), [
                             task.result().status_code for task in pending if task.done()
                         ]
                         await asyncio.sleep(0.05)
-                    assert counts() == (2, 1), counts()
-                    assert len(observations) == peak == 2
+                    assert counts() == (active_limit, 3 - active_limit), counts()
+                    assert len(observations) == peak == active_limit
                     with admin.begin() as c:
                         c.exec_driver_sql("SET LOCAL lock_timeout='1s'")
                         for table in ("research_cost_control", "research_cost_owners"):
@@ -212,6 +227,19 @@ def verify(resources, output, prepared):
                     ) * 1000
                     assert response.status_code == 200
                     assert response.headers["cache-control"] == "no-store"
+                    read_times = []
+
+                    async def measured_read(item):
+                        before = time.perf_counter()
+                        reply = await client.get(path, headers=item)
+                        duration = (time.perf_counter() - before) * 1000
+                        assert reply.status_code == 200
+                        assert reply.headers["cache-control"] == "no-store"
+                        read_times.append(duration)
+
+                    for _ in range(read_batches):
+                        await asyncio.gather(*(measured_read(item) for item in headers))
+                    measurements["concurrent_saved_read_ms"] = read_times
                     async with httpx.AsyncClient(
                         transport=httpx.ASGITransport(app), base_url=ORIGIN
                     ) as anonymous:
@@ -221,7 +249,41 @@ def verify(resources, output, prepared):
                         )
                     assert denied.status_code == 401, denied.status_code
                     started = time.perf_counter()
-                    pdf = await client.post(path + "/pdf", headers=headers[2], json={})
+                    if read_batches:
+                        render_started = Event()
+                        real_render = PdfEngine.render
+
+                        def observed_render(*args, **kwargs):
+                            render_started.set()
+                            return real_render(*args, **kwargs)
+
+                        with patch.object(PdfEngine, "render", observed_render):
+                            pdf_task = asyncio.create_task(
+                                client.post(path + "/pdf", headers=headers[2], json={})
+                            )
+                            try:
+                                assert await asyncio.to_thread(render_started.wait, 5)
+                                assert not pdf_task.done()
+                                probe_started = time.perf_counter()
+                                during = await client.get(path, headers=headers[0])
+                                measurements["read_during_pdf_ms"] = (
+                                    time.perf_counter() - probe_started
+                                ) * 1000
+                                assert during.status_code == 200
+                                assert during.headers["cache-control"] == "no-store"
+                                assert not pdf_task.done()
+                                busy = await client.post(
+                                    path + "/pdf", headers=headers[1], json={}
+                                )
+                                assert busy.status_code == 409, busy.status_code
+                                assert b"pdf_busy" in busy.content.lower()
+                                measurements["second_pdf_rejected_busy"] = True
+                            finally:
+                                pdf = await pdf_task
+                    else:
+                        pdf = await client.post(
+                            path + "/pdf", headers=headers[2], json={}
+                        )
                     measurements["pdf_during_saturation_ms"] = (
                         time.perf_counter() - started
                     ) * 1000
@@ -235,7 +297,7 @@ def verify(resources, output, prepared):
                     )
                     assert [reply.status_code for reply in replies] == [200, 200, 200]
                     assert len(observations) == len(set(observations)) == 3
-                    assert peak == 2
+                    assert peak == active_limit
                     assert counts() == (0, 0)
                     with admin.connect() as c:
                         completed = c.scalar(
@@ -254,20 +316,26 @@ def verify(resources, output, prepared):
                     release.set()
                     await asyncio.gather(*pending, return_exceptions=True)
 
-    tracemalloc.start()
+    if trace_allocations:
+        tracemalloc.start()
     started, cpu = time.perf_counter(), time.process_time()
     try:
         asyncio.run(run())
         measurements["wall_seconds"] = time.perf_counter() - started
         measurements["cpu_seconds"] = time.process_time() - cpu
-        measurements["python_traced_peak_bytes"] = tracemalloc.get_traced_memory()[1]
+        measurements["python_traced_peak_bytes"] = (
+            tracemalloc.get_traced_memory()[1] if trace_allocations else None
+        )
     finally:
-        tracemalloc.stop()
+        if trace_allocations:
+            tracemalloc.stop()
         release.set()
     measurements.update(
         scope="local Windows ASGI + restricted PostgreSQL + synthetic blocking model",
         users=3,
         maximum_model_overlap=peak,
+        active_limit=active_limit,
+        synthetic_response_delay_seconds=response_delay,
         real_provider_calls=0,
         production_sql=0,
         includes="application startup, sessions, queue, read, PDF and completion",

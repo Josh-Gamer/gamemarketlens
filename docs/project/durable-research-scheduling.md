@@ -176,8 +176,11 @@ Authenticated queue commands own short transactions,5-second statement and
 1-second lock limits. At most12 waiters, one waiting and one active per owner,
 eligible FIFO,60-second wait,15-second reservation claim and300-second local
 execution lease are enforced in PostgreSQL. The waiting adapter releases its
-connection between2-second checks. Root HTTP admits at most15 scheduled requests;
-the durable active setting remains1–3 and is not raised by startup. No idle
+connection between2-second checks. The scheduled HTTP guard supports15 requests,
+but the root trial/joint factories still selected its default1 at this checkpoint.
+The October6 [root/search correction](research-concurrency-acceptance.md) fixes
+that wiring and separately verifies three actual roots. The durable active
+setting remains1–3 and is not raised by startup. No idle
 heartbeat, health-triggered sweep, provider retry or monitor was added.
 
 An authorized queue mutation performs bounded expiry recovery. Waiting expiry

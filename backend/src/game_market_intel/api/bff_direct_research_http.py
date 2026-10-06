@@ -296,8 +296,16 @@ async def _operation(
         if operation in {"search", "prepare_trial"}
         else "generation"
     )
-    with runtime.admission.admit(flow):
+    async with runtime.admission.admit_request(flow, context.user_id):
         try:
+            if flow == "search":
+                # Queueing must not extend or replace the original authorization.
+                refreshed = await completion_authorization(
+                    runtime, value.metadata, context
+                )
+                if isinstance(refreshed, Response):
+                    return refreshed
+                bind_session(refreshed)
             await asyncio.sleep(0)
             supplement = None
             if supplement_action is not None:
@@ -633,12 +641,7 @@ def build_direct_research_router(
             except ClientDisconnect:
                 return safe_research_error(400, "invalid_request")
             except ResearchAdmissionRejected as error:
-                return safe_research_error(
-                    error.status,
-                    "research_rate_limited"
-                    if error.status == 429
-                    else "service_unavailable",
-                )
+                return safe_research_error(error.status, error.reason)
             except Exception as error:
                 return _service_failure(error, operation=operation)
 

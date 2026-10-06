@@ -32,6 +32,17 @@ class FixtureTransport extends BffTransport {
     requireCurrent(permit, options.signal);
     calls.push(operation);
     document.getElementById("fixture-calls")!.textContent = calls.join(" / ");
+    const identityCode = new URLSearchParams(location.search).get("identity");
+    if (operation === "search" && identityCode && [
+      "identity_queue_full", "identity_queue_duplicate", "identity_queue_expired"
+    ].includes(identityCode)) {
+      const message = RESEARCH_ERROR_MESSAGES[identityCode][0];
+      if (!guard({ data: null, warnings: [], errors: [{ code: identityCode, message }] })) {
+        throw new Error("Synthetic identity envelope rejected.");
+      }
+      return { ok: false, failure: { code: identityCode,
+        status: identityCode === "identity_queue_duplicate" ? 409 : 429, outcomeUncertain: false } };
+    }
     if (operation === "prepareTrial") {
       await new Promise<void>(resolve => { finishVerification = resolve; });
       requireCurrent(permit, options.signal);
@@ -86,6 +97,6 @@ const account = new AccountSession(new FixtureTransport({ kind: "protected", ori
 createRoot(document.getElementById("root")!).render(
   <AppearanceProvider><InterfaceLanguageProvider initialLanguage="zh-CN">
     <FixtureControls />
-    <AccountSessionBoundary account={account}><GameResearchWorkspace active /></AccountSessionBoundary>
+    <main className="gml-root"><AccountSessionBoundary account={account}><GameResearchWorkspace active /></AccountSessionBoundary></main>
   </InterfaceLanguageProvider></AppearanceProvider>
 );

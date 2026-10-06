@@ -29,7 +29,9 @@ def build_trial_direct_runtime(
         "_trial": trial,
         "_cost_operation": None,
         "continuations": None,
-        "admission": BffResearchAdmission(trial.monotonic),
+        "admission": BffResearchAdmission(
+            trial.monotonic, scheduled=trial.cost.scheduled
+        ),
         "controlled_research": controlled,
         "_observation": trial.observation,
         "_settings": copy.deepcopy(trial.settings),

@@ -370,6 +370,9 @@ type ResearchErrorCode = Literal[
     "authentication_required",
     "service_unavailable",
     "research_rate_limited",
+    "identity_queue_full",
+    "identity_queue_duplicate",
+    "identity_queue_expired",
     "source_age_gate_required",
     "source_identity_mismatch",
     "selection_not_supported",
@@ -485,6 +488,18 @@ _ERROR_MESSAGES: dict[ResearchErrorCode, str] = {
         "A new attempt may incur additional cost."
     ),
     "research_rate_limited": "The local research admission limit was reached.",
+    "identity_queue_full": (
+        "Game search and identity checks are busy. "
+        "The waiting queue is full; no source request or model call was started."
+    ),
+    "identity_queue_duplicate": (
+        "This account already has a game search or identity check in progress. "
+        "Wait for it to finish before starting another."
+    ),
+    "identity_queue_expired": (
+        "The game search or identity check waited 10 seconds without a slot. "
+        "No source request or model call was started; try again later."
+    ),
     "source_age_gate_required": (
         "Steam requires an age-gate action. This authenticated "
         "entry does not yet support browser continuation."

@@ -1,20 +1,35 @@
-"""Fixed process-local research admission, without identity or request retention."""
+"""Bounded process admission with transient owner queue and no request retention."""
 
 from __future__ import annotations
 
+import asyncio
 import math
 from collections import deque
-from collections.abc import Callable
+from collections.abc import AsyncIterator, Callable
+from contextlib import asynccontextmanager
 from threading import Lock
 from types import TracebackType
 from typing import Literal
+from uuid import UUID
 
 type ResearchFlow = Literal["search", "generation", "control"]
 
 
+type AdmissionReason = Literal[
+    "research_rate_limited",
+    "service_unavailable",
+    "identity_queue_full",
+    "identity_queue_duplicate",
+    "identity_queue_expired",
+]
+
+
 class ResearchAdmissionRejected(Exception):
-    def __init__(self, status: int) -> None:
+    def __init__(self, status: int, reason: AdmissionReason | None = None) -> None:
         self.status = status
+        self.reason: AdmissionReason = reason or (
+            "research_rate_limited" if status == 429 else "service_unavailable"
+        )
         super().__init__("Research admission unavailable.")
 
 
@@ -27,12 +42,16 @@ class BffResearchAdmission:
         "_failed",
         "_lock",
         "_generation_slots",
+        "_search_waiters",
+        "_search_owners",
     )
 
     def __init__(
         self, monotonic_clock: Callable[[], float], *, scheduled: bool = False
     ) -> None:
         self._generation_slots = 15 if scheduled else 1
+        self._search_waiters: deque[asyncio.Future[None]] = deque()
+        self._search_owners: set[UUID] = set()
         if type(scheduled) is not bool or not callable(monotonic_clock):
             raise ValueError("Invalid research admission clock.")
         self._clock = monotonic_clock
@@ -54,7 +73,45 @@ class BffResearchAdmission:
         return "BffResearchAdmission()"
 
     def admit(self, flow: ResearchFlow) -> _AdmissionLease:
+        """Immediate legacy, control and model-front-door admission."""
         return _AdmissionLease(self, flow)
+
+    @asynccontextmanager
+    async def admit_request(
+        self, flow: ResearchFlow, owner: UUID
+    ) -> AsyncIterator[None]:
+        if flow != "search" or self._generation_slots == 1:
+            with self.admit(flow):
+                yield
+            return
+        # This runtime is bound to one event loop. Keep provider discovery serial;
+        # wait without a thread or database connection and retain no request body.
+        if owner in self._search_owners:
+            raise ResearchAdmissionRejected(409, "identity_queue_duplicate")
+        if len(self._search_waiters) >= 7:
+            raise ResearchAdmissionRejected(429, "identity_queue_full")
+        turn: asyncio.Future[None] = asyncio.get_running_loop().create_future()
+        self._search_owners.add(owner)
+        self._search_waiters.append(turn)
+        if len(self._search_waiters) == 1:
+            turn.set_result(None)
+        try:
+            try:
+                await asyncio.wait_for(asyncio.shield(turn), timeout=10.0)
+            except TimeoutError:
+                raise ResearchAdmissionRejected(429, "identity_queue_expired") from None
+            with self.admit(flow):
+                yield
+        finally:
+            first = self._search_waiters[0] is turn
+            self._search_waiters.remove(turn)
+            self._search_owners.remove(owner)
+            if not turn.done():
+                turn.cancel()
+            if first and self._search_waiters:
+                following = self._search_waiters[0]
+                if not following.done():
+                    following.set_result(None)
 
     def _acquire(self, flow: ResearchFlow) -> None:
         with self._lock:
