@@ -23,11 +23,14 @@ from game_market_intel.research_reports.cost_policy import (
     ResearchCostUnavailable,
     ResearchCostUncertain,
 )
+from game_market_intel.research_reports.model_recovery import canonical_sha256
 from game_market_intel.research_reports.providers.openai_provider import (
     OpenAIClient,
     OpenAIParsedResponse,
 )
-from game_market_intel.storage.postgresql.research_cost import ResearchCostOperation
+from game_market_intel.storage.postgresql.research_cost import (
+    ResearchCostOperation,
+)
 
 _EXTRACTORS = frozenset(
     {
@@ -54,6 +57,8 @@ class ProviderResponseMetadata:
     cost_operation_id: str | None = None
     model: str | None = None
     policy_version: str | None = None
+    client_request_id: str | None = None
+    request_sha256: str | None = None
     started_at: str | None = None
     elapsed_ms: int | None = None
     http_status: int | None = None
@@ -72,6 +77,7 @@ class _CreateResponses(Protocol):
     """Transport used by synthetic clients, without any live provider request."""
 
     def create(self, **kwargs: Any) -> object: ...
+    def retrieve(self, response_id: str, **kwargs: Any) -> object: ...
 
 
 class ModelCostAdmission(Protocol):
@@ -176,7 +182,7 @@ class CostBoundOpenAIClient:
             # provider keeps its ordinary-client no-storage request unchanged.
             "store": WEBSITE_RESPONSE_STORAGE,
             "stream": False,
-            "background": False,
+            "background": True,
             "truncation": "disabled",
             "service_tier": "default",
             "max_output_tokens": policy.output_limit(stage),
@@ -186,6 +192,13 @@ class CostBoundOpenAIClient:
         if policy.model == LUNA_MODEL:
             # Pin the documented defaults without disabling reasoning.
             request["reasoning"] = {"effort": "medium", "mode": "standard"}
+        request_sha256 = canonical_sha256(request)
+        client_request_id = f"gml.{operation.operation_id}.{stage}"
+        request["metadata"] = {
+            "gml_operation_id": str(operation.operation_id),
+            "gml_stage": stage,
+            "gml_request_sha256": request_sha256,
+        }
         policy.check_request(stage, request)
         self._admission.dispatch(self._operation, stage)
         # Dispatch commit is confirmed above; this is the only external attempt.
@@ -215,6 +228,8 @@ class CostBoundOpenAIClient:
                 cost_operation_id=str(operation.operation_id),
                 model=policy.model,
                 policy_version=policy.version,
+                client_request_id=client_request_id,
+                request_sha256=request_sha256,
                 started_at=started_at,
                 elapsed_ms=max(0, round((time.monotonic() - started) * 1000)),
                 http_status=http_status
@@ -227,12 +242,14 @@ class CostBoundOpenAIClient:
             except Exception:
                 pass
 
+        raw: object = None
         try:
             if isinstance(self._client, SyncAPIClient):
                 # SDK model construction can coerce bool/string/float counters.
                 # Validate original JSON before any SDK/Pydantic conversion.
                 wire = cast(OpenAI, self._client).responses.with_raw_response.create(
-                    **request
+                    **request,
+                    extra_headers={"X-Client-Request-Id": client_request_id},
                 )
                 provider_request_id = wire.http_response.headers.get("x-request-id")
                 raw = wire.http_response.json()
@@ -245,16 +262,56 @@ class CostBoundOpenAIClient:
                     if isinstance(response, BaseModel)
                     else response
                 )
+            # One creation, then bounded GETs of that same stored response. A GET
+            # failure never causes another creation or a zero-cost settlement.
+            response_id = _provider_id(
+                raw.get("id") if isinstance(raw, dict) else None, "resp"
+            )
+            polls = 0
+            if isinstance(raw, dict) and raw.get("status") in {"queued", "in_progress"}:
+                observe(raw, "response")
+            while isinstance(raw, dict) and raw.get("status") in {
+                "queued",
+                "in_progress",
+            }:
+                remaining = 180.0 - (time.monotonic() - started)
+                if response_id is None or remaining <= 2.0 or polls >= 60:
+                    raise ResearchCostUncertain()
+                time.sleep(2.0)
+                polls += 1
+                if isinstance(self._client, SyncAPIClient):
+                    wire = cast(
+                        OpenAI, self._client
+                    ).responses.with_raw_response.retrieve(
+                        response_id,
+                        timeout=min(30.0, remaining - 2.0),
+                        extra_headers={
+                            "X-Client-Request-Id": f"{client_request_id}.get.{polls}"
+                        },
+                    )
+                    next_raw = wire.http_response.json()
+                else:
+                    result = cast(_CreateResponses, self._client.responses).retrieve(
+                        response_id
+                    )
+                    next_raw = (
+                        result.model_dump(mode="python")
+                        if isinstance(result, BaseModel)
+                        else result
+                    )
+                if not isinstance(next_raw, dict) or next_raw.get("id") != response_id:
+                    raise ResearchCostUncertain()
+                raw = next_raw
         except APITimeoutError:
-            observe(None, "timeout")
+            observe(raw, "timeout")
             raise ResearchCostUncertain() from None
         except APIStatusError as error:
             provider_request_id = error.request_id
             http_status = error.status_code
-            observe(None, "http_error")
+            observe(raw, "http_error")
             raise ResearchCostUncertain() from None
         except Exception:
-            observe(None, "unknown")
+            observe(raw, "unknown")
             raise ResearchCostUncertain() from None
         # Observe before settlement/structured validation so failed results retain
         # a lookup reference. A sink failure cannot discard usage or trigger retry.

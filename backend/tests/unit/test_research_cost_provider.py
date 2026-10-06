@@ -45,7 +45,7 @@ def test_usage_settles_before_structured_parse_and_no_permit_reuse() -> None:
     request = model.requests[0]
     assert request["max_output_tokens"] == 256
     assert request["truncation"] == "disabled" and request["tools"] == []
-    assert request["service_tier"] == "default" and not request["background"]
+    assert request["service_tier"] == "default" and request["background"] is True
     with pytest.raises(ResearchCostUnavailable):
         invoke(client)
     assert len(model.requests) == 1
@@ -134,7 +134,7 @@ def request() -> dict[str, Any]:
         "text": {"format": type_to_text_format_param(Schema)},
         "store": True,
         "stream": False,
-        "background": False,
+        "background": True,
         "truncation": "disabled",
         "service_tier": "default",
         "max_output_tokens": 256,
@@ -152,7 +152,7 @@ def request() -> dict[str, Any]:
         ("store", False),
         ("store", 1),
         ("stream", True),
-        ("background", True),
+        ("background", False),
         ("truncation", "auto"),
         ("service_tier", "auto"),
         ("tools", [{}]),

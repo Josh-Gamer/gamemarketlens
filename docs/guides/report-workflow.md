@@ -265,6 +265,17 @@ implementation from completed browser and hosted acceptance.
 
 Ordinary background checks may temporarily hide private content while retaining same-epoch layout. Hard invalidation clears private state. Sign in and Retry are explicit; failed authentication does not replay a research operation. Sensitive confirmation can preserve the ordinary session while requiring fresh purpose-bound authentication. The [runtime baseline](../project/runtime-baseline.md) owns adopted timing and error facts.
 
+## Model execution messages
+
+Saved-report capacity is separate from model execution occupancy. A busy task
+asks you to wait; unconfirmed model usage asks the site operator to reconcile it;
+paused execution asks the operator to review admission. A failure to verify
+allowance keeps its own service error. Share the displayed diagnostic ID.
+Repeated clicks do not clear a held task, and an unknown result is never assumed
+free or automatically retried. Previously saved reports remain readable.
+The [recovery record](../project/model-cost-recovery.md) distinguishes implemented
+SC14 behavior from actual production adoption and recovery.
+
 ## What this guide does not certify
 
-Real complete owner export, full account closure, current recovery, sustained/public research, broader source reuse, all-browser/native and human quality acceptance remain open. Historical bounded reports are useful evidence within their game/source/window, not an unrestricted product guarantee.
+Complete real owner export, full account closure, current recovery, sustained/public research, broader source reuse, all-browser/native and human quality acceptance remain open. Historical bounded reports are useful evidence within their game/source/window, not an unrestricted product guarantee.

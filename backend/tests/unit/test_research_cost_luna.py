@@ -266,7 +266,7 @@ def test_two_stage_requests_and_settlement_before_parsing() -> None:
         assert item["reasoning"] == {"effort": "medium", "mode": "standard"}
         assert item["text"]["format"]["strict"] is True
         assert item["store"] is True
-        assert item["stream"] is item["background"] is False
+        assert item["stream"] is False and item["background"] is True
         assert item["tools"] == [] and item["tool_choice"] == "none"
     model.costs.close(operation)
     assert model.costs.held == 0

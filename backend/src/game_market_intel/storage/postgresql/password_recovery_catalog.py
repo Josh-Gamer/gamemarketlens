@@ -162,7 +162,13 @@ def password_catalog_snapshot(
         )
 
         revision = security_profile(connection, revision)
-    if revision == "gml-security-v13-strategic-research":
+    if revision == "gml-security-v14-model-recovery":
+        from game_market_intel.storage.postgresql.model_recovery_catalog import (
+            model_recovery_catalog_snapshot,
+        )
+
+        return model_recovery_catalog_snapshot(connection)
+    elif revision == "gml-security-v13-strategic-research":
         from game_market_intel.storage.postgresql.strategy_catalog import (
             strategy_catalog_snapshot,
         )
@@ -296,7 +302,14 @@ def admit_password_catalog(
         )
 
         revision = security_profile(connection, revision)
-    if revision == "gml-security-v13-strategic-research":
+    if revision == "gml-security-v14-model-recovery":
+        from game_market_intel.storage.postgresql.model_recovery_catalog import (
+            admit_model_recovery_catalog,
+        )
+
+        admit_model_recovery_catalog(connection)
+        return
+    elif revision == "gml-security-v13-strategic-research":
         from game_market_intel.storage.postgresql.strategy_catalog import (
             admit_strategy_catalog,
         )

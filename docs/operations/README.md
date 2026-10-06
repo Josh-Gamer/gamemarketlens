@@ -3,7 +3,8 @@
 Status: guidance and evidence navigation; no execution authorization. Resolve [AGENTS](../../AGENTS.md) and [current handoff](../../PROJECT_HANDOFF.md) before work.
 
 - [Runtime baseline](../project/runtime-baseline.md): recorded adopted schema, V2, required security limits, paid platform and error semantics.
-- [Custody](../project/custody.md): exact deadlines, capacity, incidents, closed unknown Neon operations.
+- [Custody](../project/custody.md): exact deadlines, capacity, incidents and closed unknown Neon operations.
+- [Model cost recovery](../project/model-cost-recovery.md): exact-state operator reconciliation, background request correlation and adoption boundaries.
 - [Responsibilities](../project/responsibilities.md): complete retained obligations and applicability.
 - [Joint readiness](../project/joint-live-readiness.md): non-executing one-root preparation and future exact inputs/actions.
 - [Git delivery and authority](../contracts/contributing/git-delivery.md), [network recovery](../contracts/contributing/git-network-recovery.md) and [verification selection](../contracts/contributing/verification-selection.md): mandatory domain rules.

@@ -50,6 +50,19 @@ class PostgresqlResearchCostRepository:
         self._assert_active()
         require_transaction_authorization(self._session, self._owner)
 
+    def check_availability(self) -> None:
+        self._assert_active()
+        value = self._session.execute(
+            text("SELECT gmi.research_cost_availability(:owner)"),
+            {"owner": self._owner},
+        ).scalar_one()
+        if value == "authentication_required":
+            raise SessionAuthorizationRequired()
+        if value in {"busy", "recovery_required", "disabled"}:
+            raise ResearchCostUnavailable(value)
+        if value != "available":
+            raise ResearchCostUnavailable()
+
     def policy(self) -> ResearchCostPolicy:
         self._assert_active()
         value = self._session.execute(
@@ -104,16 +117,20 @@ class ResearchCostAdmission:
         *,
         controlled: ControlledResearchAdmission | None = None,
         context: ControlledResearchExecution | None = None,
+        availability: bool = False,
     ) -> None:
         self._uow_factory = uow_factory
         self._controlled, self._context = controlled, context
+        self._availability = availability
 
     def for_controlled(
         self, controlled: ControlledResearchAdmission
     ) -> ResearchCostAdmission:
         if self._context is not None:
             raise ResearchCostUnavailable()
-        return ResearchCostAdmission(self._uow_factory, controlled=controlled)
+        return ResearchCostAdmission(
+            self._uow_factory, controlled=controlled, availability=self._availability
+        )
 
     def for_execution(
         self, context: ControlledResearchExecution
@@ -122,7 +139,10 @@ class ResearchCostAdmission:
             raise ResearchCostUnavailable()
         self._controlled.check(context, context.owner)
         return ResearchCostAdmission(
-            self._uow_factory, controlled=self._controlled, context=context
+            self._uow_factory,
+            controlled=self._controlled,
+            context=context,
+            availability=self._availability,
         )
 
     def authorize_source(self, owner: UUID) -> None:
@@ -141,6 +161,8 @@ class ResearchCostAdmission:
         operation = uuid4()
         try:
             with self._uow_factory(owner) as uow:
+                if self._availability:
+                    uow.research_cost.check_availability()
                 policy = uow.research_cost.policy()
                 policy.check_execution()
                 if policy.model != model:
@@ -165,7 +187,7 @@ class ResearchCostAdmission:
                 }:
                     raise ResearchCostUnavailable()
                 uow.commit()
-        except SessionAuthorizationRequired:
+        except (SessionAuthorizationRequired, ResearchCostUnavailable):
             raise
         except Exception:
             # Commit/close uncertainty must never yield an executable operation.

@@ -381,6 +381,9 @@ type ResearchErrorCode = Literal[
     "report_publication_response_unavailable",
     "continuation_unavailable",
     "research_cost_unavailable",
+    "research_cost_recovery_required",
+    "research_execution_busy",
+    "research_execution_paused",
     "research_attempt_uncertain",
     "search_recovery_required",
     "report_capacity_full",
@@ -430,7 +433,23 @@ _ERROR_MESSAGES: dict[ResearchErrorCode, str] = {
         "ID with the site operator."
     ),
     "research_cost_unavailable": (
-        "Research cannot start because its allowance or cost service is unavailable."
+        "The service could not verify the model execution allowance. "
+        "Share the diagnostic ID with the site operator. "
+        "Do not repeatedly submit this request."
+    ),
+    "research_cost_recovery_required": (
+        "A previous model task has unconfirmed usage "
+        "and is holding the execution slot. "
+        "The site operator must reconcile it before research can resume. "
+        "Repeated clicks will not clear it. Share the diagnostic ID."
+    ),
+    "research_execution_busy": (
+        "A model task is already using the execution slot. Wait for it to finish. "
+        "If this persists, share the diagnostic ID with the site operator."
+    ),
+    "research_execution_paused": (
+        "Model execution is paused for this service or account. "
+        "Ask the site operator to review admission; repeated clicks will not enable it."
     ),
     "research_attempt_uncertain": (
         "The research attempt started, but its result or cost is uncertain. "

@@ -314,7 +314,7 @@ class BffApplicationResources:
         self._discovery_alias_schema = False
         self._translation_schema = False
         self._language_versions_schema = False
-        self._strategy_schema = False
+        self._strategy_schema = self._model_recovery_schema = False
         self._joint_schema = False
         self._itad_schema = False
         self._opencritic_schema = False
@@ -372,6 +372,7 @@ class BffApplicationResources:
                     "r5na0027"
                     if admitted_profile
                     in {
+                        "gml-security-v14-model-recovery",
                         "gml-security-v1",
                         "gml-security-v2-trial",
                         "gml-security-v3-private",
@@ -390,6 +391,7 @@ class BffApplicationResources:
                 )
                 if category == "authenticated":
                     self._trial_schema = admitted_profile in {
+                        "gml-security-v14-model-recovery",
                         "gml-security-v2-trial",
                         "gml-security-v3-private",
                         "gml-security-v4-native",
@@ -404,6 +406,7 @@ class BffApplicationResources:
                         "gml-security-v13-strategic-research",
                     }
                     self._discovery_alias_schema = admitted_profile in {
+                        "gml-security-v14-model-recovery",
                         "gml-security-v8-discovery-alias",
                         "gml-security-v9-report-translation",
                         "gml-security-v10-joint-recovery",
@@ -412,6 +415,7 @@ class BffApplicationResources:
                         "gml-security-v13-strategic-research",
                     }
                     self._translation_schema = admitted_profile in {
+                        "gml-security-v14-model-recovery",
                         "gml-security-v9-report-translation",
                         "gml-security-v10-joint-recovery",
                         "gml-security-v11-language-versions",
@@ -419,12 +423,17 @@ class BffApplicationResources:
                         "gml-security-v13-strategic-research",
                     }
                     self._language_versions_schema = admitted_profile in {
+                        "gml-security-v14-model-recovery",
                         "gml-security-v11-language-versions",
                         "gml-security-v12-visual-read",
                         "gml-security-v13-strategic-research",
                     }
-                    self._strategy_schema = (
-                        admitted_profile == "gml-security-v13-strategic-research"
+                    self._strategy_schema = admitted_profile in {
+                        "gml-security-v13-strategic-research",
+                        "gml-security-v14-model-recovery",
+                    }
+                    self._model_recovery_schema = (
+                        admitted_profile == "gml-security-v14-model-recovery"
                     )
                     self._itad_schema = admitted_revision in {
                         "r4it0016",
@@ -571,6 +580,7 @@ class BffApplicationResources:
                     authenticated, owner_user_id=owner, revalidate=revalidate
                 ),
                 controlled=self._controlled,
+                availability=self._model_recovery_schema,
             )
             if self._joint_schema:
                 self._joint_sources = JointSourceAdmission(
@@ -826,7 +836,7 @@ class BffApplicationResources:
             self._joint_schema = False
             self._translation_schema = False
             self._language_versions_schema = False
-            self._strategy_schema = False
+            self._strategy_schema = self._model_recovery_schema = False
             self._password_gateway = None
             self._itad_schema = False
             self._opencritic_schema = False

@@ -42,6 +42,7 @@ SECURITY_PROFILES = frozenset(
         "gml-security-v11-language-versions",
         "gml-security-v12-visual-read",
         "gml-security-v13-strategic-research",
+        "gml-security-v14-model-recovery",
     }
 )
 LEGACY_PROFILES = frozenset(

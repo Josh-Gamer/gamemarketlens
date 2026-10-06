@@ -32,9 +32,19 @@ explicitly configured; migration alone grants no membership.
 
 Read [reports and sources](reports-and-sources.md), [identity and data](identity-and-data.md), [local development](../guides/local-development.md) and [legacy](../guides/legacy/README.md) for subsystem details. The [contract catalog](../contracts/README.md) retains detailed phase IDs and mixed implementation/evidence paragraphs without changing their authority.
 
+## Model execution and recovery
+
+The protected website creates one stored background model response per committed
+stage permit, then retrieves that same response within bounded polling. Operation,
+stage and canonical request digest correlate provider diagnostics. Unknown usage
+retains its reservation. SC14 adds operator-only exact-state reconciliation of
+verified usage and precise availability reasons; it grants no accounts or source
+permissions. See [implementation and recovery evidence](../project/model-cost-recovery.md);
+the runtime baseline still owns actual schema adoption.
+
 ## Interface preferences
 
-React language and appearance providers own only public presentation preferences.
+React language and appearance providers own public presentation preferences only.
 Explicitly marked interface copy uses an exact translation catalog; interpolated
 game names and report/source originals are not translated. Preference changes do
 not remount the workspace or authorize private requests. Han fonts are bounded,

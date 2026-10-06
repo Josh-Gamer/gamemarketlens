@@ -6,7 +6,16 @@ This is a rolling snapshot, not an append-only history. Start with [AGENTS](AGEN
 
 ## Fresh authority and baseline
 
-October6: user-prioritized [Sekiro source binding repair](docs/project/sekiro-source-binding.md)
+October6: [model cost recovery](docs/project/model-cost-recovery.md) is the
+current user-prioritized repair; B and A–D remain paused. Isolated SC14 recovery,
+exact profiles, once-only settlement/counters/original preservation, bounded
+background transport and precise three-language messages passed local acceptance.
+Production remains last-observed SC12 with an uncertain translation holding its
+sole execution slot; exact provider binding/usage and controlled adoption/recovery
+remain pending. Git/material CI follow-through has not yet completed.
+No new real model call, credential reuse, account reset or report deletion.
+
+Earlier October6: user-prioritized [Sekiro source binding repair](docs/project/sekiro-source-binding.md)
 now interrupts B, whose uncommitted checkpoint and paused A–D Goal are preserved.
 The two deployed failures are correlated title guards, not different Steam IDs.
 Repair was isolated from B at pushed main0d687856; exact manual Setup was separately

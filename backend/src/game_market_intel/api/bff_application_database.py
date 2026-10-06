@@ -25,6 +25,13 @@ from game_market_intel.storage.postgresql.joint_recovery_catalog import (
     JOINT_RECOVERY_SECURITY_CONTRACT,
     admit_joint_recovery_catalog,
 )
+from game_market_intel.storage.postgresql.model_recovery_catalog import (
+    MODEL_RECOVERY_SECURITY_CONTRACT,
+    admit_model_recovery_catalog,
+)
+from game_market_intel.storage.postgresql.model_recovery_schema import (
+    FUNCTIONS as MODEL_RECOVERY_FUNCTIONS,
+)
 from game_market_intel.storage.postgresql.password_recovery_catalog import (
     ALL_FUNCTIONS,
     ALL_TABLES,
@@ -295,7 +302,7 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                     "'DELETE,TRUNCATE,TRIGGER') "
                     "FROM pg_catalog.pg_class c JOIN pg_catalog.pg_namespace n "
                     "ON n.oid=c.relnamespace WHERE n.nspname='gmi' "
-                    "AND c.relkind IN ('r','p','v','m','f') ORDER BY c.relname LIMIT 53"
+                    "AND c.relkind IN ('r','p','v','m','f') ORDER BY c.relname LIMIT 54"
                 )
             ).all()
             from game_market_intel.storage.postgresql.discovery_recovery_schema import (
@@ -348,7 +355,9 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                     )
 
                     profile = latest_security_profile(connection)
-                    if profile == STRATEGY_SECURITY_CONTRACT:
+                    if profile == MODEL_RECOVERY_SECURITY_CONTRACT:
+                        admit_model_recovery_catalog(connection)
+                    elif profile == STRATEGY_SECURITY_CONTRACT:
                         admit_strategy_catalog(connection)
                     elif profile == VISUAL_READ_SECURITY_CONTRACT:
                         admit_visual_read_catalog(connection)
@@ -390,6 +399,7 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                         LANGUAGE_SECURITY_CONTRACT,
                         VISUAL_READ_SECURITY_CONTRACT,
                         STRATEGY_SECURITY_CONTRACT,
+                        MODEL_RECOVERY_SECURITY_CONTRACT,
                     }
                     or len(recovery_rows) != 1
                     or tuple(recovery_rows[0][1:5])
@@ -410,6 +420,7 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                         LANGUAGE_SECURITY_CONTRACT,
                         VISUAL_READ_SECURITY_CONTRACT,
                         STRATEGY_SECURITY_CONTRACT,
+                        MODEL_RECOVERY_SECURITY_CONTRACT,
                     }
                     or len(translation_rows) != len(TRANSLATION_TABLES)
                     or any(
@@ -425,12 +436,31 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                 ):
                     raise BffDatabaseAdmissionError()
                 tables = [row for row in tables if row[0] not in TRANSLATION_TABLES]
+            model_recovery_rows = [
+                row for row in tables if row[0] == "model_cost_recoveries"
+            ]
+            if model_recovery_rows:
+                if (
+                    not private_rows
+                    or profile != MODEL_RECOVERY_SECURITY_CONTRACT
+                    or len(model_recovery_rows) != 1
+                    or tuple(model_recovery_rows[0][1:5])
+                    != ("r", True, True, "gmi_schema_owner")
+                    or model_recovery_rows[0][5]
+                    or model_recovery_rows[0][6]
+                ):
+                    raise BffDatabaseAdmissionError()
+                tables = [row for row in tables if row[0] != "model_cost_recoveries"]
             strategy_tables = {*STRATEGY_TABLES, "strategy_recoveries"}
             strategy_rows = [row for row in tables if row[0] in strategy_tables]
             if strategy_rows:
                 if (
                     not private_rows
-                    or profile != STRATEGY_SECURITY_CONTRACT
+                    or profile
+                    not in {
+                        STRATEGY_SECURITY_CONTRACT,
+                        MODEL_RECOVERY_SECURITY_CONTRACT,
+                    }
                     or len(strategy_rows) != len(strategy_tables)
                     or any(
                         tuple(row[1:5]) != ("r", True, True, "gmi_schema_owner")
@@ -454,6 +484,7 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                         LANGUAGE_SECURITY_CONTRACT,
                         VISUAL_READ_SECURITY_CONTRACT,
                         STRATEGY_SECURITY_CONTRACT,
+                        MODEL_RECOVERY_SECURITY_CONTRACT,
                     }
                     or len(test_account_rows) != len(TEST_ACCOUNT_TABLES)
                     or any(
@@ -490,6 +521,7 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                         LANGUAGE_SECURITY_CONTRACT,
                         VISUAL_READ_SECURITY_CONTRACT,
                         STRATEGY_SECURITY_CONTRACT,
+                        MODEL_RECOVERY_SECURITY_CONTRACT,
                     }
                     or len(prepared_rows) != 1
                     or tuple(prepared_rows[0][1:5])
@@ -635,6 +667,7 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                     admitted_profile
                     in {
                         TRIAL_SECURITY_CONTRACT,
+                        MODEL_RECOVERY_SECURITY_CONTRACT,
                         STRATEGY_SECURITY_CONTRACT,
                         VISUAL_READ_SECURITY_CONTRACT,
                         LANGUAGE_SECURITY_CONTRACT,
@@ -653,6 +686,7 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                     admitted_profile
                     in {
                         LANGUAGE_SECURITY_CONTRACT,
+                        MODEL_RECOVERY_SECURITY_CONTRACT,
                         STRATEGY_SECURITY_CONTRACT,
                         VISUAL_READ_SECURITY_CONTRACT,
                         TRANSLATION_SECURITY_CONTRACT,
@@ -741,7 +775,9 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                     "WHERE n.nspname='gmi' AND c.relkind='r' AND a.attnum>0 "
                     "AND NOT a.attisdropped ORDER BY c.relname,a.attnum LIMIT "
                     + (
-                        "459"
+                        "471"
+                        if model_recovery_rows
+                        else "459"
                         if strategy_rows
                         else "425"
                         if test_account_rows
@@ -800,6 +836,7 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                 | (set(TRANSLATION_TABLES) if translation_rows else set())
                 | (set(TEST_ACCOUNT_TABLES) if test_account_rows else set())
                 | (strategy_tables if strategy_rows else set())
+                | ({"model_cost_recoveries"} if model_recovery_rows else set())
                 | (trial_tables if trial_rows else set())
             )
             old_columns = [row for row in columns if row[0] not in extension_tables]
@@ -820,7 +857,9 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                     "WHERE n.nspname='gmi' "
                     "ORDER BY p.proname, p.oid LIMIT "
                     + (
-                        "94"
+                        "97"
+                        if admitted_profile == MODEL_RECOVERY_SECURITY_CONTRACT
+                        else "94"
                         if admitted_profile == STRATEGY_SECURITY_CONTRACT
                         else "89"
                         if admitted_profile
@@ -845,6 +884,7 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                 {"role": expected.target},
             ).all()
             if admitted_profile in {
+                MODEL_RECOVERY_SECURITY_CONTRACT,
                 "gml-security-v1",
                 TRIAL_SECURITY_CONTRACT,
                 PRIVATE_SECURITY_CONTRACT,
@@ -863,6 +903,22 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                 if len(marker) != 1 or marker[0][4] or marker[0][5]:
                     raise BffDatabaseAdmissionError()
                 functions = [row for row in functions if row[0] != SECURITY_FUNCTION]
+            if model_recovery_rows:
+                model_functions = [
+                    row for row in functions if row[0] in MODEL_RECOVERY_FUNCTIONS
+                ]
+                if len(model_functions) != len(MODEL_RECOVERY_FUNCTIONS):
+                    raise BffDatabaseAdmissionError()
+                for row in model_functions:
+                    permitted = (
+                        category == "authenticated"
+                        and row[0] == "research_cost_availability"
+                    )
+                    if row[4] != permitted or row[5] != permitted:
+                        raise BffDatabaseAdmissionError()
+                functions = [
+                    row for row in functions if row[0] not in MODEL_RECOVERY_FUNCTIONS
+                ]
             if strategy_rows:
                 strategy_functions = [
                     row for row in functions if row[0] in STRATEGY_FUNCTIONS
@@ -896,6 +952,7 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                     row for row in functions if row[0] not in TEST_ACCOUNT_FUNCTIONS
                 ]
             if admitted_profile in {
+                MODEL_RECOVERY_SECURITY_CONTRACT,
                 LANGUAGE_SECURITY_CONTRACT,
                 VISUAL_READ_SECURITY_CONTRACT,
                 STRATEGY_SECURITY_CONTRACT,

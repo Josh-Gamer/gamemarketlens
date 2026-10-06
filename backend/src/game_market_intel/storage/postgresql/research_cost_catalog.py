@@ -180,6 +180,7 @@ def admit_cost_catalog(connection: Connection) -> None:
         "gml-security-v11-language-versions",
         "gml-security-v12-visual-read",
         "gml-security-v13-strategic-research",
+        "gml-security-v14-model-recovery",
     }:
         from game_market_intel.storage.postgresql.password_recovery_catalog import (
             admit_password_catalog,

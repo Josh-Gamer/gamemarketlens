@@ -2,9 +2,18 @@
 
 Status: bounded historical entries and compatibility navigation. The [handoff](../../PROJECT_HANDOFF.md) owns current adopted facts. Historical approvals/windows cannot be inherited.
 
+## October6 UTC — Model cost recovery repair
+
+[Primary record](../project/model-cost-recovery.md) records the 30-second
+translation timeout and held global slot, SC14 operator reconciliation, bounded
+background response lookup, exact profiles and precise EN/简/繁 errors.
+Focused local/native/browser acceptance passed; Git/material CI and production
+recovery remain pending. Original failures and unknown provider binding/usage
+remain explicit. B/A–D stays paused; no new live generation or account reset.
+
 ## October6 UTC — Sekiro title-binding repair
 
-[Primary record](../project/sekiro-source-binding.md) correlates ITAD admission
+The [primary record](../project/sekiro-source-binding.md) correlates ITAD admission
 and Steam supplement failures to title guards before model admission. Approved
 repair retains a bounded same-AppID native catalog label after exact source
 checks; no game allowlist, edition conflation or raw browser alias is admitted.

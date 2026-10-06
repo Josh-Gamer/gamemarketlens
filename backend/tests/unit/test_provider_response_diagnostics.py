@@ -128,6 +128,8 @@ def test_untrusted_metadata_never_stringified(
     assert rows[0].elapsed_ms >= 0
     assert rows[0] == replace(
         ProviderResponseMetadata("extraction", None, None, True, expected),
+        client_request_id=f"gml.{operation.operation_id}.extraction",
+        request_sha256=model.requests[0]["metadata"]["gml_request_sha256"],
         cost_operation_id=str(operation.operation_id),
         model=operation.policy.model,
         policy_version=operation.policy.version,
@@ -188,6 +190,8 @@ def test_raw_wire_header_correlates_without_constructing_sdk(
         ProviderResponseMetadata(
             "extraction", "resp_synthetic", "req_synthetic", True, True
         ),
+        client_request_id=f"gml.{operation.operation_id}.extraction",
+        request_sha256=model.requests[0]["metadata"]["gml_request_sha256"],
         cost_operation_id=str(operation.operation_id),
         model=operation.policy.model,
         policy_version=operation.policy.version,

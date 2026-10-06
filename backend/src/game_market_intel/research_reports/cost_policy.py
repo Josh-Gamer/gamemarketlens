@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 from typing import Literal
+from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
@@ -36,7 +38,13 @@ type CostStage = Literal["extraction", "synthesis", "translation"]
 class ResearchCostUnavailable(RuntimeError):
     """Safe admission rejection without revealing another owner's budget."""
 
-    def __init__(self) -> None:
+    def __init__(
+        self,
+        reason: Literal[
+            "unavailable", "busy", "recovery_required", "disabled"
+        ] = "unavailable",
+    ) -> None:
+        self.reason = reason
         super().__init__("Research cost admission is unavailable.")
 
 
@@ -164,6 +172,35 @@ class ResearchCostPolicy(BaseModel):
 
     def check_request(self, stage: CostStage, request: dict[str, object]) -> None:
         self.check_execution()
+        correlation = {"metadata"} if "metadata" in request else set()
+        if correlation:
+            metadata = request["metadata"]
+            if not isinstance(metadata, dict) or metadata.keys() != {
+                "gml_operation_id",
+                "gml_stage",
+                "gml_request_sha256",
+            }:
+                raise ResearchCostUnavailable()
+            try:
+                operation = UUID(metadata["gml_operation_id"])
+                digest = hashlib.sha256(
+                    json.dumps(
+                        {k: v for k, v in request.items() if k != "metadata"},
+                        sort_keys=True,
+                        separators=(",", ":"),
+                        ensure_ascii=True,
+                        allow_nan=False,
+                    ).encode("utf-8")
+                ).hexdigest()
+            except (TypeError, ValueError, AttributeError):
+                raise ResearchCostUnavailable() from None
+            if (
+                not operation.int
+                or str(operation) != metadata["gml_operation_id"]
+                or metadata["gml_stage"] != stage
+                or metadata["gml_request_sha256"] != digest
+            ):
+                raise ResearchCostUnavailable()
         expected_reasoning = {"reasoning"} if self.model == LUNA_MODEL else set()
         if expected_reasoning and request.get("reasoning") != {
             "effort": "medium",
@@ -199,10 +236,11 @@ class ResearchCostPolicy(BaseModel):
                 "tool_choice",
             }
             | expected_reasoning
+            | correlation
             or request["model"] != self.model
             or request["store"] is not WEBSITE_RESPONSE_STORAGE
             or request["stream"] is not False
-            or request["background"] is not False
+            or request["background"] is not True
             or request["truncation"] != "disabled"
             or request["service_tier"] != "default"
             or request["tools"] != []

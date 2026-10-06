@@ -7,7 +7,7 @@ import { AccountSessionBoundary } from "../src/AccountSessionBoundary";
 import { AppearanceProvider } from "../src/appearance/Appearance";
 import { InterfaceLanguageProvider, useInterfaceLanguage, type InterfaceLanguage } from "../src/i18n/InterfaceLanguage";
 import { BffTransport, requireCurrent, type BffOperation, type BffReply, type RequestPermit } from "../src/bffTransport";
-import type { BffEnvelope, Guard } from "../src/bffWire";
+import { RESEARCH_ERROR_MESSAGES, type BffEnvelope, type Guard } from "../src/bffWire";
 import { createGameIdentityMatchResolveData } from "../src/test/gameIdentityMatchFixture";
 import { JOINT_STREAMS } from "../src/jointReport";
 import "../src/styles/game-market-lens.css";
@@ -36,7 +36,21 @@ class FixtureTransport extends BffTransport {
       await new Promise<void>(resolve => { finishVerification = resolve; });
       requireCurrent(permit, options.signal);
     }
-    const now = Date.now();
+    const fixtureCostCode = new URLSearchParams(location.search).get("cost");
+    if (operation === "available" && fixtureCostCode && [
+      "research_cost_unavailable", "research_cost_recovery_required",
+      "research_execution_busy", "research_execution_paused"
+    ].includes(fixtureCostCode)) {
+      const envelope = { data: null, warnings: [],
+        errors: [{ code: fixtureCostCode, message: RESEARCH_ERROR_MESSAGES[fixtureCostCode][0] }] };
+      if (!guard(envelope)) throw new Error("Synthetic cost envelope rejected.");
+      const status = fixtureCostCode === "research_cost_recovery_required" || fixtureCostCode === "research_execution_busy" ? 409 : 503;
+      return { ok: false, failure: { code: fixtureCostCode, status, outcomeUncertain: false,
+        diagnostic: { requestId: "00000000-0000-4000-8000-000000000014",
+          operation, phase: "validating_response", reason: "server_response",
+          httpStatus: status, check: null, elapsedMs: 12, deadlineMs: 180000 } } };
+    }
+    const now = Date.now(); // Normal operations keep the synthetic account state.
     const matches = createGameIdentityMatchResolveData();
     matches.requested_language = (options.body as { language?: string })?.language ?? "en";
     const data = operation === "session" ? { authenticated: true, csrf_token: "c1.test." + "a".repeat(43),

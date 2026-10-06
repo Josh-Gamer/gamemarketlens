@@ -524,6 +524,12 @@ def _service_failure(
     if isinstance(error, SessionAuthorizationRequired):
         return safe_research_error(401, "authentication_required", clear=True)
     if isinstance(error, ResearchCostUnavailable):
+        if error.reason == "recovery_required":
+            return safe_research_error(409, "research_cost_recovery_required")
+        if error.reason == "busy":
+            return safe_research_error(409, "research_execution_busy")
+        if error.reason == "disabled":
+            return safe_research_error(503, "research_execution_paused")
         return safe_research_error(503, "research_cost_unavailable")
     if isinstance(error, AutomaticReportCapacityFullError):
         return safe_research_error(409, "report_capacity_full")

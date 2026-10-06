@@ -96,7 +96,10 @@ describe("actual protected report contracts", () => {
     const age = { code: "source_age_gate_required", message: "Steam requires an age-gate action. Explicitly begin browser continuation in this application session." };
     expect(guard({ data: null, warnings: [], errors: [age] })).toBe(true);
     for (const [code, message] of [
-      ["research_cost_unavailable", "Research cannot start because its allowance or cost service is unavailable."],
+      ["research_cost_unavailable", "The service could not verify the model execution allowance. Share the diagnostic ID with the site operator. Do not repeatedly submit this request."],
+      ["research_cost_recovery_required", "A previous model task has unconfirmed usage and is holding the execution slot. The site operator must reconcile it before research can resume. Repeated clicks will not clear it. Share the diagnostic ID."],
+      ["research_execution_busy", "A model task is already using the execution slot. Wait for it to finish. If this persists, share the diagnostic ID with the site operator."],
+      ["research_execution_paused", "Model execution is paused for this service or account. Ask the site operator to review admission; repeated clicks will not enable it."],
       ["search_recovery_required", "A source request did not finish safely. Game search requires operator recovery; repeated searches will not resolve this. Share the diagnostic ID with the site operator."],
       ["research_attempt_uncertain", "The research attempt started, but its result or cost is uncertain. A new attempt may incur additional cost."],
       ["report_capacity_full", "Saved reports: 5/5. Delete a saved report before creating a new one."]
