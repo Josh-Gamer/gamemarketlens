@@ -25,6 +25,9 @@ from game_market_intel.research_reports.joint_contract import (
     JointScope,
     JointStop,
 )
+from game_market_intel.research_reports.steam_catalog_binding import (
+    can_reconcile_catalog_title,
+)
 from game_market_intel.services.joint_game_evidence import (
     JointCollectorResources,
     ordinary_source_failure,
@@ -389,6 +392,8 @@ async def discover_bindings(
                         if steam.method == "official_cross_id"
                         and scope.steam_edition is None
                         else (),
+                        reconcile_steam_catalog_title=auxiliary_conflicts
+                        and can_reconcile_catalog_title(scope, steam),
                         allow_addon=any(
                             b.stream == "igdb"
                             and b.game_type

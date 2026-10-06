@@ -6,6 +6,14 @@ This is a rolling snapshot, not an append-only history. Start with [AGENTS](AGEN
 
 ## Fresh authority and baseline
 
+October6: user-prioritized [Sekiro source binding repair](docs/project/sekiro-source-binding.md)
+now interrupts B, whose uncommitted checkpoint and paused A–D Goal are preserved.
+The two deployed failures are correlated title guards, not different Steam IDs.
+Repair is isolated from B at pushed main0d687856; exact manual Setup was separately
+approved and passed.184 focused cases, seven-file Ruff/format and strict affected
+win32 typing passed. Material Git/CI and fresh hosted retry remain pending.
+No production generation, source grant, migration or configuration was performed.
+
 October6 02:06 UTC: [strategic research A](docs/project/evidence-grounded-strategic-research.md)
 is **core implemented and accepted offline; real models/new sources not accepted**.
 Direct delivery used `codex/strategic-research-core`: material4b9c728 and

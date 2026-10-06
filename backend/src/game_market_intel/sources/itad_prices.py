@@ -29,6 +29,7 @@ from game_market_intel.sources.itad_projection import (
 from game_market_intel.sources.joint_native_bindings import NativePriceBinding
 from game_market_intel.sources.native_game_record import NativeGameRecord
 from game_market_intel.sources.source_title_aliases import retained_title_aliases
+from game_market_intel.sources.steam_catalog_title import same_app_catalog_title
 
 type ItadErrorCategory = Literal[
     "itad_identity_mismatch",
@@ -217,6 +218,7 @@ class ItadPriceSource:
         allow_addon: bool = False,
         alternate_title: str | None = None,
         verified_title_aliases: tuple[str, ...] = (),
+        reconcile_steam_catalog_title: bool = False,
     ) -> ItadSnapshot:
         if (
             steam_app_id is not None
@@ -329,9 +331,18 @@ class ItadPriceSource:
                         if not 1 <= len(alternate_title) <= 180:
                             raise ItadSourceError("itad_identity_mismatch")
                         titles.add(_title(alternate_title))
-                    if (
-                        type(info.get("title")) is not str
-                        or _title(info["title"]) not in titles
+                    native_title = (
+                        reconcile_steam_catalog_title
+                        and not allow_addon
+                        and game is not None
+                        and type(info.get("appid")) is int
+                        and info["appid"] == steam_app_id
+                        and info.get("type") == "game"
+                        and type(info.get("title")) is str
+                        and same_app_catalog_title(info["title"], title)
+                    )
+                    if type(info.get("title")) is not str or (
+                        _title(info["title"]) not in titles and not native_title
                     ):
                         raise ItadSourceError("itad_identity_mismatch")
                     if game is not None and (

@@ -2,6 +2,15 @@
 
 Status: bounded historical entries and compatibility navigation. The [handoff](../../PROJECT_HANDOFF.md) owns current adopted facts. Historical approvals/windows cannot be inherited.
 
+## October6 UTC — Sekiro title-binding repair
+
+[Primary record](../project/sekiro-source-binding.md) correlates ITAD admission
+and Steam supplement failures to title guards before model admission. Approved
+repair retains a bounded same-AppID native catalog label after exact source
+checks; no game allowlist, edition conflation or raw browser alias is admitted.
+184 focused cases and seven-file static/typing checks passed; Git/material CI
+and hosted retry are pending. B and the continuing A–D Goal remain paused.
+
 ## October5–6 UTC — Strategic research A core delivery
 
 [Primary record](../project/evidence-grounded-strategic-research.md) owns the

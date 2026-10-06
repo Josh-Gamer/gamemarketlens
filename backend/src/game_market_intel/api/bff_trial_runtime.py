@@ -71,6 +71,9 @@ from game_market_intel.research_reports.joint_selection import (
 )
 from game_market_intel.research_reports.providers.openai_provider import OpenAIClient
 from game_market_intel.research_reports.report_language import ReportLanguage
+from game_market_intel.research_reports.steam_catalog_binding import (
+    retain_steam_catalog_title,
+)
 from game_market_intel.research_reports.steam_edition import SteamEdition
 from game_market_intel.research_reports.trial_policy import (
     ResearchTrialConfiguration,
@@ -454,6 +457,8 @@ class BffTrialResearch:
                 additional_bindings=(*wiki, *additional),
                 binding_exclusions=tuple(failed.values()),
             )
+            if window.private_access:
+                scope = retain_steam_catalog_title(scope)
             phase = "manifest"
             await await_worker(partial(self.admission.prepare, owner, scope))
             manifest = await await_worker(
