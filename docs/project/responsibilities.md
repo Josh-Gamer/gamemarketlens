@@ -12,7 +12,8 @@ Adopted capability/security/data duties apply to the exposed demo. Public regist
 
 The October5 approved [R4/R6 strategic research expansion](evidence-grounded-strategic-research.md)
 adds bounded product agents, evidence-backed analysis and calculated Web/PDF
-figures. A is implemented locally and still awaits mandatory acceptance/delivery;
+figures. A's primary record owns local acceptance and failures; the
+[current handoff](../../PROJECT_HANDOFF.md) owns material CI and delivery.
 B–E remain open. This is not a restart of the completed 30 items or cancelled
 research batches. Ordinary account admission, owner export/full closure,
 current recovery, three-nondeveloper/four-game Gate2 and exact Release duties

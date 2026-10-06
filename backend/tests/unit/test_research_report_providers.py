@@ -2402,6 +2402,12 @@ def test_report_synthesizer_prompt_assets_and_internal_schema_are_aligned() -> N
         "joint_report_translation_v1.txt": (
             "d25a32bc1ba145ffa3b5033c25b30db44d68821279e753c88b7b9097a7b3bdb2"
         ),
+        "strategy_review_v1.txt": (
+            "7bb339944ef37132c2c9c05d7dc1f95a5bd05b077b6637e7cc04a496bdf333b3"
+        ),
+        "strategy_synthesis_v1.txt": (
+            "36e04495d544b4eeac4a38b69c558b39aecf4e25ba5a8597ae1775479cc51d1a"
+        ),
     }
     assert {
         entry.name for entry in prompt_root.iterdir() if entry.name.endswith(".txt")

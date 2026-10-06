@@ -2,7 +2,8 @@
 
 Role: normative contract for the approved new strategic versions and dated
 implementation evidence for the user-approved October 5, 2026 plan.
-Status at 2026-10-06 01:23 UTC: **A IMPLEMENTED — LOCAL ACCEPTANCE COMPLETE; MATERIAL CI AND DELIVERY PENDING**.
+Status at 2026-10-06 01:38 UTC: **A IMPLEMENTED — LOCAL ACCEPTANCE COMPLETE; INITIAL MATERIAL CI FAILED, CORRECTION PENDING**.
+The [current handoff](../../PROJECT_HANDOFF.md) owns subsequent CI and Git delivery status.
 This record does not authorize live requests, production adoption, registration,
 monitoring or a Release.
 
@@ -402,6 +403,29 @@ Full backend/dual-platform typing/frontend/CLI suites are NOT RERUN locally —
 CI-owned. No actual material CI result or production adoption is inferred.
 Task evidence and synthetic databases are retained; no live model, source or
 account calls, real fees, production SQL or monitoring ran.
+
+## Initial material CI failure and bounded correction
+
+Material `4b9c728343ab25dac1f7a637cf4b09295ca1b595` was fast-forwarded
+and pushed. Native fetch/FETCH_HEAD/main/origin/main/direct remote and connector
+agreed. CI [37399056442](https://github.com/Josh-Gamer/game-market-intelligence-agent/actions/runs/37399056442),
+job 112061853141, passed Ruff and complete strict Linux/win32 mypy (839 files),
+then failed backend pytest: 5 failed, 11569 passed, 2 existing skips, 339.37s.
+CLI and frontend steps were skipped and are NOT PASSED.
+
+The five failures were stale exact test inventories: three database-login cases
+still expected a 48-table query bound instead of 53 after five SC13 tables;
+one continuation route inventory omitted the two protected strategy methods;
+one prompt inventory omitted the two new versioned assets. The correction
+retains exact counts, asserts GET/POST on the fixed strategy path, and pins both
+native-byte prompt SHA-256 values without changing any previous asset hashes,
+security assertions, production behavior or CI configuration. All three affected
+modules passed locally (202 tests, exit 0); Ruff format/check and strict mypy
+for all three changed modules passed. Further
+material CI, complete frontend acceptance and delivery remain required. A new
+workflow_dispatch on the corrected main is necessary because the backend-only
+correction's push classification does not run frontend checks. It retains the
+existing full baseline and does not weaken scope classification.
 
 ## Work packages and remaining gates
 

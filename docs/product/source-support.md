@@ -6,7 +6,9 @@ owns the bounded September26,2026 Hollow Knight observation and failures.
 
 The approved [strategic research A slice](../project/evidence-grounded-strategic-research.md)
 currently reuses explicitly selected owner-bound saved facts for two bounded
-analysis/review roles and deterministic figures. It is not accepted or adopted.
+analysis/review roles and deterministic figures. Its local synthetic evidence
+and failures are recorded there; [current handoff](../../PROJECT_HANDOFF.md)
+owns delivery status. New source/model use is not adopted in production.
 Dated comparable price bars are snapshots, not ITAD price history; the positioning
 matrix retains source wording, not measured market fit. Multi-subject acquisition,
 Steam News, Tavily, commercial metrics and on-demand tracking remain later work.
