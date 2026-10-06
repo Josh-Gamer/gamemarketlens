@@ -2,6 +2,18 @@
 
 Status: bounded historical entries and compatibility navigation. The [handoff](../../PROJECT_HANDOFF.md) owns current adopted facts. Historical approvals/windows cannot be inherited.
 
+## October6 UTC — Hosted attempt03 and background-poll observation repair
+
+[Primary record](../project/research-concurrency-acceptance.md#third-hosted-attempt-and-background-poll-correction):
+material87c0f93 fast-forwarded/pushed; CI37526305349 passed11708 backend/two
+existing skips,880-file dual typing,1143-file Ruff/format and guarded CLI.
+Unchanged frontend/extension gates were scope-skipped. Normal Render
+dep-db2lm23l550s73bhs7hg at87c0f93 was observed Live20:35:03Z.
+Three searches/preparations passed; three generations failed503, two extraction
+responses exist and no synthesis/report was saved. Bodyless GET observation is
+corrected; separate capacity-read cause and both task reconciliations remain
+unknown. No retry, SQL/configuration or plan change; hosted acceptance NOT ACCEPTED.
+
 ## October6 UTC — Root/search concurrency correction and bounded capacity
 
 [Primary record](../project/research-concurrency-acceptance.md): materialf0901cb

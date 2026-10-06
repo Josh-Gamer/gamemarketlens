@@ -6,23 +6,26 @@ This is a rolling snapshot, not an append-only history. Start with [AGENTS](AGEN
 
 ## Fresh authority and baseline
 
-October6: [research concurrency correction](docs/project/research-concurrency-acceptance.md)
-materialf0901cb on codex/research-capacity-acceptance was fast-forwarded/pushed.
-Actual CI37521513631/job112467834834 passed11701 backend/two existing skips,
-879-file Linux/win32 typing,1141-file Ruff/format, guarded two-path CLI,
-1265 frontend and162 extension tests, typechecks/builds and protected bundle.
-Root trial/joint factories now reach SC17's shared report/translation/strategy
-queue. Identity has bounded owner FIFO; shared source acquisition releases before
-model execution. Final isolated three-root search/prepare/generate/save/reopen
-passed with peak2/third waiting and active0/waiting0/held0. Two Windows0.5CPU/512MiB
-translation/read/PDF scenarios and27 language/reflow states passed.
-Normal Render dep-db2l6krl550s73bh2krg atf0901cb was observed Live20:02:26Z.
-No production SQL/configuration or plan change. Both earlier real three-account
-attempts ended before model execution: search429, then Edge preparation503 whose
-exact DB cause remains unknown. New finite diagnostics are not resolution proof.
-Hosted three-root acceptance is not yet complete. Real200% and new
-three-language PDF/native-download acceptance are NOT RERUN. SC17/r6vs0048 and
-all account/source/cost/custody limits remain. B/A–D stay paused.
+October6: [research concurrency and polling correction](docs/project/research-concurrency-acceptance.md)
+material87c0f93 on codex/research-capacity-acceptance was fast-forwarded/pushed.
+Actual CI37526305349/job112484067040 passed11708 backend/two existing skips,
+880-file Linux/win32 typing,1143-file Ruff/format and guarded two-path CLI.
+Unchanged frontend/extension gates were scope-skipped; their prior f0901cb CI
+passed1265/162 tests and builds. Three local installed-SDK mock cases proved
+one POST followed by GET polling, terminal settlement and retained failure holds.
+Normal Render dep-db2lm23l550s73bhs7hg at87c0f93 was independently observed
+Live20:35:03Z. No production SQL/configuration, dependency or USD7 plan change.
+Attempt03's three serial searches/preparations passed, but all three generation
+continuations failed503. Two extraction responses were created; first GETs hit
+the now-corrected JSON observer bug. Their expenditure and durable reconciliation
+remain UNKNOWN. The third account failed its capacity read before model dispatch;
+its exact persistence cause remains UNKNOWN. Finite diagnostics are not proof
+that this separate failure is resolved. No synthesis/new saved report or retry.
+Earlier f0901cb isolated three-root queue/save/reopen/owner-isolation and final
+active0/waiting0/held0, two constrained translation/read/PDF trials and27 language/
+reflow states passed. Hosted three-account completion remains NOT ACCEPTED.
+Real200% and new three-language PDF/native-download acceptance are NOT RERUN.
+SC17/r6vs0048 and all account/source/cost/custody limits remain. B/A–D stay paused.
 
 October6: [idle cleanup and deployment filtering](docs/project/idle-visual-cleanup-and-deployment-filter.md)
 is delivered and adopted. Material319b9b1 on codex/idle-visual-cleanup was
