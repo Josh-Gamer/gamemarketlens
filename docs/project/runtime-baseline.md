@@ -135,8 +135,13 @@ Auto-Deploy/paused Blueprint. The existing USD7 instance is retained. Separately
 user-authorized Neon history is now seven days (17:46 UTC console readback), with
 Launch/0.25–1 CU/five-minute autosuspend unchanged. This is not a restore drill
 or a measured bill. Auth0 email success is user-reported manual testing. The
-new r6vs0048 expiry scheduling interface is implemented but not yet adopted in
-production; current r4fq0047/SC17 and capacity remain the authority above.
+r6vs0048 expiry scheduling interface was subsequently adopted in a separate
+user-authorized window, independently read back18:17:35Z. SC17 and all106 prior
+function definitions remain unchanged; the new restricted catalog is recorded
+in the primary receipt. No business-row read/write or capacity change occurred.
+The initial failed connection and fresh retry authority are retained there.
+A fresh18:26:13Z console observation showed the production compute SUSPENDED;
+this is bounded actual autosuspend evidence, not an exact-five-minute SLA.
 
 The approved [September28 Node alignment](render-node-alignment.md) changed the
 existing Render NODE_VERSION override from24.14.1 to24.21.0. Deployment

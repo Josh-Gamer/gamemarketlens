@@ -123,5 +123,61 @@ Any production limit change needs its own reviewed adoption; no new queue,
 Redis, paid worker or additional service is introduced here.
 
 Entry/public architecture, positioning, samples and workflow were reviewed;
-reader workflows/provider scope are unchanged. The runtime baseline records only
-observed settings, while handoff and the one ledger entry own Git/CI status.
+reader workflows/provider scope are unchanged. The runtime baseline records the
+observed settings; handoff and the one ledger entry own Git/CI status.
+
+## October6 production adoption
+
+Material319b9b1 was fast-forwarded/pushed from codex/idle-visual-cleanup.
+Actual CI37508353212/job112422680002 passed11678 backend tests/two existing skips,
+874-file Linux/win32 typing,1134-file format/Ruff and guarded two-path offline CLI
+with zero provider calls. Frontend/extension were scope-skipped, not newly passed.
+Normal Auto-Deploy dep-db2jjks9v7es738ksscg at319b9b1 became Live; the observed
+deployment duration was1m25s. No manual deploy or configuration rewrite was used.
+
+The user separately approved one20-minute SQL/adoption window. The exact
+migration adapter passed restricted-role PostgreSQL rehearsal, all106 preceding
+function definitions preserved and all SC17 runtime profiles admitted. The first
+adapter probe used nonallowlisted synthetic owner numbers and was refused; reuse
+of that partly initialized cluster was then refused. Both failures remain; a
+fresh task cluster with the canonical fixture passed. Adapter SHA256:
+`43f6b4fff985da8d60fd233b583096771a3827426643aade413ddbd8e12403ee`.
+
+The first fresh production connection failed with OperationalError before
+migration18:13:36–18:13:41Z, with no SQLSTATE. Its five-second timing alone does
+not prove the cause. The process exited; there was no automatic retry, migration
+or old-credential reuse. After a new explicit user authorization, a new hidden
+input used a15-second connection timeout and sanitized error categories.
+Second runner SHA256:
+`e2074ace1515b2abe5afaf940d3b3cab715fb29e41d3cf682507a9f71c087e44`.
+
+The fresh window ran18:16:16.887397–18:36:16.887397Z. The migration committed
+18:17:10.084370Z; a separate connection verified18:17:35.001219Z:
+**r6vs0048 / unchanged gml-security-v17-model-queue**, exact schedule catalog
+`c1050b8348ec44b860f0a3a43061470af8f54850a64e8f1a54dcc794debdecc0`, and all106
+predecessor function definitions unchanged. Only the new function and Alembic
+version were installed. The adapter read no business rows and issued no business
+DML; it did not resnapshot concurrent user data or remeasure capacity counters.
+No owner/operator credential, source/model call, account operation or application
+configuration change occurred. Credential process exited after18:17:35Z.
+This dated adoption supersedes the pre-delivery pending SQL status above only.
+A one-time idle observation followed without new application/report/database
+requests. The compute remained Active in initial observations; a fresh reload
+at18:26:13.780Z showed **SUSPENDED**. The five-minute scale-to-zero switch and
+0.25–1 CU bounds were independently read without saving changes. This proves
+observed suspension, not a measured exact-five-minute SLA or causal isolation of
+all possible activity. No matching private-expiry warnings appeared in the
+bounded Render log filter; absence of that log is not an independent execution
+trace. Startup was18:12:53.159457Z and platform Live18:12:56Z; the old instance
+exited18:13:55Z. Render's18:18:02 port-detection message is not a database query.
+Neon navigation initially timed out while loading; fresh rendered-state reads
+resolved it. The actual49,907-byte JPEG `neon-suspended.jpg`,18:26:24.464Z, was
+visually inspected and has SHA256
+`c8b5a3c796664cf35e59b848912470fcc86971c4f089d9096965dc5aecc3a928`.
+The independent SQL receipt SHA256 is
+`460da1ba6892818d6a28e80ac4c5f23f8d7f37648015716a5eaac921302024f4`.
+Both receipts remain in the task-external directory above. All task PG containers
+were stopped and retained; no user data or unrelated process was removed.
+A restore drill, actual hosted multiuser capacity and broader phase acceptance
+remain unrun. The one-time observation ended within the new authorized window;
+no recurring monitoring was enabled.
