@@ -1,7 +1,8 @@
 # Model cost recovery and precise execution failures
 
 Role: implementation/evidence record, October 6, 2026 UTC.
-Repository implementation and local acceptance complete; production recovery pending.
+Repository repair and controlled production recovery complete; authenticated
+browser acceptance pending normal user login.
 This user-prioritized repair interrupts B; the A–D Goal remains paused.
 Starting pushed main: `2cd3f4bc638fd0ac52167316fde19f540f078544`.
 Worktree: `sekiro-source-binding`; branch: `codex/translation-cost-recovery`.
@@ -59,16 +60,18 @@ The frozen policy yields2147675 usd_nano; this is reviewed internal accounting,
 not a fetched provider invoice. The transaction was readonly and rolled back;
 its encrypted URL handoff was removed. No raw original text was saved.
 
-The attempt is still uncertain/slot_released=false, held287076000, owner/global
-active1/max1 and both controls enabled. Reviewed prior-state digest:
+At the 09:39Z readonly snapshot, the attempt was uncertain/slot_released=false,
+held287076000, owner/global active1/max1 and both controls enabled. Reviewed
+prior-state digest:
 7832a9d35bcc077b07378872cef1c09a52932d88586f4b57ebadc3d168dfdfda.
 Original/input binding review:
 c9638ba69df196e6d8932778ab1f89f99055a7574e34e93b5095c65022b0aef0.
-No settlement, release, refund, model retry or production write has occurred.
+That read made no settlement, release, refund, retry or production write.
 
-Production was SC12/r6vc0042 at observation. SC13/SC14 adoption and restoration
-have NOT RUN. No model creation, account reset, report deletion, monitoring,
-source grant or new strategic execution authority is included in this record.
+Production was SC12/r6vc0042 at that observation. The separately authorized
+SC13/SC14 adoption and exact recovery are recorded below. No model creation,
+account reset, report deletion, monitoring, source grant or new strategic
+execution authority is included in this record.
 
 ## Implemented repair
 
@@ -202,7 +205,8 @@ Actual JPEG signatures were verified before viewing/saving (no PNG claim):
 | error-zh-TW-390.jpg | de097449e6e2fa4217b9085471ca944e1636acd7b3ee9ec10953d6a8d6ac5304 |
 
 Samples and ui-reflow.json remain in the external task root. Material CI and Git
-follow-through belong to the handoff/ledger. Production recovery has not run.
+follow-through belong to the handoff/ledger; the subsequent production recovery
+has its own bounded acceptance below.
 Complete local backend/frontend/CLI suites are NOT RERUN — CI-owned.
 No PDF, real200%, live model, source or public-account acceptance is claimed.
 
@@ -222,9 +226,73 @@ No PDF, real200%, live model, source or public-account acceptance is claimed.
    not merely deployed code. Fresh role credentials/window and production
    authorization are required; no historical credentials/window are inherited.
 
+## October6 controlled production adoption
+
+The user separately authorized one at-most-30-minute recovery, with fresh owner,
+migration and operator URLs. The execution window was09:50:09–10:20:09Z; the
+credential process exited successfully before its deadline. The three encrypted
+handoffs were deleted after loading stdin; no old credential/window was reused.
+Final external helper production_recover_once.py SHA-256:
+f287e7800e6a4ca74743cf313280a8a89d40a372f1d1f24829e802940fa77c4a.
+
+Neon showed the exact production branch br-square-heart-armkku0s in project
+spring-water-72485860 with a six-hour history window and an available09:50Z
+restore point, before mutation. No snapshot, restore, retention change or purchase
+was made. This confirms then-current PITR availability, not a completed restore
+rehearsal or the broader backup/recovery acceptance.
+
+The final adapter rehearsal used the existing isolated task PostgreSQL. Its first
+operator probe failed on the deliberately ungranted physical version table.
+The corrected adapter reads operator-visible contract metadata; owner/migration
+independently check physical version and the same endpoint. No permission was
+added. Exact profile/catalog and control-off/on rollback checks passed with all53
+table digests unchanged; the task container was stopped again.
+
+Fresh pushed main was bdf4d43. Render service srv-daj0dkm7bikc73aac6g0 was
+explicitly suspended, with Suspended observed before the write permit. The
+production owner read47 table digests at10:02:37.407985Z. The existing migration
+role adopted SC12→SC13→SC14 in one transaction; independent readback verified the
+exact SC14 fingerprint above, all47 existing table digests unchanged and six new
+tables empty. The five strategic tables remain empty: no A plan or activation.
+
+One operator transaction closed both admission controls, rechecked the exact
+prior state, reconciled only the named translation and restored the prior
+settings. Receipt time10:04:30.936872Z; independent owner readback completed at
+10:04:51.370342Z:
+
+| Verified result | Value |
+| --- | --- |
+| Schema / security identity | r4mr0044 / gml-security-v14-model-recovery |
+| Recovery audit receipts for the attempt | Exactly1 |
+| Attempt state | failed_after_settlement; slot_released=true |
+| Settled amount | 2147675 usd_nano, using the frozen reviewed usage policy |
+| Released reservation | 287076000 usd_nano |
+| Global spent / held / active | 233938545 / 0 / 0 |
+| Owner spent / held / active | 230688395 / 0 / 0 |
+| Global and owner maximum concurrency | 1, unchanged |
+| Admission controls | Both restored to their prior enabled state |
+| Original report | Same187960 bytes and SHA above |
+| Other retained data | All unaffected table digests preserved |
+
+No recovered translation output was published and no retry/generation was made.
+Render was resumed; deploy dep-db2cg57lk1mc73au0lfg on bdf4d43 showed Deploy
+succeeded / Live, with displayed duration1m27s. The normal website/login page
+loaded. Authenticated Research/existing-report acceptance awaits normal user
+login; the expired browser session was not bypassed.
+
+The restored-login.jpg JPEG has SHA
+fe823a74faf6c132818bb53c926566747891546fc50d4bf51fe069de9df887cc.
+PITR and Suspended screenshot attempts timed out; their observed DOM states are
+retained, with no screenshot claim. A login screenshot request using
+fromSurface=false was rejected; the supported true capture then succeeded.
+
+Execution and financial holds still share existing concurrency accounting.
+This recovery does not establish that future uncertain work cannot block another
+owner; durable separation and bounded multiuser capacity remain the next work.
+
 ## Deferred user priorities
 
-After this recovery and its verification, investigate the inherited edition/base
+After the remaining browser check, investigate the inherited edition/base
 Steam title guard: diagnostic636dc873-5e7e-4860-8406-0c2f983a927a, AppID814380,
 IGDB365281/version_parent76882 versus base76882; current reconciliation excludes
 the inherited path. Preserve true wrong-AppID/DLC/edition/conflict rejection.

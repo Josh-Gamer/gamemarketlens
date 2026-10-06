@@ -23,8 +23,10 @@ origin/main, direct remote and GitHub main agreed on
 worktrees were clean; ahead/behind was 0/0. Work began on the conflict-free local
 'codex/strategic-research-core' branch. No feature push, PR, tag or Release.
 
-Current adopted production remains r6vc0042 / gml-security-v12-visual-read.
-New strategic activation and schema adoption are separate, default-closed work.
+At the original A acceptance, production was r6vc0042 / SC12. October6's
+separately authorized [cost recovery](model-cost-recovery.md#october6-controlled-production-adoption)
+installed SC13 as a prerequisite of current r4mr0044 / SC14. The five strategic
+tables remain empty; strategic activation is separate, default-closed work.
 All eight exact test-account exemptions, ordinary account responsibilities,
 source permissions, session isolation, actual usage and original custody remain.
 The old September 25–October 3 finite deadlines have passed; no deletion or
@@ -97,10 +99,11 @@ or owner deletion removes strategic content bytes and preserves financial and
 recovery receipts. Unknown dispatched usage remains held; known recovery needs
 a disabled plan, exact expected state and append-only operator receipt.
 
-Prospective adoption is `r4sr0043 / gml-security-v13-strategic-research`.
-SC12 reads remain closed for new execution and do not query SC13 tables.
-Activation still needs a fresh approved owner/purpose/source-use/expiry/cost plan
-and explicit production migration/configuration authority. This work does not
+The `r4sr0043 / gml-security-v13-strategic-research` schema was installed
+during the separately authorized October6 SC14 cost recovery, without activation.
+The SC12 compatibility path stays closed for new execution and does not query
+SC13 tables. Activation still needs a fresh approved owner/purpose/source-use/
+expiry/cost plan and explicit production configuration authority. This work does not
 claim a complete owner-export package or current restore acceptance: ordinary
 account export/full closure and recovery duties remain open. No old credential,
 expired approval window, supplier permission or retention deadline is inherited.
