@@ -63,8 +63,9 @@ Earlier PNG failures remain; the last640 viewport request did not apply and is
 not another reflow pass. The local helper exited0 after a zero-task graceful
 shutdown timeout diagnostic; logs/database are retained and the container stopped.
 Real Chrome200% remains unverified, without a mandatory trigger for A.
-Production remains SC12; SC13 adoption, real calls, E and monitoring need separate
-authority. Real model/source calls and fees for these guarded fixtures are zero.
+At A's original acceptance, production was SC12. The subsequent SC14 recovery
+above installed SC13 without strategic activation. Real calls, E and monitoring
+still need separate authority; these guarded fixtures made no model/source calls.
 The user's continuing Goal now covers complete A–D implementation/acceptance/Git
 delivery. Next is B, including a bounded Observable Plot/ECharts/controlled SVG
 and ReportLab comparison with actual shared-data Web/three-language vector PDF
