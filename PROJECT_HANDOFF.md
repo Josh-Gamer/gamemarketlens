@@ -19,8 +19,18 @@ Resumed Renderdep-db2cg57lk1mc73au0lfg atbdf4d43 is Live. Fresh credentials were
 removed and the process exited. Fresh browser-autofill login, protected Research,
 six-report Library, exact original Sekiro reopen and Evidence navigation passed;
 authenticated evidence1ad43fc is pushed. No generation, retry or deletion.
-The inherited Sekiro edition guard precedes durable multiuser scheduling/cost
-work, including separation of financial holds from execution occupancy.
+The inherited Sekiro path is now repaired by materiald6d4a0b on
+codex/sekiro-inherited-steam-title, fast-forwarded and pushed to main.
+CI37457441638/job112248394231 passed11624 backend/two existing skips,
+850-file Linux/win32 typing,1097-file format/Ruff and guarded two-path CLI
+with zero provider calls. Unchanged frontend/extension gates were scope-skipped.
+Fresh version-parent preparation retains the verified same-AppID catalog title;
+supplement provenance accepts and requires its base-game attribution.
+Three-language serialized generation/reopen and negative identity/provenance cases
+passed. New hosted generation and PDF download remain unrun; automatic deployment
+readback is pending. [Primary repair record](docs/project/sekiro-source-binding.md)
+retains all failures and boundaries. Next is durable multiuser scheduling/cost,
+including separation of financial holds from execution occupancy; B/A–D stays paused.
 
 Earlier October6: user-prioritized [Sekiro source binding repair](docs/project/sekiro-source-binding.md)
 now interrupts B, whose uncommitted checkpoint and paused A–D Goal are preserved.

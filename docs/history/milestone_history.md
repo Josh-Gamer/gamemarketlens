@@ -2,6 +2,19 @@
 
 Status: bounded historical entries and compatibility navigation. The [handoff](../../PROJECT_HANDOFF.md) owns current adopted facts. Historical approvals/windows cannot be inherited.
 
+## October6 UTC — Inherited Sekiro catalog and supplement repair
+
+[Primary record](../project/sekiro-source-binding.md) extends the finite same-AppID
+catalog rule only to proved version-parent base subjects and fixes inherited
+supplement provenance revalidation. Materiald6d4a0b was fast-forwarded/pushed.
+CI37457441638/job112248394231 passed11624 backend/two existing skips,
+850-file dual typing,1097-file formatting/Ruff and two offline CLI paths with
+zero provider calls. Unchanged frontend/extension gates were scope-skipped.
+Three-language serialized publication/reopen and identity/provenance rejection
+passed; initial failures remain recorded. No schema/config/provider call or old
+report rewrite. Hosted generation/PDF retry is unrun; deploy readback pending.
+Durable multiuser/cost separation follows; B/A–D remains paused.
+
 ## October6 UTC — Model cost recovery repair
 
 [Primary record](../project/model-cost-recovery.md) records the 30-second
