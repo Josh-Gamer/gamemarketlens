@@ -7,16 +7,22 @@ This is a rolling snapshot, not an append-only history. Start with [AGENTS](AGEN
 ## Fresh authority and baseline
 
 October7: [HTTP lifecycle evidence](docs/project/http-lifecycle-diagnostics.md)
-on codex/request-lifecycle-diagnostics adds timestamped ASGI send/disconnect
-milestones, hash-only Render correlation and explicit unknown browser delivery.
-Local107 regressions, eight-target typing and five-file Ruff/format pass.
-Initial formatting/helper-import target failures were corrected and preserved.
-No UI/SQL/schema/timeout/paid call or production configuration change.
-Material Git/CI delivery is pending. The earlier image repair's automatic
-Render trigger is still absent despite successful CI and correct main/docs filters;
-the installed GitHub app includes this repository and checks/deployment access.
-The actual trigger/TLS cause and three-account acceptance remain unverified.
-Goal stays active; complete the current diagnostic slice before another paid run.
+materialc068acee82d5d3f7ed0a5c836cf44765803b5074 on codex/request-lifecycle-diagnostics
+was fast-forwarded/pushed with native/connector agreement. Timestamped ASGI
+send/disconnect milestones, hash-only Render correlation and explicit unknown
+browser delivery preserve response behavior. Local107 regressions, eight-target
+typing and five-file Ruff/format pass; initial corrected failures are retained.
+Actual CI37646826383/job112879670227 passed11838 backend/two existing skips,
+895-file Linux/win32 typing,1163-file Ruff/format and two guarded offline CLI paths.
+Unchanged frontend/extension were scope-skipped. Render automatically triggered
+dep-db36mr0473hc738e4ao0 after CI and independently showedc068ace Live at15:57Z;
+its startup/live log confirms15:57:13Z. This includes the preceding image repair.
+No manual deployment, permission/configuration change or paid call was needed.
+Read-only main/docs-filter/app-permission checks were correct; why the earlier
+image commit lacked a trigger remains unknown, despite this later automatic success.
+SC18/max2/USD7 remain. TLS cause and fresh three-account acceptance stay open;
+native200%/multilingual appearance/PDF were not rerun by this backend-only slice.
+Goal stays active; prior paid windows remain closed.
 
 October7: [short report reads and image contention](docs/project/visual-read-contention.md)
 materialbdb6667089f26ad3e770a74a552472eec225c283 on codex/visual-read-contention
@@ -31,9 +37,10 @@ Genuine retained row locks still fail within bounded time. Actual material
 CI37641859111/job112862629816 succeeded:11818 backend/two existing skips,
 894-file Linux/win32 typing,1162-file Ruff/format and two guarded CLI paths.
 Unchanged frontend/extension were scope-skipped, not rerun. At15:22Z Render still
-showed901a756/dep-db34vd3rjlhs7384l76g Live and no new deploy event; normal adoption
-remains pending. Read-only settings confirmed checksPass/main and the five exact
-docs filters. No manual deploy/config/schema/timeout/slot change was made.
+showed901a756/dep-db34vd3rjlhs7384l76g Live and no new deploy event. That earlier
+pending adoption is superseded by the15:57Z c068ace automatic deployment above,
+which contains this repair. Read-only settings confirmed checksPass/main and the
+five exact docs filters. No manual deploy/config/schema/timeout/slot change was made.
 Production lock holders and TLS cause remain unknown. Complete TLS diagnostic
 preparation before another separately authorized paid three-account attempt.
 Goal remains active; B product integration is still deferred.

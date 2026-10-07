@@ -8,10 +8,14 @@ Status: bounded historical entries and compatibility navigation. The [handoff](.
 send/disconnect observations and hash-only Render reference retain privacy and
 unchanged exceptions/responses.107 local regressions, eight-target typing and
 five-file Ruff/format pass; initial formatting/helper-discovery failures retained.
-Material delivery pending. Render still shows901a756 with no newer event;
-successful prior CI, correct filters and installed repository permissions are
-verified, but the missing auto-trigger and TLS cause remain unknown. No paid call,
-production SQL/configuration, manual deployment or three-account pass is claimed.
+Materialc068ace was fast-forwarded/pushed with native/connector agreement.
+Actual CI37646826383/job112879670227 passed11838 backend/two existing skips,
+895-file dual typing,1163-file Ruff/format and two guarded CLI paths; unchanged
+frontend/extension scope-skipped. Render dep-db36mr0473hc738e4ao0 automatically
+deployedc068ace and showed Live15:57Z, including the prior image repair. Correct
+filters and installed repository permissions were read-only verified. Why the
+earlier image commit had no trigger remains unknown. No paid call, production
+SQL/configuration or manual deployment; TLS and three-account gate remain open.
 
 ## October7 UTC — Short report reads and image contention
 
