@@ -195,11 +195,15 @@ def test_concurrent_worker_events_use_request_reference_and_reset_context() -> N
         assert [row["event"] for row in own] == [
             "request_started",
             "visual_diagnostic",
+            "http_send_started",
+            "http_send_returned",
+            "http_send_started",
+            "http_send_returned",
             "request_finished",
         ]
         assert own[1]["failure_kind"] == "database"
         assert own[-1]["status"] == 503
-    assert len(rows) == 6 and PRIVATE not in "".join(receipts)
+    assert len(rows) == 14 and PRIVATE not in "".join(receipts)
 
 
 def test_allowlist_bounds_and_broken_sink_cannot_change_delivery() -> None:

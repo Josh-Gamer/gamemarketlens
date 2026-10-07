@@ -72,6 +72,10 @@ def test_correlates_worker_business_events_and_preserves_response() -> None:
         "request_started",
         "request_stage",
         "trial_preparation_stop",
+        "http_send_started",
+        "http_send_returned",
+        "http_send_started",
+        "http_send_returned",
         "request_finished",
     ]
     assert all(row["request_id"] == ID for row in rows)
@@ -143,7 +147,12 @@ def test_concurrent_requests_keep_context_and_observe_disconnect() -> None:
     rows = [json.loads(line) for line in receipts]
     for request_id in (ID, OTHER):
         own = [row for row in rows if row["request_id"] == request_id]
-        assert len(own) == 2 and own[-1]["disconnect_observed"] is True
+        assert [row["event"] for row in own] == [
+            "request_started",
+            "http_disconnect_observed",
+            "request_finished",
+        ]
+        assert own[-1]["disconnect_observed"] is True
         assert own[-1]["outcome"] == "incomplete"
 
 

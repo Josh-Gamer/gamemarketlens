@@ -6,6 +6,18 @@ This is a rolling snapshot, not an append-only history. Start with [AGENTS](AGEN
 
 ## Fresh authority and baseline
 
+October7: [HTTP lifecycle evidence](docs/project/http-lifecycle-diagnostics.md)
+on codex/request-lifecycle-diagnostics adds timestamped ASGI send/disconnect
+milestones, hash-only Render correlation and explicit unknown browser delivery.
+Local107 regressions, eight-target typing and five-file Ruff/format pass.
+Initial formatting/helper-import target failures were corrected and preserved.
+No UI/SQL/schema/timeout/paid call or production configuration change.
+Material Git/CI delivery is pending. The earlier image repair's automatic
+Render trigger is still absent despite successful CI and correct main/docs filters;
+the installed GitHub app includes this repository and checks/deployment access.
+The actual trigger/TLS cause and three-account acceptance remain unverified.
+Goal stays active; complete the current diagnostic slice before another paid run.
+
 October7: [short report reads and image contention](docs/project/visual-read-contention.md)
 materialbdb6667089f26ad3e770a74a552472eec225c283 on codex/visual-read-contention
 was fast-forwarded/pushed; native and connector authority matched. Single-report

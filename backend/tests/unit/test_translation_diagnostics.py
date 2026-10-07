@@ -55,6 +55,10 @@ def observe(error: Exception, progress: str | None) -> dict[str, object]:
     assert [row["event"] for row in rows] == [
         "request_started",
         "translation_failed",
+        "http_send_started",
+        "http_send_returned",
+        "http_send_started",
+        "http_send_returned",
         "request_finished",
     ]
     assert all(row["request_id"] == REQUEST_ID for row in rows)

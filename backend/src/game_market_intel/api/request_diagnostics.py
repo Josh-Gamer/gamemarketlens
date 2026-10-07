@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import asyncio
+import hashlib
 import json
 import re
 import sys
@@ -413,6 +415,20 @@ def _operation(path: str) -> str:
     return "other_api"
 
 
+def _edge_reference(scope: Scope) -> dict[str, str]:
+    # Rndr-Id is an untrusted correlation hint, never an identity or permission.
+    # Hash the bounded opaque value so malformed/private header text is not logged.
+    values = [v for k, v in scope.get("headers", []) if k.lower() == b"rndr-id"]
+    if not values:
+        return {"render_id_state": "absent"}
+    if len(values) != 1 or re.fullmatch(rb"[!-~]{1,128}", values[0]) is None:
+        return {"render_id_state": "invalid"}
+    return {
+        "render_id_state": "hashed",
+        "render_id_sha256": hashlib.sha256(values[0]).hexdigest(),
+    }
+
+
 class RequestDiagnostics:
     """Pure ASGI observation; no body reads, extra requests or durable storage."""
 
@@ -446,17 +462,32 @@ class RequestDiagnostics:
         disconnected = False
         complete = False
         failed = False
+        cancelled = False
+        start_returned = False
+        trailers_expected = False
 
         async def observed_receive() -> Message:
             nonlocal disconnected
             message = await receive()
-            if message["type"] == "http.disconnect":
+            if message["type"] == "http.disconnect" and not disconnected:
                 disconnected = True
+                trace.emit("http_disconnect_observed")
             return message
 
         async def observed_send(message: Message) -> None:
-            nonlocal status, complete
+            nonlocal status, complete, start_returned, trailers_expected
+            kind = {
+                "http.response.start": "response_start",
+                "http.response.body": "body_chunk"
+                if message.get("more_body", False)
+                else "final_body",
+                "http.response.trailers": "trailers_chunk"
+                if message.get("more_trailers", False)
+                else "final_trailers",
+            }.get(message["type"], "other")
+            milestone = kind in {"response_start", "final_body", "final_trailers"}
             if message["type"] == "http.response.start":
+                trailers_expected = bool(message.get("trailers", False))
                 status = message["status"]
                 message = {
                     **message,
@@ -467,17 +498,36 @@ class RequestDiagnostics:
                     ]
                     + response_reference(scope),
                 }
-            await send(message)
-            if message["type"] == "http.response.body" and not message.get(
-                "more_body", False
-            ):
-                complete = True
+            if milestone:
+                trace.emit("http_send_started", message_kind=kind, status=status)
+            try:
+                await send(message)
+            except BaseException as error:
+                trace.emit(
+                    "http_send_failed",
+                    message_kind=kind,
+                    failure_kind="cancelled"
+                    if isinstance(error, asyncio.CancelledError)
+                    else "os_error"
+                    if isinstance(error, OSError)
+                    else "other",
+                )
+                raise
+            if kind == "response_start":
+                start_returned = True
+            elif kind == "final_body":
+                complete = start_returned and not trailers_expected
+            elif kind == "final_trailers":
+                complete = start_returned and trailers_expected
+            if milestone:
+                trace.emit("http_send_returned", message_kind=kind, status=status)
 
-        trace.emit("request_started")
+        trace.emit("request_started", **_edge_reference(scope))
         try:
             await self.app(scope, observed_receive, observed_send)
-        except BaseException:
+        except BaseException as error:
             failed = True
+            cancelled = isinstance(error, asyncio.CancelledError)
             raise
         finally:
             trace.emit(
@@ -488,6 +538,10 @@ class RequestDiagnostics:
                 else "response_sent"
                 if complete
                 else "incomplete",
+                # ASGI send returning does not acknowledge delivery by the browser.
+                asgi_send_complete=complete,
+                browser_delivery="unknown",
+                application_cancelled=cancelled,
                 disconnect_observed=disconnected,
             )
             reset_discovery_observer(discovery_token)

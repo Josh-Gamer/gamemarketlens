@@ -2,6 +2,17 @@
 
 Status: bounded historical entries and compatibility navigation. The [handoff](../../PROJECT_HANDOFF.md) owns current adopted facts. Historical approvals/windows cannot be inherited.
 
+## October7 UTC — HTTP lifecycle diagnostics
+
+[Primary record](../project/http-lifecycle-diagnostics.md): timestamped ASGI
+send/disconnect observations and hash-only Render reference retain privacy and
+unchanged exceptions/responses.107 local regressions, eight-target typing and
+five-file Ruff/format pass; initial formatting/helper-discovery failures retained.
+Material delivery pending. Render still shows901a756 with no newer event;
+successful prior CI, correct filters and installed repository permissions are
+verified, but the missing auto-trigger and TLS cause remain unknown. No paid call,
+production SQL/configuration, manual deployment or three-account pass is claimed.
+
 ## October7 UTC — Short report reads and image contention
 
 [Primary record](../project/visual-read-contention.md): detached authorized
