@@ -49,8 +49,82 @@ or unknown cost declared zero. Older B unknown fees remain independent.
 External live-attempt05-result.json is54926 bytes, SHA256
 46efe910394b7632f286a735afd000a74c846a9adfdbb8432e11037f9492305a.
 It retains bounded request/provider metadata and UI observations, not report
-bodies, raw source responses or credentials. The three-account outcome is
+bodies, raw source responses or credentials. The fifth three-account outcome is
 **NOT ACCEPTED**; B's actual new protected generation after SC18 is established.
+
+## Sixth hosted attempt: three saved roots and actual disconnect recovery
+
+Observed October7,2026. The new09:57:01–10:27:01Z authorization used the original
+A, gmltest3 and gmltest4 independent logins, one search/preparation/root each,
+English, the existing six streams/images/model, USD3 maximum and zero automatic
+retries. Existing saved-login authority restored A/C; the user completed B's
+incognito login. No account, dependency, SQL, configuration, capacity or plan
+change was made. Native Git and connector agreed on7f750644 before the evidence
+slice in codex/three-account-disconnect-evidence; the live binary remaineda809e22.
+
+All preparations matched six identities. Each initial Generate reached the
+normal Steam age decision without a model call. All three then explicitly used
+existing sources, preserving missing Store content and independent Reviews.
+The continuation requests left the browsers at10:05:01.501–01.537Z. Browser and
+server clocks have an observed offset; their absolute timestamps are retained
+separately and are not subtracted to invent transport latency.
+
+| Account | New immutable report | Library count | Saved English and Evidence |
+| --- | --- | --- | --- |
+| A | report-7a81a780c125 | 7→8 | Saved, reopened; source/date/fact/claim navigation passed |
+| B / gmltest3 | report-f3d7137819ae | 1→2 | Root survived actual disconnect; first English dispatch after reopening then saved/reopened |
+| C / gmltest4 | report-87cffed4d634 | 2→3 | Saved, reopened; source/date/fact/claim navigation passed |
+
+A request14705f6f-507f-41c2-a0cc-f5624aab5ad7 and C request107ffd22-e08f-4ca9-
+9398-875e7cce4db0 overlapped. Their server root completions were10:05:48.390Z
+and10:05:45.180Z. B request3ca6d0fe-4ce3-4616-82c1-d0848b1c0a00 started at
+10:05:18.440Z, passed report-capacity reading in748ms, and created extraction at
+10:05:54.229Z after the preceding roots finished. It completed synthesis and
+returned server status200 at10:06:15.855Z with disconnect_observed=true.
+Chrome independently recorded ERR_SSL_PROTOCOL_ERROR and showed the new
+NETWORK_UNAVAILABLE guidance to inspect Library. Refreshing Library found B's
+saved root; ordinary owner-protected reopening succeeded. The TLS transport root
+cause remains UNKNOWN. This is actual paid-work disconnect preservation, not a
+claim that TLS failures were eliminated or that an HTTP200 alone proves saving.
+
+The observed stage ordering is consistent with the adopted maximum2/shared
+queue. It establishes this bounded three-owner completion, not a new exhaustive
+FIFO/starvation/load proof or a direct production queue-row inspection. A's
+translation began while B's root was active, after C's translation finished.
+No global stall was observed. The prior isolated queue/fencing tests remain
+separate evidence; no wider capacity or public-access claim follows.
+
+B's root response never reached the browser, so its already-selected English
+presentation had not been submitted. Network observation and saved-language
+status established that absence. Within the same USD3/window authority, the
+first Add language action submitted one translation; it was not a root retry or
+replacement model response. It completed at10:09:08.270Z server time. All three
+English versions subsequently reopened with Evidence and enabled PDF controls.
+No new PDF bytes, PDF layout, screenshot or real200% acceptance is claimed here.
+
+Three roots, three completed English versions and three Evidence/reopen checks
+are verified. Fully unattended generation-through-selected-language recovery is
+**PARTIAL**, since B needed that explicit follow-up. Its browser-dependent next
+stage and the TLS cause remain open; do not mark the entire hosted acceptance or
+Goal complete. Server restart recovery also remains unverified. Older A/B unknown
+fees, the provider500 escalation and earlier failed attempts are unchanged.
+
+Nine unique model responses (three extraction, three synthesis, three language)
+have matching create/completed diagnostics. Root settlement receipts total
+5877550 usd_nano (USD0.00587755): A1892350, B1859100, C2126100. Translation usage
+was not independently read back and is not zero. The complete worst-case
+reservation remained USD2.459268 under USD3; this is a protection bound, not
+actual or typical spending. No old liability was manually settled or released.
+
+The window was closed early at10:14:38.689Z after the authorized work. External
+live-attempt06-result.json is113566 bytes, SHA256
+d8433074b5cb0aa1a3751f80211f0fda148502ebda202d7654bf2ab2dbfda53d.
+It contains scoped network metadata, finite server diagnostics and minimal UI
+checks; no credentials, full reports, source bodies or model inputs were saved.
+Browser observation was disabled after capture. This evidence-only update changes
+no runtime, commands or data; runtime suites are OMITTED for this Markdown slice.
+Public entry/guides, source support, architecture and samples were reviewed and
+remain unchanged; their existing controlled-access/custody limits still apply.
 
 ## Runtime behavior
 
@@ -116,8 +190,12 @@ transport/diagnostic/budget cases pass. The two changed tests pass Ruff/format.
 A tests-only typing command omitted source package roots and returned37
 import-untyped/cascading errors; the corrected eleven-file source-and-test
 command passes strict typing without suppressions or environment changes.
-Complete backend, dual-platform typing and guarded CLI remain CI-owned; a fresh
-successful full gate on the corrected bytes is required, not waived.
+Corrected materiala809e22 completed actual CI37601764592/job112727577752:
+11771 backend tests passed with two existing skips,888-file Linux/win32 typing,
+1155-file Ruff/format and guarded two-path CLI passed. Frontend/extension steps
+were scope-skipped, not newly accepted. Rendera809e22 was observed Live09:45:46Z;
+status7f75064 and CI37603045572 also completed. The earlier failed run remains
+preserved above; successful correction does not relabel that failure.
 Frontend/extension code and render contracts are unchanged. Fresh native
 downloads, three-language PDF layout and real200% are NOT RERUN for this repair.
 No new actual provider task was started during implementation.
