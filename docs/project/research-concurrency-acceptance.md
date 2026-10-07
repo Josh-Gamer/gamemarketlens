@@ -266,7 +266,81 @@ SC17/r6vs0048, six-stream boundary, two execution slots and USD7 are retained.
 Actual hosted three-account acceptance remains NOT ACCEPTED, B/A–D paused.
 A fresh bounded exact B ledger/provider-evidence review is required before any
 approved recovery; a500 or absent UI log alone never authorizes zero-cost release.
-Any subsequent live retry needs its own explicit window.
+Any subsequent live retry needed fresh authority at that checkpoint. The user's
+later October7 instruction authorizes continued diagnosis and bounded retries
+until the cause is found, and reuse of freshly supplied credentials in this chat.
+That instruction does not waive monetary/risk guards or authorize inferred usage.
+
+## October7 ledger follow-through and failure-location diagnostics
+
+Status: implementation and bounded read-only production evidence. This section
+supersedes attempt04's previously uninspected ledger state and incomplete known
+cost subtotal only; it does not pass three-account completion or diagnose the
+historical capacity-read/callback failures.
+
+A freshly supplied operator credential was used for one allowlisted repeatable-
+read READ ONLY transaction05:52:24.808514–05:52:46.720890Z. Only the three attempt04
+roots, two English tasks and finite control/queue/risk projections were inspected.
+No report/source/model text, secret, SQL mutation or new provider call. The dedicated
+broker retains this fresh credential only in process memory for the user's
+explicitly authorized investigation; connections close after each bounded read.
+This is a current user exception to repeated credential entry, not inherited
+historical credentials or permission for arbitrary SQL.
+
+- Both completed roots are settled:2081475 and2090225 usd_nano. Their English
+  tasks settled1271675 and1509425. Confirmed total6952800 (USD0.0069528).
+- B operation56f60bc7-60ba-485b-9e26-e64c7e6e3b62 is closed, its queue is finished,
+  and its execution slot is released. Extraction265572000 (USD0.265572) remains
+  held/unknown; undispatched synthesis267108000 is released. No response ID exists
+  in the inspected execution record; remote status remains unknown.
+- Global and B active counts are0; queue contains finished13 and no waiting or
+  running entries. The sole unresolved risk belongs to B, isolated05:26:06.454876Z.
+  Admission is enabled; max_active2/max_unresolved3/max_held2000000000 are unchanged.
+  Root plus English known expenditure and B's retained exposure totalUSD0.2725248;
+  the reservation is not reported as an actual charge.
+- B's owner_risk_pending guard prevents another paid attempt until independently
+  reviewed terminal/usage evidence resolves this exact risk. Empty Responses UI
+  searches by provider-request ID and operation ID prove neither zero cost nor
+  termination. The existing recovery interface requires bound response evidence;
+  no row was cleared, no account swapped and no retry bypass was introduced.
+
+Evidence: attempt04-ledger-read-01.json SHA256
+67e81adfcc582e4162f59370e997d20b0e7d3196fcb01d9b5cf3f95007552498.
+Broker self-test verified the fixed five-operation allowlist, SELECT-only queries,
+safe projections and zero connections. Its SHA256 is
+d17638d354de240f511d8dc94d8fec659f4a556835247bd87cacb3949d9f2dbf.
+
+The protected runtime now observes the capacity read separately, with start,
+available/failed/interrupted, elapsed milliseconds and finite database categories.
+Connection-pool timeout, invalidated connection, operational failure without
+SQLSTATE and driver-interface failure are distinct; none implies a guessed
+network/authentication cause. Provider diagnostics distinguish create/retrieve,
+poll count, and exact allowlisted error code/type. Unknown labels become
+unclassified; error messages, SQL, credentials and bodies never reach the sink.
+Transport attempts, timeouts, reservations, settlement and response validation
+are unchanged. These fields improve future evidence, not historical diagnosis.
+
+Official references read October7:
+[OpenAI error codes](https://developers.openai.com/api/docs/guides/error-codes)
+classify HTTP500 as a provider server error; the internal cause is not supplied by
+that status. [Request correlation](https://developers.openai.com/api/reference/overview)
+supports retaining request/client-request IDs, not assuming UI-search completeness.
+
+Local feedback:78 focused provider/database/request/execution/BFF regressions passed.
+Five affected files passed Ruff/format; focused seven-file typing passed after
+including required integration-test imports. Initial feedback retained: formatting
+differences in the new test file, one non-exported test time reference, and missing
+helper paths in focused typing. Literal corrections resolved them. Exact-edit
+insertion/deletion postconditions briefly rejected intended retained/empty anchors;
+immediate complete readback confirmed intended bytes, without blind rewrites.
+Read-only Windows wildcard/path probes failed and were corrected. No dependency
+repair, test relaxation, external call or database write followed these failures.
+
+Complete backend/dual-platform typing/CLI gates are CI-owned, not rerun locally.
+Frontend/extension, new native downloads, three-language PDF layouts and real200%
+are NOT RERUN for this backend-observation change; no UI/schema/export changed.
+SC17/r6vs0048, six source streams, all account/custody limits and USD7 remain.
+A–D/B stay paused; hosted three-account acceptance remains NOT ACCEPTED.
 
 ## Local capacity without a plan upgrade
 

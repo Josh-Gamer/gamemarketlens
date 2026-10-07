@@ -56,7 +56,10 @@ from game_market_intel.api.igdb_wikidata_game_profile_report import (
     selected_igdb_wikidata_research_report_run_data,
 )
 from game_market_intel.api.report_history import automatic_report_history_save_request
-from game_market_intel.api.request_diagnostics import diagnostic_provider_response
+from game_market_intel.api.request_diagnostics import (
+    diagnostic_capacity_read,
+    diagnostic_provider_response,
+)
 from game_market_intel.api.wikidata_game_profile_report import (
     selected_wikidata_research_report_run_data,
 )
@@ -702,9 +705,10 @@ class _PaidResearchExecution:
 
         # This read closes before reserve/source/model work. It is not a slot
         # reservation: publication performs the final owner-locked capacity check.
-        await await_worker(
-            partial(runtime.history.reports.require_capacity, self.owner)
-        )
+        with diagnostic_capacity_read():
+            await await_worker(
+                partial(runtime.history.reports.require_capacity, self.owner)
+            )
         if runtime.controlled_research is not None:
             runtime.controlled_research.consume_source_attempt(self.owner)
 

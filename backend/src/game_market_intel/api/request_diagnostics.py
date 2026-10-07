@@ -6,7 +6,8 @@ import json
 import re
 import sys
 import time
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
+from contextlib import contextmanager
 from contextvars import ContextVar
 from dataclasses import dataclass
 from datetime import UTC, datetime
@@ -108,12 +109,42 @@ def diagnostic_provider_response(metadata: ProviderResponseMetadata) -> None:
             provider_elapsed_ms=metadata.elapsed_ms,
             provider_http_status=metadata.http_status,
             transport_outcome=metadata.transport_outcome,
+            provider_operation=metadata.transport_operation,
+            provider_poll_count=metadata.poll_count,
+            provider_error_code=metadata.provider_error_code,
+            provider_error_type=metadata.provider_error_type,
             execution_evidence=metadata.execution_evidence,
         )
 
 
+@contextmanager
+def diagnostic_capacity_read() -> Iterator[None]:
+    """Time the pre-dispatch capacity read without changing its result."""
+    trace = _current.get()
+    started = time.monotonic()
+    outcome, reason = "interrupted", None
+    if trace is not None:
+        trace.emit("report_capacity_read", outcome="started")
+    try:
+        yield
+    except Exception as error:
+        outcome = "failed"
+        reason = database_failure_label(error) or "unclassified"
+        raise
+    else:
+        outcome = "available"
+    finally:
+        if trace is not None:
+            trace.emit(
+                "report_capacity_read",
+                outcome=outcome,
+                reason=reason,
+                capacity_elapsed_ms=max(0, round((time.monotonic() - started) * 1000)),
+            )
+
+
 def diagnostic_stage(phase: str) -> None:
-    """Move the finite HTTP operation phase forward."""
+    """Advance the finite HTTP operation phase."""
     if phase not in _PHASES:
         raise ValueError("Invalid diagnostic stage.")
     trace = _current.get()

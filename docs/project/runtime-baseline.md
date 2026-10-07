@@ -22,8 +22,14 @@ reserved units and verified active0/held0 at05:20:27Z, preserving SC17/r6vs0048,
 original controls and two execution slots. The subsequent attempt04 saved and
 reopened two English reports; its third account reached extraction but received
 OpenAI HTTP500. That new cost remains unknown, and the pre-test held0 receipt
-is not a post-test balance. Hosted three-account acceptance remains NOT ACCEPTED;
-USD7 Render is retained. This dated observation grants no retry or recovery window.
+is not a post-test balance. A later separately authorized read-only ledger check
+completed05:52:46.720890Z: active0 globally and for the failed account, no waiting
+queue entries, one isolated unknown extraction holding265572000 usd_nano.
+The two completed roots and English tasks settled6952800 usd_nano total.
+[Exact ledger scope and diagnostics](research-concurrency-acceptance.md#october7-ledger-follow-through-and-failure-location-diagnostics)
+retain the unresolved provider500 and earlier capacity-read cause. Hosted
+three-account acceptance remains NOT ACCEPTED; USD7 Render is retained.
+These dated observations do not themselves grant execution or recovery authority.
 
 The [sustained private-access record](activated-feature-access.md) supersedes the
 September29 A-only cutoff and end-plus-seven-day retention for the three exact

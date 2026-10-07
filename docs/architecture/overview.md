@@ -36,8 +36,11 @@ Read [reports and sources](reports-and-sources.md), [identity and data](identity
 
 The protected website creates one stored background model response per committed
 stage permit, then retrieves that same response within bounded polling. Operation,
-stage and canonical request digest correlate provider diagnostics. Unknown usage
-retains its reservation. SC14 adds operator-only exact-state reconciliation of
+stage and canonical request digest correlate provider diagnostics. Finite labels
+distinguish model creation from polling and identify allowlisted provider failures;
+the pre-dispatch report-capacity read has separate timing/database diagnostics.
+Private inputs, error messages and SQL are excluded. Unknown usage retains its
+reservation. SC14 adds operator-only exact-state reconciliation of
 verified usage and precise availability reasons; it grants no accounts or source
 permissions. The compatible SC15 execution-evidence layer durably binds each
 request before dispatch and records exact remote termination independently of

@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from sqlalchemy.exc import DBAPIError
+from sqlalchemy.exc import DBAPIError, InterfaceError, OperationalError, TimeoutError
 
 _STATES = {
     "57014": "statement_timeout",
@@ -35,9 +35,17 @@ def database_failure_label(error: BaseException) -> str | None:
         if current is None or id(current) in seen:
             break
         seen.add(id(current))
+        if isinstance(current, TimeoutError):
+            return "connection_pool_timeout"
         if isinstance(current, DBAPIError):
             state = getattr(current.orig, "sqlstate", None)
             if type(state) is not str:
+                if current.connection_invalidated:
+                    return "connection_invalidated"
+                if isinstance(current, OperationalError):
+                    return "operational_unclassified"
+                if isinstance(current, InterfaceError):
+                    return "driver_interface"
                 return "database_unclassified"
             if state == "P0001":
                 diagnostic = getattr(current.orig, "diag", None)

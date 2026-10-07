@@ -51,7 +51,7 @@ _EXTRACTORS = frozenset(
 
 @dataclass(frozen=True, slots=True)
 class ProviderResponseMetadata:
-    """Only bounded provider references; never response text, inputs or headers."""
+    """Bounded references and finite failure labels; never private body/header text."""
 
     stage: CostStage
     response_id: str | None
@@ -67,6 +67,10 @@ class ProviderResponseMetadata:
     elapsed_ms: int | None = None
     http_status: int | None = None
     execution_evidence: Literal["recorded", "unverified", "failed"] | None = None
+    transport_operation: Literal["create", "retrieve"] = "create"
+    poll_count: int = 0
+    provider_error_code: str | None = None
+    provider_error_type: str | None = None
     transport_outcome: Literal["response", "timeout", "http_error", "unknown"] = (
         "response"
     )
@@ -76,6 +80,31 @@ def _provider_id(value: object, prefix: str) -> str | None:
     if type(value) is str and re.fullmatch(rf"{prefix}_[A-Za-z0-9_-]{{1,160}}", value):
         return value
     return None
+
+
+def _provider_error_label(value: object) -> str | None:
+    # Exact provider enums only; messages, parameters and unknown codes may
+    # contain private request data and must never reach the diagnostic sink.
+    allowed = {
+        "server_error",
+        "internal_error",
+        "service_unavailable_error",
+        "server_is_overloaded",
+        "rate_limit_error",
+        "rate_limit_exceeded",
+        "slow_down",
+        "insufficient_quota",
+        "organization_spend_limit_exceeded",
+        "project_spend_limit_exceeded",
+        "organization_usage_limit_exceeded",
+        "invalid_request_error",
+        "invalid_api_key",
+        "authentication_error",
+        "permission_error",
+    }
+    if value is None:
+        return None
+    return value if type(value) is str and value in allowed else "unclassified"
 
 
 class _CreateResponses(Protocol):
@@ -223,6 +252,10 @@ class CostBoundOpenAIClient:
         response_id: str | None = None
         observed_status: str | None = None
         execution_evidence: Literal["recorded", "unverified", "failed"] | None = None
+        transport_operation: Literal["create", "retrieve"] = "create"
+        polls = 0
+        error_code: str | None = None
+        error_type: str | None = None
 
         def observe(
             raw: object,
@@ -268,7 +301,11 @@ class CostBoundOpenAIClient:
                 if type(http_status) is int and 100 <= http_status <= 599
                 else None,
                 transport_outcome=outcome,
+                transport_operation=transport_operation,
                 execution_evidence=execution_evidence,
+                poll_count=polls,
+                provider_error_code=error_code,
+                provider_error_type=error_type,
             )
             try:
                 self._on_response(metadata)
@@ -300,7 +337,6 @@ class CostBoundOpenAIClient:
             response_id = _provider_id(
                 raw.get("id") if isinstance(raw, dict) else None, "resp"
             )
-            polls = 0
             if isinstance(raw, dict) and raw.get("status") in {"queued", "in_progress"}:
                 observe(raw, "response")
             while isinstance(raw, dict) and raw.get("status") in {
@@ -312,6 +348,7 @@ class CostBoundOpenAIClient:
                     raise ResearchCostUncertain()
                 time.sleep(2.0)
                 polls += 1
+                transport_operation = "retrieve"
                 if isinstance(self._client, SyncAPIClient):
                     wire = cast(
                         OpenAI, self._client
@@ -341,6 +378,8 @@ class CostBoundOpenAIClient:
         except APIStatusError as error:
             provider_request_id = error.request_id
             http_status = error.status_code
+            error_code = _provider_error_label(error.code)
+            error_type = _provider_error_label(error.type)
             observe(raw, "http_error")
             raise ResearchCostUncertain() from None
         except Exception:
