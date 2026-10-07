@@ -153,7 +153,7 @@ def test_only_bounded_metadata_read_after_readonly_transaction(
     assert all(sql.startswith("SELECT ") for sql in statements[2:])
     assert all("FROM gmi." not in sql for sql in statements)
     assert "LIMIT 3" in statements[4]
-    assert "LIMIT 61" in statements[6]  # Includes the two SC17 queue tables.
+    assert "LIMIT 65" in statements[6]  # Includes the four SC20 recovery tables.
     assert "LIMIT 371" in statements[8]
     assert "LIMIT 63" in statements[9]  # This fixture is the base security profile.
 

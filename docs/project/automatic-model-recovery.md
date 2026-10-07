@@ -142,7 +142,16 @@ External task evidence is under the chat's automatic-model-recovery directory:
 native11.log, native11/catalog.json and native11/acceptance.json are the final
 native evidence; previous numbered logs and failed synthetic databases remain.
 
-Failures retained rather than reclassified as passes:
+Actual material CI37698789008 at5a81983 passed Ruff and complete Linux/win32
+typing but failed three parameterizations of the bounded catalog-read assertion:
+the test still expected SC17's61-row bound after SC20 added four tables.
+The other11971 cases passed and two were skipped; canonical CLI did not run.
+The assertion is corrected to the exact65-row bound without weakening the guard.
+The owning test file passed all59 cases locally, with focused Ruff/check and
+format passing. Corrected material CI must pass before acceptance or automatic
+deployment. The failed run remains evidence.
+
+Earlier failures retained rather than reclassified as passes:
 the first editable preflight used a wrong distribution name; the corrected
 worktree-local identity passed. An unsupported synthetic price policy was rejected
 and replaced with the actual frozen policy. Initial log-parent absence prevented
