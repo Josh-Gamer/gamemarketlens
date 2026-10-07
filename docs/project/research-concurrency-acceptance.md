@@ -342,6 +342,40 @@ are NOT RERUN for this backend-observation change; no UI/schema/export changed.
 SC17/r6vs0048, six source streams, all account/custody limits and USD7 remain.
 A–D/B stay paused; hosted three-account acceptance remains NOT ACCEPTED.
 
+Material6ee035d was fast-forwarded/pushed. Actual CI37579759300/job112656487158
+passed11724 backend/two existing skips,881-file Linux/win32 typing,1144-file
+Ruff/format and both guarded CLI paths with zero provider calls. Unchanged
+frontend/extension gates were scope-skipped. Render Auto-Deploy
+dep-db2u66k9v7es73c3fof0 at that exact material was independently observed Live
+06:18:07.376Z, still0.5 CPU/512MiB. No manual deployment/configuration/SQL change.
+diagnostic-deployment.json SHA256
+a099aa2abc05c5f9a34a723d30e3b2fe1362bdaa1b313eaad847d2707cf39dbb.
+
+The explicitly approved redacted OpenAI support request was sent through the
+official Help Center. Its AI response could not inspect the exact request.
+Human escalation was requested and the page confirmed Escalation requested at
+06:14:41.861Z, with no case reference or authoritative usage/terminal evidence.
+Generic retry/idempotency/streaming suggestions were not adopted as a verified
+provider contract or reconciliation. openai-support-receipt.json SHA256
+042b8a734a0bcbed409db21fb29b0c2c0ed800e18dd390087f0631b24b30ae17;
+the approved draft SHA256 is
+d23ac26dd2ed421e7f142fc30c1f8e7384b10916e21b86131a2ec9be24fe883d.
+Only scoped identifiers/options/times/failure observations were sent; no credential,
+private source/report text or raw provider response. Existing user tabs were
+preserved. Stale-tab/focus/navigation timeouts were resolved through fresh observed
+tabs; no browser security setting changed.
+
+The user then approved existing gmltest5 as the third test account and a USD3
+ceiling: three root plus English worst-case reservations totalUSD2.459268.
+Adding attempt04's known expenditure and retained unknown reserve gives
+USD2.7317928 exposure, not expected or actual expenditure. The gmltest5 identity
+was observed in the original incognito profile; A/C sessions required renewed login.
+No new source/model request or report generation ran. The user's subsequent
+instruction prioritizes repairing indefinite owner-wide model blocking before
+claiming replacement-account acceptance. That repair is not implemented or adopted
+by this diagnostic slice. Existing B risk stays unresolved; the new three-account
+window has not started.
+
 ## Local capacity without a plan upgrade
 
 The task's separately authorized manual Setup remains the dependency origin.
