@@ -16,8 +16,12 @@ saved-report original/English/strategy/hero readback all200, images decoded and
 PDF buttons enabled, hidden thumbnails0/model executions0. Earlier hosted failure
 remains recorded. Local108/22 regressions, three restricted PG workflows and
 Chrome320/390/640 keyboard/focus/reflow pass; real200% unverified/formal visual PDFs
-NOT RERUN. SC18/max2/USD7 unchanged; no SQL/config/paid retry. TLS and full
-generation/fairness acceptance remain open; Goal incomplete, B deferred, E separate.
+NOT RERUN. Later attempt11 used a fresh explicit USD3 window and changed node,
+still TUN ON/system proxy OFF: all three English generations/saves/reopens passed,
+57/85/77seconds, nine model stages completed, no TLS error. Four visible-Library
+thumbnail503s prevent full read-surface acceptance; one confirmed database lock,
+three inner stages unknown. Evidence recorded without a runtime correction.
+SC18/max2/USD7 unchanged; no SQL/config; sustained fairness/Goal remain incomplete.
 
 ## October7 UTC — Library read validation outside owner locks
 

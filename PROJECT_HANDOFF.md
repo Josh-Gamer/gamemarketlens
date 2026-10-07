@@ -25,9 +25,17 @@ PDF buttons enabled, hidden thumbnails0, new model executions0. Minimal proof is
 visibility-live-readback.json; third-account-restored.jpg records the restored UI
 under the primary record's external artifact root. This supersedes pending hosted
 readback only, not attempt10's TLS failure or full generation/fairness acceptance.
-No production SQL/config/paid retry; SC18/max2/USD7 and safeguards remain.
-Real200% not independently verified; formal visual PDFs NOT RERUN. Goal incomplete,
-B deferred and E separate.
+No production SQL/config during that correction; SC18/max2/USD7 remain.
+Attempt11 then used a new explicit USD3 window20:04:57-20:15:02 UTC, with
+user-confirmed system proxy OFF/TUN ON and a changed node. All three generated,
+saved and reopened English reports in57/85/77 seconds, no TLS failure; nine model
+stages completed, disconnect/cancellation false, counts12/6/8. Evidence and heroes
+passed. Visible Library nevertheless had four thumbnail503s, one confirmed
+database lock_unavailable; three exact stages remain unknown. Generation success
+does not pass the full read surface, sustained capacity or FIFO audit.
+This evidence-only continuation retains the failure without a runtime correction;
+actual bill unread, combined worst-case reserve USD2.459268 below approval.
+Real200% unverified/formal PDFs NOT RERUN. Goal incomplete, B deferred, E separate.
 
 October7: [Library/image contention](docs/project/report-list-read-contention.md)
 reproduced Library validation blocking same-owner cached images in restricted

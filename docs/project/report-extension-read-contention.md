@@ -156,7 +156,71 @@ while hidden; existing session protections remain. The baseline failure, failed
 run and corrected22-pass run are retained separately. Hosted success after this
 correction awaits actual material CI/deployment and saved-report readback.
 
-## Preserved failures and reproducibility
+## Attempt11: changed-node generation success, Library reads partial
+
+The user retained system proxy OFF/TUN ON and changed their node. Node identity
+and physical routing were not inspected; no new NetLog was captured. The approved
+USD3/30-minute window ran20:04:57.975Z-20:15:02.381Z, October7. Main dc770ea and
+runtime3c62c5d were independently verified. No configuration, certificate, plan,
+membership or production SQL changed.
+
+All three accounts completed one search/preparation, six matched identities and
+English selection. Initial generation reached Steam Store's normal age gate
+without model dispatch; each selected the available-sources continuation once.
+Store content remained missing; Reviews remained independent. No generation or
+model failure was retried.
+
+The three continued requests were submitted together at20:10:28.369Z client time.
+Browser monotonic durations were57.172/84.825/76.928 seconds for A/original third/
+fourth, all200. Server durations were56.856/84.418/76.597 seconds, ASGI sending
+completed, disconnect/cancellation false. Client/server absolute clocks were not
+synchronized and must not be subtracted to infer network delay. All nine model
+stages completed, observed poll counts4-8, no SSL_PROTOCOL_ERROR. Successful
+bounded-reader ERR_ABORTED after validated200 responses is not a generation failure.
+
+Library counts advanced11->12,5->6,7->8. Actual Library navigation and concurrent
+reopening loaded all originals, English versions and1920px heroes; Evidence
+opened and PDF buttons enabled. Downloads/formal three-language PDFs were NOT RUN.
+
+| Account | Saved report | English revision |
+| --- | --- | --- |
+| A | report-812ea60bee5e | 97a2468c-f076-496f-af26-0d330c0bd9e2 |
+| Original third | report-2b87cbc12d68 | ebbaf118-02b7-421d-807f-de7bce45a01f |
+| Fourth | report-cce8ead86504 | 0e7d71c4-8275-454d-987d-eb6ad406bb7c |
+
+Full read-surface acceptance is NOT PASSED: entering visible Library caused four
+thumbnail presentation503s (one B, three C). Request
+a36c491a-98cc-43f3-88c0-a04c332183af classified visual configuration database
+lock_unavailable after3082ms. Three failures preceded inner visual diagnostics;
+their exact stage/lock holder remain unknown. No thumbnails were retried. Later
+successful detail heroes do not erase these failures. Visible Library still
+dispatches its permitted row images concurrently; hidden suppression does not
+bound that burst.
+
+The changed-node sample establishes three-account generation/save/reopen success
+with two execution slots and the USD7 service, not sustained capacity, full FIFO
+acceptance, clean Library artwork or proof that the old node solely caused TLS
+failures. Provider stage timing is retained; queue counters were not queried.
+Worst-case combined reservation USD2.459268 was below approval. Actual billed
+token cost was not read; reservation is not reported as spending.
+
+External live-attempt11 contains scoped metadata, content-free diagnostics,
+version identifiers and inspected JPEG proof, with a complete evidence manifest.
+No raw headers, credentials, report bodies or unrelated traffic enter Git.
+
+| Evidence | SHA256 |
+| --- | --- |
+| network.json | 18cd6ac6ffbdafacabb955e7e5d4ce1efcc0717a47c6b3d058ee9345d1a5de39 |
+| server-diagnostics.json | 1c7c618006fd7e669ce667b0a34dc62a3592bc99eb94065e788be636a352477a |
+| read-failures.json | ea0cfbc19cdb45f122d84978890d612c66f4cdbd63c6fa9478a2411b155ae056 |
+| reopened.json | a2ef70898010ff509e5830845ce3914ad74b6f84feb885e77c5766cc5cc84b6c |
+| gmltest3-saved.jpg | 22044af83c32d1217356bca78cd54f53dc69ccf1ed309b5bad58dbdcc91a0e65 |
+
+This evidence-only continuation changes Markdown, not runtime. Runtime suites
+are NOT RERUN. One concurrent Escape action timed out after all three dialogs
+had closed; fresh DOM verified closure, with no business action replayed.
+
+## Preserved earlier failures and reproducibility
 
 The first new unit run had28 passed and two setup/teardown errors: pytest used
 a1MiB parameter as its automatic test ID, exceeding the Windows environment
