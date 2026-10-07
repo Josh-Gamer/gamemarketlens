@@ -27,10 +27,13 @@ Actual full CI37590470774/job112692243751 passed11743 backend/two existing skips
 884-file dual typing, Ruff/format, guarded CLI,1273 frontend and162 extension
 tests with typechecks/builds. Normal Render dep-db2volm7bikc73bm89sg at e83e5e3
 was observed Live08:05:05Z. SC18 isolated migration/catalog/service save/reopen and
-three-language reflow/keyboard/error checks passed. Production SQL is NOT RUN:
-the database remains SC17/r6vs0048; gmltest3 restoration and hosted three-account
-acceptance remain NOT ACCEPTED. Old unknowns keep their full monetary holds;
-finite expiry restores eligibility, not unlimited spending or remote termination.
+three-language reflow/keyboard/error checks passed. Separately authorized atomic
+SC17/r6vs0048→SC18/r4fr0049 adoption and independent readback completed08:22:45Z:
+gmltest3 fee-risk eligibility is available, active0, old265572000-unit hold intact,
+business metadata unchanged. Evidenceac885f6 is pushed; docs CI37593872733 passed.
+The migration process exited0 and released its credential. Actual new protected
+generation and hosted three-account acceptance remain NOT ACCEPTED. Finite expiry
+restores eligibility, not unlimited spending or remote termination.
 Public daily budgets/calibration, automatic long-unknown disposition and admin
 work remain. The prior USD3 A/gmltest4/gmltest5 test has NOT STARTED; the updated
 Goal requires actual gmltest3 recovery, not a substitute-account success claim.

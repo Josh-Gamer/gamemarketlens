@@ -11,10 +11,13 @@ CI37590470774 passed11743 backend/two existing skips, dual typing/Ruff/guarded C
 1273 frontend and162 extension tests/builds. Render dep-db2volm7bikc73bm89sg at
 e83e5e3 was Live08:05:05Z. SC18/r4fr0049 finite isolation retains full fee liability;
 isolated child save/reopen, old-worker fences, two active/third FIFO and three-
-language reflow/keyboard/error checks passed. Production migration, gmltest3
-restoration and hosted three-user acceptance are NOT RUN. Automatic long-unknown
-disposition/public budgets/admin and unified-report A–D remain in the active Goal.
-No provider call, plan upgrade or balance release; real200%/new native PDF not rerun.
+language reflow/keyboard/error checks passed. Separately authorized SC18 adoption
+and independent readback completed08:22:45Z, restoring gmltest3 fee-risk eligibility
+with active0, unchanged business metadata and265572000 unknown units still held.
+Evidenceac885f6 is pushed; docs CI37593872733 passed. Actual new protected generation
+and hosted three-user acceptance remain NOT RUN. Automatic long-unknown disposition,
+public budgets/admin and unified-report A–D remain in the active Goal. No provider
+call, plan upgrade or balance release; real200%/new native PDF not rerun.
 
 ## October7 UTC — Live failure diagnostics and unresolved provider escalation
 
