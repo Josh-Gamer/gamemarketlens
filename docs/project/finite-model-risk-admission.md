@@ -109,6 +109,12 @@ new owner quarantine with its diagnostic reference. Calls were synthetic; this
 is not hosted account or provider acceptance.
 
 Retained failures and corrections:
+- Material334c071 CI37588796639 failed one independently frozen migration-graph
+  assertion still expecting r6vs0048/48 revisions;11742 tests passed/two existing
+  skips. The correction adds the exact r4fr0049 predecessor edge and49 count,
+  retaining every older edge/hash assertion. Seven focused mapping/graph cases
+  and Ruff/format pass. The corrected material requires full CI, including the
+  frontend/extension stages skipped after that failure; no unchanged retry.
 - A focused mypy invocation omitted three integration fixture modules and reported
   three missing imports. Explicitly adding those existing dependencies produced
   the43-file pass; no type assertion or environment was weakened.
