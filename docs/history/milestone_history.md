@@ -2,7 +2,19 @@
 
 Status: bounded historical entries and compatibility navigation. The [handoff](../../PROJECT_HANDOFF.md) owns current adopted facts. Historical approvals/windows cannot be inherited.
 
-## October7 UTC — Server-owned initial report language
+## October7 UTC — Hosted automatic language and route evidence
+
+[Attempt07 record](../project/server-owned-report-language.md#seventh-hosted-attempt-automatic-language-survives-actual-disconnects):
+on032a8dc, all three existing owners saved/reopened roots and automatic English,
+with43/43 Evidence facts. Actual TLS disconnects on B/C did not cancel language;
+zero translation POSTs or model retries. Three read/presentation503 failures and
+TLS cause remain open. Window closed11:29:42Z; root actual6122800 usd_nano excludes
+unread language usage. Filtered fresh Clash connections used Match/EqualVPN;
+no route/config/SQL/plan change. Max2/USD7 retained. Frozen hashes are recorded;
+evidence Git delivery/documentation CI pending. Runtime suites OMITTED for the
+Markdown follow-through; PDF/native200% NOT RERUN. Goal remains active.
+
+## October7 UTC — Server-owned initial report language implementation
 
 [Primary record](../project/server-owned-report-language.md): material032a8dc on
 codex/server-owned-report-language fast-forwarded/pushed. Actual CI37610616600

@@ -1,6 +1,6 @@
 # Server-owned initial report language
 
-Role: implementation and bounded offline/browser evidence. Observed October7,2026.
+Role: implementation and bounded offline/browser/live evidence. Observed October7,2026.
 Baseline462a69ae4789fb94adca1a474aadf7a0197d06d5; branch
 codex/server-owned-report-language. Current material/CI/deployment authority is
 recorded in [handoff](../../PROJECT_HANDOFF.md), not inferred from these tests.
@@ -55,7 +55,7 @@ No real model, source or production database call occurred in this slice.
 | Full local backend/frontend/build/CLI | NOT RERUN — actual material CI owns complete selected gates |
 | Task PostgreSQL/migration | NOT RUN — no schema/storage/queue algorithm changed; synthetic tests do not claim new PostgreSQL or hosted fairness acceptance |
 | Formal PDF/native download/real200% | NOT RERUN — rendering, fonts/layout and export contracts unchanged; CSS viewport tests below are not native zoom proof |
-| Hosted unattended language / restart / TLS | NOT YET ACCEPTED by this record; attempt06 window closed10:14:38Z |
+| Hosted unattended language / restart / TLS | Offline-stage gap at10:50Z; later attempt07 below proves only live unattended language. Restart/TLS remain open; attempt06 stays closed |
 
 Initial test failures are retained: the first new disconnect-en case and one
 diagnostic rerun failed because its synthetic joint_trial configuration omitted
@@ -106,15 +106,97 @@ gmi-initial-language-860152e4-9a3b-4567-9c6d-91408494b0f7 under Windows Local Te
 Task test artifacts are retained externally; no credentials/private report body
 is included. No historical capture or frozen attempt06 evidence was rewritten.
 
+## Seventh hosted attempt: automatic language survives actual disconnects
+
+This separately approved live window ran October7 from11:21:36.084Z until its
+explicit close11:29:42.075Z on material032a8dc. Actual full CI37610616600 passed
+and Render dep-db32hbeq1p3s73f0qsdg was observed Live11:13Z before this attempt.
+The maximum was30 minutes, three existing owners, one English Sekiro report each,
+six existing streams and GPT-6-luna, including initial language under USD3.
+The full worst-case reservation was USD2.459268, not actual consumption.
+
+Each account performed one search/selection. All six source identities matched,
+including ITAD. Initial Generate stopped at the Steam age decision; each account
+explicitly continued once with available sources. Steam Store remains missing,
+and Steam Reviews is independently acquired. No generation or language retry,
+extension supplement, new account, SQL, configuration or plan change occurred.
+
+| Owner label | Saved report | Library count | Saved English and Evidence |
+| --- | --- | --- | --- |
+| A, primary | report-6bddc134a02f | 8 to9 | Reopened; saved English selected;43/43 retained facts |
+| B, original third test account | report-d306780864d9 | 2 to3 | Reopened after actual TLS loss; saved English selected;43/43 |
+| C, Edge test account | report-f1a44e4bd8c2 | 3 to4 | Reopened after actual TLS loss; saved English selected;43/43 |
+
+There were nine distinct completed model responses: three extraction, three
+synthesis and three translation responses. Browser capture recorded zero
+translation POSTs. B and C therefore establish unattended initial-language
+completion after real client disconnection while the server stayed alive.
+This supersedes only the fresh hosted-language gap above; attempt06's explicit
+first-language action remains historically partial. It does not establish
+restart recovery or error-free capacity.
+
+Browser B and C each recorded net::ERR_SSL_PROTOCOL_ERROR on their original
+continuation, after68815 and56451 browser milliseconds respectively. Server
+receipts independently completed both requests with HTTP200 and
+disconnect_observed=true. A completed without observed disconnection.
+Browser and server elapsed clocks are separate and are not treated as synchronized.
+
+| Request | Diagnostic ID | Server completion UTC / elapsed |
+| --- | --- | --- |
+| A continuation | cae89b95-45df-47dd-a47f-d2d1e11fe40e | 11:24:53.638844Z /40951ms |
+| B continuation | 55413b91-a647-4adb-a878-62b58c10188c | 11:25:22.367667Z /69621ms |
+| C continuation | a2020d31-128c-4e2b-8534-f400c70fb4a7 | 11:25:11.082741Z /63917ms |
+
+Root settlement receipts total6122800 usd_nano (USD0.0061228). Translation actual
+usage was not independently read back and is not zero. Old unknown liabilities
+remain untouched. No new database FIFO/counter readback was performed; max2 and
+USD7 are unchanged settings, not a newly measured database concurrency result.
+
+Three HTTP503 responses remain failures, independently of TLS:
+B presentation POST, C strategy GET and C translation GET finished around11:26:01Z.
+Presentation diagnostic1a762aac-dc0a-4cfb-b7df-c615a74c0576 ended at
+visual_configuration after3499ms. Strategy request4fd57cef-96fe-40b3-8e79-24682f8c9d7b
+ended after1808ms. Translation requestf73ae589-dd7d-46a9-b423-95abd8e9710f ended
+after1745ms, classified as translation_execution/unclassified despite being a
+read. One explicit status-only GET subsequently confirmed C's saved English;
+it did not create/retry a model task. Artwork/strategy status was not retried or
+accepted. Cause and the diagnostic classification gap remain open.
+
+Read-only local route inspection found the Meta TUN/fake-IP path. Later filtered
+Clash UI inspection of fresh Chrome homepage connections confirmed Match to the
+selected EqualVPN residential node. This proves that observed route, not that
+the proxy caused TLS failure. No proxy, certificate, TLS, OS or Git settings were
+changed, and no direct-route comparison was performed. The route probe created
+no search/model task and its temporary browser tab was closed.
+
+Frozen external evidence remains under Local Temp
+gmi-live-attempt07-5f7e4a5e-4f30-4629-b641-04287a0f4771:
+
+| Artifact | Bytes | SHA256 |
+| --- | ---: | --- |
+| live-attempt07-result.json | 165027 | 560a513db8545bcbbad7b98afff87c76ff54a46ac1ac7c416d45b73f8ef63983 |
+| proxy-route-observation.json | 560 | 5b68517856c90c67e42b88e636b1d3ba2c16dfe00e989152400f6d621edd4acb |
+
+The original frozen result retains its earlier outbound-rule-unknown observation;
+the separate route note does not rewrite it. Evidence contains finite receipts,
+network metadata and UI counts, not credentials, report bodies or provider
+payloads. Browser network observation was disabled; user account tabs were
+preserved. One Evidence locator became stale after a language-state rerender;
+fresh navigation verified the retained facts without a product retry.
+Computer Use initially targeted a pre-existing rule draft; no edit was made.
+The user returned to the main UI before read-only route inspection. A first
+filter call rejected an incorrect argument before setting a value; the corrected
+documented call only changed the local connection-list filter.
+
 ## Remaining work and documentation review
 
-Actual full material CI and normal deployment must be observed for this change.
-A fresh bounded live window is required for another three-account model test;
-closed windows do not expand. TLS investigation must separate browser/platform
-connection failure from app queue and model polling. User permits evaluating a
-single-slot fallback on USD7 when resource evidence supports it, with fair
-multi-account queuing; this record changes no production capacity and makes no
-claim that a fallback fixes TLS.
+TLS cause, transient503 classification and process-restart recovery remain open.
+The seventh live window is closed; additional model tasks need their own current
+authority. User retains max2 and Render USD7; there is no measured basis here
+to reduce capacity or upgrade the plan. All new runtime/static suites are
+OMITTED for this evidence-only Markdown follow-through; the material code's CI
+above remains distinct. Formal PDF/native downloads/real200% and new Chinese
+model versions were NOT RERUN. Documentation CI is not new runtime acceptance.
 
 README, workflow, architecture, direct-research contract and language owner were
 updated only for initial-stage ownership. AGENTS, docs index, responsibility and

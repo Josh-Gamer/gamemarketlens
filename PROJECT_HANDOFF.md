@@ -10,20 +10,24 @@ October7: [server-owned initial language](docs/project/server-owned-report-langu
 material032a8dc on codex/server-owned-report-language was fast-forwarded/pushed.
 Actual CI37610616600/job112756699279 passed11786 backend/two existing skips,
 890-file dual typing,1157-file Ruff/format, guarded two-path CLI,1273 frontend/
-162 extension tests and both builds. Normal Render dep-db32hbeq1p3s73f0qsdg
-at032a8dc was independently observed Live11:13Z (event11:12Z). Generation saves
-the root, releases its model slot, then admits the selected language on the
-server with original-session proof and independent queue/cost checks. Response
-and reopen only read its outcome. Local43 backend/35 frontend tests and synthetic
-EN/CN/TW320/390/640 browser acceptance passed; failures/JPEG hashes stay recorded.
-No schema/config/plan or new model/source calls. Fresh hosted unattended-language,
-TLS cause and process-restart recovery remain unaccepted. Read-only Render sampled
-charts showed no resource-limit crossing or incident-time instance-failure event;
-this does not exclude short peaks or prove TLS cause. User retains max2/USD7.
-The queue60-second admission expiry is separate from model polling and the
-browser600-second report boundary. All three existing accounts were freshly
-observed signed in; no credential re-entry was needed. Closed attempt06 window
-stays closed. Active Goal and deferred B scope remain.
+162 extension tests and both builds. Render dep-db32hbeq1p3s73f0qsdg at032a8dc
+was independently observed Live11:13Z. Generation saves the root before its
+independently admitted initial language; response/reopen only reads the outcome.
+Local43/35 focused tests and synthetic trilingual browser acceptance passed.
+
+Separately approved attempt07 closed11:29:42Z: A, original third account and Edge
+each saved/reopened one root and automatic English, with43/43 Evidence facts.
+B/C actual TLS disconnects did not cancel either saved stage; zero language POSTs
+or generation retries. This accepts that bounded continuation, not error-free
+capacity, TLS cause or restart recovery. Three transient503s remain failures,
+including a translation GET misclassified as execution/unclassified. The primary
+record retains request IDs, frozen hashes, budgets and tool failures. Root actual
+USD0.0061228 excludes unread translation usage. Fresh filtered Clash connections
+confirmed Match to EqualVPN; settings unchanged, causation unproven. No SQL,
+capacity or plan change; user retains max2/USD7. Read-only sampled resource charts
+do not exclude short peaks. Evidence delivery and its documentation CI are pending.
+Runtime suites OMITTED for this Markdown follow-through; PDF/native200% NOT RERUN.
+Closed model windows stay closed. Active Goal and deferred B scope remain.
 
 Earlier October7 record: [model wait and disconnect preservation](docs/project/model-wait-disconnect-preservation.md)
 material3fcdfe8 and correctiona809e22 on codex/model-response-wait-recovery were
