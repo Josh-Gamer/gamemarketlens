@@ -7,15 +7,21 @@ This is a rolling snapshot, not an append-only history. Start with [AGENTS](AGEN
 ## Fresh authority and baseline
 
 October7: [short report reads and image contention](docs/project/visual-read-contention.md)
-is implemented on codex/visual-read-contention from freshly agreed pushedc29b09a.
-Single-report validation now runs after authorized read/close; visual commands
+materialbdb6667089f26ad3e770a74a552472eec225c283 on codex/visual-read-contention
+was fast-forwarded/pushed; native and connector authority matched. Single-report
+validation now runs after authorized read/close; visual commands
 reauthorize and compare the entire snapshot in a short second transaction.
 Local110+143 tests, eight-target typing and12-file format/Ruff passed.
 Restricted SC18 task-PG proved six validations release account/session locks,
 four concurrent cached200s and four more200s with350ms injected validation delay;
 foreign/revoked denial and unchanged grants/claims/cache passed with zero live IO.
-Genuine retained row locks still fail within bounded time. Material Git/CI and
-normal deployment are pending; no schema/config/timeout/slot change was made.
+Genuine retained row locks still fail within bounded time. Actual material
+CI37641859111/job112862629816 succeeded:11818 backend/two existing skips,
+894-file Linux/win32 typing,1162-file Ruff/format and two guarded CLI paths.
+Unchanged frontend/extension were scope-skipped, not rerun. At15:22Z Render still
+showed901a756/dep-db34vd3rjlhs7384l76g Live and no new deploy event; normal adoption
+remains pending. Read-only settings confirmed checksPass/main and the five exact
+docs filters. No manual deploy/config/schema/timeout/slot change was made.
 Production lock holders and TLS cause remain unknown. Complete TLS diagnostic
 preparation before another separately authorized paid three-account attempt.
 Goal remains active; B product integration is still deferred.
