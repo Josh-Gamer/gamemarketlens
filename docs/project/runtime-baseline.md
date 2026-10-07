@@ -16,6 +16,15 @@ empty; schema installation grants no strategic activation or execution plan.
 Synthetic migration/HTTP/PDF evidence does not authorize source or model calls,
 monitoring or a real pilot; future production changes need their own authority.
 
+October7's separately authorized [exact recovery and hosted concurrency check](research-concurrency-acceptance.md#october7-exact-recovery-and-fourth-hosted-attempt)
+settled two failed October6 extractions for2930850 usd_nano, released531144000
+reserved units and verified active0/held0 at05:20:27Z, preserving SC17/r6vs0048,
+original controls and two execution slots. The subsequent attempt04 saved and
+reopened two English reports; its third account reached extraction but received
+OpenAI HTTP500. That new cost remains unknown, and the pre-test held0 receipt
+is not a post-test balance. Hosted three-account acceptance remains NOT ACCEPTED;
+USD7 Render is retained. This dated observation grants no retry or recovery window.
+
 The [sustained private-access record](activated-feature-access.md) supersedes the
 September29 A-only cutoff and end-plus-seven-day retention for the three exact
 existing members and their new private reports. Independent September30

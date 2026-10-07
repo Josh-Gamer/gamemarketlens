@@ -1,7 +1,8 @@
 # Phase 6G — Protected research concurrency acceptance
 
-Status: implementation and bounded October6, 2026 evidence. Local acceptance
-passed; hosted three-account generation remains NOT ACCEPTED. The handoff owns
+Status: implementation and bounded October6–7, 2026 evidence. Local acceptance
+passed; attempt04 saved two of three reports. Hosted three-account generation
+remains NOT ACCEPTED. The handoff owns
 material Git/CI/deployment status. This is the primary record for the user-approved
 capacity test and its search/root-admission repairs, based on actual pushed
 main c12898bb9aa4258ea43624f2a775d99e91b029f6. A–D and B remain paused.
@@ -133,6 +134,139 @@ The exact-edit helper's insertion-anchor postcondition failure was read back and
 corrected to compare complete expected bytes; no edit was repeated blindly.
 Complete applicable suites belong to the next material CI; UI/PDF/native acceptance
 is NOT RERUN for this observer-only correction.
+
+## October7 exact recovery and fourth hosted attempt
+
+This dated section supersedes only attempt03 A/C's unverified cost/reconciliation
+status above. It does not resolve attempt03 B's historical capacity-read cause.
+Native Git and GitHub agreed on e4d1523d5f3e98c023e74bb0ca201de954db54a8 before
+execution. Render remained at87c0f93/dep-db2lm23l550s73bhs7hg; no new deployment,
+migration, account, source entitlement, model policy or USD7 plan was introduced.
+
+### Exact recovery, separately authorized
+
+The fresh read-only window completed04:50:10Z: two exact database inspections
+and two OpenAI response GETs, with no model creation or SQL write. Terminal
+responses, operation/request binding, cache breakdown and frozen-policy arithmetic
+supported the two exact settlements below. Full inputs/outputs were not retained.
+
+| Attempt03 owner | Cost operation | Actual usd_nano | Released reservation usd_nano |
+| --- | --- | ---: | ---: |
+| A | edfac269-5304-46fa-9ac0-f4c4e2769ca8 | 1393925 | 265572000 |
+| C | 254e1a08-15a4-4335-ab95-c1b36a7d6c19 | 1536925 | 265572000 |
+
+A used8604 input/8601 cache-write/637 output tokens; C8352/8349/986.
+Both had zero cache-read tokens. Total actual charge is2930850 usd_nano
+(USD0.00293085), distinct from the531144000 released reservation.
+
+The first authorized write window stopped05:08:57Z at database preflight with
+SQLSTATE42501: the helper incorrectly executed security_contract_version, which
+the operator role cannot execute. Zero writes; commit not started. No grant or
+role widening followed. With fresh explicit authorization and fresh hidden input,
+the corrected helper inspected the existing version/catalog definitions instead.
+Restricted-role local validation included the complete preflight, atomic two-task
+settlement, bad second binding rollback, idempotent SQL and already-released-slot
+protection. Its earlier missing tools path and fixture admission-order failures
+are retained; no runtime assertion was weakened.
+
+The corrected window began05:19:22Z and succeeded05:20:27.168906Z using only the
+existing recovery interfaces in one transaction. Admission was disabled and
+restored inside that transaction. Global spent233938545 became236869395;
+held531144000 became0; active remained0, max_active2, enabledtrue and the original
+policy/control values were restored. Both exact risk isolations were resolved
+without releasing execution twice. SC17/r6vs0048 stayed unchanged. The credential
+process exited. This held0 receipt precedes attempt04 and is not its final state.
+
+### Attempt04 outcomes and limits
+
+The approved window began05:21:12.337Z, with a latest cutoff05:51:12.337Z.
+Same A/B/C independent Chrome-normal/Chrome-incognito/Edge sessions, one English
+Sekiro report each, six requested source streams and existing automatic artwork.
+One serial search/preparation per account showed six matched identities.
+Browser network capture returned no corresponding rows, so those UI successes
+are not relabelled independently captured search/preparation HTTP200 receipts.
+
+Three Generate clicks occurred05:24:21.197/.203/.199Z. All showed Steam age_gate;
+each existing available-sources continuation was clicked once at05:25:03.784/
+.782/.783Z. Steam Store missingness remained explicit. No failed request was
+retried. New execution stopped after B's failure was observed05:26:58.218Z;
+read-only evidence capture closed05:37:47.489Z, before the cutoff.
+
+| Account | Result | Saved count before → after | Read-back |
+| --- | --- | --- | --- |
+| A | Root and English presentation saved | 6 → 7 | report-18b22e8b52e3; English revision1ebb09d4-d5e4-4e24-b523-147c811582a3 |
+| B | Extraction provider HTTP500; application503 | 0 → 0 | RESEARCH_ATTEMPT_UNCERTAIN; no report or retry |
+| C | Root and English presentation saved | 0 → 1 | report-34d143f4a9e9; English revision2d644579-4f07-413c-8207-27ca6b4f6830 |
+
+The successful root request IDs42d9bf16-bbaa-4f77-956f-3c1f237c670a and
+a0f17216-f2de-4d83-a196-1479df358075 finished200 at05:25:50.180619Z and
+05:25:50.506228Z, with server durations30056/30380ms. Their per-account mapping
+was not independently bound; the saved-reader identities above were observed
+directly. Deduplicated settlement receipts total4171700 usd_nano for these
+two roots only. This is not the complete attempt04 cost.
+
+English generation also invoked the existing afterGeneration/read/execute
+presentation path: two translation operations, not merely six root model stages.
+Requests d1075275-0cfb-44b9-ab44-174350a99e0e and
+d6720e39-19e3-4773-803d-b014fd37b215 finished200 at05:26:27.783050Z and
+05:26:18.104461Z. Their saved English revisions reopened with14 sections.
+The earlier USD1.59804 estimate covers three root reservations only, not all
+language-presentation reservations. Complete actual translation and B costs were
+not independently reconciled in this window; neither the root subtotal nor a
+reservation is presented as the full USD2-budget expenditure.
+
+B diagnostic ac8fe4a2-a8df-449c-8d01-b01dab534627 maps to cost operation
+56f60bc7-60ba-485b-9e26-e64c7e6e3b62 and provider request
+req_5f9c63dcfe1c4330a18e49bbc951e78d. Extraction returned HTTP500 after5727ms
+at05:26:06.412803Z, with no response ID and unverified execution evidence.
+The subsequent application503 took46132ms. OpenAI Responses UI search for that
+exact provider request returned zero results; this does not prove no execution
+or no charge. No settlement, fee clearing or fresh SQL inspection of B occurred.
+B passed its old capacity-precheck stage and reached the model this time; the
+historical capacity-read failure remains UNKNOWN, not proven fixed.
+
+A/C translations completed after B's provider error. A new protected library
+navigation at05:26:02.213Z showed seven reports by05:26:20.299Z, and both saved
+English reports reopened. Thus no site-wide block was observed in this interval.
+This is neither measured API latency/P95 nor a read at simultaneous two-root
+saturation; those roots had already finished. No production memory/SLA, larger
+load, full three-account completion or permanent absence of blocking is claimed.
+A's reader showed the no-permitted-artwork fallback; C's showed IGDB artwork.
+The fallback's exact cause was not diagnosed and artwork completeness is not passed.
+
+The user's transient sign-in failure is retained separately. A contemporaneous
+callback401 was observed without a finite cause; correlation to the screenshot
+is not conclusive. Subsequent authenticated library reads and B's model dispatch
+worked. Neither cookie loss, expiry nor provider fault is inferred as the cause.
+
+### October7 evidence and follow-through
+
+Content-free receipts and reviewed actual JPEG viewport captures remain outside
+the repository in the task evidence directory. Repeated AX rows are not counted
+as additional requests. SHA256 anchors:
+
+| Artifact | SHA256 |
+| --- | --- |
+| attempt03-readonly-review.json | fb4ad288d3ad7df6bf021bc72a2f1b6b88088e9ff55f1fd1e379123704216ad7 |
+| recovery-validation-03/recovery-validation.json | c392cccfbc5800a92052ddfb7be42eb4fd24e54bbf654c866164082e37025e49 |
+| attempt03-recovery-result-02.json | 5f34e3d1a087bf693d7262ca05f9bc2c535052fe6424dc0c26497157eae3c397 |
+| live-attempt04.json | 5cb986a7589461f7ec70b3ee451d8cf1e21a50753394beb07aa74a7e788b827d |
+| live-attempt04-server-receipts.json | 5b03f7181ed64654db7efb7ae3e21be24f7a5de6dd9cdc0e24aa689a4271099e |
+| live-attempt04-translation-a.json | 574a0ce4c557941f1dc71b4e502c420fe97bd088b282ad8395b69678fc311552 |
+| live-attempt04-translation-c.json | b5512af6daa22293ba42ffa8ea9e97eb1982e363cdf862047698ec822714041a |
+| live-attempt04-closure.json | c6b9355d812b81822fb2e86bedcfbdc8923380099acecbe15aef1492359e8906 |
+| attempt04-A.jpg | 6233834a702218ed293dbd414203eb4f5d9ea1b490bddef367928a8ff09b62bd |
+| attempt04-B.jpg | 4764429ad4546cf0d3ada0aefead1338f71c0933cf657b109a71fe8d029d8f3f |
+| attempt04-C.jpg | e761bccf1ebd17f91bf598a7d1cd105a5343b084bcec50e4513ea7d2ca0ec536 |
+
+This follow-through changes evidence documents only. Full runtime suites,
+new PDF/native-download/three-language layout/real200% checks are NOT RERUN;
+prior scoped CI and local evidence above remain dated, not refreshed.
+SC17/r6vs0048, six-stream boundary, two execution slots and USD7 are retained.
+Actual hosted three-account acceptance remains NOT ACCEPTED, B/A–D paused.
+A fresh bounded exact B ledger/provider-evidence review is required before any
+approved recovery; a500 or absent UI log alone never authorizes zero-cost release.
+Any subsequent live retry needs its own explicit window.
 
 ## Local capacity without a plan upgrade
 
