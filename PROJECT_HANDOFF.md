@@ -19,23 +19,28 @@ Two successful roots and their English presentations settled6952800 usd_nano.
 The redacted provider500 case was sent to official support and escalation requested;
 no response ID, terminal evidence, actual unknown usage or human resolution exists.
 The earlier capacity-read and transient callback401 causes remain UNKNOWN.
-The [finite-admission repair](docs/project/finite-model-risk-admission.md) is
-implemented on codex/finite-model-risk-admission from main45e1321. SC18 isolated
-migration/catalog/service save/reopen and three-language browser checks passed;
-Git delivery and actual material CI remain pending. Production is still SC17.
-Old unknowns keep their full monetary holds; finite expiry restores eligibility,
-not unlimited platform spending or a provider termination claim. Public daily
-budget/calibration, automatic long-unknown disposition and admin work remain.
-A/gmltest4/gmltest5 retest has a new USD3 ceiling, including full root/language
-reservations and retained exposure; it has NOT STARTED. Existing credential reuse
-is explicitly authorized in this conversation; the operator broker retains the
-secret only in process memory. Earlier closed windows do not grant new writes.
-Hosted three-account completion remains NOT ACCEPTED. Hosted layout and new
-PDF/native-download/real200% checks are NOT RERUN; local finite-risk panels have
-the separate three-language reflow/keyboard acceptance recorded above. SC17/r6vs0048, existing source/
-account/custody bounds, max2 and USD7 stay. The expanded Goal is active: prioritize
+The [finite-admission repair](docs/project/finite-model-risk-admission.md) shipped
+from codex/finite-model-risk-admission: material334c071 and correctione83e5e3
+were fast-forwarded/pushed. The first CI37588796639 failed one frozen migration-
+graph assertion; correctione83e5e3 preserves its predecessors and adds SC18.
+Actual full CI37590470774/job112692243751 passed11743 backend/two existing skips,
+884-file dual typing, Ruff/format, guarded CLI,1273 frontend and162 extension
+tests with typechecks/builds. Normal Render dep-db2volm7bikc73bm89sg at e83e5e3
+was observed Live08:05:05Z. SC18 isolated migration/catalog/service save/reopen and
+three-language reflow/keyboard/error checks passed. Production SQL is NOT RUN:
+the database remains SC17/r6vs0048; gmltest3 restoration and hosted three-account
+acceptance remain NOT ACCEPTED. Old unknowns keep their full monetary holds;
+finite expiry restores eligibility, not unlimited spending or remote termination.
+Public daily budgets/calibration, automatic long-unknown disposition and admin
+work remain. The prior USD3 A/gmltest4/gmltest5 test has NOT STARTED; the updated
+Goal requires actual gmltest3 recovery, not a substitute-account success claim.
+Existing credential reuse is authorized; the operator broker retains its secret
+only in process memory. Closed execution windows do not authorize new writes.
+Hosted layout/new PDF/native-download/real200% checks are NOT RERUN. Existing
+source/account/custody bounds, max2 and Render USD7 stay. The active Goal prioritizes
 admission/cost recovery, actual gmltest3 restoration and three-account acceptance,
-then protected admin capability and the remaining A–D work. B itself stays deferred.
+then protected admin and remaining A–D. The ordinary report flow must integrate
+strategy/evidence/charts without a second form or generation action. B stays deferred.
 
 October6: [idle cleanup and deployment filtering](docs/project/idle-visual-cleanup-and-deployment-filter.md)
 is delivered and adopted. Material319b9b1 on codex/idle-visual-cleanup was

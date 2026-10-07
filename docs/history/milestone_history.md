@@ -4,15 +4,17 @@ Status: bounded historical entries and compatibility navigation. The [handoff](.
 
 ## October7 UTC — Finite model-risk admission implementation
 
-[Primary record](../project/finite-model-risk-admission.md): SC18/r4fr0049 replaces
-indefinite owner/count blocking with finite isolation while retaining full fee
-liability. Actual isolated translation/strategy replacement saves/reopens and
-old-worker fences pass, with two active/third FIFO. Three-language browser
-reflow/keyboard/error evidence and focused tests pass; material CI/Git delivery
-remain pending. Production migration, gmltest3 restoration and hosted three-user
-acceptance are NOT RUN. Automatic long-unknown disposition/public budgets/admin
-and remaining A–D stay in the active Goal. No provider call, plan upgrade or
-balance release; real200%/new native PDF verification not rerun.
+[Primary record](../project/finite-model-risk-admission.md): material334c071 and
+correctione83e5e3 fast-forwarded/pushed. First CI37588796639 failed one migration-
+graph assertion; its exact correction retained all predecessor checks. Full
+CI37590470774 passed11743 backend/two existing skips, dual typing/Ruff/guarded CLI,
+1273 frontend and162 extension tests/builds. Render dep-db2volm7bikc73bm89sg at
+e83e5e3 was Live08:05:05Z. SC18/r4fr0049 finite isolation retains full fee liability;
+isolated child save/reopen, old-worker fences, two active/third FIFO and three-
+language reflow/keyboard/error checks passed. Production migration, gmltest3
+restoration and hosted three-user acceptance are NOT RUN. Automatic long-unknown
+disposition/public budgets/admin and unified-report A–D remain in the active Goal.
+No provider call, plan upgrade or balance release; real200%/new native PDF not rerun.
 
 ## October7 UTC — Live failure diagnostics and unresolved provider escalation
 
