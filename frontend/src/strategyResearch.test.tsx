@@ -32,6 +32,17 @@ it.each([null, "a".repeat(64)])("binds the PDF to the requested strategic revisi
   expect(fetcher).toHaveBeenCalledTimes(2);
 });
 
+
+it("allows an explicitly offered isolated replacement only with a released execution slot", () => {
+  const data = fixture(), guard = strategyGuard(data.report_id);
+  data.state = "uncertain"; data.execution_available = true;
+  data.cost!.synthesis_spent = null; data.cost!.synthesis_state = "dispatched";
+  expect(guard(data)).toBe(true);
+  expect(guard({ ...data, cost: { ...data.cost, slot_released: false } })).toBe(false);
+  expect(guard({ ...data, cost: null })).toBe(false);
+  expect(data.analysis).not.toBeNull();
+});
+
 describe("saved strategic evidence and figures", () => {
   it("decodes the actual HTTP receipt and preserves known costs and rejected findings", () => {
     const data = fixture(), value = data.analysis!;

@@ -2,6 +2,18 @@
 
 Status: bounded historical entries and compatibility navigation. The [handoff](../../PROJECT_HANDOFF.md) owns current adopted facts. Historical approvals/windows cannot be inherited.
 
+## October7 UTC — Finite model-risk admission implementation
+
+[Primary record](../project/finite-model-risk-admission.md): SC18/r4fr0049 replaces
+indefinite owner/count blocking with finite isolation while retaining full fee
+liability. Actual isolated translation/strategy replacement saves/reopens and
+old-worker fences pass, with two active/third FIFO. Three-language browser
+reflow/keyboard/error evidence and focused tests pass; material CI/Git delivery
+remain pending. Production migration, gmltest3 restoration and hosted three-user
+acceptance are NOT RUN. Automatic long-unknown disposition/public budgets/admin
+and remaining A–D stay in the active Goal. No provider call, plan upgrade or
+balance release; real200%/new native PDF verification not rerun.
+
 ## October7 UTC — Live failure diagnostics and unresolved provider escalation
 
 [Primary record](../project/research-concurrency-acceptance.md): material6ee035d

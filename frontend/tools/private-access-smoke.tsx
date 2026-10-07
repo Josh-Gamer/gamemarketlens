@@ -52,14 +52,18 @@ class FixtureTransport extends BffTransport {
       "research_cost_unavailable", "research_cost_recovery_required",
       "research_execution_busy", "research_execution_paused",
       "research_owner_risk_pending", "research_risk_capacity",
+      "research_owner_risk_cooldown", "research_owner_risk_rate_limit",
+      "research_risk_cooldown", "research_risk_budget",
       "research_queue_full", "research_queue_duplicate", "research_queue_expired"
     ].includes(fixtureCostCode)) {
       const envelope = { data: null, warnings: [],
         errors: [{ code: fixtureCostCode, message: RESEARCH_ERROR_MESSAGES[fixtureCostCode][0] }] };
       if (!guard(envelope)) throw new Error("Synthetic cost envelope rejected.");
-      const status = ["research_cost_recovery_required", "research_execution_busy",
-        "research_owner_risk_pending", "research_risk_capacity", "research_queue_full",
-        "research_queue_duplicate", "research_queue_expired"].includes(fixtureCostCode) ? 409 : 503;
+      const status = ["research_owner_risk_cooldown", "research_owner_risk_rate_limit",
+        "research_risk_cooldown"].includes(fixtureCostCode) ? 429
+        : ["research_cost_recovery_required", "research_execution_busy",
+          "research_owner_risk_pending", "research_risk_capacity", "research_risk_budget",
+          "research_queue_full", "research_queue_duplicate", "research_queue_expired"].includes(fixtureCostCode) ? 409 : 503;
       return { ok: false, failure: { code: fixtureCostCode, status, outcomeUncertain: false,
         diagnostic: { requestId: "00000000-0000-4000-8000-000000000014",
           operation, phase: "validating_response", reason: "server_response",

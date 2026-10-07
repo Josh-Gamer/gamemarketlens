@@ -4,6 +4,11 @@ Status: current adopted-fact index, including October1 Wikidata response-bound, 
 
 ## Code, deployment and observation are separate
 
+October7 [finite model-risk admission](finite-model-risk-admission.md) implements
+SC18/r4fr0049 with isolated migration/service/browser evidence. Production adoption
+has NOT RUN; the SC17/r6vs0048 observations below remain the adopted baseline.
+Code delivery alone neither clears unknown charges nor restores a hosted account.
+
 The approved [strategic research expansion](evidence-grounded-strategic-research.md)
 is implemented in code, with local synthetic evidence and delivery status kept
 separate in that record and the [current handoff](../../PROJECT_HANDOFF.md).

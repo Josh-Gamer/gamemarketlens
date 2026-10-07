@@ -41,7 +41,8 @@ it("accepts only a translation of this exact saved original and coherent receipt
   expect(guard(modified)).toBe(false);
   expect(guard(status("pending"))).toBe(true);
   expect(guard({ ...status("pending"), attempt_id: attempt })).toBe(false);
-  expect(guard({ ...status("uncertain"), retry_allowed: true })).toBe(false);
+  expect(guard({ ...status("uncertain"), retry_allowed: true })).toBe(true);
+  expect(guard({ ...status("uncertain"), retry_allowed: "true" })).toBe(false);
 });
 
 it("starts once after generation and survives remount reads without a second request", async () => {

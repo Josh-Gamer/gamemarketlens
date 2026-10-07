@@ -51,8 +51,15 @@ locally closed unknown work under separate owner, exposure and monetary bounds.
 SC17 adds authenticated durable FIFO waiting, one active and one waiting request
 per owner, and restart fencing. Waiting holds no database connection or monetary
 reservation. Expiry refunds only undispatched stages; unknown dispatched work
-retains its full hold and risk occupancy. Protected root research, translation
-and strategy share this queue; saved reads and PDF have independent paths.
+retains its full hold and risk occupancy. The SC18 successor makes execution-risk
+quarantine expire after60 seconds while preserving all monetary liability. Its
+public repeated-unknown cooldown lasts three hours; designated long-term members
+are exempt. Exact prior-attempt checks admit explicit replacement translations
+and analyses after isolation without permitting old-worker writes. This changes
+neither authorized platform spending nor the active-slot maximum. See
+[finite admission and limits](../project/finite-model-risk-admission.md).
+Protected root research, translation and strategy share this queue; saved reads
+and PDF have independent paths.
 Scheduled root factories pass the durable queue flag through the bounded HTTP
 admission layer. Search/identity has a separate short FIFO; a trial-owned source
 acquisition gate settles source permits before releasing its lease for model

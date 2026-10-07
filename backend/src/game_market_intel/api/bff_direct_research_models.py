@@ -391,6 +391,10 @@ type ResearchErrorCode = Literal[
     "research_queue_duplicate",
     "research_queue_expired",
     "research_risk_capacity",
+    "research_owner_risk_cooldown",
+    "research_owner_risk_rate_limit",
+    "research_risk_cooldown",
+    "research_risk_budget",
     "research_execution_paused",
     "research_attempt_uncertain",
     "search_recovery_required",
@@ -463,6 +467,31 @@ _ERROR_MESSAGES: dict[ResearchErrorCode, str] = {
         "The request did not obtain execution capacity within one minute, "
         "or was cancelled while waiting. No model request was started for this "
         "submission. You may submit again."
+    ),
+    "research_owner_risk_cooldown": (
+        "A previous model request had an unknown outcome. New model tasks have a "
+        "60-second cooldown from local isolation, then may be submitted within the "
+        "cost limits. This submission did not start a model call; no automatic "
+        "retry will occur. Saved reports and PDFs remain available."
+    ),
+    "research_owner_risk_rate_limit": (
+        "Three distinct model requests for this account had uncertain outcomes "
+        "within one hour, triggering a 3-hour cooldown. Repeated submissions do "
+        "not extend it. No model call started for this submission. Saved reports "
+        "and PDFs remain available."
+    ),
+    "research_risk_cooldown": (
+        "Recent uncertain model requests have temporarily reached the shared "
+        "safety limit. Try again after 60 seconds. No model call started for "
+        "this submission. Previous requests are not retried automatically; saved "
+        "reports and PDFs remain available."
+    ),
+    "research_risk_budget": (
+        "The reserved model-cost budget cannot cover this new task, including "
+        "previous unconfirmed charges. This submission was rejected and is not "
+        "waiting in the queue. Waiting alone does not release those funds. Ask "
+        "the site operator to reconcile charges or review the budget. Saved "
+        "reports and PDFs remain available."
     ),
     "research_owner_risk_pending": (
         "A previous model request for your account has an unknown "

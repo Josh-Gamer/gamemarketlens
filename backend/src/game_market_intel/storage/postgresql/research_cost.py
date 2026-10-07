@@ -69,6 +69,10 @@ class PostgresqlResearchCostRepository:
             "disabled",
             "owner_risk_pending",
             "risk_capacity",
+            "owner_risk_cooldown",
+            "owner_risk_rate_limit",
+            "risk_cooldown",
+            "risk_budget",
         }:
             raise ResearchCostUnavailable(value)
         if value != "available":

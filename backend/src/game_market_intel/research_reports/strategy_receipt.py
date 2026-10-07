@@ -34,6 +34,8 @@ class StrategyReceipt(Closed):
     synthesis_spent: int | None = Field(ge=0)
     review_spent: int | None = Field(ge=0)
     slot_released: bool
+    # An authenticated read may offer a new attempt; this is no dispatch permit.
+    replacement_allowed: bool = False
     created_at: datetime
     updated_at: datetime
     artifact_sha256: Hash | None
@@ -49,6 +51,10 @@ class StrategyReceipt(Closed):
             or (self.state == "completed") != (self.artifact_sha256 is not None)
         ):
             raise ValueError("Strategic receipt identity or reservation mismatch.")
+        if self.replacement_allowed and (
+            self.state != "uncertain" or not self.slot_released
+        ):
+            raise ValueError("Replacement proof requires isolated uncertain execution.")
         for state, spent, reserved in (
             (self.synthesis_state, self.synthesis_spent, self.synthesis_reserved),
             (self.review_state, self.review_spent, self.review_reserved),

@@ -17,7 +17,17 @@ class _DatabaseFailure(Exception):
 
 
 @pytest.mark.parametrize(
-    "reason", ["owner_risk_pending", "risk_capacity", "busy", "disabled"]
+    "reason",
+    [
+        "owner_risk_pending",
+        "risk_capacity",
+        "busy",
+        "disabled",
+        "owner_risk_cooldown",
+        "owner_risk_rate_limit",
+        "risk_cooldown",
+        "risk_budget",
+    ],
 )
 def test_exact_risk_rejection_is_safe(reason: str) -> None:
     failure = DBAPIError(

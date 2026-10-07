@@ -103,6 +103,24 @@ def test_interruption_preserves_exact_known_usage_without_retry(
     assert TranslationAttempt.model_validate_json(unknown.model_dump_json()) == unknown
 
 
+@pytest.mark.parametrize("progress", list(receipts()))
+def test_storage_proof_allows_only_a_new_attempt_without_changing_old_unknown(
+    progress: TranslationProgress,
+) -> None:
+    value = receipts()[progress]
+    document = dict(value.model_dump(), replacement_allowed=True)
+    if progress != "uncertain":
+        with pytest.raises(ValueError, match="Replacement proof"):
+            TranslationAttempt.model_validate(document)
+        return
+    projected = TranslationAttempt.model_validate(document)
+    assert projected.allows_explicit_retry
+    assert projected.settled_usd_nano is None
+    assert projected.attempt_id == value.attempt_id
+    with pytest.raises(ValueError, match="transition"):
+        projected.advance("completed", now=NOW + timedelta(seconds=10))
+
+
 def test_empty_eligible_content_can_finish_with_zero_calls_and_zero_cost() -> None:
     done = reserved().advance(
         "completed", now=NOW, settled_usd_nano=0, artifact_sha256="c" * 64

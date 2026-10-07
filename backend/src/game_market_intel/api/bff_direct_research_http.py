@@ -541,6 +541,14 @@ def _service_failure(
         return safe_research_error(409, "research_queue_expired")
     if isinstance(error, ResearchCostUnavailable):
         # Risk state is independent from queue admission.
+        if error.reason == "owner_risk_cooldown":
+            return safe_research_error(429, "research_owner_risk_cooldown")
+        if error.reason == "owner_risk_rate_limit":
+            return safe_research_error(429, "research_owner_risk_rate_limit")
+        if error.reason == "risk_cooldown":
+            return safe_research_error(429, "research_risk_cooldown")
+        if error.reason == "risk_budget":
+            return safe_research_error(409, "research_risk_budget")
         if error.reason == "owner_risk_pending":
             return safe_research_error(409, "research_owner_risk_pending")
         if error.reason == "risk_capacity":

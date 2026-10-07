@@ -92,7 +92,11 @@ def response(
         if view.saved_receipt
         else None,
         "execution_available": available
-        and (attempt is None or attempt.state in {"completed", "failed"}),
+        and (
+            attempt is None
+            or attempt.state in {"completed", "failed"}
+            or attempt.replacement_allowed
+        ),
         "analysis": present_strategy(saved).model_dump(mode="json") if saved else None,
         "cost": {
             "unit": "usd_nano",
@@ -221,6 +225,14 @@ def _strategy(
         return safe_report_error(409, "research_queue_expired")
     except ResearchCostUnavailable as risk_error:
         diagnostic_result_failure(risk_error)
+        if risk_error.reason == "owner_risk_cooldown":
+            return safe_report_error(429, "research_owner_risk_cooldown")
+        if risk_error.reason == "owner_risk_rate_limit":
+            return safe_report_error(429, "research_owner_risk_rate_limit")
+        if risk_error.reason == "risk_cooldown":
+            return safe_report_error(429, "research_risk_cooldown")
+        if risk_error.reason == "risk_budget":
+            return safe_report_error(409, "research_risk_budget")
         if risk_error.reason == "owner_risk_pending":
             return safe_report_error(409, "research_owner_risk_pending")
         if risk_error.reason == "risk_capacity":

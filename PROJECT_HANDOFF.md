@@ -19,15 +19,23 @@ Two successful roots and their English presentations settled6952800 usd_nano.
 The redacted provider500 case was sent to official support and escalation requested;
 no response ID, terminal evidence, actual unknown usage or human resolution exists.
 The earlier capacity-read and transient callback401 causes remain UNKNOWN.
-Current owner-wide unresolved-risk blocking is a confirmed design limitation;
-the user-prioritized finite-admission repair is next, not implemented or adopted.
+The [finite-admission repair](docs/project/finite-model-risk-admission.md) is
+implemented on codex/finite-model-risk-admission from main45e1321. SC18 isolated
+migration/catalog/service save/reopen and three-language browser checks passed;
+Git delivery and actual material CI remain pending. Production is still SC17.
+Old unknowns keep their full monetary holds; finite expiry restores eligibility,
+not unlimited platform spending or a provider termination claim. Public daily
+budget/calibration, automatic long-unknown disposition and admin work remain.
 A/gmltest4/gmltest5 retest has a new USD3 ceiling, including full root/language
 reservations and retained exposure; it has NOT STARTED. Existing credential reuse
 is explicitly authorized in this conversation; the operator broker retains the
 secret only in process memory. Earlier closed windows do not grant new writes.
-Hosted three-account completion remains NOT ACCEPTED. New PDF/native-download/
-three-language layout/real200% checks are NOT RERUN. SC17/r6vs0048, existing source/
-account/custody bounds, max2 and USD7 stay. B/A–D remain paused.
+Hosted three-account completion remains NOT ACCEPTED. Hosted layout and new
+PDF/native-download/real200% checks are NOT RERUN; local finite-risk panels have
+the separate three-language reflow/keyboard acceptance recorded above. SC17/r6vs0048, existing source/
+account/custody bounds, max2 and USD7 stay. The expanded Goal is active: prioritize
+admission/cost recovery, actual gmltest3 restoration and three-account acceptance,
+then protected admin capability and the remaining A–D work. B itself stays deferred.
 
 October6: [idle cleanup and deployment filtering](docs/project/idle-visual-cleanup-and-deployment-filter.md)
 is delivered and adopted. Material319b9b1 on codex/idle-visual-cleanup was

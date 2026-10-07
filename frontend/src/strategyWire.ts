@@ -172,15 +172,16 @@ export function strategyGuard(id: string): Guard<StrategyData> {
       !one(v.state, ["closed", "not_requested", "reserved", "running", "completed", "failed", "uncertain"]) ||
       !(v.attempt_id === null || uuid(v.attempt_id)) || !(v.saved_attempt_id === null || uuid(v.saved_attempt_id)) ||
       typeof v.execution_available !== "boolean" ||
-      v.execution_available && !one(v.state, ["completed", "failed", "not_requested"]) ||
+      v.execution_available && !one(v.state, ["completed", "failed", "not_requested", "uncertain"]) ||
       !(v.analysis === null || isStrategyPresentation(v.analysis))) return false;
     if (v.analysis !== null && (v.saved_attempt_id === null || v.analysis.scope.subjects[0].original_report_id !== id ||
       v.analysis.scope.subjects[0].original_sha256 !== v.original_sha256)) return false;
     if (v.analysis === null && v.saved_attempt_id !== null) return false;
-    if (v.cost === null) return v.attempt_id === null;
+    if (v.cost === null) return v.attempt_id === null && v.state !== "uncertain";
     return v.attempt_id !== null && keys(v.cost, ["unit", "synthetic", "reserved", "synthesis_spent",
       "review_spent", "synthesis_state", "review_state", "slot_released"]) && v.cost.unit === "usd_nano" &&
       typeof v.cost.synthetic === "boolean" && typeof v.cost.slot_released === "boolean" &&
+      !(v.execution_available && v.state === "uncertain" && !v.cost.slot_released) &&
       integer(v.cost.reserved, 0, Number.MAX_SAFE_INTEGER) &&
       [v.cost.synthesis_spent, v.cost.review_spent].every(x => x === null || integer(x, 0, Number.MAX_SAFE_INTEGER)) &&
       [v.cost.synthesis_state, v.cost.review_state].every(x => one(x, ["reserved", "dispatched", "settled", "released"]));

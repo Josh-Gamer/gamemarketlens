@@ -88,6 +88,14 @@ class PostgresqlModelQueue:
                 failures = {
                     "owner_risk_pending": ResearchCostUnavailable("owner_risk_pending"),
                     "risk_capacity": ResearchCostUnavailable("risk_capacity"),
+                    "owner_risk_cooldown": ResearchCostUnavailable(
+                        "owner_risk_cooldown"
+                    ),
+                    "owner_risk_rate_limit": ResearchCostUnavailable(
+                        "owner_risk_rate_limit"
+                    ),
+                    "risk_cooldown": ResearchCostUnavailable("risk_cooldown"),
+                    "risk_budget": ResearchCostUnavailable("risk_budget"),
                     "disabled": ResearchCostUnavailable("disabled"),
                     "busy": ResearchCostUnavailable("busy"),
                     "queue_full": ModelQueueUnavailable("queue_full"),

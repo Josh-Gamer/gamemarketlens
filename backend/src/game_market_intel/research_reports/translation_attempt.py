@@ -1,4 +1,4 @@
-"""Finite translation-attempt receipts; unknown dispatch is never retry authority."""
+"""Finite receipts; only verified storage isolation can permit a new attempt."""
 
 from __future__ import annotations
 
@@ -50,6 +50,8 @@ class TranslationAttempt(Closed):
     created_at: datetime
     updated_at: datetime
     progress: TranslationProgress = "reserved"
+    # Read-time storage proof only; every new reservation rechecks independently.
+    replacement_allowed: bool = False
     dispatched_at: datetime | None = None
     settled_usd_nano: int | None = Field(default=None, ge=0, le=MAX_MONEY)
     artifact_sha256: str | None = Field(default=None, pattern=r"^[0-9a-f]{64}$")
@@ -69,6 +71,8 @@ class TranslationAttempt(Closed):
         ):
             raise ValueError("Translation receipt time is inconsistent.")
         progress, dispatched = self.progress, self.dispatched_at is not None
+        if self.replacement_allowed and progress != "uncertain":
+            raise ValueError("Replacement proof requires a retained uncertain attempt.")
         if progress in {"reserved", "failed_before_dispatch"} and (
             dispatched or self.settled_usd_nano is not None
         ):
@@ -93,7 +97,10 @@ class TranslationAttempt(Closed):
     @property
     def allows_explicit_retry(self) -> bool:
         """Only a new authenticated author action can start a separate attempt."""
-        return self.progress in {"failed_before_dispatch", "failed_after_settlement"}
+        return self.progress in {
+            "failed_before_dispatch",
+            "failed_after_settlement",
+        } or (self.progress == "uncertain" and self.replacement_allowed)
 
     def advance(
         self,

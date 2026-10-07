@@ -21,7 +21,7 @@ export function translationGuard(original: JointReportExport): Guard<SavedTransl
     if (!["pending", "not_requested", "reserved", "dispatched", "settled", "completed",
       "failed_before_dispatch", "failed_after_settlement", "uncertain"].includes(value.state as string) ||
         (empty ? value.attempt_id !== null : !uuid(value.attempt_id)) ||
-        value.retry_allowed !== failed ||
+        (value.state === "uncertain" ? typeof value.retry_allowed !== "boolean" : value.retry_allowed !== failed) ||
         (value.state === "not_requested") !== (value.language === null)) return false;
     if (value.state !== "completed") return value.report === null;
     if (!isJointReport(value.report) || !value.report.presentation) return false;

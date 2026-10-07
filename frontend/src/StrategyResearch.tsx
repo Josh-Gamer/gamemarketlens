@@ -40,6 +40,10 @@ export function useStrategy(reportId: string, enabled: boolean) {
           setUnconfirmed(true);
           const error = reply.errors[0];
           if (error && ["research_owner_risk_pending", "research_risk_capacity",
+            "research_owner_risk_cooldown",
+            "research_owner_risk_rate_limit",
+            "research_risk_cooldown",
+            "research_risk_budget",
             "research_queue_full", "research_queue_duplicate", "research_queue_expired"].includes(error.category)) {
             setNotice({ message: error.message, requestId: error.request_id });
           }
@@ -63,6 +67,15 @@ export function StrategyResearch({ state, reportId, language, enabled }: {
   const [cursor, setCursor] = useState<string | null>(null);
   const [selection, setSelection] = useState<{ id: string; role: Exclude<StrategyRole, "target">; reason: string }[]>([]);
   const [preparing, setPreparing] = useState(false), [failed, setFailed] = useState(false);
+  const status = useRef<HTMLParagraphElement>(null), focusAfterSubmission = useRef(false);
+  useEffect(() => {
+    if (busy || preparing || !focusAfterSubmission.current) return;
+    focusAfterSubmission.current = false;
+    const active = document.activeElement;
+    if (enabled && (active === document.body || status.current?.closest("section")?.contains(active))) {
+      status.current?.focus();
+    }
+  }, [busy, preparing, data, notice, unconfirmed, failed, enabled]);
   const pending = useRef<AbortController | null>(null);
   useEffect(() => {
     const clear = () => { pending.current?.abort(); pending.current = null; setReports([]); setCursor(null); setSelection([]); setPreparing(false); setFailed(false); };
@@ -85,6 +98,7 @@ export function StrategyResearch({ state, reportId, language, enabled }: {
   }
   async function generate() {
     if (!data?.execution_available || preparing || pending.current || busy || unconfirmed || !enabled || !workflow.current()) return;
+    focusAfterSubmission.current = true;
     const controller = new AbortController(); pending.current = controller; setPreparing(true); setFailed(false);
     try {
       const selections: StrategyRequest["selections"] = [{
@@ -123,17 +137,34 @@ export function StrategyResearch({ state, reportId, language, enabled }: {
         {latest.scope.subjects.map(s => <p key={s.subject_id}>{s.title} · {s.role} · {s.selection_reason}</p>)}
         <p>Analysis SHA-256: {latest.analysis_sha256}</p>
       </details></>}
-    <p role="status">{busy || preparing ? t("Working…", "处理中…", "處理中…") : notice ?
+    <p ref={status} role="status" tabIndex={-1}>{busy || preparing ? t("Working…", "处理中…", "處理中…") : notice ?
       <><UiText text={notice.message} /><RequestReference id={notice.requestId} /></> : unconfirmed || failed ?
       t("The result could not be confirmed. Read saved status before another submission.", "结果尚未确认。再次提交前请读取保存状态。", "結果尚未確認。再次提交前請讀取儲存狀態。") :
-      data?.state === "uncertain" ? t("Usage is unresolved; the reservation remains held. Operator review is required.",
-        "用量结果未知，预留额度继续保留，需操作员核对。", "用量結果未知，預留額度繼續保留，需操作員核對。") :
+      data?.state === "uncertain" && data.execution_available ? t(
+        "The previous analysis remains unresolved and its cost stays reserved. Isolation has ended. You may explicitly start a new analysis within the shared budget; no retry is automatic.",
+        "上次分析仍未确认，费用预留继续保留。隔离期已结束，可在共享预算允许时主动发起新分析；系统不会自动重试。",
+        "上次分析仍未確認，費用預留繼續保留。隔離期已結束，可在共用預算允許時主動發起新分析；系統不會自動重試。") :
+      data?.state === "uncertain" ? t("Usage is unresolved and the reservation remains held. Read saved status to check whether a new analysis can start after isolation. Cost reconciliation is separate.",
+        "用量尚未确认，费用预留继续保留。隔离结束后，请读取保存状态确认能否发起新分析；费用对账单独处理。",
+        "用量尚未確認，費用預留繼續保留。隔離結束後，請讀取儲存狀態確認能否發起新分析；費用對帳另行處理。") :
       data?.state === "failed" ? t("The latest attempt failed. Any previous saved analysis remains readable.",
-        "最近一次尝试失败，已有保存分析仍可阅读。", "最近一次嘗試失敗，已有儲存分析仍可閱讀。") : ""}</p>
-    {data?.cost && <p>{data.cost.synthetic ? t("Synthetic accounting", "合成费用核算", "合成費用核算") : "USD"} ·
-      {" "}{t("Recorded spend", "已记录用量费用", "已記錄用量費用")}: {((data.cost.synthesis_spent ?? 0) + (data.cost.review_spent ?? 0)) / 1e9}
-      {" · "}{t("Role states", "角色状态", "角色狀態")}: {data.cost.synthesis_state} / {data.cost.review_state}
-      {!data.cost.slot_released && " · " + t("Reservation held", "预留保留中", "預留保留中")}</p>}
+        "最近一次尝试失败，已有保存分析仍可阅读。", "最近一次嘗試失敗，已有儲存分析仍可閱讀。") :
+      data?.state === "completed" ? t("Saved strategic analysis ready.", "已保存的战略分析已就绪。", "已儲存的策略分析已就緒。") : ""}</p>
+    {data?.cost && <div>
+      <p>{data.cost.synthetic ? t("Synthetic accounting", "合成费用核算", "合成費用核算") : "USD"} ·
+        {" "}{t("Initial maximum reservation", "初始最高预留", "初始最高預留")}: {data.cost.reserved / 1e9}</p>
+      <p>{t("Synthesis confirmed cost", "综合已确认费用", "綜合已確認費用")}: {data.cost.synthesis_spent === null ?
+        t("Not confirmed", "尚未确认", "尚未確認") : data.cost.synthesis_spent / 1e9}
+        {" · "}{t("Review confirmed cost", "审查已确认费用", "審查已確認費用")}: {data.cost.review_spent === null ?
+        t("Not confirmed", "尚未确认", "尚未確認") : data.cost.review_spent / 1e9}</p>
+      <p>{data.cost.slot_released ? t("Execution slot released", "执行名额已释放", "執行名額已釋放") :
+        t("Execution slot occupied", "执行名额占用中", "執行名額佔用中")}
+        {" · "}{["reserved", "dispatched"].includes(data.cost.synthesis_state) ||
+        ["reserved", "dispatched"].includes(data.cost.review_state) ?
+          t("Some costs remain reserved; releasing execution capacity does not settle them.",
+            "仍有费用预留；释放执行名额不代表费用已结算。", "仍有費用預留；釋放執行名額不代表費用已結算。") :
+          t("No remaining cost reservation", "没有剩余费用预留", "沒有剩餘費用預留")}</p>
+    </div>}
     <Button disabled={unavailable} onClick={() => void run()}>{t("Read saved status", "读取保存状态", "讀取儲存狀態")}</Button>
     {data?.execution_available && <details><summary>{t("Create a strategic analysis", "创建战略分析", "建立策略分析")}</summary>
       <form onSubmit={e => { e.preventDefault(); void generate(); }}>

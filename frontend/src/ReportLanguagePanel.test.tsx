@@ -21,6 +21,10 @@ afterEach(cleanup);
 
 it.each(["en", "zh-CN", "zh-TW"] as const)("explains isolated and shared risk in %s without losing saved content", async ui => {
   for (const code of ["research_owner_risk_pending", "research_risk_capacity",
+    "research_owner_risk_cooldown",
+    "research_owner_risk_rate_limit",
+    "research_risk_cooldown",
+    "research_risk_budget",
     "research_queue_full", "research_queue_duplicate", "research_queue_expired"]) {
     const send = vi.fn().mockResolvedValueOnce(ok(completedLanguage())).mockResolvedValueOnce({
       ok: false, failure: { code, status: 409, outcomeUncertain: false,
@@ -73,6 +77,23 @@ it.each(["en", "zh-CN", "zh-TW"] as const)("shows explicit language actions in %
   expect(screen.getByRole("button", { name: formatUi("Retranslate this language", ui), hidden: true })).not.toBeVisible();
   fireEvent.click(screen.getByText(formatUi("Saved translations and retranslation", ui)));
   expect(screen.getByRole("button", { name: formatUi("Retranslate this language", ui) })).toBeVisible();
+});
+
+it.each(["en", "zh-CN", "zh-TW"] as const)("offers an isolated replacement in %s only after an explicit action", async ui => {
+  const unknown: ReportLanguageData = { ...completedLanguage(), state: "uncertain",
+    attempt_id: languageRevision(2), retranslate_allowed: false, retry_allowed: true, blocked_by: null };
+  const send = vi.fn().mockResolvedValueOnce(ok(unknown)).mockResolvedValueOnce(ok(completedLanguage("zh-CN", 3)));
+  const store = createReportLanguageStore(send, () => true);
+  render(<InterfaceLanguageProvider initialLanguage={ui}><Harness store={store} /></InterfaceLanguageProvider>);
+  const button = await screen.findByRole("button", { name: formatUi("Start a new translation", ui) });
+  expect(screen.getByRole("status")).toHaveTextContent(formatUi("The previous translation remains unresolved and its cost stays reserved. Isolation has ended. You may explicitly start a new translation within the shared budget; no retry is automatic.", ui));
+  expect(store.get(original)?.data?.selected_revision).toBe(languageRevision(1));
+  expect(send).toHaveBeenCalledTimes(1);
+  button.focus(); fireEvent.click(button);
+  await screen.findByText(formatUi("Saved language version ready.", ui));
+  expect(send).toHaveBeenCalledTimes(2);
+  expect(send.mock.calls[1][2]).toEqual({ mode: "retry", prior_attempt: languageRevision(2) });
+  expect(screen.getByRole("status")).toHaveFocus();
 });
 
 it("keeps a previous version and its language usable after retranslation fails", async () => {

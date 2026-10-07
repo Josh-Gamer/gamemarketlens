@@ -18,6 +18,10 @@ from game_market_intel.research_reports.cost_policy import ResearchCostUnavailab
         ("disabled", 503, "research_execution_paused", "execution is paused"),
         ("owner_risk_pending", 409, "research_owner_risk_pending", "your account"),
         ("risk_capacity", 409, "research_risk_capacity", "shared limit"),
+        ("owner_risk_cooldown", 429, "research_owner_risk_cooldown", "60-second"),
+        ("owner_risk_rate_limit", 429, "research_owner_risk_rate_limit", "one hour"),
+        ("risk_cooldown", 429, "research_risk_cooldown", "60 seconds"),
+        ("risk_budget", 409, "research_risk_budget", "reconcile charges"),
     ],
 )
 def test_precise_failure_at_http_boundary(
@@ -28,6 +32,10 @@ def test_precise_failure_at_http_boundary(
         "disabled",
         "owner_risk_pending",
         "risk_capacity",
+        "owner_risk_cooldown",
+        "owner_risk_rate_limit",
+        "risk_cooldown",
+        "risk_budget",
     ],
     status: int,
     code: str,

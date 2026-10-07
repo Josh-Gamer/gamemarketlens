@@ -33,6 +33,15 @@ def model_risk_rejection(error: Exception) -> ResearchCostUnavailable | None:
     ):
         return None
     reason = getattr(diagnostic, "message_detail", None)
-    if reason in {"owner_risk_pending", "risk_capacity", "busy", "disabled"}:
+    if reason in {
+        "owner_risk_pending",
+        "risk_capacity",
+        "busy",
+        "disabled",
+        "owner_risk_cooldown",
+        "owner_risk_rate_limit",
+        "risk_cooldown",
+        "risk_budget",
+    }:
         return ResearchCostUnavailable(reason)
     return None

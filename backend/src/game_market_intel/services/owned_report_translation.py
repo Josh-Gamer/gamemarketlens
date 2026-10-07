@@ -266,6 +266,7 @@ class OwnedReportTranslationService:
                 if active is not None
                 and active.receipt.progress
                 in {"reserved", "dispatched", "settled", "uncertain"}
+                and not active.receipt.replacement_allowed
                 else None
             )
             selected = saved.reader_view(owner, canonical) if saved else original

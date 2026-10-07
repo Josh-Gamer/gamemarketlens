@@ -32,6 +32,8 @@ export function ReportLanguagePanel({ original, store, enabled, idPrefix }: {
   const status = entry?.busy === "execute" ? "Translation request in progress. Capacity may take up to one minute; saved versions remain available."
     : entry?.busy === "read" ? "Loading the saved language version…"
     : entry?.failure ? RESEARCH_ERROR_MESSAGES[entry.failure.code]?.[0] ?? "The latest status could not be confirmed. Saved versions remain available."
+    : data?.state === "uncertain" && data.retry_allowed
+      ? "The previous translation remains unresolved and its cost stays reserved. Isolation has ended. You may explicitly start a new translation within the shared budget; no retry is automatic."
     : blocker?.state === "uncertain" ? "A translation outcome is unknown. Check its status before starting another translation."
     : activeLanguage ? "A translation is in progress or awaiting confirmation. Saved versions remain available."
     : data?.state === "failed_after_settlement" || data?.state === "failed_before_dispatch"
@@ -70,7 +72,7 @@ export function ReportLanguagePanel({ original, store, enabled, idPrefix }: {
       </Button>}
       {data?.retry_allowed && <Button type="button" variant="contained"
         disabled={!enabled || !store.canExecute(original, "retry")} onClick={event => void perform(() => store.execute(original, "retry"), event.currentTarget)}>
-        <UiText text="Retry translation" />
+        <UiText text={data.state === "uncertain" ? "Start a new translation" : "Retry translation"} />
       </Button>}
       <Button type="button" disabled={!enabled || checking} onClick={event => void perform(refresh, event.currentTarget)}>
         <UiText text="Check translation status" />

@@ -99,8 +99,12 @@ mixed or unknown-language originals are not relabelled as complete English.
 **Saved translations and retranslation** contains earlier revisions and the
 explicit **Retranslate this language** action. A successful new revision becomes
 current; failed, incomplete or unknown attempts preserve earlier complete text.
-An unknown outcome offers a status check and blocks another translation request.
-Other saved languages remain readable while a translation is running.
+An unknown outcome offers a status check. Once the SC18 finite-risk profile is
+separately adopted, a server-verified expired isolation can offer **Start a new
+translation** while the previous unknown cost remains reserved. This explicit
+new task still passes shared budget and queue checks; nothing retries automatically.
+Older profiles keep their existing restriction. Other saved languages remain
+readable while a translation is running. See [finite admission](../project/finite-model-risk-admission.md).
 
 All language versions and revisions belong to the same research and use one report
 slot. They do not recollect sources or update the research date. A selected saved

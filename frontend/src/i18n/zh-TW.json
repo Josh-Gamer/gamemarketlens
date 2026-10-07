@@ -1,4 +1,8 @@
 {
+  "A previous model request had an unknown outcome. New model tasks have a 60-second cooldown from local isolation, then may be submitted within the cost limits. This submission did not start a model call; no automatic retry will occur. Saved reports and PDFs remain available.": "先前一次模型請求的結果未知。新模型任務從本地隔離開始起冷卻 60 秒，之後可在費用上限內重新提交。本次未呼叫模型，也不會自動重試；已儲存報告和 PDF 仍可使用。",
+  "Three distinct model requests for this account had uncertain outcomes within one hour, triggering a 3-hour cooldown. Repeated submissions do not extend it. No model call started for this submission. Saved reports and PDFs remain available.": "此帳戶一小時內有三筆獨立模型請求結果未確認，已觸發 3 小時冷卻。重複提交不會延長冷卻。本次未呼叫模型；已儲存報告和 PDF 仍可使用。",
+  "Recent uncertain model requests have temporarily reached the shared safety limit. Try again after 60 seconds. No model call started for this submission. Previous requests are not retried automatically; saved reports and PDFs remain available.": "近期結果未確認的模型請求暫時達到共用保護上限，請在 60 秒後再試。本次未呼叫模型，也不會自動重試舊請求；已儲存報告和 PDF 仍可使用。",
+  "The reserved model-cost budget cannot cover this new task, including previous unconfirmed charges. This submission was rejected and is not waiting in the queue. Waiting alone does not release those funds. Ask the site operator to reconcile charges or review the budget. Saved reports and PDFs remain available.": "現有模型費用預留（含先前未確認費用）使剩餘風險預算不足以涵蓋新任務。本次已拒絕，不在等待佇列中；等待本身不會釋放這筆費用。請聯絡網站管理員核對費用或審查預算；已儲存報告和 PDF 仍可使用。",
   "The research waiting queue is full. No model request was started for this submission. Try again later; saved reports and PDFs remain available.": "研究等候佇列已滿，本次提交尚未發起模型請求。請稍後再試；已儲存的報告和 PDF 仍可使用。",
   "Your account already has a waiting research request. Keep its tab open or cancel it before submitting another.": "你的帳戶已有一項研究正在等候。請保留其分頁，或先取消該請求再提交。",
   "The request did not obtain execution capacity within one minute, or was cancelled while waiting. No model request was started for this submission. You may submit again.": "請求未能在一分鐘內取得執行名額，或已在等候時取消。本次提交尚未發起模型請求，你可以重新提交。",
@@ -1558,6 +1562,8 @@
   "Translation is still being processed. You can check its saved status.": "翻譯仍在處理中，可以檢查已儲存狀態。",
   "Check translation status": "檢查翻譯狀態",
   "Retry translation": "重試翻譯",
+  "Start a new translation": "發起新翻譯",
+  "The previous translation remains unresolved and its cost stays reserved. Isolation has ended. You may explicitly start a new translation within the shared budget; no retry is automatic.": "上次翻譯仍未確認，費用預留繼續保留。隔離期已結束，可在共用預算允許時主動發起新翻譯；系統不會自動重試。",
   "Translate saved report": "翻譯已儲存報告",
   "Account menu": "帳戶選單",
   "Times use this device's time zone:": "時間依目前裝置時區顯示：",

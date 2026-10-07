@@ -21,6 +21,10 @@ from game_market_intel.storage.postgresql.discovery_recovery_catalog import (
     RECOVERY_SECURITY_CONTRACT,
     admit_recovery_catalog,
 )
+from game_market_intel.storage.postgresql.finite_model_risk_catalog import (
+    FINITE_RISK_SECURITY_CONTRACT,
+    admit_finite_risk_catalog,
+)
 from game_market_intel.storage.postgresql.joint_recovery_catalog import (
     JOINT_RECOVERY_SECURITY_CONTRACT,
     admit_joint_recovery_catalog,
@@ -367,6 +371,7 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
 
             private_rows = any(row[0] == "private_research_members" for row in tables)
             execution_profile = risk_profile = queue_profile = False
+            finite_risk_profile = False
             trial_tables = PRIVATE_TABLES if private_rows else TRIAL_TABLES
             trial_functions_set = (
                 PRIVATE_CATALOG_FUNCTIONS if private_rows else TRIAL_FUNCTIONS
@@ -386,7 +391,12 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                     )
 
                     profile = latest_security_profile(connection)
-                    if profile == MODEL_QUEUE_SECURITY_CONTRACT:
+                    if profile == FINITE_RISK_SECURITY_CONTRACT:
+                        admit_finite_risk_catalog(connection)
+                        finite_risk_profile = True
+                        execution_profile = risk_profile = queue_profile = True
+                        profile = MODEL_RECOVERY_SECURITY_CONTRACT
+                    elif profile == MODEL_QUEUE_SECURITY_CONTRACT:
                         admit_model_queue_catalog(connection)
                         execution_profile = risk_profile = queue_profile = True
                         profile = MODEL_RECOVERY_SECURITY_CONTRACT
@@ -657,7 +667,12 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
 
                 admitted_profile = security_profile(connection, revision)
                 if queue_profile:
-                    if admitted_profile != MODEL_QUEUE_SECURITY_CONTRACT:
+                    expected_queue = (
+                        FINITE_RISK_SECURITY_CONTRACT
+                        if finite_risk_profile
+                        else MODEL_QUEUE_SECURITY_CONTRACT
+                    )
+                    if admitted_profile != expected_queue:
                         raise BffDatabaseAdmissionError()
                     admitted_profile = MODEL_RECOVERY_SECURITY_CONTRACT
                 elif risk_profile:
@@ -1018,7 +1033,7 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
             schedule_functions = [
                 row for row in functions if row[0] == private_visual_schedule.FUNCTION
             ]
-            if physical_revision == "r6vs0048" and not schedule_functions:
+            if physical_revision in {"r6vs0048", "r4fr0049"} and not schedule_functions:
                 raise BffDatabaseAdmissionError()
             if schedule_functions:
                 if not queue_profile or len(schedule_functions) != 1:
@@ -1339,7 +1354,9 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                 ):
                     raise BffDatabaseAdmissionError()
             return (
-                MODEL_QUEUE_SECURITY_CONTRACT
+                FINITE_RISK_SECURITY_CONTRACT
+                if finite_risk_profile
+                else MODEL_QUEUE_SECURITY_CONTRACT
                 if queue_profile
                 else MODEL_RISK_SECURITY_CONTRACT
                 if risk_profile

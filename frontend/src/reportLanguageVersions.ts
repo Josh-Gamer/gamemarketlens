@@ -53,9 +53,12 @@ export function reportLanguageGuard(original: JointReportExport,
     if (blocker !== null && (!keys(blocker, ["language", "state", "attempt_id"]) ||
         !isReportLanguage(blocker.language) || !active.includes(blocker.state as string) ||
         !revisionId(blocker.attempt_id))) return false;
-    if (active.includes(value.state as string) && (!blocker || blocker.language !== selection.language ||
-        blocker.state !== value.state || blocker.attempt_id !== value.attempt_id)) return false;
-    const retryable = failed.includes(value.state as string) || value.state === "completed" && value.retry_allowed;
+    const replacement = value.state === "uncertain" && value.retry_allowed && blocker === null;
+    if (active.includes(value.state as string) && !replacement &&
+        (!blocker || blocker.language !== selection.language ||
+          blocker.state !== value.state || blocker.attempt_id !== value.attempt_id)) return false;
+    const retryable = replacement || failed.includes(value.state as string) ||
+      value.state === "completed" && value.retry_allowed;
     if (value.add_allowed !== (!blocker && value.state === "not_requested" && value.source !== "original") ||
         value.retry_allowed !== (!blocker && !!retryable) ||
         value.retranslate_allowed !== (!blocker && value.state === "completed" && !value.retry_allowed) ||

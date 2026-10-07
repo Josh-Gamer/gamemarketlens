@@ -161,6 +161,10 @@ export const HISTORY_ERRORS = ["invalid_request", "forbidden", "authentication_r
   "report_not_found", "report_delete_uncertain", "report_delete_response_unavailable",
   "research_owner_risk_pending", "research_queue_full", "research_queue_duplicate",
   "research_queue_expired", "research_risk_capacity",
+  "research_owner_risk_cooldown",
+  "research_owner_risk_rate_limit",
+  "research_risk_cooldown",
+  "research_risk_budget",
   "pdf_busy", "pdf_limit", "pdf_unsupported", "pdf_unavailable", "not_found", "method_not_allowed"] as const;
 export interface BffError { code: string; message?: string }
 export interface BffWarning { code: string; message: string }
@@ -176,6 +180,10 @@ export const RESEARCH_ERROR_MESSAGES: Readonly<Record<string, readonly string[]>
   research_cost_unavailable: ["The service could not verify the model execution allowance. Share the diagnostic ID with the site operator. Do not repeatedly submit this request."],
   research_cost_recovery_required: ["A previous model task has unconfirmed usage and is holding the execution slot. The site operator must reconcile it before research can resume. Repeated clicks will not clear it. Share the diagnostic ID."],
   research_execution_busy: ["A model task is already using the execution slot. Wait for it to finish. If this persists, share the diagnostic ID with the site operator."],
+  research_owner_risk_cooldown: ["A previous model request had an unknown outcome. New model tasks have a 60-second cooldown from local isolation, then may be submitted within the cost limits. This submission did not start a model call; no automatic retry will occur. Saved reports and PDFs remain available."],
+  research_owner_risk_rate_limit: ["Three distinct model requests for this account had uncertain outcomes within one hour, triggering a 3-hour cooldown. Repeated submissions do not extend it. No model call started for this submission. Saved reports and PDFs remain available."],
+  research_risk_cooldown: ["Recent uncertain model requests have temporarily reached the shared safety limit. Try again after 60 seconds. No model call started for this submission. Previous requests are not retried automatically; saved reports and PDFs remain available."],
+  research_risk_budget: ["The reserved model-cost budget cannot cover this new task, including previous unconfirmed charges. This submission was rejected and is not waiting in the queue. Waiting alone does not release those funds. Ask the site operator to reconcile charges or review the budget. Saved reports and PDFs remain available."],
   research_owner_risk_pending: ["A previous model request for your account has an unknown outcome and is isolated for review. New research for this account is paused. Saved reports and PDFs remain available. Share the diagnostic ID with the site operator."],
   research_risk_capacity: ["The shared limit for unresolved model requests or reserved costs has been reached. New research is paused until the site operator reconciles the pending tasks. Saved reports and PDFs remain available."],
   research_queue_full: ["The research waiting queue is full. No model request was started for this submission. Try again later; saved reports and PDFs remain available."],
