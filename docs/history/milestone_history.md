@@ -2,6 +2,19 @@
 
 Status: bounded historical entries and compatibility navigation. The [handoff](../../PROJECT_HANDOFF.md) owns current adopted facts. Historical approvals/windows cannot be inherited.
 
+## October7 UTC — Exact reconciliation and partial hosted attempt04
+
+[Primary record](../project/research-concurrency-acceptance.md#october7-exact-recovery-and-fourth-hosted-attempt):
+evidence43262e7 fast-forwarded/pushed; docs-only CI37577498256 passed.
+Separately authorized exact A/C settlement2930850 usd_nano released531144000
+held at05:20:27Z, preserving SC17/r6vs0048/max2 and original controls.
+The first42501 preflight made zero writes; fresh corrected window succeeded.
+Attempt04 saved/reopened two English reports; B reached extraction then OpenAI500.
+Its new fee remains unknown; old capacity-read cause remains unknown. No retry,
+migration or plan upgrade. USD7 retained; hosted three-account acceptance NOT ACCEPTED.
+Full runtime/PDF/native/real200% checks were not rerun for evidence-only delivery;
+B/A–D paused. Fresh credentials were discarded; closed windows are not inherited.
+
 ## October6 UTC — Hosted attempt03 and background-poll observation repair
 
 [Primary record](../project/research-concurrency-acceptance.md#third-hosted-attempt-and-background-poll-correction):

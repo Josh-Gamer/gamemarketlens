@@ -6,26 +6,29 @@ This is a rolling snapshot, not an append-only history. Start with [AGENTS](AGEN
 
 ## Fresh authority and baseline
 
-October6: [research concurrency and polling correction](docs/project/research-concurrency-acceptance.md)
-material87c0f93 on codex/research-capacity-acceptance was fast-forwarded/pushed.
-Actual CI37526305349/job112484067040 passed11708 backend/two existing skips,
-880-file Linux/win32 typing,1143-file Ruff/format and guarded two-path CLI.
-Unchanged frontend/extension gates were scope-skipped; their prior f0901cb CI
-passed1265/162 tests and builds. Three local installed-SDK mock cases proved
-one POST followed by GET polling, terminal settlement and retained failure holds.
-Normal Render dep-db2lm23l550s73bhs7hg at87c0f93 was independently observed
-Live20:35:03Z. No production SQL/configuration, dependency or USD7 plan change.
-Attempt03's three serial searches/preparations passed, but all three generation
-continuations failed503. Two extraction responses were created; first GETs hit
-the now-corrected JSON observer bug. Their expenditure and durable reconciliation
-remain UNKNOWN. The third account failed its capacity read before model dispatch;
-its exact persistence cause remains UNKNOWN. Finite diagnostics are not proof
-that this separate failure is resolved. No synthesis/new saved report or retry.
-Earlier f0901cb isolated three-root queue/save/reopen/owner-isolation and final
-active0/waiting0/held0, two constrained translation/read/PDF trials and27 language/
-reflow states passed. Hosted three-account completion remains NOT ACCEPTED.
-Real200% and new three-language PDF/native-download acceptance are NOT RERUN.
-SC17/r6vs0048 and all account/source/cost/custody limits remain. B/A–D stay paused.
+October7: [exact recovery and hosted attempt04](docs/project/research-concurrency-acceptance.md#october7-exact-recovery-and-fourth-hosted-attempt)
+evidence43262e7 on codex/research-capacity-acceptance was fast-forwarded/pushed.
+Actual docs-only CI37577498256/job112649569466 passed classification/required gate;
+runtime suites were scope-skipped. Separately authorized operator reconciliation
+at05:20:27Z settled attempt03 A/C for2930850 usd_nano and released531144000 held,
+with active0, max2, original admission/policy restored and no migration. The first
+42501 preflight made zero writes; corrected restricted-role validation passed.
+Fresh credential process exited; old windows are closed.
+Attempt04 saved/reopened A/C English reports (counts6→7 and0→1), including two
+automatic language-presentation operations. B passed capacity admission but its
+extraction received OpenAI HTTP500, diagnostic ac8fe4a2-a8df-449c-8d01-b01dab534627.
+Its new execution/fee state remains UNKNOWN; no retry or recovery. The earlier
+USD1.59804 estimate was root reservations only, not full language-rendering cost.
+Other translations/reads completed after the error; this is bounded no-site-wide-
+block evidence, not full hosted capacity/SLA acceptance. Old B capacity-read
+cause and transient callback401 cause remain UNKNOWN. A showed no-artwork fallback.
+Runtime87c0f93/Render dep-db2lm23l550s73bhs7hg remains the observed deployment;
+its CI37526305349 passed11708 backend/two skips, dual typing/Ruff/guarded CLI.
+Prior f0901cb CI passed1265 frontend/162 extension tests/builds; isolated three-root
+queue/save/reopen/owner isolation and constrained read/PDF capacity remain dated.
+Hosted three-account completion remains NOT ACCEPTED. New PDF/native-download/
+three-language layout/real200% checks are NOT RERUN. SC17/r6vs0048, existing source/
+account/custody bounds, max2 and USD7 stay. B/A–D remain paused.
 
 October6: [idle cleanup and deployment filtering](docs/project/idle-visual-cleanup-and-deployment-filter.md)
 is delivered and adopted. Material319b9b1 on codex/idle-visual-cleanup was
