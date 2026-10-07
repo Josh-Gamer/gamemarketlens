@@ -19,19 +19,26 @@ authorization/validation before one immutable save. Same-response polling uses
 240 seconds within270 seconds per operation; remote termination is not inferred.
 Server-restart recovery and undispatched language presentation are not supplied.
 
-The separately authorized fifth hosted attempt on prior e83e5e3 saved/reopened
-English reports for gmltest3 and gmltest4, including Evidence navigation.
-gmltest3's actual protected execution is restored after SC18. A failed after
-60 polls/133995ms and a browser TLS error; its extraction output is not a complete
-report and was not retrospectively published. Overall three-account acceptance
-remains NOT ACCEPTED. The fresh authorized retry awaits reconnection of the three
-existing independent browser tabs; no new provider task has started this repair.
-[SC18 adoption](docs/project/finite-model-risk-admission.md) completed08:22:45Z
-with unchanged business metadata and B's265572000-unit unknown hold intact.
-The [earlier capacity/callback failures and provider500](docs/project/research-concurrency-acceptance.md)
-remain bounded UNKNOWN where no authoritative cause/usage exists. Unknown fees
-and support escalation remain recorded; no balance was released in this slice.
-Credential reuse is authorized; closed production-write windows stay closed.
+Sixth hosted attempt on a809e22 completed under a fresh USD3 window and closed
+10:14:38Z. Evidence2cda60a on codex/three-account-disconnect-evidence was
+fast-forwarded/pushed; documentation CI37606383087/job112742767857 passed.
+A, gmltest3 and gmltest4 each saved/reopened one new root and English version,
+with Evidence navigation; Library counts7→8,1→2,2→3. B's actual TLS disconnect
+was observed by Chrome and server; its paid root still completed and saved.
+B's selected English had not dispatched before disconnect, so one explicit first
+language action after reopening completed it without a root retry. Three saved
+roots/English versions pass; unattended selected-language recovery remains
+PARTIAL and must be repaired before full hosted acceptance. TLS cause and server-
+restart recovery are unresolved. Nine unique model stages completed; known root
+usage5877550 usd_nano excludes three translations whose actual usage was not
+independently read back. Max2/Render USD7 remain, with no SQL/config/plan change.
+
+The prior fifth attempt remains failed for A; its extraction-only output was
+not retroactively published. [SC18 adoption](docs/project/finite-model-risk-admission.md)
+completed08:22:45Z with unchanged business metadata and B's265572000-unit old
+unknown hold intact. Earlier [capacity/callback/provider500 failures](docs/project/research-concurrency-acceptance.md)
+and unknown fees remain preserved; this attempt released no old liability.
+Credential reuse is authorized; closed production-write/live windows stay closed.
 
 SC18/r4fr0049/max2/Render USD7/private admission and source/custody limits remain.
 Fresh PDF/native-download/real200% checks are NOT RERUN for this backend repair.

@@ -2,6 +2,18 @@
 
 Status: bounded historical entries and compatibility navigation. The [handoff](../../PROJECT_HANDOFF.md) owns current adopted facts. Historical approvals/windows cannot be inherited.
 
+## October7 UTC — Three-account saved reports and live disconnect recovery
+
+[Evidence](../project/model-wait-disconnect-preservation.md#sixth-hosted-attempt-three-saved-roots-and-actual-disconnect-recovery)
+2cda60a fast-forwarded/pushed; docs CI37606383087/job112742767857 passed. On a809e22,
+A/gmltest3/gmltest4 each saved/reopened a new root and English version, with Evidence.
+B's actual TLS disconnect preserved its root; its never-dispatched English needed
+one explicit first action after reopening. Nine unique model responses completed;
+no root retry. Unattended language recovery remains PARTIAL; TLS cause UNKNOWN.
+Window closed10:14:38Z, USD3 bound unchanged; root actual5877550 usd_nano excludes
+unread translation usage. No SQL/config/plan/old-liability change. Runtime gates
+OMITTED for this evidence-only slice; formal PDF/native200% NOT RERUN. Goal remains.
+
 ## October7 UTC — Model wait and disconnect preservation
 
 [Primary record](../project/model-wait-disconnect-preservation.md): material3fcdfe8
