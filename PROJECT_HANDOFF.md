@@ -33,8 +33,9 @@ stages completed, disconnect/cancellation false, counts12/6/8. Evidence and hero
 passed. Visible Library nevertheless had four thumbnail503s, one confirmed
 database lock_unavailable; three exact stages remain unknown. Generation success
 does not pass the full read surface, sustained capacity or FIFO audit.
-This evidence-only continuation retains the failure without a runtime correction;
-actual bill unread, combined worst-case reserve USD2.459268 below approval.
+Evidence a914d9e62b081630f571406c7074e2fc34cff774 was FF-pushed on the same branch;
+actual documentation CI37681095314/job112997030739 passed, runtime steps scope-skipped.
+It records no runtime correction; actual bill unread, reserve USD2.459268 below approval.
 Real200% unverified/formal PDFs NOT RERUN. Goal incomplete, B deferred, E separate.
 
 October7: [Library/image contention](docs/project/report-list-read-contention.md)
