@@ -6,26 +6,25 @@ This is a rolling snapshot, not an append-only history. Start with [AGENTS](AGEN
 
 ## Fresh authority and baseline
 
-October7: [exact recovery and hosted attempt04](docs/project/research-concurrency-acceptance.md#october7-exact-recovery-and-fourth-hosted-attempt)
-evidence43262e7 on codex/research-capacity-acceptance was fast-forwarded/pushed.
-Actual docs-only CI37577498256/job112649569466 passed classification/required gate;
-runtime suites were scope-skipped. Separately authorized operator reconciliation
-at05:20:27Z settled attempt03 A/C for2930850 usd_nano and released531144000 held,
-with active0, max2, original admission/policy restored and no migration. The first
-42501 preflight made zero writes; corrected restricted-role validation passed.
-Fresh credential process exited; old windows are closed.
-Attempt04 saved/reopened A/C English reports (counts6→7 and0→1), including two
-automatic language-presentation operations. B passed capacity admission but its
-extraction received OpenAI HTTP500, diagnostic ac8fe4a2-a8df-449c-8d01-b01dab534627.
-Its new execution/fee state remains UNKNOWN; no retry or recovery. The earlier
-USD1.59804 estimate was root reservations only, not full language-rendering cost.
-Other translations/reads completed after the error; this is bounded no-site-wide-
-block evidence, not full hosted capacity/SLA acceptance. Old B capacity-read
-cause and transient callback401 cause remain UNKNOWN. A showed no-artwork fallback.
-Runtime87c0f93/Render dep-db2lm23l550s73bhs7hg remains the observed deployment;
-its CI37526305349 passed11708 backend/two skips, dual typing/Ruff/guarded CLI.
-Prior f0901cb CI passed1265 frontend/162 extension tests/builds; isolated three-root
-queue/save/reopen/owner isolation and constrained read/PDF capacity remain dated.
+October7: [hosted capacity diagnostics](docs/project/research-concurrency-acceptance.md)
+material6ee035d on codex/research-capacity-acceptance was fast-forwarded/pushed.
+Actual CI37579759300/job112656487158 passed11724 backend/two existing skips,
+881-file dual typing,1144-file Ruff/format and guarded offline CLI. Unchanged
+frontend/extension gates were scope-skipped. Normal Render dep-db2u66k9v7es73c3fof0
+at6ee035d was independently observed Live06:18:07Z. Evidence48d7cb0 is pushed;
+docs-only CI37581140914 passed. No SQL/configuration or plan change.
+Fresh authorized05:52:46Z ledger read confirmed attempt04 B is isolated:
+active0/queue finished, remote status unknown,265572000 usd_nano still held.
+Two successful roots and their English presentations settled6952800 usd_nano.
+The redacted provider500 case was sent to official support and escalation requested;
+no response ID, terminal evidence, actual unknown usage or human resolution exists.
+The earlier capacity-read and transient callback401 causes remain UNKNOWN.
+Current owner-wide unresolved-risk blocking is a confirmed design limitation;
+the user-prioritized finite-admission repair is next, not implemented or adopted.
+A/gmltest4/gmltest5 retest has a new USD3 ceiling, including full root/language
+reservations and retained exposure; it has NOT STARTED. Existing credential reuse
+is explicitly authorized in this conversation; the operator broker retains the
+secret only in process memory. Earlier closed windows do not grant new writes.
 Hosted three-account completion remains NOT ACCEPTED. New PDF/native-download/
 three-language layout/real200% checks are NOT RERUN. SC17/r6vs0048, existing source/
 account/custody bounds, max2 and USD7 stay. B/A–D remain paused.

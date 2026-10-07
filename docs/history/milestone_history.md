@@ -2,6 +2,19 @@
 
 Status: bounded historical entries and compatibility navigation. The [handoff](../../PROJECT_HANDOFF.md) owns current adopted facts. Historical approvals/windows cannot be inherited.
 
+## October7 UTC — Live failure diagnostics and unresolved provider escalation
+
+[Primary record](../project/research-concurrency-acceptance.md): material6ee035d
+fast-forwarded/pushed; CI37579759300 passed11724 backend/two existing skips,
+dual typing/Ruff/guarded CLI. Normal Render dep-db2u66k9v7es73c3fof0 was Live06:18:07Z.
+Evidence48d7cb0/docs-only CI37581140914 passed. Fresh ledger proves active0 and
+one isolated265572000 usd_nano hold; attempt04 known actual usage6952800.
+Authorized official support escalation has no terminal/usage resolution.
+Indefinite owner-risk blocking is confirmed; prioritized repair is not implemented.
+The separately approved USD3 three-account replacement test has not started.
+No SQL/config/plan change; hosted acceptance remains NOT ACCEPTED. New frontend/
+extension/PDF/native/real200% checks were not rerun. B/A–D remain paused.
+
 ## October7 UTC — Exact reconciliation and partial hosted attempt04
 
 [Primary record](../project/research-concurrency-acceptance.md#october7-exact-recovery-and-fourth-hosted-attempt):
