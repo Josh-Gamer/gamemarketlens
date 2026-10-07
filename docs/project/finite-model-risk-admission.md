@@ -4,9 +4,11 @@ Role: implementation and bounded evidence, October 7, 2026 UTC.
 This is the primary record for the prioritized indefinite-account-block repair.
 Starting pushed main: 45e13213bf49ab3aa79cffdb71e2280a24e4e86b.
 The handoff owns Git/CI status; the runtime baseline owns production adoption.
-SC18 is implemented and accepted in isolated PostgreSQL, not yet adopted in
-production. The expanded Goal remains active; A–D implementation is deferred
-behind admission recovery and hosted acceptance.
+SC18 is implemented, accepted in isolated PostgreSQL and separately adopted in
+production on October7 at08:22:45Z. The affected owner's fee-risk eligibility is
+restored; real protected generation and three-account acceptance remain unrun.
+The expanded Goal stays active; A–D is deferred behind admission recovery and
+hosted acceptance.
 
 ## Problem and bounded successor
 
@@ -59,10 +61,57 @@ Catalog fingerprint:
 Startup/application/password/operator catalog consumers recognize SC18 while
 retaining supported predecessor profiles. Startup never runs migration.
 
-Production SQL/configuration still needs its concrete separately approved window.
-No production migration, balance release, capacity increase, plan upgrade or real
-provider/model call occurred in this slice. Production remains at its dated
-SC17/r6vs0048 observation. Render USD7 and maximum two are unchanged.
+Production changes require concrete separate approval. The author approved the
+following20-minute SC18 window after full CI and automatic code deployment.
+Render USD7 and maximum two are unchanged.
+
+## October7 controlled production adoption
+
+Actual material/correction334c071/e83e5e3 passed complete CI37590470774:
+11743 backend/two existing skips,884-file dual typing, Ruff/format, guarded CLI,
+1273 frontend and162 extension tests/builds. Normal Render
+dep-db2volm7bikc73bm89sg at e83e5e3 was observed Live08:05:05Z.
+Before adoption, the existing Neon production branch showed seven-day history
+and an available restore UI; no restore, new snapshot, purchase or setting change
+was performed. This is recovery-point availability, not an accepted restore drill.
+
+The exact atomic helper passed isolated rollback and commit rehearsals with
+identical before/after business metadata hashes. Rehearsal01 failed before SQL
+on the external script's import path;02 failed synthetic fixture configuration
+on a missing empty-row coalesce. Corrected03 passed. Those failures are retained.
+The first visible input-window launch did not remain running and received no
+credential or database connection; a held-open PowerShell7 launcher then worked.
+
+Within the separately approved window ending08:38:02Z, a fresh hidden migration
+direct URL ran only r6vs0048→r4fr0049. One transaction verified the exact prior
+catalog, zero active work/no live queue and the exact old operation; closed model
+admission, applied the reviewed migration, restored admission, and proved unchanged
+cost/owner/risk/operation/execution/isolation/queue metadata. Independent read-only
+connection validation completed08:22:45.736761Z and the process exited0.
+The migration credential left memory with that process; the separately authorized
+existing operator broker remains available for its bounded follow-up scope.
+
+- Exact gmltest3 research operation:56f60bc7-60ba-485b-9e26-e64c7e6e3b62.
+- Its stable designated-account membership was true. Fee-risk eligibility changed
+  from owner_risk_pending to available; public personal cooldown exemption was true.
+- Unknown fee265572000 usd_nano remains held in full; no usage/termination was
+  invented. Active execution count remains0. Two-slot/risk/fee settings stay intact.
+- SC18/gml-security-v18-finite-risk and r4fr0049 exact catalog were independently
+  admitted. The earlier SC17 observation is superseded only for this schema and
+  finite-admission behavior; source, account, custody and budget bounds remain.
+- No report body read, provider/model call, report generation or fee release occurred.
+  Database eligibility is not yet complete protected-path or three-account proof.
+
+Repository-external production-adoption01.json SHA256:
+8aad40a5a1f96b8873bd9c7486a0b8c059b53b01ab897fbc1902329fe58ab39c.
+Before/after/readback business metadata SHA256:
+c5f432bc61525e15b9eff0f96f75c19b08594a4f846375d4ddc7bac3868bcba2.
+Exact core SHA256:e9e23812f34953217c9f5438400bd96e73d7cc2b71e240148349d0060b93ce51;
+production runner SHA256:9f305ab8f1145a0f0c1af4ae8875b7be4a3d26339052a0ea08cc6f4ddcfc52dc.
+Rehearsal03 before/after SHA256:
+07f8d33a4a13823e5c9b722e5d8fc5385c9280735416e6fa6a956783def062d0.
+Its17408-unit synthetic fee is not the production amount. Both additional
+task-owned rehearsal containers were stopped and retained.
 
 ## Offline acceptance
 
@@ -155,9 +204,9 @@ They remain required, and public parameter confirmation must not delay independe
 long-term restoration. An exposure-ceiling rejection is still possible; no promise
 of unlimited platform spending or guaranteed supplier availability is made.
 
-Production adoption/readback, actual gmltest3 restoration and successful
-three-account protected generation are NOT RUN here. Replacement accounts are
-not restoration proof. After those pass, the protected stable-identity admin page,
+Production adoption/readback restored gmltest3's fee-risk eligibility as recorded
+above. Actual new protected generation and successful three-account acceptance
+remain NOT RUN. Replacement accounts are not restoration proof. After those pass, the protected stable-identity admin page,
 audited reminders/adjustments and the remaining A–D work follow in Goal order.
 The prior support case remains unknown without terminal/usage evidence.
 E and the full Phase6G remain outside any A–D completion claim.

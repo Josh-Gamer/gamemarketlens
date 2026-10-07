@@ -4,10 +4,17 @@ Status: current adopted-fact index, including October1 Wikidata response-bound, 
 
 ## Code, deployment and observation are separate
 
-October7 [finite model-risk admission](finite-model-risk-admission.md) implements
-SC18/r4fr0049 with isolated migration/service/browser evidence. Production adoption
-has NOT RUN; the SC17/r6vs0048 observations below remain the adopted baseline.
-Code delivery alone neither clears unknown charges nor restores a hosted account.
+October7's separately authorized [finite model-risk admission adoption](finite-model-risk-admission.md#october7-controlled-production-adoption)
+advanced production r6vs0048/SC17→r4fr0049/gml-security-v18-finite-risk.
+Independent08:22:45.736761Z readback verified the exact catalog and unchanged
+business metadata. The affected gmltest3 owner's fee-risk eligibility changed
+from owner_risk_pending to available; its265572000 usd_nano unknown hold remains
+intact and active count remains0. Existing designated-account membership,
+two-slot/money/source/custody controls and Render USD7 stay. This supersedes only
+the prior schema and indefinite owner/count admission behavior below.
+No model call or fee settlement occurred; actual protected generation and hosted
+three-account acceptance remain unrun. Code delivery, database eligibility and
+successful new report generation are distinct evidence.
 
 The approved [strategic research expansion](evidence-grounded-strategic-research.md)
 is implemented in code, with local synthetic evidence and delivery status kept
