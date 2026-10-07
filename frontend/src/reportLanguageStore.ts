@@ -147,11 +147,9 @@ export function createReportLanguageStore(send: Send, current: () => boolean,
       if (!row || row.generated) return;
       row.generated = true;
       const language = original.descriptor.report_language;
-      // Only this explicit generation event may start the initial translation.
-      // A read also detects an already saved/reusable original without a new call.
-      void read(original, { language }).then(() => {
-        if (isCurrent(row)) return execute(original, "add", language);
-      });
+      // Generation owns the initial language on the server. A response/reopen
+      // only reads its outcome; it never dispatches or retries paid work.
+      void read(original, { language });
     },
     clear: () => { records.clear(); publish(); },
     remove: (id: string) => { if (records.delete(id)) publish(); }

@@ -30,6 +30,9 @@ from game_market_intel.api.bff_direct_research_runtime import (
     BffDirectResearchRuntime,
     DirectRequest,
 )
+from game_market_intel.api.bff_initial_report_language import (
+    publish_with_initial_language,
+)
 from game_market_intel.api.bff_joint_identity import JointIdentityData
 from game_market_intel.api.bff_joint_supplement import prepare_supplement
 from game_market_intel.api.bff_native_binding_models import NativeBindingRequest
@@ -42,7 +45,6 @@ from game_market_intel.api.bff_research_http_common import (
     _authorization,
     _Input,
     _metadata,
-    _publish,
     completion_authorization,
     read_body,
     validate_json_object,
@@ -468,10 +470,8 @@ async def _operation(
                     media_type="application/json",
                     headers=dict(common.SECURITY_HEADERS),
                 )
-            # Worker dispatch checks cancellation before starting the publication.
-            # Once started, commit and close settle before the admission slot releases.
-            return await common.await_worker(
-                partial(_publish, runtime, context, prepared)
+            return await publish_with_initial_language(
+                runtime, value.metadata, context, prepared
             )
         except Exception as error:
             return _service_failure(error, operation=operation)

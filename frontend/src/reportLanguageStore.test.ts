@@ -19,15 +19,15 @@ it("reads and switches saved languages without a model call or remount request",
   expect(store.get(value)?.data?.language).toBe("zh-TW");
 });
 
-it("an explicit generation starts the initial missing translation only once; reopening only reads", async () => {
-  const send = vi.fn().mockResolvedValueOnce(ok(pendingLanguage())).mockResolvedValueOnce(ok(completedLanguage()));
+it("generation and reopening only read even when the server language is missing", async () => {
+  const send = vi.fn().mockResolvedValue(ok(pendingLanguage()));
   const store = createReportLanguageStore(send, () => true), value = languageOriginal();
   store.afterGeneration(value); store.afterGeneration(structuredClone(value)); store.ensure(value);
-  await vi.waitFor(() => expect(store.get(value)?.data?.state).toBe("completed"));
-  expect(send.mock.calls.map(row => row[0])).toEqual(["reportTranslation", "translateReport"]);
-  expect(send.mock.calls[1][2]).toEqual({ mode: "add", prior_attempt: null });
+  await vi.waitFor(() => expect(store.get(value)?.busy).toBeNull());
+  expect(send.mock.calls.map(row => row[0])).toEqual(["reportTranslation"]);
+  expect(store.canExecute(value, "add")).toBe(true);
   store.afterGeneration(value); store.ensure(value);
-  expect(send).toHaveBeenCalledTimes(2);
+  expect(send).toHaveBeenCalledTimes(1);
   const reopen = vi.fn().mockResolvedValue(ok(completedLanguage()));
   await createReportLanguageStore(reopen, () => true).read(value);
   expect(reopen.mock.calls[0][0]).toBe("reportTranslation");

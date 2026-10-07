@@ -6,7 +6,20 @@ This is a rolling snapshot, not an append-only history. Start with [AGENTS](AGEN
 
 ## Fresh authority and baseline
 
-October7: [model wait and disconnect preservation](docs/project/model-wait-disconnect-preservation.md)
+October7: [server-owned initial language](docs/project/server-owned-report-language.md)
+is implemented on codex/server-owned-report-language from freshly reconciled
+pushed462a69a. Material delivery/full CI are pending. Generation confirms the
+root save, releases its model slot, then admits the selected language on the
+server with the original session proof and independent shared queue/cost checks.
+The browser only reads language status. Local43 backend/35 frontend tests,
+focused typing/Ruff/typecheck and synthetic EN/CN/TW browser320/390/640 checks
+passed. Failure evidence and JPEG hashes are retained in the primary record.
+No schema/config/plan or new live calls; fresh hosted unattended-language,
+TLS/capacity investigation and process-restart recovery remain unaccepted.
+Conditional USD7 single-slot fallback is an approved investigation direction,
+not an adopted capacity change. The active Goal and deferred B scope remain.
+
+Earlier October7 record: [model wait and disconnect preservation](docs/project/model-wait-disconnect-preservation.md)
 material3fcdfe8 and correctiona809e22 on codex/model-response-wait-recovery were
 fast-forwarded/pushed. First CI37600012206 failed six obsolete expectations;
 the primary record retains that failure and the exact correction. Actual full

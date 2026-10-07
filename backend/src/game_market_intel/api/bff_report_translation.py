@@ -82,6 +82,7 @@ def _translation(
     cancelled: threading.Event,
     selection: LanguageSelection | None = None,
     mode: TranslationMode | None = None,
+    initial_context: SafeAuthenticatedSessionContext | None = None,
 ) -> Response:
     from game_market_intel.api.bff_report_history_http import (
         _failure,
@@ -113,6 +114,20 @@ def _translation(
             context = resolution.context
         if type(context) is not SafeAuthenticatedSessionContext:
             raise ValueError("Translation authentication is unavailable.")
+        if initial_context is not None and (
+            context.user_id,
+            context.session_id,
+            context.credential_digest,
+            context.absolute_expires_at,
+            context.policy_version,
+        ) != (
+            initial_context.user_id,
+            initial_context.session_id,
+            initial_context.credential_digest,
+            initial_context.absolute_expires_at,
+            initial_context.policy_version,
+        ):
+            return safe_report_error(401, "authentication_required", clear=True)
         bind_session(context)
         return context
 
@@ -133,7 +148,14 @@ def _translation(
             )
 
         view = read(context.user_id)
-        if action == "execute":
+        # Generation owns only the first attempt. A replay never retries an
+        # existing failure, pending attempt, unknown charge or saved version.
+        initial_exists = initial_context is not None and (
+            view.saved is not None
+            or view.attempt is not None
+            or view.blocking_attempt is not None
+        )
+        if action == "execute" and not initial_exists:
             try:
                 view = translation.execute(
                     context.user_id,

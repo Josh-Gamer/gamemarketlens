@@ -265,7 +265,7 @@ export function createReportWorkflow(account: AccountSession | null) {
       { category: "report_publication_response_unavailable", message: "Joint report saving was not confirmed.", field: null }
     ] };
     invalidateCapacity(); refreshCapacity(true);
-    // The saved original is already available while its independent translation runs.
+    // Read the outcome of the server-owned initial language stage.
     translations.afterGeneration(reply.data.result.json_export);
     return { data: reply.data.result, capture: { kind: "protected", value: reply.data.history_capture },
       warnings: [], errors: [] };

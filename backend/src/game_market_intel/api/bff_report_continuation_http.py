@@ -19,6 +19,9 @@ from game_market_intel.api.bff_direct_research_models import (
     ResearchErrorCode,
     encode_envelope,
 )
+from game_market_intel.api.bff_initial_report_language import (
+    publish_with_initial_language,
+)
 from game_market_intel.api.bff_report_continuation_models import (
     MAX_CONTROL_BYTES,
     MAX_SUBMIT_BYTES,
@@ -36,7 +39,6 @@ from game_market_intel.api.bff_research_http_common import (
     _authorization,
     _Input,
     _metadata,
-    _publish,
     _with_disconnect,
     completion_authorization,
     read_body,
@@ -327,8 +329,8 @@ async def _execute_owned(
                     partial(runtime.check_parent, owner, binding)
                 )
             )
-            return await common.await_worker(
-                partial(_publish, direct, context, prepared, parent)
+            return await publish_with_initial_language(
+                direct, value.metadata, context, prepared, parent
             )
         finally:
             # A consumed/claimed flow never becomes available after any failure,

@@ -58,8 +58,16 @@ are exempt. Exact prior-attempt checks admit explicit replacement translations
 and analyses after isolation without permitting old-worker writes. This changes
 neither authorized platform spending nor the active-slot maximum. See
 [finite admission and limits](../project/finite-model-risk-admission.md).
-Protected root research, translation and strategy share this queue; saved reads
-and PDF have independent paths.
+The queue is shared by protected root research, translation and strategy; saved
+reads and PDF have independent paths. Initial report generation releases its root
+model slot, confirms immutable publication, then enters the same queue for its
+selected language. The server retains the original session/credential proof and
+rechecks authorization; translation retains independent cost admission and
+settlement. Observed socket loss after root dispatch does not cancel this bounded
+continuation. The frontend reads the resulting language state without another
+automatic POST; a failure preserves the root and never silently retries. This is
+request-owner continuation, not process-restart recovery. See the
+[initial-language record](../project/server-owned-report-language.md).
 Scheduled root factories pass the durable queue flag through the bounded HTTP
 admission layer. Search/identity has a separate short FIFO; a trial-owned source
 acquisition gate settles source permits before releasing its lease for model

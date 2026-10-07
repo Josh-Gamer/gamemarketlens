@@ -88,8 +88,13 @@ precision stays in canonical JSON.
 
 Before generating a private joint report, choose its first display language:
 English, Simplified Chinese or Traditional Chinese. The default follows the
-interface until you choose explicitly. The original report is saved first;
-translation uses a separately admitted model request.
+interface until you choose explicitly. Generate saves the original first, then
+the server starts the selected language with its own queue and cost admission.
+After root model dispatch, an observed browser disconnect does not cancel this
+bounded continuation while the server process remains alive. Open Library to
+read the saved result and language status. A language failure keeps the original;
+reopening does not dispatch or retry translation. Process-restart recovery is not
+guaranteed by this mechanism.
 
 The saved report's **Report language** controls switch between existing versions
 without calling the model. **Add language version** translates only saved permitted

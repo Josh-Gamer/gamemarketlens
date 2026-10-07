@@ -12,7 +12,9 @@ import { BffTransport, requireCurrent, type BffOperation, type BffReply, type Re
 import type { BffEnvelope, Guard } from "../src/bffWire";
 import type { JointIdentity, JointReportExport } from "../src/jointReport";
 import { translationSources, type ReportLanguage } from "../src/reportLanguage";
-import type { SavedTranslationData } from "../src/savedReportTranslation";
+import type { ReportLanguageData } from "../src/reportLanguageVersions";
+import type { ReportLanguageSelection } from "../src/reportLanguageSelection";
+import { pendingLanguage, revisionMetadata } from "../src/test/reportLanguageVersionsFixture";
 import "../src/styles/game-market-lens.css";
 import "../src/styles/workspaces.css";
 import "../src/styles/interface-language.css";
@@ -20,7 +22,7 @@ import "../src/styles/appearance.css";
 
 const calls: string[] = [];
 let saved: JointReportExport | null = null;
-let translated: SavedTranslationData | null = null;
+let translated: ReportLanguageData | null = null;
 let outcome: "completed" | "failed_after_settlement" | "uncertain" = "completed";
 let finishTranslation: (() => void) | null = null;
 const fixture = jointFixture(), now = Date.now();
@@ -38,7 +40,7 @@ function log(operation: string) {
 async function projection(original: JointReportExport) {
   const value = structuredClone(original), sources = translationSources(value);
   value.presentation = {
-    version: "joint-report-translation-v1", language: value.descriptor.report_language!,
+    version: "joint-report-translation-v2", language: value.descriptor.report_language!,
     translations: await Promise.all(sources.filter(row => row.modelEligible).map(async row => ({
       unit_id: row.unitId,
       original_sha256: [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(row.original)))]
@@ -50,9 +52,22 @@ async function projection(original: JointReportExport) {
   };
   return value;
 }
+async function languageOutcome(original: JointReportExport): Promise<ReportLanguageData> {
+  const language = original.descriptor.report_language!, report = outcome === "completed" ? await projection(original) : null;
+  const revision = revisionMetadata(2);
+  return { ...pendingLanguage(language), report_id: original.report.report_id,
+    state: outcome, attempt_id: revision.revision_id, add_allowed: false,
+    retry_allowed: outcome === "failed_after_settlement" || report?.presentation?.coverage === "partial", report,
+    retranslate_allowed: outcome === "completed" && report?.presentation?.coverage === "complete",
+    availability: report?.presentation?.coverage ?? "not_generated",
+    source: report ? "translation" : null,
+    current_revision: report ? revision.revision_id : null, selected_revision: report ? revision.revision_id : null,
+    revisions: report ? [{ ...revision, coverage: report.presentation!.coverage }] : [],
+    blocked_by: outcome === "uncertain" ? { language, state: "uncertain", attempt_id: revision.revision_id } : null };
+}
 class FixtureTransport extends BffTransport {
   override async request<T>(operation: BffOperation, guard: Guard<BffEnvelope<T>>, permit: RequestPermit,
-    options: { id?: string; body?: unknown; signal?: AbortSignal } = {}): Promise<BffReply<T>> {
+    options: { id?: string; body?: unknown; signal?: AbortSignal; selection?: ReportLanguageSelection } = {}): Promise<BffReply<T>> {
     requireCurrent(permit, options.signal);
     log(operation);
     let data: unknown;
@@ -69,20 +84,19 @@ class FixtureTransport extends BffTransport {
     } else if (operation === "available") {
       const language = (options.body as { report_language: ReportLanguage }).report_language;
       if (!["en", "zh-CN", "zh-TW"].includes(language)) throw new Error("Fixture report language missing");
-      saved = jointFixture(); saved.descriptor.report_language = language; translated = null;
+      saved = jointFixture(); saved.descriptor.report_language = language;
+      log("serverInitialLanguage"); translated = await languageOutcome(saved);
       data = { result: jointRun(saved), history_capture: {
         status: "saved", report_id: saved.report.report_id, detail_path: "/api/v1/reports/" + saved.report.report_id } };
     } else if (operation === "detail" && saved) data = jointDetail(saved);
     else if (operation === "translateReport" && saved) {
       await new Promise<void>(resolve => { finishTranslation = resolve; });
       requireCurrent(permit, options.signal);
-      translated = { report_id: saved.report.report_id, language: saved.descriptor.report_language!,
-        state: outcome, attempt_id: "00000000-0000-0000-0000-000000000002",
-        retry_allowed: outcome === "failed_after_settlement", report: outcome === "completed" ? await projection(saved) : null };
+      translated = await languageOutcome(saved);
       data = translated;
     } else if (operation === "reportTranslation" && saved) {
-      data = translated ?? { report_id: saved.report.report_id, language: saved.descriptor.report_language!,
-        state: "pending", attempt_id: null, retry_allowed: false, report: null };
+      const language = options.selection?.language ?? saved.descriptor.report_language!;
+      data = language === translated?.language ? translated : pendingLanguage(language);
     } else throw new Error("Unimplemented synthetic request: " + operation);
     const envelope = { data, warnings: [], errors: [] };
     if (!guard(envelope) || envelope.data === null) throw new Error("Synthetic result rejected: " + operation);

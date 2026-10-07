@@ -22,8 +22,13 @@ Search a game, explicitly confirm its identity and available source bindings, th
 A generated response and a saved report are different states. Recent reports reopens owner-scoped immutable originals. Same-scope regeneration creates a linked child; changed inputs create a new root. Canonical JSON and Markdown downloads preserve the saved bytes.
 
 A saved private joint report supports English, Simplified Chinese and Traditional
-Chinese versions of the same research. Explicitly add a missing language, retry a
-known failure or retranslate into a new saved revision. The SC18 profile also
+Chinese versions of the same research. Generate saves the original, then the server
+runs its initially selected language through independent queue and cost admission.
+Once root model work has dispatched, an observed browser disconnect does not
+cancel this bounded continuation while the server process remains alive. A failed
+language stage preserves the saved original; reopening only reads its state.
+Explicitly add a missing language, retry a known failure or retranslate into a
+new saved revision. The SC18 profile also
 supports an explicitly admitted new translation after verified finite isolation,
 while retaining the old unknown cost; [adoption and limits](docs/project/finite-model-risk-admission.md)
 remain separate. A failed or unknown attempt

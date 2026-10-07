@@ -241,7 +241,7 @@ it.each(["en", "zh-CN", "zh-TW"] as const)("defaults a private report to %s and 
     if (path === "/api/v1/reports/" + id + "/translation?language=" + language) {
       translationRequests.push(init!);
       const pending = { ...pendingLanguage(language), report_id: id };
-      return Promise.resolve(json(init?.method === "GET" ? pending : {
+      return Promise.resolve(json({
         ...pending, state: "failed_before_dispatch", add_allowed: false,
         attempt_id: "00000000-0000-0000-0000-000000000001", retry_allowed: true
       }));
@@ -261,9 +261,13 @@ it.each(["en", "zh-CN", "zh-TW"] as const)("defaults a private report to %s and 
   await screen.findByRole("heading", { name: value.report.research_object.title, level: 2 });
   expect(requested).toEqual([{ selection: identity.selection, report_language: language }]);
   await screen.findByRole("button", { name: formatUi("Retry translation", language) });
-  expect(translationRequests.map(request => request.method)).toEqual(["GET", "POST"]);
+  expect(translationRequests.map(request => request.method)).toEqual(["GET"]);
   expect(translationRequests[0].body).toBeUndefined();
-  expect(JSON.parse(String(translationRequests[1].body))).toEqual({ mode: "add", prior_attempt: null });
+  fireEvent.click(screen.getByRole("button", { name: formatUi("Retry translation", language) }));
+  await waitFor(() => expect(translationRequests).toHaveLength(2));
+  expect(JSON.parse(String(translationRequests[1].body))).toEqual({
+    mode: "retry", prior_attempt: "00000000-0000-0000-0000-000000000001"
+  });
   expect(screen.getByRole("heading", { name: value.report.research_object.title, level: 2 })).toHaveFocus();
 });
 

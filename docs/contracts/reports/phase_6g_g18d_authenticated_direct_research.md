@@ -156,8 +156,21 @@ October7 paid-disconnect amendment: the user's explicit preservation decision
 supersedes only the above treatment of observed HTTP disconnection after durable
 model dispatch. Such work continues to validation and owner-protected capture
 within finite execution bounds. Explicit task cancellation, pre-dispatch cleanup,
-completion authorization and publication guards remain. See the precise
-[implementation and verification record](../../project/model-wait-disconnect-preservation.md).
+completion authorization and publication guards remain. The precise
+[implementation and verification record](../../project/model-wait-disconnect-preservation.md)
+preserves the original failure evidence.
+
+The October7 initial-language amendment extends that paid request owner to the
+language already chosen in Generate. Only confirmed joint publication starts it;
+the root releases its model slot before the language's separate queue/cost
+admission. The same owner/session/credential proof must still authorize dispatch
+and completion. Existing saved, pending, failed or unknown attempts are not
+repeated by this continuation. Language failure preserves the immutable root;
+response handling and reopening only read language status. Direct roots,
+Steam-supplement roots and same-scope continuations share this publication owner.
+No server-restart job, automatic retry, schema migration or production capacity
+change is supplied. [Verification and limits](../../project/server-owned-report-language.md)
+remain distinct from a new live acceptance.
 
 Selected requests remain stateless selection context, not authentication
 receipts, accepted evidence or permanent source truth. Sources are reacquired

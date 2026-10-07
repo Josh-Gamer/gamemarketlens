@@ -13,9 +13,18 @@ figure dataset. It does not rewrite these source-bound translation versions or
 old originals. The v23 strategic PDF path and version-hash export are local
 implementation evidence only; required browser/native and delivery gates remain.
 
+## October7 initial-language ownership amendment
+
+The [server-owned initial language](server-owned-report-language.md) supersedes
+only the earlier browser-triggered first-language dispatch after Generate.
+Confirmed root publication now precedes a separately admitted server-owned
+language stage. Saved reading remains passive, explicit retries remain explicit,
+and every original/permission/cost/revision constraint and dated failure below
+remains. This amendment is not server-restart or TLS recovery evidence.
+
 ## October5 manual retry acceptance and diagnostic follow-up
 
-Role: dated item14/item12 acceptance and scoped correction on pushed baseline
+Role: historical item14/item12 acceptance and scoped correction on pushed baseline
 e5fff25145823378f1c8012b1e3abf5bd9fe540c. This checkpoint supersedes the older
 retry-pending statement and execution order, not the original failures or
 unknown first artwork cause. Item3 and entry parity are delivered; continue
