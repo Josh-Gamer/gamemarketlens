@@ -7,16 +7,18 @@ This is a rolling snapshot, not an append-only history. Start with [AGENTS](AGEN
 ## Fresh authority and baseline
 
 October7: [joint selection repair and attempt08](docs/project/joint-evidence-selection.md)
-material94f2185 on codex/joint-evidence-selection was fast-forwarded/pushed.
+material94f2185 and fixture correction901a756 on codex/joint-evidence-selection
+were fast-forwarded/pushed; fresh native/connector authority agreed at901a756.
 Request-local ID schemas constrain extraction/synthesis and critic bands; known
 settled-cost result failures use the existing trilingual validation error, while
-missing usage keeps its hold. Local81 regressions/seven-file checks passed.
-Actual CI37628544793/job112816516359 failed11 cases (11795 passed/two skips):
-one stale prompt-version fixture and ten old exact-class synthetic model cases.
-Their fixture corrections passed34 focused regressions; corrected full CI and
-normal deployment remain pending. Native/connector agree at94f2185; connector
-recovered, and the one-slice webpage substitution was not needed for SHA agreement.
-Browser Actions supplied the run ID; connector jobs/logs verified the failure.
+missing usage keeps its hold. Local81 and correction34 focused regressions passed.
+First CI37628544793/job112816516359 failed11 obsolete fixture cases; that failure
+is preserved. Corrected CI37630990231/job112824892837 passed11806 backend/two
+existing skips,892-file Linux/win32 typing,1159-file Ruff/format, two guarded CLI
+paths,1273 frontend/162 extension tests, typechecks and production builds.
+Render dep-db34vd3rjlhs7384l76g at901a756 was independently observed Live13:59Z.
+The connector recovered; browser Actions supplied the main-push run IDs and
+connector jobs/logs verified their outcomes. No SHA-agreement fallback was needed.
 
 Attempt08 in user-reported system-proxy ON/TUN OFF closed12:26:16Z. A failed
 unknown fact-ID validation without publication; B/C saved and reopened English

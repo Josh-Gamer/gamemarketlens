@@ -4,11 +4,14 @@ Status: bounded historical entries and compatibility navigation. The [handoff](.
 
 ## October7 UTC — Joint selection repair and system-proxy attempt08
 
-[Primary record](../project/joint-evidence-selection.md): material94f2185 was
-fast-forwarded/pushed; native/connector match. Local81/seven-file checks passed.
-CI37628544793 failed11 fixture cases with11795 passed/two skips;892-file dual
-typing/Ruff passed. Fixture corrections passed34 focused cases; corrected full
-CI/deployment pending. Attempt08 closed12:26:16Z: A unknown-ID
+[Primary record](../project/joint-evidence-selection.md): material94f2185 and
+correction901a756 fast-forwarded/pushed; fresh native/connector match at901a756.
+Local81/seven-file checks and correction34 regressions passed. First
+CI37628544793 failed11 fixture cases; corrected CI37630990231/job112824892837
+passed11806 backend/two existing skips,892-file dual typing,1159-file Ruff/format,
+guarded CLI,1273 frontend/162 extension tests, typechecks and production builds.
+Render dep-db34vd3rjlhs7384l76g at901a756 was observed Live13:59Z.
+Attempt08 closed12:26:16Z: A unknown-ID
 failure/no save, B/C saved English/Evidence43/43; C TLS and three image503s unresolved.
 Frozen bytes/hash recovered exactly from retained record to stable task attachment.
 Root5295500 usd_nano excludes unread translations. No SQL/retry/config/plan change;
