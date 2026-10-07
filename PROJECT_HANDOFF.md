@@ -14,7 +14,18 @@ TypeScript/build and synthetic browser320/390/640 keyboard/focus/reflow passed.
 Five images completed at peak1; navigation cancelled four unsent images.
 This is tab-local image backpressure, not a model concurrency limit or proof that
 all database locks are resolved. SC18/max2/USD7 unchanged; no new paid call/SQL.
-Material Git/CI/deployment and hosted readback pending on codex/library-artwork-scheduling.
+Material10d51e8f6e4a57911d6dc4bcbf6d05f05c57eb42 was FF-pushed from
+codex/library-artwork-scheduling with fresh native/connector agreement.
+Actual CI37684375182/job113008287626 passed11909 backend/two existing skips,
+901-file dual typing,1171-file Ruff/format, two guarded CLI paths,1283 frontend/
+107 files,162 extension/15 files, builds and protected bundle loader.
+Render Auto-Deploy dep-db3b5arrjlhs738emhu0 independently showed10d51e8 Live.
+At21:01-21:02 UTC primary/Edge existing Library readback returned10/10 thumbnails200,
+all264px decoded, peak1 per tab; original/English/strategy/1920px hero and Evidence
+passed, hidden thumbnails0 and new generation requests0. Minimal hosted-readback.json
+and hosted-report-edge.jpg remain with the primary record's external artifacts.
+Original gmltest3 readback awaits user completion of expired incognito login;
+it is NOT PASSED for this correction. Full fairness/sustained capacity stays open.
 Real200% unverified, formal PDFs NOT RERUN; Goal incomplete/B deferred/E separate.
 
 October7: [earlier extension reads and attempt10](docs/project/report-extension-read-contention.md)

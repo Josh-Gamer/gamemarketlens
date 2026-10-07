@@ -9,7 +9,13 @@ serializes saved images, prioritizes the hero and cancels unsent work on navigat
 No global singleton/model-slot change or failed-request replay. Five-request
 baseline failure retained; final59 tests, typing/build and built-in synthetic
 browser320/390/640/Evidence focus pass. Five thumbnails completed at peak1.
-Material delivery/actual CI/hosted acceptance pending on codex/library-artwork-scheduling.
+Material10d51e8f6e4a57911d6dc4bcbf6d05f05c57eb42 FF-pushed from
+codex/library-artwork-scheduling; native/connector agree. Full actual CI37684375182/
+job113008287626 passed11909 backend/two existing skips,1283 frontend,162 extension,
+typing/Ruff/CLI/builds/loader. Auto-Deploy dep-db3b5arrjlhs738emhu0 showed10d51e8 Live.
+21:01-21:02 UTC primary/Edge readback: ten thumbnails200/decoded, peak1 each;
+original/English/strategy/hero/Evidence pass, no generation. gmltest3 remains
+NOT RUN pending expired incognito login; full fairness/sustained capacity open.
 No paid generation, SQL/config, schema/provider/Render change; SC18/max2/USD7.
 Real200% unverified, formal PDFs NOT RERUN, earlier four503s and Goal remain open.
 
