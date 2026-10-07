@@ -14,7 +14,14 @@ Three root-plus-English reserves become USD2.171268 rather than2.459268.
 Final390 focused regressions,30-file typing,31-file Ruff/format and restricted
 PostgreSQL18.6 migration/rollback/catalog/role/atomic-idempotence acceptance pass.
 Native evidence preserves the old265572000 hold and max2; no live provider/SQL.
-Material delivery/actual CI are not yet recorded. Production remains SC18/USD7.
+Materiala92f9e47393bad346eac7c252b73123977fb3848 was FF-pushed from
+codex/cost-input-ceiling; fresh native/connector authority agreed.
+Actual CI37692027048/job113034328022 passed11925 backend/two existing skips,
+904-file Linux/win32 typing,1177-file Ruff/format and two guarded offline CLI paths.
+Unchanged frontend/extension were scope-skipped. Render Auto-Deploy
+dep-db3bv5h5efls73al4erg independently showeda92f9e4 Live at21:56 UTC.
+Production remains SC18/USD7/max2: no schema/policy adoption or provider call.
+Local task containers stopped; synthetic evidence retained. No PR/tag/Release.
 Public daily parameters, automatic unknown-cost disposition, sustained fairness,
 stable UI/admin and unified-report A–D remain open; Goal active/E separate.
 This slice also records completed third-account saved-artwork readback below.

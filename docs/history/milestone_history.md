@@ -11,7 +11,12 @@ USD2.459268→2.171268 without changing rates, outputs, old receipts or liabilit
 Final390 focused tests,30-file typing,31-file Ruff/format and restricted PG18.6
 rollback/role/queue/transition preservation pass. Initial fixture/selection failures
 retained. Production remains SC18/max2/USD7; no paid call/SQL or new public policy.
-Material Git/actual CI not yet recorded. Goal remains active; E separate.
+Materiala92f9e47393bad346eac7c252b73123977fb3848 FF-pushed from
+codex/cost-input-ceiling with native/connector agreement. Actual CI37692027048/
+job113034328022 passed11925 backend/two existing skips,904-file dual typing,
+1177-file Ruff/format and two offline CLI paths; frontend/extension scope-skipped.
+Auto-Deploy dep-db3bv5h5efls73al4erg showeda92f9e4 Live at21:56 UTC.
+SC19 policy adoption NOT RUN; Goal active/E separate. No PR/tag/Release.
 
 ## October7 UTC — Saved-artwork scheduling and later readback
 
