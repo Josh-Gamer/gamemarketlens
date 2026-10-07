@@ -10,8 +10,13 @@ Restricted SC18 PostgreSQL reproduced overlapping image503, corrected to200;
 eight parallel/delayed cached requests passed with unchanged claims/cache.
 Local247+147+2 regressions, ten-target typing and13-file Ruff/format pass.
 One obsolete synthetic wire-format preparation failure is preserved and fixed.
-Git/actual CI/deployment not yet observed. SC18/max2/USD7/private limits remain;
-no production SQL or paid call. TLS/hosted acceptance and the Goal remain open.
+Material ea75add on codex/report-list-read-snapshots was fast-forwarded/pushed
+with native/connector agreement. CI37661359267/job112929414291 passed11880
+backend/two existing skips,899-file dual typing,1168-file Ruff/format and two
+guarded CLI paths; unchanged frontend/extension scope-skipped. Render Auto-Deploy
+dep-db38deeq1p3s73f9rm70 showed ea75add Live, deployed17:51:53Z.
+SC18/max2/USD7/private limits remain; no production SQL or paid call.
+TLS/hosted acceptance and the Goal remain open; native200%/visual PDFs NOT RERUN.
 
 ## October7 UTC — Unique joint selections and attempt09
 

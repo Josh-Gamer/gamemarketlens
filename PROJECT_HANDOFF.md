@@ -14,10 +14,15 @@ original validation. Publication locking/capacity, isolation and original bytes
 remain. Local247+147+2 regressions, ten-target typing and13-file Ruff/format pass;
 native overlap, eight concurrent cached200s, revoked denial and unchanged cache/
 claims pass. Old mock wire arrays were corrected after one preserved preparation
-failure. Branch codex/report-list-read-snapshots starts at f4a79f8; Git/actual CI
-and deployment are not yet observed for this slice. No SQL/config/paid call;
-SC18/max2/USD7 remain. TLS cause/production lock holder/hosted acceptance remain
-unknown or open; native200%/visual PDFs NOT RERUN. Goal is incomplete; B deferred.
+failure. Material ea75add1c335b894256b6d3bd8839c82e5abf514 on
+codex/report-list-read-snapshots was fast-forwarded/pushed with native/connector
+agreement. Actual CI37661359267/job112929414291 passed11880 backend/two existing
+skips,899-file Linux/win32 typing,1168-file Ruff/format and two guarded CLI paths;
+unchanged frontend/extension were scope-skipped. Render Auto-Deploy
+dep-db38deeq1p3s73f9rm70 independently shows ea75add Live, deployed17:51:53Z.
+No SQL/config/paid call; SC18/max2/USD7 remain. TLS cause/production lock holder/
+hosted acceptance remain unknown or open; native200%/visual PDFs NOT RERUN.
+Goal is incomplete; B deferred.
 
 October7: [unique joint choices](docs/project/joint-unique-selection.md) records
 attempt09 as NOT ACCEPTED: A/C had browser TLS failures but saved English reports
