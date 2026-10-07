@@ -1,4 +1,4 @@
-"""Request-local ID enums prevent hallucinated references without model retries."""
+"""Closed request-local choices prevent invalid references without model retries."""
 
 from __future__ import annotations
 
@@ -26,18 +26,22 @@ FOREIGN = "fact-000000000099"
 
 def extraction() -> dict[str, Any]:
     return {
-        "selected_fact_ids": [FACT, HIGH, LOW],
+        "selected_fact_ids": {FACT: True, HIGH: True, LOW: True},
         "critic_selection": {
-            "high": [HIGH],
-            "low": [LOW],
+            "high": {HIGH: True},
+            "low": {LOW: True},
             "opinion": "Synthetic narrow observation.",
-            "opinion_fact_ids": [HIGH, LOW],
+            "opinion_fact_ids": {HIGH: True, LOW: True},
         },
     }
 
 
 def allowed(schema: dict[str, Any]) -> set[str]:
-    return set(schema["enum"]) if "enum" in schema else {schema["const"]}
+    assert schema["type"] == "object" and schema["additionalProperties"] is False
+    assert set(schema["required"]) == set(schema["properties"])
+    assert all(field["type"] == "boolean" for field in schema["properties"].values())
+    assert "uniqueItems" not in schema
+    return set(schema["properties"])
 
 
 def test_actual_sdk_schema_binds_facts_and_critic_bands() -> None:
@@ -46,15 +50,11 @@ def test_actual_sdk_schema_binds_facts_and_critic_bands() -> None:
     assert wire is not None and wire["type"] == "json_schema"
     assert wire["name"] == "JointExtractionContent" and wire["strict"] is True
     schema = cast(dict[str, Any], wire["schema"])
-    assert allowed(schema["properties"]["selected_fact_ids"]["items"]) == {
-        FACT,
-        HIGH,
-        LOW,
-    }
+    assert allowed(schema["properties"]["selected_fact_ids"]) == {FACT, HIGH, LOW}
     critic = schema["$defs"]["CriticSelection"]["properties"]
-    assert allowed(critic["high"]["items"]) == {HIGH}
-    assert allowed(critic["low"]["items"]) == {LOW}
-    assert allowed(critic["opinion_fact_ids"]["items"]) == {HIGH, LOW}
+    assert allowed(critic["high"]) == {HIGH}
+    assert allowed(critic["low"]) == {LOW}
+    assert allowed(critic["opinion_fact_ids"]) == {HIGH, LOW}
     assert content.model_validate_json(json.dumps(extraction())).selected_fact_ids == (
         FACT,
         HIGH,
@@ -67,31 +67,31 @@ def test_invalid_reference_is_rejected_at_structured_boundary(fault: str) -> Non
     content = _bound_extraction((FACT, HIGH, LOW), {"high": (HIGH,), "low": (LOW,)})
     value = extraction()
     if fault == "foreign":
-        value["selected_fact_ids"] = [FOREIGN]
+        value["selected_fact_ids"][FOREIGN] = False
     elif fault == "wrong_band":
-        value["critic_selection"]["high"] = [LOW]
+        value["critic_selection"]["high"][LOW] = True
     else:
-        value["critic_selection"]["opinion_fact_ids"] = [FACT]
+        value["critic_selection"]["opinion_fact_ids"][FACT] = True
     with pytest.raises(ValidationError):
         content.model_validate_json(json.dumps(value))
 
 
-def test_no_eligible_facts_or_critics_allow_only_empty_arrays() -> None:
+def test_no_eligible_facts_or_critics_allow_only_empty_choices() -> None:
     content = _bound_extraction((), {"high": (), "low": ()})
-    empty = {
-        "selected_fact_ids": [],
+    empty: dict[str, Any] = {
+        "selected_fact_ids": {},
         "critic_selection": {
-            "high": [],
-            "low": [],
+            "high": {},
+            "low": {},
             "opinion": None,
-            "opinion_fact_ids": [],
+            "opinion_fact_ids": {},
         },
     }
     assert content.model_validate_json(json.dumps(empty)).selected_fact_ids == ()
     wire = type_to_text_format_param(content)
     assert wire is not None and wire["type"] == "json_schema"
     schema = cast(dict[str, Any], wire["schema"])
-    assert schema["properties"]["selected_fact_ids"]["maxItems"] == 0
+    assert allowed(schema["properties"]["selected_fact_ids"]) == set()
     with pytest.raises(ValidationError):
         content.model_validate_json(json.dumps(extraction()))
 
@@ -103,15 +103,17 @@ def test_synthesis_accepts_only_its_selected_primary_candidates() -> None:
     assert wire["name"] == "JointSynthesisContent"
     schema = cast(dict[str, Any], wire["schema"])
     ids = schema["properties"]["primary_fact_ids"]
-    assert allowed(ids["items"]) == {FACT, HIGH}
-    assert ids["minItems"] == 1 and ids["maxItems"] == 2
+    assert allowed(ids) == {FACT, HIGH}
+    assert content.model_validate_json(
+        json.dumps({"primary_fact_ids": {FACT: False, HIGH: True}})
+    ).primary_fact_ids == (HIGH,)
     assert content(primary_fact_ids=(HIGH,)).primary_fact_ids == (HIGH,)
     for values in ((LOW,), (), (FACT, HIGH, FACT)):
         with pytest.raises(ValidationError):
             content(primary_fact_ids=values)
 
 
-def test_concurrent_requests_do_not_share_candidate_enums() -> None:
+def test_concurrent_requests_do_not_share_candidate_choices() -> None:
     def build(key: str) -> set[str]:
         content = _bound_synthesis((key,))
         assert content(primary_fact_ids=(key,)).primary_fact_ids == (key,)
@@ -119,7 +121,7 @@ def test_concurrent_requests_do_not_share_candidate_enums() -> None:
         with pytest.raises(ValidationError):
             content(primary_fact_ids=(other,))
         return allowed(
-            content.model_json_schema()["properties"]["primary_fact_ids"]["items"]
+            content.model_json_schema()["$defs"]["JointChoices_primary_fact_ids"]
         )
 
     with ThreadPoolExecutor(max_workers=3) as executor:

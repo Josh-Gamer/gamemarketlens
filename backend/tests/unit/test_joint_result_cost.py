@@ -44,15 +44,17 @@ class WireModel(Model):
         self.requests.append(request)
         extraction = request["text"]["format"]["name"] == "JointExtractionContent"
         stage = "extraction" if extraction else "synthesis"
-        ids = [FOREIGN if self.fault == "foreign" and stage == self.stage else FACT]
+        ids = {
+            FOREIGN if self.fault == "foreign" and stage == self.stage else FACT: True
+        }
         content = (
             {
                 "selected_fact_ids": ids,
                 "critic_selection": {
-                    "high": [],
-                    "low": [],
+                    "high": {},
+                    "low": {},
                     "opinion": None,
-                    "opinion_fact_ids": [],
+                    "opinion_fact_ids": {},
                 },
             }
             if extraction
@@ -163,10 +165,10 @@ def test_valid_joint_stages_use_two_dispatches_and_original_cost_limits() -> Non
         assert request["tools"] == [] and request["background"] is True
         costs.policy.check_request(stage, request)
         field = "selected_fact_ids" if stage == "extraction" else "primary_fact_ids"
-        assert request["text"]["format"]["schema"]["properties"][field]["items"] == {
-            "type": "string",
-            "const": FACT,
-        }
+        choices = request["text"]["format"]["schema"]["properties"][field]
+        assert choices["type"] == "object" and choices["additionalProperties"] is False
+        assert choices["required"] == [FACT] and set(choices["properties"]) == {FACT}
+        assert choices["properties"][FACT]["type"] == "boolean"
 
 
 def test_non_result_contract_failure_does_not_claim_generated_report() -> None:

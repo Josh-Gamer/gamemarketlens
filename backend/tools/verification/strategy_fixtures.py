@@ -60,17 +60,22 @@ class OriginalModel:
         text_format = request["text_format"]
         if issubclass(text_format, JointExtractionContent):
             content = {
-                "selected_fact_ids": [row["fact_id"] for row in payload["facts"]],
+                "selected_fact_ids": {row["fact_id"]: True for row in payload["facts"]},
                 "critic_selection": {
-                    "high": [],
-                    "low": [],
+                    "high": {},
+                    "low": {},
                     "opinion": None,
-                    "opinion_fact_ids": [],
+                    "opinion_fact_ids": {},
                 },
             }
         else:
             assert issubclass(text_format, JointSynthesisContent)
-            content = {"primary_fact_ids": [payload["candidates"][0]["fact_id"]]}
+            content = {
+                "primary_fact_ids": {
+                    row["fact_id"]: index == 0
+                    for index, row in enumerate(payload["candidates"])
+                }
+            }
         return SimpleNamespace(
             output_parsed=text_format.model_validate_json(json.dumps(content))
         )

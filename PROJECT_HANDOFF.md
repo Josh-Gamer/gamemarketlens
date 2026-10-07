@@ -6,6 +6,20 @@ This is a rolling snapshot, not an append-only history. Start with [AGENTS](AGEN
 
 ## Fresh authority and baseline
 
+October7: [unique joint choices](docs/project/joint-unique-selection.md) records
+attempt09 as NOT ACCEPTED: A/C had browser TLS failures but saved English reports
+reopened with Evidence45/43; original third account reached extraction, then
+fact_selection_duplicate rejected publication. No retry; window closed16:24:44Z.
+Known root cost USD0.0060895 excludes unread language usage. TLS and image
+lock_unavailable remain unresolved. Closed request-local boolean choices now
+prevent repeated selection IDs; original semantic/count guards, canonical reports,
+two model stages and budgets remain. Prompt versions advance to v3; affected
+synthetic fixtures retain equality. Local80 regressions, eight-target typing and
+five-file format/Ruff pass. Branch codex/joint-unique-choice at baseline f54f94e;
+material Git/complete CI/normal deployment are not yet verified.
+No new production SQL/configuration or paid retry; SC18/max2/USD7 and Goal remain.
+Native200%/visual PDFs were not rerun; this is not three-account acceptance.
+
 October7: [HTTP lifecycle evidence](docs/project/http-lifecycle-diagnostics.md)
 materialc068acee82d5d3f7ed0a5c836cf44765803b5074 on codex/request-lifecycle-diagnostics
 was fast-forwarded/pushed with native/connector agreement. Timestamped ASGI

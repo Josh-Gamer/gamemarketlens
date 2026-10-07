@@ -2,6 +2,18 @@
 
 Status: bounded historical entries and compatibility navigation. The [handoff](../../PROJECT_HANDOFF.md) owns current adopted facts. Historical approvals/windows cannot be inherited.
 
+## October7 UTC — Unique joint selections and attempt09
+
+[Primary record](../project/joint-unique-selection.md): closed boolean choice
+objects remove repeated IDs from model output while canonical report tuples,
+semantic/count checks, two calls and cost bounds remain. Local80 regressions,
+eight-target typing and five-file Ruff/format pass; corrected preflight/typing/
+format failures retained. Branch codex/joint-unique-choice delivery/CI pending.
+Attempt09 failed acceptance: A/C TLS errors with saved English reports recovered;
+B fact_selection_duplicate after settled extraction. Window closed16:24:44Z,
+no retry. Known root USD0.0060895 excludes unread language cost. TLS/image
+contention and clean three-account acceptance remain open; SC18/max2/USD7 retained.
+
 ## October7 UTC — HTTP lifecycle diagnostics
 
 [Primary record](../project/http-lifecycle-diagnostics.md): timestamped ASGI

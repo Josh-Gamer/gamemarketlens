@@ -4,12 +4,16 @@ The report service separates selected identity, source acquisition/projection, f
 
 [Source support](../product/source-support.md) owns the ten-family/evidence comparison. Joint reuses typed collectors with one source-outcome manifest,64 partitioned facts and at most two model stages. Fourteen sections include criticism and pricing; the older twelve-section families and original bytes are unchanged. Identity-only/all-failed outcomes do not publish a report or consume a slot. The private [Steam age decision](../project/steam-access-choice.md) also returns without model dispatch or publication; its source execution and undispatched cost holds close before the user decides. Explicit continuation re-enters admission and cannot reuse a consumed child intent.
 
-Joint extraction and synthesis bind structured-output ID choices to each request's
-exact permitted facts and critic score bands. Semantic reference validation still
-runs before publication; transport-only schema types do not enter saved originals.
+Joint extraction and synthesis bind structured-output choices to each request's
+exact permitted facts and critic score bands. Closed candidate objects require
+one boolean per ID, removing repeated IDs from the model selection format.
+Validated choices become canonical tuples in candidate order; they do not express
+a ranking. Count, provenance and semantic reference checks still run before
+publication; transport-only schema types do not enter saved originals.
 A completed joint response with verified settled usage but invalid output is a
 report validation failure, while genuinely unknown usage retains its cost hold.
-The [selection record](../project/joint-evidence-selection.md) owns verification
+The [selection record](../project/joint-evidence-selection.md) and its
+[unique-choice successor](../project/joint-unique-selection.md) own verification
 and live limits. No extra model stage or automatic retry is introduced.
 
 Durable joint manifest/grants/runs/permits live under [joint_registry.py](../../backend/src/game_market_intel/storage/postgresql/joint_registry.py) and [joint_sources.py](../../backend/src/game_market_intel/storage/postgresql/joint_sources.py). Occupation precedes dispatch; unknown commit cannot authorize a retry. Source use/quota and model money remain independent. A process restart does not renew a durable grant. Legacy process-local limits retain their narrower contracts.
