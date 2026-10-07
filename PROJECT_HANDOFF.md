@@ -7,18 +7,27 @@ This is a rolling snapshot, not an append-only history. Start with [AGENTS](AGEN
 ## Fresh authority and baseline
 
 October7: [extension reads and attempt10](docs/project/report-extension-read-contention.md)
-records three saved/reopened English reports with Evidence45/44/44 despite browser
-TLS failures; attempt10 closed18:14:26.909Z and remains NOT ACCEPTED. User-confirmed
-system proxy OFF/TUN ON matches virtual NetLog addresses but does not prove cause.
-A correlated detail-image503 was database lock_unavailable. Translation/revision/
-strategy reads now close authorized capture before complete artifact validation.
-Local108 regressions, six-target typing/eight-file Ruff/format, restricted SC18
-four-read/image overlap200s, SC13 saved strategy HTTP/PDF and SC11 three-language
-revision/custody checks passed. Branch codex/report-extension-read-snapshots is
-based on verified2651dd6; material commit, actual CI and deployment not yet done.
-No SQL/config/paid retry; SC18/max2/USD7 and all cost/owner guards remain.
-Native200%/visual PDFs NOT RERUN; hosted acceptance/TLS cause and Goal stay open.
-B integration remains deferred.
+retains attempt10 NOT ACCEPTED: three reports saved/reopened with Evidence45/44/44
+despite TLS errors; user confirmed system proxy OFF/TUN ON, cause remains unknown.
+Backend d500d76 closes authorized translation/strategy capture before validation;
+its full CI passed, but hosted readback still failed. Corrective3c62c5d8897a99f1bc0ca3cda405e461858becd0
+disables hidden Library thumbnails. Both material commits on
+codex/report-extension-read-snapshots were fast-forwarded/pushed with native/
+connector agreement. Latest actual CI37676815884/job112982347612 passed11909
+backend/two existing skips,901-file dual typing,1171-file Ruff/format, two guarded
+CLI paths,1275 frontend/106 files,162 extension/15 files, builds and bundle loader.
+Local108 backend/22 frontend, restricted SC18 overlap, SC13 strategy HTTP/PDF and
+SC11 language/custody passed; Chrome320/390/640 keyboard/focus/reflow passed.
+Render Auto-Deploy dep-db3a6r7f3r2c738ikiog independently showed3c62c5d Live.
+At19:56-19:57 UTC concurrent existing-report readback passed for all three accounts:
+original, English translation, strategy status and hero200;1920px images decoded,
+PDF buttons enabled, hidden thumbnails0, new model executions0. Minimal proof is
+visibility-live-readback.json; third-account-restored.jpg records the restored UI
+under the primary record's external artifact root. This supersedes pending hosted
+readback only, not attempt10's TLS failure or full generation/fairness acceptance.
+No production SQL/config/paid retry; SC18/max2/USD7 and safeguards remain.
+Real200% not independently verified; formal visual PDFs NOT RERUN. Goal incomplete,
+B deferred and E separate.
 
 October7: [Library/image contention](docs/project/report-list-read-contention.md)
 reproduced Library validation blocking same-owner cached images in restricted

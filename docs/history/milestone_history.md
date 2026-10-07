@@ -5,15 +5,19 @@ Status: bounded historical entries and compatibility navigation. The [handoff](.
 ## October7 UTC — Extension read lifetime and attempt10
 
 [Primary record](../project/report-extension-read-contention.md): attempt10 saved
-three English reports despite browser TLS failures, reopened Evidence45/44/44,
-and closed18:14:26.909Z NOT ACCEPTED. Scoped NetLog is user-confirmed TUN ON/system
-proxy OFF; TLS cause unknown. Correlated image503 is database lock_unavailable.
-Translation/revision/strategy now fully validate after authorized capture closes.
-Local108 regressions, six typing targets/eight-file Ruff/format and restricted
-SC18 overlap, SC13 strategy HTTP/PDF, SC11 language/custody passed. Material
-delivery/CI/deployment pending on codex/report-extension-read-snapshots.
-SC18/max2/USD7 and safeguards unchanged; native200%/visual PDFs NOT RERUN.
-Goal remains incomplete; B deferred, E separate.
+three English reports despite TLS failures; Evidence45/44/44 and NOT ACCEPTED.
+TUN ON/system proxy OFF is user-confirmed; TLS cause remains unknown.
+Backend d500d76 plus hidden-thumbnail correction3c62c5d were FF-pushed from
+codex/report-extension-read-snapshots with native/connector agreement.
+CI37676815884/job112982347612 passed11909 backend/two skips,901-file dual typing,
+1171-file Ruff/format, two CLI paths,1275 frontend,162 extension, builds/loader.
+Render dep-db3a6r7f3r2c738ikiog showed3c62c5d Live;19:56-19:57 UTC three-account
+saved-report original/English/strategy/hero readback all200, images decoded and
+PDF buttons enabled, hidden thumbnails0/model executions0. Earlier hosted failure
+remains recorded. Local108/22 regressions, three restricted PG workflows and
+Chrome320/390/640 keyboard/focus/reflow pass; real200% unverified/formal visual PDFs
+NOT RERUN. SC18/max2/USD7 unchanged; no SQL/config/paid retry. TLS and full
+generation/fairness acceptance remain open; Goal incomplete, B deferred, E separate.
 
 ## October7 UTC — Library read validation outside owner locks
 
