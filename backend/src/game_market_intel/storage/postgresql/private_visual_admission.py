@@ -10,7 +10,6 @@ from uuid import UUID
 from game_market_intel.publication.visual_configuration import (
     VISUAL_KEY,
     SavedReportVisualConfiguration,
-    VisualUse,
     load_visual_configuration,
 )
 from game_market_intel.publication.visual_identity import bound_visual_game_id
@@ -19,6 +18,7 @@ from game_market_intel.storage.postgresql.unit_of_work import (
     PostgresqlAuthenticatedPersistenceUnitOfWork,
 )
 from game_market_intel.storage.postgresql.visual_admission import SavedVisualAdmission
+from game_market_intel.storage.report_history_records import OwnedAutomaticReportDetail
 
 
 class PrivateVisualAdmission(SavedVisualAdmission):
@@ -33,15 +33,18 @@ class PrivateVisualAdmission(SavedVisualAdmission):
     def configuration(
         self, owner: UUID, report: str, digest: str, game: int
     ) -> SavedReportVisualConfiguration | None:
+        snapshot, original = self._original(owner, report)
+        value = JointReportExport.model_validate_json(original.report_json_bytes)
+        if (
+            hashlib.sha256(original.report_json_bytes).hexdigest() != digest
+            or bound_visual_game_id(value) != game
+        ):
+            raise ValueError("Private visual saved identity is unavailable.")
         with self._factory(owner) as transaction:
             transaction.bound_saved_visual_queries()
-            original = transaction.automatic_reports.read_active(report)
-            value = JointReportExport.model_validate_json(original.report_json_bytes)
-            if (
-                hashlib.sha256(original.report_json_bytes).hexdigest() != digest
-                or bound_visual_game_id(value) != game
-            ):
-                raise ValueError("Private visual saved identity is unavailable.")
+            current = transaction.automatic_reports.read_active_snapshot(report)
+            if not snapshot.unchanged(current):
+                raise ValueError("Private visual saved identity changed.")
             document = transaction.private_visual_configuration(
                 self.trial, report, digest, game
             )
@@ -50,37 +53,27 @@ class PrivateVisualAdmission(SavedVisualAdmission):
             return None
         return load_visual_configuration({VISUAL_KEY: json.dumps(document)})
 
-    def current(self, config: SavedReportVisualConfiguration) -> bool:
-        return (
-            self.configuration(
-                config.owner_user_id,
-                config.report_id,
-                config.canonical_sha256,
-                config.game_id,
-            )
-            == config
-        )
-
-    def check(
+    def _matches(
         self,
+        original: OwnedAutomaticReportDetail,
         config: SavedReportVisualConfiguration,
-        use: VisualUse,
-        claim: UUID,
-        *,
-        consume: bool = False,
     ) -> bool:
-        return self.current(config) and super().check(
-            config, use, claim, consume=consume
-        )
+        if not super()._matches(original, config):
+            return False
+        value = JointReportExport.model_validate_json(original.report_json_bytes)
+        return bound_visual_game_id(value) == config.game_id
 
-    def cache(
+    def _current(
         self,
+        transaction: PostgresqlAuthenticatedPersistenceUnitOfWork,
         config: SavedReportVisualConfiguration,
-        use: VisualUse,
-        action: str,
-        claim: UUID | None = None,
-        payload: bytes | None = None,
-    ) -> bytes | None:
-        if not self.current(config):
-            return None
-        return super().cache(config, use, action, claim, payload)
+    ) -> bool:
+        # Membership/configuration and cache/claim checks share one short,
+        # freshly authorized transaction; no duplicate full-report validation.
+        document = transaction.private_visual_configuration(
+            self.trial, config.report_id, config.canonical_sha256, config.game_id
+        )
+        return (
+            document is not None
+            and load_visual_configuration({VISUAL_KEY: json.dumps(document)}) == config
+        )

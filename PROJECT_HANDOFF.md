@@ -6,6 +6,20 @@ This is a rolling snapshot, not an append-only history. Start with [AGENTS](AGEN
 
 ## Fresh authority and baseline
 
+October7: [short report reads and image contention](docs/project/visual-read-contention.md)
+is implemented on codex/visual-read-contention from freshly agreed pushedc29b09a.
+Single-report validation now runs after authorized read/close; visual commands
+reauthorize and compare the entire snapshot in a short second transaction.
+Local110+143 tests, eight-target typing and12-file format/Ruff passed.
+Restricted SC18 task-PG proved six validations release account/session locks,
+four concurrent cached200s and four more200s with350ms injected validation delay;
+foreign/revoked denial and unchanged grants/claims/cache passed with zero live IO.
+Genuine retained row locks still fail within bounded time. Material Git/CI and
+normal deployment are pending; no schema/config/timeout/slot change was made.
+Production lock holders and TLS cause remain unknown. Complete TLS diagnostic
+preparation before another separately authorized paid three-account attempt.
+Goal remains active; B product integration is still deferred.
+
 October7: [joint selection repair and attempt08](docs/project/joint-evidence-selection.md)
 material94f2185 and fixture correction901a756 on codex/joint-evidence-selection
 were fast-forwarded/pushed; fresh native/connector authority agreed at901a756.

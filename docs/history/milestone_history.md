@@ -2,6 +2,17 @@
 
 Status: bounded historical entries and compatibility navigation. The [handoff](../../PROJECT_HANDOFF.md) owns current adopted facts. Historical approvals/windows cannot be inherited.
 
+## October7 UTC — Short report reads and image contention
+
+[Primary record](../project/visual-read-contention.md): detached authorized
+snapshots move full validation outside account/session locks; a fresh transaction
+compares all captured values before visual commands. Local110+143 regressions,
+eight-target typing/12-file Ruff passed. Restricted SC18 HTTP proved six unlocked
+validations, four ordinary and four350ms-delayed concurrent cached200s, revoked
+denial and unchanged custody; no live calls/production SQL. Four failed fixture
+preparations remain recorded. Material Git/CI/deployment pending. Genuine held
+locks remain bounded failures; production cause/TLS/three-account gate stay open.
+
 ## October7 UTC — Joint selection repair and system-proxy attempt08
 
 [Primary record](../project/joint-evidence-selection.md): material94f2185 and

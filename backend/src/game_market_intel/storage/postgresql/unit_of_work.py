@@ -80,9 +80,6 @@ from game_market_intel.storage.postgresql.session_families import (
 )
 from game_market_intel.storage.postgresql.strategy import PostgresqlStrategyRepository
 from game_market_intel.storage.pre_auth import PreAuthResolver
-from game_market_intel.storage.report_history_ports import (
-    AuthenticatedAutomaticReportRepository,
-)
 
 _State = Literal["new", "active", "closed"]
 _TerminalOutcome = Literal["commit", "rollback"]
@@ -378,7 +375,7 @@ class PostgresqlAuthenticatedPersistenceUnitOfWork:
         )
 
     @property
-    def automatic_reports(self) -> AuthenticatedAutomaticReportRepository:
+    def automatic_reports(self) -> PostgresqlAutomaticReportRepository:
         self._assert_repository_active()
         assert self._automatic_reports is not None
         return self._automatic_reports

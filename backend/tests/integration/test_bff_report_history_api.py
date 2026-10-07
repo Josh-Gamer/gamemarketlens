@@ -55,6 +55,9 @@ from game_market_intel.storage.report_history_records import (
     OwnedAutomaticReportDetail,
     OwnedAutomaticReportSummary,
 )
+from game_market_intel.storage.report_history_snapshot import (
+    AutomaticReportReadSnapshot,
+)
 from tools.verification.postgresql_foundation import (
     LEGACY_REPORT_OPERATIONS,
     _report_fixture,
@@ -278,6 +281,15 @@ class ReportUow(AuthUow):
             else None
         )
         return OwnedReportPage(page, capacity, cursor)
+
+    def read_active_snapshot(self, report_id: str) -> AutomaticReportReadSnapshot:
+        detail = self.read_active(report_id)
+
+        class Snapshot:
+            def validate(self) -> OwnedAutomaticReportDetail:
+                return detail
+
+        return Snapshot()
 
     def read_active(self, report_id: str) -> OwnedAutomaticReportDetail:
         owner = self.record("report_read", report_id)

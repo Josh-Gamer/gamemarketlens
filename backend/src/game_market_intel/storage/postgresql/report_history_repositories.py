@@ -65,6 +65,9 @@ from game_market_intel.storage.report_history_records import (
     OwnedAutomaticReportSummary,
     PreparedAutomaticReportPublication,
 )
+from game_market_intel.storage.report_history_snapshot import (
+    StoredAutomaticReportSnapshot,
+)
 
 _REPORTS = AutomaticReportRow.metadata.tables["gmi.automatic_reports"]
 _ARTIFACTS = AutomaticReportArtifactRow.metadata.tables[
@@ -246,16 +249,20 @@ class PostgresqlAutomaticReportRepository:
         except SQLAlchemyError as error:
             raise translate_postgresql_error(error) from None
 
-    def read_active(self, report_id: str) -> OwnedAutomaticReportDetail:
+    def read_active_snapshot(self, report_id: str) -> StoredAutomaticReportSnapshot:
         self._assert_active()
         require_report_id(report_id)
         try:
             bundles = self._snapshots(report_id=report_id, active_only=True)
             if not bundles:
                 raise PersistenceNotFoundError()
-            return self._detail(bundles[0])
+            return StoredAutomaticReportSnapshot(*bundles[0], self._owner_user_id)
         except SQLAlchemyError as error:
             raise translate_postgresql_error(error) from None
+
+    def read_active(self, report_id: str) -> OwnedAutomaticReportDetail:
+        # Mutation callers keep validation inside their existing transaction.
+        return self.read_active_snapshot(report_id).validate()
 
     def read_reconciliation_state(
         self,

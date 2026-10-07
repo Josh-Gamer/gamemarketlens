@@ -14854,9 +14854,7 @@ def _publication_ordered_pair(
             assert unit._session is not None
             _set_bounded_concurrency_timeouts(unit._session)
             first_pid = unit._session.scalar(text("SELECT pg_backend_pid()"))
-            provisional = first(
-                cast(PostgresqlAutomaticReportRepository, unit.automatic_reports)
-            )
+            provisional = first(unit.automatic_reports)
             future = executor.submit(second, waiting_service)
             _report_require(
                 started.wait(timeout=10)
@@ -15268,9 +15266,7 @@ def _verify_publication_uow(
             PersistenceUnitOfWorkStateError, lambda: unit.automatic_reports
         )
         with unit:
-            repository = cast(
-                PostgresqlAutomaticReportRepository, unit.automatic_reports
-            )
+            repository = unit.automatic_reports
             _report_require(repository._session is unit._session, "unit_of_work_failed")
             _report_require(
                 not any(

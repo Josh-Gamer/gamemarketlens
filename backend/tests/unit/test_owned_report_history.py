@@ -200,7 +200,9 @@ def test_reads_rollback_close_and_reconciliation_is_read_only() -> None:
     service, uow, factory = _service(owner)
     fixture = _report_fixture(owner, _REPORT_ID, _OPERATION)
     detail = validate_active_report(fixture.row, fixture.artifacts, owner)
-    uow.automatic_reports.read_active.return_value = detail
+    uow.automatic_reports.read_active_snapshot.return_value.validate.return_value = (
+        detail
+    )
     uow.automatic_reports.list_active.return_value = (detail.report,)
     uow.automatic_reports.read_reconciliation_state.return_value = detail
     request = _report_request(_OPERATION, _REPORT_ID)
@@ -229,7 +231,9 @@ def test_legacy_is_readable_but_has_no_regeneration_context() -> None:
     service, uow, _ = _service(owner)
     fixture = _report_fixture(owner, _REPORT_ID, _OPERATION, legacy=True)
     detail = validate_active_report(fixture.row, fixture.artifacts, owner)
-    uow.automatic_reports.read_active.return_value = detail
+    uow.automatic_reports.read_active_snapshot.return_value.validate.return_value = (
+        detail
+    )
     assert service.read(owner, _REPORT_ID).metadata_version == 1
     with pytest.raises(AutomaticReportRegenerationUnavailableError):
         service.read_regeneration_context(owner, _REPORT_ID)

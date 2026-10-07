@@ -160,11 +160,19 @@ class OwnedAutomaticReportHistoryService:
     def read(self, owner_user_id: UUID, report_id: str) -> OwnedAutomaticReportDetail:
         # Reading an existing report never requires a free slot.
         require_report_id(report_id)
-        return self._execute(
+        snapshot = self._execute(
             owner_user_id,
-            lambda repository: repository.read_active(report_id),
+            lambda repository: repository.read_active_snapshot(report_id),
             write=False,
         )
+        # Authenticated byte capture and clean rollback/close precede expensive
+        # canonical validation. A failed read/close never releases a snapshot.
+        try:
+            return snapshot.validate()
+        except PersistenceError:
+            raise
+        except Exception:
+            raise PersistenceOperationError() from None
 
     def delete(
         self,

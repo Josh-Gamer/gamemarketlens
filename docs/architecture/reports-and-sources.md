@@ -88,6 +88,11 @@ resetting claims. The separate [native saved-artwork successor](../project/nativ
 adds a frozen SC6 forward migration: a native report may use its exact saved
 IGDB cross-ID for display-only images. Missing/conflicting bindings stay excluded;
 production adoption is recorded separately. Existing original bytes and image
-custody are unchanged.
+custody are unchanged. [Short report reads](../project/visual-read-contention.md)
+capture owner-authorized snapshots and close their transactions before full
+canonical validation. Visual commands reauthorize and compare all metadata and
+artifact values in a second short transaction; no snapshot grants access or
+survives as a global cache. Independent final release checks remain. Competing
+writes retain bounded lock failures, without holding those locks during parsing.
 
 [Joint contract](../contracts/reports/phase_6g_r4_joint_report_contract.md), [implementation](../contracts/reports/phase_6g_r4_joint_report_implementation.md) and [C17](../contracts/sources/phase_6g_c17_steam_candidates.md) own exact budgets/schema/acceptance. [Bounded live evidence](../project/joint-live-acceptance.md) records one six-stream Hollow Knight root with partial coverage and incomplete original-response capture. Wider/public acceptance remains open; the retained [readiness package](../project/joint-live-readiness.md) itself performs no run.

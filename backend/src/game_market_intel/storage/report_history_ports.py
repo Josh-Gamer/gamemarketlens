@@ -18,7 +18,12 @@ from game_market_intel.storage.report_history_records import (
     OwnedAutomaticReportSummary,
     PreparedAutomaticReportPublication,
 )
-from game_market_intel.storage.unit_of_work import AuthenticatedPersistenceUnitOfWork
+from game_market_intel.storage.report_history_snapshot import (
+    AutomaticReportReadSnapshot,
+)
+from game_market_intel.storage.unit_of_work import (
+    AuthenticatedPersistenceUnitOfWork,
+)
 
 
 class AuthenticatedAutomaticReportRepository(Protocol):
@@ -43,6 +48,8 @@ class AuthenticatedAutomaticReportRepository(Protocol):
     ) -> OwnedReportPage: ...
 
     def read_active(self, report_id: str) -> OwnedAutomaticReportDetail: ...
+
+    def read_active_snapshot(self, report_id: str) -> AutomaticReportReadSnapshot: ...
 
     def read_reconciliation_state(
         self,
