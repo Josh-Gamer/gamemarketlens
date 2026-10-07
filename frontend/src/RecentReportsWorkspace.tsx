@@ -442,6 +442,7 @@ export function RecentReportsWorkspace({ active = true, managing = false, reques
           <p role="status">{filteredReports.length} {filteredReports.length === 1 ? <UiText text={"report"} /> : <UiText text={"reports"} />}</p>
         </div>
         <div className={styles.reportList}>{filteredReports.map(report => <LibraryReportRow
+          visualsActive={active && (requestedReportId === undefined || requestedReportId === null && !readerOpen)}
           disabled={deleting}
           onDelete={managing ? openDeleteDialog : undefined}
           key={report.id}

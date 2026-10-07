@@ -52,10 +52,12 @@ it("preserves the initial saved-report URL through StrictMode admission and read
   expect(window.location.pathname).toBe(`/reports/${id}`);
   expect(fetcher.mock.calls.filter(([path]) => String(path) === `/api/v1/reports/${id}`)).toHaveLength(1);
   expect(fetcher.mock.calls.every(([path]) => String(path).startsWith("/api/v1/reports") || path === "/api/v1/session")).toBe(true);
+  expect(fetcher.mock.calls.filter(([path]) => String(path).includes("/presentation?view=thumbnail"))).toHaveLength(0);
   const priorLists = fetcher.mock.calls.filter(([path]) => String(path) === "/api/v1/reports").length;
   fireEvent.click(within(screen.getByLabelText("Product destinations", { selector: "nav" })).getByRole("link", { name: "Library" }));
   await waitFor(() => expect(fetcher.mock.calls.filter(([path]) => String(path) === "/api/v1/reports")).toHaveLength(priorLists + 1));
   expect(await screen.findByRole("button", { name: "Open saved report: Clockwork Orchard" })).toBeVisible();
+  await waitFor(() => expect(fetcher.mock.calls.filter(([path]) => String(path).includes("/presentation?view=thumbnail"))).toHaveLength(1));
   await act(async () => { window.history.back(); });
   await waitFor(() => expect(window.location.pathname).toBe(`/reports/${id}`));
   expect(await screen.findByLabelText("Joint report contents", { selector: "nav" })).toBeVisible();

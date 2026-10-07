@@ -7,15 +7,15 @@ import Button from "./ui/button";
 import "../styles/library.css";
 import { useUiCopy, UiText } from "../i18n/InterfaceLanguage";
 
-export function LibraryReportRow({ report, selected, disabled, onOpen, onDelete, registerOpener }: {
-  report: ReportSummaryPresentation; selected: boolean; disabled: boolean;
+export function LibraryReportRow({ report, selected, disabled, onOpen, onDelete, registerOpener, visualsActive = true }: {
+  report: ReportSummaryPresentation; selected: boolean; disabled: boolean; visualsActive?: boolean;
   onOpen: (report: ReportSummaryPresentation, opener: HTMLButtonElement) => void;
   registerOpener: (element: HTMLButtonElement | null) => void;
   onDelete?: (report: ReportSummaryPresentation, opener: HTMLButtonElement) => void;
 }) {
   const t = useUiCopy();
   return <article className="gml-library-row" data-selected={selected || undefined}>
-    <PrivateGameVisual title={report.title} reportId={report.family === "joint_game_evidence" ? report.id : undefined} enabled compact />
+    <PrivateGameVisual title={report.title} reportId={report.family === "joint_game_evidence" ? report.id : undefined} enabled={visualsActive} compact />
     <div className="gml-library-row-copy">
       <p className="gml-kicker">{report.family === "joint_game_evidence" ? <UiText text={"Joint game evidence · 14 sections"} /> : <UiText text={AUTOMATIC_REPORT_FAMILY_LABELS[report.family]} />}</p>
       <h3>{report.title}</h3>

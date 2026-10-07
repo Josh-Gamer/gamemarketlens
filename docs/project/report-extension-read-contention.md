@@ -69,10 +69,11 @@ readable after newer failures. No Session, deferred query or global cache escape
 the read transaction; a snapshot grants no subsequent write or execution authority.
 Existing mutation, command reauthorization, fee, publication and image guards remain.
 
-No schema/SQL/permission/configuration/dependency/timeout/slot or frontend response
+No schema/SQL/permission/configuration/dependency/timeout/slot or response-schema
 change. SC18, max2, Render USD7, private membership, closed public signup, old
 unknown liabilities and immutable JSON/Markdown remain. No production SQL or live
-provider/model/image call was made by these repairs and offline verifiers.
+provider/model/image call was made by these repairs and offline verifiers. The
+subsequent UI correction below narrows when existing image reads are dispatched.
 
 ## Verification
 
@@ -104,6 +105,56 @@ owned, NOT RERUN locally. Unchanged frontend/extension, native browser200%,
 downloads and three-language visual PDF checks are NOT RERUN. Synthetic protected
 PDF checks are not production/browser visual acceptance. Hosted image readback
 and a clean three-account run remain separate gates.
+
+## Material adoption and failed hosted readback
+
+Backend material d500d765c0b5ce60321053e9accba0ea79a11eb4 was fast-forwarded and
+pushed with native/connector agreement. Actual CI37671926531/job112965565906
+passed11909 backend tests with two existing skips,901-file Linux/win32 typing,
+1171-file Ruff/format and two guarded CLI paths. Frontend/extension scope-skipped.
+Render Auto-Deploy dep-db39itm0tbcc7399uh1g independently showed d500d76 Live
+at19:15:06.909Z.
+
+Concurrent read-only reopening was NOT ACCEPTED: original bodies loaded and
+A/B heroes decoded, but C's hero503 again classified database lock_unavailable
+(request a77f5928-38fd-4b0f-b8c7-c22bbaa120d0). A translation503 preceded its inner
+service diagnostic; B strategy also returned503. A's exact failing stage is
+unknown. No report/translation/strategy execution was submitted. Existing image
+reads do not constitute a new paid three-account generation window.
+
+## Hidden Library thumbnail correction
+
+The report route kept the hidden Library list mounted and every row enabled
+its thumbnail request, dispatching unrelated saved-row images alongside current
+report/translation/strategy reads. A new StrictMode deep-link regression
+reproduced one thumbnail where zero was required.
+
+Rows now receive explicit visibility from the workspace/route. Deep links cannot
+dispatch Library thumbnails before or after detail loading. Visible Library and
+legacy combined-list views keep normal artwork behavior. Deactivation aborts
+pending work and revokes object URLs. Returning cannot automatically replay an
+interrupted unknown attempt. Eligibility, attribution, authorization and cached
+byte bounds are unchanged.
+
+Four focused frontend files passed22 tests; typecheck and protected production
+build passed with the existing large-chunk warning. A new original synthetic
+fixture uses actual App/Library/report components and injected offline transport,
+explicitly not production BFF/TLS. Real Chrome observed zero deep-link thumbnails,
+one after Library navigation, keyboard reopening, Evidence open/Escape/focus
+return and no console errors. Actual320/390/640 viewports had document widths
+305/375/625 with no horizontal overflow. JPEGs were visually inspected and their
+signatures/hashes checked; temporary viewport overrides were reset.
+
+Two CDP JPEG captures timed out at3s/15s; normal tab captures succeeded.
+Real Chrome200% was not independently verified; this lifecycle-only change
+does not alter typography/layout or trigger the conditional real-zoom gate.
+Formal three-language PDFs were not rerun.
+
+The first lifecycle test assumed exactly one session read and failed under
+StrictMode (21passed/1failed). Its corrected invariant is no non-session requests
+while hidden; existing session protections remain. The baseline failure, failed
+run and corrected22-pass run are retained separately. Hosted success after this
+correction awaits actual material CI/deployment and saved-report readback.
 
 ## Preserved failures and reproducibility
 

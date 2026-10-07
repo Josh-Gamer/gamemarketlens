@@ -24,7 +24,7 @@ function image(kind: "cover" | "artwork") {
     "X-GML-Image-Expires": new Date(Date.now() + 300000).toISOString().replace(/\.\d{3}Z$/, "Z")
   } });
 }
-async function setup(reply: () => Promise<Response>) {
+async function setup(reply: () => Promise<Response>, initiallyVisible = true) {
   const now = Date.now();
   const fetcher = vi.fn((input: RequestInfo | URL) => {
     if (String(input) === "/api/v1/session") return Promise.resolve(json({
@@ -45,8 +45,8 @@ async function setup(reply: () => Promise<Response>) {
   const account = new AccountSession(new BffTransport({ kind: "protected", origin: window.location.origin }));
   accounts.push(account); await account.check();
   const onOpen = vi.fn(), onDelete = vi.fn();
-  const tree = (disabled = false, hero = false) => <StrictMode><AccountSessionProvider account={account}>
-    <LibraryReportRow report={report} selected={false} disabled={disabled} onOpen={onOpen} onDelete={onDelete} registerOpener={() => undefined} />
+  const tree = (disabled = false, hero = false, visualsActive = initiallyVisible) => <StrictMode><AccountSessionProvider account={account}>
+    <LibraryReportRow report={report} selected={false} disabled={disabled} visualsActive={visualsActive} onOpen={onOpen} onDelete={onDelete} registerOpener={() => undefined} />
     {hero && <PrivateGameVisual title={report.title} reportId={report.id} enabled />}
   </AccountSessionProvider></StrictMode>;
   const view = render(tree());
@@ -92,6 +92,34 @@ it("keeps an unavailable thumbnail quiet and allows the separate report hero to 
   await screen.findByRole("img", { name: `${report.title} · artwork` });
   expect(fetcher.mock.calls.filter(([path]) => String(path) !== "/api/v1/session").map(([path]) => path))
     .toEqual([thumbnail, `/api/v1/reports/${report.id}/presentation`]);
+});
+
+it("waits for a visible library and clears hidden thumbnail bytes", async () => {
+  const { fetcher, revoke, url, view, tree } = await setup(async () => image("cover"), false);
+  await act(async () => {});
+  expect(fetcher.mock.calls.filter(([path]) => String(path) !== "/api/v1/session")).toHaveLength(0);
+  view.rerender(tree(false, false, true));
+  await screen.findByRole("img", { name: `${report.title} · cover` });
+  expect(fetcher.mock.calls.filter(([path]) => path === thumbnail)).toHaveLength(1);
+  view.rerender(tree(false, false, false));
+  expect(revoke).toHaveBeenCalledWith(url);
+  expect(screen.queryByAltText(`${report.title} · cover`)).not.toBeInTheDocument();
+  view.rerender(tree(false, false, true));
+  await screen.findByRole("img", { name: `${report.title} · cover` });
+  expect(fetcher.mock.calls.filter(([path]) => path === thumbnail)).toHaveLength(2);
+});
+
+it("does not replay a thumbnail attempt interrupted by hiding the library", async () => {
+  let finish!: (response: Response) => void;
+  const pending = new Promise<Response>(resolve => { finish = resolve; });
+  const { fetcher, view, tree } = await setup(() => pending);
+  await waitFor(() => expect(fetcher.mock.calls.filter(([path]) => path === thumbnail)).toHaveLength(1));
+  view.rerender(tree(false, false, false));
+  await act(async () => { finish(image("cover")); });
+  view.rerender(tree(false, false, true));
+  await act(async () => {});
+  expect(fetcher.mock.calls.filter(([path]) => path === thumbnail)).toHaveLength(1);
+  expect(screen.queryByAltText(`${report.title} · cover`)).not.toBeInTheDocument();
 });
 
 it("shows the same compact fallback when browser image decoding fails", async () => {
