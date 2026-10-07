@@ -78,7 +78,7 @@ def test_bounded_background_result_keeps_one_creation(
         assert model.costs.spent == 0
         assert (
             len(gets)
-            == {"timeout": 1, "wrong_id": 1, "never": 60, "deadline": 2}[fault]
+            == {"timeout": 1, "wrong_id": 1, "never": 119, "deadline": 3}[fault]
         )
     model.costs.close(operation)
     assert model.costs.held == (

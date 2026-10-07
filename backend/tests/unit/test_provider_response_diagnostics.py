@@ -100,11 +100,13 @@ def test_failed_result_has_storage_reference_without_content(
     "response_id,stored,expected",
     [(PRIVATE, "true", None), ("resp_" + "a" * 161, 1, None), (None, False, False)],
 )
+@pytest.mark.parametrize("remote_status", ["completed", PRIVATE, None, {}, []])
 def test_untrusted_metadata_never_stringified(
     monkeypatch: pytest.MonkeyPatch,
     response_id: object,
     stored: object,
     expected: bool | None,
+    remote_status: object,
 ) -> None:
     model = SyntheticModel()
     create = model.create
@@ -112,7 +114,7 @@ def test_untrusted_metadata_never_stringified(
 
     def reply(**request: Any) -> dict[str, Any]:
         raw = create(**request)
-        raw.update(id=response_id, store=stored, usage=None)
+        raw.update(id=response_id, store=stored, usage=None, status=remote_status)
         return raw
 
     monkeypatch.setattr(model, "create", reply)
@@ -128,6 +130,10 @@ def test_untrusted_metadata_never_stringified(
     assert rows[0].elapsed_ms >= 0
     assert rows[0] == replace(
         ProviderResponseMetadata("extraction", None, None, True, expected),
+        remote_status="completed" if remote_status == "completed" else None,
+        transport_outcome=(
+            "unknown" if isinstance(remote_status, (dict, list)) else "response"
+        ),
         client_request_id=f"gml.{operation.operation_id}.extraction",
         request_sha256=model.requests[0]["metadata"]["gml_request_sha256"],
         cost_operation_id=str(operation.operation_id),
@@ -190,6 +196,7 @@ def test_raw_wire_header_correlates_without_constructing_sdk(
         ProviderResponseMetadata(
             "extraction", "resp_synthetic", "req_synthetic", True, True
         ),
+        remote_status="completed",
         client_request_id=f"gml.{operation.operation_id}.extraction",
         request_sha256=model.requests[0]["metadata"]["gml_request_sha256"],
         cost_operation_id=str(operation.operation_id),

@@ -104,8 +104,21 @@ The final pre-POST deadline guard passed all6 budget regressions. A two-file
 focused typing command omitted the integration fixture module roots and reported
 two import-not-found errors; restoring the full nine-file changed-owner command
 passed strict typing without altering those fixtures or suppressing errors.
-Complete backend, dual-platform typing and guarded CLI are CI-owned, not rerun
-locally. Frontend/extension code and render contracts are unchanged. Fresh native
+Actual material CI37600012206/job112721805032 on3fcdfe8 failed six assertions:
+two transport fixtures still asserted the former60-poll/180-second bounds, and
+four exact diagnostic comparisons omitted the new allowlisted completed status.
+The other11753 tests passed with two existing skips; full Ruff/format and dual
+typing passed, while guarded CLI was skipped after pytest failed. The failed
+gate was retained and Render still showed the prior e83e5e3 deployment.
+Correction updates those exact expectations, preserves one-POST/binding/fee/
+privacy assertions, and adds12 malformed/private status cases. All39 focused
+transport/diagnostic/budget cases pass. The two changed tests pass Ruff/format.
+A tests-only typing command omitted source package roots and returned37
+import-untyped/cascading errors; the corrected eleven-file source-and-test
+command passes strict typing without suppressions or environment changes.
+Complete backend, dual-platform typing and guarded CLI remain CI-owned; a fresh
+successful full gate on the corrected bytes is required, not waived.
+Frontend/extension code and render contracts are unchanged. Fresh native
 downloads, three-language PDF layout and real200% are NOT RERUN for this repair.
 No new actual provider task was started during implementation.
 
