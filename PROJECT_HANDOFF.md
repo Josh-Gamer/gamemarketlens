@@ -15,10 +15,17 @@ lock_unavailable remain unresolved. Closed request-local boolean choices now
 prevent repeated selection IDs; original semantic/count guards, canonical reports,
 two model stages and budgets remain. Prompt versions advance to v3; affected
 synthetic fixtures retain equality. Local80 regressions, eight-target typing and
-five-file format/Ruff pass. Branch codex/joint-unique-choice at baseline f54f94e;
-material Git/complete CI/normal deployment are not yet verified.
-No new production SQL/configuration or paid retry; SC18/max2/USD7 and Goal remain.
+five-file format/Ruff pass. Material acd03e95571ab01204dc3a35b5b63b365950a46d
+on codex/joint-unique-choice was fast-forwarded/pushed with native/connector
+agreement. Actual CI37655143871/job112908240156 passed11856 backend/two existing
+skips,896-file Linux/win32 typing,1164-file Ruff/format, two guarded CLI paths,
+1273 frontend/106 files and162 extension/15 files, both builds and bundle loader.
+Render Auto-Deploy dep-db37n5m0tbcc7396me3g independently shows acd03e9 Live;
+startup17:06:02.682808Z and live17:06:09Z. No manual deploy or configuration change.
+No new production SQL or paid retry; SC18/max2/USD7 and Goal remain active.
 Native200%/visual PDFs were not rerun; this is not three-account acceptance.
+Chrome integration cannot claim the internal net-export tab; no NetLog recording
+was started. A future bounded capture needs user-operated start/stop.
 
 October7: [HTTP lifecycle evidence](docs/project/http-lifecycle-diagnostics.md)
 materialc068acee82d5d3f7ed0a5c836cf44765803b5074 on codex/request-lifecycle-diagnostics

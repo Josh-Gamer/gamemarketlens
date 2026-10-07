@@ -8,7 +8,11 @@ Status: bounded historical entries and compatibility navigation. The [handoff](.
 objects remove repeated IDs from model output while canonical report tuples,
 semantic/count checks, two calls and cost bounds remain. Local80 regressions,
 eight-target typing and five-file Ruff/format pass; corrected preflight/typing/
-format failures retained. Branch codex/joint-unique-choice delivery/CI pending.
+format failures retained. Material acd03e9 on codex/joint-unique-choice was
+fast-forwarded/pushed and independently matched. CI37655143871/job112908240156
+passed11856 backend/two existing skips,896-file dual typing,1164-file Ruff/format,
+guarded CLI,1273 frontend and162 extension cases plus builds/loader.
+Render Auto-Deploy dep-db37n5m0tbcc7396me3g showed acd03e9 Live17:06:09Z.
 Attempt09 failed acceptance: A/C TLS errors with saved English reports recovered;
 B fact_selection_duplicate after settled extraction. Window closed16:24:44Z,
 no retry. Known root USD0.0060895 excludes unread language cost. TLS/image
