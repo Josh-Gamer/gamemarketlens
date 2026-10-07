@@ -2,6 +2,17 @@
 
 Status: bounded historical entries and compatibility navigation. The [handoff](../../PROJECT_HANDOFF.md) owns current adopted facts. Historical approvals/windows cannot be inherited.
 
+## October7 UTC — Joint selection repair and system-proxy attempt08
+
+[Primary record](../project/joint-evidence-selection.md): local repair at native
+b77b002 bounds per-request fact/critic IDs and separates invalid known-cost results
+from unknown money. Local81 tests/seven-file typing/Ruff passed; Git/CI/deploy pending.
+Connector recovered and matched native b77b002. Attempt08 closed12:26:16Z: A unknown-ID
+failure/no save, B/C saved English/Evidence43/43; C TLS and three image503s unresolved.
+Frozen bytes/hash recovered exactly from retained record to stable task attachment.
+Root5295500 usd_nano excludes unread translations. No SQL/retry/config/plan change;
+max2/USD7/SC18 remain. Fresh browser/PDF/200% NOT RERUN; Goal remains active.
+
 ## October7 UTC — Hosted automatic language and route evidence
 
 [Attempt07 record](../project/server-owned-report-language.md#seventh-hosted-attempt-automatic-language-survives-actual-disconnects):
@@ -10,9 +21,11 @@ with43/43 Evidence facts. Actual TLS disconnects on B/C did not cancel language;
 zero translation POSTs or model retries. Three read/presentation503 failures and
 TLS cause remain open. Window closed11:29:42Z; root actual6122800 usd_nano excludes
 unread language usage. Filtered fresh Clash connections used Match/EqualVPN;
-no route/config/SQL/plan change. Max2/USD7 retained. Frozen hashes are recorded;
-evidence Git delivery/documentation CI pending. Runtime suites OMITTED for the
-Markdown follow-through; PDF/native200% NOT RERUN. Goal remains active.
+no route/config/SQL/plan change. Max2/USD7 retained. Frozen hashes are recorded.
+Evidenceb77b002 was natively pushed; docs CI37617093694/job112777955161 succeeded.
+Fresh native/connector agreement completed; handoff/ledger correct the prior
+delivery status. Runtime suites OMITTED for the Markdown follow-through;
+PDF/native200% NOT RERUN. Goal stays active.
 
 ## October7 UTC — Server-owned initial report language implementation
 

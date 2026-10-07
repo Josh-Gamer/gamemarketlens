@@ -544,6 +544,13 @@ class JointStop(RuntimeError):
         super().__init__("Joint execution stopped: " + reason)
 
 
+class JointResultInvalid(JointStop):
+    """Known result failed validation; this does not imply unknown model cost."""
+
+    def __init__(self) -> None:
+        super().__init__("internal_contract")
+
+
 class JointMissing(Exception):
     def __init__(self, reason: OutcomeReason) -> None:
         self.reason = reason

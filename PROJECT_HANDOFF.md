@@ -6,7 +6,26 @@ This is a rolling snapshot, not an append-only history. Start with [AGENTS](AGEN
 
 ## Fresh authority and baseline
 
-October7: [server-owned initial language](docs/project/server-owned-report-language.md)
+October7: [joint selection repair and attempt08](docs/project/joint-evidence-selection.md)
+are prepared on codex/joint-evidence-selection at native mainb77b002.
+Request-local ID schemas constrain extraction/synthesis and critic bands; canonical
+saved selection types and semantic guards remain. Known settled-cost result
+failures use the existing trilingual validation error. Missing usage keeps its
+hold. Local81 regressions, seven-file Ruff/format and focused strict typing passed;
+actual material CI/Git delivery/deployment remain pending. GitHub connector
+recovered after earlier transport errors and matched fresh native b77b002.
+The user-approved one-slice webpage fallback was not needed for that agreement.
+
+Attempt08 in user-reported system-proxy ON/TUN OFF closed12:26:16Z. A failed
+unknown fact-ID validation without publication; B/C saved and reopened English
+with43/43 Evidence. Edge TLS disconnect and three image503s remain failures,
+including two database lock_unavailable labels and one unknown cache-load cause.
+Known root usage USD0.0052955 excludes unread translation usage. Frozen bytes/hash
+were recovered exactly to stable task attachment storage after the temp file
+was found missing. No SQL/config/plan/retry; max2/USD7/SC18 remain. Fresh hosted
+repair/browser/PDF/native200% acceptance is not claimed. Active Goal/B remain open.
+
+[Server-owned initial language](docs/project/server-owned-report-language.md)
 material032a8dc on codex/server-owned-report-language was fast-forwarded/pushed.
 Actual CI37610616600/job112756699279 passed11786 backend/two existing skips,
 890-file dual typing,1157-file Ruff/format, guarded two-path CLI,1273 frontend/
@@ -15,19 +34,15 @@ was independently observed Live11:13Z. Generation saves the root before its
 independently admitted initial language; response/reopen only reads the outcome.
 Local43/35 focused tests and synthetic trilingual browser acceptance passed.
 
-Separately approved attempt07 closed11:29:42Z: A, original third account and Edge
-each saved/reopened one root and automatic English, with43/43 Evidence facts.
-B/C actual TLS disconnects did not cancel either saved stage; zero language POSTs
-or generation retries. This accepts that bounded continuation, not error-free
-capacity, TLS cause or restart recovery. Three transient503s remain failures,
-including a translation GET misclassified as execution/unclassified. The primary
-record retains request IDs, frozen hashes, budgets and tool failures. Root actual
-USD0.0061228 excludes unread translation usage. Fresh filtered Clash connections
-confirmed Match to EqualVPN; settings unchanged, causation unproven. No SQL,
-capacity or plan change; user retains max2/USD7. Read-only sampled resource charts
-do not exclude short peaks. Evidence delivery and its documentation CI are pending.
-Runtime suites OMITTED for this Markdown follow-through; PDF/native200% NOT RERUN.
-Closed model windows stay closed. Active Goal and deferred B scope remain.
+Attempt07 closed11:29:42Z: all three owners saved/reopened root and automatic
+English with43/43 Evidence, including B/C after TLS disconnects. Three separate
+read/presentation503s remain; TLS cause/restart recovery are unaccepted. Evidence
+b77b002 was natively pushed and documentation CI37617093694/job112777955161 was
+observed successful. Fresh native/connector agreement is complete; this snapshot
+corrects that prior evidence status. Its root USD0.0061228 excludes unread language
+usage; route observation
+was Match/EqualVPN without config changes or causal proof. Closed model windows
+stay closed; the later offline repair does not authorize another live attempt.
 
 Earlier October7 record: [model wait and disconnect preservation](docs/project/model-wait-disconnect-preservation.md)
 material3fcdfe8 and correctiona809e22 on codex/model-response-wait-recovery were

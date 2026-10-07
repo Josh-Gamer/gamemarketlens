@@ -78,7 +78,10 @@ from game_market_intel.research_reports.joint_access import (
     JointSteamAccessRequired,
     SteamAccessDecision,
 )
-from game_market_intel.research_reports.joint_contract import JointStop
+from game_market_intel.research_reports.joint_contract import (
+    JointResultInvalid,
+    JointStop,
+)
 from game_market_intel.research_reports.joint_selection import (
     NeutralTrialSelection,
     SelectedNeutralResearchRequest,
@@ -490,6 +493,8 @@ def _service_failure(
 
     if isinstance(error, TrialSelectionUnsupported):
         return safe_research_error(409, "selection_not_supported")
+    if isinstance(error, JointResultInvalid):
+        return safe_research_error(503, "report_result_unavailable")
     if isinstance(error, JointStop):
         if error.reason == "identity_conflict":
             return safe_research_error(409, "source_identity_mismatch")

@@ -23,6 +23,7 @@ from game_market_intel.research_reports.cost_policy import (
     ResearchCostUnavailable,
     ResearchCostUncertain,
 )
+from game_market_intel.research_reports.joint_contract import JointResultInvalid
 from game_market_intel.research_reports.model_dispatch_scope import (
     mark_model_dispatched,
 )
@@ -170,7 +171,9 @@ class CostBoundOpenAIClient:
         ):
             raise ResearchCostUnavailable()
         self._client, self._admission, self._operation = client, admission, operation
-        self.failure: ResearchCostUnavailable | ResearchCostUncertain | None = None
+        self.failure: (
+            ResearchCostUnavailable | ResearchCostUncertain | JointResultInvalid | None
+        ) = None
         self._deadline = time.monotonic() + MODEL_OPERATION_SECONDS
 
     @property
@@ -194,9 +197,13 @@ class CostBoundOpenAIClient:
                 text_format=text_format,
                 store=store,
             )
-        except (ResearchCostUnavailable, ResearchCostUncertain) as error:
-            # The report core preserves its existing provider-error contract.
-            # This server-owned receipt keeps the separate cost failure axis.
+        except (
+            ResearchCostUnavailable,
+            ResearchCostUncertain,
+            JointResultInvalid,
+        ) as error:
+            # Preserve known result rejection separately from unknown model cost
+            # across the report core's provider-error boundary.
             self.failure = error
             raise
 
@@ -454,6 +461,17 @@ class CostBoundOpenAIClient:
             parsed = parse_response(
                 text_format=text_format, input_tools=[], response=validated
             )
+            if text_format.__name__ in {
+                "JointExtractionContent",
+                "JointSynthesisContent",
+            } and not isinstance(parsed.output_parsed, text_format):
+                raise JointResultInvalid()
         except Exception:
+            if text_format.__name__ in {
+                "JointExtractionContent",
+                "JointSynthesisContent",
+            }:
+                # This completed response's usage was verified and settled above.
+                raise JointResultInvalid() from None
             raise ResearchCostUncertain() from None
         return parsed

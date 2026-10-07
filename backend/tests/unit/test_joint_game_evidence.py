@@ -48,7 +48,6 @@ from game_market_intel.research_reports.models import (
     ResearchObject,
     ResearchObjectInput,
 )
-from game_market_intel.research_reports.opencritic_evidence import CriticSelection
 from game_market_intel.research_reports.published_results import (
     AutomaticReportHistorySaveRequest,
 )
@@ -149,19 +148,24 @@ class Model:
         assert model == "synthetic-model" and store is False and instructions
         payload = json.loads(input)
         self.calls.append(text_format.__name__)
-        if text_format is JointExtractionContent:
-            parsed: BaseModel = JointExtractionContent(
-                selected_fact_ids=tuple(row["fact_id"] for row in payload["facts"]),
-                critic_selection=CriticSelection(
-                    high=(),
-                    low=(),
-                    opinion=None,
-                    opinion_fact_ids=(),
-                ),
+        if issubclass(text_format, JointExtractionContent):
+            parsed: BaseModel = text_format.model_validate(
+                {
+                    "selected_fact_ids": tuple(
+                        row["fact_id"] for row in payload["facts"]
+                    ),
+                    "critic_selection": {
+                        "high": (),
+                        "low": (),
+                        "opinion": None,
+                        "opinion_fact_ids": (),
+                    },
+                }
             )
         else:
-            assert text_format is JointSynthesisContent
-            parsed = JointSynthesisContent(
+            assert issubclass(text_format, JointSynthesisContent)
+            # Deliberately bypass SDK validation to exercise the semantic guard too.
+            parsed = text_format.model_construct(
                 primary_fact_ids=(
                     "fact-000000000099"
                     if self.forged
@@ -444,15 +448,20 @@ def test_wrong_model_fact_id_cannot_publish() -> None:
         )
         for stream in STREAMS
     )
-    with pytest.raises(JointStop):
+    model = Model(forged=True)
+    with pytest.raises(JointStop) as caught:
         synthesize_joint(
             JointDescriptor(scope=selected),
             (JointCollected(record, (fact,), False, ()),),
             outcomes,
             run_id=RUN,
             generated_at=NOW,
-            client=Model(forged=True),
+            client=model,
             before_stage=lambda: None,
             model="synthetic-model",
             provider="mock",
         )
+    assert model.calls == ["JointExtractionContent", "JointSynthesisContent"]
+    assert str(caught.value.__cause__) == (
+        "Joint selection contains unknown fact identifiers."
+    )
