@@ -4,13 +4,16 @@ Status: bounded historical entries and compatibility navigation. The [handoff](.
 
 ## October7 UTC — Server-owned initial report language
 
-[Primary record](../project/server-owned-report-language.md): implementation on
-codex/server-owned-report-language from462a69a; delivery/full material CI pending.
-Confirmed root publication precedes independently admitted initial language;
-response/reopen only reads.43 backend/35 frontend focused tests and trilingual
-synthetic reflow/keyboard/reopen acceptance passed; failure ledger retained.
-No schema/config/provider call. Hosted continuation/TLS/restart NOT ACCEPTED;
-formal PDF/native200% NOT RERUN. Goal remains active.
+[Primary record](../project/server-owned-report-language.md): material032a8dc on
+codex/server-owned-report-language fast-forwarded/pushed. Actual CI37610616600
+passed11786 backend/two skips,890-file dual typing,1157-file Ruff/format, guarded
+CLI,1273 frontend/162 extension tests and builds. Render dep-db32hbeq1p3s73f0qsdg
+at032a8dc was observed Live11:13Z. Root save precedes independently admitted
+server-owned initial language; response/reopen only reads. Local43/35 focused
+checks and trilingual browser acceptance passed; failures retained. No SQL/config/
+provider task. User retains max2/USD7; sampled resource charts do not establish
+TLS cause. Fresh hosted continuation/TLS/restart remain unaccepted; formal PDF/
+native200% NOT RERUN. Goal remains active.
 
 ## October7 UTC — Three-account saved reports and live disconnect recovery
 

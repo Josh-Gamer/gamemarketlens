@@ -7,17 +7,23 @@ This is a rolling snapshot, not an append-only history. Start with [AGENTS](AGEN
 ## Fresh authority and baseline
 
 October7: [server-owned initial language](docs/project/server-owned-report-language.md)
-is implemented on codex/server-owned-report-language from freshly reconciled
-pushed462a69a. Material delivery/full CI are pending. Generation confirms the
-root save, releases its model slot, then admits the selected language on the
-server with the original session proof and independent shared queue/cost checks.
-The browser only reads language status. Local43 backend/35 frontend tests,
-focused typing/Ruff/typecheck and synthetic EN/CN/TW browser320/390/640 checks
-passed. Failure evidence and JPEG hashes are retained in the primary record.
-No schema/config/plan or new live calls; fresh hosted unattended-language,
-TLS/capacity investigation and process-restart recovery remain unaccepted.
-Conditional USD7 single-slot fallback is an approved investigation direction,
-not an adopted capacity change. The active Goal and deferred B scope remain.
+material032a8dc on codex/server-owned-report-language was fast-forwarded/pushed.
+Actual CI37610616600/job112756699279 passed11786 backend/two existing skips,
+890-file dual typing,1157-file Ruff/format, guarded two-path CLI,1273 frontend/
+162 extension tests and both builds. Normal Render dep-db32hbeq1p3s73f0qsdg
+at032a8dc was independently observed Live11:13Z (event11:12Z). Generation saves
+the root, releases its model slot, then admits the selected language on the
+server with original-session proof and independent queue/cost checks. Response
+and reopen only read its outcome. Local43 backend/35 frontend tests and synthetic
+EN/CN/TW320/390/640 browser acceptance passed; failures/JPEG hashes stay recorded.
+No schema/config/plan or new model/source calls. Fresh hosted unattended-language,
+TLS cause and process-restart recovery remain unaccepted. Read-only Render sampled
+charts showed no resource-limit crossing or incident-time instance-failure event;
+this does not exclude short peaks or prove TLS cause. User retains max2/USD7.
+The queue60-second admission expiry is separate from model polling and the
+browser600-second report boundary. All three existing accounts were freshly
+observed signed in; no credential re-entry was needed. Closed attempt06 window
+stays closed. Active Goal and deferred B scope remain.
 
 Earlier October7 record: [model wait and disconnect preservation](docs/project/model-wait-disconnect-preservation.md)
 material3fcdfe8 and correctiona809e22 on codex/model-response-wait-recovery were
