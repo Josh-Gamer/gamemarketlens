@@ -64,6 +64,7 @@ class TranslationUnitOfWork(Protocol):
     def __enter__(self) -> TranslationUnitOfWork: ...
     def __exit__(self, *args: Any) -> Literal[False]: ...
     def commit(self) -> None: ...
+    def rollback(self) -> None: ...
 
 
 @dataclass(frozen=True, slots=True, repr=False)
@@ -169,36 +170,37 @@ class OwnedReportTranslationService:
     def read(self, owner: UUID, report_id: str) -> TranslationView:
         """Read-only reconciliation; never reserve, dispatch or retry."""
         with self._factory(owner) as uow:
-            detail = uow.automatic_reports.read_active(report_id)
-            canonical = detail.report_json_bytes
-            original = JointReportExport.model_validate_json(canonical)
-            if original.descriptor.report_language is None:
-                return TranslationView(canonical, original, None, None)
-            # The lookup must not apply new unit limits to an old saved report.
-            # read_artifact verifies the returned bytes against their own version.
-            binding = TranslationBinding.for_original(
-                owner, canonical, version="joint-report-translation-v1"
-            )
+            captured = uow.automatic_reports.read_active_snapshot(report_id)
             stored = uow.report_translation.command(report_id, None, "inspect")
-            saved = uow.report_translation.read(
-                binding, canonical, version="joint-report-translation-v1"
-            )
-            attempt = stored.receipt if stored is not None else None
-            if (saved is not None) != (
-                attempt is not None and attempt.progress == "completed"
-            ):
-                raise ResearchCostUnavailable()
-            if saved is not None and (
-                attempt is None or saved.attempt_id != attempt.attempt_id
-            ):
-                raise ResearchCostUnavailable()
-            reader = saved.reader_view(owner, canonical) if saved else original
-            return TranslationView(canonical, reader, attempt, saved)
+            payload = uow.report_translation.read_snapshot(report_id)
+            uow.rollback()
+        canonical = captured.validate().report_json_bytes
+        original = JointReportExport.model_validate_json(canonical)
+        if original.descriptor.report_language is None:
+            return TranslationView(canonical, original, None, None)
+        # Old lookup bounds remain; artifact validation uses its own version.
+        TranslationBinding.for_original(
+            owner, canonical, version="joint-report-translation-v1"
+        )
+        saved = payload.validate(canonical) if payload is not None else None
+        attempt = stored.receipt if stored is not None else None
+        if (saved is not None) != (
+            attempt is not None and attempt.progress == "completed"
+        ):
+            raise ResearchCostUnavailable()
+        if saved is not None and (
+            attempt is None or saved.attempt_id != attempt.attempt_id
+        ):
+            raise ResearchCostUnavailable()
+        reader = saved.reader_view(owner, canonical) if saved else original
+        return TranslationView(canonical, reader, attempt, saved)
 
     def read_initial(self, owner: UUID, report_id: str) -> TranslationView:
         with self._factory(owner) as uow:
-            canonical = uow.automatic_reports.read_active(report_id).report_json_bytes
-            original = JointReportExport.model_validate_json(canonical)
+            captured = uow.automatic_reports.read_active_snapshot(report_id)
+            uow.rollback()
+        canonical = captured.validate().report_json_bytes
+        original = JointReportExport.model_validate_json(canonical)
         return self.read_language(
             owner, report_id, original.descriptor.report_language or "en"
         )
@@ -211,74 +213,87 @@ class OwnedReportTranslationService:
         *,
         revision: UUID | None = None,
     ) -> TranslationView:
-        """Read a saved revision independently of a newer attempt's result."""
+        """Capture one consistent read, then validate after rollback and close."""
         with self._factory(owner) as uow:
-            canonical = uow.automatic_reports.read_active(report_id).report_json_bytes
-            original = JointReportExport.model_validate_json(canonical)
-            binding = TranslationBinding.for_original(
-                owner,
-                canonical,
-                version="joint-report-translation-v1",
-                language=language,
-            )
+            captured = uow.automatic_reports.read_active_snapshot(report_id)
             latest = uow.report_translation.command(
                 report_id, None, "inspect", language=language
             )
-            saved = uow.report_translation.read_version(
-                binding, canonical, revision=revision
+            payload = uow.report_translation.read_snapshot(
+                report_id, language=language, revision=revision
             )
             attempt = latest.receipt if latest is not None else None
-            if revision is not None and saved is None:
-                raise ResearchCostUnavailable()
-            if saved is not None:
-                recorded = uow.report_translation.command(
-                    report_id, saved.attempt_id, "inspect", language=language
+            recorded = (
+                uow.report_translation.command(
+                    report_id, payload.attempt_id, "inspect", language=language
                 )
-                if (
-                    recorded is None
-                    or recorded.receipt.progress != "completed"
-                    or recorded.receipt.binding != saved.binding
-                    or attempt is None
-                ):
-                    raise ResearchCostUnavailable()
-            elif attempt is not None and attempt.progress == "completed":
-                raise ResearchCostUnavailable()
-            latest_complete = None
-            if attempt is not None and attempt.progress == "completed":
-                latest_saved = (
-                    saved
-                    if saved is not None and saved.attempt_id == attempt.attempt_id
-                    else uow.report_translation.read_version(
-                        binding, canonical, revision=attempt.attempt_id
-                    )
-                )
-                if latest_saved is None or latest_saved.binding != attempt.binding:
-                    raise ResearchCostUnavailable()
-                latest_complete = not missing_reader_translations(
-                    latest_saved.presentation,
-                    original.report.structured_facts,
-                    original.report.report_claims,
-                    original.critic_evidence,
-                )
-            active = uow.report_translation.command(report_id, None, "inspect")
-            blocker = (
-                active.receipt
-                if active is not None
-                and active.receipt.progress
-                in {"reserved", "dispatched", "settled", "uncertain"}
-                and not active.receipt.replacement_allowed
+                if payload is not None
                 else None
             )
-            selected = saved.reader_view(owner, canonical) if saved else original
-            if saved is None and original_has_language(original, language):
-                selected = JointReportExport.model_validate_json(
-                    original.model_copy(
-                        update={"reader_language": language}
-                    ).model_dump_json()
+            latest_payload = None
+            if attempt is not None and attempt.progress == "completed":
+                latest_payload = (
+                    payload
+                    if payload is not None and payload.attempt_id == attempt.attempt_id
+                    else uow.report_translation.read_snapshot(
+                        report_id, language=language, revision=attempt.attempt_id
+                    )
                 )
-            return TranslationView(
-                canonical, selected, attempt, saved, latest_complete, blocker
+            active = uow.report_translation.command(report_id, None, "inspect")
+            uow.rollback()
+        canonical = captured.validate().report_json_bytes
+        original = JointReportExport.model_validate_json(canonical)
+        TranslationBinding.for_original(
+            owner, canonical, version="joint-report-translation-v1", language=language
+        )
+        saved = payload.validate(canonical) if payload is not None else None
+        if revision is not None and saved is None:
+            raise ResearchCostUnavailable()
+        if saved is not None:
+            if (
+                recorded is None
+                or recorded.receipt.progress != "completed"
+                or recorded.receipt.binding != saved.binding
+                or attempt is None
+            ):
+                raise ResearchCostUnavailable()
+        elif attempt is not None and attempt.progress == "completed":
+            raise ResearchCostUnavailable()
+        latest_complete = None
+        if attempt is not None and attempt.progress == "completed":
+            latest_saved = (
+                saved
+                if latest_payload is payload
+                else latest_payload.validate(canonical)
+                if latest_payload is not None
+                else None
             )
+            if latest_saved is None or latest_saved.binding != attempt.binding:
+                raise ResearchCostUnavailable()
+            latest_complete = not missing_reader_translations(
+                latest_saved.presentation,
+                original.report.structured_facts,
+                original.report.report_claims,
+                original.critic_evidence,
+            )
+        blocker = (
+            active.receipt
+            if active is not None
+            and active.receipt.progress
+            in {"reserved", "dispatched", "settled", "uncertain"}
+            and not active.receipt.replacement_allowed
+            else None
+        )
+        selected = saved.reader_view(owner, canonical) if saved else original
+        if saved is None and original_has_language(original, language):
+            selected = JointReportExport.model_validate_json(
+                original.model_copy(
+                    update={"reader_language": language}
+                ).model_dump_json()
+            )
+        return TranslationView(
+            canonical, selected, attempt, saved, latest_complete, blocker
+        )
 
     def revisions(
         self,
@@ -289,8 +304,13 @@ class OwnedReportTranslationService:
         before: UUID | None = None,
     ) -> tuple[TranslationRevision, ...]:
         with self._factory(owner) as uow:
-            uow.automatic_reports.read_active(report_id)
-            return uow.report_translation.revisions(report_id, language, before=before)
+            captured = uow.automatic_reports.read_active_snapshot(report_id)
+            revisions = uow.report_translation.revisions(
+                report_id, language, before=before
+            )
+            uow.rollback()
+        captured.validate()
+        return revisions
 
     def execute(
         self,

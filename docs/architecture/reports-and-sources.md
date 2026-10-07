@@ -103,5 +103,9 @@ capture policy, counts and bounded page originals under the owner mutation lock,
 then close before canonical validation. Ordinary capacity, the sixth pagination
 sentinel and every artifact remain validated; publication independently locks
 and rechecks before saving. Read snapshots carry no later execution authority.
+[Translation and strategy reads](../project/report-extension-read-contention.md)
+also capture bounded payloads, receipts and each owned subject original before
+closing. Complete canonical, source-binding, revision and strategy figure/hash
+validation follows outside the transaction; failed cleanup releases no result.
 
 [Joint contract](../contracts/reports/phase_6g_r4_joint_report_contract.md), [implementation](../contracts/reports/phase_6g_r4_joint_report_implementation.md) and [C17](../contracts/sources/phase_6g_c17_steam_candidates.md) own exact budgets/schema/acceptance. [Bounded live evidence](../project/joint-live-acceptance.md) records one six-stream Hollow Knight root with partial coverage and incomplete original-response capture. Wider/public acceptance remains open; the retained [readiness package](../project/joint-live-readiness.md) itself performs no run.

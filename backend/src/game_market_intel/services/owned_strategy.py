@@ -55,6 +55,7 @@ class StrategyUnitOfWork(Protocol):
     def __enter__(self) -> StrategyUnitOfWork: ...
     def __exit__(self, *args: Any) -> Literal[False]: ...
     def commit(self) -> None: ...
+    def rollback(self) -> None: ...
 
 
 @dataclass(frozen=True, slots=True, repr=False)
@@ -160,21 +161,33 @@ class OwnedStrategyService:
         self, owner: UUID, report_id: str, *, run_id: UUID | None = None
     ) -> StrategyView:
         with self._factory(owner) as uow:
-            canonical = uow.automatic_reports.read_active(report_id).report_json_bytes
+            original = uow.automatic_reports.read_active_snapshot(report_id)
             latest = uow.strategy.command(report_id, None, "inspect")
-            stored = uow.strategy.read(report_id, run_id)
-            if stored is None:
-                if run_id is not None:
-                    raise ResearchCostUnavailable()
-                return StrategyView(canonical, None, None, latest)
-            saved, receipt = stored
-            for subject in saved.artifact.bundle.scope.subjects:
-                raw = uow.automatic_reports.read_active(
-                    subject.original_report_id
-                ).report_json_bytes
-                if hashlib.sha256(raw).hexdigest() != subject.original_sha256:
-                    raise ResearchCostUnavailable()
-            return StrategyView(canonical, saved, receipt, latest)
+            stored = uow.strategy.read_snapshot(report_id, run_id)
+            originals = {report_id: original}
+            if stored is not None:
+                for selected in stored[0].reports:
+                    if selected not in originals:
+                        originals[selected] = (
+                            uow.automatic_reports.read_active_snapshot(selected)
+                        )
+            uow.rollback()
+        canonical = original.validate().report_json_bytes
+        if stored is None:
+            if run_id is not None:
+                raise ResearchCostUnavailable()
+            return StrategyView(canonical, None, None, latest)
+        payload, receipt = stored
+        saved = payload.validate(report_id, receipt)
+        for subject in saved.artifact.bundle.scope.subjects:
+            raw = (
+                canonical
+                if subject.original_report_id == report_id
+                else originals[subject.original_report_id].validate().report_json_bytes
+            )
+            if hashlib.sha256(raw).hexdigest() != subject.original_sha256:
+                raise ResearchCostUnavailable()
+        return StrategyView(canonical, saved, receipt, latest)
 
     def available_plan(self, owner: UUID) -> StrategyPlan | None:
         with self._factory(owner) as uow:

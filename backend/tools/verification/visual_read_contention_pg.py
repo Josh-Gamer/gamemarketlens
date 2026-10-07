@@ -167,6 +167,11 @@ async def probe(
         client, post, headers, path, candidate=candidate
     )
     if candidate:
+        from tools.verification.report_extension_contention import probe_extensions
+
+        result["extension_overlap"] = await probe_extensions(
+            admin, owner, client, post, headers, path
+        )
         from game_market_intel.storage.report_history_snapshot import (
             StoredAutomaticReportSnapshot,
         )

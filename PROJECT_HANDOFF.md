@@ -6,6 +6,20 @@ This is a rolling snapshot, not an append-only history. Start with [AGENTS](AGEN
 
 ## Fresh authority and baseline
 
+October7: [extension reads and attempt10](docs/project/report-extension-read-contention.md)
+records three saved/reopened English reports with Evidence45/44/44 despite browser
+TLS failures; attempt10 closed18:14:26.909Z and remains NOT ACCEPTED. User-confirmed
+system proxy OFF/TUN ON matches virtual NetLog addresses but does not prove cause.
+A correlated detail-image503 was database lock_unavailable. Translation/revision/
+strategy reads now close authorized capture before complete artifact validation.
+Local108 regressions, six-target typing/eight-file Ruff/format, restricted SC18
+four-read/image overlap200s, SC13 saved strategy HTTP/PDF and SC11 three-language
+revision/custody checks passed. Branch codex/report-extension-read-snapshots is
+based on verified2651dd6; material commit, actual CI and deployment not yet done.
+No SQL/config/paid retry; SC18/max2/USD7 and all cost/owner guards remain.
+Native200%/visual PDFs NOT RERUN; hosted acceptance/TLS cause and Goal stay open.
+B integration remains deferred.
+
 October7: [Library/image contention](docs/project/report-list-read-contention.md)
 reproduced Library validation blocking same-owner cached images in restricted
 SC18 task PostgreSQL: Library200/image503 before, both200 after the correction.

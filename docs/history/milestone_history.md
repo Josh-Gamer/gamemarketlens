@@ -2,6 +2,19 @@
 
 Status: bounded historical entries and compatibility navigation. The [handoff](../../PROJECT_HANDOFF.md) owns current adopted facts. Historical approvals/windows cannot be inherited.
 
+## October7 UTC — Extension read lifetime and attempt10
+
+[Primary record](../project/report-extension-read-contention.md): attempt10 saved
+three English reports despite browser TLS failures, reopened Evidence45/44/44,
+and closed18:14:26.909Z NOT ACCEPTED. Scoped NetLog is user-confirmed TUN ON/system
+proxy OFF; TLS cause unknown. Correlated image503 is database lock_unavailable.
+Translation/revision/strategy now fully validate after authorized capture closes.
+Local108 regressions, six typing targets/eight-file Ruff/format and restricted
+SC18 overlap, SC13 strategy HTTP/PDF, SC11 language/custody passed. Material
+delivery/CI/deployment pending on codex/report-extension-read-snapshots.
+SC18/max2/USD7 and safeguards unchanged; native200%/visual PDFs NOT RERUN.
+Goal remains incomplete; B deferred, E separate.
+
 ## October7 UTC — Library read validation outside owner locks
 
 [Primary record](../project/report-list-read-contention.md): detached Library,

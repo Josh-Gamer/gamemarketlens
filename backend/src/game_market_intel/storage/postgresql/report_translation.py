@@ -39,6 +39,9 @@ from game_market_intel.storage.postgresql.model_risk_errors import risk_command
 from game_market_intel.storage.postgresql.password_authorization import (
     require_transaction_authorization,
 )
+from game_market_intel.storage.report_extension_snapshot import (
+    StoredTranslationSnapshot,
+)
 
 type TranslationAction = Literal[
     "reserve", "dispatch", "settle", "complete", "fail", "inspect"
@@ -208,6 +211,42 @@ class PostgresqlReportTranslationRepository:
         ):
             raise ResearchCostUnavailable()
         return saved
+
+    def read_snapshot(
+        self,
+        report_id: str,
+        *,
+        language: ReportLanguage | None = None,
+        revision: UUID | None = None,
+    ) -> StoredTranslationSnapshot | None:
+        """Capture authorized immutable bytes without canonical/reader validation."""
+        require_report_id(report_id)
+        if (language is not None and language not in {"en", "zh-CN", "zh-TW"}) or (
+            revision is not None and (language is None or type(revision) is not UUID)
+        ):
+            raise ResearchCostUnavailable()
+        self._bound()
+        require_transaction_authorization(self._session, self._owner)
+        statement = (
+            "SELECT gmi.read_report_translation(:owner,:report)"
+            if language is None
+            else "SELECT gmi.read_report_translation_version("
+            ":owner,:report,:language,:revision)"
+        )
+        payload = self._session.execute(
+            text(statement),
+            {
+                "owner": self._owner,
+                "report": report_id,
+                "language": language,
+                "revision": revision,
+            },
+        ).scalar_one()
+        if payload is None:
+            return None
+        return StoredTranslationSnapshot.capture(
+            payload, self._owner, report_id, language, revision
+        )
 
     def revisions(
         self,

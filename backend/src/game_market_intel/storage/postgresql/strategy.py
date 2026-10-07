@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import hashlib
 import json
 from collections.abc import Callable
 from uuid import UUID
@@ -29,6 +28,7 @@ from game_market_intel.storage.postgresql.model_risk_errors import risk_command
 from game_market_intel.storage.postgresql.password_authorization import (
     require_transaction_authorization,
 )
+from game_market_intel.storage.report_extension_snapshot import StoredStrategyPayload
 
 
 class PostgresqlStrategyRepository:
@@ -125,6 +125,15 @@ class PostgresqlStrategyRepository:
     def read(
         self, report_id: str, run_id: UUID | None = None
     ) -> tuple[SavedStrategy, StrategyReceipt] | None:
+        captured = self.read_snapshot(report_id, run_id)
+        if captured is None:
+            return None
+        payload, receipt = captured
+        return payload.validate(report_id, receipt), receipt
+
+    def read_snapshot(
+        self, report_id: str, run_id: UUID | None = None
+    ) -> tuple[StoredStrategyPayload, StrategyReceipt] | None:
         require_report_id(report_id)
         self._bound()
         require_transaction_authorization(self._session, self._owner)
@@ -134,17 +143,10 @@ class PostgresqlStrategyRepository:
         ).scalar_one()
         if payload is None:
             return None
-        if type(payload) is not bytes or not 1 <= len(payload) <= 1_048_576:
+        captured = StoredStrategyPayload.capture(payload)
+        if run_id is not None and captured.selected != run_id:
             raise ResearchCostUnavailable()
-        saved = SavedStrategy.model_validate_json(payload)
-        selected = UUID(hex=saved.artifact.analysis_id.removeprefix("strategy-"))
-        receipt = self.command(report_id, selected, "inspect")
-        if (
-            receipt is None
-            or receipt.state != "completed"
-            or receipt.artifact_sha256 != hashlib.sha256(payload).hexdigest()
-            or saved.artifact.bundle.scope.subjects[0].original_report_id != report_id
-            or (run_id is not None and selected != run_id)
-        ):
+        receipt = self.command(report_id, captured.selected, "inspect")
+        if receipt is None:
             raise ResearchCostUnavailable()
-        return saved, receipt
+        return captured, receipt
