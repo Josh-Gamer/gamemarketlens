@@ -162,7 +162,13 @@ def password_catalog_snapshot(
         )
 
         revision = security_profile(connection, revision)
-    if revision == "gml-security-v19-cost-input":
+    if revision == "gml-security-v20-auto-recovery":
+        from game_market_intel.storage.postgresql.automatic_recovery_catalog import (
+            automatic_recovery_snapshot,
+        )
+
+        return automatic_recovery_snapshot(connection)
+    elif revision == "gml-security-v19-cost-input":
         from game_market_intel.storage.postgresql.cost_input_catalog import (
             cost_input_catalog_snapshot,
         )
@@ -332,7 +338,14 @@ def admit_password_catalog(
         )
 
         revision = security_profile(connection, revision)
-    if revision == "gml-security-v19-cost-input":
+    if revision == "gml-security-v20-auto-recovery":
+        from game_market_intel.storage.postgresql.automatic_recovery_catalog import (
+            admit_automatic_recovery,
+        )
+
+        admit_automatic_recovery(connection)
+        return
+    elif revision == "gml-security-v19-cost-input":
         from game_market_intel.storage.postgresql.cost_input_catalog import (
             admit_cost_input_catalog,
         )

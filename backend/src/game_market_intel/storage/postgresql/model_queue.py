@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import logging
 from collections.abc import Callable
 from time import monotonic, sleep
 from typing import Any, Literal, Protocol
@@ -52,8 +53,10 @@ class PostgresqlModelQueue:
         *,
         clock: Callable[[], float] = monotonic,
         wait: Callable[[float], None] = sleep,
+        on_change: Callable[[], None] = lambda: None,
     ) -> None:
         self._factory, self._clock, self._wait = factory, clock, wait
+        self._on_change = on_change
 
     def _command(
         self, owner: UUID, kind: ExecutionKind, operation: UUID, action: str
@@ -61,6 +64,13 @@ class PostgresqlModelQueue:
         with self._factory(owner) as uow:
             result = uow.model_queue.command(kind, operation, action)
             uow.commit()
+        if action in {"enter", "cancel"}:
+            try:
+                self._on_change()
+            except Exception:
+                logging.getLogger(__name__).warning(
+                    "Model recovery queue wakeup failed."
+                )
         return result
 
     def acquire(

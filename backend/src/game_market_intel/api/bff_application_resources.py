@@ -70,6 +70,10 @@ from game_market_intel.publication.saved_visual import (
     SavedVisualDelivery,
 )
 from game_market_intel.publication.web_images import WebPresentation
+from game_market_intel.research_reports.automatic_model_lookup import (
+    OpenAIResponseLookup,
+)
+from game_market_intel.research_reports.automatic_model_recovery import ResponseLookup
 from game_market_intel.research_reports.controlled_research import (
     ControlledResearchAdmission,
 )
@@ -108,6 +112,10 @@ from game_market_intel.sources.wikidata_game_profile import (
     HttpxWikidataGameProfileClient,
     WikidataGameProfileClient,
     WikidataGameProfileSourceService,
+)
+from game_market_intel.storage.postgresql.automatic_recovery import (
+    AutomaticModelRecovery,
+    PostgresqlRecoveryStore,
 )
 from game_market_intel.storage.postgresql.configuration import parse_postgresql_url
 from game_market_intel.storage.postgresql.engine import create_postgresql_engine
@@ -199,6 +207,17 @@ def _create_model_client(
         raise
 
 
+def _create_recovery_lookup(
+    settings: AppSettings,
+) -> tuple[ResponseLookup, Callable[[], None]]:
+    client = cast(OpenAI, _create_model_client(settings))
+    try:
+        return OpenAIResponseLookup(client), client.close
+    except BaseException:
+        client.close()
+        raise
+
+
 @dataclass(frozen=True, slots=True, repr=False)
 class BffApplicationFactories:
     """Explicit Python injection at resource seams; never selected by configuration."""
@@ -224,6 +243,9 @@ class BffApplicationFactories:
         HttpxSteamUserReviewsTransport
     )
     model_client: Callable[[AppSettings], OpenAIClient] = _create_model_client
+    recovery_lookup: Callable[
+        [AppSettings], tuple[ResponseLookup, Callable[[], None]]
+    ] = _create_recovery_lookup
     joint_transport: Callable[[Stream], httpx.AsyncBaseTransport] | None = None
     joint_synthetic: bool = False
     private_visual_transport: Callable[[], httpx.BaseTransport | None] = lambda: None
@@ -323,6 +345,7 @@ class BffApplicationResources:
         self._language_versions_schema = False
         self._strategy_schema = self._model_recovery_schema = False
         self._model_queue_schema = self._model_execution_schema = False
+        self._automatic_recovery_schema = False
         self._joint_schema = False
         self._itad_schema = False
         self._opencritic_schema = False
@@ -383,13 +406,18 @@ class BffApplicationResources:
                     "gml-security-v17-model-queue",
                     "gml-security-v18-finite-risk",
                     "gml-security-v19-cost-input",
+                    "gml-security-v20-auto-recovery",
                 }:
                     if category == "authenticated":
                         self._model_queue_schema = admitted_profile in {
                             "gml-security-v17-model-queue",
                             "gml-security-v18-finite-risk",
                             "gml-security-v19-cost-input",
+                            "gml-security-v20-auto-recovery",
                         }
+                        self._automatic_recovery_schema = (
+                            admitted_profile == "gml-security-v20-auto-recovery"
+                        )
                     if category == "authenticated":
                         self._model_execution_schema = True
                     admitted_profile = "gml-security-v14-model-recovery"
@@ -589,6 +617,12 @@ class BffApplicationResources:
                 create_postgresql_session_factory(engines[0])
             )
 
+            automatic_recovery: AutomaticModelRecovery | None = None
+
+            def recovery_changed() -> None:
+                if automatic_recovery is not None:
+                    automatic_recovery.changed()
+
             def execution_factory(kind: ExecutionKind) -> ModelExecutionFactory | None:
                 if not self._model_execution_schema:
                     return None
@@ -600,6 +634,7 @@ class BffApplicationResources:
                     operation,
                     owner,
                     authorization,
+                    on_change=recovery_changed,
                 )
 
             trial_config = (
@@ -623,7 +658,8 @@ class BffApplicationResources:
                 PostgresqlModelQueue(
                     lambda owner: PostgresqlAuthenticatedPersistenceUnitOfWork(
                         authenticated, owner_user_id=owner, revalidate=revalidate
-                    )
+                    ),
+                    on_change=recovery_changed,
                 )
                 if self._model_queue_schema
                 else None
@@ -881,6 +917,13 @@ class BffApplicationResources:
                     controlled.ends_at,
                     SDK_VERSION,
                 )
+            if self._automatic_recovery_schema:
+                automatic_recovery = AutomaticModelRecovery(
+                    PostgresqlRecoveryStore(engines[0]),
+                    lambda: self._factories.recovery_lookup(config.research),
+                    clock=self._factories.utc_clock,
+                )
+                owned.own_client(automatic_recovery, required=True)
             stage = "application lifespan"
             yield runtime
         except BaseException:
@@ -897,6 +940,7 @@ class BffApplicationResources:
             self._language_versions_schema = False
             self._strategy_schema = self._model_recovery_schema = False
             self._model_queue_schema = self._model_execution_schema = False
+            self._automatic_recovery_schema = False
             self._password_gateway = None
             self._itad_schema = False
             self._opencritic_schema = False

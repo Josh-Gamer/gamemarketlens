@@ -2,6 +2,18 @@
 
 Status: bounded historical entries and compatibility navigation. The [handoff](../../PROJECT_HANDOFF.md) owns current adopted facts. Historical approvals/windows cannot be inherited.
 
+## October7 UTC — Finite automatic cost verification
+
+[Primary record](../project/automatic-model-recovery.md): SC20/r1ar0051, disabled
+default, durable four-check/24-hour recovery, strict terminal usage settlement,
+full unknown-risk provision and early cooldown recovery. Old balances/receipts,
+original reports and unrelated execution slots remain preserved. Final49 new
+tests, earlier159 affected regressions,34-file typing,39-file Ruff/format and
+fresh restricted native11 acceptance pass; failed fixtures retained.
+From main25544ca on codex/bounded-model-recovery; material delivery/actual CI
+not yet completed at this checkpoint. Production remains SC18/max2/USD7;
+no paid call, production SQL, enablement or public policy change. Goal active.
+
 ## October7 UTC — Maximum-input cost calibration
 
 [Primary record](../project/cost-input-calibration.md): additive SC19/r1ci0050,

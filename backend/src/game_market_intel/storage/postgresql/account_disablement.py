@@ -101,7 +101,8 @@ def _password_catalog(connection: Connection, revision: str) -> None:
     native = revision == "gml-security-v4-native"
     visual = revision == "gml-security-v6-native-visual"
     discovery_recovery = revision == "gml-security-v7-discovery-recovery"
-    cost_input = revision == "gml-security-v19-cost-input"
+    automatic_recovery = revision == "gml-security-v20-auto-recovery"
+    cost_input = automatic_recovery or revision == "gml-security-v19-cost-input"
     finite_risk = cost_input or revision == "gml-security-v18-finite-risk"
     model_queue = finite_risk or revision == "gml-security-v17-model-queue"
     model_risk = model_queue or revision == "gml-security-v16-model-risk"
@@ -536,6 +537,26 @@ def _password_catalog(connection: Connection, revision: str) -> None:
             raise DisablementError("denied")
         snapshot = {"base": snapshot, "cost_input": next(iter(result.values()))}
         expected = cost_input_catalog.COST_INPUT_CATALOG_SHA256
+    if automatic_recovery:
+        from game_market_intel.storage.postgresql import (
+            automatic_recovery_catalog,
+            automatic_recovery_schema,
+        )
+
+        query = automatic_recovery_catalog.CATALOG_SQL
+        result = connection.execute(
+            query.replace(":tables", "%(tables)s").replace(
+                ":functions", "%(functions)s"
+            ),
+            {
+                "tables": list(automatic_recovery_schema.TABLES),
+                "functions": list(automatic_recovery_schema.FUNCTIONS),
+            },
+        ).fetchone()
+        if result is None:
+            raise DisablementError("denied")
+        snapshot = {"base": snapshot, "automatic_recovery": next(iter(result.values()))}
+        expected = automatic_recovery_catalog.AUTOMATIC_RECOVERY_SHA256
     if catalog_fingerprint(snapshot) != expected:
         raise DisablementError("denied")
 
@@ -659,6 +680,7 @@ def admit_operator(connection: Connection, request: DisablementRequest) -> None:
         "gml-security-v17-model-queue",
         "gml-security-v18-finite-risk",
         "gml-security-v19-cost-input",
+        "gml-security-v20-auto-recovery",
         "gml-security-v15-model-execution",
     }:
         _password_catalog(connection, revision)

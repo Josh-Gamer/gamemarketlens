@@ -1,0 +1,84 @@
+"""Read one stored response without creation, retry, retention or SDK coercion."""
+
+from __future__ import annotations
+
+import json
+import re
+import time
+
+from openai import APIStatusError, OpenAI
+
+from game_market_intel.research_reports.automatic_model_recovery import (
+    RECOVERY_HTTP_SECONDS,
+    RECOVERY_RESPONSE_BYTES,
+    ResponseLookupInvalid,
+    ResponseLookupMissing,
+    ResponseLookupUnavailable,
+)
+
+
+def _unique_object(pairs: list[tuple[str, object]]) -> dict[str, object]:
+    result: dict[str, object] = {}
+    for key, value in pairs:
+        if key in result:
+            raise ResponseLookupInvalid()
+        result[key] = value
+    return result
+
+
+def _no_nonfinite(value: str) -> object:
+    raise ResponseLookupInvalid()
+
+
+class OpenAIResponseLookup:
+    def __init__(self, client: OpenAI) -> None:
+        if (
+            str(client.base_url) != "https://api.openai.com/v1/"
+            or client.max_retries != 0
+        ):
+            raise ValueError("Recovery requires the fixed origin and zero SDK retries.")
+        self._client = client
+
+    def retrieve(self, response_id: str, request_id: str, timeout: float) -> object:
+        if (
+            re.fullmatch(r"resp_[A-Za-z0-9_-]{1,160}", response_id) is None
+            or re.fullmatch(r"gml-recovery-[0-9a-f-]{36}", request_id) is None
+            or not 0 < timeout <= RECOVERY_HTTP_SECONDS
+        ):
+            raise ResponseLookupInvalid()
+        deadline = time.monotonic() + timeout
+        try:
+            # This wrapper streams the HTTP body without requesting SSE generation.
+            # Per-phase timeout bounds a stalled read; elapsed time is also checked
+            # between chunks. The durable lease independently fences late storage.
+            with self._client.responses.with_streaming_response.retrieve(
+                response_id,
+                stream=False,
+                timeout=min(5.0, timeout),
+                extra_headers={"X-Client-Request-Id": request_id},
+            ) as response:
+                content = bytearray()
+                for chunk in response.iter_bytes(chunk_size=16384):
+                    if (
+                        time.monotonic() >= deadline
+                        or len(content) + len(chunk) > RECOVERY_RESPONSE_BYTES
+                    ):
+                        raise ResponseLookupInvalid()
+                    content.extend(chunk)
+                if time.monotonic() >= deadline:
+                    raise ResponseLookupInvalid()
+                return json.loads(
+                    content,
+                    object_pairs_hook=_unique_object,
+                    parse_constant=_no_nonfinite,
+                )
+        except APIStatusError as error:
+            if error.status_code == 404:
+                raise ResponseLookupMissing() from None
+            raise ResponseLookupUnavailable() from None
+        except ResponseLookupInvalid:
+            raise
+        except (ValueError, UnicodeError):
+            raise ResponseLookupInvalid() from None
+        except Exception:
+            raise ResponseLookupUnavailable() from None

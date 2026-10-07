@@ -13,6 +13,19 @@ from game_market_intel.storage.postgresql.account_disablement_catalog import (
     DISABLEMENT_TABLES,
     admit_disablement_catalog,
 )
+from game_market_intel.storage.postgresql.automatic_recovery_catalog import (
+    AUTOMATIC_RECOVERY_CONTRACT,
+    admit_automatic_recovery,
+)
+from game_market_intel.storage.postgresql.automatic_recovery_schema import (
+    FUNCTIONS as AUTOMATIC_RECOVERY_FUNCTIONS,
+)
+from game_market_intel.storage.postgresql.automatic_recovery_schema import (
+    PUBLIC_FUNCTIONS as AUTOMATIC_RECOVERY_RUNTIME,
+)
+from game_market_intel.storage.postgresql.automatic_recovery_schema import (
+    TABLES as AUTOMATIC_RECOVERY_TABLES,
+)
 from game_market_intel.storage.postgresql.cost_input_catalog import (
     COST_INPUT_SECURITY_CONTRACT,
     admit_cost_input_catalog,
@@ -344,7 +357,7 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                     "'DELETE,TRUNCATE,TRIGGER') "
                     "FROM pg_catalog.pg_class c JOIN pg_catalog.pg_namespace n "
                     "ON n.oid=c.relnamespace WHERE n.nspname='gmi' "
-                    "AND c.relkind IN ('r','p','v','m','f') ORDER BY c.relname LIMIT 61"
+                    "AND c.relkind IN ('r','p','v','m','f') ORDER BY c.relname LIMIT 65"
                 )
             ).all()
             from game_market_intel.storage.postgresql.discovery_recovery_schema import (
@@ -379,6 +392,7 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
 
             private_rows = any(row[0] == "private_research_members" for row in tables)
             execution_profile = risk_profile = queue_profile = False
+            automatic_recovery_profile = False
             cost_input_profile = finite_risk_profile = False
             trial_tables = PRIVATE_TABLES if private_rows else TRIAL_TABLES
             trial_functions_set = (
@@ -399,7 +413,13 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                     )
 
                     profile = latest_security_profile(connection)
-                    if profile == COST_INPUT_SECURITY_CONTRACT:
+                    if profile == AUTOMATIC_RECOVERY_CONTRACT:
+                        admit_automatic_recovery(connection)
+                        automatic_recovery_profile = True
+                        cost_input_profile = finite_risk_profile = True
+                        execution_profile = risk_profile = queue_profile = True
+                        profile = MODEL_RECOVERY_SECURITY_CONTRACT
+                    elif profile == COST_INPUT_SECURITY_CONTRACT:
                         admit_cost_input_catalog(connection)
                         cost_input_profile = finite_risk_profile = True
                         execution_profile = risk_profile = queue_profile = True
@@ -555,6 +575,22 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                 ):
                     raise BffDatabaseAdmissionError()
                 tables = [row for row in tables if row[0] not in MODEL_QUEUE_TABLES]
+            automatic_rows = [
+                row for row in tables if row[0] in AUTOMATIC_RECOVERY_TABLES
+            ]
+            if bool(automatic_rows) != automatic_recovery_profile:
+                raise BffDatabaseAdmissionError()
+            if automatic_rows:
+                if len(automatic_rows) != len(AUTOMATIC_RECOVERY_TABLES) or any(
+                    tuple(row[1:5]) != ("r", True, True, "gmi_schema_owner")
+                    or row[5]
+                    or row[6]
+                    for row in automatic_rows
+                ):
+                    raise BffDatabaseAdmissionError()
+                tables = [
+                    row for row in tables if row[0] not in AUTOMATIC_RECOVERY_TABLES
+                ]
             strategy_tables = {*STRATEGY_TABLES, "strategy_recoveries"}
             strategy_rows = [row for row in tables if row[0] in strategy_tables]
             if strategy_rows:
@@ -681,7 +717,9 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                 admitted_profile = security_profile(connection, revision)
                 if queue_profile:
                     expected_queue = (
-                        COST_INPUT_SECURITY_CONTRACT
+                        AUTOMATIC_RECOVERY_CONTRACT
+                        if automatic_recovery_profile
+                        else COST_INPUT_SECURITY_CONTRACT
                         if cost_input_profile
                         else FINITE_RISK_SECURITY_CONTRACT
                         if finite_risk_profile
@@ -900,7 +938,9 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                     "WHERE n.nspname='gmi' AND c.relkind='r' AND a.attnum>0 "
                     "AND NOT a.attisdropped ORDER BY c.relname,a.attnum LIMIT "
                     + (
-                        "521"
+                        "553"
+                        if automatic_rows
+                        else "521"
                         if queue_rows
                         else "505"
                         if risk_rows
@@ -971,6 +1011,7 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                 | (set(MODEL_EXECUTION_TABLES) if execution_rows else set())
                 | (set(MODEL_RISK_TABLES) if risk_rows else set())
                 | (set(MODEL_QUEUE_TABLES) if queue_rows else set())
+                | (set(AUTOMATIC_RECOVERY_TABLES) if automatic_rows else set())
                 | (trial_tables if trial_rows else set())
             )
             old_columns = [row for row in columns if row[0] not in extension_tables]
@@ -991,7 +1032,9 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                     "WHERE n.nspname='gmi' "
                     "ORDER BY p.proname, p.oid LIMIT "
                     + (
-                        "110"
+                        "116"
+                        if automatic_recovery_profile
+                        else "110"
                         if cost_input_profile
                         else "108"
                         if queue_profile
@@ -1051,7 +1094,7 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                 row for row in functions if row[0] == private_visual_schedule.FUNCTION
             ]
             if (
-                physical_revision in {"r6vs0048", "r4fr0049", "r1ci0050"}
+                physical_revision in {"r6vs0048", "r4fr0049", "r1ci0050", "r1ar0051"}
                 and not schedule_functions
             ):
                 raise BffDatabaseAdmissionError()
@@ -1069,6 +1112,29 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                     row
                     for row in functions
                     if row[0] != private_visual_schedule.FUNCTION
+                ]
+            automatic_functions = [
+                row for row in functions if row[0] in AUTOMATIC_RECOVERY_FUNCTIONS
+            ]
+            if bool(automatic_functions) != automatic_recovery_profile:
+                raise BffDatabaseAdmissionError()
+            if automatic_functions:
+                if len(automatic_functions) != len(AUTOMATIC_RECOVERY_FUNCTIONS):
+                    raise BffDatabaseAdmissionError()
+                permitted_names = {
+                    signature.split("(", 1)[0]
+                    for signature in AUTOMATIC_RECOVERY_RUNTIME
+                }
+                for row in automatic_functions:
+                    permitted = (
+                        category == "authenticated" and row[0] in permitted_names
+                    )
+                    if row[4] != permitted or row[5] != permitted:
+                        raise BffDatabaseAdmissionError()
+                functions = [
+                    row
+                    for row in functions
+                    if row[0] not in AUTOMATIC_RECOVERY_FUNCTIONS
                 ]
             cost_input_functions = [
                 row for row in functions if row[0] in COST_INPUT_FUNCTIONS
@@ -1388,7 +1454,9 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                 ):
                     raise BffDatabaseAdmissionError()
             return (
-                COST_INPUT_SECURITY_CONTRACT
+                AUTOMATIC_RECOVERY_CONTRACT
+                if automatic_recovery_profile
+                else COST_INPUT_SECURITY_CONTRACT
                 if cost_input_profile
                 else FINITE_RISK_SECURITY_CONTRACT
                 if finite_risk_profile

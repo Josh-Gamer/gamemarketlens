@@ -6,6 +6,20 @@ This is a rolling snapshot, not an append-only history. Start with [AGENTS](AGEN
 
 ## Fresh authority and baseline
 
+October7: [bounded automatic cost recovery](docs/project/automatic-model-recovery.md)
+implements SC20/r1ar0051, default disabled, from main25544ca815b8238da4753a005fd3e27a17696446.
+Four single-use stored-response GET leases maximum within24 hours; full unknown
+holds become separate provisions without inventing usage or restoring budget.
+Verified settlement preserves unrelated active slots and prior provision history.
+Final49 new tests, earlier159 affected regressions,34-file focused strict typing,
+39-file Ruff/format and fresh restricted PG18.6 native11 pass; original failures
+retained. Early ordinary cooldown recovery and all child stages are verified.
+Feature codex/bounded-model-recovery is being prepared for direct FF delivery;
+actual material CI and deployment remain pending. No production SQL/provider call.
+Production stays SC18/max2/USD7; schema adoption and recovery enablement need
+their own explicit boundary. UI/admin, public policy and unified A–D remain open.
+Goal active; E separate. No PR/tag/Release.
+
 October7: [versioned cost-input calibration](docs/project/cost-input-calibration.md)
 implements SC19/r1ci0050 and explicit operator-only policy transition.
 Official max input922000 replaces the old1050000 reservation bound only after

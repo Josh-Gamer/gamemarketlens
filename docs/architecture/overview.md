@@ -84,6 +84,16 @@ rates and output limits. Old reservations/receipts remain frozen, and actual
 usage settlement is independent. Atomic policy transition requires closed,
 drained admission, preserves all balances and limits, and supplies idempotent
 receipt readback. Installing its schema does not adopt its policy.
+SC20 adds [bounded automatic cost recovery](../project/automatic-model-recovery.md):
+after execution isolation, at most four committed stored-response GET leases
+within24 hours may settle strictly bound terminal usage. Expiry classifies the
+full unresolved hold as a risk provision while preserving its platform liability.
+Late settlement is idempotent and does not affect another owner's execution slot.
+Resolved events stop contributing to the ordinary cooldown trigger. The worker
+uses short transactions, no connection during HTTP/waiting, deadline wakeups and
+six-hour idle reconciliation. Migration preserves old rows and starts disabled;
+operator enablement and production response reads need separate adoption.
+Recovery does not recreate or publish failed reports.
 
 ## Interface preferences
 

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import logging
 from collections.abc import Callable
 from typing import Any, Literal, Protocol
 from uuid import UUID
@@ -40,10 +41,13 @@ class BoundModelExecution:
         operation: UUID,
         owner: UUID,
         authorization: BusinessSessionAuthorization | None,
+        *,
+        on_change: Callable[[], None] = lambda: None,
     ) -> None:
         if authorization is None or authorization.owner != owner:
             raise ResearchCostUncertain()
         self._factory, self._kind = factory, kind
+        self._on_change = on_change
         self._operation, self._owner, self._authorization = (
             operation,
             owner,
@@ -69,8 +73,15 @@ class BoundModelExecution:
             # Unknown commit cannot yield a fresh executable provider permit.
             raise ResearchCostUncertain() from None
 
+    def _changed(self) -> None:
+        try:
+            self._on_change()
+        except Exception:
+            logging.getLogger(__name__).warning("Model recovery wakeup failed.")
+
     def register(self, binding: ModelRequestBinding) -> None:
         self._record(binding, None)
+        self._changed()
 
     def observe(self, observation: ModelExecutionObservation) -> None:
         self._record(observation.binding, observation)
@@ -86,3 +97,4 @@ class BoundModelExecution:
                 uow.commit()
         except Exception:
             raise ResearchCostUncertain() from None
+        self._changed()

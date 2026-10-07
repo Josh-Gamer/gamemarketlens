@@ -84,6 +84,7 @@ def transition_research_session_policy(
         "gml-security-v17-model-queue",
         "gml-security-v18-finite-risk",
         "gml-security-v19-cost-input",
+        "gml-security-v20-auto-recovery",
         "gml-security-v15-model-execution",
     } or (
         (
