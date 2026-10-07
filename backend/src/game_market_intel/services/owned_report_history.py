@@ -21,6 +21,9 @@ from game_market_intel.storage.persistence_errors import (
     PersistenceOperationError,
     PersistenceValidationError,
 )
+from game_market_intel.storage.report_history_collection_snapshot import (
+    ReportQuerySnapshot,
+)
 from game_market_intel.storage.report_history_page import (
     OwnedReportCapacity,
     OwnedReportPage,
@@ -99,6 +102,25 @@ class OwnedAutomaticReportHistoryService:
             raise PersistenceOperationError() from None
         return result
 
+    def _query[T](
+        self,
+        owner: UUID,
+        capture: Callable[
+            [AuthenticatedAutomaticReportRepository], ReportQuerySnapshot[T]
+        ],
+    ) -> T:
+        snapshot = self._execute(owner, capture, write=False)
+        if not callable(getattr(snapshot, "validate", None)):
+            raise AutomaticReportIntegrityError()
+        # No original validation begins until authenticated capture, rollback
+        # and close have all succeeded. This snapshot grants no future IO.
+        try:
+            return snapshot.validate()
+        except PersistenceError:
+            raise
+        except Exception:
+            raise PersistenceOperationError() from None
+
     def _now(self) -> datetime:
         try:
             now = self._clock()
@@ -122,8 +144,8 @@ class OwnedAutomaticReportHistoryService:
         return replace(provisional, committed=True)
 
     def list(self, owner_user_id: UUID) -> tuple[OwnedAutomaticReportSummary, ...]:
-        return self._execute(
-            owner_user_id, lambda repository: repository.list_active(), write=False
+        return self._query(
+            owner_user_id, lambda repository: repository.list_active_snapshot()
         )
 
     def page(
@@ -131,8 +153,8 @@ class OwnedAutomaticReportHistoryService:
     ) -> OwnedReportPage:
         if after is not None and type(after) is not ReportHistoryCursor:
             raise PersistenceValidationError()
-        page = self._execute(
-            owner_user_id, lambda repository: repository.page_active(after), write=False
+        page = self._query(
+            owner_user_id, lambda repository: repository.page_active_snapshot(after)
         )
         if (
             type(page) is not OwnedReportPage
@@ -142,8 +164,8 @@ class OwnedAutomaticReportHistoryService:
         return page
 
     def capacity(self, owner_user_id: UUID) -> OwnedReportCapacity:
-        capacity = self._execute(
-            owner_user_id, lambda repository: repository.read_capacity(), write=False
+        capacity = self._query(
+            owner_user_id, lambda repository: repository.read_capacity_snapshot()
         )
         if (
             type(capacity) is not OwnedReportCapacity

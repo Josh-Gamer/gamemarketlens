@@ -49,8 +49,12 @@ from game_market_intel.storage.postgresql.report_history_models import (
     AutomaticReportArtifactRow,
     AutomaticReportRow,
 )
+from game_market_intel.storage.report_history_collection_snapshot import (
+    StoredReportCapacitySnapshot,
+    StoredReportListSnapshot,
+    StoredReportPageSnapshot,
+)
 from game_market_intel.storage.report_history_page import (
-    REPORT_PAGE_SIZE,
     OwnedReportCapacity,
     OwnedReportPage,
     ReportHistoryCursor,
@@ -211,43 +215,70 @@ class PostgresqlAutomaticReportRepository:
             raise AutomaticReportIntegrityError()
         return count
 
-    def read_capacity(self) -> OwnedReportCapacity:
+    def _list_snapshot(
+        self, bundles: tuple[_Bundle, ...], *, maximum: int = 5
+    ) -> StoredReportListSnapshot:
+        return StoredReportListSnapshot(
+            tuple(
+                StoredAutomaticReportSnapshot(*bundle, self._owner_user_id)
+                for bundle in bundles
+            ),
+            maximum=maximum,
+        )
+
+    def _capacity_snapshot_locked(self) -> StoredReportCapacitySnapshot:
+        policy = self._product_policy()
+        if policy.may_have_exempt_reports:
+            return StoredReportCapacitySnapshot(
+                policy, self._active_count(policy), None
+            )
+        bundles = self._snapshots(active_only=True)
+        return StoredReportCapacitySnapshot(
+            policy, len(bundles), self._list_snapshot(bundles)
+        )
+
+    def read_capacity_snapshot(self) -> StoredReportCapacitySnapshot:
         self._assert_active()
         try:
             self._lock_owner()
-            policy = self._product_policy()
-            return OwnedReportCapacity(policy, self._active_count(policy))
+            return self._capacity_snapshot_locked()
         except SQLAlchemyError as error:
             raise translate_postgresql_error(error) from None
 
-    def page_active(self, after: ReportHistoryCursor | None = None) -> OwnedReportPage:
+    def read_capacity(self) -> OwnedReportCapacity:
+        return self.read_capacity_snapshot().validate()
+
+    def page_active_snapshot(
+        self, after: ReportHistoryCursor | None = None
+    ) -> StoredReportPageSnapshot:
         self._assert_active()
         if after is not None and type(after) is not ReportHistoryCursor:
             raise PersistenceValidationError()
         try:
-            # Keep count, policy and page consistent with owner-locked mutations.
+            # Capture count, policy and page under the same owner mutation lock.
+            # Canonical validation belongs after the service closes this read.
             self._lock_owner()
-            policy = self._product_policy()
-            capacity = OwnedReportCapacity(policy, self._active_count(policy))
-            bundles = self._snapshots(active_only=True, after=after)
-            details = tuple(self._detail(bundle) for bundle in bundles)
-            reports = tuple(detail.report for detail in details[:REPORT_PAGE_SIZE])
-            cursor = (
-                ReportHistoryCursor(reports[-1].saved_at, reports[-1].report_id)
-                if len(details) > REPORT_PAGE_SIZE
-                else None
+            capacity = self._capacity_snapshot_locked()
+            page = self._list_snapshot(
+                self._snapshots(active_only=True, after=after), maximum=6
             )
-            return OwnedReportPage(reports, capacity, cursor)
+            return StoredReportPageSnapshot(capacity, page)
+        except SQLAlchemyError as error:
+            raise translate_postgresql_error(error) from None
+
+    def page_active(self, after: ReportHistoryCursor | None = None) -> OwnedReportPage:
+        return self.page_active_snapshot(after).validate()
+
+    def list_active_snapshot(self) -> StoredReportListSnapshot:
+        self._assert_active()
+        try:
+            return self._list_snapshot(self._snapshots(active_only=True))
         except SQLAlchemyError as error:
             raise translate_postgresql_error(error) from None
 
     def list_active(self) -> tuple[OwnedAutomaticReportSummary, ...]:
         # Compatibility entry for callers that require a complete five-item set.
-        self._assert_active()
-        try:
-            return tuple(detail.report for detail in self._active_details())
-        except SQLAlchemyError as error:
-            raise translate_postgresql_error(error) from None
+        return self.list_active_snapshot().validate()
 
     def read_active_snapshot(self, report_id: str) -> StoredAutomaticReportSnapshot:
         self._assert_active()

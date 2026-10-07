@@ -160,7 +160,9 @@ def test_service_rejects_cross_owner_repository_result(method: str) -> None:
     service = OwnedAutomaticReportHistoryService(
         MagicMock(), clock=lambda: datetime.now(UTC)
     )
-    with patch.object(service, "_execute", return_value=value):
+    snapshot = MagicMock()
+    snapshot.validate.return_value = value
+    with patch.object(service, "_execute", return_value=snapshot):
         with pytest.raises(AutomaticReportIntegrityError):
             getattr(service, method)(OWNER)
 

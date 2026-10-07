@@ -203,7 +203,9 @@ def test_reads_rollback_close_and_reconciliation_is_read_only() -> None:
     uow.automatic_reports.read_active_snapshot.return_value.validate.return_value = (
         detail
     )
-    uow.automatic_reports.list_active.return_value = (detail.report,)
+    uow.automatic_reports.list_active_snapshot.return_value.validate.return_value = (
+        detail.report,
+    )
     uow.automatic_reports.read_reconciliation_state.return_value = detail
     request = _report_request(_OPERATION, _REPORT_ID)
     assert service.read(owner, _REPORT_ID) == detail

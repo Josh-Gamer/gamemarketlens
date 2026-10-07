@@ -162,14 +162,13 @@ def test_service_capacity_is_owner_bound_and_closes_read_uow(count: int) -> None
     uow.owner_user_id = owner
     uow.__enter__.return_value = uow
     uow.__exit__.return_value = False
+    capture = uow.automatic_reports.read_capacity_snapshot
     if count <= 5:
-        uow.automatic_reports.read_capacity.return_value = OwnedReportCapacity(
+        capture.return_value.validate.return_value = OwnedReportCapacity(
             AccountProductPolicy(owner, False), count
         )
     else:
-        uow.automatic_reports.read_capacity.side_effect = (
-            AutomaticReportIntegrityError()
-        )
+        capture.side_effect = AutomaticReportIntegrityError()
     service = OwnedAutomaticReportHistoryService(
         lambda _: cast(AutomaticReportPersistenceUnitOfWork, uow), clock=lambda: NOW
     )

@@ -6,6 +6,9 @@ from datetime import datetime
 from typing import Protocol
 from uuid import UUID
 
+from game_market_intel.storage.report_history_collection_snapshot import (
+    ReportQuerySnapshot,
+)
 from game_market_intel.storage.report_history_page import (
     OwnedReportCapacity,
     OwnedReportPage,
@@ -40,6 +43,16 @@ class AuthenticatedAutomaticReportRepository(Protocol):
     ) -> OwnedAutomaticReportDeletionResult: ...
 
     def list_active(self) -> tuple[OwnedAutomaticReportSummary, ...]: ...
+
+    def list_active_snapshot(
+        self,
+    ) -> ReportQuerySnapshot[tuple[OwnedAutomaticReportSummary, ...]]: ...
+
+    def read_capacity_snapshot(self) -> ReportQuerySnapshot[OwnedReportCapacity]: ...
+
+    def page_active_snapshot(
+        self, after: ReportHistoryCursor | None = None
+    ) -> ReportQuerySnapshot[OwnedReportPage]: ...
 
     def read_capacity(self) -> OwnedReportCapacity: ...
 

@@ -161,6 +161,11 @@ async def probe(
         )
         recovered = await post(path, {}, 1)
         assert recovered.status_code == 200, (name, recovered.status_code)
+    from tools.verification.report_list_contention import probe_library
+
+    result["library_overlap"] = await probe_library(
+        client, post, headers, path, candidate=candidate
+    )
     if candidate:
         from game_market_intel.storage.report_history_snapshot import (
             StoredAutomaticReportSnapshot,

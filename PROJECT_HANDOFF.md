@@ -6,6 +6,19 @@ This is a rolling snapshot, not an append-only history. Start with [AGENTS](AGEN
 
 ## Fresh authority and baseline
 
+October7: [Library/image contention](docs/project/report-list-read-contention.md)
+reproduced Library validation blocking same-owner cached images in restricted
+SC18 task PostgreSQL: Library200/image503 before, both200 after the correction.
+Library/list/capacity now finish authorized capture and close before full
+original validation. Publication locking/capacity, isolation and original bytes
+remain. Local247+147+2 regressions, ten-target typing and13-file Ruff/format pass;
+native overlap, eight concurrent cached200s, revoked denial and unchanged cache/
+claims pass. Old mock wire arrays were corrected after one preserved preparation
+failure. Branch codex/report-list-read-snapshots starts at f4a79f8; Git/actual CI
+and deployment are not yet observed for this slice. No SQL/config/paid call;
+SC18/max2/USD7 remain. TLS cause/production lock holder/hosted acceptance remain
+unknown or open; native200%/visual PDFs NOT RERUN. Goal is incomplete; B deferred.
+
 October7: [unique joint choices](docs/project/joint-unique-selection.md) records
 attempt09 as NOT ACCEPTED: A/C had browser TLS failures but saved English reports
 reopened with Evidence45/43; original third account reached extraction, then

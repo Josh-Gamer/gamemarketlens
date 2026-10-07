@@ -164,26 +164,40 @@ class JointSdkMock:
             high, low = high[:3], low[:3]
             references = high + low
             content = {
-                "selected_fact_ids": [fact["fact_id"] for fact in facts][:48],
+                "selected_fact_ids": {
+                    fact["fact_id"]: index < 48 for index, fact in enumerate(facts)
+                },
                 "critic_selection": {
-                    "high": high,
-                    "low": low,
+                    "high": {
+                        key: key in high
+                        for key in evidence["critic_candidates"]["high"]
+                    },
+                    "low": {
+                        key: key in low for key in evidence["critic_candidates"]["low"]
+                    },
                     "opinion": (
                         "The selected critics suggest appealing exploration "
                         "with pacing concerns."
                     )
                     if references
                     else None,
-                    "opinion_fact_ids": references,
+                    "opinion_fact_ids": {
+                        key: key in references
+                        for key in (
+                            *evidence["critic_candidates"]["high"],
+                            *evidence["critic_candidates"]["low"],
+                        )
+                    },
                 },
             }
         else:
             assert schema == "JointSynthesisContent"
             assert body["max_output_tokens"] == 6144
             content = {
-                "primary_fact_ids": [
-                    row["fact_id"] for row in evidence["candidates"][:5]
-                ]
+                "primary_fact_ids": {
+                    row["fact_id"]: index < 5
+                    for index, row in enumerate(evidence["candidates"])
+                }
             }
         return httpx.Response(
             200,

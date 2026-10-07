@@ -2,6 +2,17 @@
 
 Status: bounded historical entries and compatibility navigation. The [handoff](../../PROJECT_HANDOFF.md) owns current adopted facts. Historical approvals/windows cannot be inherited.
 
+## October7 UTC — Library read validation outside owner locks
+
+[Primary record](../project/report-list-read-contention.md): detached Library,
+list and capacity validation preserves owner-locked capture/publication guards.
+Restricted SC18 PostgreSQL reproduced overlapping image503, corrected to200;
+eight parallel/delayed cached requests passed with unchanged claims/cache.
+Local247+147+2 regressions, ten-target typing and13-file Ruff/format pass.
+One obsolete synthetic wire-format preparation failure is preserved and fixed.
+Git/actual CI/deployment not yet observed. SC18/max2/USD7/private limits remain;
+no production SQL or paid call. TLS/hosted acceptance and the Goal remain open.
+
 ## October7 UTC — Unique joint selections and attempt09
 
 [Primary record](../project/joint-unique-selection.md): closed boolean choice

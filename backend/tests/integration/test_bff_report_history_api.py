@@ -5,7 +5,7 @@ from __future__ import annotations
 import asyncio
 from collections.abc import AsyncIterator, Callable
 from contextlib import asynccontextmanager
-from dataclasses import replace
+from dataclasses import dataclass, replace
 from datetime import datetime, timedelta
 from functools import lru_cache
 from threading import get_ident
@@ -207,6 +207,14 @@ class ReportMemory(AuthMemory):
         return create_report_bff_app(config(), runtime_factory=resources)
 
 
+@dataclass(frozen=True)
+class QuerySnapshot[T]:
+    value: T
+
+    def validate(self) -> T:
+        return self.value
+
+
 class ReportUow(AuthUow):
     def __init__(
         self, memory: ReportMemory, identifier: int, family: str, owner: UUID
@@ -258,8 +266,21 @@ class ReportUow(AuthUow):
             report_list(reports, self.owner_user_id)
         return OwnedReportCapacity(policy, len(reports))
 
+    def list_active_snapshot(
+        self,
+    ) -> QuerySnapshot[tuple[OwnedAutomaticReportSummary, ...]]:
+        return QuerySnapshot(self.list_active())
+
+    def read_capacity_snapshot(self) -> QuerySnapshot[OwnedReportCapacity]:
+        return QuerySnapshot(self._capacity(self.list_active()))
+
+    def page_active_snapshot(
+        self, after: ReportHistoryCursor | None = None
+    ) -> QuerySnapshot[OwnedReportPage]:
+        return QuerySnapshot(self.page_active(after))
+
     def read_capacity(self) -> OwnedReportCapacity:
-        return self._capacity(self.list_active())
+        return self.read_capacity_snapshot().validate()
 
     def page_active(self, after: ReportHistoryCursor | None = None) -> OwnedReportPage:
         reports = self.list_active()
