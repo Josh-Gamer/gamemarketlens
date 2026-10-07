@@ -96,6 +96,32 @@ are unchanged. This is not a release of historical unknown fees.
 
 ## Verification and limitations
 
+Material94f2185 was fast-forwarded/pushed and independently matched by native Git
+and the recovered connector. Actual CI37628544793/job112816516359 failed:
+11795 backend cases passed,11 failed and two existing skips;892-file Linux/win32
+typing and Ruff passed. The CLI was failure-skipped; frontend/extension were
+scope-skipped. This failed run does not qualify deployment.
+
+Ten failures shared the strategic synthetic model's old exact-class comparison,
+which selected synthesis when given the new request-local extraction subclass.
+The fixture now validates its synthetic JSON against the supplied schema.
+One cross-surface equality failure was limited to the purchase fixture's two
+v1 prompt metadata values; those are aligned to v2 without altering its data,
+IDs or assertions. All34 focused cases covering the11 failures, three-language
+PDFs, history, strategy inputs/wire and joint schema/cost passed after correction.
+Fixture Ruff/format and focused strict typing passed. The first fixture-only
+mypy command omitted src from its process-local search path and reported nine
+import-untyped errors; adding the current src path resolved them without changing
+dependency metadata or weakening typing. Full corrected CI remains required;
+the frontend fixture now selects full frontend/extension CI. No model retry or
+production change was used to fix CI.
+
+The old browser kernel timed out and then could not write its temporary assets;
+reset did not repair that path. The supported Chrome integration later obtained
+the exact Actions run URL after bounded navigation/attachment timeouts.
+GitHub connector jobs/logs independently confirmed the failure above. No browser
+or dependency installation, permission bypass or persistent configuration change.
+
 Current-worktree Python/editable-install/site-packages, Setup marker and sibling
 dependency directories were checked; pip check passed. Existing user-authorized
 manual Setup was reused and not relabelled automatic. No dependencies installed.
@@ -113,7 +139,7 @@ All verification used synthetic data and the pytest provider/network guard.
 | Frontend/extension/browser/PDF/real200% |NOT RERUN for this backend slice; existing wire code and three-language strings reused, no layout/export change. This is not fresh browser/PDF acceptance |
 | PostgreSQL/migration |NOT RUN; no SQL/schema/queue algorithm change. Synthetic ledger is not new hosted fairness proof |
 | Fresh model/source/production operations |NOT RUN; attempt08 remains closed |
-| Git delivery |Baseline native/connector agreement restored; material delivery and actual CI pending |
+| Git delivery |Material94f2185 pushed/native-connector matched; first material CI failed as above; corrected delivery and complete CI pending |
 
 Initial failures remain evidence: the first40-case run had37 passes and three
 failures: two new fixtures supplied Python lists to strict tuple validation

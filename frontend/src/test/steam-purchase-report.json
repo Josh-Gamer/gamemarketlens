@@ -416,9 +416,9 @@
       "provider": "mock",
       "mode": "offline",
       "extractor_model": "synthetic-model",
-      "extractor_prompt_version": "joint-game-evidence-extraction-v1",
+      "extractor_prompt_version": "joint-game-evidence-extraction-v2",
       "synthesizer_model": "synthetic-model",
-      "synthesizer_prompt_version": "joint-game-evidence-synthesis-v1",
+      "synthesizer_prompt_version": "joint-game-evidence-synthesis-v2",
       "provider_call_count": 2
     },
     "generated_at": "2026-09-24T06:00:00Z",

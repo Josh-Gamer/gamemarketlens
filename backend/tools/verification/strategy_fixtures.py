@@ -30,7 +30,6 @@ from game_market_intel.research_reports.models import (
     ResearchObject,
     ResearchObjectInput,
 )
-from game_market_intel.research_reports.opencritic_evidence import CriticSelection
 from game_market_intel.research_reports.strategy_inputs import (
     StrategyRequest,
     StrategySelection,
@@ -58,19 +57,23 @@ class OriginalModel:
 
     def parse(self, **request: Any) -> SimpleNamespace:
         payload = json.loads(request["input"])
-        content: JointExtractionContent | JointSynthesisContent
-        if request["text_format"] is JointExtractionContent:
-            content = JointExtractionContent(
-                selected_fact_ids=tuple(row["fact_id"] for row in payload["facts"]),
-                critic_selection=CriticSelection(
-                    high=(), low=(), opinion=None, opinion_fact_ids=()
-                ),
-            )
+        text_format = request["text_format"]
+        if issubclass(text_format, JointExtractionContent):
+            content = {
+                "selected_fact_ids": [row["fact_id"] for row in payload["facts"]],
+                "critic_selection": {
+                    "high": [],
+                    "low": [],
+                    "opinion": None,
+                    "opinion_fact_ids": [],
+                },
+            }
         else:
-            content = JointSynthesisContent(
-                primary_fact_ids=(payload["candidates"][0]["fact_id"],)
-            )
-        return SimpleNamespace(output_parsed=content)
+            assert issubclass(text_format, JointSynthesisContent)
+            content = {"primary_fact_ids": [payload["candidates"][0]["fact_id"]]}
+        return SimpleNamespace(
+            output_parsed=text_format.model_validate_json(json.dumps(content))
+        )
 
 
 def originals(now: datetime, *, prices: bool = True) -> tuple[bytes, ...]:

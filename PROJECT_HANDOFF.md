@@ -7,14 +7,16 @@ This is a rolling snapshot, not an append-only history. Start with [AGENTS](AGEN
 ## Fresh authority and baseline
 
 October7: [joint selection repair and attempt08](docs/project/joint-evidence-selection.md)
-are prepared on codex/joint-evidence-selection at native mainb77b002.
-Request-local ID schemas constrain extraction/synthesis and critic bands; canonical
-saved selection types and semantic guards remain. Known settled-cost result
-failures use the existing trilingual validation error. Missing usage keeps its
-hold. Local81 regressions, seven-file Ruff/format and focused strict typing passed;
-actual material CI/Git delivery/deployment remain pending. GitHub connector
-recovered after earlier transport errors and matched fresh native b77b002.
-The user-approved one-slice webpage fallback was not needed for that agreement.
+material94f2185 on codex/joint-evidence-selection was fast-forwarded/pushed.
+Request-local ID schemas constrain extraction/synthesis and critic bands; known
+settled-cost result failures use the existing trilingual validation error, while
+missing usage keeps its hold. Local81 regressions/seven-file checks passed.
+Actual CI37628544793/job112816516359 failed11 cases (11795 passed/two skips):
+one stale prompt-version fixture and ten old exact-class synthetic model cases.
+Their fixture corrections passed34 focused regressions; corrected full CI and
+normal deployment remain pending. Native/connector agree at94f2185; connector
+recovered, and the one-slice webpage substitution was not needed for SHA agreement.
+Browser Actions supplied the run ID; connector jobs/logs verified the failure.
 
 Attempt08 in user-reported system-proxy ON/TUN OFF closed12:26:16Z. A failed
 unknown fact-ID validation without publication; B/C saved and reopened English
