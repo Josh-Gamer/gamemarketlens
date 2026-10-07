@@ -43,6 +43,13 @@ existing rows and widens only the exact Wikidata entity response.
 
 [Published result unions](../../backend/src/game_market_intel/research_reports/published_results.py) reject unknown families/schemas. Owner-scoped publication commits immutable canonical JSON/Markdown, metadata and lineage. Ordinary accounts default to five shared active root/child slots; one concurrent fifth-slot winner does not imply eviction. The central [test-account policy](../project/test-account-product-policy.md) exempts only the eight designated accounts from product capacity limits while retaining ownership, publication locking and actual usage accounting. Canonical originals, a generated response, a saved UI label, download request and actual disk bytes are separate evidence points.
 
+[Paid-work disconnect preservation](../project/model-wait-disconnect-preservation.md)
+keeps an already dispatched, authorized task running when its browser connection
+is lost. Complete validated results save once and remain available in the Library;
+explicit cancellation and completion authorization retain their guards. Model
+stages share a finite observation budget, with no automatic replacement POST.
+Local wait expiry does not establish remote termination or erase unknown fees.
+
 Same-scope regeneration retains bindings/source set/locale/platform/region/use version and parent/root. New input scope requires a new root. C17's optional Store capsule does not turn a synthetic acknowledgement into production persistence. Report-artifact download and account export are separate data-rights operations.
 
 [Saved report translation](../project/report-language-translations.md) is a separate

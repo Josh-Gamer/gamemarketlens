@@ -26,6 +26,7 @@ from game_market_intel.publication.visual_diagnostics import (
     set_visual_observer,
 )
 from game_market_intel.research_reports.cost_provider import (
+    ModelResponseWaitExpired,
     ProviderResponseMetadata,
 )
 from game_market_intel.research_reports.joint_contract import (
@@ -109,6 +110,7 @@ def diagnostic_provider_response(metadata: ProviderResponseMetadata) -> None:
             provider_elapsed_ms=metadata.elapsed_ms,
             provider_http_status=metadata.http_status,
             transport_outcome=metadata.transport_outcome,
+            provider_remote_status=metadata.remote_status,
             provider_operation=metadata.transport_operation,
             provider_poll_count=metadata.poll_count,
             provider_error_code=metadata.provider_error_code,
@@ -359,7 +361,9 @@ def diagnostic_research_failure(error: Exception) -> None:
     if trace is None:
         return
     reason = (
-        error.reason
+        "model_response_wait_expired"
+        if isinstance(error, ModelResponseWaitExpired)
+        else error.reason
         if isinstance(error, JointStop)
         and type(error.reason) is str
         and error.reason in get_args(StopReason)

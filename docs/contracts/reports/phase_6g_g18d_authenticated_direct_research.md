@@ -152,6 +152,13 @@ to observe a disconnect does not imply zero wasted provider cost. No cancel/job
 HTTP endpoint, background job, queue, worker configuration or production timeout
 is introduced.
 
+October7 paid-disconnect amendment: the user's explicit preservation decision
+supersedes only the above treatment of observed HTTP disconnection after durable
+model dispatch. Such work continues to validation and owner-protected capture
+within finite execution bounds. Explicit task cancellation, pre-dispatch cleanup,
+completion authorization and publication guards remain. See the precise
+[implementation and verification record](../../project/model-wait-disconnect-preservation.md).
+
 Selected requests remain stateless selection context, not authentication
 receipts, accepted evidence or permanent source truth. Sources are reacquired
 and bindings revalidated. Steam still requires the explicit IGDB/Steam IDs and

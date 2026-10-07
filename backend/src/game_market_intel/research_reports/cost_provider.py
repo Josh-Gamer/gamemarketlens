@@ -23,6 +23,9 @@ from game_market_intel.research_reports.cost_policy import (
     ResearchCostUnavailable,
     ResearchCostUncertain,
 )
+from game_market_intel.research_reports.model_dispatch_scope import (
+    mark_model_dispatched,
+)
 from game_market_intel.research_reports.model_execution import (
     ModelRequestBinding,
     bound_observation,
@@ -35,6 +38,18 @@ from game_market_intel.research_reports.providers.openai_provider import (
 from game_market_intel.storage.postgresql.research_cost import (
     ResearchCostOperation,
 )
+
+# All model stages share a budget below the existing 300-second queue lease.
+# Leave time for validation/publication; GETs never create a replacement response.
+MODEL_OPERATION_SECONDS = 270.0
+MODEL_RESPONSE_SECONDS = 240.0
+MODEL_POLL_SECONDS = 2.0
+MODEL_MAX_POLLS = 135  # Secondary finite bound, not the normal elapsed-time cutoff.
+
+
+class ModelResponseWaitExpired(ResearchCostUncertain):
+    """Local observation ended; remote termination and usage remain independent."""
+
 
 _EXTRACTORS = frozenset(
     {
@@ -71,9 +86,10 @@ class ProviderResponseMetadata:
     poll_count: int = 0
     provider_error_code: str | None = None
     provider_error_type: str | None = None
-    transport_outcome: Literal["response", "timeout", "http_error", "unknown"] = (
-        "response"
-    )
+    remote_status: str | None = None
+    transport_outcome: Literal[
+        "response", "timeout", "http_error", "unknown", "wait_expired"
+    ] = "response"
 
 
 def _provider_id(value: object, prefix: str) -> str | None:
@@ -155,6 +171,7 @@ class CostBoundOpenAIClient:
             raise ResearchCostUnavailable()
         self._client, self._admission, self._operation = client, admission, operation
         self.failure: ResearchCostUnavailable | ResearchCostUncertain | None = None
+        self._deadline = time.monotonic() + MODEL_OPERATION_SECONDS
 
     @property
     def responses(self) -> CostBoundOpenAIClient:
@@ -234,6 +251,8 @@ class CostBoundOpenAIClient:
             "gml_request_sha256": request_sha256,
         }
         policy.check_request(stage, request)
+        if self._deadline - time.monotonic() <= MODEL_POLL_SECONDS:
+            raise ResearchCostUnavailable()
         self._admission.dispatch(self._operation, stage)
         binding = ModelRequestBinding(
             operation_id=operation.operation_id,
@@ -245,6 +264,9 @@ class CostBoundOpenAIClient:
         if execution is not None:
             execution.register(binding)
         # Both dispatch and execution registration must commit before the POST.
+        if self._deadline <= time.monotonic():
+            raise ModelResponseWaitExpired()
+        mark_model_dispatched()
         provider_request_id: str | None = None
         http_status: int | None = None
         started_at = datetime.now(UTC).isoformat()
@@ -259,7 +281,9 @@ class CostBoundOpenAIClient:
 
         def observe(
             raw: object,
-            outcome: Literal["response", "timeout", "http_error", "unknown"],
+            outcome: Literal[
+                "response", "timeout", "http_error", "unknown", "wait_expired"
+            ],
         ) -> None:
             nonlocal observed_status, execution_evidence
             if execution is not None:
@@ -300,6 +324,20 @@ class CostBoundOpenAIClient:
                 http_status=http_status
                 if type(http_status) is int and 100 <= http_status <= 599
                 else None,
+                remote_status=(
+                    raw["status"]
+                    if isinstance(raw, dict)
+                    and raw.get("status")
+                    in (
+                        "queued",
+                        "in_progress",
+                        "completed",
+                        "failed",
+                        "incomplete",
+                        "cancelled",
+                    )
+                    else None
+                ),
                 transport_outcome=outcome,
                 transport_operation=transport_operation,
                 execution_evidence=execution_evidence,
@@ -319,6 +357,7 @@ class CostBoundOpenAIClient:
                 # Validate original JSON before any SDK/Pydantic conversion.
                 wire = cast(OpenAI, self._client).responses.with_raw_response.create(
                     **request,
+                    timeout=min(30.0, max(0.1, self._deadline - time.monotonic())),
                     extra_headers={"X-Client-Request-Id": client_request_id},
                 )
                 provider_request_id = wire.http_response.headers.get("x-request-id")
@@ -343,10 +382,21 @@ class CostBoundOpenAIClient:
                 "queued",
                 "in_progress",
             }:
-                remaining = 180.0 - (time.monotonic() - started)
-                if response_id is None or remaining <= 2.0 or polls >= 60:
+                remaining = (
+                    min(self._deadline, started + MODEL_RESPONSE_SECONDS)
+                    - time.monotonic()
+                )
+                if response_id is None:
                     raise ResearchCostUncertain()
-                time.sleep(2.0)
+                if remaining <= MODEL_POLL_SECONDS or polls >= MODEL_MAX_POLLS:
+                    raise ModelResponseWaitExpired()
+                time.sleep(MODEL_POLL_SECONDS)
+                remaining = (
+                    min(self._deadline, started + MODEL_RESPONSE_SECONDS)
+                    - time.monotonic()
+                )
+                if remaining <= 0:
+                    raise ModelResponseWaitExpired()
                 polls += 1
                 transport_operation = "retrieve"
                 if isinstance(self._client, SyncAPIClient):
@@ -354,7 +404,7 @@ class CostBoundOpenAIClient:
                         OpenAI, self._client
                     ).responses.with_raw_response.retrieve(
                         response_id,
-                        timeout=min(30.0, remaining - 2.0),
+                        timeout=min(30.0, remaining),
                         extra_headers={
                             "X-Client-Request-Id": f"{client_request_id}.get.{polls}"
                         },
@@ -372,6 +422,9 @@ class CostBoundOpenAIClient:
                 if not isinstance(next_raw, dict) or next_raw.get("id") != response_id:
                     raise ResearchCostUncertain()
                 raw = next_raw
+        except ModelResponseWaitExpired:
+            observe(raw, "wait_expired")
+            raise
         except APITimeoutError:
             observe(raw, "timeout")
             raise ResearchCostUncertain() from None

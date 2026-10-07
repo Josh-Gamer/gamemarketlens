@@ -38,6 +38,10 @@ from game_market_intel.authentication.mutation_guard import (
     SessionMutationRequestMetadata,
     http_origin_matches,
 )
+from game_market_intel.research_reports.model_dispatch_scope import (
+    begin_dispatch_scope,
+    end_dispatch_scope,
+)
 from game_market_intel.research_reports.report_history_validation import (
     prepare_automatic_report_publication,
 )
@@ -433,6 +437,7 @@ async def _watch_disconnect(request: Request) -> None:
 async def _with_disconnect(
     request: Request, operation: Callable[[], Awaitable[Response]]
 ) -> Response:
+    dispatched, token = begin_dispatch_scope()
     work = asyncio.ensure_future(operation())
     observer = asyncio.create_task(_watch_disconnect(request))
     try:
@@ -440,7 +445,13 @@ async def _with_disconnect(
             (work, observer), return_when=asyncio.FIRST_COMPLETED
         )
         if observer in done:
-            observer.result()
+            try:
+                observer.result()
+            except ClientDisconnect:
+                # Lost transport is not a cancellation of already-paid work.
+                # Completion authorization and publication guards still run.
+                if not dispatched.is_set():
+                    raise
         return await work
     finally:
         observer.cancel()
@@ -450,7 +461,10 @@ async def _with_disconnect(
         async def drain() -> None:
             await asyncio.gather(observer, work, return_exceptions=True)
 
-        await common.await_owned(drain, check_cancelled=False)
+        try:
+            await common.await_owned(drain, check_cancelled=False)
+        finally:
+            end_dispatch_scope(token)
 
 
 async def completion_authorization(

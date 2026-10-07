@@ -35,6 +35,10 @@ from game_market_intel.authentication.mutation_guard import (
 from game_market_intel.research_reports.cost_policy import (
     ResearchCostUnavailable,
 )
+from game_market_intel.research_reports.model_dispatch_scope import (
+    begin_dispatch_scope,
+    end_dispatch_scope,
+)
 from game_market_intel.research_reports.model_queue import ModelQueueUnavailable
 from game_market_intel.research_reports.translation_revision import TranslationMode
 from game_market_intel.services.owned_report_translation import (
@@ -215,6 +219,7 @@ async def translation_request(
     mode: TranslationMode | None = None,
 ) -> Response:
     cancelled = threading.Event()
+    dispatched, token = begin_dispatch_scope()
     task = asyncio.create_task(
         common.await_worker(
             partial(
@@ -234,7 +239,8 @@ async def translation_request(
     async def observe_disconnect() -> None:
         while not task.done():
             if await request.is_disconnected():
-                cancelled.set()
+                if not dispatched.is_set():
+                    cancelled.set()
                 return
             await asyncio.sleep(0.05)
 
@@ -248,4 +254,7 @@ async def translation_request(
     finally:
         cancelled.set()
         watcher.cancel()
-        await asyncio.gather(watcher, return_exceptions=True)
+        try:
+            await asyncio.gather(watcher, return_exceptions=True)
+        finally:
+            end_dispatch_scope(token)
