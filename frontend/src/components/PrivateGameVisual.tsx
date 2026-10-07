@@ -5,6 +5,7 @@ import { TRANSPORT_MESSAGES } from "../transportDiagnostics";
 import { RequestReference } from "./RequestReference";
 import { canRequestPresentation, notePresentationAttempt, presentationOutcome } from "../presentationAttempts";
 import { GameVisual } from "./GameVisual";
+import { acquirePresentationTurn } from "../presentationScheduling";
 import Button from "./ui/button";
 import { UiText, UiElement } from "../i18n/InterfaceLanguage";
 
@@ -41,9 +42,16 @@ export function PrivateGameVisual({ title, reportId, enabled, compact = false }:
     const controller = new AbortController();
     const epoch = account.snapshot().epoch;
     pending.current = controller; setBusy(true); setUnavailable(false); setNote(""); setRequestId(undefined);
-    notePresentationAttempt(account, attemptKey, "pending");
+    let release: (() => void) | undefined;
+    let dispatched = false;
     try {
+      release = await acquirePresentationTurn(account, controller.signal, compact ? "thumbnail" : "hero", reportId);
       const permit = account.lease();
+      requireCurrent(permit, controller.signal);
+      if (account.snapshot().epoch !== epoch || pending.current !== controller) return;
+      // An unsent queue item is not an unknown server attempt.
+      notePresentationAttempt(account, attemptKey, "pending");
+      dispatched = true;
       const result = await account.transport.presentation(reportId, permit, controller.signal, compact ? "thumbnail" : "hero");
       requireCurrent(permit, controller.signal);
       if (pending.current !== controller) return;
@@ -75,12 +83,13 @@ export function PrivateGameVisual({ title, reportId, enabled, compact = false }:
       }, Math.max(0, expiresMonotonic - performance.now()));
     } catch {
       // Never recreate private attempt state after a hard account invalidation.
-      if (!controller.signal.aborted && account.snapshot().epoch === epoch &&
+      if (dispatched && !controller.signal.aborted && account.snapshot().epoch === epoch &&
           account.snapshot().status === "authenticated")
         notePresentationAttempt(account, attemptKey, "failed");
       if (!controller.signal.aborted && pending.current === controller) setNote("Artwork availability could not be confirmed. You can retry manually.");
     } finally {
       if (pending.current === controller) { pending.current = null; setBusy(false); }
+      release?.();
     }
   }, [account, reportId, enabled, compact, attemptKey]);
   useEffect(() => {

@@ -6,7 +6,18 @@ This is a rolling snapshot, not an append-only history. Start with [AGENTS](AGEN
 
 ## Fresh authority and baseline
 
-October7: [extension reads and attempt10](docs/project/report-extension-read-contention.md)
+October7: [bounded saved-artwork scheduling](docs/project/library-artwork-scheduling.md)
+reduces visible-Library image bursts per AccountSession, with hero priority,
+16 pending/30s limits, unsent cancellation and no automatic failed replay.
+Baseline reproduced five simultaneous requests; final59 focused frontend tests,
+TypeScript/build and synthetic browser320/390/640 keyboard/focus/reflow passed.
+Five images completed at peak1; navigation cancelled four unsent images.
+This is tab-local image backpressure, not a model concurrency limit or proof that
+all database locks are resolved. SC18/max2/USD7 unchanged; no new paid call/SQL.
+Material Git/CI/deployment and hosted readback pending on codex/library-artwork-scheduling.
+Real200% unverified, formal PDFs NOT RERUN; Goal incomplete/B deferred/E separate.
+
+October7: [earlier extension reads and attempt10](docs/project/report-extension-read-contention.md)
 retains attempt10 NOT ACCEPTED: three reports saved/reopened with Evidence45/44/44
 despite TLS errors; user confirmed system proxy OFF/TUN ON, cause remains unknown.
 Backend d500d76 closes authorized translation/strategy capture before validation;

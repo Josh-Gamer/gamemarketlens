@@ -2,7 +2,18 @@
 
 Status: bounded historical entries and compatibility navigation. The [handoff](../../PROJECT_HANDOFF.md) owns current adopted facts. Historical approvals/windows cannot be inherited.
 
-## October7 UTC — Extension read lifetime and attempt10
+## October7 UTC — Bounded saved-artwork scheduling
+
+[Primary record](../project/library-artwork-scheduling.md): each AccountSession
+serializes saved images, prioritizes the hero and cancels unsent work on navigation.
+No global singleton/model-slot change or failed-request replay. Five-request
+baseline failure retained; final59 tests, typing/build and built-in synthetic
+browser320/390/640/Evidence focus pass. Five thumbnails completed at peak1.
+Material delivery/actual CI/hosted acceptance pending on codex/library-artwork-scheduling.
+No paid generation, SQL/config, schema/provider/Render change; SC18/max2/USD7.
+Real200% unverified, formal PDFs NOT RERUN, earlier four503s and Goal remain open.
+
+## October7 UTC — Earlier extension read lifetime and attempt10
 
 [Primary record](../project/report-extension-read-contention.md): attempt10 saved
 three English reports despite TLS failures; Evidence45/44/44 and NOT ACCEPTED.

@@ -14,6 +14,13 @@ import "../src/styles/interface-language.css";
 import "../src/styles/appearance.css";
 
 const saved = jointDetail(jointFixture()), id = saved.summary.report_id;
+const rows = [saved.summary, ...[1, 2, 3, 4].map(index => ({
+  ...saved.summary, report_id: "report-f" + String(index).padStart(11, "0"),
+  root_report_id: "report-f" + String(index).padStart(11, "0"),
+  research_object_title: "Synthetic saved row " + index
+}))];
+let held = false, active = 0, peak = 0;
+const releases: Array<() => void> = [];
 const calls: string[] = [], listeners = new Set<() => void>();
 const notify = () => listeners.forEach(listener => listener());
 const record = (value: string) => { calls.push(value); notify(); };
@@ -36,7 +43,7 @@ class FixtureTransport extends BffTransport {
       last_seen_at: new Date(issued).toISOString(), idle_expires_at: cutoff, absolute_expires_at: cutoff
     } };
     else if (operation === "reports" || operation === "reportCapacity") data = {
-      reports: [saved.summary], active_count: 1, next_cursor: null,
+      reports: rows, active_count: rows.length, next_cursor: null,
       retention: { policy: "per_user_five_explicit_delete", retention_limit: 5, secure_erase_guaranteed: false }
     };
     else if (operation === "detail" && options.id === id) data = saved;
@@ -48,18 +55,34 @@ class FixtureTransport extends BffTransport {
   }
   override async presentation(reportId: string, permit: RequestPermit, signal?: AbortSignal, view: "hero" | "thumbnail" = "hero") {
     requireCurrent(permit, signal);
-    if (reportId !== id) throw new Error("Unexpected synthetic report");
-    record("image:" + view);
+    if (!rows.some(row => row.report_id === reportId)) throw new Error("Unexpected synthetic report");
+    active++; peak = Math.max(peak, active); record("image:" + view);
+    try {
+      if (held) await new Promise<void>((resolve, reject) => {
+        const cleanup = () => {
+          signal?.removeEventListener("abort", abort);
+          const index = releases.indexOf(finish);
+          if (index >= 0) releases.splice(index, 1);
+        };
+        const finish = () => { cleanup(); resolve(); };
+        const abort = () => { cleanup(); reject(new Error("Synthetic image cancelled")); };
+        releases.push(finish); signal?.addEventListener("abort", abort, { once: true });
+      });
+      requireCurrent(permit, signal);
+    } finally { active--; notify(); }
     return { ok: true as const, data: { bytes, kind: "artwork" as const, synthetic: true, expiresAt: cutoff,
       expiresMonotonic: performance.now() + Math.max(0, Date.parse(cutoff) - Date.now()) }, warnings: [] };
   }
 }
 const account = new AccountSession(new FixtureTransport({ kind: "protected", origin: "https://synthetic.example.invalid" }));
 function Controls() {
-  const log = useSyncExternalStore(listener => { listeners.add(listener); return () => listeners.delete(listener); }, () => calls.join(", "));
-  return <aside aria-label="Synthetic acceptance controls" style={{ padding: "1rem", overflowWrap: "anywhere" }}>
+  const log = useSyncExternalStore(listener => { listeners.add(listener); return () => listeners.delete(listener); },
+    () => "Active images: " + active + "; peak: " + peak + "; held: " + held + "; " + calls.join(", "));
+  return <aside aria-label="Synthetic acceptance controls" className="gml-container">
     <p>Offline UI fixture. Actual App and report/library components; synthetic transport and artwork. No live account or provider calls.</p>
     <output aria-label="Synthetic request log">{log}</output>
+    <button onClick={() => { held = true; peak = active; notify(); }}>Hold subsequent artwork</button>
+    <button onClick={() => releases[0]?.()}>Finish one artwork response</button>
   </aside>;
 }
 window.history.replaceState(null, "", "/reports/" + id);
