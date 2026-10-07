@@ -77,7 +77,13 @@ These layers require explicit schema and operator adoption; implementation does 
 change production capacity. See
 [recovery evidence](../project/model-cost-recovery.md) and
 [execution accounting](../project/durable-research-scheduling.md).
-The runtime baseline owns actual schema adoption; startup never runs migrations.
+Actual schema adoption belongs to the runtime baseline; startup cannot migrate.
+SC19 adds an operator-only, versioned [maximum-input cost calibration](../project/cost-input-calibration.md).
+It uses the documented922,000-token input ceiling with unchanged conservative
+rates and output limits. Old reservations/receipts remain frozen, and actual
+usage settlement is independent. Atomic policy transition requires closed,
+drained admission, preserves all balances and limits, and supplies idempotent
+receipt readback. Installing its schema does not adopt its policy.
 
 ## Interface preferences
 

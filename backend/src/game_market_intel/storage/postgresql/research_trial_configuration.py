@@ -123,7 +123,11 @@ def arm_research_trial(session: Session, document: TrialArmDocument) -> None:
 
         connection = session.connection()
         profile = latest_security_profile(connection)
-        if profile == "gml-security-v18-finite-risk":
+        if profile == "gml-security-v19-cost-input":
+            from game_market_intel.storage.postgresql import cost_input_catalog
+
+            cost_input_catalog.admit_cost_input_catalog(connection)
+        elif profile == "gml-security-v18-finite-risk":
             from game_market_intel.storage.postgresql import finite_model_risk_catalog
 
             finite_model_risk_catalog.admit_finite_risk_catalog(connection)

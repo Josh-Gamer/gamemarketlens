@@ -382,11 +382,13 @@ class BffApplicationResources:
                     "gml-security-v16-model-risk",
                     "gml-security-v17-model-queue",
                     "gml-security-v18-finite-risk",
+                    "gml-security-v19-cost-input",
                 }:
                     if category == "authenticated":
                         self._model_queue_schema = admitted_profile in {
                             "gml-security-v17-model-queue",
                             "gml-security-v18-finite-risk",
+                            "gml-security-v19-cost-input",
                         }
                     if category == "authenticated":
                         self._model_execution_schema = True

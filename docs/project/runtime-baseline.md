@@ -12,9 +12,14 @@ from owner_risk_pending to available; its265572000 usd_nano unknown hold remains
 intact and active count remains0. Existing designated-account membership,
 two-slot/money/source/custody controls and Render USD7 stay. This supersedes only
 the prior schema and indefinite owner/count admission behavior below.
-No model call or fee settlement occurred; actual protected generation and hosted
-three-account acceptance remain unrun. Code delivery, database eligibility and
-successful new report generation are distinct evidence.
+No model call or fee settlement occurred in that08:22 adoption. Later October7
+[attempt11](report-extension-read-contention.md) saved/reopened English reports
+for all three original accounts. The separately dated21:01-21:21
+[saved-artwork correction readback](library-artwork-scheduling.md#october7-hosted-correction-readback)
+passed existing originals, English, Evidence and artwork, including gmltest3.
+These supersede the earlier unrun-generation/readback status only; sustained
+capacity/FIFO audit and unknown fees remain open. Code delivery, database
+eligibility, generation and corrected reads remain distinct evidence.
 
 The approved [strategic research expansion](evidence-grounded-strategic-research.md)
 is implemented in code, with local synthetic evidence and delivery status kept

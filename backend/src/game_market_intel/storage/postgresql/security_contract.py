@@ -46,6 +46,7 @@ SECURITY_PROFILES = frozenset(
         "gml-security-v16-model-risk",
         "gml-security-v17-model-queue",
         "gml-security-v18-finite-risk",
+        "gml-security-v19-cost-input",
         "gml-security-v15-model-execution",
     }
 )

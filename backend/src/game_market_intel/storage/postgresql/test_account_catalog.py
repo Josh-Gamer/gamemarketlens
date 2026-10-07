@@ -40,6 +40,15 @@ def admit_test_account_catalog(connection: Connection) -> None:
         )
     ).scalar_one()
     if isinstance(marker, str) and marker.strip() == (
+        "SELECT 'gml-security-v19-cost-input'::text"
+    ):
+        from game_market_intel.storage.postgresql.cost_input_catalog import (
+            admit_cost_input_catalog,
+        )
+
+        admit_cost_input_catalog(connection)
+        return
+    elif isinstance(marker, str) and marker.strip() == (
         "SELECT 'gml-security-v18-finite-risk'::text"
     ):
         from game_market_intel.storage.postgresql.finite_model_risk_catalog import (

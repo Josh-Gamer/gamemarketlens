@@ -13,6 +13,8 @@ from game_market_intel.research_reports.cost_policy import (
     HISTORIC_MODEL,
     HISTORIC_PRICING,
     LUNA_CONTEXT,
+    LUNA_INPUT_POLICY_VERSION,
+    LUNA_MAX_INPUT,
     LUNA_MODEL,
     LUNA_PRICING,
     ResearchCostPolicy,
@@ -80,8 +82,21 @@ def current_cost_policy(*, synthetic: bool = False) -> ResearchCostPolicy:
     )
 
 
+def calibrated_cost_policy(*, synthetic: bool = False) -> ResearchCostPolicy:
+    """Successor selected only by an explicitly adopted database policy."""
+    value = current_cost_policy(synthetic=synthetic).model_dump()
+    value.update(
+        version=LUNA_INPUT_POLICY_VERSION,
+        bound_method="responses-max-input-v1",
+        input_ceiling=LUNA_MAX_INPUT,
+    )
+    return ResearchCostPolicy.model_validate(value)
+
+
 @dataclass(frozen=True, slots=True, repr=False)
 class ControlledResearchConfiguration:
+    """Source/window authority is independent of the adopted cost receipt."""
+
     mode: Literal[
         "closed",
         "search_only",
@@ -420,7 +435,7 @@ class ControlledResearchAdmission:
             or execution.policy_version != config.policy_version
             or (
                 policy is not None
-                and policy != current_cost_policy()
+                and policy not in (current_cost_policy(), calibrated_cost_policy())
                 and not (
                     config.mode
                     in {
@@ -431,7 +446,11 @@ class ControlledResearchAdmission:
                         "opencritic_selected",
                         "joint_selected",
                     }
-                    and policy == current_cost_policy(synthetic=True)
+                    and policy
+                    in (
+                        current_cost_policy(synthetic=True),
+                        calibrated_cost_policy(synthetic=True),
+                    )
                 )
             )
         ):

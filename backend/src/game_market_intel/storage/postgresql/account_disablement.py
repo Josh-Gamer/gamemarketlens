@@ -101,7 +101,8 @@ def _password_catalog(connection: Connection, revision: str) -> None:
     native = revision == "gml-security-v4-native"
     visual = revision == "gml-security-v6-native-visual"
     discovery_recovery = revision == "gml-security-v7-discovery-recovery"
-    finite_risk = revision == "gml-security-v18-finite-risk"
+    cost_input = revision == "gml-security-v19-cost-input"
+    finite_risk = cost_input or revision == "gml-security-v18-finite-risk"
     model_queue = finite_risk or revision == "gml-security-v17-model-queue"
     model_risk = model_queue or revision == "gml-security-v16-model-risk"
     model_execution = model_risk or revision == "gml-security-v15-model-execution"
@@ -518,6 +519,23 @@ def _password_catalog(connection: Connection, revision: str) -> None:
         )
 
         expected = FINITE_RISK_CATALOG_SHA256
+    if cost_input:
+        from game_market_intel.storage.postgresql import (
+            cost_input_catalog,
+            cost_input_schema,
+        )
+
+        query = cost_input_catalog.CATALOG_SQL
+        result = connection.execute(
+            query.replace(":tables", "%(tables)s").replace(
+                ":functions", "%(functions)s"
+            ),
+            {"tables": [], "functions": list(cost_input_schema.FUNCTIONS)},
+        ).fetchone()
+        if result is None:
+            raise DisablementError("denied")
+        snapshot = {"base": snapshot, "cost_input": next(iter(result.values()))}
+        expected = cost_input_catalog.COST_INPUT_CATALOG_SHA256
     if catalog_fingerprint(snapshot) != expected:
         raise DisablementError("denied")
 
@@ -640,6 +658,7 @@ def admit_operator(connection: Connection, request: DisablementRequest) -> None:
         "gml-security-v16-model-risk",
         "gml-security-v17-model-queue",
         "gml-security-v18-finite-risk",
+        "gml-security-v19-cost-input",
         "gml-security-v15-model-execution",
     }:
         _password_catalog(connection, revision)

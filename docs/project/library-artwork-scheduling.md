@@ -79,5 +79,33 @@ The missing old docs/sample_report.md path resolves through the current sample
 classification to the historical legacy example, not a new sample.
 
 Handoff/ledger own actual material CI, Git and normal deployment receipts.
-Full live read-surface/fairness/sustained capacity acceptance remains open until
-observed. Goal remains active; B product work stays deferred, E separately gated.
+The bounded hosted readback below closes saved-artwork readback only; full
+fairness/sustained capacity remains open. Goal remains active; B product work
+stays deferred, E separately gated.
+
+## October7 hosted correction readback
+
+Material10d51e8 was independently observed Live before these reads.
+At21:01-21:02 UTC primary and Edge accounts returned ten thumbnails200/decoded,
+peak one per tab; original/English/strategy/hero and Evidence reads passed.
+Original gmltest3 initially awaited expired incognito login. After the user's
+login,21:19:38.676-21:21:04.555Z readback returned all five thumbnails200,
+264px decoded and peak one per tab; original, English, strategy status and
+1920x1080 hero returned200/decoded, Evidence opened and PDF was enabled.
+Hidden thumbnails and new generation requests were zero. This supersedes that
+specific pending third-account readback, preserving the earlier four503 failures.
+It is not a fresh paid generation run, FIFO audit, PDF download or real200% proof.
+
+External minimal evidence contains method/path/status/timing and UI metadata,
+without response bodies or headers:
+hosted-readback.json SHA256
+ddde11b90d98a53446c5b6139369128e8f4160bc742b731193c460e6ea8d423a;
+hosted-third-readback.json,21828 bytes, SHA256
+b7abf4d7a4e6733f460a61a1a751cdd72a5b3ac49622834349597b6744ce4d2c.
+Actual JPEG hosted-report-third.jpg,106852 bytes, SHA256
+67b0ce60a008f17b251e5b98d54fa450410e747b05188b0bbfd9ea0f432ad53b
+shows the report/evidence viewport; hero decode is separate DOM evidence.
+A follow-up scroll used out-of-viewport coordinates and failed without changing
+the page; no hero screenshot was created or claimed. Browser ERR_ABORTED after
+already validated image200 reflects the bounded reader closing, not a TLS result.
+Earlier generation attempt11 and this later correction remain distinct records.

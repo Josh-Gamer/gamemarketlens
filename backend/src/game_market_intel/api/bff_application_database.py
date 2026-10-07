@@ -13,6 +13,13 @@ from game_market_intel.storage.postgresql.account_disablement_catalog import (
     DISABLEMENT_TABLES,
     admit_disablement_catalog,
 )
+from game_market_intel.storage.postgresql.cost_input_catalog import (
+    COST_INPUT_SECURITY_CONTRACT,
+    admit_cost_input_catalog,
+)
+from game_market_intel.storage.postgresql.cost_input_schema import (
+    FUNCTIONS as COST_INPUT_FUNCTIONS,
+)
 from game_market_intel.storage.postgresql.discovery_alias_catalog import (
     ALIAS_SECURITY_CONTRACT,
     admit_alias_catalog,
@@ -22,6 +29,7 @@ from game_market_intel.storage.postgresql.discovery_recovery_catalog import (
     admit_recovery_catalog,
 )
 from game_market_intel.storage.postgresql.finite_model_risk_catalog import (
+    # SC18 remains independently admitted during a staged rollout.
     FINITE_RISK_SECURITY_CONTRACT,
     admit_finite_risk_catalog,
 )
@@ -371,7 +379,7 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
 
             private_rows = any(row[0] == "private_research_members" for row in tables)
             execution_profile = risk_profile = queue_profile = False
-            finite_risk_profile = False
+            cost_input_profile = finite_risk_profile = False
             trial_tables = PRIVATE_TABLES if private_rows else TRIAL_TABLES
             trial_functions_set = (
                 PRIVATE_CATALOG_FUNCTIONS if private_rows else TRIAL_FUNCTIONS
@@ -391,7 +399,12 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                     )
 
                     profile = latest_security_profile(connection)
-                    if profile == FINITE_RISK_SECURITY_CONTRACT:
+                    if profile == COST_INPUT_SECURITY_CONTRACT:
+                        admit_cost_input_catalog(connection)
+                        cost_input_profile = finite_risk_profile = True
+                        execution_profile = risk_profile = queue_profile = True
+                        profile = MODEL_RECOVERY_SECURITY_CONTRACT
+                    elif profile == FINITE_RISK_SECURITY_CONTRACT:
                         admit_finite_risk_catalog(connection)
                         finite_risk_profile = True
                         execution_profile = risk_profile = queue_profile = True
@@ -668,7 +681,9 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                 admitted_profile = security_profile(connection, revision)
                 if queue_profile:
                     expected_queue = (
-                        FINITE_RISK_SECURITY_CONTRACT
+                        COST_INPUT_SECURITY_CONTRACT
+                        if cost_input_profile
+                        else FINITE_RISK_SECURITY_CONTRACT
                         if finite_risk_profile
                         else MODEL_QUEUE_SECURITY_CONTRACT
                     )
@@ -976,7 +991,9 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                     "WHERE n.nspname='gmi' "
                     "ORDER BY p.proname, p.oid LIMIT "
                     + (
-                        "108"
+                        "110"
+                        if cost_input_profile
+                        else "108"
                         if queue_profile
                         else "104"
                         if risk_profile
@@ -1033,7 +1050,10 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
             schedule_functions = [
                 row for row in functions if row[0] == private_visual_schedule.FUNCTION
             ]
-            if physical_revision in {"r6vs0048", "r4fr0049"} and not schedule_functions:
+            if (
+                physical_revision in {"r6vs0048", "r4fr0049", "r1ci0050"}
+                and not schedule_functions
+            ):
                 raise BffDatabaseAdmissionError()
             if schedule_functions:
                 if not queue_profile or len(schedule_functions) != 1:
@@ -1050,7 +1070,21 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                     for row in functions
                     if row[0] != private_visual_schedule.FUNCTION
                 ]
+            cost_input_functions = [
+                row for row in functions if row[0] in COST_INPUT_FUNCTIONS
+            ]
+            if bool(cost_input_functions) != cost_input_profile:
+                raise BffDatabaseAdmissionError()
+            if cost_input_functions:
+                if len(cost_input_functions) != len(COST_INPUT_FUNCTIONS) or any(
+                    row[4] or row[5] for row in cost_input_functions
+                ):
+                    raise BffDatabaseAdmissionError()
+                functions = [
+                    row for row in functions if row[0] not in COST_INPUT_FUNCTIONS
+                ]
             if queue_rows:
+                # Queue capabilities are unchanged by the cost-input transition.
                 queue_functions = [
                     row for row in functions if row[0] in MODEL_QUEUE_FUNCTIONS
                 ]
@@ -1354,7 +1388,9 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                 ):
                     raise BffDatabaseAdmissionError()
             return (
-                FINITE_RISK_SECURITY_CONTRACT
+                COST_INPUT_SECURITY_CONTRACT
+                if cost_input_profile
+                else FINITE_RISK_SECURITY_CONTRACT
                 if finite_risk_profile
                 else MODEL_QUEUE_SECURITY_CONTRACT
                 if queue_profile

@@ -6,6 +6,19 @@ This is a rolling snapshot, not an append-only history. Start with [AGENTS](AGEN
 
 ## Fresh authority and baseline
 
+October7: [versioned cost-input calibration](docs/project/cost-input-calibration.md)
+implements SC19/r1ci0050 and explicit operator-only policy transition.
+Official max input922000 replaces the old1050000 reservation bound only after
+adoption; rates/output limits/old receipts/unknown holds remain unchanged.
+Three root-plus-English reserves become USD2.171268 rather than2.459268.
+Final390 focused regressions,30-file typing,31-file Ruff/format and restricted
+PostgreSQL18.6 migration/rollback/catalog/role/atomic-idempotence acceptance pass.
+Native evidence preserves the old265572000 hold and max2; no live provider/SQL.
+Material delivery/actual CI are not yet recorded. Production remains SC18/USD7.
+Public daily parameters, automatic unknown-cost disposition, sustained fairness,
+stable UI/admin and unified-report A–D remain open; Goal active/E separate.
+This slice also records completed third-account saved-artwork readback below.
+
 October7: [bounded saved-artwork scheduling](docs/project/library-artwork-scheduling.md)
 reduces visible-Library image bursts per AccountSession, with hero priority,
 16 pending/30s limits, unsent cancellation and no automatic failed replay.
@@ -24,8 +37,11 @@ At21:01-21:02 UTC primary/Edge existing Library readback returned10/10 thumbnail
 all264px decoded, peak1 per tab; original/English/strategy/1920px hero and Evidence
 passed, hidden thumbnails0 and new generation requests0. Minimal hosted-readback.json
 and hosted-report-edge.jpg remain with the primary record's external artifacts.
-Original gmltest3 readback awaits user completion of expired incognito login;
-it is NOT PASSED for this correction. Full fairness/sustained capacity stays open.
+After user login,21:19-21:21 UTC original gmltest3 also passed five thumbnails200/
+decoded, peak1; original/English/strategy/hero/Evidence passed, PDF enabled,
+hidden thumbnails0/new generation0. hosted-third-readback.json and actual
+hosted-report-third.jpg retain minimal evidence. This supersedes that pending
+login/readback only; full fairness/sustained capacity stays open.
 Real200% unverified, formal PDFs NOT RERUN; Goal incomplete/B deferred/E separate.
 
 October7: [earlier extension reads and attempt10](docs/project/report-extension-read-contention.md)

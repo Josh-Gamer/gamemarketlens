@@ -162,7 +162,13 @@ def password_catalog_snapshot(
         )
 
         revision = security_profile(connection, revision)
-    if revision == "gml-security-v18-finite-risk":
+    if revision == "gml-security-v19-cost-input":
+        from game_market_intel.storage.postgresql.cost_input_catalog import (
+            cost_input_catalog_snapshot,
+        )
+
+        return cost_input_catalog_snapshot(connection)
+    elif revision == "gml-security-v18-finite-risk":
         from game_market_intel.storage.postgresql.model_queue_catalog import (
             model_queue_catalog_snapshot,
         )
@@ -326,7 +332,14 @@ def admit_password_catalog(
         )
 
         revision = security_profile(connection, revision)
-    if revision == "gml-security-v18-finite-risk":
+    if revision == "gml-security-v19-cost-input":
+        from game_market_intel.storage.postgresql.cost_input_catalog import (
+            admit_cost_input_catalog,
+        )
+
+        admit_cost_input_catalog(connection)
+        return
+    elif revision == "gml-security-v18-finite-risk":
         from game_market_intel.storage.postgresql.finite_model_risk_catalog import (
             admit_finite_risk_catalog,
         )

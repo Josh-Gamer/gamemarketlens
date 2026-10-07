@@ -40,7 +40,13 @@ class StrategyPlan(Closed):
         expected = (
             ("strategic-core-synthetic-v1", 512, 512)
             if self.cost.synthetic
-            else ("strategic-core-gpt6-v1", 16384, 8192)
+            else (
+                "strategic-core-gpt6-v2"
+                if self.cost.bound_method == "responses-max-input-v1"
+                else "strategic-core-gpt6-v1",
+                16384,
+                8192,
+            )
         )
         if (
             (self.cost.version, self.cost.extraction_output, self.cost.synthesis_output)

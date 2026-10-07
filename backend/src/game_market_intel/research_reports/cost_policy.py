@@ -18,7 +18,15 @@ HISTORIC_SHORT_RATES = (200, 20, 250, 1200)
 HISTORIC_LONG_RATES = (400, 40, 500, 1800)
 LUNA_MODEL = "gpt-6-luna"
 LUNA_CONTEXT = 1_050_000
-LUNA_MAX_INPUT = 922_000  # Existing project admission boundary.
+LUNA_MAX_INPUT = 922_000  # Official model maximum, verified October 7, 2026.
+LUNA_INPUT_POLICY_VERSION = "r1r4-gpt6-luna-max-input-v2"
+LUNA_INPUT_POLICY_VERSIONS = frozenset(
+    {
+        LUNA_INPUT_POLICY_VERSION,
+        LUNA_INPUT_POLICY_VERSION + ".translation-v1",
+        "strategic-core-gpt6-v2",
+    }
+)
 LUNA_MAX_OUTPUT = 128_000
 LUNA_LONG_CONTEXT_THRESHOLD = 272_000
 LUNA_PRICING: Literal["openai-direct-gpt6-luna-standard-2026-09-23-v1"] = (
@@ -63,12 +71,12 @@ class ResearchCostUncertain(RuntimeError):
 
 
 class ResearchCostPolicy(BaseModel):
-    """Reserve full model context risk, including instructions and strict schema.
+    """Reserve a versioned model input bound, including instructions and schema.
 
-    This deliberately does not estimate token count from character count. The
-    named snapshot's entire context capacity is the input ceiling. Disabled
-    truncation rejects oversized inputs at the provider. A separate complete
-    JSON byte cap bounds client memory and includes every submitted parameter.
+    Legacy receipts retain their full-context bound. The calibrated policy uses
+    the documented maximum input, never a character-count token estimate. Both
+    include every input category; disabled truncation rejects oversized inputs
+    at the provider. A separate complete JSON byte cap bounds client memory.
     Synthetic rates/limits are fixtures, never quoted OpenAI prices.
     """
 
@@ -79,7 +87,7 @@ class ResearchCostPolicy(BaseModel):
     currency: Literal["USD"]
     unit: Literal["usd_nano"]
     synthetic: bool
-    bound_method: Literal["responses-full-context-v1"]
+    bound_method: Literal["responses-full-context-v1", "responses-max-input-v1"]
     # Old JSON omits this field; keep frozen receipts byte/shape compatible.
     settlement: (
         Literal[
@@ -103,6 +111,15 @@ class ResearchCostPolicy(BaseModel):
 
     @model_validator(mode="after")
     def finite_contract(self) -> ResearchCostPolicy:
+        bound_supported = (
+            self.bound_method == "responses-full-context-v1"
+            and self.version not in LUNA_INPUT_POLICY_VERSIONS
+        ) or (
+            self.bound_method == "responses-max-input-v1"
+            and self.model == LUNA_MODEL
+            and self.input_ceiling == LUNA_MAX_INPUT
+            and self.version in LUNA_INPUT_POLICY_VERSIONS
+        )
         supported = (
             self.model == "synthetic-model"
             and self.synthetic
@@ -124,13 +141,22 @@ class ResearchCostPolicy(BaseModel):
             )
             supported = (
                 self.settlement == settlement
-                and self.input_ceiling == LUNA_CONTEXT
+                and self.input_ceiling
+                == (
+                    LUNA_MAX_INPUT
+                    if self.bound_method == "responses-max-input-v1"
+                    else LUNA_CONTEXT
+                )
                 and (self.input_rate, self.cached_input_rate, self.output_rate)
                 == reservation
             )
         elif self.settlement is not None:
             supported = False
-        if not supported or self.cached_input_rate > self.input_rate:
+        if (
+            not supported
+            or not bound_supported
+            or self.cached_input_rate > self.input_rate
+        ):
             raise ValueError("Unsupported cost policy.")
         if self.translation_output is not None and self.model not in {
             LUNA_MODEL,
@@ -170,9 +196,10 @@ class ResearchCostPolicy(BaseModel):
     def reserve(self, stage: str) -> int:
         """Luna input/output rates are reservation maxima, not settlement rates.
 
-        Match the unchanged SQL formula. Full capacity times the long-context
-        cache-write rate bounds every accepted input mix; long output includes
-        reasoning. Actual billing uses the named settlement schedule instead.
+        Match the unchanged SQL formula. The frozen input bound times the
+        long-context cache-write rate bounds every accepted input mix; long
+        output includes reasoning. Actual billing uses the named settlement
+        schedule instead. Old records keep their original bound and amount.
         """
         return (
             self.input_ceiling * self.input_rate

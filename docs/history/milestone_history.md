@@ -2,7 +2,18 @@
 
 Status: bounded historical entries and compatibility navigation. The [handoff](../../PROJECT_HANDOFF.md) owns current adopted facts. Historical approvals/windows cannot be inherited.
 
-## October7 UTC — Bounded saved-artwork scheduling
+## October7 UTC — Maximum-input cost calibration
+
+[Primary record](../project/cost-input-calibration.md): additive SC19/r1ci0050,
+operator-only atomic/idempotent calibration and exact startup catalogs.
+Documented922000 max input reduces three root-plus-language protective reserves
+USD2.459268→2.171268 without changing rates, outputs, old receipts or liabilities.
+Final390 focused tests,30-file typing,31-file Ruff/format and restricted PG18.6
+rollback/role/queue/transition preservation pass. Initial fixture/selection failures
+retained. Production remains SC18/max2/USD7; no paid call/SQL or new public policy.
+Material Git/actual CI not yet recorded. Goal remains active; E separate.
+
+## October7 UTC — Saved-artwork scheduling and later readback
 
 [Primary record](../project/library-artwork-scheduling.md): each AccountSession
 serializes saved images, prioritizes the hero and cancels unsent work on navigation.
@@ -14,8 +25,11 @@ codex/library-artwork-scheduling; native/connector agree. Full actual CI37684375
 job113008287626 passed11909 backend/two existing skips,1283 frontend,162 extension,
 typing/Ruff/CLI/builds/loader. Auto-Deploy dep-db3b5arrjlhs738emhu0 showed10d51e8 Live.
 21:01-21:02 UTC primary/Edge readback: ten thumbnails200/decoded, peak1 each;
-original/English/strategy/hero/Evidence pass, no generation. gmltest3 remains
-NOT RUN pending expired incognito login; full fairness/sustained capacity open.
+original/English/strategy/hero/Evidence pass, no generation. gmltest3 initially
+awaited expired login; later21:19-21:21 readback after user login passed five
+thumbnails200/decoded/peak1 and original/English/strategy/hero/Evidence, no new
+generation. Minimal JSON/JPEG evidence is retained in the primary record.
+Full fairness/sustained capacity remains open.
 No paid generation, SQL/config, schema/provider/Render change; SC18/max2/USD7.
 Real200% unverified, formal PDFs NOT RERUN, earlier four503s and Goal remain open.
 
