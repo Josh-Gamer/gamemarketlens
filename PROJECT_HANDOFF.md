@@ -14,11 +14,19 @@ Verified settlement preserves unrelated active slots and prior provision history
 Final49 new tests, earlier159 affected regressions,34-file focused strict typing,
 39-file Ruff/format and fresh restricted PG18.6 native11 pass; original failures
 retained. Early ordinary cooldown recovery and all child stages are verified.
-Feature codex/bounded-model-recovery is being prepared for direct FF delivery;
-actual material CI and deployment remain pending. No production SQL/provider call.
-Production stays SC18/max2/USD7; schema adoption and recovery enablement need
-their own explicit boundary. UI/admin, public policy and unified A–D remain open.
-Goal active; E separate. No PR/tag/Release.
+Material5a81983 and correction98d3ec477d7e8949a4f9d322333628d6043c8422 were
+FF-pushed from codex/bounded-model-recovery; native/connector authority agreed.
+Initial CI37698789008 failed three stale61-row assertions; exact65-row correction
+passed59 owning tests and CI37699923999/job113060666515:11974 backend/two existing
+skips,914-file Linux/win32 typing,1192-file Ruff/format and two guarded CLI paths.
+Frontend/extension scope-skipped. The first local correction run's temp-boundary
+procedure was incomplete; a fresh dynamic-temp/probe-verified59-case run passed,
+with both results and the procedure correction retained in external task evidence.
+Render Auto-Deploy dep-db3d2o6gekts73dhn2l0 independently showed98d3ec4 Live
+at23:12 UTC. No production SQL/provider call. Production stays SC18/max2/USD7;
+schema adoption and recovery enablement need their own explicit boundary.
+UI/admin, public policy and unified A–D remain open. Goal active; E separate.
+No PR/tag/Release; compact status correction completes this repository slice.
 
 October7: [versioned cost-input calibration](docs/project/cost-input-calibration.md)
 implements SC19/r1ci0050 and explicit operator-only policy transition.

@@ -10,9 +10,14 @@ full unknown-risk provision and early cooldown recovery. Old balances/receipts,
 original reports and unrelated execution slots remain preserved. Final49 new
 tests, earlier159 affected regressions,34-file typing,39-file Ruff/format and
 fresh restricted native11 acceptance pass; failed fixtures retained.
-From main25544ca on codex/bounded-model-recovery; material delivery/actual CI
-not yet completed at this checkpoint. Production remains SC18/max2/USD7;
-no paid call, production SQL, enablement or public policy change. Goal active.
+From main25544ca, material5a81983 and correction98d3ec4 were FF-pushed on
+codex/bounded-model-recovery. Initial CI37698789008 failed stale61-row assertions;
+the exact65-row fix passed59 owning cases and CI37699923999/job113060666515:
+11974 backend/two existing skips,914-file dual typing,1192-file Ruff/format and
+two offline CLI paths. Frontend/extension scope-skipped; local temp-boundary
+correction and both observations retained. Auto-Deploy dep-db3d2o6gekts73dhn2l0
+showed98d3ec4 Live at23:12 UTC. Production remains SC18/max2/USD7; no paid call,
+SQL, enablement or public policy change. Goal active; compact status follows.
 
 ## October7 UTC — Maximum-input cost calibration
 
