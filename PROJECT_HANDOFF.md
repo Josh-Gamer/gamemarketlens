@@ -6,44 +6,39 @@ This is a rolling snapshot, not an append-only history. Start with [AGENTS](AGEN
 
 ## Fresh authority and baseline
 
-October7: [hosted capacity diagnostics](docs/project/research-concurrency-acceptance.md)
-material6ee035d on codex/research-capacity-acceptance was fast-forwarded/pushed.
-Actual CI37579759300/job112656487158 passed11724 backend/two existing skips,
-881-file dual typing,1144-file Ruff/format and guarded offline CLI. Unchanged
-frontend/extension gates were scope-skipped. Normal Render dep-db2u66k9v7es73c3fof0
-at6ee035d was independently observed Live06:18:07Z. Evidence48d7cb0 is pushed;
-docs-only CI37581140914 passed. No SQL/configuration or plan change.
-Fresh authorized05:52:46Z ledger read confirmed attempt04 B is isolated:
-active0/queue finished, remote status unknown,265572000 usd_nano still held.
-Two successful roots and their English presentations settled6952800 usd_nano.
-The redacted provider500 case was sent to official support and escalation requested;
-no response ID, terminal evidence, actual unknown usage or human resolution exists.
-The earlier capacity-read and transient callback401 causes remain UNKNOWN.
-The [finite-admission repair](docs/project/finite-model-risk-admission.md) shipped
-from codex/finite-model-risk-admission: material334c071 and correctione83e5e3
-were fast-forwarded/pushed. The first CI37588796639 failed one frozen migration-
-graph assertion; correctione83e5e3 preserves its predecessors and adds SC18.
-Actual full CI37590470774/job112692243751 passed11743 backend/two existing skips,
-884-file dual typing, Ruff/format, guarded CLI,1273 frontend and162 extension
-tests with typechecks/builds. Normal Render dep-db2volm7bikc73bm89sg at e83e5e3
-was observed Live08:05:05Z. SC18 isolated migration/catalog/service save/reopen and
-three-language reflow/keyboard/error checks passed. Separately authorized atomic
-SC17/r6vs0048→SC18/r4fr0049 adoption and independent readback completed08:22:45Z:
-gmltest3 fee-risk eligibility is available, active0, old265572000-unit hold intact,
-business metadata unchanged. Evidenceac885f6 is pushed; docs CI37593872733 passed.
-The migration process exited0 and released its credential. Actual new protected
-generation and hosted three-account acceptance remain NOT ACCEPTED. Finite expiry
-restores eligibility, not unlimited spending or remote termination.
-Public daily budgets/calibration, automatic long-unknown disposition and admin
-work remain. The prior USD3 A/gmltest4/gmltest5 test has NOT STARTED; the updated
-Goal requires actual gmltest3 recovery, not a substitute-account success claim.
-Existing credential reuse is authorized; the operator broker retains its secret
-only in process memory. Closed execution windows do not authorize new writes.
-Hosted layout/new PDF/native-download/real200% checks are NOT RERUN. Existing
-source/account/custody bounds, max2 and Render USD7 stay. The active Goal prioritizes
-admission/cost recovery, actual gmltest3 restoration and three-account acceptance,
-then protected admin and remaining A–D. The ordinary report flow must integrate
-strategy/evidence/charts without a second form or generation action. B stays deferred.
+October7: [model wait and disconnect preservation](docs/project/model-wait-disconnect-preservation.md)
+material3fcdfe8 and correctiona809e22 on codex/model-response-wait-recovery were
+fast-forwarded/pushed. First CI37600012206 failed six obsolete expectations;
+the primary record retains that failure and the exact correction. Actual full
+CI37601764592/job112727577752 passed11771 backend/two existing skips,888-file
+dual typing,1155-file Ruff/format and guarded two-path offline CLI. Unchanged
+frontend/extension gates were scope-skipped. Normal Render
+dep-db318kuq1p3s73ev8pug at a809e22 was independently observed Live09:45:46Z.
+Paid model work survives observed HTTP disconnect and still requires completion
+authorization/validation before one immutable save. Same-response polling uses
+240 seconds within270 seconds per operation; remote termination is not inferred.
+Server-restart recovery and undispatched language presentation are not supplied.
+
+The separately authorized fifth hosted attempt on prior e83e5e3 saved/reopened
+English reports for gmltest3 and gmltest4, including Evidence navigation.
+gmltest3's actual protected execution is restored after SC18. A failed after
+60 polls/133995ms and a browser TLS error; its extraction output is not a complete
+report and was not retrospectively published. Overall three-account acceptance
+remains NOT ACCEPTED. The fresh authorized retry awaits reconnection of the three
+existing independent browser tabs; no new provider task has started this repair.
+[SC18 adoption](docs/project/finite-model-risk-admission.md) completed08:22:45Z
+with unchanged business metadata and B's265572000-unit unknown hold intact.
+The [earlier capacity/callback failures and provider500](docs/project/research-concurrency-acceptance.md)
+remain bounded UNKNOWN where no authoritative cause/usage exists. Unknown fees
+and support escalation remain recorded; no balance was released in this slice.
+Credential reuse is authorized; closed production-write windows stay closed.
+
+SC18/r4fr0049/max2/Render USD7/private admission and source/custody limits remain.
+Fresh PDF/native-download/real200% checks are NOT RERUN for this backend repair.
+The active Goal retains budget calibration, finite automatic risk disposition,
+three-account acceptance, protected admin and unified-report A–D. Ordinary users
+confirm a short system-derived scope and generate one report with strategy,
+evidence and charts, without a second form. B product integration stays deferred.
 
 October6: [idle cleanup and deployment filtering](docs/project/idle-visual-cleanup-and-deployment-filter.md)
 is delivered and adopted. Material319b9b1 on codex/idle-visual-cleanup was

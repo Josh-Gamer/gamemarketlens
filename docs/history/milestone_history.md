@@ -2,6 +2,19 @@
 
 Status: bounded historical entries and compatibility navigation. The [handoff](../../PROJECT_HANDOFF.md) owns current adopted facts. Historical approvals/windows cannot be inherited.
 
+## October7 UTC — Model wait and disconnect preservation
+
+[Primary record](../project/model-wait-disconnect-preservation.md): material3fcdfe8
+and correctiona809e22 fast-forwarded/pushed. First CI37600012206 retained six
+expectation failures; corrected full CI37601764592 passed11771 backend/two skips,
+888-file dual typing,1155-file Ruff/format and guarded CLI. Render
+dep-db318kuq1p3s73ev8pug at a809e22 was Live09:45:46Z. Offline actual-ASGI disconnect
+proved one save/reopen with logout/rotation denial. No schema/config/plan change.
+Prior hosted attempt05 saved/reopened English for gmltest3 and gmltest4; A stopped
+after60 polls and TLS loss, with extraction only. Three-account outcome remains
+NOT ACCEPTED; authorized retry awaits existing browser reconnection. Unknown fees
+are retained. New PDF/native/real200% not rerun; restart recovery/admin/A–D remain.
+
 ## October7 UTC — Finite model-risk admission implementation
 
 [Primary record](../project/finite-model-risk-admission.md): material334c071 and
