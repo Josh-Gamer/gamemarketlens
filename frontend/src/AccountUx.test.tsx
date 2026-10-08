@@ -171,6 +171,7 @@ describe("R4 account UX through actual AccountSession, BffTransport and App", ()
     vi.spyOn(workspace, "getBoundingClientRect").mockImplementation(() => new DOMRect(0, 300, 1000, workspace.hidden ? 0 : 2400));
     fireEvent.change(input, { target: { value: "Retained draft" } }); input.focus();
     const focus = vi.spyOn(input, "focus");
+    const retainedIcons = Array.from(frame.querySelectorAll("svg"));
     let checking!: Promise<void>;
     act(() => { checking = account.check(); });
     expect(brand()).toBe(heading); expect(heading).toBeVisible(); noAuthorization();
@@ -178,7 +179,8 @@ describe("R4 account UX through actual AccountSession, BffTransport and App", ()
     expect(workspace).not.toHaveAttribute("hidden"); expect(workspace).not.toHaveAttribute("inert");
     expect(frame).toHaveAttribute("data-session-layout", "revalidating");
     expect(workspace.getBoundingClientRect().height).toBe(2400);
-    expect(frame.querySelector("svg")).toBeNull();
+    // Revalidation adds no spinner or replacement UI; retained content may contain status icons.
+    expect(Array.from(frame.querySelectorAll("svg"))).toEqual(retainedIcons);
     expect(screen.getByRole("region", { name: "Account" })).toHaveAttribute("data-session-quiet", "true");
     expect(screen.getByRole("link", { name: "Account" })).toHaveAccessibleDescription("Checking…");
     expect(frame).not.toHaveAttribute("style"); expect(workspace).not.toHaveAttribute("style");
@@ -189,7 +191,8 @@ describe("R4 account UX through actual AccountSession, BffTransport and App", ()
     if (userChoice) { heading.tabIndex = -1; heading.focus(); }
     await act(async () => { fresh.resolve(json(active)); await checking; });
     expect(screen.getByLabelText("Game name")).toBe(input); expect(input).toHaveValue("Retained draft");
-    expect(input).toBeVisible(); expect(input).toBeEnabled(); expect(frame.querySelector("svg")).toBeNull();
+    expect(input).toBeVisible(); expect(input).toBeEnabled();
+    expect(Array.from(frame.querySelectorAll("svg"))).toEqual(retainedIcons);
     if (userChoice) { expect(heading).toHaveFocus(); expect(focus).not.toHaveBeenCalled(); }
     else { expect(input).toHaveFocus(); expect(focus).not.toHaveBeenCalled(); }
     expect(fetcher).toHaveBeenCalledTimes(2);

@@ -88,7 +88,8 @@ async function mountPdf(next: () => Promise<Response>) {
 }
 
 function pdfStatus(message: string) {
-  const result = screen.getByText(message);
+  const result = screen.getByText(message).closest('[role="status"]')!;
+  expect(result).toHaveTextContent(message);
   const report = result.closest("section[aria-labelledby]");
   expect(report).toHaveRole("region");
   expect(report).toHaveAccessibleName(value.report.research_object.title);

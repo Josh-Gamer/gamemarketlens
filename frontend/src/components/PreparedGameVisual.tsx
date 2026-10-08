@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useAccountSession } from "../AccountSessionBoundary";
+import { ActivityStatus } from "./ActivityStatus";
 import { requireCurrent } from "../bffTransport";
 import type { JointIdentity } from "../jointReport";
 import { selectionId, selectionSource } from "../jointSelection";
@@ -85,7 +86,7 @@ export function PreparedGameVisual({ identity }: { identity: JointIdentity }) {
     <UiElement as={GameVisual} textProps={["credit"]} title={selection.selected_title}
       src={enabled ? resource?.url : undefined} kind={resource?.kind} synthetic={resource?.synthetic}
       credit="IGDB presentation image · research coverage unchanged" compact />
-    {busy && <p role="status"><UiText text="Loading permitted artwork…" /></p>}
+    {busy && <ActivityStatus compact><UiText text="Loading permitted artwork…" /></ActivityStatus>}
     {unavailable && <p role="status"><UiText text="Artwork is unavailable. You can still generate your report." /></p>}
   </div>;
 }

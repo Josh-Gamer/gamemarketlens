@@ -1,5 +1,7 @@
 .gml-skip { position: fixed; top: -5rem; left: 1rem; z-index: 100; padding: .8rem 1rem; background: white; }
 .gml-skip:focus { top: 1rem; }
+.gml-root > main { flex: 1 0 auto; min-width: 0; }
+.gml-root > header, .gml-root > footer { flex: 0 0 auto; }
 /* Route announcements focus headings, which are not interactive controls. */
 .gml-root :where(h1,h2)[tabindex="-1"]:focus { outline: none; }
 .gml-site-header { background: var(--gml-night); color: #edf6f5; border-bottom: 1px solid var(--gml-night-border); }

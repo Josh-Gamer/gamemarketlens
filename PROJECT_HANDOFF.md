@@ -6,6 +6,18 @@ This is a rolling snapshot, not an append-only history. Start with [AGENTS](AGEN
 
 ## Fresh authority and baseline
 
+October8: [stable loading and page frame](docs/project/stable-loading-layout.md)
+adds shared accessible activity cards and a viewport-filling normal-flow footer.
+Same-session Library network failures retain verified rows/filter with manual
+recovery; saved strategic reading survives a session check while actions remain
+protected. Final affected selections25/12/23 and protected build pass; earlier
+failures retained. Synthetic browser EN/CN/TW,320/390/640,keyboard/focus,print,
+reduced motion/forced colors and user-confirmed native Chrome200% pass.
+Feature codex/stable-loading-layout from main5c5f4bf is ready for direct delivery;
+actual material CI and Render readback pending. No live provider/SQL/config or
+formal PDF artifact rerun. Production stays SC18/max2/USD7; overall Goal incomplete.
+Public policy, administrator capability, unified A–D and separate E remain open.
+
 October7: [bounded automatic cost recovery](docs/project/automatic-model-recovery.md)
 implements SC20/r1ar0051, default disabled, from main25544ca815b8238da4753a005fd3e27a17696446.
 Four single-use stored-response GET leases maximum within24 hours; full unknown

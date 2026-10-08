@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState } from "react";
 import Button from "./components/ui/button";
+import { ActivityStatus } from "./components/ActivityStatus";
 import TextField from "./components/ui/input";
 import { EnvelopeMessages } from "./EnvelopeMessages";
 import { useInterfaceLanguage } from "./i18n/InterfaceLanguage";
@@ -123,7 +124,7 @@ export function SteamPurchaseReview({ identity, active, locked, onBusy, onConfir
         }}>{t("cancel")}</Button>
       </div>
     </section>}
-    {pending && <p role="status">{t("pending")}</p>}
+    {pending && <ActivityStatus compact>{t("pending")}</ActivityStatus>}
     <EnvelopeMessages label={t("messages")} errors={errors} warnings={[]} />
   </details>;
 }

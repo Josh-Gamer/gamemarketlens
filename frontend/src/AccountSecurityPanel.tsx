@@ -1,4 +1,5 @@
 import Button from "./components/ui/button";
+import { ActivityStatus } from "./components/ActivityStatus";
 import type { AccountOperation } from "./accountSession";
 import type { InventoryData, SessionSummary } from "./bffWire";
 import { AccountTime, AccountTimeZone, LoginBrowserDetails } from "./AccountPresentation";
@@ -45,7 +46,7 @@ export function AccountSecurityPanel({ summary, researchPolicy, disabled, invent
       <summary><UiText text="Other login management" /></summary>
       <p><UiText text="Review logins in other browsers, or sign out everywhere if you left your account open elsewhere." /></p>
       <Button type="button" disabled={disabled || inventoryBusy} onClick={onLoad}><UiText text="Show or refresh logins" /></Button>
-      {inventoryBusy ? <p role="status"><UiText text="Loading login records…" /></p> : null}
+      {inventoryBusy ? <ActivityStatus compact><UiText text="Loading login records…" /></ActivityStatus> : null}
       {inventoryError ? <p role="alert"><UiText text={inventoryError} /></p> : null}
       {otherLogins ? otherLogins.length ? <ul className={styles.sessions}>{otherLogins.map(item =>
         <li key={item.session_id}>

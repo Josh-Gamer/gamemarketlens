@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import Button from "./components/ui/button";
+import { ActivityStatus } from "./components/ActivityStatus";
 import { SteamIdentityReview } from "./SteamIdentityReview";
 import { SteamPurchaseReview } from "./SteamPurchaseReview";
 import type { JointIdentity } from "./jointReport";
@@ -166,7 +167,7 @@ export function JointSteamSupplementPanel({ identity, active, locked, previousRe
       <Button disabled={!canCancel} onClick={() => void act("cancel")}><UiText text={"Cancel supplement"} /></Button>
     </>}
     {stage === "received" && <Button variant="contained" disabled={!available} onClick={() => void act("generate")}><UiText text={"Generate new report with supplement"} /></Button>}
-    <p role="status">{stage === "preparing" ? <UiText text={"Preparing supplement…"} /> : stage === "generating" ? <UiText text={"Report generating… Saving is not yet confirmed."} /> : <UiText text={note} />}</p>
+    {(busy || note) && <ActivityStatus compact busy={busy}>{stage === "preparing" ? <UiText text={"Preparing supplement…"} /> : stage === "generating" ? <UiText text={"Report generating… Saving is not yet confirmed."} /> : <UiText text={note} />}</ActivityStatus>}
     </UiElement>
     </details>}
     {marker && active && !locked && <div hidden id="gmi-steam-page-handoff-marker"

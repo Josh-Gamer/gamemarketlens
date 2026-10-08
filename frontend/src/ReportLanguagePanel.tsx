@@ -1,4 +1,5 @@
 import Button from "./components/ui/button";
+import { ActivityStatus } from "./components/ActivityStatus";
 import { useRef } from "react";
 import { RequestReference } from "./components/RequestReference";
 import { RESEARCH_ERROR_MESSAGES } from "./bffWire";
@@ -61,9 +62,9 @@ export function ReportLanguagePanel({ original, store, enabled, idPrefix }: {
       </Button>)}
     </div>
     <p className={styles.explanation}><UiText text="All language versions use the same saved research and count as one report. Switching a saved version does not call the model." /></p>
-    <p role="status" tabIndex={-1} className={styles.status}><UiText text={status} />
+    <ActivityStatus compact busy={checking} tabIndex={-1}><UiText text={status} />
       {entry?.failure && <RequestReference id={entry.failure.diagnostic?.requestId} />}
-    </p>
+    </ActivityStatus>
     {historical && <p><UiText text="You are reading an earlier saved translation. PDF export uses this version." /></p>}
     <div className={styles.actions}>
       {data?.add_allowed && <Button type="button" variant="contained"

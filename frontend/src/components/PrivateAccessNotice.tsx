@@ -4,6 +4,7 @@ import { LockKeyhole } from "lucide-react";
 import { useAccountSession } from "../AccountSessionBoundary";
 import type { AccountSession } from "../accountSession";
 import { buttonVariants } from "./ui/button";
+import { ActivityStatus } from "./ActivityStatus";
 import { UiText } from "../i18n/InterfaceLanguage";
 
 export function PrivateAccessNotice() {
@@ -19,7 +20,8 @@ function AccountAccessNotice({ account }: { account: AccountSession }) {
     <LockKeyhole size={32} aria-hidden="true" />
     <p className="gml-kicker"><UiText text={"Your private research workspace"} /></p>
     <h1 id="page-heading" tabIndex={-1}>{checking ? <UiText text={"Checking your session."} /> : unavailable ? <UiText text={"Access could not be confirmed."} /> : <UiText text={"Bring your research into focus."} />}</h1>
-    <p>{checking ? <UiText text={"Your private workspace will appear after the session check completes."} /> : unavailable ? <UiText text={"Use Retry session check above when you are ready. An unavailable check does not mean that your session has expired."} /> : <UiText text={"Sign in to an activated account to open your saved reports. Research access and source permissions are confirmed separately."} />}</p>
+    {checking ? <ActivityStatus><UiText text={"Your private workspace will appear after the session check completes."} /></ActivityStatus>
+      : <p>{unavailable ? <UiText text={"Use Check login status above when you are ready. An unavailable check does not mean that your session has expired."} /> : <UiText text={"Sign in to an activated account to open your saved reports. Research access and source permissions are confirmed separately."} />}</p>}
     {!checking && <Link to="/account" className={buttonVariants({ variant: "outline" })}><UiText text={"Account & access help"} /></Link>}
   </section>;
 }

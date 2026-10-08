@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import Button from "./components/ui/button";
 import { RequestReference } from "./components/RequestReference";
+import { ActivityStatus } from "./components/ActivityStatus";
 import { UiText } from "./i18n/InterfaceLanguage";
 import { useReportWorkflow, type ReportSummaryPresentation } from "./reportWorkflow";
 import type { ReportLanguage } from "./reportLanguage";
@@ -52,7 +53,8 @@ export function useStrategy(reportId: string, enabled: boolean) {
     } catch { if (!controller.signal.aborted) setUnconfirmed(true); }
     finally { if (pending.current === controller) { pending.current = null; setBusy(false); } }
   }
-  return { data: enabled && workflow.current() && data?.report_id === reportId ? data : null,
+  // Same-account checks suspend actions; only epoch invalidation removes saved reading.
+  return { data: enabled && workflow.inFlight() && data?.report_id === reportId ? data : null,
     busy, unconfirmed: enabled && unconfirmed, notice: enabled ? notice : null, run };
 }
 export function StrategyResearch({ state, reportId, language, enabled }: {
@@ -67,7 +69,7 @@ export function StrategyResearch({ state, reportId, language, enabled }: {
   const [cursor, setCursor] = useState<string | null>(null);
   const [selection, setSelection] = useState<{ id: string; role: Exclude<StrategyRole, "target">; reason: string }[]>([]);
   const [preparing, setPreparing] = useState(false), [failed, setFailed] = useState(false);
-  const status = useRef<HTMLParagraphElement>(null), focusAfterSubmission = useRef(false);
+  const status = useRef<HTMLDivElement>(null), focusAfterSubmission = useRef(false);
   useEffect(() => {
     if (busy || preparing || !focusAfterSubmission.current) return;
     focusAfterSubmission.current = false;
@@ -120,9 +122,10 @@ export function StrategyResearch({ state, reportId, language, enabled }: {
     } catch { if (!controller.signal.aborted) setFailed(true); }
     finally { if (pending.current === controller) { pending.current = null; setPreparing(false); } }
   }
-  if (!data && !unconfirmed) return null;
+  if (!data && !unconfirmed) return busy ? <ActivityStatus compact>{t(
+    "Reading saved strategic analysis…", "正在读取已保存的战略分析…", "正在讀取已儲存的策略分析…")}</ActivityStatus> : null;
   if (data?.state === "closed" && !data.analysis) return null;
-  const unavailable = !enabled || busy || preparing;
+  const unavailable = !enabled || !workflow.current() || busy || preparing;
   const latest = data?.analysis;
   return <section className={styles.panel} aria-label={t("Strategic research", "战略研究", "策略研究")}>
     <h3>{t("Strategic research", "战略研究", "策略研究")}</h3>
@@ -137,7 +140,10 @@ export function StrategyResearch({ state, reportId, language, enabled }: {
         {latest.scope.subjects.map(s => <p key={s.subject_id}>{s.title} · {s.role} · {s.selection_reason}</p>)}
         <p>Analysis SHA-256: {latest.analysis_sha256}</p>
       </details></>}
-    <p ref={status} role="status" tabIndex={-1}>{busy || preparing ? t("Working…", "处理中…", "處理中…") : notice ?
+    {(busy || preparing || notice || unconfirmed || failed ||
+      data?.state === "uncertain" || data?.state === "failed" || data?.state === "completed") && <ActivityStatus
+      ref={status} compact busy={busy || preparing} tabIndex={-1}>{busy || preparing ? t(
+      "Processing strategic research…", "正在处理战略研究…", "正在處理策略研究…") : notice ?
       <><UiText text={notice.message} /><RequestReference id={notice.requestId} /></> : unconfirmed || failed ?
       t("The result could not be confirmed. Read saved status before another submission.", "结果尚未确认。再次提交前请读取保存状态。", "結果尚未確認。再次提交前請讀取儲存狀態。") :
       data?.state === "uncertain" && data.execution_available ? t(
@@ -149,7 +155,7 @@ export function StrategyResearch({ state, reportId, language, enabled }: {
         "用量尚未確認，費用預留繼續保留。隔離結束後，請讀取儲存狀態確認能否發起新分析；費用對帳另行處理。") :
       data?.state === "failed" ? t("The latest attempt failed. Any previous saved analysis remains readable.",
         "最近一次尝试失败，已有保存分析仍可阅读。", "最近一次嘗試失敗，已有儲存分析仍可閱讀。") :
-      data?.state === "completed" ? t("Saved strategic analysis ready.", "已保存的战略分析已就绪。", "已儲存的策略分析已就緒。") : ""}</p>
+      data?.state === "completed" ? t("Saved strategic analysis ready.", "已保存的战略分析已就绪。", "已儲存的策略分析已就緒。") : ""}</ActivityStatus>}
     {data?.cost && <div>
       <p>{data.cost.synthetic ? t("Synthetic accounting", "合成费用核算", "合成費用核算") : "USD"} ·
         {" "}{t("Initial maximum reservation", "初始最高预留", "初始最高預留")}: {data.cost.reserved / 1e9}</p>

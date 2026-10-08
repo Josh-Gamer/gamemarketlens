@@ -127,6 +127,7 @@ it("prepares the chosen game once, focuses the review and makes no generation re
   await waitFor(() => expect(document.getElementById("trial-preparation-heading")).toHaveFocus());
   expect(screen.getByText("Game identity verified")).toBeVisible();
   expect(screen.getAllByText("No verified binding")).toHaveLength(5);
+  expect(screen.queryByText("Game verified. Review available sources before generating.")).not.toBeInTheDocument();
   expect(screen.queryByText(/Trial ends at/)).not.toBeInTheDocument();
   expect(screen.getByText("Identity verification valid until")).toBeInTheDocument();
   expect(screen.getByRole("button", { name: "Generate report" })).toBeEnabled();

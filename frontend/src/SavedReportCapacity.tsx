@@ -1,4 +1,5 @@
 import Button from "./components/ui/button";
+import { ActivityIndicator } from "./components/ActivityStatus";
 import { useReportWorkflow } from "./reportWorkflow";
 import { UiElement, UiText } from "./i18n/InterfaceLanguage";
 
@@ -17,7 +18,7 @@ export function SavedReportCapacity({ onManage, managing = false }: { onManage: 
         {capacity.limit !== null && capacity.count >= capacity.limit && <UiText text={capacity.count > capacity.limit
           ? " Reduce saved reports to fewer than five before creating a new one."
           : " Delete a saved report before creating a new one."} />}
-      </> : <UiText text={message} />}</p>
+      </> : <>{(capacity.status === "loading" || capacity.status === "idle") && <ActivityIndicator />}<UiText text={message} /></>}</p>
       <div className="gml-action-row"><Button type="button" disabled={!workflow.current() || capacity.status === "loading"}
         onClick={() => workflow.refreshCapacity()}><UiText text={"Refresh saved reports"} /></Button>
       <Button type="button" disabled={!workflow.current()} aria-pressed={managing} onClick={onManage}><UiText text={managing ? "Done managing" : "Manage saved reports"} /></Button></div>

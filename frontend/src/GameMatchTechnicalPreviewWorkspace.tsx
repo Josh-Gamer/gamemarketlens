@@ -9,6 +9,7 @@ import {
 } from "react";
 
 import Button from "./components/ui/button";
+import { ActivityStatus } from "./components/ActivityStatus";
 import { Card, Typography } from "./components/ui/surface";
 
 import { isAbortError } from "./api";
@@ -650,7 +651,8 @@ export function GameResearchWorkspace({
       if (reply.data) {
         setJointIdentity(reply.data);
         setState("completed");
-        setAnnouncement("Game verified. Review available sources before generating.");
+        // The preparation region owns the verified state and subsequent execution feedback.
+        setAnnouncement("");
       } else {
         setState("failed");
         setAnnouncement("Game preparation failed. No report was generated.");
@@ -1312,9 +1314,11 @@ export function GameResearchWorkspace({
         onInspect={inspectReportEvidence}
         onTabChange={changeReportTab}
       /> : null}
-    <p aria-live="polite" className={styles.announcement} data-state={announcement ? "populated" : "empty"} role="status">
-      <UiText text={announcement} />
-    </p>
+    <div className={styles.announcement} data-state={announcement ? "populated" : "empty"}>
+      {announcement && <ActivityStatus compact busy={identityBusy || reportState === "pending" || steamRunStatus === "running"}>
+        <UiText text={announcement} />
+      </ActivityStatus>}
+    </div>
   </section>;
 }
 

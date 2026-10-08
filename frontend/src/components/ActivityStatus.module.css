@@ -1,0 +1,20 @@
+.card, .compact {
+  display: flex;
+  align-items: flex-start;
+  gap: .75rem;
+  min-inline-size: 0;
+  padding: 1.25rem;
+  border: 1px solid var(--gml-line);
+  border-radius: .65rem;
+  background: var(--gml-paper-raised);
+  color: var(--gml-ink);
+  overflow-wrap: anywhere;
+}
+.compact { padding: .75rem 1rem; font-size: .875rem; }
+.content { min-inline-size: 0; }
+.content > p { margin: .35rem 0 0; color: var(--gml-muted); }
+.indicator, .info { flex: 0 0 auto; color: var(--gml-cyan-deep); margin-block-start: .2em; }
+.indicator { animation: activity-spin 1.4s linear infinite; }
+@keyframes activity-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .indicator { animation: none; } }
+@media (forced-colors: active) { .card, .compact { border-color: CanvasText; } }

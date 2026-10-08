@@ -5,6 +5,7 @@ import { TRANSPORT_MESSAGES } from "../transportDiagnostics";
 import { RequestReference } from "./RequestReference";
 import { canRequestPresentation, notePresentationAttempt, presentationOutcome } from "../presentationAttempts";
 import { GameVisual } from "./GameVisual";
+import { ActivityIndicator } from "./ActivityStatus";
 import { acquirePresentationTurn } from "../presentationScheduling";
 import Button from "./ui/button";
 import { UiText, UiElement } from "../i18n/InterfaceLanguage";
@@ -110,7 +111,7 @@ export function PrivateGameVisual({ title, reportId, enabled, compact = false }:
   }, [account, reportId, attemptKey, enabled, load, session?.status, session?.epoch]);
   return <div className={compact ? "gml-private-visual gml-private-visual-compact" : "gml-private-visual"} aria-busy={busy || undefined}>
     <UiElement as={GameVisual} textProps={["credit"]} title={title} compact={compact} thumbnail={compact} src={enabled ? resource?.url : undefined} kind={resource?.kind} synthetic={resource?.synthetic} credit="IGDB presentation image · research coverage unchanged" />
-    {!compact && account && reportId && !resource && !unavailable && <Button variant="ghost" size="small" disabled={!enabled || busy} focusableWhenDisabled={enabled && busy} onClick={() => void load()}>{busy ? <UiText text={"Loading permitted artwork…"} /> : <UiText text="Check artwork availability" />}</Button>}
+    {!compact && account && reportId && !resource && !unavailable && <Button variant="ghost" size="small" disabled={!enabled || busy} focusableWhenDisabled={enabled && busy} onClick={() => void load()}>{busy ? <><ActivityIndicator /><UiText text={"Loading permitted artwork…"} /></> : <UiText text="Check artwork availability" />}</Button>}
     {!compact && note && <p role="status"><UiText text={note} /><RequestReference id={requestId} /></p>}
   </div>;
 }

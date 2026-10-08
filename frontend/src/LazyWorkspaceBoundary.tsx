@@ -8,9 +8,9 @@ import {
 } from "react";
 
 import Button from "./components/ui/button";
+import { ActivityStatus } from "./components/ActivityStatus";
 import { Card, Typography } from "./components/ui/surface";
 
-import shellStyles from "./styles/app-shell.module.css";
 import buttonStyles from "./styles/shared/button.module.css";
 import cardStyles from "./styles/shared/card.module.css";
 import { UiText } from "./i18n/InterfaceLanguage";
@@ -55,15 +55,9 @@ function ResolvedWorkspace({
 }
 
 function WorkspaceLoading({ label }: { label: string }) {
-  return <Card
-    aria-busy="true"
-    aria-live="polite"
-    className={[cardStyles.panel, shellStyles.resultLoading].join(" ")}
-    component="section"
-    role="status"
-  >
-    <Typography component="p"><UiText text={"Loading "} /><UiText text={label} />…</Typography>
-  </Card>;
+  return <ActivityStatus>
+    <UiText text={"Loading "} /><UiText text={label} />…
+  </ActivityStatus>;
 }
 
 function WorkspaceLoadError({

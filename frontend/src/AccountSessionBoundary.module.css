@@ -9,9 +9,6 @@
 .unavailableToolbar > p { flex: 1 1 24rem; min-inline-size: 0; }
 .unavailableToolbar > button { flex: 0 0 auto; }
 .checkingStatus { display: inline-flex; align-items: center; gap: .65rem; color: var(--gml-muted); }
-.checkingIcon { flex: 0 0 auto; color: var(--gml-cyan-deep); animation: checking-spin 1.4s linear infinite; }
-@keyframes checking-spin { to { transform: rotate(360deg); } }
-@media (prefers-reduced-motion: reduce) { .checkingIcon { animation: none; } }
 .statusTitle { display: block; font-weight: 650; font-size: .9rem; line-height: 1.5; }
 .statusDetail { display: block; margin-block-start: .2rem; color: var(--gml-muted); font-size: .84rem; line-height: 1.6; }
 .securityGrid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; margin-block-start: 1.5rem; }

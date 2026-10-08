@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState } from "react";
 import Button from "./components/ui/button";
+import { ActivityStatus } from "./components/ActivityStatus";
 import TextField from "./components/ui/input";
 import { EnvelopeMessages } from "./EnvelopeMessages";
 import { UiElement, UiText } from "./i18n/InterfaceLanguage";
@@ -88,7 +89,7 @@ export function SteamIdentityReview({ identity, active, locked, onBusy, onConfir
         <Button disabled={pending} onClick={() => { restore.current = true; setReview(null); setConfirmed(false); setErrors([]); }}><UiText text={"Cancel"} /></Button>
       </div>
     </section> : null}
-    {pending && <p role="status"><UiText text={"Verifying source record…"} /></p>}
+    {pending && <ActivityStatus compact><UiText text={"Verifying source record…"} /></ActivityStatus>}
     <UiElement as={EnvelopeMessages} textProps={["label"]} label="Source verification messages" errors={errors} warnings={[]} />
   </details>;
 }

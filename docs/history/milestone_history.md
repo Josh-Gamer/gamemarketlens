@@ -2,6 +2,17 @@
 
 Status: bounded historical entries and compatibility navigation. The [handoff](../../PROJECT_HANDOFF.md) owns current adopted facts. Historical approvals/windows cannot be inherited.
 
+## October8 UTC — Stable activity feedback and page frame
+
+[Primary record](../project/stable-loading-layout.md): shared operation-specific
+activity cards, normal-flow viewport footer, same-session read preservation and
+explicit manual recovery. Final25/12/23 affected cases and protected build pass;
+initial failures retained. Synthetic three-language responsive, keyboard/focus,
+media/print and user-confirmed native Chrome200% acceptance pass. Direct delivery
+from5c5f4bf pending actual material CI/deployment readback. No provider call/SQL,
+new dependencies or formal PDF artifact claim; SC18/max2/USD7 unchanged.
+Overall Goal remains incomplete; public policy/admin/A–D/E not closed.
+
 ## October7 UTC — Finite automatic cost verification
 
 [Primary record](../project/automatic-model-recovery.md): SC20/r1ar0051, disabled

@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState } from "react";
 import Button from "./components/ui/button";
+import { ActivityStatus } from "./components/ActivityStatus";
 import type { JointIdentity } from "./jointReport";
 import { nativeProviderId, type NativeReview, type ReviewProvider } from "./nativeSourceReview";
 import { useReportWorkflow } from "./reportWorkflow";
@@ -91,7 +92,7 @@ export function NativeSourcePanel({ identity, active, locked, onBusy, onConfirme
         <Button disabled={pending} onClick={() => { returnFocus.current = true; setReview(null); setConfirmed(false); setErrors([]); }}><UiText text={"Cancel"} /></Button>
       </div>
     </section>}
-    {pending && <p role="status"><UiText text={"Verifying source record…"} /></p>}
+    {pending && <ActivityStatus compact><UiText text={"Verifying source record…"} /></ActivityStatus>}
     <UiElement as={EnvelopeMessages} textProps={["label"]} label="Source verification messages" errors={errors} warnings={[]} />
   </details>;
 }

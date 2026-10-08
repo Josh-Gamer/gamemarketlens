@@ -10,6 +10,22 @@ Status: current workflow guide. Hosted access is controlled; public registration
 6. Regenerate only the exact saved scope through explicit reauthorization. A child has a new generation and immutable parent/root linkage; changed inputs require a new root.
 7. Ordinary accounts default to five shared active root/child slots across supported families; the eight designated [test accounts](../project/test-account-product-policy.md) have unlimited saved-report capacity. In **Library**, **Manage saved reports** shows Delete beside each Open action; **Done managing** hides those actions. Deleting still requires confirmation of the named report; cancellation returns focus and success refreshes capacity. From **Research**, Manage opens Library. There is no automatic eviction. Deletion semantics retain tombstone/cost/audit duties and do not promise secure erase or full account closure.
 
+## Loading and connection states
+
+A local loading card describes the actual operation while keeping the public
+navigation, title and footer. Short pages fill the viewport; the footer follows
+long content without covering it. Saved reports, Evidence and strategic figures
+remain readable during an ordinary same-account check, with dependent actions
+temporarily disabled. Account-security controls retain their stricter hidden
+state. A changed or invalid identity clears private content.
+
+If Library refresh loses the network or times out, previously verified rows stay
+visible with an explicit stale-list notice and **Refresh**. This does not confirm
+current capacity or renew access. Invalid data and loss of authorization are not
+treated as safe refresh failures. Loading, language, research and PDF messages keep
+their own meanings. A timeout is not proof that dispatched work stopped, and no
+status display automatically retries research or translation.
+
 ## Private research access
 
 The private profile admits explicitly authorized existing accounts. Search any

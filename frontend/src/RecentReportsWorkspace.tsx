@@ -19,6 +19,7 @@ import type { AutomaticReportResultTab } from "./AutomaticResearchReportResult";
 import { EnvelopeMessages } from "./EnvelopeMessages";
 import { JointReportWorkspace } from "./JointReportWorkspace";
 import { LibraryReportRow } from "./components/LibraryReportRow";
+import { ActivityStatus } from "./components/ActivityStatus";
 import styles from "./RecentReportsWorkspace.module.css";
 // History state below is a rendering model; transport-specific detail stays tagged.
 import buttonStyles from "./styles/shared/button.module.css";
@@ -145,6 +146,8 @@ export function RecentReportsWorkspace({ active = true, managing = false, reques
       const envelope = await listAutomaticReportHistory(controller.signal, false, after);
       if (!mounted.current || !activeWorkspace.current ||
           sequence !== listSequence.current) return;
+      const retainPrevious = previous && !envelope.data && workflowCurrent() && envelope.errors.length > 0 &&
+        envelope.errors.every(error => ["service_unavailable", "response_timeout", "network_unavailable"].includes(error.category));
       if (reason === "more" && previous) {
         if (envelope.data && !envelope.data.nextCursor && document.activeElement === loadMoreControl.current) {
           pendingPageFocus.current = envelope.data.reports.map(report => report.id);
@@ -152,10 +155,12 @@ export function RecentReportsWorkspace({ active = true, managing = false, reques
         setListEnvelope(envelope.data ? {
           ...envelope, data: { ...envelope.data, reports: [...previous.reports, ...envelope.data.reports] }
         } : { ...envelope, data: previous });
+        if (retainPrevious) setAnnouncement("The list could not be refreshed. Previously loaded reports remain visible.");
         if (envelope.data) setAnnouncement({ text: "{count} more reports loaded.", values: { count: envelope.data.reports.length } });
         return;
       }
-      setListEnvelope(envelope);
+      setListEnvelope(retainPrevious ? { ...envelope, data: previous } : envelope);
+      if (retainPrevious) setAnnouncement("The list could not be refreshed. Previously loaded reports remain visible.");
       if (!envelope.data) return;
       const reports = envelope.data.reports;
       const selected = activeReportIdentity.current;
@@ -407,9 +412,11 @@ export function RecentReportsWorkspace({ active = true, managing = false, reques
       >{loadingList ? <UiText text={"Refreshing"} /> : <UiText text={"Refresh"} />}</Button>
     </div>
 
-    <div aria-live="polite" className={styles.announcement} role="status">
-      <UiText text={announcement || (loadingList ? "Loading recent reports." : loadingDetail
-        ? "Opening saved report." : deleting ? "Deleting saved report." : "")} />
+    <div className={styles.announcement}>
+      {!loadingDetail && (loadingList || deleting || announcement) && <ActivityStatus compact busy={loadingList || deleting}>
+        <UiText text={loadingList ? "Loading recent reports."
+          : deleting ? "Deleting saved report." : announcement} />
+      </ActivityStatus>}
     </div>
     {cleanupPending ? <CleanupPendingNotice /> : null}
     <UiElement as={SafeEnvelopeMessages} textProps={["label"]} envelope={listEnvelope} label="Recent report history messages" />
@@ -469,9 +476,9 @@ export function RecentReportsWorkspace({ active = true, managing = false, reques
         <UiElement as={"nav"} textProps={["aria-label"]} aria-label="Recent report detail navigation" className={styles.detailNavigation}>
           <Button onClick={backToList} type="button" variant="outlined"><UiText text={"Back to recent reports"} /></Button>
         </UiElement>
-        {selectedReportId && loadingDetail ? <Card className={cardStyles.panel} component="section">
-          <Typography component="p"><UiText text={"Opening saved report…"} /></Typography>
-        </Card> : null}
+        {selectedReportId && loadingDetail ? <ActivityStatus>
+          <UiText text={"Opening saved report…"} />
+        </ActivityStatus> : null}
         <UiElement as={SafeEnvelopeMessages} textProps={["label"]} envelope={detailEnvelope} label="Saved report detail messages" />
         {detail && selectedSummary ? <>
           <HistoricalAutomaticResearchReportResult

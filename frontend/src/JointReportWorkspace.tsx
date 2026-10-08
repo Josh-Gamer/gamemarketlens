@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import Button from "./components/ui/button";
+import { ActivityStatus } from "./components/ActivityStatus";
 import { Card } from "./components/ui/surface";
 import { Dialog, DialogTitle, DialogContent, DialogActions } from "./components/ui/dialog";
 import { useReportWorkflow, type ReportHistoryDetail, type WorkflowReply, type ReportCapture } from "./reportWorkflow";
@@ -133,7 +134,7 @@ export function JointReportWorkspace({ identity, parent, active = true, onReport
         <Button ref={generateButton} variant="contained" disabled={!active || pending || supplementBusy || sameScopeUnavailable || !!access || !workflow.canGenerate()} onClick={() => setConfirm(true)}>
           {pending ? <UiText text={"Generating report…"} /> : <UiText text={"Create same-scope report"} />}
         </Button>
-        <p role="status">{pending ? <UiText text={"Collecting bounded evidence and preparing one joint report…"} /> : ""}</p>
+        {pending && <ActivityStatus compact><UiText text={"Collecting bounded evidence and preparing one joint report…"} /></ActivityStatus>}
       </>}
       {reply && <UiElement as={EnvelopeMessages} textProps={["label"]} label="Joint report messages" errors={reply.errors} warnings={reply.warnings} />}
       {insufficient && <UiElement as={"section"} textProps={["aria-label"]} aria-label="Insufficient evidence">

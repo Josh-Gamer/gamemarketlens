@@ -9,6 +9,7 @@ import {
 } from "react";
 
 import Button from "./components/ui/button";
+import { ActivityStatus } from "./components/ActivityStatus";
 import { Card, Typography } from "./components/ui/surface";
 import { Dialog, DialogContent, DialogTitle } from "./components/ui/dialog";
 import { SessionConfirmation } from "./SessionConfirmation";
@@ -821,7 +822,7 @@ export function AutomaticResearchReportPresenter({
         </div>
       </details>
     </ProfileReportHeader>
-    {downloads.note ? <p role="status" aria-live="polite"><UiText text={downloads.note} /><RequestReference id={downloads.requestId} /></p> : null}
+    {downloads.note ? <ActivityStatus compact busy={downloads.busy}><UiText text={downloads.note} /><RequestReference id={downloads.requestId} /></ActivityStatus> : null}
     {preTabsContent}
     <UiElement as={"div"} textProps={["aria-label"]} aria-label="Automatic report views" className="gml-report-tabs" role="tablist">
       {RESULT_TABS.map((tab) => <button

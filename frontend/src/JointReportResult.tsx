@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { useInRouterContext } from "react-router";
 import { ReportLanguageRoute } from "./ReportLanguageRoute";
+import { ActivityStatus } from "./components/ActivityStatus";
 import Button from "./components/ui/button";
 import { Card } from "./components/ui/surface";
 import { useReportDownload, useReportWorkflow, type ReportCapture } from "./reportWorkflow";
@@ -162,7 +163,9 @@ function JointReportBody({ value, originalValue = value, translationNotice, pdfS
       <Button disabled={!enabled || readingOriginal || download.busy} onClick={() => void original("markdown")}><UiText text={"Download original Markdown"} /></Button>
       <Button disabled={!enabled || readingOriginal || download.busy} onClick={() => void original("json")}><UiText text={"Download original JSON"} /></Button>
     </div></details>
-    <p role="status"><UiText text={note || download.note} />{!note && <RequestReference id={download.requestId} />}</p>
+    {(readingOriginal || download.busy || note || download.note) && <ActivityStatus compact busy={readingOriginal || download.busy}>
+      <UiText text={note || download.note || "Verifying saved original…"} />{!note && <RequestReference id={download.requestId} />}
+    </ActivityStatus>}
     <UiElement as={"div"} textProps={["aria-label"]} role="tablist" aria-label="Joint report views" className="gml-report-tabs">
       {["report", "evidence", "markdown", "json"].map((name, i, all) => <button key={name}
         type="button" role="tab" id={idPrefix + "-tab-" + name} aria-selected={tab === name}
