@@ -5,8 +5,8 @@ import { AccountSessionProvider, PrivateWorkspace } from "./AccountSessionBounda
 import { AccountSession } from "./accountSession";
 import { BffTransport } from "./bffTransport";
 import { RecentReportsWorkspace } from "./RecentReportsWorkspace";
-import { StrategyResearch, useStrategy } from "./StrategyResearch";
-import { StrategySection } from "./StrategyReader";
+import { SavedStrategyReadError, useStrategy } from "./StrategyResearch";
+import { SavedStrategyScope, StrategySection } from "./StrategyReader";
 import { historyPage, pagedDetail, testRetention } from "./test/pagedHistoryFixture";
 import receipt from "./test/strategy-http.json";
 
@@ -47,9 +47,11 @@ function setup(override: (path: string) => Promise<Response> | undefined, strate
 }
 function SavedStrategy() {
   const state = useStrategy(receipt.data.report_id, true);
-  return <><StrategyResearch state={state} reportId={receipt.data.report_id} language="en" enabled />
-    {state.data?.analysis && <StrategySection value={state.data.analysis} language="en" prefix="saved"
-      section="pricing_and_promotions" onInspect={() => undefined} />}</>;
+  return <><SavedStrategyReadError state={state} language="en" enabled area="report" recoveryFocusId="reader" />
+    {state.data?.analysis && <div id="reader" tabIndex={-1}>
+      <SavedStrategyScope value={state.data.analysis} language="en" />
+      <StrategySection value={state.data.analysis} language="en" prefix="saved"
+        section="pricing_and_promotions" onInspect={() => undefined} /></div>}</>;
 }
 
 it.each(["network", "service"] as const)("preserves verified rows and filter after a %s refresh failure without replay", async kind => {
@@ -101,12 +103,13 @@ it.each(["same", "anonymous", "changed", "unavailable"] as const)(
     const table = await screen.findByRole("table");
     const scope = screen.getByText("Saved scope and version"); fireEvent.click(scope);
     const details = scope.closest("details")!;
-    const read = screen.getByRole("button", { name: "Read saved status" }); read.focus();
+    scope.focus();
+    expect(screen.queryByRole("button", { name: "Read saved status" })).not.toBeInTheDocument();
     const calls = fetcher.mock.calls.length;
     checking = true; let check!: Promise<void>;
     act(() => { check = account.check(); });
-    expect(table).toBeVisible(); expect(details.open).toBe(true); expect(read).toBeDisabled();
-    fireEvent.click(read);
+    expect(table).toBeVisible(); expect(details.open).toBe(true);
+    expect(scope).toHaveFocus();
     expect(fetcher.mock.calls.length).toBe(calls + 1);
     await act(async () => {
       pending.resolve(outcome === "unavailable" ? new Response("", { status: 503 }) :
@@ -117,7 +120,7 @@ it.each(["same", "anonymous", "changed", "unavailable"] as const)(
     });
     if (outcome === "same") {
       expect(screen.getByRole("table")).toBe(table); expect(details.open).toBe(true);
-      expect(read).toBeEnabled(); expect(read).toHaveFocus(); expect(strategyReads).toBe(1);
+      expect(scope).toHaveFocus(); expect(strategyReads).toBe(1);
     } else await waitFor(() => expect(table).not.toBeInTheDocument());
     expect(screen.getByRole("heading", { name: "Stable public shell" })).toBeVisible();
   });

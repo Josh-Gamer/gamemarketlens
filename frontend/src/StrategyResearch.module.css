@@ -1,9 +1,4 @@
-.panel, .section, .evidence { min-width: 0; overflow-wrap: anywhere; }
-.panel { border: 1px solid #bacdd7; border-radius: 12px; padding: clamp(12px, 3vw, 24px); margin: 20px 0; background: #f6fafc; color: #203c4b; }
-.panel label { display: grid; grid-template-columns: minmax(0, 1fr); gap: 5px; margin: 12px 0; }
-.panel input, .panel select, .panel textarea { box-sizing: border-box; min-width: 0; width: 100%; max-width: 100%; padding: 9px; border: 1px solid #8ba5b4; border-radius: 6px; font: inherit; background: white; color: #173647; }
-.panel fieldset { min-width: 0; margin: 14px 0; padding: 12px; }
-.actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+.section, .evidence { min-width: 0; overflow-wrap: anywhere; }
 .finding { border-left: 3px solid #527c8f; padding: 6px 16px; margin: 18px 0; }
 .eyebrow { font-size: .85rem; color: inherit; }
 .scope { font-size: .85rem; color: #456271; }
@@ -23,7 +18,7 @@
 .table th:last-child { width: 24%; }
 .references { display: inline-flex; flex-wrap: wrap; gap: 5px; max-width: 100%; }
 .references button { max-width: 100%; padding: 4px 7px; border: 1px solid #93acba; border-radius: 5px; background: #eef5f8; color: #17465d; font: inherit; font-size: .8rem; overflow-wrap: anywhere; cursor: pointer; }
-.panel :focus-visible, .section :focus-visible, .evidence :focus-visible { outline: 3px solid #1c668a; outline-offset: 3px; }
+.section :focus-visible, .evidence :focus-visible { outline: 3px solid #1c668a; outline-offset: 3px; }
 .evidence article { border-top: 1px solid #c7d5dd; padding: 16px 0; scroll-margin-top: 30px; }
 .evidence blockquote { margin: 12px 0; padding-left: 14px; border-left: 3px solid #b7cbd6; white-space: pre-wrap; }
 @media (max-width: 390px) {

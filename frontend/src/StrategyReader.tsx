@@ -80,9 +80,21 @@ export function StrategySection({ value, language, prefix, section, onInspect }:
     {figures.map(f => <Figure key={f.figure_id} figure={f} language={language} prefix={prefix} onInspect={onInspect} />)}
   </div>;
 }
+export function SavedStrategyScope({ value, language }: Pick<ReaderProps, "value" | "language">) {
+  const t = (en: string, cn: string, tw: string) => strategyText(language, en, cn, tw);
+  return <details><summary>{t("Saved scope and version", "已保存范围与版本", "已儲存範圍與版本")}</summary>
+    <p>{value.synthetic && <strong>{t("Synthetic verification · ", "合成验证数据 · ", "合成驗證資料 · ")}</strong>}
+      {value.generated_at} · {value.scope.purpose}</p>
+    <p>{value.scope.platform} / {value.scope.region} / {value.scope.as_of}</p>
+    {value.scope.subjects.map(s => <p key={s.subject_id}>{s.title} · {s.role} · {s.selection_reason}</p>)}
+    <p>{t("Rejected or undisplayable findings", "已拒绝或不可展示的结论", "已拒絕或不可展示的結論")}: {value.excluded_findings}</p>
+    <p>Analysis SHA-256: {value.analysis_sha256}</p>
+  </details>;
+}
 export function StrategyEvidence({ value, language, prefix, onNavigate }: ReaderProps & { onNavigate: (section: string) => void }) {
   const t = (en: string, cn: string, tw: string) => strategyText(language, en, cn, tw);
   return <section className={styles.evidence}><h3>{t("Strategic evidence", "战略分析证据", "策略分析證據")}</h3>
+    <SavedStrategyScope value={value} language={language} />
     <p>{t("Selected saved facts only; source wording is retained below. Retrieval time is not an event date.",
       "仅采用所选已保存事实；以下保留来源原文。抓取时间不等于事件发生时间。",
       "僅採用所選已儲存事實；以下保留來源原文。擷取時間不等於事件發生時間。")}</p>

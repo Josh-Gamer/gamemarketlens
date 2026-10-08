@@ -2,6 +2,17 @@
 
 Status: bounded historical entries and compatibility navigation. The [handoff](../../PROJECT_HANDOFF.md) owns current adopted facts. Historical approvals/windows cannot be inherited.
 
+## October8 UTC — Report-owned saved strategic reading
+
+[Primary record](../project/report-owned-strategy-reading.md): removes the
+ordinary independent strategic panel/form/status button. Automatic saved GET and
+version-bound PDF remain; local failure-only Retry recovers without new execution.
+Local66+10 affected cases, typecheck/builds and synthetic three-language responsive/
+keyboard/epoch/native Chrome200% checks pass; failures retained. Formal PDF
+artifacts NOT RERUN. Material CI/Git/deployment pending from173e57af on
+codex/report-owned-strategy-read. No schema/dependency/provider/config change.
+Next saved-image recovery; overall Goal and unified A–D remain incomplete.
+
 ## October8 UTC — Stable activity feedback and page frame
 
 [Primary record](../project/stable-loading-layout.md): shared operation-specific

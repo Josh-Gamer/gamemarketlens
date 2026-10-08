@@ -14,6 +14,8 @@ import { jointDetail } from "../src/test/jointFixture";
 import { completedLanguage, languageOriginal } from "../src/test/reportLanguageVersionsFixture";
 import { createGameIdentityMatchResolveData } from "../src/test/gameIdentityMatchFixture";
 import { JOINT_STREAMS } from "../src/jointReport";
+import type { StrategyData } from "../src/strategyWire";
+import strategyReceipt from "../src/test/strategy-http.json";
 import "../src/styles/game-market-lens.css";
 import "../src/styles/workspaces.css";
 import "../src/styles/interface-language.css";
@@ -23,6 +25,20 @@ window.fetch = async () => { throw new Error("External fetch prohibited in offli
 const saved = jointDetail(languageOriginal()), id = saved.summary.report_id;
 const sessionTime = Date.now();
 let sessionMode = "active", generation = 1, empty = false;
+let strategyMode = "closed";
+function savedStrategy() {
+  const data = structuredClone(strategyReceipt.data) as StrategyData;
+  data.report_id = id; data.original_sha256 = saved.artifacts.json.sha256;
+  const target = data.analysis!.scope.subjects[0];
+  target.original_report_id = id; target.original_sha256 = data.original_sha256;
+  data.analysis!.evidence.filter(e => e.subject_id === target.subject_id)
+    .forEach(e => { e.original_sha256 = data.original_sha256; });
+  if (strategyMode === "closed" || strategyMode === "not_requested")
+    Object.assign(data, { state: strategyMode, analysis: null, attempt_id: null, saved_attempt_id: null,
+      execution_available: strategyMode === "not_requested", cost: null });
+  else if (strategyMode === "running") Object.assign(data, { state: "running", execution_available: false });
+  return data;
+}
 let heldOperation = "session", outcome = "success";
 let release: (() => void) | null = null;
 const calls: string[] = [], listeners = new Set<() => void>();
@@ -72,8 +88,7 @@ class FixtureTransport extends BffTransport {
     else if (operation === "logout") data = { outcome: "completed", operation: "logout" };
     else if (operation === "sessionRevocationIntent" && (options.body as { action?: string })?.action === "read")
       data = { outcome: "empty", intent: null };
-    else if (operation === "reportStrategy") data = { report_id: id, original_sha256: saved.artifacts.json.sha256,
-      state: "closed", attempt_id: null, saved_attempt_id: null, execution_available: false, analysis: null, cost: null };
+    else if (operation === "reportStrategy") data = savedStrategy();
     else if (operation === "reportTranslation") data = completedLanguage(options.selection?.language ?? "en");
     else if (operation === "search") {
       const matches = createGameIdentityMatchResolveData();
@@ -111,7 +126,7 @@ class FixtureTransport extends BffTransport {
 const account = new AccountSession(new FixtureTransport({ kind: "protected", origin: "https://synthetic.example.invalid" }));
 function Controls() {
   const state = useSyncExternalStore(listener => { listeners.add(listener); return () => listeners.delete(listener); },
-    () => JSON.stringify({ heldOperation, outcome, sessionMode, generation, empty, pending: !!release, calls }));
+    () => JSON.stringify({ heldOperation, outcome, sessionMode, generation, empty, strategyMode, pending: !!release, calls }));
   return <details><summary>Offline fixture · controls</summary><div>
     <p>Synthetic data and transport. No live account, provider or model. Real product components.</p>
     <label>Hold next operation <select value={heldOperation} onChange={e => { heldOperation = e.target.value; notify(); }}>
@@ -120,6 +135,8 @@ function Controls() {
     <label>Held response <select value={outcome} onChange={e => { outcome = e.target.value; notify(); }}>
       {["success", "network", "timeout", "service", "invalid", "forbidden"].map(item => <option key={item}>{item}</option>)}</select></label>
     <button onClick={() => release?.()}>Finish held response</button>
+    <label>Saved analysis fixture <select value={strategyMode} onChange={e => { strategyMode = e.target.value; notify(); }}>
+      {["closed", "not_requested", "completed", "running"].map(item => <option key={item}>{item}</option>)}</select></label>
     <button onClick={() => void account.check()}>Check same account</button>
     <button onClick={() => { sessionMode = "anonymous"; void account.check(); notify(); }}>Anonymous account</button>
     <button onClick={() => { sessionMode = "active"; void account.check(); notify(); }}>Restore synthetic account</button>

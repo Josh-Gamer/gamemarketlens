@@ -26,6 +26,16 @@ treated as safe refresh failures. Loading, language, research and PDF messages k
 their own meanings. A timeout is not proof that dispatched work stopped, and no
 status display automatically retries research or translation.
 
+Saved strategic analysis loads automatically into the report and Evidence; there
+is no separate strategic creation form or saved-status confirmation step.
+Choose **Download PDF** directly after normal loading. A report with no saved
+analysis exports its original content; an existing analysis is bound to its saved
+version. Only a failed or timed-out read shows a local explanation and read-only
+**Retry** beside the affected report, Evidence or export area. Recovery removes
+that message without starting research or a model call. The
+[implementation and bounded verification](../project/report-owned-strategy-reading.md)
+retain the exact behavior and limits.
+
 ## Private research access
 
 The private profile admits explicitly authorized existing accounts. Search any

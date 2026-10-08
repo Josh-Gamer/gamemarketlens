@@ -6,6 +6,21 @@ This is a rolling snapshot, not an append-only history. Start with [AGENTS](AGEN
 
 ## Fresh authority and baseline
 
+October8: [report-owned strategic reading](docs/project/report-owned-strategy-reading.md)
+removes the independent panel, creation form and manual saved-status button.
+Normal loading/PDF automatically validate the saved version; only real read
+failures show regional read-only Retry, disappearing after recovery. Findings,
+figures, scope and Evidence remain; no-analysis originals retain PDF export.
+Final local66 unchanged affected cases plus10 new cases, typecheck and both
+builds pass; earlier selector/fixture/timeout failures retained. Synthetic
+EN/CN/TW,320/390/640,light/dark,keyboard/focus,epoch isolation and user-confirmed
+native Chrome200% acceptance pass. Formal PDF rendering evidence reused, not rerun.
+Feature codex/report-owned-strategy-read starts at173e57af; material CI/Git/
+deployment are pending. No provider/SQL/config/dependency change.
+Next: saved-image state classification and safe read-only recovery; first404
+cause unknown. Prior loading/footer evidence stays complete. Fees/public policy,
+gmltest3/fairness/admin/unified A–D/final dependency audit remain; Goal active/E separate.
+
 October8: [stable loading and page frame](docs/project/stable-loading-layout.md)
 adds shared accessible activity cards and a viewport-filling normal-flow footer.
 Same-session Library network failures retain verified rows/filter with manual

@@ -24,7 +24,7 @@ import { REPORT_LANGUAGE_NAMES, missingReaderTranslations } from "./reportLangua
 import { ReportLanguagePanel } from "./ReportLanguagePanel";
 import type { ReportLanguageSelection } from "./reportLanguageSelection";
 import { useInterfaceLanguage } from "./i18n/InterfaceLanguage";
-import { StrategyResearch, useStrategy } from "./StrategyResearch";
+import { SavedStrategyReadError, SavedStrategyAvailability, useStrategy } from "./StrategyResearch";
 import { StrategySection, StrategyEvidence, strategyText } from "./StrategyReader";
 
 type JointReportResultProps = {
@@ -131,16 +131,17 @@ function JointReportBody({ value, originalValue = value, translationNotice, pdfS
   return <Card component="section" className={styles.result} aria-labelledby={idPrefix + "-heading"} lang={value.reader_language ?? value.presentation?.language}>
     <ReportHeader value={value} saved={!!saved} headingId={idPrefix + "-heading"} enabled={enabled}
       reportId={saved?.summary.report_id ?? (capture?.kind === "protected" && capture.value.status === "saved" ? capture.value.report_id : undefined)}>
-      <div className={styles.actions}><Button variant="contained" disabled={!enabled || !pdfReady || !download.protectedMode || readingOriginal || download.busy ||
+      <div className={styles.actions}><Button id={idPrefix + "-pdf"} variant="contained" disabled={!enabled || !pdfReady || !download.protectedMode || readingOriginal || download.busy ||
         strategyEnabled && (!strategy.data || strategy.busy || strategy.unconfirmed)}
         onClick={() => void original("pdf")}><Download aria-hidden="true" /><UiText text={" Download PDF"} /></Button></div>
       <p className="gml-report-download-note"><UiText text={"A complete branded edition with sources and limitations. Exporting adds no model research and does not refresh facts. A downloaded file remains on your device after logout."} /></p>
       {capture?.kind === "protected" && capture.value.status === "saved" && <p><UiText text={"Saved to your history."} /></p>}
       {!download.protectedMode && <p><UiText text={"PDF export is available when you reopen a confirmed saved joint report in your account."} /></p>}
       {!pdfReady && <p><UiText text="PDF export for this language becomes available after its saved version is confirmed. The original report remains readable below." /></p>}
+      <SavedStrategyReadError state={strategy} language={strategyLanguage} enabled={strategyEnabled}
+        area="export" recoveryFocusId={idPrefix + "-pdf"} />
     </ReportHeader>
     {before}
-    <StrategyResearch state={strategy} reportId={originalValue.report.report_id} language={strategyLanguage} enabled={strategyEnabled} />
     {translationNotice}
     {!translationNotice && value.descriptor.report_language && !value.presentation && <p className="gml-status-banner">
       <UiText text={"Translation is not available yet. Showing the saved original text. Reopening this report does not start another model request."} />
@@ -177,6 +178,11 @@ function JointReportBody({ value, originalValue = value, translationNotice, pdfS
         }}><UiText text={name[0].toUpperCase() + name.slice(1)} /></button>)}
     </UiElement>
     <div role="tabpanel" id={idPrefix + "-panel"} aria-labelledby={idPrefix + "-tab-" + tab}>
+      {(tab === "report" || tab === "evidence") && <>
+        <SavedStrategyReadError state={strategy} language={strategyLanguage} enabled={strategyEnabled}
+          area={tab} recoveryFocusId={idPrefix + "-tab-" + tab} />
+        {!strategy.unconfirmed && <SavedStrategyAvailability data={strategy.data} language={strategyLanguage} evidence={tab === "evidence"} />}
+      </>}
       {tab === "report" && <div className="gml-report-reading">
         <UiElement as={"nav"} textProps={["aria-label"]} aria-label="Joint report contents" className="gml-report-toc"><h3><UiText text={"Contents · 14 sections"} /></h3>
           <ol>{r.sections.map((s) => <li key={s.section_id}>

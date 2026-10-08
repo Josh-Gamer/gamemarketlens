@@ -4,7 +4,7 @@ Start with the question you want to answer. **Current guides describe supported 
 
 | Reader / question | Start here |
 | --- | --- |
-| Where is the approved strategic research and chart expansion? | [R4/R6 strategic research](project/evidence-grounded-strategic-research.md): implemented A contract and local evidence; B–E retained; [handoff](../PROJECT_HANDOFF.md) owns delivery; production/live authority separate |
+| Where is the approved strategic research and chart expansion? | [R4/R6 strategic research](project/evidence-grounded-strategic-research.md): implemented A contract and local evidence; [report-owned reading and recovery](project/report-owned-strategy-reading.md); B–E retained; [handoff](../PROJECT_HANDOFF.md) owns delivery; production/live authority separate |
 | What does GMI do, and what is available? | [Product overview](../README.md), [positioning](product/positioning.md), [sources and limitations](product/source-support.md) |
 | How do I generate, read, save and manage a report? | [Report workflow](guides/report-workflow.md), [extension](../webextension/README.md), [extension branding/language acceptance](project/extension-brand-languages.md), [source-native Steam supplement](project/native-steam-supplement.md), [pre-generation Steam age decision](project/steam-access-choice.md) |
 | How do I run or review it locally? | [Local development](guides/local-development.md), [backend](../backend/README.md), [frontend](../frontend/README.md), [retained local data](guides/legacy/README.md) |
