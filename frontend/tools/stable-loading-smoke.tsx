@@ -3,6 +3,7 @@
 import { useSyncExternalStore } from "react";
 import { createRoot } from "react-dom/client";
 import App from "../src/App";
+import { savedSyntheticImage } from "./saved-image-fixture";
 import { AccountSession } from "../src/accountSession";
 import { AccountSessionProvider } from "../src/AccountSessionBoundary";
 import { AppearanceProvider } from "../src/appearance/Appearance";
@@ -26,6 +27,7 @@ const saved = jointDetail(languageOriginal()), id = saved.summary.report_id;
 const sessionTime = Date.now();
 let sessionMode = "active", generation = 1, empty = false;
 let strategyMode = "closed";
+let imageMode = "image_not_saved";
 function savedStrategy() {
   const data = structuredClone(strategyReceipt.data) as StrategyData;
   data.report_id = id; data.original_sha256 = saved.artifacts.json.sha256;
@@ -110,8 +112,17 @@ class FixtureTransport extends BffTransport {
     return { ok: true, data: envelope.data, warnings: [] };
   }
   override async presentation(...args: Parameters<BffTransport["presentation"]>): ReturnType<BffTransport["presentation"]> {
-    requireCurrent(args[1], args[2]); await hold("artwork"); requireCurrent(args[1], args[2]);
-    return { ok: false, failure: { code: "report_not_found", status: 404, outcomeUncertain: false } };
+    requireCurrent(args[1], args[2]);
+    const result = await hold("artwork"); requireCurrent(args[1], args[2]);
+    if (args[4] !== "saved") throw new Error("Only saved-image reads are allowed in this fixture");
+    record(args[3] === "thumbnail" ? "savedThumbnail" : "savedHero");
+    const code = result === "timeout" ? "response_timeout" : result === "network" ? "network_unavailable" : imageMode;
+    if (code !== "available" && code !== "decode" && code !== "short_display")
+      return { ok: false, failure: { code, status: code === "image_expired" ? 410 : code === "image_denied" || code === "image_changed" ? 409 : code.endsWith("not_found") || code === "image_not_saved" ? 404 : 503, outcomeUncertain: false } };
+    const lifetime = code === "short_display" ? 5000 : 300000;
+    return { ok: true, data: { bytes: code === "decode" ? new Uint8Array([0xff, 0xd8, 0xff, 0xd9]) : savedSyntheticImage(args[3] === "thumbnail"),
+      kind: args[3] === "thumbnail" ? "cover" : "artwork", synthetic: true,
+      expiresAt: new Date(Date.now() + lifetime).toISOString(), expiresMonotonic: performance.now() + lifetime }, warnings: [] };
   }
   override async preparationPresentation(...args: Parameters<BffTransport["preparationPresentation"]>): ReturnType<BffTransport["preparationPresentation"]> {
     requireCurrent(args[1], args[2]); record("preparationArtwork");
@@ -126,7 +137,7 @@ class FixtureTransport extends BffTransport {
 const account = new AccountSession(new FixtureTransport({ kind: "protected", origin: "https://synthetic.example.invalid" }));
 function Controls() {
   const state = useSyncExternalStore(listener => { listeners.add(listener); return () => listeners.delete(listener); },
-    () => JSON.stringify({ heldOperation, outcome, sessionMode, generation, empty, strategyMode, pending: !!release, calls }));
+    () => JSON.stringify({ heldOperation, outcome, sessionMode, generation, empty, strategyMode, imageMode, pending: !!release, calls }));
   return <details><summary>Offline fixture · controls</summary><div>
     <p>Synthetic data and transport. No live account, provider or model. Real product components.</p>
     <label>Hold next operation <select value={heldOperation} onChange={e => { heldOperation = e.target.value; notify(); }}>
@@ -137,6 +148,8 @@ function Controls() {
     <button onClick={() => release?.()}>Finish held response</button>
     <label>Saved analysis fixture <select value={strategyMode} onChange={e => { strategyMode = e.target.value; notify(); }}>
       {["closed", "not_requested", "completed", "running"].map(item => <option key={item}>{item}</option>)}</select></label>
+    <label>Saved image fixture <select value={imageMode} onChange={e => { imageMode = e.target.value; notify(); }}>
+      {["available", "image_not_saved", "report_not_found", "image_read_unavailable", "image_expired", "image_denied", "image_changed", "decode", "short_display"].map(item => <option key={item}>{item}</option>)}</select></label>
     <button onClick={() => void account.check()}>Check same account</button>
     <button onClick={() => { sessionMode = "anonymous"; void account.check(); notify(); }}>Anonymous account</button>
     <button onClick={() => { sessionMode = "active"; void account.check(); notify(); }}>Restore synthetic account</button>

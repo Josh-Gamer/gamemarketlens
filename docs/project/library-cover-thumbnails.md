@@ -7,6 +7,11 @@ actual material CI and existing deployment, then compact two-file status correct
 
 ## Behavior and boundaries
 
+October8 amendment: [saved-image recovery](saved-image-read-recovery.md) replaces
+only the old saved-image acquisition/remount suppression and retry presentation
+below. Confirmed absence still has no retry button; transient failures now have a
+local saved-only retry. All independent custody and permission constraints remain.
+
 Library rows now use independently authenticated presentation bytes. The exact
 POST query `view=thumbnail` selects verified cover, then artwork; absent images
 use one accessible missing-image icon. Existing report JSON/Markdown, ownership,

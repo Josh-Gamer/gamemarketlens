@@ -30,7 +30,7 @@ async function setup() {
         absolute_expires_at: new Date(now + 3600000).toISOString()
       } }, warnings: [], errors: []
     }), { headers: { "Content-Type": "application/json" } }));
-    expect(String(input)).toMatch(/^\/api\/v1\/reports\/report-\d{12}\/presentation(?:\?view=thumbnail)?$/);
+    expect(String(input)).toMatch(/^\/api\/v1\/reports\/report-\d{12}\/presentation\?read=saved(?:&view=thumbnail)?$/);
     return new Promise<Response>(finish => pending.push({ path: String(input), finish }));
   });
   vi.stubGlobal("fetch", fetcher);
@@ -52,7 +52,7 @@ it("bounds a visible five-row image burst to one request while retaining every r
   await act(async () => {});
   expect(pending).toHaveLength(1);
   for (let index = 0; index < ids.length; index++) {
-    expect(pending[index].path).toBe("/api/v1/reports/" + ids[index] + "/presentation?view=thumbnail");
+    expect(pending[index].path).toBe("/api/v1/reports/" + ids[index] + "/presentation?read=saved&view=thumbnail");
     await act(async () => pending[index].finish(image()));
     await screen.findByRole("img", { name: ids[index] + " · cover" });
     if (index + 1 < ids.length) await waitFor(() => expect(pending).toHaveLength(index + 2));
@@ -61,7 +61,7 @@ it("bounds a visible five-row image burst to one request while retaining every r
   expect(screen.getAllByRole("img", { name: / · cover$/ })).toHaveLength(5);
 });
 
-it("cancels unsent rows on navigation without replaying the interrupted dispatched row", async () => {
+it("cancels hidden rows and schedules bounded saved-only reads on reentry", async () => {
   const { pending, tree } = await setup();
   const view = render(tree());
   await act(async () => {});
@@ -71,14 +71,15 @@ it("cancels unsent rows on navigation without replaying the interrupted dispatch
   expect(pending).toHaveLength(1);
   view.rerender(tree());
   await waitFor(() => expect(pending).toHaveLength(2));
-  expect(pending[1].path).toContain(ids[1]);
-  for (let index = 1; index < ids.length; index++) {
-    await act(async () => pending[index].finish(image()));
+  expect(pending[1].path).toContain(ids[0]);
+  for (let index = 0; index < ids.length; index++) {
+    expect(pending[index + 1].path).toContain("?read=saved&view=thumbnail");
+    await act(async () => pending[index + 1].finish(image()));
     await screen.findByRole("img", { name: ids[index] + " · cover" });
-    if (index + 1 < ids.length) await waitFor(() => expect(pending).toHaveLength(index + 2));
+    if (index + 1 < ids.length) await waitFor(() => expect(pending).toHaveLength(index + 3));
   }
-  expect(pending.filter(item => item.path.includes(ids[0]))).toHaveLength(1);
-  expect(screen.queryByRole("img", { name: ids[0] + " · cover" })).not.toBeInTheDocument();
+  expect(pending.filter(item => item.path.includes(ids[0]))).toHaveLength(2);
+  expect(screen.getAllByRole("img", { name: / · cover$/ })).toHaveLength(5);
 });
 
 it("releases scheduling after a failed response without automatically retrying it", async () => {
@@ -94,7 +95,11 @@ it("releases scheduling after a failed response without automatically retrying i
   view.rerender(tree(false, ids.slice(0, 1)));
   view.rerender(tree(true, ids.slice(0, 1)));
   await act(async () => {});
-  expect(pending).toHaveLength(2);
+  expect(pending).toHaveLength(3);
+  expect(pending[2].path).toContain("?read=saved&view=thumbnail");
+  await act(async () => pending[2].finish(image()));
+  expect(await screen.findByRole("img", { name: ids[0] + " · cover" })).toBeVisible();
+  expect(pending).toHaveLength(3);
 });
 
 it("invalidates queued work and private resources without dispatching another image", async () => {
@@ -120,8 +125,8 @@ it("does not serialize independent account sessions behind one global image slot
   </AccountSessionProvider></>);
   await act(async () => {});
   expect(pending.map(item => item.path)).toEqual([
-    "/api/v1/reports/" + ids[0] + "/presentation?view=thumbnail",
-    "/api/v1/reports/" + ids[4] + "/presentation?view=thumbnail"
+    "/api/v1/reports/" + ids[0] + "/presentation?read=saved&view=thumbnail",
+    "/api/v1/reports/" + ids[4] + "/presentation?read=saved&view=thumbnail"
   ]);
   await act(async () => { pending.forEach(item => item.finish(image())); });
   expect(await screen.findAllByRole("img", { name: / · cover$/ })).toHaveLength(2);

@@ -78,6 +78,7 @@ export function RecentReportsWorkspace({ active = true, managing = false, reques
   const [selectedReportId, setSelectedReportId] = useState<string | null>(null);
   const [confirmDelete, setConfirmDelete] = useState<ReportSummaryPresentation | null>(null);
   const [loadingList, setLoadingList] = useState(false);
+  const [imageReadRevision, setImageReadRevision] = useState(0);
   const [loadingDetail, setLoadingDetail] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [activeTab, setActiveTab] = useState<AutomaticReportResultTab>("report");
@@ -162,6 +163,7 @@ export function RecentReportsWorkspace({ active = true, managing = false, reques
       setListEnvelope(retainPrevious ? { ...envelope, data: previous } : envelope);
       if (retainPrevious) setAnnouncement("The list could not be refreshed. Previously loaded reports remain visible.");
       if (!envelope.data) return;
+      if (reason === "manual") setImageReadRevision(value => value + 1);
       const reports = envelope.data.reports;
       const selected = activeReportIdentity.current;
       if (selected && !reports.some((report) => report.id === selected)) {
@@ -451,6 +453,7 @@ export function RecentReportsWorkspace({ active = true, managing = false, reques
         <div className={styles.reportList}>{filteredReports.map(report => <LibraryReportRow
           visualsActive={active && (requestedReportId === undefined || requestedReportId === null && !readerOpen)}
           disabled={deleting}
+          imageReadRevision={imageReadRevision}
           onDelete={managing ? openDeleteDialog : undefined}
           key={report.id}
           onOpen={(summary, opener) => { onOpenReport?.(summary.id); void openReport(summary, opener); }}

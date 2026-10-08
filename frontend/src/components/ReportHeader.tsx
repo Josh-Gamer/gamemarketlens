@@ -12,7 +12,7 @@ export function ReportHeader({ value, saved, headingId, children, reportId, enab
   const t = useUiCopy();
   const r = value.report;
   return <header className="gml-report-header">
-    <PrivateGameVisual title={r.research_object.title} reportId={reportId} enabled={enabled} />
+    <PrivateGameVisual title={r.research_object.title} reportId={reportId} enabled={enabled} initial={!saved} version={r.generated_at} />
     <div className="gml-report-identity"><p className="gml-kicker">{saved ? <UiText text={"Saved research · Read-only"} /> : <UiText text={"Game research"} />}</p>
       <h2 id={headingId} tabIndex={-1}>{r.research_object.title}</h2>
       <div className="gml-report-meta"><span><CalendarDays size={15} aria-hidden="true" /> {dateLabel(r.generated_at)}</span><span><FileText size={15} aria-hidden="true" /><UiText text={" 14 sections"} /></span><span><Layers3 size={15} aria-hidden="true" /> <UiText text="{coverage} coverage" values={{ coverage: t(value.coverage) }} /></span></div>

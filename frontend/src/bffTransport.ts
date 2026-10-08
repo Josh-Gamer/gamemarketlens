@@ -275,10 +275,15 @@ export class BffTransport {
     }
   }
 
-  async presentation(id: string, permit: RequestPermit, signal?: AbortSignal, view: "hero" | "thumbnail" = "hero") {
-    if (!reportId(id) || (view !== "hero" && view !== "thumbnail")) throw new Error("A saved report image is required.");
-    const suffix = view === "thumbnail" ? "?view=thumbnail" : "";
-    return this.#image("presentation", `/api/v1/reports/${id}/presentation${suffix}`, "{}", HISTORY_ERRORS, permit, signal);
+  async presentation(id: string, permit: RequestPermit, signal?: AbortSignal, view: "hero" | "thumbnail" = "hero",
+    mode: "saved" | "initial" = "saved") {
+    if (!reportId(id) || (view !== "hero" && view !== "thumbnail") || (mode !== "saved" && mode !== "initial"))
+      throw new Error("A saved report image is required.");
+    const suffix = mode === "saved" ? (view === "thumbnail" ? "?read=saved&view=thumbnail" : "?read=saved")
+      : view === "thumbnail" ? "?view=thumbnail" : "";
+    return this.#image("presentation", `/api/v1/reports/${id}/presentation${suffix}`, "{}",
+      [...HISTORY_ERRORS, "image_not_saved", "image_expired", "image_denied", "image_changed",
+        "image_cancelled", "image_invalid", "image_read_unavailable"], permit, signal);
   }
 
   async preparationPresentation(selection: JointSelection, permit: RequestPermit, signal?: AbortSignal) {

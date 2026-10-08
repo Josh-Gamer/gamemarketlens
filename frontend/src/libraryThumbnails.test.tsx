@@ -11,7 +11,7 @@ import { protectedReportSummary } from "./reportWorkflow";
 import { jointDetail, jointFixture } from "./test/jointFixture";
 
 const report = protectedReportSummary(jointDetail(jointFixture()).summary);
-const thumbnail = `/api/v1/reports/${report.id}/presentation?view=thumbnail`;
+const thumbnail = `/api/v1/reports/${report.id}/presentation?read=saved&view=thumbnail`;
 const accounts: AccountSession[] = [];
 afterEach(() => { act(() => accounts.forEach(account => account.dispose())); accounts.length = 0; vi.restoreAllMocks(); vi.unstubAllGlobals(); });
 const json = (data: unknown) => new Response(JSON.stringify({ data, warnings: [], errors: [] }),
@@ -34,7 +34,7 @@ async function setup(reply: () => Promise<Response>, initiallyVisible = true) {
         absolute_expires_at: new Date(now + 3600000).toISOString()
       }
     }));
-    expect([thumbnail, `/api/v1/reports/${report.id}/presentation`]).toContain(String(input));
+    expect([thumbnail, `/api/v1/reports/${report.id}/presentation?read=saved`]).toContain(String(input));
     return reply();
   });
   vi.stubGlobal("fetch", fetcher);
@@ -78,7 +78,7 @@ it.each(["cover", "artwork"] as const)("loads an old report's %s without reading
   expect(screen.queryByRole("img", { name: `${report.title} · ${kind}` })).not.toBeInTheDocument();
 });
 
-it("keeps an unavailable thumbnail quiet and allows the separate report hero to load", async () => {
+it("keeps a failed thumbnail local and allows the separate report hero to load", async () => {
   let available = false;
   const { fetcher, view, tree } = await setup(async () => available ? image("artwork") :
     new Response(JSON.stringify({ data: null, warnings: [], errors: [{ code: "report_not_found" }] }),
@@ -91,7 +91,7 @@ it("keeps an unavailable thumbnail quiet and allows the separate report hero to 
   available = true; view.rerender(tree(false, true));
   await screen.findByRole("img", { name: `${report.title} · artwork` });
   expect(fetcher.mock.calls.filter(([path]) => String(path) !== "/api/v1/session").map(([path]) => path))
-    .toEqual([thumbnail, `/api/v1/reports/${report.id}/presentation`]);
+    .toEqual([thumbnail, `/api/v1/reports/${report.id}/presentation?read=saved`]);
 });
 
 it("waits for a visible library and clears hidden thumbnail bytes", async () => {
@@ -109,17 +109,22 @@ it("waits for a visible library and clears hidden thumbnail bytes", async () => 
   expect(fetcher.mock.calls.filter(([path]) => path === thumbnail)).toHaveLength(2);
 });
 
-it("does not replay a thumbnail attempt interrupted by hiding the library", async () => {
+it("reenters with a saved-only read after an interrupted thumbnail request", async () => {
   let finish!: (response: Response) => void;
   const pending = new Promise<Response>(resolve => { finish = resolve; });
-  const { fetcher, view, tree } = await setup(() => pending);
+  let first = true;
+  const { fetcher, view, tree } = await setup(() => {
+    if (first) { first = false; return pending; }
+    return Promise.resolve(image("cover"));
+  });
   await waitFor(() => expect(fetcher.mock.calls.filter(([path]) => path === thumbnail)).toHaveLength(1));
   view.rerender(tree(false, false, false));
   await act(async () => { finish(image("cover")); });
   view.rerender(tree(false, false, true));
   await act(async () => {});
-  expect(fetcher.mock.calls.filter(([path]) => path === thumbnail)).toHaveLength(1);
-  expect(screen.queryByAltText(`${report.title} · cover`)).not.toBeInTheDocument();
+  expect(fetcher.mock.calls.filter(([path]) => path === thumbnail)).toHaveLength(2);
+  expect(await screen.findByAltText(`${report.title} · cover`)).toBeVisible();
+  expect(screen.queryByRole("button", { name: "Retry artwork reading" })).not.toBeInTheDocument();
 });
 
 it("shows the same compact fallback when browser image decoding fails", async () => {

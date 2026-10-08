@@ -1,5 +1,6 @@
 .gml-private-visual { min-width: 0; display: grid; gap: .75rem; align-content: start; }
-.gml-private-visual > button { justify-self: start; }
+.gml-private-visual > button { justify-self: start; white-space: normal; max-width: 100%; }
+.gml-private-visual:focus-visible { outline: 3px solid var(--gml-focus); outline-offset: 4px; }
 .gml-private-visual > p { margin: 0; font-size: .78rem; color: var(--gml-muted); }
 .gml-game-visual { margin: 0; min-width: 0; position: relative; background: var(--gml-night-raised); color: var(--gml-cyan); }
 .gml-game-visual > img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; }

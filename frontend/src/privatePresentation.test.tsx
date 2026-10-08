@@ -25,7 +25,7 @@ it("posts one CSRF-bound private image preparation without a provider URL, key o
   const reply = await transport().presentation(id, permit);
   expect(reply.ok && reply.data).toMatchObject({ bytes, kind: "artwork", synthetic: true });
   expect(fetcher.mock.calls).toHaveLength(1);
-  expect(fetcher.mock.calls[0]).toMatchObject([`/api/v1/reports/${id}/presentation`, {
+  expect(fetcher.mock.calls[0]).toMatchObject([`/api/v1/reports/${id}/presentation?read=saved`, {
     method: "POST", credentials: "same-origin", redirect: "error", cache: "no-store", headers: { Accept: "image/jpeg", "Content-Type": "application/json", "X-GMI-CSRF": csrf }
   }]);
   expect(fetcher.mock.calls[0][1].body).toBe("{}");
@@ -53,14 +53,14 @@ async function mountImage(next: () => Promise<Response>, language: InterfaceLang
   } };
   const fetcher = vi.fn((input: RequestInfo | URL, _init?: RequestInit) => {
     if (String(input) === "/api/v1/session") return Promise.resolve(new Response(JSON.stringify({ data, warnings: [], errors: [] }), { headers: { "Content-Type": "application/json" } }));
-    expect(String(input)).toBe(`/api/v1/reports/${id}/presentation`);
+    expect(String(input)).toBe(`/api/v1/reports/${id}/presentation?read=saved`);
     return next();
   });
   vi.stubGlobal("fetch", fetcher);
   const account = new AccountSession(transport()); accounts.push(account); await account.check();
   const tree = (enabled: boolean, mounted = true) => <StrictMode><InterfaceLanguageProvider initialLanguage={language}><AccountSessionBoundary account={account}>{mounted && <PrivateGameVisual title="Synthetic garden" reportId={id} enabled={enabled} />}</AccountSessionBoundary></InterfaceLanguageProvider></StrictMode>;
   const view = render(tree(true));
-  await waitFor(() => expect(fetcher.mock.calls.filter(([path]) => String(path).endsWith("/presentation"))).toHaveLength(1));
+  await waitFor(() => expect(fetcher.mock.calls.filter(([path]) => String(path).includes("/presentation"))).toHaveLength(1));
   return { account, fetcher, view, tree };
 }
 
@@ -71,13 +71,13 @@ it.each(["invalidation", "route"])("automatically authorizes once under StrictMo
   Object.defineProperty(URL, "revokeObjectURL", { configurable: true, value: revoke });
   let done!: (response: Response) => void;
   const { account, fetcher, view, tree } = await mountImage(() => new Promise(resolve => { done = resolve; }));
-  const button = screen.getByRole("button", { name: "Loading permitted artwork…" });
-  expect(button).toHaveAttribute("aria-disabled", "true"); fireEvent.click(button); fireEvent.click(button);
+  expect(screen.getByText("Reading saved artwork…")).toBeVisible();
+  expect(document.querySelector(".gml-private-visual button")).toBeNull();
   view.rerender(tree(true));
   await act(async () => done(new Response(bytes, { headers })));
   expect(await screen.findByRole("img", { name: "Synthetic garden · artwork" })).toHaveAttribute("src", url);
   expect(screen.getByText("Synthetic demonstration artwork")).toBeVisible();
-  expect(fetcher.mock.calls.filter(([path]) => String(path).endsWith("/presentation"))).toHaveLength(1);
+  expect(fetcher.mock.calls.filter(([path]) => String(path).includes("/presentation"))).toHaveLength(1);
   if (reason === "invalidation") act(() => account.invalidate());
   else view.rerender(tree(false));
   await waitFor(() => expect(revoke).toHaveBeenCalledWith(url));
@@ -88,34 +88,34 @@ it("discards a late image after a hard boundary without creating any Blob", asyn
   let done!: (response: Response) => void;
   const { account, fetcher } = await mountImage(() => new Promise(resolve => { done = resolve; }));
   act(() => account.invalidate());
-  expect(fetcher.mock.calls.find(([path]) => String(path).endsWith("/presentation"))![1]!.signal!.aborted).toBe(true);
+  expect(fetcher.mock.calls.find(([path]) => String(path).includes("/presentation"))![1]!.signal!.aborted).toBe(true);
   await act(async () => done(new Response(bytes, { headers })));
   expect(create).not.toHaveBeenCalled();
 });
 it.each([
-  ["en", "No permitted artwork is available. The complete report remains readable."],
-  ["zh-CN", "没有可用的获准图片，仍可完整阅读报告。"],
-  ["zh-TW", "沒有可用的獲準圖片，仍可完整閱讀報告。"]
+  ["en", "No saved artwork is available. The report remains readable."],
+  ["zh-CN", "没有可用的已保存图片，报告仍可阅读。"],
+  ["zh-TW", "沒有可用的已儲存圖片，報告仍可閱讀。"]
 ] as const)("keeps validated unavailable artwork distinct after remount in %s", async (language, message) => {
   const { account, fetcher, view, tree } = await mountImage(async () => new Response(JSON.stringify({
-    data: null, warnings: [], errors: [{ code: "report_not_found" }]
+    data: null, warnings: [], errors: [{ code: "image_not_saved" }]
   }), { status: 404, headers: { "Content-Type": "application/json" } }), language);
   expect(await screen.findByText(message)).toBeVisible();
   expect(screen.getByText(message).closest(".gml-private-visual")!.querySelector("button")).toBeNull();
   view.rerender(tree(true, false)); view.rerender(tree(true));
   expect(await screen.findByText(message)).toBeVisible();
   expect(screen.getByText(message).closest(".gml-private-visual")!.querySelector("button")).toBeNull();
-  expect(fetcher.mock.calls.filter(([path]) => String(path).endsWith("/presentation"))).toHaveLength(1);
+  expect(fetcher.mock.calls.filter(([path]) => String(path).includes("/presentation"))).toHaveLength(2);
   act(() => account.invalidate());
   expect(screen.queryByText(message)).not.toBeInTheDocument();
   await act(async () => { await account.check(); });
   expect(await screen.findByText(message)).toBeVisible();
-  expect(fetcher.mock.calls.filter(([path]) => String(path).endsWith("/presentation"))).toHaveLength(2);
+  expect(fetcher.mock.calls.filter(([path]) => String(path).includes("/presentation"))).toHaveLength(3);
 });
 it.each([
-  ["en", "Artwork availability could not be confirmed. You can retry manually.", "Check artwork availability"],
-  ["zh-CN", "暂时无法确认图片是否可用，你可以手动重试。", "检查图片是否可用"],
-  ["zh-TW", "暫時無法確認圖片是否可用，你可以手動重試。", "檢查圖片是否可用"]
+  ["en", "Saved artwork is temporarily unreadable. Retry reads saved images only.", "Retry artwork reading"],
+  ["zh-CN", "暂时无法读取已保存图片；重试仅会读取已保存图片。", "重试读取图片"],
+  ["zh-TW", "暫時無法讀取已儲存圖片；重試僅會讀取已儲存圖片。", "重試讀取圖片"]
 ] as const)("offers an explicit availability check after a temporary failure in %s", async (language, message, action) => {
   const { fetcher, view, tree } = await mountImage(async () => new Response(JSON.stringify({
     data: null, warnings: [], errors: [{ code: "service_unavailable" }]
@@ -124,22 +124,22 @@ it.each([
   view.rerender(tree(false)); view.rerender(tree(true));
   const button = await screen.findByRole("button", { name: action });
   expect(button).toBeEnabled();
-  expect(fetcher.mock.calls.filter(([path]) => String(path).endsWith("/presentation"))).toHaveLength(1);
+  expect(fetcher.mock.calls.filter(([path]) => String(path).includes("/presentation"))).toHaveLength(2);
   button.focus();
   fireEvent.click(button); fireEvent.click(button);
   await waitFor(() => expect(button).not.toHaveAttribute("aria-disabled", "true"));
   expect(button).toHaveFocus();
-  expect(fetcher.mock.calls.filter(([path]) => String(path).endsWith("/presentation"))).toHaveLength(2);
+  expect(fetcher.mock.calls.filter(([path]) => String(path).includes("/presentation"))).toHaveLength(3);
 });
 it("does not treat an unvalidated 404 response as confirmed unavailable", async () => {
   const { fetcher } = await mountImage(async () => new Response("not a valid envelope", {
     status: 404, headers: { "Content-Type": "application/json" }
   }));
-  expect(await screen.findByText("The response failed validation and was not displayed. No automatic retry was made.")).toBeVisible();
-  expect(screen.getByRole("button", { name: "Check artwork availability" })).toBeEnabled();
-  expect(fetcher.mock.calls.filter(([path]) => String(path).endsWith("/presentation"))).toHaveLength(1);
+  expect(await screen.findByText("The saved artwork could not be displayed safely. You can retry reading it.")).toBeVisible();
+  expect(screen.getByRole("button", { name: "Retry artwork reading" })).toBeEnabled();
+  expect(fetcher.mock.calls.filter(([path]) => String(path).includes("/presentation"))).toHaveLength(1);
 });
-it("requests server reauthorization on a ready remount and stops automatic replay after a cache miss", async () => {
+it("reads saved bytes once per visible entry, including after a prior cache miss", async () => {
   const url = `blob:${window.location.origin}/cached-image`;
   const revoke = vi.fn();
   Object.defineProperty(URL, "createObjectURL", { configurable: true, value: () => url });
@@ -147,23 +147,23 @@ it("requests server reauthorization on a ready remount and stops automatic repla
   let available = true;
   const { fetcher, view, tree } = await mountImage(async () => available
     ? new Response(bytes, { headers })
-    : new Response(JSON.stringify({ data: null, warnings: [], errors: [{ code: "report_not_found" }] }),
+    : new Response(JSON.stringify({ data: null, warnings: [], errors: [{ code: "image_not_saved" }] }),
       { status: 404, headers: { "Content-Type": "application/json" } }));
   await screen.findByRole("img");
   view.rerender(tree(false));
   expect(revoke).toHaveBeenCalledWith(url);
   view.rerender(tree(true));
   await screen.findByRole("img");
-  expect(fetcher.mock.calls.filter(([path]) => String(path).endsWith("/presentation"))).toHaveLength(2);
+  expect(fetcher.mock.calls.filter(([path]) => String(path).includes("/presentation"))).toHaveLength(2);
   available = false; view.rerender(tree(false)); view.rerender(tree(true));
-  const message = "No permitted artwork is available. The complete report remains readable.";
+  const message = "No saved artwork is available. The report remains readable.";
   await screen.findByText(message);
   expect(screen.getByText(message).closest(".gml-private-visual")!.querySelector("button")).toBeNull();
-  expect(fetcher.mock.calls.filter(([path]) => String(path).endsWith("/presentation"))).toHaveLength(3);
+  expect(fetcher.mock.calls.filter(([path]) => String(path).includes("/presentation"))).toHaveLength(3);
   view.rerender(tree(false)); view.rerender(tree(true));
   await screen.findByText(message);
   expect(screen.getByText(message).closest(".gml-private-visual")!.querySelector("button")).toBeNull();
-  expect(fetcher.mock.calls.filter(([path]) => String(path).endsWith("/presentation"))).toHaveLength(3);
+  expect(fetcher.mock.calls.filter(([path]) => String(path).includes("/presentation"))).toHaveLength(4);
 });
 it("releases the Blob at the server cutoff without a new request", async () => {
   const url = `blob:${window.location.origin}/expiry-image`;
@@ -179,8 +179,8 @@ it("releases the Blob at the server cutoff without a new request", async () => {
   view.rerender(tree(true)); fireEvent.mouseEnter(screen.getByRole("img"));
   await act(async () => { vi.advanceTimersByTime(10001); });
   expect(screen.getByText("This image display has expired. You can check whether artwork is still available.")).toBeVisible();
-  expect(screen.getByRole("button", { name: "Check artwork availability" })).toBeEnabled();
+  expect(screen.getByRole("button", { name: "Retry artwork reading" })).toBeEnabled();
   expect(revoke).toHaveBeenCalledWith(url);
   expect(screen.queryByRole("img")).not.toBeInTheDocument();
-  expect(fetcher.mock.calls.filter(([path]) => String(path).endsWith("/presentation"))).toHaveLength(1);
+  expect(fetcher.mock.calls.filter(([path]) => String(path).includes("/presentation"))).toHaveLength(1);
 });
