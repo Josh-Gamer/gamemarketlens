@@ -95,7 +95,12 @@ change. Provider/model isolation remains enabled.
   and original-preservation checks above are new, not a new PDF-layout claim.
 - Complete offline backend, Linux/win32 typing, canonical CLI, applicable frontend/
   extension suites and production builds are **CI-owned**, not repeated locally.
-  Current material CI and production adoption are pending in the handoff.
+  Backend compatibility CI37746921272/job113210492978 passed all required backend
+  steps, including full pytest, dual typing and guarded CLI; frontend/extension
+  steps were intentionally excluded for that backend-only push. Render Auto-Deploy
+  dep-db3ktrvf3r2c738299n0 showed50a40f3e Live (startup08:07:43Z, live08:07:48Z).
+  Frontend implementation9aab63c7 has the local acceptance above. Its current
+  delivery, complete applicable CI and hosted-read status are owned by the handoff.
 
 Failures retained: the first mypy locator failed before useful verification, then
 three fixture imports failed typing; corrected imports pass. Initial frontend old
@@ -116,6 +121,40 @@ a request-header-policy timeout; a fresh state and subsequent reload succeeded.
 Fixture overlays and immediate React snapshots caused observation no-ops, not
 silently accepted product interactions. Missing documentation paths were resolved
 through maintained compatibility entries; no history was rewritten.
+
+The task-local operator wrapper additionally passed four fake-connection control
+checks (success, transaction failure, failed independent readback after commit and
+expired authorization). Its first check incorrectly included the fixture's mock
+configuration call in the no-SQL count; resetting fixture call history fixed that
+setup error without changing assertions. No production connection was made.
+Five exact labelled task-PG containers and the loopback acceptance server were
+stopped; evidence and synthetic volumes remain. Temporary responsive overrides
+were reset; the user's Chrome zoom was not changed by the agent.
+
+## October8 bounded production adoption
+
+After the author's explicit20-minute approval, the existing signed-in Neon console
+provided the exact migration role's direct connection through a current-user-only
+local memory pipe. The earlier credential process was absent; no repeated manual
+input, secret output or credential file was needed. The dialog was concealed and
+clipboard cleared afterward; all task Python credential processes exited.
+
+The reviewed wrapper85a2da48 (full SHA retained with the local receipt) atomically
+installed only the additive function. A separate NullPool connection independently
+verified its complete fingerprint/ACL and unchanged gml-security-v18-finite-risk
+at08:27:04.328340Z. committed=true and independent_readback=true; zero production
+report-body reads and zero provider requests. No cache, claims, fees, execution
+limits or production configuration were mutated. Receipt SHA256:
+`147972a68ec26f336121c18f03c8239cc335cbd88f40870babd632b688038cde`.
+The authorized SQL window is closed after this successful readback.
+
+A redundant interpreter preflight initially used the wrong distribution name;
+the actual pyproject name passed without environment changes. Browser copy first
+returned an empty clipboard and an immediate reveal observation still had masked
+text; fresh visible state resolved both before any database connection. The local
+transport rejects a synthetic wrong principal without connecting. No failed
+production SQL was retried. Frontend delivery/current CI/hosted evidence are
+recorded in the handoff; this adoption alone is not full product acceptance.
 
 ## Compatible adoption and rollback
 

@@ -7,10 +7,13 @@ Status: bounded historical entries and compatibility navigation. The [handoff](.
 [Primary record](../project/saved-image-read-recovery.md): protected saved-only
 image delivery, finite states and exact additive read capability; no grant/claim/
 provider mutation. Local focused tests and native SC18 checks pass. The frontend
-recovery implementation and browser evidence are prepared, but activation waits
-for separately authorized production adoption after compatible backend CI/deploy.
-No production SQL or live supplier/model call; initial404 cause remains unknown.
-Delivery and current CI are pending. This slice/Goal are incomplete.
+recovery implementation and browser evidence are prepared. Initial404 cause
+remains unknown. Backend50a40f3e was FF-pushed; CI37746921272/job113210492978
+passed required backend checks; Auto-Deploy dep-db3ktrvf3r2c738299n0 showed
+50a40f3e Live08:07:48Z. Separately authorized additive SQL committed and passed
+independent08:27:04.328340Z fingerprint/ACL/unchanged-SC18 readback; zero report
+bodies/provider/model calls and no cache/claim writes. Frontend9aab63c7 delivery,
+full applicable CI and hosted reads follow. This slice/Goal are incomplete.
 
 ## October8 UTC — Report-owned saved strategic reading
 

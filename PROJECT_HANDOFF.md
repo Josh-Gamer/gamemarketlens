@@ -14,9 +14,14 @@ selection,14-file typing/15-file Ruff and native restricted SC18 adoption/read
 checks pass. Frontend48 focused cases, typing and synthetic EN/CN/TW responsive,
 keyboard/focus/account boundaries and user-confirmed Chrome200% checks pass.
 Failures and final desktop-only screenshot distinction are in the primary record.
-Delivery is staged: compatible backend first; then separately authorized additive
-SQL adoption; then frontend activation and full applicable CI. No production SQL
-has run; frontend activation and current material CI remain pending. Existing
+Compatible backend50a40f3e was FF-pushed with native/connector agreement;
+CI37746921272/job113210492978 passed all required backend steps. Auto-Deploy
+dep-db3ktrvf3r2c738299n0 showed50a40f3e Live at08:07:48Z.
+Separately approved production SQL committed; independent08:27:04.328340Z
+readback verified the exact saved-image catalog/ACL and unchanged SC18. No
+report-body reads, provider/model calls or image-cache/claim writes occurred.
+Frontend9aab63c7 is locally committed; its delivery, full CI and hosted reads
+follow this adoption. Final status correction follows frontend delivery. Existing
 source/model/image permissions, SC18/max2/USD7 and cache custody are unchanged.
 This slice and the persistent Goal are not complete; fees, gmltest3/fairness,
 admin/unified A–D and final dependency audit follow. E remains separate.

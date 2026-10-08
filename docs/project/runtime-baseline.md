@@ -4,6 +4,14 @@ Status: current adopted-fact index, including October1 Wikidata response-bound, 
 
 ## Code, deployment and observation are separate
 
+October8's separately authorized [saved-image read adoption](saved-image-read-recovery.md#october8-bounded-production-adoption)
+installed only the additive read_saved_report_image capability after compatible
+backend50a40f3e passed CI and became Live. Independent08:27:04.328340Z readback
+verified fingerprint1825ad69… and its exact ACL; r4fr0049/SC18 remained unchanged.
+No report bodies, provider/model calls, cache/claim writes, fee changes or capacity
+changes occurred. Frontend activation and hosted reading are distinct evidence
+owned by the current handoff; this receipt does not close the broader Goal.
+
 October7's separately authorized [finite model-risk admission adoption](finite-model-risk-admission.md#october7-controlled-production-adoption)
 advanced production r6vs0048/SC17→r4fr0049/gml-security-v18-finite-risk.
 Independent08:22:45.736761Z readback verified the exact catalog and unchanged
