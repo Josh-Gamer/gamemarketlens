@@ -6,29 +6,38 @@ This is a rolling snapshot, not an append-only history. Start with [AGENTS](AGEN
 
 ## Fresh authority and baseline
 
-October8: [saved-image recovery](docs/project/saved-image-read-recovery.md) is the
-active slice on codex/saved-image-read-recovery from46191de6. Backend saved-only
-reads and finite image outcomes are implemented; the first generic404 cause
-remains unknown. Local165 related backend cases plus the final40-case isolation
-selection,14-file typing/15-file Ruff and native restricted SC18 adoption/read
-checks pass. Frontend48 focused cases, typing and synthetic EN/CN/TW responsive,
-keyboard/focus/account boundaries and user-confirmed Chrome200% checks pass.
-Failures and final desktop-only screenshot distinction are in the primary record.
-Compatible backend50a40f3e was FF-pushed with native/connector agreement;
-CI37746921272/job113210492978 passed all required backend steps. Auto-Deploy
-dep-db3ktrvf3r2c738299n0 showed50a40f3e Live at08:07:48Z.
-Separately approved production SQL committed; independent08:27:04.328340Z
-readback verified the exact saved-image catalog/ACL and unchanged SC18. No
-report-body reads, provider/model calls or image-cache/claim writes occurred.
-Frontend9aab63c7 was pushed with adoption record92daf765. Its complete CI
-37750207168/job113221302974 passed11993 backend/two skips but failed7 frontend
-cases because old URL/absence expectations remained; Render kept50a40f3e.
-Three affected files now pass18 cases and typing after bounded fixture/query
-corrections. Corrected full CI, frontend deployment and hosted reads remain gates.
-Final status correction follows accepted frontend delivery. Existing
-source/model/image permissions, SC18/max2/USD7 and cache custody are unchanged.
-This slice and the persistent Goal are not complete; fees, gmltest3/fairness,
-admin/unified A–D and final dependency audit follow. E remains separate.
+October8: [saved-image recovery](docs/project/saved-image-read-recovery.md) is
+implemented and accepted on codex/saved-image-read-recovery from46191de6.
+Saved-only reads, finite image states and local failure-only Retry preserve
+ownership, versions, display expiry and acquisition limits. Initial404 cause
+remains unknown. Local165 related backend cases/final40-case isolation selection,
+14-file typing/15-file Ruff, restricted native SC18 adoption/read checks,
+frontend48 focused cases and synthetic EN/CN/TW responsive/keyboard/account/
+user-confirmed Chrome200% acceptance pass. Formal PDF layout was not rerun;
+existing renderer evidence and new native PDF/cache semantics remain distinct.
+Compatible backend50a40f3e passed CI and deployed before separately authorized
+additive SQL. Independent08:27:04.328340Z catalog/ACL readback preserved SC18;
+that closed window made no report-body/provider/model/cache/claim mutation.
+Frontend9aab63c7 and record92daf765 were pushed; CI37750207168's seven stale
+frontend expectations and three later local5s waits remain in the primary record.
+Exact test-only corrections passed18 local cases/typing. Material7a44d0e4c4d677fad6ad8883e0b6382bb6322285
+was FF-pushed with native/connector agreement. CI37752676569/job113229480307
+passed11993 backend/two existing skips,917-file Linux/win32 typing,1196-file
+Ruff/format,two guarded CLI paths,1312 frontend/110 files,162 extension/15 files,
+builds and protected loader. Auto-Deploy dep-db3lq42jnfac738ggpu0 showed7a44d0e
+Live09:07:53Z; startup09:07:51.073294Z. Existing main-account Library/reopened
+Sekiro/return/manual-refresh acceptance produced seven saved-only200 image
+responses, all consumed=false/cache_reused=true/requests={}. Three264x352 covers
+and Sekiro1920x1080 hero decoded; October7 Sekiro cache was reused. Refresh kept
+valid images without extra image requests. Body/English/strategic reads and PDF
+control remained available; no live PDF download or new provider/model/image call.
+Nine canceled transport events accompanied successful validated content; bounded
+transport cleanup aborts/cancels in finally, not nine failed product reads.
+Local receipt SHA06926f295e02c96bcd90a03788d26bfd2a25ccf0407bc6baa350d8b7074e86bc;
+native JPEGs/evidence retained outside Git. SC18/max2/USD7 unchanged.
+Compact two-file status correction completes this slice; no PR/tag/Release.
+Goal remains active: next fees/calibration/automatic recovery and gmltest3/fairness,
+then admin/unified A–D/final dependency audit. E remains separate.
 
 October8: [report-owned strategic reading](docs/project/report-owned-strategy-reading.md)
 removes the independent panel, creation form and manual saved-status button.

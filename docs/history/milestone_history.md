@@ -2,21 +2,29 @@
 
 Status: bounded historical entries and compatibility navigation. The [handoff](../../PROJECT_HANDOFF.md) owns current adopted facts. Historical approvals/windows cannot be inherited.
 
-## October8 UTC — Saved-image recovery, compatibility stage
+## October8 UTC — Accepted saved-image read recovery
 
-[Primary record](../project/saved-image-read-recovery.md): protected saved-only
-image delivery, finite states and exact additive read capability; no grant/claim/
-provider mutation. Local focused tests and native SC18 checks pass. The frontend
-recovery implementation and browser evidence are prepared. Initial404 cause
-remains unknown. Backend50a40f3e was FF-pushed; CI37746921272/job113210492978
-passed required backend checks; Auto-Deploy dep-db3ktrvf3r2c738299n0 showed
-50a40f3e Live08:07:48Z. Separately authorized additive SQL committed and passed
-independent08:27:04.328340Z fingerprint/ACL/unchanged-SC18 readback; zero report
-bodies/provider/model calls and no cache/claim writes. Frontend9aab63c7 was pushed
-with92daf765; its CI37750207168 passed11993 backend/two skips but failed7/1312
-frontend cases. The three stale fixture/expectation owners were corrected; local18
-cases/typing pass, preserving the failure and three resolved local5s waits.
-Corrected full CI/deployment/hosted reads remain gates. This slice/Goal is incomplete.
+[Primary record](../project/saved-image-read-recovery.md): finite saved-only
+image states and failure-only local Retry, preserving grants/claims/versions and
+expiry. Initial404 cause remains unknown. Backend50a40f3e CI/Live preceded the
+separately approved additive installation and independent08:27:04Z SC18/ACL
+readback. Frontend9aab63c7/92daf765 reached a failed full run; seven stale
+expectations and three local5s waits were corrected without weaker budgets or
+assertions. Final18 local cases/typing pass; prior synthetic EN/CN/TW/responsive/
+keyboard/real Chrome200% and native SC18/PDF/cache proofs remain applicable.
+Material7a44d0e4 was FF-pushed; CI37752676569/job113229480307 passed11993
+backend/two existing skips,917-file dual typing,1196-file Ruff/format,two CLI
+paths,1312 frontend/110 files,162 extension/15 files, builds and protected loader.
+Auto-Deploy dep-db3lq42jnfac738ggpu0 showed7a44d0e Live09:07:53Z.
+Hosted Library/reopen/return/refresh showed three264x352 covers and1920x1080
+Sekiro hero: seven saved-only200 responses, reused cache, zero acquisitions.
+Original/body/English/strategy reads and PDF control remained usable. Nine
+canceled transport events accompanied validated content; cleanup is retained in
+the local receipt06926f29. Native JPEGs/evidence retained outside Git.
+Formal PDF layout/live PDF download NOT RERUN; no new provider/model/image call.
+SC18/max2/USD7 unchanged. Compact status follows; no PR/tag/Release.
+Image slice accepted; fees/gmltest3/fairness/admin/unified A–D/audit Goal remains
+active and E remains separate.
 
 ## October8 UTC — Report-owned saved strategic reading
 
