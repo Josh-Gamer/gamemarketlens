@@ -9,8 +9,13 @@ ordinary independent strategic panel/form/status button. Automatic saved GET and
 version-bound PDF remain; local failure-only Retry recovers without new execution.
 Local66+10 affected cases, typecheck/builds and synthetic three-language responsive/
 keyboard/epoch/native Chrome200% checks pass; failures retained. Formal PDF
-artifacts NOT RERUN. Material CI/Git/deployment pending from173e57af on
-codex/report-owned-strategy-read. No schema/dependency/provider/config change.
+artifacts NOT RERUN. Material2cbb50b6 was FF-pushed from173e57af on
+codex/report-owned-strategy-read with native/connector agreement.
+CI37736771768/job113177977197 passed11974 backend/two existing skips,
+914-file dual typing,1192-file Ruff/format,two guarded CLI paths,1302 frontend/
+109 files,162 extension/15 files, builds and protected loader. Auto-Deploy
+dep-db3jg3mq1p3s73fa4180 showed2cbb50b6 Live at06:30:01Z.
+No schema/dependency/provider/config change.
 Next saved-image recovery; overall Goal and unified A–D remain incomplete.
 
 ## October8 UTC — Stable activity feedback and page frame

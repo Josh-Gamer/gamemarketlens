@@ -15,8 +15,13 @@ Final local66 unchanged affected cases plus10 new cases, typecheck and both
 builds pass; earlier selector/fixture/timeout failures retained. Synthetic
 EN/CN/TW,320/390/640,light/dark,keyboard/focus,epoch isolation and user-confirmed
 native Chrome200% acceptance pass. Formal PDF rendering evidence reused, not rerun.
-Feature codex/report-owned-strategy-read starts at173e57af; material CI/Git/
-deployment are pending. No provider/SQL/config/dependency change.
+Material2cbb50b6fb5e2d1c1e308cd25cc2feebf52827ad was FF-pushed from
+codex/report-owned-strategy-read; native/connector main agreed. Actual
+CI37736771768/job113177977197 passed11974 backend/two existing skips,
+914-file Linux/win32 typing,1192-file Ruff/format,two guarded CLI paths,
+1302 frontend/109 files,162 extension/15 files, builds and protected loader.
+Render Auto-Deploy dep-db3jg3mq1p3s73fa4180 independently showed2cbb50b6 Live;
+startup06:29:52Z, live log06:30:01Z. No provider/SQL/config/dependency change.
 Next: saved-image state classification and safe read-only recovery; first404
 cause unknown. Prior loading/footer evidence stays complete. Fees/public policy,
 gmltest3/fairness/admin/unified A–D/final dependency audit remain; Goal active/E separate.
