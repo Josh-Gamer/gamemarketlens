@@ -13,9 +13,14 @@ recovery; saved strategic reading survives a session check while actions remain
 protected. Final affected selections25/12/23 and protected build pass; earlier
 failures retained. Synthetic browser EN/CN/TW,320/390/640,keyboard/focus,print,
 reduced motion/forced colors and user-confirmed native Chrome200% pass.
-Feature codex/stable-loading-layout from main5c5f4bf is ready for direct delivery;
-actual material CI and Render readback pending. No live provider/SQL/config or
-formal PDF artifact rerun. Production stays SC18/max2/USD7; overall Goal incomplete.
+Material497bc6487886a39f74343850e74891b5674761e5 was FF-pushed from
+codex/stable-loading-layout; fresh native/connector main agreed. Actual
+CI37731078702/job113160088955 passed11974 backend/two existing skips,
+914-file Linux/win32 typing,1192-file Ruff/format, two guarded CLI paths,
+1291 frontend/108 files,162 extension/15 files, builds and protected loader.
+Render Auto-Deploy dep-db3iie2jnfac738cvv80 independently showed497bc64 Live;
+startup05:26:42Z, live log05:26:44Z. No live provider/SQL/config or new formal PDF
+artifact acceptance. Production stays SC18/max2/USD7; overall Goal incomplete.
 Public policy, administrator capability, unified A–D and separate E remain open.
 
 October7: [bounded automatic cost recovery](docs/project/automatic-model-recovery.md)

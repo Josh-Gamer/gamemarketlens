@@ -8,9 +8,13 @@ Status: bounded historical entries and compatibility navigation. The [handoff](.
 activity cards, normal-flow viewport footer, same-session read preservation and
 explicit manual recovery. Final25/12/23 affected cases and protected build pass;
 initial failures retained. Synthetic three-language responsive, keyboard/focus,
-media/print and user-confirmed native Chrome200% acceptance pass. Direct delivery
-from5c5f4bf pending actual material CI/deployment readback. No provider call/SQL,
-new dependencies or formal PDF artifact claim; SC18/max2/USD7 unchanged.
+media/print and user-confirmed native Chrome200% acceptance pass. Material497bc64
+was FF-pushed from5c5f4bf with native/connector agreement. CI37731078702/
+job113160088955 passed11974 backend/two existing skips,914-file dual typing,
+1192-file Ruff/format,two guarded CLI paths,1291 frontend/108 files,162 extension/
+15 files, builds and protected loader. Auto-Deploy dep-db3iie2jnfac738cvv80 showed
+497bc64 Live at05:26:44Z. No provider call/SQL, new dependencies or new formal
+PDF artifact acceptance; SC18/max2/USD7 unchanged.
 Overall Goal remains incomplete; public policy/admin/A–D/E not closed.
 
 ## October7 UTC — Finite automatic cost verification
