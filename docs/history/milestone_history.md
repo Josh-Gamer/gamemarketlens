@@ -14,8 +14,11 @@ spent324099545/held531144000 usd_nano. Saved English Sekiro/44-fact Evidence/
 artwork/PDF control read correctly. No new generation/source/image or PDF export.
 First receipt-capture failure and supplementary KeyError remain; offline fixes
 and explicitly approved retry passed. Windows closed10:33:22Z; authorized bounded
-recovery continues. USD7/max2/public closure preserved. Evidence delivery on
-codex/cost-recovery-adoption is pending actual Git/CI status. No PR/tag/Release.
+recovery continues. USD7/max2/public closure preserved. Evidence518bab56 was
+FF-pushed from codex/cost-recovery-adoption with native/connector agreement.
+CI37764980238/job113270298824 passed docs classification and required-step gate;
+runtime suites were intentionally skipped, with no new business acceptance.
+This compact handoff/history correction finishes the same slice. No PR/tag/Release.
 Whole Goal, original-account fairness, public policy/admin/unified A–D and final
 dependency audit remain open; three observed npm advisories remain unassessed.
 

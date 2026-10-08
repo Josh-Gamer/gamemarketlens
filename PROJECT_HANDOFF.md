@@ -17,8 +17,11 @@ Original gmltest3's265572000 hold remains. Existing Library/English Sekiro/
 Both failed diagnostic attempts remain in the primary record; corrected observer
 and separately approved readonly retry passed. Production windows closed10:33:22Z;
 the explicitly approved finite recovery continues. USD7/public closure unchanged.
-Adoption evidence is ready for direct Git delivery on codex/cost-recovery-adoption;
-documentation CI and compact status remain to be verified. No PR/tag/Release.
+Evidence518bab56004986004592b806afacd2e94be91f7c was FF-pushed from
+codex/cost-recovery-adoption with native/connector agreement. CI37764980238/
+job113270298824 passed docs classification and required-step gate; runtime suites
+were intentionally skipped, with no new business acceptance. This compact
+handoff/history correction completes the same delivery slice. No PR/tag/Release.
 Next: original-account FIFO/capacity evidence, public parameters, then admin/
 unified A–D/final dependency audit. Three npm advisories observed at resume are
 unassessed and retained for that audit. Goal active and incomplete; E separate.
