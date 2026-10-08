@@ -1,6 +1,23 @@
 # Milestone history
 
-Status: bounded historical entries and compatibility navigation. The [handoff](../../PROJECT_HANDOFF.md) owns current adopted facts. Historical approvals/windows cannot be inherited.
+Status: dated, bounded historical entries and compatibility navigation. The [handoff](../../PROJECT_HANDOFF.md) owns current adopted facts. Historical approvals/windows cannot be inherited.
+
+## October8 UTC — SC20 production cost/recovery adoption
+
+[Primary record](../project/cost-recovery-production-adoption.md): approved retry
+adopted SC18→SC20, separately calibrated policies and enabled bounded recovery.
+Independent10:24:06Z readback preserved old costs/holds, image ACL and max2.
+Render resumed ce21dcbc as dep-db3musgm7kps73fb2vh0, Live10:26:30Z; restored
+admission10:27:37Z. Final10:32:45Z readonly check verified two full-risk provisions,
+including original gmltest3, with zero GET checks and unchanged aggregate
+spent324099545/held531144000 usd_nano. Saved English Sekiro/44-fact Evidence/
+artwork/PDF control read correctly. No new generation/source/image or PDF export.
+First receipt-capture failure and supplementary KeyError remain; offline fixes
+and explicitly approved retry passed. Windows closed10:33:22Z; authorized bounded
+recovery continues. USD7/max2/public closure preserved. Evidence delivery on
+codex/cost-recovery-adoption is pending actual Git/CI status. No PR/tag/Release.
+Whole Goal, original-account fairness, public policy/admin/unified A–D and final
+dependency audit remain open; three observed npm advisories remain unassessed.
 
 ## October8 UTC — Accepted saved-image read recovery
 

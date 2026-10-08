@@ -6,7 +6,24 @@ This is a rolling snapshot, not an append-only history. Start with [AGENTS](AGEN
 
 ## Fresh authority and baseline
 
-October8: [saved-image recovery](docs/project/saved-image-read-recovery.md) is
+October8: [SC20 production adoption](docs/project/cost-recovery-production-adoption.md)
+completed from verified ce21dcbc: atomic SC18→SC20, separately calibrated policy,
+enabled bounded recovery and independent10:24:06Z catalog/fee/image readback.
+Render resumed ce21dcbc as dep-db3musgm7kps73fb2vh0, Live10:26:30Z; prior
+admission restored10:27:37Z. Final10:32:45Z readback: active0/max2, unchanged
+spent324099545/held531144000 usd_nano, two full-risk provisions, zero GET checks.
+Original gmltest3's265572000 hold remains. Existing Library/English Sekiro/
+44-fact Evidence/artwork/PDF control read successfully; no generation or export.
+Both failed diagnostic attempts remain in the primary record; corrected observer
+and separately approved readonly retry passed. Production windows closed10:33:22Z;
+the explicitly approved finite recovery continues. USD7/public closure unchanged.
+Adoption evidence is ready for direct Git delivery on codex/cost-recovery-adoption;
+documentation CI and compact status remain to be verified. No PR/tag/Release.
+Next: original-account FIFO/capacity evidence, public parameters, then admin/
+unified A–D/final dependency audit. Three npm advisories observed at resume are
+unassessed and retained for that audit. Goal active and incomplete; E separate.
+
+Earlier saved-image recovery on October8 ([primary record](docs/project/saved-image-read-recovery.md)) is
 implemented and accepted on codex/saved-image-read-recovery from46191de6.
 Saved-only reads, finite image states and local failure-only Retry preserve
 ownership, versions, display expiry and acquisition limits. Initial404 cause

@@ -87,8 +87,10 @@ admission state; independently read back catalog, receipt, unchanged balances
 and limits. Stop on mismatch or ambiguous outcome. The schema and policy steps
 are separately transactional; do not claim a whole multi-role rollout is one
 transaction. No production SQL, fee settlement, service upgrade or provider call
-was executed for this repository slice. Production remains SC18 until separately
-adopted and observed.
+was executed for this October7 repository slice. Production then remained SC18.
+The separately approved [October8 adoption](cost-recovery-production-adoption.md)
+subsequently verified SC20, calibrated root/translation policies and enabled
+bounded automatic recovery while preserving old fees and holds.
 
 ## Verification and failures
 

@@ -98,8 +98,11 @@ a changed replay. PUBLIC has no table/function grants. All application,
 pre-authentication, authentication, password, operator and catalog consumers admit
 the exact successor while preserving predecessor profiles.
 
-Production remains SC18 at the last adopted baseline. Normal deployment of this
-code does not migrate, calibrate fees, enable recovery or read OpenAI responses.
+At this October7 implementation checkpoint, production remained SC18. The later
+[October8 production adoption](cost-recovery-production-adoption.md) verified SC20,
+calibrated policy and enabled recovery under separate explicit authority.
+Normal code deployment alone does not migrate, calibrate fees, enable recovery
+or read OpenAI responses.
 A separately approved adoption must identify the recovery point, closed/drained
 state, exact SC18→SC19→SC20 steps, any separately selected SC19 policy transition,
 the recovery configuration UUID and independent post-commit readback. Schema,

@@ -4,7 +4,20 @@ Status: current adopted-fact index, including October1 Wikidata response-bound, 
 
 ## Code, deployment and observation are separate
 
-October8's separately authorized [saved-image read adoption](saved-image-read-recovery.md#october8-bounded-production-adoption)
+October8's separately authorized [cost/recovery production adoption](cost-recovery-production-adoption.md)
+advanced SC18→SC20/r1ar0051 and separately calibrated the root/translation policy
+and enabled bounded automatic recovery. Independent10:24:06.775141Z readback
+verified the exact catalog, image capability and unchanged old financial rows.
+Render resumed ce21dcbc as dep-db3musgm7kps73fb2vh0, Live10:26:30Z; prior research
+admission was restored10:27:37.809321Z. Final10:32:45.096290Z readonly checks
+confirmed active0/max2, spent324099545/held531144000 usd_nano unchanged and two
+expired jobs fully provisioned with zero recovery GET checks. Original gmltest3's
+265572000 unknown hold remains; risk provision is not actual settlement.
+This supersedes only earlier unadopted SC19/SC20 status and the earlier schema
+marker. USD7, public closure, prior source/image/custody obligations and the
+unfinished original-account fairness/unified A–D Goal remain.
+
+Earlier on October8, separately authorized [saved-image read adoption](saved-image-read-recovery.md#october8-bounded-production-adoption)
 installed only the additive read_saved_report_image capability after compatible
 backend50a40f3e passed CI and became Live. Independent08:27:04.328340Z readback
 verified fingerprint1825ad69… and its exact ACL; r4fr0049/SC18 remained unchanged.
