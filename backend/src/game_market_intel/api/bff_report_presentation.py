@@ -15,7 +15,7 @@ from starlette.responses import Response
 from game_market_intel.api import bff_http_common as common
 from game_market_intel.api.bff_report_history_models import report_detail
 from game_market_intel.api.bff_report_history_runtime import BffReportHistoryRuntime
-from game_market_intel.api.bff_visual_receipt import visual_headers
+from game_market_intel.api.bff_visual_receipt import saved_image_headers, visual_headers
 from game_market_intel.api.request_diagnostics import diagnostic_stage
 from game_market_intel.authentication.business_session import bind_session
 from game_market_intel.authentication.current_session import (
@@ -24,6 +24,11 @@ from game_market_intel.authentication.current_session import (
 from game_market_intel.authentication.mutation_guard import (
     SessionMutationAuthorizationResult,
     SessionMutationRequestMetadata,
+)
+from game_market_intel.publication.saved_image_read import (
+    SavedImageInvalid,
+    SavedImageRead,
+    SavedImageState,
 )
 from game_market_intel.publication.saved_visual import VisualPreparation
 from game_market_intel.publication.visual_diagnostics import visual_event, visual_step
@@ -79,6 +84,7 @@ def private_presentation(
     cancelled: threading.Event | None = None,
     *,
     thumbnail: bool = False,
+    saved_only: bool = False,
 ) -> Response:
     from game_market_intel.api.bff_report_history_http import safe_report_error
 
@@ -86,12 +92,35 @@ def private_presentation(
     game_id = bound_visual_game_id(report)
     if game_id is None:
         visual_event("configuration", "identity_unbound")
-        return safe_report_error(404, "report_not_found")
+        return safe_report_error(
+            404, "image_not_saved" if saved_only else "report_not_found"
+        )
     cancel = cancelled if cancelled is not None else threading.Event()
     with ExitStack() as scope:
         visual = None
+        saved_read = None
         presentation = runtime.web_presentation
-        if runtime.saved_visual is not None:
+        if saved_only:
+            if runtime.saved_visual is None:
+                return safe_report_error(404, "image_not_saved")
+            diagnostic_stage("visual_configuration")
+            saved_read = runtime.saved_visual.read_saved(
+                "web",
+                detail.report.report_id,
+                hashlib.sha256(detail.report_json_bytes).hexdigest(),
+                game_id,
+                context.user_id,
+            )
+            scope.callback(saved_read.close)
+            try:
+                state = saved_read.load()
+            except SavedImageInvalid:
+                return safe_report_error(502, "image_invalid")
+            if state != "available":
+                return _saved_error(state)
+            presentation = saved_read.presentation()
+            scope.callback(presentation.close)
+        elif runtime.saved_visual is not None:
             diagnostic_stage("visual_configuration")
             with visual_step("configuration"):
                 visual = scope.enter_context(
@@ -122,8 +151,24 @@ def private_presentation(
             visual,
             cancel,
             thumbnail=thumbnail,
+            saved_read=saved_read,
         )
         return response
+
+
+def _saved_error(state: SavedImageState) -> Response:
+    from game_market_intel.api.bff_report_history_http import safe_report_error
+
+    if state == "not_saved":
+        return safe_report_error(404, "image_not_saved")
+    if state == "expired":
+        return safe_report_error(410, "image_expired")
+    if state == "denied":
+        # Image permission is local to this resource; session denial remains 401/403.
+        return safe_report_error(409, "image_denied")
+    if state == "changed":
+        return safe_report_error(409, "image_changed")
+    return safe_report_error(503, "image_read_unavailable")
 
 
 @visual_step("release")
@@ -138,6 +183,7 @@ def _release_presentation(
     cancelled: threading.Event,
     *,
     thumbnail: bool = False,
+    saved_read: SavedImageRead | None = None,
 ) -> Response:
     from game_market_intel.api.bff_report_history_http import (
         _failure,
@@ -186,7 +232,25 @@ def _release_presentation(
         denial = "inactive"
     if denial is not None:
         visual_event("release", denial)
+        if saved_read is not None:
+            if denial == "cancelled":
+                return safe_report_error(409, "image_cancelled")
+            if denial == "original_changed":
+                return safe_report_error(409, "image_changed")
+            state = saved_read.recheck()
+            return (
+                _saved_error(state)
+                if state != "available"
+                else safe_report_error(409, "image_denied")
+            )
         return safe_report_error(404, "report_not_found")
+    if saved_read is not None:
+        state = saved_read.recheck()
+        if state != "available":
+            return _saved_error(state)
+        if image is None:
+            visual_event("release", "no_image")
+            return safe_report_error(502, "image_invalid")
     if image is None:
         visual_event("release", "no_image")
         response = safe_report_error(404, "report_not_found")
@@ -197,6 +261,9 @@ def _release_presentation(
     headers = dict(common.SECURITY_HEADERS)
     if visual is not None:
         headers.update(visual_headers(visual, image.data))
+    if saved_read is not None:
+        headers.update(saved_image_headers(saved_read, image.data))
+    headers["X-GML-Image-Report-SHA256"] = digest
     headers.update(
         {
             "Content-Type": "image/jpeg",

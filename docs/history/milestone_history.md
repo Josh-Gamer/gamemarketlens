@@ -2,6 +2,16 @@
 
 Status: bounded historical entries and compatibility navigation. The [handoff](../../PROJECT_HANDOFF.md) owns current adopted facts. Historical approvals/windows cannot be inherited.
 
+## October8 UTC — Saved-image recovery, compatibility stage
+
+[Primary record](../project/saved-image-read-recovery.md): protected saved-only
+image delivery, finite states and exact additive read capability; no grant/claim/
+provider mutation. Local focused tests and native SC18 checks pass. The frontend
+recovery implementation and browser evidence are prepared, but activation waits
+for separately authorized production adoption after compatible backend CI/deploy.
+No production SQL or live supplier/model call; initial404 cause remains unknown.
+Delivery and current CI are pending. This slice/Goal are incomplete.
+
 ## October8 UTC — Report-owned saved strategic reading
 
 [Primary record](../project/report-owned-strategy-reading.md): removes the

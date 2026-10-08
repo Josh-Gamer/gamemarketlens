@@ -1,0 +1,126 @@
+"""Additive, read-only saved-image capability; never installed by startup."""
+
+from sqlalchemy import text
+from sqlalchemy.engine import Connection
+
+from game_market_intel.storage.postgresql.research_cost_catalog import (
+    _CATALOG_TEMPLATE,
+    CatalogLimits,
+    catalog_fingerprint,
+)
+
+FUNCTION = "read_saved_report_image"
+SIGNATURE = FUNCTION + "(uuid,text,text,integer,text,boolean)"
+# Filled only from the reviewed restricted PostgreSQL acceptance, never at runtime.
+CATALOG_SHA256 = "1825ad6918267ceb8c819fe905ed850e7d21a8095cee344f3cca749ce0b00e0e"
+CATALOG_SQL = _CATALOG_TEMPLATE.format(**CatalogLimits(1, 1, 1, 1, 1, 2)._asdict())
+DDL = """
+CREATE FUNCTION gmi.read_saved_report_image(
+    p_trial uuid,p_report text,p_digest text,p_game integer,p_use text,p_check boolean
+) RETURNS TABLE(state text,configuration jsonb,payload bytea)
+LANGUAGE plpgsql VOLATILE PARALLEL UNSAFE
+SECURITY DEFINER SET search_path=pg_catalog,gmi,pg_temp AS $saved_image_read$
+DECLARE
+    owner_id uuid;
+    item gmi.saved_report_visual_admissions%ROWTYPE;
+    bytes bytea;
+BEGIN
+    owner_id:=NULLIF(current_setting('app.current_user_id',true),'')::uuid;
+    state:='denied'; configuration:=NULL; payload:=NULL;
+    IF owner_id IS NULL OR p_trial IS NULL
+       OR p_report IS NULL OR p_report !~ '^report-[0-9a-f]{12}$'
+       OR p_digest IS NULL OR p_digest !~ '^[0-9a-f]{64}$'
+       OR p_game IS NULL OR p_game<1
+       OR p_use IS NULL OR p_use NOT IN ('web','pdf') OR p_check IS NULL
+       OR gmi.password_business_guard(owner_id) IS DISTINCT FROM true
+       OR NULLIF(current_setting('app.password_session_id',true),'') IS NULL
+       OR NULLIF(current_setting('app.password_credential_digest',true),'') IS NULL
+       OR gmi.private_research_member(owner_id,p_trial) IS DISTINCT FROM true
+    THEN RETURN NEXT; RETURN; END IF;
+    -- No row lock, configuration creation, claim consumption or cache mutation.
+    SELECT * INTO item FROM gmi.saved_report_visual_admissions
+      WHERE owner_user_id=owner_id AND report_id=p_report AND NOT closed;
+    IF NOT FOUND THEN
+        IF EXISTS(SELECT 1 FROM gmi.saved_report_visual_admissions
+            WHERE owner_user_id=owner_id AND report_id=p_report AND closed)
+        THEN state:='denied'; ELSE state:='not_saved'; END IF;
+        RETURN NEXT; RETURN;
+    END IF;
+    IF item.configuration->>'canonical_sha256' IS DISTINCT FROM p_digest
+       OR item.configuration->>'game_id' IS DISTINCT FROM p_game::text
+    THEN state:='changed'; RETURN NEXT; RETURN; END IF;
+    IF item.configuration->>'version' IS DISTINCT FROM 'saved-report-visual-v2'
+       OR item.configuration->>(p_use || '_preparations') IS DISTINCT FROM '1'
+       OR item.display_ends_at IS NULL OR clock_timestamp()<item.starts_at
+    THEN RETURN NEXT; RETURN; END IF;
+    IF clock_timestamp()>=item.display_ends_at
+    THEN state:='expired'; RETURN NEXT; RETURN; END IF;
+    bytes:=CASE WHEN p_use='web' THEN item.web_cache ELSE item.pdf_cache END;
+    IF bytes IS NULL OR NOT item.claims ? p_use
+    THEN state:='not_saved'; RETURN NEXT; RETURN; END IF;
+    state:='available'; configuration:=item.configuration;
+    IF NOT p_check THEN payload:=bytes; END IF;
+    RETURN NEXT;
+END;
+$saved_image_read$;
+"""
+
+
+def snapshot(connection: Connection) -> object:
+    return connection.execute(
+        text(CATALOG_SQL), {"tables": [], "functions": [FUNCTION]}
+    ).scalar_one()
+
+
+def admit(connection: Connection) -> None:
+    if (
+        not CATALOG_SHA256
+        or catalog_fingerprint(snapshot(connection)) != CATALOG_SHA256
+    ):
+        raise ValueError("Saved image read catalog is incompatible.")
+
+
+def install(connection: Connection) -> None:
+    """Explicit operator-authorized additive installation on SC18/19/20."""
+    from game_market_intel.storage.postgresql.password_recovery_catalog import (
+        admit_password_catalog,
+    )
+    from game_market_intel.storage.postgresql.security_contract import (
+        latest_security_profile,
+    )
+
+    connection.exec_driver_sql("SET LOCAL ROLE gmi_schema_owner")
+    profile = latest_security_profile(connection)
+    if profile not in {
+        "gml-security-v18-finite-risk",
+        "gml-security-v19-cost-input",
+        "gml-security-v20-auto-recovery",
+    }:
+        raise ValueError("Saved image reading requires an admitted private profile.")
+    admit_password_catalog(connection, revision=profile)
+    connection.exec_driver_sql("SET LOCAL ROLE gmi_schema_owner")
+    connection.exec_driver_sql("SET LOCAL statement_timeout='10s'")
+    connection.exec_driver_sql("SET LOCAL lock_timeout='3s'")
+    # A repeat must verify the exact previous installation, never replace it.
+    existing = connection.scalar(
+        text(
+            "SELECT count(*) FROM pg_proc p JOIN pg_namespace n ON "
+            "n.oid=p.pronamespace WHERE n.nspname='gmi' AND p.proname=:name"
+        ),
+        {"name": FUNCTION},
+    )
+    if existing:
+        admit(connection)
+        return
+    connection.exec_driver_sql("GRANT CREATE ON SCHEMA gmi TO gmi_auth_function_owner")
+    connection.exec_driver_sql("SET LOCAL ROLE gmi_auth_function_owner")
+    connection.execute(text(DDL))
+    connection.exec_driver_sql(f"REVOKE ALL ON FUNCTION gmi.{SIGNATURE} FROM PUBLIC")
+    connection.exec_driver_sql(
+        f"GRANT EXECUTE ON FUNCTION gmi.{SIGNATURE} TO gmi_authenticated_runtime"
+    )
+    connection.exec_driver_sql("SET LOCAL ROLE gmi_schema_owner")
+    connection.exec_driver_sql(
+        "REVOKE CREATE ON SCHEMA gmi FROM gmi_auth_function_owner"
+    )
+    admit(connection)

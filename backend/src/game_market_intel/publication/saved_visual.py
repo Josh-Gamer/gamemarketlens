@@ -21,6 +21,10 @@ from game_market_intel.publication.durable_visual_codec import (
     decode_bundle,
     encode_bundle,
 )
+from game_market_intel.publication.saved_image_read import (
+    SavedImageRead,
+    SavedImageSnapshot,
+)
 from game_market_intel.publication.visual_cache import WindowedVisualCache
 from game_market_intel.publication.visual_configuration import (
     SavedReportVisualConfiguration,
@@ -274,6 +278,39 @@ class SavedVisualDelivery:
             preparation.clear()
             with self._guard:
                 self._active.discard(cancelled)
+
+    def read_saved(
+        self,
+        use: VisualUse,
+        report: str,
+        digest: str,
+        game: int,
+        user: UUID,
+    ) -> SavedImageRead:
+        def read(check: bool) -> SavedImageSnapshot:
+            c = self.config
+            if self.closed.is_set() or not c.durable:
+                return SavedImageSnapshot("denied")
+            if self.clock() >= c.release_ends_at:
+                return SavedImageSnapshot("expired")
+            if not c.permits_release(user, report, digest, game, use, self.clock()):
+                return SavedImageSnapshot("denied")
+            payload = self.admission.cache(c, use, "check" if check else "load")
+            if payload is None:
+                return SavedImageSnapshot("not_saved")
+            if check and payload != b"\x01":
+                raise ValueError("Saved image permission is unavailable.")
+            return SavedImageSnapshot("available", c, None if check else payload)
+
+        return SavedImageRead(
+            read,
+            self.clock,
+            owner=user,
+            report=report,
+            digest=digest,
+            game=game,
+            use=use,
+        )
 
     def close(self) -> None:
         self.closed.set()

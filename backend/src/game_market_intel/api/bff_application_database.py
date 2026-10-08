@@ -1113,6 +1113,26 @@ def admit_application_database(engine: Engine, category: ApplicationLogin) -> st
                     for row in functions
                     if row[0] != private_visual_schedule.FUNCTION
                 ]
+            from game_market_intel.storage.postgresql import saved_image_read_catalog
+
+            image_read_functions = [
+                row for row in functions if row[0] == saved_image_read_catalog.FUNCTION
+            ]
+            if image_read_functions:
+                if not queue_profile or len(image_read_functions) != 1:
+                    raise BffDatabaseAdmissionError()
+                saved_image_read_catalog.admit(connection)
+                permitted = category == "authenticated"
+                if any(
+                    row[4] != permitted or row[5] != permitted
+                    for row in image_read_functions
+                ):
+                    raise BffDatabaseAdmissionError()
+                functions = [
+                    row
+                    for row in functions
+                    if row[0] != saved_image_read_catalog.FUNCTION
+                ]
             automatic_functions = [
                 row for row in functions if row[0] in AUTOMATIC_RECOVERY_FUNCTIONS
             ]

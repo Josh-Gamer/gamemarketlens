@@ -107,6 +107,7 @@ class _Input:
     thumbnail: bool = False
     after: ReportHistoryCursor | None = None
     selection: LanguageSelection | None = None
+    saved_image_only: bool = False
 
 
 def _metadata(
@@ -116,7 +117,14 @@ def _metadata(
     headers, fields = common.raw_headers(request)
     query = scope.get("query_string", b"")
     capacity_check = operation == "list" and query == b"view=capacity"
-    thumbnail = operation == "presentation" and query == b"view=thumbnail"
+    saved_image_only = operation == "presentation" and query in (
+        b"read=saved",
+        b"read=saved&view=thumbnail",
+    )
+    thumbnail = operation == "presentation" and query in (
+        b"view=thumbnail",
+        b"read=saved&view=thumbnail",
+    )
     selection = None
     if query and operation in ("translation_read", "translation_execute", "pdf"):
         selection = parse_selection(query, history=operation == "translation_read")
@@ -137,6 +145,7 @@ def _metadata(
             query
             and not (
                 capacity_check
+                or saved_image_only
                 or thumbnail
                 or after is not None
                 or selection is not None
@@ -231,7 +240,15 @@ def _metadata(
     if mutation and not session.mutation_guard.preflight_metadata(metadata):
         raise common.RejectedRequest(403)
     return _Input(
-        metadata, length, report_id, kind, capacity_check, thumbnail, after, selection
+        metadata,
+        length,
+        report_id,
+        kind,
+        capacity_check,
+        thumbnail,
+        after,
+        selection,
+        saved_image_only,
     )
 
 
@@ -366,6 +383,7 @@ def _operation(
                 projected.json_export,
                 cancelled,
                 thumbnail=value.thumbnail,
+                saved_only=value.saved_image_only,
             )
         assert value.artifact_kind is not None
         markdown = value.artifact_kind == "markdown"

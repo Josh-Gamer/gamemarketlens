@@ -248,6 +248,28 @@ class PostgresqlAuthenticatedPersistenceUnitOfWork:
             raise ValueError("Private visual configuration unavailable.")
         return result
 
+    def read_saved_image(
+        self, trial: UUID, report: str, digest: str, game: int, use: str, check: bool
+    ) -> tuple[object, object, object]:
+        """The dedicated SQL interface cannot create grants or acquire bytes."""
+        self.bound_saved_visual_queries()
+        assert self._session is not None
+        row = self._session.execute(
+            text(
+                "SELECT state,configuration,payload FROM gmi.read_saved_report_image("
+                ":trial,:report,:digest,:game,:use,:check)"
+            ),
+            dict(
+                trial=trial,
+                report=report,
+                digest=digest,
+                game=game,
+                use=use,
+                check=check,
+            ),
+        ).one()
+        return row[0], row[1], row[2]
+
     def prepared_visual_command(
         self,
         trial: UUID,

@@ -1,0 +1,151 @@
+# Saved-image read states and safe recovery
+
+Role: implementation and bounded verification record. Observation: October8,2026.
+Base:46191de6ec7c7e2d8075d1ec58068b1579544d24.
+[Handoff](../../PROJECT_HANDOFF.md) owns delivery/adoption status. This is one
+repair slice with a compatible backend-first rollout; frontend activation follows
+explicit production SQL authorization. It does not complete the persistent Goal.
+
+## Defect and bounded correction
+
+The author's Sekiro Library cover returned404 once; a later saved read returned200
+and264x352 with the October7 cache and zero supplier requests. The first404 cause
+remains UNKNOWN. Code inspection separately identified that generic404 was retained
+as unavailable in the session acquisition ledger, suppressing remount recovery.
+Neither the later200 nor this correction proves a proxy or server root cause.
+
+The protected presentation POST accepts exact saved-only queries:
+`?read=saved` and `?read=saved&view=thumbnail`. Authentication, CSRF, current
+owner, active immutable original, digest, verified game, use and final release
+checks remain mandatory. Foreign reports retain existence-safe404. Finite
+image-local outcomes distinguish not saved, expired, denied, changed, invalid,
+cancelled and transient read failures. Image denial does not invalidate an otherwise
+valid session; actual401/403 retains the hard account boundary.
+
+Saved-only delivery has no acquisition/credential capability and cannot fall back
+to the original acquisition method. Its additive SQL function reads only existing
+configuration, claims and cache; it creates no grants, consumes no claim, resets
+no allowance, extends no license and takes no row write lock. Cache checks return
+no image bytes. Release receipts state consumed=false, cache_reused=true,
+requests={} and cleanup=not_requested. No report, model or supplier work is started.
+
+The accompanying frontend implementation reads saved bytes once per visible entry.
+An explicit Retry or successful user-requested Library refresh can reread a failed
+image once; render updates do not loop. The original new-report acquisition remains
+a distinct single attempt, while recovery/remount always uses saved-only delivery.
+Saved reads do not fill the128-entry acquisition ledger. Identity, original version
+and thumbnail/hero purpose isolate browser state.
+
+Loading/failure/absence stays in the affected image region. Retry appears only for
+recoverable failures and disappears on success, returning keyboard focus to the
+image group. Decode failure revokes the object URL. Ordinary same-account checking
+can preserve valid bytes; hard account boundaries, version replacement, unmount
+and display expiry clear them. Body, Evidence and PDF controls remain independent.
+Existing PDF selection, first-use permission, immutable-original and full-content
+contracts remain unchanged.
+
+This supersedes only the old session-long generic404 suppression and ordinary
+saved-image acquisition/retry behavior in the dated
+[thumbnail](library-cover-thumbnails.md) and
+[scheduling](library-artwork-scheduling.md) records. Their independent source,
+privacy, backpressure, permission and custody constraints remain.
+
+## Verification and retained failures
+
+Environment: the existing worktree's previously authorized **manual Setup** and
+exact editable interpreter were used; no install/repair, dependency or toolchain
+change. Provider/model isolation remains enabled.
+
+- Backend focused feedback:57 initial reader/cache/configuration cases, then165
+  related reader/cache/HTTP cases passed. After three additional isolation cases,
+  the40-case reader/HTTP selection passed. These overlapping counts are not added.
+  Final14 changed-source/test files pass strict mypy;15 changed Python files pass
+  Ruff and formatting.
+- Frontend: final48 cases/four files and TypeScript pass. Coverage includes transient
+  generic404, finite terminal states, first-acquisition separation, saved-only
+  Retry/remount/refresh, duplicate-click bounds, no acquisition-ledger pollution,
+  soft checking, hard invalidation, version/decode recovery and focus return.
+- Restricted task PostgreSQL18.6: installation rollback, repeat admission, exact
+  ACL/fingerprint rejection and existing-row preservation pass at **SC18**.
+  Application/password/operator/catalog consumers pass. Two synthetic owners pass
+  original acquisition, saved-only hero/thumbnail recovery, foreign404, missing,
+  corrupt, expired, changed and closed faults, restoration, and a saved read while
+  the admission row has a held write lock. Claims/configuration/cache snapshots
+  stay identical during recovery. Independent PDF first-use and cache reuse,
+  Steam namespace/image-free PDF, original JSON/Markdown preservation pass.
+  Zero real providers/models and zero production SQL. SC19/SC20 are accepted by
+  the installer predicate but their native adoption is **NOT RUN** in this slice.
+- Synthetic actual-component browser: EN/CN/TW;320/390/640 CSS widths; light/dark;
+  failure-only Retry, successful refresh/remount, keyboard/focus, retained body/
+  Evidence, separate PDF failure, same-account checking, account switch, decode
+  failure and display expiry pass. No horizontal overflow; warning/error logs
+  empty. Network is fixture-injected, not production.
+- The user confirmed real Chrome200% on the image acceptance tab; subsequent
+  in-page reflow/focus/recovery and account-boundary checks passed at that state
+  (measured inner768/client760/scroll760, supporting evidence only).
+  After the final ledger-only correction, the same tab's measured inner width was
+ 1536/client1521/scroll1521; the last keyboard recovery/screenshot is recorded as
+  a desktop regression, **not** a new independently verified200% observation.
+  Earlier200% layout evidence remains applicable; no layout change followed it.
+- Seven native JPEG screenshots have inspected FF D8 FF signatures and a local
+  SHA-256 manifest. JPEG uses the author's permitted fallback; no current PNG
+  capture or converted-PNG acceptance is claimed. All artwork is labelled synthetic.
+- Formal EN/CN/TW PDF layout artifacts are NOT RERUN: the renderer/layout did not
+  change; existing strategic/PDF evidence is reused. The independent native cache
+  and original-preservation checks above are new, not a new PDF-layout claim.
+- Complete offline backend, Linux/win32 typing, canonical CLI, applicable frontend/
+  extension suites and production builds are **CI-owned**, not repeated locally.
+  Current material CI and production adoption are pending in the handoff.
+
+Failures retained: the first mypy locator failed before useful verification, then
+three fixture imports failed typing; corrected imports pass. Initial frontend old
+query/control assertions failed12/46; correction passed46. A new continuity case
+then exposed one real soft-check clearing race (1 failed/18); the transition guard
+fixed it and later47/48 selections pass. Native attempts stopped successively on
+role-order, expiry-constraint and timestamp-microsecond fixture errors; each was
+corrected before the final successful fresh cluster. Initial verifier Ruff found
+13 long lines; literal SQL splitting/comment wrapping corrected them. No retries,
+worker changes or weakened assertions were used to obtain a pass.
+
+A local exact-edit helper reported postcondition errors after deletion because
+it incorrectly counted an empty replacement string; the intended deletions had
+already been written. The file was read back and its complete diff reviewed before
+further edits. Blank-line cleanup used nonempty exact contextual replacements;
+final tests/typecheck above use those verified bytes. Browser reload once reported
+a request-header-policy timeout; a fresh state and subsequent reload succeeded.
+Fixture overlays and immediate React snapshots caused observation no-ops, not
+silently accepted product interactions. Missing documentation paths were resolved
+through maintained compatibility entries; no history was rewritten.
+
+## Compatible adoption and rollback
+
+The function is `gmi.read_saved_report_image(uuid,text,text,integer,text,boolean)`;
+reviewed catalog SHA256:
+`1825ad6918267ceb8c819fe905ed850e7d21a8095cee344f3cca749ce0b00e0e`.
+It is never installed by application startup or CI. No Alembic/security-profile
+advance, cost/concurrency policy, retention extension or supplier permission is
+part of this change.
+
+Safe order:
+1. Deliver the backward-compatible backend and exact optional-catalog admission
+   first. Existing frontend queries keep their original behavior without the new
+   function. Await actual required CI and verify the existing Render deployment.
+2. Under a separately authorized bounded production window, verify currentSC18,
+   exact migration role and catalog; install only this function atomically with
+   10s statement/3s lock bounds; independently read back its exact fingerprint,
+   ACL and unchanged existing profile. Existing image cache/claims and reports are
+   not altered. Failure rolls back and stops; no automatic SQL retry.
+3. After successful adoption, deliver the already-tested frontend with its guide
+   update, full applicable CI, deployed saved-only reads and normal status correction.
+
+Do not activate the new frontend before the function is adopted. Do not install
+the function while only old startup admission is deployed: old code rejects its
+unknown catalog entry. This ordering avoids a known compatibility gap without
+changing Auto-Deploy settings. Do not roll application code back across that
+catalog boundary. If installation fails, the compatible backend/old frontend
+continue; later failure keeps the compatible backend and requires diagnosis.
+No automatic function drop, production downgrade or data restore is authorized.
+
+Current public source rights, report ownership, cache custody, ordinary-account
+admission, exit/recovery duties and Release gates remain. No tag/Release contract
+belongs to this slice; the initial404 and broader A–D/E obligations remain open.

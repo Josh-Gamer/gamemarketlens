@@ -11,6 +11,7 @@ from uuid import UUID
 import httpx
 from sqlalchemy.engine import Engine
 
+from game_market_intel.publication.saved_image_read import SavedImageRead
 from game_market_intel.publication.saved_visual import (
     SavedVisualDelivery,
     VisualPreparation,
@@ -88,6 +89,33 @@ class PrivateSavedVisualDelivery:
             with self._guard:
                 self._children.discard(child)
             self._expiry.changed()
+
+    def read_saved(
+        self,
+        use: VisualUse,
+        report: str,
+        digest: str,
+        game: int,
+        user: UUID,
+    ) -> SavedImageRead:
+        if self.closed.is_set():
+            raise ValueError("Saved image reader is closed.")
+        return SavedImageRead(
+            lambda check: self.admission.read_saved(
+                user,
+                report,
+                digest,
+                game,
+                use,
+                check=check,
+            ),
+            self.clock,
+            owner=user,
+            report=report,
+            digest=digest,
+            game=game,
+            use=use,
+        )
 
     def close(self) -> None:
         self.closed.set()

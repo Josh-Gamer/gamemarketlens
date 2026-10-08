@@ -6,6 +6,21 @@ This is a rolling snapshot, not an append-only history. Start with [AGENTS](AGEN
 
 ## Fresh authority and baseline
 
+October8: [saved-image recovery](docs/project/saved-image-read-recovery.md) is the
+active slice on codex/saved-image-read-recovery from46191de6. Backend saved-only
+reads and finite image outcomes are implemented; the first generic404 cause
+remains unknown. Local165 related backend cases plus the final40-case isolation
+selection,14-file typing/15-file Ruff and native restricted SC18 adoption/read
+checks pass. Frontend48 focused cases, typing and synthetic EN/CN/TW responsive,
+keyboard/focus/account boundaries and user-confirmed Chrome200% checks pass.
+Failures and final desktop-only screenshot distinction are in the primary record.
+Delivery is staged: compatible backend first; then separately authorized additive
+SQL adoption; then frontend activation and full applicable CI. No production SQL
+has run; frontend activation and current material CI remain pending. Existing
+source/model/image permissions, SC18/max2/USD7 and cache custody are unchanged.
+This slice and the persistent Goal are not complete; fees, gmltest3/fairness,
+admin/unified A–D and final dependency audit follow. E remains separate.
+
 October8: [report-owned strategic reading](docs/project/report-owned-strategy-reading.md)
 removes the independent panel, creation form and manual saved-status button.
 Normal loading/PDF automatically validate the saved version; only real read
@@ -22,8 +37,8 @@ CI37736771768/job113177977197 passed11974 backend/two existing skips,
 1302 frontend/109 files,162 extension/15 files, builds and protected loader.
 Render Auto-Deploy dep-db3jg3mq1p3s73fa4180 independently showed2cbb50b6 Live;
 startup06:29:52Z, live log06:30:01Z. No provider/SQL/config/dependency change.
-Next: saved-image state classification and safe read-only recovery; first404
-cause unknown. Prior loading/footer evidence stays complete. Fees/public policy,
+Saved-image recovery is the active next slice above; first404 cause unknown.
+Prior loading/footer evidence stays complete. Fees/public policy,
 gmltest3/fairness/admin/unified A–D/final dependency audit remain; Goal active/E separate.
 
 October8: [stable loading and page frame](docs/project/stable-loading-layout.md)

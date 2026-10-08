@@ -90,6 +90,47 @@ def admitted(
     return WebPresentation(grant, AssetBundle((image,)), synthetic=True), grant, image
 
 
+@pytest.mark.parametrize("query", ["?read=saved", "?read=saved&view=thumbnail"])
+def test_saved_read_cannot_fall_back_to_first_acquisition(
+    key: rsa.RSAPrivateKey, joint_original: JointReportExport, query: str
+) -> None:
+    async def run() -> None:
+        memory = ReportMemory()
+        provider = ProtocolTransport(key, memory)
+        async with report_client(memory, provider) as client:
+            owner, csrf = await signed_in(client, provider)
+            original = memory.add(owner, saved_joint(owner, joint_original))
+            path = f"{BASE}/{original.report.report_id}/presentation"
+            web, _, _ = admitted(memory, owner, original, joint_original)
+            assert memory.report_runtime is not None
+            object.__setattr__(memory.report_runtime, "web_presentation", web)
+            calls = len(provider.calls)
+            headers = {**SAME_ORIGIN, "X-GMI-CSRF": csrf}
+            assert (
+                await client.get(path + query, headers=SAME_ORIGIN)
+            ).status_code == 405
+            assert (
+                await client.post(path + query, headers=SAME_ORIGIN, json={})
+            ).status_code == 403
+            response = await client.post(path + query, headers=headers, json={})
+            assert response.status_code == 404
+            assert response.json()["errors"][0]["code"] == "image_not_saved"
+            for invalid in (
+                "?read=saved&read=saved",
+                "?read=saved&owner=other",
+                "?read=initial",
+                "?read=saved&view=other",
+            ):
+                assert (
+                    await client.post(path + invalid, headers=headers, json={})
+                ).status_code == 400
+            assert len(provider.calls) == calls
+            assert memory.saved[(owner, original.report.report_id)] == original
+            web.close()
+
+    asyncio.run(run())
+
+
 @pytest.mark.parametrize("kind", ["artwork", "cover", "screenshot"])
 def test_private_image_requires_separate_capability_and_preserves_originals(
     key: rsa.RSAPrivateKey,
