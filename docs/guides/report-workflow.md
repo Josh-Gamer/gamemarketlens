@@ -234,10 +234,11 @@ IGDB image embedding in PDF is an author-approved purpose. Actual acquisition
 still requires the exact admitted game, owner, original and active presentation
 scope. Without active admission, the branded no-image edition is available without
 looking up keys or contacting IGDB. Opening a confirmed saved report automatically
-requests permission to display its private artwork. The server can release an
-already approved cached image or use an existing unused preparation allowance.
-After denial or failure, **Retry artwork permission** makes an explicit new check;
-there is no automatic retry or renewal. Language/theme changes do not fetch images.
+reads its existing permitted artwork; it cannot consume an unused acquisition
+allowance. Only the newly generated report's initial artwork path may acquire
+images under its original admission. After a recoverable saved-image failure,
+**Retry artwork reading** rereads saved bytes only; it cannot renew permission or
+fetch replacement images. Language/theme changes do not fetch images.
 PDF keeps its own independently admitted preparation. Each allowance is consumed
 before acquisition and is not replenished by failure, cache loss or restarting.
 Image failure does not refresh facts, change coverage or bypass authorization.
@@ -248,9 +249,10 @@ survives deployments and fresh same-owner sessions until its fixed display cutof
 Web and PDF retain separate permissions. Expiry denies release; report deletion
 or explicit closure also removes the active cached bytes. Backups/downloads are
 independent, and production adoption is recorded separately.
-For private members, the first eligible saved-report image request establishes a
-one-hour acquisition window and a thirty-day display/cache window, with separate
-Web and PDF preparations. Reopening never resets those allowances or reopens an
+For private members, an admitted first acquisition establishes a one-hour
+acquisition window and a thirty-day display/cache window, with separate Web and
+PDF preparations. A saved-only read cannot create that grant. Reopening never
+resets those allowances or reopens an
 older closed grant. Images can expire while the report remains available until
 manual deletion; the no-image PDF remains available.
 
