@@ -131,6 +131,28 @@ Five exact labelled task-PG containers and the loopback acceptance server were
 stopped; evidence and synthetic volumes remain. Temporary responsive overrides
 were reset; the user's Chrome zoom was not changed by the agent.
 
+## Complete frontend CI correction
+
+Material92daf765 reached CI37750207168/job113221302974. Complete backend
+verification passed11993 cases/two existing skips, dual typing and guarded CLI.
+The frontend full run failed7/1312 cases across App.libraryManagement, App.routes
+and pdfDownload (1305 passed); build and extension steps were skipped, and the
+required-step gate failed. Render therefore retained compatible50a40f3e.
+
+Two expectations still used the old thumbnail path; five PDF cases shared an old
+presentation fixture and absence message. Exact saved-only paths and finite
+image_not_saved fixtures now replace those stale contracts; request-count,
+no-acquisition, PDF bytes/download/cancellation/busy and route assertions remain.
+An additional explicit route assertion rejects any image path lacking read=saved.
+
+The first corrected local selection failed three5s waits at5414/5713/5204ms
+(15 cases passed). Cost review scoped Library/PDF role queries to their mounted
+regions and used the existing labelled navigation selector. The next canonical
+three-file selection passed18/18 in11.33s; no timeout, worker, isolation or retry
+change. The original failures remain retained. Current corrected material CI and
+hosted readback status belong to the handoff; previous layout evidence still
+applies because these corrections change tests and documentation only.
+
 ## October8 bounded production adoption
 
 After the author's explicit20-minute approval, the existing signed-in Neon console

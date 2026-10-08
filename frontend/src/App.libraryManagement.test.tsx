@@ -31,7 +31,7 @@ function mount(path: string, authenticated = true) {
     if (path === "/api/v1/auth/capabilities") return Promise.resolve(json({ public_sign_up_enabled: false }));
     if (path === "/api/v1/reports") return Promise.resolve(json({ reports: deleted ? [] : [saved.summary], active_count: deleted ? 0 : 1, next_cursor: null,
       retention: { policy: "per_user_five_explicit_delete", retention_limit: 5, secure_erase_guaranteed: false } }));
-    if (path === `/api/v1/reports/${saved.summary.report_id}/presentation?view=thumbnail`) return Promise.resolve(
+    if (path === `/api/v1/reports/${saved.summary.report_id}/presentation?read=saved&view=thumbnail`) return Promise.resolve(
       new Response(JSON.stringify({ data: null, warnings: [], errors: [{ code: "report_not_found" }] }),
         { status: 404, headers: { "Content-Type": "application/json" } }));
     if (path === "/api/v1/reports/" + saved.summary.report_id && init?.method === "DELETE") {
@@ -52,9 +52,9 @@ it("navigates from research, toggles row actions in the library and refreshes ca
   fireEvent.click(within(capacity).getByRole("button", { name: "Manage saved reports" }));
   // Wait for the lazy library before walking its accessible control tree.
   await screen.findByText("Clockwork Orchard", {}, { timeout: 3000 });
-  expect(screen.getByRole("button", { name: "Open saved report: Clockwork Orchard" })).toBeVisible();
-  expect(window.location.pathname).toBe("/library");
   const library = within(screen.getByRole("region", { name: "Recent reports" }));
+  expect(library.getByRole("button", { name: "Open saved report: Clockwork Orchard" })).toBeVisible();
+  expect(window.location.pathname).toBe("/library");
   expect(library.queryByRole("button", { name: /^Delete saved report:/ })).not.toBeInTheDocument();
   const manage = within(screen.getByRole("region", { name: "Saved report capacity" })).getByRole("button", { name: "Manage saved reports" });
   fireEvent.click(manage);
@@ -73,7 +73,7 @@ it("navigates from research, toggles row actions in the library and refreshes ca
   expect(await screen.findByText("No recent reports have been saved yet.")).toBeVisible();
   expect(fetcher.mock.calls.filter(([, init]) => init?.method === "DELETE")).toHaveLength(1);
   expect(fetcher.mock.calls.filter(([path, init]) => String(path).includes(saved.summary.report_id) && init?.method !== "DELETE").map(([path]) => String(path)))
-    .toEqual([`/api/v1/reports/${saved.summary.report_id}/presentation?view=thumbnail`]);
+    .toEqual([`/api/v1/reports/${saved.summary.report_id}/presentation?read=saved&view=thumbnail`]);
 });
 it("starts authorization once through the branded login route from one deliberate click, without collecting a password", async () => {
   const { account } = mount("/account", false);

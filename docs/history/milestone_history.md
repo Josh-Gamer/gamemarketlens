@@ -12,8 +12,11 @@ remains unknown. Backend50a40f3e was FF-pushed; CI37746921272/job113210492978
 passed required backend checks; Auto-Deploy dep-db3ktrvf3r2c738299n0 showed
 50a40f3e Live08:07:48Z. Separately authorized additive SQL committed and passed
 independent08:27:04.328340Z fingerprint/ACL/unchanged-SC18 readback; zero report
-bodies/provider/model calls and no cache/claim writes. Frontend9aab63c7 delivery,
-full applicable CI and hosted reads follow. This slice/Goal are incomplete.
+bodies/provider/model calls and no cache/claim writes. Frontend9aab63c7 was pushed
+with92daf765; its CI37750207168 passed11993 backend/two skips but failed7/1312
+frontend cases. The three stale fixture/expectation owners were corrected; local18
+cases/typing pass, preserving the failure and three resolved local5s waits.
+Corrected full CI/deployment/hosted reads remain gates. This slice/Goal is incomplete.
 
 ## October8 UTC — Report-owned saved strategic reading
 

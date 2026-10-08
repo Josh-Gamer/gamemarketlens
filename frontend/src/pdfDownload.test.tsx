@@ -58,8 +58,8 @@ async function mountPdf(next: () => Promise<Response>) {
         analysis: null, cost: null }, warnings: [], errors: [] }), { headers: { "Content-Type": "application/json" } }));
     if (String(input) === "/api/v1/session") return Promise.resolve(new Response(
       JSON.stringify({ data, warnings: [], errors: [] }), { headers: { "Content-Type": "application/json" } }));
-    if (String(input) === `/api/v1/reports/${id}/presentation`) return Promise.resolve(new Response(
-      JSON.stringify({ data: null, warnings: [], errors: [{ code: "report_not_found" }] }),
+    if (String(input) === `/api/v1/reports/${id}/presentation?read=saved`) return Promise.resolve(new Response(
+      JSON.stringify({ data: null, warnings: [], errors: [{ code: "image_not_saved" }] }),
       { status: 404, headers: { "Content-Type": "application/json" } }));
     if (String(input) === `/api/v1/reports/${id}/translation?language=en`) {
       const language = completedLanguage("en");
@@ -76,13 +76,15 @@ async function mountPdf(next: () => Promise<Response>) {
   vi.stubGlobal("fetch", fetcher);
   const account = new AccountSession(transport()); accounts.push(account); await account.check();
   render(<AccountSessionBoundary account={account}><JointReportResult value={value} saved={saved} /></AccountSessionBoundary>);
-  const artworkStatus = await screen.findByText("No permitted artwork is available. The complete report remains readable.");
+  const artworkStatus = await screen.findByText("No saved artwork is available. The report remains readable.");
   expect(artworkStatus).toHaveAttribute("role", "status");
-  expect(screen.queryByRole("button", { name: "Check artwork availability" })).not.toBeInTheDocument();
-  expect(fetcher.mock.calls.filter(([path]) => String(path).endsWith("/presentation"))).toHaveLength(1);
   const header = artworkStatus.closest("header");
   expect(header).not.toBeNull();
-  const button = within(header!).getByRole("button", { name: "Download PDF" });
+  const controls = within(header!);
+  expect(controls.queryByRole("button", { name: "Check artwork availability" })).not.toBeInTheDocument();
+  expect(fetcher.mock.calls.filter(([path]) => String(path).includes("/presentation"))
+    .map(([path]) => String(path))).toEqual([`/api/v1/reports/${id}/presentation?read=saved`]);
+  const button = controls.getByRole("button", { name: "Download PDF" });
   await waitFor(() => expect(button).toBeEnabled());
   return { account, fetcher, button };
 }
@@ -118,7 +120,8 @@ it.each(["origin", "cloudflare"])("%s: debounces report clicks and releases the 
   const date = new Date(value.report.generated_at).toISOString().slice(0, 10);
   expect(anchor.download).toBe(`GameMarketLens-${value.report.research_object.title}-English-${date}.pdf`);
   expect(pdfStatus("PDF download requested; check your browser's download list to confirm it was saved.")).toHaveTextContent("download requested");
-  expect(fetcher.mock.calls.filter(([path]) => String(path).endsWith("/presentation"))).toHaveLength(1);
+  expect(fetcher.mock.calls.filter(([path]) => String(path).includes("/presentation"))
+    .map(([path]) => String(path))).toEqual([`/api/v1/reports/${id}/presentation?read=saved`]);
   const advanced = screen.getByText("Advanced downloads · Canonical originals");
   fireEvent.click(advanced);
   const downloads = within(advanced.closest("details")!);
@@ -161,5 +164,6 @@ it("shows a bounded busy failure without automatic retries", async () => {
   fireEvent.click(button);
   await waitFor(() => expect(pdfStatus("Another PDF is being prepared. Try again after it finishes.")).toHaveTextContent("Another PDF"));
   expect(fetcher.mock.calls.filter(([path]) => String(path).includes("/pdf?"))).toHaveLength(1);
-  expect(fetcher.mock.calls.filter(([path]) => String(path).endsWith("/presentation"))).toHaveLength(1);
+  expect(fetcher.mock.calls.filter(([path]) => String(path).includes("/presentation"))
+    .map(([path]) => String(path))).toEqual([`/api/v1/reports/${id}/presentation?read=saved`]);
 });

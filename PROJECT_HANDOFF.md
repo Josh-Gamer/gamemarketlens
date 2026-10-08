@@ -20,8 +20,12 @@ dep-db3ktrvf3r2c738299n0 showed50a40f3e Live at08:07:48Z.
 Separately approved production SQL committed; independent08:27:04.328340Z
 readback verified the exact saved-image catalog/ACL and unchanged SC18. No
 report-body reads, provider/model calls or image-cache/claim writes occurred.
-Frontend9aab63c7 is locally committed; its delivery, full CI and hosted reads
-follow this adoption. Final status correction follows frontend delivery. Existing
+Frontend9aab63c7 was pushed with adoption record92daf765. Its complete CI
+37750207168/job113221302974 passed11993 backend/two skips but failed7 frontend
+cases because old URL/absence expectations remained; Render kept50a40f3e.
+Three affected files now pass18 cases and typing after bounded fixture/query
+corrections. Corrected full CI, frontend deployment and hosted reads remain gates.
+Final status correction follows accepted frontend delivery. Existing
 source/model/image permissions, SC18/max2/USD7 and cache custody are unchanged.
 This slice and the persistent Goal are not complete; fees, gmltest3/fairness,
 admin/unified A–D and final dependency audit follow. E remains separate.
