@@ -6,17 +6,20 @@ This is a rolling snapshot, not an append-only history. Start with [AGENTS](AGEN
 
 ## Fresh authority and baseline
 
-October9: [research search clarity](docs/project/research-search-clarity.md) is
-locally verified on codex/research-search-clarity from actual03430ef3.
-The author approved removing the three optional advanced hint inputs after
-their ranking role was traced. Title-only search, explicit selection and
-identity/source guards remain; two short form paragraphs use available width.
-Local64tests/five files and typing passed. English/Simplified/Traditional
-100%/200% and320/390/640CSSpx, keyboard, cancellation and synthetic preparation
-passed. Initial screenshot/readback harness errors are retained in the record.
-Material CI, FF delivery and hosted adoption are not yet claimed.
-SC23/max2/USD7 remain unchanged; no migration or real generation.
-After this UI follow-up, continue entry fairness and the remaining existing Goal.
+October9: [research search clarity](docs/project/research-search-clarity.md)
+material0a3a782e is FF-pushed on codex/research-search-clarity. Full actual
+CI37988297356/job114015714600 passed:12411 backend/two existing skips,
+995-file dual typing,1421 frontend/162 extension, guarded CLI and builds.
+Local64tests/typing and three-language100%/200%/320/390/640CSSpx, keyboard,
+cancellation and synthetic preparation retain their recorded scope.
+Render auto-deployed0a3a782e as dep-db4l8hu8bjmc73aauuk0, observed Live20:54Z.
+Chrome hosted readback confirmed one name input, both paragraphs at available
+1212CSSpx width and no overflow; no search or model request was submitted.
+A stale browser bootstrap failed; current Chrome integration subsequently worked.
+Initial screenshot/readback harness errors remain in the primary record.
+SC23/max2/USD7 are unchanged; no migration or real generation.
+The author next approved two local spacing/wrapping adjustments; then continue
+entry fairness and the remaining existing Goal.
 
 October9: [source scheduling and bounded read attribution](docs/project/source-acquisition-fairness.md)
 material a80ad49b5933783cc45e7191f948168311ddd5d6 is FF-pushed on

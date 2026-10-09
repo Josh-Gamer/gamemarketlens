@@ -10,8 +10,13 @@ of three optional search hints and correction of two premature short-copy wraps.
 Local64tests/typing and three-language100%/200%/320/390/640CSSpx acceptance passed;
 synthetic search/selection/cancellation preserved identity and source guards.
 Initial harness errors and bounded network evidence remain recorded.
-Material CI, delivery and hosted observation are not yet claimed.
-No migration, paid call, schema or fee/concurrency-policy change.
+Material0a3a782e is FF-pushed; full CI37988297356/job114015714600 passed
+12411 backend/two existing skips,995-file dual typing,1421 frontend/162 extension,
+guarded CLI and builds. Auto-deploy dep-db4l8hu8bjmc73aauuk0 was observed
+Live20:54Z; Chrome readback confirmed the title-only form and corrected paragraph
+widths without submitting a search. A stale browser bootstrap failed before
+the current Chrome integration succeeded. No migration, paid call, schema or
+fee/concurrency-policy change.
 
 ## October9 UTC — Source scheduling and bounded read attribution
 
