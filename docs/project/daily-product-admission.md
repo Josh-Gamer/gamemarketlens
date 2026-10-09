@@ -1,15 +1,17 @@
 # Daily product admission, recovery and lock ordering
 
-Role: implementation evidence and current candidate acceptance record.
-Observed: 2026-10-08. This record does not change the adopted runtime baseline,
-grant production authority or establish complete product acceptance.
+Role: implementation evidence and dated production adoption record.
+Observed: 2026-10-08–09. The October9 receipt below advances the adopted schema;
+it grants no future production authority or complete A–D acceptance.
 
 ## Authority and delivery boundary
 
-The active candidate is r1dp0052 / SC21. Production remains the separately
-adopted SC20 described in [production adoption](cost-recovery-production-adoption.md).
-Fresh native fetch/FETCH_HEAD/HEAD/main/origin/main/direct remote and the GitHub
-connector agreed on dab928d7f8552b6bdfbed0b62bf94c2240a7d54e during this audit.
+The October9 bounded adoption advanced production to r1dp0052 / SC21, as
+recorded below and in the [runtime baseline](runtime-baseline.md). The earlier
+[SC20 adoption](cost-recovery-production-adoption.md) retains its dated evidence.
+Native Git and the connector agreed on dab928d7f8552b6bdfbed0b62bf94c2240a7d54e
+at the implementation audit and on24c7e343621204d15f7a2fe560ed9d783ca82493
+before production adoption; these are distinct observations.
 
 The approved slice includes durable request idempotency, necessary stages,
 validated saved results and owner-safe reopening. The bounded native and browser
@@ -531,26 +533,83 @@ stopped and retained. These synthetic results neither authorize production
 writes nor prove production inventory. Candidate CI, live compatibility and
 fresh adoption preconditions remain mandatory.
 
-## Open acceptance
+## October9 bounded production adoption
 
-Outstanding gates: corrected full material CI, final Git status correction,
-observation of the candidate's post-CI Render deployment and independently
-authorized production adoption. The read-only deployment-order preflight is recorded above.
-Protected root/child/extension execution, saved reopening and formal exports have
-the bounded native evidence above; Chrome200% and CSS-width checks retain
-separate evidence. No new native browser download or real-account PDF export
-is claimed.
+The corrected material ends at07dbccf0912982eded80fdaff8dea7464da5f132.
+Full CI37878370471/job113652067221 passed12220 backend cases/two existing skips,
+959-file Linux/win32 typing,1262-file Ruff/format, two guarded CLI paths,
+1397 frontend cases/115 files,162 extension cases/15 files, both builds and the
+protected loader. The queued duplicate37878461536 was canceled before execution,
+not passed. Status commit24c7e343621204d15f7a2fe560ed9d783ca82493 passed its
+docs-only CI37879931963/job113657045841. This supersedes the earlier outstanding
+CI/Git checkpoint only; its original failures remain above.
 
-Complete offline suites and cross-platform strict typing remain actual-material
-CI-owned; no new complete local-suite pass is claimed. Existing template/layout
-and unrelated production baselines remain reusable only within their verified
-scope. A–D and the persistent Goal remain incomplete; E and broader real adoption
-retain independent authority.
+Render had automatically deployed07dbccf as dep-db45vi142hec73c78an0, with
+startup03:32:04Z and Live03:32:06Z. An earlier direct browser health request was
+client-blocked, not passed. The first authorized migration controller stopped
+during local initialization: a Windows Git child inherited the input pipe being
+read by the controller's thread. No database phase or service change occurred.
+The cause was reproduced; Git stdin=DEVNULL passed in0.053s, and the complete
+interactive entry became ready in2.335s with zero database actions. The unchanged
+SQL/phase controller and corrected entry retained all10 URL and8 scope guards.
 
-Documentation review covered AGENTS, handoff, README, architecture and workflow
-owners plus positioning, sample classification and the relocated legacy sample.
-README, the maintained architecture/workflow guides and this primary record are
-affected. Compatibility links, positioning, legacy examples and existing source
-limits remain accurate without changes. Handoff/ledger correction awaits actual
-material delivery; no commit, push, PR, tag, Release or production change is
-claimed by this checkpoint.
+The user separately approved a new04:05:23–04:35:23Z window. Native/connector main
+again agreed on24c7e34; Neon production showed a7-day history window, earliest
+October2 00:06 America/New_York. No backup was created or restored. Browser-tool
+launcher construction then hit unavailable process globals/imports and an
+unbound handle. Its uninitialized child received no credentials or phase command,
+was positively identified and stopped. A declared handle and verified minimal
+Windows/Git environment allowed one initialized controller; no database phase
+was replayed.
+
+| UTC event | Independently observed result |
+| --- | --- |
+|04:09:47.699588 | SC20 preflight passed; active0/max2, idle queue/recovery and existing policy fingerprints |
+|04:10:31.682369 | Original admission recorded and research closed; all other state preserved |
+| Before04:11:00 | Render visibly Suspended; exact service unchanged |
+|04:11:52.581473 | Atomic r1dp0052 migration committed |
+|04:12:47.408991 | Fresh connections verified SC21 catalog/ACL, inactive public policy, empty new journal and unchanged prior fees/settings |
+|04:13:38 onward | Render resumed as dep-db46jsks728c739oiktg at24c7e34; docs-only successor has the same material code |
+|04:14:59 | Application startup complete; subsequent Render health gate reported Deploy succeeded / Live |
+|04:16:55.347922 | Original research admission restored; independent readback retained max2, spent324099545 and held531144000 usd_nano |
+|04:17:15.907 | Controller exited0 and the production write window closed |
+|04:19:27.927 | Chrome saved-report readback completed after the user restored an expired login |
+
+The accepted catalog SHA-256 is
+`b85b58b30659e294f47834a757ba1e056dc819f618df8446ca07d9dd7c73cb31`.
+Minimal controller receipt SHA-256:
+`bc2521371b78e6d2f46cfae72ee3d00a97a26a6314f29b10f4bf2765e31e8737`.
+Saved-reading receipt SHA-256:
+`0326bce8d735c6ceea108f6e2d7b133a8edf470ad6904d86f028952006c56947`.
+Both failed initialization records, the uninitialized launcher cleanup, original
+receipts and actual JPEG Live screenshot remain in the task-owned evidence root;
+no secret or report body is copied into this repository.
+
+The existing account Library returned three reports and its capacity. Existing
+Sekiro English rendered14 sections,44/44 Evidence facts, saved1920×1080 artwork,
+an enabled PDF control and no visible read alerts. No strategic section was
+displayed on that historical report; this is not new strategic-analysis
+acceptance. No new report, translation or strategy was requested; no new PDF
+download, source collection or three-account paid generation was performed.
+Original gmltest3/attempt11 baselines retain their earlier scope.
+
+## Remaining acceptance and scope
+
+Production now uses r1dp0052 / gml-security-v21-daily-product. This supersedes
+only the previous unadopted SC21/schema status. Unknown fees remain reserved;
+public policy activation, fee/concurrency expansion and plan changes were not
+part of this operation. The two execution slots, USD7 service and separate
+source/image/custody boundaries remain.
+
+Protected root/child/extension execution and formal multilingual vector exports
+retain the earlier synthetic native/browser evidence; real200% and CSS-width
+checks remain separate. No new full local suites or native download are claimed
+by this production receipt. Public parameters, remaining original-account
+fairness/capacity, administrator work, unified A–D, quality comparison and final
+three-workspace dependency/security acceptance remain open. E is separate.
+
+Documentation review covered AGENTS, handoff, README, architecture/workflow
+owners, positioning, sample classification and the relocated legacy sample.
+Only this primary record, the adopted runtime index and compact handoff/history
+status are affected by the production receipt. Existing public capability and
+source limits remain accurate; no PR, tag or Release is part of this slice.

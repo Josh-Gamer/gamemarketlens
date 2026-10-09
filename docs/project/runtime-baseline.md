@@ -4,6 +4,25 @@ Status: current adopted-fact index, including October1 Wikidata response-bound, 
 
 ## Code, deployment and observation are separate
 
+October9's separately authorized [SC21 adoption](daily-product-admission.md#october9-bounded-production-adoption)
+advanced SC20/r1ar0051 to r1dp0052 / gml-security-v21-daily-product.
+The migration committed at04:11:52.581473Z; independent04:12:47.408991Z
+readback verified the exact catalog/ACL, inactive public policy, empty new
+journal and unchanged prior fee/configuration fingerprints. Render resumed
+24c7e343621204d15f7a2fe560ed9d783ca82493 (docs-only successor to fully tested
+07dbccf) as dep-db46jsks728c739oiktg; startup04:14:59Z and subsequent Live health
+gate passed. Original admission was restored at04:16:55.347922Z, preserving
+max2, spent324099545 and held531144000 usd_nano. The write window closed04:17:15Z.
+Chrome04:19:27Z reading verified existing Library capacity, Sekiro English,
+44 facts, saved artwork and the enabled PDF control after user-assisted login.
+No new generation, translation, strategy, PDF download or provider call was
+requested. The primary record preserves initialization/launcher failures.
+
+This supersedes only the previous SC20/schema and unadopted-SC21 status.
+Unknown fees and gmltest3's old risk remain; public policy stays inactive.
+USD7, two slots, source/image/custody constraints and the remaining Goal persist.
+The already authorized finite recovery continues under its own bounds.
+
 October8's separately authorized [cost/recovery production adoption](cost-recovery-production-adoption.md)
 advanced SC18→SC20/r1ar0051 and separately calibrated the root/translation policy
 and enabled bounded automatic recovery. Independent10:24:06.775141Z readback
