@@ -23,8 +23,10 @@ read back09:00:12Z: max2, spent324099545/held531144000 usd_nano unchanged.
 Finite330s durable waiting is now active; unknown fees, USD7 and session policy
 remain preserved. Five-phase controller exited0, write window closed09:00:44Z,
 zero new provider/model work. Adoption evidence is FF-pushed at f706b189.
-Existing-report browser readback awaits user login; no SC22 reading pass is
-claimed yet. This supersedes only the preceding unadopted-SC22 status.
+Supplementary Chrome readback09:11:34Z passed after user login: three Library
+entries, existing English Sekiro/14 chapters/44 Evidence facts, decoded artwork
+and enabled PDF control; no generation/download. Receipt44a5c227 is FF-pushed.
+This closes pending SC22 reading and supersedes only unadopted-SC22 status.
 
 The preceding cancellation fix9a984df remains CI/deployed as recorded in
 [its primary record](docs/project/execution-wait-budget.md). Supplementary

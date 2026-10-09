@@ -16,8 +16,10 @@ de614097 as dep-db4ap0rncjis73cd9cmg, Live08:59. Original admission restored
 09:00:12Z, max2/spent324099545/held531144000 unchanged; write window closed
 09:00:44Z after controller exit0. Finite330s waiting is adopted, with no new paid
 generation or unknown-fee release. Adoption record f706b189 is FF-pushed.
-SC22 saved-report readback awaits renewed login; the earlier07:09:10Z pass
-belongs to the cancellation slice. USD7/session limits and Goal remain.
+Supplementary SC22 Chrome readback09:11:34Z passed after user login: three Library
+entries, existing English Sekiro/14 chapters/44 Evidence facts, decoded artwork
+and enabled PDF control; no generation/download. Receipt44a5c227 is FF-pushed.
+The earlier07:09:10Z pass belongs to cancellation. USD7/session limits and Goal remain.
 
 ## October9 UTC — Queued cancellation and strategy deadlines
 
