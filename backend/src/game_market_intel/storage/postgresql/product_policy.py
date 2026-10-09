@@ -12,6 +12,9 @@ from game_market_intel.product_policy import (
     AccountProductPolicy,
 )
 from game_market_intel.storage.persistence_errors import PersistenceValidationError
+from game_market_intel.storage.postgresql.daily_product_admission import (
+    product_transaction_admitted,
+)
 from game_market_intel.storage.postgresql.password_authorization import (
     require_transaction_authorization,
 )
@@ -30,8 +33,12 @@ def read_account_product_policy(session: Session, owner: UUID) -> AccountProduct
     if session.scalar(_PRESENT) is None:
         # Older schemas have no designated accounts. They keep all product limits.
         return AccountProductPolicy(owner, False)
-    admit_test_account_catalog(session.connection())
-    return validated_product_policy(session.scalar(_READ, {"owner": owner}), owner)
+    # Product publication already admitted the complete frozen SC21 catalog.
+    # Reuse only that transaction's schema proof; always reread owner policy.
+    if not product_transaction_admitted(session):
+        admit_test_account_catalog(session.connection())
+    raw = session.scalar(_READ, {"owner": owner})
+    return validated_product_policy(raw, owner)
 
 
 def validated_product_policy(raw: object, owner: UUID) -> AccountProductPolicy:

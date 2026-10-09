@@ -37,7 +37,23 @@ def child(args):
         installed_offline_cli_guards(),
         database(args.container, owner_seeds=(931, 932, 933)) as resources,
     ):
-        bootstrap(resources, args.output / "schema", catalog_only=True)
+        if args.product:
+            from tools.verification.daily_product_capacity import (
+                prepare_capacity,
+            )
+            from tools.verification.daily_product_capacity import (
+                verify as product_capacity,
+            )
+
+            assert args.active_limit == 2
+            prepared_product = prepare_capacity(resources, args.output)
+            print('{"capacity_ready_for_limits":true}', flush=True)
+            assert sys.stdin.readline().strip() == "limits-applied"
+            product_capacity(resources, args.output, prepared_product)
+            print('{"capacity_finished":true}', flush=True)
+            assert sys.stdin.readline().strip() == "metrics-read"
+            return
+        bootstrap(resources, output=args.output / "schema", catalog_only=True)
         prepared = prepare(resources, args.output)
         admin, runtime, *_ = resources
         with admin.begin() as c:
@@ -82,7 +98,10 @@ def main():
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--active-limit", type=int, choices=(1, 2), required=True)
     parser.add_argument("--child", action="store_true")
+    parser.add_argument("--product", action="store_true")
     args = parser.parse_args()
+    if args.product and args.active_limit != 2:
+        parser.error("The SC21 product case preserves the adopted two-slot limit.")
     if args.child:
         child(args)
         return
@@ -102,6 +121,8 @@ def main():
         str(args.active_limit),
         "--child",
     ]
+    if args.product:
+        command.append("--product")
     job = Job()
     with (args.output / "child.log").open("w", encoding="utf-8") as log:
         process = subprocess.Popen(
@@ -161,7 +182,7 @@ def main():
                 assert len(descendants) == 1  # Prepared Windows venv launcher + worker.
                 process.stdin.write("limits-applied\n")
                 process.stdin.flush()
-                bounded_read('{"capacity_finished":true}', 120)
+                bounded_read('{"capacity_finished":true}', 240 if args.product else 120)
                 metrics = job.sample()
                 metrics["measured_cpu_seconds"] = (
                     metrics["cpu_seconds"] - before["cpu_seconds"]
@@ -172,8 +193,11 @@ def main():
             result = json.loads((args.output / "capacity-results.json").read_text())
             reads = sorted(result["concurrent_saved_read_ms"])
             result["budget"] = metrics
-            result["saved_read_p50_ms"] = reads[5]
-            result["saved_read_p95_ms"] = reads[11]  # Nearest-rank ceil(0.95 * 12).
+            expected_reads = 36 if args.product else 12
+            assert len(reads) == expected_reads
+            result["saved_read_p50_ms"] = reads[(expected_reads + 1) // 2 - 1]
+            # Nearest-rank ceil(0.95 * n), with integer arithmetic.
+            result["saved_read_p95_ms"] = reads[(95 * expected_reads + 99) // 100 - 1]
             result["limits"] = {"cpu_cores": 0.5, "aggregate_commit_mib": 512}
             result["measurement_scope"] = (
                 "One application plus ASGI driver/fixture engines in a Windows job; "
@@ -187,15 +211,30 @@ def main():
                 "read_p95_ms_max": 2000,
                 "read_during_pdf_ms_max": 2000,
                 "pdf_ms_max": 10000,
-                "scenario_seconds_max": 60,
+                "scenario_seconds_max": 180 if args.product else 60,
             }
+            if args.product:
+                waves = result["waves"]
+                idle = [wave["private_commit_mib_after_idle"] for wave in waves]
+                result["idle_commit_growth_mib"] = max(idle[1:]) - idle[0]
+                result["acceptance_targets"].update(
+                    wave_seconds_max=60, idle_commit_growth_mib_max=32
+                )
             result["targets_passed"] = (
-                len(reads) == 12
+                len(reads) == expected_reads
                 and metrics["peak_commit_mib"] <= 384
-                and reads[11] <= 2000
+                and result["saved_read_p95_ms"] <= 2000
                 and result["read_during_pdf_ms"] <= 2000
                 and result["pdf_during_saturation_ms"] <= 10000
-                and result["wall_seconds"] <= 60
+                and result["wall_seconds"] <= (180 if args.product else 60)
+                and (
+                    not args.product
+                    or (
+                        len(result["waves"]) == 3
+                        and all(wave["wall_seconds"] <= 60 for wave in result["waves"])
+                        and result["idle_commit_growth_mib"] <= 32
+                    )
+                )
             )
             (args.output / "budget-results.json").write_text(
                 json.dumps(result, indent=2) + "\n", encoding="utf-8"

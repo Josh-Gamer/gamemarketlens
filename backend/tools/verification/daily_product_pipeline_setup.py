@@ -107,16 +107,19 @@ def configure_local_cost(
     )
 
 
-def prepare(resources):
+def prepare(resources, *, capacity_wire=None):
     admin, runtime, url, roles, receiver, checker, owners = resources
+    active_owners = owners if capacity_wire is not None else owners[:2]
     root = calibrated_cost_policy()
     _, _, original_plan, document = strategy_prepare(
         resources,
         root_cost=root,
         cost_configure=configure_local_cost,
-        # Preparation, two roots and one child, including token revocation.
-        source_request_limit=30,
-        source_byte_limit=2_097_152,
+        # Existing case: two roots/one child; capacity: three owners/three waves.
+        source_request_limit=90 if capacity_wire is not None else 30,
+        # Cumulative occupations retain request maxima, not actual response bytes.
+        # Ninety requests at the largest preparation cap (512 KiB) are finite.
+        source_byte_limit=90 * 524_288 if capacity_wire is not None else 2_097_152,
     )
     value = root.model_dump()
     value.update(version=root.version + ".translation-v1", translation_output=32768)
@@ -156,10 +159,13 @@ def prepare(resources):
             text("SELECT gmi.configure_report_translation(CAST(:p AS jsonb),true)"),
             dict(p=language.model_dump_json()),
         )
-        assert session.scalar(
-            text("SELECT gmi.configure_strategy(:o,CAST(:p AS jsonb),true)"),
-            dict(o=owners[0], p=plan.model_dump_json()),
-        )
+        strategic_owners = owners if capacity_wire is not None else owners[:1]
+        for owner in strategic_owners:
+            owned_plan = plan.model_copy(update={"owner_user_id": owner})
+            assert session.scalar(
+                text("SELECT gmi.configure_strategy(:o,CAST(:p AS jsonb),true)"),
+                dict(o=owner, p=owned_plan.model_dump_json()),
+            )
         configure_local_cost(
             session, root, limit=10_000_000_000, concurrent=2, enabled=True
         )
@@ -189,7 +195,7 @@ def prepare(resources):
     assert config is not None
     gateway = gateway_for(resources, NEW, absent_first=False)
     headers = []
-    for index, owner in enumerate(owners[:2]):
+    for index, owner in enumerate(active_owners):
         token = ApplicationSessionTokenCodec(config.session_keys).issue()
         with admin.connect() as c:
             identity = c.scalar(
@@ -235,7 +241,8 @@ def prepare(resources):
     faults = [""]
 
     def model(_settings):
-        wire = ProductWire(admin, observations, fault=faults[0])
+        wire_type = capacity_wire if capacity_wire is not None else ProductWire
+        wire = wire_type(admin, observations, fault=faults[0])
         clients.append(wire)
         return wire
 

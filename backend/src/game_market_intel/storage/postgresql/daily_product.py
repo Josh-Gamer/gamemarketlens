@@ -54,8 +54,8 @@ from game_market_intel.storage.persistence_errors import (
     PersistenceUnavailableError,
     PersistenceValidationError,
 )
-from game_market_intel.storage.postgresql.daily_product_catalog import (
-    admit_daily_product_catalog,
+from game_market_intel.storage.postgresql.daily_product_admission import (
+    admit_product_transaction,
 )
 from game_market_intel.storage.postgresql.error_translation import (
     translate_postgresql_error,
@@ -153,7 +153,7 @@ class PostgresqlDailyProductRepository:
         self._assert_active()
         try:
             with self._session.begin_nested():
-                admit_daily_product_catalog(self._session.connection())
+                admit_product_transaction(self._session)
                 if cost_lock or maintenance or fence_attempt is not None:
                     self._lock_execution()
                 require_transaction_authorization(self._session, self._owner)
@@ -396,7 +396,7 @@ class PostgresqlDailyProductRepository:
                         "gml-security-v21-daily-product"
                     ):
                         return
-                admit_daily_product_catalog(self._session.connection())
+                admit_product_transaction(self._session)
                 self._lock_execution()
         except SQLAlchemyError as error:
             raise translate_postgresql_error(error) from None
@@ -415,7 +415,7 @@ class PostgresqlDailyProductRepository:
             raise PersistenceValidationError()
         try:
             with self._session.begin_nested():
-                admit_daily_product_catalog(self._session.connection())
+                admit_product_transaction(self._session)
                 self._lock_execution()
                 accepted = self._session.scalar(
                     text(

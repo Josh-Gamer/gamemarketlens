@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 from collections.abc import Callable
 from datetime import UTC, datetime
+from time import sleep
 from typing import Any, Literal, Protocol
 from uuid import UUID, uuid4
 
@@ -94,8 +95,10 @@ class ResearchTrialAdmission:
         trial: UUID,
         *,
         clock: Callable[[], datetime] = lambda: datetime.now(UTC),
+        wait: Callable[[float], None] = sleep,
     ) -> None:
         self._factory, self.trial, self._clock = factory, trial, clock
+        self._wait = wait
 
     def command(
         self,
@@ -125,7 +128,21 @@ class ResearchTrialAdmission:
         if result.get("outcome") != "available":
             raise JointStop("deadline")
         window = ResearchTrialWindow.model_validate_json(json.dumps(result["window"]))
-        window.require_active(owner, self._clock())
+        now = self._clock()
+        early = (window.starts_at - now).total_seconds()
+        # A private receipt starts at database now. Wait once for a small clock
+        # lead; never shift its timestamps, extend expiry or relax require_active.
+        # Larger drift, a frozen clock and future finite trials remain closed.
+        if (
+            window.private_access
+            and window.owner_user_id == owner
+            and window.trial_id == self.trial
+            and not window.closed
+            and 0 < early <= 0.1
+        ):
+            self._wait(early)
+            now = self._clock()
+        window.require_active(owner, now)
         if window.trial_id != self.trial:
             raise JointStop("internal_contract")
         return window
