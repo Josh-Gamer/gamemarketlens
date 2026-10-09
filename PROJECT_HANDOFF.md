@@ -6,8 +6,19 @@ This is a rolling snapshot, not an append-only history. Start with [AGENTS](AGEN
 
 ## Fresh authority and baseline
 
-October9: [dependency security and workspace repair](docs/project/dependency-security-repair.md)
-material709cad5662b7136d55d5a6f3d1dff627cb45d8e9 is delivered. Complete
+October9: [SC21 queue fairness](docs/project/queue-fairness-capacity.md)
+material8491f42f8ae41a3728170011e9493d2fe7b89b27 is FF-pushed with fresh
+native/connector agreement. Six native mixed research/translation/strategy
+permutations passed eligible FIFO, duplicate/ownership rejection, concurrent
+claims, immutable reads, permit expiry and zero residual fees/occupancy.
+Focused61 cases passed; actual CI37886668685/job113678089370 passed12220 backend/
+two existing skips,959-file dual typing,1263-file Ruff/format and two guarded CLI
+paths. Frontend/extension were scope-skipped, not newly accepted. No runtime,
+schema or UI behavior changed; hosted Live709cad56 was last observed.
+Bounded sustained capacity is next; the original three-account baseline remains.
+
+[Dependency security and workspace repair](docs/project/dependency-security-repair.md)
+material709cad5662b7136d55d5a6f3d1dff627cb45d8e9 remains delivered. Complete
 CI37884559179/job113671525867 passed12220 backend/two existing skips,
 959-file dual typing,1262-file Ruff/format,two guarded CLI paths,1397 frontend/
 115 files,162 extension/15 files, builds and protected loader. Render automatic
@@ -35,9 +46,10 @@ SC20/SC21/rollback, lock/idempotency, synthetic three-language/vector-PDF and
 real200% baselines retain their bounded evidence; production receipt ad58d40f
 and compact status114ea0f1 both passed applicable documentation CI.
 
-This supersedes only pending SC21 adoption and three-workspace repair status.
-Public parameters, remaining fairness/capacity, administration, unified A–D,
-quality comparison and final-commit security re-audit remain. Goal active;
+This supersedes pending SC21 adoption, three-workspace repair and finite
+queue-fairness evidence only. Public parameters, sustained capacity,
+administration, unified A–D, quality comparison and final-commit security
+re-audit remain. Goal active;
 E separate. Compact status correction completes this slice; no PR/tag/Release.
 
 Earlier saved-image recovery on October8 ([primary record](docs/project/saved-image-read-recovery.md)) is

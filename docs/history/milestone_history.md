@@ -1,6 +1,22 @@
 # Milestone history
 
-Status: dated, bounded historical entries and compatibility navigation. The [handoff](../../PROJECT_HANDOFF.md) owns current adopted facts. Historical approvals/windows cannot be inherited.
+Status: dated and bounded historical entries, with compatibility navigation.
+The [handoff](../../PROJECT_HANDOFF.md) owns current adopted facts.
+Historical approvals/windows cannot be inherited.
+
+## October9 UTC — SC21 mixed-stage queue fairness
+
+[Primary record](../project/queue-fairness-capacity.md): material8491f42f was
+FF-pushed with native/connector agreement. Six native permutations passed
+eligible FIFO, concurrent claims, owner isolation, replay/expiry and zero
+residual counters;61 related local cases passed. Actual
+CI37886668685/job113678089370 passed12220 backend/two existing skips,959-file dual
+typing,1263-file Ruff/format and two guarded CLI paths. Frontend/extension were
+scope-skipped. No runtime/schema/UI change or new paid generation; the original
+three-account baseline remains. Sustained capacity follows separately.
+Compact two-file correction finishes delivery. A pre-command JS serialization
+error executed no file edit; the corrected literal edit passed readback.
+Goal remains active; public/admin/A–D/quality and final security duties persist.
 
 ## October9 UTC — Dependency security and three-workspace repair
 
