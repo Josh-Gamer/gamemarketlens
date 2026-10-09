@@ -123,6 +123,15 @@
   max-width: none;
 }
 
+.workspace .privacyPanel > h3,
+.workspace .privacyPanel > p {
+  margin: 0;
+}
+
+.workspace .privacyPanel > p {
+  text-wrap: pretty;
+}
+
 @media (max-width: 767px) {
   .layout {
     grid-template-columns: minmax(0, 1fr);

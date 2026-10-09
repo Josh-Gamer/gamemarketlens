@@ -3,6 +3,16 @@
 Status: dated and bounded historical entries, with compatibility navigation.
 The [handoff](../../PROJECT_HANDOFF.md) owns current adopted facts.
 
+## October9 UTC — Retention card and homepage note layout
+
+[Primary record](../project/retention-concept-layout.md): approved scoped spacing,
+short-copy wrapping, approved concise disclaimer and desktop right alignment;
+mobile retains left alignment.
+Local38tests/typing and final three-language100%/200%/320/390/640CSSpx checks
+passed. Preparation/capture exclusions remain recorded. Actual material CI,
+FF push and hosted adoption are not yet claimed. No schema, provider, fee,
+concurrency or hosting change; the existing Goal continues.
+
 ## October9 UTC — Search form clarity
 
 [Primary record](../project/research-search-clarity.md): author-approved removal

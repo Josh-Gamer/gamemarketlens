@@ -43,7 +43,7 @@ export function OverviewPage() {
     </section>
     <section className="gml-concept-section" aria-labelledby="different-games">
       <div className="gml-section-heading"><div><p className="gml-kicker"><UiText text={"Built around the game"} /></p><h2 id="different-games"><UiText text={"Different worlds."} /><br /><UiText text={"The same research discipline."} /></h2></div>
-        <p><UiText text={"Artwork gives a game its context. Evidence gives research its footing. These three original fictional worlds illustrate the visual system; they carry no research claims."} /></p></div>
+        <p><UiText text={"Original fictional game art for visual reference; no research claims."} /></p></div>
       <div className="gml-art-grid">{illustrations.map(item => <figure key={item.title}>
         <img src={item.image} alt={t("{value1}: original fictional {value2} illustration", { value1: item.title, value2: t(item.kind.toLowerCase()) })} width="960" height="600" loading="lazy" />
         <figcaption><span><UiText text={item.kind} /></span><h3>{item.title}</h3><small><UiText text={"Original illustration · Fictional game"} /></small></figcaption>

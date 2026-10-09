@@ -65,6 +65,7 @@
 .gml-method-steps h3 { font-size: 1.05rem; }
 .gml-method-steps p { color: var(--gml-muted); font-size: .88rem; line-height: 1.8; }
 .gml-concept-section { background: #e9eeea; }
+.gml-concept-section .gml-section-heading > p { text-align: right; text-wrap: balance; }
 .gml-art-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 1.5rem; }
 .gml-art-grid figure { margin: 0; }
 .gml-art-grid img { display: block; width: 100%; height: auto; aspect-ratio: 1.6; object-fit: cover; }
@@ -129,6 +130,7 @@
   .gml-hero-art img { object-position: 50% 48%; }
   .gml-section-heading { grid-template-columns: 1fr; gap: 1.2rem; }
   .gml-section-heading > p { justify-self: start; }
+  .gml-concept-section .gml-section-heading > p { text-align: left; }
   .gml-editorial-section, .gml-concept-section { padding-block: 3rem; }
   .gml-method-steps { grid-template-columns: 1fr; }
   .gml-method-steps li, .gml-method-steps li + li { padding: 1.4rem 0; border-left: 0; border-bottom: 1px solid var(--gml-line); }

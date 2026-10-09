@@ -6,6 +6,16 @@ This is a rolling snapshot, not an append-only history. Start with [AGENTS](AGEN
 
 ## Fresh authority and baseline
 
+October9: [retention/homepage layout](docs/project/retention-concept-layout.md)
+is locally verified on codex/retention-concept-spacing from actual6df2d55f.
+Card spacing is12px; the shortened three-language homepage note fits one line
+on the tested desktop, aligns with the right illustration edge and stays
+left-aligned on small screens. Three-language100%/200%
+and320/390/640CSSpx checks passed, with recorded preparation/capture exclusions.
+Local38tests/typing passed; final material CI, FF push and hosted adoption
+are not yet claimed. SC23/max2/USD7 are unchanged; no migration or real call.
+After this approved UI follow-up, continue entrance fairness and the existing Goal.
+
 October9: [research search clarity](docs/project/research-search-clarity.md)
 material0a3a782e is FF-pushed on codex/research-search-clarity. Full actual
 CI37988297356/job114015714600 passed:12411 backend/two existing skips,
