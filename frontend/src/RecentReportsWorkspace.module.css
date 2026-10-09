@@ -114,6 +114,15 @@
   gap: 12px;
 }
 
+.workspaceHeading > div {
+  flex: 1 1 20rem;
+}
+
+.workspace .privacyPanel > p,
+.workspace .workspaceHeading p {
+  max-width: none;
+}
+
 @media (max-width: 767px) {
   .layout {
     grid-template-columns: minmax(0, 1fr);

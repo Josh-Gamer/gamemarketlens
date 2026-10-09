@@ -4,6 +4,7 @@ import Button from "./components/ui/button";
 import { ActivityStatus } from "./components/ActivityStatus";
 import { UiText } from "./i18n/InterfaceLanguage";
 import type { ProductRecovery } from "./researchProductRequests";
+import styles from "./ResearchProductRecovery.module.css";
 import { useReportWorkflow } from "./reportWorkflow";
 
 export function recoveryMessage(row: ProductRecovery): string {
@@ -16,7 +17,7 @@ export function recoveryMessage(row: ProductRecovery): string {
   }
   if (row.status?.state === "completed") return "Request completed. Saved results are available.";
   if (row.status?.state === "partial") return "Some results were saved, but required stages did not complete. Open the saved report to review its limitations.";
-  if (row.status?.state === "failed") return "The request ended without a saved report. No automatic retry was made.";
+  if (row.status?.state === "failed") return "This request ended without saving a new report. Other saved reports are unchanged. No automatic retry was made.";
   if (row.reads >= 60) return "Automatic status checks have paused. You can check the same request again.";
   return "The request is still running on the server. This page only checks its status.";
 }
@@ -32,12 +33,13 @@ export function ResearchProductRecovery({ active = true }: { active?: boolean })
     }, 30_000);
     return () => window.clearInterval(timer);
   }, [active, ready, store, workflow.kind]);
-  if (workflow.kind !== "protected") return null;
-  return <>{rows.filter(row => row.phase !== "sending" || row.recoveryNotStored).map(row =>
+  const visible = rows.filter(row => row.phase !== "sending" || row.recoveryNotStored);
+  if (workflow.kind !== "protected" || !visible.length) return null;
+  return <div className={styles.notices}>{visible.map(row =>
     <ActivityStatus key={row.requestId} busy={row.phase === "reading"} tabIndex={-1}>
       <p><UiText text={recoveryMessage(row)} /></p>
       <p><UiText text="Request reference: {id}" values={{ id: row.requestId }} /></p>
-      <div className="gml-action-row">
+      <div className={styles.actions + " gml-action-row"}>
         {(row.phase === "unavailable" || row.phase === "waiting" && row.reads >= 60) &&
           <Button type="button" disabled={!ready} onClick={event => {
             event.currentTarget.closest<HTMLElement>('[role="status"]')?.focus({ preventScroll: true });
@@ -53,5 +55,5 @@ export function ResearchProductRecovery({ active = true }: { active?: boolean })
         }}><UiText text="Dismiss request notice" /></Button>}
       </div>
     </ActivityStatus>
-  )}</>;
+  )}</div>;
 }

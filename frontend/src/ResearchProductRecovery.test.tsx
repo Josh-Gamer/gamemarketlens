@@ -53,6 +53,20 @@ function setup(read: () => Promise<Response>, language: InterfaceLanguage = "en"
   return { account, fetcher };
 }
 const completedCopy = "Request completed. Saved results are available.";
+
+it.each([
+  ["en", "This request ended without saving a new report. Other saved reports are unchanged. No automatic retry was made.", "Dismiss request notice"],
+  ["zh-CN", "本次请求已结束，未新增已保存报告。其他已保存报告不受影响，也未自动重试。", "关闭请求提示"],
+  ["zh-TW", "本次請求已結束，未新增已儲存報告。其他已儲存報告不受影響，也未自動重試。", "關閉請求提示"]
+] as const)("keeps a real failed request scoped to its own outcome in %s", async (language, copy, dismiss) => {
+  const { fetcher } = setup(async () => product("failed"), language);
+  expect(await screen.findByText(copy)).toBeVisible();
+  expect(screen.queryByRole("link")).not.toBeInTheDocument();
+  fireEvent.click(screen.getByRole("button", { name: dismiss }));
+  expect(screen.queryByRole("status")).not.toBeInTheDocument();
+  expect(fetcher.mock.calls.every(([, init]) => init?.method === "GET")).toBe(true);
+});
+
 describe("product recovery in the protected workspace", () => {
   it.each([
     ["en", "Some results were saved, but required stages did not complete. Open the saved report to review its limitations.", "Open saved report"],

@@ -1712,7 +1712,7 @@
   "The request status could not be read. No new research was started.": "未能讀取請求狀態。本次讀取沒有發起新研究。",
   "Request completed. Saved results are available.": "請求已完成，可以開啟已儲存的結果。",
   "Some results were saved, but required stages did not complete. Open the saved report to review its limitations.": "部分結果已儲存，但必要階段未全部完成。請開啟已儲存的報告查看限制。",
-  "The request ended without a saved report. No automatic retry was made.": "請求已結束，未儲存報告，也未自動重試。",
+  "This request ended without saving a new report. Other saved reports are unchanged. No automatic retry was made.": "本次請求已結束，未新增已儲存報告。其他已儲存報告不受影響，也未自動重試。",
   "Automatic status checks have paused. You can check the same request again.": "自動狀態讀取已暫停。你可以再次讀取同一請求的狀態。",
   "The request is still running on the server. This page only checks its status.": "請求仍在伺服器執行，此頁面僅讀取其狀態。",
   "Request reference: {id}": "請求編號：{id}",

@@ -100,7 +100,8 @@ export function createProductRequests(
       if (row.phase === "waiting" && !row.status) await refresh(row.requestId);
     }
   }
-  function execute<T>(fingerprint: string, send: (id: string) => Promise<BffReply<T>>): Promise<BffReply<T>> {
+  function execute<T>(fingerprint: string, send: (id: string) => Promise<BffReply<T>>,
+    handledChoice?: (data: T) => boolean): Promise<BffReply<T>> {
     if (!current() || !active()) return Promise.reject(staleRequest());
     const priorId = fingerprints.get(fingerprint);
     if (priorId) {
@@ -129,7 +130,11 @@ export function createProductRequests(
     return sent.then(reply => {
       if (!active()) throw staleRequest();
       if (reply.ok) {
-        if (reply.productState && reply.productState.state !== "completed") {
+        // A validated zero-model Steam choice is already shown by its workspace.
+        // Only its failed, unsaved request reference is retired; server records stay intact.
+        const choiceHandled = handledChoice?.(reply.data) === true &&
+          (!reply.productState || reply.productState.state === "failed");
+        if (reply.productState && reply.productState.state !== "completed" && !choiceHandled) {
           update(id, { requestId: id, phase: "waiting", status: null, failure: null, reads: 0 });
           if (current()) void refresh(id);
         } else {

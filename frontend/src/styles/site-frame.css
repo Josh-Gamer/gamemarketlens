@@ -75,7 +75,8 @@
 .gml-evidence-promise { max-width: 1320px; padding: 4rem clamp(1.2rem, 4vw, 3rem); margin: auto; display: flex; align-items: center; gap: 2rem; }
 .gml-evidence-promise > svg { color: var(--gml-cyan-deep); flex-shrink: 0; }
 .gml-evidence-promise h2 { margin: .6rem 0 1rem; font-size: 1.9rem; }
-.gml-evidence-promise p:last-child { max-width: 70ch; font-size: .9rem; color: var(--gml-muted); }
+.gml-evidence-promise > div { flex: 1; min-width: 0; }
+.gml-evidence-promise p:last-child { max-width: none; font-size: .9rem; color: var(--gml-muted); }
 .gml-evidence-promise .gml-button { flex-shrink: 0; margin-left: auto; }
 .gml-site-footer { display: flex; justify-content: space-between; align-items: start; gap: 2rem; padding: 3rem max(clamp(1.2rem, 4vw, 4rem), calc((100vw - 1312px)/2)); background-color: var(--gml-night); background-image: linear-gradient(90deg, var(--gml-night), #101a2766 55%, var(--gml-night)), url("../assets/illustrations/world-map-night.svg"); background-size: 100% 100%, 800px 640px; background-position: center, center 46%; background-repeat: no-repeat; color: #edf5f2; }
 .gml-site-footer p { color: #9bafbd; font-size: .8rem; margin: .9rem 0; }
@@ -110,6 +111,7 @@
   .gml-hero-copy { padding-top: 3rem; padding-bottom: 3rem; }
   .gml-hero h1 { font-size: 3.2rem; }
   .gml-evidence-promise { flex-wrap: wrap; }
+  .gml-evidence-promise > div { flex-basis: calc(100% - 4.25rem); }
   .gml-evidence-promise .gml-button { margin-left: 4.2rem; }
 }
 @media (max-width: 760px) {
@@ -136,6 +138,7 @@
   .gml-art-grid img { aspect-ratio: 1.8; }
   .gml-evidence-promise { gap: 1rem; padding-block: 3rem; }
   .gml-evidence-promise > svg { display: none; }
+  .gml-evidence-promise > div { flex-basis: 100%; }
   .gml-evidence-promise .gml-button { margin: 0; }
   .gml-site-footer { flex-direction: column; padding-block: 2.5rem; }
   .gml-methodology-grid { grid-template-columns: 1fr; gap: 2rem; }

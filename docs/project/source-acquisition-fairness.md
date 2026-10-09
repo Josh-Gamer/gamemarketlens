@@ -1488,6 +1488,10 @@ SC23 source scheduling is now adopted. This supersedes only prior statements
 that this slice's migration had not run. The separate local latency failures,
 bounded Render-performance uncertainty, closed public policy, unknown costs,
 two model slots, USD7 plan and all remaining Goal responsibilities persist.
-Hosted existing-report/PDF readback is pending main-account login; the new
-Chrome page has no saved-password autofill. No paid generation will be used
-to satisfy that read-only gate.
+The subsequent login revealed an empty Library; the author confirmed deleting
+the previous reports in every test account, then explicitly requested one new
+report for acceptance. The [bounded follow-up](steam-choice-request-recovery.md)
+records that new saved report, Evidence/artwork/PDF readback and the discovered
+Steam-choice request-notice correction. It supersedes only this paragraph's
+login/no-new-generation assumption; the migration evidence is not rerun.
+Strategic execution was not available and is not marked live-passed.

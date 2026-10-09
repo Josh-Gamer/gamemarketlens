@@ -1,0 +1,12 @@
+.notices {
+  display: grid;
+  gap: 1rem;
+  min-inline-size: 0;
+  margin-block-end: 1.5rem;
+}
+.notices [role="status"] p {
+  max-width: none;
+}
+.actions {
+  margin-block-start: 1rem;
+}

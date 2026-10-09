@@ -208,7 +208,8 @@ export function createReportWorkflow(account: AccountSession | null) {
     if (capacity.status === "idle") refreshCapacity(true);
   }
   async function request<T>(operation: BffOperation, guard: Guard<BffEnvelope<T>>, body: unknown,
-    signal?: AbortSignal, id?: string, selection?: ReportLanguageSelection, paid = false): Promise<BffReply<T>> {
+    signal?: AbortSignal, id?: string, selection?: ReportLanguageSelection, paid = false,
+    handledChoice?: (data: T) => boolean): Promise<BffReply<T>> {
     if (!account) throw new Error("Protected session boundary is missing.");
     if (!current()) throw staleRequest();
     const createsReport = ["available", "igdb", "itad", "wikidata", "combined", "steam", "feedback", "createIntent", "runIntent"].includes(operation) ||
@@ -230,7 +231,7 @@ export function createReportWorkflow(account: AccountSession | null) {
       const transport = account.transport;
       const result = await (paid
         ? products.execute(JSON.stringify([operation, id, selection, body]), productRequestId =>
-          transport.request(operation, guard, permit, { ...options, productRequestId }))
+          transport.request(operation, guard, permit, { ...options, productRequestId }), handledChoice)
         : transport.request(operation, guard, permit, options));
       requireCurrent(permit, controller.signal);
       account.observeFailure(result, permit);
@@ -274,7 +275,8 @@ export function createReportWorkflow(account: AccountSession | null) {
     const generated = generationGuard(reportGuard);
     const guard = (value: unknown): value is JointInsufficient | JointSteamAccessRequired | { result: JointRunData; history_capture: HistoryCapture } =>
       isJointInsufficient(value) || (!supplement && isJointSteamAccessRequired(value, selected, steamAppId)) || generated(value);
-    const reply = await request(operation, researchEnvelopeGuard(guard), body, signal, undefined, undefined, true);
+    const reply = await request(operation, researchEnvelopeGuard(guard), body, signal, undefined, undefined, true,
+      data => !supplement && isJointSteamAccessRequired(data, selected, steamAppId));
     if (!reply.ok) return present(reply);
     if ("status" in reply.data) return { data: reply.data, warnings: [], errors: [] };
     if (reply.data.history_capture.status !== "saved") return { data: null, warnings: [], errors: [

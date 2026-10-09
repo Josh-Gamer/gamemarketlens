@@ -1712,7 +1712,7 @@
   "The request status could not be read. No new research was started.": "未能读取请求状态。本次读取没有发起新研究。",
   "Request completed. Saved results are available.": "请求已完成，可以打开已保存的结果。",
   "Some results were saved, but required stages did not complete. Open the saved report to review its limitations.": "部分结果已保存，但必要阶段未全部完成。请打开已保存的报告查看限制。",
-  "The request ended without a saved report. No automatic retry was made.": "请求已结束，未保存报告，也未自动重试。",
+  "This request ended without saving a new report. Other saved reports are unchanged. No automatic retry was made.": "本次请求已结束，未新增已保存报告。其他已保存报告不受影响，也未自动重试。",
   "Automatic status checks have paused. You can check the same request again.": "自动状态读取已暂停。你可以再次读取同一请求的状态。",
   "The request is still running on the server. This page only checks its status.": "请求仍在服务器执行，此页面只读取其状态。",
   "Request reference: {id}": "请求编号：{id}",
